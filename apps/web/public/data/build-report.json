@@ -1,0 +1,1520 @@
+{
+  "generatedAt": "2026-12-02T12:19:47.133289+00:00",
+  "steps": [
+    {
+      "id": "geography",
+      "kind": "geography",
+      "status": "published",
+      "startedAt": "2026-12-02T12:19:47.133289+00:00",
+      "durationMs": 63,
+      "rowsRead": 3224,
+      "rowsPublished": 3224,
+      "issues": [
+        {
+          "severity": "info",
+          "code": "geo.edition",
+          "message": "Using SIRUTA edition 2026-S1 (siruta_s1-2026).",
+          "context": "https://data.gov.ro/dataset/721c9059-5f87-4c79-9854-a1d5c18f58d5/resource/dac903f0-32b5-489a-89e7-2c80d96cf68d/download/siruta_s1_2026.csv"
+        },
+        {
+          "severity": "info",
+          "code": "geo.summary",
+          "message": "42 counties, 3181 UATs, 16978 SIRUTA records.",
+          "context": null
+        }
+      ]
+    },
+    {
+      "id": "boundaries-nuts3",
+      "kind": "boundaries",
+      "status": "published",
+      "startedAt": "2026-12-02T12:19:47.133289+00:00",
+      "durationMs": 1757,
+      "rowsRead": 42,
+      "rowsPublished": 42,
+      "issues": [
+        {
+          "severity": "info",
+          "code": "geo.boundaries",
+          "message": "42 county polygons, 375 KB after simplification.",
+          "context": "https://data.humdata.org/dataset/86a3d5ef-400a-4a29-9fa0-ee858174e495/resource/fa48db15-17a7-430c-af35-a0de228bd70e/download/rou_admin_boundaries.geojson.zip"
+        }
+      ]
+    },
+    {
+      "id": "ro-population-nuts3",
+      "kind": "dataset",
+      "status": "published",
+      "startedAt": "2026-12-02T12:19:47.133289+00:00",
+      "durationMs": 13,
+      "rowsRead": 516,
+      "rowsPublished": 516,
+      "issues": []
+    },
+    {
+      "id": "ro-gdp-nuts3",
+      "kind": "dataset",
+      "status": "published",
+      "startedAt": "2026-12-02T12:19:47.133289+00:00",
+      "durationMs": 3,
+      "rowsRead": 1206,
+      "rowsPublished": 1206,
+      "issues": []
+    },
+    {
+      "id": "ro-registered-unemployment",
+      "kind": "dataset",
+      "status": "partial",
+      "startedAt": "2026-12-02T12:19:47.133289+00:00",
+      "durationMs": 137,
+      "rowsRead": 3826,
+      "rowsPublished": 29558,
+      "issues": [
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2024-12"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2024-12"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2025-01"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2025-01"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2020-11"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2020-11"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2020-11"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2025-05"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2025-05"
+        },
+        {
+          "severity": "info",
+          "code": "source.schema_changed",
+          "message": "Optional columns missing: unemployed_without_benefit",
+          "context": "2018-08"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2018-08"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2019-04"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2019-04"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2019-04"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate (2.9); county values dropped, national value kept.",
+          "context": "2019-04"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate_female (2.81); county values dropped, national value kept.",
+          "context": "2019-04"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate_male (2.97); county values dropped, national value kept.",
+          "context": "2019-04"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2020-04"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2020-04"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2020-04"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2021-04"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2021-04"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2021-04"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2022-04"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2023-04"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2023-04"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2024-04"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2024-04"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2025-04"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2025-04"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2026-04"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2026-04"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2020-08"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2020-08"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2020-08"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2021-08"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2021-08"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2021-08"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2022-08"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2022-08"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2022-08"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2023-08"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2023-08"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2024-08"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2024-08"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2025-08"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2025-08"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2021-12"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2021-12"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2021-12"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2019-12"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2019-12"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2019-12"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2020-12"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2020-12"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2020-12"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2022-12"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2022-12"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2023-12"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2023-12"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2025-12"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2025-12"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2019-02"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2019-02"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2019-02"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate (3.37); county values dropped, national value kept.",
+          "context": "2019-02"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate_female (3.22); county values dropped, national value kept.",
+          "context": "2019-02"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate_male (3.49); county values dropped, national value kept.",
+          "context": "2019-02"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2020-02"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2020-02"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2020-02"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2021-02"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2021-02"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2021-02"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2022-02"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2022-02"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2022-02"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2023-02"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2023-02"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2024-02"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2025-02"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2025-02"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2026-02"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2026-02"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2019-01"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2019-01"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2020-01"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2020-01"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2020-01"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2021-01"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2021-01"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2021-01"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2022-01"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2022-01"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2022-01"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2023-01"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2023-01"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2024-01"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2024-01"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2026-01"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2026-01"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2019-07"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2019-07"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2019-07"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate (2.82); county values dropped, national value kept.",
+          "context": "2019-07"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate_female (2.81); county values dropped, national value kept.",
+          "context": "2019-07"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate_male (2.83); county values dropped, national value kept.",
+          "context": "2019-07"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2020-07"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2020-07"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2020-07"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2021-07"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2021-07"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2021-07"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2022-07"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2022-07"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2022-07"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2023-07"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2023-07"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2024-07"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2024-07"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2025-07"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2025-07"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2019-06"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate (2.78); county values dropped, national value kept.",
+          "context": "2019-06"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate_female (2.74); county values dropped, national value kept.",
+          "context": "2019-06"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate_male (2.81); county values dropped, national value kept.",
+          "context": "2019-06"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2020-06"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2020-06"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2020-06"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2021-06"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2021-06"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2021-06"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2022-06"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2022-06"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2022-06"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2023-06"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2023-06"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2024-06"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2024-06"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2025-06"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2025-06"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2026-06"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2026-06"
+        },
+        {
+          "severity": "warning",
+          "code": "source.schema_changed",
+          "message": "Required columns not found. Header: JUDET | NUMAR TOTAL SOMERI | NUMAR TOTAL SOMERI FEMEI | NUMAR TOTAL SOMERI BARBATI | NUMAR TOTAL SOMERI DIN MEDIUL URBAN | NUMAR SOMERI FEMEI DIN MEDIUL URBAN | NUMAR SOMERI BARBATI DIN MEDIUL URBAN | NUMAR TOTAL SOMERI DIN MEDIUL RURAL | NUMAR SOMERI FEMEI DIN MEDIUL RURAL | NUMAR SOMERI BARBATI DIN MEDIUL RURAL",
+          "context": "2019-05"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2021-05"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2021-05"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2021-05"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2022-05"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2022-05"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2022-05"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2023-05"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2023-05"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2024-05"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2024-05"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2026-05"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2026-05"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2020-05"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2020-05"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2020-05"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2019-03"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2019-03"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2019-03"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate (3.15); county values dropped, national value kept.",
+          "context": "2019-03"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate_female (2.99); county values dropped, national value kept.",
+          "context": "2019-03"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate_male (3.27); county values dropped, national value kept.",
+          "context": "2019-03"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2020-03"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2020-03"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2020-03"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2021-03"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2021-03"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2021-03"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2022-03"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2022-03"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2022-03"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2023-03"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2024-03"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2024-03"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2025-03"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2025-03"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2026-03"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2026-03"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2019-11"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2019-11"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2019-11"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate (3.09); county values dropped, national value kept.",
+          "context": "2019-11"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate_female (3.12); county values dropped, national value kept.",
+          "context": "2019-11"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate_male (3.06); county values dropped, national value kept.",
+          "context": "2019-11"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2021-11"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2021-11"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2021-11"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2022-11"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2022-11"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2023-11"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2024-11"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2024-11"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2025-11"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2025-11"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2019-10"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2019-10"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2019-10"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate (3.01); county values dropped, national value kept.",
+          "context": "2019-10"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate_female (3.05); county values dropped, national value kept.",
+          "context": "2019-10"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate_male (2.98); county values dropped, national value kept.",
+          "context": "2019-10"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2020-10"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2020-10"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2020-10"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2021-10"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2021-10"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2021-10"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2022-10"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2022-10"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2023-10"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2023-10"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2024-10"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2024-10"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2025-10"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2025-10"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2019-09"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2019-09"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2019-09"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate (2.9); county values dropped, national value kept.",
+          "context": "2019-09"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate_female (2.94); county values dropped, national value kept.",
+          "context": "2019-09"
+        },
+        {
+          "severity": "warning",
+          "code": "value.out_of_range",
+          "message": "All 42 counties report the same unemployment_rate_male (2.86); county values dropped, national value kept.",
+          "context": "2019-09"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2020-09"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2020-09"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2020-09"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2021-09"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2021-09"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2021-09"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2022-09"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2022-09"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027SATU M.\u0027 matched to Satu Mare (Alias).",
+          "context": "2022-09"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2023-09"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2023-09"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2024-09"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2024-09"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027CARA?-SEVERIN\u0027 matched to Cara\u0219-Severin (Wildcard).",
+          "context": "2025-09"
+        },
+        {
+          "severity": "info",
+          "code": "geo.fuzzy_match",
+          "message": "\u0027MUN. BUC.\u0027 matched to Bucure\u0219ti (Alias).",
+          "context": "2025-09"
+        },
+        {
+          "severity": "info",
+          "code": "source.missing_period",
+          "message": "6 month(s) not published on data.gov.ro: 2018-09, 2018-10, 2018-11, 2018-12, 2019-05, 2019-08",
+          "context": null
+        }
+      ]
+    },
+    {
+      "id": "ro-population-uat",
+      "kind": "dataset",
+      "status": "published",
+      "startedAt": "2026-12-02T12:19:47.133289+00:00",
+      "durationMs": 225,
+      "rowsRead": 38172,
+      "rowsPublished": 38688,
+      "issues": []
+    }
+  ]
+}

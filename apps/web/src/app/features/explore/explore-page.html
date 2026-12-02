@@ -1,0 +1,161 @@
+<lx-page-header
+  eyebrow="Map explorer"
+  title="Explore"
+  subtitle="Choose an indicator and a period to map it across counties. Select a county for its trend and, where available, its municipalities."
+/>
+
+<section class="filters lx-card" aria-label="Filters">
+  <mat-form-field>
+    <mat-label>Category</mat-label>
+    <mat-select [value]="category()" (valueChange)="setCategory($event)">
+      <mat-option [value]="null">All categories</mat-option>
+      @for (c of categories(); track c) {
+        <mat-option [value]="c">{{ c }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field class="indicator">
+    <mat-label>Indicator</mat-label>
+    <mat-select [value]="indicatorKey()" (valueChange)="indicatorKey.set($event)">
+      @for (g of indicatorGroups(); track g.label) {
+        <mat-optgroup [label]="g.label">
+          @for (i of g.items; track i.value) {
+            <mat-option [value]="i.value">{{ i.label }}</mat-option>
+          }
+        </mat-optgroup>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Period</mat-label>
+    <mat-select [value]="period()" (valueChange)="period.set($event)">
+      @for (p of periodOptions(); track p.value) {
+        <mat-option [value]="p.value">{{ p.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <div class="actions">
+    <button
+      matButton="outlined"
+      type="button"
+      (click)="exportGeoJson()"
+      [disabled]="!boundaryCollection()"
+    >
+      <lx-icon name="download" matButtonIcon /> GeoJSON
+    </button>
+  </div>
+</section>
+
+<div class="layout">
+  <section class="map-card lx-card" aria-label="Map">
+    @if (boundaries.error()) {
+      <lx-view-state kind="error" message="County boundaries could not be loaded." />
+    } @else if (index.error()) {
+      <lx-view-state kind="error" message="Observations for this dataset could not be loaded." />
+    } @else {
+      <lx-choropleth-map
+        class="map"
+        [boundaries]="boundaryCollection()"
+        [values]="values()"
+        [scale]="scale()"
+        [selectedId]="selectedId()"
+        [bbox]="bbox()"
+        [legendTitle]="legendTitle()"
+        [format]="formatFn()"
+        attribution="Boundaries: ANCPI via OCHA HDX (CC BY-IGO)"
+        [ariaLabel]="
+          'Choropleth map of ' + (option()?.indicator?.name ?? 'indicator') + ' by county'
+        "
+        (entitySelected)="selectEntity($event)"
+      />
+      @if (index.isLoading()) {
+        <div class="loading-overlay">
+          <lx-view-state kind="loading" message="Loading observations…" />
+        </div>
+      }
+    }
+    @if (option(); as o) {
+      <footer class="map-footer">
+        <lx-source-attribution [sources]="sources()" />
+        <a [routerLink]="['/datasets', o.dataset.id]">About this dataset</a>
+      </footer>
+    }
+  </section>
+
+  <aside class="side lx-card" aria-label="Details">
+    @if (selectedDetail(); as detail) {
+      <lx-entity-panel
+        [detail]="detail"
+        [indicatorName]="option()?.indicator?.name ?? ''"
+        [unit]="option()?.indicator?.unit ?? ''"
+        [decimals]="option()?.indicator?.decimals ?? 0"
+        [period]="period()"
+        (closed)="selectedId.set(null)"
+      />
+    } @else if (option(); as o) {
+      <div class="level">{{ countryName() }}</div>
+      <h2>{{ o.indicator.name }}</h2>
+      <p class="lx-muted">{{ o.indicator.description }}</p>
+      @if (nationalValue() !== undefined) {
+        <div class="national">
+          <span class="value">{{ formatFn()(nationalValue()!) }}</span>
+          <span class="lx-muted">national value, {{ periodLabel() }}</span>
+        </div>
+      }
+      <p class="hint">
+        <lx-icon name="touch_app" /> Select a county on the map or in the table to see its trend.
+      </p>
+      @if (o.indicator.derivedLevels.includes('nuts3')) {
+        <p class="note">
+          County values are computed by Locatrix as the sum of municipality values.
+        </p>
+      }
+    }
+  </aside>
+</div>
+
+<section class="lx-card tables" aria-label="Table view">
+  <mat-tab-group
+    [selectedIndex]="tab() === 'uat' ? 1 : 0"
+    (selectedIndexChange)="tab.set($event === 1 ? 'uat' : 'ranking')"
+    animationDuration="0ms"
+    mat-stretch-tabs="false"
+  >
+    <mat-tab label="Counties">
+      <lx-geo-value-table
+        [rows]="rankingRows()"
+        [unit]="option()?.indicator?.unit ?? ''"
+        [decimals]="option()?.indicator?.decimals ?? 0"
+        [selectedId]="selectedId()"
+        entityLabel="counties"
+        [exportName]="exportName() + '-counties'"
+        [exportContext]="exportContext()"
+        (rowSelected)="selectEntity($event)"
+      />
+    </mat-tab>
+    @if (hasUatData()) {
+      <mat-tab
+        [label]="
+          selectedCountyName()
+            ? 'Municipalities in ' + selectedCountyName()
+            : 'Municipalities (select a county)'
+        "
+        [disabled]="!selectedId()"
+      >
+        <ng-template matTabContent>
+          <lx-geo-value-table
+            [rows]="uatRows()"
+            [unit]="option()?.indicator?.unit ?? ''"
+            [decimals]="option()?.indicator?.decimals ?? 0"
+            [showDetail]="true"
+            [selectable]="false"
+            entityLabel="municipalities"
+            [exportName]="exportName() + '-' + selectedCountyName()"
+            [exportContext]="exportContext()"
+            [pageSize]="15"
+          />
+        </ng-template>
+      </mat-tab>
+    }
+  </mat-tab-group>
+</section>

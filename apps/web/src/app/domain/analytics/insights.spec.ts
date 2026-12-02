@@ -1,0 +1,46 @@
+import { headline, laggedPeriod, rankAt, rankChange } from './insights';
+import { ObservationIndex } from './observation-index';
+
+describe('insights', () => {
+  const index = new ObservationIndex({
+    datasetId: 'd',
+    version: 'v',
+    columns: ['indicator', 'geo', 'period', 'value'],
+    rows: [
+      ['pop', 'A', '2015', 100],
+      ['pop', 'A', '2025', 110],
+      ['pop', 'B', '2015', 200],
+      ['pop', 'B', '2025', 180],
+      ['pop', 'RO', '2015', 300],
+      ['pop', 'RO', '2025', 290],
+      ['rate', 'RO', '2025-05', 3.4],
+      ['rate', 'RO', '2025-06', 3.2],
+    ],
+  });
+
+  it('ranks entities by value', () => {
+    expect(rankAt(index, 'pop', '2025', ['A', 'B']).map((r) => r.geoId)).toEqual(['B', 'A']);
+  });
+
+  it('ranks entities by percent change', () => {
+    const ranked = rankChange(index, 'pop', '2015', '2025', ['A', 'B']);
+    expect(ranked[0]).toEqual({ geoId: 'A', value: 10 });
+    expect(ranked[1].value).toBeCloseTo(-10);
+  });
+
+  it('finds lagged periods within the indicator period list', () => {
+    expect(laggedPeriod(index, 'pop', '2025', 1)).toBe('2015');
+    expect(laggedPeriod(index, 'pop', '2015', 1)).toBeUndefined();
+  });
+
+  it('computes headline with percent change for counts and points for rates', () => {
+    const pop = headline(index, 'pop', 'RO', 1, 'persons');
+    expect(pop?.value).toBe(290);
+    expect(pop?.deltaKind).toBe('%');
+    expect(pop?.delta).toBeCloseTo(-3.333, 2);
+
+    const rate = headline(index, 'rate', 'RO', 1, 'percent');
+    expect(rate?.deltaKind).toBe('pp');
+    expect(rate?.delta).toBeCloseTo(-0.2, 10);
+  });
+});

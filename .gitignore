@@ -1,0 +1,40 @@
+# ── OS / editors ───────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# ── Secrets & local config (never commit) ──────────────────────
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+appsettings.*.local.json
+.claude/settings.local.json
+
+# ── Data pipeline ──────────────────────────────────────────────
+# Raw source downloads are a re-creatable cache (layer 1). Published artifacts in
+# apps/web/public/data ARE committed so the app runs without running the pipeline.
+/data/raw/
+
+# ── .NET ───────────────────────────────────────────────────────
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+.vs/
+
+# ── Node / Angular (see also apps/web/.gitignore) ──────────────
+node_modules/
+node_modules.stale-*/
+dist/
+.angular/
+coverage/
+npm-debug.log*

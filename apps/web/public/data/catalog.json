@@ -1,0 +1,539 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-02T12:19:47.133289+00:00",
+  "countries": [
+    {
+      "code": "RO",
+      "name": "Romania",
+      "geographyEdition": "SIRUTA 2026-S1",
+      "levels": [
+        {
+          "id": "country",
+          "name": "Country",
+          "hasBoundaries": false
+        },
+        {
+          "id": "nuts3",
+          "name": "County",
+          "hasBoundaries": true
+        },
+        {
+          "id": "lau",
+          "name": "Municipality (UAT)",
+          "hasBoundaries": false
+        }
+      ],
+      "entitiesPath": "geo/RO/entities.json",
+      "boundaries": {
+        "nuts3": "geo/RO/boundaries-nuts3.geojson"
+      },
+      "bbox": [
+        20.2631,
+        43.6195,
+        29.7153,
+        48.2654
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "eurostat",
+      "name": "Eurostat",
+      "publisher": "European Commission \u2014 Eurostat",
+      "url": "https://ec.europa.eu/eurostat",
+      "licence": {
+        "id": "eurostat-reuse",
+        "name": "Eurostat reuse policy (commercial reuse with acknowledgement)",
+        "url": "https://ec.europa.eu/eurostat/help/copyright-notice",
+        "commercialUse": "allowed"
+      },
+      "attribution": "Source: Eurostat"
+    },
+    {
+      "id": "ins-tempo",
+      "name": "INS TEMPO-Online",
+      "publisher": "Institutul Na\u021Bional de Statistic\u0103 (INS)",
+      "url": "https://statistici.insse.ro/tempoins/",
+      "licence": {
+        "id": "ins-attribution",
+        "name": "INS \u2014 reuse with precise source attribution (commercial terms to be confirmed with INS)",
+        "url": "https://insse.ro/cms/en/content/re-use-ess-statistics",
+        "commercialUse": "unconfirmed"
+      },
+      "attribution": "Source: INS, TEMPO-Online"
+    },
+    {
+      "id": "ins-siruta",
+      "name": "SIRUTA register",
+      "publisher": "Institutul Na\u021Bional de Statistic\u0103 (INS) via data.gov.ro",
+      "url": "https://data.gov.ro/dataset?q=siruta",
+      "licence": {
+        "id": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": "allowed"
+      },
+      "attribution": "SIRUTA: INS, via data.gov.ro (CC BY 4.0)"
+    },
+    {
+      "id": "anofm",
+      "name": "ANOFM \u2014 registered unemployment",
+      "publisher": "Agen\u021Bia Na\u021Bional\u0103 pentru Ocuparea For\u021Bei de Munc\u0103 via data.gov.ro",
+      "url": "https://data.gov.ro/organization/agentia-nationala-pentru-ocuparea-fortei-de-munca",
+      "licence": {
+        "id": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": "allowed"
+      },
+      "attribution": "Source: ANOFM, via data.gov.ro (CC BY 4.0)"
+    },
+    {
+      "id": "hdx-ancpi",
+      "name": "Administrative boundaries (COD-AB)",
+      "publisher": "ANCPI, published by OCHA on HDX",
+      "url": "https://data.humdata.org/dataset/cod-ab-rou",
+      "licence": {
+        "id": "CC-BY-IGO",
+        "name": "Creative Commons Attribution for Intergovernmental Organisations",
+        "url": "https://creativecommons.org/licenses/by/3.0/igo/legalcode",
+        "commercialUse": "allowed"
+      },
+      "attribution": "Boundaries: ANCPI via OCHA HDX (CC BY-IGO)"
+    }
+  ],
+  "datasets": [
+    {
+      "id": "ro-population-nuts3",
+      "title": "Population on 1 January",
+      "description": "Resident population on 1 January by county (NUTS 3), all ages, both sexes.",
+      "category": "demographics",
+      "tags": [
+        "population",
+        "demography",
+        "nuts3"
+      ],
+      "sourceIds": [
+        "eurostat"
+      ],
+      "countryCode": "RO",
+      "geoLevels": [
+        "nuts3",
+        "country"
+      ],
+      "temporalResolution": "annual",
+      "updateFrequency": "Annual (Eurostat regional statistics)",
+      "periods": [
+        "2014",
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "indicators": [
+        {
+          "id": "population",
+          "name": "Population",
+          "description": "Resident population on 1 January.",
+          "unit": "persons",
+          "aggregation": "sum",
+          "decimals": 0,
+          "derivedLevels": []
+        }
+      ],
+      "entityCount": 43,
+      "observationCount": 516,
+      "status": "published",
+      "version": "20261202-58c8f50e",
+      "observationsPath": "datasets/ro-population-nuts3/observations.json",
+      "provenance": {
+        "sourceUrls": [
+          "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_r_pjanaggr3?format=JSON\u0026lang=EN\u0026sinceTimePeriod=2014\u0026sex=T\u0026age=TOTAL\u0026freq=A\u0026unit=NR\u0026geo=RO\u0026geo=RO121\u0026geo=RO421\u0026geo=RO311\u0026geo=RO211\u0026geo=RO111\u0026geo=RO112\u0026geo=RO212\u0026geo=RO122\u0026geo=RO221\u0026geo=RO222\u0026geo=RO422\u0026geo=RO312\u0026geo=RO113\u0026geo=RO223\u0026geo=RO123\u0026geo=RO313\u0026geo=RO411\u0026geo=RO224\u0026geo=RO314\u0026geo=RO412\u0026geo=RO124\u0026geo=RO423\u0026geo=RO315\u0026geo=RO213\u0026geo=RO322\u0026geo=RO114\u0026geo=RO413\u0026geo=RO125\u0026geo=RO214\u0026geo=RO414\u0026geo=RO316\u0026geo=RO115\u0026geo=RO116\u0026geo=RO126\u0026geo=RO215\u0026geo=RO317\u0026geo=RO424\u0026geo=RO225\u0026geo=RO216\u0026geo=RO415\u0026geo=RO226\u0026geo=RO321"
+        ],
+        "retrievedAt": "2026-12-02T11:19:00.906499+00:00",
+        "sourceUpdatedAt": "2026-11-19T23:00:00\u002B0100",
+        "geographyEdition": "SIRUTA 2026-S1",
+        "notes": [
+          "Eurostat dataset demo_r_pjanaggr3: Population on 1 January by broad age group, sex and NUTS 3 region",
+          "Eurostat status flags (provisional/estimated) are not yet carried over."
+        ]
+      }
+    },
+    {
+      "id": "ro-population-uat",
+      "title": "Population by domicile per municipality (UAT)",
+      "description": "Population by domicile on 1 January for every municipality, town and commune (UAT), with county and national totals computed by Locatrix from the UAT values.",
+      "category": "demographics",
+      "tags": [
+        "population",
+        "uat",
+        "municipality",
+        "commune"
+      ],
+      "sourceIds": [
+        "ins-tempo",
+        "ins-siruta"
+      ],
+      "countryCode": "RO",
+      "geoLevels": [
+        "lau",
+        "nuts3",
+        "country"
+      ],
+      "temporalResolution": "annual",
+      "updateFrequency": "Annual",
+      "periods": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+      ],
+      "indicators": [
+        {
+          "id": "population_domicile",
+          "name": "Population by domicile",
+          "description": "Population by domicile (legal residence) on 1 January. Differs from the resident population published by Eurostat.",
+          "unit": "persons",
+          "aggregation": "sum",
+          "decimals": 0,
+          "derivedLevels": [
+            "nuts3",
+            "country"
+          ]
+        }
+      ],
+      "entityCount": 3224,
+      "observationCount": 38688,
+      "status": "published",
+      "version": "20261202-2ae394de",
+      "observationsPath": "datasets/ro-population-uat/observations.json",
+      "provenance": {
+        "sourceUrls": [
+          "http://statistici.insse.ro:8077/tempo-ins/matrix/POP107D"
+        ],
+        "retrievedAt": "2026-12-02T11:19:59.35977+00:00",
+        "sourceUpdatedAt": "2026-10-02",
+        "geographyEdition": "SIRUTA 2026-S1",
+        "notes": [
+          "INS TEMPO matrix POP107D: POPULATIA DUPA DOMICILIU la 1 ianuarie pe grupe de varsta si varste, sexe, judete si localitati",
+          "UATs are joined by the SIRUTA code embedded in TEMPO locality labels.",
+          "County and national values are sums of UAT values (derived by Locatrix)."
+        ]
+      }
+    },
+    {
+      "id": "ro-gdp-nuts3",
+      "title": "Gross domestic product by county",
+      "description": "GDP at current market prices by county (NUTS 3): total (million EUR) and per inhabitant (EUR).",
+      "category": "economy",
+      "tags": [
+        "gdp",
+        "economy",
+        "nuts3"
+      ],
+      "sourceIds": [
+        "eurostat"
+      ],
+      "countryCode": "RO",
+      "geoLevels": [
+        "nuts3",
+        "country"
+      ],
+      "temporalResolution": "annual",
+      "updateFrequency": "Annual (Eurostat regional statistics)",
+      "periods": [
+        "2010",
+        "2011",
+        "2012",
+        "2013",
+        "2014",
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024"
+      ],
+      "indicators": [
+        {
+          "id": "gdp_per_inhabitant",
+          "name": "GDP per inhabitant",
+          "description": "GDP at current market prices per inhabitant.",
+          "unit": "EUR per inhabitant",
+          "aggregation": "none",
+          "decimals": 0,
+          "derivedLevels": []
+        },
+        {
+          "id": "gdp_total",
+          "name": "GDP",
+          "description": "GDP at current market prices.",
+          "unit": "million EUR",
+          "aggregation": "sum",
+          "decimals": 1,
+          "derivedLevels": []
+        }
+      ],
+      "entityCount": 43,
+      "observationCount": 1206,
+      "status": "published",
+      "version": "20261202-26ee8b9f",
+      "observationsPath": "datasets/ro-gdp-nuts3/observations.json",
+      "provenance": {
+        "sourceUrls": [
+          "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3gdp?format=JSON\u0026lang=EN\u0026sinceTimePeriod=2010\u0026freq=A\u0026unit=EUR_HAB\u0026unit=MIO_EUR\u0026geo=RO\u0026geo=RO121\u0026geo=RO421\u0026geo=RO311\u0026geo=RO211\u0026geo=RO111\u0026geo=RO112\u0026geo=RO212\u0026geo=RO122\u0026geo=RO221\u0026geo=RO222\u0026geo=RO422\u0026geo=RO312\u0026geo=RO113\u0026geo=RO223\u0026geo=RO123\u0026geo=RO313\u0026geo=RO411\u0026geo=RO224\u0026geo=RO314\u0026geo=RO412\u0026geo=RO124\u0026geo=RO423\u0026geo=RO315\u0026geo=RO213\u0026geo=RO322\u0026geo=RO114\u0026geo=RO413\u0026geo=RO125\u0026geo=RO214\u0026geo=RO414\u0026geo=RO316\u0026geo=RO115\u0026geo=RO116\u0026geo=RO126\u0026geo=RO215\u0026geo=RO317\u0026geo=RO424\u0026geo=RO225\u0026geo=RO216\u0026geo=RO415\u0026geo=RO226\u0026geo=RO321"
+        ],
+        "retrievedAt": "2026-12-02T11:19:02.292893+00:00",
+        "sourceUpdatedAt": "2026-02-10T11:00:00\u002B0100",
+        "geographyEdition": "SIRUTA 2026-S1",
+        "notes": [
+          "Eurostat dataset nama_10r_3gdp: Gross domestic product (GDP) at current market prices by NUTS 3 region",
+          "Eurostat status flags (provisional/estimated) are not yet carried over."
+        ]
+      }
+    },
+    {
+      "id": "ro-registered-unemployment",
+      "title": "Registered unemployment by county",
+      "description": "Monthly registered unemployment from the National Employment Agency (ANOFM): number of registered unemployed (by sex, benefit status) and registered unemployment rate, by county.",
+      "category": "labour",
+      "tags": [
+        "unemployment",
+        "labour market",
+        "monthly",
+        "county"
+      ],
+      "sourceIds": [
+        "anofm"
+      ],
+      "countryCode": "RO",
+      "geoLevels": [
+        "nuts3",
+        "country"
+      ],
+      "temporalResolution": "monthly",
+      "updateFrequency": "Monthly, published with ~1\u20132 months delay",
+      "periods": [
+        "2018-08",
+        "2019-01",
+        "2019-02",
+        "2019-03",
+        "2019-04",
+        "2019-06",
+        "2019-07",
+        "2019-09",
+        "2019-10",
+        "2019-11",
+        "2019-12",
+        "2020-01",
+        "2020-02",
+        "2020-03",
+        "2020-04",
+        "2020-05",
+        "2020-06",
+        "2020-07",
+        "2020-08",
+        "2020-09",
+        "2020-10",
+        "2020-11",
+        "2020-12",
+        "2021-01",
+        "2021-02",
+        "2021-03",
+        "2021-04",
+        "2021-05",
+        "2021-06",
+        "2021-07",
+        "2021-08",
+        "2021-09",
+        "2021-10",
+        "2021-11",
+        "2021-12",
+        "2022-01",
+        "2022-02",
+        "2022-03",
+        "2022-04",
+        "2022-05",
+        "2022-06",
+        "2022-07",
+        "2022-08",
+        "2022-09",
+        "2022-10",
+        "2022-11",
+        "2022-12",
+        "2023-01",
+        "2023-02",
+        "2023-03",
+        "2023-04",
+        "2023-05",
+        "2023-06",
+        "2023-07",
+        "2023-08",
+        "2023-09",
+        "2023-10",
+        "2023-11",
+        "2023-12",
+        "2024-01",
+        "2024-02",
+        "2024-03",
+        "2024-04",
+        "2024-05",
+        "2024-06",
+        "2024-07",
+        "2024-08",
+        "2024-09",
+        "2024-10",
+        "2024-11",
+        "2024-12",
+        "2025-01",
+        "2025-02",
+        "2025-03",
+        "2025-04",
+        "2025-05",
+        "2025-06",
+        "2025-07",
+        "2025-08",
+        "2025-09",
+        "2025-10",
+        "2025-11",
+        "2025-12",
+        "2026-01",
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06"
+      ],
+      "indicators": [
+        {
+          "id": "unemployed_total",
+          "name": "Registered unemployed",
+          "description": "Registered unemployed persons at the end of the month.",
+          "unit": "persons",
+          "aggregation": "sum",
+          "decimals": 0,
+          "derivedLevels": []
+        },
+        {
+          "id": "unemployed_female",
+          "name": "Registered unemployed \u2014 women",
+          "description": "Registered unemployed women.",
+          "unit": "persons",
+          "aggregation": "sum",
+          "decimals": 0,
+          "derivedLevels": []
+        },
+        {
+          "id": "unemployed_male",
+          "name": "Registered unemployed \u2014 men",
+          "description": "Registered unemployed men.",
+          "unit": "persons",
+          "aggregation": "sum",
+          "decimals": 0,
+          "derivedLevels": []
+        },
+        {
+          "id": "unemployed_with_benefit",
+          "name": "Unemployed receiving benefits",
+          "description": "Registered unemployed receiving unemployment benefit (indemniza\u021Bi).",
+          "unit": "persons",
+          "aggregation": "sum",
+          "decimals": 0,
+          "derivedLevels": []
+        },
+        {
+          "id": "unemployed_without_benefit",
+          "name": "Unemployed without benefits",
+          "description": "Registered unemployed not receiving benefit (neindemniza\u021Bi).",
+          "unit": "persons",
+          "aggregation": "sum",
+          "decimals": 0,
+          "derivedLevels": []
+        },
+        {
+          "id": "unemployment_rate",
+          "name": "Registered unemployment rate",
+          "description": "Registered unemployment rate as published by ANOFM (registered unemployed relative to the active civilian population).",
+          "unit": "percent",
+          "aggregation": "none",
+          "decimals": 2,
+          "derivedLevels": []
+        },
+        {
+          "id": "unemployment_rate_female",
+          "name": "Registered unemployment rate \u2014 women",
+          "description": "Female registered unemployment rate.",
+          "unit": "percent",
+          "aggregation": "none",
+          "decimals": 2,
+          "derivedLevels": []
+        },
+        {
+          "id": "unemployment_rate_male",
+          "name": "Registered unemployment rate \u2014 men",
+          "description": "Male registered unemployment rate.",
+          "unit": "percent",
+          "aggregation": "none",
+          "decimals": 2,
+          "derivedLevels": []
+        }
+      ],
+      "entityCount": 43,
+      "observationCount": 29558,
+      "status": "partial",
+      "version": "20261202-50c3f303",
+      "observationsPath": "datasets/ro-registered-unemployment/observations.json",
+      "provenance": {
+        "sourceUrls": [
+          "https://data.gov.ro/dataset/789fa700-dba6-442d-a1d3-8eb56ee6898b/resource/5378f5d2-815e-4f79-b3a6-ac44bf31be5a/download/date-deschise-somaj-inreg-la-31-dec-2024-rata.csv",
+          "https://data.gov.ro/dataset/31ba9dd6-f418-401c-a179-f326e1b7d37c/resource/d3092fa9-d599-4014-aff9-f9cc83670ff1/download/rata.csv",
+          "https://data.gov.ro/dataset/981e28ce-3fb2-44ba-9109-51414bb99160/resource/f9a3fc12-c749-4cbb-a4a0-22e4fc9f4cd8/download/date-deschise_somaj_noiembrie_-2020-rata.csv",
+          "https://data.gov.ro/dataset/de35d43f-b4fb-45ed-b2f1-63e5f3c15212/resource/1776d3d3-8a9d-4c14-b3bf-ee5b7776eb27/download/rata.csv",
+          "https://data.gov.ro/dataset/2dc17484-63e6-47a9-a372-e2ea0f1b826c/resource/7f2a56c6-a1f9-4f19-8cbe-ff94d0e4c144/download/numrul-omerilor-i-rata-omajului-la-31-august-2018.csv",
+          "https://data.gov.ro/dataset/3930481c-d8fb-4d04-a0b0-1b5c363fa723/resource/72e212f0-1aa6-4c02-b328-168f18f6858d/download/rata-somaj-aprilie-2019.csv",
+          "https://data.gov.ro/dataset/3ff76353-db01-4c53-943a-5faeeb4974bf/resource/fb48fd1f-6f46-4f69-b51c-b6dd861850a2/download/rata.csv",
+          "https://data.gov.ro/dataset/6b3d7d5f-498b-4df9-8fe4-79126c9d19a3/resource/f4f53373-a00b-4cac-b677-b1c7a56b42ed/download/rata.csv",
+          "https://data.gov.ro/dataset/dfee3d5b-e0f2-475c-a140-5f8e32a29995/resource/ace348d8-93ac-4328-b111-a64c9ad10206/download/rata.csv",
+          "https://data.gov.ro/dataset/ba32c66b-a958-45d6-a123-3d28bea3f0d6/resource/8ad44cd3-28f1-4f8b-99e7-c4f40bd4a527/download/rata.csv",
+          "https://data.gov.ro/dataset/b5410162-a3a6-4306-941b-dd7256ac9029/resource/85e49b4e-1b72-4637-80c0-1f3ad6cdb9f3/download/rata.csv",
+          "https://data.gov.ro/dataset/89e70b31-90c3-4372-bff5-b23e72529b0e/resource/b4388896-0bed-4410-a1a4-9034be260c28/download/rata.csv",
+          "https://data.gov.ro/dataset/1374fe56-0207-4daf-a51e-0ff05d7f3df9/resource/6db14c4a-b978-4387-a475-09206f0ee0e8/download/rata.csv",
+          "https://data.gov.ro/dataset/966b0ea6-e3fd-4795-9089-35a5a4fb0a7f/resource/2b47face-8d40-4675-878b-a6c646c575fa/download/rata.csv",
+          "https://data.gov.ro/dataset/4711aadd-bd0b-4a3e-a7ba-b1cdada13342/resource/eb4e7040-cf57-4a47-bc8a-2a79812bcde5/download/date-deschise-rata-somaj_august-2021.csv",
+          "https://data.gov.ro/dataset/eb1ae063-f90d-4e1e-9f91-ede6fc5c4953/resource/7c79ea69-7645-4eb7-92fc-34bdfd49f40f/download/rata-somajului-august-2022.csv",
+          "https://data.gov.ro/dataset/5c875e03-4257-4ada-a7b6-61ae96fdd5a5/resource/68e02ed5-9047-4580-95cd-ecc3b525206e/download/rata.csv",
+          "https://data.gov.ro/dataset/04af4a37-d99c-46bb-96d2-c4621e9ffecf/resource/0520978e-3199-4905-b4a9-a68926e524bf/download/somaj-rata-date-deschise-august-2024.csv",
+          "https://data.gov.ro/dataset/f9f5dccb-bfcc-4000-ae27-e7c84a7fd1c2/resource/8ec9d1f4-e054-43cb-931b-96fe28babe9c/download/rata.csv",
+          "https://data.gov.ro/dataset/e824bef1-8e3d-49dd-b681-dbede5044122/resource/db61ee95-fb0c-4724-993f-e0dad1afcb0f/download/rata.csv"
+        ],
+        "retrievedAt": "2026-12-02T11:19:40.801532+00:00",
+        "sourceUpdatedAt": null,
+        "geographyEdition": "SIRUTA 2026-S1",
+        "notes": [
+          "Counties are published by name; matched to SIRUTA counties by normalized name, alias, or wildcard for damaged characters.",
+          "The registered unemployment rate (ANOFM) differs from the ILO unemployment rate (Eurostat/INS labour force survey).",
+          "90 source files in total; first 20 listed."
+        ]
+      }
+    }
+  ]
+}

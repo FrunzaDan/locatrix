@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Locatrix.Cli/Locatrix.Cli.csproj" />
+    <Project Path="src/Locatrix.Domain/Locatrix.Domain.csproj" />
+    <Project Path="src/Locatrix.Ingestion/Locatrix.Ingestion.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Locatrix.Ingestion.Tests/Locatrix.Ingestion.Tests.csproj" />
+  </Folder>
+</Solution>

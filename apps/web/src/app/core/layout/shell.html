@@ -1,0 +1,62 @@
+<aside class="sidebar" aria-label="Main navigation">
+  <a class="brand" routerLink="/dashboard">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22">
+        <path
+          fill="currentColor"
+          d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"
+        />
+      </svg>
+    </span>
+    <span class="name">{{ appName }}</span>
+  </a>
+
+  <nav>
+    <div class="section">Workspace</div>
+    @for (item of navItems; track item.path) {
+      <a [routerLink]="item.path" routerLinkActive="active" [attr.aria-label]="item.label">
+        <lx-icon [name]="item.icon" /><span>{{ item.label }}</span>
+      </a>
+    }
+    <div class="section">Platform</div>
+    @for (item of adminItems; track item.path) {
+      <a [routerLink]="item.path" routerLinkActive="active">
+        <lx-icon [name]="item.icon" /><span>{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+
+  <div class="footer">
+    @if (country(); as c) {
+      <div><lx-icon name="public" /> {{ c.name }}</div>
+      <div class="muted">{{ c.geographyEdition }} · data built {{ dataUpdated() }}</div>
+    }
+  </div>
+</aside>
+
+<div class="backdrop" (click)="navOpen.set(false)" aria-hidden="true"></div>
+
+<div class="main">
+  <header class="topbar">
+    <button type="button" class="menu" (click)="toggleNav()" aria-label="Toggle navigation">
+      <lx-icon name="menu" [size]="22" />
+    </button>
+    <div class="spacer"></div>
+    @if (country(); as c) {
+      <span class="chip"><lx-icon name="location_on" />{{ c.name }}</span>
+    }
+    <a class="chip link" routerLink="/datasets"><lx-icon name="database" />Open data catalog</a>
+  </header>
+
+  @if (catalogError()) {
+    <div class="banner" role="alert">
+      <lx-icon name="warning" />
+      The data catalog could not be loaded. Run the data pipeline (see README) or check your
+      connection.
+    </div>
+  }
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

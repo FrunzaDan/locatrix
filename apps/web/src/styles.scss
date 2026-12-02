@@ -1,0 +1,174 @@
+/* Global design tokens and base styles. Component styles stay in their components. */
+@use '@angular/material' as mat;
+
+/*
+ * Angular Material 3 theme (ADR-0010). The UI accent is indigo, kept distinct from the data palette (blue ramp) so
+ * interface chrome never reads as data. Density -2 keeps form fields compact for data-dense pages.
+ */
+html {
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$violet-palette,
+        theme-type: light,
+      ),
+      typography: (
+        plain-family: (
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif,
+        ),
+        brand-family: (
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif,
+        ),
+      ),
+      density: -2,
+    )
+  );
+  @include mat.theme-overrides(
+    (
+      primary: #4f46e5,
+      on-primary: #ffffff,
+      surface: #ffffff,
+      background: #f8fafc,
+      outline: #c4c7cf,
+      outline-variant: #e5e7eb,
+    )
+  );
+}
+
+:root {
+  --lx-bg: #f8fafc;
+  --lx-surface: #ffffff;
+  --lx-border: #e5e7eb;
+  --lx-text: #191919;
+  --lx-text-secondary: #5f6368;
+  --lx-accent: #4f46e5;
+  --lx-radius: 12px;
+  --lx-sidebar-width: 248px;
+  --lx-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--lx-bg);
+  color: var(--lx-text);
+  font-family: var(--lx-font);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--lx-accent);
+}
+
+/* Card surface used by feature pages. */
+.lx-card {
+  background: var(--lx-surface);
+  border: 1px solid var(--lx-border);
+  border-radius: var(--lx-radius);
+  padding: 20px;
+  min-width: 0;
+
+  > h2,
+  > header h2 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .lx-card-subtitle {
+    margin: 0 0 16px;
+    font-size: 13px;
+    color: var(--lx-text-secondary);
+  }
+}
+
+.lx-muted {
+  color: var(--lx-text-secondary);
+}
+.lx-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.lx-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  > label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--lx-text-secondary);
+  }
+}
+
+/* MapLibre popup used by the choropleth map. */
+.lx-map-popup .maplibregl-popup-content {
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-family: var(--lx-font);
+  font-size: 12px;
+  box-shadow: 0 2px 8px rgba(11, 11, 11, 0.15);
+  strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+}
+
+.lx-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Material component adjustments shared by all pages. */
+.mat-mdc-tab-body-content {
+  padding-top: 16px;
+}
+
+/* Compact data table (Material table, transparent so it sits on cards). */
+.lx-table {
+  width: 100%;
+  @include mat.table-overrides(
+    (
+      background-color: transparent,
+      header-container-height: 40px,
+      row-item-container-height: 40px,
+      header-headline-color: var(--lx-text-secondary),
+    )
+  );
+  .mat-mdc-header-cell {
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .mat-mdc-cell {
+    font-size: 13px;
+  }
+}
+
+/* Inline SVG icons inside Material buttons get the same spacing Material gives icon fonts. */
+.mat-mdc-button-base lx-icon[matButtonIcon] {
+  width: 18px;
+  height: 18px;
+  margin-inline: -4px 8px;
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}

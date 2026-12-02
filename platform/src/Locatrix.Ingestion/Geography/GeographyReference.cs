@@ -1,0 +1,75 @@
+using System.Text.RegularExpressions;
+using Locatrix.Domain.Build;
+using Locatrix.Domain.Geography;
+using Locatrix.Ingestion.Pipeline;
+using Locatrix.Ingestion.Raw;
+using Locatrix.Ingestion.Sources.Ckan;
+
+namespace Locatrix.Ingestion.Geography;
+
+/// <summary>The geographic reference (layer 3) a build runs against: entities, matcher, and edition.</summary>
+public sealed class GeographyReference(string countryCode, string edition, string sourceUrl, IReadOnlyList<GeoEntity> entities)
+{
+    public string CountryCode { get; } = countryCode;
+
+    public string Edition { get; } = edition;
+
+    public string SourceUrl { get; } = sourceUrl;
+
+    public IReadOnlyList<GeoEntity> Entities { get; } = entities;
+
+    public GeoMatcher Matcher { get; } = new(entities, RomanianGeoAliases.Create());
+
+    public IEnumerable<GeoEntity> AtLevel(string level) => Entities.Where(e => e.Level == level);
+}
+
+/// <summary>Discovers the latest SIRUTA edition on data.gov.ro and builds the Romanian geography reference.</summary>
+public static partial class RomanianGeographyLoader
+{
+    public static async Task<GeographyReference> LoadAsync(RawStore raw, IssueLog issues, CancellationToken ct)
+    {
+        var ckan = new CkanClient(raw, "data-gov-ro", "https://data.gov.ro");
+        var packages = await ckan.PackageSearchAsync("siruta", filterQuery: null, rows: 50, ct);
+
+        var candidates = packages
+            .Where(p => p.Name.StartsWith("siruta", StringComparison.OrdinalIgnoreCase))
+            .SelectMany(p => p.Resources
+                .Where(r => string.Equals(r.Format, "CSV", StringComparison.OrdinalIgnoreCase))
+                .Select(r => (Package: p, Resource: r, Edition: ParseEdition(r.Url))))
+            .Where(c => c.Edition is not null)
+            .OrderByDescending(c => c.Edition, StringComparer.Ordinal)
+            .ToList();
+
+        if (candidates.Count == 0)
+        {
+            throw new InvalidDataException("No SIRUTA CSV edition found on data.gov.ro.");
+        }
+
+        var latest = candidates[0];
+        issues.Info("geo.edition", $"Using SIRUTA edition {latest.Edition} ({latest.Package.Name}).", latest.Resource.Url);
+
+        var file = await raw.GetAsync("data-gov-ro", latest.Resource.Url, ct);
+        var records = SirutaRegister.Parse(file.ReadAllBytes());
+        var entities = SirutaRegister.ToEntities(records);
+
+        var counties = entities.Count(e => e.Level == GeoLevels.Nuts3);
+        var uats = entities.Count(e => e.Level == GeoLevels.Lau);
+        if (counties != 42)
+        {
+            issues.Error(IssueCodes.SourceSchemaChanged, $"Expected 42 counties in SIRUTA, found {counties}.");
+        }
+
+        issues.Info("geo.summary", $"{counties} counties, {uats} UATs, {records.Count} SIRUTA records.");
+        return new GeographyReference(SirutaRegister.CountryCode, $"SIRUTA {latest.Edition}", latest.Resource.Url, entities);
+    }
+
+    /// <summary>"siruta_s1_2026.csv" → "2026-S1"; "siruta_an_2024.csv" → "2024-AN".</summary>
+    public static string? ParseEdition(string url)
+    {
+        var m = EditionRegex().Match(url);
+        return m.Success ? $"{m.Groups["year"].Value}-{m.Groups["part"].Value.ToUpperInvariant()}" : null;
+    }
+
+    [GeneratedRegex(@"siruta_(?<part>s1|s2|an)_(?<year>\d{4})\.csv", RegexOptions.IgnoreCase)]
+    private static partial Regex EditionRegex();
+}
