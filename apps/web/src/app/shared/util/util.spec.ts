@@ -1,7 +1,7 @@
 import { quantileScale } from './color-scale';
 import { toCsv, slug } from './export';
 import { formatDelta, formatPeriod, formatRank, formatValue } from './format';
-import { CHART_INK, SEQUENTIAL_BLUE } from './palette';
+import { CHART_INK, SEQUENTIAL_BLUE, SEQUENTIAL_ORANGE } from './palette';
 import { fold, lowerFirst } from './text';
 
 describe('format', () => {
@@ -24,6 +24,7 @@ describe('format', () => {
     expect(formatRank(11, 42)).toBe('11th of 42');
     expect(formatRank(22, 42)).toBe('22nd of 42');
     expect(formatRank(null, 42)).toBe('–');
+    expect(formatRank(3002, 3181)).toBe('3,002nd of 3,181');
   });
 
   it('formats signed deltas', () => {
@@ -42,6 +43,13 @@ describe('quantileScale', () => {
 
   it('handles empty input', () => {
     expect(quantileScale([]).classes).toEqual([]);
+  });
+
+  it('spreads the classes over another ramp when given one', () => {
+    const scale = quantileScale([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5, SEQUENTIAL_ORANGE);
+    expect(scale.classes.length).toBe(5);
+    expect(scale.colorFor(1)).toBe(SEQUENTIAL_ORANGE[0]);
+    expect(scale.colorFor(10)).toBe(SEQUENTIAL_ORANGE[4]);
   });
 });
 

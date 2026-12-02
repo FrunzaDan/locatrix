@@ -129,6 +129,9 @@ import { formatDate, formatNumber, formatPeriod, unitLabel } from '../../shared/
               <td mat-cell *matCellDef="let i">
                 <div class="ind-name">{{ i.name }}</div>
                 <div class="lx-muted small">{{ i.description }}</div>
+                @if (i.formula) {
+                  <div class="small">Computed by Locatrix: {{ i.formula }}</div>
+                }
               </td>
             </ng-container>
             <ng-container matColumnDef="unit">
@@ -144,7 +147,13 @@ import { formatDate, formatNumber, formatPeriod, unitLabel } from '../../shared/
             <ng-container matColumnDef="derived">
               <th mat-header-cell *matHeaderCellDef>Derived by Locatrix at</th>
               <td mat-cell *matCellDef="let i">
-                {{ i.derivedLevels.length ? levelList(i.derivedLevels) : '–' }}
+                {{
+                  i.formula
+                    ? 'All levels'
+                    : i.derivedLevels.length
+                      ? levelList(i.derivedLevels)
+                      : '–'
+                }}
               </td>
             </ng-container>
             <ng-container matColumnDef="map">

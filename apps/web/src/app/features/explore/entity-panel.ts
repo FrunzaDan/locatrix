@@ -2,12 +2,14 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { MatIconButton } from '@angular/material/button';
 import { Icon } from '../../shared/ui/icon';
 import { LineChart, LineSeries } from '../../shared/ui/charts/line-chart';
-import { formatPeriod, formatValue } from '../../shared/util/format';
+import { formatPeriod, formatRank, formatValue } from '../../shared/util/format';
 
 export interface EntityDetail {
   readonly id: string;
   readonly name: string;
   readonly levelLabel: string;
+  /** Short reference line under the name, e.g. kind and county of a municipality. */
+  readonly context?: string;
   readonly value: number | undefined;
   readonly rank: number | undefined;
   readonly of: number;
@@ -24,6 +26,9 @@ export interface EntityDetail {
       <div>
         <div class="level">{{ detail().levelLabel }}</div>
         <h2>{{ detail().name }}</h2>
+        @if (detail().context) {
+          <div class="context lx-muted">{{ detail().context }}</div>
+        }
       </div>
       <button matIconButton type="button" (click)="closed.emit()" aria-label="Clear selection">
         <lx-icon name="close" />
@@ -33,7 +38,7 @@ export interface EntityDetail {
     <div class="lx-muted">
       {{ indicatorName() }} · {{ periodLabel() }}
       @if (detail().rank) {
-        · rank {{ detail().rank }} of {{ detail().of }}
+        · {{ rankLabel() }}
       }
     </div>
     @if (detail().series.length > 0 && detail().series[0].points.length > 1) {
@@ -66,6 +71,10 @@ export interface EntityDetail {
       margin: 2px 0 12px;
       font-size: 20px;
     }
+    .context {
+      margin: -8px 0 12px;
+      font-size: 13px;
+    }
     h3 {
       margin: 20px 0 8px;
       font-size: 13px;
@@ -89,6 +98,10 @@ export class EntityPanel {
 
   protected format(value: number | undefined): string {
     return formatValue(value, this.unit(), this.decimals());
+  }
+
+  protected rankLabel(): string {
+    return formatRank(this.detail().rank, this.detail().of);
   }
 
   protected periodLabel(): string {

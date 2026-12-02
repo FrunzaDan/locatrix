@@ -7,7 +7,7 @@ export interface ColorClass {
   readonly to: number;
 }
 
-/** Quantile-classified sequential scale for choropleths. */
+/** Quantile-classified sequential scale (choropleths, and overlay points coloured by a value). */
 export interface ColorScale {
   readonly classes: readonly ColorClass[];
   readonly noDataColor: string;
@@ -16,7 +16,8 @@ export interface ColorScale {
 
 export function quantileScale(
   values: readonly number[],
-  maxClasses = SEQUENTIAL_BLUE.length,
+  maxClasses: number = SEQUENTIAL_BLUE.length,
+  ramp: readonly string[] = SEQUENTIAL_BLUE,
 ): ColorScale {
   if (values.length === 0) {
     return { classes: [], noDataColor: CHART_INK.noData, colorFor: () => CHART_INK.noData };
@@ -29,11 +30,7 @@ export function quantileScale(
   const colors = Array.from(
     { length: count },
     (_, i) =>
-      SEQUENTIAL_BLUE[
-        count === 1
-          ? SEQUENTIAL_BLUE.length - 1
-          : Math.round((i * (SEQUENTIAL_BLUE.length - 1)) / (count - 1))
-      ],
+      ramp[count === 1 ? ramp.length - 1 : Math.round((i * (ramp.length - 1)) / (count - 1))],
   );
   const bounds = [min, ...breaks, max];
   const classes = colors.map((color, i) => ({ color, from: bounds[i], to: bounds[i + 1] }));

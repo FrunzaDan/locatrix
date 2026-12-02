@@ -27,6 +27,29 @@ export const SEQUENTIAL_BLUE = [
   '#0e3d7e',
 ] as const;
 
+/**
+ * Sequential orange ramp, light → dark, for values of map overlay points: a second hue so points stay apart from a
+ * blue choropleth beneath. One hue, monotone lightness, light end at 2.02:1 on white (dataviz validator, ordinal).
+ */
+export const SEQUENTIAL_ORANGE = ['#f9a26c', '#f47230', '#d65a1c', '#a84313', '#73300f'] as const;
+
+/**
+ * Bivariate 3 × 3 grid (Joshua Stevens' blue–pink scheme), indexed `y * 3 + x`: x grows left → right (teal),
+ * y grows bottom → top (pink), both high = dark blue. Two light ramps keep the cells apart for most colour-vision
+ * types; the legend and tooltips always give both values as text.
+ */
+export const BIVARIATE = [
+  '#e8e8e8',
+  '#ace4e4',
+  '#5ac8c8',
+  '#dfb0d6',
+  '#a5add3',
+  '#5698b9',
+  '#be64ac',
+  '#8c62aa',
+  '#3b4994',
+] as const;
+
 export const CHART_INK = {
   surface: '#ffffff',
   primary: '#191919',

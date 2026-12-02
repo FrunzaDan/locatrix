@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-02T13:12:13.641191+00:00",
+  "generatedAt": "2026-12-02T15:05:50.232572+00:00",
   "steps": [
     {
       "id": "geography",
       "kind": "geography",
       "status": "published",
-      "startedAt": "2026-12-02T13:12:13.641191+00:00",
-      "durationMs": 56,
+      "startedAt": "2026-12-02T15:05:50.232572+00:00",
+      "durationMs": 58,
       "rowsRead": 3224,
       "rowsPublished": 3224,
       "issues": [
@@ -28,8 +28,8 @@
       "id": "boundaries-nuts3",
       "kind": "boundaries",
       "status": "published",
-      "startedAt": "2026-12-02T13:12:13.641191+00:00",
-      "durationMs": 1465,
+      "startedAt": "2026-12-02T15:05:50.232572+00:00",
+      "durationMs": 1684,
       "rowsRead": 42,
       "rowsPublished": 42,
       "issues": [
@@ -45,8 +45,8 @@
       "id": "boundaries-lau",
       "kind": "boundaries",
       "status": "published",
-      "startedAt": "2026-12-02T13:12:13.641191+00:00",
-      "durationMs": 8909,
+      "startedAt": "2026-12-02T15:05:50.232572+00:00",
+      "durationMs": 9045,
       "rowsRead": 3181,
       "rowsPublished": 3181,
       "issues": [
@@ -80,8 +80,8 @@
       "id": "ro-population-nuts3",
       "kind": "dataset",
       "status": "published",
-      "startedAt": "2026-12-02T13:12:13.641191+00:00",
-      "durationMs": 18,
+      "startedAt": "2026-12-02T15:05:50.232572+00:00",
+      "durationMs": 15,
       "rowsRead": 516,
       "rowsPublished": 516,
       "issues": []
@@ -90,8 +90,8 @@
       "id": "ro-gdp-nuts3",
       "kind": "dataset",
       "status": "published",
-      "startedAt": "2026-12-02T13:12:13.641191+00:00",
-      "durationMs": 5,
+      "startedAt": "2026-12-02T15:05:50.232572+00:00",
+      "durationMs": 3,
       "rowsRead": 1206,
       "rowsPublished": 1206,
       "issues": []
@@ -100,8 +100,8 @@
       "id": "ro-registered-unemployment",
       "kind": "dataset",
       "status": "partial",
-      "startedAt": "2026-12-02T13:12:13.641191+00:00",
-      "durationMs": 136,
+      "startedAt": "2026-12-02T15:05:50.232572+00:00",
+      "durationMs": 135,
       "rowsRead": 3826,
       "rowsPublished": 29558,
       "issues": [
@@ -1545,8 +1545,8 @@
       "id": "ro-population-uat",
       "kind": "dataset",
       "status": "published",
-      "startedAt": "2026-12-02T13:12:13.641191+00:00",
-      "durationMs": 203,
+      "startedAt": "2026-12-02T15:05:50.232572+00:00",
+      "durationMs": 199,
       "rowsRead": 38172,
       "rowsPublished": 38688,
       "issues": []
@@ -1555,8 +1555,8 @@
       "id": "ro-school-network",
       "kind": "dataset",
       "status": "published",
-      "startedAt": "2026-12-02T13:12:13.641191+00:00",
-      "durationMs": 1073,
+      "startedAt": "2026-12-02T15:05:50.232572+00:00",
+      "durationMs": 1289,
       "rowsRead": 18022,
       "rowsPublished": 9672,
       "issues": [
@@ -1570,6 +1570,168 @@
           "severity": "info",
           "code": "schools.summary",
           "message": "17433 education units (589 other rows not counted), 0 unmatched.",
+          "context": null
+        }
+      ]
+    },
+    {
+      "id": "ro-protected-area-share",
+      "kind": "dataset",
+      "status": "published",
+      "startedAt": "2026-12-02T15:05:50.232572+00:00",
+      "durationMs": 59778,
+      "rowsRead": 1578,
+      "rowsPublished": 6448,
+      "issues": [
+        {
+          "severity": "info",
+          "code": "geo.boundaries",
+          "message": "3181 UAT polygons at full resolution (their own problems are reported under boundaries-lau).",
+          "context": "https://services-eu1.arcgis.com/tt6hwS9xmcvnRjQC/arcgis/rest/services/AUAdministrativeUnitRomania/FeatureServer/1"
+        }
+      ]
+    },
+    {
+      "id": "ro-education-per-capita",
+      "kind": "dataset",
+      "status": "published",
+      "startedAt": "2026-12-02T15:05:50.232572+00:00",
+      "durationMs": 43,
+      "rowsRead": 48360,
+      "rowsPublished": 3224,
+      "issues": [
+        {
+          "severity": "info",
+          "code": "derived.summary",
+          "message": "Education units per 1,000 inhabitants: 3224 values computed from 3224 numerator values.",
+          "context": null
+        }
+      ]
+    },
+    {
+      "id": "ro-protected-areas",
+      "kind": "overlay",
+      "status": "published",
+      "startedAt": "2026-12-02T15:05:50.232572+00:00",
+      "durationMs": 5650,
+      "rowsRead": 1578,
+      "rowsPublished": 1578,
+      "issues": [
+        {
+          "severity": "info",
+          "code": "overlay.groups",
+          "message": "Natura 2000: habitats (SCI/SAC): 435, Natura 2000: birds (SPA): 171, National designation (park, reserve, monument): 946, Ramsar or UNESCO site: 26",
+          "context": null
+        },
+        {
+          "severity": "info",
+          "code": "overlay.size",
+          "message": "1578 features, 4946 KB.",
+          "context": null
+        }
+      ]
+    },
+    {
+      "id": "weather-stations",
+      "kind": "overlay",
+      "status": "partial",
+      "startedAt": "2026-12-02T15:05:50.232572+00:00",
+      "durationMs": 133,
+      "rowsRead": 51100,
+      "rowsPublished": 140,
+      "issues": [
+        {
+          "severity": "info",
+          "code": "source.unlocated",
+          "message": "20 stations of the bulk download have no location in ANM\u0027s station list and are not shown: 0-20000-0-15000, 0-20000-0-15004, 0-20000-0-15007, 0-20000-0-15025, 0-20000-0-15199, 0-20000-0-15245, 0-20000-0-15289, 0-20000-0-15360, 0-20000-0-15387, 0-20000-0-15465, 0-20000-0-15469, 0-20000-0-15475, 0-20000-0-15479, 0-20000-0-15482, 0-20000-0-15489, 0-20000-0-15490, 0-20000-0-15491, 0-20000-0-15494, 0-20000-0-15498, 0-20000-0-15499",
+          "context": "https://odp.meteoromania.ro/station_data_series/climate/daily"
+        },
+        {
+          "severity": "warning",
+          "code": "source.missing_period",
+          "message": "1 stations measured temperature on fewer than 95% of the days of 2025; no temperature statistics are published for them: HOREZU 1550 (337 days)",
+          "context": null
+        },
+        {
+          "severity": "warning",
+          "code": "source.missing_period",
+          "message": "15 stations miss precipitation on at least one day of 2025; no yearly total is published for them: VARADIA DE MURES (363 days), BLAJ (296 days), VARFU OMU (364 days), OB.LOTRULUI (354 days), RM.SARAT (351 days), VOINEASA (363 days), GORGOVA (356 days), MAHMUDIA (363 days), HOREZU 1550 (327 days), DEDULESTI-MORARESTI (362 days), CORUGEA (360 days), JURILOVCA (359 days), BICLES (352 days), CERNAVODA (363 days), CONSTANTA - dig (316 days)",
+          "context": null
+        },
+        {
+          "severity": "info",
+          "code": "overlay.size",
+          "message": "140 features, 36 KB.",
+          "context": null
+        }
+      ]
+    },
+    {
+      "id": "air-quality-stations",
+      "kind": "overlay",
+      "status": "partial",
+      "startedAt": "2026-12-02T15:05:50.232572+00:00",
+      "durationMs": 1235,
+      "rowsRead": 396,
+      "rowsPublished": 185,
+      "issues": [
+        {
+          "severity": "info",
+          "code": "source.edition",
+          "message": "Using \u0027Metode de evaluare - anul 2024\u0027 (reporting year 2024).",
+          "context": "https://data.gov.ro/dataset/d8236982-4f7b-434d-9a15-0df891ac338c/resource/285229bb-be60-4fba-b605-3f10f63eac39/download/dataflow-d-2024.xml"
+        },
+        {
+          "severity": "info",
+          "code": "source.closed",
+          "message": "19 stations in the report have an end date and are not shown: BR-5, DB-1, IL-2, VS-2, GJ-1, DJ-4, MM-4, CS-1, GL-5, MS-3, CS-3, TM-7, SV-2, BH-4, TR-2, SJ-1, SB-2, MM-5",
+          "context": "https://data.gov.ro/dataset/d8236982-4f7b-434d-9a15-0df891ac338c/resource/285229bb-be60-4fba-b605-3f10f63eac39/download/dataflow-d-2024.xml"
+        },
+        {
+          "severity": "warning",
+          "code": "value.invalid",
+          "message": "7 open stations have no current sampling point: BT-2, SB-6, CS-5, BH-5, BV-7, TL-4, PH-8",
+          "context": "https://data.gov.ro/dataset/d8236982-4f7b-434d-9a15-0df891ac338c/resource/285229bb-be60-4fba-b605-3f10f63eac39/download/dataflow-d-2024.xml"
+        },
+        {
+          "severity": "info",
+          "code": "source.edition",
+          "message": "Using \u0027Date de evaluare primare validate \u0219i date de evaluare primare actualizate - anul 2024\u0027 for measurements.",
+          "context": "https://data.gov.ro/dataset/9ec3c750-393d-4d8b-8658-9d7b94b09a90/resource/65c54f24-0bf1-4a47-ae54-227b7d0463d2/download/dataflow-e1a-v4corr.xml"
+        },
+        {
+          "severity": "info",
+          "code": "value.capture",
+          "message": "192 PM10/PM2.5/NO2 series read; 73 have less than 90 % data capture, so their stations show no annual mean for that pollutant (unless another instrument there meets it).",
+          "context": "https://data.gov.ro/dataset/9ec3c750-393d-4d8b-8658-9d7b94b09a90/resource/65c54f24-0bf1-4a47-ae54-227b7d0463d2/download/dataflow-e1a-v4corr.xml"
+        },
+        {
+          "severity": "info",
+          "code": "overlay.size",
+          "message": "185 features, 77 KB.",
+          "context": null
+        }
+      ]
+    },
+    {
+      "id": "earthquakes",
+      "kind": "overlay",
+      "status": "published",
+      "startedAt": "2026-12-02T15:05:50.232572+00:00",
+      "durationMs": 10,
+      "rowsRead": 1067,
+      "rowsPublished": 1046,
+      "issues": [
+        {
+          "severity": "info",
+          "code": "licence.excluded",
+          "message": "21 events whose preferred origin comes from another catalogue (iscgem, iscgemsup) are not published, because the USGS public-domain statement covers only USGS-authored data: 1908-10-06 M6.6; 1911-07-08 M5.8; 1912-05-25 M6.0; 1916-01-26 M6.4; 1919-04-18 M5.4; 1922-03-24 M6.0; 1927-05-15 M6.0; 1927-05-15 M5.6; 1929-11-01 M5.8; 1932-05-27 M5.5; 1934-03-29 M6.7; 1936-09-06 M5.2; 1940-10-22 M6.6; 1940-11-10 M7.7; 1945-09-07 M6.7; 1949-07-14 M5.3; 1950-05-10 M4.9; 1959-05-27 M5.3; 1959-05-31 M5.4; 1960-01-04 M5.4; 1969-04-12 M5.5",
+          "context": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson\u0026eventtype=earthquake\u0026starttime=1900-01-01\u0026orderby=time-asc\u0026minmagnitude=2.5\u0026minlatitude=43.6\u0026maxlatitude=48.3\u0026minlongitude=20.2\u0026maxlongitude=29.8"
+        },
+        {
+          "severity": "info",
+          "code": "overlay.size",
+          "message": "1046 features, 372 KB.",
           "context": null
         }
       ]

@@ -49,5 +49,37 @@ public static class SourceRegistry
         "https://data.gov.ro/organization/ministerul-educatiei",
         CcBy40, "Source: Ministry of Education, school network, via data.gov.ro (CC BY 4.0)");
 
-    public static IReadOnlyList<SourceInfo> All => [Eurostat, InsTempo, InsSiruta, Anofm, HdxAncpi, AncpiUat, SchoolNetwork];
+    public static readonly SourceInfo ProtectedAreas = new(
+        "mmap-protected-areas", "Protected natural areas (arii naturale protejate)",
+        "Ministerul Mediului, Apelor și Pădurilor via data.gov.ro", "https://data.gov.ro/dataset/arii-naturale-protejate-romania",
+        CcBy40, "Protected areas: Ministry of Environment, Waters and Forests, via data.gov.ro (CC BY 4.0)");
+
+    public static readonly SourceInfo AnmClimate = new(
+        "anm-climate", "Daily climate data from weather stations", "Administrația Națională de Meteorologie (ANM)",
+        "https://data.gov.ro/dataset/climatologie-statii",
+        CcBy40, "Weather: Administrația Națională de Meteorologie (ANM), CC BY 4.0");
+
+    public static readonly SourceInfo AnpmAirQuality = new(
+        "anpm-air-quality", "Air-quality monitoring network (assessment methods, dataflow D)",
+        "Agenția Națională pentru Protecția Mediului (ANPM) via data.gov.ro", "https://data.gov.ro/dataset/calitate-aer-metode-de-evaluare",
+        CcBy40, "Air-quality stations: ANPM, via data.gov.ro (CC BY 4.0)");
+
+    public static readonly SourceInfo AnpmAirQualityMeasurements = new(
+        "anpm-air-quality-measurements", "Air-quality measurements (validated primary data, dataflow E1a)",
+        "Agenția Națională pentru Protecția Mediului (ANPM) via data.gov.ro",
+        "https://data.gov.ro/dataset/calitate-aer-date-de-evaluare-primare-validate-si-date-de-evaluare-primare-actualizate",
+        CcBy40, "Air-quality measurements: ANPM, via data.gov.ro (CC BY 4.0)");
+
+    /// <summary>
+    /// USGS-authored data is in the U.S. public domain. ComCat also holds events whose preferred origin comes from other
+    /// catalogues (e.g. ISC-GEM, CC BY-SA 3.0); those are not published (see EarthquakesOverlayBuilder).
+    /// </summary>
+    public static readonly SourceInfo UsgsComcat = new(
+        "usgs-comcat", "USGS earthquake catalogue (ComCat)", "U.S. Geological Survey", "https://earthquake.usgs.gov/earthquakes/search/",
+        new Licence("us-public-domain", "U.S. Public Domain (USGS-authored data)",
+            "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits", CommercialUse.Allowed),
+        "Earthquakes: U.S. Geological Survey");
+
+    public static IReadOnlyList<SourceInfo> All =>
+        [Eurostat, InsTempo, InsSiruta, Anofm, HdxAncpi, AncpiUat, SchoolNetwork, ProtectedAreas, AnmClimate, AnpmAirQuality, AnpmAirQualityMeasurements, UsgsComcat];
 }

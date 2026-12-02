@@ -15,6 +15,8 @@ export interface Catalog {
   readonly countries: readonly CountryInfo[];
   readonly sources: readonly SourceInfo[];
   readonly datasets: readonly DatasetInfo[];
+  /** Map overlays (ADR-0013); absent in catalogs built before they existed. */
+  readonly overlays?: readonly OverlayInfo[];
 }
 
 export interface CountryInfo {
@@ -62,6 +64,8 @@ export interface IndicatorDefinition {
   readonly decimals: number;
   /** Levels whose values were computed by Locatrix rather than published by the source. */
   readonly derivedLevels: readonly GeoLevel[];
+  /** Set when Locatrix computes the indicator from other datasets: the formula in plain words. */
+  readonly formula?: string;
 }
 
 export interface Provenance {
@@ -91,6 +95,68 @@ export interface DatasetInfo {
   readonly version: string;
   readonly observationsPath: string;
   readonly provenance: Provenance;
+}
+
+export type OverlayGeometry = 'point' | 'polygon';
+export type OverlayPropertyKind = 'text' | 'number' | 'date' | 'url';
+
+/** A map layer of points or polygons that are not values of a place (stations, earthquakes, protected areas). */
+export interface OverlayInfo {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly category: string;
+  readonly countryCode: string;
+  readonly geometry: OverlayGeometry;
+  readonly sourceIds: readonly string[];
+  /** What the features describe in time, in words ("2025", "1973–2026", "as of 2025-02-06"). */
+  readonly period: string;
+  readonly featureCount: number;
+  readonly status: DatasetStatus;
+  readonly version: string;
+  readonly path: string;
+  /** Properties shown to users, in display order. Every feature also has `id` and `name`. */
+  readonly properties: readonly OverlayProperty[];
+  readonly style: OverlayStyle;
+  readonly provenance: Provenance;
+}
+
+export interface OverlayProperty {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: OverlayPropertyKind;
+  readonly unit?: string;
+  readonly decimals?: number;
+}
+
+export interface OverlayStyle {
+  /** Category property that sets the colour, with its categories in legend order. */
+  readonly colorBy?: string;
+  readonly categories?: readonly { readonly value: string; readonly label: string }[];
+  /** Numeric property that sets the point size, over `sizeDomain` [min, max]. */
+  readonly sizeBy?: string;
+  readonly sizeDomain?: readonly [number, number];
+  /** Numeric properties the reader may colour the features by instead of the categories. */
+  readonly measures?: readonly string[];
+}
+
+export type OverlayValue = string | number | null;
+
+export interface OverlayFeature {
+  readonly type: 'Feature';
+  readonly id: string;
+  readonly properties: { readonly id: string; readonly name: string } & Readonly<
+    Record<string, OverlayValue>
+  >;
+  readonly geometry: {
+    readonly type: 'Point' | 'Polygon' | 'MultiPolygon';
+    readonly coordinates: unknown;
+  };
+}
+
+export interface OverlayCollection {
+  readonly type: 'FeatureCollection';
+  readonly features: readonly OverlayFeature[];
 }
 
 /** Identifies one indicator of one dataset across the UI. */

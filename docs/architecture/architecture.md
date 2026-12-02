@@ -57,7 +57,7 @@ Status: **Milestone 1** (static data platform). Target architecture (Milestone 2
 | Export | `apps/web/src/app/shared/util/export` | CSV / GeoJSON export of current view (client side). |
 | Data Explorer | `features/datasets` | Catalog search, filters, dataset details. |
 | Map Explorer | `features/explore` | Map, layers, indicator/period selection, entity details. |
-| God's Eye | `features/gods-eye` + `domain/analytics/place-profile` | One full-screen map of every indicator, county → UAT switch on zoom, place search, basemap switch (3D buildings), place dossier, state in the URL. |
+| God's Eye | `features/gods-eye` + `domain/analytics/place-profile`, `bivariate` | One full-screen map of every indicator, county → UAT switch on zoom, place search, basemap switch (3D buildings), place dossier, overlays from `catalog.overlays` with a feature card, bivariate mode, state in the URL. |
 | Analytics | `features/analytics` + `domain/analytics` | Comparisons, trends, correlations (pure functions). |
 | Visualization | `shared/ui` | Reusable map, chart, table, KPI components. |
 | Administration | `features/admin` | Read-only build/import report. |
@@ -108,15 +108,27 @@ In Milestone 2, layers 1–4 move to object storage + PostgreSQL/PostGIS (schema
   "sources":  [{ "id": "eurostat", "name": "...", "url": "...", "licence": {...}, "attribution": "..." }],
   "datasets": [{ "id": "...", "title": "...", "category": "demographics", "sourceIds": ["eurostat"],
                  "countryCode": "RO", "geoLevels": ["nuts3"], "temporalResolution": "annual",
-                 "periods": ["2014", ...], "indicators": [{ "id": "...", "unit": "persons", "aggregation": "sum", ... }],
+                 "periods": ["2014", ...], "indicators": [{ "id": "...", "unit": "persons", "aggregation": "sum", "formula"?: "...", ... }],
                  "status": "published", "version": "20261202-1a2b3c4d", "observationsPath": "datasets/<id>/observations.json",
-                 "provenance": { "retrievedAt": "...", "sourceUrls": [...], "sourceUpdatedAt": "..." }, ... }] }
+                 "provenance": { "retrievedAt": "...", "sourceUrls": [...], "sourceUpdatedAt": "..." }, ... }],
+  "overlays"?: [{ "id": "earthquakes", "title": "...", "geometry": "point", "sourceIds": ["usgs-comcat"],
+                  "period": "1973–2026", "featureCount": 1046, "status": "published", "version": "...",
+                  "path": "overlays/earthquakes/features.geojson",
+                  "properties": [{ "id": "magnitude", "name": "Magnitude", "kind": "number", "decimals": 1 }, ...],
+                  "style": { "sizeBy": "magnitude", "sizeDomain": [2.5, 8] },   // or colorBy + categories, measures
+                  "provenance": { ... } }] }                                      // ADR-0013
 
 // datasets/<id>/observations.json   (columnar-ish rows to keep files small)
 { "datasetId": "...", "version": "...", "columns": ["indicator","geo","period","value"],
   "rows": [["population","RO111","2024",555957], ...] }
+
+// overlays/<id>/features.geojson   (RFC 7946; every feature has id, name and only the declared properties)
+{ "type": "FeatureCollection", "features": [{ "type": "Feature", "id": "us7000tyw8",
+  "properties": { "id": "us7000tyw8", "name": "M 5.3 - ...", "magnitude": 5.3, ... }, "geometry": { ... } }] }
 ```
-The TypeScript and C# models in `domain/` mirror this contract. Changing it requires bumping `schemaVersion`.
+The TypeScript and C# models in `domain/` mirror this contract. Changing it requires bumping `schemaVersion`;
+adding an optional field that older readers can ignore does not (e.g. `boundarySources`, `formula` (ADR-0012),
+`overlays` (ADR-0013)).
 
 ## 7. Frontend architecture
 

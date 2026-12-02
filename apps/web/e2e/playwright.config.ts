@@ -1,0 +1,40 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const PORT = Number(process.env['E2E_PORT'] ?? 4400);
+
+/**
+ * End-to-end suite: runs against the production build (`npm run build`) and the data it ships with, in Chromium
+ * with real WebGL through SwiftShader (no GPU needed). External requests (the OpenFreeMap basemap) are blocked
+ * unless E2E_NETWORK=1, so the suite is deterministic and also covers the boundaries-only fallback.
+ */
+export default defineConfig({
+  testDir: '.',
+  outputDir: '../test-results/e2e',
+  fullyParallel: true,
+  forbidOnly: !!process.env['CI'],
+  retries: process.env['CI'] ? 1 : 0,
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
+  reporter: [['list'], ['html', { outputFolder: '../playwright-report', open: 'never' }]],
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    launchOptions: {
+      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+    },
+  },
+  projects: [
+    {
+      name: 'desktop',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+    },
+  ],
+  webServer: {
+    command: `node e2e/static-server.mjs dist/locatrix-web/browser ${PORT}`,
+    cwd: '..',
+    url: `http://localhost:${PORT}/index.html`,
+    reuseExistingServer: !process.env['CI'],
+    timeout: 20_000,
+  },
+});

@@ -1,6 +1,6 @@
 .filters {
   display: grid;
-  grid-template-columns: minmax(160px, 220px) minmax(240px, 1fr) minmax(140px, 180px) auto;
+  grid-template-columns: minmax(160px, 220px) minmax(240px, 1fr) minmax(140px, 180px) auto auto;
   gap: 16px;
   align-items: center;
   margin-bottom: 16px;
@@ -12,6 +12,10 @@
   .actions {
     display: flex;
     gap: 8px;
+  }
+  // Aligns with the form fields, which reserve space for a hint below them.
+  .level-toggle {
+    margin-bottom: 22px;
   }
 }
 

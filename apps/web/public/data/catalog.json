@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-02T13:12:13.641191+00:00",
+  "generatedAt": "2026-12-02T15:05:50.232572+00:00",
   "countries": [
     {
       "code": "RO",
@@ -131,6 +131,71 @@
         "commercialUse": "allowed"
       },
       "attribution": "Source: Ministry of Education, school network, via data.gov.ro (CC BY 4.0)"
+    },
+    {
+      "id": "mmap-protected-areas",
+      "name": "Protected natural areas (arii naturale protejate)",
+      "publisher": "Ministerul Mediului, Apelor \u0219i P\u0103durilor via data.gov.ro",
+      "url": "https://data.gov.ro/dataset/arii-naturale-protejate-romania",
+      "licence": {
+        "id": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": "allowed"
+      },
+      "attribution": "Protected areas: Ministry of Environment, Waters and Forests, via data.gov.ro (CC BY 4.0)"
+    },
+    {
+      "id": "anm-climate",
+      "name": "Daily climate data from weather stations",
+      "publisher": "Administra\u021Bia Na\u021Bional\u0103 de Meteorologie (ANM)",
+      "url": "https://data.gov.ro/dataset/climatologie-statii",
+      "licence": {
+        "id": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": "allowed"
+      },
+      "attribution": "Weather: Administra\u021Bia Na\u021Bional\u0103 de Meteorologie (ANM), CC BY 4.0"
+    },
+    {
+      "id": "anpm-air-quality",
+      "name": "Air-quality monitoring network (assessment methods, dataflow D)",
+      "publisher": "Agen\u021Bia Na\u021Bional\u0103 pentru Protec\u021Bia Mediului (ANPM) via data.gov.ro",
+      "url": "https://data.gov.ro/dataset/calitate-aer-metode-de-evaluare",
+      "licence": {
+        "id": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": "allowed"
+      },
+      "attribution": "Air-quality stations: ANPM, via data.gov.ro (CC BY 4.0)"
+    },
+    {
+      "id": "anpm-air-quality-measurements",
+      "name": "Air-quality measurements (validated primary data, dataflow E1a)",
+      "publisher": "Agen\u021Bia Na\u021Bional\u0103 pentru Protec\u021Bia Mediului (ANPM) via data.gov.ro",
+      "url": "https://data.gov.ro/dataset/calitate-aer-date-de-evaluare-primare-validate-si-date-de-evaluare-primare-actualizate",
+      "licence": {
+        "id": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": "allowed"
+      },
+      "attribution": "Air-quality measurements: ANPM, via data.gov.ro (CC BY 4.0)"
+    },
+    {
+      "id": "usgs-comcat",
+      "name": "USGS earthquake catalogue (ComCat)",
+      "publisher": "U.S. Geological Survey",
+      "url": "https://earthquake.usgs.gov/earthquakes/search/",
+      "licence": {
+        "id": "us-public-domain",
+        "name": "U.S. Public Domain (USGS-authored data)",
+        "url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+        "commercialUse": "allowed"
+      },
+      "attribution": "Earthquakes: U.S. Geological Survey"
     }
   ],
   "datasets": [
@@ -343,6 +408,66 @@
       }
     },
     {
+      "id": "ro-education-per-capita",
+      "title": "Education units per 1,000 inhabitants",
+      "description": "Education units in the school network divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Locatrix from two published datasets.",
+      "category": "education",
+      "tags": [
+        "education",
+        "schools",
+        "per capita",
+        "uat"
+      ],
+      "sourceIds": [
+        "edu-school-network",
+        "ins-siruta",
+        "ins-tempo"
+      ],
+      "countryCode": "RO",
+      "geoLevels": [
+        "lau",
+        "nuts3",
+        "country"
+      ],
+      "temporalResolution": "snapshot",
+      "updateFrequency": "Yearly (per school year)",
+      "periods": [
+        "2025-2026"
+      ],
+      "indicators": [
+        {
+          "id": "education_units_per_1000",
+          "name": "Education units per 1,000 inhabitants",
+          "description": "Education units (schools, kindergartens, high schools and attached structures) per 1,000 inhabitants by domicile.",
+          "unit": "per 1,000 inhabitants",
+          "aggregation": "none",
+          "decimals": 2,
+          "derivedLevels": [],
+          "formula": "education units \u00F7 population by domicile \u00D7 1,000"
+        }
+      ],
+      "entityCount": 3224,
+      "observationCount": 3224,
+      "status": "published",
+      "version": "20261202-80a8e081",
+      "observationsPath": "datasets/ro-education-per-capita/observations.json",
+      "provenance": {
+        "sourceUrls": [
+          "https://data.gov.ro/dataset/69392a50-5750-4a54-90c1-d461de44da6d/resource/280d52b6-4c5e-489d-9b48-3dd8961f56e0/download/101_claudia.teodorescu_2025-10-08-14_26_03.055.xlsx",
+          "http://statistici.insse.ro:8077/tempo-ins/matrix/POP107D"
+        ],
+        "retrievedAt": "2026-12-02T13:09:06.51293+00:00",
+        "sourceUpdatedAt": "2026-10-02",
+        "geographyEdition": "SIRUTA 2026-S1",
+        "notes": [
+          "Education units per 1,000 inhabitants: education units \u00F7 population by domicile \u00D7 1,000",
+          "School year Y\u2013Y\u002B1 is divided by the population on 1 January of Y\u002B1, the date that falls inside the school year.",
+          "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
+          "Computed by Locatrix from: ro-school-network (version 20261202-07bb36a8); ro-population-uat (version 20261202-2ae394de)."
+        ]
+      }
+    },
+    {
       "id": "ro-school-network",
       "title": "School network: education units per municipality (UAT)",
       "description": "Number of education units (schools, kindergartens, high schools and attached structures) in every municipality, town and commune, from the Ministry of Education\u0027s school network. County and national values are sums computed by Locatrix.",
@@ -423,6 +548,83 @@
           "Only rows of type \u0022Unitate de \u00EEnv\u0103\u021B\u0103m\u00E2nt\u0022 are counted; clubs, sports clubs, inspectorates, teacher-training houses and resource centres are not.",
           "Units are mapped to their UAT through the SIRUTA code of their locality.",
           "A UAT with no unit in the register has the value 0."
+        ]
+      }
+    },
+    {
+      "id": "ro-protected-area-share",
+      "title": "Protected natural areas: share of area",
+      "description": "Share of every municipality\u0027s (UAT\u0027s), county\u0027s and the country\u0027s area inside protected natural areas, overall and for Natura 2000 sites. Computed by Locatrix by overlaying the Ministry of Environment\u0027s protected-area polygons on ANCPI\u0027s UAT polygons.",
+      "category": "environment",
+      "tags": [
+        "environment",
+        "protected areas",
+        "natura 2000",
+        "uat"
+      ],
+      "sourceIds": [
+        "mmap-protected-areas",
+        "ancpi-uat",
+        "ins-siruta"
+      ],
+      "countryCode": "RO",
+      "geoLevels": [
+        "lau",
+        "nuts3",
+        "country"
+      ],
+      "temporalResolution": "snapshot",
+      "updateFrequency": "When the ministry updates the protected-area layer",
+      "periods": [
+        "2025"
+      ],
+      "indicators": [
+        {
+          "id": "protected_area_share",
+          "name": "Area in protected natural areas",
+          "description": "Share of the area inside at least one protected natural area: Natura 2000 site, national designation (park, reserve, natural monument), Ramsar or UNESCO site.",
+          "unit": "% of area",
+          "aggregation": "none",
+          "decimals": 1,
+          "derivedLevels": [
+            "nuts3",
+            "country"
+          ],
+          "formula": "area inside at least one protected natural area \u00F7 total area \u00D7 100, from the polygons"
+        },
+        {
+          "id": "natura2000_share",
+          "name": "Area in Natura 2000 sites",
+          "description": "Share of the area inside at least one Natura 2000 site (habitats or birds directive).",
+          "unit": "% of area",
+          "aggregation": "none",
+          "decimals": 1,
+          "derivedLevels": [
+            "nuts3",
+            "country"
+          ],
+          "formula": "area inside at least one Natura 2000 site \u00F7 total area \u00D7 100, from the polygons"
+        }
+      ],
+      "entityCount": 3224,
+      "observationCount": 6448,
+      "status": "published",
+      "version": "20261202-25a31a2e",
+      "observationsPath": "datasets/ro-protected-area-share/observations.json",
+      "provenance": {
+        "sourceUrls": [
+          "https://data.gov.ro/dataset/15b60f2a-120b-4ebb-9db1-bd4be44538ce/resource/ae8e8f8a-ade9-4627-9779-c2611dbbee19/download/ariinaturaleprotejate.gpkg",
+          "https://services-eu1.arcgis.com/tt6hwS9xmcvnRjQC/arcgis/rest/services/AUAdministrativeUnitRomania/FeatureServer/1"
+        ],
+        "retrievedAt": "2026-12-02T14:20:28.688737+00:00",
+        "sourceUpdatedAt": "2025-02-06T07:22:24.216Z",
+        "geographyEdition": "SIRUTA 2026-S1",
+        "notes": [
+          "Protected areas as of 2025-02-06; the period 2025 is the year of that version.",
+          "Overlapping sites are merged before measuring, so every hectare is counted once.",
+          "Areas are measured on longitude/latitude polygons corrected for latitude (cos \u03C6); the error on a share is far below 0.1 percentage points.",
+          "County and national values divide the summed protected area by the summed UAT area (a ratio of sums).",
+          "Marine parts of sites are outside every UAT and are not counted."
         ]
       }
     },
@@ -647,6 +849,391 @@
           "Counties are published by name; matched to SIRUTA counties by normalized name, alias, or wildcard for damaged characters.",
           "The registered unemployment rate (ANOFM) differs from the ILO unemployment rate (Eurostat/INS labour force survey).",
           "90 source files in total; first 20 listed."
+        ]
+      }
+    }
+  ],
+  "overlays": [
+    {
+      "id": "air-quality-stations",
+      "title": "Air-quality monitoring stations",
+      "description": "Stations of the national air-quality monitoring network, the pollutants each one measures and its 2024 annual means of PM10, PM2.5 and NO2, from what ANPM reported to the European Environment Agency.",
+      "category": "environment",
+      "countryCode": "RO",
+      "geometry": "point",
+      "sourceIds": [
+        "anpm-air-quality",
+        "anpm-air-quality-measurements"
+      ],
+      "period": "2024",
+      "featureCount": 185,
+      "status": "partial",
+      "version": "20261202-79e9c7a8",
+      "path": "overlays/air-quality-stations/features.geojson",
+      "properties": [
+        {
+          "id": "stationType",
+          "name": "Station type",
+          "kind": "text"
+        },
+        {
+          "id": "area",
+          "name": "Area",
+          "kind": "text"
+        },
+        {
+          "id": "pollutants",
+          "name": "Measures",
+          "kind": "text"
+        },
+        {
+          "id": "pm10Mean",
+          "name": "PM10 annual mean",
+          "kind": "number",
+          "unit": "\u00B5g/m\u00B3",
+          "decimals": 1
+        },
+        {
+          "id": "pm10DaysAbove50",
+          "name": "PM10 days above 50 \u00B5g/m\u00B3",
+          "kind": "number",
+          "unit": "days",
+          "decimals": 0
+        },
+        {
+          "id": "pm10Capture",
+          "name": "PM10 data capture",
+          "kind": "number",
+          "unit": "%",
+          "decimals": 1
+        },
+        {
+          "id": "pm25Mean",
+          "name": "PM2.5 annual mean",
+          "kind": "number",
+          "unit": "\u00B5g/m\u00B3",
+          "decimals": 1
+        },
+        {
+          "id": "pm25Capture",
+          "name": "PM2.5 data capture",
+          "kind": "number",
+          "unit": "%",
+          "decimals": 1
+        },
+        {
+          "id": "no2Mean",
+          "name": "NO2 annual mean",
+          "kind": "number",
+          "unit": "\u00B5g/m\u00B3",
+          "decimals": 1
+        },
+        {
+          "id": "no2Capture",
+          "name": "NO2 data capture",
+          "kind": "number",
+          "unit": "%",
+          "decimals": 1
+        },
+        {
+          "id": "municipality",
+          "name": "Municipality",
+          "kind": "text"
+        },
+        {
+          "id": "euCode",
+          "name": "EU station code",
+          "kind": "text"
+        },
+        {
+          "id": "since",
+          "name": "Operating since",
+          "kind": "date"
+        },
+        {
+          "id": "altitude",
+          "name": "Altitude",
+          "kind": "number",
+          "unit": "m",
+          "decimals": 0
+        }
+      ],
+      "style": {
+        "colorBy": "stationType",
+        "categories": [
+          {
+            "value": "traffic",
+            "label": "Traffic"
+          },
+          {
+            "value": "industrial",
+            "label": "Industrial"
+          },
+          {
+            "value": "background",
+            "label": "Background"
+          },
+          {
+            "value": "mixed",
+            "label": "More than one type"
+          }
+        ],
+        "measures": [
+          "pm10Mean",
+          "pm25Mean",
+          "no2Mean",
+          "pm10DaysAbove50"
+        ]
+      },
+      "provenance": {
+        "sourceUrls": [
+          "https://data.gov.ro/dataset/d8236982-4f7b-434d-9a15-0df891ac338c/resource/285229bb-be60-4fba-b605-3f10f63eac39/download/dataflow-d-2024.xml",
+          "https://data.gov.ro/dataset/9ec3c750-393d-4d8b-8658-9d7b94b09a90/resource/65c54f24-0bf1-4a47-ae54-227b7d0463d2/download/dataflow-e1a-v4corr.xml"
+        ],
+        "retrievedAt": "2026-12-02T14:17:43.023195+00:00",
+        "sourceUpdatedAt": "2026-05-13T10:30:27.937285",
+        "geographyEdition": "SIRUTA 2026-S1",
+        "notes": [
+          "Station type follows the EU classification of the main emission source near the station (traffic, industrial, background); \u0022more than one type\u0022 means its sampling points are classified differently.",
+          "Pollutants are those with a sampling point still operating at the end of the report.",
+          "PM10, PM2.5 and NO2 values are computed by Locatrix from ANPM\u0027s validated 2024 measurements (EU dataflow E1a): the annual mean is the mean of the valid hourly values, or of the daily values for instruments that report daily.",
+          "An annual mean is shown only when at least 90 % of the year\u0027s hours (or days) have a valid value, the minimum set by the EU Air Quality Directive 2008/50/EC (Annex XI). The data does not mark calibration and maintenance gaps, which the Directive does not count, so they count as missing here; the data capture is shown either way.",
+          "PM10 days above 50 \u00B5g/m\u00B3 counts the days whose mean (from at least 18 valid hours, or one daily sample) is above 50 \u00B5g/m\u00B3, over the stations that meet the 90 % rule. The EU limit values are 50 \u00B5g/m\u00B3 on at most 35 days a year and 40 \u00B5g/m\u00B3 as the annual mean for PM10, 40 \u00B5g/m\u00B3 for NO2 and 25 \u00B5g/m\u00B3 for PM2.5 (annual means).",
+          "Where a station measures a pollutant with more than one instrument, the series with the highest data capture is shown. Ozone, SO2, CO, benzene and metals are measured but not summarised yet."
+        ]
+      }
+    },
+    {
+      "id": "earthquakes",
+      "title": "Earthquakes (magnitude 2.5 and above)",
+      "description": "Earthquakes of magnitude 2.5 and above in and around the country since 1973, from the U.S. Geological Survey\u0027s earthquake catalogue (ComCat).",
+      "category": "environment",
+      "countryCode": "RO",
+      "geometry": "point",
+      "sourceIds": [
+        "usgs-comcat"
+      ],
+      "period": "1973\u20132026",
+      "featureCount": 1046,
+      "status": "published",
+      "version": "20261202-2799e3b0",
+      "path": "overlays/earthquakes/features.geojson",
+      "properties": [
+        {
+          "id": "magnitude",
+          "name": "Magnitude",
+          "kind": "number",
+          "decimals": 1
+        },
+        {
+          "id": "magnitudeType",
+          "name": "Magnitude type",
+          "kind": "text"
+        },
+        {
+          "id": "time",
+          "name": "Time (UTC)",
+          "kind": "date"
+        },
+        {
+          "id": "depthKm",
+          "name": "Depth",
+          "kind": "number",
+          "unit": "km",
+          "decimals": 0
+        },
+        {
+          "id": "place",
+          "name": "Location (USGS)",
+          "kind": "text"
+        },
+        {
+          "id": "url",
+          "name": "USGS event page",
+          "kind": "url"
+        }
+      ],
+      "style": {
+        "sizeBy": "magnitude",
+        "sizeDomain": [
+          2.5,
+          8
+        ]
+      },
+      "provenance": {
+        "sourceUrls": [
+          "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson\u0026eventtype=earthquake\u0026starttime=1900-01-01\u0026orderby=time-asc\u0026minmagnitude=2.5\u0026minlatitude=43.6\u0026maxlatitude=48.3\u0026minlongitude=20.2\u0026maxlongitude=29.8"
+        ],
+        "retrievedAt": "2026-12-02T14:17:13.46369+00:00",
+        "sourceUpdatedAt": null,
+        "geographyEdition": "SIRUTA 2026-S1",
+        "notes": [
+          "Events inside the bounding box of the country\u0027s county boundaries, so some lie in neighbouring countries or the Black Sea.",
+          "The catalogue is not equally complete over time: before the 1970s only large events are listed, and small events are better recorded in recent decades.",
+          "Magnitudes are of different types (Mw, mb, ML\u2026), as reported by USGS.",
+          "Events whose preferred solution comes from other catalogues (for example ISC-GEM, licensed CC BY-SA 3.0) are not shown; see the build report."
+        ]
+      }
+    },
+    {
+      "id": "ro-protected-areas",
+      "title": "Protected natural areas",
+      "description": "Natura 2000 sites, national parks, natural parks, reserves and natural monuments, and Ramsar and UNESCO sites, as published by the Ministry of Environment. Sites of different designations overlap.",
+      "category": "environment",
+      "countryCode": "RO",
+      "geometry": "polygon",
+      "sourceIds": [
+        "mmap-protected-areas"
+      ],
+      "period": "as of 2025-02-06",
+      "featureCount": 1578,
+      "status": "published",
+      "version": "20261202-a0df8ded",
+      "path": "overlays/ro-protected-areas/features.geojson",
+      "properties": [
+        {
+          "id": "code",
+          "name": "Site code",
+          "kind": "text"
+        },
+        {
+          "id": "designation",
+          "name": "Designation",
+          "kind": "text"
+        },
+        {
+          "id": "group",
+          "name": "Group",
+          "kind": "text"
+        },
+        {
+          "id": "designatedOn",
+          "name": "Legal designation date",
+          "kind": "date"
+        }
+      ],
+      "style": {
+        "colorBy": "group",
+        "categories": [
+          {
+            "value": "natura2000-habitats",
+            "label": "Natura 2000: habitats (SCI/SAC)"
+          },
+          {
+            "value": "natura2000-birds",
+            "label": "Natura 2000: birds (SPA)"
+          },
+          {
+            "value": "national",
+            "label": "National designation (park, reserve, monument)"
+          },
+          {
+            "value": "international",
+            "label": "Ramsar or UNESCO site"
+          }
+        ]
+      },
+      "provenance": {
+        "sourceUrls": [
+          "https://data.gov.ro/dataset/15b60f2a-120b-4ebb-9db1-bd4be44538ce/resource/ae8e8f8a-ade9-4627-9779-c2611dbbee19/download/ariinaturaleprotejate.gpkg"
+        ],
+        "retrievedAt": "2026-12-02T14:20:28.688737+00:00",
+        "sourceUpdatedAt": "2025-02-06T07:22:24.216Z",
+        "geographyEdition": "SIRUTA 2026-S1",
+        "notes": [
+          "Polygons are simplified by Locatrix (about 50 m tolerance) for display; use the source for exact borders.",
+          "A place can be inside several sites at once (for example a national park that is also a Natura 2000 site)."
+        ]
+      }
+    },
+    {
+      "id": "weather-stations",
+      "title": "Weather stations (yearly climate)",
+      "description": "Weather stations of the National Meteorological Administration (ANM) with the mean, lowest and highest air temperature and the total precipitation of 2025, computed by Locatrix from ANM\u0027s quality-controlled daily data.",
+      "category": "environment",
+      "countryCode": "RO",
+      "geometry": "point",
+      "sourceIds": [
+        "anm-climate"
+      ],
+      "period": "2025",
+      "featureCount": 140,
+      "status": "partial",
+      "version": "20261202-8d81e810",
+      "path": "overlays/weather-stations/features.geojson",
+      "properties": [
+        {
+          "id": "meanTemp",
+          "name": "Mean air temperature",
+          "kind": "number",
+          "unit": "\u00B0C",
+          "decimals": 1
+        },
+        {
+          "id": "minTemp",
+          "name": "Lowest daily minimum",
+          "kind": "number",
+          "unit": "\u00B0C",
+          "decimals": 1
+        },
+        {
+          "id": "maxTemp",
+          "name": "Highest daily maximum",
+          "kind": "number",
+          "unit": "\u00B0C",
+          "decimals": 1
+        },
+        {
+          "id": "precipitation",
+          "name": "Total precipitation",
+          "kind": "number",
+          "unit": "mm",
+          "decimals": 0
+        },
+        {
+          "id": "daysMeasured",
+          "name": "Days with temperature data",
+          "kind": "number",
+          "decimals": 0
+        },
+        {
+          "id": "wsi",
+          "name": "WIGOS station id",
+          "kind": "text"
+        }
+      ],
+      "style": {},
+      "provenance": {
+        "sourceUrls": [
+          "https://odp.meteoromania.ro/edrapi/collections/observations/locations",
+          "https://odp.meteoromania.ro/station_data_series/climate/daily/0-20000-0-15010/0-20000-0-15010_2025.zip",
+          "https://odp.meteoromania.ro/station_data_series/climate/daily/0-20000-0-15014/0-20000-0-15014_2025.zip",
+          "https://odp.meteoromania.ro/station_data_series/climate/daily/0-20000-0-15015/0-20000-0-15015_2025.zip",
+          "https://odp.meteoromania.ro/station_data_series/climate/daily/0-20000-0-15020/0-20000-0-15020_2025.zip",
+          "https://odp.meteoromania.ro/station_data_series/climate/daily/0-20000-0-15023/0-20000-0-15023_2025.zip",
+          "https://odp.meteoromania.ro/station_data_series/climate/daily/0-20000-0-15033/0-20000-0-15033_2025.zip",
+          "https://odp.meteoromania.ro/station_data_series/climate/daily/0-20000-0-15042/0-20000-0-15042_2025.zip",
+          "https://odp.meteoromania.ro/station_data_series/climate/daily/0-20000-0-15044/0-20000-0-15044_2025.zip",
+          "https://odp.meteoromania.ro/station_data_series/climate/daily/0-20000-0-15047/0-20000-0-15047_2025.zip",
+          "https://odp.meteoromania.ro/station_data_series/climate/daily/0-20000-0-15056/0-20000-0-15056_2025.zip",
+          "https://odp.meteoromania.ro/station_data_series/climate/daily/0-20000-0-15063/0-20000-0-15063_2025.zip",
+          "https://odp.meteoromania.ro/station_data_series/climate/daily/0-20000-0-15069/0-20000-0-15069_2025.zip",
+          "https://odp.meteoromania.ro/station_data_series/climate/daily/0-20000-0-15073/0-20000-0-15073_2025.zip",
+          "https://odp.meteoromania.ro/station_data_series/climate/daily/0-20000-0-15080/0-20000-0-15080_2025.zip",
+          "https://odp.meteoromania.ro/station_data_series/climate/daily/0-20000-0-15083/0-20000-0-15083_2025.zip",
+          "https://odp.meteoromania.ro/station_data_series/climate/daily/0-20000-0-15085/0-20000-0-15085_2025.zip",
+          "https://odp.meteoromania.ro/station_data_series/climate/daily/0-20000-0-15088/0-20000-0-15088_2025.zip",
+          "https://odp.meteoromania.ro/station_data_series/climate/daily/0-20000-0-15090/0-20000-0-15090_2025.zip",
+          "https://odp.meteoromania.ro/station_data_series/climate/daily/0-20000-0-15094/0-20000-0-15094_2025.zip"
+        ],
+        "retrievedAt": "2026-12-02T14:18:25.673616+00:00",
+        "sourceUpdatedAt": null,
+        "geographyEdition": "SIRUTA 2026-S1",
+        "notes": [
+          "Mean temperature is the average of the daily means (measured at 2 m). It, and the lowest and highest values, are published only when at least 95% of the days of the year were measured.",
+          "Total precipitation is published only when every day of the year has a value. Days with a trace (under 0.05 mm, coded \u22121 by ANM) count as 0.",
+          "Computed by Locatrix from ANM daily values; ANM does not publish these yearly figures in this form.",
+          "141 source files in total; first 20 listed."
         ]
       }
     }

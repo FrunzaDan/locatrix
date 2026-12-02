@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { catchError, map, Observable, shareReplay, switchMap, throwError } from 'rxjs';
 import { APP_CONFIG } from '../core/config/app-config';
 import { BuildReport } from '../domain/models/build-report';
-import { Catalog } from '../domain/models/catalog';
+import { Catalog, OverlayCollection } from '../domain/models/catalog';
 import { BoundaryCollection, GeoLevel, GeographyArtifact } from '../domain/models/geography';
 import { ObservationsArtifact } from '../domain/models/observations';
 import { LocatrixDataSource } from './data-source';
@@ -52,6 +52,17 @@ export class StaticDataSource extends LocatrixDataSource {
         return dataset
           ? this.get<ObservationsArtifact>(dataset.observationsPath)
           : throwError(() => new Error(`Unknown dataset ${datasetId}`));
+      }),
+    );
+  }
+
+  overlay(overlayId: string): Observable<OverlayCollection> {
+    return this.catalog().pipe(
+      switchMap((catalog) => {
+        const overlay = catalog.overlays?.find((o) => o.id === overlayId);
+        return overlay
+          ? this.get<OverlayCollection>(overlay.path)
+          : throwError(() => new Error(`Unknown overlay ${overlayId}`));
       }),
     );
   }

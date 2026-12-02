@@ -15,8 +15,21 @@ Every number shown comes from a real, cited source. There are no mock analytics.
 | Population by domicile | INS TEMPO `POP107D` | Municipality (UAT), with derived county/country sums | 2015–2026 |
 | Geography: 42 counties, 3,181 UATs | INS SIRUTA via data.gov.ro | Reference | edition 2026-S1 |
 | Education units (all, with legal personality, private) | Ministry of Education school network via data.gov.ro | Municipality (UAT), with derived county/country sums | school year 2025–2026 |
+| Education units per 1,000 inhabitants (computed by Locatrix) | School network ÷ INS TEMPO population by domicile | Municipality (UAT), county, country | school year 2025–2026 |
+| Area in protected natural areas, in Natura 2000 sites (computed by Locatrix) | Ministry of Environment protected areas × ANCPI UAT polygons | Municipality (UAT), county, country | layer of 2025-02-06 |
 | County boundaries | ANCPI via OCHA HDX (CC BY-IGO) | County | current |
 | Municipality boundaries | ANCPI feature service (CC BY 4.0) | Municipality (UAT) | current |
+
+God's Eye map overlays ([ADR-0013](docs/architecture/adr/0013-map-overlays.md)):
+
+| Overlay | Source | Content |
+|---|---|---|
+| Protected natural areas | Ministry of Environment via data.gov.ro (CC BY 4.0) | 1,578 Natura 2000, national, Ramsar and UNESCO sites |
+| Weather stations (yearly climate) | ANM daily climate data (CC BY 4.0) | 140 stations; mean, lowest and highest temperature and total precipitation of the last full year, computed by Locatrix |
+| Air-quality monitoring stations | ANPM, EU dataflows D and E1a (CC BY 4.0) | 185 stations with their type, the pollutants they measure and 2024 annual means of PM10, PM2.5 and NO2 (computed by Locatrix; only where 90 % of the year was measured, as the EU Directive requires) |
+| Earthquakes (magnitude 2.5 and above) | USGS ComCat (U.S. public domain) | 1,046 USGS-authored events since 1973 |
+
+A second indicator can be mapped together with the first (bivariate 3 × 3 colours, God's Eye "Compare with").
 
 ## How it works
 
@@ -77,7 +90,9 @@ dotnet run --project platform/src/Locatrix.Cli -- build --only ro-registered-une
 ```
 
 Options: `--out <dir>` (default `apps/web/public/data`), `--raw <dir>` (default `data/raw`).
-A cold run downloads about 18 MB of raw data plus about 40 TEMPO queries (one per county). A cached run takes a few seconds.
+A cold run downloads about 18 MB of raw data, about 40 TEMPO queries (one per county), the 95 MB of UAT polygons,
+the 75 MB protected-area GeoPackage and 141 ANM files. A cached run takes about three minutes, most of it the
+protected-area share (a full-resolution polygon overlay).
 The command exits non-zero if a dataset fails or goes stale.
 
 The pipeline never drops problems silently. Unmatched names, invalid values, missing months and source defects
@@ -88,11 +103,13 @@ A dataset whose build fails keeps its previous published version, marked *stale*
 
 ```bash
 ./build.sh                # everything below, in order; fails on the first error
-./build.sh --skip-tests   # same, without the two test steps
+./build.sh --skip-tests   # same, without the three test steps
+./build.sh --skip-e2e     # same, without the browser tests
 ```
 
 `build.sh` restores, builds (warnings are errors), format-checks and tests the .NET solution, then runs
-`npm ci`, the Prettier check, lint, the production build and the tests for the web app.
+`npm ci`, the Prettier check, lint, the production build and the tests for the web app, and finally the
+end-to-end suite in a real browser (Playwright; it downloads Chromium once).
 It does not run the data pipeline. The individual commands:
 
 ```bash
@@ -107,6 +124,7 @@ npm run format:check           # `npm run format` fixes
 npm run lint
 npm test -- --watch=false      # Vitest via the Angular CLI
 npm run build                  # production build into apps/web/dist/locatrix-web (with size budgets)
+npm run e2e                    # browser tests against that build; E2E_NETWORK=1 also loads the basemap
 ```
 
 ## Configuration
@@ -131,22 +149,28 @@ Attribution is shown next to every map, chart and export, and listed on **Data o
 - ANOFM and SIRUTA via data.gov.ro: CC BY 4.0.
 - County boundaries (ANCPI via OCHA HDX): CC BY-IGO.
 - Municipality boundaries (ANCPI): CC BY 4.0. School network (Ministry of Education, data.gov.ro): CC BY 4.0.
+- Protected areas (Ministry of Environment), ANM climate data, ANPM air-quality stations and measurements: CC BY 4.0.
+- Earthquakes: USGS-authored data is in the U.S. public domain (credit: U.S. Geological Survey). Events whose
+  solution comes from the ISC-GEM catalogue (CC BY-SA 3.0) are left out and listed in the build report.
 - INS TEMPO: reuse with source attribution. **Commercial terms are not formally confirmed** (risk R-03 in the
   roadmap); it is marked "unconfirmed" in the app.
 - Basemap: © OpenStreetMap contributors, OpenMapTiles, OpenFreeMap. The OpenStreetMap Foundation's own tile
   server is not used: it has no SLA and may block apps without notice (see docs/research/05-gods-eye.md).
 
-Code dependencies are MIT, Apache-2.0 or BSD-3-Clause.
+Code dependencies are MIT, Apache-2.0 or BSD-3-Clause (SQLite itself, used to read the GeoPackage, is public domain).
 PrimeNG was evaluated and replaced because its Angular 22 releases need a commercial licence key
 ([ADR-0010](docs/architecture/adr/0010-angular-material-instead-of-primeng.md)).
 
 ## Known limitations (Milestone 1)
 
-- Municipalities are mapped on **God's Eye** only (from zoom 8). The Explore map still draws counties and shows
-  municipality data in its table.
+- Municipalities are mapped on **Explore** (County / Municipality switch) and on **God's Eye** (from zoom 8).
 - The municipality boundary file is 7.3 MB (1.9 MB gzipped), loaded on first use. 29 ANCPI polygons are
   repaired and 12 do not match their neighbours exactly; both are listed in the build report.
-- Education units are counts, not rates per 1,000 residents; derived ratios with both sources cited come later.
+- Per-inhabitant ratios use INS TEMPO population, so they carry TEMPO's unconfirmed commercial terms (R-03).
+  The reuse request to INS was sent on 2026-12-02 ([docs/research/06](docs/research/06-ins-reuse-request.md)).
+- Overlays are whole GeoJSON files; protected areas are 1.2 MB gzipped. Earthquakes before 1973 (ISC-GEM) are
+  not shown. Air quality: only 54 stations have a PM10 annual mean, 50 PM2.5 and 15 NO2, because the rest
+  measured less than 90 % of 2024; ozone, SO2, CO, benzene and metals are not summarised yet.
 - Registered unemployment is *partial*. Several months are missing at the source, and 2019-02 to 2019-11
   county rates are rejected because the source repeats the national rate on every county row.
 - TEMPO "population by domicile" differs from Eurostat resident population. This is a methodological

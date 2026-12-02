@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Restores, builds, format-checks and tests the .NET data pipeline (platform/), then
 # installs dependencies, checks formatting and linting, builds and tests the Angular app
-# (apps/web). It does not download data: ./run.sh --rebuild-data runs the pipeline.
-# Pass --skip-tests to skip both test steps for a faster sanity build.
+# (apps/web), and runs the end-to-end suite in a real browser against the production build.
+# It does not download data: ./run.sh --rebuild-data runs the pipeline.
+# Pass --skip-tests to skip all test steps, or --skip-e2e to skip only the browser tests.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -10,12 +11,14 @@ SLN="$ROOT_DIR/platform/Locatrix.slnx"
 UI_DIR="$ROOT_DIR/apps/web"
 
 SKIP_TESTS=0
+SKIP_E2E=0
 for arg in "$@"; do
   case "$arg" in
     --skip-tests) SKIP_TESTS=1 ;;
+    --skip-e2e) SKIP_E2E=1 ;;
     *)
       echo "Unknown option: $arg" >&2
-      echo "Usage: $0 [--skip-tests]" >&2
+      echo "Usage: $0 [--skip-tests] [--skip-e2e]" >&2
       exit 1
       ;;
   esac
@@ -35,7 +38,7 @@ remove_old_node_modules() {
   echo "    Warning: could not fully delete apps/web/$stale; delete it by hand." >&2
 }
 
-echo "==> [1/6] Checking prerequisites"
+echo "==> [1/7] Checking prerequisites"
 missing=()
 for cmd in dotnet node npm; do
   command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
@@ -47,15 +50,15 @@ if [[ ${#missing[@]} -gt 0 ]]; then
   exit 1
 fi
 
-echo "==> [2/6] Restoring .NET solution"
+echo "==> [2/7] Restoring .NET solution"
 dotnet restore "$SLN"
 
-echo "==> [3/6] Building and format-checking .NET solution"
+echo "==> [3/7] Building and format-checking .NET solution"
 # Warnings fail the build here too (TreatWarningsAsErrors in platform/Directory.Build.props).
 dotnet build "$SLN" --no-restore --configuration Debug -warnaserror
 dotnet format "$SLN" --verify-no-changes --no-restore
 
-echo "==> [4/6] Running .NET tests"
+echo "==> [4/7] Running .NET tests"
 if [[ "$SKIP_TESTS" -eq 1 ]]; then
   echo "    Skipped (--skip-tests)"
 else
@@ -64,7 +67,7 @@ else
   (cd "$ROOT_DIR" && dotnet test --solution "$SLN" --no-build --configuration Debug)
 fi
 
-echo "==> [5/6] Checking formatting, linting and building Angular app"
+echo "==> [5/7] Checking formatting, linting and building Angular app"
 (
   cd "$UI_DIR"
   remove_old_node_modules
@@ -74,13 +77,25 @@ echo "==> [5/6] Checking formatting, linting and building Angular app"
   npm run build
 )
 
-echo "==> [6/6] Running Angular tests"
+echo "==> [6/7] Running Angular tests"
 if [[ "$SKIP_TESTS" -eq 1 ]]; then
   echo "    Skipped (--skip-tests)"
 else
   (
     cd "$UI_DIR"
     npm test -- --watch=false
+  )
+fi
+
+echo "==> [7/7] Running end-to-end tests (Playwright, production build)"
+if [[ "$SKIP_TESTS" -eq 1 || "$SKIP_E2E" -eq 1 ]]; then
+  echo "    Skipped"
+else
+  (
+    cd "$UI_DIR"
+    # Downloads Playwright's Chromium once (into the user's cache); later runs find it and do nothing.
+    npx playwright install chromium
+    npm run e2e
   )
 fi
 

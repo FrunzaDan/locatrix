@@ -6,6 +6,7 @@ using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
 using Locatrix.Domain.Observations;
 using Locatrix.Ingestion.Geography;
+using Locatrix.Ingestion.Overlays;
 using Locatrix.Ingestion.Pipeline;
 using Locatrix.Ingestion.Sources;
 
@@ -38,6 +39,26 @@ public sealed class ArtifactPublisher(string outputDirectory)
     {
         var path = Path.Combine(OutputDirectory, "build-report.json");
         return File.Exists(path) ? JsonSerializer.Deserialize<BuildReport>(File.ReadAllText(path), Indented) : null;
+    }
+
+    /// <summary>Reads the observations a catalog entry points to (rows of [indicator, geo, period, value]).</summary>
+    public IReadOnlyList<Observation> ReadObservations(DatasetInfo dataset)
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(OutputDirectory, dataset.ObservationsPath)));
+        return ParseObservations(doc.RootElement);
+    }
+
+    public static List<Observation> ParseObservations(JsonElement artifact)
+    {
+        var columns = artifact.GetProperty("columns").EnumerateArray().Select(c => c.GetString()).ToList();
+        if (!columns.SequenceEqual(["indicator", "geo", "period", "value"]))
+        {
+            throw new InvalidDataException($"Unexpected observation columns: {string.Join(", ", columns)}");
+        }
+
+        return artifact.GetProperty("rows").EnumerateArray()
+            .Select(r => new Observation(r[0].GetString()!, r[1].GetString()!, r[2].GetString()!, r[3].GetDouble()))
+            .ToList();
     }
 
     public void PublishGeography(GeographyReference geography)
@@ -94,6 +115,68 @@ public sealed class ArtifactPublisher(string outputDirectory)
             new Provenance(draft.SourceUrls.Distinct().Take(20).ToList(), draft.RetrievedAt, draft.SourceUpdatedAt,
                 geography.Edition,
                 draft.SourceUrls.Count > 20 ? [.. draft.Notes, $"{draft.SourceUrls.Count} source files in total; first 20 listed."] : draft.Notes));
+    }
+
+    /// <returns>The catalog entry, or null when the overlay failed and nothing was published before.</returns>
+    public OverlayInfo? PublishOverlay(
+        string overlayId, OverlayBuildOutput? output, IssueLog issues, GeographyReference geography, PublishedCatalog? previous, DateTimeOffset buildTime)
+    {
+        var previousEntry = previous?.Overlays?.FirstOrDefault(o => o.Id == overlayId);
+        if (output is null || output.Features.Count == 0 || issues.HasErrors)
+        {
+            return previousEntry is null ? null : previousEntry with { Status = DatasetStatus.Stale };
+        }
+
+        var duplicates = output.Features.GroupBy(f => f.Id, StringComparer.Ordinal).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+        if (duplicates.Count > 0)
+        {
+            throw new InvalidDataException($"Overlay {overlayId} has duplicate feature ids: {string.Join(", ", duplicates.Take(10))}");
+        }
+
+        var draft = output.Overlay;
+        ValidateStyle(draft);
+        var bytes = OverlayGeoJson.Write(output);
+        var hash = Convert.ToHexStringLower(SHA256.HashData(bytes))[..8];
+        var version = previousEntry?.Version.EndsWith(hash, StringComparison.Ordinal) == true
+            ? previousEntry.Version
+            : $"{buildTime.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}-{hash}";
+
+        var relative = $"overlays/{draft.Id}/features.geojson";
+        Write(relative, bytes);
+        issues.Info("overlay.size", $"{output.Features.Count} features, {bytes.Length / 1024} KB.");
+
+        return new OverlayInfo(
+            draft.Id, draft.Title, draft.Description, draft.Category, geography.CountryCode, draft.Geometry, draft.SourceIds, draft.Period,
+            output.Features.Count, issues.HasWarnings ? DatasetStatus.Partial : DatasetStatus.Published, version, relative,
+            draft.Properties, draft.Style,
+            new Provenance(draft.SourceUrls.Distinct().Take(20).ToList(), draft.RetrievedAt, draft.SourceUpdatedAt, geography.Edition,
+                draft.SourceUrls.Count > 20 ? [.. draft.Notes, $"{draft.SourceUrls.Count} source files in total; first 20 listed."] : draft.Notes));
+    }
+
+    /// <summary>Style hints must name declared properties: numbers for size and measures (the web app relies on it).</summary>
+    public static void ValidateStyle(OverlayDraft draft)
+    {
+        var kinds = draft.Properties.ToDictionary(p => p.Id, p => p.Kind, StringComparer.Ordinal);
+        void Require(string? id, string role, string? kind)
+        {
+            if (id is null)
+            {
+                return;
+            }
+
+            if (!kinds.TryGetValue(id, out var actual) || (kind is not null && actual != kind))
+            {
+                throw new InvalidDataException(
+                    $"Overlay {draft.Id}: style {role} '{id}' is not a declared {kind ?? "property"}.");
+            }
+        }
+
+        Require(draft.Style.ColorBy, "colorBy", null);
+        Require(draft.Style.SizeBy, "sizeBy", OverlayPropertyKind.Number);
+        foreach (var measure in draft.Style.Measures ?? [])
+        {
+            Require(measure, "measure", OverlayPropertyKind.Number);
+        }
     }
 
     public void PublishCatalog(PublishedCatalog catalog) =>

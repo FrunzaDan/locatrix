@@ -89,5 +89,5 @@ export function formatRank(rank: number | null | undefined, of: number): string 
   }
   const tens = rank % 100;
   const suffix = tens >= 11 && tens <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][rank % 10] ?? 'th');
-  return `${rank}${suffix} of ${of}`;
+  return `${rank.toLocaleString(LOCALE)}${suffix} of ${of.toLocaleString(LOCALE)}`;
 }

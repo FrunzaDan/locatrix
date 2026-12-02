@@ -5,6 +5,7 @@ import {
   DatasetInfo,
   IndicatorDefinition,
   IndicatorRef,
+  OverlayInfo,
   SourceInfo,
 } from '../domain/models/catalog';
 import { GeoLevel } from '../domain/models/geography';
@@ -40,6 +41,13 @@ export class CatalogStore {
   readonly datasets = computed<readonly DatasetInfo[]>(() =>
     (this.catalog()?.datasets ?? []).filter(
       (d) => d.countryCode === this.config.defaultCountry && d.status !== 'failed',
+    ),
+  );
+
+  /** Map overlays of the active country that have a published file (stale = previous version still served). */
+  readonly overlays = computed<readonly OverlayInfo[]>(() =>
+    (this.catalog()?.overlays ?? []).filter(
+      (o) => o.countryCode === this.config.defaultCountry && o.status !== 'failed',
     ),
   );
 

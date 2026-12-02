@@ -1,8 +1,9 @@
-import { MapView } from '../../shared/ui/choropleth-map';
+import { MapFeatureRef, MapView } from '../../shared/ui/choropleth-map';
 
 /**
  * God's Eye keeps its state in the URL so any view can be shared:
- * `?layer=<dataset>/<indicator>|none&period=…&place=<geo id>&basemap=…&borders=0&opacity=0.6&view=lng,lat,zoom,pitch,bearing`.
+ * `?layer=<dataset>/<indicator>|none&period=…&place=<geo id>&basemap=…&borders=0&opacity=0.6&view=lng,lat,zoom,pitch,bearing`
+ * `&overlays=<overlay id>,…&feature=<overlay id>/<feature id>`.
  */
 export const NO_LAYER = 'none';
 export const DEFAULT_OPACITY = 0.85;
@@ -40,4 +41,34 @@ export function formatView(view: MapView): string {
 export function parseOpacity(text: string | null | undefined): number {
   const value = Number(text);
   return text && Number.isFinite(value) ? Math.min(Math.max(value, 0.2), 1) : DEFAULT_OPACITY;
+}
+
+/** "earthquakes/us7000tyw8" → { layerId, featureId }; anything else → null. */
+export function parseFeatureRef(text: string | null | undefined): MapFeatureRef | null {
+  const slash = text?.indexOf('/') ?? -1;
+  if (!text || slash <= 0 || slash === text.length - 1) {
+    return null;
+  }
+  return { layerId: text.slice(0, slash), featureId: text.slice(slash + 1) };
+}
+
+export function formatFeatureRef(ref: MapFeatureRef | null): string | null {
+  return ref ? `${ref.layerId}/${ref.featureId}` : null;
+}
+
+/** "air-quality-stations:pm10Mean,other:value" → overlay id → property id (later entries win). */
+export function parseMeasureRefs(text: string | null | undefined): ReadonlyMap<string, string> {
+  const refs = new Map<string, string>();
+  for (const part of (text ?? '').split(',')) {
+    const colon = part.indexOf(':');
+    if (colon > 0 && colon < part.length - 1) {
+      refs.set(part.slice(0, colon), part.slice(colon + 1));
+    }
+  }
+  return refs;
+}
+
+export function formatMeasureRefs(refs: ReadonlyMap<string, string>): string | null {
+  const parts = [...refs].map(([overlay, property]) => `${overlay}:${property}`);
+  return parts.length > 0 ? parts.join(',') : null;
 }

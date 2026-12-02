@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   input,
@@ -10,7 +11,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButton, MatIconButton } from '@angular/material/button';
@@ -23,23 +24,59 @@ import { MatSliderModule } from '@angular/material/slider';
 import { catchError, forkJoin, map, of } from 'rxjs';
 import { APP_CONFIG } from '../../core/config/app-config';
 import { CatalogStore, IndicatorOption } from '../../data-access/catalog-store';
+import { LocatrixDataSource } from '../../data-access/data-source';
 import { GeographyStore } from '../../data-access/geography-store';
 import { ObservationStore } from '../../data-access/observation-store';
 import { valueOf } from '../../data-access/resource-value';
 import { ObservationIndex } from '../../domain/analytics/observation-index';
+import { bivariateClasses } from '../../domain/analytics/bivariate';
 import { placeProfile } from '../../domain/analytics/place-profile';
-import { DatasetInfo, parseIndicatorKey } from '../../domain/models/catalog';
+import {
+  DatasetInfo,
+  OverlayCollection,
+  OverlayInfo,
+  OverlayProperty,
+  parseIndicatorKey,
+} from '../../domain/models/catalog';
 import { BoundaryCollection, GeoEntity, GeoLevel } from '../../domain/models/geography';
-import { ChoroplethMap, FitPadding, MapOverlay, MapView } from '../../shared/ui/choropleth-map';
+import {
+  ChoroplethMap,
+  FitPadding,
+  MapFeatureLayer,
+  MapFeatureRef,
+  MapOverlay,
+  MapView,
+} from '../../shared/ui/choropleth-map';
+import { BivariateLegend } from '../../shared/ui/bivariate-legend';
 import { MapLegend } from '../../shared/ui/map-legend';
 import { Icon } from '../../shared/ui/icon';
 import { SourceAttribution } from '../../shared/ui/source-attribution';
+import { StatusTag } from '../../shared/ui/status-tag';
 import { ViewState } from '../../shared/ui/view-state';
-import { quantileScale } from '../../shared/util/color-scale';
-import { formatPeriod, formatValue } from '../../shared/util/format';
+import { ColorScale, quantileScale } from '../../shared/util/color-scale';
+import { BIVARIATE, CHART_INK, SEQUENTIAL_ORANGE } from '../../shared/util/palette';
+import { formatNumber, formatPeriod, formatValue, unitLabel } from '../../shared/util/format';
+import {
+  OTHER_COLOR,
+  OverlayLegendEntry,
+  overlayColors,
+  overlayValueText,
+  pointRadius,
+} from '../../shared/util/overlay-format';
 import { featureBounds } from '../../shared/util/geometry';
 import { fold, lowerFirst } from '../../shared/util/text';
-import { DEFAULT_OPACITY, formatView, NO_LAYER, parseOpacity, parseView } from './map-url-state';
+import {
+  DEFAULT_OPACITY,
+  formatFeatureRef,
+  formatMeasureRefs,
+  formatView,
+  NO_LAYER,
+  parseFeatureRef,
+  parseMeasureRefs,
+  parseOpacity,
+  parseView,
+} from './map-url-state';
+import { OverlayFeatureCard } from './overlay-feature-card';
 import { DossierGroup, DossierPlace, PlaceDossier } from './place-dossier';
 
 const NARROW_QUERY = '(max-width: 960px)';
@@ -47,6 +84,28 @@ const NARROW_QUERY = '(max-width: 960px)';
 export const DETAIL_ZOOM = 8;
 const MAX_SUGGESTIONS = 30;
 const DARK_LINE = '#3c4043';
+/** Properties shown in a feature's hover tooltip (the card shows all of them). */
+const TOOLTIP_PROPERTIES = 3;
+
+type OverlayState = OverlayCollection | 'loading' | 'failed';
+
+/** One overlay as the layer panel shows it. */
+interface OverlayEntry {
+  readonly info: OverlayInfo;
+  readonly active: boolean;
+  readonly state: OverlayState | undefined;
+  readonly color: string | null;
+  readonly categories: readonly OverlayLegendEntry[];
+  /** Sample sizes for overlays sized by a value. */
+  readonly sizes: readonly { readonly label: string; readonly diameter: number }[];
+  /** Numeric properties the overlay can be coloured by, and the one chosen (null: its categories). */
+  readonly measures: readonly OverlayProperty[];
+  readonly measure: OverlayProperty | null;
+  /** Classes of the chosen measure over the loaded features, and how many features have no value. */
+  readonly measureScale: ColorScale | null;
+  readonly measureMissing: number;
+  readonly measureCount: number;
+}
 
 interface LayerGroup {
   readonly label: string;
@@ -66,6 +125,7 @@ interface LayerGroup {
   selector: 'lx-gods-eye-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BivariateLegend,
     MatAutocompleteModule,
     MatButton,
     MatIconButton,
@@ -78,8 +138,10 @@ interface LayerGroup {
     ChoroplethMap,
     Icon,
     MapLegend,
+    OverlayFeatureCard,
     PlaceDossier,
     SourceAttribution,
+    StatusTag,
     ViewState,
   ],
   templateUrl: './gods-eye-page.html',
@@ -91,6 +153,8 @@ export class GodsEyePage {
   private readonly observations = inject(ObservationStore);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly dataSource = inject(LocatrixDataSource);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly basemaps = inject(APP_CONFIG).basemaps;
 
   /** Query params (router input binding), see map-url-state.ts. */
@@ -101,6 +165,14 @@ export class GodsEyePage {
   readonly borders = input<string>();
   readonly opacity = input<string>();
   readonly view = input<string>();
+  /** Comma-separated overlay ids. */
+  readonly overlays = input<string>();
+  /** Second indicator of a bivariate map ("<dataset>/<indicator>"). */
+  readonly compare = input<string>();
+  /** "<overlay id>/<feature id>" of the selected point. */
+  readonly feature = input<string>();
+  /** Overlays coloured by a value instead of their categories: "<overlay id>:<property id>", comma-separated. */
+  readonly measures = input<string>();
 
   private readonly map = viewChild(ChoroplethMap);
   private readonly narrow =
@@ -302,6 +374,136 @@ export class GodsEyePage {
       : '';
   });
 
+  // ── Bivariate mode: a second indicator, both in thirds, on a 3 × 3 colour grid ──
+  /** Indicators that can be compared with the layer (any other mapped indicator). */
+  protected readonly compareGroups = computed<LayerGroup[]>(() => {
+    const current = this.layerKey();
+    const groups = new Map<string, { label: string; items: { label: string; value: string }[] }>();
+    for (const o of this.layerOptions()) {
+      if (o.key === current) {
+        continue;
+      }
+      const group = groups.get(o.dataset.id) ?? { label: o.dataset.title, items: [] };
+      group.items.push({ label: o.indicator.name, value: o.key });
+      groups.set(o.dataset.id, group);
+    }
+    return [...groups.values()];
+  });
+
+  protected readonly compareKey = linkedSignal<string | null>(() => {
+    const requested = this.compare();
+    const keys = this.compareGroups().flatMap((g) => g.items.map((i) => i.value));
+    return requested && keys.includes(requested) ? requested : null;
+  });
+  protected readonly compareOption = computed(() =>
+    this.layerKey()
+      ? this.catalog.indicatorOption(parseIndicatorKey(this.compareKey() ?? ''))
+      : undefined,
+  );
+  protected readonly compareIndex = rxResource({
+    params: () => this.compareOption()?.dataset.id,
+    stream: ({ params }) => this.observations.index(params),
+  });
+
+  /** The layer's period when the second indicator has it, else its latest period at this level. */
+  protected readonly comparePeriod = computed<string | undefined>(() => {
+    const index = valueOf(this.compareIndex);
+    const option = this.compareOption();
+    if (!index || !option || index.datasetId !== option.dataset.id) {
+      return undefined;
+    }
+    const periods = index.periods(option.indicator.id, this.fillPlaceIds());
+    const wanted = this.selectedPeriod();
+    return wanted && periods.includes(wanted) ? wanted : periods.at(-1);
+  });
+  private readonly compareValues = computed<ReadonlyMap<string, number>>(() => {
+    const index = valueOf(this.compareIndex);
+    const option = this.compareOption();
+    const period = this.comparePeriod();
+    return index && option && period && index.datasetId === option.dataset.id
+      ? index.valuesAt(option.indicator.id, period, this.fillPlaceIds())
+      : new Map();
+  });
+  protected readonly compareFormat = computed(() => {
+    const option = this.compareOption();
+    return (v: number) =>
+      formatValue(v, option?.indicator.unit ?? '', option?.indicator.decimals ?? 0);
+  });
+
+  protected readonly bivariate = computed(() => {
+    if (!this.compareOption() || this.compareValues().size === 0 || this.values().size === 0) {
+      return null;
+    }
+    return bivariateClasses(this.values(), this.compareValues());
+  });
+  /** Set when the second indicator has nothing to show at the level being filled. */
+  protected readonly compareHint = computed<string | null>(() => {
+    const option = this.compareOption();
+    const level = this.fillLevel();
+    if (!option || !level || this.compareIndex.isLoading()) {
+      return null;
+    }
+    if (this.compareIndex.error()) {
+      return `${option.indicator.name} could not be loaded.`;
+    }
+    return this.compareValues().size === 0
+      ? `${option.indicator.name} has no values by ${this.levelNoun(level)}; the map shows the first indicator only.`
+      : null;
+  });
+
+  protected readonly bivariateLabels = computed(() => {
+    const x = this.option();
+    const y = this.compareOption();
+    return {
+      x: x ? `${x.indicator.name} (${formatPeriod(this.selectedPeriod())})` : '',
+      y: y ? `${y.indicator.name} (${formatPeriod(this.comparePeriod())})` : '',
+    };
+  });
+  /** Legend headings carry the unit once; the class bounds are plain numbers. */
+  protected readonly bivariateLegend = computed(() => {
+    const x = this.option()?.indicator;
+    const y = this.compareOption()?.indicator;
+    const labels = this.bivariateLabels();
+    const withUnit = (label: string, unit: string | undefined) =>
+      unit ? `${label}, ${unitLabel(unit)}` : label;
+    return {
+      x: withUnit(labels.x, x?.unit),
+      y: withUnit(labels.y, y?.unit),
+      formatX: (v: number) => formatNumber(v, x?.decimals ?? 0),
+      formatY: (v: number) => formatNumber(v, y?.decimals ?? 0),
+    };
+  });
+
+  /** What the map colours: the layer's values, or bivariate cells (0–8) with a scale that maps them to colours. */
+  protected readonly mapValues = computed<ReadonlyMap<string, number>>(
+    () => this.bivariate()?.cells ?? this.values(),
+  );
+  protected readonly mapScale = computed<ColorScale>(() =>
+    this.bivariate()
+      ? {
+          classes: [],
+          noDataColor: CHART_INK.noData,
+          colorFor: (cell) => (cell === undefined ? CHART_INK.noData : BIVARIATE[cell]),
+        }
+      : this.scale(),
+  );
+  protected readonly describePlace = computed<((id: string) => string[]) | null>(() => {
+    if (!this.bivariate()) {
+      return null;
+    }
+    const x = this.values();
+    const y = this.compareValues();
+    const labels = this.bivariateLabels();
+    const fx = this.formatFn();
+    const fy = this.compareFormat();
+    const text = (v: number | undefined, f: (n: number) => string) =>
+      v === undefined ? 'No data' : f(v);
+    return (id: string) => [
+      `${labels.x}: ${text(x.get(id), fx)}`,
+      `${labels.y}: ${text(y.get(id), fy)}`,
+    ];
+  });
+
   /** Explains why the map shows the level it shows. */
   protected readonly levelHint = computed<string | null>(() => {
     const fine = this.fineLevel();
@@ -344,13 +546,121 @@ export class GodsEyePage {
 
   protected readonly bbox = computed(() => this.catalog.country()?.bbox ?? null);
 
+  // ── Map overlays (stations, events, areas; ADR-0013) ─────────────────────
+  protected readonly activeOverlayIds = linkedSignal<readonly string[]>(() => {
+    const known = new Set(this.catalog.overlays().map((o) => o.id));
+    const requested = (this.overlays() ?? '').split(',').filter((id) => known.has(id));
+    return [...new Set(requested)];
+  });
+  /** Overlay files by id, fetched the first time an overlay is switched on. */
+  private readonly overlayFiles = signal<ReadonlyMap<string, OverlayState>>(new Map());
+  /** Overlay id → numeric property it is coloured by (only declared measures). */
+  protected readonly overlayMeasures = linkedSignal<ReadonlyMap<string, string>>(() => {
+    const declared = new Map(this.catalog.overlays().map((o) => [o.id, o.style.measures ?? []]));
+    return new Map(
+      [...parseMeasureRefs(this.measures())].filter(([overlay, property]) =>
+        declared.get(overlay)?.includes(property),
+      ),
+    );
+  });
+
+  protected readonly overlayEntries = computed<OverlayEntry[]>(() => {
+    const all = this.catalog.overlays();
+    const active = this.activeOverlayIds();
+    const files = this.overlayFiles();
+    const chosen = this.overlayMeasures();
+    return all.map((info) => {
+      const state = files.get(info.id);
+      const measures = (info.style.measures ?? [])
+        .map((id) => info.properties.find((p) => p.id === id))
+        .filter((p): p is OverlayProperty => p?.kind === 'number');
+      const measure = measures.find((p) => p.id === chosen.get(info.id)) ?? null;
+      const values =
+        measure && typeof state === 'object'
+          ? state.features.map((f) => f.properties[measure.id])
+          : [];
+      const numbers = values.filter((v): v is number => typeof v === 'number');
+      const colors = overlayColors(info, all);
+      const domain = info.style.sizeDomain;
+      const sizes =
+        info.style.sizeBy && domain
+          ? sampleValues(domain).map((v) => ({
+              label: overlayValueText(
+                info,
+                info.properties.find((p) => p.id === info.style.sizeBy) ?? {
+                  id: '',
+                  name: '',
+                  kind: 'number',
+                },
+                v,
+              ),
+              diameter: 2 * pointRadius(v, domain),
+            }))
+          : [];
+      return {
+        info,
+        active: active.includes(info.id),
+        state,
+        color: colors.single,
+        categories: colors.categories,
+        sizes,
+        measures,
+        measure,
+        measureScale:
+          measure && typeof state === 'object'
+            ? quantileScale(numbers, SEQUENTIAL_ORANGE.length, SEQUENTIAL_ORANGE)
+            : null,
+        measureMissing: values.length - numbers.length,
+        measureCount: numbers.length,
+      };
+    });
+  });
+
+  /** Active overlays drawn on the map: areas first, then points, each group in catalog order. */
+  protected readonly featureLayers = computed<MapFeatureLayer[]>(() =>
+    this.overlayEntries()
+      .filter((e) => e.active && typeof e.state === 'object')
+      .sort((a, b) => Number(a.info.geometry === 'point') - Number(b.info.geometry === 'point'))
+      .map((e) => this.featureLayer(e, e.state as OverlayCollection)),
+  );
+
+  protected readonly selectedFeature = linkedSignal<MapFeatureRef | null>(() => {
+    const ref = parseFeatureRef(this.feature());
+    return ref && this.activeOverlayIds().includes(ref.layerId) ? ref : null;
+  });
+  protected readonly selectedFeatureCard = computed(() => {
+    const ref = this.selectedFeature();
+    const entry = this.overlayEntries().find((e) => e.info.id === ref?.layerId);
+    const file = entry?.state;
+    const feature =
+      typeof file === 'object' ? file.features.find((f) => f.id === ref?.featureId) : undefined;
+    return entry && feature
+      ? { overlay: entry.info, feature, sources: this.catalog.sources(entry.info.sourceIds) }
+      : null;
+  });
+
   protected readonly sources = computed(() => {
-    const sources = this.catalog.sources(this.option()?.dataset.sourceIds ?? []);
+    const sources = this.catalog.sources([
+      ...new Set([
+        ...(this.option()?.dataset.sourceIds ?? []),
+        ...(this.compareOption()?.dataset.sourceIds ?? []),
+      ]),
+    ]);
     const levels = [this.fillLevel(), this.overlay() ? this.otherLevel(this.fillLevel()) : null];
     for (const level of levels) {
       const boundary = level ? this.catalog.boundarySource(level) : undefined;
       if (boundary && !sources.some((s) => s.id === boundary.id)) {
         sources.push(boundary);
+      }
+    }
+    const overlaySources = this.catalog.sources(
+      this.overlayEntries()
+        .filter((e) => e.active)
+        .flatMap((e) => e.info.sourceIds),
+    );
+    for (const source of overlaySources) {
+      if (!sources.some((s) => s.id === source.id)) {
+        sources.push(source);
       }
     }
     return sources;
@@ -482,10 +792,34 @@ export class GodsEyePage {
       return false;
     }
     const option = this.option();
-    return !option || valueOf(this.index)?.datasetId === option.dataset.id || !!this.index.error();
+    const compare = this.compareOption();
+    const compareReady =
+      !compare ||
+      valueOf(this.compareIndex)?.datasetId === compare.dataset.id ||
+      !!this.compareIndex.error();
+    return (
+      compareReady &&
+      (!option || valueOf(this.index)?.datasetId === option.dataset.id || !!this.index.error())
+    );
   });
 
   constructor() {
+    // Fetch each overlay file the first time it is switched on; a failure is shown in the panel.
+    effect(() => {
+      const ids = this.activeOverlayIds();
+      const files = untracked(this.overlayFiles);
+      for (const id of ids.filter((i) => !files.has(i))) {
+        this.setOverlayFile(id, 'loading');
+        this.dataSource
+          .overlay(id)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe({
+            next: (data) => this.setOverlayFile(id, data),
+            error: () => this.setOverlayFile(id, 'failed'),
+          });
+      }
+    });
+
     // Fetch the fine boundaries once they are drawn or a place at that level is selected (latched).
     effect(() => {
       const fine = this.fineLevel();
@@ -528,6 +862,14 @@ export class GodsEyePage {
         borders: this.showBorders() ? null : '0',
         opacity: this.fillOpacity() === DEFAULT_OPACITY ? null : String(this.fillOpacity()),
         view: view ? formatView(view) : (this.view() ?? null),
+        compare: this.compareOption() ? this.compareKey() : null,
+        overlays: this.activeOverlayIds().length > 0 ? this.activeOverlayIds().join(',') : null,
+        measures: formatMeasureRefs(
+          new Map(
+            [...this.overlayMeasures()].filter(([id]) => this.activeOverlayIds().includes(id)),
+          ),
+        ),
+        feature: formatFeatureRef(this.selectedFeature()),
       };
       untracked(() => this.writeUrl(params));
     });
@@ -537,12 +879,70 @@ export class GodsEyePage {
     this.layerKey.set(key === NO_LAYER ? null : key);
   }
 
+  protected setCompare(key: string): void {
+    this.compareKey.set(key === NO_LAYER ? null : key);
+  }
+
   protected selectPlace(id: string): void {
+    this.selectedFeature.set(null);
     this.selectedId.update((current) => (current === id ? null : id));
+  }
+
+  protected selectFeature(ref: MapFeatureRef): void {
+    this.selectedId.set(null);
+    this.selectedFeature.set(ref);
+  }
+
+  protected toggleOverlay(id: string, on: boolean): void {
+    const order = this.catalog.overlays().map((o) => o.id);
+    this.activeOverlayIds.update((ids) => order.filter((o) => (o === id ? on : ids.includes(o))));
+    if (!on && this.selectedFeature()?.layerId === id) {
+      this.selectedFeature.set(null);
+    }
+  }
+
+  /** Colours an overlay by one of its measures, or by its categories when `propertyId` is empty. */
+  protected setOverlayMeasure(overlayId: string, propertyId: string): void {
+    this.overlayMeasures.update((current) => {
+      const next = new Map(current);
+      if (propertyId) {
+        next.set(overlayId, propertyId);
+      } else {
+        next.delete(overlayId);
+      }
+      return next;
+    });
+  }
+
+  protected readonly otherColor = OTHER_COLOR;
+
+  /** The "colour by" choice that shows the overlay's own colours. */
+  protected categoryName(entry: OverlayEntry): string {
+    const colorBy = entry.info.style.colorBy;
+    return entry.categories.length > 0
+      ? (entry.info.properties.find((p) => p.id === colorBy)?.name ?? 'Category')
+      : 'One colour';
+  }
+
+  /** Legend text of one class of a measure: "11.8 – 18.2 µg/m³". */
+  protected measureClassLabel(entry: OverlayEntry, from: number, to: number): string {
+    const p = entry.measure;
+    if (!p) {
+      return '';
+    }
+    const decimals = p.decimals ?? 0;
+    return from === to
+      ? formatValue(from, p.unit ?? '', decimals)
+      : `${formatNumber(from, decimals)} – ${formatValue(to, p.unit ?? '', decimals)}`;
+  }
+
+  protected formatCount(n: number): string {
+    return formatNumber(n);
   }
 
   /** Selects a place (from the search or the dossier) and moves the camera to it. */
   protected goToPlace(id: string): void {
+    this.selectedFeature.set(null);
     this.selectedId.set(id);
     this.pendingFit.set(id);
   }
@@ -573,6 +973,56 @@ export class GodsEyePage {
 
   protected levelName(level: GeoLevel | null | undefined): string {
     return this.catalog.country()?.levels.find((l) => l.id === level)?.name ?? 'Area';
+  }
+
+  private setOverlayFile(id: string, state: OverlayState): void {
+    this.overlayFiles.update((files) => new Map(files).set(id, state));
+  }
+
+  private featureLayer(entry: OverlayEntry, data: OverlayCollection): MapFeatureLayer {
+    const info = entry.info;
+    const colorBy = info.style.colorBy;
+    const measure = entry.measure;
+    const scale = entry.measureScale;
+    // The chosen measure leads the tooltip, then the first other properties.
+    const shown = [
+      ...(measure ? [measure] : []),
+      ...info.properties
+        .filter((p) => p.kind !== 'url' && p.id !== measure?.id)
+        .slice(0, TOOLTIP_PROPERTIES),
+    ];
+    return {
+      id: info.id,
+      kind: info.geometry,
+      data,
+      color:
+        measure && scale
+          ? {
+              property: measure.id,
+              breaks: scale.classes.slice(1).map((c) => c.from),
+              colors: scale.classes.map((c) => c.color),
+              fallback: OTHER_COLOR,
+            }
+          : colorBy && entry.categories.length > 0
+            ? {
+                property: colorBy,
+                colors: Object.fromEntries(
+                  (info.style.categories ?? []).map((c, i) => [c.value, entry.categories[i].color]),
+                ),
+                fallback: OTHER_COLOR,
+              }
+            : (entry.color ?? OTHER_COLOR),
+      sizeBy:
+        info.style.sizeBy && info.style.sizeDomain
+          ? { property: info.style.sizeBy, domain: info.style.sizeDomain }
+          : undefined,
+      attribution: this.catalog
+        .sources(info.sourceIds)
+        .map((s) => s.attribution)
+        .join(' · '),
+      describe: (properties) =>
+        shown.map((p) => `${p.name}: ${overlayValueText(info, p, properties[p.id])}`),
+    };
   }
 
   private otherLevel(level: GeoLevel | null): GeoLevel | null {
@@ -629,4 +1079,13 @@ export class GodsEyePage {
       });
     }
   }
+}
+
+/** Three round values across a size domain for the size legend (e.g. 2.5–8 → 3, 5, 7). */
+function sampleValues(domain: readonly [number, number]): number[] {
+  const [min, max] = domain;
+  const values = [min + (max - min) * 0.1, (min + max) / 2, max - (max - min) * 0.1].map((v) =>
+    Math.round(v),
+  );
+  return [...new Set(values)];
 }

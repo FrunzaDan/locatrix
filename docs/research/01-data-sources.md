@@ -17,6 +17,11 @@ marked *Assumption* or *Unverified* were not confirmed and must be checked befor
 | **HDX COD-AB Romania** (ANCPI boundaries) | CKAN API / file download | GeoJSON, SHP, GDB | OCHA p-codes + names | n/a (build time) | CC BY-IGO (commercial use allowed) | Low | **Yes** (county boundaries) |
 | **ANCPI** UAT boundaries (ArcGIS FeatureServer `AUAdministrativeUnitRomania`, linked from data.gov.ro) | REST query, paged | GeoJSON (`outSR=4326`) | SIRUTA (`nationalCode`, verified) | Yes (`*`) | CC BY 4.0 (verified) | Medium (slow full-resolution download, some invalid polygons) | **Yes** (UAT boundaries, ADR-0011) |
 | **School network** (Ministry of Education, via data.gov.ro) | Yearly CKAN package `retea-scolara-<year>` | XLSX | SIRUTA of each unit's locality | Yes | CC BY 4.0 | Low | **Yes** (education units per UAT) |
+| **Protected natural areas** (Ministry of Environment, via data.gov.ro `arii-naturale-protejate-romania`) | CKAN package, one GeoPackage | GPKG (SQLite), 75.5 MB, EPSG:4258 | Polygons, site codes | n/a (build time) | CC BY 4.0 (verified) | Medium (SQLite reader, overlaps) | **Yes** (overlay + % of UAT, ADR-0013) |
+| **ANM climate data** (data.gov.ro `climatologie-statii`, odp.meteoromania.ro) | Bulk zips per station-year; EDR API for station locations | CSV (daily), GeoJSON | WIGOS station id, coordinates | n/a (build time) | CC BY 4.0 (verified) | Medium (141 files a year) | **Yes** (weather station overlay) |
+| **ANPM air quality, dataflow D** (data.gov.ro `calitate-aer-metode-de-evaluare`) | Yearly XML resource | AQD/INSPIRE GML, 14 MB | Station coordinates (EPSG:4326, lat-lon) | n/a | CC BY 4.0 (verified) | Medium (GML; contains personal contact data, not read) | **Yes** (station overlay) |
+| **ANPM air quality, dataflow E1a** (data.gov.ro `calitate-aer-date-de-evaluare-primare-validate-si-date-de-evaluare-primare-actualizate`) | Yearly XML resource (2021–2024) | AQD O&M GML, 117–358 MB (2024: 152 MB, 453 series) | Sampling point ids, joined to stations through dataflow D | n/a (build time) | CC BY 4.0 (verified) | Medium (streamed; validity flags) | **Yes** (PM10/PM2.5/NO2 annual means on the station overlay) |
+| **USGS ComCat** (FDSN event service) | REST query | GeoJSON | Coordinates | Yes (`*`) | U.S. public domain for USGS-authored data (verified); events from other catalogues (ISC-GEM: CC BY-SA 3.0) excluded | Low | **Yes** (earthquake overlay) |
 | **Eurostat GISCO** NUTS/LAU boundaries | File distribution API | GeoJSON, TopoJSON, SHP, GPKG, Parquet, PBF | NUTS ids, LAU ids | Yes | **Non-commercial only** (EuroGeographics) | Low | Dev/reference only |
 | **geoBoundaries** ROU | REST | GeoJSON | Names only | Yes | CC BY 4.0 (ADM1/ADM2) | Medium (no codes) | No |
 | **Copernicus Land (CLMS)** | Portal / download | Raster & vector | Coordinates | n/a | Free incl. commercial, attribution | High | No (later) |
@@ -68,7 +73,7 @@ marked *Assumption* or *Unverified* were not confirmed and must be checked befor
   `datestat@insse.ro` under Law 109/2007. Printed publications carry "reproduction forbidden without
   consent" notices. *Assumption*: aggregated TEMPO figures may be reused with precise attribution; INS
   datasets republished on data.gov.ro carry CC BY 4.0. **Action: obtain written confirmation from INS
-  before commercial launch** (risk R-03).
+  before commercial launch** (risk R-03). Request sent 2026-12-02, awaiting reply: [06-ins-reuse-request.md](06-ins-reuse-request.md).
 - Risk: undocumented API may change without notice → connector must validate response shape and fail loudly.
 
 ## 3. data.gov.ro (national open data portal)

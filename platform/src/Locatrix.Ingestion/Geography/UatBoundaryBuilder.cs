@@ -37,24 +37,7 @@ public sealed class UatBoundaryBuilder(RawStore raw)
 
     public async Task<BoundaryArtifact> BuildAsync(GeographyReference geography, IssueLog issues, CancellationToken ct)
     {
-        var countFile = await raw.GetAsync(RawSource, $"{ServiceUrl}/query?where=1%3D1&returnCountOnly=true&f=json", ct);
-        var total = ParseCount(countFile.ReadAllBytes());
-
-        var features = new List<(string Code, Geometry Geometry)>(total);
-        for (var offset = 0; offset < total; offset += PageSize)
-        {
-            var url = string.Create(CultureInfo.InvariantCulture,
-                $"{ServiceUrl}/query?where=1%3D1&outFields=nationalCode&outSR=4326&f=geojson&geometryPrecision=6&orderByFields=OBJECTID&resultOffset={offset}&resultRecordCount={PageSize}");
-            var page = await raw.GetAsync(RawSource, url, ct);
-            features.AddRange(ParsePage(page.ReadAllBytes()));
-        }
-
-        if (features.Count != total)
-        {
-            issues.Error(IssueCodes.SourceSchemaChanged, $"The service reports {total} features but {features.Count} were returned.", ServiceUrl);
-        }
-
-        var merged = MatchAndMerge(RepairInvalid(features, issues), geography, issues);
+        var merged = await LoadAsync(geography, issues, ct);
         var entities = merged.Keys.OrderBy(id => id, StringComparer.Ordinal).Select(id => geography.Matcher.ById(id)!).ToList();
         var geometries = entities.Select(e => merged[e.Id]).ToArray();
 
@@ -80,6 +63,31 @@ public sealed class UatBoundaryBuilder(RawStore raw)
         return new BoundaryArtifact(GeoLevels.Lau, bytes,
             [Round(envelope.MinX), Round(envelope.MinY), Round(envelope.MaxX), Round(envelope.MaxY)],
             entities.Count, ServiceUrl, SourceRegistry.AncpiUat.Id);
+    }
+
+    /// <summary>
+    /// The full-resolution UAT polygons by UAT id (repaired and merged; from the raw cache after the first download).
+    /// </summary>
+    public async Task<Dictionary<string, Geometry>> LoadAsync(GeographyReference geography, IssueLog issues, CancellationToken ct)
+    {
+        var countFile = await raw.GetAsync(RawSource, $"{ServiceUrl}/query?where=1%3D1&returnCountOnly=true&f=json", ct);
+        var total = ParseCount(countFile.ReadAllBytes());
+
+        var features = new List<(string Code, Geometry Geometry)>(total);
+        for (var offset = 0; offset < total; offset += PageSize)
+        {
+            var url = string.Create(CultureInfo.InvariantCulture,
+                $"{ServiceUrl}/query?where=1%3D1&outFields=nationalCode&outSR=4326&f=geojson&geometryPrecision=6&orderByFields=OBJECTID&resultOffset={offset}&resultRecordCount={PageSize}");
+            var page = await raw.GetAsync(RawSource, url, ct);
+            features.AddRange(ParsePage(page.ReadAllBytes()));
+        }
+
+        if (features.Count != total)
+        {
+            issues.Error(IssueCodes.SourceSchemaChanged, $"The service reports {total} features but {features.Count} were returned.", ServiceUrl);
+        }
+
+        return MatchAndMerge(RepairInvalid(features, issues), geography, issues);
     }
 
     /// <summary>

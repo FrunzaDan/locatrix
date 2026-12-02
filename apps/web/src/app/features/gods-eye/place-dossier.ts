@@ -96,7 +96,9 @@ export interface DossierGroup extends ProfileGroup {
                 } @else {
                   No published value for this place
                 }
-                @if (r.indicator.derivedLevels.includes(place().level)) {
+                @if (r.indicator.formula) {
+                  <span class="derived">· computed by Locatrix: {{ r.indicator.formula }}</span>
+                } @else if (r.indicator.derivedLevels.includes(place().level)) {
                   <span class="derived">· computed by Locatrix as a sum of smaller areas</span>
                 }
               </div>

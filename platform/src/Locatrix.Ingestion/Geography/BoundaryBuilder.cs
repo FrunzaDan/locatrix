@@ -107,7 +107,7 @@ public sealed class BoundaryBuilder(RawStore raw)
                 w.WriteString("id", entity.Id);
                 w.WriteString("name", entity.Name);
                 w.WriteEndObject();
-                WriteGeometry(w, geometry, decimals);
+                GeoJsonGeometry.Write(w, geometry, decimals);
                 w.WriteEndObject();
             }
 
@@ -116,64 +116,6 @@ public sealed class BoundaryBuilder(RawStore raw)
         }
 
         return buffer.ToArray();
-    }
-
-    private static void WriteGeometry(Utf8JsonWriter w, Geometry geometry, int decimals)
-    {
-        w.WriteStartObject("geometry");
-        switch (geometry)
-        {
-            case Polygon polygon:
-                w.WriteString("type", "Polygon");
-                w.WritePropertyName("coordinates");
-                WritePolygon(w, polygon, decimals);
-                break;
-            case MultiPolygon multi:
-                w.WriteString("type", "MultiPolygon");
-                w.WritePropertyName("coordinates");
-                w.WriteStartArray();
-                foreach (var p in multi.Geometries.Cast<Polygon>())
-                {
-                    WritePolygon(w, p, decimals);
-                }
-
-                w.WriteEndArray();
-                break;
-            default:
-                throw new InvalidDataException($"Unsupported boundary geometry type {geometry.GeometryType}.");
-        }
-
-        w.WriteEndObject();
-    }
-
-    private static void WritePolygon(Utf8JsonWriter w, Polygon polygon, int decimals)
-    {
-        // RFC 7946: exterior rings counter-clockwise, holes clockwise.
-        var normalized = (Polygon)polygon.Copy();
-        var shell = normalized.Shell.IsCCW ? normalized.Shell : (LinearRing)normalized.Shell.Reverse();
-        w.WriteStartArray();
-        WriteRing(w, shell, decimals);
-        foreach (var hole in normalized.Holes)
-        {
-            WriteRing(w, hole.IsCCW ? (LinearRing)hole.Reverse() : hole, decimals);
-        }
-
-        w.WriteEndArray();
-    }
-
-    private static void WriteRing(Utf8JsonWriter w, LinearRing ring, int decimals)
-    {
-        w.WriteStartArray();
-        foreach (var c in ring.Coordinates)
-        {
-            w.WriteStartArray();
-            var format = "0." + new string('#', decimals);
-            w.WriteRawValue(Math.Round(c.X, decimals, MidpointRounding.AwayFromZero).ToString(format, CultureInfo.InvariantCulture));
-            w.WriteRawValue(Math.Round(c.Y, decimals, MidpointRounding.AwayFromZero).ToString(format, CultureInfo.InvariantCulture));
-            w.WriteEndArray();
-        }
-
-        w.WriteEndArray();
     }
 
     private static double Round(double v) => Math.Round(v, 5, MidpointRounding.AwayFromZero);

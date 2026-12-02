@@ -15,6 +15,8 @@
   from the `@material-symbols/svg-400` package (outlined, viewBox `0 -960 960 960`).
 - Map (`lx-choropleth-map`, MapLibre 6): the worker is served from `vendor/maplibre/` (asset in angular.json,
   `setWorkerUrl`). Recolouring uses feature-state. Without WebGL2 a notice is shown.
+- Levels come from the catalog (`levels[].hasBoundaries`): coarse = counties, fine = UATs. Never hard-code
+  `'nuts3'`/`'lau'` in features. Explore has a level switch (`?level=`); God's Eye switches on zoom.
 - God's Eye (`features/gods-eye`): reuses `lx-choropleth-map` with `initialView`, `basemapStyleUrl` (switching
   reloads the style; `style.load` re-adds the data layers), `rotatable`, `showLegend`, `viewChanged`, `overlay`
   (outline-only second level) and `fitBox()`. Boundary levels come from the catalog (`hasBoundaries`): the
@@ -23,6 +25,11 @@
   All state is in query params (`map-url-state.ts`); the URL is rewritten only once data has loaded, so a deep
   link is not cut short. The dossier uses the pure `placeProfile()` (domain/analytics). Basemaps come from
   `APP_CONFIG.basemaps`; the boundary attribution comes from `catalog.country.boundarySources`, never a literal.
+- Overlays: `catalog.overlays` → toggles in God's Eye (`?overlays=a,b`, files fetched on first use), drawn
+  through `featureLayers` of the map (points clickable → `?feature=<overlay>/<id>` card; polygons hover-only).
+  Colours/sizes via `shared/util/overlay-format.ts`. Bivariate: `?compare=` + `domain/analytics/bivariate.ts`.
+  "Colour by" a declared measure (`style.measures`, `?measures=<overlay>:<prop>`): quantile classes on
+  `SEQUENTIAL_ORANGE` (stays apart from the blue fill); points without a value shrink to 3 px.
 - Charts: ngx-echarts with a tree-shaken setup in `shared/ui/charts/echarts-setup.ts` (register new chart
   types or features there). ECharts 6 uses `outerBoundsMode`, not `containLabel`.
 - Colour (dataviz method): categorical slots in fixed order, never cycled (comparisons are capped at 6). The

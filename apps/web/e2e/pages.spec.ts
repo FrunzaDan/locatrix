@@ -1,0 +1,97 @@
+import { expect, formatted, mapReady, published, test } from './fixtures';
+
+// Every page renders from the published data and its main interaction works. Values are read from the data.
+
+test('dashboard shows data freshness and KPIs', async ({ page }) => {
+  await page.goto('/dashboard');
+  await expect(page.getByText('Data freshness')).toBeVisible();
+  await expect(page.locator('lx-kpi-card').nth(2)).toBeVisible();
+});
+
+test('explore maps an indicator and opens a county with its trend', async ({ page }) => {
+  await page.goto('/explore?dataset=ro-registered-unemployment&indicator=unemployment_rate');
+  await mapReady(page);
+  await page.getByLabel('Filter counties by name').fill('vaslui');
+  await page.getByRole('cell', { name: 'Vaslui' }).click();
+  await expect(page.locator('lx-entity-panel').getByText('Vaslui')).toBeVisible();
+  await expect(page.locator('lx-entity-panel lx-line-chart canvas')).toBeVisible();
+});
+
+test('datasets can be searched and every published dataset is listed', async ({ page }) => {
+  const listed = published.catalog().datasets.filter((d) => d.status !== 'failed');
+  await page.goto('/datasets');
+  await expect(page.locator('.card')).toHaveCount(listed.length);
+  await page.getByLabel('Search datasets, indicators, tags').fill('unemployment');
+  await expect(page.locator('.card')).toHaveCount(
+    listed.filter((d) => /unemployment/i.test(d.title + d.indicators.map((i) => i.name).join(' ')))
+      .length,
+  );
+});
+
+test('a derived dataset shows its formula, inputs and every source', async ({ page }) => {
+  const dataset = published.dataset('ro-education-per-capita');
+  await page.goto(`/datasets/${dataset.id}`);
+  await expect(page.getByRole('heading', { name: dataset.title })).toBeVisible();
+  await expect(
+    page.getByText(`Computed by Locatrix: ${dataset.indicators[0].formula}`),
+  ).toBeVisible();
+  for (const source of ['School network', 'SIRUTA register', 'INS TEMPO-Online']) {
+    await expect(page.getByRole('link', { name: new RegExp(source) })).toBeVisible();
+  }
+  await expect(page.getByText(/Computed by Locatrix from: ro-school-network/)).toBeVisible();
+});
+
+test('analytics compares places and computes a correlation', async ({ page }) => {
+  await page.goto('/analytics');
+  await expect(page.locator('lx-compare-panel lx-line-chart canvas')).toBeVisible();
+  const input = page.getByPlaceholder('Type to add a place…');
+  await input.fill('timis');
+  await page.getByRole('option', { name: 'Timiș' }).first().click();
+  await page.getByRole('tab', { name: /Correlation/ }).click();
+  await expect(page.getByText('Pearson r')).toBeVisible();
+  await expect(page.locator('lx-scatter-chart canvas')).toBeVisible();
+});
+
+test('data operations lists sources, licences and build issues', async ({ page }) => {
+  await page.goto('/admin');
+  await expect(page.getByText('Sources and licences')).toBeVisible();
+  await expect(page.getByText('ro-education-per-capita').first()).toBeVisible();
+});
+
+test('the national education ratio matches the published value', async ({ page }) => {
+  const value = published.value(
+    'ro-education-per-capita',
+    'education_units_per_1000',
+    'RO',
+    '2025-2026',
+  );
+  await page.goto('/explore?dataset=ro-education-per-capita&indicator=education_units_per_1000');
+  await expect(page.locator('.national .value')).toContainText(formatted(value, 2));
+  await expect(page.getByText(/Computed by Locatrix: education units/)).toBeVisible();
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('the navigation opens from the menu button', async ({ page }) => {
+    await page.goto('/dashboard');
+    await page.getByRole('button', { name: 'Toggle navigation' }).click();
+    await expect(page.getByRole('link', { name: "God's Eye" })).toBeVisible();
+  });
+});
+
+test('the map falls back to boundaries only when the basemap cannot be reached', async ({
+  page,
+}) => {
+  test.skip(process.env['E2E_NETWORK'] === '1', 'the basemap is reachable in this run');
+  await page.goto('/explore?dataset=ro-population-nuts3&indicator=population');
+  await mapReady(page);
+  const box = (await page.locator('canvas.maplibregl-canvas').boundingBox())!;
+  // Counties are still drawn and interactive without the basemap.
+  await expect
+    .poll(async () => {
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      return page.locator('.lx-map-popup').count();
+    })
+    .toBeGreaterThan(0);
+});

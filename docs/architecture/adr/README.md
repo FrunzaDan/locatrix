@@ -13,5 +13,7 @@
 | [0009](0009-published-artifact-contract.md) | Versioned published artifact contract | Accepted |
 | [0010](0010-angular-material-instead-of-primeng.md) | Angular Material + CDK instead of PrimeNG (licensing) | Accepted |
 | [0011](0011-uat-boundaries-from-ancpi-feature-service.md) | Municipality (UAT) boundaries from the ANCPI feature service, simplified as a coverage | Accepted |
+| [0012](0012-derived-datasets.md) | Derived datasets (ratios) computed from published datasets | Accepted |
+| [0013](0013-map-overlays.md) | Map overlays (stations, events, areas) as a second artifact type | Accepted |
 
 Template: Context → Options → Decision → Consequences.

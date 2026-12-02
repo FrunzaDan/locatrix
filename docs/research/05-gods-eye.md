@@ -50,12 +50,12 @@ need a point-in-polygon step in the pipeline to find the UAT.
 | Hospital accreditation 2025 | ANMCS, `acreditarea-unitatilor-sanitare-2025` | County (name) | CSV/XLSX/JSON, about 800 rows | CC BY 4.0 | County count; points via OSM match | **Verified**: name, county, accreditation category only. CSV text encoding is broken → use XLSX/JSON |
 | Hospital beds | INSP, `unitati-cu-paturi` | *to confirm* | CSV/XLSX | CC BY 4.0 | Beds per 1,000 residents | Listed in 01; columns not inspected |
 | Contracted health providers (pharmacies, clinics, home care…) | CNAS, `lista-furnizori` | *to confirm* (address text expected) | XLS, as of 31.03.2024 | CC BY 4.0 | Count per UAT | Columns not inspected; 2024 data |
-| Protected natural areas | Ministry of Environment, `arii-naturale-protejate-romania` | Polygons | GPKG, 75.5 MB | CC BY 4.0 | Hatched overlay; "% of UAT protected" | Layers inside the GPKG not inspected |
+| Protected natural areas | Ministry of Environment, `arii-naturale-protejate-romania` | Polygons | GPKG, 75.5 MB | CC BY 4.0 | Area overlay; "% of UAT protected" | **Built** (phase C), see §4.2 |
 | Natural risk zones (RORISK, INSPIRE NZ) | IGSU, `zone-de-risc-natural` | Polygons | FileGDB zip, 966 MB | CC BY 4.0 | Overlay; "population in risk zones" | Updated 2026-11-27. Content not inspected. Needs a FileGDB reader (§6) |
 | Daily gridded weather 1961– | ANM, `date-meteorologice-zilnice-gridate` (opendata.meteoromania.ro) | Grid | NetCDF per year and variable | CC BY 4.0 | Climate raster; averages per UAT | Needs a NetCDF reader (§6) |
-| Weather station climatology | ANM, `climatologie-statii` | Station points | CSV/JSON | CC BY 4.0 | Station points | Not inspected |
-| Air quality | ANPM, `calitate-aer-*` (INSPIRE e-reporting) | Station points | XML | CC BY 4.0 | Station points with latest values | Not inspected |
-| Earthquakes | USGS FDSN event API | Coordinates | GeoJSON, CORS `*` | US public domain (*to confirm*) | Points sized by magnitude | **Verified** API: 12 events M ≥ 3 in the Romania box since 2025-01-01. INFP's national catalogue is more complete (*to confirm*) |
+| Weather station climatology | ANM, `climatologie-statii` (odp.meteoromania.ro) | Station points (WIGOS id) | Daily CSV in zips per station-year; EDR API for locations | CC BY 4.0 | Station points | **Built** (phase C), see §4.2 |
+| Air quality | ANPM, `calitate-aer-metode-de-evaluare` (dataflow D) and `calitate-aer-date-de-evaluare-primare-validate-…` (dataflow E1a), AQD GML | Station points | XML, 14 MB (D) and 117–358 MB (E1a) per year | CC BY 4.0 | Station points; PM10/PM2.5/NO2 annual means | **Built**: stations and 2024 annual means (§4.2) |
+| Earthquakes | USGS FDSN event API | Coordinates | GeoJSON, CORS `*` | US public domain for USGS-authored data (**verified**) | Points sized by magnitude | **Built**, see §4.2. INFP's national catalogue is more complete (*terms to confirm*) |
 | OSM POIs (shops, pharmacies, transport, amenities) | Geofabrik Romania extract | Coordinates | PBF, 334.6 MB, daily | ODbL (share-alike) | Points; density per UAT | **Verified** size/date. Keep as a separate ODbL artifact (§6) |
 | Overture Places | Overture Maps Foundation | Coordinates | GeoParquet | CDLA-Permissive-2.0 | Points (alternative to OSM POIs) | No share-alike (docs). Overture Buildings are ODbL |
 | Census grid 2021, 1 km | Eurostat GISCO (`pub/population-grid/2021`) | Grid cells | Zip, 186 MB (EU) | *to confirm*: page says CC BY 4.0 but lists national exceptions | Population grid | File verified, licence not |
@@ -82,6 +82,35 @@ ONRC companies per UAT (aggregates only, GDPR), CORINE land cover per UAT.
   `CoverageSimplifier` until repaired with `GeometryFixer`. After repair, 12 polygons still do not match their
   neighbours exactly (reported as a warning). Output at 0.001° and 4 decimals: 3,181 UATs, 7.3 MB raw,
   1.9 MB gzip, loaded only from zoom 8 or when a UAT is selected.
+
+### 4.2 Phase C sources (verified 2026-12-02, built)
+- **Protected areas**: one GeoPackage table `pssites` (INSPIRE Protected sites), 1,578 sites, EPSG:4258,
+  last change 2025-02-06. Schemes: Natura 2000 (213 SCI, 222 SAC, 171 SPA), IUCN national designations (946),
+  Ramsar (20), UNESCO (6). Sites overlap. Overlay simplified at 0.0005° → 4.9 MB raw, 1.2 MB gzip.
+  Share of area per UAT computed at full resolution (overlaps merged): country 23.6 % in any site,
+  **22.8 % in Natura 2000** (in line with the commonly cited ~23 % terrestrial coverage), Tulcea 74 %.
+- **ANM weather**: 140 stations with a location (EDR API `…/edrapi/collections/observations/locations`); the
+  bulk folder has 160, the other 20 are reported. Daily columns `wsi,an,luna,zi,ff,p,r,ta,tn,tx`, rain −1 =
+  trace. For 2025: 119 stations complete; temperature needs ≥ 95 % of days (1 station short), precipitation
+  every day (15 short). Satu Mare checked by hand: 11.7 °C, −11.1, 38.2, 461.1 mm.
+- **ANPM air quality**: 204 stations in the 2024 report; 19 closed (end date) left out; 185 shown, typed by
+  their sampling points (78 background, 48 traffic, 41 industrial, 11 mixed, 7 without a current sampling
+  point). Coordinates EPSG:4326, latitude first. Pollutant codes → EEA notations (checked against the EEA
+  download service). The file also names contact persons: never read or published.
+- **ANPM measurements (E1a 2024)**: 453 series (one per sampling point and pollutant), hourly or daily values
+  with a validity flag; all 453 sampling points are in dataflow D. Validity codes (EEA vocabulary
+  `aq/observationvalidity`, archived copy): 1 valid, 2/3 valid below the detection limit, −1 not valid or
+  missing, −99 calibration/maintenance; the 2024 file uses only 1 and −1. Rules from Directive 2008/50/EC
+  Annex XI A (legislation.gov.uk copy of the EU text): annual mean needs 90 % of the hourly (or daily) values,
+  a daily mean 18 hours. Only 119 of 192 PM10/PM2.5/NO2 series reach 90 % (gaps are not split into
+  maintenance and other losses), so 54 stations have a PM10 mean, 50 PM2.5, 15 NO2; data capture is shown
+  for every series. Highest PM10 mean 36.3 µg/m³ (B-16, 70 days above 50); values checked against an
+  independent script. Stations with two instruments for a pollutant show the one with the best capture.
+- **USGS**: "USGS-authored or produced data and information are considered to be in the U.S. Public Domain"
+  (usgs.gov copyrights-and-credits); credit "U.S. Geological Survey". 1,067 events M ≥ 2.5 since 1900 in the
+  bounding box; **21 have an ISC-GEM origin** (ISC-GEM catalogue: CC BY-SA 3.0, verified on isc.ac.uk), e.g.
+  the 1940 M7.7 Vrancea earthquake. They are not published (share-alike) and are listed in the build report.
+  The 1,046 published events start in 1973.
 
 ## 5. How to combine as much as possible on one map
 
@@ -120,15 +149,15 @@ ONRC companies per UAT (aggregates only, GDPR), CORINE land cover per UAT.
 | Phase | What | New data | Effort |
 |---|---|---|---|
 | **A** ✅ | God's Eye tab: OSM basemap (Light / Detailed with 3D buildings), county fill for every current indicator, layer panel, dossier, URL state | none | Small |
-| **B** ✅ | UAT fill from ANCPI (zoom switch county → UAT), Bucharest merge, search by county or UAT, UAT dossier; education units per UAT. *Per 1,000 residents is not built yet*: it needs derived indicators with both sources cited (§5.4) | ANCPI, school network | Medium |
-| **C** | Overlays: protected areas, earthquakes, air-quality and weather stations; bivariate mode | 4 sources | Medium |
+| **B** ✅ | UAT fill from ANCPI (zoom switch county → UAT), Bucharest merge, search by county or UAT, UAT dossier; education units per UAT. per 1,000 inhabitants as a derived dataset (ADR-0012) | ANCPI, school network | Medium |
+| **C** ✅ | Overlays (ADR-0013): protected areas, earthquakes, air-quality and weather stations; % of UAT in protected areas; bivariate mode (`?compare=`) | 4 sources | Medium |
 | **D** | Street level: POIs (OSM or Overture), population grid, risk zones; PMTiles; self-hosted basemap | 3–4 sources, ADRs | Large |
 
 ## 8. To confirm before building
-- USGS public-domain terms; INFP catalogue access and terms.
+- INFP catalogue access and terms (it would add the historical events left out above).
 - GISCO 2021 grid and GHSL licence text.
 - CNAS provider file and INSP beds file: columns, geography.
-- GPKG layers of protected areas; content of the risk-zone FileGDB.
+- Content of the risk-zone FileGDB.
 - PMTiles tooling; GDAL bindings licence.
 - Self-hosted basemap extract size and hosting.
 
@@ -138,6 +167,10 @@ ONRC companies per UAT (aggregates only, GDPR), CORINE land cover per UAT.
 - https://operations.osmfoundation.org/policies/tiles/ (verified) · https://openfreemap.org/tos/
 - https://build-metadata.protomaps.dev/builds.json (verified)
 - https://download.geofabrik.de/europe/romania.html (verified size and date)
+- https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits (read 2026-12-02)
+- https://www.isc.ac.uk/iscgem/download.php (ISC-GEM licence, read 2026-12-02)
+- https://data.gov.ro/dataset/arii-naturale-protejate-romania · …/climatologie-statii · …/calitate-aer-metode-de-evaluare
+- https://eeadmz1-downloads-api-appservice.azurewebsites.net/Pollutant (EEA pollutant notations)
 - https://earthquake.usgs.gov/fdsnws/event/1/ (verified count query)
 - https://docs.overturemaps.org/guides/places · https://docs.overturemaps.org/guides/buildings
 - https://cloudless.eox.at/license-non-commercial · https://eox.at/2023/10/sentinel-2-cloudless-2022/

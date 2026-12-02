@@ -1,0 +1,164 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test as base, type Page } from '@playwright/test';
+
+/** The data shipped with the production build: expected values come from here, never from literals. */
+const DATA_DIR = join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data');
+
+interface Entity {
+  id: string;
+  name: string;
+  level: string;
+  parentId?: string;
+}
+
+interface DatasetEntry {
+  id: string;
+  title: string;
+  status: string;
+  geoLevels: string[];
+  observationsPath: string;
+  indicators: { id: string; name: string; unit: string; decimals: number; formula?: string }[];
+}
+
+export interface OverlayEntry {
+  id: string;
+  title: string;
+  period: string;
+  featureCount: number;
+  status: string;
+  path: string;
+  sourceIds: string[];
+  properties: { id: string; name: string; kind: string; unit?: string; decimals?: number }[];
+}
+
+export interface OverlayFeature {
+  id: string;
+  properties: Record<string, string | number | null>;
+  geometry: { type: string; coordinates: unknown };
+}
+
+function readJson<T>(relativePath: string): T {
+  return JSON.parse(readFileSync(join(DATA_DIR, relativePath), 'utf8')) as T;
+}
+
+export const published = {
+  catalog: () =>
+    readJson<{
+      countries: { code: string; levels: { id: string; name: string; hasBoundaries: boolean }[] }[];
+      datasets: DatasetEntry[];
+      overlays?: OverlayEntry[];
+      sources: { id: string; attribution: string }[];
+    }>('catalog.json'),
+  entities: () => readJson<{ entities: Entity[] }>('geo/RO/entities.json').entities,
+  entity(level: string, name: string): Entity {
+    const found = this.entities().filter((e) => e.level === level && e.name === name);
+    if (found.length !== 1) {
+      throw new Error(`Expected one ${level} named ${name}, found ${found.length}`);
+    }
+    return found[0];
+  },
+  count: (level: string) => published.entities().filter((e) => e.level === level).length,
+  dataset(id: string): DatasetEntry {
+    const dataset = this.catalog().datasets.find((d) => d.id === id);
+    if (!dataset) {
+      throw new Error(`Dataset ${id} is not in the published catalog`);
+    }
+    return dataset;
+  },
+  /** Published rows of a dataset: [indicator, geo, period, value]. */
+  rows(datasetId: string): [string, string, string, number][] {
+    return readJson<{ rows: [string, string, string, number][] }>(
+      this.dataset(datasetId).observationsPath,
+    ).rows;
+  },
+  overlay(id: string): OverlayEntry {
+    const overlay = this.catalog().overlays?.find((o) => o.id === id);
+    if (!overlay) {
+      throw new Error(`Overlay ${id} is not in the published catalog`);
+    }
+    return overlay;
+  },
+  features(id: string): OverlayFeature[] {
+    return readJson<{ features: OverlayFeature[] }>(this.overlay(id).path).features;
+  },
+  attribution(sourceId: string): string {
+    const source = this.catalog().sources.find((s) => s.id === sourceId);
+    if (!source) {
+      throw new Error(`Source ${sourceId} is not in the published catalog`);
+    }
+    return source.attribution;
+  },
+  /** Published value of one indicator for one place and period. */
+  value(datasetId: string, indicatorId: string, geoId: string, period: string): number {
+    const row = this.rows(datasetId).find(
+      (r) => r[0] === indicatorId && r[1] === geoId && r[2] === period,
+    );
+    if (!row) {
+      throw new Error(`No ${datasetId}/${indicatorId} value for ${geoId} in ${period}`);
+    }
+    return row[3];
+  },
+};
+
+/** Number as the app formats it (shared/util/format.ts: en-GB grouping, the indicator's decimals). */
+export function formatted(value: number, decimals: number): string {
+  return value.toLocaleString('en-GB', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+}
+
+const OFFLINE = process.env['E2E_NETWORK'] !== '1';
+
+/** Console messages that come from the software GPU or from the blocked basemap, not from the app. */
+const IGNORED_CONSOLE = [
+  /GL Driver Message/,
+  /GPU stall/,
+  /Failed to load resource: net::ERR_FAILED/,
+];
+
+/**
+ * Every test: blocks other hosts (unless E2E_NETWORK=1) and fails on uncaught page errors or console errors,
+ * so a test cannot pass while the app logs a problem.
+ */
+export const test = base.extend<{ problems: string[] }>({
+  problems: [
+    async ({ page, baseURL }, use) => {
+      const problems: string[] = [];
+      if (OFFLINE) {
+        const origin = new URL(baseURL!).origin;
+        await page.route(
+          (url) => url.origin !== origin,
+          (route) => route.abort(),
+        );
+      }
+      page.on('pageerror', (error) => problems.push(`page error: ${error.message}`));
+      page.on('console', (message) => {
+        if (message.type() === 'error' && !IGNORED_CONSOLE.some((re) => re.test(message.text()))) {
+          problems.push(`console error: ${message.text()}`);
+        }
+      });
+      await use(problems);
+      expect(problems, 'errors logged by the app').toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+export { expect };
+
+/** Waits until the map has started (canvas present, no "map unavailable" notice). */
+export async function mapReady(page: Page): Promise<void> {
+  await expect(page.locator('canvas.maplibregl-canvas')).toBeVisible();
+  await expect(page.locator('.unavailable')).toHaveCount(0);
+}
+
+/** Query parameter of the current URL. */
+export function param(page: Page, name: string): string | null {
+  return new URL(page.url()).searchParams.get(name);
+}
+
+export function zoomOf(page: Page): number {
+  return Number((param(page, 'view') ?? '0,0,0').split(',')[2]);
+}

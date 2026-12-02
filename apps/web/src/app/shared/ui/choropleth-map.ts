@@ -12,18 +12,20 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  ExpressionSpecification,
   GeoJSONSource,
   LngLatBoundsLike,
   Map as MapLibreMap,
-  MapLayerMouseEvent,
   NavigationControl,
   Popup,
   setWorkerUrl,
   StyleSpecification,
 } from 'maplibre-gl';
 import { APP_CONFIG } from '../../core/config/app-config';
+import { OverlayCollection, OverlayValue } from '../../domain/models/catalog';
 import { BoundaryCollection } from '../../domain/models/geography';
 import { ColorScale } from '../util/color-scale';
+import { MISSING_POINT_RADIUS, POINT_RADIUS } from '../util/overlay-format';
 import { CHART_INK } from '../util/palette';
 import { MapLegend } from './map-legend';
 
@@ -34,6 +36,7 @@ const SELECTED_LAYER = 'lx-selected';
 const OVERLAY_SOURCE = 'lx-overlay';
 const OVERLAY_LAYER = 'lx-overlay-line';
 const OVERLAY_SELECTED_LAYER = 'lx-overlay-selected';
+const FEATURE_LAYER_PREFIX = 'lx-features-';
 
 /** Outline-only boundaries drawn above the fill (e.g. county borders over municipalities). Not interactive. */
 export interface MapOverlay {
@@ -41,6 +44,43 @@ export interface MapOverlay {
   readonly color: string;
   readonly width: number;
   readonly attribution?: string;
+}
+
+/**
+ * Points or polygons drawn above the fill (stations, earthquakes, protected areas). Points can be clicked; every
+ * feature describes itself in the hover tooltip.
+ */
+export interface MapFeatureLayer {
+  readonly id: string;
+  readonly kind: 'point' | 'polygon';
+  readonly data: OverlayCollection;
+  /**
+   * Colour of every feature; per value of a category property (other values get `fallback`); or by classes of a
+   * numeric property: `colors[i]` from `breaks[i - 1]` (inclusive) up, `fallback` where the value is missing.
+   */
+  readonly color:
+    | string
+    | {
+        readonly property: string;
+        readonly colors: Readonly<Record<string, string>>;
+        readonly fallback: string;
+      }
+    | {
+        readonly property: string;
+        readonly breaks: readonly number[];
+        readonly colors: readonly string[];
+        readonly fallback: string;
+      };
+  /** Point radius from a numeric property, linear over `domain`. */
+  readonly sizeBy?: { readonly property: string; readonly domain: readonly [number, number] };
+  readonly attribution?: string;
+  /** Tooltip lines below the feature name. */
+  readonly describe: (properties: Readonly<Record<string, OverlayValue>>) => readonly string[];
+}
+
+export interface MapFeatureRef {
+  readonly layerId: string;
+  readonly featureId: string;
 }
 
 /** Camera position, as reported by `viewChanged` and accepted by `initialView`. */
@@ -161,8 +201,14 @@ export class ChoroplethMap {
   readonly controlsPosition = input<'top-right' | 'bottom-right'>('top-right');
   /** Set false when the page shows the legend elsewhere. */
   readonly showLegend = input(true);
+  /** Point and polygon layers drawn above the fill, in order (later ones on top). */
+  readonly featureLayers = input<readonly MapFeatureLayer[]>([]);
+  readonly selectedFeature = input<MapFeatureRef | null>(null);
+  /** Tooltip lines for a place; replaces the formatted value (e.g. both values of a bivariate map). */
+  readonly describePlace = input<((id: string) => readonly string[]) | null>(null);
 
   readonly entitySelected = output<string>();
+  readonly featureSelected = output<MapFeatureRef>();
   /** Emitted after every camera move (user or programmatic). */
   readonly viewChanged = output<MapView>();
 
@@ -175,6 +221,7 @@ export class ChoroplethMap {
   private uploaded?: BoundaryCollection;
   private uploadedAttribution?: string;
   private uploadedOverlay?: MapOverlay | null;
+  private uploadedLayers: readonly MapFeatureLayer[] = [];
   /** Reason the map could not start (e.g. no WebGL2); the page keeps working through its table view. */
   protected readonly unavailable = signal<string | null>(null);
 
@@ -236,6 +283,7 @@ export class ChoroplethMap {
         this.styleReady = true;
         this.uploaded = undefined;
         this.uploadedOverlay = undefined;
+        this.uploadedLayers = [];
         this.sync();
       });
       this.registerInteractions(map);
@@ -261,6 +309,8 @@ export class ChoroplethMap {
       this.outlineWidth();
       this.overlay();
       this.attribution();
+      this.featureLayers();
+      this.selectedFeature();
       this.sync();
     });
 
@@ -306,10 +356,12 @@ export class ChoroplethMap {
       this.addLayers(map, boundaries);
       this.uploaded = boundaries;
       this.uploadedAttribution = this.attribution();
-      // Re-add the overlay so it stays above the fill.
+      // Re-add the overlay and the feature layers so they stay above the fill.
       this.uploadedOverlay = undefined;
+      this.uploadedLayers = [];
     }
     this.syncOverlay(map);
+    this.syncFeatureLayers(map);
 
     const scale = this.scale();
     const values = this.values();
@@ -367,6 +419,116 @@ export class ChoroplethMap {
     if (overlay) {
       map.setFilter(OVERLAY_SELECTED_LAYER, ['==', ['get', 'id'], this.selectedId() ?? '']);
     }
+  }
+
+  /** Adds, removes or replaces the feature layers whose input changed; restyles the selection. */
+  private syncFeatureLayers(map: MapLibreMap): void {
+    const layers = this.featureLayers();
+    const changed =
+      layers.length !== this.uploadedLayers.length ||
+      layers.some((l, i) => l !== this.uploadedLayers[i]);
+    if (changed) {
+      // Remove the previous layers and any left on the map under the new ids (e.g. after the fill was re-added).
+      for (const old of [...this.uploadedLayers, ...layers]) {
+        for (const id of layerIds(old)) {
+          if (map.getLayer(id)) {
+            map.removeLayer(id);
+          }
+        }
+        if (map.getSource(FEATURE_LAYER_PREFIX + old.id)) {
+          map.removeSource(FEATURE_LAYER_PREFIX + old.id);
+        }
+      }
+      const firstSymbol = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
+      // Polygons below the place labels, points above them; both keep the input order.
+      for (const layer of layers) {
+        this.addFeatureLayer(map, layer, layer.kind === 'polygon' ? firstSymbol : undefined);
+      }
+      this.uploadedLayers = layers;
+    }
+    const selected = this.selectedFeature();
+    for (const layer of layers) {
+      const id = selected?.layerId === layer.id ? selected.featureId : '';
+      const [, , highlight] = layerIds(layer);
+      map.setFilter(highlight, ['==', ['get', 'id'], id]);
+    }
+  }
+
+  private addFeatureLayer(map: MapLibreMap, layer: MapFeatureLayer, before?: string): void {
+    const source = FEATURE_LAYER_PREFIX + layer.id;
+    map.addSource(source, {
+      type: 'geojson',
+      data: layer.data as unknown as Parameters<GeoJSONSource['setData']>[0],
+      promoteId: 'id',
+      attribution: layer.attribution ?? '',
+    });
+    const color = colorExpression(layer);
+    const [main, outline, highlight] = layerIds(layer);
+    if (layer.kind === 'polygon') {
+      map.addLayer(
+        { id: main, type: 'fill', source, paint: { 'fill-color': color, 'fill-opacity': 0.28 } },
+        before,
+      );
+      map.addLayer(
+        {
+          id: outline,
+          type: 'line',
+          source,
+          paint: { 'line-color': color, 'line-width': 1, 'line-opacity': 0.9 },
+        },
+        before,
+      );
+      map.addLayer(
+        {
+          id: highlight,
+          type: 'line',
+          source,
+          filter: ['==', ['get', 'id'], ''],
+          paint: { 'line-color': CHART_INK.primary, 'line-width': 2 },
+        },
+        before,
+      );
+      return;
+    }
+    const radius = radiusExpression(layer);
+    // Larger and higher values draw on top, so they are not hidden under their neighbours.
+    const sortKey =
+      layer.sizeBy?.property ??
+      (typeof layer.color === 'object' && 'breaks' in layer.color ? layer.color.property : null);
+    map.addLayer(
+      {
+        id: main,
+        type: 'circle',
+        source,
+        layout: sortKey
+          ? { 'circle-sort-key': ['coalesce', ['to-number', ['get', sortKey]], -1] }
+          : {},
+        paint: {
+          'circle-color': color,
+          'circle-radius': radius,
+          'circle-opacity': 0.85,
+          'circle-stroke-color': '#ffffff',
+          'circle-stroke-width': 1,
+        },
+      },
+      before,
+    );
+    // The outline slot is unused for points; the highlight ring sits above the circle.
+    map.addLayer(
+      {
+        id: highlight,
+        type: 'circle',
+        source,
+        filter: ['==', ['get', 'id'], ''],
+        paint: {
+          'circle-color': 'rgba(0,0,0,0)',
+          'circle-radius': radius,
+          'circle-stroke-color': CHART_INK.primary,
+          'circle-stroke-width': 2.5,
+        },
+      },
+      before,
+    );
   }
 
   private addLayers(map: MapLibreMap, boundaries: BoundaryCollection): void {
@@ -431,37 +593,162 @@ export class ChoroplethMap {
       className: 'lx-map-popup',
     });
 
-    map.on('mousemove', FILL_LAYER, (e: MapLayerMouseEvent) => {
-      const feature = e.features?.[0];
-      if (!feature) {
+    // One handler for every layer: features of the top-most feature layer win over the place under them.
+    map.on('mousemove', (e) => {
+      const hit = this.featureAt(map, e.point);
+      const place = map.getLayer(FILL_LAYER)
+        ? map.queryRenderedFeatures(e.point, { layers: [FILL_LAYER] })[0]
+        : undefined;
+      if (!hit && !place) {
+        map.getCanvas().style.cursor = '';
+        popup.remove();
         return;
       }
       map.getCanvas().style.cursor = 'pointer';
-      const value = map.getFeatureState({ source: SOURCE_ID, id: feature.id })['value'] as
-        number | null;
-      const name = String(feature.properties?.['name'] ?? '');
       const el = document.createElement('div');
-      const title = document.createElement('strong');
-      title.textContent = name;
-      el.append(title);
-      // With no indicator mapped (empty values), the tooltip shows the name only.
-      if (this.values().size > 0) {
-        const body = document.createElement('div');
-        body.textContent = value === null || value === undefined ? 'No data' : this.format()(value);
-        el.append(body);
+      if (hit) {
+        appendLines(el, String(hit.properties['name'] ?? ''), hit.layer.describe(hit.properties));
+      }
+      if (place && (!hit || hit.layer.kind === 'polygon')) {
+        const value = map.getFeatureState({ source: SOURCE_ID, id: place.id })['value'] as
+          number | null;
+        // With no indicator mapped (empty values), the tooltip shows the name only.
+        const describe = this.describePlace();
+        const lines = describe
+          ? describe(String(place.properties?.['id'] ?? place.id))
+          : this.values().size > 0
+            ? [value === null || value === undefined ? 'No data' : this.format()(value)]
+            : [];
+        appendLines(el, String(place.properties?.['name'] ?? ''), lines, !!hit);
       }
       popup.setLngLat(e.lngLat).setDOMContent(el).addTo(map);
     });
-    map.on('mouseleave', FILL_LAYER, () => {
+    map.on('mouseout', () => {
       map.getCanvas().style.cursor = '';
       popup.remove();
     });
-    map.on('click', FILL_LAYER, (e: MapLayerMouseEvent) => {
-      const id = e.features?.[0]?.properties?.['id'];
+    map.on('click', (e) => {
+      const hit = this.featureAt(map, e.point);
+      if (hit?.layer.kind === 'point') {
+        this.featureSelected.emit({
+          layerId: hit.layer.id,
+          featureId: String(hit.properties['id']),
+        });
+        return;
+      }
+      const id = map.getLayer(FILL_LAYER)
+        ? map.queryRenderedFeatures(e.point, { layers: [FILL_LAYER] })[0]?.properties?.['id']
+        : undefined;
       if (typeof id === 'string') {
         this.entitySelected.emit(id);
       }
     });
+  }
+
+  /** Top-most feature-layer feature at a screen point (points before polygons, later layers first). */
+  private featureAt(
+    map: MapLibreMap,
+    point: { x: number; y: number },
+  ): { layer: MapFeatureLayer; properties: Record<string, OverlayValue> } | null {
+    // Later layers are drawn on top; the sort is stable, so that order holds within points and polygons.
+    const layers = [...this.uploadedLayers]
+      .reverse()
+      .sort((a, b) => Number(b.kind === 'point') - Number(a.kind === 'point'));
+    for (const layer of layers) {
+      const [main] = layerIds(layer);
+      if (!map.getLayer(main)) {
+        continue;
+      }
+      // A few pixels of slack make small points easy to hit.
+      const box: [[number, number], [number, number]] =
+        layer.kind === 'point'
+          ? [
+              [point.x - 4, point.y - 4],
+              [point.x + 4, point.y + 4],
+            ]
+          : [
+              [point.x, point.y],
+              [point.x, point.y],
+            ];
+      const feature = map.queryRenderedFeatures(box, { layers: [main] })[0];
+      if (feature) {
+        return { layer, properties: (feature.properties ?? {}) as Record<string, OverlayValue> };
+      }
+    }
+    return null;
+  }
+}
+
+/** [main, outline, highlight] MapLibre layer ids of a feature layer. */
+function layerIds(layer: MapFeatureLayer): readonly [string, string, string] {
+  const base = FEATURE_LAYER_PREFIX + layer.id;
+  return [`${base}-main`, `${base}-outline`, `${base}-highlight`];
+}
+
+function colorExpression(layer: MapFeatureLayer): string | ExpressionSpecification {
+  const color = layer.color;
+  if (typeof color === 'string') {
+    return color;
+  }
+  if ('breaks' in color) {
+    const value = ['get', color.property];
+    const steps = color.breaks.flatMap((b, i) => [b, color.colors[i + 1]]);
+    return [
+      'case',
+      ['==', ['typeof', value], 'number'],
+      steps.length > 0 ? ['step', value, color.colors[0], ...steps] : color.colors[0],
+      color.fallback,
+    ] as unknown as ExpressionSpecification;
+  }
+  const pairs = Object.entries(color.colors).flat();
+  return pairs.length === 0
+    ? color.fallback
+    : ([
+        'match',
+        ['coalesce', ['get', color.property], ''],
+        ...pairs,
+        color.fallback,
+      ] as unknown as ExpressionSpecification);
+}
+
+function radiusExpression(layer: MapFeatureLayer): number | ExpressionSpecification {
+  const size = layer.sizeBy;
+  const color = layer.color;
+  if (!size && typeof color === 'object' && 'breaks' in color) {
+    // Coloured by a value: features without one stay visible but recede.
+    return ['case', ['==', ['typeof', ['get', color.property]], 'number'], 6, MISSING_POINT_RADIUS];
+  }
+  if (!size) {
+    return 5;
+  }
+  const [min, max] = size.domain;
+  return [
+    'interpolate',
+    ['linear'],
+    ['coalesce', ['to-number', ['get', size.property]], min],
+    min,
+    POINT_RADIUS[0],
+    max,
+    POINT_RADIUS[1],
+  ];
+}
+
+function appendLines(
+  el: HTMLElement,
+  title: string,
+  lines: readonly string[],
+  secondary = false,
+): void {
+  const heading = document.createElement(secondary ? 'div' : 'strong');
+  heading.textContent = title;
+  if (secondary) {
+    heading.className = 'lx-popup-secondary';
+  }
+  el.append(heading);
+  for (const line of lines) {
+    const body = document.createElement('div');
+    body.textContent = line;
+    el.append(body);
   }
 }
 

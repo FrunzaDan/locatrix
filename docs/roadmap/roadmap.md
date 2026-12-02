@@ -39,7 +39,7 @@ displayed number traces back to catalog provenance.
 |---|---|---|---|
 | R-01 | TEMPO API is undocumented and may change | Pipeline breaks for INS data | Shape validation, failing loudly, cached raw files, contact INS for official access |
 | R-02 | data.gov.ro publishers change file layouts (ANOFM headers, encodings) | Silent misparse | Header-keyword detection, range validation, build fails per dataset with issues |
-| R-03 | INS reuse terms for commercial products not formally confirmed | Legal | Written confirmation from INS (datestat@insse.ro) before commercial launch |
+| R-03 | INS reuse terms for commercial products not formally confirmed | Legal | Written confirmation from INS (datestat@insse.ro) before commercial launch; request sent 2026-12-02, awaiting reply ([06-ins-reuse-request.md](../research/06-ins-reuse-request.md)) |
 | R-04 | GISCO boundaries are non-commercial | Legal | Not used in production (ADR-0004) |
 | R-05 | Administrative changes break time series | Wrong comparisons | Geography editions + change events (M2) |
 | R-06 | OpenFreeMap has no SLA | Missing basemap | Map works without basemap; self-host PMTiles in M2 |
@@ -47,18 +47,18 @@ displayed number traces back to catalog provenance.
 | R-08 | ONRC data contains personal data | GDPR | Publish only aggregates; DPIA before ingestion |
 | R-09 | UI library licensing / churn (PrimeNG moved to a key-based commercial licence) | Legal, upgrade cost | Use MIT Angular Material + CDK (ADR-0010); keep library types out of domain/data-access; check licences of every new dependency |
 | R-10 | Stereo 70 → WGS84 transformation accuracy | Misaligned boundaries | Use ANCPI-supplied parameters/TransDatRO for parcel-level data; fine for admin scale |
+| R-11 | Aggregated sources mix licences (USGS ComCat includes ISC-GEM origins under CC BY-SA 3.0) | Legal (share-alike) | Publish only the part under the verified licence (`net = us`); list the rest in the build report |
 
 ## Prioritized next tasks (after this scaffold)
-1. **Derived indicators** (God's Eye phases A–B are done, [05-gods-eye.md](../research/05-gods-eye.md)): ratios
-   such as education units per 1,000 residents, with the formula and both sources in the metadata; then the
-   Explore map at UAT level using the published `boundaries-lau.geojson`.
-2. **E2E suite**: commit the Playwright smoke test (all pages against the production build, real WebGL via
-   SwiftShader) and run it from `./build.sh`. No hosted CI pipeline for now (the owner manages git and CI).
-3. **Licence confirmation** with INS (R-03) and a review of the OGL-ROU-1.0 text.
-4. **Add datasets** via new builders: Census 2021 by UAT, TEMPO dwellings completed, tourist arrivals,
+1. **Licence confirmation** with INS (R-03): request sent 2026-12-02; on the reply, follow step 4 of
+   [06-ins-reuse-request.md](../research/06-ins-reuse-request.md); review the OGL-ROU-1.0 text. (Done: God's Eye
+   phases A–B, the first derived dataset (ADR-0012), Explore at UAT level, the e2e suite.)
+2. **Add datasets** via new builders: Census 2021 by UAT, TEMPO dwellings completed, tourist arrivals,
    school population. Each is a builder + catalog entry.
-5. **God's Eye phases C and D** (overlays, then street-level points and vector tiles; ADRs first).
-6. **Eurostat flags** (provisional/estimated) surfaced in tables and tooltips.
-7. **Shareable URL state** for Explore/Analytics (query params ↔ signals).
-8. **Accessibility pass** (keyboard map interactions, colour-blind-safe palettes validated, table alternatives).
-9. Start **Milestone 2** backend once any trigger in `04-backend-assessment.md` is scheduled.
+3. **God's Eye phase D** (street-level points, population grid, risk zones, vector tiles; ADR first). Phase C
+   (overlays, ADR-0013; bivariate mode) and air-quality annual means (dataflow E1a) are done; ozone (8-hour
+   target) and the other pollutants are next for air quality.
+4. **Eurostat flags** (provisional/estimated) surfaced in tables and tooltips.
+5. **Shareable URL state** for Explore/Analytics (query params ↔ signals).
+6. **Accessibility pass** (keyboard map interactions, colour-blind-safe palettes validated, table alternatives).
+7. Start **Milestone 2** backend once any trigger in `04-backend-assessment.md` is scheduled.

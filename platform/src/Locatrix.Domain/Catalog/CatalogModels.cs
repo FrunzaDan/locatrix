@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Locatrix.Domain.Catalog;
 
 /// <summary>Root of the published catalog artifact (catalog.json). Schema documented in docs/architecture.</summary>
@@ -6,7 +8,8 @@ public sealed record PublishedCatalog(
     DateTimeOffset GeneratedAt,
     IReadOnlyList<CountryInfo> Countries,
     IReadOnlyList<SourceInfo> Sources,
-    IReadOnlyList<DatasetInfo> Datasets)
+    IReadOnlyList<DatasetInfo> Datasets,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OverlayInfo>? Overlays = null)
 {
     public const int CurrentSchemaVersion = 1;
 }
@@ -62,6 +65,8 @@ public sealed record DatasetInfo(
     string ObservationsPath,
     Provenance Provenance);
 
+/// <param name="DerivedLevels">Levels whose values Locatrix computes as sums of smaller areas.</param>
+/// <param name="Formula">For indicators Locatrix computes from other datasets: how, in plain words. Null otherwise.</param>
 public sealed record IndicatorDefinition(
     string Id,
     string Name,
@@ -69,7 +74,8 @@ public sealed record IndicatorDefinition(
     string Unit,
     string Aggregation,
     int Decimals,
-    IReadOnlyList<string> DerivedLevels);
+    IReadOnlyList<string> DerivedLevels,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Formula = null);
 
 public sealed record Provenance(
     IReadOnlyList<string> SourceUrls,
@@ -77,6 +83,66 @@ public sealed record Provenance(
     string? SourceUpdatedAt,
     string GeographyEdition,
     IReadOnlyList<string> Notes);
+
+/// <summary>
+/// A map layer of points or polygons that are not observations of a geographic entity (stations, earthquakes,
+/// protected areas). Published as one GeoJSON file per overlay (ADR-0013).
+/// </summary>
+/// <param name="Geometry">One of <see cref="OverlayGeometry"/> values.</param>
+/// <param name="Period">What the features describe in time, in words (e.g. "2025", "1900–2026").</param>
+/// <param name="Properties">The feature properties shown to users, in display order. Every feature also has <c>name</c>.</param>
+public sealed record OverlayInfo(
+    string Id,
+    string Title,
+    string Description,
+    string Category,
+    string CountryCode,
+    string Geometry,
+    IReadOnlyList<string> SourceIds,
+    string Period,
+    int FeatureCount,
+    string Status,
+    string Version,
+    string Path,
+    IReadOnlyList<OverlayProperty> Properties,
+    OverlayStyle Style,
+    Provenance Provenance);
+
+/// <param name="Kind">One of <see cref="OverlayPropertyKind"/> values.</param>
+public sealed record OverlayProperty(
+    string Id,
+    string Name,
+    string Kind,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Unit = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Decimals = null);
+
+/// <summary>
+/// How features differ on the map: by a category property (colour) and/or a numeric property (size).
+/// <paramref name="Measures"/> lists numeric properties the reader may colour features by instead of the categories.
+/// </summary>
+public sealed record OverlayStyle(
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ColorBy = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OverlayCategory>? Categories = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? SizeBy = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double[]? SizeDomain = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Measures = null);
+
+public sealed record OverlayCategory(string Value, string Label);
+
+public static class OverlayGeometry
+{
+    public const string Point = "point";
+    public const string Polygon = "polygon";
+}
+
+public static class OverlayPropertyKind
+{
+    public const string Text = "text";
+    public const string Number = "number";
+    /// <summary>ISO 8601 date or date-time.</summary>
+    public const string Date = "date";
+    public const string Url = "url";
+}
 
 public static class DatasetStatus
 {

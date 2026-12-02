@@ -1,6 +1,8 @@
 using System.Text;
 using Locatrix.Ingestion.Datasets;
+using Locatrix.Ingestion.Derived;
 using Locatrix.Ingestion.Geography;
+using Locatrix.Ingestion.Overlays;
 using Locatrix.Ingestion.Pipeline;
 using Locatrix.Ingestion.Raw;
 using Locatrix.Ingestion.Sources.InsTempo;
@@ -21,7 +23,8 @@ if (args.Length == 0 || args[0] is "-h" or "--help" || args[0] != "build")
         Usage: locatrix build [options]
 
           --refresh          Ignore the raw download cache and fetch every source again
-          --only <id>        Build a single dataset (others keep their published version)
+          --only <id>        Build a single dataset (and the derived datasets that use it) or a single
+                             overlay; everything else keeps its published version
           --out <dir>        Output directory   (default: <repo>/apps/web/public/data)
           --raw <dir>        Raw cache directory (default: <repo>/data/raw)
         """);
@@ -64,6 +67,17 @@ builder.Services.AddSingleton<IDatasetBuilder>(_ => EurostatRegionalBuilder.Gdp(
 builder.Services.AddSingleton<IDatasetBuilder, AnofmUnemploymentBuilder>();
 builder.Services.AddSingleton<IDatasetBuilder, TempoUatPopulationBuilder>();
 builder.Services.AddSingleton<IDatasetBuilder, SchoolNetworkBuilder>();
+builder.Services.AddSingleton<IDatasetBuilder, ProtectedAreaShareBuilder>();
+foreach (var derived in DerivedDatasets.All)
+{
+    builder.Services.AddSingleton(derived);
+}
+
+// Map overlays (ADR-0013) — register new overlays here.
+builder.Services.AddSingleton<IOverlayBuilder, ProtectedAreasOverlayBuilder>();
+builder.Services.AddSingleton<IOverlayBuilder, WeatherStationsOverlayBuilder>();
+builder.Services.AddSingleton<IOverlayBuilder, AirQualityStationsOverlayBuilder>();
+builder.Services.AddSingleton<IOverlayBuilder, EarthquakesOverlayBuilder>();
 
 using var host = builder.Build();
 var logger = host.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Locatrix");

@@ -5,8 +5,9 @@
     <lx-choropleth-map
       class="map"
       [boundaries]="fillCollection()"
-      [values]="values()"
-      [scale]="scale()"
+      [values]="mapValues()"
+      [scale]="mapScale()"
+      [describePlace]="describePlace()"
       [selectedId]="selectedId()"
       [bbox]="bbox()"
       [initialView]="initialView()"
@@ -21,12 +22,15 @@
       [legendTitle]="legendTitle()"
       [format]="formatFn()"
       [attribution]="fillAttribution()"
+      [featureLayers]="featureLayers()"
+      [selectedFeature]="selectedFeature()"
       [ariaLabel]="
         option()
           ? 'Map of ' + option()!.indicator.name + ' by ' + levelNoun(fillLevel())
           : 'Map of ' + countryName()
       "
       (entitySelected)="selectPlace($event)"
+      (featureSelected)="selectFeature($event)"
       (viewChanged)="onViewChanged($event)"
     />
   }
@@ -103,7 +107,37 @@
             }
           </mat-select>
         </mat-form-field>
-        @if (scale().classes.length > 0) {
+        <mat-form-field>
+          <mat-label>Compare with (bivariate)</mat-label>
+          <mat-select [value]="compareKey() ?? 'none'" (valueChange)="setCompare($event)">
+            <mat-option value="none">Nothing</mat-option>
+            @for (g of compareGroups(); track g.label) {
+              <mat-optgroup [label]="g.label">
+                @for (i of g.items; track i.value) {
+                  <mat-option [value]="i.value">{{ i.label }}</mat-option>
+                }
+              </mat-optgroup>
+            }
+          </mat-select>
+        </mat-form-field>
+        @if (compareHint(); as hint) {
+          <p class="hint lx-muted">{{ hint }}</p>
+        }
+        @if (compareIndex.isLoading()) {
+          <lx-view-state kind="loading" message="Loading the second indicator…" />
+        }
+        @if (bivariate(); as b) {
+          <lx-bivariate-legend
+            class="legend"
+            [xLabel]="bivariateLegend().x"
+            [yLabel]="bivariateLegend().y"
+            [xRanges]="b.xRanges"
+            [yRanges]="b.yRanges"
+            [count]="b.count"
+            [formatX]="bivariateLegend().formatX"
+            [formatY]="bivariateLegend().formatY"
+          />
+        } @else if (scale().classes.length > 0) {
           <lx-map-legend
             class="legend"
             [scale]="scale()"
@@ -134,6 +168,112 @@
       <mat-slide-toggle [checked]="showBorders()" (change)="showBorders.set($event.checked)">
         Borders
       </mat-slide-toggle>
+      @for (o of overlayEntries(); track o.info.id) {
+        <div class="overlay-item">
+          <mat-slide-toggle
+            [checked]="o.active"
+            (change)="toggleOverlay(o.info.id, $event.checked)"
+            [attr.title]="o.info.description"
+          >
+            {{ o.info.title }}
+          </mat-slide-toggle>
+          @if (o.active) {
+            <div class="overlay-detail">
+              <div class="overlay-meta lx-muted">
+                {{ o.info.period }} · {{ formatCount(o.info.featureCount) }}
+                {{ o.info.geometry === 'point' ? 'points' : 'areas' }}
+                @if (o.info.status !== 'published') {
+                  <lx-status-tag
+                    [status]="o.info.status"
+                    [attr.title]="
+                      o.info.status === 'stale'
+                        ? 'The latest build failed; the previous version is shown.'
+                        : 'Some source records could not be used; see the build report.'
+                    "
+                  />
+                }
+              </div>
+              @if (o.state === 'loading') {
+                <lx-view-state kind="loading" [message]="'Loading ' + o.info.title + '…'" />
+              } @else if (o.state === 'failed') {
+                <p class="overlay-failed" role="alert">
+                  <lx-icon name="warning" /> {{ o.info.title }} could not be loaded.
+                </p>
+              }
+              @if (o.measures.length > 0) {
+                <mat-form-field subscriptSizing="dynamic" class="overlay-color-by">
+                  <mat-label>Colour by</mat-label>
+                  <mat-select
+                    [value]="o.measure?.id ?? ''"
+                    (valueChange)="setOverlayMeasure(o.info.id, $event)"
+                  >
+                    <mat-option value="">{{ categoryName(o) }}</mat-option>
+                    @for (m of o.measures; track m.id) {
+                      <mat-option [value]="m.id">{{ m.name }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              }
+              @if (o.measureScale; as scale) {
+                <ul class="overlay-legend" [attr.aria-label]="o.measure?.name + ' legend'">
+                  @for (c of scale.classes; track $index) {
+                    <li>
+                      <span class="swatch" [style.background]="c.color"></span>
+                      {{ measureClassLabel(o, c.from, c.to) }}
+                    </li>
+                  }
+                  @if (o.measureMissing > 0) {
+                    <li>
+                      <span class="swatch missing" [style.background]="otherColor"></span>
+                      No value ({{ formatCount(o.measureMissing) }})
+                    </li>
+                  }
+                </ul>
+                @if (scale.classes.length > 1) {
+                  <p class="overlay-note lx-muted">
+                    Each colour holds about the same number of the
+                    {{ formatCount(o.measureCount) }} values.
+                  </p>
+                }
+              } @else if (o.categories.length > 0) {
+                <ul class="overlay-legend" [attr.aria-label]="o.info.title + ' legend'">
+                  @for (c of o.categories; track c.label) {
+                    <li>
+                      <span
+                        class="swatch"
+                        [class.area]="o.info.geometry === 'polygon'"
+                        [style.background]="c.color"
+                      ></span>
+                      {{ c.label }}
+                    </li>
+                  }
+                </ul>
+              } @else if (o.sizes.length > 0) {
+                <ul class="overlay-legend sizes" [attr.aria-label]="o.info.title + ' legend'">
+                  @for (size of o.sizes; track size.label) {
+                    <li>
+                      <span
+                        class="swatch dot"
+                        [style.background]="o.color"
+                        [style.width.px]="size.diameter"
+                        [style.height.px]="size.diameter"
+                      ></span>
+                      {{ size.label }}
+                    </li>
+                  }
+                </ul>
+              } @else if (o.color) {
+                <ul class="overlay-legend" [attr.aria-label]="o.info.title + ' legend'">
+                  <li>
+                    <span class="swatch dot" [style.background]="o.color"></span>
+                    {{ o.info.title }}
+                  </li>
+                </ul>
+              }
+            </div>
+          }
+        </div>
+      }
 
       @if (basemaps.length > 1) {
         <h2>Basemap</h2>
@@ -159,12 +299,33 @@
       }
     </section>
   } @else {
+    @if (bivariate(); as b) {
+      <lx-bivariate-legend
+        class="floating-legend"
+        [xLabel]="bivariateLegend().x"
+        [yLabel]="bivariateLegend().y"
+        [xRanges]="b.xRanges"
+        [yRanges]="b.yRanges"
+        [count]="b.count"
+        [formatX]="bivariateLegend().formatX"
+        [formatY]="bivariateLegend().formatY"
+      />
+    }
     <button matButton="filled" type="button" class="open-panel" (click)="panelOpen.set(true)">
       <lx-icon name="layers" matButtonIcon /> Layers
     </button>
   }
 
-  @if (dossierPlace(); as place) {
+  @if (selectedFeatureCard(); as card) {
+    <aside class="panel dossier" aria-label="Map feature details">
+      <lx-overlay-feature-card
+        [overlay]="card.overlay"
+        [feature]="card.feature"
+        [sources]="card.sources"
+        (closed)="selectedFeature.set(null)"
+      />
+    </aside>
+  } @else if (dossierPlace(); as place) {
     <aside class="panel dossier" aria-label="Place details">
       <lx-place-dossier
         [place]="place"

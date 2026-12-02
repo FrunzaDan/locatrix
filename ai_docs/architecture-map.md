@@ -12,7 +12,8 @@ and PostGIS come in M2, when the triggers listed in docs/research/04-backend-ass
   - `Sources/`: CKAN, Eurostat JSON-stat, INS TEMPO, `SourceRegistry` (licences and attribution)
   - `Geography/`: SIRUTA register, `GeoMatcher`, county boundaries (HDX), UAT boundaries (ANCPI, ADR-0011)
   - `Text/XlsxReader.cs`: dependency-free first-sheet .xlsx reader
-  - `Datasets/`: one `IDatasetBuilder` per dataset
+  - `Datasets/`: one `IDatasetBuilder` per dataset; `Derived/`: ratios of published datasets (ADR-0012)
+  - `Overlays/`: one `IOverlayBuilder` per map overlay, `GeoPackageReader` (SQLite) (ADR-0013)
   - `Pipeline/PipelineRunner`: steps are isolated; a failing step doesn't stop the others
   - `Publishing/ArtifactPublisher`: writes JSON, versions, stale handling
 - `Locatrix.Cli/Program.cs`: DI wiring plus the `build` command. Register new builders here.
@@ -32,4 +33,5 @@ Rules: features → data-access/shared/domain; shared/ui → domain types only; 
 features never import each other.
 
 Artifacts (`countries[].boundarySources` maps a level to the source id of its polygons): `public/data/catalog.json`, `geo/<CC>/entities.json`, `geo/<CC>/boundaries-nuts3.geojson`,
-`datasets/<id>/observations.json` (`rows: [indicator, geo, period, value]`), `build-report.json`.
+`datasets/<id>/observations.json` (`rows: [indicator, geo, period, value]`),
+`overlays/<id>/features.geojson` (listed in `catalog.overlays`), `build-report.json`.

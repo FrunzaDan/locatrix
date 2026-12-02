@@ -3,7 +3,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { AppConfig, APP_CONFIG } from '../core/config/app-config';
 import { LocatrixDataSource } from '../data-access/data-source';
 import { BuildReport } from '../domain/models/build-report';
-import { Catalog, DatasetInfo } from '../domain/models/catalog';
+import { Catalog, DatasetInfo, OverlayCollection, OverlayInfo } from '../domain/models/catalog';
 import { BoundaryCollection, GeographyArtifact } from '../domain/models/geography';
 import { ObservationsArtifact } from '../domain/models/observations';
 
@@ -94,6 +94,69 @@ export function testCatalog(datasets: DatasetInfo[] = [testDataset()]): Catalog 
   };
 }
 
+export function testOverlay(overrides: Partial<OverlayInfo> = {}): OverlayInfo {
+  return {
+    id: 'xx-stations',
+    title: 'Weather stations',
+    description: 'Stations with their yearly climate.',
+    category: 'environment',
+    countryCode: 'XX',
+    geometry: 'point',
+    sourceIds: ['src'],
+    period: '2025',
+    featureCount: 2,
+    status: 'published',
+    version: '20260101-abcdef12',
+    path: 'overlays/xx-stations/features.geojson',
+    properties: [
+      { id: 'kind', name: 'Station type', kind: 'text' },
+      { id: 'meanTemp', name: 'Mean temperature', kind: 'number', unit: '°C', decimals: 1 },
+      { id: 'since', name: 'Operating since', kind: 'date' },
+      { id: 'url', name: 'Station page', kind: 'url' },
+    ],
+    style: {
+      colorBy: 'kind',
+      categories: [
+        { value: 'synoptic', label: 'Synoptic' },
+        { value: 'climate', label: 'Climate' },
+      ],
+    },
+    provenance: {
+      sourceUrls: [],
+      retrievedAt: '2026-01-01T00:00:00Z',
+      sourceUpdatedAt: null,
+      geographyEdition: 'test',
+      notes: ['Computed by the test from daily values.'],
+    },
+    ...overrides,
+  };
+}
+
+export const TEST_OVERLAY_FEATURES: OverlayCollection = {
+  type: 'FeatureCollection',
+  features: [
+    {
+      type: 'Feature',
+      id: 's1',
+      properties: {
+        id: 's1',
+        name: 'Hilltop',
+        kind: 'synoptic',
+        meanTemp: 9.84,
+        since: '1961-01-01',
+        url: 'https://example.org/s1',
+      },
+      geometry: { type: 'Point', coordinates: [0.2, 0.8] },
+    },
+    {
+      type: 'Feature',
+      id: 's2',
+      properties: { id: 's2', name: 'Valley', kind: null, meanTemp: null, since: null, url: null },
+      geometry: { type: 'Point', coordinates: [0.6, 0.3] },
+    },
+  ],
+};
+
 /** In-memory {@link LocatrixDataSource}; pass `catalog: null` to simulate a failed catalog request. */
 export class FakeDataSource extends LocatrixDataSource {
   constructor(private readonly catalogValue: Catalog | null = testCatalog()) {
@@ -134,6 +197,12 @@ export class FakeDataSource extends LocatrixDataSource {
         ['population', 'XX2', '2024', 200],
       ],
     });
+  }
+
+  overlay(overlayId: string): Observable<OverlayCollection> {
+    return this.catalogValue?.overlays?.some((o) => o.id === overlayId)
+      ? of(TEST_OVERLAY_FEATURES)
+      : throwError(() => new Error(`Unknown overlay ${overlayId}`));
   }
 
   buildReport(): Observable<BuildReport> {
