@@ -1,9 +1,18 @@
-# Locatrix: agent instructions
+# Locatrix — Claude Instructions
 
-Start with [ai_docs/index.md](ai_docs/index.md). It points to the short notes you need for the task at hand.
-Read only the notes relevant to the task.
+## Mandatory: Read ai_docs before answering code questions
 
-Non-negotiables (details in ai_docs/conventions.md):
+When asked anything about this codebase, **always read `ai_docs/index.md` first**, then only the notes the
+task needs.
+
+## Project context
+
+- Full context: see `ai_docs/index.md` and `ai_docs/learning_approach.md`
+- Build and test everything via `./build.sh` in the repo root
+- Run the app via `./run.sh` in the repo root
+
+## Non-negotiables (details in `ai_docs/index.md` → Gotchas / conventions)
+
 - Never show invented numbers. Every value comes from a cited source through the pipeline.
 - Never drop source problems silently. Report them in the build report.
 - No hard-coded country or geography in the web app. Use `APP_CONFIG` and the catalog.
@@ -11,5 +20,7 @@ Non-negotiables (details in ai_docs/conventions.md):
 - Check the licence of every new dependency and data source before adding it.
 - Don't claim something works until it has been built, tested and run.
 
-When you change how things work, update the matching ai_docs note (keep each under ~40 lines) and, for
-architectural decisions, add an ADR in docs/architecture/adr/.
+## When documenting a new concept or changing how things work
+
+Follow the protocol in `ai_docs/learning_approach.md`: update the matching ai_docs note (keep each concept
+note under ~40 lines) and, for architectural decisions, add an ADR in `Documentation/ADR/`.

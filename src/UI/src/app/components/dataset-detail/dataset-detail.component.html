@@ -1,0 +1,203 @@
+<a routerLink="/datasets" class="back"><lx-icon name="arrow_back" /> All datasets</a>
+
+@if (dataset(); as d) {
+  <lx-page-header [eyebrow]="d.category" [title]="d.title" [subtitle]="d.description">
+    <div class="header-actions">
+      @if (firstIndicator(); as ind) {
+        <a
+          matButton="filled"
+          [routerLink]="['/explore']"
+          [queryParams]="{ dataset: d.id, indicator: ind }"
+        >
+          <lx-icon name="map" matButtonIcon /> Explore on map
+        </a>
+      }
+      <a matButton="outlined" [href]="jsonUrl()" [attr.download]="d.id + '.json'">
+        <lx-icon name="download" matButtonIcon /> JSON
+      </a>
+      <button matButton="outlined" type="button" (click)="downloadCsv()" [disabled]="csvBusy()">
+        <lx-icon
+          [name]="csvBusy() ? 'progress_activity' : 'download'"
+          [class.spin]="csvBusy()"
+          matButtonIcon
+        />
+        CSV
+      </button>
+    </div>
+  </lx-page-header>
+  @if (csvError()) {
+    <p class="error" role="alert"><lx-icon name="cancel" /> {{ csvError() }}</p>
+  }
+
+  <div class="layout">
+    <section class="lx-card">
+      <h2>Overview</h2>
+      <dl class="meta">
+        <div>
+          <dt>Status</dt>
+          <dd><lx-status-tag [status]="d.status" /></dd>
+        </div>
+        <div>
+          <dt>Coverage</dt>
+          <dd>
+            {{ period(d.periods[0]) }} – {{ period(d.periods.at(-1)) }} ({{ d.periods.length }}
+            periods)
+          </dd>
+        </div>
+        <div>
+          <dt>Resolution</dt>
+          <dd>{{ d.temporalResolution }}</dd>
+        </div>
+        <div>
+          <dt>Source update frequency</dt>
+          <dd>{{ d.updateFrequency }}</dd>
+        </div>
+        <div>
+          <dt>Geographic levels</dt>
+          <dd>{{ levelNames() }}</dd>
+        </div>
+        <div>
+          <dt>Entities</dt>
+          <dd class="lx-num">{{ number(d.entityCount) }}</dd>
+        </div>
+        <div>
+          <dt>Observations</dt>
+          <dd class="lx-num">{{ number(d.observationCount) }}</dd>
+        </div>
+        <div>
+          <dt>Version</dt>
+          <dd>
+            <code>{{ d.version }}</code>
+          </dd>
+        </div>
+      </dl>
+      @if (d.tags.length) {
+        <div class="tags">
+          @for (t of d.tags; track t) {
+            <span class="tag">{{ t }}</span>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="lx-card">
+      <h2>Sources and licences</h2>
+      @for (s of sources(); track s.id) {
+        <div class="source">
+          <div class="source-head">
+            <a [href]="s.url" target="_blank" rel="noopener">{{ s.name }}</a>
+            <lx-status-tag [status]="s.licence.commercialUse" />
+          </div>
+          <div class="lx-muted">
+            {{ s.publisher }} ·
+            <a [href]="s.licence.url" target="_blank" rel="noopener">{{ s.licence.name }}</a>
+          </div>
+          <div class="attribution">Required attribution: “{{ s.attribution }}”</div>
+        </div>
+      }
+    </section>
+  </div>
+
+  <section class="lx-card">
+    <h2>Indicators</h2>
+    <div class="table-scroll">
+      <table mat-table [dataSource]="d.indicators" class="lx-table">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Indicator</th>
+          <td mat-cell *matCellDef="let i">
+            <div class="ind-name">{{ i.name }}</div>
+            <div class="lx-muted small">{{ i.description }}</div>
+            @if (i.formula) {
+              <div class="small">Computed by Locatrix: {{ i.formula }}</div>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="unit">
+          <th mat-header-cell *matHeaderCellDef>Unit</th>
+          <td mat-cell *matCellDef="let i">{{ unit(i.unit) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="aggregation">
+          <th mat-header-cell *matHeaderCellDef>Aggregation</th>
+          <td mat-cell *matCellDef="let i">
+            {{ i.aggregation === 'sum' ? 'Additive (sum)' : 'Not additive' }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="derived">
+          <th mat-header-cell *matHeaderCellDef>Derived by Locatrix at</th>
+          <td mat-cell *matCellDef="let i">
+            {{
+              i.formula ? 'All levels' : i.derivedLevels.length ? levelList(i.derivedLevels) : '–'
+            }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="map">
+          <th mat-header-cell *matHeaderCellDef><span class="lx-visually-hidden">Map</span></th>
+          <td mat-cell *matCellDef="let i" class="right">
+            @if (firstIndicator()) {
+              <a
+                [routerLink]="['/explore']"
+                [queryParams]="{ dataset: d.id, indicator: i.id }"
+                [attr.aria-label]="'Map ' + i.name"
+              >
+                <lx-icon name="map" />
+              </a>
+            }
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="indicatorColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: indicatorColumns"></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="lx-card">
+    <h2>Provenance</h2>
+    <dl class="meta">
+      <div>
+        <dt>Retrieved</dt>
+        <dd>{{ date(d.provenance.retrievedAt) }}</dd>
+      </div>
+      <div>
+        <dt>Source last updated</dt>
+        <dd>
+          {{
+            d.provenance.sourceUpdatedAt
+              ? date(d.provenance.sourceUpdatedAt)
+              : 'Not published by source'
+          }}
+        </dd>
+      </div>
+      <div>
+        <dt>Geography edition</dt>
+        <dd>{{ d.provenance.geographyEdition }}</dd>
+      </div>
+    </dl>
+    @if (d.provenance.notes.length) {
+      <h3>Notes</h3>
+      <ul class="notes">
+        @for (n of d.provenance.notes; track $index) {
+          <li>{{ n }}</li>
+        }
+      </ul>
+    }
+    <h3>Source URLs</h3>
+    <ul class="urls">
+      @for (u of visibleUrls(); track u) {
+        <li>
+          <a [href]="u" target="_blank" rel="noopener">{{ u }}</a>
+        </li>
+      }
+    </ul>
+    @if (d.provenance.sourceUrls.length > visibleUrls().length) {
+      <button matButton type="button" (click)="showAllUrls.set(true)">
+        Show all {{ d.provenance.sourceUrls.length }} URLs
+      </button>
+    }
+  </section>
+} @else if (catalog.error()) {
+  <lx-view-state kind="error" message="The dataset catalog could not be loaded." />
+} @else if (catalog.isLoading()) {
+  <lx-view-state kind="loading" message="Loading dataset…" />
+} @else {
+  <lx-view-state kind="empty" [message]="'Dataset “' + id() + '” was not found in the catalog.'" />
+}

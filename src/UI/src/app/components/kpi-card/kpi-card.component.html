@@ -1,0 +1,13 @@
+<div class="label">
+  @if (icon()) {
+    <lx-icon [name]="icon()!" />
+  }
+  {{ label() }}
+</div>
+<div class="value">{{ value() }}</div>
+@if (delta()) {
+  <div class="delta">{{ delta() }}</div>
+}
+@if (caption()) {
+  <div class="caption">{{ caption() }}</div>
+}

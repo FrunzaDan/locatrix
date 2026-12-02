@@ -1,0 +1,12 @@
+<ol>
+  @for (item of items(); track item.id; let i = $index) {
+    <li>
+      <span class="rank">{{ i + 1 }}</span>
+      <span class="label">{{ item.label }}</span>
+      <span class="value">{{ item.display }}</span>
+      <span class="track" aria-hidden="true">
+        <span class="bar" [style.width.%]="width(item.value)" [style.background]="color"></span>
+      </span>
+    </li>
+  }
+</ol>

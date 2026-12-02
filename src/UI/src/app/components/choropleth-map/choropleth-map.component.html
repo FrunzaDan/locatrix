@@ -1,0 +1,9 @@
+<div class="map" #container role="img" [attr.aria-label]="ariaLabel()"></div>
+@if (unavailable()) {
+  <div class="unavailable" role="alert">
+    <strong>The map cannot be displayed in this browser.</strong>
+    <span>{{ unavailable() }} The table below shows the same values.</span>
+  </div>
+} @else if (showLegend() && scale().classes.length > 0) {
+  <lx-map-legend class="legend" [scale]="scale()" [title]="legendTitle()" [format]="format()" />
+}

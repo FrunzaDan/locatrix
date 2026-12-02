@@ -1,0 +1,72 @@
+<div class="toolbar">
+  <span class="lx-muted">
+    @if (query()) {
+      {{ matches() }} of
+    }
+    {{ count(rows().length) }} {{ entityLabel() }}
+  </span>
+  @if (filterable()) {
+    <mat-form-field class="filter" subscriptSizing="dynamic">
+      <lx-icon name="search" matPrefix />
+      <input
+        #filter
+        matInput
+        type="search"
+        placeholder="Filter by name"
+        [attr.aria-label]="'Filter ' + entityLabel() + ' by name'"
+        (input)="query.set(filter.value)"
+      />
+    </mat-form-field>
+  }
+  <button matButton="outlined" type="button" (click)="exportCsv()">
+    <lx-icon name="download" matButtonIcon /> CSV
+  </button>
+</div>
+<table
+  mat-table
+  [dataSource]="dataSource"
+  matSort
+  matSortActive="rank"
+  matSortDirection="asc"
+  class="lx-table"
+>
+  <ng-container matColumnDef="rank">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header class="rank">Rank</th>
+    <td mat-cell *matCellDef="let row" class="lx-num">{{ row.rank ?? '–' }}</td>
+  </ng-container>
+  <ng-container matColumnDef="name">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+    <td mat-cell *matCellDef="let row">{{ row.name }}</td>
+  </ng-container>
+  <ng-container matColumnDef="detail">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header>Type</th>
+    <td mat-cell *matCellDef="let row" class="lx-muted">{{ row.detail }}</td>
+  </ng-container>
+  <ng-container matColumnDef="value">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="num">
+      Value
+    </th>
+    <td mat-cell *matCellDef="let row" class="num lx-num">{{ format(row.value) }}</td>
+  </ng-container>
+  <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+  <tr
+    mat-row
+    *matRowDef="let row; columns: columns()"
+    [class.selected]="row.id === selectedId()"
+    [class.clickable]="selectable()"
+    (click)="selectable() && rowSelected.emit(row.id)"
+  ></tr>
+  <tr class="mat-mdc-row" *matNoDataRow>
+    <td class="mat-mdc-cell lx-muted" [attr.colspan]="columns().length">
+      No values for this selection.
+    </td>
+  </tr>
+</table>
+@if (rows().length > pageSize()) {
+  <mat-paginator
+    [pageSize]="pageSize()"
+    [hidePageSize]="true"
+    [showFirstLastButtons]="true"
+    aria-label="Table pages"
+  />
+}

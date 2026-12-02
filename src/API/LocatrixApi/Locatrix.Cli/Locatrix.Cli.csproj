@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Extensions.Hosting" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Locatrix.BusinessLogic\Locatrix.BusinessLogic.csproj" />
+        <!-- Composition root only: Program.cs calls AddDataAccess() to plug the file and HTTP implementations in. -->
+        <ProjectReference Include="..\Locatrix.DataAccess\Locatrix.DataAccess.csproj" />
+    </ItemGroup>
+
+</Project>

@@ -1,0 +1,44 @@
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { MatIconButton } from '@angular/material/button';
+import { OverlayFeature, OverlayInfo, SourceInfo } from '../../interfaces/catalog';
+import { IconComponent } from '../icon/icon.component';
+import { SourceAttributionComponent } from '../source-attribution/source-attribution.component';
+import { StatusTagComponent } from '../status-tag/status-tag.component';
+import { overlayValueText } from '../../utils/overlay-format';
+import { BAND_STYLE, bandOf } from '../../utils/value-bands';
+
+/** Everything an overlay publishes about one feature (a station, an earthquake), with its sources and notes. */
+@Component({
+  selector: 'lx-overlay-feature-card',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MatIconButton, IconComponent, SourceAttributionComponent, StatusTagComponent],
+  templateUrl: './overlay-feature-card.component.html',
+  styleUrl: './overlay-feature-card.component.scss',
+})
+export class OverlayFeatureCardComponent {
+  readonly overlay = input.required<OverlayInfo>();
+  readonly feature = input.required<OverlayFeature>();
+  readonly sources = input.required<readonly SourceInfo[]>();
+  readonly closed = output<void>();
+
+  protected readonly rows = computed(() => {
+    const overlay = this.overlay();
+    const properties = this.feature().properties;
+    return overlay.properties.map((p) => {
+      const value = properties[p.id];
+      const missing = value === null || value === undefined || value === '';
+      const isUrl = p.kind === 'url' && typeof value === 'string' && /^https?:\/\//.test(value);
+      return {
+        id: p.id,
+        name: p.name,
+        text: isUrl ? 'Open' : overlayValueText(overlay, p, value),
+        url: isUrl ? (value as string) : null,
+        missing,
+        band:
+          p.bands && typeof value === 'number'
+            ? (({ rating, label }) => ({ label, ...BAND_STYLE[rating] }))(bandOf(p.bands, value))
+            : null,
+      };
+    });
+  });
+}

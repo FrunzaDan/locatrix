@@ -1,0 +1,22 @@
+<Project>
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    </PropertyGroup>
+
+    <!-- The SDK's .NET analyzers at the recommended set. Warnings always fail the build (locally too, not only in CI). -->
+    <PropertyGroup>
+        <AnalysisLevel>latest-recommended</AnalysisLevel>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <!-- CA1848/CA1873: LoggerMessage source generators are not worth it for a batch CLI with low log volume. -->
+        <NoWarn>$(NoWarn);CA1848;CA1873</NoWarn>
+    </PropertyGroup>
+
+    <!-- Test names use underscores for readability (Method_Scenario_Result). -->
+    <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
+        <NoWarn>$(NoWarn);CA1707</NoWarn>
+    </PropertyGroup>
+</Project>

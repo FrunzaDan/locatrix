@@ -1,0 +1,10 @@
+<div class="text">
+  @if (eyebrow()) {
+    <div class="eyebrow">{{ eyebrow() }}</div>
+  }
+  <h1>{{ title() }}</h1>
+  @if (subtitle()) {
+    <p>{{ subtitle() }}</p>
+  }
+</div>
+<div class="actions"><ng-content /></div>

@@ -20,13 +20,13 @@ Every number shown comes from a real, cited source. There are no mock analytics.
 | County boundaries | ANCPI via OCHA HDX (CC BY-IGO) | County | current |
 | Municipality boundaries | ANCPI feature service (CC BY 4.0) | Municipality (UAT) | current |
 
-God's Eye map overlays ([ADR-0013](docs/architecture/adr/0013-map-overlays.md)):
+God's Eye map overlays ([ADR-0013](Documentation/ADR/0013-map-overlays.md)):
 
 | Overlay | Source | Content |
 |---|---|---|
 | Protected natural areas | Ministry of Environment via data.gov.ro (CC BY 4.0) | 1,578 Natura 2000, national, Ramsar and UNESCO sites |
 | Weather stations (yearly climate) | ANM daily climate data (CC BY 4.0) | 140 stations; mean, lowest and highest temperature and total precipitation of the last full year, computed by Locatrix |
-| Air-quality monitoring stations | ANPM, EU dataflows D and E1a (CC BY 4.0) | 185 stations with their type, the pollutants they measure and 2024 annual means of PM10, PM2.5 and NO2 (computed by Locatrix; only where 90 % of the year was measured, as the EU Directive requires) |
+| Air-quality monitoring stations | ANPM, EU dataflows D and E1a (CC BY 4.0) | 185 stations with their type, the pollutants they measure and 2024 annual means of PM10, PM2.5 and NO2 (computed by Locatrix; only where 90 % of the year was measured, as the EU Directive requires), coloured green / amber / red against today's EU limits and the stricter 2030 ones |
 | Earthquakes (magnitude 2.5 and above) | USGS ComCat (U.S. public domain) | 1,046 USGS-authored events since 1973 |
 
 A second indicator can be mapped together with the first (bivariate 3 × 3 colours, God's Eye "Compare with").
@@ -34,29 +34,37 @@ A second indicator can be mapped together with the first (bivariate 3 × 3 colou
 ## How it works
 
 ```
- official sources ──► .NET 10 data pipeline (platform/) ──► versioned JSON/GeoJSON ──► Angular 22 SPA (apps/web/)
- Eurostat, INS TEMPO,   download → validate → match to      apps/web/public/data/       reads catalog.json + artifacts
+ official sources ──► .NET 10 data pipeline (src/API/)  ──► versioned JSON/GeoJSON ──► Angular 22 SPA (src/UI/)
+ Eurostat, INS TEMPO,   download → validate → match to      src/UI/public/data/       reads catalog.json + artifacts
  data.gov.ro, HDX       canonical geo IDs → publish         catalog, geo/, datasets/    through a DataSource abstraction
 ```
 
 Milestone 1 needs **no running backend**. The pipeline publishes static artifacts and the SPA reads them.
 An ASP.NET Core API with PostgreSQL/PostGIS is planned for Milestone 2, when documented triggers are met
-(see [ADR-0001](docs/architecture/adr/0001-staged-architecture-static-data-pipeline.md)).
+(see [ADR-0001](Documentation/ADR/0001-staged-architecture-static-data-pipeline.md)).
 
 ## Repository layout
 
+The same layout as the sibling repositories (customer-management-system, imalo-education-webapp,
+local-network-discovery); see [ADR-0014](Documentation/ADR/0014-sibling-repository-layout.md).
+
 ```
-apps/web/                 Angular 22 app (standalone, zoneless, signals, Angular Material, MapLibre, ECharts)
-  public/data/            published artifacts (output of the pipeline, committed so the app runs out of the box)
-platform/                 .NET 10 solution (Locatrix.slnx)
-  src/Locatrix.Domain     artifact contract, geo/observation models, build report
-  src/Locatrix.Ingestion  source clients, parsers, geo matching, dataset builders, publisher
-  src/Locatrix.Cli        `build` command
-  tests/                  xUnit v3 tests
-data/raw/                 download cache of raw source files (git-ignored)
-docs/                     research, architecture, ADRs, roadmap
-ai_docs/                  short working notes for AI coding agents (see CLAUDE.md)
-build.sh, run.sh          build and check everything / start the app (see below)
+src/
+  API/LocatrixApi/          .NET 10 solution (Locatrix.slnx, central package versions)
+    Locatrix.Domain/          artifact contract, geo/observation models, build report
+    Locatrix.BusinessLogic/   source clients, parsers, geo matching, dataset/overlay builders, pipeline, publisher, Abstractions/
+    Locatrix.DataAccess/      download cache (HTTP) and publish folder behind the Abstractions
+    Locatrix.Cli/             `build` command (composition root)
+    Locatrix.Tests/           xUnit v3 tests, one folder per area
+  UI/                       Angular 22 app (standalone, zoneless, signals, Angular Material, MapLibre, ECharts)
+    src/app/                  components/, services/, interfaces/, utils/, constants/, testing/
+    public/data/              published artifacts (output of the pipeline, committed so the app runs out of the box)
+Documentation/              project overview, domain model, ADRs, research, roadmap
+ARCHITECTURE_AND_DESIGN.md  architecture, layers, artifact contract
+ai_docs/                    short working notes for AI coding agents (see CLAUDE.md)
+data/raw/                   download cache of raw source files (git-ignored)
+build.sh, run.sh            build and check everything / start the app (see below)
+.vscode/                    shared launch/tasks/settings/extensions
 ```
 
 ## Prerequisites
@@ -75,21 +83,21 @@ No secrets or API keys are needed: all sources are public.
 ./run.sh --refresh-data   # run the pipeline first, downloading every source again
 ```
 
-The published data in `apps/web/public/data` is enough to run the app; you don't have to run the pipeline first.
+The published data in `src/UI/public/data` is enough to run the app; you don't have to run the pipeline first.
 If it is missing, `run.sh` builds it before starting (this needs the .NET SDK and, the first time, internet access).
-`run.sh` installs the web dependencies when `apps/web/node_modules` is missing. To run the steps by hand:
-`cd apps/web && npm ci && npm start`.
+`run.sh` installs the web dependencies when `src/UI/node_modules` is missing. To run the steps by hand:
+`cd src/UI && npm ci && npm start`.
 
 ## Refresh the data (pipeline)
 
 ```bash
 # from the repository root
-dotnet run --project platform/src/Locatrix.Cli -- build              # uses the raw cache in data/raw when present
-dotnet run --project platform/src/Locatrix.Cli -- build --refresh    # download every source again
-dotnet run --project platform/src/Locatrix.Cli -- build --only ro-registered-unemployment
+dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build              # uses the raw cache in data/raw when present
+dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build --refresh    # download every source again
+dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build --only ro-registered-unemployment
 ```
 
-Options: `--out <dir>` (default `apps/web/public/data`), `--raw <dir>` (default `data/raw`).
+Options: `--out <dir>` (default `src/UI/public/data`), `--raw <dir>` (default `data/raw`).
 A cold run downloads about 18 MB of raw data, about 40 TEMPO queries (one per county), the 95 MB of UAT polygons,
 the 75 MB protected-area GeoPackage and 141 ANM files. A cached run takes about three minutes, most of it the
 protected-area share (a full-resolution polygon overlay).
@@ -114,22 +122,22 @@ It does not run the data pipeline. The individual commands:
 
 ```bash
 # .NET
-dotnet build platform/Locatrix.slnx
-dotnet format platform/Locatrix.slnx --verify-no-changes   # `dotnet format platform/Locatrix.slnx` fixes
-dotnet test --solution platform/Locatrix.slnx
+dotnet build src/API/LocatrixApi/Locatrix.slnx
+dotnet format src/API/LocatrixApi/Locatrix.slnx --verify-no-changes   # `dotnet format src/API/LocatrixApi/Locatrix.slnx` fixes
+dotnet test --solution src/API/LocatrixApi/Locatrix.slnx
 
 # Web
-cd apps/web
+cd src/UI
 npm run format:check           # `npm run format` fixes
 npm run lint
 npm test -- --watch=false      # Vitest via the Angular CLI
-npm run build                  # production build into apps/web/dist/locatrix-web (with size budgets)
+npm run build                  # production build into src/UI/dist/locatrix-web (with size budgets)
 npm run e2e                    # browser tests against that build; E2E_NETWORK=1 also loads the basemap
 ```
 
 ## Configuration
 
-Environment files: `apps/web/src/environments/environment*.ts`. The development build replaces the default file.
+Environment files: `src/UI/src/environments/environment*.ts`. The development build replaces the default file.
 
 | Key | Meaning | Default |
 |---|---|---|
@@ -155,11 +163,11 @@ Attribution is shown next to every map, chart and export, and listed on **Data o
 - INS TEMPO: reuse with source attribution. **Commercial terms are not formally confirmed** (risk R-03 in the
   roadmap); it is marked "unconfirmed" in the app.
 - Basemap: © OpenStreetMap contributors, OpenMapTiles, OpenFreeMap. The OpenStreetMap Foundation's own tile
-  server is not used: it has no SLA and may block apps without notice (see docs/research/05-gods-eye.md).
+  server is not used: it has no SLA and may block apps without notice (see Documentation/Research/05-gods-eye.md).
 
 Code dependencies are MIT, Apache-2.0 or BSD-3-Clause (SQLite itself, used to read the GeoPackage, is public domain).
 PrimeNG was evaluated and replaced because its Angular 22 releases need a commercial licence key
-([ADR-0010](docs/architecture/adr/0010-angular-material-instead-of-primeng.md)).
+([ADR-0010](Documentation/ADR/0010-angular-material-instead-of-primeng.md)).
 
 ## Known limitations (Milestone 1)
 
@@ -167,7 +175,7 @@ PrimeNG was evaluated and replaced because its Angular 22 releases need a commer
 - The municipality boundary file is 7.3 MB (1.9 MB gzipped), loaded on first use. 29 ANCPI polygons are
   repaired and 12 do not match their neighbours exactly; both are listed in the build report.
 - Per-inhabitant ratios use INS TEMPO population, so they carry TEMPO's unconfirmed commercial terms (R-03).
-  The reuse request to INS was sent on 2026-12-02 ([docs/research/06](docs/research/06-ins-reuse-request.md)).
+  The reuse request to INS was sent on 2026-12-02 ([Documentation/Research/06](Documentation/Research/06-ins-reuse-request.md)).
 - Overlays are whole GeoJSON files; protected areas are 1.2 MB gzipped. Earthquakes before 1973 (ISC-GEM) are
   not shown. Air quality: only 54 stations have a PM10 annual mean, 50 PM2.5 and 15 NO2, because the rest
   measured less than 90 % of 2024; ozone, SO2, CO, benzene and metals are not summarised yet.
@@ -179,9 +187,10 @@ PrimeNG was evaluated and replaced because its Angular 22 releases need a commer
 
 ## Documentation
 
-- Research: [product requirements](docs/research/00-product-requirements.md), [data sources](docs/research/01-data-sources.md),
-  [geography](docs/research/02-geography.md), [frontend technology](docs/research/03-frontend-technology.md),
-  [backend assessment](docs/research/04-backend-assessment.md)
-- Architecture: [architecture](docs/architecture/architecture.md), [domain model](docs/architecture/domain-model.md),
-  [ADRs](docs/architecture/adr/README.md)
-- Roadmap: [roadmap, risks, next tasks](docs/roadmap/roadmap.md), [Milestone 1 plan](docs/roadmap/milestone-1-plan.md)
+- Overview: [project overview and requirements](Documentation/Project_Overview.md)
+- Research: [data sources](Documentation/Research/01-data-sources.md),
+  [geography](Documentation/Research/02-geography.md), [frontend technology](Documentation/Research/03-frontend-technology.md),
+  [backend assessment](Documentation/Research/04-backend-assessment.md)
+- Architecture: [architecture and design](ARCHITECTURE_AND_DESIGN.md), [domain model](Documentation/Domain_Model.md),
+  [ADRs](Documentation/ADR/README.md)
+- Roadmap: [roadmap, risks, next tasks](Documentation/Roadmap/roadmap.md), [Milestone 1 plan](Documentation/Roadmap/milestone-1-plan.md)

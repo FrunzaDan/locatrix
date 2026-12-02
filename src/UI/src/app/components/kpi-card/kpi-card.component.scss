@@ -1,0 +1,38 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px;
+  background: var(--lx-surface);
+  border: 1px solid var(--lx-border);
+  border-radius: var(--lx-radius);
+  min-width: 0;
+}
+.label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--lx-text-secondary);
+  font-weight: 500;
+}
+.label lx-icon {
+  color: var(--lx-accent);
+}
+.value {
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--lx-text);
+  line-height: 1.1;
+}
+.delta {
+  font-size: 13px;
+  color: var(--lx-text);
+  font-weight: 500;
+}
+.caption {
+  font-size: 12px;
+  color: var(--lx-text-secondary);
+  line-height: 1.4;
+}

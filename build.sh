@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Restores, builds, format-checks and tests the .NET data pipeline (platform/), then
+# Restores, builds, format-checks and tests the .NET data pipeline (src/API/LocatrixApi), then
 # installs dependencies, checks formatting and linting, builds and tests the Angular app
-# (apps/web), and runs the end-to-end suite in a real browser against the production build.
+# (src/UI), and runs the end-to-end suite in a real browser against the production build.
 # It does not download data: ./run.sh --rebuild-data runs the pipeline.
 # Pass --skip-tests to skip all test steps, or --skip-e2e to skip only the browser tests.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SLN="$ROOT_DIR/platform/Locatrix.slnx"
-UI_DIR="$ROOT_DIR/apps/web"
+SLN="$ROOT_DIR/src/API/LocatrixApi/Locatrix.slnx"
+UI_DIR="$ROOT_DIR/src/UI"
 
 SKIP_TESTS=0
 SKIP_E2E=0
@@ -35,7 +35,7 @@ remove_old_node_modules() {
     rm -rf "$stale" 2>/dev/null && return 0
     sleep 1
   done
-  echo "    Warning: could not fully delete apps/web/$stale; delete it by hand." >&2
+  echo "    Warning: could not fully delete src/UI/$stale; delete it by hand." >&2
 }
 
 echo "==> [1/7] Checking prerequisites"
@@ -54,7 +54,7 @@ echo "==> [2/7] Restoring .NET solution"
 dotnet restore "$SLN"
 
 echo "==> [3/7] Building and format-checking .NET solution"
-# Warnings fail the build here too (TreatWarningsAsErrors in platform/Directory.Build.props).
+# Warnings fail the build here too (TreatWarningsAsErrors in src/API/LocatrixApi/Directory.Build.props).
 dotnet build "$SLN" --no-restore --configuration Debug -warnaserror
 dotnet format "$SLN" --verify-no-changes --no-restore
 

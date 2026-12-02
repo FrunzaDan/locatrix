@@ -1,0 +1,117 @@
+<div class="controls">
+  <fieldset>
+    <legend>X axis</legend>
+    <lx-indicator-select [groups]="groups()" [value]="xKey()" (valueChange)="xKey.set($event)" />
+    <mat-form-field>
+      <mat-label>Period</mat-label>
+      <mat-select [value]="xPeriod()" (valueChange)="xPeriod.set($event)">
+        @for (p of xPeriods(); track p.value) {
+          <mat-option [value]="p.value">{{ p.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </fieldset>
+  <fieldset>
+    <legend>Y axis</legend>
+    <lx-indicator-select [groups]="groups()" [value]="yKey()" (valueChange)="yKey.set($event)" />
+    <mat-form-field>
+      <mat-label>Period</mat-label>
+      <mat-select [value]="yPeriod()" (valueChange)="yPeriod.set($event)">
+        @for (p of yPeriods(); track p.value) {
+          <mat-option [value]="p.value">{{ p.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </fieldset>
+</div>
+
+@if (xIndex.error() || yIndex.error()) {
+  <lx-view-state kind="error" message="Observations could not be loaded." />
+} @else if (xIndex.isLoading() || yIndex.isLoading()) {
+  <lx-view-state kind="loading" message="Loading observations…" />
+} @else if (points().length < 3) {
+  <lx-view-state
+    kind="empty"
+    message="Fewer than three counties have values for both selections."
+  />
+} @else {
+  <div class="result">
+    <div class="stats" aria-live="polite">
+      @if (correlation(); as c) {
+        <div class="stat">
+          <span class="label">Pearson r</span><span class="value lx-num">{{ fixed(c.r, 2) }}</span>
+        </div>
+        <div class="stat">
+          <span class="label">R²</span><span class="value lx-num">{{ fixed(c.rSquared, 2) }}</span>
+        </div>
+        <div class="stat">
+          <span class="label">Counties (n)</span><span class="value lx-num">{{ c.n }}</span>
+        </div>
+        <p class="reading">
+          A <strong>{{ strengthLabel() }}</strong> linear association across {{ c.n }} counties.
+        </p>
+      } @else {
+        <p class="reading">
+          Correlation is undefined because one of the indicators does not vary across counties.
+        </p>
+      }
+      <ul class="caveats">
+        <li>Correlation is not causation; both indicators may be driven by a third factor.</li>
+        <li>
+          County-level relationships do not necessarily hold for individuals or municipalities
+          (ecological fallacy).
+        </li>
+        @if (bothTotals()) {
+          <li class="warn">
+            <lx-icon name="warning" [size]="14" /> Both indicators are totals, so the correlation
+            mostly reflects county size. Prefer rates or per-capita indicators.
+          </li>
+        }
+      </ul>
+    </div>
+    <lx-scatter-chart
+      class="chart"
+      [points]="points()"
+      [x]="xAxis()"
+      [y]="yAxis()"
+      [height]="380"
+    />
+  </div>
+
+  <div class="table-head">
+    <h3>Table view</h3>
+    <button matButton="outlined" type="button" (click)="exportCsv()">
+      <lx-icon name="download" matButtonIcon /> CSV
+    </button>
+  </div>
+  <div class="table-scroll">
+    <table
+      mat-table
+      [dataSource]="tableSource"
+      matSort
+      matSortActive="name"
+      matSortDirection="asc"
+      class="lx-table"
+    >
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>County</th>
+        <td mat-cell *matCellDef="let p">{{ p.name }}</td>
+      </ng-container>
+      <ng-container matColumnDef="x">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="num">
+          {{ xAxis().label }}
+        </th>
+        <td mat-cell *matCellDef="let p" class="num lx-num">{{ formatX(p.x) }}</td>
+      </ng-container>
+      <ng-container matColumnDef="y">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="num">
+          {{ yAxis().label }}
+        </th>
+        <td mat-cell *matCellDef="let p" class="num lx-num">{{ formatY(p.y) }}</td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="tableColumns; sticky: true"></tr>
+      <tr mat-row *matRowDef="let row; columns: tableColumns"></tr>
+    </table>
+  </div>
+}
+<lx-source-attribution class="attribution" [sources]="sources()" />

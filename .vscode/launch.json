@@ -1,0 +1,31 @@
+{
+  // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Runs the data pipeline with the "build" profile in launchSettings.json (reuses the data/raw cache).
+      "name": "Pipeline",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/src/API/LocatrixApi/Locatrix.Cli/Locatrix.Cli.csproj"
+    },
+    {
+      "name": "ng serve",
+      "type": "chrome",
+      "request": "launch",
+      "preLaunchTask": "ng serve",
+      "url": "http://localhost:4210/",
+      "webRoot": "${workspaceFolder}/src/UI"
+    },
+    {
+      // Vitest runs in Node, so debug it as a Node process (not Karma's browser page).
+      "name": "ng test",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/src/UI",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["test", "--", "--watch=false"],
+      "console": "integratedTerminal"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+import { computed, inject, Injectable } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import {
+  CountryInfo,
+  DatasetInfo,
+  IndicatorDefinition,
+  IndicatorRef,
+  OverlayInfo,
+  SourceInfo,
+} from '../interfaces/catalog';
+import { GeoLevel } from '../interfaces/geography';
+import { APP_CONFIG } from '../constants/app-config.constants';
+import { LocatrixDataSource } from './data-source.service';
+import { valueOf } from '../utils/resource-value';
+
+/** An indicator together with its dataset, for pickers and labels. */
+export interface IndicatorOption {
+  readonly key: string;
+  readonly ref: IndicatorRef;
+  readonly dataset: DatasetInfo;
+  readonly indicator: IndicatorDefinition;
+}
+
+/** Catalog state as signals. Loaded once and shared app-wide. */
+@Injectable({ providedIn: 'root' })
+export class CatalogStore {
+  private readonly dataSource = inject(LocatrixDataSource);
+  private readonly config = inject(APP_CONFIG);
+
+  readonly resource = rxResource({ stream: () => this.dataSource.catalog() });
+
+  readonly catalog = computed(() => valueOf(this.resource));
+  readonly isLoading = this.resource.isLoading;
+  readonly error = this.resource.error;
+
+  readonly country = computed<CountryInfo | undefined>(() =>
+    this.catalog()?.countries.find((c) => c.code === this.config.defaultCountry),
+  );
+
+  /** Datasets of the active country that have published data (stale = previous version still served). */
+  readonly datasets = computed<readonly DatasetInfo[]>(() =>
+    (this.catalog()?.datasets ?? []).filter(
+      (d) => d.countryCode === this.config.defaultCountry && d.status !== 'failed',
+    ),
+  );
+
+  /** Map overlays of the active country that have a published file (stale = previous version still served). */
+  readonly overlays = computed<readonly OverlayInfo[]>(() =>
+    (this.catalog()?.overlays ?? []).filter(
+      (o) => o.countryCode === this.config.defaultCountry && o.status !== 'failed',
+    ),
+  );
+
+  readonly categories = computed(() => [...new Set(this.datasets().map((d) => d.category))].sort());
+
+  readonly indicatorOptions = computed<IndicatorOption[]>(() =>
+    this.datasets().flatMap((dataset) =>
+      dataset.indicators.map((indicator) => ({
+        key: `${dataset.id}/${indicator.id}`,
+        ref: { datasetId: dataset.id, indicatorId: indicator.id },
+        dataset,
+        indicator,
+      })),
+    ),
+  );
+
+  private readonly sourcesById = computed(
+    () => new Map((this.catalog()?.sources ?? []).map((s) => [s.id, s] as const)),
+  );
+
+  dataset(id: string): DatasetInfo | undefined {
+    return this.datasets().find((d) => d.id === id);
+  }
+
+  indicatorOption(ref: IndicatorRef | null | undefined): IndicatorOption | undefined {
+    return ref
+      ? this.indicatorOptions().find(
+          (o) => o.ref.datasetId === ref.datasetId && o.ref.indicatorId === ref.indicatorId,
+        )
+      : undefined;
+  }
+
+  /** Source of the boundary polygons published for a level, when the catalog names one. */
+  boundarySource(level: GeoLevel): SourceInfo | undefined {
+    const id = this.country()?.boundarySources?.[level];
+    return id ? this.sourcesById().get(id) : undefined;
+  }
+
+  sources(ids: readonly string[]): SourceInfo[] {
+    return ids.map((id) => this.sourcesById().get(id)).filter((s): s is SourceInfo => !!s);
+  }
+}

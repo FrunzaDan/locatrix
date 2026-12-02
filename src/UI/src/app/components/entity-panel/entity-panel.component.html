@@ -1,0 +1,28 @@
+<header>
+  <div>
+    <div class="level">{{ detail().levelLabel }}</div>
+    <h2>{{ detail().name }}</h2>
+    @if (detail().context) {
+      <div class="context lx-muted">{{ detail().context }}</div>
+    }
+  </div>
+  <button matIconButton type="button" (click)="closed.emit()" aria-label="Clear selection">
+    <lx-icon name="close" />
+  </button>
+</header>
+<div class="value">{{ format(detail().value) }}</div>
+<div class="lx-muted">
+  {{ indicatorName() }} · {{ periodLabel() }}
+  @if (detail().rank) {
+    · {{ rankLabel() }}
+  }
+</div>
+@if (detail().series.length > 0 && detail().series[0].points.length > 1) {
+  <h3>Trend</h3>
+  <lx-line-chart
+    [series]="detail().series"
+    [unit]="unit()"
+    [decimals]="decimals()"
+    [height]="220"
+  />
+}

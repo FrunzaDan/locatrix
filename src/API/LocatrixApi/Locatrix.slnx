@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Locatrix.BusinessLogic/Locatrix.BusinessLogic.csproj" />
+  <Project Path="Locatrix.Cli/Locatrix.Cli.csproj" />
+  <Project Path="Locatrix.DataAccess/Locatrix.DataAccess.csproj" />
+  <Project Path="Locatrix.Domain/Locatrix.Domain.csproj" />
+  <Project Path="Locatrix.Tests/Locatrix.Tests.csproj" />
+</Solution>

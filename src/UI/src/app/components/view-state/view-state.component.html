@@ -1,0 +1,14 @@
+@switch (kind()) {
+  @case ('loading') {
+    <lx-icon name="progress_activity" class="spin" [size]="20" />
+    <span>{{ message() || 'Loading…' }}</span>
+  }
+  @case ('error') {
+    <lx-icon name="warning" class="error" [size]="20" />
+    <span role="alert">{{ message() || 'Something went wrong while loading data.' }}</span>
+  }
+  @default {
+    <lx-icon name="inbox" [size]="20" />
+    <span>{{ message() || 'No data available.' }}</span>
+  }
+}

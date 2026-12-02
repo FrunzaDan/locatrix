@@ -1,0 +1,14 @@
+:host {
+  display: inline-flex;
+  flex: none;
+  line-height: 0;
+  vertical-align: middle;
+}
+:host(.spin) svg {
+  animation: lx-spin 1s linear infinite;
+}
+@keyframes lx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

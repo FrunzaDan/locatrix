@@ -1,0 +1,87 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.level {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lx-text-secondary);
+}
+h2 {
+  margin: 2px 0 0;
+  font-size: 22px;
+}
+.fact {
+  margin: 0;
+  font-size: 13px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.failed {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  font-size: 13px;
+  color: #9b1c1c;
+}
+section {
+  border-top: 1px solid var(--lx-border);
+  padding-top: 10px;
+}
+h3 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+h3 a {
+  color: var(--lx-text);
+}
+ul {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+li {
+  position: relative;
+  padding: 6px 40px 6px 8px;
+  border-radius: 8px;
+}
+li.active {
+  background: #eef2ff;
+}
+.row-main {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+.value {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.row-meta {
+  font-size: 12px;
+  margin-top: 2px;
+}
+.map-it {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}

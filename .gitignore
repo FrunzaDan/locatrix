@@ -1,40 +1,80 @@
-# ── OS / editors ───────────────────────────────────────────────
-.DS_Store
-Thumbs.db
+# Same shared file as customer-management-system, imalo-education-webapp and local-network-discovery,
+# plus the locatrix specifics at the end: .NET data pipeline, Angular UI, published data.
+
+# --- .NET (API projects) ---
+[Bb]in/
+[Oo]bj/
+[Pp]ublish/
+*.user
+*.suo
+*.userprefs
+*.[Cc]ache
+!*.[Cc]ache/
+*.nupkg
+**/packages/*
+!**/packages/build/
+*.pfx
+*.pubxml
+*.publishproj
+
+# Test results and coverage (dotnet test, Microsoft Testing Platform)
+[Tt]est[Rr]esult*/
+*.trx
+*.coverage
+*.coveragexml
+*.cobertura.xml
+
+# --- Angular UI ---
+/src/UI/node_modules/
+/src/UI/node_modules.stale-*/
+/src/UI/dist/
+/src/UI/tmp/
+/src/UI/out-tsc/
+/src/UI/.angular/
+/src/UI/coverage/
+npm-debug.log*
+yarn-error.log*
+
+# --- Local dev orchestration (run.sh: logs) ---
+/.run/
+
+# --- IDEs and editors ---
+.vs/
 .idea/
 *.swp
+*.sublime-workspace
+.history/
+# VS Code: keep the shared launch/tasks/settings/extensions files, ignore the rest.
 .vscode/*
 !.vscode/settings.json
-!.vscode/extensions.json
-!.vscode/launch.json
 !.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
 
-# ── Secrets & local config (never commit) ──────────────────────
+# --- OS ---
+.DS_Store
+Thumbs.db
+*~
+
+# --- Logs ---
+*.log
+
+# --- locatrix: secrets and local config (never commit) ---
 .env
 .env.*
 !.env.example
-*.pfx
 *.pem
 appsettings.*.local.json
 .claude/settings.local.json
 
-# ── Data pipeline ──────────────────────────────────────────────
-# Raw source downloads are a re-creatable cache (layer 1). Published artifacts in
-# apps/web/public/data ARE committed so the app runs without running the pipeline.
+# --- locatrix: data pipeline ---
+# Raw source downloads are a re-creatable cache (layer 1). Published artifacts in src/UI/public/data
+# ARE committed so the app runs without running the pipeline.
 /data/raw/
 
-# ── .NET ───────────────────────────────────────────────────────
-bin/
-obj/
-TestResults/
-*.user
-*.suo
-.vs/
+# --- locatrix: end-to-end test output (npm run e2e, Playwright) ---
+/src/UI/test-results/
+/src/UI/playwright-report/
 
-# ── Node / Angular (see also apps/web/.gitignore) ──────────────
-node_modules/
-node_modules.stale-*/
-dist/
-.angular/
-coverage/
-npm-debug.log*
+# --- locatrix: Vitest browser-mode screenshots ---
+__screenshots__/

@@ -1,0 +1,42 @@
+<header>
+  <div>
+    <div class="level">{{ overlay().title }} · {{ overlay().period }}</div>
+    <h2>{{ feature().properties.name }}</h2>
+  </div>
+  <button matIconButton type="button" aria-label="Close details" (click)="closed.emit()">
+    <lx-icon name="close" />
+  </button>
+</header>
+@if (overlay().status !== 'published') {
+  <p><lx-status-tag [status]="overlay().status" /></p>
+}
+<dl>
+  @for (row of rows(); track row.id) {
+    <div>
+      <dt>{{ row.name }}</dt>
+      <dd [class.missing]="row.missing">
+        @if (row.url) {
+          <a [href]="row.url" target="_blank" rel="noopener">{{ row.text }}</a>
+        } @else {
+          {{ row.text }}
+        }
+        @if (row.band; as band) {
+          <span class="band">
+            <lx-icon [name]="band.icon" [size]="14" [style.color]="band.color" />{{ band.label }}
+          </span>
+        }
+      </dd>
+    </div>
+  }
+</dl>
+<section aria-label="About this layer">
+  <p class="lx-muted">{{ overlay().description }}</p>
+  @if (overlay().provenance.notes.length > 0) {
+    <ul class="lx-muted">
+      @for (note of overlay().provenance.notes; track note) {
+        <li>{{ note }}</li>
+      }
+    </ul>
+  }
+  <lx-source-attribution [sources]="sources()" />
+</section>

@@ -1,0 +1,134 @@
+<lx-page-header
+  eyebrow="Data operations"
+  title="Pipeline and sources"
+  subtitle="Result of the last data pipeline build and the licence of every source. Read-only: imports run from the command line in Milestone 1."
+/>
+
+<section class="lx-card">
+  <div class="section-head">
+    <h2>Last build</h2>
+    @if (reportValue(); as r) {
+      <span class="lx-muted">Generated {{ dateTime(r.generatedAt) }}</span>
+    }
+  </div>
+  @if (report.error()) {
+    <lx-view-state
+      kind="error"
+      message="build-report.json could not be loaded. Run the pipeline to generate it."
+    />
+  } @else if (report.isLoading()) {
+    <lx-view-state kind="loading" message="Loading build report…" />
+  } @else {
+    <div class="summary">
+      @for (s of statusCounts(); track s.status) {
+        <span class="count"><lx-status-tag [status]="s.status" /> × {{ s.count }}</span>
+      }
+      @for (s of severityCounts(); track s.severity) {
+        <span class="count"><lx-status-tag [status]="s.severity" /> × {{ s.count }}</span>
+      }
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Step</th>
+            <th scope="col">Kind</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="num">Rows read</th>
+            <th scope="col" class="num">Rows published</th>
+            <th scope="col" class="num">Duration</th>
+            <th scope="col">Issues</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (step of steps(); track step.id) {
+            <tr>
+              <th scope="row">
+                <code>{{ step.id }}</code>
+              </th>
+              <td>{{ step.kind }}</td>
+              <td><lx-status-tag [status]="step.status" /></td>
+              <td class="num lx-num">{{ number(step.rowsRead) }}</td>
+              <td class="num lx-num">{{ number(step.rowsPublished) }}</td>
+              <td class="num lx-num">{{ duration(step.durationMs) }}</td>
+              <td>
+                @if (step.issues.length) {
+                  <button
+                    matButton
+                    type="button"
+                    (click)="toggle(step.id)"
+                    [attr.aria-expanded]="expanded().has(step.id)"
+                  >
+                    <lx-icon
+                      [name]="expanded().has(step.id) ? 'expand_more' : 'chevron_right'"
+                      matButtonIcon
+                    />
+                    {{ issueSummary(step) }}
+                  </button>
+                } @else {
+                  <span class="lx-muted">None</span>
+                }
+              </td>
+            </tr>
+            @if (expanded().has(step.id)) {
+              <tr class="issues-row">
+                <td colspan="7">
+                  <ul class="issues">
+                    @for (issue of visibleIssues(step); track $index) {
+                      <li>
+                        <lx-status-tag [status]="issue.severity" />
+                        <code>{{ issue.code }}</code>
+                        <span>{{ issue.message }}</span>
+                        @if (issue.context) {
+                          <span class="context">{{ issue.context }}</span>
+                        }
+                      </li>
+                    }
+                  </ul>
+                  @if (infoCount(step) > 0) {
+                    <button matButton type="button" class="more" (click)="toggleInfo(step.id)">
+                      {{ showInfo().has(step.id) ? 'Hide' : 'Show' }} {{ infoCount(step) }} info
+                      message{{ infoCount(step) === 1 ? '' : 's' }}
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+<section class="lx-card">
+  <h2>Sources and licences</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Source</th>
+          <th scope="col">Publisher</th>
+          <th scope="col">Licence</th>
+          <th scope="col">Commercial use</th>
+          <th scope="col">Required attribution</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of catalog.catalog()?.sources ?? []; track s.id) {
+          <tr>
+            <th scope="row">
+              <a [href]="s.url" target="_blank" rel="noopener">{{ s.name }}</a>
+            </th>
+            <td>{{ s.publisher }}</td>
+            <td>
+              <a [href]="s.licence.url" target="_blank" rel="noopener">{{ s.licence.name }}</a>
+            </td>
+            <td><lx-status-tag [status]="s.licence.commercialUse" /></td>
+            <td class="attribution">{{ s.attribution }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

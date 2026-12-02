@@ -1,0 +1,21 @@
+<lx-page-header
+  eyebrow="Analytics"
+  title="Compare and correlate"
+  subtitle="Compare an indicator over time across places, or test how two indicators move together across counties. Every view has a table and CSV export."
+/>
+<section class="lx-card">
+  <mat-tab-group animationDuration="0ms" mat-stretch-tabs="false">
+    <mat-tab>
+      <ng-template mat-tab-label
+        ><lx-icon name="show_chart" class="tab-icon" /> Compare over time</ng-template
+      >
+      <ng-template matTabContent><lx-compare-panel /></ng-template>
+    </mat-tab>
+    <mat-tab>
+      <ng-template mat-tab-label
+        ><lx-icon name="scatter_plot" class="tab-icon" /> Correlation</ng-template
+      >
+      <ng-template matTabContent><lx-correlation-panel /></ng-template>
+    </mat-tab>
+  </mat-tab-group>
+</section>

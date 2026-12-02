@@ -1,0 +1,42 @@
+import { BandRating, OverlayProperty, ValueBand } from '../interfaces/catalog';
+import { formatNumber, formatValue } from './format';
+import { STATUS } from './palette';
+import { IconName } from '../constants/icons.constants';
+
+/** How each rating is drawn: status colour, icon, and a point radius that grows with severity (a second cue). */
+export const BAND_STYLE: Readonly<
+  Record<
+    BandRating,
+    {
+      readonly color: string;
+      readonly icon: IconName;
+      readonly radius: number;
+      readonly rank: number;
+    }
+  >
+> = {
+  good: { color: STATUS.good, icon: 'check_circle', radius: 5, rank: 0 },
+  fair: { color: STATUS.warning, icon: 'warning', radius: 6.5, rank: 1 },
+  poor: { color: STATUS.critical, icon: 'error', radius: 8, rank: 2 },
+};
+
+/** The band a value falls in: the first whose bound it does not exceed (a value equal to a limit meets it). */
+export function bandOf(bands: readonly ValueBand[], value: number): ValueBand {
+  return bands.find((b) => b.upTo === undefined || value <= b.upTo) ?? bands[bands.length - 1];
+}
+
+/** The range of band `index` in words: "Up to 20 µg/m³", "Over 20, up to 40 µg/m³", "Over 40 µg/m³". */
+export function bandRangeText(property: OverlayProperty, index: number): string {
+  const bands = property.bands ?? [];
+  const unit = property.unit ?? '';
+  // Limits are usually whole numbers: no trailing ".0".
+  const digits = (n: number) => (Number.isInteger(n) ? 0 : (property.decimals ?? 0));
+  const upTo = bands[index]?.upTo ?? null;
+  const above = index > 0 ? (bands[index - 1].upTo ?? null) : null;
+  if (above === null) {
+    return upTo === null ? '' : `Up to ${formatValue(upTo, unit, digits(upTo))}`;
+  }
+  return upTo === null
+    ? `Over ${formatValue(above, unit, digits(above))}`
+    : `Over ${formatNumber(above, digits(above))}, up to ${formatValue(upTo, unit, digits(upTo))}`;
+}

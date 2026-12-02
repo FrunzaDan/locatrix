@@ -1,0 +1,12 @@
+<mat-form-field>
+  <mat-label>{{ label() }}</mat-label>
+  <mat-select [value]="value()" (valueChange)="valueChange.emit($event)" [panelWidth]="null">
+    @for (g of groups(); track g.label) {
+      <mat-optgroup [label]="g.label">
+        @for (i of g.items; track i.value) {
+          <mat-option [value]="i.value">{{ i.label }}</mat-option>
+        }
+      </mat-optgroup>
+    }
+  </mat-select>
+</mat-form-field>

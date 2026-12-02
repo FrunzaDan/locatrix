@@ -1,0 +1,27 @@
+:host {
+  display: block;
+}
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.filter {
+  flex: 0 1 260px;
+  margin-left: auto;
+}
+.num {
+  text-align: right;
+}
+.rank {
+  width: 80px;
+}
+.clickable {
+  cursor: pointer;
+}
+tr.selected td {
+  background: #eef2ff;
+  font-weight: 600;
+}
