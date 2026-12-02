@@ -55,6 +55,7 @@ builder.Services.AddHttpClient<RawStore>(http =>
 });
 builder.Services.AddSingleton<TempoClient>();
 builder.Services.AddSingleton<BoundaryBuilder>();
+builder.Services.AddSingleton<UatBoundaryBuilder>();
 builder.Services.AddSingleton<PipelineRunner>();
 
 // Dataset builders — register new datasets here.
@@ -62,6 +63,7 @@ builder.Services.AddSingleton<IDatasetBuilder>(_ => EurostatRegionalBuilder.Popu
 builder.Services.AddSingleton<IDatasetBuilder>(_ => EurostatRegionalBuilder.Gdp());
 builder.Services.AddSingleton<IDatasetBuilder, AnofmUnemploymentBuilder>();
 builder.Services.AddSingleton<IDatasetBuilder, TempoUatPopulationBuilder>();
+builder.Services.AddSingleton<IDatasetBuilder, SchoolNetworkBuilder>();
 
 using var host = builder.Build();
 var logger = host.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Locatrix");

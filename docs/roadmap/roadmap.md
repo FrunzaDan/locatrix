@@ -49,8 +49,9 @@ displayed number traces back to catalog provenance.
 | R-10 | Stereo 70 → WGS84 transformation accuracy | Misaligned boundaries | Use ANCPI-supplied parameters/TransDatRO for parcel-level data; fine for admin scale |
 
 ## Prioritized next tasks (after this scaffold)
-1. **God's Eye tab**, phases A and B of [05-gods-eye.md](../research/05-gods-eye.md): one zoomable OSM map with
-   every current indicator, then ANCPI UAT boundaries (verified source) so municipality data can be mapped.
+1. **Derived indicators** (God's Eye phases A–B are done, [05-gods-eye.md](../research/05-gods-eye.md)): ratios
+   such as education units per 1,000 residents, with the formula and both sources in the metadata; then the
+   Explore map at UAT level using the published `boundaries-lau.geojson`.
 2. **E2E suite**: commit the Playwright smoke test (all pages against the production build, real WebGL via
    SwiftShader) and run it from `./build.sh`. No hosted CI pipeline for now (the owner manages git and CI).
 3. **Licence confirmation** with INS (R-03) and a review of the OGL-ROU-1.0 text.

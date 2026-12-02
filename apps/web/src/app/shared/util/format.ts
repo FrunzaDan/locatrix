@@ -81,3 +81,13 @@ export function formatDelta(
   const sign = value > 0 ? '+' : value < 0 ? '−' : '';
   return `${sign}${formatNumber(Math.abs(value), decimals)} ${suffix}`;
 }
+
+/** Rank among peers, 1 = highest value: "1st of 42", "22nd of 42". */
+export function formatRank(rank: number | null | undefined, of: number): string {
+  if (rank === null || rank === undefined) {
+    return '–';
+  }
+  const tens = rank % 100;
+  const suffix = tens >= 11 && tens <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][rank % 10] ?? 'th');
+  return `${rank}${suffix} of ${of}`;
+}

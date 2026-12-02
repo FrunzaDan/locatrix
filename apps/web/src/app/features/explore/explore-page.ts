@@ -260,6 +260,9 @@ export class ExplorePage {
     () => this.geography.entity(this.selectedId())?.name ?? '',
   );
   protected readonly bbox = computed(() => this.catalog.country()?.bbox ?? null);
+  protected readonly boundaryAttribution = computed(
+    () => this.catalog.boundarySource(MAP_LEVEL)?.attribution ?? '',
+  );
   protected readonly exportContext = computed(() => {
     const o = this.option();
     return o
@@ -296,8 +299,8 @@ export class ExplorePage {
         period: this.period(),
         attribution: [
           ...this.sources().map((s) => s.attribution),
-          'Boundaries: ANCPI via OCHA HDX (CC BY-IGO)',
-        ],
+          this.boundaryAttribution(),
+        ].filter(Boolean),
       },
       features: boundaries.features.map((f) => ({
         ...f,

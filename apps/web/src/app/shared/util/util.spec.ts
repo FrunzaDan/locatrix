@@ -1,7 +1,8 @@
 import { quantileScale } from './color-scale';
 import { toCsv, slug } from './export';
-import { formatDelta, formatPeriod, formatValue } from './format';
+import { formatDelta, formatPeriod, formatRank, formatValue } from './format';
 import { CHART_INK, SEQUENTIAL_BLUE } from './palette';
+import { fold, lowerFirst } from './text';
 
 describe('format', () => {
   it('formats periods', () => {
@@ -14,6 +15,15 @@ describe('format', () => {
     expect(formatValue(3.2, 'percent', 2)).toBe('3.20 %');
     expect(formatValue(555957, 'persons')).toBe('555,957 people');
     expect(formatValue(undefined, 'persons')).toBe('–');
+  });
+
+  it('formats ranks with English ordinals', () => {
+    expect(formatRank(1, 42)).toBe('1st of 42');
+    expect(formatRank(2, 42)).toBe('2nd of 42');
+    expect(formatRank(3, 42)).toBe('3rd of 42');
+    expect(formatRank(11, 42)).toBe('11th of 42');
+    expect(formatRank(22, 42)).toBe('22nd of 42');
+    expect(formatRank(null, 42)).toBe('–');
   });
 
   it('formats signed deltas', () => {
@@ -50,5 +60,20 @@ describe('export', () => {
 
   it('slugifies Romanian names', () => {
     expect(slug('Bistrița-Năsăud 2024')).toBe('bistrita-nasaud-2024');
+  });
+});
+
+describe('fold', () => {
+  it('ignores case and diacritics, including both cedilla and comma forms', () => {
+    expect(fold('Brașov')).toBe('brasov');
+    expect(fold('BRAŞOV')).toBe('brasov');
+    expect(fold('Timiș')).toBe(fold('TIMIS'));
+  });
+});
+
+describe('lowerFirst', () => {
+  it('lower-cases only the first letter, keeping acronyms', () => {
+    expect(lowerFirst('Municipality (UAT)')).toBe('municipality (UAT)');
+    expect(lowerFirst('')).toBe('');
   });
 });

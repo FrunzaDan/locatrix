@@ -10,7 +10,8 @@ and PostGIS come in M2, when the triggers listed in docs/research/04-backend-ass
   - `Text/`: CSV, Romanian numbers, name normalisation
   - `Raw/RawStore`: hashed download cache
   - `Sources/`: CKAN, Eurostat JSON-stat, INS TEMPO, `SourceRegistry` (licences and attribution)
-  - `Geography/`: SIRUTA register, `GeoMatcher`, boundaries
+  - `Geography/`: SIRUTA register, `GeoMatcher`, county boundaries (HDX), UAT boundaries (ANCPI, ADR-0011)
+  - `Text/XlsxReader.cs`: dependency-free first-sheet .xlsx reader
   - `Datasets/`: one `IDatasetBuilder` per dataset
   - `Pipeline/PipelineRunner`: steps are isolated; a failing step doesn't stop the others
   - `Publishing/ArtifactPublisher`: writes JSON, versions, stale handling
@@ -23,11 +24,12 @@ and PostGIS come in M2, when the triggers listed in docs/research/04-backend-ass
   `GeographyStore`, `ObservationStore`); `valueOf()`; `groupIndicators()`
 - `shared/ui/`: map, charts, `lx-icon`, status tag, KPI, view-state, indicator select
 - `shared/util/`: format, palette, colour scale, export
-- `features/`: dashboard, explore, datasets (list + `:id`), analytics (compare, correlation), admin
+- `features/`: dashboard, explore, gods-eye (one map + place dossier), datasets (list + `:id`),
+  analytics (compare, correlation), admin
 - `testing/`: `FakeDataSource` for specs (fictional country "XX")
 
 Rules: features → data-access/shared/domain; shared/ui → domain types only; domain → nothing;
 features never import each other.
 
-Artifacts: `public/data/catalog.json`, `geo/<CC>/entities.json`, `geo/<CC>/boundaries-nuts3.geojson`,
+Artifacts (`countries[].boundarySources` maps a level to the source id of its polygons): `public/data/catalog.json`, `geo/<CC>/entities.json`, `geo/<CC>/boundaries-nuts3.geojson`,
 `datasets/<id>/observations.json` (`rows: [indicator, geo, period, value]`), `build-report.json`.

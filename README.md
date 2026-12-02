@@ -1,7 +1,8 @@
 # Locatrix: Location Intelligence Platform
 
 Locatrix turns official open data into location intelligence: map indicators by county, drill into
-municipalities, compare places over time, and correlate indicators. It starts with **Romania**; nothing in
+municipalities, compare places over time, and correlate indicators. **God's Eye** puts every published
+indicator on one zoomable OpenStreetMap-based map, with a dossier of everything known about the selected area. It starts with **Romania**; nothing in
 the app hard-codes the country (it comes from configuration and the published catalog).
 
 Every number shown comes from a real, cited source. There are no mock analytics.
@@ -13,7 +14,9 @@ Every number shown comes from a real, cited source. There are no mock analytics.
 | Registered unemployment (counts, rates, by sex) | ANOFM via data.gov.ro | County | Aug 2018 – Jun 2026 (partial, gaps reported) |
 | Population by domicile | INS TEMPO `POP107D` | Municipality (UAT), with derived county/country sums | 2015–2026 |
 | Geography: 42 counties, 3,181 UATs | INS SIRUTA via data.gov.ro | Reference | edition 2026-S1 |
+| Education units (all, with legal personality, private) | Ministry of Education school network via data.gov.ro | Municipality (UAT), with derived county/country sums | school year 2025–2026 |
 | County boundaries | ANCPI via OCHA HDX (CC BY-IGO) | County | current |
+| Municipality boundaries | ANCPI feature service (CC BY 4.0) | Municipality (UAT) | current |
 
 ## How it works
 
@@ -115,6 +118,7 @@ Environment files: `apps/web/src/environments/environment*.ts`. The development 
 | `dataBaseUrl` | Where the published artifacts are served from | `data` |
 | `defaultCountry` | Country code of the catalog entry to show | `RO` |
 | `basemapStyleUrl` | MapLibre style URL, or `null` for boundaries only | OpenFreeMap Positron |
+| `basemaps` | Basemaps offered in God's Eye (`id`, `label`, `styleUrl`, optional `hint`); the first is the default | OpenFreeMap Positron (Light), Liberty (Detailed, 3D buildings) |
 
 The map falls back to a plain background if the basemap is unreachable. If WebGL2 is unavailable it shows a notice,
 and every page still works through its table view.
@@ -126,9 +130,11 @@ Attribution is shown next to every map, chart and export, and listed on **Data o
 - Eurostat: reuse allowed with acknowledgement.
 - ANOFM and SIRUTA via data.gov.ro: CC BY 4.0.
 - County boundaries (ANCPI via OCHA HDX): CC BY-IGO.
+- Municipality boundaries (ANCPI): CC BY 4.0. School network (Ministry of Education, data.gov.ro): CC BY 4.0.
 - INS TEMPO: reuse with source attribution. **Commercial terms are not formally confirmed** (risk R-03 in the
   roadmap); it is marked "unconfirmed" in the app.
-- Basemap: © OpenStreetMap contributors, OpenMapTiles, OpenFreeMap.
+- Basemap: © OpenStreetMap contributors, OpenMapTiles, OpenFreeMap. The OpenStreetMap Foundation's own tile
+  server is not used: it has no SLA and may block apps without notice (see docs/research/05-gods-eye.md).
 
 Code dependencies are MIT, Apache-2.0 or BSD-3-Clause.
 PrimeNG was evaluated and replaced because its Angular 22 releases need a commercial licence key
@@ -136,7 +142,11 @@ PrimeNG was evaluated and replaced because its Angular 22 releases need a commer
 
 ## Known limitations (Milestone 1)
 
-- The map draws counties only. Municipality data is shown in tables, because UAT boundaries are not ingested yet.
+- Municipalities are mapped on **God's Eye** only (from zoom 8). The Explore map still draws counties and shows
+  municipality data in its table.
+- The municipality boundary file is 7.3 MB (1.9 MB gzipped), loaded on first use. 29 ANCPI polygons are
+  repaired and 12 do not match their neighbours exactly; both are listed in the build report.
+- Education units are counts, not rates per 1,000 residents; derived ratios with both sources cited come later.
 - Registered unemployment is *partial*. Several months are missing at the source, and 2019-02 to 2019-11
   county rates are rejected because the source repeats the national rate on every county row.
 - TEMPO "population by domicile" differs from Eurostat resident population. This is a methodological

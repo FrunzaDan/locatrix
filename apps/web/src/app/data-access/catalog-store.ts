@@ -7,6 +7,7 @@ import {
   IndicatorRef,
   SourceInfo,
 } from '../domain/models/catalog';
+import { GeoLevel } from '../domain/models/geography';
 import { APP_CONFIG } from '../core/config/app-config';
 import { LocatrixDataSource } from './data-source';
 import { valueOf } from './resource-value';
@@ -69,6 +70,12 @@ export class CatalogStore {
           (o) => o.ref.datasetId === ref.datasetId && o.ref.indicatorId === ref.indicatorId,
         )
       : undefined;
+  }
+
+  /** Source of the boundary polygons published for a level, when the catalog names one. */
+  boundarySource(level: GeoLevel): SourceInfo | undefined {
+    const id = this.country()?.boundarySources?.[level];
+    return id ? this.sourcesById().get(id) : undefined;
   }
 
   sources(ids: readonly string[]): SourceInfo[] {

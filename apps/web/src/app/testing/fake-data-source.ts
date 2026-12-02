@@ -13,6 +13,7 @@ export const TEST_CONFIG: AppConfig = {
   dataBaseUrl: 'data',
   defaultCountry: 'XX',
   basemapStyleUrl: null,
+  basemaps: [],
 };
 
 export function testDataset(overrides: Partial<DatasetInfo> = {}): DatasetInfo {
@@ -70,6 +71,7 @@ export function testCatalog(datasets: DatasetInfo[] = [testDataset()]): Catalog 
         ],
         entitiesPath: 'geo/XX/entities.json',
         boundaries: { nuts3: 'geo/XX/boundaries-nuts3.geojson' },
+        boundarySources: { nuts3: 'src' },
         bbox: [0, 0, 1, 1],
       },
     ],

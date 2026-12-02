@@ -1,0 +1,182 @@
+<div class="stage">
+  @if (boundaryError()) {
+    <lx-view-state kind="error" message="Boundaries could not be loaded." />
+  } @else {
+    <lx-choropleth-map
+      class="map"
+      [boundaries]="fillCollection()"
+      [values]="values()"
+      [scale]="scale()"
+      [selectedId]="selectedId()"
+      [bbox]="bbox()"
+      [initialView]="initialView()"
+      [basemapStyleUrl]="basemapStyleUrl()"
+      [fillOpacity]="mapOpacity()"
+      [showOutlines]="showBorders()"
+      [outlineColor]="outlineColor()"
+      [outlineWidth]="outlineWidth()"
+      [overlay]="overlay()"
+      [rotatable]="true"
+      [showLegend]="!panelOpen()"
+      [legendTitle]="legendTitle()"
+      [format]="formatFn()"
+      [attribution]="fillAttribution()"
+      [ariaLabel]="
+        option()
+          ? 'Map of ' + option()!.indicator.name + ' by ' + levelNoun(fillLevel())
+          : 'Map of ' + countryName()
+      "
+      (entitySelected)="selectPlace($event)"
+      (viewChanged)="onViewChanged($event)"
+    />
+  }
+
+  @if (panelOpen()) {
+    <section class="panel layers" aria-labelledby="gods-eye-title">
+      <header>
+        <div>
+          <h1 id="gods-eye-title">God's Eye</h1>
+          <p class="lx-muted">
+            Every published indicator on one map. Select an area to see everything the datasets say
+            about it.
+          </p>
+        </div>
+        <button
+          matIconButton
+          type="button"
+          aria-label="Hide the layer panel"
+          (click)="panelOpen.set(false)"
+        >
+          <lx-icon name="close" />
+        </button>
+      </header>
+
+      <mat-form-field subscriptSizing="dynamic" class="search">
+        <mat-label>Find a place</mat-label>
+        <lx-icon name="search" matPrefix />
+        <input
+          #search
+          matInput
+          type="search"
+          autocomplete="off"
+          [matAutocomplete]="places"
+          (input)="query.set(search.value)"
+        />
+        <mat-autocomplete #places (optionSelected)="onSearchSelected($event.option.value, search)">
+          @for (s of suggestions(); track s.id) {
+            <mat-option [value]="s.id">
+              {{ s.name }} <span class="lx-muted lx-option-detail">{{ s.detail }}</span>
+            </mat-option>
+          }
+        </mat-autocomplete>
+      </mat-form-field>
+
+      <h2>Colour areas by</h2>
+      <mat-form-field>
+        <mat-label>Indicator</mat-label>
+        <mat-select [value]="layerSelectValue()" (valueChange)="setLayer($event)">
+          <mat-option value="none">None (basemap only)</mat-option>
+          @for (g of indicatorGroups(); track g.label) {
+            <mat-optgroup [label]="g.label">
+              @for (i of g.items; track i.value) {
+                <mat-option [value]="i.value">{{ i.label }}</mat-option>
+              }
+            </mat-optgroup>
+          }
+        </mat-select>
+      </mat-form-field>
+      @if (levelHint(); as hint) {
+        <p class="hint lx-muted">{{ hint }}</p>
+      }
+      @if (fineLoading()) {
+        <lx-view-state
+          kind="loading"
+          [message]="'Loading ' + levelNoun(fineLevel()) + ' boundaries…'"
+        />
+      }
+      @if (option()) {
+        <mat-form-field>
+          <mat-label>Period</mat-label>
+          <mat-select [value]="selectedPeriod()" (valueChange)="selectedPeriod.set($event)">
+            @for (p of periodOptions(); track p.value) {
+              <mat-option [value]="p.value">{{ p.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        @if (scale().classes.length > 0) {
+          <lx-map-legend
+            class="legend"
+            [scale]="scale()"
+            [title]="legendTitle()"
+            [format]="formatFn()"
+          />
+        }
+        <label class="slider-label" for="gods-eye-opacity">Fill opacity</label>
+        <mat-slider min="0.2" max="1" step="0.05" discrete [displayWith]="percent">
+          <input
+            id="gods-eye-opacity"
+            matSliderThumb
+            [value]="fillOpacity()"
+            (valueChange)="fillOpacity.set($event)"
+          />
+        </mat-slider>
+        @if (index.isLoading()) {
+          <lx-view-state kind="loading" message="Loading observations…" />
+        } @else if (index.error()) {
+          <lx-view-state
+            kind="error"
+            message="Observations for this dataset could not be loaded."
+          />
+        }
+      }
+
+      <h2>Overlays</h2>
+      <mat-slide-toggle [checked]="showBorders()" (change)="showBorders.set($event.checked)">
+        Borders
+      </mat-slide-toggle>
+
+      @if (basemaps.length > 1) {
+        <h2>Basemap</h2>
+        <mat-button-toggle-group
+          [value]="basemapId()"
+          (change)="basemapId.set($event.value)"
+          aria-label="Basemap"
+          hideSingleSelectionIndicator
+        >
+          @for (b of basemaps; track b.id) {
+            <mat-button-toggle [value]="b.id">{{ b.label }}</mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+        @if (basemapOption()?.hint; as hint) {
+          <p class="hint lx-muted">{{ hint }}</p>
+        }
+      }
+
+      @if (sources().length > 0) {
+        <footer>
+          <lx-source-attribution [sources]="sources()" />
+        </footer>
+      }
+    </section>
+  } @else {
+    <button matButton="filled" type="button" class="open-panel" (click)="panelOpen.set(true)">
+      <lx-icon name="layers" matButtonIcon /> Layers
+    </button>
+  }
+
+  @if (dossierPlace(); as place) {
+    <aside class="panel dossier" aria-label="Place details">
+      <lx-place-dossier
+        [place]="place"
+        [groups]="dossierGroups()"
+        [loading]="profileIndexes.isLoading()"
+        [failed]="failedDatasets()"
+        [activeKey]="layerKey()"
+        (closed)="selectedId.set(null)"
+        (zoomTo)="zoomToSelected()"
+        (mapIndicator)="mapIndicator($event)"
+        (openParent)="goToPlace($event)"
+      />
+    </aside>
+  }
+</div>

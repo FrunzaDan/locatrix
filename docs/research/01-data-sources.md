@@ -15,7 +15,8 @@ marked *Assumption* or *Unverified* were not confirmed and must be checked befor
 | **ANOFM** registered unemployment (via data.gov.ro) | Monthly CKAN packages | CSV (`;`, RO number format) | County *names* only | Yes | CC BY 4.0 | Medium (name matching) | **Yes** |
 | **ONRC** company register (via data.gov.ro) | Periodic CKAN packages | CSV, ~700 MB main file | Address text, county | Yes | CC BY 4.0 | High (volume) | No (Milestone 2+) |
 | **HDX COD-AB Romania** (ANCPI boundaries) | CKAN API / file download | GeoJSON, SHP, GDB | OCHA p-codes + names | n/a (build time) | CC BY-IGO (commercial use allowed) | Low | **Yes** (county boundaries) |
-| **ANCPI** UAT boundaries (via data.gov.ro / geoportal) | File download | KMZ (up to 174 MB), XLS | Expected SIRUTA (*Unverified*) | n/a | CC BY 4.0 (2020 release) | Medium–High | Milestone 2 |
+| **ANCPI** UAT boundaries (ArcGIS FeatureServer `AUAdministrativeUnitRomania`, linked from data.gov.ro) | REST query, paged | GeoJSON (`outSR=4326`) | SIRUTA (`nationalCode`, verified) | Yes (`*`) | CC BY 4.0 (verified) | Medium (slow full-resolution download, some invalid polygons) | **Yes** (UAT boundaries, ADR-0011) |
+| **School network** (Ministry of Education, via data.gov.ro) | Yearly CKAN package `retea-scolara-<year>` | XLSX | SIRUTA of each unit's locality | Yes | CC BY 4.0 | Low | **Yes** (education units per UAT) |
 | **Eurostat GISCO** NUTS/LAU boundaries | File distribution API | GeoJSON, TopoJSON, SHP, GPKG, Parquet, PBF | NUTS ids, LAU ids | Yes | **Non-commercial only** (EuroGeographics) | Low | Dev/reference only |
 | **geoBoundaries** ROU | REST | GeoJSON | Names only | Yes | CC BY 4.0 (ADM1/ADM2) | Medium (no codes) | No |
 | **Copernicus Land (CLMS)** | Portal / download | Raster & vector | Coordinates | n/a | Free incl. commercial, attribution | High | No (later) |
@@ -127,12 +128,13 @@ marked *Assumption* or *Unverified* were not confirmed and must be checked befor
 | HDX `cod-ab-rou` (ANCPI, OCHA) https://data.humdata.org/dataset/cod-ab-rou | adm0, adm1 (8 dev. regions), adm2 (42 counties) | p-codes (`RO001047`), names with ș/ț | CC BY-IGO | Valid 2022-04-27, reviewed 2024-12-18; GeoJSON 19.8 MB (adm2) |
 | ANCPI via data.gov.ro `unitati-administrativ-teritoriale-27-07-2020` | counties, UAT (2nd order), localities? (3rd order) | *Unverified* (field description XLS) | CC BY 4.0 | KMZ 26 MB (2nd), 174 MB (3rd) |
 | ANCPI INSPIRE Administrative Units (geoportal.ancpi.ro, ATOM) | UAT | INSPIRE ids | CC BY 4.0 per INSPIRE metadata | EPSG:4258; *download not tested* |
+| ANCPI FeatureServer `AUAdministrativeUnitRomania` layer 1 (used, ADR-0011) | UAT (3,186 polygons incl. 6 Bucharest sectors) | SIRUTA (`nationalCode`) | CC BY 4.0 | Verified 2026-12-02; see 05-gods-eye.md §4.1 |
 | GISCO NUTS 2024 | NUTS 0–3 | NUTS_ID | **Non-commercial** ("the data will not be used for commercial purposes"; © EuroGeographics) | 1:1M–1:60M, many formats |
 | GISCO LAU 2011–2024 | LAU | LAU_ID | **Non-commercial** | LAU 2024 01M GeoJSON = 150 MB (EU-wide) |
 | geoBoundaries ROU ADM2 | 3,235 units | names only | CC BY 4.0 | 195 MB; no SIRUTA → ambiguous joins |
 
-Conclusion: **ANCPI-derived boundaries** (HDX for counties now; ANCPI UAT release for municipalities in
-Milestone 2) are the only verified option compatible with commercial SaaS use. GISCO stays a
+Conclusion: **ANCPI-derived boundaries** (HDX for counties; the ANCPI feature service for municipalities,
+ADR-0011) are the only verified option compatible with commercial SaaS use. GISCO stays a
 development/QA reference. See ADR-0004.
 
 ## 5. Copernicus Land Monitoring Service
@@ -165,6 +167,8 @@ coverage of different integration challenges:
 | 4 | Population by domicile per UAT | INS TEMPO `POP107D` | UAT (≈3,181), aggregated to county | Annual | Municipality granularity; SIRUTA join; aggregation |
 | R1 | SIRUTA register | INS via data.gov.ro | county / UAT / locality | Semi-annual | Geographic backbone |
 | R2 | County boundaries | HDX COD-AB (ANCPI) | county | 2022 | Commercial-compatible polygons |
+| R3 | UAT boundaries | ANCPI FeatureServer | UAT (3,181 after the Bucharest merge) | current | God's Eye municipality fill |
+| 5 | Education units per UAT | Ministry of Education school network via data.gov.ro | UAT, summed to county | Per school year | First count dataset joined by locality SIRUTA |
 
 ## 8. Candidate datasets for later milestones
 - Census 2021 by UAT (TEMPO / recensamantromania.ro) — demographics, housing, education.

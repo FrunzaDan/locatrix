@@ -12,5 +12,6 @@
 | [0008](0008-signals-no-ngrx.md) | Angular Signals + RxJS, no NgRx | Accepted |
 | [0009](0009-published-artifact-contract.md) | Versioned published artifact contract | Accepted |
 | [0010](0010-angular-material-instead-of-primeng.md) | Angular Material + CDK instead of PrimeNG (licensing) | Accepted |
+| [0011](0011-uat-boundaries-from-ancpi-feature-service.md) | Municipality (UAT) boundaries from the ANCPI feature service, simplified as a coverage | Accepted |
 
 Template: Context → Options → Decision → Consequences.

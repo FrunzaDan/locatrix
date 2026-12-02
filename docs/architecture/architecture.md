@@ -7,7 +7,7 @@ Status: **Milestone 1** (static data platform). Target architecture (Milestone 2
 ```
  ┌──────────────── External sources ────────────────┐
  │ Eurostat API   INS TEMPO   data.gov.ro (CKAN)    │
- │ HDX (ANCPI boundaries)     [later: ONRC, CLMS, OSM]
+ │ HDX + ANCPI (boundaries)   [later: ONRC, CLMS, OSM]
  └───────────────┬──────────────────────────────────┘
                  │ HTTP (build time)
  ┌───────────────▼───────────────────────────┐
@@ -24,8 +24,8 @@ Status: **Milestone 1** (static data platform). Target architecture (Milestone 2
                  │ HTTPS (static hosting / CDN)
  ┌───────────────▼───────────────────────────┐      ┌─────────────────┐
  │ apps/web  Angular 22 SPA                  │◄─────┤ OpenFreeMap     │
- │  Dashboard · Explore · Datasets ·         │tiles │ basemap tiles   │
- │  Analytics · Admin                        │      └─────────────────┘
+ │  Dashboard · Explore · God's Eye ·        │tiles │ basemap tiles   │
+ │  Datasets · Analytics · Admin             │      └─────────────────┘
  └───────────────────────────────────────────┘
 ```
 
@@ -51,12 +51,13 @@ Status: **Milestone 1** (static data platform). Target architecture (Milestone 2
 | Data Sources | `Locatrix.Ingestion/Sources/*` | One folder per provider (Eurostat, InsTempo, DataGovRo, Hdx). HTTP clients and raw parsing. |
 | Data Ingestion | `Locatrix.Ingestion/Raw` + `Cli` | Download with caching, checksum, retrieval timestamp. |
 | Data Processing | `Locatrix.Ingestion/Datasets/*` | One **dataset builder** per dataset: parse → normalize → match → validate. |
-| Geography | `Locatrix.Ingestion/Geography`, `Domain/Geography` | SIRUTA register, canonical ids, name normalization, matcher, boundary builder. |
+| Geography | `Locatrix.Ingestion/Geography`, `Domain/Geography` | SIRUTA register, canonical ids, name normalization, matcher, county and UAT boundary builders (ADR-0004, ADR-0011). |
 | Dataset Catalog | `Domain/Catalog` → `catalog.json` | Dataset, Source, Indicator metadata, licence, provenance, status. |
 | Indicators | `Domain/Catalog/IndicatorDefinition` | Measure definitions (unit, aggregation rule). |
 | Export | `apps/web/src/app/shared/util/export` | CSV / GeoJSON export of current view (client side). |
 | Data Explorer | `features/datasets` | Catalog search, filters, dataset details. |
 | Map Explorer | `features/explore` | Map, layers, indicator/period selection, entity details. |
+| God's Eye | `features/gods-eye` + `domain/analytics/place-profile` | One full-screen map of every indicator, county → UAT switch on zoom, place search, basemap switch (3D buildings), place dossier, state in the URL. |
 | Analytics | `features/analytics` + `domain/analytics` | Comparisons, trends, correlations (pure functions). |
 | Visualization | `shared/ui` | Reusable map, chart, table, KPI components. |
 | Administration | `features/admin` | Read-only build/import report. |
@@ -101,7 +102,9 @@ In Milestone 2, layers 1–4 move to object storage + PostgreSQL/PostGIS (schema
   "countries": [{ "code": "RO", "name": "Romania", "geographyEdition": "SIRUTA 2026-S1",
                   "levels": [{ "id": "nuts3", "name": "County", "hasBoundaries": true }, ...],
                   "entitiesPath": "geo/RO/entities.json",
-                  "boundaries": { "nuts3": "geo/RO/boundaries-nuts3.geojson" } }],
+                  "boundaries": { "nuts3": "geo/RO/boundaries-nuts3.geojson",
+                                  "lau": "geo/RO/boundaries-lau.geojson" },
+                  "boundarySources": { "nuts3": "hdx-ancpi", "lau": "ancpi-uat" } }],   // level → source id
   "sources":  [{ "id": "eurostat", "name": "...", "url": "...", "licence": {...}, "attribution": "..." }],
   "datasets": [{ "id": "...", "title": "...", "category": "demographics", "sourceIds": ["eurostat"],
                  "countryCode": "RO", "geoLevels": ["nuts3"], "temporalResolution": "annual",

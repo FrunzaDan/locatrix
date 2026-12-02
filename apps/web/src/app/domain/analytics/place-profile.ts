@@ -1,0 +1,79 @@
+import { DatasetInfo, IndicatorDefinition } from '../models/catalog';
+import { rankAt } from './insights';
+import { ObservationIndex } from './observation-index';
+
+/** One indicator's value for one place, with the context needed to read it. */
+export interface ProfileRow {
+  readonly indicator: IndicatorDefinition;
+  /** Period of `value`: the requested period if the place has a value there, else its latest. */
+  readonly period: string | null;
+  readonly value: number | null;
+  /** Position among peers with a value in the same period, 1 = highest value. */
+  readonly rank: number | null;
+  /** Number of peers with a value in that period. */
+  readonly of: number;
+  /** Country value in the same period, when published. */
+  readonly countryValue: number | null;
+}
+
+export interface ProfileGroup {
+  readonly dataset: DatasetInfo;
+  readonly rows: readonly ProfileRow[];
+}
+
+export interface PlaceProfileInput {
+  readonly placeId: string;
+  /** The place and its comparable peers (e.g. all counties), used for ranking. */
+  readonly peerIds: ReadonlySet<string>;
+  readonly countryId: string;
+  readonly datasets: readonly DatasetInfo[];
+  /** Loaded observation indexes by dataset id; datasets without one are skipped. */
+  readonly indexes: ReadonlyMap<string, ObservationIndex>;
+  /** Period to prefer for an indicator (e.g. the one shown on the map). */
+  readonly preferredPeriod?: (datasetId: string, indicatorId: string) => string | undefined;
+}
+
+/**
+ * Everything the published datasets say about one place: each indicator's value, period, rank among peers and
+ * the country value. Values are taken as published; nothing is estimated, and a missing value stays null.
+ */
+export function placeProfile(input: PlaceProfileInput): ProfileGroup[] {
+  const groups: ProfileGroup[] = [];
+  for (const dataset of input.datasets) {
+    const index = input.indexes.get(dataset.id);
+    if (!index) {
+      continue;
+    }
+    const rows = dataset.indicators.map((indicator) =>
+      profileRow(index, indicator, dataset.id, input),
+    );
+    groups.push({ dataset, rows });
+  }
+  return groups;
+}
+
+function profileRow(
+  index: ObservationIndex,
+  indicator: IndicatorDefinition,
+  datasetId: string,
+  input: PlaceProfileInput,
+): ProfileRow {
+  const preferred = input.preferredPeriod?.(datasetId, indicator.id);
+  const period =
+    preferred !== undefined && index.value(indicator.id, input.placeId, preferred) !== undefined
+      ? preferred
+      : (index.series(indicator.id, input.placeId).at(-1)?.period ?? null);
+  if (period === null) {
+    return { indicator, period: null, value: null, rank: null, of: 0, countryValue: null };
+  }
+  const ranked = rankAt(index, indicator.id, period, input.peerIds);
+  const position = ranked.findIndex((r) => r.geoId === input.placeId);
+  return {
+    indicator,
+    period,
+    value: index.value(indicator.id, input.placeId, period) ?? null,
+    rank: position >= 0 ? position + 1 : null,
+    of: ranked.length,
+    countryValue: index.value(indicator.id, input.countryId, period) ?? null,
+  };
+}

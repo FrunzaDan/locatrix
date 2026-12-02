@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-02T12:19:47.133289+00:00",
+  "generatedAt": "2026-12-02T13:12:13.641191+00:00",
   "countries": [
     {
       "code": "RO",
@@ -20,12 +20,17 @@
         {
           "id": "lau",
           "name": "Municipality (UAT)",
-          "hasBoundaries": false
+          "hasBoundaries": true
         }
       ],
       "entitiesPath": "geo/RO/entities.json",
       "boundaries": {
-        "nuts3": "geo/RO/boundaries-nuts3.geojson"
+        "nuts3": "geo/RO/boundaries-nuts3.geojson",
+        "lau": "geo/RO/boundaries-lau.geojson"
+      },
+      "boundarySources": {
+        "nuts3": "hdx-ancpi",
+        "lau": "ancpi-uat"
       },
       "bbox": [
         20.2631,
@@ -100,6 +105,32 @@
         "commercialUse": "allowed"
       },
       "attribution": "Boundaries: ANCPI via OCHA HDX (CC BY-IGO)"
+    },
+    {
+      "id": "ancpi-uat",
+      "name": "Administrative units (UAT boundaries, RELUAT)",
+      "publisher": "Agen\u021Bia Na\u021Bional\u0103 de Cadastru \u0219i Publicitate Imobiliar\u0103 (ANCPI)",
+      "url": "https://data.gov.ro/dataset/unitati-administrativ-teritoriale-api",
+      "licence": {
+        "id": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": "allowed"
+      },
+      "attribution": "Municipality boundaries: ANCPI (CC BY 4.0)"
+    },
+    {
+      "id": "edu-school-network",
+      "name": "School network (re\u021Beaua \u0219colar\u0103)",
+      "publisher": "Ministerul Educa\u021Biei via data.gov.ro",
+      "url": "https://data.gov.ro/organization/ministerul-educatiei",
+      "licence": {
+        "id": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": "allowed"
+      },
+      "attribution": "Source: Ministry of Education, school network, via data.gov.ro (CC BY 4.0)"
     }
   ],
   "datasets": [
@@ -308,6 +339,90 @@
         "notes": [
           "Eurostat dataset nama_10r_3gdp: Gross domestic product (GDP) at current market prices by NUTS 3 region",
           "Eurostat status flags (provisional/estimated) are not yet carried over."
+        ]
+      }
+    },
+    {
+      "id": "ro-school-network",
+      "title": "School network: education units per municipality (UAT)",
+      "description": "Number of education units (schools, kindergartens, high schools and attached structures) in every municipality, town and commune, from the Ministry of Education\u0027s school network. County and national values are sums computed by Locatrix.",
+      "category": "education",
+      "tags": [
+        "education",
+        "schools",
+        "kindergartens",
+        "uat"
+      ],
+      "sourceIds": [
+        "edu-school-network",
+        "ins-siruta"
+      ],
+      "countryCode": "RO",
+      "geoLevels": [
+        "lau",
+        "nuts3",
+        "country"
+      ],
+      "temporalResolution": "snapshot",
+      "updateFrequency": "Yearly (per school year)",
+      "periods": [
+        "2025-2026"
+      ],
+      "indicators": [
+        {
+          "id": "education_units",
+          "name": "Education units",
+          "description": "Schools, kindergartens, high schools and other education units in the school network, including structures attached to another school (public and private).",
+          "unit": "units",
+          "aggregation": "sum",
+          "decimals": 0,
+          "derivedLevels": [
+            "nuts3",
+            "country"
+          ]
+        },
+        {
+          "id": "education_units_legal_entities",
+          "name": "Education units with legal personality",
+          "description": "Education units that are legal entities (\u0022PJ\u0022); attached structures (\u0022AR\u0022) belong to one of them.",
+          "unit": "units",
+          "aggregation": "sum",
+          "decimals": 0,
+          "derivedLevels": [
+            "nuts3",
+            "country"
+          ]
+        },
+        {
+          "id": "education_units_private",
+          "name": "Private education units",
+          "description": "Education units in private ownership.",
+          "unit": "units",
+          "aggregation": "sum",
+          "decimals": 0,
+          "derivedLevels": [
+            "nuts3",
+            "country"
+          ]
+        }
+      ],
+      "entityCount": 3224,
+      "observationCount": 9672,
+      "status": "published",
+      "version": "20261202-07bb36a8",
+      "observationsPath": "datasets/ro-school-network/observations.json",
+      "provenance": {
+        "sourceUrls": [
+          "https://data.gov.ro/dataset/69392a50-5750-4a54-90c1-d461de44da6d/resource/280d52b6-4c5e-489d-9b48-3dd8961f56e0/download/101_claudia.teodorescu_2025-10-08-14_26_03.055.xlsx"
+        ],
+        "retrievedAt": "2026-12-02T13:09:06.51293+00:00",
+        "sourceUpdatedAt": "2026-02-26T14:03:24.277689",
+        "geographyEdition": "SIRUTA 2026-S1",
+        "notes": [
+          "data.gov.ro package retea-scolara-2025-2026, school year 2025-2026.",
+          "Only rows of type \u0022Unitate de \u00EEnv\u0103\u021B\u0103m\u00E2nt\u0022 are counted; clubs, sports clubs, inspectorates, teacher-training houses and resource centres are not.",
+          "Units are mapped to their UAT through the SIRUTA code of their locality.",
+          "A UAT with no unit in the register has the value 0."
         ]
       }
     },

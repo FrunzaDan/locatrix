@@ -97,6 +97,18 @@ public static class SirutaRegister
         return entities;
     }
 
+    /// <summary>Locality (level 3) SIRUTA code → SIRUTA code of its UAT (SIRSUP). Bucharest sectors are localities.</summary>
+    public static IReadOnlyDictionary<string, string> LocalityParents(IReadOnlyList<SirutaRecord> records)
+    {
+        var parents = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var r in records.Where(r => r.Level == 3 && r.ParentSiruta.Length > 0))
+        {
+            parents.TryAdd(r.Siruta, r.ParentSiruta);
+        }
+
+        return parents;
+    }
+
     /// <summary>"JUDEŢUL BISTRIŢA-NĂSĂUD" → "Bistrița-Năsăud"; "MUNICIPIUL BUCUREŞTI" → "București".</summary>
     public static string CountyDisplayName(string sirutaName)
     {

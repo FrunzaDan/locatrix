@@ -14,6 +14,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/explore/explore-page').then((m) => m.ExplorePage),
   },
   {
+    path: 'gods-eye',
+    title: "God's Eye · Locatrix",
+    loadComponent: () => import('./features/gods-eye/gods-eye-page').then((m) => m.GodsEyePage),
+  },
+  {
     path: 'datasets',
     loadChildren: () =>
       import('./features/datasets/datasets.routes').then((m) => m.DATASETS_ROUTES),

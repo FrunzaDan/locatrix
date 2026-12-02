@@ -5,6 +5,7 @@ using Locatrix.Domain.Build;
 using Locatrix.Domain.Geography;
 using Locatrix.Ingestion.Pipeline;
 using Locatrix.Ingestion.Raw;
+using Locatrix.Ingestion.Sources;
 using Locatrix.Ingestion.Sources.Ckan;
 using NetTopologySuite.Coverage;
 using NetTopologySuite.Features;
@@ -13,7 +14,7 @@ using NetTopologySuite.IO.Converters;
 
 namespace Locatrix.Ingestion.Geography;
 
-public sealed record BoundaryArtifact(string Level, byte[] GeoJson, double[] Bbox, int FeatureCount, string SourceUrl);
+public sealed record BoundaryArtifact(string Level, byte[] GeoJson, double[] Bbox, int FeatureCount, string SourceUrl, string SourceId);
 
 /// <summary>
 /// Builds county (NUTS 3) polygons from the ANCPI-derived HDX COD-AB dataset (ADR-0004): matches every polygon to a
@@ -85,10 +86,11 @@ public sealed class BoundaryBuilder(RawStore raw)
 
         return new BoundaryArtifact(GeoLevels.Nuts3, bytes,
             [Round(envelope.MinX), Round(envelope.MinY), Round(envelope.MaxX), Round(envelope.MaxY)],
-            matched.Count, resource.Url);
+            matched.Count, resource.Url, SourceRegistry.HdxAncpi.Id);
     }
 
-    private static byte[] WriteGeoJson(IEnumerable<(GeoEntity Entity, Geometry Geometry)> features)
+    /// <summary>Compact RFC 7946 FeatureCollection with <c>id</c> and <c>name</c> properties.</summary>
+    internal static byte[] WriteGeoJson(IEnumerable<(GeoEntity Entity, Geometry Geometry)> features, int decimals = 5)
     {
         using var buffer = new MemoryStream();
         using (var w = new Utf8JsonWriter(buffer))
@@ -105,7 +107,7 @@ public sealed class BoundaryBuilder(RawStore raw)
                 w.WriteString("id", entity.Id);
                 w.WriteString("name", entity.Name);
                 w.WriteEndObject();
-                WriteGeometry(w, geometry);
+                WriteGeometry(w, geometry, decimals);
                 w.WriteEndObject();
             }
 
@@ -116,7 +118,7 @@ public sealed class BoundaryBuilder(RawStore raw)
         return buffer.ToArray();
     }
 
-    private static void WriteGeometry(Utf8JsonWriter w, Geometry geometry)
+    private static void WriteGeometry(Utf8JsonWriter w, Geometry geometry, int decimals)
     {
         w.WriteStartObject("geometry");
         switch (geometry)
@@ -124,7 +126,7 @@ public sealed class BoundaryBuilder(RawStore raw)
             case Polygon polygon:
                 w.WriteString("type", "Polygon");
                 w.WritePropertyName("coordinates");
-                WritePolygon(w, polygon);
+                WritePolygon(w, polygon, decimals);
                 break;
             case MultiPolygon multi:
                 w.WriteString("type", "MultiPolygon");
@@ -132,7 +134,7 @@ public sealed class BoundaryBuilder(RawStore raw)
                 w.WriteStartArray();
                 foreach (var p in multi.Geometries.Cast<Polygon>())
                 {
-                    WritePolygon(w, p);
+                    WritePolygon(w, p, decimals);
                 }
 
                 w.WriteEndArray();
@@ -144,29 +146,30 @@ public sealed class BoundaryBuilder(RawStore raw)
         w.WriteEndObject();
     }
 
-    private static void WritePolygon(Utf8JsonWriter w, Polygon polygon)
+    private static void WritePolygon(Utf8JsonWriter w, Polygon polygon, int decimals)
     {
         // RFC 7946: exterior rings counter-clockwise, holes clockwise.
         var normalized = (Polygon)polygon.Copy();
         var shell = normalized.Shell.IsCCW ? normalized.Shell : (LinearRing)normalized.Shell.Reverse();
         w.WriteStartArray();
-        WriteRing(w, shell);
+        WriteRing(w, shell, decimals);
         foreach (var hole in normalized.Holes)
         {
-            WriteRing(w, hole.IsCCW ? (LinearRing)hole.Reverse() : hole);
+            WriteRing(w, hole.IsCCW ? (LinearRing)hole.Reverse() : hole, decimals);
         }
 
         w.WriteEndArray();
     }
 
-    private static void WriteRing(Utf8JsonWriter w, LinearRing ring)
+    private static void WriteRing(Utf8JsonWriter w, LinearRing ring, int decimals)
     {
         w.WriteStartArray();
         foreach (var c in ring.Coordinates)
         {
             w.WriteStartArray();
-            w.WriteRawValue(Round(c.X).ToString("0.#####", CultureInfo.InvariantCulture));
-            w.WriteRawValue(Round(c.Y).ToString("0.#####", CultureInfo.InvariantCulture));
+            var format = "0." + new string('#', decimals);
+            w.WriteRawValue(Math.Round(c.X, decimals, MidpointRounding.AwayFromZero).ToString(format, CultureInfo.InvariantCulture));
+            w.WriteRawValue(Math.Round(c.Y, decimals, MidpointRounding.AwayFromZero).ToString(format, CultureInfo.InvariantCulture));
             w.WriteEndArray();
         }
 

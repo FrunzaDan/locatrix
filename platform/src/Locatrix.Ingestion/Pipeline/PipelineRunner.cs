@@ -18,6 +18,7 @@ public sealed record PipelineOptions(string OutputDirectory, string? OnlyDataset
 public sealed class PipelineRunner(
     RawStore raw,
     BoundaryBuilder boundaryBuilder,
+    UatBoundaryBuilder uatBoundaryBuilder,
     IEnumerable<IDatasetBuilder> builders,
     ILogger<PipelineRunner> logger)
 {
@@ -48,33 +49,53 @@ public sealed class PipelineRunner(
             return 1;
         }
 
-        // 2. Boundaries.
-        var boundaryIssues = new IssueLog();
-        var boundaryTimer = Stopwatch.StartNew();
+        // 2. Boundaries, one step per level. A level that fails keeps its previously published file.
         var boundaries = new Dictionary<string, string>(StringComparer.Ordinal);
-        var bbox = previous?.Countries.FirstOrDefault(c => c.Code == geography.CountryCode)?.Bbox;
-        try
+        var boundarySources = new Dictionary<string, string>(StringComparer.Ordinal);
+        var previousCountry = previous?.Countries.FirstOrDefault(c => c.Code == geography.CountryCode);
+        var bbox = previousCountry?.Bbox;
+
+        async Task BuildBoundaries(string level, Func<IssueLog, Task<BoundaryArtifact>> build)
         {
-            var counties = await boundaryBuilder.BuildCountiesAsync(geography, boundaryIssues, ct);
-            if (!boundaryIssues.HasErrors)
+            var stepId = $"boundaries-{level}";
+            var issues = new IssueLog();
+            var timer = Stopwatch.StartNew();
+            try
             {
-                boundaries[counties.Level] = publisher.PublishBoundaries(geography.CountryCode, counties);
-                bbox = counties.Bbox;
+                var artifact = await build(issues);
+                if (!issues.HasErrors)
+                {
+                    boundaries[level] = publisher.PublishBoundaries(geography.CountryCode, artifact);
+                    boundarySources[level] = artifact.SourceId;
+                    if (level == GeoLevels.Nuts3)
+                    {
+                        bbox = artifact.Bbox;
+                    }
+                }
+
+                steps.Add(Step(stepId, "boundaries", issues, buildTime, timer, artifact.FeatureCount, issues.HasErrors ? 0 : artifact.FeatureCount));
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                issues.Error(IssueCodes.BuildFailed, ex.Message);
+                steps.Add(Step(stepId, "boundaries", issues, buildTime, timer, 0, 0));
+                logger.LogError(ex, "Boundary build {StepId} failed.", stepId);
             }
 
-            steps.Add(Step("boundaries-nuts3", "boundaries", boundaryIssues, buildTime, boundaryTimer, counties.FeatureCount, boundaryIssues.HasErrors ? 0 : counties.FeatureCount));
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            boundaryIssues.Error(IssueCodes.BuildFailed, ex.Message);
-            steps.Add(Step("boundaries-nuts3", "boundaries", boundaryIssues, buildTime, boundaryTimer, 0, 0));
-            logger.LogError(ex, "Boundary build failed.");
+            var file = $"geo/{geography.CountryCode}/boundaries-{level}.geojson";
+            if (!boundaries.ContainsKey(level) && File.Exists(Path.Combine(options.OutputDirectory, file)))
+            {
+                boundaries[level] = file;
+                // Catalogs written before BoundarySources existed deserialize it as null.
+                if (previousCountry?.BoundarySources is { } previousSources && previousSources.TryGetValue(level, out var previousSource))
+                {
+                    boundarySources[level] = previousSource;
+                }
+            }
         }
 
-        if (!boundaries.ContainsKey(GeoLevels.Nuts3) && File.Exists(Path.Combine(options.OutputDirectory, "geo", geography.CountryCode, "boundaries-nuts3.geojson")))
-        {
-            boundaries[GeoLevels.Nuts3] = $"geo/{geography.CountryCode}/boundaries-nuts3.geojson";
-        }
+        await BuildBoundaries(GeoLevels.Nuts3, issues => boundaryBuilder.BuildCountiesAsync(geography, issues, ct));
+        await BuildBoundaries(GeoLevels.Lau, issues => uatBoundaryBuilder.BuildAsync(geography, issues, ct));
 
         // 3. Datasets.
         var datasets = new List<DatasetInfo>();
@@ -118,7 +139,7 @@ public sealed class PipelineRunner(
 
         var catalog = new PublishedCatalog(
             PublishedCatalog.CurrentSchemaVersion, buildTime,
-            [ArtifactPublisher.RomaniaCountryInfo(geography, boundaries, bbox)],
+            [ArtifactPublisher.RomaniaCountryInfo(geography, boundaries, boundarySources, bbox)],
             ArtifactPublisher.Sources,
             datasets.OrderBy(d => d.Category, StringComparer.Ordinal).ThenBy(d => d.Id, StringComparer.Ordinal).ToList());
 

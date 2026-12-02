@@ -95,6 +95,12 @@ a {
   }
 }
 
+/* Secondary text after an autocomplete option's label (options render in an overlay, outside components). */
+.lx-option-detail {
+  margin-left: 6px;
+  font-size: 12px;
+}
+
 .lx-muted {
   color: var(--lx-text-secondary);
 }

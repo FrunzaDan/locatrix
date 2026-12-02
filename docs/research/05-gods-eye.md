@@ -1,6 +1,6 @@
 # God's Eye: one zoomable map for every dataset (brainstorm)
 
-Research date: **2026-12-02**. Status: **proposal**, nothing built yet. "Verified" means checked against the
+Research date: **2026-12-02**. Status: **phase A built** (2026-12-02); phases B–D are proposals. "Verified" means checked against the
 live service on that date (HTTP calls from the command line). Anything marked *to confirm* must be checked
 before it is built, as for every source (see [01-data-sources.md](01-data-sources.md)).
 
@@ -46,7 +46,7 @@ need a point-in-polygon step in the pipeline to find the UAT.
 | Dataset | Publisher, where | Join key | Format, size | Licence | Layer | Notes |
 |---|---|---|---|---|---|---|
 | **UAT boundaries** | ANCPI, ArcGIS FeatureServer `AUAdministrativeUnitRomania` (linked from data.gov.ro `unitati-administrativ-teritoriale-api`) | SIRUTA (`nationalCode`) | GeoJSON via REST, 2,000 features per page | CC BY 4.0 (verified) | UAT fill | **Verified.** See §4.1. Unlocks every UAT dataset on the map |
-| School network 2025–26 | Ministry of Education, data.gov.ro `retea-scolara-2025-2026` | SIRUTA per unit and per legal entity | XLSX, 3 MB, about 18,000 units | CC BY 4.0 | Count per UAT; points later | **Verified** columns: type, status, ownership, street, number, postcode. **No coordinates** |
+| School network 2025–26 | Ministry of Education, data.gov.ro `retea-scolara-2025-2026` | SIRUTA per unit and per legal entity | XLSX, 3 MB, 18,022 rows | CC BY 4.0 | Count per UAT; points later | **Built** (phase B): 17,433 education units, all matched to a UAT. Columns: type, status, ownership, street, number, postcode. **No coordinates** |
 | Hospital accreditation 2025 | ANMCS, `acreditarea-unitatilor-sanitare-2025` | County (name) | CSV/XLSX/JSON, about 800 rows | CC BY 4.0 | County count; points via OSM match | **Verified**: name, county, accreditation category only. CSV text encoding is broken → use XLSX/JSON |
 | Hospital beds | INSP, `unitati-cu-paturi` | *to confirm* | CSV/XLSX | CC BY 4.0 | Beds per 1,000 residents | Listed in 01; columns not inspected |
 | Contracted health providers (pharmacies, clinics, home care…) | CNAS, `lista-furnizori` | *to confirm* (address text expected) | XLS, as of 31.03.2024 | CC BY 4.0 | Count per UAT | Columns not inspected; 2024 data |
@@ -74,10 +74,14 @@ ONRC companies per UAT (aggregates only, GDPR), CORINE land cover per UAT.
 - Stored in EPSG:3844 (Stereo 70); the service reprojects: `outSR=4326&f=geojson` works.
 - Our geography has Bucharest as one UAT (`RO_179132`), so the pipeline merges the 6 sector polygons.
 - Size for the whole country (server-side simplification): about 200 m tolerance = 3.05 MB raw / **0.82 MB gzip**;
-  about 56 m = 7.35 MB / 2.07 MB gzip. Fine as one static GeoJSON loaded on first zoom past level 8.
+  about 56 m = 7.35 MB / 2.07 MB gzip.
 - Caveat: server-side simplification treats each polygon alone, so shared borders can get slivers.
-  Simplify in the pipeline as a coverage instead (NetTopologySuite coverage simplification, *to confirm*
-  which NTS version has it).
+  The pipeline downloads full resolution and simplifies as a coverage instead (ADR-0011).
+- **Built (phase B).** Full resolution is slow: about 32 KB per polygon, about 3 minutes per 2,000 polygons
+  (95 MB raw, cached). 29 polygons are invalid geometries (self-intersections); they crashed
+  `CoverageSimplifier` until repaired with `GeometryFixer`. After repair, 12 polygons still do not match their
+  neighbours exactly (reported as a warning). Output at 0.001° and 4 decimals: 3,181 UATs, 7.3 MB raw,
+  1.9 MB gzip, loaded only from zoom 8 or when a UAT is selected.
 
 ## 5. How to combine as much as possible on one map
 
@@ -100,7 +104,7 @@ ONRC companies per UAT (aggregates only, GDPR), CORINE land cover per UAT.
 
 ## 6. What it changes in the architecture
 
-- Phases A–B fit the current static pipeline (ADR-0001): the UAT layer is under 1 MB gzipped.
+- Phases A–B fit the current static pipeline (ADR-0001): the UAT layer is 1.9 MB gzipped, loaded lazily.
 - Phase D (hundreds of thousands of points, 100 m grids) needs **vector tiles (PMTiles)**. Generating them
   means either a native tool (tippecanoe, C++) in the pipeline or a .NET tile writer. That needs an ADR,
   because the backend is .NET only.
@@ -115,8 +119,8 @@ ONRC companies per UAT (aggregates only, GDPR), CORINE land cover per UAT.
 
 | Phase | What | New data | Effort |
 |---|---|---|---|
-| **A** | God's Eye tab: OSM basemap, county fill for every current indicator, layer panel, dossier, URL state | none | Small |
-| **B** | UAT fill from ANCPI (zoom switch county → UAT), Bucharest merge; schools per UAT and per 1,000 residents | ANCPI, school network | Medium |
+| **A** ✅ | God's Eye tab: OSM basemap (Light / Detailed with 3D buildings), county fill for every current indicator, layer panel, dossier, URL state | none | Small |
+| **B** ✅ | UAT fill from ANCPI (zoom switch county → UAT), Bucharest merge, search by county or UAT, UAT dossier; education units per UAT. *Per 1,000 residents is not built yet*: it needs derived indicators with both sources cited (§5.4) | ANCPI, school network | Medium |
 | **C** | Overlays: protected areas, earthquakes, air-quality and weather stations; bivariate mode | 4 sources | Medium |
 | **D** | Street level: POIs (OSM or Overture), population grid, risk zones; PMTiles; self-hosted basemap | 3–4 sources, ADRs | Large |
 
@@ -125,7 +129,7 @@ ONRC companies per UAT (aggregates only, GDPR), CORINE land cover per UAT.
 - GISCO 2021 grid and GHSL licence text.
 - CNAS provider file and INSP beds file: columns, geography.
 - GPKG layers of protected areas; content of the risk-zone FileGDB.
-- NTS coverage simplification; PMTiles tooling; GDAL bindings licence.
+- PMTiles tooling; GDAL bindings licence.
 - Self-hosted basemap extract size and hosting.
 
 ## Sources

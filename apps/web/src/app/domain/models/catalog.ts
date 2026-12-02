@@ -25,6 +25,8 @@ export interface CountryInfo {
   readonly entitiesPath: string;
   /** Level id → relative path of the boundary GeoJSON. */
   readonly boundaries: Readonly<Partial<Record<GeoLevel, string>>>;
+  /** Level id → id of the source the boundaries come from (absent in catalogs built before it existed). */
+  readonly boundarySources?: Readonly<Partial<Record<GeoLevel, string>>>;
   /** [minLon, minLat, maxLon, maxLat] */
   readonly bbox: readonly [number, number, number, number] | null;
 }

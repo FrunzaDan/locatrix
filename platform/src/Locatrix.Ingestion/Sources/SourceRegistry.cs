@@ -39,5 +39,15 @@ public static class SourceRegistry
             "https://creativecommons.org/licenses/by/3.0/igo/legalcode", CommercialUse.Allowed),
         "Boundaries: ANCPI via OCHA HDX (CC BY-IGO)");
 
-    public static IReadOnlyList<SourceInfo> All => [Eurostat, InsTempo, InsSiruta, Anofm, HdxAncpi];
+    public static readonly SourceInfo AncpiUat = new(
+        "ancpi-uat", "Administrative units (UAT boundaries, RELUAT)", "Agenția Națională de Cadastru și Publicitate Imobiliară (ANCPI)",
+        "https://data.gov.ro/dataset/unitati-administrativ-teritoriale-api",
+        CcBy40, "Municipality boundaries: ANCPI (CC BY 4.0)");
+
+    public static readonly SourceInfo SchoolNetwork = new(
+        "edu-school-network", "School network (rețeaua școlară)", "Ministerul Educației via data.gov.ro",
+        "https://data.gov.ro/organization/ministerul-educatiei",
+        CcBy40, "Source: Ministry of Education, school network, via data.gov.ro (CC BY 4.0)");
+
+    public static IReadOnlyList<SourceInfo> All => [Eurostat, InsTempo, InsSiruta, Anofm, HdxAncpi, AncpiUat, SchoolNetwork];
 }

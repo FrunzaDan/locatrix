@@ -8,8 +8,20 @@ using Locatrix.Ingestion.Sources.Ckan;
 namespace Locatrix.Ingestion.Geography;
 
 /// <summary>The geographic reference (layer 3) a build runs against: entities, matcher, and edition.</summary>
-public sealed class GeographyReference(string countryCode, string edition, string sourceUrl, IReadOnlyList<GeoEntity> entities)
+/// <param name="localityParents">
+/// National locality code → code of the municipality (UAT) it belongs to. Sources often code places by locality
+/// (a village, a Bucharest sector); this maps them to the published UAT.
+/// </param>
+public sealed class GeographyReference(
+    string countryCode,
+    string edition,
+    string sourceUrl,
+    IReadOnlyList<GeoEntity> entities,
+    IReadOnlyDictionary<string, string>? localityParents = null)
 {
+    private readonly IReadOnlyDictionary<string, string> _localityParents =
+        localityParents ?? new Dictionary<string, string>(StringComparer.Ordinal);
+
     public string CountryCode { get; } = countryCode;
 
     public string Edition { get; } = edition;
@@ -21,6 +33,21 @@ public sealed class GeographyReference(string countryCode, string edition, strin
     public GeoMatcher Matcher { get; } = new(entities, RomanianGeoAliases.Create());
 
     public IEnumerable<GeoEntity> AtLevel(string level) => Entities.Where(e => e.Level == level);
+
+    /// <summary>The UAT a SIRUTA code belongs to: the UAT itself, or the UAT of a locality; null when unknown.</summary>
+    public GeoEntity? UatForSiruta(string siruta)
+    {
+        var code = siruta.Trim();
+        var direct = Matcher.BySiruta(code);
+        if (direct?.Level == GeoLevels.Lau)
+        {
+            return direct;
+        }
+
+        return _localityParents.TryGetValue(code, out var parent) && Matcher.BySiruta(parent) is { Level: GeoLevels.Lau } uat
+            ? uat
+            : null;
+    }
 }
 
 /// <summary>Discovers the latest SIRUTA edition on data.gov.ro and builds the Romanian geography reference.</summary>
@@ -60,7 +87,8 @@ public static partial class RomanianGeographyLoader
         }
 
         issues.Info("geo.summary", $"{counties} counties, {uats} UATs, {records.Count} SIRUTA records.");
-        return new GeographyReference(SirutaRegister.CountryCode, $"SIRUTA {latest.Edition}", latest.Resource.Url, entities);
+        return new GeographyReference(SirutaRegister.CountryCode, $"SIRUTA {latest.Edition}", latest.Resource.Url, entities,
+            SirutaRegister.LocalityParents(records));
     }
 
     /// <summary>"siruta_s1_2026.csv" → "2026-S1"; "siruta_an_2024.csv" → "2024-AN".</summary>

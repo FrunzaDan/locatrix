@@ -25,10 +25,7 @@ import { formatPeriod, formatValue } from '../../shared/util/format';
 import { CATEGORICAL } from '../../shared/util/palette';
 import { groupIndicators } from '../../data-access/indicator-groups';
 import { valueOf } from '../../data-access/resource-value';
-
-function fold(text: string): string {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-}
+import { fold } from '../../shared/util/text';
 
 /** Maximum entities compared at once (stays within the categorical palette, which is never cycled). */
 export const MAX_COMPARED = 6;

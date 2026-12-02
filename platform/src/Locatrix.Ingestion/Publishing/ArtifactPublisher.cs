@@ -102,14 +102,18 @@ public sealed class ArtifactPublisher(string outputDirectory)
     public void PublishReport(BuildReport report) =>
         Write("build-report.json", JsonSerializer.SerializeToUtf8Bytes(report, Indented));
 
-    public static CountryInfo RomaniaCountryInfo(GeographyReference geography, IReadOnlyDictionary<string, string> boundaries, double[]? bbox) => new(
+    public static CountryInfo RomaniaCountryInfo(
+        GeographyReference geography,
+        IReadOnlyDictionary<string, string> boundaries,
+        IReadOnlyDictionary<string, string> boundarySources,
+        double[]? bbox) => new(
         geography.CountryCode, "Romania", geography.Edition,
         [
             new GeoLevelInfo(GeoLevels.Country, "Country", false),
             new GeoLevelInfo(GeoLevels.Nuts3, "County", boundaries.ContainsKey(GeoLevels.Nuts3)),
             new GeoLevelInfo(GeoLevels.Lau, "Municipality (UAT)", boundaries.ContainsKey(GeoLevels.Lau)),
         ],
-        $"geo/{geography.CountryCode}/entities.json", boundaries, bbox);
+        $"geo/{geography.CountryCode}/entities.json", boundaries, boundarySources, bbox);
 
     public static IReadOnlyList<SourceInfo> Sources => SourceRegistry.All;
 

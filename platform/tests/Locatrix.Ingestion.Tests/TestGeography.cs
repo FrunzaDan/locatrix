@@ -19,6 +19,16 @@ internal static class TestGeography
             new("RO_179132", "RO", GeoLevels.Lau, "Municipiul București", "RO321", new GeoCodes(Siruta: "179132", Lau: "RO_179132")),
         ];
 
-        return new GeographyReference("RO", "TEST", "test://siruta", entities);
+        // Real SIRUTA 2026-S1 locality → UAT links: Alba Iulia and Bărăbanț (Alba Iulia), Aiud, two Bucharest sectors.
+        var localityParents = new Dictionary<string, string>
+        {
+            ["1026"] = "1017",
+            ["1035"] = "1017",
+            ["1222"] = "1213",
+            ["179141"] = "179132",
+            ["179150"] = "179132",
+        };
+
+        return new GeographyReference("RO", "TEST", "test://siruta", entities, localityParents);
     }
 }

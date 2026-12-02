@@ -18,6 +18,8 @@ public sealed record CountryInfo(
     IReadOnlyList<GeoLevelInfo> Levels,
     string EntitiesPath,
     IReadOnlyDictionary<string, string> Boundaries,
+    /// <summary>Level id → id of the source (in <see cref="PublishedCatalog.Sources"/>) the boundaries come from.</summary>
+    IReadOnlyDictionary<string, string> BoundarySources,
     double[]? Bbox);
 
 public sealed record GeoLevelInfo(string Id, string Name, bool HasBoundaries);

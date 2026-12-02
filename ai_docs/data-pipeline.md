@@ -17,6 +17,11 @@
   Unmatched names are reported, never dropped silently.
 - Names: NFD normalisation handles ş/ș and ţ/ț. SIRUTA edition is discovered via CKAN; the pipeline fails if
   there are not 42 counties.
+- A locality SIRUTA code (level 3, e.g. a school's village or a Bucharest sector) maps to its UAT with
+  `GeographyReference.UatForSiruta`.
+- Boundaries: one step per level (`boundaries-nuts3`, `boundaries-lau`); a failed level keeps its previous file.
+  Simplify a whole level with `CoverageSimplifier` so neighbours keep shared borders; repair invalid source
+  polygons with `GeometryFixer` first (it crashes otherwise) and report the repairs.
 
 ## Validation that caught real source defects (keep it)
 - ANOFM: two CSV layouts (`;` with RO numbers, `,` with EN numbers); `CARA?-SEVERIN`, `MUN. BUC.`, `SATU M.`;

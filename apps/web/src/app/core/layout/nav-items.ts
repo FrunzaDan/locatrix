@@ -9,6 +9,7 @@ export interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
   { path: '/explore', label: 'Explore', icon: 'map' },
+  { path: '/gods-eye', label: "God's Eye", icon: 'visibility' },
   { path: '/datasets', label: 'Datasets', icon: 'database' },
   { path: '/analytics', label: 'Analytics', icon: 'show_chart' },
 ];
