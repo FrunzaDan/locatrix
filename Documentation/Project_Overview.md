@@ -60,5 +60,5 @@ Analytics and Data operations. Laid out like the sibling repositories' UIs: `com
 `interfaces/`, `utils/`, `constants/`, `testing/`.
 
 ### Setting it up
-`./build.sh` builds and tests everything; `./run.sh` starts the app (and builds the data first when it is
+`./build.sh` builds everything, `./build-test.sh` builds and tests everything; `./run.sh` starts the app (and builds the data first when it is
 missing). Details: [README](../README.md) and `ai_docs/build-and-run.md`.

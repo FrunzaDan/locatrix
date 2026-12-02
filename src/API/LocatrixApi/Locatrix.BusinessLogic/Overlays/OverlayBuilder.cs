@@ -27,9 +27,14 @@ public sealed class OverlayContext(IRawStore raw, GeographyReference geography, 
 
 /// <summary>
 /// One feature of an overlay. <paramref name="Properties"/> values are strings, numbers or null; keys must be
-/// declared in <see cref="OverlayDraft.Properties"/>.
+/// declared in <see cref="OverlayDraft.Properties"/>. <paramref name="DetailGeometry"/> is the full-resolution
+/// geometry for vector tiles when <paramref name="Geometry"/> is simplified for the GeoJSON file (ADR-0016).
 /// </summary>
-public sealed record OverlayFeature(string Id, string Name, Geometry Geometry, IReadOnlyDictionary<string, object?> Properties);
+public sealed record OverlayFeature(
+    string Id, string Name, Geometry Geometry, IReadOnlyDictionary<string, object?> Properties, Geometry? DetailGeometry = null);
+
+/// <summary>Publish the overlay as vector tiles too, for zooms <paramref name="MinZoom"/> to <paramref name="MaxZoom"/> (ADR-0016).</summary>
+public sealed record OverlayTileSpec(int MinZoom, int MaxZoom);
 
 /// <summary>Overlay metadata as known to the builder (version, path and counts are filled by the publisher).</summary>
 public sealed record OverlayDraft(
@@ -46,7 +51,8 @@ public sealed record OverlayDraft(
     DateTimeOffset RetrievedAt,
     string? SourceUpdatedAt,
     IReadOnlyList<string> Notes,
-    int Decimals);
+    int Decimals,
+    OverlayTileSpec? Tiles = null);
 
 public sealed record OverlayBuildOutput(OverlayDraft Overlay, IReadOnlyList<OverlayFeature> Features);
 

@@ -26,5 +26,5 @@ in the catalog that the UI shows next to the value. `--only <input>` also rebuil
 ## Consequences
 + Adding a ratio is configuration (`DerivedDatasets.cs`), with tests for the period rule.
 + `formula` is an optional, additive catalog field: older readers ignore it, so the schema version stays 1.
-− Derived datasets inherit the most restrictive licence of their inputs (TEMPO's unconfirmed commercial terms
-  apply to every per-inhabitant ratio until INS confirms them, R-03).
+− Derived datasets inherit the most restrictive licence of their inputs (until 2026-12-02 TEMPO's unconfirmed
+  commercial terms applied to every per-inhabitant ratio; TEMPO is now marked allowed, R-03 mitigated).

@@ -11,10 +11,18 @@
     },
     {
       "label": "build.sh",
-      "detail": "Build and test everything, e2e included; starts nothing",
+      "detail": "Build everything (.NET and the web app); no checks or tests",
       "type": "shell",
       "command": "./build.sh",
       "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "build-test.sh",
+      "detail": "Build, check and test everything, e2e included; starts nothing",
+      "type": "shell",
+      "command": "./build-test.sh",
+      "group": "test",
       "problemMatcher": []
     },
     {

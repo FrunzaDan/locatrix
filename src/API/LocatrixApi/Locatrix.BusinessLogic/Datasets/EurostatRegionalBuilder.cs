@@ -131,7 +131,7 @@ public sealed class EurostatRegionalBuilder(EurostatDatasetSpec spec) : IDataset
         "unit",
         new Dictionary<string, IndicatorDefinition>
         {
-            ["EUR_HAB"] = new("gdp_per_inhabitant", "GDP per inhabitant", "GDP at current market prices per inhabitant.", "EUR per inhabitant", Aggregation.None, 0, []),
+            ["EUR_HAB"] = new("gdp_per_inhabitant", "GDP per inhabitant", "GDP at current market prices per inhabitant.", "EUR per inhabitant", Aggregation.None, 0, [], Direction: IndicatorDirection.HigherIsBetter),
             ["MIO_EUR"] = new("gdp_total", "GDP", "GDP at current market prices.", "million EUR", Aggregation.Sum, 1, []),
         },
         SinceYear: 2010,

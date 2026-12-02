@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { Observable, of, throwError } from 'rxjs';
@@ -23,6 +24,7 @@ import {
   parseView,
 } from './map-url-state';
 import { GodsEyeComponent } from './gods-eye.component';
+import { ChoroplethMapComponent } from '../choropleth-map/choropleth-map.component';
 
 /** Testland with a second boundary level: two municipalities in North, one in South. */
 function twoLevelCatalog(): Catalog {
@@ -101,7 +103,12 @@ class TwoLevelDataSource extends FakeDataSource {
 async function open(
   url: string,
   dataSource?: LocatrixDataSource,
-): Promise<{ el: HTMLElement; router: Router; stable: () => Promise<void> }> {
+): Promise<{
+  el: HTMLElement;
+  router: Router;
+  stable: () => Promise<void>;
+  map: () => ChoroplethMapComponent;
+}> {
   TestBed.configureTestingModule({
     providers: [
       ...provideFakeData(),
@@ -124,6 +131,9 @@ async function open(
       await harness.fixture.whenStable();
       harness.detectChanges();
     },
+    map: () =>
+      harness.fixture.debugElement.query(By.directive(ChoroplethMapComponent))
+        .componentInstance as ChoroplethMapComponent,
   };
 }
 
@@ -133,7 +143,7 @@ describe("God's Eye page", () => {
     const dossier = el.querySelector('[aria-label="Place details"]');
     expect(dossier?.querySelector('h2')?.textContent).toContain('North');
     expect(dossier?.textContent).toContain('100 people');
-    expect(dossier?.textContent).toContain('2nd of 2');
+    expect(dossier?.textContent).toContain('2nd highest of 2');
     expect(dossier?.textContent).toContain('Testland: 300 people');
     expect(dossier?.textContent).toContain('Source: Test office');
   });
@@ -188,7 +198,7 @@ describe("God's Eye page with municipalities", () => {
     expect(dossier.querySelector('h2')?.textContent).toContain('Alpha');
     expect(dossier.textContent).toContain('Town · urban · Region North');
     expect(dossier.textContent).toContain('70 people');
-    expect(dossier.textContent).toContain('2nd of 3');
+    expect(dossier.textContent).toContain('2nd highest of 3');
     expect(dossier.textContent).toContain('Testland: 300 people');
     expect(dossier.textContent).toContain('computed by Locatrix: people ÷ something');
 
@@ -263,6 +273,36 @@ class RatedOverlayDataSource extends FakeDataSource {
         }),
       ],
     });
+  }
+}
+
+/** Testland with protected areas published as vector tiles (ADR-0016); counts every GeoJSON request. */
+class TiledOverlayDataSource extends FakeDataSource {
+  readonly requested: string[] = [];
+
+  constructor() {
+    super({
+      ...testCatalog(),
+      overlays: [
+        testOverlay({
+          id: 'xx-areas',
+          title: 'Protected areas',
+          geometry: 'polygon',
+          path: 'overlays/xx-areas/features.geojson',
+          tiles: {
+            path: 'overlays/xx-areas/tiles.pmtiles',
+            layer: 'xx-areas',
+            minZoom: 0,
+            maxZoom: 11,
+          },
+        }),
+      ],
+    });
+  }
+
+  override overlay(overlayId: string): Observable<OverlayCollection> {
+    this.requested.push(overlayId);
+    return super.overlay(overlayId);
   }
 }
 
@@ -385,6 +425,37 @@ describe("God's Eye overlays", () => {
     await choose('Station type');
     expect(router.parseUrl(router.url).queryParamMap.get('measures')).toBeNull();
     expect(panel(el).textContent).toContain('Synoptic');
+  });
+
+  it('draws a tiled overlay from its archive and never downloads its GeoJSON file', async () => {
+    const source = new TiledOverlayDataSource();
+    const { el, map } = await open('/gods-eye?overlays=xx-areas', source);
+
+    expect(source.requested).toEqual([]);
+    const layer = map()
+      .featureLayers()
+      .find((l) => l.id === 'xx-areas');
+    expect(layer?.kind).toBe('polygon');
+    expect(layer?.data).toEqual({
+      url: new URL('data/overlays/xx-areas/tiles.pmtiles', document.baseURI).href,
+      layer: 'xx-areas',
+    });
+    expect(panel(el).textContent).toContain('2025 · 2 areas');
+    expect(panel(el).querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('reports a tiled overlay whose tiles cannot be read and stops drawing it', async () => {
+    const { el, map, stable } = await open(
+      '/gods-eye?overlays=xx-areas',
+      new TiledOverlayDataSource(),
+    );
+    map().featureLayerFailed.emit('xx-areas');
+    await stable();
+
+    expect(panel(el).querySelector('[role="alert"]')?.textContent).toContain(
+      'Protected areas could not be loaded.',
+    );
+    expect(map().featureLayers()).toEqual([]);
   });
 
   it('reports an overlay that cannot be loaded', async () => {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-02T15:14:56.311521+00:00",
+  "generatedAt": "2026-12-02T17:14:24.33902+00:00",
   "countries": [
     {
       "code": "RO",
@@ -61,11 +61,11 @@
       "url": "https://statistici.insse.ro/tempoins/",
       "licence": {
         "id": "ins-attribution",
-        "name": "INS \u2014 reuse with precise source attribution (commercial terms to be confirmed with INS)",
+        "name": "INS \u2014 public statistics, reuse (commercial included) with precise source attribution",
         "url": "https://insse.ro/cms/en/content/re-use-ess-statistics",
-        "commercialUse": "unconfirmed"
+        "commercialUse": "allowed"
       },
-      "attribution": "Source: INS, TEMPO-Online"
+      "attribution": "Source: INS (www.insse.ro), TEMPO-Online"
     },
     {
       "id": "ins-siruta",
@@ -377,7 +377,8 @@
           "unit": "EUR per inhabitant",
           "aggregation": "none",
           "decimals": 0,
-          "derivedLevels": []
+          "derivedLevels": [],
+          "direction": "higher-is-better"
         },
         {
           "id": "gdp_total",
@@ -552,6 +553,94 @@
       }
     },
     {
+      "id": "ro-school-population",
+      "title": "School population per municipality (UAT)",
+      "description": "Children, pupils and students enrolled at the start of the school year in every municipality, town and commune (UAT), with INS\u0027s county and national totals.",
+      "category": "education",
+      "tags": [
+        "education",
+        "pupils",
+        "students",
+        "school population",
+        "uat"
+      ],
+      "sourceIds": [
+        "ins-tempo",
+        "ins-siruta"
+      ],
+      "countryCode": "RO",
+      "geoLevels": [
+        "lau",
+        "nuts3",
+        "country"
+      ],
+      "temporalResolution": "annual",
+      "updateFrequency": "Annual",
+      "periods": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "indicators": [
+        {
+          "id": "school_population",
+          "name": "School population (all levels)",
+          "description": "Children in cr\u00E8ches and kindergartens, pupils and university students enrolled, all levels and forms of education. University students are counted where their faculty is.",
+          "unit": "persons",
+          "aggregation": "sum",
+          "decimals": 0,
+          "derivedLevels": []
+        },
+        {
+          "id": "children_kindergarten",
+          "name": "Children in kindergarten",
+          "description": "Children enrolled in kindergartens (pre-primary education, ISCED 02).",
+          "unit": "persons",
+          "aggregation": "sum",
+          "decimals": 0,
+          "derivedLevels": []
+        },
+        {
+          "id": "pupils_preuniversity",
+          "name": "Pupils in pre-university education",
+          "description": "Pupils enrolled in primary, lower secondary, upper secondary (high school), vocational, post-secondary and foremen education; cr\u00E8ches and kindergartens are not included.",
+          "unit": "persons",
+          "aggregation": "sum",
+          "decimals": 0,
+          "derivedLevels": []
+        }
+      ],
+      "entityCount": 3224,
+      "observationCount": 106392,
+      "status": "published",
+      "version": "20261202-35e8aea6",
+      "observationsPath": "datasets/ro-school-population/observations.json",
+      "provenance": {
+        "sourceUrls": [
+          "http://statistici.insse.ro:8077/tempo-ins/matrix/SCL103D"
+        ],
+        "retrievedAt": "2026-12-02T15:55:31.187965+00:00",
+        "sourceUpdatedAt": "2026-09-01",
+        "geographyEdition": "SIRUTA 2026-S1",
+        "notes": [
+          "INS TEMPO matrix SCL103D: Populatia scolara, pe niveluri de educatie, judete si localitati",
+          "INS surveys every education unit at the start of each school (academic) year. Periods are INS\u0027s year labels (\u0022Anul 2025\u0022 \u2192 2025).",
+          "University students are counted in the locality of their faculty, so university towns have a high total; use \u0022Pupils in pre-university education\u0022 to compare places.",
+          "Cr\u00E8ches are included in the total from the 2014/2015 school year.",
+          "UATs are joined by the SIRUTA code in TEMPO\u0027s locality labels. County and national values are INS\u0027s own totals.",
+          "TEMPO leaves zero values out of its tables. A municipality INS lists but gives no value for is shown as 0 when its county\u0027s total equals the sum of the values given (checked for every county and year)."
+        ]
+      }
+    },
+    {
       "id": "ro-protected-area-share",
       "title": "Protected natural areas: share of area",
       "description": "Share of every municipality\u0027s (UAT\u0027s), county\u0027s and the country\u0027s area inside protected natural areas, overall and for Natura 2000 sites. Computed by Locatrix by overlaying the Ministry of Environment\u0027s protected-area polygons on ANCPI\u0027s UAT polygons.",
@@ -625,6 +714,145 @@
           "Areas are measured on longitude/latitude polygons corrected for latitude (cos \u03C6); the error on a share is far below 0.1 percentage points.",
           "County and national values divide the summed protected area by the summed UAT area (a ratio of sums).",
           "Marine parts of sites are outside every UAT and are not counted."
+        ]
+      }
+    },
+    {
+      "id": "ro-dwellings-completed",
+      "title": "Dwellings completed per municipality (UAT)",
+      "description": "New dwellings completed during the year in every municipality, town and commune (UAT), with INS\u0027s county and national totals.",
+      "category": "housing",
+      "tags": [
+        "housing",
+        "dwellings",
+        "construction",
+        "uat"
+      ],
+      "sourceIds": [
+        "ins-tempo",
+        "ins-siruta"
+      ],
+      "countryCode": "RO",
+      "geoLevels": [
+        "lau",
+        "nuts3",
+        "country"
+      ],
+      "temporalResolution": "annual",
+      "updateFrequency": "Annual",
+      "periods": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "indicators": [
+        {
+          "id": "dwellings_completed",
+          "name": "Dwellings completed",
+          "description": "New dwellings completed and accepted by their owners during the year, all sources of funding (public and private).",
+          "unit": "dwellings",
+          "aggregation": "sum",
+          "decimals": 0,
+          "derivedLevels": []
+        }
+      ],
+      "entityCount": 3204,
+      "observationCount": 35244,
+      "status": "published",
+      "version": "20261202-ad2a3166",
+      "observationsPath": "datasets/ro-dwellings-completed/observations.json",
+      "provenance": {
+        "sourceUrls": [
+          "http://statistici.insse.ro:8077/tempo-ins/matrix/LOC104B"
+        ],
+        "retrievedAt": "2026-12-02T15:54:06.611118+00:00",
+        "sourceUpdatedAt": "2026-07-21",
+        "geographyEdition": "SIRUTA 2026-S1",
+        "notes": [
+          "INS TEMPO matrix LOC104B: Locuinte terminate in cursul anului pe surse de finantare, judete si localitati",
+          "INS definition: a dwelling completed in a year is one built entirely in that year (foundation included), not existing before, with all planned works done and accepted by its owner.",
+          "Source: INS\u0027s exhaustive annual survey of dwelling construction, which also counts dwellings that people build themselves, as reported by the local councils.",
+          "UATs are joined by the SIRUTA code in TEMPO\u0027s locality labels. County and national values are INS\u0027s own totals.",
+          "TEMPO leaves zero values out of its tables. A municipality INS lists but gives no value for is shown as 0 when its county\u0027s total equals the sum of the values given (checked for every county and year)."
+        ]
+      }
+    },
+    {
+      "id": "ro-dwellings-per-capita",
+      "title": "Dwellings completed per 1,000 inhabitants",
+      "description": "New dwellings completed during the year divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Locatrix from two published INS datasets.",
+      "category": "housing",
+      "tags": [
+        "housing",
+        "dwellings",
+        "construction",
+        "per capita",
+        "uat"
+      ],
+      "sourceIds": [
+        "ins-tempo",
+        "ins-siruta"
+      ],
+      "countryCode": "RO",
+      "geoLevels": [
+        "lau",
+        "nuts3",
+        "country"
+      ],
+      "temporalResolution": "annual",
+      "updateFrequency": "Annual",
+      "periods": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "indicators": [
+        {
+          "id": "dwellings_completed_per_1000",
+          "name": "Dwellings completed per 1,000 inhabitants",
+          "description": "New dwellings completed during the year per 1,000 inhabitants by domicile.",
+          "unit": "per 1,000 inhabitants",
+          "aggregation": "none",
+          "decimals": 2,
+          "derivedLevels": [],
+          "formula": "dwellings completed \u00F7 population by domicile \u00D7 1,000",
+          "direction": "higher-is-better"
+        }
+      ],
+      "entityCount": 3204,
+      "observationCount": 35244,
+      "status": "published",
+      "version": "20261202-ca837348",
+      "observationsPath": "datasets/ro-dwellings-per-capita/observations.json",
+      "provenance": {
+        "sourceUrls": [
+          "http://statistici.insse.ro:8077/tempo-ins/matrix/LOC104B",
+          "http://statistici.insse.ro:8077/tempo-ins/matrix/POP107D"
+        ],
+        "retrievedAt": "2026-12-02T15:54:06.611118+00:00",
+        "sourceUpdatedAt": "2026-10-02",
+        "geographyEdition": "SIRUTA 2026-S1",
+        "notes": [
+          "Dwellings completed per 1,000 inhabitants: dwellings completed \u00F7 population by domicile \u00D7 1,000",
+          "Dwellings completed in year Y are divided by the population on 1 January of Y.",
+          "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
+          "Computed by Locatrix from: ro-dwellings-completed (version 20261202-ad2a3166); ro-population-uat (version 20261202-2ae394de)."
         ]
       }
     },
@@ -793,7 +1021,8 @@
           "unit": "percent",
           "aggregation": "none",
           "decimals": 2,
-          "derivedLevels": []
+          "derivedLevels": [],
+          "direction": "lower-is-better"
         },
         {
           "id": "unemployment_rate_female",
@@ -802,7 +1031,8 @@
           "unit": "percent",
           "aggregation": "none",
           "decimals": 2,
-          "derivedLevels": []
+          "derivedLevels": [],
+          "direction": "lower-is-better"
         },
         {
           "id": "unemployment_rate_male",
@@ -811,7 +1041,8 @@
           "unit": "percent",
           "aggregation": "none",
           "decimals": 2,
-          "derivedLevels": []
+          "derivedLevels": [],
+          "direction": "lower-is-better"
         }
       ],
       "entityCount": 43,
@@ -851,13 +1082,165 @@
           "90 source files in total; first 20 listed."
         ]
       }
+    },
+    {
+      "id": "ro-tourism-intensity",
+      "title": "Tourism intensity (overnight stays per 1,000 inhabitants)",
+      "description": "Nights spent in tourist accommodation divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT) with tourist accommodation, every county and the country. Computed by Locatrix from two published INS datasets.",
+      "category": "tourism",
+      "tags": [
+        "tourism",
+        "overnight stays",
+        "intensity",
+        "per capita",
+        "uat"
+      ],
+      "sourceIds": [
+        "ins-tempo",
+        "ins-siruta"
+      ],
+      "countryCode": "RO",
+      "geoLevels": [
+        "lau",
+        "nuts3",
+        "country"
+      ],
+      "temporalResolution": "annual",
+      "updateFrequency": "Annual",
+      "periods": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "indicators": [
+        {
+          "id": "tourist_nights_per_1000",
+          "name": "Overnight stays per 1,000 inhabitants",
+          "description": "Nights spent in tourist accommodation (at least 5 bed places) per 1,000 inhabitants by domicile.",
+          "unit": "per 1,000 inhabitants",
+          "aggregation": "none",
+          "decimals": 1,
+          "derivedLevels": [],
+          "formula": "overnight stays \u00F7 population by domicile \u00D7 1,000"
+        }
+      ],
+      "entityCount": 1592,
+      "observationCount": 17504,
+      "status": "published",
+      "version": "20261202-03ebe77c",
+      "observationsPath": "datasets/ro-tourism-intensity/observations.json",
+      "provenance": {
+        "sourceUrls": [
+          "http://statistici.insse.ro:8077/tempo-ins/matrix/TUR104E",
+          "http://statistici.insse.ro:8077/tempo-ins/matrix/TUR105E",
+          "http://statistici.insse.ro:8077/tempo-ins/matrix/POP107D"
+        ],
+        "retrievedAt": "2026-12-02T15:54:47.849772+00:00",
+        "sourceUpdatedAt": "2026-10-02",
+        "geographyEdition": "SIRUTA 2026-S1",
+        "notes": [
+          "Overnight stays per 1,000 inhabitants: overnight stays \u00F7 population by domicile \u00D7 1,000",
+          "Nights spent in year Y are divided by the population on 1 January of Y.",
+          "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
+          "Computed by Locatrix from: ro-tourism-uat (version 20261202-8a52362f); ro-population-uat (version 20261202-2ae394de)."
+        ]
+      }
+    },
+    {
+      "id": "ro-tourism-uat",
+      "title": "Tourist arrivals and overnight stays per municipality (UAT)",
+      "description": "Tourists (Romanian and foreign) arriving at, and nights spent in, tourist accommodation in every municipality that has some, with INS\u0027s county and national totals.",
+      "category": "tourism",
+      "tags": [
+        "tourism",
+        "arrivals",
+        "overnight stays",
+        "accommodation",
+        "uat"
+      ],
+      "sourceIds": [
+        "ins-tempo",
+        "ins-siruta"
+      ],
+      "countryCode": "RO",
+      "geoLevels": [
+        "lau",
+        "nuts3",
+        "country"
+      ],
+      "temporalResolution": "annual",
+      "updateFrequency": "Annual",
+      "periods": [
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "indicators": [
+        {
+          "id": "tourist_arrivals",
+          "name": "Tourist arrivals",
+          "description": "Tourists (Romanian and foreign) arriving at tourist accommodation with at least 5 bed places, all types of accommodation.",
+          "unit": "persons",
+          "aggregation": "sum",
+          "decimals": 0,
+          "derivedLevels": []
+        },
+        {
+          "id": "tourist_nights",
+          "name": "Overnight stays",
+          "description": "Nights spent by tourists in tourist accommodation with at least 5 bed places, all types of accommodation.",
+          "unit": "nights",
+          "aggregation": "sum",
+          "decimals": 0,
+          "derivedLevels": []
+        }
+      ],
+      "entityCount": 1592,
+      "observationCount": 35008,
+      "status": "partial",
+      "version": "20261202-8a52362f",
+      "observationsPath": "datasets/ro-tourism-uat/observations.json",
+      "provenance": {
+        "sourceUrls": [
+          "http://statistici.insse.ro:8077/tempo-ins/matrix/TUR104E",
+          "http://statistici.insse.ro:8077/tempo-ins/matrix/TUR105E"
+        ],
+        "retrievedAt": "2026-12-02T15:54:47.849772+00:00",
+        "sourceUpdatedAt": "2026-04-08",
+        "geographyEdition": "SIRUTA 2026-S1",
+        "notes": [
+          "INS TEMPO matrix TUR104E: Sosiri ale turistilor in structuri de primire turistica pe tipuri de structuri, pe judete si localitati",
+          "INS TEMPO matrix TUR105E: Innoptari in structuri de primire turistica pe tipuri de structuri, judete si localitati",
+          "INS counts as tourists all people (Romanian and foreign) travelling outside the locality where they live, for less than 12 months, who stay at least one night in tourist accommodation, for a main purpose other than paid work there.",
+          "INS surveys tourist accommodation with at least 5 bed places. Only municipalities that have had such accommodation are listed by INS; the others have no value here.",
+          "INS notes that its territorial offices may revise locality values for the last year surveyed without changing county totals, and that 2021 and 2022 were revised to include rooms and apartments for rent.",
+          "UATs are joined by the SIRUTA code in TEMPO\u0027s locality labels. County and national values are INS\u0027s own totals.",
+          "TEMPO leaves zero values out of its tables. A municipality INS lists but gives no value for is shown as 0 when its county\u0027s total equals the sum of the values given (checked for every county and year)."
+        ]
+      }
     }
   ],
   "overlays": [
     {
       "id": "air-quality-stations",
       "title": "Air-quality monitoring stations",
-      "description": "Stations of the national air-quality monitoring network, the pollutants each one measures and its 2024 annual means of PM10, PM2.5 and NO2, from what ANPM reported to the European Environment Agency.",
+      "description": "Stations of the national air-quality monitoring network, the pollutants each one measures and its 2024 values of PM10, PM2.5, NO2, ozone, SO2, CO and benzene against the EU limits, from what ANPM reported to the European Environment Agency.",
       "category": "environment",
       "countryCode": "RO",
       "geometry": "point",
@@ -868,7 +1251,7 @@
       "period": "2024",
       "featureCount": 185,
       "status": "partial",
-      "version": "20261202-79e9c7a8",
+      "version": "20261202-cecf2050",
       "path": "overlays/air-quality-stations/features.geojson",
       "properties": [
         {
@@ -885,6 +1268,12 @@
           "id": "pollutants",
           "name": "Measures",
           "kind": "text"
+        },
+        {
+          "id": "pollutantsWithoutValues",
+          "name": "No 2024 values for",
+          "kind": "text",
+          "group": "without-values"
         },
         {
           "id": "pm10Mean",
@@ -907,7 +1296,8 @@
               "rating": "poor",
               "label": "Above today\u0027s EU limit"
             }
-          ]
+          ],
+          "group": "PM10"
         },
         {
           "id": "pm10DaysAbove50",
@@ -925,14 +1315,16 @@
               "rating": "poor",
               "label": "More than the 35 days the EU allows"
             }
-          ]
+          ],
+          "group": "PM10"
         },
         {
           "id": "pm10Capture",
           "name": "PM10 data capture",
           "kind": "number",
           "unit": "%",
-          "decimals": 1
+          "decimals": 1,
+          "group": "PM10"
         },
         {
           "id": "pm25Mean",
@@ -955,14 +1347,16 @@
               "rating": "poor",
               "label": "Above today\u0027s EU limit"
             }
-          ]
+          ],
+          "group": "PM2.5"
         },
         {
           "id": "pm25Capture",
           "name": "PM2.5 data capture",
           "kind": "number",
           "unit": "%",
-          "decimals": 1
+          "decimals": 1,
+          "group": "PM2.5"
         },
         {
           "id": "no2Mean",
@@ -985,14 +1379,215 @@
               "rating": "poor",
               "label": "Above today\u0027s EU limit"
             }
-          ]
+          ],
+          "group": "NO2"
         },
         {
           "id": "no2Capture",
           "name": "NO2 data capture",
           "kind": "number",
           "unit": "%",
-          "decimals": 1
+          "decimals": 1,
+          "group": "NO2"
+        },
+        {
+          "id": "o3DaysAbove120",
+          "name": "Ozone days above 120 \u00B5g/m\u00B3 (8-hour mean)",
+          "kind": "number",
+          "unit": "days",
+          "decimals": 0,
+          "bands": [
+            {
+              "upTo": 18,
+              "rating": "good",
+              "label": "Within the 18 days allowed from 2030"
+            },
+            {
+              "upTo": 25,
+              "rating": "fair",
+              "label": "Within today\u0027s 25 days, not the 2030 limit of 18"
+            },
+            {
+              "rating": "poor",
+              "label": "More than the 25 days allowed"
+            }
+          ],
+          "group": "O3"
+        },
+        {
+          "id": "o3Capture",
+          "name": "Ozone data capture",
+          "kind": "number",
+          "unit": "%",
+          "decimals": 1,
+          "group": "O3"
+        },
+        {
+          "id": "so2Mean",
+          "name": "SO2 annual mean",
+          "kind": "number",
+          "unit": "\u00B5g/m\u00B3",
+          "decimals": 1,
+          "bands": [
+            {
+              "upTo": 20,
+              "rating": "good",
+              "label": "Meets the 2030 EU limit"
+            },
+            {
+              "rating": "fair",
+              "label": "Above the 2030 EU limit (no annual limit before 2030)"
+            }
+          ],
+          "group": "SO2"
+        },
+        {
+          "id": "so2HoursAbove350",
+          "name": "SO2 hours above 350 \u00B5g/m\u00B3",
+          "kind": "number",
+          "unit": "hours",
+          "decimals": 0,
+          "bands": [
+            {
+              "upTo": 3,
+              "rating": "good",
+              "label": "Within the 3 hours allowed from 2030"
+            },
+            {
+              "upTo": 24,
+              "rating": "fair",
+              "label": "Within today\u0027s 24 hours, not the 2030 limit of 3"
+            },
+            {
+              "rating": "poor",
+              "label": "More than the 24 hours allowed"
+            }
+          ],
+          "group": "SO2"
+        },
+        {
+          "id": "so2DaysAbove125",
+          "name": "SO2 days above 125 \u00B5g/m\u00B3",
+          "kind": "number",
+          "unit": "days",
+          "decimals": 0,
+          "bands": [
+            {
+              "upTo": 3,
+              "rating": "good",
+              "label": "Within the 3 days allowed"
+            },
+            {
+              "rating": "poor",
+              "label": "More than the 3 days allowed"
+            }
+          ],
+          "group": "SO2"
+        },
+        {
+          "id": "so2DaysAbove50",
+          "name": "SO2 days above 50 \u00B5g/m\u00B3 (2030 rule)",
+          "kind": "number",
+          "unit": "days",
+          "decimals": 0,
+          "bands": [
+            {
+              "upTo": 18,
+              "rating": "good",
+              "label": "Within the 18 days allowed from 2030"
+            },
+            {
+              "rating": "fair",
+              "label": "More than the 18 days allowed from 2030 (no such limit before)"
+            }
+          ],
+          "group": "SO2"
+        },
+        {
+          "id": "so2Capture",
+          "name": "SO2 data capture",
+          "kind": "number",
+          "unit": "%",
+          "decimals": 1,
+          "group": "SO2"
+        },
+        {
+          "id": "coMax8Hour",
+          "name": "CO highest daily 8-hour mean",
+          "kind": "number",
+          "unit": "mg/m\u00B3",
+          "decimals": 2,
+          "bands": [
+            {
+              "upTo": 10,
+              "rating": "good",
+              "label": "Within the EU limit"
+            },
+            {
+              "rating": "poor",
+              "label": "Above the EU limit"
+            }
+          ],
+          "group": "CO"
+        },
+        {
+          "id": "coDaysAbove4",
+          "name": "CO days above 4 mg/m\u00B3 (2030 rule)",
+          "kind": "number",
+          "unit": "days",
+          "decimals": 0,
+          "bands": [
+            {
+              "upTo": 18,
+              "rating": "good",
+              "label": "Within the 18 days allowed from 2030"
+            },
+            {
+              "rating": "fair",
+              "label": "More than the 18 days allowed from 2030 (no such limit before)"
+            }
+          ],
+          "group": "CO"
+        },
+        {
+          "id": "coCapture",
+          "name": "CO data capture",
+          "kind": "number",
+          "unit": "%",
+          "decimals": 1,
+          "group": "CO"
+        },
+        {
+          "id": "c6h6Mean",
+          "name": "Benzene annual mean",
+          "kind": "number",
+          "unit": "\u00B5g/m\u00B3",
+          "decimals": 1,
+          "bands": [
+            {
+              "upTo": 3.4,
+              "rating": "good",
+              "label": "Meets the 2030 EU limit"
+            },
+            {
+              "upTo": 5,
+              "rating": "fair",
+              "label": "Meets today\u0027s EU limit, not the 2030 one"
+            },
+            {
+              "rating": "poor",
+              "label": "Above today\u0027s EU limit"
+            }
+          ],
+          "group": "C6H6"
+        },
+        {
+          "id": "c6h6Capture",
+          "name": "Benzene data capture",
+          "kind": "number",
+          "unit": "%",
+          "decimals": 1,
+          "group": "C6H6"
         },
         {
           "id": "municipality",
@@ -1041,7 +1636,11 @@
           "pm10Mean",
           "pm25Mean",
           "no2Mean",
-          "pm10DaysAbove50"
+          "pm10DaysAbove50",
+          "o3DaysAbove120",
+          "so2Mean",
+          "coMax8Hour",
+          "c6h6Mean"
         ]
       },
       "provenance": {
@@ -1059,7 +1658,13 @@
           "An annual mean is shown only when at least 90 % of the year\u0027s hours (or days) have a valid value, the minimum set by the EU Air Quality Directive 2008/50/EC (Annex XI). The data does not mark calibration and maintenance gaps, which the Directive does not count, so they count as missing here; the data capture is shown either way.",
           "PM10 days above 50 \u00B5g/m\u00B3 counts the days whose mean (from at least 18 valid hours, or one daily sample) is above 50 \u00B5g/m\u00B3, over the stations that meet the 90 % rule. The EU limit values in force are 50 \u00B5g/m\u00B3 on at most 35 days a year and 40 \u00B5g/m\u00B3 as the annual mean for PM10, 40 \u00B5g/m\u00B3 for NO2 and 25 \u00B5g/m\u00B3 for PM2.5 (annual means).",
           "Colours compare each value with those limits and with the stricter annual limits to be met by 1 January 2030 under Directive (EU) 2024/2881: 20 \u00B5g/m\u00B3 for PM10, 10 \u00B5g/m\u00B3 for PM2.5 and 20 \u00B5g/m\u00B3 for NO2. A value equal to a limit meets it. The 2030 daily PM10 rule (45 \u00B5g/m\u00B3 on at most 18 days) uses another threshold, so the day count is compared with today\u0027s rule only.",
-          "Where a station measures a pollutant with more than one instrument, the series with the highest data capture is shown. Ozone, SO2, CO, benzene and metals are measured but not summarised yet."
+          "Ozone days above 120 \u00B5g/m\u00B3 follow Directive 2008/50/EC Annex VII (https://www.legislation.gov.uk/eudr/2008/50/annex/VII): 8-hour running means of the valid hourly values, each needing 6 of its 8 hours and counted on the day it ends; a day\u0027s maximum 8-hour mean needs 18 of its 24 means; the count is shown only when at least 5 of the 6 summer months (April to September) have a maximum on 27 or more days. Times are taken as written in the file.",
+          "The EU target value for ozone is 120 \u00B5g/m\u00B3 as the maximum daily 8-hour mean on at most 25 days per year, averaged over three years; from 2030, at most 18 days (Directive (EU) 2024/2881, as listed on the European Commission\u0027s EU air quality standards page, https://environment.ec.europa.eu/topics/air/air-quality/eu-air-quality-standards_en). The count shown is for 2024 alone, so it is an indication, not the legal three-year check. Colours: green within 18 days, amber within 25, red above 25.",
+          "SO2, CO and benzene follow Directive 2008/50/EC Annex XI (https://www.legislation.gov.uk/eudr/2008/50/annex/XI), with the 2030 values of Directive (EU) 2024/2881 from the European Commission\u0027s EU air quality standards page. Each is shown only for a series with valid values on at least 90 % of the year\u0027s hours, like the annual means; a day needs 18 valid hours.",
+          "SO2: the limits in force are 350 \u00B5g/m\u00B3 in an hour on at most 24 hours a year and 125 \u00B5g/m\u00B3 as a daily mean on at most 3 days; from 2030, 350 \u00B5g/m\u00B3 on at most 3 hours, 50 \u00B5g/m\u00B3 as a daily mean on at most 18 days, and 20 \u00B5g/m\u00B3 as the annual mean. There is no annual SO2 limit for health before 2030, so an annual mean above 20 \u00B5g/m\u00B3 is rated amber, not red.",
+          "CO (in mg/m\u00B3): the limit in force is 10 mg/m\u00B3 as the maximum daily 8-hour mean (8-hour means as for ozone: 6 of 8 hours, counted on the day they end; 18 per day); from 2030 a daily mean of 4 mg/m\u00B3 may also be exceeded on at most 18 days. Benzene: 5 \u00B5g/m\u00B3 as the annual mean, 3.4 \u00B5g/m\u00B3 from 2030. Annex I (https://www.legislation.gov.uk/eudr/2008/50/annex/I) lets benzene be sampled on 35 % of the year at urban and traffic stations when the sampling is planned and spread over the year; ANPM\u0027s benzene series are continuous hourly instruments, so the 90 % data capture of Annex I applies and a series below it shows its capture only.",
+          "A station\u0027s card shows a pollutant only when there is a value or a data capture for it; pollutants the station lists but that have no series in the measurements are named under \u0022No 2024 values for\u0022. A capture of 0 % means the instrument reported no valid hour.",
+          "Where a station measures a pollutant with more than one instrument, the series with the highest data capture is shown. Benzo(a)pyrene and metals (lead, arsenic, cadmium, nickel) are measured but not summarised yet."
         ]
       }
     },
@@ -1148,7 +1753,7 @@
       "period": "as of 2025-02-06",
       "featureCount": 1578,
       "status": "published",
-      "version": "20261202-a0df8ded",
+      "version": "20261202-c420bad7",
       "path": "overlays/ro-protected-areas/features.geojson",
       "properties": [
         {
@@ -1201,9 +1806,15 @@
         "sourceUpdatedAt": "2025-02-06T07:22:24.216Z",
         "geographyEdition": "SIRUTA 2026-S1",
         "notes": [
-          "Polygons are simplified by Locatrix (about 50 m tolerance) for display; use the source for exact borders.",
+          "The map draws vector tiles cut from the source polygons, simplified by Locatrix to one tile unit (about 3 m on the ground at zoom 11, the most detailed level; coarser when zoomed out). The downloadable GeoJSON is simplified to about 50 m; use the source for exact borders.",
           "A place can be inside several sites at once (for example a national park that is also a Natura 2000 site)."
         ]
+      },
+      "tiles": {
+        "path": "overlays/ro-protected-areas/tiles.pmtiles",
+        "layer": "ro-protected-areas",
+        "minZoom": 0,
+        "maxZoom": 11
       }
     },
     {

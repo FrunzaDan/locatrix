@@ -34,6 +34,19 @@ export const SEQUENTIAL_BLUE = [
 export const SEQUENTIAL_ORANGE = ['#f9a26c', '#f47230', '#d65a1c', '#a84313', '#73300f'] as const;
 
 /**
+ * Better ↔ worse around a reference value (the national value, ADR-0015): two arms, light → dark with the distance
+ * from the reference. Blue = better, red = worse; step i of both arms has the same OKLCH lightness and chroma. Each
+ * arm passes the dataviz validator as an ordinal one-hue ramp (light end ≥ 2:1 on white), the blue/red pairs and the
+ * grey pass CVD separation and the normal-vision floor (all pairs, the no-data grey included). The grey marks a value
+ * equal to the reference. Text always says "better" or "worse" too: colour never carries it alone.
+ */
+export const DIVERGING = {
+  better: ['#84b9f3', '#338ced', '#1757ac'],
+  worse: ['#ee9b94', '#de5955', '#9d2b2c'],
+  same: '#8f8f8f',
+} as const;
+
+/**
  * Bivariate 3 × 3 grid (Joshua Stevens' blue–pink scheme), indexed `y * 3 + x`: x grows left → right (teal),
  * y grows bottom → top (pink), both high = dark blue. Two light ramps keep the cells apart for most colour-vision
  * types; the legend and tooltips always give both values as text.

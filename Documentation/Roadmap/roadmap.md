@@ -39,7 +39,7 @@ displayed number traces back to catalog provenance.
 |---|---|---|---|
 | R-01 | TEMPO API is undocumented and may change | Pipeline breaks for INS data | Shape validation, failing loudly, cached raw files, contact INS for official access |
 | R-02 | data.gov.ro publishers change file layouts (ANOFM headers, encodings) | Silent misparse | Header-keyword detection, range validation, build fails per dataset with issues |
-| R-03 | INS reuse terms for commercial products not formally confirmed | Legal | Written confirmation from INS (datestat@insse.ro) before commercial launch; request sent 2026-12-02, awaiting reply ([06-ins-reuse-request.md](../Research/06-ins-reuse-request.md)) |
+| R-03 | INS reuse terms for commercial products not formally confirmed | Legal | **Mitigated 2026-12-02**: commercial use allowed on the owner's decision (public statistics, Law 179/2022, precise attribution). Written INS reply (datestat@insse.ro) still awaited; close R-03 when it arrives ([06-ins-reuse-request.md](../Research/06-ins-reuse-request.md)) |
 | R-04 | GISCO boundaries are non-commercial | Legal | Not used in production (ADR-0004) |
 | R-05 | Administrative changes break time series | Wrong comparisons | Geography editions + change events (M2) |
 | R-06 | OpenFreeMap has no SLA | Missing basemap | Map works without basemap; self-host PMTiles in M2 |
@@ -50,14 +50,15 @@ displayed number traces back to catalog provenance.
 | R-11 | Aggregated sources mix licences (USGS ComCat includes ISC-GEM origins under CC BY-SA 3.0) | Legal (share-alike) | Publish only the part under the verified licence (`net = us`); list the rest in the build report |
 
 ## Prioritized next tasks (after this scaffold)
-1. **Licence confirmation** with INS (R-03): request sent 2026-12-02; on the reply, follow step 4 of
+1. **Licence confirmation** with INS (R-03): TEMPO marked commercial-use allowed on 2026-12-02 (owner's decision);
+   on INS's written reply, file it and adjust the wording per step 4 of
    [06-ins-reuse-request.md](../Research/06-ins-reuse-request.md); review the OGL-ROU-1.0 text. (Done: God's Eye
    phases A–B, the first derived dataset (ADR-0012), Explore at UAT level, the e2e suite.)
-2. **Add datasets** via new builders: Census 2021 by UAT, TEMPO dwellings completed, tourist arrivals,
-   school population. Each is a builder + catalog entry.
+2. **Add datasets** via new builders: Census 2021 by UAT, other TEMPO series (`TempoLocalityBuilder` takes any
+   "category, county, locality" matrix). Done 2026-12-02: dwellings completed, tourism, school population, two ratios.
 3. **God's Eye phase D** (street-level points, population grid, risk zones, vector tiles; ADR first). Phase C
-   (overlays, ADR-0013; bivariate mode) and air-quality annual means (dataflow E1a) are done; ozone (8-hour
-   target) and the other pollutants are next for air quality.
+   (overlays, ADR-0013; bivariate mode), air-quality values for PM10, PM2.5, NO2, ozone, SO2, CO and benzene
+   (dataflow E1a) are done; benzo(a)pyrene and metals are left for air quality.
 4. **Eurostat flags** (provisional/estimated) surfaced in tables and tooltips.
 5. **Shareable URL state** for Explore/Analytics (query params ↔ signals).
 6. **Accessibility pass** (keyboard map interactions, colour-blind-safe palettes validated, table alternatives).

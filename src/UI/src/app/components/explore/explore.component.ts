@@ -19,7 +19,7 @@ import { CatalogStore } from '../../services/catalog-store.service';
 import { GeographyStore } from '../../services/geography-store.service';
 import { groupIndicators } from '../../utils/indicator-groups';
 import { ObservationStore } from '../../services/observation-store.service';
-import { rankAt } from '../../utils/insights';
+import { rankAt, rankOrder } from '../../utils/insights';
 import { parseIndicatorKey } from '../../interfaces/catalog';
 import { GeoLevel } from '../../interfaces/geography';
 import { ChoroplethMapComponent, MapOverlay } from '../choropleth-map/choropleth-map.component';
@@ -27,7 +27,7 @@ import { IconComponent } from '../icon/icon.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { SourceAttributionComponent } from '../source-attribution/source-attribution.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
-import { quantileScale } from '../../utils/color-scale';
+import { indicatorScale, verdictOf, verdictText } from '../../utils/color-scale';
 import { downloadText, slug } from '../../utils/export';
 import { formatPeriod, formatValue } from '../../utils/format';
 import { featureBounds } from '../../utils/geometry';
@@ -209,7 +209,13 @@ export class ExploreComponent {
       : new Map();
   });
 
-  protected readonly scale = computed(() => quantileScale([...this.values().values()]));
+  /** Better/worse around the national value for indicators with a direction (ADR-0015), else neutral quantiles. */
+  protected readonly scale = computed(() =>
+    indicatorScale([...this.values().values()], this.option()?.indicator.direction, {
+      value: this.nationalValue(),
+      label: this.countryName(),
+    }),
+  );
   protected readonly formatFn = computed(() => {
     const option = this.option();
     return (v: number) =>
@@ -223,7 +229,13 @@ export class ExploreComponent {
     if (!index || !option || !period) {
       return [];
     }
-    const ranked = rankAt(index, option.indicator.id, period, this.placeIds());
+    const ranked = rankAt(
+      index,
+      option.indicator.id,
+      period,
+      this.placeIds(),
+      option.indicator.direction,
+    );
     const rankById = new Map(ranked.map((r, i) => [r.geoId, i + 1]));
     const fine = this.isFine();
     return this.places().map((c) => ({
@@ -252,6 +264,7 @@ export class ExploreComponent {
       option.indicator.id,
       period,
       uats.map((u) => u.id),
+      option.indicator.direction,
     );
     const rankById = new Map(ranked.map((r, i) => [r.geoId, i + 1]));
     return uats.map((u) => ({
@@ -306,12 +319,23 @@ export class ExploreComponent {
       });
     }
     const row = this.rankingRows().find((r) => r.id === entity.id);
+    const value = this.values().get(entity.id);
+    const nationalValue = this.nationalValue();
+    const direction = option.indicator.direction;
+    const comparison =
+      direction && value !== undefined && nationalValue !== undefined && entity.id !== country?.id
+        ? { verdict: verdictOf(value, nationalValue, direction), national: nationalValue }
+        : undefined;
     return {
       id: entity.id,
       name: entity.name,
       levelLabel: this.levelName(entity.level),
       context: entity.level === this.fineLevel() ? this.placeDetail(entity.id) : undefined,
-      value: this.values().get(entity.id),
+      value,
+      comparison: comparison && {
+        verdict: comparison.verdict,
+        text: `${verdictText(comparison.verdict, this.countryName())} (${this.formatFn()(comparison.national)})`,
+      },
       rank: row?.rank ?? undefined,
       of: this.values().size,
       series,
@@ -322,6 +346,8 @@ export class ExploreComponent {
     () => this.geography.country()?.name ?? this.geography.countryCode,
   );
   protected readonly periodLabel = computed(() => formatPeriod(this.period()));
+  /** What rank 1 means for the mapped indicator (ADR-0015). */
+  protected readonly rankOrder = computed(() => rankOrder(this.option()?.indicator.direction));
   protected readonly legendTitle = computed(() => {
     const o = this.option();
     return o ? `${o.indicator.name}, ${this.periodLabel()}` : '';

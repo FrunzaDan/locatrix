@@ -19,13 +19,35 @@ public sealed record SeriesSummary(
     int Valid,
     double? Mean,
     int ValidDays,
-    int? DaysAbovePm10Limit)
+    int? DaysAbovePm10Limit,
+    OzoneSummary? Ozone = null,
+    So2Summary? So2 = null,
+    CoSummary? Co = null)
 {
     public double Capture => Expected == 0 ? 0 : (double)Valid / Expected;
 
     /// <summary>Directive 2008/50/EC Annex XI A: an annual mean needs 90 % of the hourly (or daily) values.</summary>
     public bool MeetsAnnualCapture => Capture >= AirQualityMeasurements.MinCapture;
 }
+
+/// <summary>
+/// Ozone in one year, by Directive 2008/50/EC Annex VII: the days whose maximum daily 8-hour mean is above the 120 µg/m³
+/// target-value threshold. <paramref name="DaysAbove120"/> is null unless at least 5 of the 6 summer months (April to
+/// September) have a valid maximum daily 8-hour mean on 90 % of their days (27).
+/// </summary>
+public sealed record OzoneSummary(int ValidDays, int ValidSummerMonths, int? DaysAbove120, double? HighestDaily8HourMean);
+
+/// <summary>
+/// Sulphur dioxide counts (2008/50/EC Annex XI B; 2030 rule from Directive (EU) 2024/2881): hours above 350 µg/m³ (null
+/// for a series that does not report hourly), days whose mean (18 valid hours) is above 125 µg/m³ and above 50 µg/m³.
+/// </summary>
+public sealed record So2Summary(int? HoursAbove350, int DaysAbove125, int DaysAbove50);
+
+/// <summary>
+/// Carbon monoxide (mg/m³): the year's highest maximum daily 8-hour mean (Annex XI A and B: 6 hours per 8-hour mean, 18
+/// means per day, each counted on the day it ends; null without hourly values) and the days whose mean is above 4 mg/m³.
+/// </summary>
+public sealed record CoSummary(double? HighestDaily8HourMean, int DaysAbove4);
 
 /// <summary>
 /// Reads ANPM's validated primary air-quality data (EU dataflow E1a, AQD/O&amp;M GML; data.gov.ro dataset
@@ -68,6 +90,7 @@ public static class AirQualityMeasurements
             [Pm10] = (40, 20),
             [Pm25] = (25, 10),
             [No2] = (40, 20),
+            [C6H6] = (5, 3.4),
         };
 
     /// <summary>How an annual mean compares with the 2030 and the current EU limit values.</summary>
@@ -88,7 +111,90 @@ public static class AirQualityMeasurements
         new ValueBand(null, BandRating.Poor, "More than the 35 days the EU allows"),
     ];
 
+    /// <summary>
+    /// Ozone target value for human health (2008/50/EC Annex VII B): a maximum daily 8-hour mean of 120 µg/m³, on at most
+    /// 25 days per calendar year averaged over three years; 18 days from 2030 (Directive (EU) 2024/2881, as tabulated on
+    /// the European Commission's "EU air quality standards" page, read 2026-12-02).
+    /// </summary>
+    public const double O3TargetThreshold = 120;
+
+    public const int O3AllowedDays = 25;
+    public const int O3AllowedDays2030 = 18;
+
+    /// <summary>Annex VII A: an 8-hour mean needs 6 valid hours; a maximum daily 8-hour mean 18 valid 8-hour means.</summary>
+    public const int MinHoursPer8HourMean = 6;
+    public const int Min8HourMeansPerDay = 18;
+
+    /// <summary>Annex VII A: a month counts with 90 % of its daily values ("27 available daily values per month").</summary>
+    public const int MinDailyValuesPerMonth = 27;
+
+    /// <summary>Annex VII A: exceedances per year need five of the six summer months (April to September).</summary>
+    public const int MinSummerMonths = 5;
+
+    public static IReadOnlyList<ValueBand> O3DaysAboveBands { get; } =
+    [
+        new ValueBand(O3AllowedDays2030, BandRating.Good, "Within the 18 days allowed from 2030"),
+        new ValueBand(O3AllowedDays, BandRating.Fair, "Within today's 25 days, not the 2030 limit of 18"),
+        new ValueBand(null, BandRating.Poor, "More than the 25 days allowed"),
+    ];
+
+    /// <summary>SO2 (Annex XI B): 350 µg/m³ per hour on at most 24 hours and 125 µg/m³ per day on at most 3 days.</summary>
+    public const double So2HourlyLimit = 350;
+    public const double So2DailyLimit = 125;
+
+    /// <summary>SO2 from 2030 (Directive (EU) 2024/2881): 350 per hour on at most 3 hours, 50 per day on at most 18 days, 20 a year.</summary>
+    public const double So2DailyLimit2030 = 50;
+
+    public static IReadOnlyList<ValueBand> So2HoursAboveBands { get; } =
+    [
+        new ValueBand(3, BandRating.Good, "Within the 3 hours allowed from 2030"),
+        new ValueBand(24, BandRating.Fair, "Within today's 24 hours, not the 2030 limit of 3"),
+        new ValueBand(null, BandRating.Poor, "More than the 24 hours allowed"),
+    ];
+
+    public static IReadOnlyList<ValueBand> So2DaysAbove125Bands { get; } =
+    [
+        new ValueBand(3, BandRating.Good, "Within the 3 days allowed"),
+        new ValueBand(null, BandRating.Poor, "More than the 3 days allowed"),
+    ];
+
+    public static IReadOnlyList<ValueBand> So2DaysAbove50Bands { get; } =
+    [
+        new ValueBand(18, BandRating.Good, "Within the 18 days allowed from 2030"),
+        new ValueBand(null, BandRating.Fair, "More than the 18 days allowed from 2030 (no such limit before)"),
+    ];
+
+    /// <summary>SO2 has no annual limit for health before 2030 (20 µg/m³ is today a critical level for vegetation only).</summary>
+    public static IReadOnlyList<ValueBand> So2MeanBands { get; } =
+    [
+        new ValueBand(20, BandRating.Good, "Meets the 2030 EU limit"),
+        new ValueBand(null, BandRating.Fair, "Above the 2030 EU limit (no annual limit before 2030)"),
+    ];
+
+    /// <summary>CO (Annex XI B): a maximum daily 8-hour mean of 10 mg/m³; from 2030 also 4 mg/m³ per day on at most 18 days.</summary>
+    public const double CoMax8HourLimit = 10;
+    public const double CoDailyLimit2030 = 4;
+
+    public static IReadOnlyList<ValueBand> CoMax8HourBands { get; } =
+    [
+        new ValueBand(CoMax8HourLimit, BandRating.Good, "Within the EU limit"),
+        new ValueBand(null, BandRating.Poor, "Above the EU limit"),
+    ];
+
+    public static IReadOnlyList<ValueBand> CoDaysAbove4Bands { get; } =
+    [
+        new ValueBand(18, BandRating.Good, "Within the 18 days allowed from 2030"),
+        new ValueBand(null, BandRating.Fair, "More than the 18 days allowed from 2030 (no such limit before)"),
+    ];
+
+    public const string So2 = "1";
+    public const string Co = "10";
+    public const string C6H6 = "20";
+    public const string O3 = "7";
     public const string Pm10 = "5";
+
+    /// <summary>The unit EU reporting uses for a pollutant: mg/m³ for CO, µg/m³ for the others summarised here.</summary>
+    public static string UnitOf(string pollutant) => pollutant == Co ? "mg.m-3" : "ug.m-3";
     public const string Pm25 = "6001";
     public const string No2 = "8";
 
@@ -183,6 +289,8 @@ public static class AirQualityMeasurements
         var text = array.Element(Swe + "values")?.Value ?? "";
 
         var seen = new HashSet<string>(StringComparer.Ordinal);
+        Dictionary<DateTime, double>? hourly = pollutant is O3 or Co && aggregation == "hour" ? [] : null;
+        var hoursAboveSo2Limit = 0;
         var days = new Dictionary<string, (double Sum, int Count)>(StringComparer.Ordinal);
         double sum = 0;
         var valid = 0;
@@ -228,6 +336,16 @@ public static class AirQualityMeasurements
 
             sum += value;
             valid++;
+            if (value > So2HourlyLimit && pollutant == So2 && aggregation == "hour")
+            {
+                hoursAboveSo2Limit++;
+            }
+            if (hourly is not null && DateTimeOffset.TryParse(tokens[startIndex], CultureInfo.InvariantCulture, DateTimeStyles.None, out var start))
+            {
+                // Wall-clock time as written in the file, like the calendar days below.
+                hourly[start.DateTime] = value;
+            }
+
             // The calendar day as written in the file (its local offset), which is how the reporting period is set.
             var day = tokens[startIndex][..10];
             var (daySum, dayCount) = days.GetValueOrDefault(day);
@@ -273,8 +391,72 @@ public static class AirQualityMeasurements
             valid,
             valid == 0 ? null : sum / valid,
             dailyMeans.Count,
-            pollutant == Pm10 ? dailyMeans.Count(m => m > Pm10DailyLimit) : null);
+            pollutant == Pm10 ? dailyMeans.Count(m => m > Pm10DailyLimit) : null,
+            pollutant == O3 && hourly is not null ? OzoneOf(hourly, begin.DateTime, end.DateTime) : null,
+            pollutant == So2
+                ? new So2Summary(aggregation == "hour" ? hoursAboveSo2Limit : null, dailyMeans.Count(m => m > So2DailyLimit), dailyMeans.Count(m => m > So2DailyLimit2030))
+                : null,
+            pollutant == Co
+                ? new CoSummary(
+                    hourly is null ? null : HighestDaily8HourMean(hourly, begin.DateTime, end.DateTime),
+                    dailyMeans.Count(m => m > CoDailyLimit2030))
+                : null);
     }
+
+    /// <summary>
+    /// Ozone statistics from hourly values (wall-clock hour start → value) for the period [begin, end): 8-hour running
+    /// means of hours h−7…h, valid with 6 hours and assigned to the day of hour h (the day on which the mean ends), the
+    /// maximum of a day's means when it has 18 of them, then the summer months and days above 120 µg/m³ (Annex VII).
+    /// </summary>
+    public static OzoneSummary OzoneOf(IReadOnlyDictionary<DateTime, double> hourly, DateTime begin, DateTime end)
+    {
+        var dailyMax = Daily8HourMaxima(hourly, begin, end);
+        var summerMonths = Enumerable.Range(4, 6)
+            .Count(month => dailyMax.Keys.Count(d => d.Month == month) >= MinDailyValuesPerMonth);
+        return new OzoneSummary(
+            dailyMax.Count,
+            summerMonths,
+            summerMonths >= MinSummerMonths ? dailyMax.Values.Count(m => m > O3TargetThreshold) : null,
+            dailyMax.Count == 0 ? null : dailyMax.Values.Max());
+    }
+
+    /// <summary>
+    /// Maximum daily 8-hour means (2008/50/EC Annex VII A for ozone, Annex XI A and B for CO): 8-hour running means of
+    /// hours h−7…h, valid with 6 hours and counted on the day of hour h (the day the mean ends); a day's maximum needs 18
+    /// valid means. Hourly values are keyed by wall-clock hour start.
+    /// </summary>
+    public static Dictionary<DateOnly, double> Daily8HourMaxima(IReadOnlyDictionary<DateTime, double> hourly, DateTime begin, DateTime end)
+    {
+        var dailyMax = new Dictionary<DateOnly, double>();
+        for (var day = begin.Date; day < end; day = day.AddDays(1))
+        {
+            var means = new List<double>(24);
+            for (var hour = 0; hour < 24; hour++)
+            {
+                var last = day.AddHours(hour);
+                var window = Enumerable.Range(0, 8)
+                    .Select(i => hourly.TryGetValue(last.AddHours(-i), out var v) ? v : (double?)null)
+                    .Where(v => v is not null)
+                    .Select(v => v!.Value)
+                    .ToList();
+                if (window.Count >= MinHoursPer8HourMean)
+                {
+                    means.Add(window.Average());
+                }
+            }
+
+            if (means.Count >= Min8HourMeansPerDay)
+            {
+                dailyMax[DateOnly.FromDateTime(day)] = means.Max();
+            }
+        }
+
+        return dailyMax;
+    }
+
+    /// <summary>The highest maximum daily 8-hour mean of the period, or null when no day has one.</summary>
+    public static double? HighestDaily8HourMean(IReadOnlyDictionary<DateTime, double> hourly, DateTime begin, DateTime end) =>
+        Daily8HourMaxima(hourly, begin, end).Values is { Count: > 0 } maxima ? maxima.Max() : null;
 
     /// <summary>
     /// The series shown for each station and pollutant: the one with the highest data capture (then the lowest

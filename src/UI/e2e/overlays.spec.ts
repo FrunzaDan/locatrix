@@ -1,4 +1,12 @@
-import { expect, formatted, mapReady, param, published, test } from './fixtures';
+import {
+  expect,
+  formatted,
+  mapReady,
+  param,
+  published,
+  test,
+  type OverlayFeature,
+} from './fixtures';
 import type { Page } from '@playwright/test';
 
 // God's Eye phase C: map overlays (ADR-0013) and the bivariate mode. Expected values come from the published data.
@@ -145,6 +153,113 @@ test('rates air-quality stations by their PM10 annual mean against the EU limits
   );
 });
 
+test('rates air-quality stations by their ozone days above the EU target threshold', async ({
+  page,
+}) => {
+  const stations = published.features('air-quality-stations');
+  const bands = published
+    .overlay('air-quality-stations')
+    .properties.find((p) => p.id === 'o3DaysAbove120')!.bands!;
+  const bandOf = (v: number) => bands.findIndex((b) => b.upTo === undefined || v <= b.upTo);
+  const counted = stations.filter((f) => typeof f.properties['o3DaysAbove120'] === 'number');
+  expect(counted.length).toBeGreaterThan(0);
+  const top = counted.reduce((a, b) =>
+    Number(a.properties['o3DaysAbove120']) >= Number(b.properties['o3DaysAbove120']) ? a : b,
+  );
+  const days = Number(top.properties['o3DaysAbove120']);
+  await page.goto(
+    `/gods-eye?layer=none&overlays=air-quality-stations&measures=air-quality-stations:o3DaysAbove120&feature=air-quality-stations/${top.id}`,
+  );
+  const legend = panel(page).getByRole('list', {
+    name: 'Ozone days above 120 µg/m³ (8-hour mean) legend',
+  });
+  for (const [i, band] of bands.entries()) {
+    const n = counted.filter((f) => bandOf(Number(f.properties['o3DaysAbove120'])) === i).length;
+    await expect(legend.locator('li').nth(i)).toContainText(band.label);
+    await expect(legend.locator('li').nth(i)).toContainText(`(${formatted(n, 0)})`);
+  }
+  await expect(card(page)).toContainText(`${formatted(days, 0)} days`);
+  await expect(card(page)).toContainText(bands[bandOf(days)].label);
+  await expect(card(page)).toContainText(`${formatted(Number(top.properties['o3Capture']), 1)} %`);
+  await expect(card(page)).toContainText('not the legal three-year check');
+});
+
+test('rates SO2 and CO against the EU limits and shows benzene capture without a mean', async ({
+  page,
+}) => {
+  const stations = published.features('air-quality-stations');
+  const overlay = published.overlay('air-quality-stations');
+  const so2Bands = overlay.properties.find((p) => p.id === 'so2Mean')!.bands!;
+  const withSo2 = stations.filter((f) => typeof f.properties['so2Mean'] === 'number');
+  expect(withSo2.length).toBeGreaterThan(0);
+  const so2BandOf = (v: number) => so2Bands.findIndex((b) => b.upTo === undefined || v <= b.upTo);
+  await page.goto(
+    `/gods-eye?layer=none&overlays=air-quality-stations&measures=air-quality-stations:so2Mean`,
+  );
+  const legend = panel(page).getByRole('list', { name: 'SO2 annual mean legend' });
+  for (const [i, band] of so2Bands.entries()) {
+    const n = withSo2.filter((f) => so2BandOf(Number(f.properties['so2Mean'])) === i).length;
+    await expect(legend.locator('li').nth(i)).toContainText(`${band.label}`);
+    await expect(legend.locator('li').nth(i)).toContainText(`(${formatted(n, 0)})`);
+  }
+
+  // The station with the highest CO 8-hour mean shows it in mg/m³ with its rating.
+  const coBands = overlay.properties.find((p) => p.id === 'coMax8Hour')!.bands!;
+  const top = stations
+    .filter((f) => typeof f.properties['coMax8Hour'] === 'number')
+    .reduce((a, b) =>
+      Number(a.properties['coMax8Hour']) >= Number(b.properties['coMax8Hour']) ? a : b,
+    );
+  const co = Number(top.properties['coMax8Hour']);
+  await page.goto(
+    `/gods-eye?layer=none&overlays=air-quality-stations&feature=air-quality-stations/${top.id}`,
+  );
+  await expect(card(page)).toContainText(`${formatted(co, 2)} mg/m³`);
+  await expect(card(page)).toContainText(
+    coBands.find((b) => b.upTo === undefined || co <= b.upTo)!.label,
+  );
+  await expect(card(page)).toContainText('Annex XI');
+
+  // Pollutants without any value or capture at this station are left out of its card.
+  const groups = new Set(overlay.properties.map((p) => p.group).filter((g) => g !== undefined));
+  for (const group of groups) {
+    const grouped = overlay.properties.filter((p) => p.group === group);
+    const empty = grouped.every((p) => top.properties[p.id] === null);
+    for (const p of grouped) {
+      const row = card(page).locator('dl > div').filter({ hasText: p.name });
+      await expect(row).toHaveCount(empty ? 0 : 1);
+    }
+  }
+
+  // A listed pollutant without measurements is named, not silently left out.
+  const unreported = stations.find(
+    (f) => typeof f.properties['pollutantsWithoutValues'] === 'string',
+  )!;
+  await page.goto(
+    `/gods-eye?layer=none&overlays=air-quality-stations&feature=air-quality-stations/${unreported.id}`,
+  );
+  await expect(card(page).locator('dl > div').filter({ hasText: 'values for' })).toContainText(
+    String(unreported.properties['pollutantsWithoutValues']),
+  );
+
+  // Benzene below the 90 % rule: capture shown, no mean.
+  const benzene = stations.find((f) => typeof f.properties['c6h6Capture'] === 'number');
+  if (benzene) {
+    await page.goto(
+      `/gods-eye?layer=none&overlays=air-quality-stations&feature=air-quality-stations/${benzene.id}`,
+    );
+    const row = card(page).locator('dl > div').filter({ hasText: 'Benzene annual mean' });
+    await expect(row).toContainText(
+      typeof benzene.properties['c6h6Mean'] === 'number'
+        ? `${formatted(Number(benzene.properties['c6h6Mean']), 1)} µg/m³`
+        : 'Not available',
+    );
+    await expect(card(page)).toContainText(
+      `${formatted(Number(benzene.properties['c6h6Capture']), 1)} %`,
+    );
+  }
+});
+
 test('maps protected-area share against another indicator on a 3 × 3 grid', async ({ page }) => {
   const share = 'ro-protected-area-share/protected_area_share';
   const other = 'ro-education-per-capita/education_units_per_1000';
@@ -163,4 +278,72 @@ test('maps protected-area share against another indicator on a 3 × 3 grid', asy
   await expect(legend).toHaveCount(0);
   await expect(panel(page).locator('lx-map-legend')).toBeVisible();
   await expect.poll(() => param(page, 'compare')).toBeNull();
+});
+
+/** Whether a GeoJSON polygon or multipolygon contains a point (even-odd ray casting over every ring). */
+function contains(geometry: OverlayFeature['geometry'], [x, y]: [number, number]): boolean {
+  const polygons = (
+    geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates
+  ) as number[][][][];
+  let inside = false;
+  for (const ring of polygons.flat()) {
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i];
+      const [xj, yj] = ring[j];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) {
+        inside = !inside;
+      }
+    }
+  }
+  return inside;
+}
+
+test('draws protected areas from vector tiles read by range requests, never the whole file', async ({
+  page,
+}) => {
+  const areas = published.overlay('ro-protected-areas');
+  expect(areas.tiles).toBeDefined();
+  // A point in the Retezat mountains: the sites there come from the published features, not from a literal.
+  const point: [number, number] = [22.85, 45.36];
+  const names = published
+    .features(areas.id)
+    .filter((f) => contains(f.geometry, point))
+    .map((f) => String(f.properties['name']));
+  expect(names.length).toBeGreaterThan(0);
+
+  const tileResponses: number[] = [];
+  const files: string[] = [];
+  page.on('response', (r) => {
+    if (r.url().endsWith(areas.tiles!.path)) {
+      tileResponses.push(r.status());
+    }
+    if (r.url().endsWith(areas.path)) {
+      files.push(r.url());
+    }
+  });
+
+  await page.goto(`/gods-eye?layer=none&overlays=${areas.id}&view=${point.join(',')},11`);
+  await mapReady(page);
+  await expect(panel(page)).toContainText(`${formatted(areas.featureCount, 0)} areas`);
+
+  const box = (await page.locator('canvas.maplibregl-canvas').boundingBox())!;
+  // Tiles may arrive after the first hover; the browser sends no mousemove for an unchanged position, so each
+  // try moves by a pixel (the sites around the point are much larger than that). The popup is read without
+  // waiting for it, or the first try would block until the poll times out.
+  const popup = page.locator('.lx-map-popup');
+  let nudge = 0;
+  await expect
+    .poll(async () => {
+      nudge = 1 - nudge;
+      await page.mouse.move(box.x + box.width / 2 + nudge, box.y + box.height / 2);
+      return (await popup.count()) > 0 ? ((await popup.first().textContent()) ?? '') : '';
+    })
+    .toMatch(new RegExp(names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')));
+
+  expect(tileResponses.length).toBeGreaterThan(0);
+  expect(tileResponses.every((s) => s === 206)).toBe(true);
+  expect(files).toEqual([]);
+  await expect(panel(page).locator('footer')).toContainText(
+    published.attribution(areas.sourceIds[0]),
+  );
 });

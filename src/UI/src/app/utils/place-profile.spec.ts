@@ -67,6 +67,22 @@ describe('placeProfile', () => {
     expect(group.rows[0]).toMatchObject({ period: '2023', value: 100, rank: 3, of: 3 });
   });
 
+  it('ranks the lowest value first when lower is better', () => {
+    const rate = testDataset({
+      id: 'pop',
+      indicators: population.indicators.map((i) => ({ ...i, direction: 'lower-is-better' })),
+    });
+    const [group] = placeProfile({
+      placeId: 'A1',
+      peerIds: peers,
+      countryId: 'A',
+      datasets: [rate],
+      indexes: new Map([['pop', popIndex]]),
+      preferredPeriod: () => '2023',
+    });
+    expect(group.rows[0]).toMatchObject({ period: '2023', value: 100, rank: 1, of: 3 });
+  });
+
   it('keeps indicators without data as empty rows and skips datasets that are not loaded', () => {
     const groups = placeProfile({
       placeId: 'B9',

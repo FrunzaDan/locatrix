@@ -3,6 +3,7 @@ import { MatIconButton } from '@angular/material/button';
 import { IconComponent } from '../icon/icon.component';
 import { LineChartComponent, LineSeries } from '../charts/line-chart/line-chart.component';
 import { formatPeriod, formatRank, formatValue } from '../../utils/format';
+import { Verdict } from '../../utils/color-scale';
 
 export interface EntityDetail {
   readonly id: string;
@@ -11,6 +12,8 @@ export interface EntityDetail {
   /** Short reference line under the name, e.g. kind and county of a municipality. */
   readonly context?: string;
   readonly value: number | undefined;
+  /** Better or worse than the national value, for indicators with a direction (ADR-0015). */
+  readonly comparison?: { readonly verdict: Verdict; readonly text: string };
   readonly rank: number | undefined;
   readonly of: number;
   readonly series: readonly LineSeries[];
@@ -30,6 +33,8 @@ export class EntityPanelComponent {
   readonly unit = input('');
   readonly decimals = input(0);
   readonly period = input<string | undefined>();
+  /** What rank 1 means: the best place (indicator with a direction) or the highest value. */
+  readonly rankOrder = input<'best' | 'highest'>('highest');
   readonly closed = output<void>();
 
   protected format(value: number | undefined): string {
@@ -37,7 +42,7 @@ export class EntityPanelComponent {
   }
 
   protected rankLabel(): string {
-    return formatRank(this.detail().rank, this.detail().of);
+    return formatRank(this.detail().rank, this.detail().of, this.rankOrder());
   }
 
   protected periodLabel(): string {

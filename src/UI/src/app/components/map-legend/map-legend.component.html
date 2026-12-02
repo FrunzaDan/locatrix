@@ -1,15 +1,45 @@
 @if (title()) {
   <div class="title">{{ title() }}</div>
 }
-<ul>
-  @for (c of scale().classes; track $index) {
-    <li>
-      <span class="swatch" [style.background]="c.color"></span>
-      <span>{{ format()(c.from) }} – {{ format()(c.to) }}</span>
-    </li>
+@if (scale().reference; as reference) {
+  <div class="reference">{{ reference.label }}: {{ format()(reference.value) }}</div>
+  @for (g of groups(); track g.verdict) {
+    <div class="group">
+      @if (g.icon) {
+        <lx-icon [name]="g.icon" [size]="14" />
+      }
+      {{ g.label }}
+    </div>
+    <ul>
+      @for (c of g.classes; track $index) {
+        <li>
+          <span class="swatch" [style.background]="c.color"></span>
+          @if (c.from === c.to) {
+            <span>{{ format()(c.from) }}</span>
+          } @else {
+            <span>{{ format()(c.from) }} – {{ format()(c.to) }}</span>
+          }
+        </li>
+      }
+    </ul>
   }
-  <li>
-    <span class="swatch" [style.background]="scale().noDataColor"></span>
-    <span>No data</span>
-  </li>
-</ul>
+  <ul>
+    <li>
+      <span class="swatch" [style.background]="scale().noDataColor"></span>
+      <span>No data</span>
+    </li>
+  </ul>
+} @else {
+  <ul>
+    @for (c of scale().classes; track $index) {
+      <li>
+        <span class="swatch" [style.background]="c.color"></span>
+        <span>{{ format()(c.from) }} – {{ format()(c.to) }}</span>
+      </li>
+    }
+    <li>
+      <span class="swatch" [style.background]="scale().noDataColor"></span>
+      <span>No data</span>
+    </li>
+  </ul>
+}

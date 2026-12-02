@@ -14,7 +14,13 @@ public sealed class ProtectedAreasOverlayBuilder : IOverlayBuilder
 {
     public string OverlayId => "ro-protected-areas";
 
-    /// <summary>Simplification tolerance in degrees (~50 m). Small natural monuments keep their shape.</summary>
+    /// <summary>
+    /// Highest tile zoom: one tile unit is 4.8 m in Web Mercator, about 3.3 m on the ground in Romania; the map over-zooms
+    /// beyond it. Zoom 12 would double the archive (10 MB) for detail finer than the source needs (ADR-0016).
+    /// </summary>
+    public const int MaxTileZoom = 11;
+
+    /// <summary>GeoJSON simplification tolerance in degrees (~50 m). Small natural monuments keep their shape.</summary>
     public double ToleranceDegrees { get; init; } = 0.0005;
 
     public async Task<OverlayBuildOutput> BuildAsync(OverlayContext context, CancellationToken ct)
@@ -31,7 +37,7 @@ public sealed class ProtectedAreasOverlayBuilder : IOverlayBuilder
                 ["designation"] = s.Designation,
                 ["group"] = s.Group,
                 ["designatedOn"] = s.DesignatedOn,
-            }))
+            }, DetailGeometry: s.Geometry))
             .ToList();
 
         var counts = features.GroupBy(f => (string)f.Properties["group"]!).ToDictionary(g => g.Key, g => g.Count());
@@ -57,10 +63,11 @@ public sealed class ProtectedAreasOverlayBuilder : IOverlayBuilder
             source.RetrievedAt,
             source.SourceUpdatedAt,
             [
-                "Polygons are simplified by Locatrix (about 50 m tolerance) for display; use the source for exact borders.",
+                "The map draws vector tiles cut from the source polygons, simplified by Locatrix to one tile unit (about 3 m on the ground at zoom 11, the most detailed level; coarser when zoomed out). The downloadable GeoJSON is simplified to about 50 m; use the source for exact borders.",
                 "A place can be inside several sites at once (for example a national park that is also a Natura 2000 site).",
             ],
-            Decimals: 4);
+            Decimals: 4,
+            Tiles: new OverlayTileSpec(MinZoom: 0, MaxZoom: MaxTileZoom));
 
         return new OverlayBuildOutput(draft, features);
     }

@@ -17,7 +17,7 @@ public class AirQualityMeasurementsTests
 
     private static string Observation(
         string samplingPoint, string pollutant, string aggregation, string begin, string end, string values,
-        string tokenSeparator = ",", string decimalSeparator = ".") => $"""
+        string tokenSeparator = ",", string decimalSeparator = ".", string unit = "ug.m-3") => $"""
         <om:OM_Observation gml:id="OBS_OC-{samplingPoint}">
           <om:phenomenonTime>
             <gml:TimePeriod gml:id="TP_{samplingPoint}">
@@ -48,7 +48,7 @@ public class AirQualityMeasurementsTests
                   <swe:field name="Validity"><swe:Category /></swe:field>
                   <swe:field name="Value">
                     <swe:Quantity definition="http://dd.eionet.europa.eu/vocabulary/aq/primaryObservation/{aggregation}">
-                      <swe:uom xlink:href="http://dd.eionet.europa.eu/vocabulary/uom/concentration/ug.m-3" />
+                      <swe:uom xlink:href="http://dd.eionet.europa.eu/vocabulary/uom/concentration/{unit}" />
                     </swe:Quantity>
                   </swe:field>
                 </swe:DataRecord>
@@ -123,6 +123,143 @@ public class AirQualityMeasurementsTests
         Assert.Equal(["SPO-RO0065A_00005_102: aggregation 'var' is not summarised"], problems);
     }
 
+    private static readonly DateTime Year2024 = new(2024, 1, 1);
+
+    /// <summary>Every hour from 1 April to 30 September 2024 at <paramref name="value"/>, with optional overrides.</summary>
+    private static Dictionary<DateTime, double> Summer(double value)
+    {
+        var hourly = new Dictionary<DateTime, double>();
+        for (var t = new DateTime(2024, 4, 1); t < new DateTime(2024, 10, 1); t = t.AddHours(1))
+        {
+            hourly[t] = value;
+        }
+
+        return hourly;
+    }
+
+    private static void Set(Dictionary<DateTime, double> hourly, DateTime from, int hours, double value)
+    {
+        for (var i = 0; i < hours; i++)
+        {
+            hourly[from.AddHours(i)] = value;
+        }
+    }
+
+    [Fact]
+    public void Counts_ozone_days_whose_maximum_8_hour_mean_is_above_120_and_assigns_each_mean_to_the_day_it_ends()
+    {
+        var hourly = Summer(60);
+        Set(hourly, new DateTime(2024, 7, 10, 10, 0, 0), 8, 200);  // a whole 8-hour mean of 200 on 10 July
+        Set(hourly, new DateTime(2024, 7, 20, 20, 0, 0), 8, 150);  // 20:00 on 20 July to 03:00 on 21 July: counts on 21 July
+        Set(hourly, new DateTime(2024, 8, 5), 24, 120);           // exactly 120 is not above the threshold
+
+        var ozone = AirQualityMeasurements.OzoneOf(hourly, Year2024, Year2024.AddYears(1));
+
+        // 1 April counts from its 05:00 mean (6 hours); 1 October has only 2 means ending on it.
+        Assert.Equal((183, 6, 2, 200.0), (ozone.ValidDays, ozone.ValidSummerMonths, ozone.DaysAbove120!.Value, ozone.HighestDaily8HourMean!.Value));
+    }
+
+    [Fact]
+    public void Needs_6_hours_per_8_hour_mean_and_18_means_per_day()
+    {
+        var day = new DateTime(2024, 6, 1);
+        var hours0To19 = new Dictionary<DateTime, double>();
+        Set(hours0To19, day, 20, 100);
+        var hours0To20 = new Dictionary<DateTime, double>(hours0To19) { [day.AddHours(20)] = 100 };
+
+        // Means end at 05:00 (hours 0–5) to 21:00 (hours 14–19, 6 hours): 17 means, too few.
+        Assert.Equal(0, AirQualityMeasurements.OzoneOf(hours0To19, Year2024, Year2024.AddYears(1)).ValidDays);
+        // One more hour gives the mean ending at 22:00 (hours 15–20): 18 means.
+        var oneDay = AirQualityMeasurements.OzoneOf(hours0To20, Year2024, Year2024.AddYears(1));
+        Assert.Equal((1, 0, 100.0), (oneDay.ValidDays, oneDay.ValidSummerMonths, oneDay.HighestDaily8HourMean!.Value));
+        Assert.Null(oneDay.DaysAbove120);
+    }
+
+    [Fact]
+    public void Leaves_ozone_days_unknown_when_fewer_than_5_summer_months_have_27_daily_values()
+    {
+        var hourly = Summer(130);
+        foreach (var t in hourly.Keys.Where(t => t is { Month: 5, Day: <= 4 }).ToList())
+        {
+            hourly.Remove(t);  // May keeps 27 daily values: still counted
+        }
+
+        var fiveMonths = AirQualityMeasurements.OzoneOf(hourly, Year2024, Year2024.AddYears(1));
+        Assert.Equal((6, 183 - 4), (fiveMonths.ValidSummerMonths, fiveMonths.ValidDays));
+
+        foreach (var t in hourly.Keys.Where(t => t is { Month: 6 or 7, Day: <= 5 }).ToList())
+        {
+            hourly.Remove(t);  // June and July keep 26 daily values: only 4 months count
+        }
+
+        var fourMonths = AirQualityMeasurements.OzoneOf(hourly, Year2024, Year2024.AddYears(1));
+        Assert.Equal(4, fourMonths.ValidSummerMonths);
+        Assert.Null(fourMonths.DaysAbove120);
+        Assert.Equal(130, fourMonths.HighestDaily8HourMean);
+    }
+
+    [Fact]
+    public void Summarizes_hourly_ozone_with_the_annex_vii_statistics_and_leaves_other_pollutants_without()
+    {
+        var blocks = Enumerable.Range(0, 24).Select(h => Hour(1, h, "1", "130"));
+        var ozone = AirQualityMeasurements.Summarize(
+            Parse(Observation("SPO-RO0065A_00007_100", "7", "hour", "2024-01-01T00:00:00+02:00", "2024-01-02T00:00:00+02:00", string.Join("@@", blocks))),
+            new HashSet<string>(["7"], StringComparer.Ordinal), new List<string>())!;
+
+        Assert.Equal(new OzoneSummary(1, 0, null, 130), ozone.Ozone);
+
+        var pm10 = AirQualityMeasurements.Summarize(
+            Parse(Observation("SPO-RO0237A_00005_101", "5", "hour", "2024-01-01T00:00:00+02:00", "2024-01-02T00:00:00+02:00", string.Join("@@", blocks))),
+            Wanted, new List<string>())!;
+        Assert.Null(pm10.Ozone);
+    }
+
+    [Fact]
+    public void Counts_so2_hours_and_days_above_the_current_and_2030_limits()
+    {
+        var blocks = new List<string>();
+        // Day 1: 18 valid hours of 400 (above 350 per hour, a valid day above 125) and 6 invalid hours.
+        blocks.AddRange(Enumerable.Range(0, 18).Select(h => Hour(1, h, "1", "400")));
+        blocks.AddRange(Enumerable.Range(18, 6).Select(h => Hour(1, h, "-1", "0")));
+        // Day 2: a daily mean of 60, above the 2030 daily limit of 50 only.
+        blocks.AddRange(Enumerable.Range(0, 24).Select(h => Hour(2, h, "1", "60")));
+        // Day 3: 17 hours of 200: no hour above 350 and too few hours for a daily mean.
+        blocks.AddRange(Enumerable.Range(0, 17).Select(h => Hour(3, h, "1", "200")));
+
+        var s = AirQualityMeasurements.Summarize(
+            Parse(Observation("SPO-RO0079A_00001_100", "1", "hour", "2024-01-01T00:00:00+02:00", "2024-01-04T00:00:00+02:00", string.Join("@@", blocks))),
+            new HashSet<string>(["1"], StringComparer.Ordinal), new List<string>())!;
+
+        Assert.Equal(new So2Summary(18, 1, 2), s.So2);
+        Assert.Null(s.Co);
+        Assert.Null(s.DaysAbovePm10Limit);
+    }
+
+    [Fact]
+    public void Takes_the_highest_daily_8_hour_mean_of_co_and_counts_days_above_4_mg()
+    {
+        var blocks = new List<string>();
+        blocks.AddRange(Enumerable.Range(0, 24).Select(h => Hour(1, h, "1", "1")));
+        // Day 2: 08:00–15:00 at 12 mg/m³ gives an 8-hour mean of 12 ending at 15:00 and a daily mean of 4.67.
+        blocks.AddRange(Enumerable.Range(0, 24).Select(h => Hour(2, h, "1", h is >= 8 and <= 15 ? "12" : "1")));
+
+        var s = AirQualityMeasurements.Summarize(
+            Parse(Observation("SPO-RO0105A_00010_100", "10", "hour", "2024-01-01T00:00:00+02:00", "2024-01-03T00:00:00+02:00", string.Join("@@", blocks), unit: "mg.m-3")),
+            new HashSet<string>(["10"], StringComparer.Ordinal), new List<string>())!;
+
+        Assert.Equal("mg.m-3", s.Unit);
+        Assert.Equal(new CoSummary(12, 1), s.Co);
+        Assert.Null(s.Ozone);
+    }
+
+    [Theory]
+    [InlineData("10", "mg.m-3")]
+    [InlineData("1", "ug.m-3")]
+    [InlineData("20", "ug.m-3")]
+    [InlineData("7", "ug.m-3")]
+    public void Expects_co_in_milligrams_and_the_other_pollutants_in_micrograms(string pollutant, string unit) =>
+        Assert.Equal(unit, AirQualityMeasurements.UnitOf(pollutant));
+
     private static SeriesSummary Series(string samplingPoint, string pollutant, int valid) =>
         new(samplingPoint, pollutant, "day", "ug.m-3", 100, valid, 20, valid, null);
 
@@ -176,6 +313,17 @@ public class AirQualityMeasurementsTests
         Assert.Throws<InvalidDataException>(() => ArtifactPublisher.ValidateStyle(Draft(new OverlayStyle(Measures: ["stationType"]))));
         Assert.Throws<InvalidDataException>(() => ArtifactPublisher.ValidateStyle(Draft(new OverlayStyle(Measures: ["no2Mean"]))));
         Assert.Throws<InvalidDataException>(() => ArtifactPublisher.ValidateStyle(Draft(new OverlayStyle(SizeBy: "stationType"))));
+    }
+
+    [Fact]
+    public void Rejects_a_blank_property_group()
+    {
+        static OverlayDraft Draft(string group) => new("aq", "AQ", "", Categories.Environment, OverlayGeometry.Point, ["anpm-air-quality"], "2024",
+            [new OverlayProperty("pm10Mean", "PM10", OverlayPropertyKind.Number, "µg/m³", 1, Group: group)],
+            new OverlayStyle(), [], DateTimeOffset.UnixEpoch, null, [], 5);
+
+        ArtifactPublisher.ValidateStyle(Draft("PM10"));
+        Assert.Throws<InvalidDataException>(() => ArtifactPublisher.ValidateStyle(Draft(" ")));
     }
 
     [Fact]

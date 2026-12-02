@@ -30,14 +30,18 @@ like the sibling repos' UIs (ADR-0014). It reads only the published artifacts.
 - God's Eye (`components/gods-eye`): coarse level filled below `DETAIL_ZOOM` (8), fine above (fetched on first
   need); search via `fold()` (`utils/text.ts`); all state in query params (`map-url-state.ts`), rewritten only
   once data loaded; basemaps from `APP_CONFIG.basemaps`; boundary attribution from `boundarySources`.
+- Tiled overlays (`info.tiles`, ADR-0016): drawn from `pmtiles://` (protocol registered with the worker), GeoJSON never
+  fetched; `MapFeatureLayer.data` is a collection or `{url, layer}`; tile errors → `featureLayerFailed` → "could not be loaded".
 - Overlays: `catalog.overlays` toggles (`?overlays=`, fetched on use), points clickable (`?feature=`), polygons
   hover-only; `utils/overlay-format.ts`; bivariate `?compare=`; "Colour by" `?measures=<overlay>:<prop>`. A property
   with `bands` uses `STATUS` colours + icon + label (`utils/value-bands.ts`), else quantiles on `SEQUENTIAL_ORANGE`.
+  The card drops a property `group` with no value for the feature (`cardProperties`; ADR-0013 amendment).
 - Charts: ngx-echarts, tree-shaken in `components/charts/echarts-setup.ts`; ECharts 6 uses `outerBoundsMode`.
 
 ## Gotchas / conventions
 
-- Colour: categorical slots in fixed order (≤ 6), colour follows the entity, sequential blue for choropleths,
-  icon + label for status; every chart has a table view and CSV export with attribution. Where a cited
-  reference exists, colour says better or worse (owner's preference); neutral only without a defensible direction.
+- Colour: categorical slots in fixed order (≤ 6), colour follows the entity, icon + label for status; every chart
+  has a table view and CSV export with attribution. Fills use `indicatorScale()`: an indicator with a catalog
+  `direction` diverges around the national value (`referenceScale`, `DIVERGING` blue = better / red = worse, legend
+  groups + thumbs, tooltip/panel/dossier text; ADR-0015), others neutral blue quantiles. Owner's preference.
 - Restart `ng serve` after editing `angular.json`.

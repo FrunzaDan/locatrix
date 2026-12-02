@@ -27,6 +27,13 @@ public class DerivedDatasetTests
     public void Pairs_a_school_year_with_the_population_on_1_january_inside_it(string schoolYear, string? expected) =>
         Assert.Equal(expected, DerivedDatasets.SchoolYearPopulationPeriod(schoolYear));
 
+    [Theory]
+    [InlineData("2024", "2024")]
+    [InlineData("2025-2026", null)]
+    [InlineData("2024-06", null)]
+    public void Pairs_a_yearly_flow_with_the_population_on_1_january_of_the_same_year(string period, string? expected) =>
+        Assert.Equal(expected, DerivedDatasets.SameYear(period));
+
     [Fact]
     public void Divides_per_place_and_reports_missing_and_zero_denominators_instead_of_filling_them()
     {

@@ -85,3 +85,9 @@ li.active {
   top: 50%;
   transform: translateY(-50%);
 }
+.verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--lx-text);
+}

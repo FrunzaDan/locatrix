@@ -47,7 +47,8 @@ local-network-discovery); see ADR-0014.
 ├── Documentation/                   Project_Overview, Domain_Model, ADR/, Research/, Roadmap/
 ├── ai_docs/                         short working notes for AI assistants (see CLAUDE.md)
 ├── data/raw/                        downloaded source files (git-ignored cache)
-├── build.sh, run.sh, global.json    build/run tooling, pinned .NET SDK
+├── build.sh, build-test.sh, run.sh  build / build+test / run tooling
+├── global.json                      pinned .NET SDK
 └── .vscode/                         shared launch/tasks/settings/extensions
 ```
 
@@ -137,7 +138,9 @@ In Milestone 2, layers 1–4 move to object storage + PostgreSQL/PostGIS (schema
                   "path": "overlays/earthquakes/features.geojson",
                   "properties": [{ "id": "magnitude", "name": "Magnitude", "kind": "number", "decimals": 1 }, ...],
                   "style": { "sizeBy": "magnitude", "sizeDomain": [2.5, 8] },   // or colorBy + categories, measures
-                  "provenance": { ... } }] }                                      // ADR-0013
+                  "provenance": { ... },                                          // ADR-0013
+                  "tiles"?: { "path": "overlays/<id>/tiles.pmtiles", "layer": "<id>",   // ADR-0016: the map
+                              "minZoom": 0, "maxZoom": 11 } }] }                   // draws these instead
 
 // datasets/<id>/observations.json   (columnar-ish rows to keep files small)
 { "datasetId": "...", "version": "...", "columns": ["indicator","geo","period","value"],
@@ -146,10 +149,12 @@ In Milestone 2, layers 1–4 move to object storage + PostgreSQL/PostGIS (schema
 // overlays/<id>/features.geojson   (RFC 7946; every feature has id, name and only the declared properties)
 { "type": "FeatureCollection", "features": [{ "type": "Feature", "id": "us7000tyw8",
   "properties": { "id": "us7000tyw8", "name": "M 5.3 - ...", "magnitude": 5.3, ... }, "geometry": { ... } }] }
+
+// overlays/<id>/tiles.pmtiles   (PMTiles v3, gzip MVT, one layer; read with HTTP Range requests; ADR-0016)
 ```
 The C# records in `Locatrix.Domain` and the TypeScript interfaces in `src/UI/src/app/interfaces/` mirror this contract. Changing it requires bumping `schemaVersion`;
 adding an optional field that older readers can ignore does not (e.g. `boundarySources`, `formula` (ADR-0012),
-`overlays` (ADR-0013)).
+`overlays` (ADR-0013), `tiles` (ADR-0016)).
 
 ## 7. Frontend architecture
 

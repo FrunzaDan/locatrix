@@ -13,6 +13,11 @@ Every number shown comes from a real, cited source. There are no mock analytics.
 | GDP total and per inhabitant | Eurostat `nama_10r_3gdp` | County (NUTS 3) | 2010–2024 |
 | Registered unemployment (counts, rates, by sex) | ANOFM via data.gov.ro | County | Aug 2018 – Jun 2026 (partial, gaps reported) |
 | Population by domicile | INS TEMPO `POP107D` | Municipality (UAT), with derived county/country sums | 2015–2026 |
+| Dwellings completed | INS TEMPO `LOC104B` | Municipality (UAT), with INS county/country totals | 2015–2025 |
+| Tourist arrivals and overnight stays | INS TEMPO `TUR104E`, `TUR105E` | Municipality (UAT) with tourist accommodation (1,549), with INS county/country totals | 2015–2025 (partial: 2025 locality revisions reported) |
+| School population (all levels, kindergarten, pre-university pupils) | INS TEMPO `SCL103D` | Municipality (UAT), with INS county/country totals | 2015–2025 |
+| Dwellings completed per 1,000 inhabitants (computed by Locatrix) | `LOC104B` ÷ `POP107D` | Municipality (UAT), county, country | 2015–2025 |
+| Overnight stays per 1,000 inhabitants (computed by Locatrix) | `TUR105E` ÷ `POP107D` | Municipality (UAT), county, country | 2015–2025 |
 | Geography: 42 counties, 3,181 UATs | INS SIRUTA via data.gov.ro | Reference | edition 2026-S1 |
 | Education units (all, with legal personality, private) | Ministry of Education school network via data.gov.ro | Municipality (UAT), with derived county/country sums | school year 2025–2026 |
 | Education units per 1,000 inhabitants (computed by Locatrix) | School network ÷ INS TEMPO population by domicile | Municipality (UAT), county, country | school year 2025–2026 |
@@ -63,7 +68,8 @@ Documentation/              project overview, domain model, ADRs, research, road
 ARCHITECTURE_AND_DESIGN.md  architecture, layers, artifact contract
 ai_docs/                    short working notes for AI coding agents (see CLAUDE.md)
 data/raw/                   download cache of raw source files (git-ignored)
-build.sh, run.sh            build and check everything / start the app (see below)
+build.sh, build-test.sh     build everything / build, check and test everything (see below)
+run.sh                      start the app
 .vscode/                    shared launch/tasks/settings/extensions
 ```
 
@@ -98,7 +104,7 @@ dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build --only ro-registe
 ```
 
 Options: `--out <dir>` (default `src/UI/public/data`), `--raw <dir>` (default `data/raw`).
-A cold run downloads about 18 MB of raw data, about 40 TEMPO queries (one per county), the 95 MB of UAT polygons,
+A cold run downloads about 18 MB of raw data, about 215 TEMPO queries (one per county and matrix), the 95 MB of UAT polygons,
 the 75 MB protected-area GeoPackage and 141 ANM files. A cached run takes about three minutes, most of it the
 protected-area share (a full-resolution polygon overlay).
 The command exits non-zero if a dataset fails or goes stale.
@@ -110,15 +116,16 @@ A dataset whose build fails keeps its previous published version, marked *stale*
 ## Test, lint, build
 
 ```bash
-./build.sh                # everything below, in order; fails on the first error
-./build.sh --skip-tests   # same, without the three test steps
-./build.sh --skip-e2e     # same, without the browser tests
+./build.sh                     # build only: .NET solution and the web app's production build
+./build-test.sh                # build, then every check and test below, in order; fails on the first error
+./build-test.sh --skip-tests   # same, without the three test steps
+./build-test.sh --skip-e2e     # same, without the browser tests
 ```
 
-`build.sh` restores, builds (warnings are errors), format-checks and tests the .NET solution, then runs
-`npm ci`, the Prettier check, lint, the production build and the tests for the web app, and finally the
-end-to-end suite in a real browser (Playwright; it downloads Chromium once).
-It does not run the data pipeline. The individual commands:
+`build.sh` restores and builds the .NET solution (warnings are errors), then runs `npm ci` and the
+production build of the web app. `build-test.sh` runs `build.sh`, then the .NET format check and tests, the
+Prettier check, lint and tests for the web app, and finally the end-to-end suite in a real browser
+(Playwright; it downloads Chromium once). Neither runs the data pipeline. The individual commands:
 
 ```bash
 # .NET
@@ -160,8 +167,9 @@ Attribution is shown next to every map, chart and export, and listed on **Data o
 - Protected areas (Ministry of Environment), ANM climate data, ANPM air-quality stations and measurements: CC BY 4.0.
 - Earthquakes: USGS-authored data is in the U.S. public domain (credit: U.S. Geological Survey). Events whose
   solution comes from the ISC-GEM catalogue (CC BY-SA 3.0) are left out and listed in the build report.
-- INS TEMPO: reuse with source attribution. **Commercial terms are not formally confirmed** (risk R-03 in the
-  roadmap); it is marked "unconfirmed" in the app.
+- INS TEMPO: public statistics, reuse (commercial included) with precise attribution ("Source: INS
+  (www.insse.ro), TEMPO-Online" plus matrix and year). INS's written reply to the reuse request is still awaited
+  (risk R-03, mitigated).
 - Basemap: © OpenStreetMap contributors, OpenMapTiles, OpenFreeMap. The OpenStreetMap Foundation's own tile
   server is not used: it has no SLA and may block apps without notice (see Documentation/Research/05-gods-eye.md).
 
@@ -174,13 +182,18 @@ PrimeNG was evaluated and replaced because its Angular 22 releases need a commer
 - Municipalities are mapped on **Explore** (County / Municipality switch) and on **God's Eye** (from zoom 8).
 - The municipality boundary file is 7.3 MB (1.9 MB gzipped), loaded on first use. 29 ANCPI polygons are
   repaired and 12 do not match their neighbours exactly; both are listed in the build report.
-- Per-inhabitant ratios use INS TEMPO population, so they carry TEMPO's unconfirmed commercial terms (R-03).
-  The reuse request to INS was sent on 2026-12-02 ([Documentation/Research/06](Documentation/Research/06-ins-reuse-request.md)).
+- Per-inhabitant ratios use INS TEMPO population. TEMPO is marked commercial-use allowed (owner's decision,
+  2026-12-02); INS's written reply is still awaited ([Documentation/Research/06](Documentation/Research/06-ins-reuse-request.md)).
 - Overlays are whole GeoJSON files; protected areas are 1.2 MB gzipped. Earthquakes before 1973 (ISC-GEM) are
   not shown. Air quality: only 54 stations have a PM10 annual mean, 50 PM2.5 and 15 NO2, because the rest
-  measured less than 90 % of 2024; ozone, SO2, CO, benzene and metals are not summarised yet.
+  measured less than 90 % of 2024. Ozone days above 120 µg/m³ are for 2024 alone (the EU check averages three
+  years); 19 stations have a count. SO2 (19 stations) and CO (13) are within every limit; no benzene series
+  reaches 90 % capture, so none has a mean. Benzo(a)pyrene and metals are not summarised yet.
 - Registered unemployment is *partial*. Several months are missing at the source, and 2019-02 to 2019-11
   county rates are rejected because the source repeats the national rate on every county row.
+- TEMPO tables leave zeros out. For a municipality INS lists but gives no row for, Locatrix publishes 0 only
+  when the county's total equals the sum of the rows given; otherwise no value (reported). Municipalities that a
+  matrix does not list (e.g. those without tourist accommodation) have no value.
 - TEMPO "population by domicile" differs from Eurostat resident population. This is a methodological
   difference, explained in the dataset notes.
 - No authentication, uploads or server-side queries. These are Milestone 2.

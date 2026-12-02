@@ -20,7 +20,7 @@ marked *Assumption* or *Unverified* were not confirmed and must be checked befor
 | **Protected natural areas** (Ministry of Environment, via data.gov.ro `arii-naturale-protejate-romania`) | CKAN package, one GeoPackage | GPKG (SQLite), 75.5 MB, EPSG:4258 | Polygons, site codes | n/a (build time) | CC BY 4.0 (verified) | Medium (SQLite reader, overlaps) | **Yes** (overlay + % of UAT, ADR-0013) |
 | **ANM climate data** (data.gov.ro `climatologie-statii`, odp.meteoromania.ro) | Bulk zips per station-year; EDR API for station locations | CSV (daily), GeoJSON | WIGOS station id, coordinates | n/a (build time) | CC BY 4.0 (verified) | Medium (141 files a year) | **Yes** (weather station overlay) |
 | **ANPM air quality, dataflow D** (data.gov.ro `calitate-aer-metode-de-evaluare`) | Yearly XML resource | AQD/INSPIRE GML, 14 MB | Station coordinates (EPSG:4326, lat-lon) | n/a | CC BY 4.0 (verified) | Medium (GML; contains personal contact data, not read) | **Yes** (station overlay) |
-| **ANPM air quality, dataflow E1a** (data.gov.ro `calitate-aer-date-de-evaluare-primare-validate-si-date-de-evaluare-primare-actualizate`) | Yearly XML resource (2021–2024) | AQD O&M GML, 117–358 MB (2024: 152 MB, 453 series) | Sampling point ids, joined to stations through dataflow D | n/a (build time) | CC BY 4.0 (verified) | Medium (streamed; validity flags) | **Yes** (PM10/PM2.5/NO2 annual means on the station overlay) |
+| **ANPM air quality, dataflow E1a** (data.gov.ro `calitate-aer-date-de-evaluare-primare-validate-si-date-de-evaluare-primare-actualizate`) | Yearly XML resource (2021–2024) | AQD O&M GML, 117–358 MB (2024: 152 MB, 453 series) | Sampling point ids, joined to stations through dataflow D | n/a (build time) | CC BY 4.0 (verified) | Medium (streamed; validity flags) | **Yes** (PM10/PM2.5/NO2/SO2/benzene annual means, ozone days, SO2/CO limit counts on the station overlay) |
 | **USGS ComCat** (FDSN event service) | REST query | GeoJSON | Coordinates | Yes (`*`) | U.S. public domain for USGS-authored data (verified); events from other catalogues (ISC-GEM: CC BY-SA 3.0) excluded | Low | **Yes** (earthquake overlay) |
 | **Eurostat GISCO** NUTS/LAU boundaries | File distribution API | GeoJSON, TopoJSON, SHP, GPKG, Parquet, PBF | NUTS ids, LAU ids | Yes | **Non-commercial only** (EuroGeographics) | Low | Dev/reference only |
 | **geoBoundaries** ROU | REST | GeoJSON | Names only | Yes | CC BY 4.0 (ADM1/ADM2) | Medium (no codes) | No |
@@ -72,9 +72,22 @@ marked *Assumption* or *Unverified* were not confirmed and must be checked befor
   asks that the source be quoted precisely (survey title, year) and routes reuse requests to
   `datestat@insse.ro` under Law 109/2007. Printed publications carry "reproduction forbidden without
   consent" notices. *Assumption*: aggregated TEMPO figures may be reused with precise attribution; INS
-  datasets republished on data.gov.ro carry CC BY 4.0. **Action: obtain written confirmation from INS
-  before commercial launch** (risk R-03). Request sent 2026-12-02, awaiting reply: [06-ins-reuse-request.md](06-ins-reuse-request.md).
+  datasets republished on data.gov.ro carry CC BY 4.0. Law 179/2022 (art. 2) defines reuse as commercial or
+  non-commercial. **Commercial use set to allowed on 2026-12-02** by the owner's decision (an official source
+  says the data is public and reusable); INS's written reply is still awaited (risk R-03, mitigated):
+  [06-ins-reuse-request.md](06-ins-reuse-request.md).
 - Risk: undocumented API may change without notice → connector must validate response shape and fail loudly.
+- **More UAT matrices (verified 2026-12-02, built)**, all laid out "category, county, locality, year, unit":
+  `LOC104B` dwellings completed by source of funding (updated 21-07-2026, 1990–2025, 3,162 localities listed);
+  `TUR104E` tourist arrivals and `TUR105E` overnight stays by type of accommodation (updated 08-04-2026, 2001–2025,
+  1,549 localities: only those with accommodation of at least 5 bed places); `SCL103D` school population by level
+  of education (updated 01-09-2026, 1992–2025, 3,182 localities). Each county has a `TOTAL` locality option, and
+  county `TOTAL` + locality `TOTAL` gives the national value.
+- **The pivot leaves zero values out** (verified on all three: no row is ever 0, and in every county checked the
+  `TOTAL` row equals the sum of the locality rows returned). The 2025 tourism rows of Alba and Tulcea do not add up
+  to their totals (INS: territorial offices may revise locality values for the last year without changing totals).
+- `70049 CERNELE` (Dolj) is still listed in `LOC104B` and `SCL103D` but is a village of Craiova in SIRUTA
+  (now 70058); it has no values since 2015.
 
 ## 3. data.gov.ro (national open data portal)
 
@@ -177,7 +190,7 @@ coverage of different integration challenges:
 
 ## 8. Candidate datasets for later milestones
 - Census 2021 by UAT (TEMPO / recensamantromania.ro) — demographics, housing, education.
-- TEMPO: dwellings completed (housing), tourist arrivals per county/UAT, school population, doctors per county.
+- TEMPO: doctors per county. (Dwellings completed, tourism and school population are built, §2.)
 - ONRC companies by CAEN and county (requires DB pipeline).
 - Health units (ANMCS), hospital beds (INSP).
 - CLMS CORINE land cover shares per UAT.

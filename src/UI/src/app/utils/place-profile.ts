@@ -66,7 +66,7 @@ function profileRow(
   if (period === null) {
     return { indicator, period: null, value: null, rank: null, of: 0, countryValue: null };
   }
-  const ranked = rankAt(index, indicator.id, period, input.peerIds);
+  const ranked = rankAt(index, indicator.id, period, input.peerIds, indicator.direction);
   const position = ranked.findIndex((r) => r.geoId === input.placeId);
   return {
     indicator,

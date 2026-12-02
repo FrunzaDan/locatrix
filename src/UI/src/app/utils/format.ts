@@ -82,12 +82,23 @@ export function formatDelta(
   return `${sign}${formatNumber(Math.abs(value), decimals)} ${suffix}`;
 }
 
-/** Rank among peers, 1 = highest value: "1st of 42", "22nd of 42". */
-export function formatRank(rank: number | null | undefined, of: number): string {
+/**
+ * Rank among peers, saying what rank 1 is: "highest of 42", "22nd highest of 42", or with a direction (ADR-0015)
+ * "best of 42", "3rd best of 42".
+ */
+export function formatRank(
+  rank: number | null | undefined,
+  of: number,
+  order: 'best' | 'highest' = 'highest',
+): string {
   if (rank === null || rank === undefined) {
     return '–';
   }
+  const ofText = `of ${of.toLocaleString(LOCALE)}`;
+  if (rank === 1) {
+    return `${order} ${ofText}`;
+  }
   const tens = rank % 100;
   const suffix = tens >= 11 && tens <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][rank % 10] ?? 'th');
-  return `${rank.toLocaleString(LOCALE)}${suffix} of ${of.toLocaleString(LOCALE)}`;
+  return `${rank.toLocaleString(LOCALE)}${suffix} ${order} ${ofText}`;
 }

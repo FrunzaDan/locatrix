@@ -12,7 +12,8 @@ PostgreSQL + PostGIS arrive in M2 behind `Locatrix.DataAccess`.
   sources (licence, attribution), `datasets[]`, `overlays[]` (contract: `ARCHITECTURE_AND_DESIGN.md` §6, ADR-0009).
 - `geo/<CC>/entities.json`, `geo/<CC>/boundaries-nuts3.geojson`, `boundaries-lau.geojson`.
 - `datasets/<id>/observations.json`: `columns` + `rows: [indicator, geo, period, value]`.
-- `overlays/<id>/features.geojson`: RFC 7946, only declared properties.
+- `overlays/<id>/features.geojson`: RFC 7946, only declared properties. `overlays/<id>/tiles.pmtiles`: vector tiles
+  (ADR-0016), binary, read with HTTP Range (the host must answer 206); size in the build report, warning over 10 MB.
 - `build-report.json`: one step per geography/boundary level/dataset/overlay with its issues.
 - `data/raw/<source>/<sha>.bin|.json`: download cache (`RawStore`), git-ignored; `--refresh` ignores it.
 - Models: `Locatrix.Domain/*` (C#) and `src/UI/src/app/interfaces/*` (TS), kept in sync by hand.

@@ -12,6 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  addProtocol,
   ExpressionSpecification,
   GeoJSONSource,
   LngLatBoundsLike,
@@ -19,12 +20,14 @@ import {
   NavigationControl,
   Popup,
   setWorkerUrl,
+  SourceSpecification,
   StyleSpecification,
 } from 'maplibre-gl';
+import { Protocol } from 'pmtiles';
 import { APP_CONFIG } from '../../constants/app-config.constants';
 import { OverlayCollection, OverlayValue } from '../../interfaces/catalog';
 import { BoundaryCollection } from '../../interfaces/geography';
-import { ColorScale } from '../../utils/color-scale';
+import { ColorScale, verdictOf, verdictText } from '../../utils/color-scale';
 import { MISSING_POINT_RADIUS, POINT_RADIUS } from '../../utils/overlay-format';
 import { CHART_INK } from '../../utils/palette';
 import { MapLegendComponent } from '../map-legend/map-legend.component';
@@ -53,7 +56,8 @@ export interface MapOverlay {
 export interface MapFeatureLayer {
   readonly id: string;
   readonly kind: 'point' | 'polygon';
-  readonly data: OverlayCollection;
+  /** The features, or a PMTiles archive of them (ADR-0016). */
+  readonly data: OverlayCollection | MapTileSource;
   /**
    * Colour of every feature; per value of a category property (other values get `fallback`); or by classes of a
    * numeric property: `colors[i]` from `breaks[i - 1]` (inclusive) up, `fallback` where the value is missing; or by
@@ -83,6 +87,12 @@ export interface MapFeatureLayer {
   readonly attribution?: string;
   /** Tooltip lines below the feature name. */
   readonly describe: (properties: Readonly<Record<string, OverlayValue>>) => readonly string[];
+}
+
+/** A PMTiles archive (absolute URL) and the name of its one vector layer. */
+export interface MapTileSource {
+  readonly url: string;
+  readonly layer: string;
 }
 
 export interface MapBand {
@@ -119,9 +129,11 @@ export interface FitPadding {
 const WORKER_PATH = 'vendor/maplibre/maplibre-gl-worker.mjs';
 let workerRegistered = false;
 
+/** Registers the worker and the `pmtiles://` protocol (vector tile archives read with HTTP Range requests) once. */
 function registerWorker(): void {
   if (!workerRegistered) {
     setWorkerUrl(new URL(WORKER_PATH, document.baseURI).href);
+    addProtocol('pmtiles', new Protocol().tile);
     workerRegistered = true;
   }
 }
@@ -177,6 +189,8 @@ export class ChoroplethMapComponent {
 
   readonly entitySelected = output<string>();
   readonly featureSelected = output<MapFeatureRef>();
+  /** The id of a feature layer whose tiles could not be read. */
+  readonly featureLayerFailed = output<string>();
   /** Emitted after every camera move (user or programmatic). */
   readonly viewChanged = output<MapView>();
 
@@ -240,7 +254,14 @@ export class ChoroplethMapComponent {
       }
       map.on('moveend', () => this.viewChanged.emit(currentView(map)));
 
-      map.on('error', () => {
+      map.on('error', (event) => {
+        // A feature layer's tiles could not be read: say so in the panel, not only in the console.
+        // Source errors carry the source id (MapLibre adds it to the event object at runtime).
+        const sourceId = (event as { sourceId?: unknown }).sourceId;
+        if (typeof sourceId === 'string' && sourceId.startsWith(FEATURE_LAYER_PREFIX)) {
+          this.featureLayerFailed.emit(sourceId.slice(FEATURE_LAYER_PREFIX.length));
+          return;
+        }
         // Basemap unreachable (no SLA, see risk R-06): fall back to boundaries-only rendering.
         if (!this.styleReady && !this.usedFallback) {
           this.usedFallback = true;
@@ -424,24 +445,22 @@ export class ChoroplethMapComponent {
 
   private addFeatureLayer(map: MapLibreMap, layer: MapFeatureLayer, before?: string): void {
     const source = FEATURE_LAYER_PREFIX + layer.id;
-    map.addSource(source, {
-      type: 'geojson',
-      data: layer.data as unknown as Parameters<GeoJSONSource['setData']>[0],
-      promoteId: 'id',
-      attribution: layer.attribution ?? '',
-    });
+    map.addSource(source, featureSource(layer));
+    // A tiled layer names its vector layer in every map layer that draws it.
+    const tiles = tileSource(layer);
+    const from = tiles ? { source, 'source-layer': tiles.layer } : { source };
     const color = colorExpression(layer);
     const [main, outline, highlight] = layerIds(layer);
     if (layer.kind === 'polygon') {
       map.addLayer(
-        { id: main, type: 'fill', source, paint: { 'fill-color': color, 'fill-opacity': 0.28 } },
+        { id: main, type: 'fill', ...from, paint: { 'fill-color': color, 'fill-opacity': 0.28 } },
         before,
       );
       map.addLayer(
         {
           id: outline,
           type: 'line',
-          source,
+          ...from,
           paint: { 'line-color': color, 'line-width': 1, 'line-opacity': 0.9 },
         },
         before,
@@ -450,7 +469,7 @@ export class ChoroplethMapComponent {
         {
           id: highlight,
           type: 'line',
-          source,
+          ...from,
           filter: ['==', ['get', 'id'], ''],
           paint: { 'line-color': CHART_INK.primary, 'line-width': 2 },
         },
@@ -471,7 +490,7 @@ export class ChoroplethMapComponent {
       {
         id: main,
         type: 'circle',
-        source,
+        ...from,
         layout:
           typeof sortKey === 'string'
             ? { 'circle-sort-key': ['coalesce', ['to-number', ['get', sortKey]], -1] }
@@ -493,7 +512,7 @@ export class ChoroplethMapComponent {
       {
         id: highlight,
         type: 'circle',
-        source,
+        ...from,
         filter: ['==', ['get', 'id'], ''],
         paint: {
           'circle-color': 'rgba(0,0,0,0)',
@@ -592,7 +611,7 @@ export class ChoroplethMapComponent {
         const lines = describe
           ? describe(String(place.properties?.['id'] ?? place.id))
           : this.values().size > 0
-            ? [value === null || value === undefined ? 'No data' : this.format()(value)]
+            ? this.valueLines(value)
             : [];
         appendLines(el, String(place.properties?.['name'] ?? ''), lines, !!hit);
       }
@@ -652,6 +671,38 @@ export class ChoroplethMapComponent {
     }
     return null;
   }
+
+  /** Tooltip lines for a place's value: the value, and better or worse than the scale's reference when it has one. */
+  private valueLines(value: number | null | undefined): string[] {
+    if (value === null || value === undefined) {
+      return ['No data'];
+    }
+    const format = this.format();
+    const reference = this.scale().reference;
+    return reference
+      ? [
+          format(value),
+          `${verdictText(verdictOf(value, reference.value, reference.direction), reference.label)} (${format(reference.value)})`,
+        ]
+      : [format(value)];
+  }
+}
+
+function tileSource(layer: MapFeatureLayer): MapTileSource | null {
+  return 'url' in layer.data ? layer.data : null;
+}
+
+function featureSource(layer: MapFeatureLayer): SourceSpecification {
+  const attribution = layer.attribution ?? '';
+  const tiles = tileSource(layer);
+  return tiles
+    ? { type: 'vector', url: `pmtiles://${tiles.url}`, promoteId: 'id', attribution }
+    : {
+        type: 'geojson',
+        data: layer.data as unknown as Parameters<GeoJSONSource['setData']>[0],
+        promoteId: 'id',
+        attribution,
+      };
 }
 
 /** [main, outline, highlight] MapLibre layer ids of a feature layer. */

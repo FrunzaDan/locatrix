@@ -8,7 +8,7 @@ task needs.
 ## Project context
 
 - Full context: see `ai_docs/index.md` and `ai_docs/learning_approach.md`
-- Build and test everything via `./build.sh` in the repo root
+- Build everything via `./build.sh`; build and run every check and test via `./build-test.sh` (repo root)
 - Run the app via `./run.sh` in the repo root
 
 ## Non-negotiables (details in `ai_docs/index.md` → Gotchas / conventions)

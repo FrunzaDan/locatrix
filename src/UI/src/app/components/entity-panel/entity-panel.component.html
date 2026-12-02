@@ -11,6 +11,14 @@
   </button>
 </header>
 <div class="value">{{ format(detail().value) }}</div>
+@if (detail().comparison; as c) {
+  <div class="comparison">
+    @if (c.verdict !== 'same') {
+      <lx-icon [name]="c.verdict === 'better' ? 'thumb_up' : 'thumb_down'" [size]="16" />
+    }
+    {{ c.text }}
+  </div>
+}
 <div class="lx-muted">
   {{ indicatorName() }} · {{ periodLabel() }}
   @if (detail().rank) {

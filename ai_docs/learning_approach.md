@@ -15,7 +15,7 @@
 
 ## Building and running
 
-- `./build.sh` before saying a change works (`--skip-e2e`, `--skip-tests` for quicker loops); `./run.sh` to
+- `./build-test.sh` before saying a change works (`--skip-e2e`, `--skip-tests` for quicker loops); `./run.sh` to
   see it. See [build-and-run](build-and-run.md).
 - Data changes: run the pipeline (`build --only <id>`) and check values by hand against the source.
 

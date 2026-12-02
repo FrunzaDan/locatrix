@@ -10,6 +10,9 @@ import { StatusTagComponent } from '../status-tag/status-tag.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
 import { CsvValue, downloadCsv, slug } from '../../utils/export';
 import { formatPeriod, formatRank, formatValue } from '../../utils/format';
+import { Verdict, verdictOf, verdictText } from '../../utils/color-scale';
+import { lowerFirst } from '../../utils/text';
+import { rankOrder } from '../../utils/insights';
 
 export interface DossierPlace {
   readonly id: string;
@@ -72,12 +75,24 @@ export class PlaceDossierComponent {
     return formatValue(row.countryValue, row.indicator.unit, row.indicator.decimals);
   }
 
+  /** Better or worse than the national value, for indicators with a direction (ADR-0015). */
+  protected comparison(row: ProfileRow): { verdict: Verdict; text: string } | null {
+    const direction = row.indicator.direction;
+    if (!direction || row.value === null || row.countryValue === null) {
+      return null;
+    }
+    const verdict = verdictOf(row.value, row.countryValue, direction);
+    return { verdict, text: lowerFirst(verdictText(verdict, this.place().countryName)) };
+  }
+
   protected periodLabel(row: ProfileRow): string {
     return formatPeriod(row.period);
   }
 
   protected rankLabel(row: ProfileRow): string {
-    return row.rank === null ? 'not ranked' : formatRank(row.rank, row.of);
+    return row.rank === null
+      ? 'not ranked'
+      : formatRank(row.rank, row.of, rankOrder(row.indicator.direction));
   }
 
   protected exportCsv(): void {
@@ -92,7 +107,9 @@ export class PlaceDossierComponent {
       'unit',
       'rank',
       'of',
+      'rank_1_is',
       'country_value',
+      'compared_with_country',
       'attribution',
     ];
     const rows: CsvValue[][] = this.groups().flatMap((g) =>
@@ -106,7 +123,9 @@ export class PlaceDossierComponent {
         r.indicator.unit,
         r.rank,
         r.of,
+        rankOrder(r.indicator.direction),
         r.countryValue,
+        this.comparison(r)?.verdict ?? null,
         g.sources.map((s) => `${s.attribution} (${s.licence.name})`).join(' | '),
       ]),
     );

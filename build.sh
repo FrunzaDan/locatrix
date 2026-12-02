@@ -1,28 +1,19 @@
 #!/usr/bin/env bash
-# Restores, builds, format-checks and tests the .NET data pipeline (src/API/LocatrixApi), then
-# installs dependencies, checks formatting and linting, builds and tests the Angular app
-# (src/UI), and runs the end-to-end suite in a real browser against the production build.
+# Builds everything without checks or tests: restores and builds the .NET data pipeline
+# (src/API/LocatrixApi; warnings are errors), installs the Angular app's dependencies and makes
+# its production build (src/UI/dist). ./build-test.sh runs this, then every check and test.
 # It does not download data: ./run.sh --rebuild-data runs the pipeline.
-# Pass --skip-tests to skip all test steps, or --skip-e2e to skip only the browser tests.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SLN="$ROOT_DIR/src/API/LocatrixApi/Locatrix.slnx"
 UI_DIR="$ROOT_DIR/src/UI"
 
-SKIP_TESTS=0
-SKIP_E2E=0
-for arg in "$@"; do
-  case "$arg" in
-    --skip-tests) SKIP_TESTS=1 ;;
-    --skip-e2e) SKIP_E2E=1 ;;
-    *)
-      echo "Unknown option: $arg" >&2
-      echo "Usage: $0 [--skip-tests] [--skip-e2e]" >&2
-      exit 1
-      ;;
-  esac
-done
+if [[ $# -gt 0 ]]; then
+  echo "Unknown option: $1" >&2
+  echo "Usage: $0   (checks and tests: ./build-test.sh)" >&2
+  exit 1
+fi
 
 # npm ci deletes node_modules itself, but on macOS that intermittently fails with ENOTEMPTY
 # when Finder writes a .DS_Store into a folder while it is being deleted. Renaming the folder
@@ -38,7 +29,7 @@ remove_old_node_modules() {
   echo "    Warning: could not fully delete src/UI/$stale; delete it by hand." >&2
 }
 
-echo "==> [1/7] Checking prerequisites"
+echo "==> [1/4] Checking prerequisites"
 missing=()
 for cmd in dotnet node npm; do
   command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
@@ -50,53 +41,19 @@ if [[ ${#missing[@]} -gt 0 ]]; then
   exit 1
 fi
 
-echo "==> [2/7] Restoring .NET solution"
+echo "==> [2/4] Restoring .NET solution"
 dotnet restore "$SLN"
 
-echo "==> [3/7] Building and format-checking .NET solution"
-# Warnings fail the build here too (TreatWarningsAsErrors in src/API/LocatrixApi/Directory.Build.props).
+echo "==> [3/4] Building .NET solution"
+# Warnings fail the build (TreatWarningsAsErrors in src/API/LocatrixApi/Directory.Build.props).
 dotnet build "$SLN" --no-restore --configuration Debug -warnaserror
-dotnet format "$SLN" --verify-no-changes --no-restore
 
-echo "==> [4/7] Running .NET tests"
-if [[ "$SKIP_TESTS" -eq 1 ]]; then
-  echo "    Skipped (--skip-tests)"
-else
-  # dotnet finds global.json (which selects Microsoft Testing Platform) by walking up
-  # from the current directory, so run from the repo root wherever this script was started.
-  (cd "$ROOT_DIR" && dotnet test --solution "$SLN" --no-build --configuration Debug)
-fi
-
-echo "==> [5/7] Checking formatting, linting and building Angular app"
+echo "==> [4/4] Installing dependencies and building the Angular app"
 (
   cd "$UI_DIR"
   remove_old_node_modules
   npm ci
-  npm run format:check
-  npm run lint
   npm run build
 )
-
-echo "==> [6/7] Running Angular tests"
-if [[ "$SKIP_TESTS" -eq 1 ]]; then
-  echo "    Skipped (--skip-tests)"
-else
-  (
-    cd "$UI_DIR"
-    npm test -- --watch=false
-  )
-fi
-
-echo "==> [7/7] Running end-to-end tests (Playwright, production build)"
-if [[ "$SKIP_TESTS" -eq 1 || "$SKIP_E2E" -eq 1 ]]; then
-  echo "    Skipped"
-else
-  (
-    cd "$UI_DIR"
-    # Downloads Playwright's Chromium once (into the user's cache); later runs find it and do nothing.
-    npx playwright install chromium
-    npm run e2e
-  )
-fi
 
 echo "==> Build complete."

@@ -17,6 +17,62 @@ test('explore maps an indicator and opens a county with its trend', async ({ pag
   await expect(page.locator('lx-entity-panel lx-line-chart canvas')).toBeVisible();
 });
 
+test('colours an indicator with a direction as better or worse than the national value', async ({
+  page,
+}) => {
+  // Lower is better for the unemployment rate (catalog `direction`); the reference is the national value.
+  const dataset = published.dataset('ro-registered-unemployment');
+  const indicator = dataset.indicators.find((i) => i.id === 'unemployment_rate');
+  expect(indicator?.direction).toBe('lower-is-better');
+  const country = published.entities().find((e) => e.level === 'country');
+  const vaslui = published.entity('nuts3', 'Vaslui');
+  const rows = published.rows(dataset.id).filter((r) => r[0] === 'unemployment_rate');
+  const period = rows
+    .filter((r) => r[1] === vaslui.id)
+    .map((r) => r[2])
+    .sort()
+    .at(-1);
+  const national = rows.find((r) => r[1] === country?.id && r[2] === period)?.[3];
+  const value = rows.find((r) => r[1] === vaslui.id && r[2] === period)?.[3];
+  if (national === undefined || value === undefined || !country) {
+    throw new Error('The published data has no national or Vaslui unemployment rate');
+  }
+  const verdict = value < national ? 'Better' : value > national ? 'Worse' : 'Same';
+
+  await page.goto(`/explore?dataset=${dataset.id}&indicator=unemployment_rate`);
+  await mapReady(page);
+  const legend = page.locator('lx-map-legend');
+  await expect(legend.getByText(`${country.name}: ${formatted(national, 2)}`)).toBeVisible();
+  await expect(legend.getByText(`Better than ${country.name}`)).toBeVisible();
+  await expect(legend.getByText(`Worse than ${country.name}`)).toBeVisible();
+
+  // Ranks follow the direction: 1 = the lowest rate (best). Counted from the published county values.
+  await expect(page.getByRole('columnheader', { name: /Rank \(1 = best\)/ })).toBeVisible();
+  const counties = new Set(
+    published
+      .entities()
+      .filter((e) => e.level === 'nuts3')
+      .map((e) => e.id),
+  );
+  const countyValues = rows.filter((r) => counties.has(r[1]) && r[2] === period).map((r) => r[3]);
+  const rank = 1 + countyValues.filter((v) => v < value).length;
+  const ordinal =
+    rank === 1
+      ? ''
+      : `${rank}${rank % 100 >= 11 && rank % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][rank % 10] ?? 'th')} `;
+
+  await page.getByLabel('Filter counties by name').fill('vaslui');
+  await page.getByRole('cell', { name: 'Vaslui' }).click();
+  await expect(page.locator('lx-entity-panel')).toContainText(
+    `${ordinal}best of ${countyValues.length}`,
+  );
+  await expect(
+    page
+      .locator('lx-entity-panel .comparison')
+      .getByText(new RegExp(`${verdict} (than|as) ${country.name} \\(${formatted(national, 2)}`)),
+  ).toBeVisible();
+});
+
 test('datasets can be searched and every published dataset is listed', async ({ page }) => {
   const listed = published.catalog().datasets.filter((d) => d.status !== 'failed');
   await page.goto('/datasets');

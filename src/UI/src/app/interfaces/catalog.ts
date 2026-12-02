@@ -66,7 +66,11 @@ export interface IndicatorDefinition {
   readonly derivedLevels: readonly GeoLevel[];
   /** Set when Locatrix computes the indicator from other datasets: the formula in plain words. */
   readonly formula?: string;
+  /** Which side of the national value is better; absent when neither is (ADR-0015). Rates and shares only. */
+  readonly direction?: IndicatorDirection;
 }
+
+export type IndicatorDirection = 'higher-is-better' | 'lower-is-better';
 
 export interface Provenance {
   readonly sourceUrls: readonly string[];
@@ -119,6 +123,16 @@ export interface OverlayInfo {
   readonly properties: readonly OverlayProperty[];
   readonly style: OverlayStyle;
   readonly provenance: Provenance;
+  /** Vector tiles of the features (ADR-0016): when present the map draws them instead of the GeoJSON file. */
+  readonly tiles?: OverlayTiles;
+}
+
+/** A PMTiles archive with one MVT layer; its features carry `id`, `name` and the properties that have a value. */
+export interface OverlayTiles {
+  readonly path: string;
+  readonly layer: string;
+  readonly minZoom: number;
+  readonly maxZoom: number;
 }
 
 export interface OverlayProperty {
@@ -129,6 +143,8 @@ export interface OverlayProperty {
   readonly decimals?: number;
   /** How good or bad a number is against a cited reference (named in the overlay notes), in ascending order. */
   readonly bands?: readonly ValueBand[];
+  /** Properties about one thing (one pollutant); a card leaves a group out when none of them has a value. */
+  readonly group?: string;
 }
 
 export type BandRating = 'good' | 'fair' | 'poor';

@@ -1,5 +1,7 @@
 import { testOverlay } from '../testing/fake-data-source';
+import { OverlayInfo } from '../interfaces/catalog';
 import {
+  cardProperties,
   formatOverlayDate,
   NOT_AVAILABLE,
   OTHER_COLOR,
@@ -20,6 +22,27 @@ describe('overlay formatting', () => {
     expect(overlayValueText(overlay, property('kind'), 'other')).toBe('other');
     expect(overlayValueText(overlay, property('meanTemp'), null)).toBe(NOT_AVAILABLE);
     expect(overlayValueText(overlay, property('kind'), '')).toBe(NOT_AVAILABLE);
+  });
+
+  it('leaves out a group only when none of its properties has a value', () => {
+    const stations: OverlayInfo = testOverlay({
+      properties: [
+        { id: 'name', name: 'Name', kind: 'text' },
+        { id: 'pm10Mean', name: 'PM10 annual mean', kind: 'number', group: 'PM10' },
+        { id: 'pm10Capture', name: 'PM10 data capture', kind: 'number', group: 'PM10' },
+        { id: 'coMax', name: 'CO highest 8-hour mean', kind: 'number', group: 'CO' },
+        { id: 'coCapture', name: 'CO data capture', kind: 'number', group: 'CO' },
+      ],
+    });
+    const ids = (values: Record<string, number | string | null>) =>
+      cardProperties(stations, values).map((p) => p.id);
+
+    // PM10 below the 90 % rule keeps its empty mean next to its capture; CO, never measured, goes.
+    expect(
+      ids({ name: '', pm10Mean: null, pm10Capture: 84.4, coMax: null, coCapture: null }),
+    ).toEqual(['name', 'pm10Mean', 'pm10Capture']);
+    // A capture of 0 is a value: the instrument reported, nothing valid.
+    expect(ids({ coCapture: 0 })).toEqual(['name', 'coMax', 'coCapture']);
   });
 
   it('writes dates in UTC so a calendar date never shifts', () => {

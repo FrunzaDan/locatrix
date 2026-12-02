@@ -4,7 +4,7 @@ import { OverlayFeature, OverlayInfo, SourceInfo } from '../../interfaces/catalo
 import { IconComponent } from '../icon/icon.component';
 import { SourceAttributionComponent } from '../source-attribution/source-attribution.component';
 import { StatusTagComponent } from '../status-tag/status-tag.component';
-import { overlayValueText } from '../../utils/overlay-format';
+import { cardProperties, overlayValueText } from '../../utils/overlay-format';
 import { BAND_STYLE, bandOf } from '../../utils/value-bands';
 
 /** Everything an overlay publishes about one feature (a station, an earthquake), with its sources and notes. */
@@ -24,7 +24,7 @@ export class OverlayFeatureCardComponent {
   protected readonly rows = computed(() => {
     const overlay = this.overlay();
     const properties = this.feature().properties;
-    return overlay.properties.map((p) => {
+    return cardProperties(overlay, properties).map((p) => {
       const value = properties[p.id];
       const missing = value === null || value === undefined || value === '';
       const isUrl = p.kind === 'url' && typeof value === 'string' && /^https?:\/\//.test(value);

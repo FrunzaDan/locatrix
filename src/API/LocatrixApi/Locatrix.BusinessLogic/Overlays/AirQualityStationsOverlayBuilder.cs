@@ -108,6 +108,7 @@ public sealed partial class AirQualityStationsOverlayBuilder : IOverlayBuilder
                     ["stationType"] = s.StationType,
                     ["area"] = s.Area,
                     ["pollutants"] = s.Pollutants.Count == 0 ? null : string.Join(", ", s.Pollutants),
+                    ["pollutantsWithoutValues"] = WithoutValues(measured.ByStation, s),
                     ["pm10Mean"] = MeanOf(measured.ByStation, s.Id, AirQualityMeasurements.Pm10),
                     ["pm10DaysAbove50"] = DaysAboveOf(measured.ByStation, s.Id),
                     ["pm10Capture"] = CaptureOf(measured.ByStation, s.Id, AirQualityMeasurements.Pm10),
@@ -115,6 +116,18 @@ public sealed partial class AirQualityStationsOverlayBuilder : IOverlayBuilder
                     ["pm25Capture"] = CaptureOf(measured.ByStation, s.Id, AirQualityMeasurements.Pm25),
                     ["no2Mean"] = MeanOf(measured.ByStation, s.Id, AirQualityMeasurements.No2),
                     ["no2Capture"] = CaptureOf(measured.ByStation, s.Id, AirQualityMeasurements.No2),
+                    ["o3DaysAbove120"] = SeriesOf(measured.ByStation, s.Id, AirQualityMeasurements.O3)?.Ozone?.DaysAbove120,
+                    ["o3Capture"] = CaptureOf(measured.ByStation, s.Id, AirQualityMeasurements.O3),
+                    ["so2Mean"] = MeanOf(measured.ByStation, s.Id, AirQualityMeasurements.So2),
+                    ["so2HoursAbove350"] = AnnualOf(measured.ByStation, s.Id, AirQualityMeasurements.So2, x => x.So2?.HoursAbove350),
+                    ["so2DaysAbove125"] = AnnualOf(measured.ByStation, s.Id, AirQualityMeasurements.So2, x => x.So2?.DaysAbove125),
+                    ["so2DaysAbove50"] = AnnualOf(measured.ByStation, s.Id, AirQualityMeasurements.So2, x => x.So2?.DaysAbove50),
+                    ["so2Capture"] = CaptureOf(measured.ByStation, s.Id, AirQualityMeasurements.So2),
+                    ["coMax8Hour"] = AnnualOf(measured.ByStation, s.Id, AirQualityMeasurements.Co, x => x.Co?.HighestDaily8HourMean is { } m ? Math.Round(m, 3) : null),
+                    ["coDaysAbove4"] = AnnualOf(measured.ByStation, s.Id, AirQualityMeasurements.Co, x => x.Co?.DaysAbove4),
+                    ["coCapture"] = CaptureOf(measured.ByStation, s.Id, AirQualityMeasurements.Co),
+                    ["c6h6Mean"] = MeanOf(measured.ByStation, s.Id, AirQualityMeasurements.C6H6),
+                    ["c6h6Capture"] = CaptureOf(measured.ByStation, s.Id, AirQualityMeasurements.C6H6),
                     ["municipality"] = s.Municipality is null ? null : titleCase.ToTitleCase(s.Municipality.ToLower(CultureInfo.GetCultureInfo("ro-RO"))),
                     ["euCode"] = s.EuCode,
                     ["since"] = s.Since,
@@ -125,7 +138,7 @@ public sealed partial class AirQualityStationsOverlayBuilder : IOverlayBuilder
         var draft = new OverlayDraft(
             OverlayId,
             "Air-quality monitoring stations",
-            $"Stations of the national air-quality monitoring network, the pollutants each one measures and its {latest.Year} annual means of PM10, PM2.5 and NO2, from what ANPM reported to the European Environment Agency.",
+            $"Stations of the national air-quality monitoring network, the pollutants each one measures and its {latest.Year} values of PM10, PM2.5, NO2, ozone, SO2, CO and benzene against the EU limits, from what ANPM reported to the European Environment Agency.",
             Categories.Environment,
             OverlayGeometry.Point,
             measured.Url is null ? [SourceRegistry.AnpmAirQuality.Id] : [SourceRegistry.AnpmAirQuality.Id, SourceRegistry.AnpmAirQualityMeasurements.Id],
@@ -134,20 +147,33 @@ public sealed partial class AirQualityStationsOverlayBuilder : IOverlayBuilder
                 new OverlayProperty("stationType", "Station type", OverlayPropertyKind.Text),
                 new OverlayProperty("area", "Area", OverlayPropertyKind.Text),
                 new OverlayProperty("pollutants", "Measures", OverlayPropertyKind.Text),
-                new OverlayProperty("pm10Mean", "PM10 annual mean", OverlayPropertyKind.Number, "µg/m³", 1, AirQualityMeasurements.AnnualMeanBands(AirQualityMeasurements.Pm10)),
-                new OverlayProperty("pm10DaysAbove50", "PM10 days above 50 µg/m³", OverlayPropertyKind.Number, "days", 0, AirQualityMeasurements.Pm10DaysAboveBands),
-                new OverlayProperty("pm10Capture", "PM10 data capture", OverlayPropertyKind.Number, "%", 1),
-                new OverlayProperty("pm25Mean", "PM2.5 annual mean", OverlayPropertyKind.Number, "µg/m³", 1, AirQualityMeasurements.AnnualMeanBands(AirQualityMeasurements.Pm25)),
-                new OverlayProperty("pm25Capture", "PM2.5 data capture", OverlayPropertyKind.Number, "%", 1),
-                new OverlayProperty("no2Mean", "NO2 annual mean", OverlayPropertyKind.Number, "µg/m³", 1, AirQualityMeasurements.AnnualMeanBands(AirQualityMeasurements.No2)),
-                new OverlayProperty("no2Capture", "NO2 data capture", OverlayPropertyKind.Number, "%", 1),
+                new OverlayProperty("pollutantsWithoutValues", $"No {latest.Year} values for", OverlayPropertyKind.Text, Group: "without-values"),
+                new OverlayProperty("pm10Mean", "PM10 annual mean", OverlayPropertyKind.Number, "µg/m³", 1, AirQualityMeasurements.AnnualMeanBands(AirQualityMeasurements.Pm10), Group: "PM10"),
+                new OverlayProperty("pm10DaysAbove50", "PM10 days above 50 µg/m³", OverlayPropertyKind.Number, "days", 0, AirQualityMeasurements.Pm10DaysAboveBands, Group: "PM10"),
+                new OverlayProperty("pm10Capture", "PM10 data capture", OverlayPropertyKind.Number, "%", 1, Group: "PM10"),
+                new OverlayProperty("pm25Mean", "PM2.5 annual mean", OverlayPropertyKind.Number, "µg/m³", 1, AirQualityMeasurements.AnnualMeanBands(AirQualityMeasurements.Pm25), Group: "PM2.5"),
+                new OverlayProperty("pm25Capture", "PM2.5 data capture", OverlayPropertyKind.Number, "%", 1, Group: "PM2.5"),
+                new OverlayProperty("no2Mean", "NO2 annual mean", OverlayPropertyKind.Number, "µg/m³", 1, AirQualityMeasurements.AnnualMeanBands(AirQualityMeasurements.No2), Group: "NO2"),
+                new OverlayProperty("no2Capture", "NO2 data capture", OverlayPropertyKind.Number, "%", 1, Group: "NO2"),
+                new OverlayProperty("o3DaysAbove120", "Ozone days above 120 µg/m³ (8-hour mean)", OverlayPropertyKind.Number, "days", 0, AirQualityMeasurements.O3DaysAboveBands, Group: "O3"),
+                new OverlayProperty("o3Capture", "Ozone data capture", OverlayPropertyKind.Number, "%", 1, Group: "O3"),
+                new OverlayProperty("so2Mean", "SO2 annual mean", OverlayPropertyKind.Number, "µg/m³", 1, AirQualityMeasurements.So2MeanBands, Group: "SO2"),
+                new OverlayProperty("so2HoursAbove350", "SO2 hours above 350 µg/m³", OverlayPropertyKind.Number, "hours", 0, AirQualityMeasurements.So2HoursAboveBands, Group: "SO2"),
+                new OverlayProperty("so2DaysAbove125", "SO2 days above 125 µg/m³", OverlayPropertyKind.Number, "days", 0, AirQualityMeasurements.So2DaysAbove125Bands, Group: "SO2"),
+                new OverlayProperty("so2DaysAbove50", "SO2 days above 50 µg/m³ (2030 rule)", OverlayPropertyKind.Number, "days", 0, AirQualityMeasurements.So2DaysAbove50Bands, Group: "SO2"),
+                new OverlayProperty("so2Capture", "SO2 data capture", OverlayPropertyKind.Number, "%", 1, Group: "SO2"),
+                new OverlayProperty("coMax8Hour", "CO highest daily 8-hour mean", OverlayPropertyKind.Number, "mg/m³", 2, AirQualityMeasurements.CoMax8HourBands, Group: "CO"),
+                new OverlayProperty("coDaysAbove4", "CO days above 4 mg/m³ (2030 rule)", OverlayPropertyKind.Number, "days", 0, AirQualityMeasurements.CoDaysAbove4Bands, Group: "CO"),
+                new OverlayProperty("coCapture", "CO data capture", OverlayPropertyKind.Number, "%", 1, Group: "CO"),
+                new OverlayProperty("c6h6Mean", "Benzene annual mean", OverlayPropertyKind.Number, "µg/m³", 1, AirQualityMeasurements.AnnualMeanBands(AirQualityMeasurements.C6H6), Group: "C6H6"),
+                new OverlayProperty("c6h6Capture", "Benzene data capture", OverlayPropertyKind.Number, "%", 1, Group: "C6H6"),
                 new OverlayProperty("municipality", "Municipality", OverlayPropertyKind.Text),
                 new OverlayProperty("euCode", "EU station code", OverlayPropertyKind.Text),
                 new OverlayProperty("since", "Operating since", OverlayPropertyKind.Date),
                 new OverlayProperty("altitude", "Altitude", OverlayPropertyKind.Number, "m", 0),
             ],
             new OverlayStyle(ColorBy: "stationType", Categories: StationTypes,
-                Measures: ["pm10Mean", "pm25Mean", "no2Mean", "pm10DaysAbove50"]),
+                Measures: ["pm10Mean", "pm25Mean", "no2Mean", "pm10DaysAbove50", "o3DaysAbove120", "so2Mean", "coMax8Hour", "c6h6Mean"]),
             sourceUrls,
             file.RetrievedAt,
             latest.Resource.LastModified,
@@ -158,7 +184,13 @@ public sealed partial class AirQualityStationsOverlayBuilder : IOverlayBuilder
                 "An annual mean is shown only when at least 90 % of the year's hours (or days) have a valid value, the minimum set by the EU Air Quality Directive 2008/50/EC (Annex XI). The data does not mark calibration and maintenance gaps, which the Directive does not count, so they count as missing here; the data capture is shown either way.",
                 "PM10 days above 50 µg/m³ counts the days whose mean (from at least 18 valid hours, or one daily sample) is above 50 µg/m³, over the stations that meet the 90 % rule. The EU limit values in force are 50 µg/m³ on at most 35 days a year and 40 µg/m³ as the annual mean for PM10, 40 µg/m³ for NO2 and 25 µg/m³ for PM2.5 (annual means).",
                 "Colours compare each value with those limits and with the stricter annual limits to be met by 1 January 2030 under Directive (EU) 2024/2881: 20 µg/m³ for PM10, 10 µg/m³ for PM2.5 and 20 µg/m³ for NO2. A value equal to a limit meets it. The 2030 daily PM10 rule (45 µg/m³ on at most 18 days) uses another threshold, so the day count is compared with today's rule only.",
-                "Where a station measures a pollutant with more than one instrument, the series with the highest data capture is shown. Ozone, SO2, CO, benzene and metals are measured but not summarised yet.",
+                "Ozone days above 120 µg/m³ follow Directive 2008/50/EC Annex VII (https://www.legislation.gov.uk/eudr/2008/50/annex/VII): 8-hour running means of the valid hourly values, each needing 6 of its 8 hours and counted on the day it ends; a day's maximum 8-hour mean needs 18 of its 24 means; the count is shown only when at least 5 of the 6 summer months (April to September) have a maximum on 27 or more days. Times are taken as written in the file.",
+                $"The EU target value for ozone is 120 µg/m³ as the maximum daily 8-hour mean on at most 25 days per year, averaged over three years; from 2030, at most 18 days (Directive (EU) 2024/2881, as listed on the European Commission's EU air quality standards page, https://environment.ec.europa.eu/topics/air/air-quality/eu-air-quality-standards_en). The count shown is for {latest.Year} alone, so it is an indication, not the legal three-year check. Colours: green within 18 days, amber within 25, red above 25.",
+                "SO2, CO and benzene follow Directive 2008/50/EC Annex XI (https://www.legislation.gov.uk/eudr/2008/50/annex/XI), with the 2030 values of Directive (EU) 2024/2881 from the European Commission's EU air quality standards page. Each is shown only for a series with valid values on at least 90 % of the year's hours, like the annual means; a day needs 18 valid hours.",
+                "SO2: the limits in force are 350 µg/m³ in an hour on at most 24 hours a year and 125 µg/m³ as a daily mean on at most 3 days; from 2030, 350 µg/m³ on at most 3 hours, 50 µg/m³ as a daily mean on at most 18 days, and 20 µg/m³ as the annual mean. There is no annual SO2 limit for health before 2030, so an annual mean above 20 µg/m³ is rated amber, not red.",
+                "CO (in mg/m³): the limit in force is 10 mg/m³ as the maximum daily 8-hour mean (8-hour means as for ozone: 6 of 8 hours, counted on the day they end; 18 per day); from 2030 a daily mean of 4 mg/m³ may also be exceeded on at most 18 days. Benzene: 5 µg/m³ as the annual mean, 3.4 µg/m³ from 2030. Annex I (https://www.legislation.gov.uk/eudr/2008/50/annex/I) lets benzene be sampled on 35 % of the year at urban and traffic stations when the sampling is planned and spread over the year; ANPM's benzene series are continuous hourly instruments, so the 90 % data capture of Annex I applies and a series below it shows its capture only.",
+                $"A station's card shows a pollutant only when there is a value or a data capture for it; pollutants the station lists but that have no series in the measurements are named under \"No {latest.Year} values for\". A capture of 0 % means the instrument reported no valid hour.",
+                "Where a station measures a pollutant with more than one instrument, the series with the highest data capture is shown. Benzo(a)pyrene and metals (lead, arsenic, cadmium, nickel) are measured but not summarised yet.",
             ],
             Decimals: 5);
 
@@ -196,12 +228,15 @@ public sealed partial class AirQualityStationsOverlayBuilder : IOverlayBuilder
         await using (var stream = File.OpenRead(file.Path))
         {
             series = AirQualityMeasurements.Read(stream,
-                new HashSet<string>([AirQualityMeasurements.Pm10, AirQualityMeasurements.Pm25, AirQualityMeasurements.No2], StringComparer.Ordinal),
+                new HashSet<string>(
+                    [AirQualityMeasurements.Pm10, AirQualityMeasurements.Pm25, AirQualityMeasurements.No2, AirQualityMeasurements.O3,
+                     AirQualityMeasurements.So2, AirQualityMeasurements.Co, AirQualityMeasurements.C6H6],
+                    StringComparer.Ordinal),
                 problems);
         }
 
-        var wrongUnit = series.Where(s => s.Unit != "ug.m-3").ToList();
-        problems.AddRange(wrongUnit.Select(s => $"{s.SamplingPoint}: unit '{s.Unit}' instead of ug.m-3; series left out"));
+        var wrongUnit = series.Where(s => s.Unit != AirQualityMeasurements.UnitOf(s.Pollutant)).ToList();
+        problems.AddRange(wrongUnit.Select(s => $"{s.SamplingPoint}: unit '{s.Unit}' instead of {AirQualityMeasurements.UnitOf(s.Pollutant)}; series left out"));
         series = series.Except(wrongUnit).ToList();
         if (problems.Count > 0)
         {
@@ -222,9 +257,15 @@ public sealed partial class AirQualityStationsOverlayBuilder : IOverlayBuilder
             context.Issues.Info("source.closed", $"{notShown.Count} stations with {year} measurements are closed and not shown: {string.Join(", ", notShown.Take(30))}", resource.Url);
         }
 
-        var below = series.Count(s => !s.MeetsAnnualCapture);
+        var annual = series.Where(s => s.Pollutant != AirQualityMeasurements.O3).ToList();
+        var below = annual.Count(s => !s.MeetsAnnualCapture);
         context.Issues.Info("value.capture",
-            $"{series.Count} PM10/PM2.5/NO2 series read; {below} have less than 90 % data capture, so their stations show no annual mean for that pollutant (unless another instrument there meets it).", resource.Url);
+            $"{annual.Count} PM10/PM2.5/NO2/SO2/CO/benzene series read; {below} have less than 90 % data capture, so their stations show no annual value for that pollutant (unless another instrument there meets it).", resource.Url);
+        var ozone = series.Where(s => s.Pollutant == AirQualityMeasurements.O3).ToList();
+        var ozoneShort = ozone.Where(s => s.Ozone?.DaysAbove120 is null).Select(s => s.SamplingPoint).Order(StringComparer.Ordinal).ToList();
+        context.Issues.Info("value.capture",
+            $"{ozone.Count} ozone series read; {ozoneShort.Count} have fewer than 5 summer months with enough daily values (or are not hourly), so they give no count of days above 120 µg/m³" +
+            (ozoneShort.Count == 0 ? "." : $": {string.Join(", ", ozoneShort.Take(30))}"), resource.Url);
         context.RowsRead += series.Count;
         return new Measured(resource.Url, byStation);
     }
@@ -237,6 +278,32 @@ public sealed partial class AirQualityStationsOverlayBuilder : IOverlayBuilder
 
     private static double? CaptureOf(Dictionary<string, Dictionary<string, SeriesSummary>> byStation, string station, string pollutant) =>
         SeriesOf(byStation, station, pollutant) is { } s ? Math.Round(s.Capture * 100, 1) : null;
+
+    /// <summary>The summarised pollutants (by notation) that are measured here.</summary>
+    private static readonly IReadOnlyList<(string Code, string Notation)> Summarised =
+    [
+        (AirQualityMeasurements.Pm10, "PM10"), (AirQualityMeasurements.Pm25, "PM2.5"), (AirQualityMeasurements.No2, "NO2"),
+        (AirQualityMeasurements.O3, "O3"), (AirQualityMeasurements.So2, "SO2"), (AirQualityMeasurements.Co, "CO"),
+        (AirQualityMeasurements.C6H6, "C6H6"),
+    ];
+
+    /// <summary>
+    /// Pollutants the station lists (dataflow D) that Locatrix summarises but that have no series in the measurements,
+    /// so the card can say so instead of leaving their rows out without a word.
+    /// </summary>
+    private static string? WithoutValues(Dictionary<string, Dictionary<string, SeriesSummary>> byStation, AirQualityStation station)
+    {
+        var missing = Summarised
+            .Where(p => station.Pollutants.Contains(p.Notation, StringComparer.Ordinal) && SeriesOf(byStation, station.Id, p.Code) is null)
+            .Select(p => p.Notation)
+            .ToList();
+        return missing.Count == 0 ? null : string.Join(", ", missing);
+    }
+
+    /// <summary>A statistic of a station's series for a pollutant, only when the series meets the 90 % rule.</summary>
+    private static object? AnnualOf(
+        Dictionary<string, Dictionary<string, SeriesSummary>> byStation, string station, string pollutant, Func<SeriesSummary, object?> value) =>
+        SeriesOf(byStation, station, pollutant) is { MeetsAnnualCapture: true } s ? value(s) : null;
 
     private static int? DaysAboveOf(Dictionary<string, Dictionary<string, SeriesSummary>> byStation, string station) =>
         SeriesOf(byStation, station, AirQualityMeasurements.Pm10) is { MeetsAnnualCapture: true, DaysAbovePm10Limit: { } days } ? days : null;

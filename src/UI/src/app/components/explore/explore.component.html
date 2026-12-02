@@ -119,6 +119,7 @@
         [unit]="option()?.indicator?.unit ?? ''"
         [decimals]="option()?.indicator?.decimals ?? 0"
         [period]="period()"
+        [rankOrder]="rankOrder()"
         (closed)="selectedId.set(null)"
       />
     } @else if (option(); as o) {
@@ -156,6 +157,7 @@
     <mat-tab [label]="placesLabel()">
       <lx-geo-value-table
         [rows]="rankingRows()"
+        [rankOrder]="rankOrder()"
         [unit]="option()?.indicator?.unit ?? ''"
         [decimals]="option()?.indicator?.decimals ?? 0"
         [selectedId]="selectedId()"
@@ -180,6 +182,7 @@
         <ng-template matTabContent>
           <lx-geo-value-table
             [rows]="uatRows()"
+            [rankOrder]="rankOrder()"
             [unit]="option()?.indicator?.unit ?? ''"
             [decimals]="option()?.indicator?.decimals ?? 0"
             [showDetail]="true"

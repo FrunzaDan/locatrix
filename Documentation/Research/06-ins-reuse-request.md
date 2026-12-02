@@ -1,13 +1,15 @@
 # Confirming INS reuse terms for TEMPO-Online data (risk R-03)
 
 Status: **request sent 2026-12-02, awaiting INS reply** (no registration number recorded here yet). Terms checked 2026-12-02.
-Until INS answers in writing, TEMPO stays labelled "Commercial terms unconfirmed" in the app.
+**Owner's decision, 2026-12-02:** TEMPO figures are public statistics and may be reused, commercial use included, with
+the source quoted precisely and the data not altered. The owner's evidence is listed under Sources. The app
+now marks TEMPO "allowed" (step 4 below, done early). INS's written reply is still expected; file it as in step 4.
 
 ## Why it matters
 Every municipality population value, the county and national sums built from it, and every
 "per 1,000 inhabitants" ratio come from INS TEMPO-Online (matrix `POP107D`). The product requirements allow only
-sources whose licence permits commercial reuse in production views. Until INS confirms in writing, the app
-labels TEMPO "Commercial terms unconfirmed".
+sources whose licence permits commercial reuse in production views. Until 2026-12-02 the app labelled TEMPO
+"Commercial terms unconfirmed"; it is now "allowed" on the owner's decision (see Status).
 
 ## What INS says today (verified 2026-12-02)
 From https://insse.ro/cms/en/content/re-use-ess-statistics:
@@ -34,9 +36,10 @@ replaced Law 179/2022 was not verified.
    quotes them.
 4. When INS replies, store the reply (PDF) with the company's legal documents, not in this repo, and send
    Locatrix the attribution wording and any conditions. Then:
-   - set `CommercialUse.Allowed` (or the exact terms) on `SourceRegistry.InsTempo`, with the required
-     attribution text;
-   - close R-03 in Documentation/Roadmap/roadmap.md and update this note.
+   - ✅ (2026-12-02, owner's decision, ahead of the reply) `CommercialUse.Allowed` on `SourceRegistry.InsTempo`,
+     attribution "Source: INS (www.insse.ro), TEMPO-Online" next to the dataset title (matrix) and period. On the
+     reply, change the wording or terms if INS asks for something else;
+   - close R-03 in Documentation/Roadmap/roadmap.md and update this note (R-03 is mitigated until then).
 5. If INS refuses or sets conditions we cannot meet, TEMPO datasets must be hidden from production views
    before a commercial launch. Eurostat `demo_r_pjanaggr3` still covers county population.
 
@@ -88,6 +91,11 @@ Subject: Solicitare de reutilizare a datelor TEMPO-Online în scop comercial
 > CC BY 4.0) or count as high-value datasets.
 
 ## Sources
+- Owner's evidence, 2026-12-02: a Google AI summary (search "ins utilizare date libere") stating that INS public data
+  (TEMPO-Online included) may be used and reused free of charge, commercial use included, with exact source citation
+  (INS, title of the statistical survey, reference year) and without distorting its meaning; under Law 179/2022 and
+  INS's dissemination policy. It cites the Government's General Secretariat (SGG), data.gov.ro and insse.ro. The
+  pages behind it were not read here; an AI summary is not a primary source, so INS's written reply stays the record.
 - https://insse.ro/cms/en/content/re-use-ess-statistics (read 2026-12-02)
 - Law 179/2022, text as published by ONRC: https://www.onrc.ro/documente/legislatie/LEGE%20nr.%20179%20din%209%20iunie%202022.docx (read 2026-12-02)
 - Commission Implementing Regulation (EU) 2023/138 (high-value datasets): https://eur-lex.europa.eu/eli/reg_impl/2023/138/oj (annex not read)

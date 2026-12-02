@@ -42,10 +42,21 @@ open-ended. A value equal to a bound falls in the lower band (it meets the limit
 reference, named in the overlay notes, and are built in the pipeline; the web app never invents thresholds. The
 air-quality annual means are rated against the EU limit values in force (2008/50/EC) and the stricter 2030 ones
 (Directive (EU) 2024/2881): meets 2030 / meets today's limit only / above today's limit. The PM10 day count is
-rated against the 35 days allowed. The publisher rejects bands on non-numbers, non-rising bounds, unknown ratings
+rated against the 35 days allowed; ozone days above 120 µg/m³ against the 18 days allowed from 2030 and the 25
+allowed today (Annex VII target value; one year shown, the legal check averages three). SO2 and CO counts and
+maxima are rated against Annex XI and the 2030 rules; where a rule exists only from 2030 (SO2 annual mean, SO2
+days above 50, CO days above 4 mg/m³), exceeding it is amber, not red. The publisher rejects bands on non-numbers, non-rising bounds, unknown ratings
 or a missing open band. A measure with bands is drawn in the status colours (green, amber, red) with an icon and
 label in the legend, tooltip and card. Green and red are hard to tell apart for deuteranopes (validator ΔE 4),
 so worse bands are also drawn larger. Measures without bands keep the orange quantile classes.
+
+## Amendment (2026-12-02): property groups
+A station that reports seven pollutants has ~25 properties, most empty for any one station. A property may name a
+`group` (one pollutant: `PM10`, `CO`, …); the feature card leaves a group out when none of its properties has a
+value for that feature (`cardProperties` in `utils/overlay-format.ts`). Ungrouped properties always show, as "Not
+available" when empty. Nothing is hidden silently: a data capture of 0 % is a value, and the air-quality overlay
+publishes `pollutantsWithoutValues` (its own group) naming pollutants the station lists but that have no series.
+The publisher rejects a blank group.
 
 ## Consequences
 + New overlays are one builder each; the web app renders any of them from the catalog.

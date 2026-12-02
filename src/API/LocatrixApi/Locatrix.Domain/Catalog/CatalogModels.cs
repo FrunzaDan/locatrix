@@ -67,6 +67,10 @@ public sealed record DatasetInfo(
 
 /// <param name="DerivedLevels">Levels whose values Locatrix computes as sums of smaller areas.</param>
 /// <param name="Formula">For indicators Locatrix computes from other datasets: how, in plain words. Null otherwise.</param>
+/// <param name="Direction">
+/// Which side of the national value is better (<see cref="IndicatorDirection"/>), for rates, per-person values and shares
+/// only. Null when no side is defensibly better; the web app then colours magnitude only (ADR-0015).
+/// </param>
 public sealed record IndicatorDefinition(
     string Id,
     string Name,
@@ -75,7 +79,14 @@ public sealed record IndicatorDefinition(
     string Aggregation,
     int Decimals,
     IReadOnlyList<string> DerivedLevels,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Formula = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Formula = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Direction = null);
+
+public static class IndicatorDirection
+{
+    public const string HigherIsBetter = "higher-is-better";
+    public const string LowerIsBetter = "lower-is-better";
+}
 
 public sealed record Provenance(
     IReadOnlyList<string> SourceUrls,
@@ -86,7 +97,7 @@ public sealed record Provenance(
 
 /// <summary>
 /// A map layer of points or polygons that are not observations of a geographic entity (stations, earthquakes,
-/// protected areas). Published as one GeoJSON file per overlay (ADR-0013).
+/// protected areas). Published as one GeoJSON file per overlay (ADR-0013), and optionally as vector tiles (ADR-0016).
 /// </summary>
 /// <param name="Geometry">One of <see cref="OverlayGeometry"/> values.</param>
 /// <param name="Period">What the features describe in time, in words (e.g. "2025", "1900–2026").</param>
@@ -106,12 +117,23 @@ public sealed record OverlayInfo(
     string Path,
     IReadOnlyList<OverlayProperty> Properties,
     OverlayStyle Style,
-    Provenance Provenance);
+    Provenance Provenance,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OverlayTiles? Tiles = null);
+
+/// <summary>
+/// A PMTiles archive of the overlay's features (ADR-0016), drawn instead of the GeoJSON file. Tiles hold one MVT
+/// layer named <paramref name="Layer"/> with <c>id</c>, <c>name</c> and the declared properties that have a value.
+/// </summary>
+public sealed record OverlayTiles(string Path, string Layer, int MinZoom, int MaxZoom);
 
 /// <param name="Kind">One of <see cref="OverlayPropertyKind"/> values.</param>
 /// <param name="Bands">
 /// For a number: how good or bad a value is against a cited reference (a legal limit), as consecutive bands in
 /// ascending order. The source of the reference goes in the overlay's notes.
+/// </param>
+/// <param name="Group">
+/// Properties about one thing (one pollutant of a station) share a group; a feature's card leaves a group out when
+/// none of its properties has a value for that feature.
 /// </param>
 public sealed record OverlayProperty(
     string Id,
@@ -119,7 +141,8 @@ public sealed record OverlayProperty(
     string Kind,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Unit = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Decimals = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<ValueBand>? Bands = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<ValueBand>? Bands = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Group = null);
 
 /// <summary>
 /// Values up to and including <paramref name="UpTo"/> (above the previous band's bound) fall in this band; the last

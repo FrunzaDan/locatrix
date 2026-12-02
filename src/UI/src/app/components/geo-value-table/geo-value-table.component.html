@@ -31,7 +31,15 @@
   class="lx-table"
 >
   <ng-container matColumnDef="rank">
-    <th mat-header-cell *matHeaderCellDef mat-sort-header class="rank">Rank</th>
+    <th
+      mat-header-cell
+      *matHeaderCellDef
+      mat-sort-header
+      class="rank"
+      [attr.title]="'Rank 1 = ' + rankOrder()"
+    >
+      Rank <span class="rank-order">(1 = {{ rankOrder() }})</span>
+    </th>
     <td mat-cell *matCellDef="let row" class="lx-num">{{ row.rank ?? '–' }}</td>
   </ng-container>
   <ng-container matColumnDef="name">

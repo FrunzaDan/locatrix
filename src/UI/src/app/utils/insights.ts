@@ -1,3 +1,4 @@
+import { IndicatorDirection } from '../interfaces/catalog';
 import { ObservationIndex } from './observation-index';
 import { percentChange } from './stats';
 
@@ -6,16 +7,26 @@ export interface RankedValue {
   readonly value: number;
 }
 
-/** Entities ranked by value for one period (descending). */
+/**
+ * Entities ranked by value for one period: best first when the indicator has a direction (lowest first for
+ * lower-is-better, ADR-0015), otherwise highest first.
+ */
 export function rankAt(
   index: ObservationIndex,
   indicatorId: string,
   period: string,
   geoIds: Iterable<string>,
+  direction?: IndicatorDirection,
 ): RankedValue[] {
+  const sign = direction === 'lower-is-better' ? -1 : 1;
   return [...index.valuesAt(indicatorId, period, geoIds)]
     .map(([geoId, value]) => ({ geoId, value }))
-    .sort((a, b) => b.value - a.value);
+    .sort((a, b) => sign * (b.value - a.value));
+}
+
+/** What rank 1 means: the best place for an indicator with a direction, else the highest value. */
+export function rankOrder(direction: IndicatorDirection | undefined): 'best' | 'highest' {
+  return direction ? 'best' : 'highest';
 }
 
 /** The period `lag` steps before `period` in the indicator's period list (e.g. lag 12 on monthly data = a year earlier). */

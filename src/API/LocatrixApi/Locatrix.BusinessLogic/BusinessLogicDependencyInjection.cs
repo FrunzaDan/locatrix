@@ -27,6 +27,9 @@ public static class BusinessLogicDependencyInjection
         services.AddSingleton<IDatasetBuilder>(_ => EurostatRegionalBuilder.Gdp());
         services.AddSingleton<IDatasetBuilder, AnofmUnemploymentBuilder>();
         services.AddSingleton<IDatasetBuilder, TempoUatPopulationBuilder>();
+        services.AddSingleton<IDatasetBuilder>(sp => TempoLocalityBuilder.DwellingsCompleted(sp.GetRequiredService<TempoClient>()));
+        services.AddSingleton<IDatasetBuilder>(sp => TempoLocalityBuilder.Tourism(sp.GetRequiredService<TempoClient>()));
+        services.AddSingleton<IDatasetBuilder>(sp => TempoLocalityBuilder.SchoolPopulation(sp.GetRequiredService<TempoClient>()));
         services.AddSingleton<IDatasetBuilder, SchoolNetworkBuilder>();
         services.AddSingleton<IDatasetBuilder, ProtectedAreaShareBuilder>();
         foreach (var derived in DerivedDatasets.All)

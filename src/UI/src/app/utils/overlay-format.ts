@@ -16,7 +16,7 @@ export function overlayValueText(
   property: OverlayProperty,
   value: OverlayValue | undefined,
 ): string {
-  if (value === null || value === undefined || value === '') {
+  if (isEmpty(value)) {
     return NOT_AVAILABLE;
   }
   switch (property.kind) {
@@ -33,6 +33,26 @@ export function overlayValueText(
     default:
       return String(value);
   }
+}
+
+function isEmpty(value: OverlayValue | undefined): boolean {
+  return value === null || value === undefined || value === '';
+}
+
+/**
+ * The properties a feature's card lists: all of them, except a group (one pollutant of a station) whose
+ * properties all lack a value for this feature. Ungrouped properties stay, shown as "Not available" if empty.
+ */
+export function cardProperties(
+  overlay: OverlayInfo,
+  properties: Readonly<Record<string, OverlayValue>>,
+): OverlayProperty[] {
+  const filled = new Set(
+    overlay.properties
+      .filter((p) => p.group !== undefined && !isEmpty(properties[p.id]))
+      .map((p) => p.group),
+  );
+  return overlay.properties.filter((p) => p.group === undefined || filled.has(p.group));
 }
 
 /** "2008-01-01" → "1 Jan 2008"; "1977-03-04T19:21:54Z" → "4 Mar 1977, 19:21 UTC". */

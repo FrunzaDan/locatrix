@@ -16,7 +16,13 @@
   text-align: right;
 }
 .rank {
-  width: 80px;
+  width: 96px;
+}
+.rank-order {
+  margin-left: 4px;
+  font-weight: 400;
+  color: var(--lx-text-secondary);
+  white-space: nowrap;
 }
 .clickable {
   cursor: pointer;

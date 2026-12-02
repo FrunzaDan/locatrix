@@ -19,13 +19,13 @@ Static-first (ADR-0001): no HTTP API or database until Milestone 2.
 src/
   API/LocatrixApi/
     Locatrix.Domain/         # artifact contract: Catalog/, Geography/, Observations/, Build/ (IssueCodes)
-    Locatrix.BusinessLogic/  # Abstractions/, Sources/, Text/, Geography/, Datasets/, Derived/, Overlays/, Pipeline/, Publishing/
+    Locatrix.BusinessLogic/  # Abstractions/, Sources/, Text/, Geography/, Datasets/, Derived/, Overlays/, Tiles/, Pipeline/, Publishing/
     Locatrix.DataAccess/     # Raw/RawStore (HTTP + cache), Artifacts/ArtifactFileStore (publish folder), Configuration/
     Locatrix.Cli/            # Program.cs: composition root and the `build` command
     Locatrix.Tests/          # xUnit v3, one folder per area; Architecture/ checks the layering
   UI/src/app/                # components/, services/, interfaces/, utils/, constants/, testing/
 Documentation/               # Project_Overview, Domain_Model, ADR/, Research/, Roadmap/
-build.sh, run.sh, global.json; .vscode/
+build.sh, build-test.sh, run.sh, global.json; .vscode/
 ```
 
 ## How it works
@@ -42,8 +42,9 @@ sources (Eurostat, INS TEMPO, data.gov.ro CKAN, HDX, ANCPI, ANM, ANPM, USGS)
 - [api](api.md) — the .NET projects and layers, adding a dataset/ratio/overlay, geography matching, source validation.
 - [database](database.md) — the published artifacts (the app's only data store), versions and statuses, the raw cache.
 - [angular-frontend](angular-frontend.md) — folders and dependency rules, stores, UI kit, map, God's Eye, overlays, charts, colour.
-- [build-and-run](build-and-run.md) — `build.sh`, `run.sh`, npm/dotnet commands, the e2e suite, shell gotchas.
+- [build-and-run](build-and-run.md) — `build.sh`, `build-test.sh`, `run.sh`, npm/dotnet commands, the e2e suite, shell gotchas.
 - [status](status.md) — what is done, known issues, next tasks.
+- [handoff](handoff.md) — where the last session stopped, owner decisions, an opening prompt for the next one.
 - [learning_approach](learning_approach.md) — how these notes are written and grown.
 
 ## Glossary
@@ -52,6 +53,7 @@ sources (Eurostat, INS TEMPO, data.gov.ro CKAN, HDX, ANCPI, ANM, ANPM, USGS)
 - **Artifact** — a published file (catalog, entities, boundaries, observations, overlay, build report).
 - **Derived dataset** — a ratio of two published datasets (ADR-0012). **Overlay** — points/polygons that are not values of a place (ADR-0013).
 - **Stale** — a dataset whose latest build failed; its previous version stays published.
+- **PMTiles** — one-file archive of vector tiles read with HTTP Range requests; a tiled overlay's `tiles` (ADR-0016).
 
 ## Gotchas / conventions
 

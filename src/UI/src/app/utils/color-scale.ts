@@ -1,10 +1,24 @@
+import { IndicatorDirection } from '../interfaces/catalog';
 import { classIndex, quantileBreaks } from './stats';
-import { CHART_INK, SEQUENTIAL_BLUE } from './palette';
+import { CHART_INK, DIVERGING, SEQUENTIAL_BLUE } from './palette';
+
+/** How a value compares with a reference, given which side is better. */
+export type Verdict = 'better' | 'worse' | 'same';
 
 export interface ColorClass {
   readonly color: string;
   readonly from: number;
   readonly to: number;
+  /** Set on the classes of a {@link referenceScale}. */
+  readonly verdict?: Verdict;
+}
+
+/** The value a {@link referenceScale} diverges around, e.g. the national value, and what to call it. */
+export interface ScaleReference {
+  readonly value: number;
+  /** Name of the reference place, e.g. "Romania". */
+  readonly label: string;
+  readonly direction: IndicatorDirection;
 }
 
 /** Quantile-classified sequential scale (choropleths, and overlay points coloured by a value). */
@@ -12,6 +26,102 @@ export interface ColorScale {
   readonly classes: readonly ColorClass[];
   readonly noDataColor: string;
   colorFor(value: number | undefined): string;
+  /** Set when the colours say better or worse than a reference. */
+  readonly reference?: ScaleReference;
+}
+
+export function verdictOf(
+  value: number,
+  reference: number,
+  direction: IndicatorDirection,
+): Verdict {
+  if (value === reference) {
+    return 'same';
+  }
+  return value > reference === (direction === 'higher-is-better') ? 'better' : 'worse';
+}
+
+/** "Better than Romania", "Worse than Romania", "Same as Romania". */
+export function verdictText(verdict: Verdict, referenceLabel: string): string {
+  return verdict === 'same'
+    ? `Same as ${referenceLabel}`
+    : `${verdict === 'better' ? 'Better' : 'Worse'} than ${referenceLabel}`;
+}
+
+/**
+ * Colours that say better or worse than a reference (ADR-0015): values on the better side take the blue arm, values
+ * on the worse side the red arm, darker with the distance from the reference. Each arm is split into up to `steps`
+ * quantile classes of that distance, so no threshold is invented. Classes are listed best first.
+ */
+export function referenceScale(
+  values: readonly number[],
+  reference: ScaleReference,
+  steps: number = DIVERGING.better.length,
+): ColorScale {
+  const ref = reference.value;
+  const higherIsBetter = reference.direction === 'higher-is-better';
+  const arm = (verdict: 'better' | 'worse') => {
+    const ramp = DIVERGING[verdict];
+    const distances = values
+      .filter((v) => verdictOf(v, ref, reference.direction) === verdict)
+      .map((v) => Math.abs(v - ref));
+    if (distances.length === 0) {
+      return { breaks: [] as number[], colors: [] as string[], classes: [] as ColorClass[] };
+    }
+    const breaks = quantileBreaks(distances, Math.min(steps, distances.length));
+    const count = breaks.length + 1;
+    const colors = Array.from(
+      { length: count },
+      (_, i) =>
+        ramp[count === 1 ? ramp.length - 1 : Math.round((i * (ramp.length - 1)) / (count - 1))],
+    );
+    const bounds = [Math.min(...distances), ...breaks, Math.max(...distances)];
+    // Distance → value: the better side lies above the reference when higher is better.
+    const above = (verdict === 'better') === higherIsBetter;
+    const classes = colors.map((color, i) => {
+      const [near, far] = [bounds[i], bounds[i + 1]];
+      return above
+        ? { color, from: ref + near, to: ref + far, verdict }
+        : { color, from: ref - far, to: ref - near, verdict };
+    });
+    return { breaks, colors, classes };
+  };
+  const better = arm('better');
+  const worse = arm('worse');
+  const same = values.some((v) => v === ref)
+    ? [{ color: DIVERGING.same, from: ref, to: ref, verdict: 'same' as const }]
+    : [];
+
+  return {
+    classes: [...better.classes.slice().reverse(), ...same, ...worse.classes],
+    noDataColor: CHART_INK.noData,
+    reference,
+    colorFor: (value) => {
+      if (value === undefined) {
+        return CHART_INK.noData;
+      }
+      const verdict = verdictOf(value, ref, reference.direction);
+      if (verdict === 'same') {
+        return DIVERGING.same;
+      }
+      const a = verdict === 'better' ? better : worse;
+      return a.colors[classIndex(Math.abs(value - ref), a.breaks)] ?? CHART_INK.noData;
+    },
+  };
+}
+
+/**
+ * The scale for an indicator's map: better/worse around the reference when the indicator has a direction and the
+ * reference exists for the period, otherwise neutral quantiles.
+ */
+export function indicatorScale(
+  values: readonly number[],
+  direction: IndicatorDirection | undefined,
+  reference: { readonly value: number | undefined; readonly label: string },
+): ColorScale {
+  return direction && reference.value !== undefined && values.length > 0
+    ? referenceScale(values, { value: reference.value, label: reference.label, direction })
+    : quantileScale(values);
 }
 
 export function quantileScale(

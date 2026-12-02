@@ -16,5 +16,7 @@
 | [0012](0012-derived-datasets.md) | Derived datasets (ratios) computed from published datasets | Accepted |
 | [0013](0013-map-overlays.md) | Map overlays (stations, events, areas) as a second artifact type | Accepted |
 | [0014](0014-sibling-repository-layout.md) | Repository layout and layering of the sibling repositories | Accepted |
+| [0015](0015-better-or-worse-colours.md) | Map colours say better or worse than the national value | Accepted |
+| [0016](0016-vector-tiles-pmtiles.md) | Vector tiles as PMTiles archives, written by the .NET pipeline | Accepted |
 
 Template: Context → Options → Decision → Consequences.

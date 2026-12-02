@@ -1,6 +1,6 @@
 # God's Eye: one zoomable map for every dataset (brainstorm)
 
-Research date: **2026-12-02**. Status: **phase A built** (2026-12-02); phases B–D are proposals. "Verified" means checked against the
+Research date: **2026-12-02**. Status: **phases A–C built**, phase D tile groundwork built (ADR-0016, 2026-12-02); the rest of D is a proposal. "Verified" means checked against the
 live service on that date (HTTP calls from the command line). Anything marked *to confirm* must be checked
 before it is built, as for every source (see [01-data-sources.md](01-data-sources.md)).
 
@@ -63,7 +63,8 @@ need a point-in-polygon step in the pipeline to find the UAT.
 | Election results by polling station | AEP, data.gov.ro (2020 parliamentary and local) | Polling station → UAT | CSV, 3–5 MB | CC BY 4.0 | Turnout per UAT | Political data: show turnout only, never a party choropleth without a decision |
 | Property transactions, Bucharest sectors 2, 4, 6 | Local tax offices, data.gov.ro | Street name | XLSX/CSV | CC BY 4.0 | — | **Skip**: sector 6 file (verified) has street, zone, areas and year built, **no price** |
 
-Already planned in 01 §8 and still relevant: Census 2021 by UAT, TEMPO housing/tourism/education series,
+Built since (01 §2): TEMPO dwellings completed, tourist arrivals and nights, school population per UAT, with
+dwellings and overnight stays per 1,000 inhabitants. Still planned: Census 2021 by UAT, other TEMPO series,
 ONRC companies per UAT (aggregates only, GDPR), CORINE land cover per UAT.
 
 ### 4.1 ANCPI UAT boundaries (verified)
@@ -109,6 +110,19 @@ ONRC companies per UAT (aggregates only, GDPR), CORINE land cover per UAT.
   Rated against today's EU annual limits and the 2030 ones (Directive (EU) 2024/2881, from the EEA's 2025 status
   report tables; EUR-Lex returned no text): PM10 17 meet 2030 / 37 today's only / 0 above; PM2.5 0 / 48 / 2;
   NO2 7 / 8 / 0; 7 stations had more than the 35 PM10 days above 50 µg/m³ allowed.
+- **Ozone (E1a 2024)**: rules from Annex VII (legislation.gov.uk `/eudr/2008/50/annex/VII`): 8-hour running
+  means (6 of 8 hours, counted on the day they end), daily maximum from 18 of 24 means, a year counts with 5 of
+  6 summer months (Apr–Sep) holding 27 daily values. Target value 120 µg/m³ on at most 25 days (averaged over
+  3 years), 18 from 2030 (EC "EU air quality standards" page). 35 ozone series; 19 stations get a 2024 count
+  (17 within 18 days, B-9 21, B-8 45); 16 series miss the summer-month rule (BV-6: 94 % capture, but May and
+  June too short). One year only, so shown as an indication. B-8 and BV-6 checked against an independent script.
+- **SO2, CO, benzene (E1a 2024)**: Annex XI limits plus the 2030 values (EC page); 90 % capture as for the
+  means (Annex I minimum data capture), a day needs 18 hours. SO2: 42 series, 19 stations qualify, annual means
+  3.8–19.1 µg/m³ (all within the 2030 limit of 20), highest hour 202 µg/m³: no hour above 350, no day above 125
+  or 50. CO (mg/m³, the only pollutant not in µg/m³): 77 series, many wholly invalid; 13 stations qualify, highest
+  daily 8-hour mean 3.51 mg/m³ (MM-3, limit 10, checked by an independent script), no day above 4. Benzene: 3
+  continuous hourly series with 30–45 % of hours valid; Annex I's 35 % time coverage is for planned sampling
+  spread over the year, so the 90 % capture applies and no mean is shown. BaP and metals not summarised yet.
 - **USGS**: "USGS-authored or produced data and information are considered to be in the U.S. Public Domain"
   (usgs.gov copyrights-and-credits); credit "U.S. Geological Survey". 1,067 events M ≥ 2.5 since 1900 in the
   bounding box; **21 have an ISC-GEM origin** (ISC-GEM catalogue: CC BY-SA 3.0, verified on isc.ac.uk), e.g.
@@ -137,9 +151,9 @@ ONRC companies per UAT (aggregates only, GDPR), CORINE land cover per UAT.
 ## 6. What it changes in the architecture
 
 - Phases A–B fit the current static pipeline (ADR-0001): the UAT layer is 1.9 MB gzipped, loaded lazily.
-- Phase D (hundreds of thousands of points, 100 m grids) needs **vector tiles (PMTiles)**. Generating them
-  means either a native tool (tippecanoe, C++) in the pipeline or a .NET tile writer. That needs an ADR,
-  because the backend is .NET only.
+- Phase D (hundreds of thousands of points, 100 m grids) needs **vector tiles (PMTiles)**. **Decided (ADR-0016,
+  2026-12-02):** a .NET MVT encoder and PMTiles v3 writer in the pipeline (spec CC0; no native tool, no new NuGet);
+  the web app reads archives with the `pmtiles` protocol (BSD-3). Protected areas are the first tiled overlay.
 - FileGDB (risk zones) and NetCDF (weather grids) need readers. GDAL has .NET bindings; check the licence and
   native packaging in an ADR before adding them, or defer those layers.
 - **ODbL**: an OSM-derived POI table is a derivative database. Publish it as its own artifact under ODbL,
@@ -154,14 +168,14 @@ ONRC companies per UAT (aggregates only, GDPR), CORINE land cover per UAT.
 | **A** ✅ | God's Eye tab: OSM basemap (Light / Detailed with 3D buildings), county fill for every current indicator, layer panel, dossier, URL state | none | Small |
 | **B** ✅ | UAT fill from ANCPI (zoom switch county → UAT), Bucharest merge, search by county or UAT, UAT dossier; education units per UAT. per 1,000 inhabitants as a derived dataset (ADR-0012) | ANCPI, school network | Medium |
 | **C** ✅ | Overlays (ADR-0013): protected areas, earthquakes, air-quality and weather stations; % of UAT in protected areas; bivariate mode (`?compare=`) | 4 sources | Medium |
-| **D** | Street level: POIs (OSM or Overture), population grid, risk zones; PMTiles; self-hosted basemap | 3–4 sources, ADRs | Large |
+| **D** | Street level: POIs (OSM or Overture), population grid, risk zones; PMTiles (✅ ADR-0016, protected areas tiled); self-hosted basemap | 3–4 sources, ADRs | Large |
 
 ## 8. To confirm before building
 - INFP catalogue access and terms (it would add the historical events left out above).
 - GISCO 2021 grid and GHSL licence text.
 - CNAS provider file and INSP beds file: columns, geography.
 - Content of the risk-zone FileGDB.
-- PMTiles tooling; GDAL bindings licence.
+- ~~PMTiles tooling~~ (ADR-0016: written in .NET); GDAL bindings licence.
 - Self-hosted basemap extract size and hosting.
 
 ## Sources
@@ -169,6 +183,8 @@ ONRC companies per UAT (aggregates only, GDPR), CORINE land cover per UAT.
 - https://www.arcgis.com/sharing/rest/content/items/34caa6c03a5442908871e35a977d643d?f=json (verified)
 - https://operations.osmfoundation.org/policies/tiles/ (verified) · https://openfreemap.org/tos/
 - https://build-metadata.protomaps.dev/builds.json (verified)
+- https://github.com/protomaps/PMTiles/blob/main/spec/v3/spec.md and `LICENSE` (read 2026-12-02: spec public domain/CC0, code BSD-3)
+- https://github.com/mapbox/vector-tile-spec/tree/master/2.1 (MVT 2.1 encoding)
 - https://download.geofabrik.de/europe/romania.html (verified size and date)
 - https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits (read 2026-12-02)
 - https://www.isc.ac.uk/iscgem/download.php (ISC-GEM licence, read 2026-12-02)

@@ -17,11 +17,17 @@ public static class SourceRegistry
             "https://ec.europa.eu/eurostat/help/copyright-notice", CommercialUse.Allowed),
         "Source: Eurostat");
 
+    /// <summary>
+    /// Public statistics, reusable for commercial and non-commercial purposes (Law 179/2022, art. 2) with the source
+    /// quoted precisely: INS, www.insse.ro, TEMPO-Online, plus the matrix and year, which the app shows with every dataset
+    /// (INS re-use page). Commercial use set to allowed on 2026-12-02 by the owner's decision; INS's written reply to the
+    /// reuse request is still awaited (Documentation/Research/06-ins-reuse-request.md, risk R-03).
+    /// </summary>
     public static readonly SourceInfo InsTempo = new(
         "ins-tempo", "INS TEMPO-Online", "Institutul Național de Statistică (INS)", "https://statistici.insse.ro/tempoins/",
-        new Licence("ins-attribution", "INS — reuse with precise source attribution (commercial terms to be confirmed with INS)",
-            "https://insse.ro/cms/en/content/re-use-ess-statistics", CommercialUse.Unconfirmed),
-        "Source: INS, TEMPO-Online");
+        new Licence("ins-attribution", "INS — public statistics, reuse (commercial included) with precise source attribution",
+            "https://insse.ro/cms/en/content/re-use-ess-statistics", CommercialUse.Allowed),
+        "Source: INS (www.insse.ro), TEMPO-Online");
 
     public static readonly SourceInfo InsSiruta = new(
         "ins-siruta", "SIRUTA register", "Institutul Național de Statistică (INS) via data.gov.ro", "https://data.gov.ro/dataset?q=siruta",

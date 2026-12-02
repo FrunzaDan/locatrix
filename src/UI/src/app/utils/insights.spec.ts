@@ -20,6 +20,13 @@ describe('insights', () => {
 
   it('ranks entities by value', () => {
     expect(rankAt(index, 'pop', '2025', ['A', 'B']).map((r) => r.geoId)).toEqual(['B', 'A']);
+    expect(
+      rankAt(index, 'pop', '2025', ['A', 'B'], 'higher-is-better').map((r) => r.geoId),
+    ).toEqual(['B', 'A']);
+    // Lower is better: the lowest value ranks first.
+    expect(rankAt(index, 'pop', '2025', ['A', 'B'], 'lower-is-better').map((r) => r.geoId)).toEqual(
+      ['A', 'B'],
+    );
   });
 
   it('ranks entities by percent change', () => {

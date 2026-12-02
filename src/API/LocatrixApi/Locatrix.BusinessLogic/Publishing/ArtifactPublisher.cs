@@ -83,6 +83,7 @@ public sealed class ArtifactPublisher(IArtifactStore store)
         }
 
         var draft = result.Output.Dataset;
+        ValidateIndicators(draft);
         var observations = Deduplicate(result.Output.Observations, result.Issues);
 
         var rows = observations.Select(o => new object[] { o.IndicatorId, o.GeoId, o.Period, o.Value }).ToList();
@@ -135,7 +136,8 @@ public sealed class ArtifactPublisher(IArtifactStore store)
         var draft = output.Overlay;
         ValidateStyle(draft);
         var bytes = OverlayGeoJson.Write(output);
-        var hash = Convert.ToHexStringLower(SHA256.HashData(bytes))[..8];
+        var archive = draft.Tiles is null ? null : OverlayTiling.Archive(output);
+        var hash = Convert.ToHexStringLower(SHA256.HashData([.. bytes, .. archive ?? []]))[..8];
         var version = previousEntry?.Version.EndsWith(hash, StringComparison.Ordinal) == true
             ? previousEntry.Version
             : $"{buildTime.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}-{hash}";
@@ -143,18 +145,52 @@ public sealed class ArtifactPublisher(IArtifactStore store)
         var relative = $"overlays/{draft.Id}/features.geojson";
         Write(relative, bytes);
         issues.Info("overlay.size", $"{output.Features.Count} features, {bytes.Length / 1024} KB.");
+        OverlayTiles? tiles = null;
+        if (archive is not null && draft.Tiles is { } spec)
+        {
+            tiles = new OverlayTiles($"overlays/{draft.Id}/tiles.pmtiles", OverlayTiling.LayerName(draft), spec.MinZoom, spec.MaxZoom);
+            Write(tiles.Path, archive);
+            issues.Info("overlay.tiles", $"Vector tiles, zoom {spec.MinZoom}–{spec.MaxZoom}: {archive.Length / 1024} KB.");
+            if (archive.Length > OverlayTiling.WarnBytes)
+            {
+                issues.Warning("overlay.tiles.size",
+                    $"The tile archive is {archive.Length / (1024 * 1024)} MB, above {OverlayTiling.WarnBytes / (1024 * 1024)} MB: reconsider the zooms or the hosting (ADR-0016).");
+            }
+        }
 
         return new OverlayInfo(
             draft.Id, draft.Title, draft.Description, draft.Category, geography.CountryCode, draft.Geometry, draft.SourceIds, draft.Period,
             output.Features.Count, issues.HasWarnings ? DatasetStatus.Partial : DatasetStatus.Published, version, relative,
             draft.Properties, draft.Style,
             new Provenance(draft.SourceUrls.Distinct().Take(20).ToList(), draft.RetrievedAt, draft.SourceUpdatedAt, geography.Edition,
-                draft.SourceUrls.Count > 20 ? [.. draft.Notes, $"{draft.SourceUrls.Count} source files in total; first 20 listed."] : draft.Notes));
+                draft.SourceUrls.Count > 20 ? [.. draft.Notes, $"{draft.SourceUrls.Count} source files in total; first 20 listed."] : draft.Notes),
+            tiles);
+    }
+
+    /// <summary>
+    /// A direction compares a place with the national value, which only makes sense for values that do not grow with
+    /// the size of the place (ADR-0015): never for counts or totals.
+    /// </summary>
+    public static void ValidateIndicators(DatasetDraft draft)
+    {
+        foreach (var indicator in draft.Indicators.Where(i => i.Direction is not null))
+        {
+            if (indicator.Direction is not (IndicatorDirection.HigherIsBetter or IndicatorDirection.LowerIsBetter))
+            {
+                throw new InvalidDataException($"{draft.Id}/{indicator.Id}: unknown direction '{indicator.Direction}'.");
+            }
+
+            if (indicator.Aggregation != Aggregation.None)
+            {
+                throw new InvalidDataException(
+                    $"{draft.Id}/{indicator.Id}: a direction needs a rate, per-person value or share (aggregation 'none'), not '{indicator.Aggregation}'.");
+            }
+        }
     }
 
     /// <summary>
     /// Style hints must name declared properties: numbers for size and measures (the web app relies on it). Value
-    /// bands belong to numbers, rise strictly, use known ratings and end with one open band.
+    /// bands belong to numbers, rise strictly, use known ratings and end with one open band. A group is never blank.
     /// </summary>
     public static void ValidateStyle(OverlayDraft draft)
     {
@@ -174,6 +210,11 @@ public sealed class ArtifactPublisher(IArtifactStore store)
             }
         }
 
+        if (draft.Properties.FirstOrDefault(p => p.Group is not null && string.IsNullOrWhiteSpace(p.Group)) is { } blank)
+        {
+            throw new InvalidDataException($"Overlay {draft.Id}: the group of '{blank.Id}' is blank.");
+        }
+
         var kinds = draft.Properties.ToDictionary(p => p.Id, p => p.Kind, StringComparer.Ordinal);
         void Require(string? id, string role, string? kind)
         {
@@ -186,6 +227,20 @@ public sealed class ArtifactPublisher(IArtifactStore store)
             {
                 throw new InvalidDataException(
                     $"Overlay {draft.Id}: style {role} '{id}' is not a declared {kind ?? "property"}.");
+            }
+        }
+
+        if (draft.Tiles is { } spec)
+        {
+            if (spec.MinZoom < 0 || spec.MaxZoom > 16 || spec.MaxZoom < spec.MinZoom)
+            {
+                throw new InvalidDataException($"Overlay {draft.Id}: tile zooms {spec.MinZoom}–{spec.MaxZoom} must lie within 0–16 and rise.");
+            }
+
+            // The web app classes a measure from every feature's value, which a tiled overlay never downloads.
+            if (draft.Style.Measures is { Count: > 0 })
+            {
+                throw new InvalidDataException($"Overlay {draft.Id}: a tiled overlay cannot declare measures (ADR-0016).");
             }
         }
 

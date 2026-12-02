@@ -1,10 +1,24 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { ColorScale } from '../../utils/color-scale';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ColorClass, ColorScale, Verdict, verdictText } from '../../utils/color-scale';
+import { IconComponent } from '../icon/icon.component';
+import { IconName } from '../../constants/icons.constants';
 
-/** Class legend for a sequential choropleth: swatch + value range per class, plus "no data". */
+interface LegendGroup {
+  readonly verdict: Verdict;
+  readonly label: string;
+  readonly icon: IconName | null;
+  readonly classes: readonly ColorClass[];
+}
+
+/**
+ * Class legend for a choropleth: swatch + value range per class, plus "no data". For a scale that says better or worse
+ * than a reference, the classes are grouped under "Better than …" / "Worse than …" with an icon, so the meaning never
+ * rests on colour alone.
+ */
 @Component({
   selector: 'lx-map-legend',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [IconComponent],
   templateUrl: './map-legend.component.html',
   styleUrl: './map-legend.component.scss',
 })
@@ -12,4 +26,25 @@ export class MapLegendComponent {
   readonly scale = input.required<ColorScale>();
   readonly title = input('');
   readonly format = input<(value: number) => string>((v) => String(v));
+
+  protected readonly groups = computed<LegendGroup[]>(() => {
+    const scale = this.scale();
+    const reference = scale.reference;
+    if (!reference) {
+      return [];
+    }
+    const icons: Record<Verdict, IconName | null> = {
+      better: 'thumb_up',
+      worse: 'thumb_down',
+      same: null,
+    };
+    return (['better', 'same', 'worse'] as const)
+      .map((verdict) => ({
+        verdict,
+        label: verdictText(verdict, reference.label),
+        icon: icons[verdict],
+        classes: scale.classes.filter((c) => c.verdict === verdict),
+      }))
+      .filter((g) => g.classes.length > 0);
+  });
 }

@@ -18,7 +18,14 @@ interface DatasetEntry {
   status: string;
   geoLevels: string[];
   observationsPath: string;
-  indicators: { id: string; name: string; unit: string; decimals: number; formula?: string }[];
+  indicators: {
+    id: string;
+    name: string;
+    unit: string;
+    decimals: number;
+    formula?: string;
+    direction?: string;
+  }[];
 }
 
 export interface OverlayEntry {
@@ -29,6 +36,7 @@ export interface OverlayEntry {
   status: string;
   path: string;
   sourceIds: string[];
+  tiles?: { path: string; layer: string; minZoom: number; maxZoom: number };
   properties: {
     id: string;
     name: string;
@@ -36,6 +44,7 @@ export interface OverlayEntry {
     unit?: string;
     decimals?: number;
     bands?: { upTo?: number; rating: string; label: string }[];
+    group?: string;
   }[];
 }
 

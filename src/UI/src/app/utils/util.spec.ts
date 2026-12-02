@@ -1,7 +1,13 @@
-import { quantileScale } from './color-scale';
+import {
+  indicatorScale,
+  quantileScale,
+  referenceScale,
+  verdictOf,
+  verdictText,
+} from './color-scale';
 import { toCsv, slug } from './export';
 import { formatDelta, formatPeriod, formatRank, formatValue } from './format';
-import { CHART_INK, SEQUENTIAL_BLUE, SEQUENTIAL_ORANGE } from './palette';
+import { CHART_INK, DIVERGING, SEQUENTIAL_BLUE, SEQUENTIAL_ORANGE } from './palette';
 import { fold, lowerFirst } from './text';
 import { bandOf, bandRangeText } from './value-bands';
 import { OverlayProperty } from '../interfaces/catalog';
@@ -19,14 +25,16 @@ describe('format', () => {
     expect(formatValue(undefined, 'persons')).toBe('–');
   });
 
-  it('formats ranks with English ordinals', () => {
-    expect(formatRank(1, 42)).toBe('1st of 42');
-    expect(formatRank(2, 42)).toBe('2nd of 42');
-    expect(formatRank(3, 42)).toBe('3rd of 42');
-    expect(formatRank(11, 42)).toBe('11th of 42');
-    expect(formatRank(22, 42)).toBe('22nd of 42');
+  it('formats ranks with English ordinals and says what rank 1 is', () => {
+    expect(formatRank(1, 42)).toBe('highest of 42');
+    expect(formatRank(2, 42)).toBe('2nd highest of 42');
+    expect(formatRank(3, 42)).toBe('3rd highest of 42');
+    expect(formatRank(11, 42)).toBe('11th highest of 42');
+    expect(formatRank(22, 42)).toBe('22nd highest of 42');
     expect(formatRank(null, 42)).toBe('–');
-    expect(formatRank(3002, 3181)).toBe('3,002nd of 3,181');
+    expect(formatRank(3002, 3181)).toBe('3,002nd highest of 3,181');
+    expect(formatRank(1, 42, 'best')).toBe('best of 42');
+    expect(formatRank(5, 42, 'best')).toBe('5th best of 42');
   });
 
   it('formats signed deltas', () => {
@@ -52,6 +60,58 @@ describe('quantileScale', () => {
     expect(scale.classes.length).toBe(5);
     expect(scale.colorFor(1)).toBe(SEQUENTIAL_ORANGE[0]);
     expect(scale.colorFor(10)).toBe(SEQUENTIAL_ORANGE[4]);
+  });
+});
+
+describe('referenceScale (better or worse than the national value)', () => {
+  // Unemployment-like rates around a national value of 3: lower is better.
+  const rates = [1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6];
+  const scale = referenceScale(rates, { value: 3, label: 'Country', direction: 'lower-is-better' });
+
+  it('says which side of the reference is better', () => {
+    expect(verdictOf(2, 3, 'lower-is-better')).toBe('better');
+    expect(verdictOf(4, 3, 'lower-is-better')).toBe('worse');
+    expect(verdictOf(4, 3, 'higher-is-better')).toBe('better');
+    expect(verdictOf(3, 3, 'higher-is-better')).toBe('same');
+    expect(verdictText('worse', 'Country')).toBe('Worse than Country');
+  });
+
+  it('colours the better side blue and the worse side red, darker further from the reference', () => {
+    expect(DIVERGING.better).toContain(scale.colorFor(2.5));
+    expect(DIVERGING.worse).toContain(scale.colorFor(3.5));
+    expect(scale.colorFor(1)).toBe(DIVERGING.better[DIVERGING.better.length - 1]);
+    expect(scale.colorFor(6)).toBe(DIVERGING.worse[DIVERGING.worse.length - 1]);
+    expect(scale.colorFor(3)).toBe(DIVERGING.same);
+    expect(scale.colorFor(undefined)).toBe(CHART_INK.noData);
+  });
+
+  it('lists classes best first, each in value terms with its verdict', () => {
+    const verdicts = scale.classes.map((c) => c.verdict);
+    expect(verdicts.indexOf('same')).toBeGreaterThan(verdicts.lastIndexOf('better'));
+    expect(verdicts.indexOf('worse')).toBeGreaterThan(verdicts.indexOf('same'));
+    for (const c of scale.classes) {
+      expect(c.from).toBeLessThanOrEqual(c.to);
+      if (c.verdict === 'better') {
+        expect(c.to).toBeLessThanOrEqual(3);
+      }
+      if (c.verdict === 'worse') {
+        expect(c.from).toBeGreaterThanOrEqual(3);
+      }
+    }
+    expect(scale.classes.find((c) => c.verdict === 'better')?.from).toBe(1);
+    expect(scale.classes.at(-1)?.to).toBe(6);
+  });
+
+  it('falls back to neutral quantiles without a direction or a reference value', () => {
+    expect(
+      indicatorScale(rates, undefined, { value: 3, label: 'Country' }).reference,
+    ).toBeUndefined();
+    expect(
+      indicatorScale(rates, 'lower-is-better', { value: undefined, label: 'Country' }).reference,
+    ).toBeUndefined();
+    expect(
+      indicatorScale(rates, 'lower-is-better', { value: 3, label: 'Country' }).reference?.value,
+    ).toBe(3);
   });
 });
 

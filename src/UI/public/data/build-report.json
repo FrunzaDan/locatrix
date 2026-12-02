@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-02T15:14:56.311521+00:00",
+  "generatedAt": "2026-12-02T17:14:24.33902+00:00",
   "steps": [
     {
       "id": "geography",
       "kind": "geography",
       "status": "published",
-      "startedAt": "2026-12-02T15:14:56.311521+00:00",
-      "durationMs": 63,
+      "startedAt": "2026-12-02T17:14:24.33902+00:00",
+      "durationMs": 74,
       "rowsRead": 3224,
       "rowsPublished": 3224,
       "issues": [
@@ -28,8 +28,8 @@
       "id": "boundaries-nuts3",
       "kind": "boundaries",
       "status": "published",
-      "startedAt": "2026-12-02T15:14:56.311521+00:00",
-      "durationMs": 1442,
+      "startedAt": "2026-12-02T17:14:24.33902+00:00",
+      "durationMs": 1433,
       "rowsRead": 42,
       "rowsPublished": 42,
       "issues": [
@@ -45,8 +45,8 @@
       "id": "boundaries-lau",
       "kind": "boundaries",
       "status": "published",
-      "startedAt": "2026-12-02T15:14:56.311521+00:00",
-      "durationMs": 8936,
+      "startedAt": "2026-12-02T17:14:24.33902+00:00",
+      "durationMs": 9832,
       "rowsRead": 3181,
       "rowsPublished": 3181,
       "issues": [
@@ -77,31 +77,379 @@
       ]
     },
     {
-      "id": "ro-population-nuts3",
-      "kind": "dataset",
+      "id": "ro-protected-areas",
+      "kind": "overlay",
       "status": "published",
-      "startedAt": "2026-12-02T15:14:56.311521+00:00",
-      "durationMs": 14,
-      "rowsRead": 516,
-      "rowsPublished": 516,
-      "issues": []
+      "startedAt": "2026-12-02T17:14:24.33902+00:00",
+      "durationMs": 91266,
+      "rowsRead": 1578,
+      "rowsPublished": 1578,
+      "issues": [
+        {
+          "severity": "info",
+          "code": "overlay.groups",
+          "message": "Natura 2000: habitats (SCI/SAC): 435, Natura 2000: birds (SPA): 171, National designation (park, reserve, monument): 946, Ramsar or UNESCO site: 26",
+          "context": null
+        },
+        {
+          "severity": "info",
+          "code": "overlay.size",
+          "message": "1578 features, 4946 KB.",
+          "context": null
+        },
+        {
+          "severity": "info",
+          "code": "overlay.tiles",
+          "message": "Vector tiles, zoom 0\u201311: 5922 KB.",
+          "context": null
+        }
+      ]
     },
     {
-      "id": "ro-gdp-nuts3",
+      "id": "air-quality-stations",
+      "kind": "overlay",
+      "status": "partial",
+      "startedAt": "2026-12-02T16:49:31.651849+00:00",
+      "durationMs": 2153,
+      "rowsRead": 548,
+      "rowsPublished": 185,
+      "issues": [
+        {
+          "severity": "info",
+          "code": "source.edition",
+          "message": "Using \u0027Metode de evaluare - anul 2024\u0027 (reporting year 2024).",
+          "context": "https://data.gov.ro/dataset/d8236982-4f7b-434d-9a15-0df891ac338c/resource/285229bb-be60-4fba-b605-3f10f63eac39/download/dataflow-d-2024.xml"
+        },
+        {
+          "severity": "info",
+          "code": "source.closed",
+          "message": "19 stations in the report have an end date and are not shown: BR-5, DB-1, IL-2, VS-2, GJ-1, DJ-4, MM-4, CS-1, GL-5, MS-3, CS-3, TM-7, SV-2, BH-4, TR-2, SJ-1, SB-2, MM-5",
+          "context": "https://data.gov.ro/dataset/d8236982-4f7b-434d-9a15-0df891ac338c/resource/285229bb-be60-4fba-b605-3f10f63eac39/download/dataflow-d-2024.xml"
+        },
+        {
+          "severity": "warning",
+          "code": "value.invalid",
+          "message": "7 open stations have no current sampling point: BT-2, SB-6, CS-5, BH-5, BV-7, TL-4, PH-8",
+          "context": "https://data.gov.ro/dataset/d8236982-4f7b-434d-9a15-0df891ac338c/resource/285229bb-be60-4fba-b605-3f10f63eac39/download/dataflow-d-2024.xml"
+        },
+        {
+          "severity": "info",
+          "code": "source.edition",
+          "message": "Using \u0027Date de evaluare primare validate \u0219i date de evaluare primare actualizate - anul 2024\u0027 for measurements.",
+          "context": "https://data.gov.ro/dataset/9ec3c750-393d-4d8b-8658-9d7b94b09a90/resource/65c54f24-0bf1-4a47-ae54-227b7d0463d2/download/dataflow-e1a-v4corr.xml"
+        },
+        {
+          "severity": "warning",
+          "code": "value.invalid",
+          "message": "2 measurement problems: SPO-RO0174A_00001_100: 1 values marked valid are negative and were left out; SPO-RO0265A_00010_100: 4 values marked valid are negative and were left out",
+          "context": "https://data.gov.ro/dataset/9ec3c750-393d-4d8b-8658-9d7b94b09a90/resource/65c54f24-0bf1-4a47-ae54-227b7d0463d2/download/dataflow-e1a-v4corr.xml"
+        },
+        {
+          "severity": "info",
+          "code": "value.capture",
+          "message": "309 PM10/PM2.5/NO2/SO2/CO/benzene series read; 157 have less than 90 % data capture, so their stations show no annual value for that pollutant (unless another instrument there meets it).",
+          "context": "https://data.gov.ro/dataset/9ec3c750-393d-4d8b-8658-9d7b94b09a90/resource/65c54f24-0bf1-4a47-ae54-227b7d0463d2/download/dataflow-e1a-v4corr.xml"
+        },
+        {
+          "severity": "info",
+          "code": "value.capture",
+          "message": "35 ozone series read; 16 have fewer than 5 summer months with enough daily values (or are not hourly), so they give no count of days above 120 \u00B5g/m\u00B3: SPO-RO0009R_00007_100, SPO-RO0009R_00007_101, SPO-RO0075A_00007_100, SPO-RO0082A_00007_100, SPO-RO0086A_00007_100, SPO-RO0086A_00007_101, SPO-RO0105A_00007_100, SPO-RO0116A_00007_100, SPO-RO0138A_00007_100, SPO-RO0138A_00007_101, SPO-RO0195A_00007_100, SPO-RO0220A_00007_100, SPO-RO0221A_00007_100, SPO-RO0223A_00007_100, SPO-RO0225A_00007_100, SPO-RO0232A_00007_100",
+          "context": "https://data.gov.ro/dataset/9ec3c750-393d-4d8b-8658-9d7b94b09a90/resource/65c54f24-0bf1-4a47-ae54-227b7d0463d2/download/dataflow-e1a-v4corr.xml"
+        },
+        {
+          "severity": "info",
+          "code": "overlay.size",
+          "message": "185 features, 124 KB.",
+          "context": null
+        }
+      ]
+    },
+    {
+      "id": "ro-dwellings-completed",
       "kind": "dataset",
       "status": "published",
-      "startedAt": "2026-12-02T15:14:56.311521+00:00",
-      "durationMs": 3,
-      "rowsRead": 1206,
-      "rowsPublished": 1206,
-      "issues": []
+      "startedAt": "2026-12-02T16:04:58.318194+00:00",
+      "durationMs": 165,
+      "rowsRead": 21797,
+      "rowsPublished": 35244,
+      "issues": [
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "452 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Alba"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "432 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Arad"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "248 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Arges"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "231 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Bacau"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "554 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Bihor"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "281 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Bistrita-Nasaud"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "225 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Botosani"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "276 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Brasov"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "188 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Braila"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "502 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Buzau"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "495 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Caras-Severin"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "182 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Calarasi"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "354 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Cluj"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "239 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Constanta"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "206 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Covasna"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "59 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Dambovita"
+        },
+        {
+          "severity": "info",
+          "code": "geo.unmatched",
+          "message": "Locality \u002770049 CERNELE\u0027 is listed by INS but is not a UAT in the SIRUTA edition; it has no values since 2015.",
+          "context": "LOC104B Dolj"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "761 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Dolj"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "206 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Galati"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "161 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Giurgiu"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "268 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Gorj"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "267 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Harghita"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "357 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Hunedoara"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "151 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Ialomita"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "438 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Iasi"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "263 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Maramures"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "437 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Mehedinti"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "567 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Mures"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "183 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Neamt"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "740 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Olt"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "231 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Prahova"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "298 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Satu Mare"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "243 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Salaj"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "420 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Sibiu"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "130 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Suceava"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "734 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Teleorman"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "305 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Timis"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "325 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Tulcea"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "433 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Vaslui"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "400 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Valcea"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "205 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "LOC104B Vrancea"
+        },
+        {
+          "severity": "info",
+          "code": "source.not_listed",
+          "message": "20 UATs are not listed by INS in this matrix and have no value: Ceru-B\u0103c\u0103in\u021Bi, Ca\u021Ba, Ticu\u0219u, Berli\u0219te, Ciudanovi\u021Ba, Doma\u0219nea, G\u00E2rliciu, Catane, Galiciuica, Ghidici, S\u0103cel, Lelese, Vor\u021Ba, Bereni, Ciume\u0219ti, Mih\u0103ileni, Saelele, Bara, Ohaba Lung\u0103, Valea Teilor",
+          "context": null
+        }
+      ]
+    },
+    {
+      "id": "ro-dwellings-per-capita",
+      "kind": "dataset",
+      "status": "published",
+      "startedAt": "2026-12-02T16:04:58.318194+00:00",
+      "durationMs": 104,
+      "rowsRead": 73932,
+      "rowsPublished": 35244,
+      "issues": [
+        {
+          "severity": "info",
+          "code": "derived.summary",
+          "message": "Dwellings completed per 1,000 inhabitants: 35244 values computed from 35244 numerator values.",
+          "context": null
+        }
+      ]
     },
     {
       "id": "ro-registered-unemployment",
       "kind": "dataset",
       "status": "partial",
-      "startedAt": "2026-12-02T15:14:56.311521+00:00",
-      "durationMs": 130,
+      "startedAt": "2026-12-02T16:04:46.453178+00:00",
+      "durationMs": 142,
       "rowsRead": 3826,
       "rowsPublished": 29558,
       "issues": [
@@ -1542,13 +1890,707 @@
       ]
     },
     {
+      "id": "ro-gdp-nuts3",
+      "kind": "dataset",
+      "status": "published",
+      "startedAt": "2026-12-02T16:04:34.654196+00:00",
+      "durationMs": 15,
+      "rowsRead": 1206,
+      "rowsPublished": 1206,
+      "issues": []
+    },
+    {
+      "id": "ro-tourism-uat",
+      "kind": "dataset",
+      "status": "partial",
+      "startedAt": "2026-12-02T15:58:24.418856+00:00",
+      "durationMs": 182,
+      "rowsRead": 24498,
+      "rowsPublished": 35008,
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "value.invalid",
+          "message": "tourist_arrivals 2025: the county total (263773) differs from the sum of its localities (263749); localities without a row are left without a value.",
+          "context": "TUR104E Alba"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "124 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Alba"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "173 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Arad"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "214 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Arges"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "112 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Bacau"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "199 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Bihor"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "150 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Bistrita-Nasaud"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "47 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Botosani"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "81 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Brasov"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "23 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Braila"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "84 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Buzau"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "143 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Caras-Severin"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "81 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Calarasi"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "181 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Cluj"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "80 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Constanta"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "113 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Covasna"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "141 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Dambovita"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "182 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Dolj"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "70 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Galati"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "64 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Giurgiu"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "131 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Gorj"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "135 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Harghita"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "162 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Hunedoara"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "45 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Ialomita"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "165 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Iasi"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "114 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Ilfov"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "158 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Maramures"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "130 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Mehedinti"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "234 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Mures"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "109 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Neamt"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "55 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Olt"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "213 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Prahova"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "91 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Satu Mare"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "138 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Salaj"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "165 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Sibiu"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "236 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Suceava"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "84 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Teleorman"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "249 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Timis"
+        },
+        {
+          "severity": "warning",
+          "code": "value.invalid",
+          "message": "tourist_arrivals 2025: the county total (162584) differs from the sum of its localities (162262); localities without a row are left without a value.",
+          "context": "TUR104E Tulcea"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "129 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Tulcea"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "36 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Vaslui"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "130 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Valcea"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "84 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR104E Vrancea"
+        },
+        {
+          "severity": "warning",
+          "code": "value.invalid",
+          "message": "tourist_nights 2025: the county total (466631) differs from the sum of its localities (466559); localities without a row are left without a value.",
+          "context": "TUR105E Alba"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "124 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Alba"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "173 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Arad"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "214 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Arges"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "112 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Bacau"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "199 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Bihor"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "150 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Bistrita-Nasaud"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "47 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Botosani"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "81 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Brasov"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "23 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Braila"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "84 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Buzau"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "143 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Caras-Severin"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "81 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Calarasi"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "181 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Cluj"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "80 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Constanta"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "113 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Covasna"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "141 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Dambovita"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "182 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Dolj"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "70 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Galati"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "64 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Giurgiu"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "131 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Gorj"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "135 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Harghita"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "162 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Hunedoara"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "45 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Ialomita"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "165 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Iasi"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "114 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Ilfov"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "158 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Maramures"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "130 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Mehedinti"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "234 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Mures"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "109 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Neamt"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "55 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Olt"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "213 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Prahova"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "91 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Satu Mare"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "138 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Salaj"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "165 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Sibiu"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "236 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Suceava"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "84 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Teleorman"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "249 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Timis"
+        },
+        {
+          "severity": "warning",
+          "code": "value.invalid",
+          "message": "tourist_nights 2025: the county total (355905) differs from the sum of its localities (354944); localities without a row are left without a value.",
+          "context": "TUR105E Tulcea"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "129 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Tulcea"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "36 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Vaslui"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "130 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Valcea"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "84 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "TUR105E Vrancea"
+        },
+        {
+          "severity": "info",
+          "code": "source.not_listed",
+          "message": "1632 UATs are not listed by INS in this matrix and have no value: Berghin, Blandiana, Bucerdea Gr\u00E2noas\u0103, C\u00E2lnic, Cenade, Cerg\u0103u, Ceru-B\u0103c\u0103in\u021Bi, Cr\u0103ciunelu De Jos, Cric\u0103u, Cut, Daia Rom\u00E2n\u0103, Do\u0219tat, Hop\u00E2rta, Lopadea Nou\u0103, Lunca Mure\u0219ului, Mihal\u021B, Mogo\u0219, Ohaba, Po\u0219aga, R\u0103de\u0219ti, \u2026",
+          "context": null
+        }
+      ]
+    },
+    {
+      "id": "ro-tourism-intensity",
+      "kind": "dataset",
+      "status": "published",
+      "startedAt": "2026-12-02T15:58:24.418856+00:00",
+      "durationMs": 70,
+      "rowsRead": 73696,
+      "rowsPublished": 17504,
+      "issues": [
+        {
+          "severity": "info",
+          "code": "derived.input-partial",
+          "message": "Input ro-tourism-uat is partial; see its build report for the gaps.",
+          "context": "ro-tourism-uat"
+        },
+        {
+          "severity": "info",
+          "code": "derived.summary",
+          "message": "Overnight stays per 1,000 inhabitants: 17504 values computed from 17504 numerator values.",
+          "context": null
+        }
+      ]
+    },
+    {
+      "id": "ro-school-population",
+      "kind": "dataset",
+      "status": "published",
+      "startedAt": "2026-12-02T15:56:44.193442+00:00",
+      "durationMs": 602,
+      "rowsRead": 105981,
+      "rowsPublished": 106392,
+      "issues": [
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "64 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "SCL103D Alba"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "10 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "SCL103D Arad"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "35 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "SCL103D Buzau"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "40 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "SCL103D Caras-Severin"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "7 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "SCL103D Cluj"
+        },
+        {
+          "severity": "info",
+          "code": "geo.unmatched",
+          "message": "Locality \u002770049 CERNELE\u0027 is listed by INS but is not a UAT in the SIRUTA edition; it has no values since 2015.",
+          "context": "SCL103D Dolj"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "170 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "SCL103D Hunedoara"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "39 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "SCL103D Ialomita"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "8 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "SCL103D Mehedinti"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "10 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "SCL103D Olt"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "10 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "SCL103D Sibiu"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "3 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "SCL103D Suceava"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "1 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "SCL103D Teleorman"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "1 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "SCL103D Tulcea"
+        },
+        {
+          "severity": "info",
+          "code": "value.zero_from_total",
+          "message": "13 locality-years with no TEMPO row written as 0 (the county total equals the sum of the rows returned).",
+          "context": "SCL103D Valcea"
+        }
+      ]
+    },
+    {
       "id": "ro-population-uat",
       "kind": "dataset",
       "status": "published",
-      "startedAt": "2026-12-02T15:14:56.311521+00:00",
-      "durationMs": 208,
+      "startedAt": "2026-12-02T15:44:06.89435+00:00",
+      "durationMs": 202,
       "rowsRead": 38172,
       "rowsPublished": 38688,
+      "issues": []
+    },
+    {
+      "id": "ro-education-per-capita",
+      "kind": "dataset",
+      "status": "published",
+      "startedAt": "2026-12-02T15:44:06.89435+00:00",
+      "durationMs": 41,
+      "rowsRead": 48360,
+      "rowsPublished": 3224,
+      "issues": [
+        {
+          "severity": "info",
+          "code": "derived.summary",
+          "message": "Education units per 1,000 inhabitants: 3224 values computed from 3224 numerator values.",
+          "context": null
+        }
+      ]
+    },
+    {
+      "id": "ro-population-nuts3",
+      "kind": "dataset",
+      "status": "published",
+      "startedAt": "2026-12-02T15:14:56.311521+00:00",
+      "durationMs": 14,
+      "rowsRead": 516,
+      "rowsPublished": 516,
       "issues": []
     },
     {
@@ -1592,46 +2634,6 @@
       ]
     },
     {
-      "id": "ro-education-per-capita",
-      "kind": "dataset",
-      "status": "published",
-      "startedAt": "2026-12-02T15:14:56.311521+00:00",
-      "durationMs": 33,
-      "rowsRead": 48360,
-      "rowsPublished": 3224,
-      "issues": [
-        {
-          "severity": "info",
-          "code": "derived.summary",
-          "message": "Education units per 1,000 inhabitants: 3224 values computed from 3224 numerator values.",
-          "context": null
-        }
-      ]
-    },
-    {
-      "id": "ro-protected-areas",
-      "kind": "overlay",
-      "status": "published",
-      "startedAt": "2026-12-02T15:14:56.311521+00:00",
-      "durationMs": 5552,
-      "rowsRead": 1578,
-      "rowsPublished": 1578,
-      "issues": [
-        {
-          "severity": "info",
-          "code": "overlay.groups",
-          "message": "Natura 2000: habitats (SCI/SAC): 435, Natura 2000: birds (SPA): 171, National designation (park, reserve, monument): 946, Ramsar or UNESCO site: 26",
-          "context": null
-        },
-        {
-          "severity": "info",
-          "code": "overlay.size",
-          "message": "1578 features, 4946 KB.",
-          "context": null
-        }
-      ]
-    },
-    {
       "id": "weather-stations",
       "kind": "overlay",
       "status": "partial",
@@ -1662,53 +2664,6 @@
           "severity": "info",
           "code": "overlay.size",
           "message": "140 features, 36 KB.",
-          "context": null
-        }
-      ]
-    },
-    {
-      "id": "air-quality-stations",
-      "kind": "overlay",
-      "status": "partial",
-      "startedAt": "2026-12-02T15:14:56.311521+00:00",
-      "durationMs": 1040,
-      "rowsRead": 396,
-      "rowsPublished": 185,
-      "issues": [
-        {
-          "severity": "info",
-          "code": "source.edition",
-          "message": "Using \u0027Metode de evaluare - anul 2024\u0027 (reporting year 2024).",
-          "context": "https://data.gov.ro/dataset/d8236982-4f7b-434d-9a15-0df891ac338c/resource/285229bb-be60-4fba-b605-3f10f63eac39/download/dataflow-d-2024.xml"
-        },
-        {
-          "severity": "info",
-          "code": "source.closed",
-          "message": "19 stations in the report have an end date and are not shown: BR-5, DB-1, IL-2, VS-2, GJ-1, DJ-4, MM-4, CS-1, GL-5, MS-3, CS-3, TM-7, SV-2, BH-4, TR-2, SJ-1, SB-2, MM-5",
-          "context": "https://data.gov.ro/dataset/d8236982-4f7b-434d-9a15-0df891ac338c/resource/285229bb-be60-4fba-b605-3f10f63eac39/download/dataflow-d-2024.xml"
-        },
-        {
-          "severity": "warning",
-          "code": "value.invalid",
-          "message": "7 open stations have no current sampling point: BT-2, SB-6, CS-5, BH-5, BV-7, TL-4, PH-8",
-          "context": "https://data.gov.ro/dataset/d8236982-4f7b-434d-9a15-0df891ac338c/resource/285229bb-be60-4fba-b605-3f10f63eac39/download/dataflow-d-2024.xml"
-        },
-        {
-          "severity": "info",
-          "code": "source.edition",
-          "message": "Using \u0027Date de evaluare primare validate \u0219i date de evaluare primare actualizate - anul 2024\u0027 for measurements.",
-          "context": "https://data.gov.ro/dataset/9ec3c750-393d-4d8b-8658-9d7b94b09a90/resource/65c54f24-0bf1-4a47-ae54-227b7d0463d2/download/dataflow-e1a-v4corr.xml"
-        },
-        {
-          "severity": "info",
-          "code": "value.capture",
-          "message": "192 PM10/PM2.5/NO2 series read; 73 have less than 90 % data capture, so their stations show no annual mean for that pollutant (unless another instrument there meets it).",
-          "context": "https://data.gov.ro/dataset/9ec3c750-393d-4d8b-8658-9d7b94b09a90/resource/65c54f24-0bf1-4a47-ae54-227b7d0463d2/download/dataflow-e1a-v4corr.xml"
-        },
-        {
-          "severity": "info",
-          "code": "overlay.size",
-          "message": "185 features, 77 KB.",
           "context": null
         }
       ]

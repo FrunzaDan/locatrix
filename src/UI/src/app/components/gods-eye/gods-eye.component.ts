@@ -44,6 +44,7 @@ import {
   FitPadding,
   MapFeatureLayer,
   MapFeatureRef,
+  MapTileSource,
   MapOverlay,
   MapView,
 } from '../choropleth-map/choropleth-map.component';
@@ -54,7 +55,7 @@ import { IconName } from '../../constants/icons.constants';
 import { SourceAttributionComponent } from '../source-attribution/source-attribution.component';
 import { StatusTagComponent } from '../status-tag/status-tag.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
-import { ColorScale, quantileScale } from '../../utils/color-scale';
+import { ColorScale, indicatorScale, quantileScale } from '../../utils/color-scale';
 import { BIVARIATE, CHART_INK, SEQUENTIAL_ORANGE } from '../../utils/palette';
 import { formatNumber, formatPeriod, formatValue, unitLabel } from '../../utils/format';
 import {
@@ -379,7 +380,21 @@ export class GodsEyeComponent {
       ? index.valuesAt(option.indicator.id, period, this.fillPlaceIds())
       : new Map();
   });
-  protected readonly scale = computed(() => quantileScale([...this.values().values()]));
+  /** The national value of the mapped indicator and period: the reference of better/worse colours (ADR-0015). */
+  private readonly nationalValue = computed(() => {
+    const index = valueOf(this.index);
+    const option = this.option();
+    const period = this.selectedPeriod();
+    return index && option && period && index.datasetId === option.dataset.id
+      ? index.value(option.indicator.id, this.geography.countryCode, period)
+      : undefined;
+  });
+  protected readonly scale = computed(() =>
+    indicatorScale([...this.values().values()], this.option()?.indicator.direction, {
+      value: this.nationalValue(),
+      label: this.geography.country()?.name ?? this.geography.countryCode,
+    }),
+  );
   protected readonly formatFn = computed(() => {
     const option = this.option();
     return (v: number) =>
@@ -645,12 +660,27 @@ export class GodsEyeComponent {
     });
   });
 
-  /** Active overlays drawn on the map: areas first, then points, each group in catalog order. */
+  /**
+   * Active overlays drawn on the map: areas first, then points, each group in catalog order. A tiled overlay is drawn
+   * from its PMTiles archive (ADR-0016) and its GeoJSON file is never downloaded.
+   */
   protected readonly featureLayers = computed<MapFeatureLayer[]>(() =>
     this.overlayEntries()
-      .filter((e) => e.active && typeof e.state === 'object')
+      .filter(
+        (e) => e.active && e.state !== 'failed' && (e.info.tiles || typeof e.state === 'object'),
+      )
       .sort((a, b) => Number(a.info.geometry === 'point') - Number(b.info.geometry === 'point'))
-      .map((e) => this.featureLayer(e, e.state as OverlayCollection)),
+      .map((e) =>
+        this.featureLayer(
+          e,
+          e.info.tiles
+            ? {
+                url: new URL(this.dataSource.artifactUrl(e.info.tiles.path), document.baseURI).href,
+                layer: e.info.tiles.layer,
+              }
+            : (e.state as OverlayCollection),
+        ),
+      ),
   );
 
   protected readonly selectedFeature = linkedSignal<MapFeatureRef | null>(() => {
@@ -833,9 +863,16 @@ export class GodsEyeComponent {
   });
 
   constructor() {
-    // Fetch each overlay file the first time it is switched on; a failure is shown in the panel.
+    // Fetch each overlay file the first time it is switched on; a failure is shown in the panel. Tiled overlays
+    // are read tile by tile by the map instead.
     effect(() => {
-      const ids = this.activeOverlayIds();
+      const tiled = new Set(
+        this.catalog
+          .overlays()
+          .filter((o) => o.tiles)
+          .map((o) => o.id),
+      );
+      const ids = this.activeOverlayIds().filter((id) => !tiled.has(id));
       const files = untracked(this.overlayFiles);
       for (const id of ids.filter((i) => !files.has(i))) {
         this.setOverlayFile(id, 'loading');
@@ -1004,11 +1041,21 @@ export class GodsEyeComponent {
     return this.catalog.country()?.levels.find((l) => l.id === level)?.name ?? 'Area';
   }
 
+  /** A tiled overlay whose tiles could not be read: shown as failed in the panel, like a failed file. */
+  protected onFeatureLayerFailed(id: string): void {
+    if (this.overlayFiles().get(id) !== 'failed') {
+      this.setOverlayFile(id, 'failed');
+    }
+  }
+
   private setOverlayFile(id: string, state: OverlayState): void {
     this.overlayFiles.update((files) => new Map(files).set(id, state));
   }
 
-  private featureLayer(entry: OverlayEntry, data: OverlayCollection): MapFeatureLayer {
+  private featureLayer(
+    entry: OverlayEntry,
+    data: OverlayCollection | MapTileSource,
+  ): MapFeatureLayer {
     const info = entry.info;
     const colorBy = info.style.colorBy;
     const measure = entry.measure;

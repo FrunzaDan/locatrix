@@ -79,7 +79,7 @@ test('shows a derived indicator with its formula and the published value', async
   await page.goto(
     `/gods-eye?layer=ro-education-per-capita/${ratio.id}&period=${period}&place=${geoId}`,
   );
-  await expect(dossier(page)).toContainText(`1st of ${formatted(published.count('lau'), 0)}`);
+  await expect(dossier(page)).toContainText(`highest of ${formatted(published.count('lau'), 0)}`);
   const row = dossier(page).locator('li.active');
   await expect(row).toContainText(formatted(value, ratio.decimals));
   await expect(row).toContainText(`computed by Locatrix: ${ratio.formula}`);

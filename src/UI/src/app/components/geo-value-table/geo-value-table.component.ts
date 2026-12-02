@@ -48,6 +48,8 @@ export class GeoValueTableComponent {
   readonly rows = input.required<readonly GeoValueRow[]>();
   readonly unit = input('');
   readonly decimals = input(0);
+  /** What rank 1 means: the best place (indicator with a direction, ADR-0015) or the highest value. */
+  readonly rankOrder = input<'best' | 'highest'>('highest');
   readonly selectedId = input<string | null>(null);
   readonly showDetail = input(false);
   /** Whether clicking a row selects the entity (shown with a pointer cursor). */
@@ -109,7 +111,7 @@ export class GeoValueTableComponent {
 
   protected exportCsv(): void {
     const header = [
-      'rank',
+      `rank (1 = ${this.rankOrder()})`,
       'id',
       'name',
       ...(this.showDetail() ? ['type'] : []),
