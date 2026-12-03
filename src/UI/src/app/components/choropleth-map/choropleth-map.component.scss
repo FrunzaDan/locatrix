@@ -33,3 +33,145 @@
   color: var(--lx-text);
   font-size: 14px;
 }
+
+/* Keyboard focus (WCAG 2.4.7 / 2.4.11): a two-tone frame, the centre mark and the keys, only while the canvas
+   has focus from the keyboard (the component sets .keyboard; MapLibre builds the canvas itself). */
+.focus-frame,
+.centre-mark,
+.keys {
+  display: none;
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+:host(.keyboard) {
+  .focus-frame,
+  .centre-mark,
+  .keys {
+    display: block;
+  }
+}
+.focus-frame {
+  inset: 0;
+  border: 3px solid var(--lx-accent);
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+.centre-mark {
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 2px solid #191919;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px #ffffff,
+    inset 0 0 0 2px #ffffff;
+}
+.keys {
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 120px);
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(25, 25, 25, 0.88);
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+  kbd {
+    display: inline-block;
+    min-width: 1.4em;
+    margin: 0 1px;
+    padding: 0 3px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 11px;
+  }
+}
+
+/* The "Keyboard" control: rendered here and moved into MapLibre's control corner when the map starts. */
+.keys-button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  padding: 0 8px;
+  color: var(--lx-text);
+  font: 500 12px/1 var(--lx-font);
+  cursor: pointer;
+}
+.keys-button[aria-expanded='true'] {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* The list of keys: a non-modal dialog over the control corner. */
+.keys-help {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  right: 10px;
+  width: 340px;
+  max-width: calc(100% - 20px);
+  max-height: calc(100% - 50px);
+  overflow: auto;
+  padding: 8px 12px 12px 14px;
+  border-radius: 10px;
+  background: var(--lx-surface);
+  color: var(--lx-text);
+  box-shadow:
+    0 1px 3px rgba(11, 11, 11, 0.12),
+    0 4px 16px rgba(11, 11, 11, 0.12);
+  font-size: 13px;
+
+  &:focus-visible {
+    outline: 2px solid var(--lx-accent);
+    outline-offset: 2px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  h2 {
+    margin: 0;
+    font-size: 15px;
+  }
+  p {
+    margin: 0 0 8px;
+    color: var(--lx-text-secondary);
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 136px 1fr;
+    gap: 8px;
+    align-items: baseline;
+    padding: 4px 0;
+    border-top: 1px solid var(--lx-border);
+  }
+  kbd {
+    display: inline-block;
+    min-width: 1.5em;
+    margin: 0 2px 2px 0;
+    padding: 1px 4px;
+    border: 1px solid var(--lx-border);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: #f8fafc;
+    font-family: inherit;
+    font-size: 12px;
+    text-align: center;
+  }
+}
+:host(.controls-bottom) .keys-help {
+  top: auto;
+  bottom: 30px;
+}

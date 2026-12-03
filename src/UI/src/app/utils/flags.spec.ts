@@ -1,6 +1,15 @@
-import { flaggedCatalog } from '../testing/flagged-data';
+import { flaggedCatalog, seriesBreakCatalog } from '../testing/flagged-data';
 import { testDataset } from '../testing/fake-data-source';
-import { flagLegend, flagLookup, flagTitle, valueFlag, withFlag } from './flags';
+import {
+  changeFlags,
+  flaggedSeries,
+  flagLegend,
+  flagLookup,
+  flagTitle,
+  seriesBreaks,
+  valueFlag,
+  withFlag,
+} from './flags';
 import { ObservationIndex } from './observation-index';
 
 const dataset = flaggedCatalog().datasets[0];
@@ -29,6 +38,21 @@ describe('value flags', () => {
       'e = estimated; p = provisional; x = not described by the source',
     );
     expect(flagLegend([null, undefined])).toBeNull();
+  });
+
+  it('names the period of each flag on a change, once when both ends share a code', () => {
+    const p = valueFlag(dataset, 'p');
+    const e = valueFlag(dataset, 'e');
+    expect(changeFlags({ period: '2014', flag: null }, { period: '2024', flag: null })).toEqual([]);
+    expect(changeFlags({ period: '2014', flag: null }, { period: '2024', flag: p })).toEqual([
+      { code: 'p', label: 'provisional, 2024', described: true },
+    ]);
+    expect(
+      changeFlags({ period: '2014', flag: e }, { period: '2024', flag: p }).map((f) => f.label),
+    ).toEqual(['estimated, 2014', 'provisional, 2024']);
+    expect(changeFlags({ period: '2023', flag: p }, { period: '2024', flag: p })).toEqual([
+      { code: 'p', label: 'provisional, 2023 and 2024', described: true },
+    ]);
   });
 
   it('indexes the flag column and still reads four-column artifacts', () => {
@@ -68,5 +92,42 @@ describe('value flags', () => {
     const other = { ...option, dataset: testDataset({ id: 'other' }) };
     expect(flagLookup(index, other, '2024')('XX1')).toBeNull();
     expect(flagLookup(undefined, option, '2024')('XX1')).toBeNull();
+  });
+
+  it('carries the catalog’s series-break mark and finds the breaks of shown series', () => {
+    const breaking = seriesBreakCatalog().datasets[0];
+    const b = valueFlag(breaking, 'b')!;
+    expect(b).toEqual({
+      code: 'b',
+      label: 'break in time series',
+      described: true,
+      seriesBreak: true,
+    });
+    expect(valueFlag(breaking, 'p')?.seriesBreak).toBeUndefined();
+    const index = new ObservationIndex({
+      datasetId: breaking.id,
+      version: 'test',
+      columns: ['indicator', 'geo', 'period', 'value', 'flag'],
+      rows: [
+        ['population', 'XX1', '2024', 100, 'p'],
+        ['population', 'XX1', '2023', 95, 'b'],
+        ['population', 'XX2', '2023', 190, 'b'],
+        ['population', 'XX2', '2022', 180, null],
+      ],
+    });
+    const north = flaggedSeries(index, breaking, 'population', 'XX1');
+    expect(north).toEqual([
+      { period: '2023', value: 95, flag: b },
+      { period: '2024', value: 100, flag: valueFlag(breaking, 'p') },
+    ]);
+    const south = flaggedSeries(index, breaking, 'population', 'XX2');
+    expect(south[0].flag).toBeNull();
+    // One break per period and code, however many series carry it.
+    expect(seriesBreaks([{ points: north }, { points: south }])).toEqual([
+      { period: '2023', flag: b },
+    ]);
+    expect(seriesBreaks([{ points: flaggedSeries(index, dataset, 'population', 'XX1') }])).toEqual(
+      [],
+    );
   });
 });

@@ -7,6 +7,8 @@ import {
   DatasetComponent,
   GridComponent,
   LegendComponent,
+  MarkLineComponent,
+  MarkPointComponent,
   TooltipComponent,
 } from 'echarts/components';
 import * as echarts from 'echarts/core';
@@ -19,6 +21,8 @@ echarts.use([
   GridComponent,
   TooltipComponent,
   LegendComponent,
+  MarkPointComponent,
+  MarkLineComponent,
   DatasetComponent,
   LabelLayout,
   CanvasRenderer,

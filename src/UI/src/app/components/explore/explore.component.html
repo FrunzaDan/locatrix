@@ -1,8 +1,4 @@
-<lx-page-header
-  eyebrow="Map explorer"
-  title="Explore"
-  subtitle="Choose an indicator and a period to map it by county or, where the data exists, by municipality. Select a place for its trend."
-/>
+<lx-page-header eyebrow="Map explorer" title="Explore" [subtitle]="subtitle()" />
 
 <lx-link-notice class="link-notice" [notices]="visibleNotices()" (dismissed)="dismissNotices()" />
 
@@ -18,7 +14,7 @@
   </mat-form-field>
   <mat-form-field class="indicator">
     <mat-label>Indicator</mat-label>
-    <mat-select [value]="indicatorKey()" (valueChange)="indicatorKey.set($event)">
+    <mat-select [value]="indicatorKey()" (valueChange)="setIndicator($event)">
       @for (g of indicatorGroups(); track g.label) {
         <mat-optgroup [label]="g.label">
           @for (i of g.items; track i.value) {
@@ -42,25 +38,16 @@
       [value]="mapLevel()"
       (change)="setLevel($event.value)"
       aria-label="Map level"
+      [attr.aria-describedby]="levelHint() ? 'explore-level-hint' : null"
       hideSingleSelectionIndicator
     >
       @for (l of levelOptions(); track l.id) {
-        <mat-button-toggle
-          [value]="l.id"
-          [disabled]="l.disabled"
-          [attr.title]="
-            l.disabled
-              ? 'This dataset is published by ' +
-                levelName(levelOptions()[0].id).toLowerCase() +
-                ' only'
-              : null
-          "
-          >{{ l.label }}</mat-button-toggle
-        >
+        <mat-button-toggle [value]="l.id" [disabled]="l.disabled">{{ l.label }}</mat-button-toggle>
       }
     </mat-button-toggle-group>
   }
   <div class="actions">
+    <lx-copy-link [compact]="true" />
     <button
       matButton="outlined"
       type="button"
@@ -73,6 +60,9 @@
       <span class="export-error" role="alert">The boundaries could not be downloaded.</span>
     }
   </div>
+  @if (levelHint(); as hint) {
+    <p id="explore-level-hint" class="level-hint lx-muted">{{ hint }}</p>
+  }
 </section>
 
 <div class="layout">
@@ -93,6 +83,8 @@
         [legendTitle]="legendTitle()"
         [format]="formatFn()"
         [flagOf]="flagOf()"
+        [direction]="option()?.indicator?.direction"
+        [placeName]="placeName"
         [attribution]="boundaryAttribution()"
         [overlay]="overlay()"
         [outlineWidth]="isFine() ? 0.4 : 1"
@@ -100,6 +92,7 @@
           'Choropleth map of ' + (option()?.indicator?.name ?? 'indicator') + ' by ' + levelNoun()
         "
         (entitySelected)="selectEntity($event)"
+        (placeRequested)="selectFromTable($event)"
         (boundaryTilesFailed)="onBoundaryTilesFailed($event)"
       />
       @if (outline.isLoading() || index.isLoading() || boundaries.isLoading()) {
@@ -174,10 +167,13 @@
         [unit]="option()?.indicator?.unit ?? ''"
         [decimals]="option()?.indicator?.decimals ?? 0"
         [selectedId]="selectedId()"
+        [reference]="scale().reference"
         [showDetail]="isFine()"
-        [entityLabel]="placesLabel().toLowerCase()"
+        [entityLabel]="placesNoun()"
+        [caption]="placesLabel()"
         [exportName]="exportName() + '-' + placesLabel().toLowerCase()"
         [exportContext]="exportContext()"
+        [exportNotes]="exportNotes()"
         [pageSize]="isFine() ? 15 : 10"
         [filterable]="true"
         (rowSelected)="selectFromTable($event)"
@@ -187,8 +183,8 @@
       <mat-tab
         [label]="
           selectedCountyName()
-            ? 'Municipalities in ' + selectedCountyName()
-            : 'Municipalities (select a county)'
+            ? finePlural() + ' in ' + selectedCountyName()
+            : finePlural() + ' (select a ' + coarseNoun() + ')'
         "
         [disabled]="!selectedId()"
       >
@@ -200,9 +196,12 @@
             [decimals]="option()?.indicator?.decimals ?? 0"
             [showDetail]="true"
             [selectable]="false"
-            entityLabel="municipalities"
+            [reference]="scale().reference"
+            [entityLabel]="fineNoun()"
+            [caption]="finePlural() + ' in ' + selectedCountyName()"
             [exportName]="exportName() + '-' + selectedCountyName()"
             [exportContext]="exportContext()"
+            [exportNotes]="municipalityNotes()"
             [pageSize]="15"
             [filterable]="true"
           />

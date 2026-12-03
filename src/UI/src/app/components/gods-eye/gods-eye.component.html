@@ -1,44 +1,76 @@
 <div class="stage">
-  @if (boundaryError()) {
-    <lx-view-state kind="error" message="Boundaries could not be loaded." />
-  } @else {
-    <lx-choropleth-map
-      class="map"
-      [boundaries]="fillCollection()"
-      [values]="mapValues()"
-      [scale]="mapScale()"
-      [describePlace]="describePlace()"
-      [flagOf]="flagOf()"
-      [selectedId]="selectedId()"
-      [bbox]="bbox()"
-      [initialView]="initialView()"
-      [basemapStyle]="basemapStyle()"
-      [fillOpacity]="mapOpacity()"
-      [showOutlines]="showBorders()"
-      [outlineColor]="outlineColor()"
-      [outlineWidth]="outlineWidth()"
-      [overlay]="overlay()"
-      [rotatable]="true"
-      [showLegend]="!panelOpen()"
-      [legendTitle]="legendTitle()"
-      [format]="formatFn()"
-      [attribution]="fillAttribution()"
-      [featureLayers]="featureLayers()"
-      [selectedFeature]="selectedFeature()"
-      [ariaLabel]="
-        option()
-          ? 'Map of ' + option()!.indicator.name + ' by ' + levelNoun(fillLevel())
-          : 'Map of ' + countryName()
-      "
-      (entitySelected)="selectPlace($event)"
-      (featureSelected)="selectFeature($event)"
-      (featureLayerFailed)="onFeatureLayerFailed($event)"
-      (boundaryTilesFailed)="onBoundaryTilesFailed($event)"
-      (viewChanged)="onViewChanged($event)"
-    />
+  <!-- Panels come first in the DOM so the tab order follows the page: panel, map, details. -->
+  @if (!panelOpen() || tableOpen()) {
+    <h1 class="lx-visually-hidden">God's Eye</h1>
   }
-
-  @if (panelOpen()) {
+  @if (tableOpen()) {
+    <section class="panel table-panel" aria-labelledby="gods-eye-table-title">
+      <header>
+        <h2 id="gods-eye-table-title" tabindex="-1" #tableHeading>Table of the map</h2>
+        <div class="header-actions">
+          <lx-copy-link />
+          <button matIconButton type="button" aria-label="Close the table" (click)="closeTable()">
+            <lx-icon name="close" />
+          </button>
+        </div>
+      </header>
+      @if (option()) {
+        <p class="lx-muted">
+          {{ legendTitle() }}. Select a place to open its details and show it on the map.
+        </p>
+        @if (bivariate()) {
+          <p class="hint lx-muted">
+            The table lists both indicators; “Map colour” says which third of each a place is in, as
+            the map's 3 × 3 colours do. Ranks follow {{ bivariateLabels().x }}.
+          </p>
+        }
+      } @else {
+        <p class="lx-muted">No indicator is mapped; the table lists the places on the map.</p>
+      }
+      <lx-geo-value-table
+        [rows]="tableRows()"
+        [rankOrder]="rankOrder()"
+        [unit]="option()?.indicator?.unit ?? ''"
+        [decimals]="option()?.indicator?.decimals ?? 0"
+        [selectedId]="selectedId()"
+        [showDetail]="fillLevel() === fineLevel()"
+        entityLabel="places"
+        caption="Places on the map"
+        [exportName]="(option()?.indicator?.id ?? 'places') + '-' + (selectedPeriod() ?? '')"
+        [exportContext]="tableExportContext()"
+        [exportNotes]="tableNotes()"
+        [pageSize]="10"
+        [filterable]="true"
+        [reference]="bivariate() ? undefined : scale().reference"
+        [valueLabel]="bivariate() ? bivariateLabels().x : 'Value'"
+        [second]="tableSecond()"
+        (rowSelected)="goToPlace($event)"
+      />
+      @for (t of overlayTables(); track t.info.id) {
+        <h3>{{ t.info.title }}</h3>
+        @if (t.tiled) {
+          <p class="lx-muted">
+            This layer is drawn from map tiles, so its features cannot be listed here.
+            <a [href]="overlayDownloadUrl(t.info)" [attr.download]="t.info.id + '.geojson'"
+              >Download the data (GeoJSON)</a
+            >
+          </p>
+        } @else if (t.rows) {
+          <lx-feature-table
+            [columns]="t.columns"
+            [rows]="t.rows"
+            [entityLabel]="t.info.geometry === 'point' ? 'points' : 'areas'"
+            [caption]="t.info.title"
+            [selectable]="t.info.geometry === 'point'"
+            [selectedId]="
+              selectedFeature()?.layerId === t.info.id ? selectedFeature()!.featureId : null
+            "
+            (rowSelected)="selectFeature({ layerId: t.info.id, featureId: $event })"
+          />
+        }
+      }
+    </section>
+  } @else if (panelOpen()) {
     <section class="panel layers" aria-labelledby="gods-eye-title">
       <header>
         <div>
@@ -83,6 +115,18 @@
           }
         </mat-autocomplete>
       </mat-form-field>
+      <div class="panel-actions">
+        <button
+          matButton="outlined"
+          type="button"
+          class="show-table"
+          #tableButton
+          (click)="openTable()"
+        >
+          <lx-icon name="table_rows" matButtonIcon /> Show as table
+        </button>
+        <lx-copy-link />
+      </div>
 
       <h2>Colour areas by</h2>
       <mat-form-field>
@@ -179,36 +223,64 @@
       </mat-slide-toggle>
       @for (o of overlayEntries(); track o.info.id) {
         <div class="overlay-item">
-          <mat-slide-toggle
-            [checked]="o.active"
-            (change)="toggleOverlay(o.info.id, $event.checked)"
-            [attr.title]="o.info.description"
-          >
-            {{ o.info.title }}
-          </mat-slide-toggle>
+          <div class="overlay-head">
+            <mat-slide-toggle
+              [checked]="o.active"
+              (change)="toggleOverlay(o.info.id, $event.checked)"
+              [aria-describedby]="'overlay-about-' + o.info.id"
+            >
+              {{ o.info.title }}
+            </mat-slide-toggle>
+            <!-- The description on hover, keyboard focus and tap (not in a title, which only a mouse shows). -->
+            <button
+              matIconButton
+              type="button"
+              class="overlay-about"
+              [attr.aria-label]="'About ' + o.info.title"
+              [matTooltip]="o.info.description"
+              #about="matTooltip"
+              (click)="about.toggle()"
+            >
+              <lx-icon name="info" [size]="18" />
+            </button>
+          </div>
+          <span class="lx-visually-hidden" [id]="'overlay-about-' + o.info.id">{{
+            o.info.description
+          }}</span>
           @if (o.active) {
             <div class="overlay-detail">
               <div class="overlay-meta lx-muted">
                 {{ o.info.period }} · {{ formatCount(o.info.featureCount) }}
                 {{ o.info.geometry === 'point' ? 'points' : 'areas' }}
                 @if (o.info.status !== 'published') {
-                  <lx-status-tag
-                    [status]="o.info.status"
-                    [attr.title]="
-                      o.info.status === 'stale'
-                        ? 'The latest build failed; the previous version is shown.'
-                        : 'Some source records could not be used; see the build report.'
-                    "
-                  />
+                  <lx-status-tag [status]="o.info.status" />
                 }
               </div>
+              @if (o.info.status !== 'published') {
+                <!-- What the status means, in words next to it (it was in a hover-only title). -->
+                <p class="overlay-status lx-muted">
+                  {{
+                    o.info.status === 'stale'
+                      ? 'The latest build failed; the previous version is shown.'
+                      : 'Some source records could not be used; see the build report.'
+                  }}
+                </p>
+              }
               <div class="overlay-download lx-muted">
-                <a [href]="overlayDownloadUrl(o.info)" [attr.download]="o.info.id + '.geojson'"
+                <a
+                  [href]="overlayDownloadUrl(o.info)"
+                  [attr.download]="o.info.id + '.geojson'"
+                  (click)="downloadOverlay($event, o.info)"
                   >Download the data (GeoJSON)</a
                 >
                 @if (o.info.licence; as licence) {
                   · licence
-                  <a [href]="licence.url" target="_blank" rel="noopener">{{ licence.name }}</a>
+                  <a lxNewTab [href]="licence.url">{{ licence.name }}</a>
+                }
+                @if (overlayDownloadFailed() === o.info.id) {
+                  <span class="overlay-download-failed" role="alert"
+                    >The data could not be downloaded.</span
+                  >
                 }
               </div>
               @if (o.state === 'loading') {
@@ -353,9 +425,57 @@
         [formatY]="bivariateLegend().formatY"
       />
     }
-    <button matButton="filled" type="button" class="open-panel" (click)="panelOpen.set(true)">
-      <lx-icon name="layers" matButtonIcon /> Layers
-    </button>
+    <div class="open-panel">
+      <button matButton="filled" type="button" (click)="panelOpen.set(true)">
+        <lx-icon name="layers" matButtonIcon /> Layers
+      </button>
+      <button matButton="filled" type="button" #tableButton (click)="openTable()">
+        <lx-icon name="table_rows" matButtonIcon /> Table
+      </button>
+      <lx-copy-link appearance="filled" />
+    </div>
+  }
+
+  @if (boundaryError()) {
+    <lx-view-state kind="error" message="Boundaries could not be loaded." />
+  } @else {
+    <lx-choropleth-map
+      class="map"
+      [boundaries]="fillCollection()"
+      [values]="mapValues()"
+      [scale]="mapScale()"
+      [describePlace]="describePlace()"
+      [flagOf]="flagOf()"
+      [direction]="option()?.indicator?.direction"
+      [placeName]="placeName"
+      [selectedId]="selectedId()"
+      [bbox]="bbox()"
+      [initialView]="initialView()"
+      [basemapStyle]="basemapStyle()"
+      [fillOpacity]="mapOpacity()"
+      [showOutlines]="showBorders()"
+      [outlineColor]="outlineColor()"
+      [outlineWidth]="outlineWidth()"
+      [overlay]="overlay()"
+      [rotatable]="true"
+      [showLegend]="!panelOpen() && !tableOpen()"
+      [legendTitle]="legendTitle()"
+      [format]="formatFn()"
+      [attribution]="fillAttribution()"
+      [featureLayers]="featureLayers()"
+      [selectedFeature]="selectedFeature()"
+      [ariaLabel]="
+        option()
+          ? 'Map of ' + option()!.indicator.name + ' by ' + levelNoun(fillLevel())
+          : 'Map of ' + countryName()
+      "
+      (entitySelected)="selectPlace($event)"
+      (placeRequested)="goToPlace($event)"
+      (featureSelected)="selectFeature($event)"
+      (featureLayerFailed)="onFeatureLayerFailed($event)"
+      (boundaryTilesFailed)="onBoundaryTilesFailed($event)"
+      (viewChanged)="onViewChanged($event)"
+    />
   }
 
   @if (selectedFeatureCard(); as card) {

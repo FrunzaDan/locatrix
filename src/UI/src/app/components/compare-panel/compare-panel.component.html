@@ -16,15 +16,16 @@
           </button>
         </mat-chip-row>
       }
-      <input
-        #search
-        [matChipInputFor]="chips"
-        [matAutocomplete]="auto"
-        [disabled]="selection().length >= max"
-        [placeholder]="selection().length >= max ? 'Maximum reached' : 'Type to add a place…'"
-        (input)="query.set(search.value)"
-      />
     </mat-chip-grid>
+    <!-- After the grid, not inside it: a grid may only contain rows (axe aria-required-children). -->
+    <input
+      #search
+      [matChipInputFor]="chips"
+      [matAutocomplete]="auto"
+      [disabled]="selection().length >= max"
+      [placeholder]="selection().length >= max ? 'Maximum reached' : 'Type to add a place…'"
+      (input)="query.set(search.value)"
+    />
     <mat-autocomplete
       #auto
       (optionSelected)="add($event.option.value); search.value = ''; query.set('')"
@@ -74,12 +75,20 @@
           <tr>
             <th scope="row">{{ period(p) }}</th>
             @for (s of series(); track s.id) {
-              <td class="num lx-num">{{ cell(s.id, p) }}</td>
+              <td class="num lx-num">
+                {{ cell(s.id, p) }}
+                @if (flagAt(s.id, p); as flag) {
+                  <lx-value-flag [flag]="flag" />
+                }
+              </td>
             }
           </tr>
         }
       </tbody>
     </table>
   </div>
+  @if (flagLegend(); as legend) {
+    <p class="flag-legend lx-muted">Flags set by the source: {{ legend }}.</p>
+  }
 }
 <lx-source-attribution class="attribution" [sources]="sources()" />

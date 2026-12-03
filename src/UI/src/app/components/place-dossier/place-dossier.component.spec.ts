@@ -1,0 +1,126 @@
+import { getDebugNode } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { MatTooltip } from '@angular/material/tooltip';
+import { provideRouter } from '@angular/router';
+import { Licence } from '../../interfaces/catalog';
+import { provideFakeData, testCatalog, testDataset } from '../../testing/fake-data-source';
+import { DossierGroup, DossierPlace, PlaceDossierComponent } from './place-dossier.component';
+
+const odbl: Licence = {
+  id: 'ODbL-1.0',
+  name: 'Open Database License 1.0',
+  url: 'https://opendatacommons.org/licenses/odbl/1-0/',
+  commercialUse: 'allowed',
+};
+const source = testCatalog().sources[0];
+const place: DossierPlace = {
+  id: 'XX1',
+  name: 'North',
+  level: 'nuts3',
+  levelLabel: 'Region',
+  facts: [],
+  countryName: 'Testland',
+  levelNames: { country: 'Country', nuts3: 'Region' },
+};
+const row = (dataset: ReturnType<typeof testDataset>) => ({
+  indicator: dataset.indicators[0],
+  period: '2024',
+  value: 100,
+  rank: 2,
+  of: 2,
+  countryValue: 300,
+  flag: null,
+  countryFlag: null,
+});
+/** Pharmacies under the ODbL (a ratio computed by the app), and population summed for the country. */
+const pharmacies = testDataset({
+  id: 'xx-pharmacies',
+  title: 'Pharmacies',
+  licence: odbl,
+  indicators: [
+    {
+      ...testDataset().indicators[0],
+      id: 'pharmacies_per_10000',
+      name: 'Pharmacies per 10,000',
+      formula: 'pharmacies ÷ population × 10,000',
+    },
+  ],
+});
+const population = testDataset({
+  indicators: [{ ...testDataset().indicators[0], derivedLevels: ['country'] }],
+});
+const groups: DossierGroup[] = [
+  { dataset: pharmacies, rows: [row(pharmacies)], sources: [source] },
+  { dataset: population, rows: [row(population)], sources: [source] },
+];
+
+describe('PlaceDossierComponent CSV', () => {
+  it('gives each row its licence and ends with the sources, licences and computed values', async () => {
+    TestBed.configureTestingModule({ providers: [...provideFakeData(), provideRouter([])] });
+    const blobs: Blob[] = [];
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+      blobs.push(blob as Blob);
+      return 'blob:test';
+    });
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    try {
+      const fixture = TestBed.createComponent(PlaceDossierComponent);
+      fixture.componentRef.setInput('place', place);
+      fixture.componentRef.setInput('groups', groups);
+      await fixture.whenStable();
+      [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button')]
+        .find((b) => b.textContent?.includes('CSV'))!
+        .click();
+      const lines = (await blobs[0].text()).replace('﻿', '').split('\r\n');
+      expect(lines[0].endsWith(',attribution,licence')).toBe(true);
+      expect(lines[1].endsWith(',Source: Test office (CC BY 4.0),Open Database License 1.0')).toBe(
+        true,
+      );
+      expect(lines[2].endsWith(',Source: Test office (CC BY 4.0),CC BY 4.0')).toBe(true);
+      const notes = lines.filter((l) => l.startsWith('#,'));
+      expect(notes.join('\n')).toContain(
+        'Dataset “Pharmacies” (xx-pharmacies); licence of this data',
+      );
+      expect(notes.join('\n')).toContain(
+        'Dataset “Population by region” (xx-population); licence: each source’s licence below applies',
+      );
+      expect(notes.join('\n')).toContain(
+        'Pharmacies per 10,000: computed by Locatrix: pharmacies ÷ population × 10,000',
+      );
+      expect(notes.join('\n')).toContain(
+        'Population: Country values computed by Locatrix as sums of smaller areas',
+      );
+      expect(notes.filter((n) => n.includes('Source “Test statistics”'))).toHaveLength(1);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+});
+
+describe('PlaceDossierComponent accessibility', () => {
+  async function render() {
+    TestBed.configureTestingModule({ providers: [...provideFakeData(), provideRouter([])] });
+    const fixture = TestBed.createComponent(PlaceDossierComponent);
+    fixture.componentRef.setInput('place', place);
+    fixture.componentRef.setInput('groups', groups);
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('names the map button in a tooltip that keyboard focus shows, not in a title', async () => {
+    const el = await render();
+    const button = el.querySelector<HTMLButtonElement>('button.map-it')!;
+    expect(button.getAttribute('title')).toBeNull();
+    expect(button.getAttribute('aria-label')).toBe('Show Pharmacies per 10,000 on the map');
+    expect(getDebugNode(button)!.injector.get(MatTooltip).message).toBe('Show on the map');
+  });
+
+  it('says that a source’s licence link opens a new tab', async () => {
+    const el = await render();
+    const link = el.querySelector<HTMLAnchorElement>('lx-source-attribution a')!;
+    expect(link.target).toBe('_blank');
+    expect(link.rel).toBe('noopener');
+    expect(link.textContent?.replace(/\s+/g, ' ').trim()).toBe('CC BY 4.0 (opens in a new tab)');
+  });
+});

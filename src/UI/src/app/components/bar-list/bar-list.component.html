@@ -3,7 +3,12 @@
     <li>
       <span class="rank">{{ i + 1 }}</span>
       <span class="label">{{ item.label }}</span>
-      <span class="value">{{ item.display }}</span>
+      <span class="value"
+        >{{ item.display }}
+        @for (flag of item.flags ?? []; track flag.code + flag.label) {
+          <lx-value-flag [flag]="flag" />
+        }
+      </span>
       <span class="track" aria-hidden="true">
         <span class="bar" [style.width.%]="width(item.value)" [style.background]="color"></span>
       </span>

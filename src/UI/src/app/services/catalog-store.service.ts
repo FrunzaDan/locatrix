@@ -52,6 +52,27 @@ export class CatalogStore {
     ),
   );
 
+  /** Levels whose boundaries the catalog publishes, in catalog order: coarse first. Never hard-coded. */
+  readonly boundaryLevels = computed<readonly GeoLevel[]>(
+    () =>
+      this.country()
+        ?.levels.filter((l) => l.hasBoundaries)
+        .map((l) => l.id) ?? [],
+  );
+
+  /** A level's display name from the catalog ("County"); the level id when the catalog does not list it. */
+  levelName(level: GeoLevel | null | undefined): string {
+    return this.country()?.levels.find((l) => l.id === level)?.name ?? level ?? '';
+  }
+
+  /**
+   * A level's plural display name ("Counties"), from the deployment's `countryContent` since the catalog publishes
+   * only the singular; the catalog name when none is configured.
+   */
+  levelPlural(level: GeoLevel | null | undefined): string {
+    return (level && this.config.countryContent.levelPlurals[level]) || this.levelName(level);
+  }
+
   readonly categories = computed(() => [...new Set(this.datasets().map((d) => d.category))].sort());
 
   readonly indicatorOptions = computed<IndicatorOption[]>(() =>

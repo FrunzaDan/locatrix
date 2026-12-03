@@ -1,0 +1,43 @@
+import { TestBed } from '@angular/core/testing';
+import { quantileScale, referenceScale } from '../../utils/color-scale';
+import { withCoverageGaps } from '../../utils/coverage-gaps';
+import { MapLegendComponent } from './map-legend.component';
+
+describe('MapLegendComponent with coverage gaps (ADR-0027)', () => {
+  const split = {
+    measured: new Map(),
+    gaps: new Set(['XX2', 'XX4']),
+    labels: ['none mapped in OpenStreetMap'],
+  };
+
+  async function render(scale: ReturnType<typeof quantileScale>) {
+    const fixture = TestBed.createComponent(MapLegendComponent);
+    fixture.componentRef.setInput('scale', scale);
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('adds a hatched entry with the flag’s label after “No data”', async () => {
+    const el = await render(withCoverageGaps(quantileScale([1, 3, 5]), split));
+    const items = [...el.querySelectorAll('li')].map((li) => li.textContent?.trim());
+    expect(items.slice(-2)).toEqual(['No data', 'None mapped in OpenStreetMap']);
+    expect(el.querySelector('li.gap .swatch.hatched')).not.toBeNull();
+    // Classes are the measured values' only: they start at 1, not at the flagged zeros.
+    expect(items[0]).toBe('1 – 3');
+  });
+
+  it('adds it to a better/worse legend too', async () => {
+    const scale = referenceScale([1, 3, 5], {
+      value: 3,
+      label: 'Testland',
+      direction: 'higher-is-better',
+    });
+    const el = await render(withCoverageGaps(scale, split));
+    expect(el.querySelector('li.gap')?.textContent?.trim()).toBe('None mapped in OpenStreetMap');
+  });
+
+  it('has no such entry without gaps', async () => {
+    const el = await render(quantileScale([1, 3, 5]));
+    expect(el.querySelector('li.gap')).toBeNull();
+  });
+});

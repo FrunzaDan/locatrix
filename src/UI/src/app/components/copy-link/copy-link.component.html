@@ -1,0 +1,31 @@
+@if (compact()) {
+  <button
+    matIconButton
+    type="button"
+    class="copy"
+    aria-label="Copy link to this view"
+    matTooltip="Copy link"
+    (click)="copy()"
+  >
+    <lx-icon name="link" />
+  </button>
+} @else {
+  <button
+    [matButton]="appearance()"
+    type="button"
+    class="copy"
+    aria-label="Copy link to this view"
+    (click)="copy()"
+  >
+    <lx-icon name="link" matButtonIcon /> Copy link
+  </button>
+}
+@if (manualLink(); as link) {
+  <div class="manual">
+    <label [for]="fieldId">Link to this view</label>
+    <input #field [id]="fieldId" type="text" readonly [value]="link" (focus)="field.select()" />
+  </div>
+}
+<span class="lx-visually-hidden" role="status" aria-live="polite" aria-atomic="true">{{
+  said()
+}}</span>

@@ -1,1 +1,16 @@
-<div echarts class="chart" [options]="options()" [style.height.px]="height()"></div>
+<div
+  echarts
+  class="chart"
+  [options]="options()"
+  [merge]="breakLines()"
+  [style.height.px]="height()"
+  (chartLegendSelectChanged)="legendChanged($event)"
+></div>
+@if (flagLegend(); as legend) {
+  <p class="flag-legend lx-muted">
+    <span class="diamond" aria-hidden="true"></span>Flags set by the source: {{ legend }}.
+    @for (note of breakNotes(); track note) {
+      <span class="break"><span class="dash" aria-hidden="true"></span>{{ note }}.</span>
+    }
+  </p>
+}

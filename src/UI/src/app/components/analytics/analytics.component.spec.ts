@@ -3,8 +3,9 @@ import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideEchartsCore } from 'ngx-echarts';
-import { Observable, of } from 'rxjs';
+import { map, Observable, of } from 'rxjs';
 import { LocatrixDataSource } from '../../services/data-source.service';
+import { Catalog } from '../../interfaces/catalog';
 import { GeographyArtifact } from '../../interfaces/geography';
 import { ObservationsArtifact } from '../../interfaces/observations';
 import {
@@ -56,7 +57,8 @@ class AnalyticsDataSource extends FakeDataSource {
           parentId: 'XX',
           codes: {},
         })),
-        { id: 'XX_11', countryCode, name: 'Alpha', level: 'lau', parentId: 'XX1', codes: {} },
+        // prettier-ignore
+        { id: 'XX_11', countryCode, name: 'Alpha', level: 'lau', parentId: 'XX1', codes: {}, formerIds: ['XX__11'] },
       ],
     });
   }
@@ -77,11 +79,100 @@ class AnalyticsDataSource extends FakeDataSource {
   }
 }
 
-async function open(url: string) {
+/**
+ * Testland whose municipalities have boundaries too (three of them), with a second dataset published by municipality
+ * (doctors), so places can be correlated at either level; GDP stays by region only.
+ */
+class LevelsDataSource extends AnalyticsDataSource {
+  private readonly municipalities = ['XX_11', 'XX_12', 'XX_13'];
+  private readonly levelsCatalog: Catalog;
+
+  constructor() {
+    super();
+    const base = testCatalog([
+      testDataset({ geoLevels: ['country', 'nuts3', 'lau'] }),
+      testDataset({
+        id: 'xx-gdp',
+        title: 'GDP by region',
+        periods: ['2022', '2023'],
+        indicators: [
+          { ...testDataset().indicators[0], id: 'gdp', name: 'GDP', aggregation: 'none' },
+        ],
+      }),
+      // Under its own licence, as a dataset from OpenStreetMap would be (ADR-0018).
+      testDataset({
+        id: 'xx-doctors',
+        title: 'Doctors',
+        licence: {
+          id: 'ODbL-1.0',
+          name: 'Open Database License 1.0',
+          url: 'https://opendatacommons.org/licenses/odbl/1-0/',
+          commercialUse: 'allowed',
+        },
+        geoLevels: ['nuts3', 'lau'],
+        indicators: [{ ...testDataset().indicators[0], id: 'doctors', name: 'Doctors' }],
+      }),
+    ]);
+    const country = base.countries[0];
+    this.levelsCatalog = {
+      ...base,
+      countries: [
+        {
+          ...country,
+          levels: [...country.levels, { id: 'lau', name: 'Municipality', hasBoundaries: true }],
+        },
+      ],
+    };
+  }
+
+  override catalog(): Observable<Catalog> {
+    return of(this.levelsCatalog);
+  }
+
+  override geography(countryCode: string): Observable<GeographyArtifact> {
+    return super.geography(countryCode).pipe(
+      map((g) => ({
+        ...g,
+        entities: [
+          ...g.entities.filter((e) => e.level !== 'lau'),
+          ...this.municipalities.map((id, i) => ({
+            id,
+            countryCode,
+            name: `Town ${i + 1}`,
+            level: 'lau' as const,
+            parentId: 'XX1',
+            codes: {},
+          })),
+        ],
+      })),
+    );
+  }
+
+  override observations(datasetId: string): Observable<ObservationsArtifact> {
+    if (datasetId !== 'xx-doctors' && datasetId !== 'xx-population') {
+      return super.observations(datasetId);
+    }
+    const indicator = datasetId === 'xx-doctors' ? 'doctors' : 'population';
+    const geos = [...REGIONS.map((r) => r.id), ...this.municipalities];
+    return of({
+      datasetId,
+      version: 'test',
+      columns: ['indicator', 'geo', 'period', 'value'],
+      rows: geos.flatMap((geo, i) =>
+        ['2023', '2024'].map(
+          (period, j) =>
+            [indicator, geo, period, (i + 1) * (indicator === 'doctors' ? 3 : 7) + j] as const,
+        ),
+      ),
+    });
+  }
+}
+
+async function open(url: string, source: LocatrixDataSource = new AnalyticsDataSource()) {
   TestBed.configureTestingModule({
     providers: [
       ...provideFakeData(),
-      { provide: LocatrixDataSource, useValue: new AnalyticsDataSource() },
+      { provide: LocatrixDataSource, useValue: source },
       // Charts never load in tests (jsdom has no canvas); the URL state does not depend on them.
       provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) }),
       provideRouter(
@@ -120,6 +211,23 @@ async function open(url: string) {
       await stable();
     },
   };
+}
+
+/** Clicks a panel's CSV button and returns the downloaded file's lines. */
+async function csvOf(el: HTMLElement, panel: string): Promise<string[]> {
+  const blobs: Blob[] = [];
+  vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+    blobs.push(blob as Blob);
+    return 'blob:test';
+  });
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+  try {
+    el.querySelector<HTMLButtonElement>(`${panel} .table-head button`)!.click();
+    return (await blobs[0].text()).replace('\uFEFF', '').split('\r\n');
+  } finally {
+    vi.restoreAllMocks();
+  }
 }
 
 describe('Analytics page URL state', () => {
@@ -181,6 +289,16 @@ describe('Analytics page URL state', () => {
     expect(notice()).toContain('At most 6 places can be compared; left out: Region 7, Region 8.');
   });
 
+  it('compares a place linked by a former id and rewrites the link to its current id', async () => {
+    const { param, chips, notice } = await open('/analytics?places=XX1,XX__11');
+    expect(chips()).toEqual([
+      expect.stringContaining('Region 1'),
+      expect.stringContaining('Alpha'),
+    ]);
+    expect(param('places')).toBe('XX1,XX_11');
+    expect(notice()).toBe('');
+  });
+
   it('names a place that has no data for the indicator', async () => {
     const { param, notice } = await open('/analytics?indicator=xx-gdp/gdp&places=XX1,XX_11');
     expect(param('places')).toBe('XX1');
@@ -218,7 +336,9 @@ describe('Analytics page URL state', () => {
     expect(el.textContent).toContain('GDP (2023)');
     expect(el.textContent).toContain('Population (2023)');
     expect(el.textContent).toContain('Pearson r');
-    expect(notice()).toContain('GDP has no county values for “1999”; showing 2023 instead.');
+    // The level's name comes from the catalog ("Region" in Testland), never a hard-coded "county".
+    expect(notice()).toContain('GDP has no region values for “1999”; showing 2023 instead.');
+    expect(param('level')).toBe('nuts3');
   });
 
   it('defaults the correlation axes and periods when they are missing', async () => {
@@ -227,6 +347,7 @@ describe('Analytics page URL state', () => {
     expect(param('xperiod')).toBe('2024');
     expect(param('y')).toBe('xx-gdp/gdp');
     expect(param('yperiod')).toBe('2023');
+    expect(param('level')).toBe('nuts3');
     expect(notice()).toBe('');
   });
 
@@ -299,6 +420,96 @@ describe('Analytics page URL state', () => {
 
     await navigate('/analytics?places=');
     expect(chips()).toEqual([]);
+  });
+
+  it('correlates the places of a level both indicators share, from the link', async () => {
+    const { param, el, notice } = await open(
+      '/analytics?tab=correlation&x=xx-population/population&y=xx-doctors/doctors&level=lau',
+      new LevelsDataSource(),
+    );
+    expect(param('level')).toBe('lau');
+    expect(el.querySelector('lx-correlation-panel th')?.textContent).toContain('Municipality');
+    expect(el.textContent).toContain('across 3 places, by municipality');
+    expect(notice()).toBe('');
+  });
+
+  it('switches the level with the toggle; a level the indicators do not share is disabled', async () => {
+    const { param, el, stable, pickIndicator } = await open(
+      '/analytics?tab=correlation&x=xx-population/population&y=xx-doctors/doctors',
+      new LevelsDataSource(),
+    );
+    expect(param('level')).toBe('nuts3');
+    const toggle = (name: string) =>
+      [...el.querySelectorAll<HTMLElement>('lx-correlation-panel mat-button-toggle')].find((t) =>
+        t.textContent?.includes(name),
+      )!;
+    toggle('Municipality').querySelector<HTMLButtonElement>('button')!.click();
+    await stable();
+    expect(param('level')).toBe('lau');
+    expect(el.textContent).toContain('by municipality');
+
+    // GDP is published by region only: the level falls back without a message (the user's own change).
+    await pickIndicator(0, 'xx-gdp/gdp');
+    expect(param('level')).toBe('nuts3');
+    expect(toggle('Municipality').querySelector('button')!.disabled).toBe(true);
+    // Why, in words next to the toggle (not in a hover-only title on the disabled option).
+    const group = el.querySelector<HTMLElement>('lx-correlation-panel mat-button-toggle-group')!;
+    expect(group.querySelector('[title]')).toBeNull();
+    expect(
+      el.querySelector(`#${group.getAttribute('aria-describedby')}`)?.textContent?.trim(),
+    ).toBe('The two indicators are not both published by municipality.');
+    expect(el.querySelector('.link-notice')?.textContent ?? '').toBe('');
+  });
+
+  it('falls back from a level that is not shared or not known, saying which', async () => {
+    const shared = await open(
+      '/analytics?tab=correlation&x=xx-gdp/gdp&y=xx-population/population&level=lau',
+      new LevelsDataSource(),
+    );
+    expect(shared.param('level')).toBe('nuts3');
+    expect(shared.notice()).toContain(
+      'The two indicators are not both published by municipality; showing region instead.',
+    );
+    TestBed.resetTestingModule();
+
+    const unknown = await open('/analytics?tab=correlation&level=planet');
+    expect(unknown.param('level')).toBe('nuts3');
+    expect(unknown.notice()).toContain(
+      '“planet” is not an available level of places; showing region instead.',
+    );
+  });
+
+  it('ends the correlation CSV with r, the level and both datasets’ sources and licences', async () => {
+    const { el } = await open(
+      '/analytics?tab=correlation&x=xx-population/population&y=xx-doctors/doctors&level=lau',
+      new LevelsDataSource(),
+    );
+    const lines = await csvOf(el, 'lx-correlation-panel');
+    expect(lines[0]).toBe(
+      'geo_id,municipality,Population (2024) [persons],Doctors (2024) [persons]',
+    );
+    expect(lines.filter((l) => !l.startsWith('#,'))).toHaveLength(4);
+    const notes = lines.filter((l) => l.startsWith('#,')).join('\n');
+    expect(notes).toMatch(/Pearson r = [-\d.]+; n = 3; places: by municipality/);
+    expect(notes).toContain('Dataset “Population by region” (xx-population)');
+    // The owner's rule (2026-12-03): a CSV mixing an ODbL dataset names the ODbL.
+    expect(notes).toContain(
+      'Dataset “Doctors” (xx-doctors); licence of this data: Open Database License 1.0',
+    );
+    expect(notes).toContain('not affiliated with or endorsed by the data publishers');
+  });
+
+  it('ends the comparison CSV with the dataset’s sources and its own licence', async () => {
+    const { el } = await open(
+      '/analytics?indicator=xx-doctors/doctors&places=XX1,XX2',
+      new LevelsDataSource(),
+    );
+    const lines = await csvOf(el, 'lx-compare-panel');
+    expect(lines[0]).toBe('period,Region 1 (XX1),Region 2 (XX2)');
+    const notes = lines.filter((l) => l.startsWith('#,'));
+    expect(notes[0]).toBe('#,"Doctors; Doctors (persons)",'); // as wide as the table
+    expect(notes.join('\n')).toContain('licence of this data: Open Database License 1.0');
+    expect(notes.join('\n')).toContain('attribution: “Source: Test office”');
   });
 
   it('dismisses the message', async () => {

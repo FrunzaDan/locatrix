@@ -6,14 +6,19 @@ export interface IndicatorGroup {
   readonly items: readonly { readonly label: string; readonly value: string }[];
 }
 
-/** Indicator picker options grouped by dataset, optionally only datasets published at a given level. */
+/**
+ * Indicator picker options grouped by dataset, optionally only datasets published at a given level (or at one of
+ * several levels).
+ */
 export function groupIndicators(
   options: readonly IndicatorOption[],
-  level?: GeoLevel,
+  level?: GeoLevel | readonly GeoLevel[],
 ): IndicatorGroup[] {
+  const levels: readonly GeoLevel[] | null =
+    level === undefined ? null : typeof level === 'string' ? [level] : level;
   const groups = new Map<string, { label: string; items: { label: string; value: string }[] }>();
   for (const o of options) {
-    if (level && !o.dataset.geoLevels.includes(level)) {
+    if (levels && !o.dataset.geoLevels.some((l) => levels.includes(l))) {
       continue;
     }
     const group = groups.get(o.dataset.id) ?? { label: o.dataset.title, items: [] };

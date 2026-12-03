@@ -20,7 +20,13 @@
         />
         JSON
       </button>
-      <button matButton="outlined" type="button" (click)="downloadCsv()" [disabled]="csvBusy()">
+      <button
+        matButton="outlined"
+        type="button"
+        (click)="downloadCsv()"
+        [disabled]="csvBusy()"
+        [attr.aria-describedby]="excelPlan() ? 'csv-excel-warning' : null"
+      >
         <lx-icon
           [name]="csvBusy() ? 'progress_activity' : 'download'"
           [class.spin]="csvBusy()"
@@ -28,8 +34,47 @@
         />
         CSV
       </button>
+      <lx-copy-link />
     </div>
   </lx-page-header>
+  @if (excelPlan(); as plan) {
+    <div class="excel-note">
+      <p>
+        <lx-icon name="warning" />
+        <span id="csv-excel-warning">
+          The CSV has {{ number(plan.size.rows) }} rows with its header and notes. Excel opens at
+          most {{ number(plan.size.limit) }} rows and drops the rest without saying so: part of the
+          data and the sources, licences and disclaimer at the end. Pandas and R read the whole
+          file; the JSON has the credits at the top.
+        </span>
+        For Excel, download it in {{ plan.parts.length }} parts; each has the header and all the
+        notes.
+      </p>
+      <div class="excel-parts">
+        @for (p of plan.parts; track p.part) {
+          <button
+            matButton="outlined"
+            type="button"
+            (click)="downloadCsvPart(p)"
+            [disabled]="csvBusy()"
+            [attr.aria-label]="
+              'CSV part ' +
+              p.part +
+              ' of ' +
+              p.parts +
+              ', rows ' +
+              number(p.from + 1) +
+              ' to ' +
+              number(p.to)
+            "
+          >
+            <lx-icon name="download" matButtonIcon />
+            Part {{ p.part }} of {{ p.parts }}
+          </button>
+        }
+      </div>
+    </div>
+  }
   @if (csvError()) {
     <p class="error" role="alert"><lx-icon name="cancel" /> {{ csvError() }}</p>
   }
@@ -90,20 +135,20 @@
       @if (d.licence; as licence) {
         <p class="own-licence">
           This dataset is licensed under the
-          <a [href]="licence.url" target="_blank" rel="noopener">{{ licence.name }}</a>, the licence
-          of the source it is derived from. The JSON and CSV downloads are the whole dataset; keep
-          the licence and the attributions below with any copy.
+          <a lxNewTab [href]="licence.url">{{ licence.name }}</a>, the licence of the source it is
+          derived from. The JSON and CSV downloads are the whole dataset; keep the licence and the
+          attributions below with any copy.
         </p>
       }
       @for (s of sources(); track s.id) {
         <div class="source">
           <div class="source-head">
-            <a [href]="s.url" target="_blank" rel="noopener">{{ s.name }}</a>
+            <a lxNewTab [href]="s.url">{{ s.name }}</a>
             <lx-status-tag [status]="s.licence.commercialUse" />
           </div>
           <div class="lx-muted">
             {{ s.publisher }} ·
-            <a [href]="s.licence.url" target="_blank" rel="noopener">{{ s.licence.name }}</a>
+            <a lxNewTab [href]="s.licence.url">{{ s.licence.name }}</a>
           </div>
           <div class="attribution">Required attribution: “{{ s.attribution }}”</div>
         </div>
@@ -205,6 +250,9 @@
           <li>
             <code>{{ f.code }}</code> {{ f.label ?? 'not described by the source' }} ·
             {{ number(f.count) }} values
+            @if (f.seriesBreak) {
+              · drawn as a break in series on trend charts
+            }
           </li>
         }
       </ul>
@@ -213,7 +261,7 @@
     <ul class="urls">
       @for (u of visibleUrls(); track u) {
         <li>
-          <a [href]="u" target="_blank" rel="noopener">{{ u }}</a>
+          <a lxNewTab [href]="u">{{ u }}</a>
         </li>
       }
     </ul>

@@ -8,3 +8,19 @@
     display: none;
   }
 }
+.tabs {
+  position: relative;
+}
+.copy-link {
+  position: absolute;
+  // Above the tab header, whose label row spans the full width.
+  z-index: 2;
+  top: 4px;
+  right: 0;
+}
+@media (max-width: 599px) {
+  .copy-link {
+    position: static;
+    margin-bottom: 8px;
+  }
+}

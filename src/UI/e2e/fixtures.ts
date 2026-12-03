@@ -27,7 +27,13 @@ interface DatasetEntry {
     direction?: string;
   }[];
   /** Source status flags with the source's labels (ADR-0009 amendment). */
-  flags?: { code: string; label?: string; count: number }[];
+  flags?: {
+    code: string;
+    label?: string;
+    count: number;
+    seriesBreak?: boolean;
+    coverageGap?: boolean;
+  }[];
 }
 
 export interface OverlayEntry {

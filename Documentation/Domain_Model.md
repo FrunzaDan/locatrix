@@ -56,6 +56,7 @@ GeoEntity
   codes         { siruta?, nuts?, lau?, countyCode?, ochaPcode? }
   kind?         national type label, e.g. "municipiu", "oraș", "comună"
   urban?        bool (from SIRUTA MED)
+  formerIds?    ids it was published under before; links naming them open it (ADR-0023)
 ```
 Milestone 2 adds `validFrom/validTo`, `GeographyEdition`, `GeoChange { type: split|merge|rename|promote,
 from[], to[], effectiveDate, legalAct }` and geometry storage in PostGIS.

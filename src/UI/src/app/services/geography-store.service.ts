@@ -18,6 +18,11 @@ export class GeographyStore {
   readonly edition = computed(() => valueOf(this.resource)?.edition ?? '');
 
   private readonly byId = computed(() => new Map(this.entities().map((e) => [e.id, e] as const)));
+  /** Former id → current id (ADR-0023). */
+  private readonly byFormerId = computed(
+    () =>
+      new Map(this.entities().flatMap((e) => (e.formerIds ?? []).map((f) => [f, e.id] as const))),
+  );
   private readonly childrenByParent = computed(() => {
     const map = new Map<string, GeoEntity[]>();
     for (const e of this.entities()) {
@@ -37,6 +42,16 @@ export class GeographyStore {
 
   entity(id: string | null | undefined): GeoEntity | undefined {
     return id ? this.byId().get(id) : undefined;
+  }
+
+  /**
+   * The current id of a place named in a link: the id itself, or the id that replaced a former one (ADR-0023), so
+   * links shared before an id was corrected keep opening the place. Unknown ids are returned unchanged.
+   */
+  currentId(id: string): string;
+  currentId(id: string | null | undefined): string | null | undefined;
+  currentId(id: string | null | undefined): string | null | undefined {
+    return id && !this.byId().has(id) ? (this.byFormerId().get(id) ?? id) : id;
   }
 
   name(id: string): string {

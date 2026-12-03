@@ -1,4 +1,5 @@
 import { InjectionToken } from '@angular/core';
+import { CountryContent } from './country-content.constants';
 
 /** Environment-driven configuration. Components must read country/data settings from here, never hard-code them. */
 export interface AppConfig {
@@ -12,6 +13,11 @@ export interface AppConfig {
    * Each lists its sources in order of preference (ADR-0019).
    */
   readonly basemaps: readonly BasemapOption[];
+  /**
+   * What the catalog does not publish about the default country: plural level names and the dashboard's featured
+   * indicators (`country-content.constants.ts`).
+   */
+  readonly countryContent: CountryContent;
 }
 
 export interface BasemapOption {
@@ -43,7 +49,10 @@ export interface SelfHostedBasemap {
   readonly flavor: BasemapFlavor;
   /** Extrudes buildings by their height from zoom 14 (the archive must go to zoom 15). */
   readonly buildings3d?: boolean;
-  /** Label language (OSM `name:<lang>`, falling back to the local name). Default `en`. */
+  /**
+   * Label language (OSM `name:<lang>`, falling back to the local name). Default: the build's language (`en`, `ro`;
+   * ADR-0019, ADR-0026); set it only to pin one language for every build.
+   */
   readonly labelLanguage?: string;
 }
 

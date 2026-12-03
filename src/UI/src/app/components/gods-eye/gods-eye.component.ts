@@ -1,10 +1,13 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   effect,
+  ElementRef,
   inject,
+  Injector,
   input,
   linkedSignal,
   signal,
@@ -21,7 +24,8 @@ import { MatInput } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { MatSliderModule } from '@angular/material/slider';
-import { catchError, forkJoin, map, of } from 'rxjs';
+import { MatTooltip } from '@angular/material/tooltip';
+import { catchError, forkJoin, map, of, take } from 'rxjs';
 import { APP_CONFIG } from '../../constants/app-config.constants';
 import { BasemapService } from '../../services/basemap.service';
 import { CatalogStore, IndicatorOption } from '../../services/catalog-store.service';
@@ -30,13 +34,16 @@ import { GeographyStore } from '../../services/geography-store.service';
 import { ObservationStore } from '../../services/observation-store.service';
 import { settledFor, valueOf } from '../../utils/resource-value';
 import { ObservationIndex } from '../../utils/observation-index';
-import { bivariateClasses } from '../../utils/bivariate';
+import { bivariateCellShort, bivariateCellText, bivariateClasses } from '../../utils/bivariate';
 import { placeProfile } from '../../utils/place-profile';
 import { sameYearsRequest, yearsRequest } from '../../utils/dataset-outline';
-import { flagLookup } from '../../utils/flags';
+import { flagLookup, valueFlag } from '../../utils/flags';
+import { rankOrder } from '../../utils/insights';
+import { rankedPlaceIds } from '../../utils/map-places';
 import {
   DatasetInfo,
   OverlayCollection,
+  OverlayFeature,
   OverlayInfo,
   OverlayProperty,
   parseIndicatorKey,
@@ -56,14 +63,29 @@ import {
 } from '../choropleth-map/choropleth-map.component';
 import { BivariateLegendComponent } from '../bivariate-legend/bivariate-legend.component';
 import { MapLegendComponent } from '../map-legend/map-legend.component';
+import { FeatureTableComponent, FeatureTableRow } from '../feature-table/feature-table.component';
+import {
+  GeoValueRow,
+  GeoValueTableComponent,
+  SecondValue,
+} from '../geo-value-table/geo-value-table.component';
 import { IconComponent } from '../icon/icon.component';
+import { NewTabLinkComponent } from '../new-tab-link/new-tab-link.component';
+import { CopyLinkComponent } from '../copy-link/copy-link.component';
 import { IconName } from '../../constants/icons.constants';
 import { SourceAttributionComponent } from '../source-attribution/source-attribution.component';
 import { StatusTagComponent } from '../status-tag/status-tag.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
 import { ColorScale, indicatorScale, quantileScale } from '../../utils/color-scale';
+import { mergeGaps, splitCoverageGaps, withCoverageGaps } from '../../utils/coverage-gaps';
 import { BIVARIATE, CHART_INK, SEQUENTIAL_ORANGE } from '../../utils/palette';
-import { formatNumber, formatPeriod, formatValue, unitLabel } from '../../utils/format';
+import {
+  formatNumber,
+  formatPercent,
+  formatPeriod,
+  formatValue,
+  unitLabel,
+} from '../../utils/format';
 import {
   OTHER_COLOR,
   OverlayLegendEntry,
@@ -75,6 +97,14 @@ import { featureBounds } from '../../utils/geometry';
 import { BAND_STYLE, bandOf, bandRangeText } from '../../utils/value-bands';
 import { fold, lowerFirst } from '../../utils/text';
 import { mapAttribution } from '../../utils/attribution';
+import { downloadText } from '../../utils/export';
+import {
+  creditLines,
+  credits,
+  datasetCredit,
+  jsonCredits,
+  overlayCredit,
+} from '../../utils/download-credits';
 import {
   DEFAULT_OPACITY,
   formatFeatureRef,
@@ -135,6 +165,16 @@ interface MeasureBand {
   readonly count: number;
 }
 
+/** An active overlay in the table view: its features as rows, or why they cannot be listed. */
+interface OverlayTable {
+  readonly info: OverlayInfo;
+  /** Drawn from tiles (ADR-0016): the app never has the features, so the table offers the download instead. */
+  readonly tiled: boolean;
+  readonly columns: readonly string[];
+  /** Null while the file loads or when it failed (the layer panel says which). */
+  readonly rows: readonly FeatureTableRow[] | null;
+}
+
 interface LayerGroup {
   readonly label: string;
   readonly items: readonly { readonly label: string; readonly value: string }[];
@@ -154,6 +194,8 @@ interface LayerGroup {
   selector: 'lx-gods-eye-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NewTabLinkComponent,
+    CopyLinkComponent,
     LinkNoticeComponent,
     BivariateLegendComponent,
     MatAutocompleteModule,
@@ -165,7 +207,10 @@ interface LayerGroup {
     MatSelectModule,
     MatSlideToggle,
     MatSliderModule,
+    MatTooltip,
     ChoroplethMapComponent,
+    FeatureTableComponent,
+    GeoValueTableComponent,
     IconComponent,
     MapLegendComponent,
     OverlayFeatureCardComponent,
@@ -186,6 +231,7 @@ export class GodsEyeComponent {
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly basemaps = inject(APP_CONFIG).basemaps;
+  private readonly appName = inject(APP_CONFIG).appName;
 
   /** Query params (router input binding), see map-url-state.ts. */
   readonly layer = input<string>();
@@ -203,13 +249,20 @@ export class GodsEyeComponent {
   readonly feature = input<string>();
   /** Overlays coloured by a value instead of their categories: "<overlay id>:<property id>", comma-separated. */
   readonly measures = input<string>();
+  /** "1" when the table view of the map is open. */
+  readonly table = input<string>();
 
   private readonly map = viewChild(ChoroplethMapComponent);
   private readonly narrow =
     typeof window !== 'undefined' && !!window.matchMedia?.(NARROW_QUERY).matches;
 
   protected readonly panelOpen = signal(!this.narrow);
-  protected readonly percent = (value: number): string => `${Math.round(value * 100)}%`;
+  /** The table view of the map (WCAG 1.1.1): it takes the layer panel's place while open. */
+  protected readonly tableOpen = linkedSignal(() => this.table() === '1');
+  private readonly injector = inject(Injector);
+  private readonly tableHeading = viewChild<ElementRef<HTMLElement>>('tableHeading');
+  private readonly tableButton = viewChild('tableButton', { read: ElementRef });
+  protected readonly percent = (value: number): string => formatPercent(value);
 
   // ── Boundary levels and zoom ─────────────────────────────────────────────
   private readonly boundaryLevels = computed<GeoLevel[]>(
@@ -438,11 +491,25 @@ export class GodsEyeComponent {
       ? index.value(option.indicator.id, this.geography.countryCode, period)
       : undefined;
   });
+  /** The layer's values split into measurements and coverage gaps ("none mapped", ADR-0027). */
+  private readonly measured = computed(() =>
+    splitCoverageGaps(
+      this.values(),
+      valueOf(this.index),
+      this.option()?.dataset,
+      this.option()?.indicator.id,
+      this.selectedPeriod(),
+    ),
+  );
+  /** Classes from measured values only; coverage gaps are drawn hatched with their own legend entry (ADR-0027). */
   protected readonly scale = computed(() =>
-    indicatorScale([...this.values().values()], this.option()?.indicator.direction, {
-      value: this.nationalValue(),
-      label: this.geography.country()?.name ?? this.geography.countryCode,
-    }),
+    withCoverageGaps(
+      indicatorScale([...this.measured().measured.values()], this.option()?.indicator.direction, {
+        value: this.nationalValue(),
+        label: this.geography.country()?.name ?? this.geography.countryCode,
+      }),
+      this.measured(),
+    ),
   );
   protected readonly formatFn = computed(() => {
     const option = this.option();
@@ -523,6 +590,16 @@ export class GodsEyeComponent {
       ? index.valuesAt(option.indicator.id, period, this.fillPlaceIds())
       : new Map();
   });
+  /** The second indicator's values split into measurements and coverage gaps (ADR-0027). */
+  private readonly compareMeasured = computed(() =>
+    splitCoverageGaps(
+      this.compareValues(),
+      valueOf(this.compareIndex),
+      this.compareOption()?.dataset,
+      this.compareOption()?.indicator.id,
+      this.comparePeriod(),
+    ),
+  );
   protected readonly compareFormat = computed(() => {
     const option = this.compareOption();
     return (v: number) =>
@@ -533,7 +610,8 @@ export class GodsEyeComponent {
     if (!this.compareOption() || this.compareValues().size === 0 || this.values().size === 0) {
       return null;
     }
-    return bivariateClasses(this.values(), this.compareValues());
+    // Thirds of measured values only: a coverage gap on either axis leaves the place unclassified (ADR-0027).
+    return bivariateClasses(this.measured().measured, this.compareMeasured().measured);
   });
   /** Set when the second indicator has nothing to show at the level being filled. */
   protected readonly compareHint = computed<string | null>(() => {
@@ -579,11 +657,14 @@ export class GodsEyeComponent {
   );
   protected readonly mapScale = computed<ColorScale>(() =>
     this.bivariate()
-      ? {
-          classes: [],
-          noDataColor: CHART_INK.noData,
-          colorFor: (cell) => (cell === undefined ? CHART_INK.noData : BIVARIATE[cell]),
-        }
+      ? withCoverageGaps(
+          {
+            classes: [],
+            noDataColor: CHART_INK.noData,
+            colorFor: (cell) => (cell === undefined ? CHART_INK.noData : BIVARIATE[cell]),
+          },
+          mergeGaps(this.measured(), this.compareMeasured()),
+        )
       : this.scale(),
   );
   protected readonly describePlace = computed<((id: string) => string[]) | null>(() => {
@@ -805,6 +886,153 @@ export class GodsEyeComponent {
     ),
   );
 
+  // ── Table view ────────────────────────────────────────────────────────────
+  /** A place's name, for what the map says to screen readers. */
+  protected readonly placeName = (id: string): string | undefined =>
+    this.geography.entity(id)?.name;
+  /** What rank 1 means for the mapped indicator (ADR-0015). */
+  protected readonly rankOrder = computed(() => rankOrder(this.option()?.indicator.direction));
+
+  /** Every place of the filled level with the mapped value, its rank and the source's flag (built only when shown). */
+  protected readonly tableRows = computed<GeoValueRow[]>(() => {
+    const level = this.fillLevel();
+    if (!this.tableOpen() || !level) {
+      return [];
+    }
+    const option = this.option();
+    const index = valueOf(this.index);
+    const period = this.selectedPeriod();
+    const values = this.values();
+    // Coverage gaps ("none mapped", ADR-0027) get no rank.
+    const ranks = new Map(
+      rankedPlaceIds(this.measured().measured, option?.indicator.direction).map((id, i) => [
+        id,
+        i + 1,
+      ]),
+    );
+    const flags = option && index && period && index.datasetId === option.dataset.id;
+    const fine = level === this.fineLevel();
+    // Bivariate map: the second indicator's value and flag, and what each place's colour means.
+    const bivariate = this.bivariate();
+    const second = this.compareOption();
+    const values2 = this.compareValues();
+    const index2 = valueOf(this.compareIndex);
+    const period2 = this.comparePeriod();
+    const flagOf2 = (id: string) =>
+      second && index2 && period2 && index2.datasetId === second.dataset.id
+        ? valueFlag(second.dataset, index2.flag(second.indicator.id, id, period2))
+        : null;
+    return this.geography.atLevel(level).map((e) => {
+      const cell = bivariate?.cells.get(e.id);
+      return {
+        id: e.id,
+        name: e.name,
+        detail: fine ? this.geography.entity(e.parentId)?.name : undefined,
+        value: values.get(e.id) ?? null,
+        rank: ranks.get(e.id) ?? null,
+        flag: flags
+          ? valueFlag(option.dataset, index.flag(option.indicator.id, e.id, period))
+          : null,
+        ...(bivariate && option && second
+          ? {
+              value2: values2.get(e.id) ?? null,
+              flag2: flagOf2(e.id),
+              colour:
+                cell === undefined
+                  ? null
+                  : {
+                      text: bivariateCellText(cell, option.indicator.name, second.indicator.name),
+                      short: bivariateCellShort(cell),
+                      swatch: BIVARIATE[cell],
+                    },
+            }
+          : {}),
+      };
+    });
+  });
+  /** The second indicator's column of a bivariate map's table (null on a single-indicator map). */
+  protected readonly tableSecond = computed<SecondValue | null>(() => {
+    const second = this.compareOption();
+    return this.bivariate() && second
+      ? {
+          label: this.bivariateLabels().y,
+          colourHeading: `(thirds: ${this.option()?.indicator.name ?? ''} / ${second.indicator.name})`,
+          unit: second.indicator.unit,
+          decimals: second.indicator.decimals,
+        }
+      : null;
+  });
+  protected readonly tableExportContext = computed(() => {
+    const o = this.option();
+    const second = this.tableSecond() ? this.compareOption() : undefined;
+    const part = (x: NonNullable<typeof o>, period: string | undefined) =>
+      `${x.dataset.title}; ${x.indicator.name}; ${formatPeriod(period)}; ${this.catalog
+        .sources(x.dataset.sourceIds)
+        .map((s) => s.attribution)
+        .join(' | ')}`;
+    return o
+      ? [
+          part(o, this.selectedPeriod()),
+          ...(second ? [part(second, this.comparePeriod())] : []),
+        ].join(' || ')
+      : '';
+  });
+  /** Credits of the table's CSV (ADR-0025): the mapped indicator, and the second one on a bivariate map. */
+  protected readonly tableNotes = computed(() => {
+    const level = this.fillLevel();
+    const credit = (o: ReturnType<typeof this.option>) =>
+      o
+        ? datasetCredit(o.dataset, this.catalog.sources(o.dataset.sourceIds), {
+            appName: this.appName,
+            indicatorIds: [o.indicator.id],
+            levels: level ? [level] : undefined,
+            levelName: (l: GeoLevel) => this.levelName(l),
+          })
+        : null;
+    return creditLines(
+      credits(
+        [credit(this.option()), this.tableSecond() ? credit(this.compareOption()) : null],
+        this.appName,
+      ),
+    );
+  });
+
+  /** Each active overlay's features with the properties its tooltips show. */
+  protected readonly overlayTables = computed<OverlayTable[]>(() =>
+    !this.tableOpen()
+      ? []
+      : this.overlayEntries()
+          .filter((e) => e.active)
+          .map((e) => {
+            const shown = shownProperties(e);
+            return {
+              info: e.info,
+              tiled: !!e.info.tiles,
+              columns: shown.map((p) => p.name),
+              rows:
+                typeof e.state === 'object' && !e.info.tiles
+                  ? e.state.features.map((f) => ({
+                      id: f.id,
+                      name: String(f.properties.name ?? f.id),
+                      cells: shown.map((p) => propertyText(e.info, p, f.properties[p.id])),
+                    }))
+                  : null,
+            };
+          }),
+  );
+
+  protected openTable(): void {
+    this.tableOpen.set(true);
+    afterNextRender(() => this.tableHeading()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  protected closeTable(): void {
+    this.tableOpen.set(false);
+    afterNextRender(() => (this.tableButton()?.nativeElement as HTMLElement | undefined)?.focus(), {
+      injector: this.injector,
+    });
+  }
+
   // ── Search ────────────────────────────────────────────────────────────────
   protected readonly query = signal('');
   private readonly searchable = computed(() => {
@@ -840,7 +1068,7 @@ export class GodsEyeComponent {
 
   // ── Selected place and its dossier ────────────────────────────────────────
   protected readonly selectedId = linkedSignal<string | null>(() => {
-    const entity = this.geography.entity(this.place());
+    const entity = this.geography.entity(this.geography.currentId(this.place()));
     return entity && this.boundaryLevels().includes(entity.level) ? entity.id : null;
   });
   private readonly selectedEntity = computed(() => this.geography.entity(this.selectedId()));
@@ -905,6 +1133,9 @@ export class GodsEyeComponent {
       facts: this.placeFacts(entity, parent),
       countryName: this.countryName(),
       parent: parent ? { id: parent.id, name: parent.name } : undefined,
+      levelNames: Object.fromEntries(
+        (this.catalog.country()?.levels ?? []).map((l) => [l.id, l.name]),
+      ),
     };
   });
 
@@ -983,7 +1214,8 @@ export class GodsEyeComponent {
       );
     }
     const place = this.place();
-    if (place && this.selectedId() !== place) {
+    // A former id (ADR-0023) opens its place; the URL is rewritten to the current id.
+    if (place && this.selectedId() !== this.geography.currentId(place)) {
       notices.push(`${quoted(place)} is not a place on this map.`);
     }
     const basemap = this.basemap();
@@ -995,6 +1227,10 @@ export class GodsEyeComponent {
     const borders = this.borders();
     if (borders && borders !== '0' && borders !== '1') {
       notices.push(`${quoted(borders)} is not a borders setting (0 or 1); borders are shown.`);
+    }
+    const table = this.table();
+    if (table && table !== '1') {
+      notices.push(`${quoted(table)} is not a table setting (1); showing the map.`);
     }
     const opacity = this.opacity();
     if (opacity && Number(opacity) !== this.fillOpacity()) {
@@ -1126,6 +1362,7 @@ export class GodsEyeComponent {
           ),
         ),
         feature: formatFeatureRef(this.selectedFeature()),
+        table: this.tableOpen() ? '1' : null,
       };
       untracked(() => this.writeUrl(params));
     });
@@ -1195,6 +1432,36 @@ export class GodsEyeComponent {
   /** The overlay's published GeoJSON, offered as a download (the whole layer; ODbL 4.6 for OSM layers, ADR-0018). */
   protected overlayDownloadUrl(info: OverlayInfo): string {
     return this.dataSource.artifactUrl(info.path);
+  }
+
+  /** Overlay whose download failed (its link shows why). */
+  protected readonly overlayDownloadFailed = signal<string | null>(null);
+
+  /**
+   * Downloads the whole layer with its sources, licences and disclaimer as top-level members (RFC 7946 foreign
+   * members, utils/download-credits). The link's own URL (the published file) stays for "save link as".
+   */
+  protected downloadOverlay(event: Event, info: OverlayInfo): void {
+    event.preventDefault();
+    this.overlayDownloadFailed.set(null);
+    this.dataSource
+      .overlay(info.id)
+      .pipe(take(1))
+      .subscribe({
+        next: (collection) => {
+          const credited = credits(
+            [overlayCredit(info, this.catalog.sources(info.sourceIds))],
+            this.appName,
+          );
+          const file = {
+            type: 'FeatureCollection',
+            ...jsonCredits(credited),
+            features: collection.features,
+          };
+          downloadText(`${info.id}.geojson`, JSON.stringify(file), 'application/geo+json');
+        },
+        error: () => this.overlayDownloadFailed.set(info.id),
+      });
   }
 
   protected formatCount(n: number): string {
@@ -1287,13 +1554,7 @@ export class GodsEyeComponent {
     const colorBy = info.style.colorBy;
     const measure = entry.measure;
     const scale = entry.measureScale;
-    // The chosen measure leads the tooltip, then the first other properties.
-    const shown = [
-      ...(measure ? [measure] : []),
-      ...info.properties
-        .filter((p) => p.kind !== 'url' && p.id !== measure?.id)
-        .slice(0, TOOLTIP_PROPERTIES),
-    ];
+    const shown = shownProperties(entry);
     return {
       id: info.id,
       kind: info.geometry,
@@ -1339,13 +1600,7 @@ export class GodsEyeComponent {
             .join(' · '),
       // A rated value says what it means, so the colour never carries it alone.
       describe: (properties) =>
-        shown.map((p) => {
-          const value = properties[p.id];
-          const text = `${p.name}: ${overlayValueText(info, p, value)}`;
-          return p.bands && typeof value === 'number'
-            ? `${text} (${lowerFirst(bandOf(p.bands, value).label)})`
-            : text;
-        }),
+        shown.map((p) => `${p.name}: ${propertyText(info, p, properties[p.id])}`),
     };
   }
 
@@ -1403,6 +1658,29 @@ export class GodsEyeComponent {
       });
     }
   }
+}
+
+/** Properties an overlay's tooltips (and its table) show: the chosen measure first, then the first other ones. */
+function shownProperties(entry: OverlayEntry): OverlayProperty[] {
+  const measure = entry.measure;
+  return [
+    ...(measure ? [measure] : []),
+    ...entry.info.properties
+      .filter((p) => p.kind !== 'url' && p.id !== measure?.id)
+      .slice(0, TOOLTIP_PROPERTIES),
+  ];
+}
+
+/** A property's value as text; a rated value says what it means, so the colour never carries it alone. */
+function propertyText(
+  info: OverlayInfo,
+  property: OverlayProperty,
+  value: OverlayFeature['properties'][string],
+): string {
+  const text = overlayValueText(info, property, value);
+  return property.bands && typeof value === 'number'
+    ? `${text} (${lowerFirst(bandOf(property.bands, value).label)})`
+    : text;
 }
 
 /** Three round values across a size domain for the size legend (e.g. 2.5–8 → 3, 5, 7). */

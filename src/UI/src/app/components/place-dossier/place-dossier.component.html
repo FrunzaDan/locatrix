@@ -89,7 +89,7 @@
             type="button"
             class="map-it"
             [attr.aria-label]="'Show ' + r.indicator.name + ' on the map'"
-            title="Show on the map"
+            matTooltip="Show on the map"
             [disabled]="key(g.dataset, r) === activeKey()"
             (click)="mapIndicator.emit(key(g.dataset, r))"
           >

@@ -1,8 +1,7 @@
 import { OverlayInfo, OverlayProperty, OverlayValue } from '../interfaces/catalog';
 import { CATEGORICAL, CHART_INK, DIVERGING, SEQUENTIAL_ORANGE } from './palette';
 import { formatValue } from './format';
-
-const LOCALE = 'en-GB';
+import { formatLocale } from './locale';
 
 /** Text for a missing overlay value; the overlay's notes say why values can be missing. */
 export const NOT_AVAILABLE = 'Not available';
@@ -61,7 +60,7 @@ export function formatOverlayDate(text: string): string {
   if (Number.isNaN(date.getTime())) {
     return text;
   }
-  const day = date.toLocaleDateString(LOCALE, {
+  const day = date.toLocaleDateString(formatLocale(), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -70,7 +69,7 @@ export function formatOverlayDate(text: string): string {
   if (!text.includes('T')) {
     return day;
   }
-  const time = date.toLocaleTimeString(LOCALE, {
+  const time = date.toLocaleTimeString(formatLocale(), {
     hour: '2-digit',
     minute: '2-digit',
     timeZone: 'UTC',

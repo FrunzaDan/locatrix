@@ -53,6 +53,10 @@ public sealed record DatasetBuildOutput(DatasetDraft Dataset, IReadOnlyList<Obse
 /// <summary>Dataset metadata as known to the builder.</summary>
 /// <param name="FlagLabels">The source's label for each status flag code its values may carry (ADR-0009 amendment).</param>
 /// <param name="Licence">The artifact's own licence when a share-alike source requires one (ADR-0018); null otherwise.</param>
+/// <param name="SeriesBreakFlags">The flag codes the source's code list defines as a break in the time series.</param>
+/// <param name="CoverageGapFlags">
+/// The flag codes that mark "none recorded where the source's coverage is incomplete" rather than a measured value (ADR-0027).
+/// </param>
 public sealed record DatasetDraft(
     string Id,
     string Title,
@@ -68,7 +72,9 @@ public sealed record DatasetDraft(
     string? SourceUpdatedAt,
     IReadOnlyList<string> Notes,
     IReadOnlyDictionary<string, string>? FlagLabels = null,
-    Licence? Licence = null);
+    Licence? Licence = null,
+    IReadOnlyCollection<string>? SeriesBreakFlags = null,
+    IReadOnlyCollection<string>? CoverageGapFlags = null);
 
 /// <summary>
 /// Builds one dataset: discover → fetch → parse → normalize → match → validate (see architecture.md §4).

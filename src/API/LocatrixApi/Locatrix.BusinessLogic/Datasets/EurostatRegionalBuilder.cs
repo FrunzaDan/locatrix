@@ -109,7 +109,8 @@ public sealed class EurostatRegionalBuilder(EurostatDatasetSpec spec) : IDataset
                 "Values keep Eurostat's status flags (such as provisional or estimated), shown in Eurostat's own words; " +
                 "flag codes: https://ec.europa.eu/eurostat/web/main/data/database",
             ],
-            data.StatusLabels);
+            data.StatusLabels,
+            SeriesBreakFlags: [EurostatFlags.SeriesBreak]);
 
         return new DatasetBuildOutput(draft, observations);
     }

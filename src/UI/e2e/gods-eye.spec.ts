@@ -22,7 +22,7 @@ test('opens on counties and does not download municipality boundaries when zoome
   page,
 }) => {
   const requests = lauRequests(page);
-  await page.goto(`/gods-eye?layer=${SCHOOLS}`);
+  await page.goto(`gods-eye?layer=${SCHOOLS}`);
   await mapReady(page);
   await expect(panel(page).locator('lx-map-legend')).toContainText('by county');
   await expect(panel(page)).toContainText('Zoom in to see each municipality (UAT).');
@@ -37,7 +37,7 @@ test('finds a municipality, zooms to it and shows its dossier ranked among all m
   const units = published.value('ro-school-network', 'education_units', uat.id, '2025-2026');
   const requests = lauRequests(page);
 
-  await page.goto(`/gods-eye?layer=${SCHOOLS}`);
+  await page.goto(`gods-eye?layer=${SCHOOLS}`);
   await mapReady(page);
   await search(page, 'cluj-nap', /Cluj-Napoca/);
 
@@ -56,7 +56,7 @@ test('finds a municipality, zooms to it and shows its dossier ranked among all m
 test('opens the county of a municipality from its dossier', async ({ page }) => {
   const uat = published.entity('lau', 'Municipiul Cluj-Napoca');
   const county = published.entity('nuts3', 'Cluj');
-  await page.goto(`/gods-eye?place=${uat.id}`);
+  await page.goto(`gods-eye?place=${uat.id}`);
   await dossier(page)
     .getByRole('button', { name: `Open ${county.name}` })
     .click();
@@ -66,7 +66,7 @@ test('opens the county of a municipality from its dossier', async ({ page }) => 
 });
 
 test('keeps the county fill for a dataset that has no municipality values', async ({ page }) => {
-  await page.goto('/gods-eye?layer=ro-gdp-nuts3/gdp_per_inhabitant&view=23.6,46.77,9.5');
+  await page.goto('gods-eye?layer=ro-gdp-nuts3/gdp_per_inhabitant&view=23.6,46.77,9.5');
   await mapReady(page);
   await expect(panel(page)).toContainText('This dataset is published by county only.');
   await expect(panel(page).locator('lx-map-legend')).toContainText('by county');
@@ -79,7 +79,7 @@ test('shows a derived indicator with its formula and the published value', async
     .filter(([indicator, geo]) => indicator === ratio.id && geo.startsWith('RO_'))
     .reduce((top, row) => (row[3] > top[3] ? row : top));
   await page.goto(
-    `/gods-eye?layer=ro-education-per-capita/${ratio.id}&period=${period}&place=${geoId}`,
+    `gods-eye?layer=ro-education-per-capita/${ratio.id}&period=${period}&place=${geoId}`,
   );
   await expect(dossier(page)).toContainText(`highest of ${formatted(published.count('lau'), 0)}`);
   const row = dossier(page).locator('li.active');
@@ -91,7 +91,7 @@ test('maps an indicator from the dossier and restores the whole state from the U
   page,
 }) => {
   const county = published.entity('nuts3', 'Alba');
-  await page.goto(`/gods-eye?place=${county.id}`);
+  await page.goto(`gods-eye?place=${county.id}`);
   await dossier(page)
     .getByRole('button', { name: 'Show Registered unemployment rate on the map' })
     .click();
@@ -100,7 +100,7 @@ test('maps an indicator from the dossier and restores the whole state from the U
     .toBe('ro-registered-unemployment/unemployment_rate');
 
   const view = '23.5899,46.7697,9.5';
-  await page.goto(`/gods-eye?layer=none&basemap=detailed&opacity=0.5&borders=0&view=${view}`);
+  await page.goto(`gods-eye?layer=none&basemap=detailed&opacity=0.5&borders=0&view=${view}`);
   await mapReady(page);
   await expect(page.locator('lx-map-legend')).toHaveCount(0);
   await expect.poll(() => param(page, 'basemap')).toBe('detailed');
@@ -109,7 +109,7 @@ test('maps an indicator from the dossier and restores the whole state from the U
 });
 
 test('shows the name of the area under the cursor', async ({ page }) => {
-  await page.goto(`/gods-eye?layer=${SCHOOLS}`);
+  await page.goto(`gods-eye?layer=${SCHOOLS}`);
   await mapReady(page);
   const box = (await page.locator('canvas.maplibregl-canvas').boundingBox())!;
   await expect
@@ -126,7 +126,7 @@ test.describe('on a phone', () => {
 
   test('shows the dossier of a deep-linked county', async ({ page }) => {
     const county = published.entity('nuts3', 'Alba');
-    await page.goto(`/gods-eye?place=${county.id}`);
+    await page.goto(`gods-eye?place=${county.id}`);
     await expect(dossier(page).getByRole('heading', { level: 2 })).toHaveText(county.name);
   });
 });
@@ -137,7 +137,7 @@ test.describe('with network access (E2E_NETWORK=1)', () => {
   test('loads the configured basemap style and its tiles', async ({ page }) => {
     const style = page.waitForResponse((r) => r.url().includes('/styles/') && r.ok());
     const tile = page.waitForResponse((r) => /\.(pbf|mvt)(\?|$)/.test(r.url()) && r.ok());
-    await page.goto('/gods-eye');
+    await page.goto('gods-eye');
     await mapReady(page);
     await Promise.all([style, tile]);
   });

@@ -28,6 +28,15 @@ export interface ColorScale {
   colorFor(value: number | undefined): string;
   /** Set when the colours say better or worse than a reference. */
   readonly reference?: ScaleReference;
+  /** Places whose value is a coverage gap, left out of the classes and drawn hatched (ADR-0027). */
+  readonly gap?: CoverageGapStyle;
+}
+
+/** Places outside a scale's classes because their value is not a measurement ("none mapped in OpenStreetMap"). */
+export interface CoverageGapStyle {
+  readonly ids: ReadonlySet<string>;
+  /** The flag's label from the catalog, e.g. "none mapped in OpenStreetMap". */
+  readonly label: string;
 }
 
 export function verdictOf(
@@ -43,9 +52,14 @@ export function verdictOf(
 
 /** "Better than Romania", "Worse than Romania", "Same as Romania". */
 export function verdictText(verdict: Verdict, referenceLabel: string): string {
-  return verdict === 'same'
-    ? `Same as ${referenceLabel}`
-    : `${verdict === 'better' ? 'Better' : 'Worse'} than ${referenceLabel}`;
+  switch (verdict) {
+    case 'same':
+      return $localize`:A value equal to a reference place's value, e.g. "Same as Romania"@@core.colorScale.same:Same as ${referenceLabel}:reference:`;
+    case 'better':
+      return $localize`:A value better than a reference place's value, e.g. "Better than Romania"@@core.colorScale.better:Better than ${referenceLabel}:reference:`;
+    default:
+      return $localize`:A value worse than a reference place's value, e.g. "Worse than Romania"@@core.colorScale.worse:Worse than ${referenceLabel}:reference:`;
+  }
 }
 
 /**

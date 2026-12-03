@@ -1,4 +1,4 @@
-# Status (updated 2026-12-03)
+# Status (updated 2026-12-03, wave 4 and UI tasks)
 
 ## Done (Milestone 1 scaffold, verified)
 - Docs: research, architecture, ADRs 0001–0013, roadmap.
@@ -149,6 +149,30 @@
   cells as tiles z6–10 (5.3 MB), five density classes on a neutral ramp (`style.ordered`, solid layer); GeoJSON is a
   per-class overview (3.9 MB). Browser-checked at country and city zoom; hover shows the cell's residents (Cluj cell
   N2723 E5353: 3,912, as in the source).
+- Wave 4 (2026-12-03, agent-plan-2026-12-03b.md):
+  - P: UAT ids are `RO_<SIRUTA>` for all 3,181 (SIRUTA's `LAU` column is wrong for 3 rows: `geo.lau_code` info);
+    former ids kept as `formerIds` and resolved in God's Eye `place` / Analytics `places` (ADR-0023). Malformed id →
+    the geography step fails. TEMPO retries HTTP 5xx; `EurostatFlagTests` cleans up. Full rebuild: only ids changed.
+  - Q: every download carries sources, attributions, licences, computed values and the disclaimer (ADR-0025: CSV table
+    then `#` rows; JSON top-level members); correlation level from the catalog (`&level=`).
+  - R: flags in the compare panel (and its CSV), trend charts, Dashboard KPIs and "Highest …" lists; catalog
+    `flags[].seriesBreak` draws GDP's 2012 break (ADR-0009 amendment).
+  - S: maps keyboard-usable (one tab stop, Enter, N / P, live region; ADR-0024), table alternatives (Explore
+    better/worse column, also in its CSV; God's Eye "Show as table", `?table=1`, bivariate table with both values and
+    "Map colour"); axe-core WCAG 2.2 A/AA e2e on every page (`@axe-core/playwright`, MPL-2.0 dev-only, approved).
+  - `./build-test.sh` green: .NET 468, web 246, e2e 54 + 1 skipped (14 e2e timeouts under 8 parallel agents passed on
+    re-run, unchanged build).
+- Small UI/UX tasks (2026-12-03, agent-plan-2026-12-03c.md): new-tab links say so (`lxNewTab`) and no meaning only in
+  a `title` (G); a series-break line follows the chart legend and names its places (H); no hard-coded levels or level
+  words in the app, plurals and featured datasets in `APP_CONFIG.countryContent` (J); Excel row limit: the dataset
+  page warns and offers Excel-sized parts with all notes (M, ADR-0025 amendment; `ro-health-units-uat` 1.8 M rows);
+  paginators named after their table with a live region (N); "Copy link" on every page with a view in the URL and a
+  "Map keys" help from one key list (K); OSM "none mapped" zeros flagged as coverage gaps, hatched on maps and left out
+  of classes and ranks (L, ADR-0027).
+- Localisation foundation (T, ADR-0026, `ai_docs/i18n.md`): `$localize`, builds `/en/` and `/ro/`, data served once
+  (`finish-build.mjs`), root page and old links, language switch, locale formats, basemap labels in the build's
+  language, `npm run i18n:missing`; shell, route titles, formats, flags, verdicts, download credits and paginators
+  translated (72 texts). Web 325.
 - Root `build.sh` (build only), `build-test.sh` (build + all checks and tests) and `run.sh` (dev server on 4210).
 - Repository laid out like the sibling repos (ADR-0014): `src/API/LocatrixApi` (Domain, BusinessLogic with
   `Abstractions/`, DataAccess, Cli, Tests), `src/UI` (components/services/interfaces/utils/constants),
@@ -161,17 +185,13 @@
 - R-03 closed on the owner's decision (2026-12-03: INS data is public data). The TEMPO API is undocumented (R-01).
 - `ArtifactPublisher.RomaniaCountryInfo` hard-codes the country name. Move it to a country registry
   before adding a second country.
-- Three UATs have malformed ids from the SIRUTA source: `RO__16365` (Dârmănești, Bacău), `RO93370` (Dor Mărunt),
-  `RO104635` (Plătărești); values are right, ids don't follow `RO_<SIRUTA>`.
 - E1a lists unsampled days as −1, so the BaP/metals 90 % data capture can't be checked (ask ANPM for the plan).
-- `correlation-panel` hard-codes the level `'nuts3'` (against the frontend rule).
-- `EurostatFlagTests` leaves small temporary JSON files in the OS temp folder.
-- No retry on TEMPO HTTP 500 (one transient 500 seen in ~30 queries). ANOFM 2018 Sep–Dec rate files are not used.
+- ANOFM 2018 Sep–Dec rate files are not used. TEMPO retries are not recorded in the build report (owner: fine).
 - Dwelling stock 2020/2021 break is in the notes, not flagged per value. Population by domicile includes emigrants.
 - RawStore buffers whole downloads in memory; ADR-0017 needs streaming for the 966 MB risk-zone zip.
 - No dark mode. The owner handles git and CI; `./build-test.sh` runs every check locally.
 - OSM coverage is uneven: pharmacies mapped in 752 of 3,181 UATs (0 = none mapped); the UAT quantile legend for
-  the pharmacy ratio collapses to 2 classes. Analytics CSVs mixing an ODbL dataset don't carry the ODbL line yet.
+  the pharmacy ratio collapses to 2 classes.
 - The v4 sprite lacks a few icons the 5.7.2 style asks for (`townhall`): one MapLibre warning in Detailed.
   Basemap production host: next to the app (owner, 2026-12-02); the app host not yet checked for Range/206. RawStore: 5-minute timeout for the PBF.
 - Offline (basemap blocked) MapLibre logs "Unable to perform style diff" once while falling back to boundaries.
@@ -193,8 +213,10 @@
 - The health yearbook has no legend of its own; "-" and "..." are read with INS's (both: no value).
 
 ## Next tasks (priority order)
-1. Fix the three malformed UAT ids; take the level from the catalog in `correlation-panel`. Check that CSV/JSON downloads carry attribution and licence (Research/06).
-2. Flags in the Analytics compare panel, trend charts (mark the 2012 GDP break) and Dashboard; decide whether a
-   ratio inherits a flagged input's flag.
-3. Accessibility pass (keyboard map interactions, table alternatives).
-4. Romanian localisation (i18n) of the web app (owner, 2026-12-02); basemap labels follow the language (ADR-0019).
+1. Romanian localisation (agent-plan-2026-12-03c.md): X (catalog texts in Romanian from the pipeline) and U / V / W
+   (mark and translate by folder, including the unowned utils listed in the plan); then missing translations become a
+   build error. A native speaker reviews the Romanian.
+2. Explore's period and selected place in its URL (K); amend ADR-0024 for the "Map keys" help and `?`.
+3. Owner decision: does a ratio inherit a flagged input's flag (R described what it takes).
+4. Pipeline: publish a plural name per level and the headline datasets, so `APP_CONFIG.countryContent` can shrink (J).
+5. Credits inside published overlay/observation files (Q); correlation at levels without boundaries.

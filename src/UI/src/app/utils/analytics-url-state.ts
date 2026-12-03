@@ -1,7 +1,8 @@
 /**
  * Analytics keeps its state in the URL so a comparison or a correlation can be shared:
  * `?tab=compare|correlation&indicator=<dataset>/<indicator>&places=<geo id>,…` (up to {@link MAX_COMPARED})
- * `&x=<dataset>/<indicator>&xperiod=<period>&y=<dataset>/<indicator>&yperiod=<period>`.
+ * `&x=<dataset>/<indicator>&xperiod=<period>&y=<dataset>/<indicator>&yperiod=<period>&level=<level id>` (the level
+ * whose places are correlated, one of the catalog's levels both indicators are published at).
  * Both tabs' parameters stay in the URL, so switching tabs (or sharing a link) restores each one. No `places`
  * means the default (the country); an empty `places=` means the user removed every place.
  */
@@ -24,6 +25,8 @@ export interface CorrelationUrlState {
   readonly xPeriod: string | null;
   readonly y: string | null;
   readonly yPeriod: string | null;
+  /** Level id of the places correlated (catalog `levels`). */
+  readonly level: string | null;
 }
 
 /** What a panel resolved from its query parameters, and why parts of them were not used. */
@@ -43,6 +46,7 @@ export interface AnalyticsQuery {
   readonly xperiod?: string;
   readonly y?: string;
   readonly yperiod?: string;
+  readonly level?: string;
 }
 
 /** Whether every parameter a report was resolved from still has the same value. */
@@ -87,6 +91,7 @@ export function parseCorrelation(query: AnalyticsQuery): CorrelationUrlState {
     xPeriod: query.xperiod || null,
     y: query.y || null,
     yPeriod: query.yperiod || null,
+    level: query.level || null,
   };
 }
 
@@ -104,6 +109,7 @@ export function toQueryParams(
     xperiod: correlation.xPeriod,
     y: correlation.y,
     yperiod: correlation.yPeriod,
+    level: correlation.level,
   };
 }
 

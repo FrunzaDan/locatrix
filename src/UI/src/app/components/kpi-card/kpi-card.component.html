@@ -4,7 +4,12 @@
   }
   {{ label() }}
 </div>
-<div class="value">{{ value() }}</div>
+<div class="value">
+  {{ value() }}
+  @if (flag(); as f) {
+    <lx-value-flag [flag]="f" />
+  }
+</div>
 @if (delta()) {
   <div class="delta">{{ delta() }}</div>
 }

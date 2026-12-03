@@ -5,25 +5,25 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   {
     path: 'dashboard',
-    title: 'Dashboard · Locatrix',
+    title: $localize`:Browser tab title of the overview page@@core.title.dashboard:Dashboard · Locatrix`,
     loadComponent: () =>
       import('./components/dashboard/dashboard.component').then((m) => m.DashboardComponent),
   },
   {
     path: 'explore',
-    title: 'Explore · Locatrix',
+    title: $localize`:Browser tab title of the Explore page@@core.title.explore:Explore · Locatrix`,
     loadComponent: () =>
       import('./components/explore/explore.component').then((m) => m.ExploreComponent),
   },
   {
     path: 'gods-eye',
-    title: "God's Eye · Locatrix",
+    title: $localize`:Browser tab title of the full-screen map page@@core.title.godsEye:God's Eye · Locatrix`,
     loadComponent: () =>
       import('./components/gods-eye/gods-eye.component').then((m) => m.GodsEyeComponent),
   },
   {
     path: 'datasets',
-    title: 'Datasets · Locatrix',
+    title: $localize`:Browser tab title of the dataset catalog@@core.title.datasets:Datasets · Locatrix`,
     loadComponent: () =>
       import('./components/dataset-list/dataset-list.component').then(
         (m) => m.DatasetListComponent,
@@ -31,7 +31,7 @@ export const routes: Routes = [
   },
   {
     path: 'datasets/:id',
-    title: 'Dataset · Locatrix',
+    title: $localize`:Browser tab title of one dataset's page@@core.title.dataset:Dataset · Locatrix`,
     loadComponent: () =>
       import('./components/dataset-detail/dataset-detail.component').then(
         (m) => m.DatasetDetailComponent,
@@ -39,13 +39,13 @@ export const routes: Routes = [
   },
   {
     path: 'analytics',
-    title: 'Analytics · Locatrix',
+    title: $localize`:Browser tab title of the Analytics page@@core.title.analytics:Analytics · Locatrix`,
     loadComponent: () =>
       import('./components/analytics/analytics.component').then((m) => m.AnalyticsComponent),
   },
   {
     path: 'admin',
-    title: 'Data operations · Locatrix',
+    title: $localize`:Browser tab title of the build report page@@core.title.admin:Data operations · Locatrix`,
     loadComponent: () => import('./components/admin/admin.component').then((m) => m.AdminComponent),
   },
   { path: '**', redirectTo: 'dashboard' },

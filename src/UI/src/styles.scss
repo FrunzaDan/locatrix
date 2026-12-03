@@ -149,6 +149,22 @@ a {
   white-space: nowrap;
 }
 
+/*
+ * The open_in_new icon after a link that opens a new tab, for links written as HTML (`newTabLink()` in
+ * utils/attribution.ts: MapLibre's attribution keeps no SVG). Same path as ICONS.open_in_new; templates use
+ * `a[lxNewTab]`, which draws `lx-icon`.
+ */
+.lx-new-tab-icon {
+  display: inline-block;
+  width: 0.875em;
+  height: 0.875em;
+  margin-left: 0.15em;
+  vertical-align: -0.1em;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h279v60H180v600h600v-279h60v279q0 24-18 42t-42 18H180Zm202-219-42-43 398-398H519v-60h321v321h-60v-218L382-339Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
 /* Material component adjustments shared by all pages. */
 .mat-mdc-tab-body-content {
   padding-top: 16px;
@@ -182,5 +198,20 @@ a {
   svg {
     width: 18px;
     height: 18px;
+  }
+}
+
+/*
+ * Reduced motion (WCAG 2.3.3): no transitions or looping animations. MapLibre makes its own camera moves (fly-to,
+ * keyboard pans) instant under the same preference.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

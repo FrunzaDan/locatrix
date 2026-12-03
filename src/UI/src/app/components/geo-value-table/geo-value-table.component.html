@@ -22,67 +22,138 @@
     <lx-icon name="download" matButtonIcon /> CSV
   </button>
 </div>
-<table
-  mat-table
-  [dataSource]="dataSource"
-  matSort
-  matSortActive="rank"
-  matSortDirection="asc"
-  class="lx-table"
->
-  <ng-container matColumnDef="rank">
-    <th
-      mat-header-cell
-      *matHeaderCellDef
-      mat-sort-header
-      class="rank"
-      [attr.title]="'Rank 1 = ' + rankOrder()"
-    >
-      Rank <span class="rank-order">(1 = {{ rankOrder() }})</span>
-    </th>
-    <td mat-cell *matCellDef="let row" class="lx-num">{{ row.rank ?? '–' }}</td>
-  </ng-container>
-  <ng-container matColumnDef="name">
-    <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
-    <td mat-cell *matCellDef="let row">{{ row.name }}</td>
-  </ng-container>
-  <ng-container matColumnDef="detail">
-    <th mat-header-cell *matHeaderCellDef mat-sort-header>Type</th>
-    <td mat-cell *matCellDef="let row" class="lx-muted">{{ row.detail }}</td>
-  </ng-container>
-  <ng-container matColumnDef="value">
-    <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="num">
-      Value
-    </th>
-    <td mat-cell *matCellDef="let row" class="num lx-num">
-      {{ format(row.value) }}
-      @if (row.flag) {
-        <lx-value-flag [flag]="row.flag" />
-      }
-    </td>
-  </ng-container>
-  <tr mat-header-row *matHeaderRowDef="columns()"></tr>
-  <tr
-    mat-row
-    *matRowDef="let row; columns: columns()"
-    [class.selected]="row.id === selectedId()"
-    [class.clickable]="selectable()"
-    (click)="selectable() && rowSelected.emit(row.id)"
-  ></tr>
-  <tr class="mat-mdc-row" *matNoDataRow>
-    <td class="mat-mdc-cell lx-muted" [attr.colspan]="columns().length">
-      No values for this selection.
-    </td>
-  </tr>
-</table>
+<div class="table-scroll">
+  <table
+    mat-table
+    [dataSource]="dataSource"
+    matSort
+    matSortActive="rank"
+    matSortDirection="asc"
+    class="lx-table"
+  >
+    <ng-container matColumnDef="rank">
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        mat-sort-header
+        class="rank"
+        [attr.title]="'Rank 1 = ' + rankOrder()"
+      >
+        Rank <span class="rank-order">(1 = {{ rankOrder() }})</span>
+      </th>
+      <td mat-cell *matCellDef="let row" class="lx-num">{{ row.rank ?? '–' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+      <td mat-cell *matCellDef="let row">
+        @if (selectable()) {
+          <!-- The row is clickable; this button makes the same choice reachable from the keyboard. -->
+          <button
+            type="button"
+            class="select"
+            (click)="$event.stopPropagation(); rowSelected.emit(row.id)"
+          >
+            {{ row.name }}
+            @if (row.id === selectedId()) {
+              <span class="lx-visually-hidden">(selected)</span>
+            }
+          </button>
+        } @else {
+          {{ row.name }}
+        }
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="detail">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Type</th>
+      <td mat-cell *matCellDef="let row" class="lx-muted">{{ row.detail }}</td>
+    </ng-container>
+    <ng-container matColumnDef="value">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="num">
+        {{ valueLabel() }}
+      </th>
+      <td mat-cell *matCellDef="let row" class="num lx-num">
+        {{ format(row.value) }}
+        @if (row.flag) {
+          <lx-value-flag [flag]="row.flag" />
+        }
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="value2">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="num">
+        {{ second()?.label }}
+      </th>
+      <td mat-cell *matCellDef="let row" class="num lx-num">
+        {{ format2(row.value2) }}
+        @if (row.flag2) {
+          <lx-value-flag [flag]="row.flag2" />
+        }
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="colour">
+      <th mat-header-cell *matHeaderCellDef>
+        Map colour <span class="colour-heading">{{ second()?.colourHeading }}</span>
+      </th>
+      <td mat-cell *matCellDef="let row" class="colour">
+        @if (row.colour; as c) {
+          <span class="swatch" [style.background]="c.swatch" aria-hidden="true"></span>
+          <span [attr.title]="c.text">{{ c.short }}</span>
+          <span class="lx-visually-hidden">({{ c.text }})</span>
+        } @else if (row.flag?.coverageGap || row.flag2?.coverageGap) {
+          <span class="lx-muted">none (hatched: not a measured value)</span>
+        } @else {
+          <span class="lx-muted">none (a value is missing)</span>
+        }
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="verdict">
+      <th mat-header-cell *matHeaderCellDef>Compared with {{ reference()?.label }}</th>
+      <td mat-cell *matCellDef="let row" class="verdict">
+        @switch (verdict(row)) {
+          @case ('better') {
+            <lx-icon name="thumb_up" [size]="14" /> Better
+          }
+          @case ('worse') {
+            <lx-icon name="thumb_down" [size]="14" /> Worse
+          }
+          @case ('same') {
+            Same
+          }
+        }
+      </td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+    <tr
+      mat-row
+      *matRowDef="let row; columns: columns()"
+      [class.selected]="row.id === selectedId()"
+      [class.clickable]="selectable()"
+      (click)="selectable() && rowSelected.emit(row.id)"
+    ></tr>
+    <tr class="mat-mdc-row" *matNoDataRow>
+      <td class="mat-mdc-cell lx-muted" [attr.colspan]="columns().length">
+        No values for this selection.
+      </td>
+    </tr>
+  </table>
+</div>
 @if (flagLegend(); as legend) {
   <p class="flag-legend lx-muted">Flags set by the source: {{ legend }}.</p>
+}
+@if (gapNote(); as note) {
+  <p class="flag-legend gap-note lx-muted">
+    Values flagged {{ note }} are not measurements: they have no rank and are left out of the map's
+    colour classes.
+  </p>
 }
 @if (rows().length > pageSize()) {
   <mat-paginator
     [pageSize]="pageSize()"
     [hidePageSize]="true"
     [showFirstLastButtons]="true"
-    aria-label="Table pages"
+    [attr.aria-label]="tableCaption() + ', pages'"
+    (page)="announcePage($event)"
   />
 }
+<div class="lx-visually-hidden" role="status" aria-live="polite" aria-atomic="true">
+  {{ announcement() }}
+</div>

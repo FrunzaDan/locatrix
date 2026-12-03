@@ -1,4 +1,18 @@
-<aside class="sidebar" aria-label="Main navigation">
+<a
+  class="skip-link"
+  href="#main-content"
+  (click)="skipToMain($event)"
+  i18n="First tab stop of every page: moves the focus past the navigation@@core.shell.skipToMain"
+  >Skip to main content</a
+>
+
+<aside
+  class="sidebar"
+  id="main-navigation"
+  aria-label="Main navigation"
+  i18n-aria-label="Accessible name of the sidebar@@core.shell.mainNavigation"
+  [attr.inert]="narrow() && !navOpen() ? '' : null"
+>
   <a class="brand" routerLink="/dashboard">
     <span class="logo" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="22" height="22">
@@ -11,16 +25,28 @@
     <span class="name">{{ appName }}</span>
   </a>
 
-  <nav>
-    <div class="section">Workspace</div>
+  <nav aria-label="Pages" i18n-aria-label="Accessible name of the list of pages@@core.shell.pages">
+    <div class="section" i18n="Heading of the main pages in the sidebar@@core.shell.workspace">
+      Workspace
+    </div>
     @for (item of navItems; track item.path) {
-      <a [routerLink]="item.path" routerLinkActive="active" [attr.aria-label]="item.label">
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [attr.aria-label]="item.label"
+      >
         <lx-icon [name]="item.icon" /><span>{{ item.label }}</span>
       </a>
     }
-    <div class="section">Platform</div>
+    <div
+      class="section"
+      i18n="Heading of the data operations page in the sidebar@@core.shell.platform"
+    >
+      Platform
+    </div>
     @for (item of adminItems; track item.path) {
-      <a [routerLink]="item.path" routerLinkActive="active">
+      <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
         <lx-icon [name]="item.icon" /><span>{{ item.label }}</span>
       </a>
     }
@@ -29,7 +55,12 @@
   <div class="footer">
     @if (country(); as c) {
       <div><lx-icon name="public" /> {{ c.name }}</div>
-      <div class="muted">{{ c.geographyEdition }} · data built {{ dataUpdated() }}</div>
+      <div
+        class="muted"
+        i18n="Boundaries edition, then the date the data was built@@core.shell.dataBuilt"
+      >
+        {{ c.geographyEdition }} · data built {{ dataUpdated() }}
+      </div>
     }
     <lx-data-disclaimer class="muted disclaimer" [compact]="true" />
   </div>
@@ -39,25 +70,51 @@
 
 <div class="main">
   <header class="topbar">
-    <button type="button" class="menu" (click)="toggleNav()" aria-label="Toggle navigation">
+    <button
+      type="button"
+      class="menu"
+      (click)="toggleNav()"
+      aria-label="Toggle navigation"
+      i18n-aria-label="Opens and closes the sidebar on small screens@@core.shell.toggleNavigation"
+      aria-controls="main-navigation"
+      [attr.aria-expanded]="navOpen()"
+    >
       <lx-icon name="menu" [size]="22" />
     </button>
     <div class="spacer"></div>
     @if (country(); as c) {
-      <span class="chip"><lx-icon name="location_on" />{{ c.name }}</span>
+      <span class="chip country"><lx-icon name="location_on" />{{ c.name }}</span>
     }
-    <a class="chip link" routerLink="/datasets"><lx-icon name="database" />Open data catalog</a>
+    <a class="chip link catalog" routerLink="/datasets"
+      ><lx-icon name="database" /><span
+        class="label"
+        i18n="Top bar link to the catalog of open datasets@@core.shell.openDataCatalog"
+        >Open data catalog</span
+      ></a
+    >
+    @for (l of otherLanguages; track l.code) {
+      <a
+        class="chip link language"
+        [href]="languageHrefs()[l.code]"
+        [attr.lang]="l.code"
+        [attr.hreflang]="l.code"
+        (click)="switchLanguage(l.code, $event)"
+        >{{ l.name }}</a
+      >
+    }
   </header>
 
   @if (catalogError()) {
     <div class="banner" role="alert">
       <lx-icon name="warning" />
-      The data catalog could not be loaded. Run the data pipeline (see README) or check your
-      connection.
+      <span i18n="Shown when catalog.json cannot be loaded@@core.shell.catalogError"
+        >The data catalog could not be loaded. Run the data pipeline (see README) or check your
+        connection.</span
+      >
     </div>
   }
 
-  <main class="content">
+  <main class="content" id="main-content" tabindex="-1">
     <router-outlet />
   </main>
 </div>

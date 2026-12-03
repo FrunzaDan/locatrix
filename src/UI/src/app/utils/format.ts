@@ -1,90 +1,149 @@
-/** Number, unit and period formatting. Single place to change locale behaviour. */
+/**
+ * Number, unit, period and date formatting on screen. Single place to change locale behaviour: every value follows
+ * the build's language (`formatLocale()`, ADR-0026). Downloads never use these: files keep machine formats.
+ */
+import { formatLocale, pluralCategory } from './locale';
 
-const LOCALE = 'en-GB';
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const NONE = '–';
 
 export function formatNumber(value: number | null | undefined, decimals = 0): string {
   if (value === null || value === undefined || Number.isNaN(value)) {
-    return '–';
+    return NONE;
   }
-  return value.toLocaleString(LOCALE, {
+  return value.toLocaleString(formatLocale(), {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   });
 }
 
-/** Formats a value with its catalog unit: "3.20 %", "48,900 EUR per inhabitant", "555,957 persons". */
+/**
+ * Formats a value with its catalog unit: "3.20 %", "48,900 EUR per inhabitant", "555,957 people" (ro: "555.957 de
+ * persoane", the plural form chosen by the value).
+ */
 export function formatValue(value: number | null | undefined, unit: string, decimals = 0): string {
   const n = formatNumber(value, decimals);
-  if (n === '–') {
+  if (n === NONE || value === null || value === undefined) {
     return n;
+  }
+  if (unit === 'persons') {
+    return countOfPeople(value, n);
   }
   return unit === 'percent' ? `${n} %` : `${n} ${unitLabel(unit)}`.trim();
 }
 
-/** Compact form for KPI tiles: 19.04 M, 48.9 k. */
-export function formatCompact(value: number | null | undefined): string {
-  if (value === null || value === undefined || Number.isNaN(value)) {
-    return '–';
+/**
+ * A count of people in the plural form of the language: `$localize` has no ICU plurals in code, so the category
+ * (`pluralCategory`) picks one message per form. English: one / other; Romanian: one (1 persoană), few (2–19:
+ * 2 persoane) and other (20 de persoane).
+ */
+function countOfPeople(value: number, n: string): string {
+  switch (pluralCategory(value)) {
+    case 'one':
+      return $localize`:A count of people, plural form "one" (English and Romanian 1)@@core.format.peopleOne:${n}:count: person`;
+    case 'few':
+      return $localize`:A count of people, plural form "few" (Romanian 0, 2–19, 101–119…; unused in English)@@core.format.peopleFew:${n}:count: people`;
+    default:
+      return $localize`:A count of people, plural form "other" (English 0, 2+; Romanian 20+, which takes "de")@@core.format.peopleOther:${n}:count: people`;
   }
-  return new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 2 }).format(
-    value,
-  );
 }
 
+/** Compact form for KPI tiles and chart axes: 19.04 M, 48.9 k (ro: 19,04 mil., 48,9 mii). */
+export function formatCompact(value: number | null | undefined, maxDecimals = 2): string {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return NONE;
+  }
+  return new Intl.NumberFormat(formatLocale(), {
+    notation: 'compact',
+    maximumFractionDigits: maxDecimals,
+  }).format(value);
+}
+
+/** A tick of a chart's value axis: as many decimals as the tick has (1,500; 0.25), grouped the build's way. */
+export function formatAxisNumber(value: number): string {
+  return new Intl.NumberFormat(formatLocale(), { maximumFractionDigits: 6 }).format(value);
+}
+
+/** A share 0–1 as a percentage: "50%" (ro: "50 %"). */
+export function formatPercent(fraction: number, decimals = 0): string {
+  return new Intl.NumberFormat(formatLocale(), {
+    style: 'percent',
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(fraction);
+}
+
+/** The word for a catalog unit; other units are the catalog's own text. */
 export function unitLabel(unit: string): string {
   switch (unit) {
     case 'percent':
       return '%';
     case 'persons':
-      return 'people';
+      return $localize`:Unit after a count of people, e.g. "555,957 people"@@core.format.unitPeople:people`;
     default:
       return unit;
   }
 }
 
-/** "2026-06" → "Jun 2026", "2024" → "2024", "2024-Q2" → "Q2 2024". */
+/** "2026-06" → "Jun 2026" (ro: "iun. 2026"), "2024" → "2024", "2024-Q2" → "Q2 2024" (ro: "T2 2024"). */
 export function formatPeriod(period: string | null | undefined): string {
   if (!period) {
-    return '–';
+    return NONE;
   }
   const monthly = /^(\d{4})-(\d{2})$/.exec(period);
   if (monthly) {
-    return `${MONTHS[Number(monthly[2]) - 1]} ${monthly[1]}`;
+    // UTC on both sides, so the month never shifts with the time zone.
+    return new Date(Date.UTC(Number(monthly[1]), Number(monthly[2]) - 1, 1)).toLocaleDateString(
+      formatLocale(),
+      { month: 'short', year: 'numeric', timeZone: 'UTC' },
+    );
   }
   const quarterly = /^(\d{4})-Q([1-4])$/.exec(period);
   if (quarterly) {
-    return `Q${quarterly[2]} ${quarterly[1]}`;
+    const quarter = quarterly[2];
+    const year = quarterly[1];
+    return $localize`:A quarter of a year, e.g. "Q2 2024"@@core.format.quarter:Q${quarter}:quarter: ${year}:year:`;
   }
   return period;
 }
 
 export function formatDate(iso: string | null | undefined): string {
   if (!iso) {
-    return '–';
+    return NONE;
   }
   const date = new Date(iso);
   return Number.isNaN(date.getTime())
     ? iso
-    : date.toLocaleDateString(LOCALE, { day: '2-digit', month: 'short', year: 'numeric' });
+    : date.toLocaleDateString(formatLocale(), { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
-/** Signed change: "+1.2 %" / "−0.4 pp". */
+/** Hours and minutes of a time stamp: "14:05". */
+export function formatTime(iso: string): string {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime())
+    ? iso
+    : date.toLocaleTimeString(formatLocale(), { hour: '2-digit', minute: '2-digit' });
+}
+
+/** Signed change: "+1.2 %" / "−0.4 pp" (ro: "+1,2 %" / "−0,4 p.p."). */
 export function formatDelta(
   value: number | null | undefined,
   suffix: '%' | 'pp',
   decimals = 1,
 ): string {
   if (value === null || value === undefined || Number.isNaN(value)) {
-    return '–';
+    return NONE;
   }
   const sign = value > 0 ? '+' : value < 0 ? '−' : '';
-  return `${sign}${formatNumber(Math.abs(value), decimals)} ${suffix}`;
+  const unit =
+    suffix === 'pp'
+      ? $localize`:Abbreviation of "percentage points", after a change such as "−0.4 pp"@@core.format.percentagePoints:pp`
+      : suffix;
+  return `${sign}${formatNumber(Math.abs(value), decimals)} ${unit}`;
 }
 
 /**
  * Rank among peers, saying what rank 1 is: "highest of 42", "22nd highest of 42", or with a direction (ADR-0015)
- * "best of 42", "3rd best of 42".
+ * "best of 42", "3rd best of 42". Romanian: "cea mai mare din 42", "a 22-a cea mai mare din 42".
  */
 export function formatRank(
   rank: number | null | undefined,
@@ -92,13 +151,34 @@ export function formatRank(
   order: 'best' | 'highest' = 'highest',
 ): string {
   if (rank === null || rank === undefined) {
-    return '–';
+    return NONE;
   }
-  const ofText = `of ${of.toLocaleString(LOCALE)}`;
+  const count = formatNumber(of);
   if (rank === 1) {
-    return `${order} ${ofText}`;
+    return order === 'best'
+      ? $localize`:Rank 1 of a list ordered from best to worst, e.g. "best of 42"@@core.format.rankBestFirst:best of ${count}:count:`
+      : $localize`:Rank 1 of a list ordered from highest to lowest, e.g. "highest of 42"@@core.format.rankHighestFirst:highest of ${count}:count:`;
   }
-  const tens = rank % 100;
-  const suffix = tens >= 11 && tens <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][rank % 10] ?? 'th');
-  return `${rank.toLocaleString(LOCALE)}${suffix} ${order} ${ofText}`;
+  const position = ordinal(rank);
+  return order === 'best'
+    ? $localize`:Rank of a place in a list ordered from best to worst, e.g. "3rd best of 42"@@core.format.rankBest:${position}:position: best of ${count}:count:`
+    : $localize`:Rank of a place in a list ordered from highest to lowest, e.g. "22nd highest of 42"@@core.format.rankHighest:${position}:position: highest of ${count}:count:`;
+}
+
+/**
+ * An ordinal number by the language's ordinal plural rules: English 1st, 2nd, 3rd, 4th, 11th, 22nd; Romanian has
+ * "one" (1: prima) and "other" (a 2-a, a 22-a).
+ */
+function ordinal(rank: number): string {
+  const n = formatNumber(rank);
+  switch (new Intl.PluralRules(formatLocale(), { type: 'ordinal' }).select(rank)) {
+    case 'one':
+      return $localize`:Ordinal number of the plural category "one" (English 1st, 21st; Romanian only 1)@@core.format.ordinalOne:${n}:number:st`;
+    case 'two':
+      return $localize`:Ordinal number of the plural category "two" (English 2nd, 22nd)@@core.format.ordinalTwo:${n}:number:nd`;
+    case 'few':
+      return $localize`:Ordinal number of the plural category "few" (English 3rd, 23rd)@@core.format.ordinalFew:${n}:number:rd`;
+    default:
+      return $localize`:Ordinal number of the plural category "other" (English 4th, 11th; Romanian 2 and up)@@core.format.ordinalOther:${n}:number:th`;
+  }
 }

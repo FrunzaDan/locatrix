@@ -1,5 +1,12 @@
 import { Licence, SourceInfo } from '../interfaces/catalog';
-import { escapeHtml, licensedAttribution, licensingSources, mapAttribution } from './attribution';
+import {
+  escapeHtml,
+  licensedAttribution,
+  licensingSources,
+  mapAttribution,
+  NEW_TAB_NOTE,
+  newTabLink,
+} from './attribution';
 import { testDataset } from '../testing/fake-data-source';
 
 const odbl: Licence = {
@@ -25,11 +32,21 @@ const ins: SourceInfo = {
 };
 
 describe('licensed attribution', () => {
-  it('links each source and the licence', () => {
+  it('links each source and the licence, each saying it opens a new tab', () => {
     expect(licensedAttribution(odbl, [osm])).toBe(
-      '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>' +
-        ' · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License 1.0</a>',
+      newTabLink('https://www.openstreetmap.org/copyright', '© OpenStreetMap contributors') +
+        ' · ' +
+        newTabLink('https://opendatacommons.org/licenses/odbl/1-0/', 'Open Database License 1.0'),
     );
+  });
+
+  it('writes a new-tab link with its icon and the words for screen readers', () => {
+    expect(newTabLink('https://example.org/?a=1&b=2', 'A & B')).toBe(
+      '<a href="https://example.org/?a=1&amp;b=2" target="_blank" rel="noopener">A &amp; B' +
+        '<span class="lx-new-tab-icon" aria-hidden="true"></span>' +
+        '<span class="lx-visually-hidden"> (opens in a new tab)</span></a>',
+    );
+    expect(NEW_TAB_NOTE).toBe('(opens in a new tab)');
   });
 
   it('escapes text, so a source cannot inject markup', () => {

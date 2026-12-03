@@ -1,38 +1,43 @@
-# Handoff (2026-12-03, fourth session: parallel agents, wave 3)
+# Handoff (2026-12-03, fifth session: waves 4 and 5, parallel agents)
 
 ## Opening prompt for the next session
 
-> Read CLAUDE.md, ai_docs/index.md, ai_docs/handoff.md and ai_docs/status.md. Nothing since commit 62b8043
-> ("restructure") is committed; git is mine. Run `./build-test.sh` to confirm the tree is green, then continue
-> with the next task in status.md.
+> Read CLAUDE.md, ai_docs/index.md, ai_docs/handoff.md and ai_docs/status.md. Nothing since commit 3aea83a
+> ("layers") is committed; git is mine. Run `./build-test.sh` to confirm the tree is green, then continue
+> with the next task in status.md (Romanian localisation: X, then U / V / W).
 
 ## State
 
-- 2026-12-03 (fourth session, wave 3: more open Romanian sources). All work in the working tree, uncommitted.
-  Plan and progress: Documentation/Roadmap/agent-plan-2026-12-03.md; results: status.md (Wave 3).
-- Merged and regenerated: K floods, L exams (ADR-0020), M local budgets, O county series, plus main-session fixes
-  (`--only a,b`, 3 GiB heap cap, RawStore timeouts/empty bodies, analytics-url e2e locator).
-- Same day, owner "A, split per year, and do the queued round": observations over 5 MiB published per year (ADR-0009
-  amendment); flood tile polygons kept under MapLibre's limits (ADR-0016 amendment); M3 (ADR-0021, renames, 2004–2005,
-  council sums), O3 (yearbook signs, family doctors per 10,000), L3 (Bac 2015 session 2 left out, reported) merged.
-  `./build-test.sh` green (.NET 440, web 165, e2e 42 + 1 skipped).
-- Then (owner: "start loading only the years a view needs"): manifests carry `coverage`; God's Eye, Explore and the
-  correlation panel load one year, dossiers each indicator's latest year for the place, time series all years
-  (ADR-0009 second amendment of 2026-12-03). TEMPO answered again (~06:20): N resumed with the POP107D extension.
-- Then N merged (TEMPO water/sewer/health per UAT, three ratios, `ro-population-uat` from 1992) and regenerated. The
-  dossier's year-by-year search was replaced by the manifest's `earlier` list (sparse TEMPO indicators made it load
-  every year). `./build-test.sh` green (.NET 455, web 176, e2e 42 + 1 skipped); browser-checked. No agent clones left.
-- Then (owner: next task, and "do the grid map layer too"): census population grid per UAT and as a map layer
-  (ADR-0022, `ro-population-grid-uat`, `ro-population-grid`).
-- Merge tooling (session scratchpad): `scripts/merge-agent.sh <clone>` (BASE=<baseline> env), `scripts/resolve.py`
-  (keeps both sides of append-only conflicts; check rewritten sections by hand).
+- 2026-12-03, fifth session. All work in the working tree, uncommitted. Plans and progress:
+  Documentation/Roadmap/agent-plan-2026-12-03b.md (wave 4: P ids, Q download credits, R flags, S accessibility) and
+  agent-plan-2026-12-03c.md (wave 5: T localisation foundation; small UI tasks G, H, J, K, L, M, N).
+- Wave 4 merged, full pipeline rebuilt (UAT ids `RO_<SIRUTA>`, former ids kept), `./build-test.sh` green (.NET 468,
+  web 246, e2e 54 + 1 skipped; 14 load timeouts passed on re-run).
+- Wave 5 merged: T (ADR-0026, `/en/` + `/ro/`, 72 texts translated), G (new-tab links, no title-only meaning), H (break
+  line follows the legend), J (levels from the catalog, `APP_CONFIG.countryContent`), K (copy link, map keys help),
+  L (ADR-0027 coverage gaps; OSM pharmacies rebuilt), M (Excel parts, ADR-0025 amendment), N (named paginators).
+  Web 325 after the merges; the full `./build-test.sh` run is recorded in the plan's progress.
+- Merge tooling (session scratchpad, gone after a reboot): `merge-agent.sh <clone>` (BASE=<base clone>), diff3 per
+  file, skips `public/data`. Each agent's base clone must be taken at the moment its clone is taken.
+- Machine load: eight agents at once pushed the load average to ~90 and made e2e time out; run e2e when they finish.
 
 ## Owner decisions needed
 
+- Ratio flag inheritance in general (L added an opt-in `CarriedFlags`; R described the general case).
+- T's localisation choices (plan 03c): "God's Eye" untranslated, formal Romanian, "flag" = "marcaj"; a native
+  speaker's review before release.
+- L: should county/national OSM totals (sums of mapped places) get a "lower bound" flag? Keep "none mapped" zeros out
+  of ranks (L's choice)?
 - Basemap (ADR-0019) and OSM (ADR-0018) questions from 2026-12-02 are still open (clip margin, stops as tiles, ODbL
   line in Analytics CSVs, operators).
 
 ## Owner decisions and preferences (keep)
+
+- 2026-12-03 (fifth session): `$localize`, one build per language; malformed ids fixed with former ids kept; ODbL
+  line in every download; N / P map keys; `@axe-core/playwright` (MPL-2.0, dev-only) approved; God's Eye table in
+  the URL (`?table=1`); bivariate table lists both indicators; flags in the "Highest" lists; Explore CSV has the
+  verdict; `geo.lau_code` is info; old links switch to the new id silently; TEMPO retries not in the report; keep
+  "(UAT)" on the Dashboard; OSM "none mapped" and the Excel note done.
 
 - Never commit, push or add CI files; the owner does git and CI.
 - 2026-12-03: INS data may be used (public data; R-03 closed). Take ALL available public data (every year and column;

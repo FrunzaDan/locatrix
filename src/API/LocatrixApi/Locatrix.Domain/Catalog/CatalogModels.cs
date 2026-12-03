@@ -94,10 +94,21 @@ public sealed record DatasetInfo(
 /// <param name="Code">The code as published by the source (on observation rows in the <c>flag</c> column).</param>
 /// <param name="Label">The source's label ("provisional"); null when the source did not describe the code (reported).</param>
 /// <param name="Count">How many published observations carry the code.</param>
+/// <param name="SeriesBreak">
+/// True when the source's code list says the code marks a break in the time series (Eurostat "b"), so the web app can
+/// draw the break without knowing any source's codes; null otherwise (ADR-0009, 2026-12-03 amendment).
+/// </param>
+/// <param name="CoverageGap">
+/// True when the code marks a value that records only that the source has nothing for the place, where its coverage
+/// is known to be incomplete: a 0 that means "none recorded" (no pharmacy mapped in OpenStreetMap), not a measured
+/// zero. The web app keeps the value but leaves it out of colour classes and ranks (ADR-0027); null otherwise.
+/// </param>
 public sealed record ObservationFlag(
     string Code,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Label,
-    int Count);
+    int Count,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? SeriesBreak = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? CoverageGap = null);
 
 /// <param name="DerivedLevels">Levels whose values Locatrix computes as sums of smaller areas.</param>
 /// <param name="Formula">For indicators Locatrix computes from other datasets: how, in plain words. Null otherwise.</param>

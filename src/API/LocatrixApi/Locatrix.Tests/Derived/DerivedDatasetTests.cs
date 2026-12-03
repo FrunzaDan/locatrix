@@ -129,6 +129,32 @@ public class DerivedDatasetTests
     }
 
     [Fact]
+    public void Carries_only_the_flags_a_ratio_names_and_reports_the_others()
+    {
+        // A ratio without CarriedFlags (education per 1,000) keeps no input flag, but says so in the build report.
+        var issues = new IssueLog();
+        var schools = Dataset("ro-school-network", DatasetStatus.Published, [], new Observation("education_units", "RO", "2025-2026", 17_000, "p"));
+        var output = new RatioDatasetBuilder(DerivedDatasets.EducationPerCapita).Build(new Dictionary<string, PublishedDataset>
+        {
+            ["ro-school-network"] = schools with { Info = schools.Info with { Flags = [new ObservationFlag("p", "provisional", 1)] } },
+            ["ro-population-uat"] = Dataset("ro-population-uat", DatasetStatus.Published, [], new Observation("population_domicile", "RO", "2026", 20_000_000)),
+        }, issues);
+
+        Assert.Null(Assert.Single(output.Observations).Flag);
+        Assert.Empty(output.Dataset.FlagLabels!);
+        var issue = Assert.Single(issues.Issues, i => i.Code == "derived.flags-not-carried");
+        Assert.Equal(IssueSeverity.Info, issue.Severity);
+        Assert.Contains("'p' (1)", issue.Message, StringComparison.Ordinal);
+
+        // A ratio that names a code carries it per value, and only where the numerator has it.
+        var carrying = PerThousand with { CarriedFlags = ["unmapped"] };
+        var result = RatioDatasetBuilder.Compute(carrying,
+            [new("education_units", "RO_1017", "2025-2026", 0, "unmapped"), new("education_units", "RO_1213", "2025-2026", 5, "p")],
+            [new("population_domicile", "RO_1017", "2026", 74_137), new("population_domicile", "RO_1213", "2026", 3_000)], new IssueLog());
+        Assert.Equal([("RO_1017", 0.0, "unmapped"), ("RO_1213", 1.6667, null)], result.Select(o => (o.GeoId, o.Value, o.Flag)));
+    }
+
+    [Fact]
     public void Fails_when_an_input_dataset_is_not_published()
     {
         var builder = new RatioDatasetBuilder(DerivedDatasets.EducationPerCapita);

@@ -35,3 +35,48 @@ tr.selected td {
   background: #eef2ff;
   font-weight: 600;
 }
+/* The place name as a button: looks like the cell text, focusable and operable from the keyboard. */
+.select {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  &:hover {
+    text-decoration: underline;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--lx-accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+.verdict {
+  white-space: nowrap;
+  lx-icon {
+    vertical-align: -2px;
+  }
+}
+/* A wide table (a bivariate map's two indicators) scrolls sideways inside a narrow panel instead of being cut off. */
+.table-scroll {
+  overflow-x: auto;
+}
+.colour {
+  white-space: nowrap;
+}
+.colour-heading {
+  display: block;
+  font-weight: 400;
+  color: var(--lx-text-secondary);
+}
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 2px;
+  vertical-align: -1px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 15%);
+}

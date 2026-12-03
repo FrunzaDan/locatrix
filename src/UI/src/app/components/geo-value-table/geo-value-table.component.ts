@@ -1,25 +1,36 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
+  ElementRef,
+  inject,
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
-import { MatPaginator } from '@angular/material/paginator';
+import { MatPaginator, MatPaginatorIntl, PageEvent } from '@angular/material/paginator';
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { IconComponent } from '../icon/icon.component';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
 import { downloadCsv, slug } from '../../utils/export';
+import { ScaleReference, Verdict, verdictOf, verdictText } from '../../utils/color-scale';
 import { flagLegend, ValueFlag } from '../../utils/flags';
-import { formatValue } from '../../utils/format';
+import { formatNumber, formatValue } from '../../utils/format';
 import { fold } from '../../utils/text';
+import {
+  filterAnnouncement,
+  pageAnnouncement,
+  quietPaginatorRange,
+  TablePaginatorIntl,
+} from '../../utils/paginator-intl';
 
 export interface GeoValueRow {
   readonly id: string;
@@ -29,6 +40,28 @@ export interface GeoValueRow {
   readonly rank: number | null;
   /** The source's status flag on the value (ADR-0009 amendment), shown in words next to it. */
   readonly flag?: ValueFlag | null;
+  /** The second indicator's value of a bivariate map, with its flag. */
+  readonly value2?: number | null;
+  readonly flag2?: ValueFlag | null;
+  /** A bivariate map's colour of the place: in words, in short ("high / low") and as the colour itself. */
+  readonly colour?: BivariateColour | null;
+}
+
+export interface BivariateColour {
+  /** "Population: high third; GDP: low third" (hover text, CSV). */
+  readonly text: string;
+  /** "high / low", first indicator first (the column heading says which is which). */
+  readonly short: string;
+  readonly swatch: string;
+}
+
+/** The second indicator of a bivariate map, shown as a second value column. */
+export interface SecondValue {
+  readonly label: string;
+  /** Under the "Map colour" heading: which indicator comes first in "high / low". */
+  readonly colourHeading: string;
+  readonly unit: string;
+  readonly decimals: number;
 }
 
 /** Sortable, paginated table of entity values (the table view of the map), with CSV export and a name filter. */
@@ -48,6 +81,8 @@ export interface GeoValueRow {
   ],
   templateUrl: './geo-value-table.component.html',
   styleUrl: './geo-value-table.component.scss',
+  // Each table names its own paginator buttons and range ("Counties: next page", "Counties 11–20 of 42").
+  providers: [TablePaginatorIntl, { provide: MatPaginatorIntl, useExisting: TablePaginatorIntl }],
 })
 export class GeoValueTableComponent {
   readonly rows = input.required<readonly GeoValueRow[]>();
@@ -60,26 +95,79 @@ export class GeoValueTableComponent {
   /** Whether clicking a row selects the entity (shown with a pointer cursor). */
   readonly selectable = input(true);
   readonly entityLabel = input('entities');
+  /** The table's name, as its tab or heading says ("Municipalities in Cluj"); defaults to `entityLabel`. */
+  readonly caption = input('');
   readonly exportName = input('export');
   readonly exportContext = input('');
+  /** Note rows after the table in the CSV: sources, licences, computed values, disclaimer (utils/download-credits). */
+  readonly exportNotes = input<readonly string[]>([]);
   readonly pageSize = input(10);
   /** Shows a name filter (diacritics ignored); useful for long lists such as municipalities. */
   readonly filterable = input(false);
+  /**
+   * The value the map's colours compare with (ADR-0015): adds a column saying, in words and with an icon, whether
+   * each value is better or worse, so the table says what the map's colours say.
+   */
+  readonly reference = input<ScaleReference | undefined>(undefined);
+  /** Heading of the value column; the indicator's name when a second one is shown. */
+  readonly valueLabel = input('Value');
+  /** Set on a bivariate map: adds the second indicator's values and a column saying what each colour means. */
+  readonly second = input<SecondValue | null>(null);
 
   readonly rowSelected = output<string>();
 
-  protected readonly columns = computed(() =>
-    this.showDetail() ? ['rank', 'name', 'detail', 'value'] : ['rank', 'name', 'value'],
-  );
+  protected readonly columns = computed(() => [
+    'rank',
+    'name',
+    ...(this.showDetail() ? ['detail'] : []),
+    'value',
+    ...(this.second() ? ['value2', 'colour'] : []),
+    ...(this.reference() ? ['verdict'] : []),
+  ]);
   protected readonly dataSource = new MatTableDataSource<GeoValueRow>([]);
   /** Explains the flags on the listed values; null when none has one. */
-  protected readonly flagLegend = computed(() => flagLegend(this.rows().map((r) => r.flag)));
+  protected readonly flagLegend = computed(() =>
+    flagLegend(this.rows().flatMap((r) => [r.flag, r.flag2])),
+  );
+  /**
+   * The labels of coverage-gap flags among the rows ("none mapped in OpenStreetMap", ADR-0027): such values are not
+   * ranked and not compared; null when none.
+   */
+  protected readonly gapNote = computed(() => {
+    const labels = new Set(
+      this.rows().flatMap((r) =>
+        [r.flag, r.flag2].filter((f) => f?.coverageGap).map((f) => f!.label),
+      ),
+    );
+    return labels.size > 0
+      ? [...labels]
+          .sort()
+          .map((l) => `“${l}”`)
+          .join(' or ')
+      : null;
+  });
   protected readonly query = signal('');
   protected readonly matches = signal(0);
   private readonly sort = viewChild(MatSort);
   private readonly paginator = viewChild(MatPaginator);
+  /** The paginator's name and the start of its buttons' labels: the caption, else "Places". */
+  protected readonly tableCaption = computed(() => {
+    const caption = this.caption() || this.entityLabel();
+    return caption.charAt(0).toUpperCase() + caption.slice(1);
+  });
+  /** What the table's polite live region last said (a page or filter change; nothing on first render). */
+  protected readonly announcement = signal('');
+  private readonly intl = inject(TablePaginatorIntl);
+  private readonly paginatorElement = viewChild(MatPaginator, { read: ElementRef });
 
   constructor() {
+    effect(() => this.intl.name(this.tableCaption(), this.entityLabel()));
+    afterRenderEffect(() => {
+      const element = this.paginatorElement()?.nativeElement as HTMLElement | undefined;
+      if (element) {
+        quietPaginatorRange(element);
+      }
+    });
     // Entities without a value sort after those with one, whatever the direction.
     this.dataSource.sortingDataAccessor = (row, column) => {
       const missing =
@@ -89,6 +177,8 @@ export class GeoValueTableComponent {
           return row.rank ?? missing;
         case 'value':
           return row.value ?? missing;
+        case 'value2':
+          return row.value2 ?? missing;
         case 'detail':
           return row.detail ?? '';
         default:
@@ -106,17 +196,55 @@ export class GeoValueTableComponent {
       this.dataSource.sort = this.sort() ?? null;
       this.dataSource.paginator = this.paginator() ?? null;
     });
+    // The paginator's range label is no longer live (quietPaginatorRange), so the table says filter results.
+    // Created after the effect above, so it speaks after that effect's firstPage() page event.
+    let lastQuery = '';
+    effect(() => {
+      const query = this.query();
+      if (query !== lastQuery) {
+        lastQuery = query;
+        untracked(() => this.announceFilter(query));
+      }
+    });
+  }
+
+  /** Says the new page in the live region: "Page 2 of 319: places 11–20". */
+  protected announcePage(event: PageEvent): void {
+    this.announcement.set(
+      pageAnnouncement(this.entityLabel(), event.pageIndex, event.pageSize, event.length),
+    );
+  }
+
+  private announceFilter(query: string): void {
+    this.announcement.set(
+      filterAnnouncement(this.entityLabel(), query, this.matches(), this.rows().length),
+    );
   }
 
   protected count(n: number): string {
-    return n.toLocaleString('en-GB');
+    return formatNumber(n);
+  }
+
+  /** Better or worse than the reference; null without a value, or for a coverage gap (not a measurement, ADR-0027). */
+  protected verdict(row: GeoValueRow): Verdict | null {
+    const reference = this.reference();
+    return reference && row.value !== null && !row.flag?.coverageGap
+      ? verdictOf(row.value, reference.value, reference.direction)
+      : null;
   }
 
   protected format(value: number | null): string {
     return formatValue(value, this.unit(), this.decimals());
   }
 
+  protected format2(value: number | null | undefined): string {
+    const second = this.second();
+    return second ? formatValue(value ?? null, second.unit, second.decimals) : '';
+  }
+
   protected exportCsv(): void {
+    const reference = this.reference();
+    const second = this.second();
     const header = [
       `rank (1 = ${this.rankOrder()})`,
       'id',
@@ -126,19 +254,38 @@ export class GeoValueTableComponent {
       'unit',
       'flag',
       'flag_meaning',
+      // A bivariate map's second indicator and what each colour means.
+      ...(second
+        ? [`value_2 (${second.label})`, 'unit_2', 'flag_2', 'flag_2_meaning', 'map_colour']
+        : []),
+      // Better or worse than the map's reference, as the table and the map's colours say (ADR-0015).
+      ...(reference ? ['verdict', 'verdict_meaning'] : []),
       'context',
     ];
-    const rows = this.rows().map((r) => [
-      r.rank,
-      r.id,
-      r.name,
-      ...(this.showDetail() ? [r.detail ?? ''] : []),
-      r.value,
-      this.unit(),
-      r.flag?.code ?? null,
-      r.flag?.described ? r.flag.label : null,
-      this.exportContext(),
-    ]);
-    downloadCsv(`${slug(this.exportName())}.csv`, header, rows);
+    const rows = this.rows().map((r) => {
+      const verdict = this.verdict(r);
+      return [
+        r.rank,
+        r.id,
+        r.name,
+        ...(this.showDetail() ? [r.detail ?? ''] : []),
+        r.value,
+        this.unit(),
+        r.flag?.code ?? null,
+        r.flag?.described ? r.flag.label : null,
+        ...(second
+          ? [
+              r.value2 ?? null,
+              second.unit,
+              r.flag2?.code ?? null,
+              r.flag2?.described ? r.flag2.label : null,
+              r.colour?.text ?? null,
+            ]
+          : []),
+        ...(reference ? [verdict, verdict ? verdictText(verdict, reference.label) : null] : []),
+        this.exportContext(),
+      ];
+    });
+    downloadCsv(`${slug(this.exportName())}.csv`, header, rows, this.exportNotes());
   }
 }

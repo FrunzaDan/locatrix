@@ -1,0 +1,655 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "core" area: shell, page header, route titles, shared formatting, flags, colour
+     verdicts, download credits, basemap names, paginator (agent T; ADR-0026, ai_docs/i18n.md). Ids start with "core.". -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="core.title.dashboard">
+      <notes>
+        <note category="description">Browser tab title of the overview page</note>
+      </notes>
+      <segment>
+        <source>Dashboard · Locatrix</source>
+        <target>Tablou de bord · Locatrix</target>
+      </segment>
+    </unit>
+    <unit id="core.title.explore">
+      <notes>
+        <note category="description">Browser tab title of the Explore page</note>
+      </notes>
+      <segment>
+        <source>Explore · Locatrix</source>
+        <target>Explorare · Locatrix</target>
+      </segment>
+    </unit>
+    <unit id="core.title.godsEye">
+      <notes>
+        <note category="description">Browser tab title of the full-screen map page</note>
+      </notes>
+      <segment>
+        <source>God's Eye · Locatrix</source>
+        <target>God's Eye · Locatrix</target>
+      </segment>
+    </unit>
+    <unit id="core.title.datasets">
+      <notes>
+        <note category="description">Browser tab title of the dataset catalog</note>
+      </notes>
+      <segment>
+        <source>Datasets · Locatrix</source>
+        <target>Seturi de date · Locatrix</target>
+      </segment>
+    </unit>
+    <unit id="core.title.dataset">
+      <notes>
+        <note category="description">Browser tab title of one dataset's page</note>
+      </notes>
+      <segment>
+        <source>Dataset · Locatrix</source>
+        <target>Set de date · Locatrix</target>
+      </segment>
+    </unit>
+    <unit id="core.title.analytics">
+      <notes>
+        <note category="description">Browser tab title of the Analytics page</note>
+      </notes>
+      <segment>
+        <source>Analytics · Locatrix</source>
+        <target>Analize · Locatrix</target>
+      </segment>
+    </unit>
+    <unit id="core.title.admin">
+      <notes>
+        <note category="description">Browser tab title of the build report page</note>
+      </notes>
+      <segment>
+        <source>Data operations · Locatrix</source>
+        <target>Operațiuni cu date · Locatrix</target>
+      </segment>
+    </unit>
+    <unit id="core.shell.skipToMain">
+      <notes>
+        <note category="description">First tab stop of every page: moves the focus past the navigation</note>
+      </notes>
+      <segment>
+        <source>Skip to main content</source>
+        <target>Salt la conținutul principal</target>
+      </segment>
+    </unit>
+    <unit id="core.shell.mainNavigation">
+      <notes>
+        <note category="description">Accessible name of the sidebar</note>
+      </notes>
+      <segment>
+        <source>Main navigation</source>
+        <target>Navigare principală</target>
+      </segment>
+    </unit>
+    <unit id="core.shell.pages">
+      <notes>
+        <note category="description">Accessible name of the list of pages</note>
+      </notes>
+      <segment>
+        <source>Pages</source>
+        <target>Pagini</target>
+      </segment>
+    </unit>
+    <unit id="core.shell.workspace">
+      <notes>
+        <note category="description">Heading of the main pages in the sidebar</note>
+      </notes>
+      <segment>
+        <source> Workspace </source>
+        <target>Spațiu de lucru</target>
+      </segment>
+    </unit>
+    <unit id="core.shell.platform">
+      <notes>
+        <note category="description">Heading of the data operations page in the sidebar</note>
+      </notes>
+      <segment>
+        <source> Platform </source>
+        <target>Platformă</target>
+      </segment>
+    </unit>
+    <unit id="core.shell.dataBuilt">
+      <notes>
+        <note category="description">Boundaries edition, then the date the data was built</note>
+      </notes>
+      <segment>
+        <source> <ph id="0" equiv="INTERPOLATION" disp="{{ c.geographyEdition }}" /> · data built <ph id="1" equiv="INTERPOLATION_1" disp="{{ dataUpdated() }}" /> </source>
+        <target><ph id="0" equiv="INTERPOLATION"/> · date generate la <ph id="1" equiv="INTERPOLATION_1"/></target>
+      </segment>
+    </unit>
+    <unit id="core.shell.toggleNavigation">
+      <notes>
+        <note category="description">Opens and closes the sidebar on small screens</note>
+      </notes>
+      <segment>
+        <source>Toggle navigation</source>
+        <target>Afișează sau ascunde navigarea</target>
+      </segment>
+    </unit>
+    <unit id="core.shell.openDataCatalog">
+      <notes>
+        <note category="description">Top bar link to the catalog of open datasets</note>
+      </notes>
+      <segment>
+        <source>Open data catalog</source>
+        <target>Catalog de date deschise</target>
+      </segment>
+    </unit>
+    <unit id="core.shell.catalogError">
+      <notes>
+        <note category="description">Shown when catalog.json cannot be loaded</note>
+      </notes>
+      <segment>
+        <source>The data catalog could not be loaded. Run the data pipeline (see README) or check your connection.</source>
+        <target>Catalogul de date nu a putut fi încărcat. Rulați procesul de generare a datelor (vedeți README) sau verificați conexiunea.</target>
+      </segment>
+    </unit>
+    <unit id="core.nav.dashboard">
+      <notes>
+        <note category="description">Name of the overview page in the navigation</note>
+      </notes>
+      <segment>
+        <source>Dashboard</source>
+        <target>Tablou de bord</target>
+      </segment>
+    </unit>
+    <unit id="core.nav.explore">
+      <notes>
+        <note category="description">Name of the page that maps one indicator, in the navigation</note>
+      </notes>
+      <segment>
+        <source>Explore</source>
+        <target>Explorare</target>
+      </segment>
+    </unit>
+    <unit id="core.nav.godsEye">
+      <notes>
+        <note category="description">Name of the full-screen map page in the navigation (a product name)</note>
+      </notes>
+      <segment>
+        <source>God's Eye</source>
+        <target>God's Eye</target>
+      </segment>
+    </unit>
+    <unit id="core.nav.datasets">
+      <notes>
+        <note category="description">Name of the dataset catalog page in the navigation</note>
+      </notes>
+      <segment>
+        <source>Datasets</source>
+        <target>Seturi de date</target>
+      </segment>
+    </unit>
+    <unit id="core.nav.analytics">
+      <notes>
+        <note category="description">Name of the compare and correlation page in the navigation</note>
+      </notes>
+      <segment>
+        <source>Analytics</source>
+        <target>Analize</target>
+      </segment>
+    </unit>
+    <unit id="core.nav.admin">
+      <notes>
+        <note category="description">Name of the build report page in the navigation</note>
+      </notes>
+      <segment>
+        <source>Data operations</source>
+        <target>Operațiuni cu date</target>
+      </segment>
+    </unit>
+    <unit id="core.paginator.none">
+      <notes>
+        <note category="description">Paginator range of an empty table; the noun names its rows, e.g. 'no places'</note>
+      </notes>
+      <segment>
+        <source>no <ph id="0" equiv="noun" disp="noun" /></source>
+        <target>fără <ph id="0" equiv="noun"/></target>
+      </segment>
+    </unit>
+    <unit id="core.paginator.one">
+      <notes>
+        <note category="description">A single row shown by a table's paginator, e.g. 'places 21'</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="noun" disp="noun" /> <ph id="1" equiv="last" disp="last" /></source>
+        <target><ph id="0" equiv="noun"/> <ph id="1" equiv="last"/></target>
+      </segment>
+    </unit>
+    <unit id="core.paginator.rows">
+      <notes>
+        <note category="description">Rows shown by a table's paginator, e.g. 'places 11–20'</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="noun" disp="noun" /> <ph id="1" equiv="first" disp="first" />–<ph id="2" equiv="last" disp="last" /></source>
+        <target><ph id="0" equiv="noun"/> <ph id="1" equiv="first"/>–<ph id="2" equiv="last"/></target>
+      </segment>
+    </unit>
+    <unit id="core.paginator.announcePage">
+      <notes>
+        <note category="description">Said by a screen reader after a table page change, e.g. 'Page 2 of 319 - places 11–20'</note>
+      </notes>
+      <segment>
+        <source>Page <ph id="0" equiv="current" disp="current" /> of <ph id="1" equiv="count" disp="count" />: <ph id="2" equiv="range" disp="range" /></source>
+        <target>Pagina <ph id="0" equiv="current"/> din <ph id="1" equiv="count"/>: <ph id="2" equiv="range"/></target>
+      </segment>
+    </unit>
+    <unit id="core.paginator.announceFilter">
+      <notes>
+        <note category="description">Said by a screen reader after typing in a table's name filter, e.g. '12 of 3,181 municipalities match “cl”'</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="found" disp="found" /> of <ph id="1" equiv="all" disp="all" /> <ph id="2" equiv="noun" disp="noun" /> match “<ph id="3" equiv="query" disp="query" />”</source>
+        <target><ph id="0" equiv="found"/> din <ph id="1" equiv="all"/> <ph id="2" equiv="noun"/> corespund căutării „<ph id="3" equiv="query"/>”</target>
+      </segment>
+    </unit>
+    <unit id="core.paginator.announceCleared">
+      <notes>
+        <note category="description">Said by a screen reader after clearing a table's name filter, e.g. 'Filter cleared - 3,181 municipalities'</note>
+      </notes>
+      <segment>
+        <source>Filter cleared: <ph id="0" equiv="all" disp="all" /> <ph id="1" equiv="noun" disp="noun" /></source>
+        <target>Filtru șters: <ph id="0" equiv="all"/> <ph id="1" equiv="noun"/></target>
+      </segment>
+    </unit>
+    <unit id="core.paginator.table">
+      <notes>
+        <note category="description">Default name of a table, used by its paginator buttons</note>
+      </notes>
+      <segment>
+        <source>Table</source>
+        <target>Tabel</target>
+      </segment>
+    </unit>
+    <unit id="core.paginator.rowsNoun">
+      <notes>
+        <note category="description">Default noun for a table's rows, used in its paginator range</note>
+      </notes>
+      <segment>
+        <source>rows</source>
+        <target>rânduri</target>
+      </segment>
+    </unit>
+    <unit id="core.paginator.first">
+      <notes>
+        <note category="description">Paginator button, after the table's name and a colon, e.g. 'Counties - first page'</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="caption" disp="caption" />: first page</source>
+        <target><ph id="0" equiv="caption"/>: prima pagină</target>
+      </segment>
+    </unit>
+    <unit id="core.paginator.previous">
+      <notes>
+        <note category="description">Paginator button, after the table's name</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="caption" disp="caption" />: previous page</source>
+        <target><ph id="0" equiv="caption"/>: pagina anterioară</target>
+      </segment>
+    </unit>
+    <unit id="core.paginator.next">
+      <notes>
+        <note category="description">Paginator button, after the table's name</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="caption" disp="caption" />: next page</source>
+        <target><ph id="0" equiv="caption"/>: pagina următoare</target>
+      </segment>
+    </unit>
+    <unit id="core.paginator.last">
+      <notes>
+        <note category="description">Paginator button, after the table's name</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="caption" disp="caption" />: last page</source>
+        <target><ph id="0" equiv="caption"/>: ultima pagină</target>
+      </segment>
+    </unit>
+    <unit id="core.paginator.range">
+      <notes>
+        <note category="description">Paginator range with the table's total, e.g. 'places 11–20 of 3,181'</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="range" disp="range" /> of <ph id="1" equiv="total" disp="total" /></source>
+        <target><ph id="0" equiv="range"/> din <ph id="1" equiv="total"/></target>
+      </segment>
+    </unit>
+    <unit id="core.colorScale.same">
+      <notes>
+        <note category="description">A value equal to a reference place's value, e.g. "Same as Romania"</note>
+      </notes>
+      <segment>
+        <source>Same as <ph id="0" equiv="reference" disp="referenceLabel" /></source>
+        <target>La fel ca <ph id="0" equiv="reference"/></target>
+      </segment>
+    </unit>
+    <unit id="core.colorScale.better">
+      <notes>
+        <note category="description">A value better than a reference place's value, e.g. "Better than Romania"</note>
+      </notes>
+      <segment>
+        <source>Better than <ph id="0" equiv="reference" disp="referenceLabel" /></source>
+        <target>Mai bine decât <ph id="0" equiv="reference"/></target>
+      </segment>
+    </unit>
+    <unit id="core.colorScale.worse">
+      <notes>
+        <note category="description">A value worse than a reference place's value, e.g. "Worse than Romania"</note>
+      </notes>
+      <segment>
+        <source>Worse than <ph id="0" equiv="reference" disp="referenceLabel" /></source>
+        <target>Mai rău decât <ph id="0" equiv="reference"/></target>
+      </segment>
+    </unit>
+    <unit id="core.credits.disclaimer">
+      <notes>
+        <note category="description">Disclaimer under the sources and in every download; APP is the app's name</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="app" disp="appName" /> is not affiliated with or endorsed by the data publishers. Data are provided as is by their publishers, without warranty; values computed by <ph id="1" equiv="app" disp="appName" /> are marked as such.</source>
+        <target><ph id="1" equiv="app"/> nu este afiliat cu instituțiile care publică datele și nu este aprobat de acestea. Datele sunt furnizate ca atare de cei care le publică, fără nicio garanție; valorile calculate de <ph id="1" equiv="app"/> sunt marcate ca atare.</target>
+      </segment>
+    </unit>
+    <unit id="core.credits.computedFormula">
+      <notes>
+        <note category="description">Download note on an indicator the app computes with a formula</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="i.name" />: computed by <ph id="1" equiv="app" disp="appName" />: <ph id="2" equiv="formula" disp="i.formula" /></source>
+        <target><ph id="0" equiv="indicator"/>: calculat de <ph id="1" equiv="app"/>: <ph id="2" equiv="formula"/></target>
+      </segment>
+    </unit>
+    <unit id="core.credits.computedSums">
+      <notes>
+        <note category="description">Download note on values of some levels (e.g. "County, Country") that are sums the app computed</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="i.name" />: <ph id="1" equiv="levels" disp="levelList" /> values computed by <ph id="2" equiv="app" disp="appName" /> as sums of smaller areas</source>
+        <target><ph id="0" equiv="indicator"/>: valorile pentru <ph id="1" equiv="levels"/> sunt calculate de <ph id="2" equiv="app"/> ca sume ale unităților teritoriale mai mici</target>
+      </segment>
+    </unit>
+    <unit id="core.credits.computedFromSmaller">
+      <notes>
+        <note category="description">Download note on values of some levels (e.g. "County, Country") the app computed from smaller areas</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="i.name" />: <ph id="1" equiv="levels" disp="levelList" /> values computed by <ph id="2" equiv="app" disp="appName" /> from smaller areas</source>
+        <target><ph id="0" equiv="indicator"/>: valorile pentru <ph id="1" equiv="levels"/> sunt calculate de <ph id="2" equiv="app"/> din unitățile teritoriale mai mici</target>
+      </segment>
+    </unit>
+    <unit id="core.credits.boundariesTitle">
+      <notes>
+        <note category="description">Title of a boundary layer in a download, e.g. "County boundaries"</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="level" disp="levelName" /> boundaries</source>
+        <target>Limite administrative: <ph id="0" equiv="level"/></target>
+      </segment>
+    </unit>
+    <unit id="core.credits.ownLicence">
+      <notes>
+        <note category="description">CSV note on the own licence of the data in the file</note>
+      </notes>
+      <segment>
+        <source>licence of this data: <ph id="0" equiv="licence" disp="p.licence.name" /> (<ph id="1" equiv="url" disp="p.licence.url" />); keep it and the attributions below with any copy</source>
+        <target>licența acestor date: <ph id="0" equiv="licence"/> (<ph id="1" equiv="url"/>); păstrați-o, împreună cu atribuirile de mai jos, în orice copie</target>
+      </segment>
+    </unit>
+    <unit id="core.credits.sourcesLicence">
+      <notes>
+        <note category="description">CSV note when the data has no licence of its own</note>
+      </notes>
+      <segment>
+        <source>licence: each source’s licence below applies</source>
+        <target>licență: se aplică licența fiecărei surse de mai jos</target>
+      </segment>
+    </unit>
+    <unit id="core.credits.datasetLine">
+      <notes>
+        <note category="description">CSV note on a dataset in the file</note>
+      </notes>
+      <segment>
+        <source>Dataset “<ph id="0" equiv="title" disp="p.title" />” (<ph id="1" equiv="id" disp="p.id" />); <ph id="2" equiv="licence" disp="licence" />; sources: <ph id="3" equiv="sources" disp="sources" />.</source>
+        <target>Set de date „<ph id="0" equiv="title"/>” (<ph id="1" equiv="id"/>); <ph id="2" equiv="licence"/>; surse: <ph id="3" equiv="sources"/>.</target>
+      </segment>
+    </unit>
+    <unit id="core.credits.overlayLine">
+      <notes>
+        <note category="description">CSV note on a map layer (overlay) in the file</note>
+      </notes>
+      <segment>
+        <source>Map layer “<ph id="0" equiv="title" disp="p.title" />” (<ph id="1" equiv="id" disp="p.id" />); <ph id="2" equiv="licence" disp="licence" />; sources: <ph id="3" equiv="sources" disp="sources" />.</source>
+        <target>Strat de hartă „<ph id="0" equiv="title"/>” (<ph id="1" equiv="id"/>); <ph id="2" equiv="licence"/>; surse: <ph id="3" equiv="sources"/>.</target>
+      </segment>
+    </unit>
+    <unit id="core.credits.boundariesLine">
+      <notes>
+        <note category="description">CSV note on boundary polygons in the file</note>
+      </notes>
+      <segment>
+        <source>Boundaries “<ph id="0" equiv="title" disp="p.title" />” (<ph id="1" equiv="id" disp="p.id" />); <ph id="2" equiv="licence" disp="licence" />; sources: <ph id="3" equiv="sources" disp="sources" />.</source>
+        <target>Limite „<ph id="0" equiv="title"/>” (<ph id="1" equiv="id"/>); <ph id="2" equiv="licence"/>; surse: <ph id="3" equiv="sources"/>.</target>
+      </segment>
+    </unit>
+    <unit id="core.credits.sourceLine">
+      <notes>
+        <note category="description">CSV note on one source (name, publisher, address, required attribution, licence)</note>
+      </notes>
+      <segment>
+        <source>Source “<ph id="0" equiv="name" disp="s.name" />” (<ph id="1" equiv="publisher" disp="s.publisher" />, <ph id="2" equiv="url" disp="s.url" />); attribution: “<ph id="3" equiv="attribution" disp="s.attribution" />”; licence: <ph id="4" equiv="licence" disp="s.licence.name" /> (<ph id="5" equiv="licenceUrl" disp="s.licence.url" />).</source>
+        <target>Sursa „<ph id="0" equiv="name"/>” (<ph id="1" equiv="publisher"/>, <ph id="2" equiv="url"/>); atribuire: „<ph id="3" equiv="attribution"/>”; licență: <ph id="4" equiv="licence"/> (<ph id="5" equiv="licenceUrl"/>).</target>
+      </segment>
+    </unit>
+    <unit id="core.credits.computedLine">
+      <notes>
+        <note category="description">CSV note on values the app computed; NOTE is one of the computed-value sentences</note>
+      </notes>
+      <segment>
+        <source>Computed: <ph id="0" equiv="note" disp="n" />.</source>
+        <target>Calculat: <ph id="0" equiv="note"/>.</target>
+      </segment>
+    </unit>
+    <unit id="core.flags.unnamedFlag">
+      <notes>
+        <note category="description">Name of a source status flag the source did not describe, e.g. 'flag “x”'</note>
+      </notes>
+      <segment>
+        <source>flag “<ph id="0" equiv="code" disp="code" />”</source>
+        <target>marcajul „<ph id="0" equiv="code"/>”</target>
+      </segment>
+    </unit>
+    <unit id="core.flags.bothPeriods">
+      <notes>
+        <note category="description">A flag of both ends of a change, e.g. "provisional, 2023 and 2024"</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="flag" disp="to.flag.label" />, <ph id="1" equiv="from" disp="from.period" /> and <ph id="2" equiv="to" disp="to.period" /></source>
+        <target><ph id="0" equiv="flag"/>, <ph id="1" equiv="from"/> și <ph id="2" equiv="to"/></target>
+      </segment>
+    </unit>
+    <unit id="core.flags.title">
+      <notes>
+        <note category="description">Hover text of a value's source flag with the source's label</note>
+      </notes>
+      <segment>
+        <source>Source flag “<ph id="0" equiv="code" disp="flag.code" />”: <ph id="1" equiv="label" disp="flag.label" /></source>
+        <target>Marcajul sursei „<ph id="0" equiv="code"/>”: <ph id="1" equiv="label"/></target>
+      </segment>
+    </unit>
+    <unit id="core.flags.titleUndescribed">
+      <notes>
+        <note category="description">Hover text of a source flag without a description</note>
+      </notes>
+      <segment>
+        <source>Source flag “<ph id="0" equiv="code" disp="flag.code" />”, not described by the source</source>
+        <target>Marcajul sursei „<ph id="0" equiv="code"/>”, nedescris de sursă</target>
+      </segment>
+    </unit>
+    <unit id="core.flags.undescribed">
+      <notes>
+        <note category="description">Legend entry of a flag code the source did not describe, after "x ="</note>
+      </notes>
+      <segment>
+        <source>not described by the source</source>
+        <target>nedescris de sursă</target>
+      </segment>
+    </unit>
+    <unit id="core.format.peopleOne">
+      <notes>
+        <note category="description">A count of people, plural form "one" (English and Romanian 1)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n" /> person</source>
+        <target><ph id="0" equiv="count"/> persoană</target>
+      </segment>
+    </unit>
+    <unit id="core.format.peopleFew">
+      <notes>
+        <note category="description">A count of people, plural form "few" (Romanian 0, 2–19, 101–119…; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n" /> people</source>
+        <target><ph id="0" equiv="count"/> persoane</target>
+      </segment>
+    </unit>
+    <unit id="core.format.peopleOther">
+      <notes>
+        <note category="description">A count of people, plural form "other" (English 0, 2+; Romanian 20+, which takes "de")</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n" /> people</source>
+        <target><ph id="0" equiv="count"/> de persoane</target>
+      </segment>
+    </unit>
+    <unit id="core.format.unitPeople">
+      <notes>
+        <note category="description">Unit after a count of people, e.g. "555,957 people"</note>
+      </notes>
+      <segment>
+        <source>people</source>
+        <target>persoane</target>
+      </segment>
+    </unit>
+    <unit id="core.format.quarter">
+      <notes>
+        <note category="description">A quarter of a year, e.g. "Q2 2024"</note>
+      </notes>
+      <segment>
+        <source>Q<ph id="0" equiv="quarter" disp="quarter" /> <ph id="1" equiv="year" disp="year" /></source>
+        <target>T<ph id="0" equiv="quarter"/> <ph id="1" equiv="year"/></target>
+      </segment>
+    </unit>
+    <unit id="core.format.percentagePoints">
+      <notes>
+        <note category="description">Abbreviation of "percentage points", after a change such as "−0.4 pp"</note>
+      </notes>
+      <segment>
+        <source>pp</source>
+        <target>p.p.</target>
+      </segment>
+    </unit>
+    <unit id="core.format.rankBestFirst">
+      <notes>
+        <note category="description">Rank 1 of a list ordered from best to worst, e.g. "best of 42"</note>
+      </notes>
+      <segment>
+        <source>best of <ph id="0" equiv="count" disp="count" /></source>
+        <target>cea mai bună din <ph id="0" equiv="count"/></target>
+      </segment>
+    </unit>
+    <unit id="core.format.rankHighestFirst">
+      <notes>
+        <note category="description">Rank 1 of a list ordered from highest to lowest, e.g. "highest of 42"</note>
+      </notes>
+      <segment>
+        <source>highest of <ph id="0" equiv="count" disp="count" /></source>
+        <target>cea mai mare din <ph id="0" equiv="count"/></target>
+      </segment>
+    </unit>
+    <unit id="core.format.rankBest">
+      <notes>
+        <note category="description">Rank of a place in a list ordered from best to worst, e.g. "3rd best of 42"</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="position" disp="position" /> best of <ph id="1" equiv="count" disp="count" /></source>
+        <target><ph id="0" equiv="position"/> cea mai bună din <ph id="1" equiv="count"/></target>
+      </segment>
+    </unit>
+    <unit id="core.format.rankHighest">
+      <notes>
+        <note category="description">Rank of a place in a list ordered from highest to lowest, e.g. "22nd highest of 42"</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="position" disp="position" /> highest of <ph id="1" equiv="count" disp="count" /></source>
+        <target><ph id="0" equiv="position"/> cea mai mare din <ph id="1" equiv="count"/></target>
+      </segment>
+    </unit>
+    <unit id="core.format.ordinalOne">
+      <notes>
+        <note category="description">Ordinal number of the plural category "one" (English 1st, 21st; Romanian only 1)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="number" disp="n" />st</source>
+        <target>prima</target>
+      </segment>
+    </unit>
+    <unit id="core.format.ordinalTwo">
+      <notes>
+        <note category="description">Ordinal number of the plural category "two" (English 2nd, 22nd)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="number" disp="n" />nd</source>
+        <target>a <ph id="0" equiv="number"/>-a</target>
+      </segment>
+    </unit>
+    <unit id="core.format.ordinalFew">
+      <notes>
+        <note category="description">Ordinal number of the plural category "few" (English 3rd, 23rd)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="number" disp="n" />rd</source>
+        <target>a <ph id="0" equiv="number"/>-a</target>
+      </segment>
+    </unit>
+    <unit id="core.format.ordinalOther">
+      <notes>
+        <note category="description">Ordinal number of the plural category "other" (English 4th, 11th; Romanian 2 and up)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="number" disp="n" />th</source>
+        <target>a <ph id="0" equiv="number"/>-a</target>
+      </segment>
+    </unit>
+    <unit id="core.basemap.light">
+      <notes>
+        <note category="description">Name of the plain basemap in God's Eye</note>
+      </notes>
+      <segment>
+        <source>Light</source>
+        <target>Simplă</target>
+      </segment>
+    </unit>
+    <unit id="core.basemap.detailed">
+      <notes>
+        <note category="description">Name of the basemap with streets, places and 3D buildings in God's Eye</note>
+      </notes>
+      <segment>
+        <source>Detailed</source>
+        <target>Detaliată</target>
+      </segment>
+    </unit>
+    <unit id="core.basemap.detailedHint">
+      <notes>
+        <note category="description">Tip shown when the detailed basemap is selected</note>
+      </notes>
+      <segment>
+        <source>Zoom in past street level and tilt the map (right-drag or Ctrl+drag) to see 3D buildings.</source>
+        <target>Măriți harta dincolo de nivelul străzilor și înclinați-o (glisare cu butonul drept sau Ctrl+glisare) pentru a vedea clădirile 3D.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

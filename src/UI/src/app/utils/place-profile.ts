@@ -1,4 +1,5 @@
 import { DatasetInfo, IndicatorDefinition } from '../interfaces/catalog';
+import { coverageGapCodes } from './coverage-gaps';
 import { valueFlag, ValueFlag } from './flags';
 import { rankAt } from './insights';
 import { ObservationIndex } from './observation-index';
@@ -79,7 +80,15 @@ function profileRow(
       countryFlag: null,
     };
   }
-  const ranked = rankAt(index, indicator.id, period, input.peerIds, indicator.direction);
+  // A coverage gap ("none mapped", ADR-0027) is no measurement: it gets no rank and is not among the ranked peers.
+  const ranked = rankAt(
+    index,
+    indicator.id,
+    period,
+    input.peerIds,
+    indicator.direction,
+    coverageGapCodes(dataset),
+  );
   const position = ranked.findIndex((r) => r.geoId === input.placeId);
   return {
     indicator,

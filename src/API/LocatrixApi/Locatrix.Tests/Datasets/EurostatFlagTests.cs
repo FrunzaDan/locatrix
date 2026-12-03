@@ -13,8 +13,13 @@ using Locatrix.Tests.Common;
 namespace Locatrix.Tests.Datasets;
 
 /// <summary>Eurostat status flags carried from the JSON-stat response to the published artifacts (ADR-0009 amendment).</summary>
-public class EurostatFlagTests
+public sealed class EurostatFlagTests : IDisposable
 {
+    private static readonly JsonSerializerOptions WebJson = new(JsonSerializerDefaults.Web);
+
+    /// <summary>Where the sample raw store writes its files; deleted after each test.</summary>
+    private readonly string _rawDirectory = Directory.CreateTempSubdirectory("locatrix-test-").FullName;
+
     // Cut from the real nama_10r_3gdp response cached on 2026-12-02 (Eurostat update 2026-02-10): the country and three
     // counties, 2012/2023/2024, both units, re-indexed for the smaller cube. Values, status codes and the
     // extension.status.label object are as Eurostat published them.
@@ -65,7 +70,7 @@ public class EurostatFlagTests
     public async Task Builder_publishes_the_flag_of_every_value_with_eurostats_labels()
     {
         var issues = new IssueLog();
-        var context = new BuildContext(new SampleRawStore(GdpSample), TestGeography.Create(), issues);
+        var context = new BuildContext(new SampleRawStore(GdpSample, _rawDirectory), TestGeography.Create(), issues);
 
         var output = await EurostatRegionalBuilder.Gdp().BuildAsync(context, TestContext.Current.CancellationToken);
 
@@ -84,19 +89,44 @@ public class EurostatFlagTests
     public async Task Publisher_writes_a_flag_column_and_the_flags_with_labels_and_counts_in_the_catalog()
     {
         var issues = new IssueLog();
-        var context = new BuildContext(new SampleRawStore(GdpSample), TestGeography.Create(), issues);
+        var context = new BuildContext(new SampleRawStore(GdpSample, _rawDirectory), TestGeography.Create(), issues);
         var output = await EurostatRegionalBuilder.Gdp().BuildAsync(context, TestContext.Current.CancellationToken);
         var store = new MemoryArtifactStore();
 
         var entry = new ArtifactPublisher(store).PublishDataset(new DatasetResult("ro-gdp-nuts3", output, issues), TestGeography.Create(), null, DateTimeOffset.UnixEpoch)!;
 
-        Assert.Equal([new ObservationFlag("b", "break in time series", 3), new ObservationFlag("p", "provisional", 8)], entry.Flags);
+        Assert.Equal([new ObservationFlag("b", "break in time series", 3, SeriesBreak: true), new ObservationFlag("p", "provisional", 8)], entry.Flags);
         Assert.Equal(DatasetStatus.Published, entry.Status);
         using var doc = JsonDocument.Parse(store.Files[entry.ObservationsPath]);
         Assert.Equal(["indicator", "geo", "period", "value", "flag"], doc.RootElement.GetProperty("columns").EnumerateArray().Select(c => c.GetString()));
         Assert.Contains("[\"gdp_total\",\"RO\",\"2023\",321577.9,null]", Encoding.UTF8.GetString(store.Files[entry.ObservationsPath]), StringComparison.Ordinal);
         Assert.Equal(output.Observations.OrderBy(o => o.IndicatorId + o.GeoId + o.Period, StringComparer.Ordinal),
             ArtifactPublisher.ParseObservations(doc.RootElement).OrderBy(o => o.IndicatorId + o.GeoId + o.Period, StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Only_the_sources_break_code_is_marked_as_a_series_break_in_the_catalog()
+    {
+        Observation[] observations = [new("gdp", "RO121", "2012", 1, "b"), new("gdp", "RO121", "2024", 2, "p")];
+
+        var flags = ArtifactPublisher.DescribeFlags(observations, new Dictionary<string, string> { ["b"] = "break in time series", ["p"] = "provisional" },
+            new IssueLog(), [EurostatFlags.SeriesBreak])!;
+
+        var json = JsonSerializer.Serialize(flags, WebJson);
+        Assert.Equal("""[{"code":"b","label":"break in time series","count":1,"seriesBreak":true},{"code":"p","label":"provisional","count":1}]""", json);
+        Assert.All(ArtifactPublisher.DescribeFlags(observations, null, new IssueLog())!, f => Assert.Null(f.SeriesBreak));
+    }
+
+    [Fact]
+    public void Publisher_marks_a_coverage_gap_flag_in_the_catalog()
+    {
+        // Real shape: ro-osm-pharmacies, Alba Iulia counted, a UAT with none mapped (ADR-0027).
+        Observation[] observations = [new("pharmacies", "RO_1017", "2026", 37), new("pharmacies", "RO_1213", "2026", 0, "unmapped")];
+
+        var flags = ArtifactPublisher.DescribeFlags(observations, new Dictionary<string, string> { ["unmapped"] = "none mapped in OpenStreetMap" },
+            new IssueLog(), coverageGaps: ["unmapped"])!;
+
+        Assert.Equal("""[{"code":"unmapped","label":"none mapped in OpenStreetMap","count":1,"coverageGap":true}]""", JsonSerializer.Serialize(flags, WebJson));
     }
 
     [Fact]
@@ -131,11 +161,13 @@ public class EurostatFlagTests
         Assert.Equal(["e", null], ArtifactPublisher.ParseObservations(flagged.RootElement).Select(o => o.Flag));
     }
 
-    private sealed class SampleRawStore(string json) : IRawStore
+    public void Dispose() => Directory.Delete(_rawDirectory, recursive: true);
+
+    private sealed class SampleRawStore(string json, string directory) : IRawStore
     {
         public Task<RawFile> GetAsync(string sourceId, string url, CancellationToken ct)
         {
-            var path = Path.Combine(Path.GetTempPath(), $"locatrix-test-{Guid.NewGuid():N}.json");
+            var path = Path.Combine(directory, $"{Guid.NewGuid():N}.json");
             File.WriteAllText(path, json);
             return Task.FromResult(new RawFile(url, path, "test", DateTimeOffset.UnixEpoch, FromCache: true));
         }

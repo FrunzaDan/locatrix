@@ -20,6 +20,23 @@
       "root": "",
       "sourceRoot": "src",
       "prefix": "lx",
+      "i18n": {
+        "sourceLocale": {
+          "code": "en",
+          "subPath": "en"
+        },
+        "locales": {
+          "ro": {
+            "subPath": "ro",
+            "translation": [
+              "src/locale/core.ro.xlf",
+              "src/locale/maps.ro.xlf",
+              "src/locale/places.ro.xlf",
+              "src/locale/data.ro.xlf"
+            ]
+          }
+        }
+      },
       "architect": {
         "build": {
           "builder": "@angular/build:application",
@@ -30,7 +47,10 @@
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "public",
+                "ignore": [
+                  "data/**"
+                ]
               },
               {
                 "glob": "maplibre-gl-worker.mjs",
@@ -41,7 +61,12 @@
             "styles": [
               "node_modules/maplibre-gl/dist/maplibre-gl.css",
               "src/styles.scss"
-            ]
+            ],
+            "polyfills": [
+              "@angular/localize/init"
+            ],
+            "i18nMissingTranslation": "warning",
+            "i18nDuplicateTranslation": "error"
           },
           "configurations": {
             "production": {
@@ -57,7 +82,8 @@
                   "maximumError": "10kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "localize": true
             },
             "development": {
               "optimization": false,
@@ -68,7 +94,25 @@
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.development.ts"
                 }
+              ],
+              "baseHref": "/en/",
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public"
+                },
+                {
+                  "glob": "maplibre-gl-worker.mjs",
+                  "input": "node_modules/maplibre-gl/dist",
+                  "output": "vendor/maplibre"
+                }
               ]
+            },
+            "ro": {
+              "localize": [
+                "ro"
+              ],
+              "baseHref": "/ro/"
             }
           },
           "defaultConfiguration": "production"
@@ -85,9 +129,22 @@
             },
             "development": {
               "buildTarget": "locatrix-web:build:development"
+            },
+            "ro": {
+              "buildTarget": "locatrix-web:build:development,ro",
+              "port": 4212,
+              "proxyConfig": "proxy.ro.conf.mjs"
             }
           },
           "defaultConfiguration": "development"
+        },
+        "extract-i18n": {
+          "builder": "@angular/build:extract-i18n",
+          "options": {
+            "buildTarget": "locatrix-web:build:development",
+            "format": "xlf2",
+            "outputPath": "tmp/i18n"
+          }
         },
         "test": {
           "builder": "@angular/build:unit-test"

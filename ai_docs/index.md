@@ -43,6 +43,7 @@ sources (Eurostat, INS TEMPO, data.gov.ro CKAN, HDX, ANCPI, ANM, ANPM, USGS)
 - [database](database.md) — the published artifacts (the app's only data store), versions and statuses, the raw cache.
 - [angular-frontend](angular-frontend.md) — folders and dependency rules, stores, UI kit, map, God's Eye, overlays, charts, colour.
 - [build-and-run](build-and-run.md) — `build.sh`, `build-test.sh`, `run.sh`, npm/dotnet commands, the e2e suite, shell gotchas.
+- [i18n](i18n.md) — languages: one `$localize` build per language (/en/, /ro/), marking conventions and area ids, translation files per agent, locale formats, `i18n:missing`.
 - [status](status.md) — what is done, known issues, next tasks.
 - [handoff](handoff.md) — where the last session stopped, owner decisions, an opening prompt for the next one.
 - [learning_approach](learning_approach.md) — how these notes are written and grown.

@@ -18,6 +18,32 @@ export const TEST_CONFIG: AppConfig = {
   dataBaseUrl: 'data',
   defaultCountry: 'XX',
   basemaps: [],
+  countryContent: {
+    levelPlurals: { nuts3: 'Regions' },
+    dashboard: {
+      kpis: [
+        {
+          ref: { datasetId: 'xx-population', indicatorId: 'population' },
+          label: 'Population',
+          icon: 'group',
+          lag: 10,
+        },
+      ],
+      rankings: [
+        {
+          ref: { datasetId: 'xx-income', indicatorId: 'income' },
+          title: 'Highest income',
+          mode: 'value',
+        },
+        {
+          ref: { datasetId: 'xx-population', indicatorId: 'population' },
+          title: 'Fastest population growth',
+          mode: 'growth',
+          lag: 10,
+        },
+      ],
+    },
+  },
 };
 
 export function testDataset(overrides: Partial<DatasetInfo> = {}): DatasetInfo {

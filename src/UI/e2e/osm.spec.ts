@@ -17,7 +17,7 @@ test('shows an OSM pharmacy with its municipality, the ODbL attribution and the 
   const [lng, lat] = pharmacy.geometry.coordinates as [number, number];
 
   await page.goto(
-    `/gods-eye?layer=none&overlays=${layer.id}&view=${lng},${lat},15&feature=${layer.id}/${pharmacy.id}`,
+    `gods-eye?layer=none&overlays=${layer.id}&view=${lng},${lat},15&feature=${layer.id}/${pharmacy.id}`,
   );
   await mapReady(page);
 
@@ -52,8 +52,39 @@ test('states the ODbL licence of the pharmacies-per-inhabitant dataset on its pa
   page,
 }) => {
   const dataset = published.dataset('ro-osm-pharmacies-per-10k');
-  await page.goto(`/datasets/${dataset.id}`);
+  await page.goto(`datasets/${dataset.id}`);
 
   await expect(page.locator('.own-licence')).toContainText('Open Database License 1.0');
   await expect(page.getByText(`“${published.attribution('osm')}”`)).toBeVisible();
+});
+
+test('shows municipalities with no pharmacy mapped as hatched, flagged and unranked, not as measured zeros', async ({
+  page,
+}) => {
+  // ADR-0027: the catalog flags each such 0 as a coverage gap; the app reads the flag, not the dataset id.
+  const dataset = published.dataset('ro-osm-pharmacies-per-10k');
+  const gap = dataset.flags!.find((f) => f.coverageGap)!;
+  const indicator = dataset.indicators[0];
+  const uats = published.entities().filter((e) => e.level === 'lau');
+  const unique = (id: string) => {
+    const name = uats.find((e) => e.id === id)?.name;
+    return name !== undefined && uats.filter((e) => e.name === name).length === 1;
+  };
+  const flagged = published.rows(dataset.id).find((r) => r[4] === gap.code && unique(r[1]))!;
+  const name = uats.find((e) => e.id === flagged[1])!.name;
+
+  await page.goto(`explore?dataset=${dataset.id}&indicator=${indicator.id}&level=lau`);
+  await mapReady(page);
+
+  const legend = page.locator('lx-map-legend');
+  const label = gap.label!.charAt(0).toUpperCase() + gap.label!.slice(1);
+  await expect(legend.locator('li.gap')).toHaveText(label);
+  // The classes come from the mapped values only, so they no longer collapse to two.
+  expect(await legend.locator('li:not(.gap)').count()).toBeGreaterThan(4);
+
+  await page.getByLabel('Filter municipalities by name').fill(name);
+  const row = page.locator('lx-geo-value-table tbody tr', { hasText: name }).first();
+  await expect(row.locator('td.mat-column-rank')).toHaveText('–');
+  await expect(row.locator('lx-value-flag')).toContainText(gap.label!);
+  await expect(page.locator('lx-geo-value-table .gap-note')).toContainText(`“${gap.label}”`);
 });

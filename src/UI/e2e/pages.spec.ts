@@ -3,13 +3,13 @@ import { expect, formatted, mapReady, published, test } from './fixtures';
 // Every page renders from the published data and its main interaction works. Values are read from the data.
 
 test('dashboard shows data freshness and KPIs', async ({ page }) => {
-  await page.goto('/dashboard');
+  await page.goto('dashboard');
   await expect(page.getByText('Data freshness')).toBeVisible();
   await expect(page.locator('lx-kpi-card').nth(2)).toBeVisible();
 });
 
 test('explore maps an indicator and opens a county with its trend', async ({ page }) => {
-  await page.goto('/explore?dataset=ro-registered-unemployment&indicator=unemployment_rate');
+  await page.goto('explore?dataset=ro-registered-unemployment&indicator=unemployment_rate');
   await mapReady(page);
   await page.getByLabel('Filter counties by name').fill('vaslui');
   await page.getByRole('cell', { name: 'Vaslui' }).click();
@@ -39,7 +39,7 @@ test('colours an indicator with a direction as better or worse than the national
   }
   const verdict = value < national ? 'Better' : value > national ? 'Worse' : 'Same';
 
-  await page.goto(`/explore?dataset=${dataset.id}&indicator=unemployment_rate`);
+  await page.goto(`explore?dataset=${dataset.id}&indicator=unemployment_rate`);
   await mapReady(page);
   const legend = page.locator('lx-map-legend');
   await expect(legend.getByText(`${country.name}: ${formatted(national, 2)}`)).toBeVisible();
@@ -75,7 +75,7 @@ test('colours an indicator with a direction as better or worse than the national
 
 test('datasets can be searched and every published dataset is listed', async ({ page }) => {
   const listed = published.catalog().datasets.filter((d) => d.status !== 'failed');
-  await page.goto('/datasets');
+  await page.goto('datasets');
   await expect(page.locator('.card')).toHaveCount(listed.length);
   await page.getByLabel('Search datasets, indicators, tags').fill('unemployment');
   await expect(page.locator('.card')).toHaveCount(
@@ -86,7 +86,7 @@ test('datasets can be searched and every published dataset is listed', async ({ 
 
 test('a derived dataset shows its formula, inputs and every source', async ({ page }) => {
   const dataset = published.dataset('ro-education-per-capita');
-  await page.goto(`/datasets/${dataset.id}`);
+  await page.goto(`datasets/${dataset.id}`);
   await expect(page.getByRole('heading', { name: dataset.title })).toBeVisible();
   await expect(
     page.getByText(`Computed by Locatrix: ${dataset.indicators[0].formula}`),
@@ -98,7 +98,7 @@ test('a derived dataset shows its formula, inputs and every source', async ({ pa
 });
 
 test('analytics compares places and computes a correlation', async ({ page }) => {
-  await page.goto('/analytics');
+  await page.goto('analytics');
   await expect(page.locator('lx-compare-panel lx-line-chart canvas')).toBeVisible();
   const input = page.getByPlaceholder('Type to add a place…');
   await input.fill('timis');
@@ -109,7 +109,7 @@ test('analytics compares places and computes a correlation', async ({ page }) =>
 });
 
 test('data operations lists sources, licences and build issues', async ({ page }) => {
-  await page.goto('/admin');
+  await page.goto('admin');
   await expect(page.getByText('Sources and licences')).toBeVisible();
   await expect(page.getByText('ro-education-per-capita').first()).toBeVisible();
 });
@@ -121,7 +121,7 @@ test('the national education ratio matches the published value', async ({ page }
     'RO',
     '2025-2026',
   );
-  await page.goto('/explore?dataset=ro-education-per-capita&indicator=education_units_per_1000');
+  await page.goto('explore?dataset=ro-education-per-capita&indicator=education_units_per_1000');
   await expect(page.locator('.national .value')).toContainText(formatted(value, 2));
   await expect(page.getByText(/Computed by Locatrix: education units/)).toBeVisible();
 });
@@ -130,7 +130,7 @@ test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test('the navigation opens from the menu button', async ({ page }) => {
-    await page.goto('/dashboard');
+    await page.goto('dashboard');
     await page.getByRole('button', { name: 'Toggle navigation' }).click();
     await expect(page.getByRole('link', { name: "God's Eye" })).toBeVisible();
   });
@@ -140,7 +140,7 @@ test('the map falls back to boundaries only when the basemap cannot be reached',
   page,
 }) => {
   test.skip(process.env['E2E_NETWORK'] === '1', 'the basemap is reachable in this run');
-  await page.goto('/explore?dataset=ro-population-nuts3&indicator=population');
+  await page.goto('explore?dataset=ro-population-nuts3&indicator=population');
   await mapReady(page);
   const box = (await page.locator('canvas.maplibregl-canvas').boundingBox())!;
   // Counties are still drawn and interactive without the basemap.

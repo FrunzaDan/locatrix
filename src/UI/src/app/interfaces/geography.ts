@@ -19,6 +19,8 @@ export interface GeoEntity {
   readonly codes: GeoCodes;
   readonly kind?: string;
   readonly urban?: boolean;
+  /** Ids the place was published under before (ADR-0023); links naming them open the place. */
+  readonly formerIds?: readonly string[];
 }
 
 export interface GeographyArtifact {

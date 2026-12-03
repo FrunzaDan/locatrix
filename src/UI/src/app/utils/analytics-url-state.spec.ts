@@ -41,6 +41,7 @@ describe('Analytics URL state', () => {
       xPeriod: '2024',
       y: 'xx-gdp/gdp',
       yPeriod: '2023-Q4',
+      level: 'lau',
     };
     const params = toQueryParams('correlation', compare, correlation);
     expect(params).toEqual({
@@ -51,6 +52,7 @@ describe('Analytics URL state', () => {
       xperiod: '2024',
       y: 'xx-gdp/gdp',
       yperiod: '2023-Q4',
+      level: 'lau',
     });
     const query: AnalyticsQuery = Object.fromEntries(
       Object.entries(params).filter(([, v]) => v !== null),
@@ -64,7 +66,7 @@ describe('Analytics URL state', () => {
     const params = toQueryParams(
       'compare',
       { indicator: null, places: null },
-      { x: null, xPeriod: null, y: null, yPeriod: null },
+      { x: null, xPeriod: null, y: null, yPeriod: null, level: null },
     );
     expect(params).toEqual({
       tab: 'compare',
@@ -74,13 +76,21 @@ describe('Analytics URL state', () => {
       xperiod: null,
       y: null,
       yperiod: null,
+      level: null,
     });
     expect(parseCompare({})).toEqual({ indicator: null, places: null });
     expect(parseCompare({ indicator: '', places: '' })).toEqual({ indicator: null, places: [] });
     expect(
       toQueryParams('compare', { indicator: null, places: [] }, parseCorrelation({})).places,
     ).toBe('');
-    expect(parseCorrelation({})).toEqual({ x: null, xPeriod: null, y: null, yPeriod: null });
+    expect(parseCorrelation({})).toEqual({
+      x: null,
+      xPeriod: null,
+      y: null,
+      yPeriod: null,
+      level: null,
+    });
+    expect(parseCorrelation({ level: '' }).level).toBeNull();
   });
 
   it('keeps a valid choice and falls back from an unknown one, saying which', () => {

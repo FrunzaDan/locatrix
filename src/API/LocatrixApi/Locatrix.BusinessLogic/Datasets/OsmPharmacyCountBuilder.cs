@@ -35,8 +35,14 @@ public sealed class OsmPharmacyCountBuilder(OsmPoiSource source) : IDatasetBuild
             .Select(uat => new Observation(Pharmacies.Id, uat.Id, period, counts.GetValueOrDefault(uat.Id)))
             .ToList();
         observations.AddRange(TempoUatPopulationBuilder.DeriveSums(observations, context.Geography, context.Issues));
+        // A 0 is what was counted, so it stays; the flag says it means "none mapped", not "none there" (ADR-0027).
+        observations = OsmLayers.FlagNoneMapped(observations);
+        var uats = observations.Count(o => context.Geography.Matcher.ById(o.GeoId)?.Level == GeoLevels.Lau);
         context.Issues.Info("osm.summary",
-            $"{OsmLayers.CountText(inside.Count)} pharmacies in {OsmLayers.CountText(counts.Count)} of {OsmLayers.CountText(observations.Count(o => context.Geography.Matcher.ById(o.GeoId)?.Level == GeoLevels.Lau))} UATs; the others have 0 mapped.",
+            $"{OsmLayers.CountText(inside.Count)} pharmacies in {OsmLayers.CountText(counts.Count)} of {OsmLayers.CountText(uats)} UATs; the others have 0 mapped.",
+            OsmPoiSource.ExtractUrl);
+        context.Issues.Info("osm.none-mapped",
+            $"{OsmLayers.CountText(observations.Count(o => o.Flag == OsmLayers.NoneMappedFlag))} values are 0 because no pharmacy is mapped there; they carry the flag '{OsmLayers.NoneMappedFlag}' ({OsmLayers.NoneMappedLabel}), so the web app does not show them as measured zeros.",
             OsmPoiSource.ExtractUrl);
 
         var draft = new DatasetDraft(
@@ -55,10 +61,12 @@ public sealed class OsmPharmacyCountBuilder(OsmPoiSource source) : IDatasetBuild
             [
                 .. OsmLayers.SourceNotes(snapshot),
                 $"The period {period} is the year of the extract ({snapshot.SnapshotDate}).",
-                "A UAT with 0 has no pharmacy mapped in OpenStreetMap, which is not proof that it has none.",
+                $"A UAT with 0 has no pharmacy mapped in OpenStreetMap, which is not proof that it has none; such values carry the flag '{OsmLayers.NoneMappedFlag}' ({OsmLayers.NoneMappedLabel}) and are left out of map colour classes and ranks.",
                 "County and national values are sums of the UAT counts (derived by Locatrix).",
             ],
-            Licence: OsmLayers.Licence);
+            FlagLabels: new Dictionary<string, string> { [OsmLayers.NoneMappedFlag] = OsmLayers.NoneMappedLabel },
+            Licence: OsmLayers.Licence,
+            CoverageGapFlags: [OsmLayers.NoneMappedFlag]);
 
         return new DatasetBuildOutput(draft, observations);
     }

@@ -11,6 +11,8 @@ import { CHART_INK, DIVERGING, SEQUENTIAL_BLUE, SEQUENTIAL_ORANGE } from './pale
 import { fold, lowerFirst } from './text';
 import { bandOf, bandRangeText } from './value-bands';
 import { OverlayProperty } from '../interfaces/catalog';
+import { groupIndicators } from './indicator-groups';
+import { testDataset } from '../testing/fake-data-source';
 
 describe('format', () => {
   it('formats periods', () => {
@@ -22,6 +24,7 @@ describe('format', () => {
   it('formats values with units', () => {
     expect(formatValue(3.2, 'percent', 2)).toBe('3.20 %');
     expect(formatValue(555957, 'persons')).toBe('555,957 people');
+    expect(formatValue(1, 'persons')).toBe('1 person');
     expect(formatValue(undefined, 'persons')).toBe('–');
   });
 
@@ -128,6 +131,13 @@ describe('export', () => {
     ).toBe('a,b\r\n"x,y","say ""hi"""\r\n1,');
   });
 
+  it('appends notes after the table as "#" rows as wide as the table', () => {
+    expect(toCsv(['a', 'b', 'c'], [[1, 2, 3]], ['Source: X', 'r = 0.5; n = 3'])).toBe(
+      'a,b,c\r\n1,2,3\r\n#,Source: X,\r\n#,"r = 0.5; n = 3",',
+    );
+    expect(toCsv(['a'], [[1]], ['note'])).toBe('a\r\n1\r\n#,note');
+  });
+
   it('slugifies Romanian names', () => {
     expect(slug('Bistrița-Năsăud 2024')).toBe('bistrita-nasaud-2024');
   });
@@ -178,5 +188,28 @@ describe('value bands', () => {
       'Over 20, up to 40 µg/m³',
       'Over 40 µg/m³',
     ]);
+  });
+});
+
+describe('groupIndicators', () => {
+  const option = (id: string, geoLevels: ReturnType<typeof testDataset>['geoLevels']) => {
+    const dataset = testDataset({ id, title: id, geoLevels });
+    const indicator = dataset.indicators[0];
+    return {
+      key: `${id}/${indicator.id}`,
+      ref: { datasetId: id, indicatorId: indicator.id },
+      dataset,
+      indicator,
+    };
+  };
+  const options = [option('regions', ['country', 'nuts3']), option('towns', ['lau'])];
+  const ids = (level?: Parameters<typeof groupIndicators>[1]) =>
+    groupIndicators(options, level).map((g) => g.label);
+
+  it('keeps the datasets published at a level, or at any of several levels', () => {
+    expect(ids()).toEqual(['regions', 'towns']);
+    expect(ids('nuts3')).toEqual(['regions']);
+    expect(ids(['nuts3', 'lau'])).toEqual(['regions', 'towns']);
+    expect(ids(['nuts1'])).toEqual([]);
   });
 });

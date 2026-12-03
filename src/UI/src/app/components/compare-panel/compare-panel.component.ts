@@ -24,7 +24,12 @@ import { IconComponent } from '../icon/icon.component';
 import { IndicatorSelectComponent } from '../indicator-select/indicator-select.component';
 import { SourceAttributionComponent } from '../source-attribution/source-attribution.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
+import { ValueFlagComponent } from '../value-flag/value-flag.component';
 import { downloadCsv, slug } from '../../utils/export';
+import { flaggedSeries, flagLegend, ValueFlag } from '../../utils/flags';
+import { APP_CONFIG } from '../../constants/app-config.constants';
+import { GeoLevel } from '../../interfaces/geography';
+import { creditLines, credits, datasetCredit } from '../../utils/download-credits';
 import { formatPeriod, formatValue } from '../../utils/format';
 import { CATEGORICAL } from '../../utils/palette';
 import { groupIndicators } from '../../utils/indicator-groups';
@@ -58,6 +63,7 @@ import {
     IndicatorSelectComponent,
     LineChartComponent,
     SourceAttributionComponent,
+    ValueFlagComponent,
     ViewStateComponent,
   ],
   templateUrl: './compare-panel.component.html',
@@ -67,6 +73,7 @@ export class ComparePanelComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
   private readonly observations = inject(ObservationStore);
+  private readonly config = inject(APP_CONFIG);
   protected readonly max = MAX_COMPARED;
 
   /** Indicator key from the URL (`<dataset>/<indicator>`). */
@@ -95,18 +102,21 @@ export class ComparePanelComponent {
     stream: ({ params }) => this.observations.index(params),
   });
 
-  /** Entities of the levels the dataset is published at; municipalities are labelled with their county. */
+  /**
+   * Entities of the levels the dataset is published at. A place whose parent is at a level with published boundaries
+   * is labelled with it ("Florești, Cluj"), so same-named places can be told apart; no level is named here.
+   */
   protected readonly entityOptions = computed(() => {
     const levels = this.option()?.dataset.geoLevels ?? [];
     const order = this.catalog.country()?.levels.map((l) => l.id) ?? [];
+    const mapped = this.catalog.boundaryLevels();
     return this.geography
       .entities()
       .filter((e) => levels.includes(e.level))
       .map((e) => {
+        const parent = this.geography.entity(e.parentId);
         const label =
-          e.level === 'lau' && e.parentId
-            ? `${e.name}, ${this.geography.name(e.parentId)}`
-            : e.name;
+          parent && mapped.includes(parent.level) ? `${e.name}, ${parent.name}` : e.name;
         return { value: e.id, level: order.indexOf(e.level), label, search: fold(label) };
       })
       .sort((a, b) => a.level - b.level || a.label.localeCompare(b.label, 'ro'));
@@ -119,7 +129,8 @@ export class ComparePanelComponent {
    */
   private readonly placeResolution = computed(() =>
     resolvePlaces(
-      parseList(this.places()) ?? [],
+      // A former id (ADR-0023) stands for its place; the URL is rewritten to the current id.
+      (parseList(this.places()) ?? []).map((id) => this.geography.currentId(id)),
       (id) => !!this.geography.entity(id),
       new Set(this.entityOptions().map((o) => o.value)),
     ),
@@ -247,7 +258,7 @@ export class ComparePanelComponent {
         id,
         name: this.geography.name(id),
         color: this.colorOf(id),
-        points: index.series(option.indicator.id, id),
+        points: flaggedSeries(index, option.dataset, option.indicator.id, id),
       }))
       .filter((s) => s.points.length > 0);
   });
@@ -259,6 +270,23 @@ export class ComparePanelComponent {
           (s) => [s.id, new Map(s.points.map((p) => [p.period, p.value]))] as const,
         ),
       ),
+  );
+  /** Place id → period → the source's flag on that value (ADR-0009 amendment). */
+  private readonly flags = computed(
+    () =>
+      new Map(
+        this.series().map(
+          (s) =>
+            [
+              s.id,
+              new Map(s.points.flatMap((p) => (p.flag ? [[p.period, p.flag] as const] : []))),
+            ] as const,
+        ),
+      ),
+  );
+  /** "b = break in time series; p = provisional" for the values in the table, or null. */
+  protected readonly flagLegend = computed(() =>
+    flagLegend([...this.flags().values()].flatMap((m) => [...m.values()])),
   );
   protected readonly tablePeriods = computed(() =>
     [...new Set(this.series().flatMap((s) => s.points.map((p) => p.period)))].sort().reverse(),
@@ -273,6 +301,10 @@ export class ComparePanelComponent {
     );
   }
 
+  protected flagAt(id: string, period: string): ValueFlag | undefined {
+    return this.flags().get(id)?.get(period);
+  }
+
   protected period(p: string): string {
     return formatPeriod(p);
   }
@@ -283,19 +315,48 @@ export class ComparePanelComponent {
       return;
     }
     const series = this.series();
+    // A flag column after each place's values when the source flags any compared value, as in dataset CSVs.
+    const flags = this.flags();
+    const flagged = [...flags.values()].some((m) => m.size > 0);
     const rows = this.tablePeriods().map((p) => [
       p,
-      ...series.map((s) => this.lookup().get(s.id)?.get(p) ?? null),
+      ...series.flatMap((s) => {
+        const value = this.lookup().get(s.id)?.get(p) ?? null;
+        return flagged ? [value, flags.get(s.id)?.get(p)?.label ?? null] : [value];
+      }),
     ]);
-    rows.push([
-      `# ${o.dataset.title}; ${o.indicator.name} (${o.indicator.unit}); ${this.sources()
-        .map((s) => s.attribution)
-        .join(' | ')}`,
-    ]);
+    // Sources, licences (the dataset's own one included, e.g. ODbL) and computed values of the places compared.
+    const appName = this.config.appName;
+    const levels = [...new Set(series.map((s) => this.geography.entity(s.id)?.level))].filter(
+      (l): l is GeoLevel => !!l,
+    );
+    const levelName = (l: GeoLevel) => this.catalog.levelName(l);
+    const notes = [
+      `${o.dataset.title}; ${o.indicator.name} (${o.indicator.unit})`,
+      ...creditLines(
+        credits(
+          [
+            datasetCredit(o.dataset, this.sources(), {
+              appName,
+              indicatorIds: [o.indicator.id],
+              levels,
+              levelName,
+            }),
+          ],
+          appName,
+        ),
+      ),
+    ];
     downloadCsv(
       `${slug(o.indicator.id)}-comparison.csv`,
-      ['period', ...series.map((s) => `${s.name} (${s.id})`)],
+      [
+        'period',
+        ...series.flatMap((s) =>
+          flagged ? [`${s.name} (${s.id})`, `${s.name} (${s.id}) flag`] : [`${s.name} (${s.id})`],
+        ),
+      ],
       rows,
+      notes,
     );
   }
 }

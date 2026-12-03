@@ -1,5 +1,7 @@
 using System.Text;
 using Locatrix.BusinessLogic.Geography;
+using Locatrix.BusinessLogic.Pipeline;
+using Locatrix.Domain.Build;
 using Locatrix.Domain.Geography;
 using Locatrix.Tests.Common;
 
@@ -72,6 +74,66 @@ public class SirutaRegisterTests
 
         var uat = entities.Single(e => e.Id == "RO_1017");
         Assert.Equal(("RO121", "municipiu", true), (uat.ParentId, uat.Kind, uat.Urban));
+    }
+
+    /// <summary>
+    /// Real SIRUTA 2026-S1 rows (siruta_s1_2026.csv): the counties of Argeș and Călărași, one well-formed UAT and the
+    /// three UATs whose LAU column is malformed (RO__16365, RO93370, RO104635).
+    /// </summary>
+    private const string MalformedLauCsv = "﻿SIRUTA;DENLOC;CODP;JUD;SIRSUP;TIP;NIV;MED;REGIUNE;FSJ;NUTS;LAU\r\n" +
+                                           "38;JUDEŢUL ARGEŞ;0;3;1;40;1;0;3;3;RO311;\r\n" +
+                                           "519;JUDEŢUL CĂLĂRAŞI;0;51;1;40;1;0;3;12;RO312;\r\n" +
+                                           "16365;DÂRMĂNEŞTI;0;3;38;3;2;3;3;3;RO311;RO__16365\r\n" +
+                                           "16374;DÂRMĂNEŞTI;117360;3;16365;22;3;3;3;3;RO311;\r\n" +
+                                           "92569;MUNICIPIUL CĂLĂRAŞI;0;51;519;1;2;1;3;12;RO312;RO_92569\r\n" +
+                                           "93370;DOR MĂRUNT;0;51;519;3;2;3;3;12;RO312;RO93370\r\n" +
+                                           "104635;PLĂTĂREŞTI;0;51;519;3;2;3;3;12;RO312;RO104635\r\n";
+
+    [Fact]
+    public void Builds_every_uat_id_from_the_siruta_code_and_keeps_the_former_ids()
+    {
+        var issues = new IssueLog();
+        var entities = SirutaRegister.ToEntities(SirutaRegister.Parse(Encoding.UTF8.GetBytes(MalformedLauCsv)), issues);
+
+        var uats = entities.Where(e => e.Level == GeoLevels.Lau).ToDictionary(e => e.Codes.Siruta!);
+        Assert.Equal(["RO_16365", "RO_92569", "RO_93370", "RO_104635"], uats.Values.Select(u => u.Id));
+        Assert.All(uats.Values, u => Assert.Equal(u.Id, u.Codes.Lau));
+        Assert.Equal(("Dârmănești", "RO311"), (uats["16365"].Name, uats["16365"].ParentId));
+        Assert.Equal(["RO__16365"], uats["16365"].FormerIds);
+        Assert.Equal(["RO93370"], uats["93370"].FormerIds);
+        Assert.Equal(["RO104635"], uats["104635"].FormerIds);
+        Assert.Null(uats["92569"].FormerIds);
+        Assert.Empty(SirutaRegister.InvalidIds(entities));
+
+        var issue = Assert.Single(issues.Issues);
+        Assert.Equal((IssueSeverity.Info, "geo.lau_code"), (issue.Severity, issue.Code));
+        Assert.Contains("3 UATs", issue.Message, StringComparison.Ordinal);
+        Assert.Contains("16365 Dârmănești: 'RO__16365'", issue.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Reports_a_former_id_whose_uat_left_the_register()
+    {
+        var issues = new IssueLog();
+        SirutaRegister.ToEntities(SirutaRegister.Parse(Encoding.UTF8.GetBytes(Csv)), issues);
+
+        var issue = Assert.Single(issues.Issues);
+        Assert.Equal((IssueSeverity.Warning, "geo.former_id"), (issue.Severity, issue.Code));
+        Assert.Contains("RO__16365 (SIRUTA 16365)", issue.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Finds_ids_that_break_the_contract()
+    {
+        GeoEntity Uat(string id, string siruta, IReadOnlyList<string>? former = null) =>
+            new(id, "RO", GeoLevels.Lau, "X", "RO311", new GeoCodes(Siruta: siruta), FormerIds: former);
+
+        Assert.Empty(SirutaRegister.InvalidIds([Uat("RO_16365", "16365", ["RO__16365"])]));
+        Assert.Single(SirutaRegister.InvalidIds([Uat("RO__16365", "16365")]));
+        Assert.Single(SirutaRegister.InvalidIds([Uat("RO93370", "93370")]));
+        Assert.Single(SirutaRegister.InvalidIds([Uat("RO_1017", "1213")])); // not its own SIRUTA code
+        Assert.Single(SirutaRegister.InvalidIds([Uat("RO_1017", "1017", ["RO_1213"]), Uat("RO_1213", "1213")]));
+        Assert.Single(SirutaRegister.InvalidIds([Uat("RO_1017", "1017", ["RO1017"]), Uat("RO_1213", "1213", ["RO1017"])]));
     }
 
     [Fact]

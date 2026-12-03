@@ -10,12 +10,13 @@ PostgreSQL + PostGIS arrive in M2 behind `Locatrix.DataAccess`.
 
 - `catalog.json`: countries (`levels[].hasBoundaries`, `boundaries`, `boundarySources` level → source id),
   sources (licence, attribution), `datasets[]`, `overlays[]` (contract: `ARCHITECTURE_AND_DESIGN.md` §6, ADR-0009).
-- `geo/<CC>/entities.json`, `geo/<CC>/boundaries-nuts3.geojson`, `boundaries-lau.geojson`; UATs also as
+- `geo/<CC>/entities.json` (an entity's optional `formerIds`: ids it had before, for old links only, ADR-0023),
+  `geo/<CC>/boundaries-nuts3.geojson`, `boundaries-lau.geojson`; UATs also as
   `boundaries-lau.pmtiles` (6.9 MB, layer `lau`, id + name) and `bounds-lau.json` (bbox per UAT), listed in the
   catalog's `boundaryTiles` (ADR-0016 amendment).
 - `datasets/<id>/observations.json`: `columns` + `rows: [indicator, geo, period, value]`, plus a `flag` column
   (source status code or null) when any value has one; the catalog dataset's `flags` give `{code, label, count}`
-  in the source's words (ADR-0009 amendment). Readers accept 4 or 5 columns.
+  in the source's words (ADR-0009 amendment), `seriesBreak` / `coverageGap` (ADR-0027) when set. Readers accept 4 or 5 columns.
 - Over 5 MiB, `observations.json` is a manifest (`parts: [{year, path, observationCount, hash}]`, no `rows`, plus
   `coverage`: indicator → level → periods with a value; `earlier`: indicator → year → places whose last row is
   before the indicator's last year) and the rows are in `datasets/<id>/years/<yyyy>.json`, without

@@ -1,4 +1,4 @@
-import { effect, Injectable, Signal, signal } from '@angular/core';
+import { effect, inject, Injectable, LOCALE_ID, Signal, signal } from '@angular/core';
 import type { StyleSpecification } from 'maplibre-gl';
 import { PMTiles } from 'pmtiles';
 import { BasemapOption, BasemapSource, SelfHostedBasemap } from '../constants/app-config.constants';
@@ -15,10 +15,13 @@ import {
  * Picks the basemap to draw (ADR-0019): for each configured option, the first source that answers. A self-hosted
  * source counts when its archive answers a Range request with a PMTiles vector header and its sprite and fonts are
  * there; a style URL when the style loads. Each source is checked once per session, so a missing archive costs one
- * failed request, not one per tile.
+ * failed request, not one per tile. Labels follow the build's language (`LOCALE_ID`: `en`, `ro`; ADR-0019, ADR-0026)
+ * unless the source pins a `labelLanguage`.
  */
 @Injectable({ providedIn: 'root' })
 export class BasemapService {
+  /** Language of the map labels: the language part of the locale ('en-US' in unit tests → 'en'). */
+  private readonly labelLanguage = inject(LOCALE_ID).split('-')[0].toLowerCase();
   private readonly checks = new Map<BasemapSource, Promise<Exclude<BasemapStyle, null>>>();
   private readonly resolved = new Map<BasemapOption, Promise<ResolvedBasemap>>();
   /** One check per URL: both flavors read the same archive, fonts and sprite folder. */
@@ -82,7 +85,7 @@ export class BasemapService {
       this.once(`${urls.sprite}.json`, () => expectOk(`${urls.sprite}.json`)),
       this.once(urls.glyphSample, () => expectOk(urls.glyphSample)),
     ]);
-    return selfHostedStyle(source, urls);
+    return selfHostedStyle(source, urls, this.labelLanguage);
   }
 
   private async checkStyleUrl(url: string): Promise<string> {

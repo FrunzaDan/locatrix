@@ -23,6 +23,28 @@
       </mat-select>
     </mat-form-field>
   </fieldset>
+  @if (levelOptions().length > 1) {
+    <fieldset class="levels">
+      <legend>Places</legend>
+      <mat-button-toggle-group
+        class="level-toggle"
+        [value]="chosenLevel()"
+        (change)="chosenLevel.set($event.value)"
+        aria-label="Level of places"
+        [attr.aria-describedby]="levelHint() ? 'correlation-level-hint' : null"
+        hideSingleSelectionIndicator
+      >
+        @for (l of levelOptions(); track l.id) {
+          <mat-button-toggle [value]="l.id" [disabled]="l.disabled">{{
+            l.label
+          }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+      @if (levelHint(); as hint) {
+        <p id="correlation-level-hint" class="level-hint lx-muted">{{ hint }}</p>
+      }
+    </fieldset>
+  }
 </div>
 
 @if (xOutline.error() || yOutline.error() || xIndex.error() || yIndex.error()) {
@@ -31,10 +53,12 @@
   xOutline.isLoading() || yOutline.isLoading() || xIndex.isLoading() || yIndex.isLoading()
 ) {
   <lx-view-state kind="loading" message="Loading observations…" />
+} @else if (!chosenLevel()) {
+  <lx-view-state kind="empty" message="The two indicators have no level of places in common." />
 } @else if (points().length < 3) {
   <lx-view-state
     kind="empty"
-    message="Fewer than three counties have values for both selections."
+    [message]="'Fewer than three places (by ' + levelNoun() + ') have values for both selections.'"
   />
 } @else {
   <div class="result">
@@ -47,26 +71,33 @@
           <span class="label">R²</span><span class="value lx-num">{{ fixed(c.rSquared, 2) }}</span>
         </div>
         <div class="stat">
-          <span class="label">Counties (n)</span><span class="value lx-num">{{ c.n }}</span>
+          <span class="label">Places (n)</span><span class="value lx-num">{{ c.n }}</span>
         </div>
         <p class="reading">
-          A <strong>{{ strengthLabel() }}</strong> linear association across {{ c.n }} counties.
+          A <strong>{{ strengthLabel() }}</strong> linear association across {{ c.n }} places, by
+          {{ levelNoun() }}.
         </p>
       } @else {
         <p class="reading">
-          Correlation is undefined because one of the indicators does not vary across counties.
+          Correlation is undefined because one of the indicators does not vary across these places.
         </p>
       }
       <ul class="caveats">
         <li>Correlation is not causation; both indicators may be driven by a third factor.</li>
         <li>
-          County-level relationships do not necessarily hold for individuals or municipalities
-          (ecological fallacy).
+          Relationships between places (by {{ levelNoun() }}) do not necessarily hold for
+          individuals or smaller areas (ecological fallacy).
         </li>
+        @if (gapsLeftOut(); as g) {
+          <li>
+            {{ g.count }} places are left out: a value is flagged {{ g.labels }}, which is not a
+            measured value.
+          </li>
+        }
         @if (bothTotals()) {
           <li class="warn">
             <lx-icon name="warning" [size]="14" /> Both indicators are totals, so the correlation
-            mostly reflects county size. Prefer rates or per-capita indicators.
+            mostly reflects the size of each place. Prefer rates or per-capita indicators.
           </li>
         }
       </ul>
@@ -96,7 +127,7 @@
       class="lx-table"
     >
       <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>County</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ levelName(chosenLevel()) }}</th>
         <td mat-cell *matCellDef="let p">{{ p.name }}</td>
       </ng-container>
       <ng-container matColumnDef="x">

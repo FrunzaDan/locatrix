@@ -6,6 +6,8 @@ const PORT = Number(process.env['E2E_PORT'] ?? 4400);
  * End-to-end suite: runs against the production build (`npm run build`) and the data it ships with, in Chromium
  * with real WebGL through SwiftShader (no GPU needed). External requests (the OpenFreeMap basemap) are blocked
  * unless E2E_NETWORK=1, so the suite is deterministic and also covers the boundaries-only fallback.
+ * The build has one folder per language (ADR-0026): tests open pages relative to the English one (`baseURL` ends in
+ * /en/, so `page.goto('explore?…')`); i18n.spec.ts opens /ro/ and the root page itself.
  */
 export default defineConfig({
   testDir: '.',
@@ -17,7 +19,7 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   reporter: [['list'], ['html', { outputFolder: '../playwright-report', open: 'never' }]],
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: `http://localhost:${PORT}/en/`,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     launchOptions: {

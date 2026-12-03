@@ -1,4 +1,6 @@
 using System.Text;
+using System.Text.RegularExpressions;
+using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Text;
 using Locatrix.Domain.Geography;
 
@@ -20,9 +22,20 @@ public sealed record SirutaRecord(
 /// Romanian adapter that turns the SIRUTA register into generic <see cref="GeoEntity"/> records
 /// (country, nuts3 counties, lau UATs). Localities (level 3) are parsed but not published in Milestone 1.
 /// </summary>
-public static class SirutaRegister
+public static partial class SirutaRegister
 {
     public const string CountryCode = "RO";
+
+    /// <summary>
+    /// Ids published until 2026-12-03, when a UAT's id was copied from SIRUTA's LAU column, which is malformed for
+    /// these three rows (ADR-0023). SIRUTA code → former ids. Kept so that links naming them still open the place.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, string[]> FormerUatIds = new Dictionary<string, string[]>(StringComparer.Ordinal)
+    {
+        ["16365"] = ["RO__16365"], // Dârmănești, Argeș (SIRSUP 38)
+        ["93370"] = ["RO93370"], // Dor Mărunt, Călărași
+        ["104635"] = ["RO104635"], // Plătărești, Călărași
+    };
     private static readonly string[] RequiredColumns = ["SIRUTA", "DENLOC", "JUD", "SIRSUP", "TIP", "NIV", "MED", "NUTS", "LAU"];
 
     public static IReadOnlyList<SirutaRecord> Parse(byte[] csvBytes)
@@ -64,7 +77,14 @@ public static class SirutaRegister
         return records;
     }
 
-    public static IReadOnlyList<GeoEntity> ToEntities(IReadOnlyList<SirutaRecord> records)
+    /// <summary>A UAT's canonical id: "RO_" + its SIRUTA code (ADR-0003).</summary>
+    public static string UatId(string siruta) => $"{CountryCode}_{siruta}";
+
+    /// <summary>
+    /// Builds the entities. A UAT's id comes from its SIRUTA code, never from the LAU column: where that column
+    /// differs, the difference is reported as a source defect (when <paramref name="issues"/> is given).
+    /// </summary>
+    public static IReadOnlyList<GeoEntity> ToEntities(IReadOnlyList<SirutaRecord> records, IssueLog? issues = null)
     {
         var entities = new List<GeoEntity>
         {
@@ -85,16 +105,74 @@ public static class SirutaRegister
                 new GeoCodes(Siruta: c.Siruta, Nuts: c.Nuts, CountyCode: c.CountyCode)));
         }
 
+        var lauMismatches = new List<string>();
+        var sirutaCodes = new HashSet<string>(StringComparer.Ordinal);
         foreach (var u in records.Where(r => r.Level == 2))
         {
-            var lau = string.IsNullOrEmpty(u.Lau) ? $"{CountryCode}_{u.Siruta}" : u.Lau;
+            var id = UatId(u.Siruta);
+            var name = NameNormalizer.ToDisplayName(u.Name);
+            if (u.Lau.Length > 0 && !string.Equals(u.Lau, id, StringComparison.Ordinal))
+            {
+                lauMismatches.Add($"{u.Siruta} {name}: '{u.Lau}'");
+            }
+
+            sirutaCodes.Add(u.Siruta);
             countyIdByJud.TryGetValue(u.CountyCode, out var parent);
-            entities.Add(new GeoEntity(lau, CountryCode, GeoLevels.Lau, NameNormalizer.ToDisplayName(u.Name), parent,
-                new GeoCodes(Siruta: u.Siruta, Nuts: u.Nuts, Lau: lau, CountyCode: u.CountyCode),
-                Kind: UatKind(u.Type), Urban: u.Environment == 1));
+            entities.Add(new GeoEntity(id, CountryCode, GeoLevels.Lau, name, parent,
+                new GeoCodes(Siruta: u.Siruta, Nuts: u.Nuts, Lau: id, CountyCode: u.CountyCode),
+                Kind: UatKind(u.Type), Urban: u.Environment == 1, FormerIds: FormerUatIds.GetValueOrDefault(u.Siruta)));
+        }
+
+        if (issues is not null && lauMismatches.Count > 0)
+        {
+            issues.Info("geo.lau_code",
+                $"SIRUTA's LAU column does not read RO_<SIRUTA> for {lauMismatches.Count} UATs ({string.Join("; ", lauMismatches)}); "
+                + "their ids are built from the SIRUTA code, as for every UAT.");
+        }
+
+        var lost = FormerUatIds.Where(f => !sirutaCodes.Contains(f.Key)).Select(f => $"{string.Join(", ", f.Value)} (SIRUTA {f.Key})").ToList();
+        if (issues is not null && lost.Count > 0)
+        {
+            issues.Warning("geo.former_id",
+                $"Former ids whose UAT is not in this SIRUTA edition: {string.Join("; ", lost)}. Links naming them no longer open a place.");
         }
 
         return entities;
+    }
+
+    /// <summary>
+    /// Ids that break the contract: a UAT id that is not RO_&lt;SIRUTA&gt; (or not its own SIRUTA code), a former id
+    /// that is also a current id, or a former id given to two places. Empty when every id is well formed.
+    /// </summary>
+    public static IReadOnlyList<string> InvalidIds(IReadOnlyList<GeoEntity> entities)
+    {
+        var problems = new List<string>();
+        var current = entities.Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var e in entities.Where(e => e.Level == GeoLevels.Lau))
+        {
+            if (!UatIdRegex().IsMatch(e.Id) || e.Codes.Siruta is null || e.Id != UatId(e.Codes.Siruta))
+            {
+                problems.Add($"'{e.Id}' ({e.Name}, SIRUTA {e.Codes.Siruta ?? "none"}) is not RO_<SIRUTA>");
+            }
+        }
+
+        var formerOwners = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var e in entities)
+        {
+            foreach (var former in e.FormerIds ?? [])
+            {
+                if (current.Contains(former))
+                {
+                    problems.Add($"former id '{former}' of {e.Id} is also a current id");
+                }
+                else if (!formerOwners.TryAdd(former, e.Id))
+                {
+                    problems.Add($"former id '{former}' is given to both {formerOwners[former]} and {e.Id}");
+                }
+            }
+        }
+
+        return problems;
     }
 
     /// <summary>Locality (level 3) SIRUTA code → SIRUTA code of its UAT (SIRSUP). Bucharest sectors are localities.</summary>
@@ -132,4 +210,7 @@ public static class SirutaRegister
         3 => "comună",
         _ => "other",
     };
+
+    [GeneratedRegex("^RO_[1-9][0-9]*$", RegexOptions.CultureInvariant)]
+    private static partial Regex UatIdRegex();
 }

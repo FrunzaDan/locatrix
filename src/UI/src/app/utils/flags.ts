@@ -1,4 +1,5 @@
 import { DatasetInfo, IndicatorDefinition } from '../interfaces/catalog';
+import { SeriesPoint } from '../interfaces/observations';
 import { ObservationIndex } from './observation-index';
 
 /**
@@ -11,6 +12,21 @@ export interface ValueFlag {
   readonly label: string;
   /** Whether `label` comes from the source. */
   readonly described: boolean;
+  /** Present when the catalog says the code marks a break in the time series. */
+  readonly seriesBreak?: true;
+  /** Present when the catalog marks the code as a coverage gap: not a measured value (ADR-0027). */
+  readonly coverageGap?: true;
+}
+
+/** A point of a time series with its source flag (trend charts). */
+export interface FlaggedPoint extends SeriesPoint {
+  readonly flag?: ValueFlag | null;
+}
+
+/** A period where a shown series breaks, with the flag that says so. */
+export interface SeriesBreak {
+  readonly period: string;
+  readonly flag: ValueFlag;
 }
 
 /** The flag of a value of `dataset`, or null when the value has none. */
@@ -21,10 +37,53 @@ export function valueFlag(
   if (!code) {
     return null;
   }
-  const label = dataset?.flags?.find((f) => f.code === code)?.label;
-  return label
-    ? { code, label, described: true }
-    : { code, label: `flag “${code}”`, described: false };
+  const entry = dataset?.flags?.find((f) => f.code === code);
+  const flag: ValueFlag = entry?.label
+    ? { code, label: entry.label, described: true }
+    : {
+        code,
+        label: $localize`:Name of a source status flag the source did not describe, e.g. 'flag “x”'@@core.flags.unnamedFlag:flag “${code}:code:”`,
+        described: false,
+      };
+  return {
+    ...flag,
+    ...(entry?.seriesBreak ? { seriesBreak: true as const } : {}),
+    ...(entry?.coverageGap ? { coverageGap: true as const } : {}),
+  };
+}
+
+/** One place's time series of an indicator, each point with its source flag. */
+export function flaggedSeries(
+  index: ObservationIndex,
+  dataset: Pick<DatasetInfo, 'flags'>,
+  indicatorId: string,
+  geoId: string,
+): FlaggedPoint[] {
+  return index.series(indicatorId, geoId).map((p) => ({
+    ...p,
+    flag: valueFlag(dataset, index.flag(indicatorId, geoId, p.period)),
+  }));
+}
+
+/**
+ * The periods where any of `series` carries a flag the catalog marks as a break in the time series, sorted by
+ * period (one entry per period and code). The flag says the series breaks at that period: values from it on are
+ * not fully comparable with earlier ones.
+ */
+export function seriesBreaks(
+  series: readonly { readonly points: readonly FlaggedPoint[] }[],
+): SeriesBreak[] {
+  const breaks = new Map<string, SeriesBreak>();
+  for (const s of series) {
+    for (const p of s.points) {
+      if (p.flag?.seriesBreak) {
+        breaks.set(`${p.period}\u0000${p.flag.code}`, { period: p.period, flag: p.flag });
+      }
+    }
+  }
+  return [...breaks.values()].sort(
+    (a, b) => a.period.localeCompare(b.period) || a.flag.code.localeCompare(b.flag.code),
+  );
 }
 
 /**
@@ -48,11 +107,28 @@ export function withFlag(text: string, flag: ValueFlag | null | undefined): stri
   return flag ? `${text} (${flag.label})` : text;
 }
 
+/**
+ * The flags of a change between two values, each naming the period it belongs to ("provisional, 2024"); one entry
+ * when both ends carry the same code ("provisional, 2023 and 2024"). Periods are passed already formatted.
+ */
+export function changeFlags(
+  from: { readonly period: string; readonly flag: ValueFlag | null },
+  to: { readonly period: string; readonly flag: ValueFlag | null },
+): ValueFlag[] {
+  if (from.flag && to.flag && from.flag.code === to.flag.code) {
+    const label = $localize`:A flag of both ends of a change, e.g. "provisional, 2023 and 2024"@@core.flags.bothPeriods:${to.flag.label}:flag:, ${from.period}:from: and ${to.period}:to:`;
+    return [{ ...to.flag, label }];
+  }
+  return [from, to].flatMap((end) =>
+    end.flag ? [{ ...end.flag, label: `${end.flag.label}, ${end.period}` }] : [],
+  );
+}
+
 /** Hover text of a flag: "Source flag “p”: provisional". */
 export function flagTitle(flag: ValueFlag): string {
   return flag.described
-    ? `Source flag “${flag.code}”: ${flag.label}`
-    : `Source flag “${flag.code}”, not described by the source`;
+    ? $localize`:Hover text of a value's source flag with the source's label@@core.flags.title:Source flag “${flag.code}:code:”: ${flag.label}:label:`
+    : $localize`:Hover text of a source flag without a description@@core.flags.titleUndescribed:Source flag “${flag.code}:code:”, not described by the source`;
 }
 
 /**
@@ -71,6 +147,9 @@ export function flagLegend(flags: Iterable<ValueFlag | null | undefined>): strin
   }
   return [...byCode.values()]
     .sort((a, b) => a.code.localeCompare(b.code))
-    .map((f) => `${f.code} = ${f.described ? f.label : 'not described by the source'}`)
+    .map(
+      (f) =>
+        `${f.code} = ${f.described ? f.label : $localize`:Legend entry of a flag code the source did not describe, after "x ="@@core.flags.undescribed:not described by the source`}`,
+    )
     .join('; ');
 }

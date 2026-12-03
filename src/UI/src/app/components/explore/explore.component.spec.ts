@@ -1,7 +1,9 @@
+import { Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { provideEchartsCore } from 'ngx-echarts';
 import { Observable, of } from 'rxjs';
 import { LocatrixDataSource } from '../../services/data-source.service';
 import {
@@ -14,18 +16,26 @@ import { ObservationsArtifact } from '../../interfaces/observations';
 import {
   FakeDataSource,
   provideFakeData,
+  TEST_CONFIG,
   testCatalog,
   testDataset,
 } from '../../testing/fake-data-source';
-import { FlaggedDataSource } from '../../testing/flagged-data';
+import { CoverageGapDataSource, FlaggedDataSource } from '../../testing/flagged-data';
 import { ChoroplethMapComponent, isTiled } from '../choropleth-map/choropleth-map.component';
 import { ExploreComponent } from './explore.component';
+import { APP_CONFIG } from '../../constants/app-config.constants';
+import { ProvincesAndParishes } from '../../testing/other-levels';
 
-async function open(url: string, dataSource: LocatrixDataSource = new FlaggedDataSource()) {
+async function open(
+  url: string,
+  dataSource: LocatrixDataSource = new FlaggedDataSource(),
+  providers: Provider[] = [],
+) {
   TestBed.configureTestingModule({
     providers: [
       ...provideFakeData(),
       { provide: LocatrixDataSource, useValue: dataSource },
+      ...providers,
       provideRouter(
         [{ path: 'explore', component: ExploreComponent }],
         withComponentInputBinding(),
@@ -46,6 +56,7 @@ async function open(url: string, dataSource: LocatrixDataSource = new FlaggedDat
     map: () =>
       harness.fixture.debugElement.query(By.directive(ChoroplethMapComponent))
         .componentInstance as ChoroplethMapComponent,
+    page: () => harness.routeDebugElement!.componentInstance as ExploreComponent,
   };
 }
 
@@ -67,6 +78,32 @@ describe('Explore with source flags', () => {
     expect(el.querySelector('.national lx-value-flag')?.textContent).toContain('estimated');
     expect(map().flagOf()!('XX1')).toBe('provisional');
     expect(map().flagOf()!('XX')).toBe('estimated');
+  });
+});
+
+describe('Explore with coverage gaps (ADR-0027)', () => {
+  it('colours and ranks measured values only; flagged zeros are hatched, unranked and flagged', async () => {
+    const { el, map } = await open(
+      '/explore?dataset=xx-population&indicator=population',
+      new CoverageGapDataSource(),
+    );
+    const scale = map().scale();
+    expect(scale.classes[0].from).toBe(1);
+    expect(scale.classes.length).toBe(3);
+    expect([...(scale.gap?.ids ?? [])].sort()).toEqual(['XX2', 'XX4']);
+    expect(map().flagOf()!('XX2')).toBe('none recorded in the volunteer map');
+
+    const rowOf = (name: string) =>
+      [...el.querySelectorAll('lx-geo-value-table tbody tr')].find((tr) =>
+        tr.textContent?.includes(name),
+      )!;
+    expect(rowOf('East').querySelector('td.mat-column-rank')?.textContent?.trim()).toBe('1');
+    expect(rowOf('Centre').querySelector('td.mat-column-rank')?.textContent?.trim()).toBe('3');
+    expect(rowOf('South').querySelector('td.mat-column-rank')?.textContent?.trim()).toBe('–');
+    expect(rowOf('South').querySelector('lx-value-flag')?.textContent).toContain(
+      'none recorded in the volunteer map',
+    );
+    expect(el.querySelector('lx-geo-value-table .gap-note')).not.toBeNull();
   });
 });
 
@@ -215,8 +252,21 @@ describe('Explore by municipality from vector tiles', () => {
     await new Promise((resolve) => setTimeout(resolve));
 
     expect(source.requested).toEqual(['boundaries-nuts3', 'boundaries-lau']);
-    const collection = JSON.parse(exported) as { features: { properties: { value: number } }[] };
+    const collection = JSON.parse(exported) as {
+      metadata: { dataset: string };
+      attribution: string;
+      contents: { type: string; id: string }[];
+      disclaimer: string;
+      features: { properties: { value: number } }[];
+    };
     expect(collection.features[0].properties.value).toBe(100);
+    // Sources and licences travel with the file as top-level members (RFC 7946 foreign members).
+    expect(collection.metadata.dataset).toBe('xx-population');
+    expect(collection.attribution).toBe('Source: Test office');
+    expect(collection.contents).toEqual([
+      expect.objectContaining({ type: 'dataset', id: 'xx-population' }),
+    ]);
+    expect(collection.disclaimer).toContain('not affiliated with or endorsed');
   });
 });
 
@@ -256,6 +306,17 @@ describe('Explore link notices', () => {
     expect(text).toContain('“street” is not a map level; showing Region.');
   });
 
+  it('keeps an opening link as it is, and puts the indicator and level chosen in the URL', async () => {
+    const { el, page, stable } = await open('/explore?dataset=nope&indicator=gone');
+    const router = TestBed.inject(Router);
+    expect(router.url).toBe('/explore?dataset=nope&indicator=gone');
+    expect(notice(el)).not.toBeNull();
+    page()['setIndicator']('xx-population/population');
+    await stable();
+    expect(router.url).toBe('/explore?dataset=xx-population&indicator=population&level=nuts3');
+    expect(notice(el)).toBeNull();
+  });
+
   it('reports a dataset without an indicator', async () => {
     const { el } = await open('/explore?dataset=xx-population');
     expect(notice(el)?.textContent).toContain(
@@ -274,5 +335,141 @@ describe('Explore link notices', () => {
     el.querySelector<HTMLButtonElement>('lx-link-notice button[aria-label="Dismiss"]')!.click();
     await stable();
     expect(notice(el)).toBeNull();
+  });
+});
+
+describe('Explore level toggle', () => {
+  it('says in words why a level is greyed out, not in a hover-only title', async () => {
+    const { el } = await open(
+      '/explore?dataset=xx-population&indicator=population&level=nuts3',
+      new MunicipalitiesWithoutData(),
+    );
+    const group = el.querySelector<HTMLElement>('mat-button-toggle-group')!;
+    const municipality = [...group.querySelectorAll<HTMLElement>('mat-button-toggle')].find((t) =>
+      t.textContent?.includes('Municipality'),
+    )!;
+    expect(municipality.querySelector('button')!.disabled).toBe(true);
+    expect(group.querySelector('[title]')).toBeNull();
+    const hint = el.querySelector(`#${group.getAttribute('aria-describedby')}`);
+    expect(hint?.textContent?.trim()).toBe('This dataset is published by region only.');
+  });
+
+  it('shows no hint when every level can be chosen', async () => {
+    const { el } = await open(
+      '/explore?dataset=xx-population&indicator=population&level=nuts3',
+      new TiledMunicipalities(),
+    );
+    expect(
+      el.querySelector('mat-button-toggle-group')?.getAttribute('aria-describedby'),
+    ).toBeNull();
+    expect(el.querySelector('.level-hint')).toBeNull();
+  });
+});
+
+describe('Explore keyboard and table view', () => {
+  it('selects a place the map asks for from the keyboard, and names places for screen readers', async () => {
+    const { el, map, stable } = await open(
+      '/explore?dataset=xx-population&indicator=population',
+      new FakeDataSource(),
+    );
+    expect(map().placeName()!('XX1')).toBe('North');
+    map().placeRequested.emit('XX1');
+    await stable();
+    expect(map().selectedId()).toBe('XX1');
+    expect(el.querySelector('lx-entity-panel h2')?.textContent).toContain('North');
+  });
+
+  it('says better or worse than the national value in the table, as the map’s colours do', async () => {
+    const rated = testDataset({
+      indicators: [{ ...testDataset().indicators[0], direction: 'higher-is-better' }],
+    });
+    const { el, map } = await open(
+      '/explore?dataset=xx-population&indicator=population',
+      new FakeDataSource(testCatalog([rated])),
+    );
+    expect(map().direction()).toBe('higher-is-better');
+    const table = el.querySelector<HTMLElement>('lx-geo-value-table')!;
+    expect(table.querySelector('th.mat-column-verdict')?.textContent).toContain(
+      'Compared with Testland',
+    );
+    const south = [...table.querySelectorAll('tr')].find((tr) =>
+      tr.textContent?.includes('South'),
+    )!;
+    expect(south.querySelector('td.verdict')?.textContent?.trim()).toBe('Worse');
+  });
+});
+
+describe('Explore level wording', () => {
+  beforeAll(() =>
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+        unobserve = vi.fn();
+        disconnect = vi.fn();
+      },
+    ),
+  );
+  afterAll(() => vi.unstubAllGlobals());
+  // Levels named and identified differently from Romania's: every level word must come from the catalog or config.
+  const config = {
+    provide: APP_CONFIG,
+    useValue: {
+      ...TEST_CONFIG,
+      countryContent: { ...TEST_CONFIG.countryContent, levelPlurals: { nuts2: 'Provinces' } },
+    },
+  };
+  const tabs = (el: HTMLElement) =>
+    [...el.querySelectorAll('[role="tab"]')].map((t) => t.textContent?.trim());
+
+  it('names the levels, tables and subtitle from the catalog and the configured plurals', async () => {
+    const { el } = await open(
+      '/explore?dataset=xx-population&indicator=population',
+      new ProvincesAndParishes(),
+      [config],
+    );
+    expect(el.querySelector('lx-page-header')?.textContent).toContain(
+      'map it by province or, where the data exists, by parish (local).',
+    );
+    expect([...el.querySelectorAll('mat-button-toggle')].map((t) => t.textContent?.trim())).toEqual(
+      ['Province', 'Parish (local)'],
+    );
+    expect(tabs(el)).toEqual(['Provinces', 'Parish (local) (select a province)']);
+    expect(el.querySelector('lx-geo-value-table input')?.getAttribute('aria-label')).toBe(
+      'Filter provinces by name',
+    );
+    expect(el.textContent).not.toMatch(/count(y|ies)|municipalit/i);
+  });
+
+  it('drills into the fine places of a selected coarse place, named by the fine level', async () => {
+    const { el, stable } = await open(
+      '/explore?dataset=xx-population&indicator=population',
+      new ProvincesAndParishes(),
+      // The selected place's trend chart is never drawn here.
+      [config, provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) })],
+    );
+    const upland = [...el.querySelectorAll<HTMLButtonElement>('lx-geo-value-table button')].find(
+      (b) => b.textContent?.trim() === 'Upland',
+    )!;
+    upland.click();
+    await stable();
+    expect(tabs(el)).toContain('Parish (local) in Upland');
+  });
+
+  it('uses the plural configured for the map level when mapping the fine level', async () => {
+    const plurals = {
+      provide: APP_CONFIG,
+      useValue: {
+        ...TEST_CONFIG,
+        countryContent: { ...TEST_CONFIG.countryContent, levelPlurals: { lau: 'Parishes' } },
+      },
+    };
+    const { el } = await open(
+      '/explore?dataset=xx-population&indicator=population&level=lau',
+      new ProvincesAndParishes(),
+      [plurals],
+    );
+    expect(tabs(el)).toEqual(['Parishes']);
+    expect(el.querySelector('lx-geo-value-table')?.textContent).toContain('3 parishes');
   });
 });

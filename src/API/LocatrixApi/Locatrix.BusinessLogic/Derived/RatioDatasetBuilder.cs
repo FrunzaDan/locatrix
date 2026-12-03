@@ -29,6 +29,9 @@ public sealed record InputIndicator(string DatasetId, string IndicatorId);
 /// <paramref name="DenominatorPeriod"/> maps a numerator period to the denominator period to divide by (null: no
 /// matching period); <paramref name="PeriodRule"/> says the same in words, for the dataset notes. <paramref name="Places"/>,
 /// when given, keeps only the places (geo ids) whose numerator and denominator cover the same people.
+/// <paramref name="CarriedFlags"/>: the numerator's flag codes that describe the ratio too, so its value carries them
+/// with the numerator's catalog label (a count of 0 flagged "none mapped in OpenStreetMap" makes a ratio of 0 that means
+/// the same, ADR-0027). Ratios carry no other flag (ADR-0009: inheriting flags in general is an open owner decision).
 /// </summary>
 public sealed record RatioDefinition(
     IndicatorDefinition Indicator,
@@ -37,7 +40,8 @@ public sealed record RatioDefinition(
     double Scale,
     Func<string, string?> DenominatorPeriod,
     string PeriodRule,
-    Func<string, bool>? Places = null);
+    Func<string, bool>? Places = null,
+    IReadOnlyCollection<string>? CarriedFlags = null);
 
 public sealed record RatioDatasetSpec(
     string Id,
@@ -90,6 +94,12 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
         }
 
         var used = InputDatasetIds.Select(id => inputs[id].Info).ToList();
+        var carried = spec.Ratios
+            .SelectMany(r => (inputs[r.Numerator.DatasetId].Info.Flags ?? [])
+                .Where(f => r.CarriedFlags?.Contains(f.Code, StringComparer.Ordinal) == true))
+            .DistinctBy(f => f.Code, StringComparer.Ordinal)
+            .ToList();
+        ReportFlagsNotCarried(inputs, issues);
         var notes = spec.Ratios
             .SelectMany(r => new[] { $"{r.Indicator.Name}: {r.Indicator.Formula}", r.PeriodRule })
             .Concat(
@@ -107,10 +117,37 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
             used.SelectMany(d => d.Provenance.SourceUrls).Distinct(StringComparer.Ordinal).ToList(),
             used.Max(d => d.Provenance.RetrievedAt),
             used.Select(d => d.Provenance.SourceUpdatedAt).Where(d => d is not null).Max(StringComparer.Ordinal),
-            notes,
-            Licence: InheritedLicence(used));
+            [.. notes, .. carried.Select(f => $"Values whose numerator carries the flag '{f.Code}' ({f.Label ?? "not described"}) carry it too.")],
+            FlagLabels: carried.Where(f => f.Label is not null).ToDictionary(f => f.Code, f => f.Label!, StringComparer.Ordinal),
+            Licence: InheritedLicence(used),
+            SeriesBreakFlags: [.. carried.Where(f => f.SeriesBreak == true).Select(f => f.Code)],
+            CoverageGapFlags: [.. carried.Where(f => f.CoverageGap == true).Select(f => f.Code)]);
 
         return new DatasetBuildOutput(draft, observations);
+    }
+
+    /// <summary>
+    /// Says which input flags the ratios do not carry (only <see cref="RatioDefinition.CarriedFlags"/> are), so a
+    /// flag never disappears without a trace in the build report.
+    /// </summary>
+    private void ReportFlagsNotCarried(IReadOnlyDictionary<string, PublishedDataset> inputs, IssueLog issues)
+    {
+        foreach (var ratio in spec.Ratios)
+        {
+            foreach (var (input, carries) in new[] { (ratio.Numerator, ratio.CarriedFlags), (ratio.Denominator, null) })
+            {
+                var dropped = (inputs[input.DatasetId].Info.Flags ?? [])
+                    .Where(f => carries?.Contains(f.Code, StringComparer.Ordinal) != true)
+                    .Select(f => $"'{f.Code}' ({f.Count})")
+                    .ToList();
+                if (dropped.Count > 0)
+                {
+                    issues.Info("derived.flags-not-carried",
+                        $"{ratio.Indicator.Name}: the flags {string.Join(", ", dropped)} of input {input.DatasetId} are not carried to the ratio; see that dataset for them.",
+                        input.DatasetId);
+                }
+            }
+        }
     }
 
     /// <summary>
@@ -159,7 +196,8 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
                 continue;
             }
 
-            result.Add(new Observation(ratio.Indicator.Id, n.GeoId, n.Period, Math.Round(n.Value / d * ratio.Scale, 4, MidpointRounding.AwayFromZero)));
+            var flag = n.Flag is { } code && ratio.CarriedFlags?.Contains(code, StringComparer.Ordinal) == true ? code : null;
+            result.Add(new Observation(ratio.Indicator.Id, n.GeoId, n.Period, Math.Round(n.Value / d * ratio.Scale, 4, MidpointRounding.AwayFromZero), flag));
         }
 
         var name = ratio.Indicator.Name;

@@ -2,15 +2,19 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   effect,
   ElementRef,
   inject,
+  Injector,
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
+import { MatIconButton } from '@angular/material/button';
 import {
   addProtocol,
   ExpressionSpecification,
@@ -24,18 +28,30 @@ import {
   StyleSpecification,
 } from 'maplibre-gl';
 import { Protocol } from 'pmtiles';
-import { OverlayCollection, OverlayValue } from '../../interfaces/catalog';
+import { IndicatorDirection, OverlayCollection, OverlayValue } from '../../interfaces/catalog';
 import { BoundaryCollection } from '../../interfaces/geography';
 import { BasemapStyle } from '../../utils/basemap-style';
 import { ColorScale, ScaleReference, verdictOf, verdictText } from '../../utils/color-scale';
 import { MISSING_POINT_RADIUS, POINT_RADIUS } from '../../utils/overlay-format';
+import {
+  placeRank,
+  PlaceRank,
+  placeSummary,
+  rankedPlaceIds,
+  stepPlace,
+} from '../../utils/map-places';
+import { mapKeyAction, mapKeysDescription, mapKeysFor } from '../../utils/map-keys';
 import { CHART_INK } from '../../utils/palette';
+import { IconComponent } from '../icon/icon.component';
 import { MapLegendComponent } from '../map-legend/map-legend.component';
 
 const SOURCE_ID = 'lx-boundaries';
 const FILL_LAYER = 'lx-fill';
 const LINE_LAYER = 'lx-line';
 const SELECTED_LAYER = 'lx-selected';
+/** Hatching over the places whose value is a coverage gap ("none mapped", ADR-0027). */
+const GAP_LAYER = 'lx-gap';
+const HATCH_IMAGE = 'lx-hatch';
 const OVERLAY_SOURCE = 'lx-overlay';
 const OVERLAY_LAYER = 'lx-overlay-line';
 const OVERLAY_SELECTED_LAYER = 'lx-overlay-selected';
@@ -161,6 +177,15 @@ function registerWorker(): void {
   }
 }
 
+let nextMapId = 0;
+
+/** What the map says about one screen point: the tooltip, the same in one sentence, and what is there. */
+interface MapSpot {
+  readonly element: HTMLElement;
+  readonly text: string;
+  readonly key: string;
+}
+
 /** Style used when no basemap is configured or the basemap cannot be loaded (ADR-0006). */
 const FALLBACK_STYLE: StyleSpecification = {
   version: 8,
@@ -172,13 +197,25 @@ const FALLBACK_STYLE: StyleSpecification = {
  * Choropleth map (MapLibre GL). Geometry is uploaded once; recolouring uses feature-state, so changing the
  * indicator or period does not re-upload polygons. Purely presentational: values, scale and selection are inputs.
  * `initialView`, `rotatable` and `controlsPosition` are read once, when the map is created.
+ *
+ * Keyboard (WCAG 2.2 AA): the map is one tab stop (role "application", named by `ariaLabel`, with its keys in
+ * `aria-describedby`). Arrow keys pan and + / − zoom (MapLibre's handler); Enter or Space selects the point or place
+ * under the centre mark; N / P move to the next or previous place in rank order (`placeRequested`); Escape hides the
+ * tooltip. While it has keyboard focus the centre mark and its tooltip stand in for hovering, and a polite live
+ * region says what is at the centre after a keyboard move and which place was selected, with its value and rank.
+ * The keys come from `MAP_KEYS` (`utils/map-keys.ts`); a "Keyboard" control by the zoom buttons, or ? on the focused
+ * map, opens their list (a non-modal dialog; Escape closes it and returns focus).
  */
 @Component({
   selector: 'lx-choropleth-map',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MapLegendComponent],
+  imports: [MapLegendComponent, IconComponent, MatIconButton],
   templateUrl: './choropleth-map.component.html',
   styleUrl: './choropleth-map.component.scss',
+  host: {
+    '[class.keyboard]': 'keyboardActive()',
+    '[class.controls-bottom]': "controlsPosition() === 'bottom-right'",
+  },
 })
 export class ChoroplethMapComponent {
   readonly boundaries = input<MapBoundaries | undefined>();
@@ -211,6 +248,10 @@ export class ChoroplethMapComponent {
   readonly describePlace = input<((id: string) => readonly string[]) | null>(null);
   /** The source's flag on a place's value, in words ("provisional"), added to its tooltip value. */
   readonly flagOf = input<((id: string) => string | null) | null>(null);
+  /** Direction of the mapped indicator: rank 1 is then the best place, else the highest value (ADR-0015). */
+  readonly direction = input<IndicatorDirection | undefined>(undefined);
+  /** A place's name for what the map says (tiled boundaries name a place only once its tile is drawn). */
+  readonly placeName = input<((id: string) => string | undefined) | null>(null);
 
   readonly entitySelected = output<string>();
   readonly featureSelected = output<MapFeatureRef>();
@@ -220,6 +261,54 @@ export class ChoroplethMapComponent {
   readonly boundaryTilesFailed = output<string>();
   /** Emitted after every camera move (user or programmatic). */
   readonly viewChanged = output<MapView>();
+  /** A place chosen from the keyboard (N / P): the page selects it and brings it into view. */
+  readonly placeRequested = output<string>();
+
+  private readonly mapNumber = nextMapId++;
+  protected readonly instructionsId = `lx-map-keys-${this.mapNumber}`;
+  protected readonly helpId = `lx-map-keys-help-${this.mapNumber}`;
+  /** The map's keys (`MAP_KEYS`): its description, the hint while focused and the help list. */
+  protected readonly keyList = computed(() => mapKeysFor(this.rotatable()));
+  protected readonly keyHints = computed(() => this.keyList().filter((b) => b.hint));
+  protected readonly keysDescription = computed(() => mapKeysDescription(this.rotatable()));
+  /** Whether the list of keys is open, and where focus goes back to when it closes. */
+  protected readonly helpOpen = signal(false);
+  private helpReturn: HTMLElement | null = null;
+  private readonly helpDialog = viewChild<ElementRef<HTMLElement>>('helpDialog');
+  private readonly keysControl = viewChild<ElementRef<HTMLElement>>('keysControl');
+  private readonly injector = inject(Injector);
+  /** Set while the map has focus from the keyboard: shows the focus frame, the centre mark and the keys. */
+  protected readonly keyboardActive = signal(false);
+  /** The last thing the map said to screen readers (a polite live region). */
+  protected readonly announcement = signal('');
+  /**
+   * Every place in keyboard order: those with a value by rank (rank 1 first), then the others by name. In bivariate
+   * mode (`describePlace`) the values are colour cells, so all places go by name and none has a rank.
+   */
+  private readonly keyboardOrder = computed(() => {
+    const boundaries = this.boundaries();
+    const ranked = this.ranked();
+    const known = new Set(ranked);
+    const rest = (boundaries ? placeIds(boundaries) : []).filter((id) => !known.has(id));
+    const names = new Map(rest.map((id) => [id, this.nameOf(id)]));
+    rest.sort((a, b) => names.get(a)!.localeCompare(names.get(b)!));
+    return [...ranked, ...rest];
+  });
+  private readonly ranked = computed(() => {
+    if (this.describePlace()) {
+      return [];
+    }
+    // Coverage gaps ("none mapped", ADR-0027) are not measurements: they get no rank.
+    const gaps = this.scale().gap?.ids;
+    const values = gaps
+      ? new Map([...this.values()].filter(([id]) => !gaps.has(id)))
+      : this.values();
+    return rankedPlaceIds(values, this.direction());
+  });
+  /** The selection the live region last spoke about; undefined until the first one is seen (a deep link). */
+  private spokenSelection: string | null | undefined = undefined;
+  /** Set by a key that moves the camera; the next stop says what is at the centre. */
+  private keyboardMove = false;
 
   private readonly container = viewChild.required<ElementRef<HTMLDivElement>>('container');
   private map?: MapLibreMap;
@@ -277,8 +366,17 @@ export class ChoroplethMapComponent {
         new NavigationControl({ showCompass: rotatable, visualizePitch: rotatable }),
         this.controlsPosition(),
       );
+      // The "Keyboard" control (rendered by the template) sits under the zoom buttons.
+      const keysControl = this.keysControl()?.nativeElement;
+      if (keysControl) {
+        map.addControl(
+          { onAdd: () => keysControl, onRemove: () => keysControl.remove() },
+          this.controlsPosition(),
+        );
+      }
       if (!rotatable) {
         map.touchZoomRotate.disableRotation();
+        map.keyboard.disableRotation();
       }
       map.on('moveend', () => this.viewChanged.emit(currentView(map)));
 
@@ -341,6 +439,25 @@ export class ChoroplethMapComponent {
       this.sync();
     });
 
+    // The canvas is the map's tab stop; its name follows the mapped indicator.
+    effect(() => {
+      const label = this.ariaLabel();
+      this.map?.getCanvas().setAttribute('aria-label', label);
+    });
+
+    // Say which place was selected (from the map, the keyboard, a table or the search), with its value and rank.
+    effect(() => {
+      const id = this.selectedId();
+      untracked(() => {
+        if (this.spokenSelection === undefined || id === this.spokenSelection) {
+          this.spokenSelection = id;
+          return;
+        }
+        this.spokenSelection = id;
+        this.announcement.set(id ? `Selected ${this.placeText(id)}` : 'Selection cleared.');
+      });
+    });
+
     // Basemap switch: a full style reload; 'style.load' then re-adds the data layers.
     effect(() => {
       const style = this.styleUrl();
@@ -394,14 +511,18 @@ export class ChoroplethMapComponent {
 
     const scale = this.scale();
     const values = this.values();
+    const gaps = scale.gap?.ids;
     // On tiles, feature-state is kept per vector layer and applied to every tile as it loads.
     const sourceLayer = this.fillTiles?.layer;
     for (const id of placeIds(boundaries)) {
+      // A coverage gap gets the no-data fill under its hatching, never a class colour (ADR-0027).
+      const color = gaps?.has(id) ? scale.noDataColor : scale.colorFor(values.get(id));
       map.setFeatureState(
         { source: SOURCE_ID, sourceLayer, id },
-        { color: scale.colorFor(values.get(id)), value: values.get(id) ?? null },
+        { color, value: values.get(id) ?? null },
       );
     }
+    map.setFilter(GAP_LAYER, ['in', ['get', 'id'], ['literal', gaps ? [...gaps] : []]]);
     map.setFilter(SELECTED_LAYER, ['==', ['get', 'id'], this.selectedId() ?? '']);
     map.setPaintProperty(FILL_LAYER, 'fill-opacity', this.fillOpacity());
     map.setPaintProperty(LINE_LAYER, 'line-color', this.outlineColor());
@@ -581,7 +702,7 @@ export class ChoroplethMapComponent {
   }
 
   private addLayers(map: MapLibreMap, boundaries: MapBoundaries): void {
-    for (const layer of [SELECTED_LAYER, LINE_LAYER, FILL_LAYER]) {
+    for (const layer of [SELECTED_LAYER, LINE_LAYER, GAP_LAYER, FILL_LAYER]) {
       if (map.getLayer(layer)) {
         map.removeLayer(layer);
       }
@@ -616,6 +737,19 @@ export class ChoroplethMapComponent {
       },
       firstSymbol,
     );
+    if (!map.hasImage(HATCH_IMAGE)) {
+      map.addImage(HATCH_IMAGE, hatchImage());
+    }
+    map.addLayer(
+      {
+        id: GAP_LAYER,
+        type: 'fill',
+        ...from,
+        filter: ['in', ['get', 'id'], ['literal', []]],
+        paint: { 'fill-pattern': HATCH_IMAGE },
+      },
+      firstSymbol,
+    );
     map.addLayer(
       {
         id: LINE_LAYER,
@@ -644,37 +778,13 @@ export class ChoroplethMapComponent {
 
     // One handler for every layer: features of the top-most feature layer win over the place under them.
     map.on('mousemove', (e) => {
-      const hit = this.featureAt(map, e.point);
-      const place = map.getLayer(FILL_LAYER)
-        ? map.queryRenderedFeatures(e.point, { layers: [FILL_LAYER] })[0]
-        : undefined;
-      if (!hit && !place) {
-        map.getCanvas().style.cursor = '';
+      const spot = this.spotAt(map, e.point);
+      map.getCanvas().style.cursor = spot ? 'pointer' : '';
+      if (spot) {
+        popup.setLngLat(e.lngLat).setDOMContent(spot.element).addTo(map);
+      } else {
         popup.remove();
-        return;
       }
-      map.getCanvas().style.cursor = 'pointer';
-      const el = document.createElement('div');
-      if (hit) {
-        appendLines(el, String(hit.properties['name'] ?? ''), hit.layer.describe(hit.properties));
-      }
-      if (place && (!hit || hit.layer.kind === 'polygon')) {
-        const value = map.getFeatureState({
-          source: SOURCE_ID,
-          sourceLayer: this.fillTiles?.layer,
-          id: place.id,
-        })['value'] as number | null;
-        // With no indicator mapped (empty values), the tooltip shows the name only.
-        const describe = this.describePlace();
-        const placeId = String(place.properties?.['id'] ?? place.id);
-        const lines = describe
-          ? describe(placeId)
-          : this.values().size > 0
-            ? this.valueLines(value, this.flagOf()?.(placeId) ?? null)
-            : [];
-        appendLines(el, String(place.properties?.['name'] ?? ''), lines, !!hit);
-      }
-      popup.setLngLat(e.lngLat).setDOMContent(el).addTo(map);
     });
     map.on('mouseout', () => {
       map.getCanvas().style.cursor = '';
@@ -696,6 +806,228 @@ export class ChoroplethMapComponent {
         this.entitySelected.emit(id);
       }
     });
+    this.registerKeyboard(map, popup);
+  }
+
+  /**
+   * Keyboard use of the map (see the class comment). MapLibre's keyboard handler (on by default) pans and zooms; this
+   * adds selection, moving between places, the centre tooltip and what the live region says.
+   */
+  private registerKeyboard(map: MapLibreMap, popup: Popup): void {
+    const canvas = map.getCanvas();
+    canvas.setAttribute('role', 'application');
+    canvas.setAttribute('aria-roledescription', 'map');
+    canvas.setAttribute('aria-label', this.ariaLabel());
+    canvas.setAttribute('aria-describedby', this.instructionsId);
+    let centre: string | null = null;
+    // Shows the tooltip of what is under the centre mark; says it when asked to or when it changed.
+    const showCentre = (speak: boolean) => {
+      const spot = this.spotAt(map, map.project(map.getCenter()));
+      if (spot) {
+        popup.setLngLat(map.getCenter()).setDOMContent(spot.element).addTo(map);
+      } else {
+        popup.remove();
+      }
+      const key = spot?.key ?? '';
+      if (speak && key !== centre) {
+        this.announcement.set(
+          spot ? `Centre of the map: ${spot.text}` : 'No place at the centre of the map.',
+        );
+      }
+      centre = key;
+    };
+    // Keyboard use starts with focus from Tab (:focus-visible) or with the first key after a click.
+    const startKeyboard = () => {
+      if (!this.keyboardActive()) {
+        this.keyboardActive.set(true);
+        centre = null;
+        showCentre(true);
+      }
+    };
+    canvas.addEventListener('focus', () => {
+      if (focusVisible(canvas)) {
+        startKeyboard();
+      }
+    });
+    canvas.addEventListener('blur', () => {
+      this.keyboardActive.set(false);
+      popup.remove();
+    });
+    canvas.addEventListener('pointerdown', () => this.keyboardActive.set(false));
+    map.on('moveend', () => {
+      const moved = this.keyboardMove;
+      this.keyboardMove = false;
+      if (this.keyboardActive() && document.activeElement === canvas) {
+        showCentre(moved);
+      }
+    });
+    canvas.addEventListener('keydown', (event) => {
+      if (
+        !event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        event.key !== 'Tab' &&
+        event.key !== 'Shift'
+      ) {
+        startKeyboard();
+      }
+      if (this.handleKey(event, map, popup)) {
+        event.preventDefault();
+      }
+    });
+  }
+
+  /** One key on the focused map; true when it was used here (MapLibre handles the camera keys itself). */
+  private handleKey(
+    event: Pick<KeyboardEvent, 'key' | 'altKey' | 'ctrlKey' | 'metaKey'>,
+    map?: MapLibreMap,
+    popup?: Popup,
+  ): boolean {
+    const action = mapKeyAction(event);
+    switch (action) {
+      case 'camera':
+        this.keyboardMove = true;
+        return false;
+      case 'next':
+      case 'previous': {
+        const current = this.selectedId();
+        const next = stepPlace(this.keyboardOrder(), current, action === 'next' ? 1 : -1);
+        if (!next) {
+          this.announcement.set('There are no places on this map yet.');
+        } else if (next !== current) {
+          this.placeRequested.emit(next);
+        }
+        return true;
+      }
+      case 'select':
+        if (map) {
+          this.selectAtCentre(map);
+        }
+        return true;
+      case 'close': {
+        const open = !!popup?.isOpen();
+        popup?.remove();
+        return open;
+      }
+      case 'help':
+        this.openHelp(map?.getCanvas() ?? null);
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  /** The "Keyboard" control: opens or closes the list of keys. */
+  protected toggleHelp(opener: EventTarget | null): void {
+    if (this.helpOpen()) {
+      this.closeHelp();
+    } else {
+      this.openHelp(opener instanceof HTMLElement ? opener : null);
+    }
+  }
+
+  /** Opens the list of keys and moves focus into it; `returnTo` gets focus back when it closes. */
+  private openHelp(returnTo: HTMLElement | null): void {
+    this.helpReturn = returnTo;
+    this.helpOpen.set(true);
+    afterNextRender(() => this.helpDialog()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  /** Closes the list of keys (Escape or its close button) and returns focus to what opened it. */
+  protected closeHelp(): void {
+    this.helpOpen.set(false);
+    this.helpReturn?.focus();
+    this.helpReturn = null;
+  }
+
+  /** Enter or Space: selects the point under the centre mark, else the place, like a click there. */
+  private selectAtCentre(map: MapLibreMap): void {
+    const point = map.project(map.getCenter());
+    const hit = this.featureAt(map, point);
+    if (hit?.layer.kind === 'point') {
+      const name = String(hit.properties['name'] ?? '');
+      this.featureSelected.emit({ layerId: hit.layer.id, featureId: String(hit.properties['id']) });
+      this.announcement.set(
+        `Selected ${placeSummary(name, hit.layer.describe(hit.properties), null)}`,
+      );
+      return;
+    }
+    const id = map.getLayer(FILL_LAYER)
+      ? map.queryRenderedFeatures(point, { layers: [FILL_LAYER] })[0]?.properties?.['id']
+      : undefined;
+    if (typeof id === 'string') {
+      this.entitySelected.emit(id);
+    } else {
+      this.announcement.set('No place at the centre of the map.');
+    }
+  }
+
+  /** The tooltip at a screen point: the top-most feature-layer feature and/or the place under it. */
+  private spotAt(map: MapLibreMap, point: { x: number; y: number }): MapSpot | null {
+    const hit = this.featureAt(map, point);
+    const place = map.getLayer(FILL_LAYER)
+      ? map.queryRenderedFeatures([point.x, point.y], { layers: [FILL_LAYER] })[0]
+      : undefined;
+    if (!hit && !place) {
+      return null;
+    }
+    const element = document.createElement('div');
+    const said: string[] = [];
+    let key = '';
+    if (hit) {
+      const name = String(hit.properties['name'] ?? '');
+      const lines = hit.layer.describe(hit.properties);
+      appendLines(element, name, lines);
+      said.push(placeSummary(name, lines, null));
+      key = `${hit.layer.id}/${String(hit.properties['id'])}`;
+    }
+    if (place && (!hit || hit.layer.kind === 'polygon')) {
+      const placeId = String(place.properties?.['id'] ?? place.id);
+      const name = String(place.properties?.['name'] ?? this.nameOf(placeId));
+      const lines = this.placeLines(placeId);
+      appendLines(element, name, lines, !!hit);
+      said.push(placeSummary(name, lines, this.rankOf(placeId)));
+      key += `|${placeId}`;
+    }
+    return { element, text: said.join(' '), key };
+  }
+
+  /** What the tooltip says under a place's name: its value (or both values), flag and better/worse. */
+  private placeLines(id: string): readonly string[] {
+    const describe = this.describePlace();
+    if (describe) {
+      return describe(id);
+    }
+    // With no indicator mapped (empty values), the place is named only. A coverage gap is not compared with the
+    // reference (ADR-0027): its flag says what the value means.
+    return this.values().size > 0
+      ? valueTooltipLines(
+          this.values().get(id) ?? null,
+          this.flagOf()?.(id) ?? null,
+          this.format(),
+          this.scale().gap?.ids.has(id) ? undefined : this.scale().reference,
+        )
+      : [];
+  }
+
+  private rankOf(id: string): PlaceRank | null {
+    return placeRank(this.ranked(), id, this.direction());
+  }
+
+  /** "North: 100 people; Worse than Testland (300 people); 2nd highest of 2." */
+  private placeText(id: string): string {
+    return placeSummary(this.nameOf(id), this.placeLines(id), this.rankOf(id));
+  }
+
+  private nameOf(id: string): string {
+    const named = this.placeName()?.(id);
+    if (named) {
+      return named;
+    }
+    const boundaries = this.boundaries();
+    const feature =
+      boundaries && !isTiled(boundaries) ? boundaries.features.find((f) => f.id === id) : undefined;
+    return feature?.properties.name ?? id;
   }
 
   /** Top-most feature-layer feature at a screen point (points before polygons, later layers first). */
@@ -730,10 +1062,6 @@ export class ChoroplethMapComponent {
     }
     return null;
   }
-
-  private valueLines(value: number | null | undefined, flag: string | null): string[] {
-    return valueTooltipLines(value, flag, this.format(), this.scale().reference);
-  }
 }
 
 /**
@@ -756,6 +1084,25 @@ export function valueTooltipLines(
         `${verdictText(verdictOf(value, reference.value, reference.direction), reference.label)} (${format(reference.value)})`,
       ]
     : [text];
+}
+
+/**
+ * The hatching of coverage-gap places (ADR-0027): dark grey 45° lines on transparent, 8 × 8 px, tiling seamlessly,
+ * so the no-data fill shows between them. Texture, not a colour: it stays apart from every class colour.
+ */
+export function hatchImage(): { width: number; height: number; data: Uint8Array } {
+  const size = 8;
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      // One-pixel-wide anti-diagonal, wrapping around the tile edges.
+      if ((x + y) % size === 0 || (x + y + 1) % size === 0) {
+        const i = (y * size + x) * 4;
+        data.set([0x66, 0x66, 0x66, (x + y) % size === 0 ? 0xff : 0x80], i);
+      }
+    }
+  }
+  return { width: size, height: size, data };
 }
 
 function tilesOf(boundaries: BoundaryCollection | MapTileSource): MapTileSource | null {
@@ -906,6 +1253,15 @@ function appendLines(
     const body = document.createElement('div');
     body.textContent = line;
     el.append(body);
+  }
+}
+
+/** Whether the element shows keyboard focus (false where the selector is not supported). */
+function focusVisible(element: Element): boolean {
+  try {
+    return element.matches(':focus-visible');
+  } catch {
+    return false;
   }
 }
 

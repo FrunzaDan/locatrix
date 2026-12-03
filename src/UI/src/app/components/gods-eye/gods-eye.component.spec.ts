@@ -1,4 +1,6 @@
+import { getDebugNode } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -81,7 +83,7 @@ class TwoLevelDataSource extends FakeDataSource {
         { id: 'XX1', countryCode, name: 'North', level: 'nuts3', parentId: 'XX', codes: {} },
         { id: 'XX2', countryCode, name: 'South', level: 'nuts3', parentId: 'XX', codes: {} },
         // prettier-ignore
-        { id: 'XX_11', countryCode, name: 'Alpha', level: 'lau', parentId: 'XX1', codes: {}, kind: 'town', urban: true },
+        { id: 'XX_11', countryCode, name: 'Alpha', level: 'lau', parentId: 'XX1', codes: {}, kind: 'town', urban: true, formerIds: ['XX__11'] },
         // prettier-ignore
         { id: 'XX_12', countryCode, name: 'Beta', level: 'lau', parentId: 'XX1', codes: {}, kind: 'commune', urban: false },
         // prettier-ignore
@@ -236,6 +238,13 @@ describe("God's Eye page with municipalities", () => {
     await stable();
     expect(el.querySelector('[aria-label="Place details"] h2')?.textContent).toContain('North');
     expect(router.parseUrl(router.url).queryParamMap.get('place')).toBe('XX1');
+  });
+
+  it('opens a place linked by a former id and rewrites the link to its current id', async () => {
+    const { el, router } = await open('/gods-eye?place=XX__11', new TwoLevelDataSource());
+    expect(el.querySelector('[aria-label="Place details"] h2')?.textContent).toContain('Alpha');
+    expect(router.parseUrl(router.url).queryParamMap.get('place')).toBe('XX_11');
+    expect(el.querySelector('lx-link-notice [role="status"]')).toBeNull();
   });
 
   it('finds counties and municipalities by name, ignoring diacritics', async () => {
@@ -439,6 +448,19 @@ describe("God's Eye overlays", () => {
     expect(router.parseUrl(router.url).queryParamMap.get('overlays')).toBe('xx-stations');
   });
 
+  it('describes each overlay to keyboard, touch and screen reader users, not in a title', async () => {
+    const { el } = await open('/gods-eye', new OverlayDataSource());
+    const toggle = panel(el).querySelector<HTMLElement>('.overlay-item mat-slide-toggle')!;
+    expect(toggle.getAttribute('title')).toBeNull();
+    const button = toggle.querySelector<HTMLButtonElement>('button')!;
+    const about = el.querySelector(`#${button.getAttribute('aria-describedby')}`);
+    expect(about?.textContent?.trim()).toBe(testOverlay().description);
+    const info = panel(el).querySelector<HTMLButtonElement>(
+      'button[aria-label="About Weather stations"]',
+    )!;
+    expect(getDebugNode(info)!.injector.get(MatTooltip).message).toBe(testOverlay().description);
+  });
+
   it('switches an overlay on from its toggle, with its legend, status and attribution', async () => {
     const { el, router, stable } = await open('/gods-eye', new OverlayDataSource());
     const toggle = [
@@ -450,6 +472,9 @@ describe("God's Eye overlays", () => {
     expect(router.parseUrl(router.url).queryParamMap.get('overlays')).toBe('xx-quakes');
     expect(text).toContain('1973–2026 · 2 points');
     expect(text).toContain('Partial');
+    // The status says what it means in words, not in a hover-only title.
+    expect(text).toContain('Some source records could not be used; see the build report.');
+    expect(panel(el).querySelector('lx-status-tag[title]')).toBeNull();
     // Size legend: sample magnitudes 3, 5 and 8 → formatted with the property's decimals.
     expect(text).toContain('3.0');
     expect(text).toContain('Source: Test office');
@@ -561,8 +586,73 @@ describe("God's Eye overlays", () => {
     const layer = map()
       .featureLayers()
       .find((l) => l.id === 'xx-stations');
-    expect(layer?.attribution).toContain('Source: Test office</a>');
+    expect(layer?.attribution).toContain('>Source: Test office<');
+    expect(layer?.attribution).toContain('(opens in a new tab)');
+    const licenceLink = panel(el).querySelector<HTMLAnchorElement>(
+      '.overlay-download a[href="https://opendatacommons.org/licenses/odbl/1-0/"]',
+    );
+    expect(licenceLink?.target).toBe('_blank');
+    expect(licenceLink?.textContent).toContain('(opens in a new tab)');
     expect(layer?.attribution).toContain('href="https://opendatacommons.org/licenses/odbl/1-0/"');
+  });
+
+  it('downloads the layer with its source, attribution, licence and disclaimer in the file', async () => {
+    const licence: Licence = {
+      id: 'ODbL-1.0',
+      name: 'Open Database License 1.0',
+      url: 'https://opendatacommons.org/licenses/odbl/1-0/',
+      commercialUse: 'allowed',
+    };
+    const source = new FakeDataSource({ ...testCatalog(), overlays: [testOverlay({ licence })] });
+    const { el } = await open('/gods-eye?overlays=xx-stations', source);
+    const blobs: Blob[] = [];
+    const names: string[] = [];
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+      blobs.push(blob as Blob);
+      return 'blob:test';
+    });
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      names.push(this.download);
+    });
+
+    const link = panel(el).querySelector<HTMLAnchorElement>('.overlay-download a[download]')!;
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+    try {
+      link.dispatchEvent(event);
+      await new Promise((resolve) => setTimeout(resolve));
+    } finally {
+      vi.restoreAllMocks();
+    }
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(names).toEqual(['xx-stations.geojson']);
+    const file = JSON.parse(await blobs[0].text()) as {
+      type: string;
+      attribution: string;
+      licence: { id: string };
+      sources: { id: string; attribution: string; licence: { name: string } }[];
+      contents: { type: string; id: string }[];
+      disclaimer: string;
+      features: unknown[];
+    };
+    expect(file.type).toBe('FeatureCollection');
+    expect(file.features).toHaveLength(2);
+    expect(file.attribution).toBe('Source: Test office');
+    expect(file.licence.id).toBe('ODbL-1.0');
+    expect(file.sources).toEqual([
+      expect.objectContaining({
+        id: 'src',
+        attribution: 'Source: Test office',
+        licence: expect.objectContaining({ name: 'CC BY 4.0' }),
+      }),
+    ]);
+    expect(file.contents).toEqual([
+      expect.objectContaining({ type: 'overlay', id: 'xx-stations' }),
+    ]);
+    expect(file.disclaimer).toContain('is not affiliated with or endorsed by the data publishers');
   });
 
   it('draws a tiled overlay from its archive and never downloads its GeoJSON file', async () => {
@@ -721,6 +811,53 @@ describe("God's Eye source flags", () => {
     expect(map().describePlace()).toBeNull();
   });
 
+  it('lists both indicators of a bivariate map in its table, with their flags and what each colour means', async () => {
+    const { el } = await open(
+      '/gods-eye?layer=xx-population/population&compare=xx-households/population&table=1',
+      new FlaggedDataSource(),
+    );
+    const table = el.querySelector<HTMLElement>('[aria-labelledby="gods-eye-table-title"]')!;
+    const headers = [...table.querySelectorAll('th')].map((th) => th.textContent?.trim());
+    expect(headers).toEqual([
+      'Rank (1 = highest)',
+      'Name',
+      'Population (2024)',
+      'Population (2024)',
+      'Map colour (thirds: Population / Population)',
+    ]); // no better/worse column: the colours show thirds, not a comparison
+    const north = [...table.querySelectorAll('tr')].find((tr) =>
+      tr.textContent?.includes('North'),
+    )!;
+    const flags = [...north.querySelectorAll('lx-value-flag')].map((f) => f.textContent?.trim());
+    expect(flags).toEqual(['Source flag: provisional', 'Source flag: provisional']);
+    const colour = north.querySelector('td:last-child')!;
+    expect(colour.querySelector('[title]')?.textContent?.trim()).toMatch(
+      /^(low|middle|high) \/ (low|middle|high)$/,
+    );
+    expect(colour.querySelector('[title]')?.getAttribute('title')).toMatch(
+      /^Population: (low|middle|high) third; Population: (low|middle|high) third$/,
+    );
+    expect(colour.querySelector('.swatch')).not.toBeNull();
+
+    const blobs: Blob[] = [];
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+      blobs.push(blob as Blob);
+      return 'blob:test';
+    });
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    try {
+      table.querySelector<HTMLButtonElement>('lx-geo-value-table .toolbar button')!.click();
+    } finally {
+      vi.restoreAllMocks();
+    }
+    const lines = (await blobs[0].text()).replace('\uFEFF', '').split('\r\n');
+    expect(lines[0]).toContain(
+      'value_2 (Population (2024)),unit_2,flag_2,flag_2_meaning,map_colour',
+    );
+    expect(lines.some((l) => l.startsWith('#,'))).toBe(true); // credits of both datasets follow the table
+  });
+
   it('writes both flags into the bivariate hover text', async () => {
     const { map } = await open(
       '/gods-eye?layer=xx-population/population&compare=xx-households/population',
@@ -772,5 +909,116 @@ describe("God's Eye link notices", () => {
     el.querySelector<HTMLButtonElement>('lx-link-notice button[aria-label="Dismiss"]')!.click();
     await stable();
     expect(notice(el)).toBeNull();
+  });
+});
+
+describe("God's Eye keyboard and table view", () => {
+  const notice = (el: HTMLElement) => el.querySelector('lx-link-notice [role="status"]');
+  const tablePanel = (el: HTMLElement) =>
+    el.querySelector<HTMLElement>('[aria-labelledby="gods-eye-table-title"]');
+  const openTable = async (el: HTMLElement, stable: () => Promise<void>) => {
+    el.querySelector<HTMLButtonElement>('.show-table')!.click();
+    await stable();
+    await stable();
+  };
+  const row = (scope: HTMLElement, name: string) =>
+    [...scope.querySelectorAll('tr')].find((tr) => tr.textContent?.includes(name))!;
+
+  it('lists every place of the map with its value, rank and flag, and keeps a level-one heading', async () => {
+    const { el, stable } = await open('/gods-eye', new FlaggedDataSource());
+    await openTable(el, stable);
+    const table = tablePanel(el)!;
+    expect(table.querySelector('h2')?.textContent).toContain('Table of the map');
+    expect(document.activeElement?.id).toBe('gods-eye-table-title');
+    expect(el.querySelector('h1')?.textContent).toContain("God's Eye");
+    expect(el.querySelector('.layers')).toBeNull(); // the table takes the layer panel's place
+    const north = row(table, 'North');
+    expect(north.textContent).toContain('100 people');
+    expect(north.querySelector('lx-value-flag')?.textContent).toContain('provisional');
+    expect(row(table, 'South').querySelector('td')?.textContent?.trim()).toBe('1');
+  });
+
+  it('opens a place chosen in the table, then gives the focus back to the button that opened it', async () => {
+    const { el, router, stable } = await open('/gods-eye');
+    await openTable(el, stable);
+    row(tablePanel(el)!, 'North').querySelector<HTMLButtonElement>('button.select')!.click();
+    await stable();
+    expect(router.parseUrl(router.url).queryParamMap.get('place')).toBe('XX1');
+    expect(el.querySelector('[aria-label="Place details"] h2')?.textContent).toContain('North');
+    tablePanel(el)!
+      .querySelector<HTMLButtonElement>('button[aria-label="Close the table"]')!
+      .click();
+    await stable();
+    await stable();
+    expect(tablePanel(el)).toBeNull();
+    expect(document.activeElement?.classList.contains('show-table')).toBe(true);
+  });
+
+  it('lists the points of an active overlay with their tooltip values and opens one from the table', async () => {
+    const { el, router, stable } = await open(
+      '/gods-eye?overlays=xx-stations',
+      new OverlayDataSource(),
+    );
+    await openTable(el, stable);
+    const features = tablePanel(el)!.querySelector<HTMLElement>('lx-feature-table')!;
+    expect(features.textContent).toContain('Station type');
+    expect(row(features, 'Hilltop').textContent).toContain('Synoptic');
+    row(features, 'Hilltop').querySelector<HTMLButtonElement>('button.select')!.click();
+    await stable();
+    expect(router.parseUrl(router.url).queryParamMap.get('feature')).toBe('xx-stations/s1');
+    expect(el.querySelector('[aria-label="Map feature details"] h2')?.textContent).toContain(
+      'Hilltop',
+    );
+  });
+
+  it('keeps the open table in the link', async () => {
+    const { el, router, stable } = await open('/gods-eye');
+    expect(router.parseUrl(router.url).queryParamMap.get('table')).toBeNull();
+    await openTable(el, stable);
+    expect(router.parseUrl(router.url).queryParamMap.get('table')).toBe('1');
+    tablePanel(el)!
+      .querySelector<HTMLButtonElement>('button[aria-label="Close the table"]')!
+      .click();
+    await stable();
+    expect(router.parseUrl(router.url).queryParamMap.get('table')).toBeNull();
+  });
+
+  it('opens the table from a link', async () => {
+    const { el } = await open('/gods-eye?table=1&place=XX1');
+    expect(tablePanel(el)).not.toBeNull();
+    expect(row(tablePanel(el)!, 'North').textContent).toContain('100 people');
+    expect(notice(el)).toBeNull();
+  });
+
+  it('shows the map for a table setting it cannot use, and says so', async () => {
+    const { el } = await open('/gods-eye?table=maybe');
+    expect(tablePanel(el)).toBeNull();
+    expect(notice(el)?.textContent).toContain(
+      '“maybe” is not a table setting (1); showing the map.',
+    );
+  });
+
+  it('offers the download for an overlay drawn from tiles, whose features the app never has', async () => {
+    const { el, stable } = await open('/gods-eye?overlays=xx-areas', new TiledOverlayDataSource());
+    await openTable(el, stable);
+    const table = tablePanel(el)!;
+    expect(table.textContent).toContain('drawn from map tiles');
+    expect(table.querySelector('a[download="xx-areas.geojson"]')).not.toBeNull();
+    expect(table.querySelector('lx-feature-table')).toBeNull();
+  });
+
+  it('gives the map the place names and the indicator direction, and selects a place asked for from the keyboard', async () => {
+    const { map, router, stable } = await open('/gods-eye');
+    expect(map().placeName()!('XX2')).toBe('South');
+    expect(map().direction()).toBeUndefined();
+    map().placeRequested.emit('XX2');
+    await stable();
+    expect(router.parseUrl(router.url).queryParamMap.get('place')).toBe('XX2');
+  });
+
+  it('describes each overlay to screen readers next to its switch', async () => {
+    const { el } = await open('/gods-eye', new OverlayDataSource());
+    const about = el.querySelector('#overlay-about-xx-stations');
+    expect(about?.textContent?.trim()).toBe(testOverlay().description);
   });
 });

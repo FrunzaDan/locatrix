@@ -35,9 +35,18 @@ public sealed class TempoClient(IRawStore raw)
     public const string SourceId = "ins-tempo";
     public const string BaseUrl = "http://statistici.insse.ro:8077/tempo-ins";
 
+    /// <summary>
+    /// Attempts per request when TEMPO answers HTTP 5xx (a transient 500 was seen in ~30 queries, 2026-12-03). A timeout
+    /// or an empty answer is not retried: the pivot can hang for hours, and the step fails as before.
+    /// </summary>
+    public const int Attempts = 3;
+
+    /// <summary>Wait before the first retry; doubled before each later one.</summary>
+    public TimeSpan RetryDelay { get; init; } = TimeSpan.FromSeconds(5);
+
     public async Task<TempoMatrix> GetMatrixAsync(string code, CancellationToken ct)
     {
-        var file = await raw.GetAsync(SourceId, $"{BaseUrl}/matrix/{code}", ct);
+        var file = await WithRetries(() => raw.GetAsync(SourceId, $"{BaseUrl}/matrix/{code}", ct), ct);
         try
         {
             return JsonSerializer.Deserialize<TempoMatrix>(file.ReadAllBytes())
@@ -68,8 +77,23 @@ public sealed class TempoClient(IRawStore raw)
             matRegJ = matrix.Details.RegJ,
         });
 
-        var file = await raw.PostJsonAsync(SourceId, $"{BaseUrl}/pivot", body, ct);
+        var file = await WithRetries(() => raw.PostJsonAsync(SourceId, $"{BaseUrl}/pivot", body, ct), ct);
         return TempoTable.Parse(System.Text.Encoding.UTF8.GetString(file.ReadAllBytes()), matrix.Dimensions.Count + 1) with { RetrievedAt = file.RetrievedAt };
+    }
+
+    private async Task<RawFile> WithRetries(Func<Task<RawFile>> fetch, CancellationToken ct)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                return await fetch();
+            }
+            catch (SourceUnavailableException e) when (e.StatusCode >= 500 && attempt < Attempts)
+            {
+                await Task.Delay(RetryDelay * Math.Pow(2, attempt - 1), ct);
+            }
+        }
     }
 }
 

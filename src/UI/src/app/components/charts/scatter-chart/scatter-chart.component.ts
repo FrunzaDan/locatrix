@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import type { EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective } from 'ngx-echarts';
-import { formatValue } from '../../../utils/format';
+import { formatAxisNumber, formatValue } from '../../../utils/format';
 import { CATEGORICAL } from '../../../utils/palette';
 import { AXIS_LABEL, TEXT_STYLE, TOOLTIP_BASE, VALUE_AXIS_BASE } from '../chart-theme';
 
@@ -59,14 +59,14 @@ export class ScatterChartComponent {
         name: x.label,
         nameLocation: 'middle',
         nameGap: 28,
-        axisLabel: AXIS_LABEL,
+        axisLabel: { ...AXIS_LABEL, formatter: formatAxisNumber },
       },
       yAxis: {
         ...VALUE_AXIS_BASE,
         scale: true,
         name: y.label,
         nameLocation: 'end',
-        axisLabel: AXIS_LABEL,
+        axisLabel: { ...AXIS_LABEL, formatter: formatAxisNumber },
       },
       series: [
         {

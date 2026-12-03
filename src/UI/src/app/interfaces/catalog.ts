@@ -132,6 +132,16 @@ export interface ObservationFlag {
   readonly label?: string;
   /** How many published observations carry the code. */
   readonly count: number;
+  /**
+   * True when the source's code list says the code marks a break in the time series (Eurostat "b"); trend charts
+   * draw the break (ADR-0009, 2026-12-03 amendment). Absent otherwise.
+   */
+  readonly seriesBreak?: boolean;
+  /**
+   * True when the code marks "none recorded where the source's coverage is incomplete" (no pharmacy mapped in
+   * OpenStreetMap): the value is kept, but left out of colour classes and ranks and drawn hatched (ADR-0027).
+   */
+  readonly coverageGap?: boolean;
 }
 
 export type OverlayGeometry = 'point' | 'polygon';

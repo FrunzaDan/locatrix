@@ -1,4 +1,4 @@
-import { bivariateClasses } from './bivariate';
+import { bivariateCellShort, bivariateCellText, bivariateClasses } from './bivariate';
 
 describe('bivariate classes', () => {
   it('splits both variables into thirds and gives each place its grid cell', () => {
@@ -44,5 +44,16 @@ describe('bivariate classes', () => {
     const none = bivariateClasses(new Map([['a', 1]]), new Map([['b', 1]]));
     expect(none.count).toBe(0);
     expect(none.xRanges).toEqual([]);
+  });
+
+  it('says what a cell’s colour means in words', () => {
+    expect(bivariateCellText(0, 'Population', 'GDP')).toBe('Population: low third; GDP: low third');
+    expect(bivariateCellText(2, 'Population', 'GDP')).toBe(
+      'Population: high third; GDP: low third',
+    );
+    expect(bivariateCellText(7, 'Population', 'GDP')).toBe(
+      'Population: middle third; GDP: high third',
+    );
+    expect(bivariateCellShort(7)).toBe('middle / high');
   });
 });

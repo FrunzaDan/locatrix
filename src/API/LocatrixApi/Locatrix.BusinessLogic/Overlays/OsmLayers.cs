@@ -5,6 +5,7 @@ using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Sources;
 using Locatrix.BusinessLogic.Sources.Osm;
 using Locatrix.Domain.Catalog;
+using Locatrix.Domain.Observations;
 
 namespace Locatrix.BusinessLogic.Overlays;
 
@@ -13,6 +14,21 @@ public static partial class OsmLayers
 {
     /// <summary>Every artifact derived from OSM is published under ODbL 1.0, like its source.</summary>
     public static Licence Licence => SourceRegistry.OpenStreetMap.Licence;
+
+    /// <summary>
+    /// Locatrix's flag on a count of 0 from OpenStreetMap (and on a ratio computed from it): nothing is mapped there,
+    /// which is not a measured zero because OSM's coverage is uneven (ADR-0027). OSM itself has no such code.
+    /// </summary>
+    public const string NoneMappedFlag = "unmapped";
+
+    /// <summary>The catalog label of <see cref="NoneMappedFlag"/>.</summary>
+    public const string NoneMappedLabel = "none mapped in OpenStreetMap";
+
+    /// <summary>
+    /// A count's observations with every 0 flagged <see cref="NoneMappedFlag"/>; the value stays 0, as counted.
+    /// </summary>
+    public static List<Observation> FlagNoneMapped(IEnumerable<Observation> observations) =>
+        observations.Select(o => o.Value == 0 ? o with { Flag = NoneMappedFlag } : o).ToList();
 
     /// <summary>An operator recurring this often in a layer is an organisation (chains, transport companies), not a person.</summary>
     public const int RecurringOperator = 3;

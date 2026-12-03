@@ -118,11 +118,11 @@
         @for (s of catalog.catalog()?.sources ?? []; track s.id) {
           <tr>
             <th scope="row">
-              <a [href]="s.url" target="_blank" rel="noopener">{{ s.name }}</a>
+              <a lxNewTab [href]="s.url">{{ s.name }}</a>
             </th>
             <td>{{ s.publisher }}</td>
             <td>
-              <a [href]="s.licence.url" target="_blank" rel="noopener">{{ s.licence.name }}</a>
+              <a lxNewTab [href]="s.licence.url">{{ s.licence.name }}</a>
             </td>
             <td><lx-status-tag [status]="s.licence.commercialUse" /></td>
             <td class="attribution">{{ s.attribution }}</td>

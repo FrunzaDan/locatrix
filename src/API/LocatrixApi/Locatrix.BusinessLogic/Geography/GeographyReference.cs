@@ -77,7 +77,14 @@ public static partial class RomanianGeographyLoader
 
         var file = await raw.GetAsync("data-gov-ro", latest.Resource.Url, ct);
         var records = SirutaRegister.Parse(file.ReadAllBytes());
-        var entities = SirutaRegister.ToEntities(records);
+        var entities = SirutaRegister.ToEntities(records, issues);
+        var invalid = SirutaRegister.InvalidIds(entities);
+        if (invalid.Count > 0)
+        {
+            // Every artifact joins on these ids: never publish a geography with a malformed one (ADR-0023).
+            issues.Error("geo.id_malformed", $"{invalid.Count} malformed ids: {string.Join("; ", invalid.Take(20))}.", latest.Resource.Url);
+            throw new InvalidDataException($"{invalid.Count} geographic ids break the RO_<SIRUTA> contract; the geography is not published.");
+        }
 
         var counties = entities.Count(e => e.Level == GeoLevels.Nuts3);
         var uats = entities.Count(e => e.Level == GeoLevels.Lau);

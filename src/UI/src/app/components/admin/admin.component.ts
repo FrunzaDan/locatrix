@@ -5,10 +5,11 @@ import { CatalogStore } from '../../services/catalog-store.service';
 import { LocatrixDataSource } from '../../services/data-source.service';
 import { BuildStepResult, IssueSeverity } from '../../interfaces/build-report';
 import { IconComponent } from '../icon/icon.component';
+import { NewTabLinkComponent } from '../new-tab-link/new-tab-link.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { StatusTagComponent } from '../status-tag/status-tag.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
-import { formatDate, formatNumber } from '../../utils/format';
+import { formatDate, formatNumber, formatTime } from '../../utils/format';
 import { valueOf } from '../../utils/resource-value';
 
 function toggled(set: ReadonlySet<string>, id: string): ReadonlySet<string> {
@@ -28,7 +29,14 @@ const SEVERITY_ORDER: Record<IssueSeverity, number> = { error: 0, warning: 1, in
 @Component({
   selector: 'lx-admin-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButton, IconComponent, PageHeaderComponent, StatusTagComponent, ViewStateComponent],
+  imports: [
+    NewTabLinkComponent,
+    MatButton,
+    IconComponent,
+    PageHeaderComponent,
+    StatusTagComponent,
+    ViewStateComponent,
+  ],
   templateUrl: './admin.component.html',
   styleUrl: './admin.component.scss',
 })
@@ -87,7 +95,7 @@ export class AdminComponent {
   }
 
   protected dateTime(iso: string): string {
-    return `${formatDate(iso)} ${new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+    return `${formatDate(iso)} ${formatTime(iso)}`;
   }
 
   private countBy(values: readonly string[]): [string, number][] {

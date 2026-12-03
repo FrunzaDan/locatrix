@@ -49,7 +49,7 @@ test('God’s Eye colours, names and selects a municipality from the tiles', asy
   const value = published.value('ro-population-uat', 'population_domicile', uat.id, '2026');
   const seen = watch(page);
 
-  await page.goto(`/gods-eye?layer=${POPULATION}&period=2026&view=23.6,46.77,9`);
+  await page.goto(`gods-eye?layer=${POPULATION}&period=2026&view=23.6,46.77,9`);
   await mapReady(page);
   const read = await hoverText(page);
   await expect.poll(read).toContain(uat.name);
@@ -71,7 +71,7 @@ test('Explore maps every municipality from the tiles and exports the GeoJSON on 
   page,
 }) => {
   const seen = watch(page);
-  await page.goto('/explore?dataset=ro-population-uat&indicator=population_domicile&level=lau');
+  await page.goto('explore?dataset=ro-population-uat&indicator=population_domicile&level=lau');
   await mapReady(page);
   await expect.poll(() => seen.tiles.length).toBeGreaterThan(0);
   expect(seen.tiles.every((s) => s === 206)).toBe(true);

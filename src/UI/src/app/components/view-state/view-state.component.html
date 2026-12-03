@@ -1,7 +1,7 @@
 @switch (kind()) {
   @case ('loading') {
     <lx-icon name="progress_activity" class="spin" [size]="20" />
-    <span>{{ message() || 'Loading…' }}</span>
+    <span role="status">{{ message() || 'Loading…' }}</span>
   }
   @case ('error') {
     <lx-icon name="warning" class="error" [size]="20" />

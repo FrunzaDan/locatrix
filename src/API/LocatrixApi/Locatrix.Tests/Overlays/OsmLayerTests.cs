@@ -6,6 +6,7 @@ using Locatrix.BusinessLogic.Derived;
 using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Overlays;
 using Locatrix.BusinessLogic.Pipeline;
+using Locatrix.BusinessLogic.Publishing;
 using Locatrix.BusinessLogic.Sources;
 using Locatrix.BusinessLogic.Sources.Osm;
 using Locatrix.Domain.Catalog;
@@ -141,18 +142,38 @@ public sealed class OsmLayerTests : IDisposable
         Assert.Equal(1, values["RO321"]); // the test geography has a county without UATs, so no national sum
         Assert.All(output.Observations, o => Assert.Equal("2026", o.Period));
 
-        DatasetInfo Info(string id, string indicator, Licence? licence) => new(id, id, "", Categories.Health, [], [], "RO", [], TemporalResolution.Annual, "", [],
+        // A 0 stays 0 (what was counted) but says "none mapped", not "none there" (ADR-0027); a counted value has no flag.
+        var flags = output.Observations.ToDictionary(o => o.GeoId, o => o.Flag);
+        Assert.Equal(OsmLayers.NoneMappedFlag, flags["RO_1017"]);
+        Assert.Null(flags["RO_179132"]);
+        Assert.All(output.Observations, o => Assert.Equal(o.Value == 0, o.Flag == OsmLayers.NoneMappedFlag));
+        var catalogFlags = ArtifactPublisher.DescribeFlags(output.Observations, output.Dataset.FlagLabels, new IssueLog(),
+            output.Dataset.SeriesBreakFlags, output.Dataset.CoverageGapFlags)!;
+        var flag = Assert.Single(catalogFlags);
+        Assert.Equal(new ObservationFlag("unmapped", "none mapped in OpenStreetMap", output.Observations.Count(o => o.Value == 0), CoverageGap: true), flag);
+        Assert.Contains(output.Dataset.Notes, n => n.Contains("'unmapped'", StringComparison.Ordinal));
+
+        DatasetInfo Info(string id, string indicator, Licence? licence, IReadOnlyList<ObservationFlag>? flags = null) => new(id, id, "", Categories.Health, [], [], "RO", [], TemporalResolution.Annual, "", [],
             [new IndicatorDefinition(indicator, indicator, "", "", Aggregation.Sum, 0, [])], 0, 0, DatasetStatus.Published, "v", "",
-            new Provenance([], DateTimeOffset.UnixEpoch, null, "test", []), Licence: licence);
+            new Provenance([], DateTimeOffset.UnixEpoch, null, "test", []), flags, licence);
+        var ratioIssues = new IssueLog();
         var ratio = new RatioDatasetBuilder(DerivedDatasets.OsmPharmaciesPerCapita).Build(new Dictionary<string, PublishedDataset>
         {
-            ["ro-osm-pharmacies"] = new(Info("ro-osm-pharmacies", "pharmacies", output.Dataset.Licence), output.Observations),
+            ["ro-osm-pharmacies"] = new(Info("ro-osm-pharmacies", "pharmacies", output.Dataset.Licence, catalogFlags), output.Observations),
+            // Alba Iulia (RO_1017): POP107D, 1 January 2026, as published; the sample extract has no pharmacy there.
             ["ro-population-uat"] = new(Info("ro-population-uat", "population_domicile", null),
-                [new Observation("population_domicile", "RO_179132", "2026", 1_716_961)]),
-        }, new IssueLog());
+                [new Observation("population_domicile", "RO_179132", "2026", 1_716_961), new Observation("population_domicile", "RO_1017", "2026", 74_137)]),
+        }, ratioIssues);
 
         Assert.Equal(SourceRegistry.OpenStreetMap.Licence, ratio.Dataset.Licence);
-        Assert.Equal(0.0058, Assert.Single(ratio.Observations).Value);
+        var ratios = ratio.Observations.ToDictionary(o => o.GeoId);
+        Assert.Equal((0.0058, null), (ratios["RO_179132"].Value, ratios["RO_179132"].Flag));
+        // The ratio of a "none mapped" 0 is a 0 that means the same, with the same flag, label and catalog meaning.
+        Assert.Equal((0, OsmLayers.NoneMappedFlag), (ratios["RO_1017"].Value, ratios["RO_1017"].Flag));
+        Assert.Equal(OsmLayers.NoneMappedLabel, ratio.Dataset.FlagLabels![OsmLayers.NoneMappedFlag]);
+        Assert.Equal([OsmLayers.NoneMappedFlag], ratio.Dataset.CoverageGapFlags);
+        Assert.Empty(ratio.Dataset.SeriesBreakFlags!);
+        Assert.DoesNotContain(ratioIssues.Issues, i => i.Code == "derived.flags-not-carried");
         Assert.Null(ratio.Dataset.Indicators[0].Direction);
         Assert.Throws<InvalidDataException>(() => RatioDatasetBuilder.InheritedLicence(
             [Info("a", "x", SourceRegistry.OpenStreetMap.Licence), Info("b", "x", SourceRegistry.Eurostat.Licence)]));

@@ -28,6 +28,12 @@
       <span class="swatch" [style.background]="scale().noDataColor"></span>
       <span>No data</span>
     </li>
+    @if (gapLabel(); as label) {
+      <li class="gap">
+        <span class="swatch hatched" [style.background-color]="scale().noDataColor"></span>
+        <span>{{ label }}</span>
+      </li>
+    }
   </ul>
 } @else {
   <ul>
@@ -41,5 +47,11 @@
       <span class="swatch" [style.background]="scale().noDataColor"></span>
       <span>No data</span>
     </li>
+    @if (gapLabel(); as label) {
+      <li class="gap">
+        <span class="swatch hatched" [style.background-color]="scale().noDataColor"></span>
+        <span>{{ label }}</span>
+      </li>
+    }
   </ul>
 }

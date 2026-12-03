@@ -1,11 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { CATEGORICAL } from '../../utils/palette';
+import { ValueFlag } from '../../utils/flags';
+import { ValueFlagComponent } from '../value-flag/value-flag.component';
 
 export interface BarListItem {
   readonly id: string;
   readonly label: string;
   readonly value: number;
   readonly display: string;
+  /** The source's flags on the value (or on either end of a change), shown in words after it. */
+  readonly flags?: readonly ValueFlag[];
 }
 
 /**
@@ -15,6 +19,7 @@ export interface BarListItem {
 @Component({
   selector: 'lx-bar-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ValueFlagComponent],
   templateUrl: './bar-list.component.html',
   styleUrl: './bar-list.component.scss',
 })

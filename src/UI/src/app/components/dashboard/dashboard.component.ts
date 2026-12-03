@@ -23,13 +23,18 @@ import {
   formatPeriod,
   formatValue,
 } from '../../utils/format';
-import { DASHBOARD_KPIS, DASHBOARD_RANKINGS } from './dashboard-config';
+import { APP_CONFIG } from '../../constants/app-config.constants';
+import { lowerFirst } from '../../utils/text';
 import { valueOf } from '../../utils/resource-value';
+import { changeFlags, valueFlag, ValueFlag, withFlag } from '../../utils/flags';
+import { coverageGapCodes } from '../../utils/coverage-gaps';
 
 interface KpiView {
   readonly label: string;
   readonly icon: IconName;
   readonly value: string;
+  /** The source's flag on the shown value. */
+  readonly flag: ValueFlag | null;
   readonly delta: string;
   readonly caption: string;
 }
@@ -61,16 +66,20 @@ export class DashboardComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
   private readonly observations = inject(ObservationStore);
+  /** Featured indicators of this deployment (`APP_CONFIG.countryContent`), never named here. */
+  private readonly featured = inject(APP_CONFIG).countryContent.dashboard;
 
   protected readonly datasets = this.catalog.datasets;
   protected readonly country = this.catalog.country;
   protected readonly catalogLoading = this.catalog.isLoading;
   protected readonly catalogError = this.catalog.error;
+  /** Numbers in the template follow the build's locale (utils/format.ts). */
+  protected readonly formatNumber = formatNumber;
 
   private readonly featuredDatasetIds = computed(() =>
-    [...new Set([...DASHBOARD_KPIS, ...DASHBOARD_RANKINGS].map((s) => s.ref.datasetId))].filter(
-      (id) => !!this.catalog.dataset(id),
-    ),
+    [
+      ...new Set([...this.featured.kpis, ...this.featured.rankings].map((s) => s.ref.datasetId)),
+    ].filter((id) => !!this.catalog.dataset(id)),
   );
 
   /** Observation indexes of featured datasets; a dataset that fails to load maps to null (shown as missing). */
@@ -84,8 +93,21 @@ export class DashboardComponent {
 
   protected readonly loadingData = this.indexes.isLoading;
 
-  private readonly countyIds = computed(
-    () => new Set(this.geography.atLevel('nuts3').map((e) => e.id)),
+  /** Places the rankings compare: the coarsest level whose boundaries the catalog publishes. */
+  private readonly rankedIds = computed(() => {
+    const level = this.catalog.boundaryLevels()[0];
+    return new Set(level ? this.geography.atLevel(level).map((e) => e.id) : []);
+  });
+
+  /** "counties and municipalities": the published boundary levels, coarse first, for the page subtitle. */
+  private readonly levelPlurals = computed(() =>
+    this.catalog.boundaryLevels().map((l) => lowerFirst(this.catalog.levelPlural(l))),
+  );
+  protected readonly subtitle = computed(
+    () =>
+      `Official statistics harmonised to a single geographic reference: explore ${
+        listInWords(this.levelPlurals()) || 'places'
+      }, compare trends, and combine indicators.`,
   );
 
   protected readonly kpis = computed<KpiView[]>(() => {
@@ -94,7 +116,7 @@ export class DashboardComponent {
     if (!indexes) {
       return [];
     }
-    return DASHBOARD_KPIS.flatMap((spec) => {
+    return this.featured.kpis.flatMap((spec) => {
       const option = this.catalog.indicatorOption(spec.ref);
       const index = indexes.get(spec.ref.datasetId);
       const h =
@@ -119,15 +141,24 @@ export class DashboardComponent {
         .sources(option.dataset.sourceIds)
         .map((s) => s.name)
         .join(', ');
+      const flagAt = (period: string | undefined) =>
+        period && index
+          ? valueFlag(option.dataset, index.flag(spec.ref.indicatorId, countryId, period))
+          : null;
       return [
         {
           label: spec.label,
           icon: spec.icon,
           value,
+          flag: flagAt(h.period),
+          // The compared value's flag follows its period: "+3.2 % vs 2015 (estimated)".
           delta:
             h.delta === undefined
               ? ''
-              : `${formatDelta(h.delta, h.deltaKind)} vs ${formatPeriod(h.comparePeriod)}`,
+              : withFlag(
+                  `${formatDelta(h.delta, h.deltaKind)} vs ${formatPeriod(h.comparePeriod)}`,
+                  flagAt(h.comparePeriod),
+                ),
           caption: `${this.country()?.name ?? countryId} · ${formatPeriod(h.period)} · ${sources}`,
         },
       ];
@@ -139,8 +170,16 @@ export class DashboardComponent {
     return {
       datasets: datasets.length,
       indicators: datasets.reduce((n, d) => n + d.indicators.length, 0),
-      counties: this.geography.atLevel('nuts3').length,
-      uats: this.geography.atLevel('lau').length,
+      /** "42 counties · 3,181 municipalities (UAT)": places per published boundary level, coarse first. */
+      places: this.catalog
+        .boundaryLevels()
+        .map(
+          (l) =>
+            `${formatNumber(this.geography.atLevel(l).length)} ${
+              this.featured.coverageLabels?.[l] ?? lowerFirst(this.catalog.levelPlural(l))
+            }`,
+        )
+        .join(' · '),
     };
   });
 
@@ -149,17 +188,27 @@ export class DashboardComponent {
     if (!indexes) {
       return [];
     }
-    const counties = this.countyIds();
-    return DASHBOARD_RANKINGS.flatMap((spec) => {
+    const places = this.rankedIds();
+    return this.featured.rankings.flatMap((spec) => {
       const option = this.catalog.indicatorOption(spec.ref);
       const index = indexes.get(spec.ref.datasetId);
-      const period = index?.latestPeriod(spec.ref.indicatorId, counties);
+      const period = index?.latestPeriod(spec.ref.indicatorId, places);
       if (!option || !index || !period) {
         return [];
       }
       const link = { dataset: spec.ref.datasetId, indicator: spec.ref.indicatorId };
+      const flagOf = (geoId: string, at: string) =>
+        valueFlag(option.dataset, index.flag(spec.ref.indicatorId, geoId, at));
       if (spec.mode === 'value') {
-        const ranked = rankAt(index, spec.ref.indicatorId, period, counties).slice(0, 5);
+        // Coverage gaps ("none mapped", ADR-0027) are not measured values: never listed as a real low or high.
+        const ranked = rankAt(
+          index,
+          spec.ref.indicatorId,
+          period,
+          places,
+          undefined,
+          coverageGapCodes(option.dataset),
+        ).slice(0, 5);
         return [
           {
             title: spec.title,
@@ -170,6 +219,7 @@ export class DashboardComponent {
               label: this.geography.name(r.geoId),
               value: r.value,
               display: formatValue(r.value, option.indicator.unit, option.indicator.decimals),
+              flags: [flagOf(r.geoId, period)].filter((f): f is ValueFlag => f !== null),
             })),
           },
         ];
@@ -178,7 +228,7 @@ export class DashboardComponent {
       if (!from) {
         return [];
       }
-      const ranked = rankChange(index, spec.ref.indicatorId, from, period, counties);
+      const ranked = rankChange(index, spec.ref.indicatorId, from, period, places);
       const selected = spec.mode === 'growth' ? ranked.slice(0, 5) : ranked.slice(-5).reverse();
       return [
         {
@@ -190,6 +240,10 @@ export class DashboardComponent {
             label: this.geography.name(r.geoId),
             value: Math.abs(r.value),
             display: formatDelta(r.value, '%'),
+            flags: changeFlags(
+              { period: formatPeriod(from), flag: flagOf(r.geoId, from) },
+              { period: formatPeriod(period), flag: flagOf(r.geoId, period) },
+            ),
           })),
         },
       ];
@@ -205,4 +259,11 @@ export class DashboardComponent {
       retrieved: formatDate(d.provenance.retrievedAt),
     })),
   );
+}
+
+/** "a", "a and b", "a, b and c". */
+function listInWords(items: readonly string[]): string {
+  return items.length < 2
+    ? (items[0] ?? '')
+    : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 }

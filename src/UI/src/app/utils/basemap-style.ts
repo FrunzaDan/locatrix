@@ -64,16 +64,18 @@ export const BUILDINGS_3D_MIN_ZOOM = 14;
 
 /**
  * The MapLibre style of a self-hosted basemap: the `@protomaps/basemaps` layers of the flavor (BSD-3 code, CC0
- * design), reading the archive through the `pmtiles://` protocol. With `buildings3d`, buildings become
+ * design), reading the archive through the `pmtiles://` protocol. Labels in `source.labelLanguage`, else in
+ * `language` (the build's, ADR-0026), each falling back to the local name. With `buildings3d`, buildings become
  * `fill-extrusion` from zoom 14 (height and base from the tiles' `height`/`min_height`, rising over one zoom).
  */
 export function selfHostedStyle(
   source: SelfHostedBasemap,
   urls: SelfHostedUrls,
+  language = 'en',
 ): StyleSpecification {
   const flavor = namedFlavor(source.flavor);
   let styleLayers = layers(BASEMAP_SOURCE, flavor, {
-    lang: source.labelLanguage ?? 'en',
+    lang: source.labelLanguage ?? language,
   }) as LayerSpecification[];
   if (source.buildings3d) {
     styleLayers = withBuildings3d(styleLayers, flavor);

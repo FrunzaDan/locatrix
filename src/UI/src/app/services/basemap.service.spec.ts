@@ -1,3 +1,4 @@
+import { LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BasemapOption } from '../constants/app-config.constants';
 import { BasemapService } from './basemap.service';
@@ -56,6 +57,17 @@ describe('BasemapService', () => {
     const result = await service().resolve(option);
     expect(result.sourceIndex).toBe(0);
     expect(JSON.stringify(result.style)).toContain('pmtiles://');
+    expect(JSON.stringify(result.style)).toContain('name:en');
+  });
+
+  it("labels the self-hosted map in the build's language (ADR-0026)", async () => {
+    TestBed.configureTestingModule({ providers: [{ provide: LOCALE_ID, useValue: 'ro' }] });
+    routes['basemap.pmtiles'] = () =>
+      new Response(pmtilesHeader(), { status: 206, headers: { 'Content-Length': '16384' } });
+    routes['sprites/v4/white.json'] = () => new Response('{}');
+    routes['0-255.pbf'] = () => new Response(new Uint8Array(1));
+    const result = await service().resolve(option);
+    expect(JSON.stringify(result.style)).toContain('name:ro');
   });
 
   it('falls back to the style URL after one failed request when the archive is missing', async () => {

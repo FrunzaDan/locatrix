@@ -16,7 +16,7 @@
       <dt>{{ row.name }}</dt>
       <dd [class.missing]="row.missing">
         @if (row.url) {
-          <a [href]="row.url" target="_blank" rel="noopener">{{ row.text }}</a>
+          <a lxNewTab [href]="row.url">{{ row.text }}</a>
         } @else {
           {{ row.text }}
         }

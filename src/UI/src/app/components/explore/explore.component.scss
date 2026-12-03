@@ -22,6 +22,12 @@
   .level-toggle {
     margin-bottom: 22px;
   }
+  // Why a level is greyed out: a row of its own under the filters.
+  .level-hint {
+    grid-column: 1 / -1;
+    margin: -16px 0 0;
+    font-size: 12px;
+  }
 }
 
 .layout {

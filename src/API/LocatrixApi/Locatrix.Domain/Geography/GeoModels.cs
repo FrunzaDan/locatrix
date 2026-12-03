@@ -14,6 +14,10 @@ public static class GeoLevels
 /// A geographic entity with a canonical id (see ADR-0003): ISO code for countries, NUTS code for NUTS levels,
 /// "&lt;CC&gt;_&lt;national code&gt;" for LAU.
 /// </summary>
+/// <param name="FormerIds">
+/// Ids this place was published under before (ADR-0023), so links that name them still open it; null when none.
+/// A former id is never the id of another entity.
+/// </param>
 public sealed record GeoEntity(
     string Id,
     string CountryCode,
@@ -22,7 +26,8 @@ public sealed record GeoEntity(
     string? ParentId,
     GeoCodes Codes,
     string? Kind = null,
-    bool? Urban = null);
+    bool? Urban = null,
+    IReadOnlyList<string>? FormerIds = null);
 
 public sealed record GeoCodes(
     string? Siruta = null,

@@ -77,6 +77,8 @@ Option 2, with OpenFreeMap kept as the fallback.
 - English (`labelLanguage` unset → `'en'`) for now. When the app gets its Romanian localisation (i18n), the label
   language should follow the active locale (`ro` → `labelLanguage: 'ro'`) instead of a fixed config value; the
   archive already carries the names in both languages, so no new extract is needed.
+- Done 2026-12-03 (ADR-0026): `BasemapService` labels in the build's language (`LOCALE_ID`); `labelLanguage` only pins
+  one. The app reads the folder as `../basemap/`: `<app root>/basemap/`, shared by `/en/` and `/ro/`.
 
 ## Consequences
 + No dependency on a free service at run time; OpenFreeMap remains only a fallback, and boundaries-only last.

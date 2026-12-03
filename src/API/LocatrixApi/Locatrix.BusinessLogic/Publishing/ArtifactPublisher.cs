@@ -192,7 +192,7 @@ public sealed class ArtifactPublisher(IArtifactStore store)
             new Provenance(draft.SourceUrls.Distinct().Take(20).ToList(), draft.RetrievedAt, draft.SourceUpdatedAt,
                 geography.Edition,
                 draft.SourceUrls.Count > 20 ? [.. draft.Notes, $"{draft.SourceUrls.Count} source files in total; first 20 listed."] : draft.Notes),
-            DescribeFlags(observations, draft.FlagLabels, result.Issues),
+            DescribeFlags(observations, draft.FlagLabels, result.Issues, draft.SeriesBreakFlags, draft.CoverageGapFlags),
             draft.Licence);
     }
 
@@ -302,15 +302,24 @@ public sealed class ArtifactPublisher(IArtifactStore store)
     /// <summary>
     /// The status flags the published values carry, each with the source's label and a count (ADR-0009 amendment).
     /// A code the source did not describe is published bare and reported, never dropped. Null when no value has a flag.
+    /// A code in <paramref name="seriesBreaks"/> (the source's code for a break in the time series) is marked as such,
+    /// and so is a code in <paramref name="coverageGaps"/> ("none recorded" where coverage is incomplete, ADR-0027).
     /// </summary>
     public static IReadOnlyList<ObservationFlag>? DescribeFlags(
-        IReadOnlyList<Observation> observations, IReadOnlyDictionary<string, string>? labels, IssueLog issues)
+        IReadOnlyList<Observation> observations,
+        IReadOnlyDictionary<string, string>? labels,
+        IssueLog issues,
+        IReadOnlyCollection<string>? seriesBreaks = null,
+        IReadOnlyCollection<string>? coverageGaps = null)
     {
         var flags = observations
             .Where(o => o.Flag is not null)
             .GroupBy(o => o.Flag!, StringComparer.Ordinal)
             .OrderBy(g => g.Key, StringComparer.Ordinal)
-            .Select(g => new ObservationFlag(g.Key, labels?.GetValueOrDefault(g.Key), g.Count()))
+            .Select(g => new ObservationFlag(
+                g.Key, labels?.GetValueOrDefault(g.Key), g.Count(),
+                seriesBreaks?.Contains(g.Key, StringComparer.Ordinal) == true ? true : null,
+                coverageGaps?.Contains(g.Key, StringComparer.Ordinal) == true ? true : null))
             .ToList();
         foreach (var unknown in flags.Where(f => string.IsNullOrWhiteSpace(f.Label)))
         {

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { flaggedCatalog } from '../../testing/flagged-data';
+import { coverageGapCatalog, flaggedCatalog } from '../../testing/flagged-data';
 import { valueFlag } from '../../utils/flags';
 import { GeoValueRow, GeoValueTableComponent } from './geo-value-table.component';
 
@@ -11,14 +11,21 @@ describe('GeoValueTableComponent', () => {
     { id: 'XX3', name: 'West', value: 50, rank: 3, flag: null },
   ];
 
-  async function render(input: readonly GeoValueRow[]) {
+  async function render(input: readonly GeoValueRow[], extra: Record<string, unknown> = {}) {
     const fixture = TestBed.createComponent(GeoValueTableComponent);
     fixture.componentRef.setInput('rows', input);
     fixture.componentRef.setInput('unit', 'persons');
     fixture.componentRef.setInput('exportName', 'population');
+    for (const [name, value] of Object.entries(extra)) {
+      fixture.componentRef.setInput(name, value);
+    }
+    const selected: string[] = [];
+    fixture.componentInstance.rowSelected.subscribe((id) => selected.push(id));
     await fixture.whenStable();
+    lastSelected = selected;
     return fixture.nativeElement as HTMLElement;
   }
+  let lastSelected: string[] = [];
 
   const valueCell = (el: HTMLElement, name: string) =>
     [...el.querySelectorAll('tr')]
@@ -68,10 +75,249 @@ describe('GeoValueTableComponent', () => {
       expect(lines).toContain('2,XX1,North,100,persons,p,provisional,');
       expect(lines).toContain('1,XX2,South,200,persons,x,,');
       expect(lines).toContain('3,XX3,West,50,persons,,,');
+      expect(lines.some((l) => l.startsWith('#'))).toBe(false);
     } finally {
       create.mockRestore();
       revoke.mockRestore();
       click.mockRestore();
     }
+  });
+
+  it('ends the CSV with the sources and licences it is given, as “#” rows', async () => {
+    const blobs: Blob[] = [];
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+      blobs.push(blob as Blob);
+      return 'blob:test';
+    });
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    try {
+      const fixture = TestBed.createComponent(GeoValueTableComponent);
+      fixture.componentRef.setInput('rows', rows);
+      fixture.componentRef.setInput('exportNotes', ['Source “Test statistics”', 'Disclaimer']);
+      await fixture.whenStable();
+      (fixture.nativeElement as HTMLElement)
+        .querySelector<HTMLButtonElement>('.toolbar button')!
+        .click();
+      const lines = (await blobs[0].text()).replace('\uFEFF', '').split('\r\n');
+      expect(lines[0]).toContain('rank');
+      expect(lines.slice(-2)).toEqual(['#,Source “Test statistics”,,,,,,', '#,Disclaimer,,,,,,']);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  describe('with coverage gaps (ADR-0027)', () => {
+    const gapDataset = coverageGapCatalog().datasets[0];
+    const gapRows: GeoValueRow[] = [
+      { id: 'XX1', name: 'North', value: 3, rank: 1, flag: null },
+      { id: 'XX2', name: 'South', value: 0, rank: null, flag: valueFlag(gapDataset, 'gap') },
+      { id: 'XX5', name: 'Centre', value: 1, rank: 2, flag: null },
+    ];
+    const rowOf = (el: HTMLElement, name: string) =>
+      [...el.querySelectorAll('tr')].find((tr) => tr.textContent?.includes(name))!;
+
+    it('shows the flagged zero with its flag and no rank, and says why', async () => {
+      const el = await render(gapRows);
+      const south = rowOf(el, 'South');
+      expect(south.querySelector('td.mat-column-rank')?.textContent?.trim()).toBe('–');
+      expect(south.querySelector('lx-value-flag')?.textContent).toContain(
+        'none recorded in the volunteer map',
+      );
+      expect(el.querySelector('.gap-note')?.textContent).toContain(
+        'Values flagged “none recorded in the volunteer map” are not measurements',
+      );
+      // Sorted by rank, the unranked gap comes after every ranked place.
+      const names = [...el.querySelectorAll('tbody tr')].map((tr) =>
+        tr.querySelector('button')?.textContent?.trim(),
+      );
+      expect(names).toEqual(['North', 'Centre', 'South']);
+    });
+
+    it('does not compare a gap with the reference', async () => {
+      const el = await render(gapRows, {
+        reference: { value: 2, label: 'Testland', direction: 'higher-is-better' },
+      });
+      expect(rowOf(el, 'South').querySelector('td.verdict')?.textContent?.trim()).toBe('');
+      expect(rowOf(el, 'Centre').querySelector('td.verdict')?.textContent?.trim()).toBe('Worse');
+    });
+
+    it('exports the gap with an empty rank and its flag in the CSV', async () => {
+      const blobs: Blob[] = [];
+      vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+        blobs.push(blob as Blob);
+        return 'blob:test';
+      });
+      vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+      try {
+        const el = await render(gapRows);
+        el.querySelector<HTMLButtonElement>('.toolbar button')!.click();
+        const lines = (await blobs[0].text()).replace('\uFEFF', '').split('\r\n');
+        expect(lines).toContain(',XX2,South,0,persons,gap,none recorded in the volunteer map,');
+        expect(lines).toContain('1,XX1,North,3,persons,,,');
+      } finally {
+        vi.restoreAllMocks();
+      }
+    });
+
+    it('shows no gap note when no row is a gap', async () => {
+      const el = await render(rows);
+      expect(el.querySelector('.gap-note')).toBeNull();
+    });
+  });
+
+  it('says better or worse than the map’s reference in words, with an icon, as the map’s colours do', async () => {
+    const el = await render(rows, {
+      reference: { value: 100, label: 'Testland', direction: 'higher-is-better' },
+    });
+    expect(el.querySelector('th.mat-column-verdict')?.textContent).toContain(
+      'Compared with Testland',
+    );
+    const verdict = (name: string) =>
+      [...el.querySelectorAll('tr')]
+        .find((tr) => tr.textContent?.includes(name))!
+        .querySelector('td.verdict')!;
+    expect(verdict('South').textContent?.trim()).toBe('Better');
+    expect(verdict('South').querySelector('lx-icon')).not.toBeNull();
+    expect(verdict('West').textContent?.trim()).toBe('Worse');
+    expect(verdict('North').textContent?.trim()).toBe('Same');
+  });
+
+  it('writes better or worse than the reference into the CSV, as code and words', async () => {
+    const blobs: Blob[] = [];
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+      blobs.push(blob as Blob);
+      return 'blob:test';
+    });
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    try {
+      const el = await render(rows, {
+        reference: { value: 100, label: 'Testland', direction: 'higher-is-better' },
+      });
+      el.querySelector<HTMLButtonElement>('.toolbar button')!.click();
+      const lines = (await blobs[0].text()).replace('\uFEFF', '').split('\r\n');
+      const header = lines[0].split(',');
+      const at = (name: string) =>
+        lines.find((l) => l.includes(`,${name},`))!.split(',')[header.indexOf('verdict_meaning')];
+      expect(header).toContain('verdict');
+      expect(at('South')).toBe('Better than Testland');
+      expect(at('West')).toBe('Worse than Testland');
+      expect(at('North')).toBe('Same as Testland');
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('has no verdict columns in the CSV without a reference', async () => {
+    const blobs: Blob[] = [];
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+      blobs.push(blob as Blob);
+      return 'blob:test';
+    });
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    try {
+      const el = await render(rows);
+      el.querySelector<HTMLButtonElement>('.toolbar button')!.click();
+      const header = (await blobs[0].text()).replace('\uFEFF', '').split('\r\n')[0];
+      expect(header).not.toContain('verdict');
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('has no comparison column without a reference', async () => {
+    const el = await render(rows);
+    expect(el.querySelector('th.mat-column-verdict')).toBeNull();
+  });
+
+  it('selects a place from the keyboard with a button on its name, saying which one is selected', async () => {
+    const el = await render(rows, { selectedId: 'XX2' });
+    const buttons = [...el.querySelectorAll<HTMLButtonElement>('td button.select')];
+    expect(buttons.map((b) => b.textContent!.replace(/\s+/g, ' ').trim())).toEqual([
+      'South (selected)',
+      'North',
+      'West',
+    ]);
+    buttons[1].click();
+    expect(lastSelected).toEqual(['XX1']); // once: the row's own click handler does not repeat it
+  });
+
+  it('shows plain names when rows cannot be selected', async () => {
+    const el = await render(rows, { selectable: false });
+    expect(el.querySelector('td button.select')).toBeNull();
+  });
+
+  describe('pages', () => {
+    const many: GeoValueRow[] = Array.from({ length: 1203 }, (_, i) => ({
+      id: `XX${i}`,
+      name: i === 1202 ? 'Zărnești' : `Place ${i}`,
+      value: i,
+      rank: i + 1,
+    }));
+    const live = (el: HTMLElement) =>
+      el.querySelector(':scope > [role="status"][aria-live="polite"]')!.textContent!.trim();
+    const button = (el: HTMLElement, which: string) =>
+      el.querySelector<HTMLButtonElement>(`.mat-mdc-paginator-navigation-${which}`)!;
+
+    it('names the paginator, its buttons and its range after the table', async () => {
+      const el = await render(many, {
+        entityLabel: 'municipalities',
+        caption: 'Municipalities in Alba',
+      });
+      const paginator = el.querySelector('mat-paginator')!;
+      expect(paginator.getAttribute('aria-label')).toBe('Municipalities in Alba, pages');
+      expect(button(el, 'next').getAttribute('aria-label')).toBe(
+        'Municipalities in Alba: next page',
+      );
+      expect(button(el, 'previous').getAttribute('aria-label')).toBe(
+        'Municipalities in Alba: previous page',
+      );
+      expect(button(el, 'first').getAttribute('aria-label')).toBe(
+        'Municipalities in Alba: first page',
+      );
+      expect(button(el, 'last').getAttribute('aria-label')).toBe(
+        'Municipalities in Alba: last page',
+      );
+      const range = paginator.querySelector('.mat-mdc-paginator-range-label')!;
+      expect(range.textContent!.trim()).toBe('Municipalities 1–10 of 1,203');
+      // The table's own live region says page changes, so the range is not a second one.
+      expect(range.getAttribute('aria-live')).toBe('off');
+      expect(range.getAttribute('role')).toBeNull();
+    });
+
+    it('names the paginator after the rows when the caller gives no caption', async () => {
+      const el = await render(many, { entityLabel: 'places' });
+      expect(el.querySelector('mat-paginator')!.getAttribute('aria-label')).toBe('Places, pages');
+      expect(button(el, 'last').getAttribute('aria-label')).toBe('Places: last page');
+    });
+
+    it('says a page change in a polite live region, but nothing on first render', async () => {
+      const fixture = TestBed.createComponent(GeoValueTableComponent);
+      fixture.componentRef.setInput('rows', many);
+      fixture.componentRef.setInput('entityLabel', 'places');
+      fixture.componentRef.setInput('filterable', true);
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      expect(live(el)).toBe('');
+
+      button(el, 'next').click();
+      await fixture.whenStable();
+      expect(live(el)).toBe('Page 2 of 121: places 11–20');
+      expect(el.querySelector('.mat-mdc-paginator-range-label')!.textContent!.trim()).toBe(
+        'Places 11–20 of 1,203',
+      );
+      button(el, 'last').click();
+      await fixture.whenStable();
+      expect(live(el)).toBe('Page 121 of 121: places 1,201–1,203');
+
+      const input = el.querySelector<HTMLInputElement>('input[type="search"]')!;
+      input.value = 'zarn';
+      input.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      expect(live(el)).toBe('1 of 1,203 places match “zarn”');
+    });
   });
 });

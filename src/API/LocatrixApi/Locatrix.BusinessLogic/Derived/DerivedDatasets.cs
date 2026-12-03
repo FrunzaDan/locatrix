@@ -1,5 +1,6 @@
 using System.Globalization;
 using Locatrix.BusinessLogic.Datasets;
+using Locatrix.BusinessLogic.Overlays;
 using Locatrix.Domain.Catalog;
 
 namespace Locatrix.BusinessLogic.Derived;
@@ -269,7 +270,8 @@ public static class DerivedDatasets
                 new InputIndicator("ro-population-uat", "population_domicile"),
                 10000,
                 SameYear,
-                "Pharmacies mapped in the extract of year Y (its date is in the notes of ro-osm-pharmacies) are divided by the population by domicile on 1 January of Y, the latest population INS publishes per UAT."),
+                "Pharmacies mapped in the extract of year Y (its date is in the notes of ro-osm-pharmacies) are divided by the population by domicile on 1 January of Y, the latest population INS publishes per UAT.",
+                CarriedFlags: [OsmLayers.NoneMappedFlag]),
         ]);
 
     /// <summary>

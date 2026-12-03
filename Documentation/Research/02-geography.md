@@ -18,6 +18,9 @@ known geographic entity, or it is rejected and reported.
 4 other municipality; 5 county-seat town; 6 Bucharest sector; 9 component locality that is the seat of a
 municipality (also used for Bucharest as a UAT); 10, 11, 17, 18, 19, 22, 23 localities and villages.
 `MED`: 1 urban, 3 rural. `SIRSUP`: parent SIRUTA code.
+`LAU` is `RO_<SIRUTA>` for every UAT except three rows of 2026-S1 (checked 2026-12-03 with awk over the whole file):
+16365 Dârmănești `RO__16365`, 93370 Dor Mărunt `RO93370`, 104635 Plătărești `RO104635`. Ids are therefore built
+from the `SIRUTA` column (ADR-0023).
 
 Bucharest needs special handling: county-level record `403 MUNICIPIUL BUCUREŞTI` (TIP 40, NUTS RO321),
 UAT record `179132` (TIP 9, LAU `RO_179132`), and six sectors (`TIP=6`, level 3).

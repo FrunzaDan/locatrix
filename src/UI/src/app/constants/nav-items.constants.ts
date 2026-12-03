@@ -6,14 +6,39 @@ export interface NavItem {
   readonly icon: IconName;
 }
 
+/** Page names in the navigation, in the build's language (ADR-0026); the route titles use the same words. */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { path: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
-  { path: '/explore', label: 'Explore', icon: 'map' },
-  { path: '/gods-eye', label: "God's Eye", icon: 'visibility' },
-  { path: '/datasets', label: 'Datasets', icon: 'database' },
-  { path: '/analytics', label: 'Analytics', icon: 'show_chart' },
+  {
+    path: '/dashboard',
+    label: $localize`:Name of the overview page in the navigation@@core.nav.dashboard:Dashboard`,
+    icon: 'dashboard',
+  },
+  {
+    path: '/explore',
+    label: $localize`:Name of the page that maps one indicator, in the navigation@@core.nav.explore:Explore`,
+    icon: 'map',
+  },
+  {
+    path: '/gods-eye',
+    label: $localize`:Name of the full-screen map page in the navigation (a product name)@@core.nav.godsEye:God's Eye`,
+    icon: 'visibility',
+  },
+  {
+    path: '/datasets',
+    label: $localize`:Name of the dataset catalog page in the navigation@@core.nav.datasets:Datasets`,
+    icon: 'database',
+  },
+  {
+    path: '/analytics',
+    label: $localize`:Name of the compare and correlation page in the navigation@@core.nav.analytics:Analytics`,
+    icon: 'show_chart',
+  },
 ];
 
 export const ADMIN_ITEMS: readonly NavItem[] = [
-  { path: '/admin', label: 'Data operations', icon: 'settings' },
+  {
+    path: '/admin',
+    label: $localize`:Name of the build report page in the navigation@@core.nav.admin:Data operations`,
+    icon: 'settings',
+  },
 ];

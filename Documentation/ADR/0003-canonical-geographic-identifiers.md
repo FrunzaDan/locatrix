@@ -23,3 +23,7 @@ within parent → alias table → unmatched (reported).
 + Eurostat data joins without mapping.
 − NUTS revisions change codes (rare for RO). Entities need edition validity in Milestone 2.
 − Locality level (below LAU) needs a separate convention (`RO_L_<siruta>`), deferred.
+
+## Amendment (2026-12-03, ADR-0023)
+A UAT's id is built from its SIRUTA code, not copied from SIRUTA's `LAU` column (malformed for three UATs in
+2026-S1). Ids a place was published under before stay on the entity as `formerIds`, so links naming them still open it.

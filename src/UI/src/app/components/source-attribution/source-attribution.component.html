@@ -1,6 +1,6 @@
 @for (s of sources(); track s.id) {
   <span>
     {{ s.attribution }} ·
-    <a [href]="s.licence.url" target="_blank" rel="noopener">{{ s.licence.name }}</a>
+    <a lxNewTab [href]="s.licence.url">{{ s.licence.name }}</a>
   </span>
 }

@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
 import { DatasetInfo, SourceInfo } from '../../interfaces/catalog';
 import { ProfileGroup, ProfileRow } from '../../utils/place-profile';
 import { GeoLevel } from '../../interfaces/geography';
@@ -10,6 +11,8 @@ import { StatusTagComponent } from '../status-tag/status-tag.component';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
 import { CsvValue, downloadCsv, slug } from '../../utils/export';
+import { APP_CONFIG } from '../../constants/app-config.constants';
+import { creditLines, credits, datasetCredit } from '../../utils/download-credits';
 import { flagLegend } from '../../utils/flags';
 import { formatPeriod, formatRank, formatValue } from '../../utils/format';
 import { Verdict, verdictOf, verdictText } from '../../utils/color-scale';
@@ -26,6 +29,8 @@ export interface DossierPlace {
   readonly countryName: string;
   /** The area this place belongs to, when it can be opened on the map (e.g. the county of a municipality). */
   readonly parent?: { readonly id: string; readonly name: string };
+  /** Level id → name in the catalog, for the computed-values notes of the CSV (falls back to the id). */
+  readonly levelNames?: Readonly<Partial<Record<GeoLevel, string>>>;
 }
 
 export interface DossierGroup extends ProfileGroup {
@@ -40,6 +45,7 @@ export interface DossierGroup extends ProfileGroup {
   selector: 'lx-place-dossier',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MatTooltip,
     RouterLink,
     MatButton,
     MatIconButton,
@@ -66,6 +72,8 @@ export class PlaceDossierComponent {
   readonly mapIndicator = output<string>();
   readonly openParent = output<string>();
 
+  private readonly appName = inject(APP_CONFIG).appName;
+
   protected key(dataset: DatasetInfo, row: ProfileRow): string {
     return `${dataset.id}/${row.indicator.id}`;
   }
@@ -81,7 +89,8 @@ export class PlaceDossierComponent {
   /** Better or worse than the national value, for indicators with a direction (ADR-0015). */
   protected comparison(row: ProfileRow): { verdict: Verdict; text: string } | null {
     const direction = row.indicator.direction;
-    if (!direction || row.value === null || row.countryValue === null) {
+    // A coverage gap ("none mapped", ADR-0027) is not a measurement to compare.
+    if (!direction || row.value === null || row.countryValue === null || row.flag?.coverageGap) {
       return null;
     }
     const verdict = verdictOf(row.value, row.countryValue, direction);
@@ -122,6 +131,7 @@ export class PlaceDossierComponent {
       'country_flag',
       'compared_with_country',
       'attribution',
+      'licence',
     ];
     const rows: CsvValue[][] = this.groups().flatMap((g) =>
       g.rows.map((r) => [
@@ -141,8 +151,24 @@ export class PlaceDossierComponent {
         r.countryFlag?.code ?? null,
         this.comparison(r)?.verdict ?? null,
         g.sources.map((s) => `${s.attribution} (${s.licence.name})`).join(' | '),
+        // The dataset's own licence (ODbL for OpenStreetMap data, ADR-0018) replaces its sources'.
+        g.dataset.licence?.name ?? [...new Set(g.sources.map((s) => s.licence.name))].join(' | '),
       ]),
     );
-    downloadCsv(`${slug(place.name)}-profile.csv`, header, rows);
+    // Values of the place and of the country, so every level an indicator is computed at is noted.
+    const levelName = (l: GeoLevel) => place.levelNames?.[l] ?? l;
+    const notes = creditLines(
+      credits(
+        this.groups().map((g) =>
+          datasetCredit(g.dataset, g.sources, {
+            appName: this.appName,
+            indicatorIds: g.rows.map((r) => r.indicator.id),
+            levelName,
+          }),
+        ),
+        this.appName,
+      ),
+    );
+    downloadCsv(`${slug(place.name)}-profile.csv`, header, rows, notes);
   }
 }

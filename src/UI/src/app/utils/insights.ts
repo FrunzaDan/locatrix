@@ -9,7 +9,8 @@ export interface RankedValue {
 
 /**
  * Entities ranked by value for one period: best first when the indicator has a direction (lowest first for
- * lower-is-better, ADR-0015), otherwise highest first.
+ * lower-is-better, ADR-0015), otherwise highest first. Values flagged with one of `gapCodes` (coverage gaps,
+ * ADR-0027: "none mapped", not a measured value) are left out: they get no rank.
  */
 export function rankAt(
   index: ObservationIndex,
@@ -17,9 +18,13 @@ export function rankAt(
   period: string,
   geoIds: Iterable<string>,
   direction?: IndicatorDirection,
+  gapCodes?: ReadonlySet<string>,
 ): RankedValue[] {
   const sign = direction === 'lower-is-better' ? -1 : 1;
+  const isGap = (geoId: string) =>
+    !!gapCodes?.size && gapCodes.has(index.flag(indicatorId, geoId, period) ?? '');
   return [...index.valuesAt(indicatorId, period, geoIds)]
+    .filter(([geoId]) => !isGap(geoId))
     .map(([geoId, value]) => ({ geoId, value }))
     .sort((a, b) => sign * (b.value - a.value));
 }

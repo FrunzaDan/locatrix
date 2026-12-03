@@ -1,0 +1,25 @@
+:host {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.manual {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--lx-surface);
+  font-size: 12px;
+  color: var(--lx-text-secondary);
+
+  input {
+    width: min(360px, 70vw);
+    padding: 4px 6px;
+    border: 1px solid var(--lx-border);
+    border-radius: 4px;
+    font: 13px var(--lx-font);
+    color: var(--lx-text);
+  }
+}

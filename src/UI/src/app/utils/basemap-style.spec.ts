@@ -105,6 +105,13 @@ describe('self-hosted basemap style', () => {
     expect(english).toContain('name:en');
     expect(romanian).toContain('name:ro');
   });
+
+  it("labels in the build's language unless the source pins one", () => {
+    expect(JSON.stringify(selfHostedStyle(light, urls, 'ro').layers)).toContain('name:ro');
+    expect(
+      JSON.stringify(selfHostedStyle({ ...light, labelLanguage: 'en' }, urls, 'ro').layers),
+    ).not.toContain('name:ro');
+  });
 });
 
 describe('basemap fallback order', () => {

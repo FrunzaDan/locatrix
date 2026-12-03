@@ -50,6 +50,8 @@ every dataset, boundary level and overlay. Layered like the sibling repos (ADR-0
 ## Geography (ADR-0003)
 
 - `GeoMatcher`: exact code → normalised name → alias → `?` wildcard → unmatched (reported, never dropped).
+- UAT id = `RO_<SIRUTA code>` (`SirutaRegister.UatId`), never SIRUTA's `LAU` column (malformed for 3 UATs, info
+  `geo.lau_code`); `FormerUatIds` keeps ids published before (ADR-0023); a malformed id fails the geography step.
 - NFD normalisation handles ş/ș, ţ/ț. SIRUTA via CKAN; fails unless 42 counties. Locality → UAT:
   `GeographyReference.UatForSiruta`. UAT tiles: `BoundaryTiling` (zoom 0–10, coverage-simplified per zoom) +
   bounds file, published by `PublishBoundaryTiles` on every build (+8 s). Boundaries: one step per level; a failed level keeps its file. Simplify
@@ -62,16 +64,20 @@ every dataset, boundary level and overlay. Layered like the sibling repos (ADR-0
 
 - Eurostat: JSON-stat `status` → `Observation.Flag`, labels from `extension.status.label` → `DatasetDraft.FlagLabels`;
   the publisher lists them in the catalog and warns `source.flag_unknown` for a code without a label (kept, not dropped).
+  Codes the source defines as a series break (`DatasetDraft.SeriesBreakFlags`; Eurostat `b`) get `seriesBreak: true`.
 - USGS: only `net = us` events (others are CC BY-SA). ANPM D names people: station facts only. ANM: 20 stations lack a location.
 - ANPM E1a: validity 1/2/3; means only with 90 % capture; bad or repeated values reported, never averaged.
   Ozone (`OzoneOf`): Annex VII 8-hour means and summer-month rule, not the 90 % rule; times as written (+02:00).
   CO is in mg.m-3 (`UnitOf`); SO2/CO/benzene use the 90 % rule; `Daily8HourMaxima` serves ozone and CO.
   BaP/As/Cd/Ni (ng.m-3) and Pb: sampled days only, unsampled days are −1: `SampledSummary` (valid days / calendar year ≥ Annex IV time coverage by assessment type).
 - ANOFM: licence per package (CC BY 4.0 → `anofm`, OGL-ROU-1.0 `uk-ogl` → `anofm-ogl`, else skipped); two CSV layouts, odd county names, May 2019 wrong file, 2019-02..11 national rate repeated
-  (`RejectRepeatedCountyRates`), county sum vs national total (1 %). TEMPO: shape checked; county sums only when complete.
+  (`RejectRepeatedCountyRates`), county sum vs national total (1 %). TEMPO: shape checked; county sums only when complete;
+  `TempoClient` retries HTTP 5xx twice (5 s, 10 s), never a timeout or an empty answer.
 - OSM (ADR-0018): `Sources/Osm/OsmPbfReader` + `OsmPoiExtract` read Geofabrik's PBF; `OsmPoiSource` (singleton) reads it
   once per build and locates points in the UAT polygons for every OSM artifact. ODbL artifacts set `Licence` on the draft
   (ratios inherit it). Never publish contact/note tags; operators only if an organisation or recurring (`OsmLayers`).
+  A count of 0 keeps its value but gets Locatrix's flag `unmapped` ("none mapped in OpenStreetMap", `coverageGap`,
+  ADR-0027); a ratio carries a numerator flag only if its `RatioDefinition.CarriedFlags` names it (others reported).
 - Census 2021 (`CensusAgeBuilder`, `CensusDwellingsBuilder`; .xls/.xlsx): names only, matched within the county
   (`MatchUat`); old spellings and renames in `Renamed` (reported); `*` = confidential (that age group left out), `-` = 0; INS's county/ROMANIA rows.
 - TEMPO "category, county, locality" matrices: `TempoLocalityBuilder` (a spec per dataset; INS's TOTAL rows for

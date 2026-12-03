@@ -1,7 +1,7 @@
 <lx-page-header
   eyebrow="Overview"
   title="Location intelligence for {{ country()?.name ?? '…' }}"
-  subtitle="Official statistics harmonised to a single geographic reference: explore counties and municipalities, compare trends, and combine indicators."
+  [subtitle]="subtitle()"
 >
   <a matButton="filled" routerLink="/explore"
     ><lx-icon name="map" matButtonIcon /> Open map explorer</a
@@ -19,6 +19,7 @@
         [label]="k.label"
         [icon]="k.icon"
         [value]="k.value"
+        [flag]="k.flag"
         [delta]="k.delta"
         [caption]="k.caption"
       />
@@ -32,12 +33,7 @@
       icon="database"
       [value]="coverage().datasets + ' datasets'"
       [delta]="coverage().indicators + ' indicators'"
-      [caption]="
-        coverage().counties +
-        ' counties · ' +
-        coverage().uats.toLocaleString('en-GB') +
-        ' municipalities (UAT)'
-      "
+      [caption]="coverage().places"
     />
   </section>
 
@@ -52,6 +48,7 @@
           <a
             class="more"
             routerLink="/explore"
+            [attr.aria-label]="'Map: ' + r.title"
             [queryParams]="{ dataset: r.link.dataset, indicator: r.link.indicator }"
           >
             Map <lx-icon name="arrow_forward" />

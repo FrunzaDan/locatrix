@@ -12,6 +12,7 @@ import {
 import { MatTabsModule } from '@angular/material/tabs';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { IconComponent } from '../icon/icon.component';
+import { CopyLinkComponent } from '../copy-link/copy-link.component';
 import { LinkNoticeComponent } from '../link-notice/link-notice.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { ComparePanelComponent } from '../compare-panel/compare-panel.component';
@@ -45,6 +46,7 @@ const TAB_LABELS: Record<AnalyticsTab, string> = {
   selector: 'lx-analytics-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CopyLinkComponent,
     MatTabsModule,
     IconComponent,
     LinkNoticeComponent,
@@ -67,6 +69,7 @@ export class AnalyticsComponent {
   readonly xperiod = input<string>();
   readonly y = input<string>();
   readonly yperiod = input<string>();
+  readonly level = input<string>();
 
   protected readonly activeTab = linkedSignal<AnalyticsTab>(
     () => parseTab(this.tab()) ?? DEFAULT_TAB,
@@ -101,6 +104,7 @@ export class AnalyticsComponent {
         xperiod: this.xperiod(),
         y: this.y(),
         yperiod: this.yperiod(),
+        level: this.level(),
       };
       // The visible panel's report must be resolved from the current parameters (after a navigation, wait for
       // the panel to resolve the new ones); the hidden panel's parameters pass through until it is shown.

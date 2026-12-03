@@ -105,6 +105,18 @@
   .overlay-item {
     margin-top: 4px;
   }
+  .overlay-head {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .overlay-about {
+    --mat-icon-button-state-layer-size: 32px;
+    --mat-icon-button-icon-size: 18px;
+  }
+  .overlay-status {
+    margin: 0;
+  }
   .overlay-detail {
     display: flex;
     flex-direction: column;
@@ -199,6 +211,48 @@
   z-index: 2;
   top: 12px;
   left: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.layers .panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+
+/* The table view takes the layer panel's place, wider so the value columns fit. */
+.table-panel {
+  top: 12px;
+  left: 12px;
+  width: min(520px, calc(100% - 24px));
+  max-height: calc(100% - 52px);
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+  .header-actions {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+  h3 {
+    margin: 18px 0 6px;
+    font-size: 14px;
+  }
+  p {
+    margin: 4px 0 10px;
+    font-size: 13px;
+  }
 }
 
 .dossier {
@@ -213,6 +267,11 @@
 @media (max-width: 960px) {
   :host {
     height: calc(100dvh - 116px);
+  }
+  .table-panel {
+    left: 8px;
+    right: 8px;
+    width: auto;
   }
   .layers {
     left: 8px;

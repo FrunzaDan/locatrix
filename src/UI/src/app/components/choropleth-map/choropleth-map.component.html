@@ -1,9 +1,74 @@
-<div class="map" #container role="img" [attr.aria-label]="ariaLabel()"></div>
+<div class="map" #container></div>
 @if (unavailable()) {
   <div class="unavailable" role="alert">
     <strong>The map cannot be displayed in this browser.</strong>
     <span>{{ unavailable() }} The table below shows the same values.</span>
   </div>
-} @else if (showLegend() && scale().classes.length > 0) {
-  <lx-map-legend class="legend" [scale]="scale()" [title]="legendTitle()" [format]="format()" />
+} @else {
+  <p class="lx-visually-hidden" [id]="instructionsId">{{ keysDescription() }}</p>
+  <div class="focus-frame" aria-hidden="true"></div>
+  <div class="centre-mark" aria-hidden="true"></div>
+  <div class="keys" aria-hidden="true">
+    @for (b of keyHints(); track b.hint; let last = $last) {
+      @for (label of b.labels; track $index) {
+        <kbd>{{ label }}</kbd>
+      }
+      {{ b.hint }}{{ last ? '' : ' · ' }}
+    }
+  </div>
+  <!-- Moved into MapLibre's control corner, under the zoom buttons, when the map starts. -->
+  <div class="maplibregl-ctrl maplibregl-ctrl-group keys-control" #keysControl>
+    <button
+      type="button"
+      class="keys-button"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="helpOpen()"
+      [attr.aria-controls]="helpOpen() ? helpId : null"
+      (click)="toggleHelp($event.currentTarget)"
+    >
+      <lx-icon name="keyboard" [size]="18" /> Keyboard
+    </button>
+  </div>
+  @if (helpOpen()) {
+    <section
+      class="keys-help"
+      role="dialog"
+      tabindex="-1"
+      #helpDialog
+      [id]="helpId"
+      [attr.aria-labelledby]="helpId + '-title'"
+      (keydown.escape)="$event.stopPropagation(); closeHelp()"
+    >
+      <header>
+        <h2 [id]="helpId + '-title'">Map keys</h2>
+        <button
+          matIconButton
+          type="button"
+          aria-label="Close the list of keys"
+          (click)="closeHelp()"
+        >
+          <lx-icon name="close" />
+        </button>
+      </header>
+      <p>Tab to the map first; these keys work while it has focus.</p>
+      <ul>
+        @for (b of keyList(); track b.does) {
+          <li>
+            <span class="labels">
+              @for (label of b.labels; track $index) {
+                <kbd>{{ label }}</kbd>
+              }
+            </span>
+            <span>{{ b.does }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+  @if (showLegend() && scale().classes.length > 0) {
+    <lx-map-legend class="legend" [scale]="scale()" [title]="legendTitle()" [format]="format()" />
+  }
 }
+<div class="lx-visually-hidden" role="status" aria-live="polite" aria-atomic="true">
+  {{ announcement() }}
+</div>

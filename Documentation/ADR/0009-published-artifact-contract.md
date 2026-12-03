@@ -68,3 +68,27 @@ year (option A of three: split, keep single files, move the data out of git).
   communes that have a sanatorium) that walked back through all 31 years of `ro-health-units-uat` (78 MB, too slow
   for the e2e suite), so the search was replaced by `earlier` (20 KB gzipped for health units, empty for most
   datasets). `coverage` and `earlier` are in the manifest only, so versions and yearly files keep their bytes.
+
+## Amendment (2026-12-03): series breaks from source flags
+Trend charts should show where a series breaks, without the web app knowing what any source's codes mean. Eurostat's
+code list (Obs_status, https://ec.europa.eu/eurostat/web/main/data/database, checked 2026-12-03) defines
+`b` = "break in time series"; `ro-gdp-nuts3` carries it on 42 values (GDP per inhabitant, 2012, every county; the
+first year of each county's series).
+
+- A catalog flag may have `seriesBreak: true`: the source's code list defines the code as a break in the time series.
+  Absent otherwise. The pipeline sets it (`DatasetDraft.SeriesBreakFlags`; Eurostat: `EurostatFlags.SeriesBreak`).
+  No `schemaVersion` bump: the field is optional and older readers ignore it; observations and versions are unchanged.
+- The web app draws a dashed vertical line labelled "Break in series" at each period where a shown value carries such
+  a flag, says "Break in series (<source's label>)" in the tooltip and under the chart. It also marks every flagged
+  point with a diamond and names its flag in the tooltip, in the compare table and on dashboard key figures.
+- Eurostat's regional accounts metadata (reg_eco10_esms, §15.2) says only that a break not yet revised away is shown
+  by the flag "b"; it does not explain this one, so the app says what the flag says and nothing more.
+- Derived datasets still do not inherit their inputs' flags (owner decision pending).
+
+## Amendment (2026-12-03): coverage-gap flags (ADR-0027)
+- A catalog flag may have `coverageGap: true`: its values only record that the source has nothing for the place
+  where coverage is incomplete ("none mapped in OpenStreetMap", Locatrix's code `unmapped`). The value is kept; the web
+  app leaves it out of colour classes, ranks and correlations and draws it hatched. Optional: no `schemaVersion` bump.
+- A flag's code may be Locatrix's own when the source has none; the notes and the label say what it means.
+- Derived datasets carry a flag only when the ratio names it (`RatioDefinition.CarriedFlags`); other input flags are
+  reported as `derived.flags-not-carried` (info). Inheriting flags in general is still an open owner decision.

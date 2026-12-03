@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { MatIconButton } from '@angular/material/button';
 import { OverlayFeature, OverlayInfo, SourceInfo } from '../../interfaces/catalog';
 import { IconComponent } from '../icon/icon.component';
+import { NewTabLinkComponent } from '../new-tab-link/new-tab-link.component';
 import { SourceAttributionComponent } from '../source-attribution/source-attribution.component';
 import { StatusTagComponent } from '../status-tag/status-tag.component';
 import { cardProperties, overlayValueText } from '../../utils/overlay-format';
@@ -11,7 +12,13 @@ import { BAND_STYLE, bandOf } from '../../utils/value-bands';
 @Component({
   selector: 'lx-overlay-feature-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatIconButton, IconComponent, SourceAttributionComponent, StatusTagComponent],
+  imports: [
+    NewTabLinkComponent,
+    MatIconButton,
+    IconComponent,
+    SourceAttributionComponent,
+    StatusTagComponent,
+  ],
   templateUrl: './overlay-feature-card.component.html',
   styleUrl: './overlay-feature-card.component.scss',
 })

@@ -1,6 +1,8 @@
-// Serves the production build for the e2e suite: static files, SPA fallback for app routes, 404 for missing
-// assets or data (so a missing artifact fails the test instead of returning index.html). Answers single-range
-// requests with 206 like a static host does: PMTiles archives are read that way (ADR-0016).
+// Serves the production build for the e2e suite the way a host must (ADR-0026): one folder per language (en/, ro/)
+// with its own SPA fallback to its index.html, the shared data/ once, and the root index.html for every other
+// address without an extension (it sends `/` and old links such as /gods-eye?place=… to /<language>/…). A missing
+// asset or data file answers 404 (so a missing artifact fails the test instead of returning a page). Answers single
+// range requests with 206 like a static host does: PMTiles archives are read that way (ADR-0016).
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, resolve, sep } from 'node:path';
@@ -26,19 +28,31 @@ if (!existsSync(join(root, 'index.html'))) {
   process.exit(1);
 }
 
+const isFile = (file) => existsSync(file) && statSync(file).isFile();
+/** A language folder: a top-level folder with its own index.html (en/, ro/; data/ has none). */
+const isLanguage = (segment) => segment !== '' && isFile(join(root, segment, 'index.html'));
+
 createServer((req, res) => {
-  const urlPath = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname);
+  const url = new URL(req.url ?? '/', 'http://localhost');
+  const urlPath = decodeURIComponent(url.pathname);
   let file = resolve(join(root, urlPath));
   if (file !== root && !file.startsWith(root + sep)) {
     res.writeHead(403).end();
     return;
   }
-  if (!existsSync(file) || statSync(file).isDirectory()) {
+  const [, first = '', ...rest] = urlPath.split('/');
+  if (isLanguage(first) && rest.length === 0) {
+    // "/ro" → "/ro/", so the page's relative base works.
+    res.writeHead(301, { location: `/${first}/${url.search}` }).end();
+    return;
+  }
+  if (!isFile(file)) {
     if (extname(urlPath)) {
       res.writeHead(404).end();
       return;
     }
-    file = join(root, 'index.html');
+    // The language's own SPA fallback, else the root page (no language yet, or an old link).
+    file = isLanguage(first) ? join(root, first, 'index.html') : join(root, 'index.html');
   }
   const type = types[extname(file)] ?? 'application/octet-stream';
   const size = statSync(file).size;

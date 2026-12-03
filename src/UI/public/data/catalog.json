@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-03T07:21:42.43938+00:00",
+  "generatedAt": "2026-12-03T09:11:45.960695+00:00",
   "countries": [
     {
       "code": "RO",
@@ -445,7 +445,7 @@
       "entityCount": 3224,
       "observationCount": 12887,
       "status": "published",
-      "version": "20261202-756ec329",
+      "version": "20261203-eb71be28",
       "observationsPath": "datasets/ro-census-2021-uat/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -517,7 +517,7 @@
       "entityCount": 3224,
       "observationCount": 6442,
       "status": "published",
-      "version": "20261202-2888f7a2",
+      "version": "20261203-9696cae3",
       "observationsPath": "datasets/ro-census-age-shares/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -533,7 +533,7 @@
           "Share aged 0\u201314: residents aged 0\u201314 \u00F7 resident population \u00D7 100",
           "Both values are from the same census (reference moment 1 December 2021).",
           "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
-          "Computed by Locatrix from: ro-census-2021-uat (version 20261202-756ec329)."
+          "Computed by Locatrix from: ro-census-2021-uat (version 20261203-eb71be28)."
         ]
       }
     },
@@ -636,7 +636,7 @@
       "entityCount": 3224,
       "observationCount": 16120,
       "status": "published",
-      "version": "20261203-683b1644",
+      "version": "20261203-62c28e9f",
       "observationsPath": "datasets/ro-population-grid-uat/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -805,7 +805,7 @@
       "entityCount": 3224,
       "observationCount": 109820,
       "status": "published",
-      "version": "20261203-6e4edaa8",
+      "version": "20261203-88cc3911",
       "observationsPath": "datasets/ro-population-uat/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -882,7 +882,7 @@
       "entityCount": 3224,
       "observationCount": 70928,
       "status": "published",
-      "version": "20261202-b4def751",
+      "version": "20261203-5a008ee0",
       "observationsPath": "datasets/ro-vital-events-uat/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -964,7 +964,7 @@
       "entityCount": 3224,
       "observationCount": 70928,
       "status": "published",
-      "version": "20261202-1e758c23",
+      "version": "20261203-b8d66935",
       "observationsPath": "datasets/ro-vital-rates-uat/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -981,7 +981,7 @@
           "Deaths per 1,000 inhabitants: deaths \u00F7 population by domicile on 1 January \u00D7 1,000",
           "Deaths in year Y are divided by the population on 1 January of Y.",
           "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
-          "Computed by Locatrix from: ro-vital-events-uat (version 20261202-b4def751); ro-population-uat (version 20261203-6e4edaa8)."
+          "Computed by Locatrix from: ro-vital-events-uat (version 20261203-5a008ee0); ro-population-uat (version 20261203-88cc3911)."
         ]
       }
     },
@@ -1064,7 +1064,8 @@
         {
           "code": "b",
           "label": "break in time series",
-          "count": 42
+          "count": 42,
+          "seriesBreak": true
         },
         {
           "code": "p",
@@ -2592,7 +2593,7 @@
           "County council own revenue per inhabitant by domicile: county council own revenue (lei) \u00F7 population by domicile",
           "Amounts of year Y are divided by the population by domicile on 1 January of Y (INS POP107D, from 2015), as the UAT ratios are; it counts legal residents, including people living abroad.",
           "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
-          "Computed by Locatrix from: ro-local-budget-county-council (version 20261203-b09f5c67); ro-population-nuts3 (version 20261202-c47ed320); ro-population-uat (version 20261203-6e4edaa8).",
+          "Computed by Locatrix from: ro-local-budget-county-council (version 20261203-b09f5c67); ro-population-nuts3 (version 20261202-c47ed320); ro-population-uat (version 20261203-88cc3911).",
           "21 source files in total; first 20 listed."
         ]
       }
@@ -3063,7 +3064,7 @@
       "entityCount": 3224,
       "observationCount": 167249,
       "status": "partial",
-      "version": "20261203-0d69333a",
+      "version": "20261203-4d1ff806",
       "observationsPath": "datasets/ro-local-budget-per-capita/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -3101,7 +3102,7 @@
           "Own revenue without the income-tax shares per inhabitant: own revenue without the income-tax shares (lei) \u00F7 population by domicile",
           "Revenue collected during year Y is divided by the population by domicile on 1 January of Y (INS POP107D), the only population INS publishes per UAT; it counts legal residents, including people living abroad.",
           "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
-          "Computed by Locatrix from: ro-local-budget-uat (version 20261203-5e5d43dd); ro-population-uat (version 20261203-6e4edaa8)."
+          "Computed by Locatrix from: ro-local-budget-uat (version 20261203-8dbdbcae); ro-population-uat (version 20261203-88cc3911)."
         ]
       }
     },
@@ -3251,7 +3252,7 @@
       "entityCount": 3224,
       "observationCount": 314129,
       "status": "partial",
-      "version": "20261203-5e5d43dd",
+      "version": "20261203-8dbdbcae",
       "observationsPath": "datasets/ro-local-budget-uat/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -3973,7 +3974,7 @@
       "entityCount": 3192,
       "observationCount": 468582,
       "status": "partial",
-      "version": "20261203-370c0048",
+      "version": "20261203-1af4dd75",
       "observationsPath": "datasets/ro-local-budget-uat-1999-2005/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -4278,7 +4279,7 @@
       "entityCount": 3224,
       "observationCount": 371489,
       "status": "partial",
-      "version": "20261203-f0328cff",
+      "version": "20261203-82826d1b",
       "observationsPath": "datasets/ro-local-budget-uat-expenditure-chapter/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -4565,7 +4566,7 @@
       "entityCount": 3224,
       "observationCount": 390871,
       "status": "partial",
-      "version": "20261203-df314c90",
+      "version": "20261203-875e9fa1",
       "observationsPath": "datasets/ro-local-budget-uat-expenditure-title/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -4972,7 +4973,7 @@
       "entityCount": 3224,
       "observationCount": 406692,
       "status": "partial",
-      "version": "20261203-a01d4660",
+      "version": "20261203-863d5c91",
       "observationsPath": "datasets/ro-local-budget-uat-revenue/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -5246,7 +5247,7 @@
       "entityCount": 3224,
       "observationCount": 3224,
       "status": "published",
-      "version": "20261202-80a8e081",
+      "version": "20261203-032fa583",
       "observationsPath": "datasets/ro-education-per-capita/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -5260,7 +5261,7 @@
           "Education units per 1,000 inhabitants: education units \u00F7 population by domicile \u00D7 1,000",
           "School year Y\u2013Y\u002B1 is divided by the population on 1 January of Y\u002B1, the date that falls inside the school year.",
           "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
-          "Computed by Locatrix from: ro-school-network (version 20261202-07bb36a8); ro-population-uat (version 20261203-6e4edaa8)."
+          "Computed by Locatrix from: ro-school-network (version 20261203-f5f22bb2); ro-population-uat (version 20261203-88cc3911)."
         ]
       }
     },
@@ -5372,7 +5373,7 @@
       "entityCount": 3113,
       "observationCount": 158121,
       "status": "partial",
-      "version": "20261202-9e72d3a6",
+      "version": "20261203-c04e1ee8",
       "observationsPath": "datasets/ro-national-evaluation/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -5474,7 +5475,7 @@
       "entityCount": 3224,
       "observationCount": 9672,
       "status": "published",
-      "version": "20261202-07bb36a8",
+      "version": "20261203-f5f22bb2",
       "observationsPath": "datasets/ro-school-network/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -5560,7 +5561,7 @@
       "entityCount": 3224,
       "observationCount": 106392,
       "status": "published",
-      "version": "20261202-35e8aea6",
+      "version": "20261203-33731c50",
       "observationsPath": "datasets/ro-school-population/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -5667,7 +5668,7 @@
       "entityCount": 3224,
       "observationCount": 12896,
       "status": "published",
-      "version": "20261202-e7cf4dc3",
+      "version": "20261203-ddfc5f06",
       "observationsPath": "datasets/ro-flood-zone-share/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -5745,7 +5746,7 @@
       "entityCount": 3224,
       "observationCount": 6448,
       "status": "published",
-      "version": "20261202-25a31a2e",
+      "version": "20261203-4dfbbe5e",
       "observationsPath": "datasets/ro-protected-area-share/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -5984,7 +5985,7 @@
           "Family doctors (CNAS contract) per 10,000 inhabitants by domicile: family doctors paid for the whole quarter \u00F7 population by domicile \u00D7 10,000",
           "Per 10,000 inhabitants by domicile: family doctors of a quarter of year Y are divided by the population by domicile on 1 January of Y (INS), which is published for the current year.",
           "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
-          "Computed by Locatrix from: ro-cnas-family-doctors (version 20261202-a3dde8e9); ro-population-nuts3 (version 20261202-c47ed320); ro-population-uat (version 20261203-6e4edaa8).",
+          "Computed by Locatrix from: ro-cnas-family-doctors (version 20261202-a3dde8e9); ro-population-nuts3 (version 20261202-c47ed320); ro-population-uat (version 20261203-88cc3911).",
           "22 source files in total; first 20 listed."
         ]
       }
@@ -6331,7 +6332,7 @@
           "Outpatient specialist doctors per 10,000 inhabitants by domicile: outpatient specialist doctors \u00F7 population by domicile \u00D7 10,000",
           "Per 10,000 inhabitants by domicile: doctors at the end of a quarter of year Y are divided by the population by domicile on 1 January of Y (INS), which is published for the current year.",
           "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
-          "Computed by Locatrix from: ro-cnas-outpatient-doctors (version 20261202-22c782eb); ro-population-nuts3 (version 20261202-c47ed320); ro-population-uat (version 20261203-6e4edaa8).",
+          "Computed by Locatrix from: ro-cnas-outpatient-doctors (version 20261202-22c782eb); ro-population-nuts3 (version 20261202-c47ed320); ro-population-uat (version 20261203-88cc3911).",
           "22 source files in total; first 20 listed."
         ]
       }
@@ -6563,7 +6564,7 @@
       "entityCount": 3218,
       "observationCount": 170738,
       "status": "partial",
-      "version": "20261203-5e8fcfbf",
+      "version": "20261203-3187d794",
       "observationsPath": "datasets/ro-health-units-per-capita/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -6579,7 +6580,7 @@
           "Pharmacies per 10,000 inhabitants: pharmacies \u00F7 population by domicile \u00D7 10,000",
           "Units in year Y are divided by the population on 1 January of Y, as for medical staff; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
           "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
-          "Computed by Locatrix from: ro-health-units-uat (version 20261203-a873fdf0); ro-population-uat (version 20261203-6e4edaa8)."
+          "Computed by Locatrix from: ro-health-units-uat (version 20261203-1b4abb26); ro-population-uat (version 20261203-88cc3911)."
         ]
       }
     },
@@ -6970,7 +6971,7 @@
       "entityCount": 3218,
       "observationCount": 1812758,
       "status": "partial",
-      "version": "20261203-a873fdf0",
+      "version": "20261203-1b4abb26",
       "observationsPath": "datasets/ro-health-units-uat/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -7076,7 +7077,7 @@
       "entityCount": 811,
       "observationCount": 30633,
       "status": "partial",
-      "version": "20261203-55043a2c",
+      "version": "20261203-a40556ee",
       "observationsPath": "datasets/ro-hospital-beds-per-capita/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -7092,7 +7093,7 @@
           "Hospital day-case beds per 1,000 inhabitants: hospital beds for day cases \u00F7 population by domicile \u00D7 1,000",
           "Beds in year Y are divided by the population on 1 January of Y, as for medical staff; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
           "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
-          "Computed by Locatrix from: ro-hospital-beds-uat (version 20261203-6046ef51); ro-population-uat (version 20261203-6e4edaa8)."
+          "Computed by Locatrix from: ro-hospital-beds-uat (version 20261203-6790954e); ro-population-uat (version 20261203-88cc3911)."
         ]
       }
     },
@@ -7315,7 +7316,7 @@
       "entityCount": 811,
       "observationCount": 87939,
       "status": "published",
-      "version": "20261203-6046ef51",
+      "version": "20261203-6790954e",
       "observationsPath": "datasets/ro-hospital-beds-uat/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -7397,7 +7398,7 @@
       "entityCount": 3220,
       "observationCount": 70840,
       "status": "published",
-      "version": "20261202-8a2c9f54",
+      "version": "20261203-2220bd83",
       "observationsPath": "datasets/ro-medical-staff-per-capita/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -7413,7 +7414,7 @@
           "Family doctors per 1,000 inhabitants: family doctors \u00F7 population by domicile \u00D7 1,000",
           "Staff in year Y are divided by the population on 1 January of Y.",
           "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
-          "Computed by Locatrix from: ro-medical-staff-uat (version 20261202-9b0e67ae); ro-population-uat (version 20261203-6e4edaa8)."
+          "Computed by Locatrix from: ro-medical-staff-uat (version 20261203-8937f6bf); ro-population-uat (version 20261203-88cc3911)."
         ]
       }
     },
@@ -7504,7 +7505,7 @@
       "entityCount": 3220,
       "observationCount": 177100,
       "status": "published",
-      "version": "20261202-9b0e67ae",
+      "version": "20261203-8937f6bf",
       "observationsPath": "datasets/ro-medical-staff-uat/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -7706,7 +7707,7 @@
           "Hospital beds per 1,000 inhabitants by domicile: hospital beds \u00F7 population by domicile \u00D7 1,000",
           "Per 1,000 inhabitants by domicile: beds on 31 December of year Y are divided by the population by domicile on 1 January of Y\u002B1 (INS), the next day.",
           "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
-          "Computed by Locatrix from: ro-ms-hospital-beds-county (version 20261202-8523be5a); ro-population-nuts3 (version 20261202-c47ed320); ro-population-uat (version 20261203-6e4edaa8).",
+          "Computed by Locatrix from: ro-ms-hospital-beds-county (version 20261202-8523be5a); ro-population-nuts3 (version 20261202-c47ed320); ro-population-uat (version 20261203-88cc3911).",
           "22 source files in total; first 20 listed."
         ]
       }
@@ -7755,7 +7756,7 @@
       "entityCount": 3224,
       "observationCount": 3224,
       "status": "published",
-      "version": "20261202-2422b337",
+      "version": "20261203-1b3e904b",
       "observationsPath": "datasets/ro-osm-pharmacies/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -7770,10 +7771,18 @@
           "Each point\u0027s municipality (UAT) is found by Locatrix in ANCPI\u0027s UAT polygons; elements mapped as areas or lines are placed at a point inside the area or on the line.",
           "Only the tags listed here are published: no contact details, notes or descriptions (they can name people).",
           "The period 2026 is the year of the extract (2026-12-01).",
-          "A UAT with 0 has no pharmacy mapped in OpenStreetMap, which is not proof that it has none.",
+          "A UAT with 0 has no pharmacy mapped in OpenStreetMap, which is not proof that it has none; such values carry the flag \u0027unmapped\u0027 (none mapped in OpenStreetMap) and are left out of map colour classes and ranks.",
           "County and national values are sums of the UAT counts (derived by Locatrix)."
         ]
       },
+      "flags": [
+        {
+          "code": "unmapped",
+          "label": "none mapped in OpenStreetMap",
+          "count": 2429,
+          "coverageGap": true
+        }
+      ],
       "licence": {
         "id": "ODbL-1.0",
         "name": "Open Database License 1.0",
@@ -7825,7 +7834,7 @@
       "entityCount": 3224,
       "observationCount": 3224,
       "status": "published",
-      "version": "20261202-0094a15e",
+      "version": "20261203-dac24df5",
       "observationsPath": "datasets/ro-osm-pharmacies-per-10k/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -7839,9 +7848,18 @@
           "Pharmacies (OpenStreetMap) per 10,000 inhabitants: pharmacies mapped in OpenStreetMap \u00F7 population by domicile \u00D7 10,000",
           "Pharmacies mapped in the extract of year Y (its date is in the notes of ro-osm-pharmacies) are divided by the population by domicile on 1 January of Y, the latest population INS publishes per UAT.",
           "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
-          "Computed by Locatrix from: ro-osm-pharmacies (version 20261202-2422b337); ro-population-uat (version 20261203-6e4edaa8)."
+          "Computed by Locatrix from: ro-osm-pharmacies (version 20261203-1b3e904b); ro-population-uat (version 20261203-88cc3911).",
+          "Values whose numerator carries the flag \u0027unmapped\u0027 (none mapped in OpenStreetMap) carry it too."
         ]
       },
+      "flags": [
+        {
+          "code": "unmapped",
+          "label": "none mapped in OpenStreetMap",
+          "count": 2429,
+          "coverageGap": true
+        }
+      ],
       "licence": {
         "id": "ODbL-1.0",
         "name": "Open Database License 1.0",
@@ -7926,7 +7944,7 @@
       "entityCount": 3224,
       "observationCount": 16120,
       "status": "published",
-      "version": "20261202-1725c092",
+      "version": "20261203-7168f55b",
       "observationsPath": "datasets/ro-census-2021-dwellings/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -8009,7 +8027,7 @@
       "entityCount": 3224,
       "observationCount": 9672,
       "status": "published",
-      "version": "20261202-4ed63cfc",
+      "version": "20261203-c7631882",
       "observationsPath": "datasets/ro-census-housing-ratios/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -8028,7 +8046,7 @@
           "Living floor area per resident: living floor area \u00F7 resident population",
           "Both values are from the same census (reference moment 1 December 2021).",
           "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
-          "Computed by Locatrix from: ro-census-2021-dwellings (version 20261202-1725c092); ro-census-2021-uat (version 20261202-756ec329)."
+          "Computed by Locatrix from: ro-census-2021-dwellings (version 20261203-7168f55b); ro-census-2021-uat (version 20261203-eb71be28)."
         ]
       }
     },
@@ -8082,7 +8100,7 @@
       "entityCount": 3224,
       "observationCount": 35464,
       "status": "published",
-      "version": "20261202-c907f9c9",
+      "version": "20261203-3dd5453e",
       "observationsPath": "datasets/ro-dwelling-stock/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -8152,7 +8170,7 @@
       "entityCount": 3224,
       "observationCount": 35464,
       "status": "published",
-      "version": "20261202-50cf4dfa",
+      "version": "20261203-07acd89f",
       "observationsPath": "datasets/ro-dwelling-stock-per-capita/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -8166,7 +8184,7 @@
           "Dwellings per 1,000 inhabitants: dwellings at the end of year Y \u00F7 population by domicile on 1 January of Y\u002B1 \u00D7 1,000",
           "The stock on 31 December of year Y is divided by the population on 1 January of Y\u002B1, the next day; the ratio is published for year Y.",
           "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
-          "Computed by Locatrix from: ro-dwelling-stock (version 20261202-c907f9c9); ro-population-uat (version 20261203-6e4edaa8)."
+          "Computed by Locatrix from: ro-dwelling-stock (version 20261203-3dd5453e); ro-population-uat (version 20261203-88cc3911)."
         ]
       }
     },
@@ -8220,7 +8238,7 @@
       "entityCount": 3204,
       "observationCount": 35244,
       "status": "published",
-      "version": "20261202-ad2a3166",
+      "version": "20261203-46a816e7",
       "observationsPath": "datasets/ro-dwellings-completed/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -8291,7 +8309,7 @@
       "entityCount": 3204,
       "observationCount": 35244,
       "status": "published",
-      "version": "20261202-ca837348",
+      "version": "20261203-bed3ac15",
       "observationsPath": "datasets/ro-dwellings-per-capita/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -8305,7 +8323,7 @@
           "Dwellings completed per 1,000 inhabitants: dwellings completed \u00F7 population by domicile \u00D7 1,000",
           "Dwellings completed in year Y are divided by the population on 1 January of Y.",
           "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
-          "Computed by Locatrix from: ro-dwellings-completed (version 20261202-ad2a3166); ro-population-uat (version 20261203-6e4edaa8)."
+          "Computed by Locatrix from: ro-dwellings-completed (version 20261203-46a816e7); ro-population-uat (version 20261203-88cc3911)."
         ]
       }
     },
@@ -8385,7 +8403,7 @@
       "entityCount": 1850,
       "observationCount": 40054,
       "status": "published",
-      "version": "20261203-397be85b",
+      "version": "20261203-0ca1fee9",
       "observationsPath": "datasets/ro-sewer-network-uat/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -8480,7 +8498,7 @@
       "entityCount": 2876,
       "observationCount": 80506,
       "status": "published",
-      "version": "20261203-cb827d2a",
+      "version": "20261203-a0f30555",
       "observationsPath": "datasets/ro-water-network-uat/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -8598,7 +8616,7 @@
       "entityCount": 2899,
       "observationCount": 154773,
       "status": "partial",
-      "version": "20261203-94a66aef",
+      "version": "20261203-3e15e362",
       "observationsPath": "datasets/ro-water-sewer-network-ratios/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -8617,7 +8635,7 @@
           "Sewer network as % of the water network: sewer network length \u00F7 drinking-water network length \u00D7 100",
           "Both lengths are for the same year Y (from 1990).",
           "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
-          "Computed by Locatrix from: ro-water-network-uat (version 20261203-cb827d2a); ro-population-uat (version 20261203-6e4edaa8); ro-sewer-network-uat (version 20261203-397be85b)."
+          "Computed by Locatrix from: ro-water-network-uat (version 20261203-a0f30555); ro-population-uat (version 20261203-88cc3911); ro-sewer-network-uat (version 20261203-0ca1fee9)."
         ]
       }
     },
@@ -8902,7 +8920,7 @@
       "entityCount": 1592,
       "observationCount": 17504,
       "status": "published",
-      "version": "20261202-03ebe77c",
+      "version": "20261203-99599e7b",
       "observationsPath": "datasets/ro-tourism-intensity/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -8917,7 +8935,7 @@
           "Overnight stays per 1,000 inhabitants: overnight stays \u00F7 population by domicile \u00D7 1,000",
           "Nights spent in year Y are divided by the population on 1 January of Y.",
           "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
-          "Computed by Locatrix from: ro-tourism-uat (version 20261202-8a52362f); ro-population-uat (version 20261203-6e4edaa8)."
+          "Computed by Locatrix from: ro-tourism-uat (version 20261203-b4a56daa); ro-population-uat (version 20261203-88cc3911)."
         ]
       }
     },
@@ -8981,7 +8999,7 @@
       "entityCount": 1592,
       "observationCount": 35008,
       "status": "partial",
-      "version": "20261202-8a52362f",
+      "version": "20261203-b4a56daa",
       "observationsPath": "datasets/ro-tourism-uat/observations.json",
       "provenance": {
         "sourceUrls": [
@@ -9546,7 +9564,7 @@
           "Share of hybrid passenger cars: hybrid passenger cars \u00F7 passenger cars \u00D7 100",
           "Both counts are DRPCIV\u0027s for 31 December of the same year. No direction: hybrids still burn fuel, and DRPCIV\u0027s hybrid codes mix plug-in and non-plug-in cars.",
           "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
-          "Computed by Locatrix from: ro-registered-vehicles (version 20261202-e0011bc0); ro-population-nuts3 (version 20261202-c47ed320); ro-population-uat (version 20261203-6e4edaa8).",
+          "Computed by Locatrix from: ro-registered-vehicles (version 20261202-e0011bc0); ro-population-nuts3 (version 20261202-c47ed320); ro-population-uat (version 20261203-88cc3911).",
           "22 source files in total; first 20 listed."
         ]
       }
@@ -10531,7 +10549,7 @@
       "period": "as of 2026-12-01",
       "featureCount": 4067,
       "status": "published",
-      "version": "20261202-59f7b761",
+      "version": "20261203-8a2e08f3",
       "path": "overlays/osm-pharmacies/features.geojson",
       "properties": [
         {

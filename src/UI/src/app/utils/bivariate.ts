@@ -36,6 +36,21 @@ export function bivariateClasses(
   return { cells, xRanges: ranges(xs, xBreaks), yRanges: ranges(ys, yBreaks), count: ids.length };
 }
 
+const THIRDS = ['low third', 'middle third', 'high third'];
+
+/** A bivariate cell in two words, first indicator first: "high / low". */
+export function bivariateCellShort(cell: number): string {
+  const word = (i: number) => THIRDS[i].split(' ')[0];
+  return `${word(cell % BIVARIATE_CLASSES)} / ${word(Math.floor(cell / BIVARIATE_CLASSES))}`;
+}
+
+/** What a bivariate cell's colour says, in words: "Population: high third; GDP: low third". */
+export function bivariateCellText(cell: number, xLabel: string, yLabel: string): string {
+  const x = THIRDS[cell % BIVARIATE_CLASSES];
+  const y = THIRDS[Math.floor(cell / BIVARIATE_CLASSES)];
+  return `${xLabel}: ${x}; ${yLabel}: ${y}`;
+}
+
 function ranges(values: readonly number[], breaks: readonly number[]): [number, number][] {
   if (values.length === 0) {
     return [];

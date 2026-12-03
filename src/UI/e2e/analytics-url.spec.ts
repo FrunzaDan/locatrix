@@ -29,7 +29,7 @@ function latestCountyPeriod(key: string): string {
 test('a compare link restores the indicator and the places', async ({ page }) => {
   const timis = published.entity('nuts3', 'Timiș');
   const cluj = published.entity('nuts3', 'Cluj');
-  await page.goto(`/analytics?indicator=${UNEMPLOYMENT}&places=${timis.id},${cluj.id}`);
+  await page.goto(`analytics?indicator=${UNEMPLOYMENT}&places=${timis.id},${cluj.id}`);
   const chips = page.locator('lx-compare-panel mat-chip-row');
   await expect(chips).toHaveCount(2);
   await expect(chips.nth(0)).toContainText('Timiș');
@@ -44,7 +44,7 @@ test('a compare link restores the indicator and the places', async ({ page }) =>
 test('a correlation link restores both axes and replaces a period without data', async ({
   page,
 }) => {
-  await page.goto(`/analytics?tab=correlation&x=${GDP}&xperiod=1900&y=${UNEMPLOYMENT}`);
+  await page.goto(`analytics?tab=correlation&x=${GDP}&xperiod=1900&y=${UNEMPLOYMENT}`);
   await expect(page.getByRole('tab', { name: /Correlation/ })).toHaveAttribute(
     'aria-selected',
     'true',
@@ -64,7 +64,7 @@ test('unknown places and a list longer than six are trimmed with a message', asy
     .entities()
     .filter((e) => e.level === 'nuts3')
     .slice(0, 7);
-  await page.goto(`/analytics?places=NOPE,${counties.map((c) => c.id).join(',')}`);
+  await page.goto(`analytics?places=NOPE,${counties.map((c) => c.id).join(',')}`);
   await expect(page.locator('lx-compare-panel mat-chip-row')).toHaveCount(6);
   const notice = page.locator('lx-link-notice .link-notice');
   await expect(notice).toContainText('Unknown place id left out: NOPE.');
@@ -84,9 +84,9 @@ test('unknown places and a list longer than six are trimmed with a message', asy
 test('changes replace the URL, and back returns to the previous link', async ({ page }) => {
   const timis = published.entity('nuts3', 'Timiș');
   const cluj = published.entity('nuts3', 'Cluj');
-  await page.goto(`/analytics?places=${timis.id}`);
+  await page.goto(`analytics?places=${timis.id}`);
   await expect(page.locator('lx-compare-panel mat-chip-row')).toHaveCount(1);
-  await page.goto(`/analytics?places=${timis.id},${cluj.id}`);
+  await page.goto(`analytics?places=${timis.id},${cluj.id}`);
   await expect(page.locator('lx-compare-panel mat-chip-row')).toHaveCount(2);
 
   await page.getByRole('button', { name: `Remove ${cluj.name}` }).click();

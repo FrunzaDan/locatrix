@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
-# Starts the Angular dev server (http://localhost:4210) and opens the browser; Ctrl+C stops it.
+# Starts the Angular dev server and opens the browser; Ctrl+C stops it. English by default
+# (http://localhost:4210/en/); each language has its own dev server and folder (ADR-0026).
 # The app reads the published data in src/UI/public/data. If that data is missing, the .NET
 # pipeline builds it first (this needs internet access the first time).
-#   ./run.sh                  start with the published data
+#   ./run.sh                  start with the published data, in English
+#   ./run.sh --lang ro        in Romanian instead (http://localhost:4212/ro/, npm run start:ro)
+#   ./run.sh --lang all       both: Romanian in the background, English opened; the language switch
+#                             then works (each dev server proxies the other's folder)
 #   ./run.sh --rebuild-data   run the pipeline first, reusing downloads cached in data/raw
 #   ./run.sh --refresh-data   run the pipeline first, downloading every source again
 #   ./run.sh --fetch-basemap  download (or resume) the self-hosted basemap into data/basemap first
 #                             (~0.9 GB, about a minute; ADR-0019). Without it the maps use the public fallback.
+# Options combine, e.g. ./run.sh --lang ro --fetch-basemap. The production layout (en/, ro/, one data/,
+# root index.html) is served by `npm run build && npm run serve:dist` in src/UI (http://localhost:4213/).
 # A small static server (src/UI/scripts/basemap-server.mjs) serves data/basemap on BASEMAP_PORT (4211);
 # ng serve proxies /basemap to it (src/UI/proxy.conf.mjs), so the archive is never copied into a build.
 set -euo pipefail
@@ -20,18 +26,36 @@ BASEMAP_PORT="${BASEMAP_PORT:-4211}"
 
 DATA_MODE=""
 FETCH_BASEMAP=""
-for arg in "$@"; do
-  case "$arg" in
+UI_LANG="en"
+usage() {
+  echo "Usage: $0 [--lang en|ro|all] [--rebuild-data | --refresh-data] [--fetch-basemap]" >&2
+}
+while [[ $# -gt 0 ]]; do
+  case "$1" in
     --rebuild-data) DATA_MODE="rebuild" ;;
     --refresh-data) DATA_MODE="refresh" ;;
     --fetch-basemap) FETCH_BASEMAP=1 ;;
+    --lang)
+      UI_LANG="${2:-}"
+      shift
+      ;;
+    --lang=*) UI_LANG="${1#--lang=}" ;;
     *)
-      echo "Unknown option: $arg" >&2
-      echo "Usage: $0 [--rebuild-data | --refresh-data] [--fetch-basemap]" >&2
+      echo "Unknown option: $1" >&2
+      usage
       exit 1
       ;;
   esac
+  shift
 done
+case "$UI_LANG" in
+  en | ro | all) ;;
+  *)
+    echo "Unknown language: '$UI_LANG' (en, ro or all)" >&2
+    usage
+    exit 1
+    ;;
+esac
 
 if [[ -z "$DATA_MODE" && ! -f "$CATALOG" ]]; then
   echo "    No published data found ($CATALOG), it will be built first."
@@ -81,8 +105,8 @@ else
   echo "    No self-hosted basemap in data/basemap (./run.sh --fetch-basemap); the maps use the public fallback."
 fi
 node "$UI_DIR/scripts/basemap-server.mjs" "$BASEMAP_DIR" "$BASEMAP_PORT" &
-BASEMAP_PID=$!
-trap 'kill "$BASEMAP_PID" 2>/dev/null || true' EXIT
+BACKGROUND_PIDS=("$!")
+trap 'kill "${BACKGROUND_PIDS[@]}" 2>/dev/null || true' EXIT
 
 echo "==> [4/4] Starting Angular dev server and opening the browser (Ctrl+C stops it)..."
 cd "$UI_DIR"
@@ -90,4 +114,19 @@ if [[ ! -d node_modules ]]; then
   echo "    node_modules not found, installing dependencies..."
   npm ci
 fi
-npm start -- --open
+case "$UI_LANG" in
+  ro)
+    echo "    Romanian: http://localhost:4212/ro/"
+    npm run start:ro -- --open
+    ;;
+  all)
+    echo "    Romanian in the background: http://localhost:4212/ro/; English: http://localhost:4210/en/"
+    npm run start:ro &
+    BACKGROUND_PIDS+=("$!")
+    npm start -- --open
+    ;;
+  *)
+    echo "    English: http://localhost:4210/en/"
+    npm start -- --open
+    ;;
+esac
