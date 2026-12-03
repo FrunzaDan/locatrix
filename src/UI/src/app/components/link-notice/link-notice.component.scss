@@ -1,0 +1,23 @@
+.link-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--lx-border);
+  border-radius: 8px;
+  background: var(--lx-bg);
+  color: var(--lx-text);
+  font-size: 0.875rem;
+}
+.link-notice-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--lx-text-secondary);
+}
+.link-notice-text {
+  flex: 1;
+  ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+  }
+}

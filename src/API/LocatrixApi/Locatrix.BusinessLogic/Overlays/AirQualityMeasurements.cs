@@ -22,7 +22,8 @@ public sealed record SeriesSummary(
     int? DaysAbovePm10Limit,
     OzoneSummary? Ozone = null,
     So2Summary? So2 = null,
-    CoSummary? Co = null)
+    CoSummary? Co = null,
+    SampledSummary? Sampled = null)
 {
     public double Capture => Expected == 0 ? 0 : (double)Valid / Expected;
 
@@ -48,6 +49,19 @@ public sealed record So2Summary(int? HoursAbove350, int DaysAbove125, int DaysAb
 /// means per day, each counted on the day it ends; null without hourly values) and the days whose mean is above 4 mg/m³.
 /// </summary>
 public sealed record CoSummary(double? HighestDaily8HourMean, int DaysAbove4);
+
+/// <summary>
+/// A pollutant sampled on some days of the year (benzo(a)pyrene and metals in PM10). <paramref name="Coverage"/> is the
+/// share of the calendar year's <paramref name="StepsInYear"/> days (or hours) with a valid value; <paramref name="MinCoverage"/>
+/// the minimum time coverage for the series' <paramref name="AssessmentType"/> (null when the type is not known).
+/// <paramref name="ZeroValues"/> counts valid values of exactly 0; <paramref name="MonthsWithoutValues"/> lists the months
+/// (1–12) with no valid value.
+/// </summary>
+public sealed record SampledSummary(
+    string? AssessmentType, int StepsInYear, double Coverage, double? MinCoverage, int ZeroValues, IReadOnlyList<int> MonthsWithoutValues)
+{
+    public bool MeetsTimeCoverage => MinCoverage is { } min && Coverage >= min - 1e-12;
+}
 
 /// <summary>
 /// Reads ANPM's validated primary air-quality data (EU dataflow E1a, AQD/O&amp;M GML; data.gov.ro dataset
@@ -187,14 +201,76 @@ public static class AirQualityMeasurements
         new ValueBand(null, BandRating.Fair, "More than the 18 days allowed from 2030 (no such limit before)"),
     ];
 
+    /// <summary>
+    /// Benzo(a)pyrene and metals in PM10, sampled on some days only (EEA notations "BaP in PM10", "As in PM10", "Cd in PM10",
+    /// "Ni in PM10", "Pb in PM10"; codes checked 2026-12-02 against the EEA download service's pollutant list).
+    /// </summary>
+    public const string BaP = "5029";
+    public const string Arsenic = "5018";
+    public const string Cadmium = "5014";
+    public const string Nickel = "5015";
+    public const string Lead = "5012";
+
+    public static readonly IReadOnlySet<string> SampledPollutants = new HashSet<string>([BaP, Arsenic, Cadmium, Nickel, Lead], StringComparer.Ordinal);
+
+    /// <summary>
+    /// Annual means in force today and unchanged from 2030: the target values of Directive 2004/107/EC Annex I (BaP 1, As 6,
+    /// Cd 5, Ni 20 ng/m³, total content in PM10 over a calendar year), which become limit values in 2030, and the lead limit
+    /// value of Directive 2008/50/EC Annex XI B (0.5 µg/m³). The 2030 values are from Directive (EU) 2024/2881 as tabulated on
+    /// the European Commission's "EU air quality standards" page (read 2026-12-02).
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, double> SampledLimits = new Dictionary<string, double>(StringComparer.Ordinal)
+    {
+        [BaP] = 1,
+        [Arsenic] = 6,
+        [Cadmium] = 5,
+        [Nickel] = 20,
+        [Lead] = 0.5,
+    };
+
+    /// <summary>How an annual mean of benzo(a)pyrene or a metal compares with its EU value (the same today and from 2030).</summary>
+    public static IReadOnlyList<ValueBand> SampledMeanBands(string pollutant) => pollutant == Lead
+        ?
+        [
+            new ValueBand(SampledLimits[Lead], BandRating.Good, "Within the EU limit (the same from 2030)"),
+            new ValueBand(null, BandRating.Poor, "Above the EU limit"),
+        ]
+        :
+        [
+            new ValueBand(SampledLimits[pollutant], BandRating.Good, "Within the EU target value (a limit value from 2030)"),
+            new ValueBand(null, BandRating.Poor, "Above the EU target value (a limit value from 2030)"),
+        ];
+
+    /// <summary>
+    /// Minimum time coverage of an annual mean. Directive 2004/107/EC Annex IV: fixed measurements 33 % for benzo(a)pyrene and
+    /// 50 % for arsenic, cadmium and nickel; indicative measurements 14 %. Directive 2008/50/EC Annex I A for lead: indicative
+    /// 14 %; fixed measurements have no reduced time coverage, so they need 90 % of the year. Null for another assessment type.
+    /// </summary>
+    public static double? MinTimeCoverage(string pollutant, string? assessmentType) => (pollutant, assessmentType) switch
+    {
+        (BaP or Arsenic or Cadmium or Nickel or Lead, "indicative") => 0.14,
+        (BaP, "fixed") => 0.33,
+        (Arsenic or Cadmium or Nickel, "fixed") => 0.50,
+        (Lead, "fixed") => MinCapture,
+        _ => null,
+    };
+
     public const string So2 = "1";
     public const string Co = "10";
     public const string C6H6 = "20";
     public const string O3 = "7";
     public const string Pm10 = "5";
 
-    /// <summary>The unit EU reporting uses for a pollutant: mg/m³ for CO, µg/m³ for the others summarised here.</summary>
-    public static string UnitOf(string pollutant) => pollutant == Co ? "mg.m-3" : "ug.m-3";
+    /// <summary>
+    /// The unit EU reporting uses for a pollutant: mg/m³ for CO, ng/m³ for benzo(a)pyrene, arsenic, cadmium and nickel,
+    /// µg/m³ for the others summarised here (lead included).
+    /// </summary>
+    public static string UnitOf(string pollutant) => pollutant switch
+    {
+        Co => "mg.m-3",
+        BaP or Arsenic or Cadmium or Nickel => "ng.m-3",
+        _ => "ug.m-3",
+    };
     public const string Pm25 = "6001";
     public const string No2 = "8";
 
@@ -242,11 +318,12 @@ public static class AirQualityMeasurements
             return null;
         }
 
-        var samplingPoint = observation.Elements(Om + "parameter")
+        string? Parameter(string name) => observation.Elements(Om + "parameter")
             .Select(p => p.Element(Om + "NamedValue"))
-            .Where(nv => LastSegment(nv?.Element(Om + "name")?.Attribute(XLink + "href")?.Value) == "SamplingPoint")
+            .Where(nv => LastSegment(nv?.Element(Om + "name")?.Attribute(XLink + "href")?.Value) == name)
             .Select(nv => LastSegment(nv!.Element(Om + "value")?.Value.Trim()))
             .FirstOrDefault();
+        var samplingPoint = Parameter("SamplingPoint");
         var period = observation.Element(Om + "phenomenonTime")?.Descendants(Gml + "TimePeriod").FirstOrDefault();
         var array = observation.Element(Om + "result")?.Element(Swe + "DataArray");
         if (samplingPoint is null || period is null || array is null
@@ -292,6 +369,7 @@ public static class AirQualityMeasurements
         Dictionary<DateTime, double>? hourly = pollutant is O3 or Co && aggregation == "hour" ? [] : null;
         var hoursAboveSo2Limit = 0;
         var days = new Dictionary<string, (double Sum, int Count)>(StringComparer.Ordinal);
+        var zeros = 0;
         double sum = 0;
         var valid = 0;
         var (duplicates, negatives, unknownCodes, unreadable) = (0, 0, new SortedSet<string>(StringComparer.Ordinal), 0);
@@ -336,6 +414,11 @@ public static class AirQualityMeasurements
 
             sum += value;
             valid++;
+            if (value == 0)
+            {
+                zeros++;
+            }
+
             if (value > So2HourlyLimit && pollutant == So2 && aggregation == "hour")
             {
                 hoursAboveSo2Limit++;
@@ -378,6 +461,9 @@ public static class AirQualityMeasurements
             return null;
         }
 
+        var sampled = SampledPollutants.Contains(pollutant)
+            ? SampledOf(samplingPoint, pollutant, Parameter("AssessmentType"), aggregation!, begin, end, valid, zeros, days.Keys, problems)
+            : null;
         var dailyMeans = days.Values
             .Where(d => aggregation == "day" || d.Count >= MinHoursPerDay)
             .Select(d => d.Sum / d.Count)
@@ -400,7 +486,36 @@ public static class AirQualityMeasurements
                 ? new CoSummary(
                     hourly is null ? null : HighestDaily8HourMean(hourly, begin.DateTime, end.DateTime),
                     dailyMeans.Count(m => m > CoDailyLimit2030))
-                : null);
+                : null,
+            sampled);
+    }
+
+    /// <summary>
+    /// Time coverage of a sampled series against its calendar year (the year the period begins in). ANPM's file lists every
+    /// day of the year and marks the days not sampled -1, like lost samples, so the planned samples, and with them the 90 %
+    /// data capture of Annex IV, cannot be told apart: the share of the year with a valid value is used as the time coverage.
+    /// </summary>
+    private static SampledSummary SampledOf(
+        string samplingPoint, string pollutant, string? assessmentType, string aggregation, DateTimeOffset begin, DateTimeOffset end,
+        int valid, int zeros, IEnumerable<string> days, ICollection<string> problems)
+    {
+        var year = begin.Year;
+        if (end.DateTime > new DateTime(year + 1, 1, 1))
+        {
+            problems.Add($"{samplingPoint}: the period runs past {year}; only {year} is expected");
+        }
+
+        var min = MinTimeCoverage(pollutant, assessmentType);
+        if (min is null)
+        {
+            problems.Add($"{samplingPoint}: assessment type '{assessmentType}' has no minimum time coverage; no annual mean");
+        }
+
+        var steps = (DateTime.IsLeapYear(year) ? 366 : 365) * (aggregation == "hour" ? 24 : 1);
+        var months = days
+            .Select(d => int.TryParse(d.AsSpan(5, 2), NumberStyles.None, CultureInfo.InvariantCulture, out var m) ? m : 0)
+            .ToHashSet();
+        return new SampledSummary(assessmentType, steps, (double)valid / steps, min, zeros, Enumerable.Range(1, 12).Where(m => !months.Contains(m)).ToList());
     }
 
     /// <summary>
@@ -459,15 +574,15 @@ public static class AirQualityMeasurements
         Daily8HourMaxima(hourly, begin, end).Values is { Count: > 0 } maxima ? maxima.Max() : null;
 
     /// <summary>
-    /// The series shown for each station and pollutant: the one with the highest data capture (then the lowest
-    /// sampling-point id), when a station measures a pollutant with more than one instrument.
+    /// The series shown for each station and pollutant: the one with the highest data capture (time coverage for a sampled
+    /// pollutant; then the lowest sampling-point id), when a station measures a pollutant with more than one instrument.
     /// </summary>
     public static Dictionary<string, Dictionary<string, SeriesSummary>> ByStation(
         IEnumerable<SeriesSummary> series, IReadOnlyDictionary<string, string> stationBySamplingPoint, ICollection<string> unmatched)
     {
         var result = new Dictionary<string, Dictionary<string, SeriesSummary>>(StringComparer.Ordinal);
         foreach (var s in series
-                     .OrderByDescending(s => s.Capture)
+                     .OrderByDescending(s => s.Sampled?.Coverage ?? s.Capture)
                      .ThenBy(s => s.SamplingPoint, StringComparer.Ordinal))
         {
             if (!stationBySamplingPoint.TryGetValue(s.SamplingPoint, out var station))

@@ -5,6 +5,7 @@ import { filter } from 'rxjs';
 import { CatalogStore } from '../../services/catalog-store.service';
 import { IconComponent } from '../icon/icon.component';
 import { formatDate } from '../../utils/format';
+import { DataDisclaimerComponent } from '../data-disclaimer/data-disclaimer.component';
 import { APP_CONFIG } from '../../constants/app-config.constants';
 import { ADMIN_ITEMS, NAV_ITEMS } from '../../constants/nav-items.constants';
 
@@ -12,7 +13,7 @@ import { ADMIN_ITEMS, NAV_ITEMS } from '../../constants/nav-items.constants';
 @Component({
   selector: 'lx-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, DataDisclaimerComponent],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
   host: { '[class.nav-open]': 'navOpen()' },

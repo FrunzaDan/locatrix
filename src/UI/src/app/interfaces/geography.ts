@@ -40,3 +40,12 @@ export interface BoundaryCollection {
   readonly type: 'FeatureCollection';
   readonly features: readonly BoundaryFeature[];
 }
+
+/** [minLon, minLat, maxLon, maxLat] */
+export type Bounds = readonly [number, number, number, number];
+
+/** Each place's bounding box at a tiled boundary level (`BoundaryTiles.boundsPath`). */
+export interface BoundsArtifact {
+  readonly level: GeoLevel;
+  readonly bounds: Readonly<Record<string, Bounds>>;
+}

@@ -76,7 +76,8 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "port": 4210
+            "port": 4210,
+            "proxyConfig": "proxy.conf.mjs"
           },
           "configurations": {
             "production": {

@@ -60,6 +60,7 @@ public sealed partial class AnofmUnemploymentBuilder : IDatasetBuilder
         var urls = new List<string>();
         var retrievedAt = DateTimeOffset.MinValue;
         var periods = new SortedSet<string>(StringComparer.Ordinal);
+        var oglPeriods = new SortedSet<string>(StringComparer.Ordinal);
 
         foreach (var package in packages.OrderBy(p => p.Name, StringComparer.Ordinal))
         {
@@ -73,6 +74,17 @@ public sealed partial class AnofmUnemploymentBuilder : IDatasetBuilder
             if (!periods.Add(period))
             {
                 context.Issues.Warning(IssueCodes.DuplicateObservation, $"More than one package for {period}; '{package.Name}' skipped.");
+                continue;
+            }
+
+            // The licence differs by package (verified 2026-12-02): CC BY 4.0, or OGL-ROU-1.0 for the older ones.
+            var licensed = SourceForLicence(package.LicenseId);
+            var oglPackage = licensed == SourceRegistry.AnofmOgl;
+            if (licensed is null)
+            {
+                context.Issues.Warning("source.licence_unsupported",
+                    $"Package '{package.Name}' is under licence '{package.LicenseId ?? "none"}', not CC BY 4.0 or OGL-ROU-1.0; skipped until its terms are checked.", period);
+                periods.Remove(period);
                 continue;
             }
 
@@ -99,21 +111,32 @@ public sealed partial class AnofmUnemploymentBuilder : IDatasetBuilder
             {
                 periods.Remove(period);
             }
+            else if (oglPackage)
+            {
+                oglPeriods.Add(period);
+            }
         }
 
         ReportMissingMonths(periods, context.Issues);
+        var licenceNotes = oglPeriods.Count == 0
+            ? []
+            : new[]
+            {
+                $"Licences differ by package on data.gov.ro: {MonthRanges(oglPeriods)} are under OGL-ROU-1.0 (https://data.gov.ro/pages/licence), the other months under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Commercial use is allowed under both.",
+            };
 
         var draft = new DatasetDraft(
             DatasetId,
             "Registered unemployment by county",
             "Monthly registered unemployment from the National Employment Agency (ANOFM): number of registered unemployed (by sex, benefit status) and registered unemployment rate, by county.",
             Categories.Labour, ["unemployment", "labour market", "monthly", "county"],
-            [SourceRegistry.Anofm.Id], TemporalResolution.Monthly, "Monthly, published with ~1–2 months delay",
+            oglPeriods.Count == 0 ? [SourceRegistry.Anofm.Id] : [SourceRegistry.Anofm.Id, SourceRegistry.AnofmOgl.Id], TemporalResolution.Monthly, "Monthly, published with ~1–2 months delay",
             [Total, Female, Male, WithBenefit, WithoutBenefit, Rate, RateFemale, RateMale],
             urls, retrievedAt, null,
             [
                 "Counties are published by name; matched to SIRUTA counties by normalized name, alias, or wildcard for damaged characters.",
                 "The registered unemployment rate (ANOFM) differs from the ILO unemployment rate (Eurostat/INS labour force survey).",
+                .. licenceNotes,
             ]);
 
         return new DatasetBuildOutput(draft, observations);
@@ -300,6 +323,40 @@ public sealed partial class AnofmUnemploymentBuilder : IDatasetBuilder
         {
             return Encoding.GetEncoding(1250).GetString(bytes);
         }
+    }
+
+    /// <summary>
+    /// The catalog source whose licence a package's CKAN licence id stands for: CC BY 4.0 → <see cref="SourceRegistry.Anofm"/>,
+    /// OGL-ROU-1.0 (<c>uk-ogl</c>) → <see cref="SourceRegistry.AnofmOgl"/>; anything else (e.g. <c>notspecified</c>) → null.
+    /// </summary>
+    public static SourceInfo? SourceForLicence(string? ckanLicenceId) => ckanLicenceId switch
+    {
+        SourceRegistry.CkanCcBy40 => SourceRegistry.Anofm,
+        SourceRegistry.CkanOglRou10 => SourceRegistry.AnofmOgl,
+        _ => null,
+    };
+
+    /// <summary>Monthly periods as runs of consecutive months: "2018-08, 2019-01 – 2019-04, 2019-06".</summary>
+    public static string MonthRanges(IEnumerable<string> periods)
+    {
+        var months = periods
+            .Select(p => DateOnly.ParseExact(p + "-01", "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))
+            .Distinct().Order().ToList();
+        var runs = new List<string>();
+        for (var i = 0; i < months.Count;)
+        {
+            var j = i;
+            while (j + 1 < months.Count && months[j + 1] == months[j].AddMonths(1))
+            {
+                j++;
+            }
+
+            var first = Periods.Monthly(months[i].Year, months[i].Month);
+            runs.Add(j == i ? first : $"{first} – {Periods.Monthly(months[j].Year, months[j].Month)}");
+            i = j + 1;
+        }
+
+        return string.Join(", ", runs);
     }
 
     private static void ReportMissingMonths(SortedSet<string> periods, IssueLog issues)

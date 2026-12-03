@@ -15,7 +15,9 @@ import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { IconComponent } from '../icon/icon.component';
+import { ValueFlagComponent } from '../value-flag/value-flag.component';
 import { downloadCsv, slug } from '../../utils/export';
+import { flagLegend, ValueFlag } from '../../utils/flags';
 import { formatValue } from '../../utils/format';
 import { fold } from '../../utils/text';
 
@@ -25,6 +27,8 @@ export interface GeoValueRow {
   readonly detail?: string;
   readonly value: number | null;
   readonly rank: number | null;
+  /** The source's status flag on the value (ADR-0009 amendment), shown in words next to it. */
+  readonly flag?: ValueFlag | null;
 }
 
 /** Sortable, paginated table of entity values (the table view of the map), with CSV export and a name filter. */
@@ -40,6 +44,7 @@ export interface GeoValueRow {
     MatFormFieldModule,
     MatInput,
     IconComponent,
+    ValueFlagComponent,
   ],
   templateUrl: './geo-value-table.component.html',
   styleUrl: './geo-value-table.component.scss',
@@ -67,6 +72,8 @@ export class GeoValueTableComponent {
     this.showDetail() ? ['rank', 'name', 'detail', 'value'] : ['rank', 'name', 'value'],
   );
   protected readonly dataSource = new MatTableDataSource<GeoValueRow>([]);
+  /** Explains the flags on the listed values; null when none has one. */
+  protected readonly flagLegend = computed(() => flagLegend(this.rows().map((r) => r.flag)));
   protected readonly query = signal('');
   protected readonly matches = signal(0);
   private readonly sort = viewChild(MatSort);
@@ -117,6 +124,8 @@ export class GeoValueTableComponent {
       ...(this.showDetail() ? ['type'] : []),
       'value',
       'unit',
+      'flag',
+      'flag_meaning',
       'context',
     ];
     const rows = this.rows().map((r) => [
@@ -126,6 +135,8 @@ export class GeoValueTableComponent {
       ...(this.showDetail() ? [r.detail ?? ''] : []),
       r.value,
       this.unit(),
+      r.flag?.code ?? null,
+      r.flag?.described ? r.flag.label : null,
       this.exportContext(),
     ]);
     downloadCsv(`${slug(this.exportName())}.csv`, header, rows);

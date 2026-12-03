@@ -7,8 +7,10 @@ import { GeoLevel } from '../../interfaces/geography';
 import { IconComponent } from '../icon/icon.component';
 import { SourceAttributionComponent } from '../source-attribution/source-attribution.component';
 import { StatusTagComponent } from '../status-tag/status-tag.component';
+import { ValueFlagComponent } from '../value-flag/value-flag.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
 import { CsvValue, downloadCsv, slug } from '../../utils/export';
+import { flagLegend } from '../../utils/flags';
 import { formatPeriod, formatRank, formatValue } from '../../utils/format';
 import { Verdict, verdictOf, verdictText } from '../../utils/color-scale';
 import { lowerFirst } from '../../utils/text';
@@ -44,6 +46,7 @@ export interface DossierGroup extends ProfileGroup {
     IconComponent,
     SourceAttributionComponent,
     StatusTagComponent,
+    ValueFlagComponent,
     ViewStateComponent,
   ],
   templateUrl: './place-dossier.component.html',
@@ -85,6 +88,11 @@ export class PlaceDossierComponent {
     return { verdict, text: lowerFirst(verdictText(verdict, this.place().countryName)) };
   }
 
+  /** Explains the flags on a dataset's values for this place; null when none has one. */
+  protected legend(group: DossierGroup): string | null {
+    return flagLegend(group.rows.flatMap((r) => [r.flag, r.countryFlag]));
+  }
+
   protected periodLabel(row: ProfileRow): string {
     return formatPeriod(row.period);
   }
@@ -105,10 +113,13 @@ export class PlaceDossierComponent {
       'period',
       'value',
       'unit',
+      'flag',
+      'flag_meaning',
       'rank',
       'of',
       'rank_1_is',
       'country_value',
+      'country_flag',
       'compared_with_country',
       'attribution',
     ];
@@ -121,10 +132,13 @@ export class PlaceDossierComponent {
         r.period,
         r.value,
         r.indicator.unit,
+        r.flag?.code ?? null,
+        r.flag?.described ? r.flag.label : null,
         r.rank,
         r.of,
         rankOrder(r.indicator.direction),
         r.countryValue,
+        r.countryFlag?.code ?? null,
         this.comparison(r)?.verdict ?? null,
         g.sources.map((s) => `${s.attribution} (${s.licence.name})`).join(' | '),
       ]),

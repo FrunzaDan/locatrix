@@ -12,9 +12,14 @@
           <lx-icon name="map" matButtonIcon /> Explore on map
         </a>
       }
-      <a matButton="outlined" [href]="jsonUrl()" [attr.download]="d.id + '.json'">
-        <lx-icon name="download" matButtonIcon /> JSON
-      </a>
+      <button matButton="outlined" type="button" (click)="downloadJson()" [disabled]="jsonBusy()">
+        <lx-icon
+          [name]="jsonBusy() ? 'progress_activity' : 'download'"
+          [class.spin]="jsonBusy()"
+          matButtonIcon
+        />
+        JSON
+      </button>
       <button matButton="outlined" type="button" (click)="downloadCsv()" [disabled]="csvBusy()">
         <lx-icon
           [name]="csvBusy() ? 'progress_activity' : 'download'"
@@ -82,6 +87,14 @@
 
     <section class="lx-card">
       <h2>Sources and licences</h2>
+      @if (d.licence; as licence) {
+        <p class="own-licence">
+          This dataset is licensed under the
+          <a [href]="licence.url" target="_blank" rel="noopener">{{ licence.name }}</a>, the licence
+          of the source it is derived from. The JSON and CSV downloads are the whole dataset; keep
+          the licence and the attributions below with any copy.
+        </p>
+      }
       @for (s of sources(); track s.id) {
         <div class="source">
           <div class="source-head">
@@ -95,6 +108,7 @@
           <div class="attribution">Required attribution: “{{ s.attribution }}”</div>
         </div>
       }
+      <lx-data-disclaimer class="disclaimer" />
     </section>
   </div>
 
@@ -177,6 +191,21 @@
       <ul class="notes">
         @for (n of d.provenance.notes; track $index) {
           <li>{{ n }}</li>
+        }
+      </ul>
+    }
+    @if (d.flags?.length) {
+      <h3>Status flags</h3>
+      <p class="lx-muted">
+        The source marks some values with these flags; they are shown next to the values and in the
+        CSV.
+      </p>
+      <ul class="notes flags">
+        @for (f of d.flags; track f.code) {
+          <li>
+            <code>{{ f.code }}</code> {{ f.label ?? 'not described by the source' }} ·
+            {{ number(f.count) }} values
+          </li>
         }
       </ul>
     }

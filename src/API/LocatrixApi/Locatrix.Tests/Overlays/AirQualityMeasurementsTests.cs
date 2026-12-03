@@ -17,7 +17,7 @@ public class AirQualityMeasurementsTests
 
     private static string Observation(
         string samplingPoint, string pollutant, string aggregation, string begin, string end, string values,
-        string tokenSeparator = ",", string decimalSeparator = ".", string unit = "ug.m-3") => $"""
+        string tokenSeparator = ",", string decimalSeparator = ".", string unit = "ug.m-3", string assessment = "fixed") => $"""
         <om:OM_Observation gml:id="OBS_OC-{samplingPoint}">
           <om:phenomenonTime>
             <gml:TimePeriod gml:id="TP_{samplingPoint}">
@@ -28,7 +28,7 @@ public class AirQualityMeasurementsTests
           <om:parameter>
             <om:NamedValue>
               <om:name xlink:href="http://dd.eionet.europa.eu/vocabulary/aq/processparameter/AssessmentType" />
-              <om:value>http://dd.eionet.europa.eu/vocabulary/aq/assessmenttype/fixed</om:value>
+              <om:value>http://dd.eionet.europa.eu/vocabulary/aq/assessmenttype/{assessment}</om:value>
             </om:NamedValue>
           </om:parameter>
           <om:parameter>
@@ -257,8 +257,105 @@ public class AirQualityMeasurementsTests
     [InlineData("1", "ug.m-3")]
     [InlineData("20", "ug.m-3")]
     [InlineData("7", "ug.m-3")]
+    [InlineData("5029", "ng.m-3")]
+    [InlineData("5018", "ng.m-3")]
+    [InlineData("5014", "ng.m-3")]
+    [InlineData("5015", "ng.m-3")]
+    [InlineData("5012", "ug.m-3")]
     public void Expects_co_in_milligrams_and_the_other_pollutants_in_micrograms(string pollutant, string unit) =>
         Assert.Equal(unit, AirQualityMeasurements.UnitOf(pollutant));
+
+    /// <summary>"2024-02-10T00:00:00+02:00,2024-02-11T00:00:00+02:00,1,1,0.36540" (a daily block of the 2024 file).</summary>
+    private static string Day(DateTime day, string validity, string value) =>
+        $"{day:yyyy-MM-dd}T00:00:00+02:00,{day.AddDays(1):yyyy-MM-dd}T00:00:00+02:00,1,{validity},{value}";
+
+    [Fact]
+    public void Summarizes_an_indicative_cadmium_series_against_the_calendar_year_and_counts_zero_samples()
+    {
+        // Real rows of SPO-RO0142A_05014_100 (cadmium in PM10, indicative): one February sampling week and two of the
+        // December samples reported as valid 0; days not sampled are listed as -1, like lost samples.
+        var blocks = new List<string>
+        {
+            Day(new DateTime(2024, 1, 1), "-1", "0.00000"),
+            Day(new DateTime(2024, 2, 9), "-1", "0.00000"),
+        };
+        string[] february = ["0.36540", "0.28170", "0.15210", "0.31490", "0.12300", "0.23680", "0.27190"];
+        blocks.AddRange(february.Select((v, i) => Day(new DateTime(2024, 2, 10 + i), "1", v)));
+        blocks.Add(Day(new DateTime(2024, 12, 25), "1", "0.00000"));
+        blocks.Add(Day(new DateTime(2024, 12, 26), "1", "0.00000"));
+        var problems = new List<string>();
+
+        var s = AirQualityMeasurements.Summarize(
+            Parse(Observation("SPO-RO0142A_05014_100", "5014", "day", "2024-01-01T00:00:00+02:00", "2025-01-01T00:00:00+02:00",
+                string.Join("@@", blocks), unit: "ng.m-3", assessment: "indicative")),
+            AirQualityMeasurements.SampledPollutants, problems)!;
+
+        Assert.Equal(("ng.m-3", 366, 9), (s.Unit, s.Expected, s.Valid));
+        Assert.Equal((0.36540 + 0.28170 + 0.15210 + 0.31490 + 0.12300 + 0.23680 + 0.27190) / 9, s.Mean!.Value, 9);
+        var sampled = s.Sampled!;
+        Assert.Equal(("indicative", 366, 0.14, 2), (sampled.AssessmentType, sampled.StepsInYear, sampled.MinCoverage!.Value, sampled.ZeroValues));
+        Assert.Equal(9 / 366.0, sampled.Coverage, 12);
+        Assert.False(sampled.MeetsTimeCoverage);
+        Assert.Equal([1, 3, 4, 5, 6, 7, 8, 9, 10, 11], sampled.MonthsWithoutValues);
+        Assert.Empty(problems);
+    }
+
+    [Theory]
+    [InlineData(121, true)]   // 33.06 % of 366 days
+    [InlineData(120, false)]  // 32.79 %
+    public void Needs_33_percent_of_the_year_for_a_fixed_benzo_a_pyrene_mean(int validDays, bool meets)
+    {
+        // A fixed BaP series (SPO-RO0074A_05029_100 reports 1.38 ng/m³ on its January samples), sampled every second day
+        // from 1 January, in a period that ends early (the year still counts in full).
+        var blocks = Enumerable.Range(0, validDays).Select(i => Day(new DateTime(2024, 1, 1).AddDays(2 * i), "1", "1.38000"));
+
+        var s = AirQualityMeasurements.Summarize(
+            Parse(Observation("SPO-RO0074A_05029_100", "5029", "day", "2024-01-01T00:00:00+02:00", "2024-12-30T00:00:00+02:00",
+                string.Join("@@", blocks), unit: "ng.m-3")),
+            AirQualityMeasurements.SampledPollutants, new List<string>())!;
+
+        Assert.Equal((0.33, meets), (s.Sampled!.MinCoverage!.Value, s.Sampled.MeetsTimeCoverage));
+        Assert.Equal(1.38, s.Mean!.Value, 9);
+        Assert.Null(s.So2);
+    }
+
+    [Fact]
+    public void Gives_no_minimum_time_coverage_for_an_unknown_assessment_type_and_says_so()
+    {
+        var problems = new List<string>();
+        var s = AirQualityMeasurements.Summarize(
+            Parse(Observation("SPO-RO0112A_05012_100", "5012", "day", "2024-01-01T00:00:00+02:00", "2025-01-01T00:00:00+02:00",
+                Day(new DateTime(2024, 2, 10), "1", "0.00220"), assessment: "objective-estimation")),
+            AirQualityMeasurements.SampledPollutants, problems)!;
+
+        Assert.Null(s.Sampled!.MinCoverage);
+        Assert.False(s.Sampled.MeetsTimeCoverage);
+        Assert.Equal(["SPO-RO0112A_05012_100: assessment type 'objective-estimation' has no minimum time coverage; no annual mean"], problems);
+    }
+
+    [Theory]
+    [InlineData("5029", "fixed", 0.33)]
+    [InlineData("5018", "fixed", 0.50)]
+    [InlineData("5014", "fixed", 0.50)]
+    [InlineData("5015", "fixed", 0.50)]
+    [InlineData("5012", "fixed", 0.90)]
+    [InlineData("5029", "indicative", 0.14)]
+    [InlineData("5015", "indicative", 0.14)]
+    [InlineData("5012", "indicative", 0.14)]
+    public void Takes_the_minimum_time_coverage_from_the_annexes(string pollutant, string type, double min) =>
+        Assert.Equal(min, AirQualityMeasurements.MinTimeCoverage(pollutant, type));
+
+    [Fact]
+    public void Rates_benzo_a_pyrene_and_metals_against_values_that_do_not_change_in_2030()
+    {
+        var bap = AirQualityMeasurements.SampledMeanBands(AirQualityMeasurements.BaP);
+        Assert.Equal([1.0, null], bap.Select(b => b.UpTo));
+        Assert.Equal([BandRating.Good, BandRating.Poor], bap.Select(b => b.Rating));
+        Assert.Equal([6.0, 5.0, 20.0, 0.5],
+            new[] { AirQualityMeasurements.Arsenic, AirQualityMeasurements.Cadmium, AirQualityMeasurements.Nickel, AirQualityMeasurements.Lead }
+                .Select(p => AirQualityMeasurements.SampledMeanBands(p)[0].UpTo!.Value));
+        Assert.Equal("Within the EU limit (the same from 2030)", AirQualityMeasurements.SampledMeanBands(AirQualityMeasurements.Lead)[0].Label);
+    }
 
     private static SeriesSummary Series(string samplingPoint, string pollutant, int valid) =>
         new(samplingPoint, pollutant, "day", "ug.m-3", 100, valid, 20, valid, null);

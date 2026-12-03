@@ -34,6 +34,52 @@ public class DerivedDatasetTests
     public void Pairs_a_yearly_flow_with_the_population_on_1_january_of_the_same_year(string period, string? expected) =>
         Assert.Equal(expected, DerivedDatasets.SameYear(period));
 
+    [Theory]
+    [InlineData("2015", "2015")]
+    [InlineData("1992", "1992")]
+    [InlineData("1991", null)]
+    [InlineData("1990", null)]
+    public void Pairs_a_year_with_the_population_only_where_ro_population_uat_has_it(string period, string? expected) =>
+        Assert.Equal(expected, DerivedDatasets.PopulationYear(period));
+
+    [Theory]
+    [InlineData("2024", "2025")]
+    [InlineData("2025", "2026")]
+    [InlineData("2025-2026", null)]
+    [InlineData("2024-06", null)]
+    public void Pairs_a_year_end_stock_with_the_population_on_the_next_1_january(string period, string? expected) =>
+        Assert.Equal(expected, DerivedDatasets.NextYear(period));
+
+    [Fact]
+    public void Every_derived_dataset_has_unique_ids_and_no_direction_on_its_new_wave_2_ratios()
+    {
+        var ids = DerivedDatasets.All.Select(b => b.DatasetId).ToList();
+        Assert.Equal(ids.Count, ids.Distinct().Count());
+
+        // Where staff work, births, deaths, stock and occupancy have no clear-cut better side (ADR-0015): no colour verdict.
+        foreach (var spec in new[] { DerivedDatasets.DwellingStockPerCapita, DerivedDatasets.VitalRates, DerivedDatasets.MedicalStaffPerCapita, DerivedDatasets.CensusHousing })
+        {
+            Assert.All(spec.Ratios, r => Assert.Null(r.Indicator.Direction));
+            Assert.All(spec.Ratios, r => Assert.False(string.IsNullOrWhiteSpace(r.Indicator.Formula)));
+        }
+    }
+
+    [Fact]
+    public void Wave_3_health_and_network_ratios_have_formulas_no_direction_and_published_inputs()
+    {
+        // Beds and units are counted where they are, and a longer sewer network relative to the water network is not
+        // by itself better service (ADR-0015): no colour verdict.
+        foreach (var spec in new[] { DerivedDatasets.HospitalBedsUatPerCapita, DerivedDatasets.HealthUnitsPerCapita, DerivedDatasets.WaterSewerNetworkRatios })
+        {
+            Assert.All(spec.Ratios, r => Assert.Null(r.Indicator.Direction));
+            Assert.All(spec.Ratios, r => Assert.False(string.IsNullOrWhiteSpace(r.Indicator.Formula)));
+            Assert.Contains(DerivedDatasets.All, b => b.DatasetId == spec.Id);
+        }
+
+        Assert.Equal(["ro-water-network-uat", "ro-population-uat", "ro-sewer-network-uat"], new RatioDatasetBuilder(DerivedDatasets.WaterSewerNetworkRatios).InputDatasetIds);
+        Assert.Equal(2, DerivedDatasets.HospitalBedsUatPerCapita.Ratios.Count);
+    }
+
     [Fact]
     public void Divides_per_place_and_reports_missing_and_zero_denominators_instead_of_filling_them()
     {

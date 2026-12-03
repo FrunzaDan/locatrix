@@ -33,6 +33,12 @@ public static class IssueCodes
     public const string SourceMissingResource = "source.missing_resource";
     public const string SourceHttpError = "source.http_error";
     public const string SourceSchemaChanged = "source.schema_changed";
+    /// <summary>Values carry a status flag the source does not describe; they are published with the bare code.</summary>
+    public const string SourceFlagUnknown = "source.flag_unknown";
     public const string DuplicateObservation = "duplicate.observation";
+    /// <summary>The observations were large enough to be published as one file per year (ADR-0009, 2026-12-03 amendment).</summary>
+    public const string ObservationsSplit = "observations.split";
     public const string BuildFailed = "build.failed";
+    /// <summary>Values computed from fewer candidates (people) than the privacy threshold were not published (ADR-0020).</summary>
+    public const string PrivacyWithheld = "privacy.withheld";
 }

@@ -71,4 +71,90 @@ public static class CsvReader
 
         return rows;
     }
+
+    /// <summary>
+    /// Streams the records of a delimited text, one at a time (for files too large to hold as rows), with whether each
+    /// field was quoted. Quoted fields may hold the delimiter and line breaks; blank lines give a record of one empty field.
+    /// </summary>
+    public static IEnumerable<CsvRecord> Stream(TextReader reader, char delimiter)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        var fields = new List<string>();
+        var quoted = new List<bool>();
+        var field = new StringBuilder();
+        var inQuotes = false;
+        var wasQuoted = false;
+        int c;
+        while ((c = reader.Read()) >= 0)
+        {
+            if (inQuotes)
+            {
+                if (c == '"')
+                {
+                    if (reader.Peek() == '"')
+                    {
+                        field.Append('"');
+                        reader.Read();
+                    }
+                    else
+                    {
+                        inQuotes = false;
+                    }
+                }
+                else
+                {
+                    field.Append((char)c);
+                }
+
+                continue;
+            }
+
+            if (c == '"' && field.Length == 0)
+            {
+                inQuotes = true;
+                wasQuoted = true;
+            }
+            else if (c == delimiter)
+            {
+                EndField();
+            }
+            else if (c is '\r' or '\n')
+            {
+                if (c == '\r' && reader.Peek() == '\n')
+                {
+                    reader.Read();
+                }
+
+                EndField();
+                yield return new CsvRecord([.. fields], [.. quoted]);
+                fields.Clear();
+                quoted.Clear();
+            }
+            else
+            {
+                field.Append((char)c);
+            }
+        }
+
+        if (field.Length > 0 || fields.Count > 0)
+        {
+            EndField();
+            yield return new CsvRecord([.. fields], [.. quoted]);
+        }
+
+        void EndField()
+        {
+            fields.Add(field.ToString());
+            quoted.Add(wasQuoted);
+            field.Clear();
+            wasQuoted = false;
+        }
+    }
+
+    /// <summary>The delimiter of a header line: tab, else semicolon, else comma.</summary>
+    public static char SniffDelimiter(string headerLine) =>
+        headerLine.Contains('\t', StringComparison.Ordinal) ? '\t' : headerLine.Contains(';', StringComparison.Ordinal) ? ';' : ',';
 }
+
+/// <summary>One record of a delimited text: its fields and, for each, whether it was quoted.</summary>
+public sealed record CsvRecord(string[] Fields, bool[] Quoted);

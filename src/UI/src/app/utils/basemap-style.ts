@@ -1,0 +1,164 @@
+import { Flavor, layers, namedFlavor } from '@protomaps/basemaps';
+import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
+import { BasemapSource, SelfHostedBasemap } from '../constants/app-config.constants';
+
+/** What the map draws under the data: a style URL, a built style, or nothing (boundaries only). */
+export type BasemapStyle = string | StyleSpecification | null;
+
+/** Source id of the self-hosted archive in the built style. */
+export const BASEMAP_SOURCE = 'basemap';
+
+/** Default archive name, as written by `Locatrix.Cli basemap`. */
+export const DEFAULT_ARCHIVE = 'basemap.pmtiles';
+
+/** Absolute URLs of a self-hosted basemap's files. `glyphs` keeps MapLibre's `{fontstack}`/`{range}` placeholders. */
+export interface SelfHostedUrls {
+  readonly archive: string;
+  readonly glyphs: string;
+  readonly sprite: string;
+  /** One glyph range, fetched to check the fonts are there. */
+  readonly glyphSample: string;
+}
+
+/**
+ * Resolves the configured folder against the page (relative URLs work on any host that serves the app and the
+ * basemap together). Placeholders are appended after resolution because `URL` would percent-encode the braces.
+ */
+export function selfHostedUrls(source: SelfHostedBasemap, documentBase: string): SelfHostedUrls {
+  if (!source.baseUrl.trim()) {
+    throw new Error('A self-hosted basemap needs a baseUrl.');
+  }
+  const folder = new URL(
+    source.baseUrl.endsWith('/') ? source.baseUrl : `${source.baseUrl}/`,
+    documentBase,
+  ).href;
+  const archive = source.archive ?? DEFAULT_ARCHIVE;
+  if (archive.includes('/') || !archive.endsWith('.pmtiles')) {
+    throw new Error(`Basemap archive must be a .pmtiles file name in baseUrl, not "${archive}".`);
+  }
+  return {
+    archive: new URL(archive, folder).href,
+    glyphs: `${folder}fonts/{fontstack}/{range}.pbf`,
+    sprite: `${folder}sprites/v4/${source.flavor}`,
+    glyphSample: `${folder}fonts/Noto%20Sans%20Regular/0-255.pbf`,
+  };
+}
+
+/**
+ * Map credits for a self-hosted basemap: OpenStreetMap (ODbL; the tiles are a Produced Work), Protomaps (whose
+ * build and style these are, with our additions), and ESA WorldCover (CC BY 4.0) when the flavor draws landcover.
+ */
+export function basemapAttribution(flavor: Flavor): string {
+  const parts = [
+    '<a href="https://github.com/protomaps/basemaps">Protomaps</a>',
+    '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  ];
+  if (flavor.landcover) {
+    parts.push('landcover <a href="https://esa-worldcover.org">ESA WorldCover</a> (CC BY 4.0)');
+  }
+  return parts.join(' · ');
+}
+
+/** Zoom from which buildings are extruded; the archive's zoom 15 holds every building with its height. */
+export const BUILDINGS_3D_MIN_ZOOM = 14;
+
+/**
+ * The MapLibre style of a self-hosted basemap: the `@protomaps/basemaps` layers of the flavor (BSD-3 code, CC0
+ * design), reading the archive through the `pmtiles://` protocol. With `buildings3d`, buildings become
+ * `fill-extrusion` from zoom 14 (height and base from the tiles' `height`/`min_height`, rising over one zoom).
+ */
+export function selfHostedStyle(
+  source: SelfHostedBasemap,
+  urls: SelfHostedUrls,
+): StyleSpecification {
+  const flavor = namedFlavor(source.flavor);
+  let styleLayers = layers(BASEMAP_SOURCE, flavor, {
+    lang: source.labelLanguage ?? 'en',
+  }) as LayerSpecification[];
+  if (source.buildings3d) {
+    styleLayers = withBuildings3d(styleLayers, flavor);
+  }
+  return {
+    version: 8,
+    glyphs: urls.glyphs,
+    sprite: urls.sprite,
+    sources: {
+      [BASEMAP_SOURCE]: {
+        type: 'vector',
+        url: `pmtiles://${urls.archive}`,
+        attribution: basemapAttribution(flavor),
+      },
+    },
+    layers: styleLayers,
+  };
+}
+
+/** Flat buildings below {@link BUILDINGS_3D_MIN_ZOOM}, extruded from there (inserted where the flat layer was). */
+export function withBuildings3d(
+  styleLayers: LayerSpecification[],
+  flavor: Flavor,
+): LayerSpecification[] {
+  const index = styleLayers.findIndex((l) => l.id === 'buildings');
+  if (index < 0) {
+    return styleLayers;
+  }
+  const flat = { ...styleLayers[index], maxzoom: BUILDINGS_3D_MIN_ZOOM } as LayerSpecification;
+  const extruded: LayerSpecification = {
+    id: 'buildings_3d',
+    type: 'fill-extrusion',
+    source: BASEMAP_SOURCE,
+    'source-layer': 'buildings',
+    minzoom: BUILDINGS_3D_MIN_ZOOM,
+    filter: ['in', ['get', 'kind'], ['literal', ['building', 'building_part']]],
+    paint: {
+      'fill-extrusion-color': flavor.buildings,
+      'fill-extrusion-height': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        BUILDINGS_3D_MIN_ZOOM,
+        0,
+        BUILDINGS_3D_MIN_ZOOM + 1,
+        ['coalesce', ['get', 'height'], 0],
+      ],
+      'fill-extrusion-base': ['coalesce', ['get', 'min_height'], 0],
+      'fill-extrusion-opacity': 0.85,
+    },
+  };
+  return [...styleLayers.slice(0, index), flat, extruded, ...styleLayers.slice(index + 1)];
+}
+
+/** Checks that a source can be drawn; resolves to the style, or rejects with the reason. */
+export type BasemapProbe = (source: BasemapSource) => Promise<Exclude<BasemapStyle, null>>;
+
+/** The source that was drawn, or why each one was skipped. */
+export interface ResolvedBasemap {
+  readonly style: BasemapStyle;
+  /** Index in the option's sources, or -1 for boundaries only. */
+  readonly sourceIndex: number;
+  readonly skipped: readonly string[];
+}
+
+/** Tries the sources in order and returns the first that loads; none → boundaries only (style null). */
+export async function resolveBasemap(
+  sources: readonly BasemapSource[],
+  probe: BasemapProbe,
+): Promise<ResolvedBasemap> {
+  const skipped: string[] = [];
+  for (const [i, source] of sources.entries()) {
+    try {
+      return { style: await probe(source), sourceIndex: i, skipped };
+    } catch (error) {
+      skipped.push(
+        `${describeSource(source)}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+  return { style: null, sourceIndex: -1, skipped };
+}
+
+export function describeSource(source: BasemapSource): string {
+  return source.kind === 'pmtiles'
+    ? `${source.baseUrl}${source.archive ?? DEFAULT_ARCHIVE} (${source.flavor})`
+    : source.url;
+}

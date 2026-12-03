@@ -1,3 +1,10 @@
 .tab-icon {
   margin-right: 6px;
 }
+.link-notice {
+  display: block;
+  margin-bottom: 12px;
+  &:empty {
+    display: none;
+  }
+}

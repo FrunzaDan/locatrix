@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using NetTopologySuite.Coverage;
 using NetTopologySuite.Geometries;
 using NetTopologySuite.Geometries.Utilities;
 using NetTopologySuite.Simplify;
@@ -69,6 +70,82 @@ public static class VectorTiler
 
                 var (level, sx, sy) = SmallestTileHolding(simplified.EnvelopeInternal, z);
                 Clip(simplified, level, sx, sy, z, margin, (tx, ty, piece) =>
+                    Add(tiles, tx, ty, ToTile(piece, z, tx, ty, extent), properties));
+            }
+
+            foreach (var ((x, y), tileFeatures) in tiles)
+            {
+                var bytes = MvtEncoder.EncodeTile(layerName, tileFeatures, extent);
+                if (bytes.Length > 0)
+                {
+                    result[(z, x, y)] = bytes;
+                }
+            }
+        });
+
+        return new Dictionary<(int Z, int X, int Y), byte[]>(result);
+    }
+
+    /// <summary>
+    /// Cuts a polygon coverage (polygons that share their borders, such as municipalities; ADR-0011, ADR-0016 amendment)
+    /// into one MVT layer per tile. Unlike <see cref="Tile"/>, each zoom simplifies the whole coverage at once with
+    /// <see cref="CoverageSimplifier"/>, so a border shared by two neighbours stays one line: no gaps or slivers open
+    /// between them. Each zoom is simplified from the next finer one (finest first), so a coarser zoom never shows a
+    /// vertex the finer one dropped. No polygon is removed by the simplification; one smaller than a tile unit can
+    /// still collapse when the encoder rounds it. Features keep their input order inside every tile.
+    /// </summary>
+    /// <param name="features">Polygons or multipolygons in longitude/latitude that form a coverage.</param>
+    /// <param name="toleranceUnits">Simplification tolerance at every zoom, in that zoom's tile units.</param>
+    /// <returns>Uncompressed MVT bytes by (z, x, y), only for tiles with at least one feature.</returns>
+    public static Dictionary<(int Z, int X, int Y), byte[]> TileCoverage(
+        IReadOnlyList<VectorFeature> features, string layerName, int minZoom, int maxZoom,
+        double toleranceUnits = 1, int extent = MvtEncoder.DefaultExtent, int buffer = DefaultBuffer)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(minZoom);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(maxZoom, 20);
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxZoom, minZoom);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(toleranceUnits);
+        if (features.FirstOrDefault(f => f.Geometry is not (Polygon or MultiPolygon)) is { } other)
+        {
+            throw new ArgumentException($"A coverage holds polygons only, not {other.Geometry.GeometryType}.", nameof(features));
+        }
+
+        var levels = new Geometry[maxZoom - minZoom + 1][];
+        var current = features.Select(f => ToWorld(f.Geometry)).ToArray();
+        for (var z = maxZoom; z >= minZoom; z--)
+        {
+            current = CoverageSimplifier.Simplify(current, toleranceUnits / ((double)(1L << z) * extent));
+            foreach (var g in current)
+            {
+                _ = g.EnvelopeInternal; // computed once here; read concurrently below
+            }
+
+            levels[z - minZoom] = current;
+        }
+
+        var result = new ConcurrentDictionary<(int Z, int X, int Y), byte[]>();
+        Parallel.For(minZoom, maxZoom + 1, z =>
+        {
+            var tiles = new Dictionary<(int X, int Y), List<TileFeature>>();
+            var margin = buffer / ((double)(1L << z) * extent);
+            var simplified = levels[z - minZoom];
+            for (var i = 0; i < features.Count; i++)
+            {
+                var geometry = simplified[i];
+                if (geometry.IsEmpty)
+                {
+                    continue;
+                }
+
+                // Clipping needs valid polygons; the coverage simplifier keeps valid input valid, so this is a guard.
+                if (!geometry.IsValid)
+                {
+                    geometry = GeometryFixer.Fix(geometry);
+                }
+
+                var properties = features[i].Properties;
+                var (level, sx, sy) = SmallestTileHolding(geometry.EnvelopeInternal, z);
+                Clip(geometry, level, sx, sy, z, margin, (tx, ty, piece) =>
                     Add(tiles, tx, ty, ToTile(piece, z, tx, ty, extent), properties));
             }
 

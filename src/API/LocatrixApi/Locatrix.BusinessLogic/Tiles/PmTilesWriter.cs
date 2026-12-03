@@ -108,6 +108,85 @@ public static class PmTilesWriter
     }
 
     /// <summary>
+    /// Everything before the tile data of an archive whose tiles are written separately (tiles copied, already
+    /// compressed, from another archive): header, root directory, metadata and leaf directories, gzip-compressed.
+    /// The tile data must follow directly, <paramref name="facts"/>.DataLength bytes laid out as the entries say.
+    /// Offsets in <paramref name="facts"/> are ignored; counts, compression, zooms, bounds and center are kept.
+    /// </summary>
+    /// <param name="entries">Sorted by tile id; offsets relative to the start of the tile data.</param>
+    public static byte[] WriteHead(IReadOnlyList<PmTilesEntry> entries, string metadataJson, PmTilesHeader facts)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(facts.MaxZoom, facts.MinZoom);
+        if (entries.Count == 0)
+        {
+            throw new ArgumentException("A PMTiles archive needs at least one tile.", nameof(entries));
+        }
+
+        for (var i = 1; i < entries.Count; i++)
+        {
+            if (entries[i].TileId < entries[i - 1].TileId + entries[i - 1].RunLength)
+            {
+                throw new ArgumentException("Entries must be sorted by tile id and must not overlap.", nameof(entries));
+            }
+        }
+
+        var (root, leaves) = BuildDirectories([.. entries]);
+        var metadata = Gzip(Encoding.UTF8.GetBytes(metadataJson));
+        var rootOffset = (ulong)HeaderLength;
+        var header = facts with
+        {
+            RootOffset = rootOffset,
+            RootLength = (ulong)root.Length,
+            MetadataOffset = rootOffset + (ulong)root.Length,
+            MetadataLength = (ulong)metadata.Length,
+            LeavesOffset = rootOffset + (ulong)root.Length + (ulong)metadata.Length,
+            LeavesLength = (ulong)leaves.Length,
+            DataOffset = rootOffset + (ulong)root.Length + (ulong)metadata.Length + (ulong)leaves.Length,
+            TileEntries = (ulong)entries.Count,
+            Clustered = true,
+            InternalCompression = PmTilesReader.CompressionGzip,
+        };
+
+        using var head = new MemoryStream();
+        head.Write(EncodeHeader(header));
+        head.Write(root);
+        head.Write(metadata);
+        head.Write(leaves);
+        return head.ToArray();
+    }
+
+    /// <summary>The 127 header bytes (spec §3).</summary>
+    public static byte[] EncodeHeader(PmTilesHeader header)
+    {
+        var bytes = new byte[HeaderLength];
+        Encoding.ASCII.GetBytes("PMTiles").CopyTo(bytes, 0);
+        bytes[7] = 3;
+        var h = bytes.AsSpan();
+        ulong[] fields =
+        [
+            header.RootOffset, header.RootLength, header.MetadataOffset, header.MetadataLength, header.LeavesOffset,
+            header.LeavesLength, header.DataOffset, header.DataLength, header.AddressedTiles, header.TileEntries,
+            header.TileContents,
+        ];
+        for (var i = 0; i < fields.Length; i++)
+        {
+            BinaryPrimitives.WriteUInt64LittleEndian(h[(8 + (8 * i))..], fields[i]);
+        }
+
+        bytes[96] = header.Clustered ? (byte)1 : (byte)0;
+        bytes[97] = header.InternalCompression;
+        bytes[98] = header.TileCompression;
+        bytes[99] = header.TileType;
+        bytes[100] = checked((byte)header.MinZoom);
+        bytes[101] = checked((byte)header.MaxZoom);
+        WritePosition(h[102..], header.MinLongitude, header.MinLatitude);
+        WritePosition(h[110..], header.MaxLongitude, header.MaxLatitude);
+        bytes[118] = checked((byte)header.CenterZoom);
+        WritePosition(h[119..], header.CenterLongitude, header.CenterLatitude);
+        return bytes;
+    }
+
+    /// <summary>
     /// The compressed root directory, and the leaf directories when every entry does not fit in the root: leaves of
     /// 4,096 entries, doubled until the root (one entry per leaf) is small enough.
     /// </summary>

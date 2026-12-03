@@ -1,0 +1,18 @@
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { APP_CONFIG } from '../../constants/app-config.constants';
+
+/**
+ * States that the app is not affiliated with the data publishers and that data are provided as is
+ * (open-licence duties: OGL-ROU-1.0 C2/E, CC BY 4.0 2(a)(6) and 5; Documentation/Research/06).
+ * `compact` gives the one-line form for the navigation footer.
+ */
+@Component({
+  selector: 'lx-data-disclaimer',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './data-disclaimer.component.html',
+  styleUrl: './data-disclaimer.component.scss',
+})
+export class DataDisclaimerComponent {
+  readonly compact = input(false);
+  protected readonly appName = inject(APP_CONFIG).appName;
+}

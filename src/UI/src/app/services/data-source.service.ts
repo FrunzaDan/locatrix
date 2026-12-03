@@ -1,8 +1,17 @@
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 import { BuildReport } from '../interfaces/build-report';
 import { Catalog, OverlayCollection } from '../interfaces/catalog';
-import { BoundaryCollection, GeoLevel, GeographyArtifact } from '../interfaces/geography';
-import { ObservationsArtifact } from '../interfaces/observations';
+import {
+  BoundaryCollection,
+  BoundsArtifact,
+  GeoLevel,
+  GeographyArtifact,
+} from '../interfaces/geography';
+import {
+  ObservationPart,
+  ObservationsArtifact,
+  ObservationsManifest,
+} from '../interfaces/observations';
 
 /**
  * Port for all platform data. Milestone 1 implementation: {@link StaticDataSource} (published JSON files).
@@ -12,7 +21,24 @@ export abstract class LocatrixDataSource {
   abstract catalog(): Observable<Catalog>;
   abstract geography(countryCode: string): Observable<GeographyArtifact>;
   abstract boundaries(countryCode: string, level: GeoLevel): Observable<BoundaryCollection>;
+  /** Each place's bounding box at a level published as vector tiles (ADR-0016 amendment). */
+  abstract boundaryBounds(countryCode: string, level: GeoLevel): Observable<BoundsArtifact>;
+  /** All of a dataset's observations (a dataset published per year is joined). */
   abstract observations(datasetId: string): Observable<ObservationsArtifact>;
+  /**
+   * The observations file as published: the rows, or for a dataset published per year its manifest (ADR-0009,
+   * 2026-12-03 amendment). A source that never splits returns the rows.
+   */
+  observationsFile(datasetId: string): Observable<ObservationsArtifact | ObservationsManifest> {
+    return this.observations(datasetId);
+  }
+  /** One year's file of a dataset published per year. Called again for a year already read: cache it if fetching costs. */
+  observationPart(
+    manifest: ObservationsManifest,
+    part: ObservationPart,
+  ): Observable<ObservationsArtifact> {
+    return throwError(() => new Error(`${manifest.datasetId}: no file for ${part.year}`));
+  }
   abstract overlay(overlayId: string): Observable<OverlayCollection>;
   abstract buildReport(): Observable<BuildReport>;
   /** Absolute URL for downloading a published artifact as-is. */

@@ -1,6 +1,7 @@
 # God's Eye: one zoomable map for every dataset (brainstorm)
 
-Research date: **2026-12-02**. Status: **phases A–C built**, phase D tile groundwork built (ADR-0016, 2026-12-02); the rest of D is a proposal. "Verified" means checked against the
+Research date: **2026-12-02**. Status: **phases A–C built**, phase D tile groundwork built (ADR-0016, 2026-12-02); the rest of D is a proposal,
+prepared in §4.3–4.4 and §9 (risk zones read, ADR-0017; grid licence confirmed; OSM POIs and basemap researched). "Verified" means checked against the
 live service on that date (HTTP calls from the command line). Anything marked *to confirm* must be checked
 before it is built, as for every source (see [01-data-sources.md](01-data-sources.md)).
 
@@ -51,14 +52,14 @@ need a point-in-polygon step in the pipeline to find the UAT.
 | Hospital beds | INSP, `unitati-cu-paturi` | *to confirm* | CSV/XLSX | CC BY 4.0 | Beds per 1,000 residents | Listed in 01; columns not inspected |
 | Contracted health providers (pharmacies, clinics, home care…) | CNAS, `lista-furnizori` | *to confirm* (address text expected) | XLS, as of 31.03.2024 | CC BY 4.0 | Count per UAT | Columns not inspected; 2024 data |
 | Protected natural areas | Ministry of Environment, `arii-naturale-protejate-romania` | Polygons | GPKG, 75.5 MB | CC BY 4.0 | Area overlay; "% of UAT protected" | **Built** (phase C), see §4.2 |
-| Natural risk zones (RORISK, INSPIRE NZ) | IGSU, `zone-de-risc-natural` | Polygons | FileGDB zip, 966 MB | CC BY 4.0 | Overlay; "population in risk zones" | Updated 2026-11-27. Content not inspected. Needs a FileGDB reader (§6) |
+| Natural risk zones (RORISK, INSPIRE NZ) | IGSU, `zone-de-risc-natural` | Polygons (no SIRUTA: spatial join) | FileGDB zip, 966 MB (2.1 GB unzipped) | CC BY 4.0 | Flood overlay (tiles); per-UAT hazard classes | **Built 2026-12-03** (floods only), see §4.3: data from 2016–2017, floods are 1.78 M polygons; reader in ADR-0017 |
 | Daily gridded weather 1961– | ANM, `date-meteorologice-zilnice-gridate` (opendata.meteoromania.ro) | Grid | NetCDF per year and variable | CC BY 4.0 | Climate raster; averages per UAT | Needs a NetCDF reader (§6) |
 | Weather station climatology | ANM, `climatologie-statii` (odp.meteoromania.ro) | Station points (WIGOS id) | Daily CSV in zips per station-year; EDR API for locations | CC BY 4.0 | Station points | **Built** (phase C), see §4.2 |
 | Air quality | ANPM, `calitate-aer-metode-de-evaluare` (dataflow D) and `calitate-aer-date-de-evaluare-primare-validate-…` (dataflow E1a), AQD GML | Station points | XML, 14 MB (D) and 117–358 MB (E1a) per year | CC BY 4.0 | Station points; PM10/PM2.5/NO2 annual means | **Built**: stations and 2024 annual means (§4.2) |
 | Earthquakes | USGS FDSN event API | Coordinates | GeoJSON, CORS `*` | US public domain for USGS-authored data (**verified**) | Points sized by magnitude | **Built**, see §4.2. INFP's national catalogue is more complete (*terms to confirm*) |
-| OSM POIs (shops, pharmacies, transport, amenities) | Geofabrik Romania extract | Coordinates | PBF, 334.6 MB, daily | ODbL (share-alike) | Points; density per UAT | **Verified** size/date. Keep as a separate ODbL artifact (§6) |
+| OSM POIs (shops, pharmacies, transport, amenities) | Geofabrik Romania extract | Coordinates | PBF, 334.6 MB, daily (also a 724.5 MB GeoPackage zip) | ODbL (share-alike) | Points; density per UAT | **Owner decision 2026-12-02: OSM, separate ODbL artifact.** Prep in §9.1 |
 | Overture Places | Overture Maps Foundation | Coordinates | GeoParquet | CDLA-Permissive-2.0 | Points (alternative to OSM POIs) | No share-alike (docs). Overture Buildings are ODbL |
-| Census grid 2021, 1 km | Eurostat GISCO (`pub/population-grid/2021`) | Grid cells | Zip, 186 MB (EU) | *to confirm*: page says CC BY 4.0 but lists national exceptions | Population grid | File verified, licence not |
+| Census grid 2021, 1 km | Eurostat GISCO (`census/2021/Eurostat_Census-GRID_2021_V3.zip`) | Grid cells (`GRD_ID`, EPSG:3035) | Zip, 566 MB (EU; CSV member 49 MB compressed) | **CC BY 4.0, © European Union (verified 2026-12-02)**; the national exceptions are for GEOSTAT 2011/2006 | Population grid | **Built 2026-12-03** per UAT (`ro-population-grid-uat`, ADR-0022) from the per-country INSPIRE CSV `census/2021/INSPIRE/Data/RO_PD_3035_CSV.zip` (13 MB, Romania's own figures, population values equal to V3); map layer `ro-population-grid` (tiles z6–10, density classes) |
 | GHS-POP R2023A, 100 m | EC JRC (GHSL) | Grid | GeoTIFF | *to confirm* (catalogue lists no access limitation) | Population grid, finer | Licence not readable from the catalogue |
 | Election results by polling station | AEP, data.gov.ro (2020 parliamentary and local) | Polling station → UAT | CSV, 3–5 MB | CC BY 4.0 | Turnout per UAT | Political data: show turnout only, never a party choropleth without a decision |
 | Property transactions, Bucharest sectors 2, 4, 6 | Local tax offices, data.gov.ro | Street name | XLSX/CSV | CC BY 4.0 | — | **Skip**: sector 6 file (verified) has street, zone, areas and year built, **no price** |
@@ -122,12 +123,80 @@ ONRC companies per UAT (aggregates only, GDPR), CORINE land cover per UAT.
   or 50. CO (mg/m³, the only pollutant not in µg/m³): 77 series, many wholly invalid; 13 stations qualify, highest
   daily 8-hour mean 3.51 mg/m³ (MM-3, limit 10, checked by an independent script), no day above 4. Benzene: 3
   continuous hourly series with 30–45 % of hours valid; Annex I's 35 % time coverage is for planned sampling
-  spread over the year, so the 90 % capture applies and no mean is shown. BaP and metals not summarised yet.
+  spread over the year, so the 90 % capture applies and no mean is shown.
+- **Benzo(a)pyrene and metals (E1a 2024, built 2026-12-02)**: EEA codes 5029 BaP, 5018 As, 5014 Cd, 5015 Ni, 5012 Pb
+  (all "in PM10"; checked against the EEA download service's pollutant list; dd.eionet.europa.eu refused TLS). 102
+  daily series: 10 BaP (fixed, ng/m³), 17 As, 25 Cd, 24 Ni (indicative, ng/m³), 26 Pb (indicative, µg/m³). Values 1
+  or −1 only; days not sampled are listed as −1 like lost samples, so the planned samples and Annex IV's 90 % data
+  capture cannot be computed. Rule used: valid days / days in the calendar year ≥ the minimum time coverage of
+  2004/107/EC Annex IV (`/eudr/2004/107/annex/IV`: fixed BaP 33 %, fixed As/Cd/Ni 50 %, indicative 14 %) or, for lead,
+  2008/50/EC Annex I (`/eudr/2008/50/annex/I`: indicative 14 %; fixed needs 90 % data capture). Metals follow ANPM's
+  "eight weeks evenly distributed" design (7 days in Feb, Mar, May, Jun, Aug, Sep, Nov, Dec = 56 days, 15.3 %);
+  series with 47–49 valid days (12.8–13.4 %) get no mean. BaP RO0074A's daily values repeat within a month (likely
+  monthly composites, allowed by Annex IV). Values: target values of Annex I (`/eudr/2004/107/annex/I`: As 6, Cd 5,
+  Ni 20, BaP 1 ng/m³), lead 0.5 µg/m³ (2008/50 Annex XI); the EC standards page gives the same values from 2030 (limit
+  values under 2024/2881). 13 series short of coverage (incl. BaP OT-3, which starts 10 March: 32.2 %). 2024: 9 BaP,
+  17 As, 19 Cd, 21 Ni, 23 Pb station means, all within the EU values (highest BaP 0.91 ng/m³ BV-6, Ni 5.71 BZ-1,
+  Pb 0.179 µg/m³ SB-3). 8 valid zeros (3 series) averaged as 0 and reported. Every value checked by an independent script.
 - **USGS**: "USGS-authored or produced data and information are considered to be in the U.S. Public Domain"
   (usgs.gov copyrights-and-credits); credit "U.S. Geological Survey". 1,067 events M ≥ 2.5 since 1900 in the
   bounding box; **21 have an ISC-GEM origin** (ISC-GEM catalogue: CC BY-SA 3.0, verified on isc.ac.uk), e.g.
   the 1940 M7.7 Vrancea earthquake. They are not published (share-alike) and are listed in the build report.
   The 1,046 published events start in 1973.
+
+### 4.3 IGSU natural risk zones (verified 2026-12-02; floods built 2026-12-03)
+- `NZ.gdb.zip` (966,481,770 bytes, SHA-256 `74f2e00d…94d4`) cached under `data/raw/data-gov-ro/`. Read with a throwaway
+  managed probe written from the FileGDB specification (ADR-0017, option 3); not cross-checked with GDAL. FileGDB v10,
+  ETRS89 (EPSG:4258), 345 catalogue entries; besides system tables only three hold rows. Package text: RORISK schemas extended to INSPIRE.
+- `nzHazardAreaS`: 1,790,977 polygons (127,994,079 vertices, all rings closed). Hazard type is a domain code
+  (`dNaturalHazardCategoryValue` = INSPIRE categories); class in `nzHazardAreaS_moi` (one row each, `IFCID` → `RID`).
+  Likelihood, return period and probability are the same for every row of a type, so they are not a per-place variable.
+
+| Hazard (code) | Polygons | Class (from the intensity table) | Return period | Valid |
+|---|---|---|---|---|
+| Flood (8) | 1,781,061 | water depth: low 782,245, medium 763,334, high 235,482 | 10 years (p = 0.1) | 2017-02-24 → 2027-02-24 |
+| Meteorological (16) | 3,186 | consecutive dry days, classes 1–5 | 100 years | → 2116 |
+| Drought (3) | 3,186 | drought index, classes 1–5 | 10 years | → 2027-01-27 |
+| Epidemic (5) | 3,186 | influenza cases, classes 1–5 | 100 years | → 2116 |
+| Biological (1) | 244 | avian influenza outbreaks, classes 1–5 (head counts in the text) | 100 years | → 2117 |
+| Forest fires (9) | 92 | burnt-area classes 1–4 | 10 years | **ended 2026-10-21** |
+| Geological/hydrological (10) | 19 | drought index text (label looks wrong) | 10 years | → 2026-12-22 |
+| Earthquake (4) | 3 | PGA classes 1–2 only | 10 years | → 2027-09-02 |
+
+- The 3,186-polygon sets match the ANCPI UAT count (6 Bucharest sectors included), so they look like per-UAT values
+  (*to confirm* by a spatial match to our UATs); they would be UAT datasets, not overlays. No landslide layer.
+- `nzRiskZoneS` (20,526 polygons, the same UAT shapes per hazard): risk level is 0 for floods, drought, epidemic and
+  meteorological, a fixed 7 / −999 for code 10 and 6 / −111 for forest fires; only avian influenza (242) has values
+  (in euro). Not publishable as a risk map. Its link to hazard areas (`RID`) is empty.
+- Data dates 2016–2017, loaded 2018-03-06. Usable first layer: flood areas (tiles, ADR-0016; 128 M vertices need a
+  streaming tiler). The earthquake layer is not a seismic hazard map and must not be shown as one.
+- **Built 2026-12-03** from the cached zip (same SHA-256): overlay `ro-flood-zones` (1,781,061 areas; PMTiles zoom 0–9,
+  156 tiles, 9,854,106 bytes, under the 10 MiB warning; GeoJSON of 3 generalised outlines, 2.2 MB) and dataset
+  `ro-flood-zone-share` (4 indicators × 3,224 places: 3,181 UATs, 42 counties, country). Country: 3.60 % of the area
+  (low 0.64, medium 1.31, high 1.65 %); UATs 0–90.15 % (Sulina), 1,414 UATs at 0; counties 0.38–35.74 % (Tulcea). Each
+  `build --only` took 13.4 min (16.8 min while other builds swapped), max RSS 3.1–3.5 GB.
+- How it was checked: a separate FileGDB reader in JS (written from the specification, not ported) read the same zip:
+  flood rows low 782,245, medium 763,334, high 235,482 (= the table above and the build report), all 10-year, all valid
+  2017-02-24 → 2027-02-24, loaded 2018-03-06, 113,887,484 points (= the build report's sum). Every tile decoded with the
+  `pmtiles` and `@mapbox/vector-tile` packages: one layer, polygons only, one feature per depth class per tile, the same
+  five properties as the catalog (`returnPeriod` 10, `validUntil` 2027-02-24); zoom 9 holds 452,356 polygons covering about
+  9,000 km² (the share dataset: 3.60 % of the UATs' roughly 236,750 km², about 8,500 km²). Shares of four UATs recomputed by scan-converting the
+  raw UAT and flood polygons on a 0.00005° grid (overlaps counted once): Crișan 80.05 % (pipeline 80.02), Horia 17.59
+  (17.59, a UAT where the pipeline merged pieces), Giuvărăști 7.31 (7.31), Măgirești 1.27 (1.27); every depth class within
+  0.03 points.
+
+### 4.4 GISCO census grid 2021 licence (verified 2026-12-02)
+- GISCO population-distribution page, 2021 grid: "EU copyright rules apply, while the licence would be under CC-BY 4.0".
+  The list of national exceptions (Romania named, "must not be used for commercial purposes … without prior approval")
+  belongs to the **GEOSTAT 2011** grid; Romania is not in the 2006 list; the 2021 grid has none.
+- The `read.me` inside `Eurostat_Census-GRID_2021_V3.zip` (read by HTTP Range, file not downloaded): "Copyright European
+  Union 2026. The source needs to be indicated and when re-use involves modifications … this must be stated clearly".
+  Data received 22/01/2025, final. -8888 = confidential, -9999 = not available; coastal RO cells may have population with
+  `LAND_SURFACE` 0.
+- INS's own metadata for the Romanian grid (SDMX file in the zip): access and use conditions "noConditionsApply";
+  "Census results are public". Eurostat's copyright notice allows commercial reuse with acknowledgement.
+- **Reuse confirmed, commercial included.** Attribution: "Source: Eurostat, Census 2021 population grid (1 km), © European
+  Union, CC BY 4.0", plus "processed by Locatrix" (cells summed to UATs, or projected and classed for the map).
 
 ## 5. How to combine as much as possible on one map
 
@@ -154,8 +223,8 @@ ONRC companies per UAT (aggregates only, GDPR), CORINE land cover per UAT.
 - Phase D (hundreds of thousands of points, 100 m grids) needs **vector tiles (PMTiles)**. **Decided (ADR-0016,
   2026-12-02):** a .NET MVT encoder and PMTiles v3 writer in the pipeline (spec CC0; no native tool, no new NuGet);
   the web app reads archives with the `pmtiles` protocol (BSD-3). Protected areas are the first tiled overlay.
-- FileGDB (risk zones) and NetCDF (weather grids) need readers. GDAL has .NET bindings; check the licence and
-  native packaging in an ADR before adding them, or defer those layers.
+- FileGDB (risk zones): **decided (ADR-0017)**, a minimal managed reader; GDAL bindings (MaxRev, 44–58 MB native
+  runtime per platform, bundled GPL Poppler) were the alternative. NetCDF (weather grids) still needs its own decision.
 - **ODbL**: an OSM-derived POI table is a derivative database. Publish it as its own artifact under ODbL,
   and never merge it into other tables. Overture Places avoids share-alike.
 - The `lx-choropleth-map` component stays for Explore. God's Eye gets its own map component that reads the
@@ -168,15 +237,75 @@ ONRC companies per UAT (aggregates only, GDPR), CORINE land cover per UAT.
 | **A** ✅ | God's Eye tab: OSM basemap (Light / Detailed with 3D buildings), county fill for every current indicator, layer panel, dossier, URL state | none | Small |
 | **B** ✅ | UAT fill from ANCPI (zoom switch county → UAT), Bucharest merge, search by county or UAT, UAT dossier; education units per UAT. per 1,000 inhabitants as a derived dataset (ADR-0012) | ANCPI, school network | Medium |
 | **C** ✅ | Overlays (ADR-0013): protected areas, earthquakes, air-quality and weather stations; % of UAT in protected areas; bivariate mode (`?compare=`) | 4 sources | Medium |
-| **D** | Street level: POIs (OSM or Overture), population grid, risk zones; PMTiles (✅ ADR-0016, protected areas tiled); self-hosted basemap | 3–4 sources, ADRs | Large |
+| **D** | Street level: POIs (OSM or Overture), population grid, risk zones; PMTiles (✅ ADR-0016, protected areas and UAT boundaries tiled); self-hosted basemap | 3–4 sources, ADRs | Large |
 
 ## 8. To confirm before building
 - INFP catalogue access and terms (it would add the historical events left out above).
-- GISCO 2021 grid and GHSL licence text.
+- ~~GISCO 2021 grid~~ (§4.4: CC BY 4.0) and GHSL licence text.
 - CNAS provider file and INSP beds file: columns, geography.
-- Content of the risk-zone FileGDB.
-- ~~PMTiles tooling~~ (ADR-0016: written in .NET); GDAL bindings licence.
-- Self-hosted basemap extract size and hosting.
+- ~~Content of the risk-zone FileGDB~~ (§4.3). IGSU: is there a newer edition, and an open format or WFS?
+- ~~PMTiles tooling~~ (ADR-0016: written in .NET); ~~GDAL bindings licence~~ (ADR-0017, option 1).
+- ~~Self-hosted basemap extract size~~ (§9.2: 0.65 GB to zoom 14, 1.26 GB to zoom 15, bounding box); hosting.
+- OSM completeness for pharmacies and stops against an official list before any "per 1,000" ratio (§9.1).
+
+## 9. Phase D preparation (wave 2, verified 2026-12-02)
+
+### 9.1 OSM POIs (owner decision: OSM via Geofabrik, separate ODbL artifact)
+- Input: `romania-latest.osm.pbf` 334,556,644 bytes (redirects to a dated file, data to 2026-12-01). Geofabrik also
+  publishes `romania-latest-free.gpkg.zip` (724,544,208 bytes) that the existing GeoPackage/SQLite reader could open,
+  but its simplified classes are documented only in a PDF not read here (*to confirm*); reading tags from the PBF is clearer.
+- .NET readers: **OsmSharp** (MIT; deps protobuf-net 3.1.25 Apache-2.0, System.Text.Json). Last stable 6.2.0 (2019);
+  active prereleases, latest 7.0.0-pre028 (2026-10-20, net6.0). Or our own PBF reader (protobuf blocks + zlib; we already
+  write protobuf in `MvtEncoder`). Points only need nodes; POIs mapped as areas (ways) need node coordinates for a centroid.
+- Counts in Romania (Geofabrik taginfo, data to 2026-11-30): pharmacy 4,103 (3,930 nodes); bus_stop 12,572;
+  public_transport=platform 14,966; railway=station 1,156; tram_stop 1,348; school 4,746 (3,264 ways); kindergarten 1,498;
+  hospital 944; clinic 1,285; doctors 814. The official school network has 17,433 units, so OSM is far from complete for schools.
+- First layers: **pharmacies** and **public transport stops**. Leave schools to the official dataset: the OSMF horizontal-
+  layers guideline says mixing OSM and non-OSM data for one feature type (gap filling) brings share-alike onto both.
+- Size: about 30,000 points for those layers (*estimate*); measured: 4,067 + 16,855 points, 1.4 + 5.3 MB GeoJSON raw (0.15 + 0.54 MB gzipped).
+- ODbL duties for the published artifact: it is a Derivative Database (4.4: only under ODbL); keep the licence or its URI
+  with it (4.2); offer the whole derived database in machine-readable form for free (4.6: the downloadable GeoJSON
+  does that); attribution "© OpenStreetMap contributors, ODbL" linking openstreetmap.org/copyright, visible on the map and
+  in the file's metadata (OSMF attribution guideline). Per-UAT counts from OSM are derived data too: publish them only
+  inside the ODbL artifact, never mixed into INS ratios.
+
+**Built (2026-12-02, ADR-0018).** Input: `romania-latest.osm.pbf` (334,556,644 bytes, header replication timestamp
+2026-12-01T20:58:13Z, osmium 1.16.0), read by our own PBF reader (no OsmSharp). Counts in the extract against taginfo
+(data to 2026-11-30): `amenity=pharmacy` 4,103 (3,930 nodes, 173 ways, 0 relations) = taginfo 4,103; `highway=bus_stop`
+12,574 vs 12,572 and `public_transport=platform` 14,972 vs 14,966 (one day newer data); `railway=tram_stop` 1,348 and
+`railway=station` 1,156 equal. Published: **4,067 pharmacies** (36 lie outside every UAT polygon, in Bulgaria, Serbia,
+Hungary and Ukraine: the extract boundary is buffered), 169 of them mapped as areas; **16,855 stops** from 28,001
+elements read: 10,128 stop positions and train/metro platforms left out (parts of a stop or station), 789 platforms
+or station areas left out as duplicates of a stop node, 229 outside the UATs; bus/trolleybus 12,679, tram 1,439, train
+1,963, metro 64, bus stations 710. Operators withheld as possible personal names: 106 (pharmacies), 105 (stops).
+Spot checks against api.openstreetmap.org (2026-12-02): node 286688343 (Help Net, 24/7, 44.4227211 N 26.034874 E),
+way 31602290 (Farmacia Dona, Suceava; published point inside the 4-node building outline), node 583423 (tram stop
+Șoseaua Ștefan cel Mare, STB) all match. Dataset `ro-osm-pharmacies` (pharmacies in 752 of 3,181 UATs) and ratio
+`ro-osm-pharmacies-per-10k` (population by domicile 1 Jan 2026; national 1.88 per 10,000): Alba Iulia 37 → 4.9908,
+Cluj-Napoca 157 → 4.8329, Slobozia (RO_100549) 1 → 4.6147, each recomputed by an independent script (ray casting in
+the published UAT polygons). First download: 4 min 28 s (about 1.25 MB/s), close to `RawStore`'s 5-minute timeout.
+
+### 9.2 Self-hosted basemap (approved; host not chosen)
+- **Built 2026-12-02 (ADR-0019)**: `Locatrix.Cli basemap` extracts in .NET (no Go CLI); with the country clip from zoom 10
+  (25 km margin) the zoom 0–15 archive is **896 MB** (539,759 tiles); "Hosting the basemap" in ADR-0019 lists what a host needs.
+- Source: Protomaps daily planet build (`build.protomaps.com/<yyyymmdd>.pmtiles`, 140 GB, v4.15.2, zoom 0–15). Docs
+  discourage hotlinking the builds; copy the extract to our own storage.
+- Size, measured by reading the planet's directories over HTTP (all 720,943 tiles of the box found; tile ids
+  cross-checked with the `pmtiles` JS reader) for the box 20.2,43.6,29.8,48.3: to zoom 13 **365 MB**, zoom 14 **653 MB**,
+  zoom 15 **1,264 MB**. The box includes parts of neighbouring countries and the Black Sea; `--region=<GeoJSON>` with
+  Romania's outline would cut it (not measured).
+- Buildings: a central Bucharest tile has 38 buildings at zoom 14 and 2,331 at zoom 15 (with `height`, `min_height`), so
+  the 3D "Detailed" view needs zoom 15. Command (run once): `pmtiles extract https://build.protomaps.com/<date>.pmtiles
+  romania.pmtiles --bbox=20.2,43.6,29.8,48.3 --maxzoom=15` (CLI: one Go binary, BSD-3, ADR-0016).
+- Licences: tiles are an ODbL Produced Work of OSM ("© OpenStreetMap" visible on the map); Natural Earth public domain;
+  landcover from ESA WorldCover CC BY 4.0 if the `landcover` layer is shown; styles BSD-3 code and CC0 design
+  (`@protomaps/basemaps` 5.7.2, npm, BSD-3-Clause); fonts (Noto Sans PBF glyphs) SIL OFL; sprites from MIT tangrams/icons.
+  A modified style or tiles must not be called "Protomaps".
+- App changes: a self-hosted `style.json` per basemap (Light, Detailed) with source `pmtiles://<host>/romania.pmtiles`
+  (protocol already registered), `glyphs` and `sprite` pointing to our copy of `basemaps-assets`; generate the layers with
+  `@protomaps/basemaps` (`layers('protomaps', namedFlavor('light'), {lang})`) or commit the generated JSON. The current
+  code puts data under the first `symbol` layer, which still works; the Detailed style needs a `fill-extrusion` layer on
+  `buildings`; attribution string set on the source. Host must answer Range with 206 and not re-compress (ADR-0016).
 
 ## Sources
 - https://data.gov.ro/api/3/action/package_search (verified, all data.gov.ro packages above)
@@ -189,10 +318,26 @@ ONRC companies per UAT (aggregates only, GDPR), CORINE land cover per UAT.
 - https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits (read 2026-12-02)
 - https://www.isc.ac.uk/iscgem/download.php (ISC-GEM licence, read 2026-12-02)
 - https://data.gov.ro/dataset/arii-naturale-protejate-romania · …/climatologie-statii · …/calitate-aer-metode-de-evaluare
-- https://eeadmz1-downloads-api-appservice.azurewebsites.net/Pollutant (EEA pollutant notations)
+- https://eeadmz1-downloads-api-appservice.azurewebsites.net/Pollutant (EEA pollutant notations; BaP and metal codes re-checked 2026-12-02)
+- https://www.legislation.gov.uk/eudr/2004/107/annex/I and …/annex/IV (target values; data quality objectives, read 2026-12-02)
+- https://www.legislation.gov.uk/eudr/2008/50/annex/I and …/annex/XI (data quality objectives; lead limit value, read 2026-12-02)
+- https://environment.ec.europa.eu/topics/air/air-quality/eu-air-quality-standards_en (values until and as of 2030, read 2026-12-02)
 - https://earthquake.usgs.gov/fdsnws/event/1/ (verified count query)
 - https://docs.overturemaps.org/guides/places · https://docs.overturemaps.org/guides/buildings
 - https://cloudless.eox.at/license-non-commercial · https://eox.at/2023/10/sentinel-2-cloudless-2022/
 - https://gisco-services.ec.europa.eu/pub/population-grid/2021/ (verified listing)
 - https://ec.europa.eu/eurostat/web/gisco/geodata/population-distribution/population-grids
 - https://data.jrc.ec.europa.eu/dataset/2ff68a52-5b5b-4a22-8f40-c41da8332cfe
+- https://data.gov.ro/api/3/action/package_show?id=zone-de-risc-natural (verified; FileGDB read 2026-12-02)
+- https://github.com/rouault/dump_gdbtable/wiki/FGDB-Spec · https://gdal.org/en/stable/drivers/vector/openfilegdb.html · https://gdal.org/en/stable/license.html
+- https://github.com/MaxRev-Dev/gdal.netcore (README, `shared/vcpkg.json`, `tests/gdal-formats/supported_drivers.md`) · NuGet registration API (sizes, licences)
+- https://github.com/ujr/LinqPad.FileGdb · https://gitlab.freedesktop.org/poppler/poppler (README: GPL)
+- https://ec.europa.eu/eurostat/web/gisco/geodata/population-distribution (2021 grid licence; GEOSTAT exceptions)
+- https://gisco-services.ec.europa.eu/census/2021/Eurostat_Census-GRID_2021_V3.zip (`read.me` and RO SDMX metadata read by Range)
+- https://ec.europa.eu/eurostat/help/copyright-notice
+- https://download.geofabrik.de/europe/romania.html · https://taginfo.geofabrik.de/europe:romania/ (API, tag counts)
+- https://github.com/OsmSharp/core (LICENSE.md MIT) · NuGet `OsmSharp` versions
+- https://opendatacommons.org/licenses/odbl/1-0/ · https://osmfoundation.org/wiki/Licence/Attribution_Guidelines
+- https://osmfoundation.org/wiki/Licence/Community_Guidelines/Horizontal_Map_Layers_-_Guideline
+- https://docs.protomaps.com/basemaps/downloads · https://docs.protomaps.com/basemaps/layers · https://docs.protomaps.com/pmtiles/cli
+- https://github.com/protomaps/basemaps (README licensing, LICENSE_DATA.md) · https://github.com/protomaps/basemaps-assets

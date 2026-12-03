@@ -2,10 +2,17 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { Observable, of, throwError } from 'rxjs';
+import { map as mapTo, Observable, of, throwError } from 'rxjs';
 import { LocatrixDataSource } from '../../services/data-source.service';
-import { Catalog, OverlayCollection } from '../../interfaces/catalog';
-import { GeographyArtifact } from '../../interfaces/geography';
+import { Catalog, Licence, OverlayCollection, OverlayInfo } from '../../interfaces/catalog';
+import { OTHER_COLOR } from '../../utils/overlay-format';
+import { SEQUENTIAL_ORANGE } from '../../utils/palette';
+import {
+  BoundaryCollection,
+  BoundsArtifact,
+  GeoLevel,
+  GeographyArtifact,
+} from '../../interfaces/geography';
 import { ObservationsArtifact } from '../../interfaces/observations';
 import {
   FakeDataSource,
@@ -23,8 +30,10 @@ import {
   parseOpacity,
   parseView,
 } from './map-url-state';
+import { FlaggedDataSource } from '../../testing/flagged-data';
+import { PerYearDataSource } from '../../testing/per-year-data';
 import { GodsEyeComponent } from './gods-eye.component';
-import { ChoroplethMapComponent } from '../choropleth-map/choropleth-map.component';
+import { ChoroplethMapComponent, isTiled } from '../choropleth-map/choropleth-map.component';
 
 /** Testland with a second boundary level: two municipalities in North, one in South. */
 function twoLevelCatalog(): Catalog {
@@ -162,6 +171,24 @@ describe("God's Eye page", () => {
     expect(router.parseUrl(router.url).queryParamMap.get('place')).toBeNull();
   });
 
+  it('loads only the shown year of a dataset published per year, and the dossier’s latest values', async () => {
+    const source = new PerYearDataSource();
+    const { el, map } = await open('/gods-eye?place=XX1', source);
+    // The map shows 2024, where North has no value; the dossier searches back to North's latest value, 2023.
+    expect([...map().values().entries()]).toEqual([['XX2', 200]]);
+    const dossier = el.querySelector('[aria-label="Place details"]');
+    expect(dossier?.textContent).toContain('95 people');
+    expect([...new Set(source.fetchedYears)].sort()).toEqual(['2023', '2024']);
+  });
+
+  it('loads the linked year of a dataset published per year', async () => {
+    const source = new PerYearDataSource();
+    const { map, router } = await open('/gods-eye?period=2022', source);
+    expect(router.parseUrl(router.url).queryParamMap.get('period')).toBe('2022');
+    expect(map().values().get('XX1')).toBe(90);
+    expect(source.fetchedYears).toEqual(['2022']);
+  });
+
   it('can show the basemap only', async () => {
     const { el, router } = await open('/gods-eye?layer=none');
     expect(router.parseUrl(router.url).queryParamMap.get('layer')).toBe('none');
@@ -224,6 +251,94 @@ describe("God's Eye page with municipalities", () => {
   });
 });
 
+/** Testland whose municipalities are published as vector tiles too (ADR-0016 amendment); counts boundary requests. */
+class TiledBoundaryDataSource extends TwoLevelDataSource {
+  readonly requested: string[] = [];
+
+  override catalog(): Observable<Catalog> {
+    return super.catalog().pipe(
+      mapTo((catalog) => ({
+        ...catalog,
+        countries: catalog.countries.map((c) => ({
+          ...c,
+          boundaryTiles: {
+            lau: {
+              path: 'geo/XX/boundaries-lau.pmtiles',
+              layer: 'lau',
+              minZoom: 0,
+              maxZoom: 10,
+              boundsPath: 'geo/XX/bounds-lau.json',
+            },
+          },
+        })),
+      })),
+    );
+  }
+
+  override boundaries(_countryCode?: string, level?: GeoLevel): Observable<BoundaryCollection> {
+    this.requested.push(`boundaries-${level}`);
+    return super.boundaries();
+  }
+
+  override boundaryBounds(_countryCode: string, level: GeoLevel): Observable<BoundsArtifact> {
+    this.requested.push(`bounds-${level}`);
+    return of({ level, bounds: { XX_12: [0.1, 0.6, 0.3, 0.9] } });
+  }
+}
+
+describe("God's Eye with tiled municipalities", () => {
+  const tiles = {
+    url: new URL('data/geo/XX/boundaries-lau.pmtiles', document.baseURI).href,
+    layer: 'lau',
+  };
+
+  it('fills municipalities from the tiles, with every id for the colours, and never downloads their GeoJSON', async () => {
+    const source = new TiledBoundaryDataSource();
+    const { map } = await open('/gods-eye?view=0.5,0.5,9', source);
+
+    expect(map().boundaries()).toEqual({ ...tiles, ids: ['XX_11', 'XX_12', 'XX_21'] });
+    expect([...map().values().keys()].sort()).toEqual(['XX_11', 'XX_12', 'XX_21']);
+    // County borders over the municipalities still come from the county GeoJSON.
+    expect(isTiled(map().overlay()!.boundaries)).toBe(false);
+    expect(source.requested).toEqual(['boundaries-nuts3']);
+  });
+
+  it('draws municipality outlines from the tiles over a county-only layer', async () => {
+    const source = new TiledBoundaryDataSource();
+    const { map } = await open('/gods-eye?layer=xx-gdp/population&view=0.5,0.5,9', source);
+
+    expect(map().overlay()?.boundaries).toEqual({ ...tiles, ids: ['XX_11', 'XX_12', 'XX_21'] });
+    expect(source.requested).toEqual(['boundaries-nuts3']);
+  });
+
+  it('frames a municipality chosen in the search with its published bounds', async () => {
+    const source = new TiledBoundaryDataSource();
+    const { el, map, stable } = await open('/gods-eye', source);
+    const fit = vi.spyOn(map(), 'fitBox').mockReturnValue(true);
+    const input = el.querySelector<HTMLInputElement>('input[type="search"]')!;
+    input.value = 'Beta';
+    input.dispatchEvent(new Event('focusin'));
+    input.dispatchEvent(new Event('input'));
+    await stable();
+    document.querySelector<HTMLElement>('mat-option')!.click();
+    await stable();
+
+    expect(fit).toHaveBeenCalledWith([0.1, 0.6, 0.3, 0.9], expect.anything());
+    expect(source.requested).toEqual(['boundaries-nuts3', 'bounds-lau']);
+    expect(el.querySelector('[aria-label="Place details"] h2')?.textContent).toContain('Beta');
+  });
+
+  it('falls back to the GeoJSON when the tiles cannot be read', async () => {
+    const source = new TiledBoundaryDataSource();
+    const { map, stable } = await open('/gods-eye?view=0.5,0.5,9', source);
+    map().boundaryTilesFailed.emit(tiles.url);
+    await stable();
+
+    expect(source.requested).toContain('boundaries-lau');
+    expect(isTiled(map().boundaries()!)).toBe(false);
+  });
+});
+
 /** Testland with two overlays: categorised weather stations and earthquakes sized by magnitude. */
 class OverlayDataSource extends FakeDataSource {
   constructor(private readonly failing: readonly string[] = []) {
@@ -280,7 +395,7 @@ class RatedOverlayDataSource extends FakeDataSource {
 class TiledOverlayDataSource extends FakeDataSource {
   readonly requested: string[] = [];
 
-  constructor() {
+  constructor(style?: OverlayInfo['style']) {
     super({
       ...testCatalog(),
       overlays: [
@@ -295,6 +410,7 @@ class TiledOverlayDataSource extends FakeDataSource {
             minZoom: 0,
             maxZoom: 11,
           },
+          ...(style ? { style } : {}),
         }),
       ],
     });
@@ -427,6 +543,28 @@ describe("God's Eye overlays", () => {
     expect(panel(el).textContent).toContain('Synoptic');
   });
 
+  it('offers the whole layer as GeoJSON and links the attribution of a layer under its own licence', async () => {
+    const licence: Licence = {
+      id: 'ODbL-1.0',
+      name: 'Open Database License 1.0',
+      url: 'https://opendatacommons.org/licenses/odbl/1-0/',
+      commercialUse: 'allowed',
+    };
+    const source = new FakeDataSource({ ...testCatalog(), overlays: [testOverlay({ licence })] });
+    const { el, map } = await open('/gods-eye?overlays=xx-stations', source);
+
+    const download = panel(el).querySelector<HTMLAnchorElement>('.overlay-download a[download]');
+    expect(download?.getAttribute('href')).toBe(source.artifactUrl(testOverlay().path));
+    expect(panel(el).querySelector('.overlay-download')?.textContent).toContain(
+      'Open Database License 1.0',
+    );
+    const layer = map()
+      .featureLayers()
+      .find((l) => l.id === 'xx-stations');
+    expect(layer?.attribution).toContain('Source: Test office</a>');
+    expect(layer?.attribution).toContain('href="https://opendatacommons.org/licenses/odbl/1-0/"');
+  });
+
   it('draws a tiled overlay from its archive and never downloads its GeoJSON file', async () => {
     const source = new TiledOverlayDataSource();
     const { el, map } = await open('/gods-eye?overlays=xx-areas', source);
@@ -442,6 +580,30 @@ describe("God's Eye overlays", () => {
     });
     expect(panel(el).textContent).toContain('2025 · 2 areas');
     expect(panel(el).querySelector('[role="alert"]')).toBeNull();
+    expect(layer?.solid).toBe(false);
+  });
+
+  it('draws a grid of ordered density classes as a solid layer on one neutral hue', async () => {
+    const source = new TiledOverlayDataSource({
+      colorBy: 'kind',
+      ordered: true,
+      categories: [
+        { value: 'sparse', label: '1–49 inhabitants per km²' },
+        { value: 'dense', label: '5,000 or more inhabitants per km²' },
+      ],
+    });
+    const { el, map } = await open('/gods-eye?overlays=xx-areas', source);
+
+    const layer = map()
+      .featureLayers()
+      .find((l) => l.id === 'xx-areas');
+    expect(layer?.solid).toBe(true);
+    expect(layer?.color).toEqual({
+      property: 'kind',
+      colors: { sparse: SEQUENTIAL_ORANGE[0], dense: SEQUENTIAL_ORANGE[4] },
+      fallback: OTHER_COLOR,
+    });
+    expect(panel(el).textContent).toContain('5,000 or more inhabitants per km²');
   });
 
   it('reports a tiled overlay whose tiles cannot be read and stops drawing it', async () => {
@@ -536,5 +698,79 @@ describe('map URL state', () => {
     expect(parseOpacity('0')).toBe(0.2);
     expect(parseOpacity('x')).toBe(0.85);
     expect(parseOpacity(undefined)).toBe(0.85);
+  });
+});
+
+describe("God's Eye source flags", () => {
+  it('says a value is provisional in the dossier, with the country value’s flag and a legend', async () => {
+    const { el } = await open('/gods-eye?place=XX1', new FlaggedDataSource());
+    const dossier = el.querySelector<HTMLElement>('[aria-label="Place details"]')!;
+    const row = dossier.querySelector('li')!;
+    expect(row.querySelector('.value lx-value-flag')?.textContent).toContain('provisional');
+    expect(row.querySelector('.row-meta lx-value-flag')?.textContent).toContain('estimated');
+    expect(dossier.querySelector('.flag-legend')?.textContent).toContain(
+      'Flags set by the source: e = estimated; p = provisional.',
+    );
+  });
+
+  it('gives the map the flag of each place’s value for its hover text', async () => {
+    const { map } = await open('/gods-eye?layer=xx-population/population', new FlaggedDataSource());
+    const flagOf = map().flagOf()!;
+    expect(flagOf('XX1')).toBe('provisional');
+    expect(flagOf('XX2')).toBe('flag “x”');
+    expect(map().describePlace()).toBeNull();
+  });
+
+  it('writes both flags into the bivariate hover text', async () => {
+    const { map } = await open(
+      '/gods-eye?layer=xx-population/population&compare=xx-households/population',
+      new FlaggedDataSource(),
+    );
+    expect(map().describePlace()!('XX1')).toEqual([
+      'Population (2024): 100 people (provisional)',
+      'Population (2024): 100 people (provisional)',
+    ]);
+  });
+});
+
+describe("God's Eye link notices", () => {
+  const notice = (el: HTMLElement) => el.querySelector('lx-link-notice [role="status"]');
+
+  it('shows no notice for a link it can use', async () => {
+    const { el } = await open('/gods-eye?layer=xx-population/population&period=2024&place=XX1');
+    expect(notice(el)).toBeNull();
+  });
+
+  it('says which parts of the link were not used and what is shown instead', async () => {
+    const { el } = await open(
+      '/gods-eye?layer=nope/gone&place=NOPE&basemap=moon&opacity=abc&view=a,b&borders=maybe',
+    );
+    const text = notice(el)?.textContent ?? '';
+    expect(text).toContain('Parts of this link could not be used.');
+    expect(text).toContain('“nope/gone” is not a layer of this map; showing Population.');
+    expect(text).toContain('“NOPE” is not a place on this map.');
+    expect(text).toContain('“moon” is not a basemap; showing');
+    expect(text).toContain('“abc” is not an opacity between 0.2 and 1; using 0.85.');
+    expect(text).toContain('“a,b” is not a map view');
+    expect(text).toContain('“maybe” is not a borders setting (0 or 1); borders are shown.');
+  });
+
+  it('reports a period the layer has no values for', async () => {
+    const { el } = await open('/gods-eye?layer=xx-population/population&period=1900');
+    expect(notice(el)?.textContent).toContain('Population has no values for “1900”; showing 2024.');
+  });
+
+  it('reports unknown overlays, measures and features, and hides on dismiss', async () => {
+    const { el, stable } = await open(
+      '/gods-eye?overlays=xx-stations,nope&measures=xx-stations:bogus&feature=xx-quakes/q1',
+      new OverlayDataSource(),
+    );
+    const text = notice(el)?.textContent ?? '';
+    expect(text).toContain('“nope” is not an overlay of this map; left out.');
+    expect(text).toContain('“xx-stations:bogus” is not a measure of an overlay shown; left out.');
+    expect(text).toContain('“xx-quakes/q1” is not a feature of an overlay shown on this map.');
+    el.querySelector<HTMLButtonElement>('lx-link-notice button[aria-label="Dismiss"]')!.click();
+    await stable();
+    expect(notice(el)).toBeNull();
   });
 });

@@ -21,6 +21,7 @@ public static class BusinessLogicDependencyInjection
         services.AddSingleton<UatBoundaryBuilder>();
         services.AddSingleton<ArtifactPublisher>();
         services.AddSingleton<PipelineRunner>();
+        services.AddSingleton<Overlays.FloodZones.FloodZoneAnalysis>();
 
         // Dataset builders: register new datasets here.
         services.AddSingleton<IDatasetBuilder>(_ => EurostatRegionalBuilder.Population());
@@ -32,6 +33,34 @@ public static class BusinessLogicDependencyInjection
         services.AddSingleton<IDatasetBuilder>(sp => TempoLocalityBuilder.SchoolPopulation(sp.GetRequiredService<TempoClient>()));
         services.AddSingleton<IDatasetBuilder, SchoolNetworkBuilder>();
         services.AddSingleton<IDatasetBuilder, ProtectedAreaShareBuilder>();
+        services.AddSingleton<IDatasetBuilder, PopulationGridBuilder>();
+        services.AddSingleton<IDatasetBuilder, CensusAgeBuilder>();
+        services.AddSingleton<IDatasetBuilder>(sp => TempoLocalityBuilder.DwellingStock(sp.GetRequiredService<TempoClient>()));
+        services.AddSingleton<IDatasetBuilder>(sp => TempoLocalityBuilder.VitalEvents(sp.GetRequiredService<TempoClient>()));
+        services.AddSingleton<IDatasetBuilder>(sp => TempoLocalityBuilder.MedicalStaff(sp.GetRequiredService<TempoClient>()));
+        services.AddSingleton<IDatasetBuilder, CensusDwellingsBuilder>();
+        services.AddSingleton<OsmPoiSource>();
+        services.AddSingleton<IDatasetBuilder, OsmPharmacyCountBuilder>();
+        services.AddSingleton<IDatasetBuilder, FloodZoneShareBuilder>();
+        services.AddSingleton<LocalBudgetSource>();
+        foreach (var spec in LocalBudgetBuilder.Specs)
+        {
+            services.AddSingleton<IDatasetBuilder>(sp => new LocalBudgetBuilder(sp.GetRequiredService<LocalBudgetSource>(), spec));
+        }
+
+        services.AddSingleton<IDatasetBuilder, RegisteredVehiclesBuilder>();
+        services.AddSingleton<IDatasetBuilder, HospitalBedsCountyBuilder>();
+        services.AddSingleton<IDatasetBuilder, CnasOutpatientDoctorsBuilder>();
+        services.AddSingleton<IDatasetBuilder>(sp => ExamResultsBuilder.NationalEvaluation(sp.GetRequiredService<Abstractions.IRawStore>()));
+        services.AddSingleton<IDatasetBuilder>(sp => ExamResultsBuilder.Baccalaureate(sp.GetRequiredService<Abstractions.IRawStore>()));
+        services.AddSingleton<IDatasetBuilder, PassengerCarsByAgeBuilder>();
+        services.AddSingleton<IDatasetBuilder, HealthUnitsHistoryBuilder>();
+        services.AddSingleton<IDatasetBuilder, CnasFamilyDoctorsBuilder>();
+        services.AddSingleton<IDatasetBuilder, CnasOutpatientIncomeBuilder>();
+        services.AddSingleton<IDatasetBuilder>(sp => TempoLocalityBuilder.WaterNetwork(sp.GetRequiredService<TempoClient>()));
+        services.AddSingleton<IDatasetBuilder>(sp => TempoLocalityBuilder.SewerNetwork(sp.GetRequiredService<TempoClient>()));
+        services.AddSingleton<IDatasetBuilder>(sp => TempoLocalityBuilder.HealthUnits(sp.GetRequiredService<TempoClient>()));
+        services.AddSingleton<IDatasetBuilder>(sp => TempoLocalityBuilder.HospitalBeds(sp.GetRequiredService<TempoClient>()));
         foreach (var derived in DerivedDatasets.All)
         {
             services.AddSingleton(derived);
@@ -42,6 +71,10 @@ public static class BusinessLogicDependencyInjection
         services.AddSingleton<IOverlayBuilder, WeatherStationsOverlayBuilder>();
         services.AddSingleton<IOverlayBuilder, AirQualityStationsOverlayBuilder>();
         services.AddSingleton<IOverlayBuilder, EarthquakesOverlayBuilder>();
+        services.AddSingleton<IOverlayBuilder, OsmPharmacies>();
+        services.AddSingleton<IOverlayBuilder, OsmTransportStops>();
+        services.AddSingleton<IOverlayBuilder, FloodZonesOverlayBuilder>();
+        services.AddSingleton<IOverlayBuilder, PopulationGridOverlayBuilder>();
 
         return services;
     }

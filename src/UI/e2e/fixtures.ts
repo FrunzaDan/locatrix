@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test as base, type Page } from '@playwright/test';
+import { expect, test as base, type ConsoleMessage, type Page } from '@playwright/test';
 
 /** The data shipped with the production build: expected values come from here, never from literals. */
 const DATA_DIR = join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data');
@@ -26,6 +26,8 @@ interface DatasetEntry {
     formula?: string;
     direction?: string;
   }[];
+  /** Source status flags with the source's labels (ADR-0009 amendment). */
+  flags?: { code: string; label?: string; count: number }[];
 }
 
 export interface OverlayEntry {
@@ -82,9 +84,9 @@ export const published = {
     }
     return dataset;
   },
-  /** Published rows of a dataset: [indicator, geo, period, value]. */
-  rows(datasetId: string): [string, string, string, number][] {
-    return readJson<{ rows: [string, string, string, number][] }>(
+  /** Published rows of a dataset: [indicator, geo, period, value, flag?] (the flag column is optional). */
+  rows(datasetId: string): [string, string, string, number, (string | null)?][] {
+    return readJson<{ rows: [string, string, string, number, (string | null)?][] }>(
       this.dataset(datasetId).observationsPath,
     ).rows;
   },
@@ -134,6 +136,14 @@ const IGNORED_CONSOLE = [
   /Failed to load resource: net::ERR_FAILED/,
 ];
 
+/** The self-hosted basemap is not in the build (ADR-0019): its one probe answers 404 and the map falls back. */
+function isMissingBasemap(message: ConsoleMessage): boolean {
+  return (
+    /status of 404/.test(message.text()) &&
+    new URL(message.location().url, 'http://localhost').pathname.startsWith('/basemap/')
+  );
+}
+
 /**
  * Every test: blocks other hosts (unless E2E_NETWORK=1) and fails on uncaught page errors or console errors,
  * so a test cannot pass while the app logs a problem.
@@ -151,7 +161,11 @@ export const test = base.extend<{ problems: string[] }>({
       }
       page.on('pageerror', (error) => problems.push(`page error: ${error.message}`));
       page.on('console', (message) => {
-        if (message.type() === 'error' && !IGNORED_CONSOLE.some((re) => re.test(message.text()))) {
+        if (
+          message.type() === 'error' &&
+          !IGNORED_CONSOLE.some((re) => re.test(message.text())) &&
+          !isMissingBasemap(message)
+        ) {
           problems.push(`console error: ${message.text()}`);
         }
       });

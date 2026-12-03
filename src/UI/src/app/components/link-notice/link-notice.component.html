@@ -1,0 +1,16 @@
+@if (notices().length > 0) {
+  <div class="link-notice" role="status">
+    <lx-icon name="info" [size]="20" class="link-notice-icon" />
+    <div class="link-notice-text">
+      <strong>Parts of this link could not be used.</strong>
+      <ul>
+        @for (n of notices(); track n) {
+          <li>{{ n }}</li>
+        }
+      </ul>
+    </div>
+    <button matIconButton type="button" aria-label="Dismiss" (click)="dismissed.emit()">
+      <lx-icon name="close" [size]="20" />
+    </button>
+  </div>
+}

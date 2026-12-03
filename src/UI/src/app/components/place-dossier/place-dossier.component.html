@@ -49,12 +49,20 @@
         <li [class.active]="key(g.dataset, r) === activeKey()">
           <div class="row-main">
             <span class="name">{{ r.indicator.name }}</span>
-            <span class="value lx-num">{{ value(r) }}</span>
+            <span class="value">
+              <span class="lx-num">{{ value(r) }}</span>
+              @if (r.flag) {
+                <lx-value-flag [flag]="r.flag" />
+              }
+            </span>
           </div>
           <div class="row-meta lx-muted">
             @if (r.period) {
               {{ periodLabel(r) }} · {{ rankLabel(r) }} · {{ place().countryName }}:
               {{ countryLabel(r) }}
+              @if (r.countryFlag) {
+                <lx-value-flag [flag]="r.countryFlag" />
+              }
               @if (comparison(r); as c) {
                 <span class="verdict">
                   ·
@@ -90,6 +98,9 @@
         </li>
       }
     </ul>
+    @if (legend(g); as text) {
+      <p class="flag-legend lx-muted">Flags set by the source: {{ text }}.</p>
+    }
     <lx-source-attribution [sources]="g.sources" />
   </section>
 }

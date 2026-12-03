@@ -1,5 +1,5 @@
 import { OverlayInfo, OverlayProperty, OverlayValue } from '../interfaces/catalog';
-import { CATEGORICAL, CHART_INK } from './palette';
+import { CATEGORICAL, CHART_INK, DIVERGING, SEQUENTIAL_ORANGE } from './palette';
 import { formatValue } from './format';
 
 const LOCALE = 'en-GB';
@@ -94,6 +94,8 @@ export function pointRadius(value: number, domain: readonly [number, number]): n
 export interface OverlayLegendEntry {
   readonly label: string;
   readonly color: string;
+  /** Set for ranked categories: a warning icon says the colour means "worse", not just "different". */
+  readonly icon?: 'warning';
 }
 
 /** Colour used for features whose category is missing or not listed. */
@@ -109,6 +111,29 @@ export function overlayColors(
   overlays: readonly OverlayInfo[],
 ): { readonly single: string | null; readonly categories: readonly OverlayLegendEntry[] } {
   const categories = overlay.style.colorBy ? (overlay.style.categories ?? []) : [];
+  if (categories.length > 0 && categories.every((c) => c.severity !== undefined)) {
+    // Ranked categories (ADR-0015): light → dark on the "worse" arm, more severe = darker.
+    return {
+      single: null,
+      categories: categories.map((c) => ({
+        label: c.label,
+        color:
+          DIVERGING.worse[Math.min(Math.max((c.severity ?? 1) - 1, 0), DIVERGING.worse.length - 1)],
+        icon: 'warning',
+      })),
+    };
+  }
+  if (categories.length > 0 && overlay.style.ordered) {
+    // Ordered classes (ADR-0022): light → dark on one neutral hue, spread over the ramp.
+    const last = Math.max(categories.length - 1, 1);
+    return {
+      single: null,
+      categories: categories.map((c, i) => ({
+        label: c.label,
+        color: SEQUENTIAL_ORANGE[Math.round((i / last) * (SEQUENTIAL_ORANGE.length - 1))],
+      })),
+    };
+  }
   if (categories.length > 0) {
     return {
       single: null,

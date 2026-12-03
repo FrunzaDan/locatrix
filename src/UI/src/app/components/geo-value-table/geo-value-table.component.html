@@ -54,7 +54,12 @@
     <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="num">
       Value
     </th>
-    <td mat-cell *matCellDef="let row" class="num lx-num">{{ format(row.value) }}</td>
+    <td mat-cell *matCellDef="let row" class="num lx-num">
+      {{ format(row.value) }}
+      @if (row.flag) {
+        <lx-value-flag [flag]="row.flag" />
+      }
+    </td>
   </ng-container>
   <tr mat-header-row *matHeaderRowDef="columns()"></tr>
   <tr
@@ -70,6 +75,9 @@
     </td>
   </tr>
 </table>
+@if (flagLegend(); as legend) {
+  <p class="flag-legend lx-muted">Flags set by the source: {{ legend }}.</p>
+}
 @if (rows().length > pageSize()) {
   <mat-paginator
     [pageSize]="pageSize()"

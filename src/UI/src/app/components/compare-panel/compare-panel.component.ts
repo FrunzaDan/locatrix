@@ -2,9 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
+  input,
   linkedSignal,
+  output,
   signal,
+  untracked,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
@@ -26,11 +30,22 @@ import { CATEGORICAL } from '../../utils/palette';
 import { groupIndicators } from '../../utils/indicator-groups';
 import { valueOf } from '../../utils/resource-value';
 import { fold } from '../../utils/text';
+import {
+  choiceNotice,
+  CompareUrlState,
+  formatList,
+  MAX_COMPARED,
+  PanelUrlReport,
+  parseList,
+  placeNotices,
+  resolveChoice,
+  resolvePlaces,
+} from '../../utils/analytics-url-state';
 
-/** Maximum entities compared at once (stays within the categorical palette, which is never cycled). */
-export const MAX_COMPARED = 6;
-
-/** Compare one indicator over time for up to {@link MAX_COMPARED} entities. */
+/**
+ * Compare one indicator over time for up to {@link MAX_COMPARED} entities. The state comes from the page's
+ * query parameters (`indicator`, `places`) and goes back to it through `stateChange` once the data has loaded.
+ */
 @Component({
   selector: 'lx-compare-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,10 +69,20 @@ export class ComparePanelComponent {
   private readonly observations = inject(ObservationStore);
   protected readonly max = MAX_COMPARED;
 
+  /** Indicator key from the URL (`<dataset>/<indicator>`). */
+  readonly indicator = input<string>();
+  /** Comma-separated place ids from the URL. */
+  readonly places = input<string>();
+  /** The resolved state, emitted once the catalog and the places are loaded and whenever it changes. */
+  readonly stateChange = output<PanelUrlReport<CompareUrlState>>();
+
   protected readonly groups = computed(() => groupIndicators(this.catalog.indicatorOptions()));
-  protected readonly indicatorKey = linkedSignal<string | null>(
-    () => this.groups()[0]?.items[0]?.value ?? null,
+  private readonly keys = computed(() => this.groups().flatMap((g) => g.items.map((i) => i.value)));
+  /** The requested indicator if it is published, else the first one. */
+  private readonly indicatorChoice = computed(() =>
+    resolveChoice(this.indicator(), this.keys(), this.keys()[0] ?? null),
   );
+  protected readonly indicatorKey = linkedSignal<string | null>(() => this.indicatorChoice().value);
   protected readonly option = computed(() =>
     this.catalog.indicatorOption(parseIndicatorKey(this.indicatorKey() ?? '')),
   );
@@ -87,20 +112,34 @@ export class ComparePanelComponent {
       .sort((a, b) => a.level - b.level || a.label.localeCompare(b.label, 'ro'));
   });
 
-  /** Keeps compatible places when the indicator changes; defaults to the country when nothing carries over. */
-  protected readonly selection = linkedSignal<{ value: string }[], string[]>({
-    source: this.entityOptions,
-    computation: (options, previous) => {
-      const available = new Set(options.map((o) => o.value));
-      const kept = (previous?.value ?? []).filter((id) => available.has(id));
-      if (kept.length > 0) {
-        return kept;
-      }
-      return available.has(this.geography.countryCode)
-        ? [this.geography.countryCode]
-        : options.slice(0, 1).map((o) => o.value);
-    },
+  /**
+   * The requested places that have data for the indicator (so compatible places are kept when the indicator
+   * changes, as the URL echoes the selection); the country when none is left, unless the user removed them all
+   * (`places=`).
+   */
+  private readonly placeResolution = computed(() =>
+    resolvePlaces(
+      parseList(this.places()) ?? [],
+      (id) => !!this.geography.entity(id),
+      new Set(this.entityOptions().map((o) => o.value)),
+    ),
+  );
+  protected readonly selection = linkedSignal<string[]>(() => {
+    const ids = this.placeResolution().ids;
+    if (ids.length > 0 || this.places() === '') {
+      return [...ids];
+    }
+    const options = untracked(this.entityOptions);
+    return options.some((o) => o.value === this.geography.countryCode)
+      ? [this.geography.countryCode]
+      : options.slice(0, 1).map((o) => o.value);
   });
+
+  private readonly ready = computed(
+    () => !!this.catalog.catalog() && this.geography.entities().length > 0,
+  );
+  /** Last state sent to the page: parameters that merely echo it are not reported again (see notices). */
+  private lastEmitted: CompareUrlState | null = null;
 
   /** Colour slot per entity, kept while it stays selected (colour follows the entity, never its position). */
   private readonly slots = linkedSignal<string[], ReadonlyMap<string, number>>({
@@ -139,6 +178,45 @@ export class ComparePanelComponent {
       .filter((o) => !selected.has(o.value) && (!q || o.search.includes(q)))
       .slice(0, 50);
   });
+
+  constructor() {
+    effect(() => {
+      if (!this.ready()) {
+        return;
+      }
+      const query = { indicator: this.indicator(), places: this.places() };
+      const state: CompareUrlState = { indicator: this.indicatorKey(), places: this.selection() };
+      const notices = this.notices();
+      untracked(() => {
+        this.lastEmitted = state;
+        this.stateChange.emit({ state, notices, query });
+      });
+    });
+  }
+
+  /**
+   * Why parts of the URL were not used. A parameter that equals what this panel last emitted is the echo of the
+   * user's own choice (e.g. places left behind by a new indicator) and is not reported.
+   */
+  private notices(): string[] {
+    const last = untracked(() => this.lastEmitted);
+    const notices: string[] = [];
+    const indicator = this.indicatorChoice();
+    if (indicator.rejected && indicator.rejected !== last?.indicator) {
+      notices.push(
+        choiceNotice('indicator', indicator.rejected, this.indicatorLabel(indicator.value)),
+      );
+    }
+    if (!last || this.places() !== formatList(last.places)) {
+      notices.push(...placeNotices(this.placeResolution(), (id) => this.entityName(id)));
+    }
+    return notices;
+  }
+
+  private indicatorLabel(key: string | null): string | null {
+    const o = this.catalog.indicatorOption(parseIndicatorKey(key ?? ''));
+    return o ? `${o.indicator.name} (${o.dataset.title})` : null;
+  }
 
   protected entityName(id: string): string {
     return this.labels().get(id) ?? this.geography.name(id);

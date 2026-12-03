@@ -14,7 +14,9 @@ using NetTopologySuite.IO.Converters;
 
 namespace Locatrix.BusinessLogic.Geography;
 
-public sealed record BoundaryArtifact(string Level, byte[] GeoJson, double[] Bbox, int FeatureCount, string SourceUrl, string SourceId);
+/// <param name="Tiles">Vector tiles of the level, for levels too large to draw from one GeoJSON file (ADR-0016 amendment).</param>
+public sealed record BoundaryArtifact(
+    string Level, byte[] GeoJson, double[] Bbox, int FeatureCount, string SourceUrl, string SourceId, BoundaryTileArchive? Tiles = null);
 
 /// <summary>
 /// Builds county (NUTS 3) polygons from the ANCPI-derived HDX COD-AB dataset (ADR-0004): matches every polygon to a

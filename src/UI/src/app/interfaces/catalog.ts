@@ -31,6 +31,23 @@ export interface CountryInfo {
   readonly boundarySources?: Readonly<Partial<Record<GeoLevel, string>>>;
   /** [minLon, minLat, maxLon, maxLat] */
   readonly bbox: readonly [number, number, number, number] | null;
+  /**
+   * Level id → vector tiles of that level's boundaries (ADR-0016, 2026-12-02 amendment). A level without an entry, and
+   * catalogs built before the field existed, are drawn from the GeoJSON in `boundaries`.
+   */
+  readonly boundaryTiles?: Readonly<Partial<Record<GeoLevel, BoundaryTiles>>>;
+}
+
+/**
+ * A PMTiles archive of one boundary level: one MVT layer `layer` with a feature per place carrying `id` (the canonical
+ * id) and `name`, plus a file with each place's bounding box (`BoundsArtifact`).
+ */
+export interface BoundaryTiles {
+  readonly path: string;
+  readonly layer: string;
+  readonly minZoom: number;
+  readonly maxZoom: number;
+  readonly boundsPath: string;
 }
 
 export interface GeoLevelInfo {
@@ -99,6 +116,22 @@ export interface DatasetInfo {
   readonly version: string;
   readonly observationsPath: string;
   readonly provenance: Provenance;
+  /** Status flags the source attaches to some values, in the source's words (ADR-0009 amendment); absent when none. */
+  readonly flags?: readonly ObservationFlag[];
+  /**
+   * The dataset's own licence when a share-alike source requires one (ODbL for OpenStreetMap data, ADR-0018);
+   * absent when each source's licence applies.
+   */
+  readonly licence?: Licence;
+}
+
+/** A source status flag ("p" = "provisional"), listed once per code used by the dataset's observations. */
+export interface ObservationFlag {
+  readonly code: string;
+  /** The source's label; absent when the source did not describe the code (reported in the build report). */
+  readonly label?: string;
+  /** How many published observations carry the code. */
+  readonly count: number;
 }
 
 export type OverlayGeometry = 'point' | 'polygon';
@@ -125,6 +158,8 @@ export interface OverlayInfo {
   readonly provenance: Provenance;
   /** Vector tiles of the features (ADR-0016): when present the map draws them instead of the GeoJSON file. */
   readonly tiles?: OverlayTiles;
+  /** The layer's own licence when a share-alike source requires one (ADR-0018). */
+  readonly licence?: Licence;
 }
 
 /** A PMTiles archive with one MVT layer; its features carry `id`, `name` and the properties that have a value. */
@@ -159,12 +194,25 @@ export interface ValueBand {
 export interface OverlayStyle {
   /** Category property that sets the colour, with its categories in legend order. */
   readonly colorBy?: string;
-  readonly categories?: readonly { readonly value: string; readonly label: string }[];
+  readonly categories?: readonly {
+    readonly value: string;
+    readonly label: string;
+    /**
+     * 1 (least) to 3 (most severe), when a cited source ranks the categories (IGSU's flood depths): drawn on the
+     * "worse" ramp with a warning icon instead of categorical colours (ADR-0015, ADR-0017).
+     */
+    readonly severity?: number;
+  }[];
   /** Numeric property that sets the point size, over `sizeDomain` [min, max]. */
   readonly sizeBy?: string;
   readonly sizeDomain?: readonly [number, number];
   /** Numeric properties the reader may colour the features by instead of the categories. */
   readonly measures?: readonly string[];
+  /**
+   * The categories are classes from least to most (population density), neither better nor worse: drawn light → dark
+   * on one neutral hue, as a solid layer without outlines (ADR-0022).
+   */
+  readonly ordered?: boolean;
 }
 
 export type OverlayValue = string | number | null;

@@ -1,16 +1,30 @@
 import { ObservationsArtifact, SeriesPoint } from '../interfaces/observations';
+import { yearOf } from './observation-parts';
 
 /**
- * In-memory index over one dataset's observations: indicator → geo → period → value.
+ * In-memory index over one dataset's observations: indicator → geo → period → value, plus the source status flag of
+ * the values that have one (ADR-0009 amendment).
  * Pure TypeScript (no Angular), so it can be unit-tested and reused by an API-backed data source later.
  */
 export class ObservationIndex {
   private readonly data = new Map<string, Map<string, Map<string, number>>>();
   private readonly periodsByIndicator = new Map<string, string[]>();
+  /** Flag codes keyed by `flagKey()`; only flagged values are stored. */
+  private readonly flags = new Map<string, string>();
 
-  constructor(readonly artifact: ObservationsArtifact) {
+  /**
+   * @param years The years the artifact holds when it is part of a dataset published per year (ADR-0009, 2026-12-03
+   * amendment); absent when it holds all of them. A period of another year is "not loaded", not "no value".
+   */
+  constructor(
+    readonly artifact: ObservationsArtifact,
+    readonly years?: ReadonlySet<string>,
+  ) {
     const periodSets = new Map<string, Set<string>>();
-    for (const [indicator, geo, period, value] of artifact.rows) {
+    for (const [indicator, geo, period, value, flag] of artifact.rows) {
+      if (flag) {
+        this.flags.set(flagKey(indicator, geo, period), flag);
+      }
       let byGeo = this.data.get(indicator);
       if (!byGeo) {
         byGeo = new Map();
@@ -39,8 +53,18 @@ export class ObservationIndex {
     return this.artifact.datasetId;
   }
 
+  /** Whether the index holds the period's year: when false, a missing value means "not loaded". */
+  holds(period: string): boolean {
+    return !this.years || this.years.has(yearOf(period));
+  }
+
   value(indicatorId: string, geoId: string, period: string): number | undefined {
     return this.data.get(indicatorId)?.get(geoId)?.get(period);
+  }
+
+  /** The source status flag of one value (e.g. "p"), or undefined when it has none. */
+  flag(indicatorId: string, geoId: string, period: string): string | undefined {
+    return this.flags.get(flagKey(indicatorId, geoId, period));
   }
 
   /** Time series of one entity, sorted by period. */
@@ -88,4 +112,8 @@ export class ObservationIndex {
   geoIds(indicatorId: string): string[] {
     return [...(this.data.get(indicatorId)?.keys() ?? [])];
   }
+}
+
+function flagKey(indicator: string, geo: string, period: string): string {
+  return `${indicator}\u0000${geo}\u0000${period}`;
 }

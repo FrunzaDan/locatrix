@@ -4,7 +4,12 @@ import { AppConfig, APP_CONFIG } from '../constants/app-config.constants';
 import { LocatrixDataSource } from '../services/data-source.service';
 import { BuildReport } from '../interfaces/build-report';
 import { Catalog, DatasetInfo, OverlayCollection, OverlayInfo } from '../interfaces/catalog';
-import { BoundaryCollection, GeographyArtifact } from '../interfaces/geography';
+import {
+  BoundaryCollection,
+  BoundsArtifact,
+  GeoLevel,
+  GeographyArtifact,
+} from '../interfaces/geography';
 import { ObservationsArtifact } from '../interfaces/observations';
 
 /** Test-only configuration for a fictional country, so tests never depend on the published Romanian data. */
@@ -12,7 +17,6 @@ export const TEST_CONFIG: AppConfig = {
   appName: 'Locatrix',
   dataBaseUrl: 'data',
   defaultCountry: 'XX',
-  basemapStyleUrl: null,
   basemaps: [],
 };
 
@@ -184,6 +188,10 @@ export class FakeDataSource extends LocatrixDataSource {
 
   boundaries(): Observable<BoundaryCollection> {
     return of({ type: 'FeatureCollection', features: [] });
+  }
+
+  boundaryBounds(_countryCode: string, level: GeoLevel): Observable<BoundsArtifact> {
+    return of({ level, bounds: {} });
   }
 
   observations(datasetId: string): Observable<ObservationsArtifact> {

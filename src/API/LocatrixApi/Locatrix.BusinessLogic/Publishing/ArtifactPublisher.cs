@@ -38,27 +38,57 @@ public sealed class ArtifactPublisher(IArtifactStore store)
     /// <summary>Whether an artifact was published before (by this build or an earlier one).</summary>
     public bool Exists(string relativePath) => store.Exists(relativePath);
 
-    /// <summary>Reads the observations a catalog entry points to (rows of [indicator, geo, period, value]).</summary>
+    /// <summary>
+    /// Reads the observations a catalog entry points to (rows of [indicator, geo, period, value(, flag)]), from one file
+    /// or, for a dataset published in parts, from every part its manifest lists (ADR-0009, 2026-12-03 amendment).
+    /// </summary>
     public IReadOnlyList<Observation> ReadObservations(DatasetInfo dataset)
     {
-        var bytes = store.Read(dataset.ObservationsPath)
-            ?? throw new FileNotFoundException($"Published observations not found: {dataset.ObservationsPath}");
-        using var doc = JsonDocument.Parse(bytes);
-        return ParseObservations(doc.RootElement);
+        using var doc = JsonDocument.Parse(ReadRequired(dataset.ObservationsPath));
+        if (!doc.RootElement.TryGetProperty("parts", out var parts))
+        {
+            return ParseObservations(doc.RootElement);
+        }
+
+        var observations = new List<Observation>();
+        foreach (var part in parts.EnumerateArray())
+        {
+            using var partDoc = JsonDocument.Parse(ReadRequired(part.GetProperty("path").GetString()!));
+            observations.AddRange(ParseObservations(partDoc.RootElement));
+        }
+
+        return observations;
     }
 
+    private byte[] ReadRequired(string relativePath) =>
+        store.Read(relativePath) ?? throw new FileNotFoundException($"Published observations not found: {relativePath}");
+
+    /// <summary>
+    /// An observations file larger than this is published as one file per year plus a manifest (ADR-0009, 2026-12-03
+    /// amendment), so no single download or git object grows with every year a source adds.
+    /// </summary>
+    public const int SplitBytes = 5 * 1024 * 1024;
+
+    /// <summary>
+    /// Parses an observations artifact. The <c>flag</c> column is optional (ADR-0009, 2026-12-02 amendment): artifacts
+    /// published before it, and datasets whose source sets no flags, have four columns.
+    /// </summary>
     public static List<Observation> ParseObservations(JsonElement artifact)
     {
         var columns = artifact.GetProperty("columns").EnumerateArray().Select(c => c.GetString()).ToList();
-        if (!columns.SequenceEqual(["indicator", "geo", "period", "value"]))
+        if (!columns.SequenceEqual(Columns) && !columns.SequenceEqual(FlaggedColumns))
         {
             throw new InvalidDataException($"Unexpected observation columns: {string.Join(", ", columns)}");
         }
 
         return artifact.GetProperty("rows").EnumerateArray()
-            .Select(r => new Observation(r[0].GetString()!, r[1].GetString()!, r[2].GetString()!, r[3].GetDouble()))
+            .Select(r => new Observation(r[0].GetString()!, r[1].GetString()!, r[2].GetString()!, r[3].GetDouble(),
+                r.GetArrayLength() > 4 && r[4].ValueKind == JsonValueKind.String ? r[4].GetString() : null))
             .ToList();
     }
+
+    private static readonly string[] Columns = ["indicator", "geo", "period", "value"];
+    private static readonly string[] FlaggedColumns = [.. Columns, "flag"];
 
     public void PublishGeography(GeographyReference geography)
     {
@@ -71,6 +101,25 @@ public sealed class ArtifactPublisher(IArtifactStore store)
         var relative = $"geo/{countryCode}/boundaries-{boundaries.Level}.geojson";
         Write(relative, boundaries.GeoJson);
         return relative;
+    }
+
+    /// <summary>
+    /// Writes a boundary level's vector tiles and bounds file next to its GeoJSON (ADR-0016, 2026-12-02 amendment). The
+    /// archive's size goes to the build report; above <see cref="OverlayTiling.WarnBytes"/> it is a warning.
+    /// </summary>
+    public BoundaryTiles PublishBoundaryTiles(string countryCode, string level, BoundaryTileArchive tiles, IssueLog issues)
+    {
+        var entry = new BoundaryTiles(
+            $"geo/{countryCode}/boundaries-{level}.pmtiles", tiles.Layer, tiles.MinZoom, tiles.MaxZoom, $"geo/{countryCode}/bounds-{level}.json");
+        Write(entry.Path, tiles.Archive);
+        Write(entry.BoundsPath, tiles.Bounds);
+        if (tiles.Archive.Length > OverlayTiling.WarnBytes)
+        {
+            issues.Warning("geo.tiles.size",
+                $"The {level} tile archive is {tiles.Archive.Length / (1024 * 1024)} MB, above {OverlayTiling.WarnBytes / (1024 * 1024)} MB: reconsider the zooms or the hosting (ADR-0016).");
+        }
+
+        return entry;
     }
 
     /// <returns>The catalog entry, or null when the dataset failed and nothing was published before.</returns>
@@ -86,15 +135,43 @@ public sealed class ArtifactPublisher(IArtifactStore store)
         ValidateIndicators(draft);
         var observations = Deduplicate(result.Output.Observations, result.Issues);
 
-        var rows = observations.Select(o => new object[] { o.IndicatorId, o.GeoId, o.Period, o.Value }).ToList();
+        // The flag column is written only when a value has a flag, so unflagged datasets keep their bytes and versions.
+        var flagged = observations.Any(o => o.Flag is not null);
+        var rows = observations
+            .Select(o => flagged
+                ? new object?[] { o.IndicatorId, o.GeoId, o.Period, o.Value, o.Flag }
+                : new object?[] { o.IndicatorId, o.GeoId, o.Period, o.Value })
+            .ToList();
         var hash = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(rows, Compact)))[..8];
         var version = previousEntry?.Version.EndsWith(hash, StringComparison.Ordinal) == true
             ? previousEntry.Version
             : $"{buildTime.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}-{hash}";
 
         var relative = $"datasets/{draft.Id}/observations.json";
-        var payload = new { datasetId = draft.Id, version, columns = new[] { "indicator", "geo", "period", "value" }, rows };
-        Write(relative, JsonSerializer.SerializeToUtf8Bytes(payload, Compact));
+        var columns = flagged ? FlaggedColumns : Columns;
+        // A dataset with its own licence (ADR-0018) carries it in the file too; the others keep their bytes.
+        object payload = draft.Licence is { } licence
+            ? new { datasetId = draft.Id, version, licence, columns, rows }
+            : new { datasetId = draft.Id, version, columns, rows };
+        var single = JsonSerializer.SerializeToUtf8Bytes(payload, Compact);
+        var partsFolder = $"datasets/{draft.Id}/years";
+        if (single.Length <= SplitBytes)
+        {
+            Write(relative, single);
+            RemoveStaleParts(partsFolder, keep: []);
+        }
+        else
+        {
+            var parts = PublishParts(draft, observations, rows, columns, partsFolder);
+            var coverage = Coverage(observations, geography);
+            var earlier = Earlier(observations);
+            object manifest = draft.Licence is { } partLicence
+                ? new { datasetId = draft.Id, version, licence = partLicence, columns, parts, coverage, earlier }
+                : new { datasetId = draft.Id, version, columns, parts, coverage, earlier };
+            Write(relative, JsonSerializer.SerializeToUtf8Bytes(manifest, Compact));
+            result.Issues.Info(IssueCodes.ObservationsSplit,
+                $"{single.Length / (1024 * 1024)} MB of observations published as {parts.Count} yearly files (above {SplitBytes / (1024 * 1024)} MB).");
+        }
 
         var levels = observations
             .Select(o => geography.Matcher.ById(o.GeoId)?.Level)
@@ -114,7 +191,134 @@ public sealed class ArtifactPublisher(IArtifactStore store)
             version, relative,
             new Provenance(draft.SourceUrls.Distinct().Take(20).ToList(), draft.RetrievedAt, draft.SourceUpdatedAt,
                 geography.Edition,
-                draft.SourceUrls.Count > 20 ? [.. draft.Notes, $"{draft.SourceUrls.Count} source files in total; first 20 listed."] : draft.Notes));
+                draft.SourceUrls.Count > 20 ? [.. draft.Notes, $"{draft.SourceUrls.Count} source files in total; first 20 listed."] : draft.Notes),
+            DescribeFlags(observations, draft.FlagLabels, result.Issues),
+            draft.Licence);
+    }
+
+    /// <summary>
+    /// Writes one observations file per year (every period starts with its four-digit year), without the dataset's
+    /// version, so a year whose rows did not change keeps its bytes. Rows keep their order (indicator, geo, period).
+    /// </summary>
+    private List<ObservationPart> PublishParts(
+        DatasetDraft draft, List<Observation> observations, List<object?[]> rows, string[] columns, string folder)
+    {
+        var parts = new List<ObservationPart>();
+        var byYear = observations
+            .Select((o, i) => (Year: YearOf(o.Period, draft.Id), Row: rows[i]))
+            .GroupBy(x => x.Year, StringComparer.Ordinal)
+            .OrderBy(g => g.Key, StringComparer.Ordinal);
+        foreach (var year in byYear)
+        {
+            var path = $"{folder}/{year.Key}.json";
+            var yearRows = year.Select(x => x.Row).ToList();
+            object part = draft.Licence is { } licence
+                ? new { datasetId = draft.Id, year = year.Key, licence, columns, rows = yearRows }
+                : new { datasetId = draft.Id, year = year.Key, columns, rows = yearRows };
+            var bytes = JsonSerializer.SerializeToUtf8Bytes(part, Compact);
+            Write(path, bytes);
+            parts.Add(new ObservationPart(year.Key, path, yearRows.Count, Convert.ToHexStringLower(SHA256.HashData(bytes))[..8]));
+        }
+
+        RemoveStaleParts(folder, keep: [.. parts.Select(p => p.Path)]);
+        return parts;
+    }
+
+    /// <summary>
+    /// For a dataset published in parts: each indicator's periods with at least one value, per geographic level, so a
+    /// view can list the periods it may show and then load only the years it needs (ADR-0009, 2026-12-03 amendment).
+    /// </summary>
+    public static SortedDictionary<string, SortedDictionary<string, List<string>>> Coverage(
+        IEnumerable<Observation> observations, GeographyReference geography)
+    {
+        var coverage = new SortedDictionary<string, SortedDictionary<string, List<string>>>(StringComparer.Ordinal);
+        foreach (var byIndicator in observations.GroupBy(o => o.IndicatorId, StringComparer.Ordinal))
+        {
+            var byLevel = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);
+            foreach (var level in byIndicator.GroupBy(o => geography.Matcher.ById(o.GeoId)?.Level))
+            {
+                if (level.Key is null)
+                {
+                    continue;
+                }
+
+                byLevel[level.Key] = [.. level.Select(o => o.Period).Distinct().Order(StringComparer.Ordinal)];
+            }
+
+            coverage[byIndicator.Key] = byLevel;
+        }
+
+        return coverage;
+    }
+
+    /// <summary>
+    /// For a dataset published in parts: per indicator, the places whose last row is in a year before the indicator's
+    /// last year, grouped by that year. Every other place with a row has its last one in the indicator's last year, so
+    /// a place's profile loads the years of its latest values in one go (ADR-0009, 2026-12-03 amendment).
+    /// </summary>
+    public static SortedDictionary<string, SortedDictionary<string, List<string>>> Earlier(IEnumerable<Observation> observations)
+    {
+        var earlier = new SortedDictionary<string, SortedDictionary<string, List<string>>>(StringComparer.Ordinal);
+        foreach (var byIndicator in observations.GroupBy(o => o.IndicatorId, StringComparer.Ordinal))
+        {
+            var lastYearOf = byIndicator
+                .GroupBy(o => o.GeoId, StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => g.Select(o => o.Period[..4]).Max(StringComparer.Ordinal)!, StringComparer.Ordinal);
+            var last = lastYearOf.Values.Max(StringComparer.Ordinal)!;
+            var byYear = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);
+            foreach (var (geoId, year) in lastYearOf.Where(p => p.Value != last).OrderBy(p => p.Key, StringComparer.Ordinal))
+            {
+                if (!byYear.TryGetValue(year, out var places))
+                {
+                    byYear[year] = places = [];
+                }
+
+                places.Add(geoId);
+            }
+
+            if (byYear.Count > 0)
+            {
+                earlier[byIndicator.Key] = byYear;
+            }
+        }
+
+        return earlier;
+    }
+
+    private static string YearOf(string period, string datasetId) =>
+        period.Length >= 4 && period[..4].All(char.IsAsciiDigit) && (period.Length == 4 || period[4] == '-')
+            ? period[..4]
+            : throw new InvalidDataException($"{datasetId}: period '{period}' does not start with a four-digit year.");
+
+    /// <summary>Deletes yearly files a dataset no longer has (a year dropped, or the dataset fits one file again).</summary>
+    private void RemoveStaleParts(string folder, ICollection<string> keep)
+    {
+        foreach (var path in store.List(folder).Where(p => !keep.Contains(p)))
+        {
+            store.Delete(path);
+        }
+    }
+
+    /// <summary>
+    /// The status flags the published values carry, each with the source's label and a count (ADR-0009 amendment).
+    /// A code the source did not describe is published bare and reported, never dropped. Null when no value has a flag.
+    /// </summary>
+    public static IReadOnlyList<ObservationFlag>? DescribeFlags(
+        IReadOnlyList<Observation> observations, IReadOnlyDictionary<string, string>? labels, IssueLog issues)
+    {
+        var flags = observations
+            .Where(o => o.Flag is not null)
+            .GroupBy(o => o.Flag!, StringComparer.Ordinal)
+            .OrderBy(g => g.Key, StringComparer.Ordinal)
+            .Select(g => new ObservationFlag(g.Key, labels?.GetValueOrDefault(g.Key), g.Count()))
+            .ToList();
+        foreach (var unknown in flags.Where(f => string.IsNullOrWhiteSpace(f.Label)))
+        {
+            issues.Warning(IssueCodes.SourceFlagUnknown,
+                $"{unknown.Count} values carry the status flag '{unknown.Code}', which the source does not describe; published with the code only.");
+        }
+
+        return flags.Count > 0 ? flags : null;
     }
 
     /// <returns>The catalog entry, or null when the overlay failed and nothing was published before.</returns>
@@ -136,7 +340,7 @@ public sealed class ArtifactPublisher(IArtifactStore store)
         var draft = output.Overlay;
         ValidateStyle(draft);
         var bytes = OverlayGeoJson.Write(output);
-        var archive = draft.Tiles is null ? null : OverlayTiling.Archive(output);
+        var archive = draft.Tiles is null ? null : output.Archive ?? OverlayTiling.Archive(output);
         var hash = Convert.ToHexStringLower(SHA256.HashData([.. bytes, .. archive ?? []]))[..8];
         var version = previousEntry?.Version.EndsWith(hash, StringComparison.Ordinal) == true
             ? previousEntry.Version
@@ -160,11 +364,12 @@ public sealed class ArtifactPublisher(IArtifactStore store)
 
         return new OverlayInfo(
             draft.Id, draft.Title, draft.Description, draft.Category, geography.CountryCode, draft.Geometry, draft.SourceIds, draft.Period,
-            output.Features.Count, issues.HasWarnings ? DatasetStatus.Partial : DatasetStatus.Published, version, relative,
+            output.FeatureCount ?? output.Features.Count, issues.HasWarnings ? DatasetStatus.Partial : DatasetStatus.Published, version, relative,
             draft.Properties, draft.Style,
             new Provenance(draft.SourceUrls.Distinct().Take(20).ToList(), draft.RetrievedAt, draft.SourceUpdatedAt, geography.Edition,
                 draft.SourceUrls.Count > 20 ? [.. draft.Notes, $"{draft.SourceUrls.Count} source files in total; first 20 listed."] : draft.Notes),
-            tiles);
+            tiles,
+            draft.Licence);
     }
 
     /// <summary>
@@ -244,6 +449,21 @@ public sealed class ArtifactPublisher(IArtifactStore store)
             }
         }
 
+        // Severity ranks categories from less to more severe (1–3), for every category or none.
+        var categories = draft.Style.Categories ?? [];
+        if (categories.Any(c => c.Severity is not null)
+            && (categories.Any(c => c.Severity is not (>= 1 and <= 3)) || draft.Style.ColorBy is null))
+        {
+            throw new InvalidDataException($"Overlay {draft.Id}: category severities must be 1–3 on every category of a colorBy property.");
+        }
+
+        // Ordered classes are neutral (no severity) and need categories to order.
+        if (draft.Style.Ordered is not null
+            && (draft.Style.Ordered != true || draft.Style.ColorBy is null || categories.Count == 0 || categories.Any(c => c.Severity is not null)))
+        {
+            throw new InvalidDataException($"Overlay {draft.Id}: ordered must be true, on the categories of a colorBy property, without severities.");
+        }
+
         Require(draft.Style.ColorBy, "colorBy", null);
         Require(draft.Style.SizeBy, "sizeBy", OverlayPropertyKind.Number);
         foreach (var measure in draft.Style.Measures ?? [])
@@ -262,14 +482,16 @@ public sealed class ArtifactPublisher(IArtifactStore store)
         GeographyReference geography,
         IReadOnlyDictionary<string, string> boundaries,
         IReadOnlyDictionary<string, string> boundarySources,
-        double[]? bbox) => new(
+        double[]? bbox,
+        IReadOnlyDictionary<string, BoundaryTiles>? boundaryTiles = null) => new(
         geography.CountryCode, "Romania", geography.Edition,
         [
             new GeoLevelInfo(GeoLevels.Country, "Country", false),
             new GeoLevelInfo(GeoLevels.Nuts3, "County", boundaries.ContainsKey(GeoLevels.Nuts3)),
             new GeoLevelInfo(GeoLevels.Lau, "Municipality (UAT)", boundaries.ContainsKey(GeoLevels.Lau)),
         ],
-        $"geo/{geography.CountryCode}/entities.json", boundaries, boundarySources, bbox);
+        $"geo/{geography.CountryCode}/entities.json", boundaries, boundarySources, bbox,
+        boundaryTiles is { Count: > 0 } ? boundaryTiles : null);
 
     public static IReadOnlyList<SourceInfo> Sources => SourceRegistry.All;
 

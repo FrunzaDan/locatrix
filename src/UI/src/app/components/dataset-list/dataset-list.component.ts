@@ -8,6 +8,7 @@ import { IconComponent } from '../icon/icon.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { StatusTagComponent } from '../status-tag/status-tag.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
+import { DataDisclaimerComponent } from '../data-disclaimer/data-disclaimer.component';
 import { formatDate, formatNumber, formatPeriod } from '../../utils/format';
 
 /** Dataset catalog: searchable, filterable list of published datasets. */
@@ -23,6 +24,7 @@ import { formatDate, formatNumber, formatPeriod } from '../../utils/format';
     PageHeaderComponent,
     StatusTagComponent,
     ViewStateComponent,
+    DataDisclaimerComponent,
   ],
   templateUrl: './dataset-list.component.html',
   styleUrl: './dataset-list.component.scss',

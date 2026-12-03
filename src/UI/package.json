@@ -23,6 +23,7 @@
     "@angular/material": "~22.3.2",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@protomaps/basemaps": "^5.7.2",
     "echarts": "^6.1.0",
     "maplibre-gl": "^6.20.0",
     "ngx-echarts": "^22.0.0",

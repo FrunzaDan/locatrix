@@ -1,6 +1,7 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import {
+  BoundaryTiles,
   CountryInfo,
   DatasetInfo,
   IndicatorDefinition,
@@ -84,6 +85,11 @@ export class CatalogStore {
   boundarySource(level: GeoLevel): SourceInfo | undefined {
     const id = this.country()?.boundarySources?.[level];
     return id ? this.sourcesById().get(id) : undefined;
+  }
+
+  /** Vector tiles of a level's boundaries (ADR-0016 amendment), when the catalog publishes them. */
+  boundaryTiles(level: GeoLevel | null | undefined): BoundaryTiles | undefined {
+    return level ? this.country()?.boundaryTiles?.[level] : undefined;
   }
 
   sources(ids: readonly string[]): SourceInfo[] {

@@ -4,14 +4,15 @@ import { MatButton } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import { firstValueFrom } from 'rxjs';
 import { CatalogStore } from '../../services/catalog-store.service';
-import { LocatrixDataSource } from '../../services/data-source.service';
 import { GeographyStore } from '../../services/geography-store.service';
 import { ObservationStore } from '../../services/observation-store.service';
 import { IconComponent } from '../icon/icon.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { StatusTagComponent } from '../status-tag/status-tag.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
-import { CsvValue, downloadCsv } from '../../utils/export';
+import { CsvValue, downloadCsv, downloadText } from '../../utils/export';
+import { DataDisclaimerComponent } from '../data-disclaimer/data-disclaimer.component';
+import { valueFlag } from '../../utils/flags';
 import { formatDate, formatNumber, formatPeriod, unitLabel } from '../../utils/format';
 
 /** Dataset detail: metadata, licence and attribution, indicators, provenance and downloads. */
@@ -26,6 +27,7 @@ import { formatDate, formatNumber, formatPeriod, unitLabel } from '../../utils/f
     PageHeaderComponent,
     StatusTagComponent,
     ViewStateComponent,
+    DataDisclaimerComponent,
   ],
   templateUrl: './dataset-detail.component.html',
   styleUrl: './dataset-detail.component.scss',
@@ -34,7 +36,6 @@ export class DatasetDetailComponent {
   protected readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
   private readonly observations = inject(ObservationStore);
-  private readonly dataSource = inject(LocatrixDataSource);
 
   /** Route parameter (router input binding). */
   readonly id = input.required<string>();
@@ -51,10 +52,6 @@ export class DatasetDetailComponent {
       : undefined;
   });
   protected readonly indicatorColumns = ['name', 'unit', 'aggregation', 'derived', 'map'];
-  protected readonly jsonUrl = computed(() => {
-    const d = this.dataset();
-    return d ? this.dataSource.artifactUrl(d.observationsPath) : '';
-  });
   protected readonly levelNames = computed(() => this.levelList(this.dataset()?.geoLevels ?? []));
 
   protected readonly showAllUrls = signal(false);
@@ -64,7 +61,29 @@ export class DatasetDetailComponent {
   });
 
   protected readonly csvBusy = signal(false);
+  protected readonly jsonBusy = signal(false);
   protected readonly csvError = signal<string | null>(null);
+
+  /**
+   * The observations as one JSON file, as published or, for a dataset published per year, joined from its yearly
+   * files (ADR-0009, 2026-12-03 amendment), so a download never gives only the list of parts.
+   */
+  protected async downloadJson(): Promise<void> {
+    const d = this.dataset();
+    if (!d) {
+      return;
+    }
+    this.jsonBusy.set(true);
+    this.csvError.set(null);
+    try {
+      const index = await firstValueFrom(this.observations.index(d.id));
+      downloadText(`${d.id}-${d.version}.json`, JSON.stringify(index.artifact), 'application/json');
+    } catch {
+      this.csvError.set('The observations could not be loaded, so the JSON was not created.');
+    } finally {
+      this.jsonBusy.set(false);
+    }
+  }
 
   /** CSV in long format with entity names and units, plus attribution lines required by the licences. */
   protected async downloadCsv(): Promise<void> {
@@ -80,22 +99,50 @@ export class DatasetDetailComponent {
       const attribution = this.sources()
         .map((s) => `${s.attribution} (${s.licence.name})`)
         .join(' | ');
-      const rows: CsvValue[][] = index.artifact.rows.map(([indicator, geo, period, value]) => {
-        const entity = this.geography.entity(geo);
-        return [
-          indicator,
-          geo,
-          entity?.name ?? '',
-          entity?.level ?? '',
-          period,
-          value,
-          indicators.get(indicator)?.unit ?? '',
-        ];
-      });
-      rows.push(['# ' + attribution, '', '', '', '', null, '']);
+      const rows: CsvValue[][] = index.artifact.rows.map(
+        ([indicator, geo, period, value, code]) => {
+          const entity = this.geography.entity(geo);
+          const flag = valueFlag(d, code);
+          return [
+            indicator,
+            geo,
+            entity?.name ?? '',
+            entity?.level ?? '',
+            period,
+            value,
+            indicators.get(indicator)?.unit ?? '',
+            flag?.code ?? '',
+            flag?.described ? flag.label : '',
+          ];
+        },
+      );
+      rows.push(['# ' + attribution, '', '', '', '', null, '', '', '']);
+      if (d.licence) {
+        rows.push([
+          `# Licence of this dataset: ${d.licence.name} (${d.licence.url})`,
+          '',
+          '',
+          '',
+          '',
+          null,
+          '',
+          '',
+          '',
+        ]);
+      }
       downloadCsv(
         `${d.id}-${d.version}.csv`,
-        ['indicator', 'geo_id', 'geo_name', 'geo_level', 'period', 'value', 'unit'],
+        [
+          'indicator',
+          'geo_id',
+          'geo_name',
+          'geo_level',
+          'period',
+          'value',
+          'unit',
+          'flag',
+          'flag_meaning',
+        ],
         rows,
       );
     } catch {

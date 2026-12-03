@@ -4,6 +4,8 @@
   subtitle="Choose an indicator and a period to map it by county or, where the data exists, by municipality. Select a place for its trend."
 />
 
+<lx-link-notice class="link-notice" [notices]="visibleNotices()" (dismissed)="dismissNotices()" />
+
 <section class="filters lx-card" aria-label="Filters">
   <mat-form-field>
     <mat-label>Category</mat-label>
@@ -63,10 +65,13 @@
       matButton="outlined"
       type="button"
       (click)="exportGeoJson()"
-      [disabled]="!boundaryCollection()"
+      [disabled]="!boundaryCollection() || exporting()"
     >
-      <lx-icon name="download" matButtonIcon /> GeoJSON
+      <lx-icon name="download" matButtonIcon /> {{ exporting() ? 'Preparing GeoJSON…' : 'GeoJSON' }}
     </button>
+    @if (exportFailed()) {
+      <span class="export-error" role="alert">The boundaries could not be downloaded.</span>
+    }
   </div>
 </section>
 
@@ -74,7 +79,7 @@
   <section class="map-card lx-card" aria-label="Map">
     @if (boundaries.error()) {
       <lx-view-state kind="error" message="Boundaries could not be loaded." />
-    } @else if (index.error()) {
+    } @else if (outline.error() || index.error()) {
       <lx-view-state kind="error" message="Observations for this dataset could not be loaded." />
     } @else {
       <lx-choropleth-map
@@ -84,8 +89,10 @@
         [scale]="scale()"
         [selectedId]="selectedId()"
         [bbox]="bbox()"
+        [basemapStyle]="basemapStyle()"
         [legendTitle]="legendTitle()"
         [format]="formatFn()"
+        [flagOf]="flagOf()"
         [attribution]="boundaryAttribution()"
         [overlay]="overlay()"
         [outlineWidth]="isFine() ? 0.4 : 1"
@@ -93,8 +100,9 @@
           'Choropleth map of ' + (option()?.indicator?.name ?? 'indicator') + ' by ' + levelNoun()
         "
         (entitySelected)="selectEntity($event)"
+        (boundaryTilesFailed)="onBoundaryTilesFailed($event)"
       />
-      @if (index.isLoading() || boundaries.isLoading()) {
+      @if (outline.isLoading() || index.isLoading() || boundaries.isLoading()) {
         <div class="loading-overlay">
           <lx-view-state
             kind="loading"
@@ -128,7 +136,12 @@
       <p class="lx-muted">{{ o.indicator.description }}</p>
       @if (nationalValue() !== undefined) {
         <div class="national">
-          <span class="value">{{ formatFn()(nationalValue()!) }}</span>
+          <span class="value"
+            >{{ formatFn()(nationalValue()!) }}
+            @if (nationalFlag(); as flag) {
+              <lx-value-flag [flag]="flag" />
+            }
+          </span>
           <span class="lx-muted">national value, {{ periodLabel() }}</span>
         </div>
       }

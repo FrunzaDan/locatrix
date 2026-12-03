@@ -15,7 +15,8 @@ public sealed record CkanResource(
     [property: JsonPropertyName("name")] string? Name,
     [property: JsonPropertyName("format")] string? Format,
     [property: JsonPropertyName("url")] string Url,
-    [property: JsonPropertyName("last_modified")] string? LastModified);
+    [property: JsonPropertyName("last_modified")] string? LastModified,
+    [property: JsonPropertyName("description")] string? Description = null);
 
 /// <summary>
 /// Minimal client for the CKAN Action API v3, used by data.gov.ro and HDX (data.humdata.org).

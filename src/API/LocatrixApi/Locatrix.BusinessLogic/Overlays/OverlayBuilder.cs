@@ -2,6 +2,7 @@ using System.Text.Json;
 using Locatrix.BusinessLogic.Abstractions;
 using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Pipeline;
+using Locatrix.BusinessLogic.Sources;
 using Locatrix.Domain.Catalog;
 using NetTopologySuite.Geometries;
 
@@ -37,6 +38,10 @@ public sealed record OverlayFeature(
 public sealed record OverlayTileSpec(int MinZoom, int MaxZoom);
 
 /// <summary>Overlay metadata as known to the builder (version, path and counts are filled by the publisher).</summary>
+/// <param name="Licence">
+/// The layer's own licence when a share-alike source requires one (ADR-0018): published in the catalog and, with the
+/// sources' attribution, in the GeoJSON file itself. Null for the other overlays, whose files stay as they were.
+/// </param>
 public sealed record OverlayDraft(
     string Id,
     string Title,
@@ -52,9 +57,16 @@ public sealed record OverlayDraft(
     string? SourceUpdatedAt,
     IReadOnlyList<string> Notes,
     int Decimals,
-    OverlayTileSpec? Tiles = null);
+    OverlayTileSpec? Tiles = null,
+    Licence? Licence = null);
 
-public sealed record OverlayBuildOutput(OverlayDraft Overlay, IReadOnlyList<OverlayFeature> Features);
+/// <param name="Archive">
+/// A PMTiles archive the builder made itself (<see cref="OverlayTiling.Archive(OverlayDraft, IReadOnlyDictionary{ValueTuple{int, int, int}, byte[]}, double[])"/>),
+/// for a layer too large to hold as features (the flood zones, ADR-0017); null: cut from <paramref name="Features"/>.
+/// </param>
+/// <param name="FeatureCount">The source areas drawn in that archive, when the GeoJSON only holds an overview of them.</param>
+public sealed record OverlayBuildOutput(
+    OverlayDraft Overlay, IReadOnlyList<OverlayFeature> Features, byte[]? Archive = null, int? FeatureCount = null);
 
 /// <summary>Builds one map overlay (ADR-0013). Implementations are registered in DI.</summary>
 public interface IOverlayBuilder
@@ -75,6 +87,18 @@ public static class OverlayGeoJson
         {
             w.WriteStartObject();
             w.WriteString("type", "FeatureCollection");
+            if (output.Overlay.Licence is { } licence)
+            {
+                // RFC 7946 foreign members: the licence travels with the file (ODbL 4.2, ADR-0018).
+                w.WriteStartObject("licence");
+                w.WriteString("id", licence.Id);
+                w.WriteString("name", licence.Name);
+                w.WriteString("url", licence.Url);
+                w.WriteEndObject();
+                w.WriteString("attribution", string.Join(" · ", output.Overlay.SourceIds
+                    .Select(id => SourceRegistry.All.FirstOrDefault(s => s.Id == id)?.Attribution ?? id)));
+            }
+
             w.WriteStartArray("features");
             foreach (var f in output.Features)
             {

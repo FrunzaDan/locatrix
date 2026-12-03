@@ -11,7 +11,12 @@
   }
   .actions {
     display: flex;
+    align-items: center;
     gap: 8px;
+  }
+  .export-error {
+    color: var(--lx-text-secondary);
+    font-size: 0.875rem;
   }
   // Aligns with the form fields, which reserve space for a hint below them.
   .level-toggle {
@@ -108,5 +113,13 @@
 @media (max-width: 760px) {
   .filters {
     grid-template-columns: 1fr;
+  }
+}
+
+.link-notice {
+  display: block;
+  margin-bottom: 16px;
+  &:empty {
+    display: none;
   }
 }

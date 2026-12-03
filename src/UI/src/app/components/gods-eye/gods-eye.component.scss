@@ -118,6 +118,9 @@
     align-items: center;
     gap: 6px;
   }
+  .overlay-download {
+    font-size: 12px;
+  }
   .overlay-color-by {
     width: 100%;
     margin: 4px 0 2px;
@@ -224,5 +227,13 @@
     bottom: 36px;
     width: auto;
     max-height: 55%;
+  }
+}
+
+.link-notice {
+  display: block;
+  margin-bottom: 12px;
+  &:empty {
+    display: none;
   }
 }

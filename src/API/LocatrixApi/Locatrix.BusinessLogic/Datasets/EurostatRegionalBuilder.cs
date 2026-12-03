@@ -25,7 +25,8 @@ public sealed record EurostatDatasetSpec(
 
 /// <summary>
 /// Generic builder for annual Eurostat datasets at NUTS level. Geo codes are requested explicitly from the
-/// geography reference (country + NUTS 3), so no country is hard-coded here.
+/// geography reference (country + NUTS 3), so no country is hard-coded here. Each value keeps the status flag Eurostat
+/// gives it (JSON-stat <c>status</c>), with Eurostat's label from <c>extension.status.label</c> (ADR-0009 amendment).
 /// </summary>
 public sealed class EurostatRegionalBuilder(EurostatDatasetSpec spec) : IDatasetBuilder
 {
@@ -89,7 +90,7 @@ public sealed class EurostatRegionalBuilder(EurostatDatasetSpec spec) : IDataset
                 continue;
             }
 
-            observations.Add(new Observation(indicator.Id, entity.Id, Periods.Annual(year), cell.Value));
+            observations.Add(new Observation(indicator.Id, entity.Id, Periods.Annual(year), cell.Value, cell.Status));
         }
 
         var expectedCounties = geography.AtLevel(Domain.Geography.GeoLevels.Nuts3).Count();
@@ -103,7 +104,12 @@ public sealed class EurostatRegionalBuilder(EurostatDatasetSpec spec) : IDataset
             spec.DatasetId, spec.Title, spec.Description, spec.Category, spec.Tags,
             [SourceRegistry.Eurostat.Id], TemporalResolution.Annual, "Annual (Eurostat regional statistics)",
             [.. spec.IndicatorsByCode.Values], [url.ToString()], file.RetrievedAt, data.Updated,
-            [$"Eurostat dataset {spec.EurostatCode}: {data.Label}", "Eurostat status flags (provisional/estimated) are not yet carried over."]);
+            [
+                $"Eurostat dataset {spec.EurostatCode}: {data.Label}",
+                "Values keep Eurostat's status flags (such as provisional or estimated), shown in Eurostat's own words; " +
+                "flag codes: https://ec.europa.eu/eurostat/web/main/data/database",
+            ],
+            data.StatusLabels);
 
         return new DatasetBuildOutput(draft, observations);
     }

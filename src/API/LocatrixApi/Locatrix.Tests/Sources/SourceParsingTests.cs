@@ -1,11 +1,13 @@
 using System.Text;
 using Locatrix.BusinessLogic.Datasets;
 using Locatrix.BusinessLogic.Pipeline;
+using Locatrix.BusinessLogic.Sources;
 using Locatrix.BusinessLogic.Sources.Eurostat;
 using Locatrix.BusinessLogic.Sources.InsTempo;
 using Locatrix.DataAccess.Configuration;
 using Locatrix.DataAccess.Raw;
 using Locatrix.Domain.Build;
+using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Observations;
 using Locatrix.Tests.Common;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -49,6 +51,31 @@ public class AnofmParsingTests
     [InlineData("Șomajul înregistrat", null)]
     public void Parses_period_from_irregular_titles_and_names(string text, string? expected) =>
         Assert.Equal(expected, AnofmUnemploymentBuilder.ParsePeriod(text));
+
+    // CKAN licence ids of ANOFM's packages on data.gov.ro (package_search, verified 2026-12-02): "CC-BY-4.0" from June 2020,
+    // "uk-ogl" (shown as OGL-ROU-1.0) for August 2018 and January 2019 – May 2020.
+    [Theory]
+    [InlineData("CC-BY-4.0", "anofm")]
+    [InlineData("uk-ogl", "anofm-ogl")]
+    [InlineData("notspecified", null)]
+    [InlineData(null, null)]
+    public void Picks_the_catalog_source_by_the_licence_of_each_package(string? ckanLicence, string? expected)
+    {
+        Assert.Equal(expected, AnofmUnemploymentBuilder.SourceForLicence(ckanLicence)?.Id);
+        Assert.All(new[] { SourceRegistry.Anofm, SourceRegistry.AnofmOgl }, s => Assert.Equal(CommercialUse.Allowed, s.Licence.CommercialUse));
+        Assert.Contains("Licenței pentru Guvernare Deschisă v1.0", SourceRegistry.AnofmOgl.Attribution, StringComparison.Ordinal);
+        Assert.Equal("https://data.gov.ro/pages/licence", SourceRegistry.AnofmOgl.Licence.Url);
+    }
+
+    [Fact]
+    public void Writes_months_as_runs_of_consecutive_months()
+    {
+        // The OGL-ROU-1.0 months published in the 2026-12-02 build: no August 2019 package, May 2019 without a rate file.
+        string[] months = ["2018-08", "2019-01", "2019-02", "2019-03", "2019-04", "2019-06", "2019-07", "2019-09", "2019-10", "2019-11", "2019-12", "2020-01", "2020-02", "2020-03", "2020-04", "2020-05"];
+
+        Assert.Equal("2018-08, 2019-01 – 2019-04, 2019-06 – 2019-07, 2019-09 – 2020-05", AnofmUnemploymentBuilder.MonthRanges(months));
+        Assert.Equal("", AnofmUnemploymentBuilder.MonthRanges([]));
+    }
 
     // Layout 1 (verified, e.g. 2026): ';' separator, Romanian number format.
     private const string SemicolonLayout =
@@ -168,5 +195,35 @@ public class TempoTests
         Assert.Contains(issues.Issues, i => i.Message.Contains("RO121 2025", StringComparison.Ordinal));
         // Caraș-Severin has no UATs in the fixture, so no national total can be derived.
         Assert.DoesNotContain(derived, o => o.GeoId == "RO");
+    }
+
+    [Fact]
+    public void Publishes_INS_county_and_national_totals_where_a_county_has_uats_without_a_value_and_checks_complete_sums()
+    {
+        // Values as in POP107D (2026-12-03): Alba Iulia 1992 = 72432. Aiud has no 1992 value here, as for a UAT created
+        // later; INS's own county and national totals are then published. A complete 2024 sum that differs from INS's
+        // total is published and reported.
+        var geography = TestGeography.Create();
+        Observation[] uats =
+        [
+            new("population_domicile", "RO_1017", "1992", 72432),
+            new("population_domicile", "RO_1017", "2024", 70000),
+            new("population_domicile", "RO_1213", "2024", 25000),
+        ];
+        var ins = new Dictionary<(string, string), double>
+        {
+            [("RO121", "1992")] = 100000,
+            [("RO", "1992")] = 22800000,
+            [("RO121", "2024")] = 95001,
+        };
+
+        var issues = new IssueLog();
+        var derived = TempoUatPopulationBuilder.DeriveSums(uats, geography, issues, ins).ToList();
+
+        Assert.Contains(derived, o => o is { GeoId: "RO121", Period: "1992", Value: 100000 });
+        Assert.Contains(derived, o => o is { GeoId: "RO", Period: "1992", Value: 22800000 });
+        Assert.Contains(derived, o => o is { GeoId: "RO121", Period: "2024", Value: 95000 });
+        Assert.Contains(issues.Issues, i => i.Code == "value.ins_total_used" && i.Message.Contains("RO121 1992 (1/2)", StringComparison.Ordinal));
+        Assert.Contains(issues.Issues, i => i.Code == IssueCodes.ValueInvalid && i.Message.Contains("RO121 2024", StringComparison.Ordinal));
     }
 }

@@ -8,10 +8,11 @@
       [values]="mapValues()"
       [scale]="mapScale()"
       [describePlace]="describePlace()"
+      [flagOf]="flagOf()"
       [selectedId]="selectedId()"
       [bbox]="bbox()"
       [initialView]="initialView()"
-      [basemapStyleUrl]="basemapStyleUrl()"
+      [basemapStyle]="basemapStyle()"
       [fillOpacity]="mapOpacity()"
       [showOutlines]="showBorders()"
       [outlineColor]="outlineColor()"
@@ -32,6 +33,7 @@
       (entitySelected)="selectPlace($event)"
       (featureSelected)="selectFeature($event)"
       (featureLayerFailed)="onFeatureLayerFailed($event)"
+      (boundaryTilesFailed)="onBoundaryTilesFailed($event)"
       (viewChanged)="onViewChanged($event)"
     />
   }
@@ -55,6 +57,12 @@
           <lx-icon name="close" />
         </button>
       </header>
+
+      <lx-link-notice
+        class="link-notice"
+        [notices]="linkNotices()"
+        (dismissed)="dismissNotices()"
+      />
 
       <mat-form-field subscriptSizing="dynamic" class="search">
         <mat-label>Find a place</mat-label>
@@ -155,9 +163,9 @@
             (valueChange)="fillOpacity.set($event)"
           />
         </mat-slider>
-        @if (index.isLoading()) {
+        @if (outline.isLoading() || index.isLoading()) {
           <lx-view-state kind="loading" message="Loading observations…" />
-        } @else if (index.error()) {
+        } @else if (outline.error() || index.error()) {
           <lx-view-state
             kind="error"
             message="Observations for this dataset could not be loaded."
@@ -192,6 +200,15 @@
                         : 'Some source records could not be used; see the build report.'
                     "
                   />
+                }
+              </div>
+              <div class="overlay-download lx-muted">
+                <a [href]="overlayDownloadUrl(o.info)" [attr.download]="o.info.id + '.geojson'"
+                  >Download the data (GeoJSON)</a
+                >
+                @if (o.info.licence; as licence) {
+                  · licence
+                  <a [href]="licence.url" target="_blank" rel="noopener">{{ licence.name }}</a>
                 }
               </div>
               @if (o.state === 'loading') {
@@ -266,6 +283,9 @@
                         [class.area]="o.info.geometry === 'polygon'"
                         [style.background]="c.color"
                       ></span>
+                      @if (c.icon) {
+                        <lx-icon [name]="c.icon" [size]="16" [style.color]="c.color" />
+                      }
                       {{ c.label }}
                     </li>
                   }

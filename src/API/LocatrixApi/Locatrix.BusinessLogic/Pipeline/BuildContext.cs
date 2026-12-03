@@ -51,6 +51,8 @@ public sealed class BuildContext(IRawStore raw, GeographyReference geography, Is
 public sealed record DatasetBuildOutput(DatasetDraft Dataset, IReadOnlyList<Observation> Observations);
 
 /// <summary>Dataset metadata as known to the builder.</summary>
+/// <param name="FlagLabels">The source's label for each status flag code its values may carry (ADR-0009 amendment).</param>
+/// <param name="Licence">The artifact's own licence when a share-alike source requires one (ADR-0018); null otherwise.</param>
 public sealed record DatasetDraft(
     string Id,
     string Title,
@@ -64,7 +66,9 @@ public sealed record DatasetDraft(
     IReadOnlyList<string> SourceUrls,
     DateTimeOffset RetrievedAt,
     string? SourceUpdatedAt,
-    IReadOnlyList<string> Notes);
+    IReadOnlyList<string> Notes,
+    IReadOnlyDictionary<string, string>? FlagLabels = null,
+    Licence? Licence = null);
 
 /// <summary>
 /// Builds one dataset: discover → fetch → parse → normalize → match → validate (see architecture.md §4).

@@ -2,7 +2,8 @@
 # Builds everything without checks or tests: restores and builds the .NET data pipeline
 # (src/API/LocatrixApi; warnings are errors), installs the Angular app's dependencies and makes
 # its production build (src/UI/dist). ./build-test.sh runs this, then every check and test.
-# It does not download data: ./run.sh --rebuild-data runs the pipeline.
+# It does not download data: ./run.sh --rebuild-data runs the pipeline, ./run.sh --fetch-basemap
+# the self-hosted basemap (data/basemap, never part of a build; ADR-0019).
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

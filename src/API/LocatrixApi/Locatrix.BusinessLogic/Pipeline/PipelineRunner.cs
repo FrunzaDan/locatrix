@@ -11,8 +11,35 @@ using Microsoft.Extensions.Logging;
 
 namespace Locatrix.BusinessLogic.Pipeline;
 
-/// <param name="OnlyDatasetId">Build only this dataset or overlay (and the derived datasets that use it).</param>
-public sealed record PipelineOptions(string? OnlyDatasetId);
+/// <param name="OnlyIds">
+/// Build only these datasets and overlays (and the derived datasets that use any of them); null builds everything. Building
+/// several ids in one run shares per-process caches, such as the flood analysis behind both flood artifacts (ADR-0017).
+/// </param>
+public sealed record PipelineOptions(IReadOnlySet<string>? OnlyIds)
+{
+    /// <summary>Whether a dataset or overlay id is part of this run.</summary>
+    public bool Includes(string id) => OnlyIds is null || OnlyIds.Contains(id);
+
+    /// <summary>Reads <c>--only a,b --only c</c> from the command line: {a, b, c}; without <c>--only</c>, everything.</summary>
+    public static PipelineOptions FromArgs(IReadOnlyList<string> args)
+    {
+        ArgumentNullException.ThrowIfNull(args);
+        HashSet<string>? ids = null;
+        for (var i = 0; i < args.Count; i++)
+        {
+            if (args[i] == "--only")
+            {
+                ids ??= new HashSet<string>(StringComparer.Ordinal);
+                if (i + 1 < args.Count)
+                {
+                    ids.UnionWith(args[i + 1].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+                }
+            }
+        }
+
+        return new PipelineOptions(ids);
+    }
+}
 
 /// <summary>
 /// Runs a full build: geography reference → boundaries → dataset builders → derived datasets → overlays → publish. Each step
@@ -33,6 +60,20 @@ public sealed class PipelineRunner(
     {
         var buildTime = DateTimeOffset.UtcNow;
         var steps = new List<BuildStepResult>();
+
+        // An --only id that names nothing is a typo: fail before any work instead of publishing an empty run.
+        if (options.OnlyIds is { } only)
+        {
+            var known = builders.Select(b => b.DatasetId).Concat(derivedBuilders.Select(b => b.DatasetId))
+                .Concat(overlayBuilders.Select(b => b.OverlayId)).ToHashSet(StringComparer.Ordinal);
+            var unknown = only.Where(id => !known.Contains(id)).Order(StringComparer.Ordinal).ToList();
+            if (only.Count == 0 || unknown.Count > 0)
+            {
+                logger.LogError("--only needs known dataset or overlay ids; unknown: {Ids}", unknown.Count == 0 ? "(none given)" : string.Join(", ", unknown));
+                return 2;
+            }
+        }
+
         var previous = publisher.ReadPreviousCatalog();
 
         // 1. Geography reference: everything depends on it.
@@ -45,7 +86,7 @@ public sealed class PipelineRunner(
             publisher.PublishGeography(geography);
             steps.Add(Step("geography", "geography", geoIssues, buildTime, geoTimer, geography.Entities.Count, geography.Entities.Count));
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             geoIssues.Error(IssueCodes.BuildFailed, ex.Message);
             steps.Add(Step("geography", "geography", geoIssues, buildTime, geoTimer, 0, 0));
@@ -57,6 +98,7 @@ public sealed class PipelineRunner(
         // 2. Boundaries, one step per level. A level that fails keeps its previously published file.
         var boundaries = new Dictionary<string, string>(StringComparer.Ordinal);
         var boundarySources = new Dictionary<string, string>(StringComparer.Ordinal);
+        var boundaryTiles = new Dictionary<string, BoundaryTiles>(StringComparer.Ordinal);
         var previousCountry = previous?.Countries.FirstOrDefault(c => c.Code == geography.CountryCode);
         var bbox = previousCountry?.Bbox;
 
@@ -72,6 +114,10 @@ public sealed class PipelineRunner(
                 {
                     boundaries[level] = publisher.PublishBoundaries(geography.CountryCode, artifact);
                     boundarySources[level] = artifact.SourceId;
+                    if (artifact.Tiles is { } tiles)
+                    {
+                        boundaryTiles[level] = publisher.PublishBoundaryTiles(geography.CountryCode, level, tiles, issues);
+                    }
                     if (level == GeoLevels.Nuts3)
                     {
                         bbox = artifact.Bbox;
@@ -80,7 +126,7 @@ public sealed class PipelineRunner(
 
                 steps.Add(Step(stepId, "boundaries", issues, buildTime, timer, artifact.FeatureCount, issues.HasErrors ? 0 : artifact.FeatureCount));
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (!ct.IsCancellationRequested)
             {
                 issues.Error(IssueCodes.BuildFailed, ex.Message);
                 steps.Add(Step(stepId, "boundaries", issues, buildTime, timer, 0, 0));
@@ -95,6 +141,13 @@ public sealed class PipelineRunner(
                 if (previousCountry?.BoundarySources is { } previousSources && previousSources.TryGetValue(level, out var previousSource))
                 {
                     boundarySources[level] = previousSource;
+                }
+
+                // Its tiles too, when the previous build published them (ADR-0016 amendment).
+                if (previousCountry?.BoundaryTiles?.GetValueOrDefault(level) is { } previousTiles
+                    && publisher.Exists(previousTiles.Path) && publisher.Exists(previousTiles.BoundsPath))
+                {
+                    boundaryTiles[level] = previousTiles;
                 }
             }
         }
@@ -119,7 +172,7 @@ public sealed class PipelineRunner(
                 rowsRead, entry?.Status is DatasetStatus.Published or DatasetStatus.Partial ? entry.ObservationCount : 0, issues.Issues));
         }
 
-        foreach (var builder in builders.Where(b => options.OnlyDatasetId is null || b.DatasetId == options.OnlyDatasetId))
+        foreach (var builder in builders.Where(b => options.Includes(b.DatasetId)))
         {
             builtIds.Add(builder.DatasetId);
             var issues = new IssueLog();
@@ -131,7 +184,7 @@ public sealed class PipelineRunner(
             {
                 output = await builder.BuildAsync(context, ct);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (!ct.IsCancellationRequested)
             {
                 issues.Error(IssueCodes.BuildFailed, ex.Message);
                 logger.LogError(ex, "Dataset {DatasetId} failed.", builder.DatasetId);
@@ -145,7 +198,7 @@ public sealed class PipelineRunner(
             datasets.FirstOrDefault(d => d.Id == id) ?? (builtIds.Contains(id) ? null : previous?.Datasets.FirstOrDefault(d => d.Id == id));
 
         foreach (var builder in derivedBuilders.Where(b =>
-                     options.OnlyDatasetId is null || b.DatasetId == options.OnlyDatasetId || b.InputDatasetIds.Contains(options.OnlyDatasetId)))
+                     options.Includes(b.DatasetId) || b.InputDatasetIds.Any(options.Includes)))
         {
             builtIds.Add(builder.DatasetId);
             var issues = new IssueLog();
@@ -168,7 +221,7 @@ public sealed class PipelineRunner(
 
                 output = builder.Build(inputs, issues);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (!ct.IsCancellationRequested)
             {
                 issues.Error(IssueCodes.BuildFailed, ex.Message);
                 logger.LogError(ex, "Derived dataset {DatasetId} failed.", builder.DatasetId);
@@ -179,7 +232,7 @@ public sealed class PipelineRunner(
 
         // 5. Overlays (ADR-0013): map layers of stations, events and areas.
         var overlays = new List<OverlayInfo>();
-        foreach (var builder in overlayBuilders.Where(b => options.OnlyDatasetId is null || b.OverlayId == options.OnlyDatasetId))
+        foreach (var builder in overlayBuilders.Where(b => options.Includes(b.OverlayId)))
         {
             builtIds.Add(builder.OverlayId);
             var issues = new IssueLog();
@@ -192,7 +245,7 @@ public sealed class PipelineRunner(
                 var output = await builder.BuildAsync(context, ct);
                 entry = publisher.PublishOverlay(builder.OverlayId, output, issues, geography, previous, buildTime);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (!ct.IsCancellationRequested)
             {
                 issues.Error(IssueCodes.BuildFailed, ex.Message);
                 logger.LogError(ex, "Overlay {OverlayId} failed.", builder.OverlayId);
@@ -220,7 +273,7 @@ public sealed class PipelineRunner(
 
         var catalog = new PublishedCatalog(
             PublishedCatalog.CurrentSchemaVersion, buildTime,
-            [ArtifactPublisher.RomaniaCountryInfo(geography, boundaries, boundarySources, bbox)],
+            [ArtifactPublisher.RomaniaCountryInfo(geography, boundaries, boundarySources, bbox, boundaryTiles)],
             ArtifactPublisher.Sources,
             datasets.OrderBy(d => d.Category, StringComparer.Ordinal).ThenBy(d => d.Id, StringComparer.Ordinal).ToList(),
             overlays.Count == 0 ? null : overlays.OrderBy(o => o.Category, StringComparer.Ordinal).ThenBy(o => o.Id, StringComparer.Ordinal).ToList());

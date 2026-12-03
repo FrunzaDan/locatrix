@@ -23,14 +23,17 @@ import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { MatSliderModule } from '@angular/material/slider';
 import { catchError, forkJoin, map, of } from 'rxjs';
 import { APP_CONFIG } from '../../constants/app-config.constants';
+import { BasemapService } from '../../services/basemap.service';
 import { CatalogStore, IndicatorOption } from '../../services/catalog-store.service';
 import { LocatrixDataSource } from '../../services/data-source.service';
 import { GeographyStore } from '../../services/geography-store.service';
 import { ObservationStore } from '../../services/observation-store.service';
-import { valueOf } from '../../utils/resource-value';
+import { settledFor, valueOf } from '../../utils/resource-value';
 import { ObservationIndex } from '../../utils/observation-index';
 import { bivariateClasses } from '../../utils/bivariate';
 import { placeProfile } from '../../utils/place-profile';
+import { sameYearsRequest, yearsRequest } from '../../utils/dataset-outline';
+import { flagLookup } from '../../utils/flags';
 import {
   DatasetInfo,
   OverlayCollection,
@@ -38,15 +41,18 @@ import {
   OverlayProperty,
   parseIndicatorKey,
 } from '../../interfaces/catalog';
-import { BoundaryCollection, GeoEntity, GeoLevel } from '../../interfaces/geography';
+import { GeoEntity, GeoLevel } from '../../interfaces/geography';
 import {
   ChoroplethMapComponent,
   FitPadding,
+  MapBoundaries,
   MapFeatureLayer,
   MapFeatureRef,
+  MapTileBoundaries,
   MapTileSource,
   MapOverlay,
   MapView,
+  isTiled,
 } from '../choropleth-map/choropleth-map.component';
 import { BivariateLegendComponent } from '../bivariate-legend/bivariate-legend.component';
 import { MapLegendComponent } from '../map-legend/map-legend.component';
@@ -68,6 +74,7 @@ import {
 import { featureBounds } from '../../utils/geometry';
 import { BAND_STYLE, bandOf, bandRangeText } from '../../utils/value-bands';
 import { fold, lowerFirst } from '../../utils/text';
+import { mapAttribution } from '../../utils/attribution';
 import {
   DEFAULT_OPACITY,
   formatFeatureRef,
@@ -79,6 +86,7 @@ import {
   parseOpacity,
   parseView,
 } from './map-url-state';
+import { LinkNoticeComponent } from '../link-notice/link-notice.component';
 import { OverlayFeatureCardComponent } from '../overlay-feature-card/overlay-feature-card.component';
 import {
   DossierGroup,
@@ -139,12 +147,14 @@ interface LayerGroup {
  *
  * With two boundary levels (counties and municipalities), the map fills the coarse level when zoomed out and the
  * fine level from {@link DETAIL_ZOOM}, if the layer's dataset is published at that level; the other level is drawn
- * as outlines on top. The fine boundaries are only downloaded once they are needed.
+ * as outlines on top. A level published as vector tiles (ADR-0016 amendment) is read tile by tile as the map needs
+ * it; otherwise the fine GeoJSON is downloaded once it is needed.
  */
 @Component({
   selector: 'lx-gods-eye-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LinkNoticeComponent,
     BivariateLegendComponent,
     MatAutocompleteModule,
     MatButton,
@@ -277,16 +287,43 @@ export class GodsEyeComponent {
 
   /** Set once the fine boundaries are needed; they are large, so they are not fetched before that. */
   private readonly fineWanted = signal(false);
+  /** Set when the fine level's tiles could not be read: the GeoJSON is used instead. */
+  private readonly fineTilesFailed = signal(false);
+
+  /** The fine level as vector tiles, when the catalog publishes them (and they can be read). */
+  private readonly fineTiles = computed<MapTileBoundaries | null>(() => {
+    const fine = this.fineLevel();
+    const tiles = this.catalog.boundaryTiles(fine);
+    if (!fine || !tiles || this.fineTilesFailed()) {
+      return null;
+    }
+    return {
+      url: new URL(this.dataSource.artifactUrl(tiles.path), document.baseURI).href,
+      layer: tiles.layer,
+      ids: this.geography.atLevel(fine).map((e) => e.id),
+    };
+  });
 
   private readonly coarseBoundaries = rxResource({
     params: () => this.coarseLevel() ?? undefined,
     stream: ({ params }) => this.geography.boundaries(params),
   });
+  /** The fine GeoJSON, only for catalogs without fine tiles (or when they fail). */
   private readonly fineBoundaries = rxResource({
-    params: () => (this.fineWanted() ? (this.fineLevel() ?? undefined) : undefined),
+    params: () =>
+      this.fineWanted() && !this.fineTiles() ? (this.fineLevel() ?? undefined) : undefined,
     stream: ({ params }) => this.geography.boundaries(params),
   });
-  private readonly fineCollection = computed(() => valueOf(this.fineBoundaries));
+  private readonly fineCollection = computed<MapBoundaries | undefined>(
+    () => this.fineTiles() ?? valueOf(this.fineBoundaries),
+  );
+  /** Set once a fine place has to be framed; the bounds file of a tiled level is fetched then. */
+  private readonly fineBoundsWanted = signal(false);
+  private readonly fineBounds = rxResource({
+    params: () =>
+      this.fineBoundsWanted() && this.fineTiles() ? (this.fineLevel() ?? undefined) : undefined,
+    stream: ({ params }) => this.geography.bounds(params),
+  });
   protected readonly fineLoading = this.fineBoundaries.isLoading;
   protected readonly fineFailed = computed(() => !!this.fineBoundaries.error());
   protected readonly boundaryError = computed(() => !!this.coarseBoundaries.error());
@@ -298,7 +335,7 @@ export class GodsEyeComponent {
       ? this.coarseLevel()
       : wanted;
   });
-  protected readonly fillCollection = computed<BoundaryCollection | undefined>(() =>
+  protected readonly fillCollection = computed<MapBoundaries | undefined>(() =>
     this.fillLevel() === this.coarseLevel()
       ? valueOf(this.coarseBoundaries)
       : this.fineCollection(),
@@ -333,9 +370,20 @@ export class GodsEyeComponent {
     return null;
   });
 
-  protected readonly index = rxResource({
+  /** Which periods the layer has per level; for a dataset published per year, without loading its rows. */
+  protected readonly outline = rxResource({
     params: () => this.option()?.dataset.id,
-    stream: ({ params }) => this.observations.index(params),
+    stream: ({ params }) => this.observations.outline(params),
+  });
+
+  /** The layer's observations: only the shown year of a dataset published per year (ADR-0009 amendment). */
+  private readonly indexRequest = computed(
+    () => yearsRequest(valueOf(this.outline), this.option()?.dataset.id, [this.selectedPeriod()]),
+    { equal: sameYearsRequest },
+  );
+  protected readonly index = rxResource({
+    params: () => this.indexRequest(),
+    stream: ({ params }) => this.observations.request(params),
   });
 
   private readonly fillPlaceIds = computed(() => {
@@ -344,12 +392,13 @@ export class GodsEyeComponent {
   });
 
   private readonly periods = computed(() => {
-    const index = valueOf(this.index);
+    const outline = valueOf(this.outline);
     const option = this.option();
-    if (!index || !option || index.datasetId !== option.dataset.id) {
+    const level = this.fillLevel();
+    if (!outline || !option || !level || outline.datasetId !== option.dataset.id) {
       return [];
     }
-    return index.periods(option.indicator.id, this.fillPlaceIds()).slice().reverse();
+    return outline.periods(option.indicator.id, level, this.fillPlaceIds()).slice().reverse();
   });
   protected readonly periodOptions = computed(() =>
     this.periods().map((p) => ({ label: formatPeriod(p), value: p })),
@@ -376,7 +425,7 @@ export class GodsEyeComponent {
     const index = valueOf(this.index);
     const option = this.option();
     const period = this.selectedPeriod();
-    return index && option && period && index.datasetId === option.dataset.id
+    return index && option && period && index.datasetId === option.dataset.id && index.holds(period)
       ? index.valuesAt(option.indicator.id, period, this.fillPlaceIds())
       : new Map();
   });
@@ -400,6 +449,10 @@ export class GodsEyeComponent {
     return (v: number) =>
       formatValue(v, option?.indicator.unit ?? '', option?.indicator.decimals ?? 0);
   });
+  /** The source's flag on a place's value of the layer, in words, for the hover tooltip (ADR-0009 amendment). */
+  protected readonly flagOf = computed(() =>
+    flagLookup(valueOf(this.index), this.option(), this.selectedPeriod()),
+  );
   protected readonly fillLevelName = computed(() => this.levelName(this.fillLevel()));
   protected readonly legendTitle = computed(() => {
     const o = this.option();
@@ -434,27 +487,39 @@ export class GodsEyeComponent {
       ? this.catalog.indicatorOption(parseIndicatorKey(this.compareKey() ?? ''))
       : undefined,
   );
-  protected readonly compareIndex = rxResource({
+  protected readonly compareOutline = rxResource({
     params: () => this.compareOption()?.dataset.id,
-    stream: ({ params }) => this.observations.index(params),
+    stream: ({ params }) => this.observations.outline(params),
   });
 
   /** The layer's period when the second indicator has it, else its latest period at this level. */
   protected readonly comparePeriod = computed<string | undefined>(() => {
-    const index = valueOf(this.compareIndex);
+    const outline = valueOf(this.compareOutline);
     const option = this.compareOption();
-    if (!index || !option || index.datasetId !== option.dataset.id) {
+    const level = this.fillLevel();
+    if (!outline || !option || !level || outline.datasetId !== option.dataset.id) {
       return undefined;
     }
-    const periods = index.periods(option.indicator.id, this.fillPlaceIds());
+    const periods = outline.periods(option.indicator.id, level, this.fillPlaceIds());
     const wanted = this.selectedPeriod();
     return wanted && periods.includes(wanted) ? wanted : periods.at(-1);
+  });
+  private readonly compareRequest = computed(
+    () =>
+      yearsRequest(valueOf(this.compareOutline), this.compareOption()?.dataset.id, [
+        this.comparePeriod(),
+      ]),
+    { equal: sameYearsRequest },
+  );
+  protected readonly compareIndex = rxResource({
+    params: () => this.compareRequest(),
+    stream: ({ params }) => this.observations.request(params),
   });
   private readonly compareValues = computed<ReadonlyMap<string, number>>(() => {
     const index = valueOf(this.compareIndex);
     const option = this.compareOption();
     const period = this.comparePeriod();
-    return index && option && period && index.datasetId === option.dataset.id
+    return index && option && period && index.datasetId === option.dataset.id && index.holds(period)
       ? index.valuesAt(option.indicator.id, period, this.fillPlaceIds())
       : new Map();
   });
@@ -474,10 +539,10 @@ export class GodsEyeComponent {
   protected readonly compareHint = computed<string | null>(() => {
     const option = this.compareOption();
     const level = this.fillLevel();
-    if (!option || !level || this.compareIndex.isLoading()) {
+    if (!option || !level || this.compareOutline.isLoading() || this.compareIndex.isLoading()) {
       return null;
     }
-    if (this.compareIndex.error()) {
+    if (this.compareOutline.error() || this.compareIndex.error()) {
       return `${option.indicator.name} could not be loaded.`;
     }
     return this.compareValues().size === 0
@@ -530,11 +595,18 @@ export class GodsEyeComponent {
     const labels = this.bivariateLabels();
     const fx = this.formatFn();
     const fy = this.compareFormat();
-    const text = (v: number | undefined, f: (n: number) => string) =>
-      v === undefined ? 'No data' : f(v);
+    const flagX = this.flagOf();
+    const flagY = flagLookup(
+      valueOf(this.compareIndex),
+      this.compareOption(),
+      this.comparePeriod(),
+    );
+    // The value with the source's flag in words, as in the single-indicator tooltip.
+    const text = (v: number | undefined, f: (n: number) => string, flag: string | null) =>
+      v === undefined ? 'No data' : flag ? `${f(v)} (${flag})` : f(v);
     return (id: string) => [
-      `${labels.x}: ${text(x.get(id), fx)}`,
-      `${labels.y}: ${text(y.get(id), fy)}`,
+      `${labels.x}: ${text(x.get(id), fx, flagX(id))}`,
+      `${labels.y}: ${text(y.get(id), fy, flagY(id))}`,
     ];
   });
 
@@ -572,7 +644,7 @@ export class GodsEyeComponent {
   protected readonly basemapOption = computed(() =>
     this.basemaps.find((b) => b.id === this.basemapId()),
   );
-  protected readonly basemapStyleUrl = computed(() => this.basemapOption()?.styleUrl ?? null);
+  protected readonly basemapStyle = inject(BasemapService).styleOf(() => this.basemapOption());
   protected readonly mapOpacity = computed(() => (this.layerKey() ? this.fillOpacity() : 0));
   /** White borders separate coloured areas; with no fill they need ink to be visible on the basemap. */
   protected readonly outlineColor = computed(() => (this.layerKey() ? '#ffffff' : DARK_LINE));
@@ -724,7 +796,14 @@ export class GodsEyeComponent {
     }
     return sources;
   });
-  protected readonly fillAttribution = computed(() => this.attributionFor(this.fillLevel()));
+  /** Boundary attribution, plus "© OpenStreetMap contributors" (linked) for a dataset under its own licence (ADR-0018). */
+  protected readonly fillAttribution = computed(() =>
+    mapAttribution(
+      this.attributionFor(this.fillLevel()),
+      [this.option()?.dataset, this.compareOption()?.dataset],
+      (ids) => this.catalog.sources(ids),
+    ),
+  );
 
   // ── Search ────────────────────────────────────────────────────────────────
   protected readonly query = signal('');
@@ -775,13 +854,35 @@ export class GodsEyeComponent {
     return level ? this.catalog.datasets().filter((d) => d.geoLevels.includes(level)) : [];
   });
 
-  /** Loads every dataset once a place is selected; a dataset that fails is reported, not dropped silently. */
+  /**
+   * Loads every dataset once a place is selected; a dataset that fails is reported, not dropped silently. Of a dataset
+   * published per year only the years holding the place's latest values are loaded, plus the map's year when it is
+   * the layer's dataset (ADR-0009 amendment).
+   */
+  private readonly profileRequest = computed(
+    () => {
+      const entity = this.selectedEntity();
+      if (!entity) {
+        return undefined;
+      }
+      const layer = this.indexRequest();
+      return {
+        placeId: entity.id,
+        level: entity.level,
+        datasets: this.profileDatasets().map((d) => ({
+          id: d.id,
+          periods: layer?.datasetId === d.id && layer.years ? layer.years : [],
+        })),
+      };
+    },
+    { equal: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
+  );
   protected readonly profileIndexes = rxResource({
-    params: () => (this.selectedId() ? this.profileDatasets().map((d) => d.id) : undefined),
+    params: () => this.profileRequest(),
     stream: ({ params }) =>
       forkJoin(
-        params.map((id) =>
-          this.observations.index(id).pipe(
+        params.datasets.map(({ id, periods }) =>
+          this.observations.forPlace(id, params.placeId, params.level, periods).pipe(
             map((index): readonly [string, ObservationIndex | null] => [id, index]),
             catchError(() => of([id, null] as const)),
           ),
@@ -845,6 +946,89 @@ export class GodsEyeComponent {
       .map((d) => d.title);
   });
 
+  /** Parts of the opening link that could not be used, judged once everything it names has loaded. */
+  protected readonly linkNotices = signal<readonly string[]>([]);
+  private linkChecked = false;
+
+  protected dismissNotices(): void {
+    this.linkNotices.set([]);
+  }
+
+  /**
+   * Compares the link's parameters with what the page resolved from them. Runs once, before the page rewrites the
+   * URL, so every fallback (unknown layer, period, place, overlay…) is said in words instead of silently replaced.
+   */
+  private checkLink(): string[] {
+    const notices: string[] = [];
+    const quoted = (text: string) => `“${text}”`;
+    const layer = this.layer();
+    const option = this.option();
+    if (layer && layer !== NO_LAYER && this.layerKey() !== layer) {
+      notices.push(
+        `${quoted(layer)} is not a layer of this map; showing ${option?.indicator.name ?? 'no layer'}.`,
+      );
+    }
+    const period = this.period();
+    const shownPeriod = this.selectedPeriod();
+    if (period && option && (!layer || this.layerKey() === layer) && period !== shownPeriod) {
+      notices.push(
+        `${option.indicator.name} has no values for ${quoted(period)}` +
+          (shownPeriod ? `; showing ${formatPeriod(shownPeriod)}.` : '.'),
+      );
+    }
+    const compare = this.compare();
+    if (compare && compare !== NO_LAYER && this.compareKey() !== compare) {
+      notices.push(
+        `${quoted(compare)} cannot be compared with this layer; showing the layer alone.`,
+      );
+    }
+    const place = this.place();
+    if (place && this.selectedId() !== place) {
+      notices.push(`${quoted(place)} is not a place on this map.`);
+    }
+    const basemap = this.basemap();
+    if (basemap && this.basemapId() !== basemap) {
+      notices.push(
+        `${quoted(basemap)} is not a basemap; showing ${this.basemapOption()?.label ?? 'none'}.`,
+      );
+    }
+    const borders = this.borders();
+    if (borders && borders !== '0' && borders !== '1') {
+      notices.push(`${quoted(borders)} is not a borders setting (0 or 1); borders are shown.`);
+    }
+    const opacity = this.opacity();
+    if (opacity && Number(opacity) !== this.fillOpacity()) {
+      notices.push(
+        `${quoted(opacity)} is not an opacity between 0.2 and 1; using ${this.fillOpacity()}.`,
+      );
+    }
+    const view = this.view();
+    if (view && !parseView(view)) {
+      notices.push(
+        `${quoted(view)} is not a map view (longitude,latitude,zoom); showing the whole map.`,
+      );
+    }
+    const active = new Set(this.activeOverlayIds());
+    for (const id of new Set((this.overlays() ?? '').split(',').filter((o) => o))) {
+      if (!active.has(id)) {
+        notices.push(`${quoted(id)} is not an overlay of this map; left out.`);
+      }
+    }
+    const measures = this.overlayMeasures();
+    for (const [overlay, property] of parseMeasureRefs(this.measures())) {
+      if (!active.has(overlay) || measures.get(overlay) !== property) {
+        notices.push(
+          `${quoted(`${overlay}:${property}`)} is not a measure of an overlay shown; left out.`,
+        );
+      }
+    }
+    const feature = this.feature();
+    if (feature && !this.selectedFeature()) {
+      notices.push(`${quoted(feature)} is not a feature of an overlay shown on this map.`);
+    }
+    return notices;
+  }
+
   /** All data needed before the URL may be rewritten, so a deep link is not cut short while loading. */
   private readonly ready = computed(() => {
     if (!this.catalog.catalog() || this.geography.entities().length === 0) {
@@ -852,17 +1036,26 @@ export class GodsEyeComponent {
     }
     const option = this.option();
     const compare = this.compareOption();
-    const compareReady =
-      !compare ||
-      valueOf(this.compareIndex)?.datasetId === compare.dataset.id ||
-      !!this.compareIndex.error();
     return (
-      compareReady &&
-      (!option || valueOf(this.index)?.datasetId === option.dataset.id || !!this.index.error())
+      (!compare || settledFor(compare.dataset.id, this.compareOutline, this.compareIndex)) &&
+      (!option || settledFor(option.dataset.id, this.outline, this.index))
     );
   });
 
   constructor() {
+    // Judge the opening link once its data has loaded, before the URL is rewritten below.
+    effect(() => {
+      if (this.linkChecked || !this.ready()) {
+        return;
+      }
+      this.linkChecked = true;
+      const notices = untracked(() => this.checkLink());
+      if (notices.length > 0) {
+        this.linkNotices.set(notices);
+        this.panelOpen.set(true);
+      }
+    });
+
     // Fetch each overlay file the first time it is switched on; a failure is shown in the panel. Tiled overlays
     // are read tile by tile by the map instead.
     effect(() => {
@@ -906,10 +1099,7 @@ export class GodsEyeComponent {
       if (!id || !map) {
         return;
       }
-      const feature =
-        valueOf(this.coarseBoundaries)?.features.find((f) => f.id === id) ??
-        this.fineCollection()?.features.find((f) => f.id === id);
-      const bounds = feature ? featureBounds(feature) : null;
+      const bounds = this.placeBounds(id);
       if (bounds && map.fitBox(bounds, this.fitPadding())) {
         this.pendingFit.set(null);
       }
@@ -1002,6 +1192,11 @@ export class GodsEyeComponent {
       : `${formatNumber(from, decimals)} – ${formatValue(to, p.unit ?? '', decimals)}`;
   }
 
+  /** The overlay's published GeoJSON, offered as a download (the whole layer; ODbL 4.6 for OSM layers, ADR-0018). */
+  protected overlayDownloadUrl(info: OverlayInfo): string {
+    return this.dataSource.artifactUrl(info.path);
+  }
+
   protected formatCount(n: number): string {
     return formatNumber(n);
   }
@@ -1010,7 +1205,7 @@ export class GodsEyeComponent {
   protected goToPlace(id: string): void {
     this.selectedFeature.set(null);
     this.selectedId.set(id);
-    this.pendingFit.set(id);
+    this.fitTo(id);
   }
 
   protected onSearchSelected(id: string, input: HTMLInputElement): void {
@@ -1021,7 +1216,39 @@ export class GodsEyeComponent {
   }
 
   protected zoomToSelected(): void {
-    this.pendingFit.set(this.selectedId());
+    this.fitTo(this.selectedId());
+  }
+
+  /** The fine boundaries' tiles could not be read: draw that level from its GeoJSON instead. */
+  protected onBoundaryTilesFailed(url: string): void {
+    if (url === this.fineTiles()?.url) {
+      this.fineTilesFailed.set(true);
+    }
+  }
+
+  /** Moves the camera to a place once its extent is known. */
+  private fitTo(id: string | null): void {
+    if (id && this.geography.entity(id)?.level === this.fineLevel()) {
+      this.fineBoundsWanted.set(true);
+    }
+    this.pendingFit.set(id);
+  }
+
+  /** A place's extent: from its polygon (GeoJSON levels) or from the bounds file of a tiled level. */
+  private placeBounds(id: string): readonly [number, number, number, number] | null {
+    const county = valueOf(this.coarseBoundaries)?.features.find((f) => f.id === id);
+    if (county) {
+      return featureBounds(county);
+    }
+    const fine = this.fineCollection();
+    if (!fine) {
+      return null;
+    }
+    if (!isTiled(fine)) {
+      const feature = fine.features.find((f) => f.id === id);
+      return feature ? featureBounds(feature) : null;
+    }
+    return valueOf(this.fineBounds)?.bounds[id] ?? null;
   }
 
   protected mapIndicator(key: string): void {
@@ -1098,14 +1325,18 @@ export class GodsEyeComponent {
                 fallback: OTHER_COLOR,
               }
             : (entry.color ?? OTHER_COLOR),
+      solid: info.geometry === 'polygon' && info.style.ordered === true,
       sizeBy:
         info.style.sizeBy && info.style.sizeDomain
           ? { property: info.style.sizeBy, domain: info.style.sizeDomain }
           : undefined,
-      attribution: this.catalog
-        .sources(info.sourceIds)
-        .map((s) => s.attribution)
-        .join(' · '),
+      // A layer under its own licence (ODbL, ADR-0018) links its attribution and licence; others name their sources.
+      attribution: info.licence
+        ? mapAttribution('', [info], (ids) => this.catalog.sources(ids))
+        : this.catalog
+            .sources(info.sourceIds)
+            .map((s) => s.attribution)
+            .join(' · '),
       // A rated value says what it means, so the colour never carries it alone.
       describe: (properties) =>
         shown.map((p) => {

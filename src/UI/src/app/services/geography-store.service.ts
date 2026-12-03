@@ -2,7 +2,7 @@ import { computed, inject, Injectable } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { APP_CONFIG } from '../constants/app-config.constants';
-import { BoundaryCollection, GeoEntity, GeoLevel } from '../interfaces/geography';
+import { BoundaryCollection, BoundsArtifact, GeoEntity, GeoLevel } from '../interfaces/geography';
 import { LocatrixDataSource } from './data-source.service';
 import { valueOf } from '../utils/resource-value';
 
@@ -57,5 +57,10 @@ export class GeographyStore {
 
   boundaries(level: GeoLevel): Observable<BoundaryCollection> {
     return this.dataSource.boundaries(this.countryCode, level);
+  }
+
+  /** Each place's bounding box at a level published as vector tiles (to frame a place without its polygon). */
+  bounds(level: GeoLevel): Observable<BoundsArtifact> {
+    return this.dataSource.boundaryBounds(this.countryCode, level);
   }
 }

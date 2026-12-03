@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.IO.Compression;
+using System.Xml;
 using System.Xml.Linq;
 
 namespace Locatrix.BusinessLogic.Text;
@@ -22,30 +23,118 @@ public static class XlsxReader
         var shared = ReadSharedStrings(zip);
         var sheet = Load(zip, FirstSheetPath(zip)) ?? throw new InvalidDataException("Workbook has no worksheet.");
 
-        var rows = new List<string[]>();
-        foreach (var row in sheet.Descendants(Main + "row"))
+        return sheet.Descendants(Main + "row").Select(row => RowValues(row, shared)).ToList();
+    }
+
+    /// <summary>The number of worksheets in the workbook at <paramref name="path"/>.</summary>
+    public static int SheetCount(string path)
+    {
+        using var zip = ZipFile.OpenRead(path);
+        return SheetPaths(zip).Count;
+    }
+
+    /// <summary>
+    /// Streams the rows of one worksheet (workbook order) of the .xlsx file at <paramref name="path"/>, row by row:
+    /// for large files (exam results: 30 MB, 130 000 rows of 50 columns) that would not fit in memory as a document.
+    /// Rows are as in <see cref="ReadFirstSheet"/>.
+    /// </summary>
+    public static IEnumerable<string[]> StreamRows(string path, int sheetIndex = 0)
+    {
+        using var zip = ZipFile.OpenRead(path);
+        var sheets = SheetPaths(zip);
+        if (sheetIndex < 0 || sheetIndex >= sheets.Count)
         {
-            var cells = new SortedDictionary<int, string>();
-            var next = 0;
-            foreach (var cell in row.Elements(Main + "c"))
-            {
-                var reference = (string?)cell.Attribute("r");
-                var column = reference is null ? next : ColumnIndex(reference);
-                cells[column] = CellText(cell, shared);
-                next = column + 1;
-            }
-
-            var values = new string[cells.Count == 0 ? 0 : cells.Keys.Max() + 1];
-            Array.Fill(values, "");
-            foreach (var (column, text) in cells)
-            {
-                values[column] = text;
-            }
-
-            rows.Add(values);
+            throw new ArgumentOutOfRangeException(nameof(sheetIndex), $"The workbook has {sheets.Count} sheet(s).");
         }
 
-        return rows;
+        var shared = StreamSharedStrings(zip);
+        var entry = zip.GetEntry(sheets[sheetIndex]) ?? throw new InvalidDataException($"Worksheet {sheets[sheetIndex]} is missing.");
+        using var stream = entry.Open();
+        using var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit });
+        reader.MoveToContent();
+        while (!reader.EOF)
+        {
+            if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "row" && reader.NamespaceURI == Main.NamespaceName)
+            {
+                yield return RowValues((XElement)XNode.ReadFrom(reader), shared);
+            }
+            else
+            {
+                reader.Read();
+            }
+        }
+    }
+
+    /// <summary>One row's cells by column; each row is as wide as its last non-empty cell, gaps are empty strings.</summary>
+    private static string[] RowValues(XElement row, List<string> shared)
+    {
+        var cells = new SortedDictionary<int, string>();
+        var next = 0;
+        foreach (var cell in row.Elements(Main + "c"))
+        {
+            var reference = (string?)cell.Attribute("r");
+            var column = reference is null ? next : ColumnIndex(reference);
+            cells[column] = CellText(cell, shared);
+            next = column + 1;
+        }
+
+        var values = new string[cells.Count == 0 ? 0 : cells.Keys.Max() + 1];
+        Array.Fill(values, "");
+        foreach (var (column, text) in cells)
+        {
+            values[column] = text;
+        }
+
+        return values;
+    }
+
+    private static List<string> StreamSharedStrings(ZipArchive zip)
+    {
+        var strings = new List<string>();
+        var entry = zip.GetEntry("xl/sharedStrings.xml");
+        if (entry is null)
+        {
+            return strings;
+        }
+
+        using var stream = entry.Open();
+        using var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit });
+        reader.MoveToContent();
+        while (!reader.EOF)
+        {
+            if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "si" && reader.NamespaceURI == Main.NamespaceName)
+            {
+                var si = (XElement)XNode.ReadFrom(reader);
+                strings.Add(string.Concat(si.Descendants(Main + "t").Select(t => t.Value)));
+            }
+            else
+            {
+                reader.Read();
+            }
+        }
+
+        return strings;
+    }
+
+    /// <summary>The worksheets in workbook order, resolved through the workbook relationships.</summary>
+    private static List<string> SheetPaths(ZipArchive zip)
+    {
+        var workbook = Load(zip, "xl/workbook.xml");
+        var rels = Load(zip, "xl/_rels/workbook.xml.rels");
+        var targets = rels?.Root?.Elements(PackageRel + "Relationship")
+            .ToDictionary(r => (string?)r.Attribute("Id") ?? "", r => (string?)r.Attribute("Target") ?? "", StringComparer.Ordinal)
+            ?? [];
+        var paths = new List<string>();
+        foreach (var sheet in workbook?.Descendants(Main + "sheet") ?? [])
+        {
+            var relId = (string?)sheet.Attribute(OfficeRel + "id") ?? "";
+            if (targets.TryGetValue(relId, out var target) && target.Length > 0)
+            {
+                paths.Add(target.StartsWith('/') ? target.TrimStart('/') : "xl/" + target);
+            }
+        }
+
+        return paths.Count > 0 ? paths : ["xl/worksheets/sheet1.xml"];
     }
 
     /// <summary>"A1" → 0, "Z9" → 25, "AA10" → 26.</summary>

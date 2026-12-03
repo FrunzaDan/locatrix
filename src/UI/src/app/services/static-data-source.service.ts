@@ -1,11 +1,30 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { catchError, map, Observable, shareReplay, switchMap, throwError } from 'rxjs';
+import {
+  catchError,
+  forkJoin,
+  map,
+  Observable,
+  of,
+  shareReplay,
+  switchMap,
+  throwError,
+} from 'rxjs';
 import { APP_CONFIG } from '../constants/app-config.constants';
 import { BuildReport } from '../interfaces/build-report';
 import { Catalog, OverlayCollection } from '../interfaces/catalog';
-import { BoundaryCollection, GeoLevel, GeographyArtifact } from '../interfaces/geography';
-import { ObservationsArtifact } from '../interfaces/observations';
+import {
+  BoundaryCollection,
+  BoundsArtifact,
+  GeoLevel,
+  GeographyArtifact,
+} from '../interfaces/geography';
+import {
+  ObservationPart,
+  ObservationsArtifact,
+  ObservationsManifest,
+} from '../interfaces/observations';
+import { isManifest, joinParts } from '../utils/observation-parts';
 import { LocatrixDataSource } from './data-source.service';
 
 const SUPPORTED_SCHEMA_VERSION = 1;
@@ -45,15 +64,51 @@ export class StaticDataSource extends LocatrixDataSource {
     );
   }
 
+  boundaryBounds(countryCode: string, level: GeoLevel): Observable<BoundsArtifact> {
+    return this.country(countryCode).pipe(
+      switchMap((c) => {
+        const path = c.boundaryTiles?.[level]?.boundsPath;
+        return path
+          ? this.get<BoundsArtifact>(path)
+          : throwError(() => new Error(`No ${level} bounds published for ${countryCode}`));
+      }),
+    );
+  }
+
   observations(datasetId: string): Observable<ObservationsArtifact> {
+    return this.observationsFile(datasetId).pipe(
+      switchMap((file) =>
+        isManifest(file)
+          ? forkJoin(file.parts.map((p) => this.observationPart(file, p))).pipe(
+              map((parts) => joinParts(file, file.parts, parts)),
+            )
+          : of(file),
+      ),
+    );
+  }
+
+  override observationsFile(
+    datasetId: string,
+  ): Observable<ObservationsArtifact | ObservationsManifest> {
     return this.catalog().pipe(
       switchMap((catalog) => {
         const dataset = catalog.datasets.find((d) => d.id === datasetId);
         return dataset
-          ? this.get<ObservationsArtifact>(dataset.observationsPath)
+          ? this.get<ObservationsArtifact | ObservationsManifest>(dataset.observationsPath)
           : throwError(() => new Error(`Unknown dataset ${datasetId}`));
       }),
     );
+  }
+
+  /**
+   * One yearly file (ADR-0009, 2026-12-03 amendment), cached per URL like the other artifacts. The hash in the query
+   * keeps a browser cache from mixing years of two builds.
+   */
+  override observationPart(
+    _manifest: ObservationsManifest,
+    part: ObservationPart,
+  ): Observable<ObservationsArtifact> {
+    return this.get<ObservationsArtifact>(`${part.path}?v=${part.hash}`);
   }
 
   overlay(overlayId: string): Observable<OverlayCollection> {

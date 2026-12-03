@@ -45,3 +45,8 @@ Option 3.
   (the lowest unemployment rate); otherwise rank 1 is the highest value. Rank texts say which ("5th best of 42",
   "5th highest of 42"), as do the table header ("Rank (1 = best)") and both CSV exports. The dashboard's
   "Highest …" lists keep their explicit order.
++ Amended 2026-12-03 (owner decision): the share of electric passenger cars (`electric_car_share` in
+  `ro-registered-vehicles-ratios`) is higher-is-better. Cited reference: Regulation (EU) 2023/851 (amending
+  Regulation (EU) 2019/631), a 100 % CO2 reduction target (0 g CO2/km) for new passenger cars from 2035
+  (https://eur-lex.europa.eu/eli/reg/2023/851/oj). Left neutral: the hybrid share (hybrids still burn fuel; DRPCIV's
+  hybrid codes mix plug-in and non-plug-in) and passenger cars per 1,000 people.

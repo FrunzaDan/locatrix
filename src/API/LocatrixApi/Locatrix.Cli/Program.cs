@@ -9,9 +9,15 @@ using Microsoft.Extensions.Logging;
 
 // Locatrix data pipeline.
 // Composition root: BusinessLogic (pipeline and builders) plus DataAccess (download cache, publish folder).
-//   dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build [--refresh] [--only <datasetId>] [--out <dir>] [--raw <dir>]
+//   dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build [--refresh] [--only <id>[,<id>...]] [--out <dir>] [--raw <dir>]
+//   dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- basemap [--maxzoom 15] [--bbox w,s,e,n] [--dry-run] (BasemapCommand.cs)
 
 Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+
+if (args.Length > 0 && args[0] == "basemap")
+{
+    return await Locatrix.Cli.BasemapCommand.RunAsync(args[1..], FindRepoRoot(Directory.GetCurrentDirectory()));
+}
 
 if (args.Length == 0 || args[0] is "-h" or "--help" || args[0] != "build")
 {
@@ -19,10 +25,12 @@ if (args.Length == 0 || args[0] is "-h" or "--help" || args[0] != "build")
         Locatrix data pipeline
 
         Usage: locatrix build [options]
+               locatrix basemap [options]   (self-hosted basemap; see "basemap --help")
 
           --refresh          Ignore the raw download cache and fetch every source again
-          --only <id>        Build a single dataset (and the derived datasets that use it) or a single
-                             overlay; everything else keeps its published version
+          --only <ids>       Build only these datasets and overlays (comma-separated, or --only repeated),
+                             plus the derived datasets that use them; everything else keeps its
+                             published version. Unknown ids stop the build (exit code 2)
           --out <dir>        Output directory   (default: <repo>/src/UI/public/data)
           --raw <dir>        Raw cache directory (default: <repo>/data/raw)
         """);
@@ -66,7 +74,7 @@ Console.CancelKeyPress += (_, e) =>
 };
 
 var runner = host.Services.GetRequiredService<PipelineRunner>();
-return await runner.RunAsync(new PipelineOptions(Option("--only")), cts.Token);
+return await runner.RunAsync(PipelineOptions.FromArgs(args), cts.Token);
 
 static string FindRepoRoot(string start)
 {

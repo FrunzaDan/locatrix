@@ -17,9 +17,12 @@ public interface IRawStore
     Task<RawFile> PostJsonAsync(string sourceId, string url, string jsonBody, CancellationToken ct);
 }
 
-/// <summary>A source answered with an HTTP error status.</summary>
-public sealed class SourceUnavailableException(string url, int statusCode)
-    : Exception($"Source request failed with HTTP {statusCode}: {url}")
+/// <summary>
+/// A source did not deliver: an HTTP error status, no answer before the timeout (<see cref="StatusCode"/> 0), or a
+/// success status with an empty body. The pipeline fails that one step and keeps the previously published version.
+/// </summary>
+public sealed class SourceUnavailableException(string url, int statusCode, string? reason = null)
+    : Exception(reason is null ? $"Source request failed with HTTP {statusCode}: {url}" : $"{reason}: {url}")
 {
     public string Url { get; } = url;
     public int StatusCode { get; } = statusCode;

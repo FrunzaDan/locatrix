@@ -39,27 +39,36 @@ displayed number traces back to catalog provenance.
 |---|---|---|---|
 | R-01 | TEMPO API is undocumented and may change | Pipeline breaks for INS data | Shape validation, failing loudly, cached raw files, contact INS for official access |
 | R-02 | data.gov.ro publishers change file layouts (ANOFM headers, encodings) | Silent misparse | Header-keyword detection, range validation, build fails per dataset with issues |
-| R-03 | INS reuse terms for commercial products not formally confirmed | Legal | **Mitigated 2026-12-02**: commercial use allowed on the owner's decision (public statistics, Law 179/2022, precise attribution). Written INS reply (datestat@insse.ro) still awaited; close R-03 when it arrives ([06-ins-reuse-request.md](../Research/06-ins-reuse-request.md)) |
+| R-03 | INS reuse terms for commercial products not formally confirmed | Legal | **Closed 2026-12-03 on the owner's decision** (INS data is public data and may be used). Earlier, mitigated 2026-12-02: commercial use allowed on the owner's decision (public statistics, Law 179/2022, precise attribution). A written INS reply (datestat@insse.ro) is filed if it arrives, no longer waited for ([06-ins-reuse-request.md](../Research/06-ins-reuse-request.md)). INS lists TEMPO-Online on data.gov.ro under CC BY 4.0 (found 2026-12-02); census tables allowed on the owner's decision |
 | R-04 | GISCO boundaries are non-commercial | Legal | Not used in production (ADR-0004) |
 | R-05 | Administrative changes break time series | Wrong comparisons | Geography editions + change events (M2) |
-| R-06 | OpenFreeMap has no SLA | Missing basemap | Map works without basemap; self-host PMTiles in M2 |
-| R-07 | Client-side artifacts grow beyond budget | Slow UX | Size budget in pipeline (warn > 5 MB), move to API at trigger |
+| R-06 | OpenFreeMap has no SLA | Missing basemap | Map works without basemap; mitigated 2026-12-02: self-hosted Protomaps extract (ADR-0019, 0.9 GB to z15, localhost), OpenFreeMap only a fallback; production: next to the app (owner) |
+| R-07 | Client-side artifacts grow beyond budget | Slow UX | Size budget in pipeline (warn > 5 MB), move to API at trigger. 2026-12-03: observations over 5 MiB published per year (ADR-0009 amendment); views load only the years they show (time series load all); dossiers find their years from the manifest's `earlier` list. `public/data` is 305 MB after the TEMPO wave (~30 MB gzipped JSON + 22 MB tiles), accepted by the owner (health units 81 MB; zeros are source values) |
 | R-08 | ONRC data contains personal data | GDPR | Publish only aggregates; DPIA before ingestion |
 | R-09 | UI library licensing / churn (PrimeNG moved to a key-based commercial licence) | Legal, upgrade cost | Use MIT Angular Material + CDK (ADR-0010); keep library types out of domain/data-access; check licences of every new dependency |
 | R-10 | Stereo 70 → WGS84 transformation accuracy | Misaligned boundaries | Use ANCPI-supplied parameters/TransDatRO for parcel-level data; fine for admin scale |
 | R-11 | Aggregated sources mix licences (USGS ComCat includes ISC-GEM origins under CC BY-SA 3.0) | Legal (share-alike) | Publish only the part under the verified licence (`net = us`); list the rest in the build report |
 
 ## Prioritized next tasks (after this scaffold)
-1. **Licence confirmation** with INS (R-03): TEMPO marked commercial-use allowed on 2026-12-02 (owner's decision);
-   on INS's written reply, file it and adjust the wording per step 4 of
-   [06-ins-reuse-request.md](../Research/06-ins-reuse-request.md); review the OGL-ROU-1.0 text. (Done: God's Eye
-   phases A–B, the first derived dataset (ADR-0012), Explore at UAT level, the e2e suite.)
-2. **Add datasets** via new builders: Census 2021 by UAT, other TEMPO series (`TempoLocalityBuilder` takes any
-   "category, county, locality" matrix). Done 2026-12-02: dwellings completed, tourism, school population, two ratios.
-3. **God's Eye phase D** (street-level points, population grid, risk zones, vector tiles; ADR first). Phase C
-   (overlays, ADR-0013; bivariate mode), air-quality values for PM10, PM2.5, NO2, ozone, SO2, CO and benzene
-   (dataflow E1a) are done; benzo(a)pyrene and metals are left for air quality.
-4. **Eurostat flags** (provisional/estimated) surfaced in tables and tooltips.
-5. **Shareable URL state** for Explore/Analytics (query params ↔ signals).
+1. **Licence confirmation** with INS (R-03): closed on the owner's decision (2026-12-03: INS data is public data
+   and may be used); if INS's written reply arrives, file it in
+   [06-ins-reuse-request.md](../Research/06-ins-reuse-request.md). (Done: God's Eye phases A–B, the first derived
+   dataset (ADR-0012), Explore at UAT level, the e2e suite.) Wave 3 (2026-12-03,
+   [agent-plan-2026-12-03.md](agent-plan-2026-12-03.md)): floods, exam results, local budgets, TEMPO water/sewer/health,
+   county vehicles and health.
+2. **Add datasets** via new builders: other TEMPO series (`TempoLocalityBuilder` takes any "category, county,
+   locality" matrix) and more census tables (7.12 dwellings). Done 2026-12-02: dwellings completed, tourism, school
+   population, two ratios; Census 2021 age structure by UAT and the 65+/0–14 shares; dwelling stock, births and
+   deaths, medical staff and their ratios; census 7.12 dwellings and housing ratios.
+3. **God's Eye phase D** (street-level points, population grid, risk zones, vector tiles). Owner decisions
+   2026-12-02: POIs from OpenStreetMap (separate ODbL artifact), self-hosted basemap approved, ADR-0017 (risk-zones
+   FileGDB reader) accepted. Air quality is complete for E1a: PM10, PM2.5, NO2, ozone, SO2, CO, benzene,
+   benzo(a)pyrene and metals. UAT boundaries are vector tiles since 2026-12-02 (ADR-0016 amendment). OSM pharmacies and
+   stops (ODbL, ADR-0018) and the self-hosted basemap (ADR-0019) done 2026-12-02; next OSM layers: hospitals, clinics.
+4. **Eurostat flags**: done 2026-12-02 for tables, tooltips, dossier and CSVs (ADR-0009 amendment); left: Analytics
+   compare panel, trend charts, Dashboard.
+5. **Shareable URL state**: Explore, God's Eye and Analytics done (2026-12-02).
 6. **Accessibility pass** (keyboard map interactions, colour-blind-safe palettes validated, table alternatives).
-7. Start **Milestone 2** backend once any trigger in `04-backend-assessment.md` is scheduled.
+7. **Romanian localisation (i18n)** of the web app (owner, 2026-12-02): English stays the default; basemap labels then
+   follow the active language (ADR-0019, `labelLanguage`).
+8. Start **Milestone 2** backend once any trigger in `04-backend-assessment.md` is scheduled.

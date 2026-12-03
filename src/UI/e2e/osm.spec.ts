@@ -1,0 +1,59 @@
+import { expect, mapReady, published, test } from './fixtures';
+import type { Page } from '@playwright/test';
+
+// OpenStreetMap layers and datasets: a separate ODbL artifact (ADR-0018). The attribution "© OpenStreetMap
+// contributors" must be visible with the layer, and the whole data must be downloadable.
+
+const panel = (page: Page) => page.locator('.layers');
+const card = (page: Page) => page.getByRole('complementary', { name: 'Map feature details' });
+
+test('shows an OSM pharmacy with its municipality, the ODbL attribution and the whole layer as a download', async ({
+  page,
+}) => {
+  const layer = published.overlay('osm-pharmacies');
+  const pharmacy = published
+    .features(layer.id)
+    .find((f) => f.properties['openingHours'] !== null && f.properties['uat'] !== null)!;
+  const [lng, lat] = pharmacy.geometry.coordinates as [number, number];
+
+  await page.goto(
+    `/gods-eye?layer=none&overlays=${layer.id}&view=${lng},${lat},15&feature=${layer.id}/${pharmacy.id}`,
+  );
+  await mapReady(page);
+
+  await expect(card(page).getByRole('heading', { level: 2 })).toHaveText(
+    String(pharmacy.properties['name']),
+  );
+  await expect(card(page)).toContainText(String(pharmacy.properties['municipality']));
+  await expect(card(page)).toContainText('© OpenStreetMap contributors');
+  await expect(card(page).getByRole('link', { name: 'Open Database License 1.0' })).toHaveAttribute(
+    'href',
+    'https://opendatacommons.org/licenses/odbl/1-0/',
+  );
+
+  // The map's attribution control names OSM, linked to the copyright page, while the layer is on.
+  await expect(
+    page.locator(
+      '.maplibregl-ctrl-attrib-inner a[href="https://www.openstreetmap.org/copyright"]',
+      {
+        hasText: '© OpenStreetMap contributors',
+      },
+    ),
+  ).toHaveCount(1);
+
+  const download = panel(page).locator('.overlay-download a[download]');
+  await expect(download).toHaveAttribute(
+    'href',
+    new RegExp(`${layer.path.replace(/\//g, '\\/')}$`),
+  );
+});
+
+test('states the ODbL licence of the pharmacies-per-inhabitant dataset on its page', async ({
+  page,
+}) => {
+  const dataset = published.dataset('ro-osm-pharmacies-per-10k');
+  await page.goto(`/datasets/${dataset.id}`);
+
+  await expect(page.locator('.own-licence')).toContainText('Open Database License 1.0');
+  await expect(page.getByText(`“${published.attribution('osm')}”`)).toBeVisible();
+});

@@ -35,6 +35,15 @@ public sealed class UatBoundaryBuilder(IRawStore raw)
     /// <summary>Output precision: 4 decimals ≈ 10 m, well below the simplification tolerance.</summary>
     public int Decimals { get; init; } = 4;
 
+    /// <summary>
+    /// Zooms of the vector tiles (ADR-0016, 2026-12-02 amendment). From 4 the whole country fits a phone screen; at 10 a
+    /// tile unit is about 7 m on the ground in Romania and MapLibre over-zooms beyond it. Null: no tiles.
+    /// </summary>
+    public (int Min, int Max)? TileZooms { get; init; } = (0, 10);
+
+    /// <summary>Tile simplification per zoom, in tile units (4096 per tile; 2 units ≈ a quarter of a pixel).</summary>
+    public double TileToleranceUnits { get; init; } = 2;
+
     public async Task<BoundaryArtifact> BuildAsync(GeographyReference geography, IssueLog issues, CancellationToken ct)
     {
         var merged = await LoadAsync(geography, issues, ct);
@@ -59,10 +68,19 @@ public sealed class UatBoundaryBuilder(IRawStore raw)
         var bytes = BoundaryBuilder.WriteGeoJson(entities.Select((e, i) => (e, simplified[i])), Decimals);
         issues.Info("geo.boundaries", $"{entities.Count} UAT polygons, {bytes.Length / 1024} KB after simplification.", ServiceUrl);
 
+        // The tiles start from the full-resolution coverage: the GeoJSON's 100 m simplification is too coarse up close.
+        BoundaryTileArchive? tiles = null;
+        if (TileZooms is var (minZoom, maxZoom))
+        {
+            tiles = BoundaryTiling.Build(GeoLevels.Lau, "Municipalities (UAT)", entities.Zip(geometries).ToList(),
+                minZoom, maxZoom, TileToleranceUnits);
+            issues.Info("geo.tiles", BoundaryTiling.Describe(tiles), ServiceUrl);
+        }
+
         double Round(double v) => Math.Round(v, 5, MidpointRounding.AwayFromZero);
         return new BoundaryArtifact(GeoLevels.Lau, bytes,
             [Round(envelope.MinX), Round(envelope.MinY), Round(envelope.MaxX), Round(envelope.MaxY)],
-            entities.Count, ServiceUrl, SourceRegistry.AncpiUat.Id);
+            entities.Count, ServiceUrl, SourceRegistry.AncpiUat.Id, tiles);
     }
 
     /// <summary>

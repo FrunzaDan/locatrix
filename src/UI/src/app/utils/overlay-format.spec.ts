@@ -10,7 +10,7 @@ import {
   pointRadius,
   POINT_RADIUS,
 } from './overlay-format';
-import { CATEGORICAL } from './palette';
+import { CATEGORICAL, DIVERGING, SEQUENTIAL_ORANGE } from './palette';
 
 describe('overlay formatting', () => {
   const overlay = testOverlay();
@@ -63,6 +63,51 @@ describe('overlay formatting', () => {
     expect(overlayColors(plain1, all).single).toBe(CATEGORICAL[CATEGORICAL.length - 1]);
     expect(overlayColors(plain2, all).single).toBe(CATEGORICAL[CATEGORICAL.length - 2]);
     expect(OTHER_COLOR).toBeTruthy();
+  });
+
+  it('draws ranked categories on the worse ramp, darker when more severe, with a warning icon', () => {
+    const floods = testOverlay({
+      id: 'floods',
+      style: {
+        colorBy: 'kind',
+        categories: [
+          { value: 'low', label: 'Low water depth', severity: 1 },
+          { value: 'high', label: 'High water depth', severity: 3 },
+        ],
+      },
+    });
+
+    const legend = overlayColors(floods, [floods]).categories;
+
+    expect(legend.map((c) => c.color)).toEqual([DIVERGING.worse[0], DIVERGING.worse[2]]);
+    expect(legend.every((c) => c.icon === 'warning')).toBe(true);
+    expect(overlayColors(overlay, [overlay]).categories.every((c) => c.icon === undefined)).toBe(
+      true,
+    );
+  });
+
+  it('draws ordered classes light to dark on one neutral hue, without a warning icon', () => {
+    const grid = testOverlay({
+      id: 'grid',
+      style: {
+        colorBy: 'kind',
+        ordered: true,
+        categories: [
+          { value: 'sparse', label: 'Sparse' },
+          { value: 'middle', label: 'Middle' },
+          { value: 'dense', label: 'Dense' },
+        ],
+      },
+    });
+
+    const legend = overlayColors(grid, [grid]).categories;
+
+    expect(legend.map((c) => c.color)).toEqual([
+      SEQUENTIAL_ORANGE[0],
+      SEQUENTIAL_ORANGE[2],
+      SEQUENTIAL_ORANGE[4],
+    ]);
+    expect(legend.every((c) => c.icon === undefined)).toBe(true);
   });
 
   it('sizes points linearly over the domain and clamps outside it', () => {

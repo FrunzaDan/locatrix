@@ -10,7 +10,12 @@
     <lx-icon name="close" />
   </button>
 </header>
-<div class="value">{{ format(detail().value) }}</div>
+<div class="value">
+  {{ format(detail().value) }}
+  @if (detail().flag; as flag) {
+    <lx-value-flag [flag]="flag" />
+  }
+</div>
 @if (detail().comparison; as c) {
   <div class="comparison">
     @if (c.verdict !== 'same') {

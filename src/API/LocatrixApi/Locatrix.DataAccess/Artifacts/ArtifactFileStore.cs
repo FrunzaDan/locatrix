@@ -21,6 +21,17 @@ public sealed class ArtifactFileStore(ArtifactStoreOptions options) : IArtifactS
         File.WriteAllBytes(path, bytes);
     }
 
+    public IReadOnlyList<string> List(string relativeDirectory)
+    {
+        var path = FullPath(relativeDirectory);
+        var prefix = relativeDirectory.TrimEnd('/');
+        return Directory.Exists(path)
+            ? [.. Directory.EnumerateFiles(path).Select(f => $"{prefix}/{Path.GetFileName(f)}").Order(StringComparer.Ordinal)]
+            : [];
+    }
+
+    public void Delete(string relativePath) => File.Delete(FullPath(relativePath));
+
     private string FullPath(string relativePath) =>
         Path.Combine(options.Directory, relativePath.Replace('/', Path.DirectorySeparatorChar));
 }

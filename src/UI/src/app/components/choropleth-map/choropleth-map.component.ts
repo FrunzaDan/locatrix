@@ -24,10 +24,10 @@ import {
   StyleSpecification,
 } from 'maplibre-gl';
 import { Protocol } from 'pmtiles';
-import { APP_CONFIG } from '../../constants/app-config.constants';
 import { OverlayCollection, OverlayValue } from '../../interfaces/catalog';
 import { BoundaryCollection } from '../../interfaces/geography';
-import { ColorScale, verdictOf, verdictText } from '../../utils/color-scale';
+import { BasemapStyle } from '../../utils/basemap-style';
+import { ColorScale, ScaleReference, verdictOf, verdictText } from '../../utils/color-scale';
 import { MISSING_POINT_RADIUS, POINT_RADIUS } from '../../utils/overlay-format';
 import { CHART_INK } from '../../utils/palette';
 import { MapLegendComponent } from '../map-legend/map-legend.component';
@@ -40,10 +40,13 @@ const OVERLAY_SOURCE = 'lx-overlay';
 const OVERLAY_LAYER = 'lx-overlay-line';
 const OVERLAY_SELECTED_LAYER = 'lx-overlay-selected';
 const FEATURE_LAYER_PREFIX = 'lx-features-';
+/** Fill opacity of a solid feature layer: the basemap's roads and labels still show through. */
+const SOLID_OPACITY = 0.75;
 
 /** Outline-only boundaries drawn above the fill (e.g. county borders over municipalities). Not interactive. */
 export interface MapOverlay {
-  readonly boundaries: BoundaryCollection;
+  /** The polygons, or a PMTiles archive of them (ADR-0016 amendment). */
+  readonly boundaries: BoundaryCollection | MapTileSource;
   readonly color: string;
   readonly width: number;
   readonly attribution?: string;
@@ -84,6 +87,8 @@ export interface MapFeatureLayer {
       };
   /** Point radius from a numeric property, linear over `domain`. */
   readonly sizeBy?: { readonly property: string; readonly domain: readonly [number, number] };
+  /** Polygons that tile the land (grid cells): drawn more opaque and without outlines, so they read as one surface. */
+  readonly solid?: boolean;
   readonly attribution?: string;
   /** Tooltip lines below the feature name. */
   readonly describe: (properties: Readonly<Record<string, OverlayValue>>) => readonly string[];
@@ -93,6 +98,24 @@ export interface MapFeatureLayer {
 export interface MapTileSource {
   readonly url: string;
   readonly layer: string;
+}
+
+/**
+ * Boundaries read from a PMTiles archive (ADR-0016, 2026-12-02 amendment): features carry `id` (promoted for
+ * feature-state) and `name`. `ids` lists every place in the archive, so values can be set before its tiles load.
+ */
+export interface MapTileBoundaries extends MapTileSource {
+  readonly ids: readonly string[];
+}
+
+/** The filled places: a GeoJSON collection or a tile archive. */
+export type MapBoundaries = BoundaryCollection | MapTileBoundaries;
+
+/** Whether boundaries come from vector tiles rather than a GeoJSON collection. */
+export function isTiled(
+  boundaries: BoundaryCollection | MapTileSource,
+): boundaries is MapTileSource {
+  return 'url' in boundaries;
 }
 
 export interface MapBand {
@@ -158,7 +181,7 @@ const FALLBACK_STYLE: StyleSpecification = {
   styleUrl: './choropleth-map.component.scss',
 })
 export class ChoroplethMapComponent {
-  readonly boundaries = input<BoundaryCollection | undefined>();
+  readonly boundaries = input<MapBoundaries | undefined>();
   readonly values = input<ReadonlyMap<string, number>>(new Map());
   readonly scale = input.required<ColorScale>();
   readonly selectedId = input<string | null>(null);
@@ -167,8 +190,8 @@ export class ChoroplethMapComponent {
   readonly attribution = input('');
   readonly ariaLabel = input('Map');
   readonly format = input<(value: number) => string>((v) => String(v));
-  /** Basemap style URL; `undefined` uses `APP_CONFIG.basemapStyleUrl`, `null` draws boundaries only. */
-  readonly basemapStyleUrl = input<string | null | undefined>(undefined);
+  /** Basemap (`BasemapService.styleOf`): a style or its URL; `null` = boundaries only, as is `undefined` (not known yet). */
+  readonly basemapStyle = input<BasemapStyle | undefined>(undefined);
   readonly initialView = input<MapView | null>(null);
   readonly fillOpacity = input(0.88);
   readonly showOutlines = input(true);
@@ -186,21 +209,26 @@ export class ChoroplethMapComponent {
   readonly selectedFeature = input<MapFeatureRef | null>(null);
   /** Tooltip lines for a place; replaces the formatted value (e.g. both values of a bivariate map). */
   readonly describePlace = input<((id: string) => readonly string[]) | null>(null);
+  /** The source's flag on a place's value, in words ("provisional"), added to its tooltip value. */
+  readonly flagOf = input<((id: string) => string | null) | null>(null);
 
   readonly entitySelected = output<string>();
   readonly featureSelected = output<MapFeatureRef>();
   /** The id of a feature layer whose tiles could not be read. */
   readonly featureLayerFailed = output<string>();
+  /** The URL of a boundary archive (fill or outlines) whose tiles could not be read. */
+  readonly boundaryTilesFailed = output<string>();
   /** Emitted after every camera move (user or programmatic). */
   readonly viewChanged = output<MapView>();
 
   private readonly container = viewChild.required<ElementRef<HTMLDivElement>>('container');
-  private readonly configStyleUrl = inject(APP_CONFIG).basemapStyleUrl;
   private map?: MapLibreMap;
-  private currentStyle?: string | null;
+  private currentStyle?: BasemapStyle;
   private styleReady = false;
   private usedFallback = false;
-  private uploaded?: BoundaryCollection;
+  private uploaded?: MapBoundaries;
+  /** The vector layer of the fill source when it is tiled (feature-state needs it). */
+  private fillTiles: MapTileSource | null = null;
   private uploadedAttribution?: string;
   private uploadedOverlay?: MapOverlay | null;
   private uploadedLayers: readonly MapFeatureLayer[] = [];
@@ -260,6 +288,16 @@ export class ChoroplethMapComponent {
         const sourceId = (event as { sourceId?: unknown }).sourceId;
         if (typeof sourceId === 'string' && sourceId.startsWith(FEATURE_LAYER_PREFIX)) {
           this.featureLayerFailed.emit(sourceId.slice(FEATURE_LAYER_PREFIX.length));
+          return;
+        }
+        const failedTiles =
+          sourceId === SOURCE_ID
+            ? this.fillTiles
+            : sourceId === OVERLAY_SOURCE && this.uploadedOverlay
+              ? tilesOf(this.uploadedOverlay.boundaries)
+              : null;
+        if (failedTiles) {
+          this.boundaryTilesFailed.emit(failedTiles.url);
           return;
         }
         // Basemap unreachable (no SLA, see risk R-06): fall back to boundaries-only rendering.
@@ -329,9 +367,8 @@ export class ChoroplethMapComponent {
     return true;
   }
 
-  private styleUrl(): string | null {
-    const override = this.basemapStyleUrl();
-    return override === undefined ? this.configStyleUrl : override;
+  private styleUrl(): BasemapStyle {
+    return this.basemapStyle() ?? null;
   }
 
   private sync(): void {
@@ -341,7 +378,10 @@ export class ChoroplethMapComponent {
       return;
     }
 
-    if (this.uploaded !== boundaries || this.uploadedAttribution !== this.attribution()) {
+    if (
+      !sameBoundaries(this.uploaded, boundaries) ||
+      this.uploadedAttribution !== this.attribution()
+    ) {
       this.addLayers(map, boundaries);
       this.uploaded = boundaries;
       this.uploadedAttribution = this.attribution();
@@ -354,10 +394,12 @@ export class ChoroplethMapComponent {
 
     const scale = this.scale();
     const values = this.values();
-    for (const feature of boundaries.features) {
+    // On tiles, feature-state is kept per vector layer and applied to every tile as it loads.
+    const sourceLayer = this.fillTiles?.layer;
+    for (const id of placeIds(boundaries)) {
       map.setFeatureState(
-        { source: SOURCE_ID, id: feature.id },
-        { color: scale.colorFor(values.get(feature.id)), value: values.get(feature.id) ?? null },
+        { source: SOURCE_ID, sourceLayer, id },
+        { color: scale.colorFor(values.get(id)), value: values.get(id) ?? null },
       );
     }
     map.setFilter(SELECTED_LAYER, ['==', ['get', 'id'], this.selectedId() ?? '']);
@@ -379,18 +421,17 @@ export class ChoroplethMapComponent {
         map.removeSource(OVERLAY_SOURCE);
       }
       if (overlay) {
-        map.addSource(OVERLAY_SOURCE, {
-          type: 'geojson',
-          data: overlay.boundaries as unknown as Parameters<GeoJSONSource['setData']>[0],
-          promoteId: 'id',
-          attribution: overlay.attribution ?? '',
-        });
+        map.addSource(
+          OVERLAY_SOURCE,
+          boundarySource(overlay.boundaries, overlay.attribution ?? ''),
+        );
+        const from = layerSource(OVERLAY_SOURCE, tilesOf(overlay.boundaries));
         const firstSymbol = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
         map.addLayer(
           {
             id: OVERLAY_LAYER,
             type: 'line',
-            source: OVERLAY_SOURCE,
+            ...from,
             paint: { 'line-color': overlay.color, 'line-width': overlay.width },
           },
           firstSymbol,
@@ -398,7 +439,7 @@ export class ChoroplethMapComponent {
         map.addLayer({
           id: OVERLAY_SELECTED_LAYER,
           type: 'line',
-          source: OVERLAY_SOURCE,
+          ...from,
           filter: ['==', ['get', 'id'], ''],
           paint: { 'line-color': CHART_INK.primary, 'line-width': 2.5 },
         });
@@ -453,7 +494,17 @@ export class ChoroplethMapComponent {
     const [main, outline, highlight] = layerIds(layer);
     if (layer.kind === 'polygon') {
       map.addLayer(
-        { id: main, type: 'fill', ...from, paint: { 'fill-color': color, 'fill-opacity': 0.28 } },
+        {
+          id: main,
+          type: 'fill',
+          ...from,
+          // Without antialiasing, cells that share an edge show no hairline between them.
+          paint: {
+            'fill-color': color,
+            'fill-opacity': layer.solid ? SOLID_OPACITY : 0.28,
+            'fill-antialias': !layer.solid,
+          },
+        },
         before,
       );
       map.addLayer(
@@ -461,7 +512,11 @@ export class ChoroplethMapComponent {
           id: outline,
           type: 'line',
           ...from,
-          paint: { 'line-color': color, 'line-width': 1, 'line-opacity': 0.9 },
+          paint: {
+            'line-color': color,
+            'line-width': layer.solid ? 0 : 1,
+            'line-opacity': layer.solid ? 0 : 0.9,
+          },
         },
         before,
       );
@@ -525,27 +580,27 @@ export class ChoroplethMapComponent {
     );
   }
 
-  private addLayers(map: MapLibreMap, boundaries: BoundaryCollection): void {
+  private addLayers(map: MapLibreMap, boundaries: MapBoundaries): void {
     for (const layer of [SELECTED_LAYER, LINE_LAYER, FILL_LAYER]) {
       if (map.getLayer(layer)) {
         map.removeLayer(layer);
       }
     }
-    const existing = map.getSource(SOURCE_ID) as GeoJSONSource | undefined;
-    if (existing && this.uploadedAttribution === this.attribution()) {
-      existing.setData(boundaries as unknown as Parameters<GeoJSONSource['setData']>[0]);
+    const tiles = tilesOf(boundaries);
+    const existing = map.getSource(SOURCE_ID);
+    if (existing?.type === 'geojson' && !tiles && this.uploadedAttribution === this.attribution()) {
+      (existing as GeoJSONSource).setData(
+        boundaries as unknown as Parameters<GeoJSONSource['setData']>[0],
+      );
     } else {
-      // A source's attribution is fixed when it is added, so a new attribution needs a new source.
+      // A source's attribution and type are fixed when it is added: a new one needs a new source.
       if (existing) {
         map.removeSource(SOURCE_ID);
       }
-      map.addSource(SOURCE_ID, {
-        type: 'geojson',
-        data: boundaries as unknown as Parameters<GeoJSONSource['setData']>[0],
-        promoteId: 'id',
-        attribution: this.attribution(),
-      });
+      map.addSource(SOURCE_ID, boundarySource(boundaries, this.attribution()));
     }
+    this.fillTiles = tiles;
+    const from = layerSource(SOURCE_ID, tiles);
 
     // Draw data below the basemap's labels so place names stay readable.
     const firstSymbol = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
@@ -553,7 +608,7 @@ export class ChoroplethMapComponent {
       {
         id: FILL_LAYER,
         type: 'fill',
-        source: SOURCE_ID,
+        ...from,
         paint: {
           'fill-color': ['coalesce', ['feature-state', 'color'], CHART_INK.noData],
           'fill-opacity': this.fillOpacity(),
@@ -565,7 +620,7 @@ export class ChoroplethMapComponent {
       {
         id: LINE_LAYER,
         type: 'line',
-        source: SOURCE_ID,
+        ...from,
         paint: { 'line-color': this.outlineColor(), 'line-width': this.outlineWidth() },
       },
       firstSymbol,
@@ -573,7 +628,7 @@ export class ChoroplethMapComponent {
     map.addLayer({
       id: SELECTED_LAYER,
       type: 'line',
-      source: SOURCE_ID,
+      ...from,
       filter: ['==', ['get', 'id'], ''],
       paint: { 'line-color': CHART_INK.primary, 'line-width': 2.5 },
     });
@@ -604,14 +659,18 @@ export class ChoroplethMapComponent {
         appendLines(el, String(hit.properties['name'] ?? ''), hit.layer.describe(hit.properties));
       }
       if (place && (!hit || hit.layer.kind === 'polygon')) {
-        const value = map.getFeatureState({ source: SOURCE_ID, id: place.id })['value'] as
-          number | null;
+        const value = map.getFeatureState({
+          source: SOURCE_ID,
+          sourceLayer: this.fillTiles?.layer,
+          id: place.id,
+        })['value'] as number | null;
         // With no indicator mapped (empty values), the tooltip shows the name only.
         const describe = this.describePlace();
+        const placeId = String(place.properties?.['id'] ?? place.id);
         const lines = describe
-          ? describe(String(place.properties?.['id'] ?? place.id))
+          ? describe(placeId)
           : this.values().size > 0
-            ? this.valueLines(value)
+            ? this.valueLines(value, this.flagOf()?.(placeId) ?? null)
             : [];
         appendLines(el, String(place.properties?.['name'] ?? ''), lines, !!hit);
       }
@@ -672,20 +731,68 @@ export class ChoroplethMapComponent {
     return null;
   }
 
-  /** Tooltip lines for a place's value: the value, and better or worse than the scale's reference when it has one. */
-  private valueLines(value: number | null | undefined): string[] {
-    if (value === null || value === undefined) {
-      return ['No data'];
-    }
-    const format = this.format();
-    const reference = this.scale().reference;
-    return reference
-      ? [
-          format(value),
-          `${verdictText(verdictOf(value, reference.value, reference.direction), reference.label)} (${format(reference.value)})`,
-        ]
-      : [format(value)];
+  private valueLines(value: number | null | undefined, flag: string | null): string[] {
+    return valueTooltipLines(value, flag, this.format(), this.scale().reference);
   }
+}
+
+/**
+ * Tooltip lines for a place's value: the value with the source's flag in words ("16,800 EUR (provisional)"), and
+ * better or worse than the scale's reference when it has one.
+ */
+export function valueTooltipLines(
+  value: number | null | undefined,
+  flag: string | null,
+  format: (value: number) => string,
+  reference: ScaleReference | undefined,
+): string[] {
+  if (value === null || value === undefined) {
+    return ['No data'];
+  }
+  const text = flag ? `${format(value)} (${flag})` : format(value);
+  return reference
+    ? [
+        text,
+        `${verdictText(verdictOf(value, reference.value, reference.direction), reference.label)} (${format(reference.value)})`,
+      ]
+    : [text];
+}
+
+function tilesOf(boundaries: BoundaryCollection | MapTileSource): MapTileSource | null {
+  return isTiled(boundaries) ? boundaries : null;
+}
+
+/** Every place id the fill is coloured for. */
+function placeIds(boundaries: MapBoundaries): readonly string[] {
+  return isTiled(boundaries) ? boundaries.ids : boundaries.features.map((f) => f.id);
+}
+
+/** The same polygons: the same collection, or the same archive and vector layer (ids may be a new array). */
+function sameBoundaries(a: MapBoundaries | undefined, b: MapBoundaries): boolean {
+  return a === b || (!!a && isTiled(a) && isTiled(b) && a.url === b.url && a.layer === b.layer);
+}
+
+/** A GeoJSON source, or a vector source over a `pmtiles://` archive; both promote `id` for feature-state. */
+export function boundarySource(
+  boundaries: BoundaryCollection | MapTileSource,
+  attribution: string,
+): SourceSpecification {
+  return isTiled(boundaries)
+    ? { type: 'vector', url: `pmtiles://${boundaries.url}`, promoteId: 'id', attribution }
+    : {
+        type: 'geojson',
+        data: boundaries as unknown as Parameters<GeoJSONSource['setData']>[0],
+        promoteId: 'id',
+        attribution,
+      };
+}
+
+/** The source of a map layer, naming the vector layer when it is tiled. */
+export function layerSource(
+  source: string,
+  tiles: MapTileSource | null,
+): { source: string; 'source-layer'?: string } {
+  return tiles ? { source, 'source-layer': tiles.layer } : { source };
 }
 
 function tileSource(layer: MapFeatureLayer): MapTileSource | null {

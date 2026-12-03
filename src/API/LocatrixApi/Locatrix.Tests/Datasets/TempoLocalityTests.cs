@@ -75,10 +75,226 @@ public class TempoLocalityTests
     }
 
     [Fact]
+    public void Adds_up_a_dimension_without_a_total_per_category_county_locality_and_year()
+    {
+        // SAN104B pivot rows for Alba, 2024 (verified 2026-12-02): doctors by form of ownership, which has no Total option.
+        var rows = TempoTable.Parse("""
+            Categorii de cadre medico-sanitare, Forme de proprietate, Judete, Localitati , Ani, UM: Numar persoane, Valoare
+            Medici, Proprietate publica, Alba, TOTAL, Anul 2024, Numar persoane, 498
+            Medici, Proprietate publica, Alba, 1017 MUNICIPIUL ALBA IULIA, Anul 2024, Numar persoane, 222
+            Medici, Proprietate publica, Alba, 1213 MUNICIPIUL AIUD, Anul 2024, Numar persoane, 64
+            Medici, Proprietate publica, Alba, 4366 GALDA DE JOS, Anul 2024, Numar persoane, 1
+            Medici, Proprietate privata, Alba, TOTAL, Anul 2024, Numar persoane, 220
+            Medici, Proprietate privata, Alba, 1017 MUNICIPIUL ALBA IULIA, Anul 2024, Numar persoane, 57
+            Medici, Proprietate privata, Alba, 1213 MUNICIPIUL AIUD, Anul 2024, Numar persoane, 17
+            Medici, Proprietate privata, Alba, 2130 ALBAC, Anul 2024, Numar persoane, 2
+            Medici, Proprietate privata, Alba, 4366 GALDA DE JOS, Anul 2024, Numar persoane, 3
+            """, 7).Rows;
+
+        var canonical = TempoLocalityBuilder.Canonical(rows, prefixColumns: 2, hasCategory: true);
+
+        Assert.All(canonical, r => Assert.Equal(6, r.Length));
+        Assert.Equal(["Medici", "Alba", "TOTAL", "Anul 2024", "Numar persoane", "718"], canonical[0]);
+        Assert.Equal("279", canonical.Single(r => r[2] == "1017 MUNICIPIUL ALBA IULIA")[^1]);
+        Assert.Equal("81", canonical.Single(r => r[2] == "1213 MUNICIPIUL AIUD")[^1]);
+        Assert.Equal("4", canonical.Single(r => r[2] == "4366 GALDA DE JOS")[^1]);
+        Assert.Equal("2", canonical.Single(r => r[2] == "2130 ALBAC")[^1]); // private only: the public 0 is left out by TEMPO
+    }
+
+    [Fact]
+    public void Passes_on_an_invalid_part_so_the_sum_is_reported_not_published()
+    {
+        var rows = TempoTable.Parse("""
+            Categorii, Forme de proprietate, Judete, Localitati , Ani, UM: Numar persoane, Valoare
+            Medici, Proprietate publica, Alba, 1017 MUNICIPIUL ALBA IULIA, Anul 2024, Numar persoane, 222
+            Medici, Proprietate privata, Alba, 1017 MUNICIPIUL ALBA IULIA, Anul 2024, Numar persoane, :
+            """, 7).Rows;
+
+        Assert.Equal(":", TempoLocalityBuilder.Canonical(rows, 2, true).Single()[^1]);
+    }
+
+    [Fact]
+    public void Reads_a_matrix_without_a_category_dimension()
+    {
+        // POP201D (live births by county and locality) rows for Alba, 2024 (verified 2026-12-02); the TOTAL row is set to
+        // fit the two-UAT test geography (INS's Alba total is 2456).
+        var rows = TempoTable.Parse("""
+            Judete, Localitati , Ani, UM: Numar persoane, Valoare
+            Alba, TOTAL, Anul 2024, Numar persoane, 610
+            Alba, 1017 MUNICIPIUL ALBA IULIA, Anul 2024, Numar persoane, 467
+            Alba, 1213 MUNICIPIUL AIUD, Anul 2024, Numar persoane, 143
+            """, 5).Rows;
+
+        var result = TempoLocalityBuilder.ReadCounty(
+            TempoLocalityBuilder.Canonical(rows, prefixColumns: 0, hasCategory: false), Listed,
+            new Dictionary<string, string> { [""] = "live_births" }, TestGeography.Create(), "POP201D Alba");
+
+        Assert.Empty(result.Problems);
+        Assert.Contains(result.Observations, o => o is { IndicatorId: "live_births", GeoId: "RO_1017", Period: "2024", Value: 467 });
+        Assert.Contains(result.Observations, o => o is { IndicatorId: "live_births", GeoId: "RO_1213", Value: 143 });
+        Assert.Contains(result.Observations, o => o is { IndicatorId: "live_births", GeoId: "RO121", Value: 610 });
+    }
+
+    [Fact]
+    public void Sends_a_selection_that_fits_as_one_unchanged_query()
+    {
+        // SAN104B for the largest county (114 localities + TOTAL): 5 categories × 3 forms × 115 × 11 years = 18,975 cells,
+        // the largest query that worked before chunking; it must keep its exact selection (and so its raw-cache key).
+        IReadOnlyList<IReadOnlyList<int>> prefix = [[1, 2, 3, 4, 5], [10, 11, 12]];
+        int[] years = [.. Enumerable.Range(2015, 11)];
+
+        var chunk = Assert.Single(TempoLocalityBuilder.Chunks(prefix, hasCategory: true, places: 115, years));
+
+        Assert.Equal(prefix, chunk.Prefix);
+        Assert.Equal(years, chunk.Years);
+    }
+
+    [Fact]
+    public void Splits_a_large_selection_by_category_then_by_year_and_covers_every_cell_once()
+    {
+        // SAN101B for the largest county: 36 categories × 3 forms × 115 × 31 years (1995–2025).
+        IReadOnlyList<IReadOnlyList<int>> prefix = [[.. Enumerable.Range(1, 36)], [10, 11, 12]];
+        int[] years = [.. Enumerable.Range(1995, 31)];
+
+        var chunks = TempoLocalityBuilder.Chunks(prefix, hasCategory: true, places: 115, years).ToList();
+
+        Assert.All(chunks, c => Assert.True(c.Prefix[0].Count * 3 * 115 * c.Years.Count <= TempoLocalityBuilder.MaxCells));
+        Assert.All(chunks, c => Assert.Equal([10, 11, 12], c.Prefix[1]));
+        var cells = chunks.SelectMany(c => c.Prefix[0].SelectMany(cat => c.Years.Select(y => (cat, y)))).ToList();
+        Assert.Equal(36 * 31, cells.Count);
+        Assert.Equal(cells.Count, cells.Distinct().Count());
+
+        // Without a category (GOS106B, 1990–2025, 103 places) everything fits in one query.
+        Assert.Single(TempoLocalityBuilder.Chunks([], hasCategory: false, places: 103, [.. Enumerable.Range(1990, 36)]));
+    }
+
+    [Fact]
+    public void Before_2015_writes_a_zero_only_from_the_first_year_the_locality_has_a_row()
+    {
+        // A UAT created later has no rows for the years before it existed: no 0 for those years, even when the county
+        // total matches. Rows shaped like the GOS110A pivot (no category); totals set to fit the two-UAT test geography.
+        var rows = TempoTable.Parse("""
+            Judete, Localitati , Ani, UM: Km, Valoare
+            Alba, TOTAL, Anul 1995, Kilometri, 100
+            Alba, 1017 MUNICIPIUL ALBA IULIA, Anul 1995, Kilometri, 100
+            Alba, TOTAL, Anul 2000, Kilometri, 120
+            Alba, 1017 MUNICIPIUL ALBA IULIA, Anul 2000, Kilometri, 110
+            Alba, 1213 MUNICIPIUL AIUD, Anul 2000, Kilometri, 10
+            Alba, TOTAL, Anul 2005, Kilometri, 130
+            Alba, 1017 MUNICIPIUL ALBA IULIA, Anul 2005, Kilometri, 130
+            Alba, TOTAL, Anul 2016, Kilometri, 140
+            Alba, 1017 MUNICIPIUL ALBA IULIA, Anul 2016, Kilometri, 140
+            """, 5).Rows;
+
+        var result = TempoLocalityBuilder.ReadCounty(
+            TempoLocalityBuilder.Canonical(rows, prefixColumns: 0, hasCategory: false), Listed,
+            new Dictionary<string, string> { [""] = "sewer_network_km" }, TestGeography.Create(), "GOS110A Alba", fromYear: 1990);
+
+        Assert.DoesNotContain(result.Observations, o => o is { GeoId: "RO_1213", Period: "1995" });
+        Assert.Contains(result.Observations, o => o is { GeoId: "RO_1213", Period: "2005", Value: 0 }); // after its first row
+        Assert.Contains(result.Observations, o => o is { GeoId: "RO_1213", Period: "2016", Value: 0 });
+        Assert.Contains(result.Observations, o => o is { GeoId: "RO121", Period: "1995", Value: 100 });
+        Assert.Equal(2, result.ZerosWritten);
+    }
+
+    private static readonly string[] Bucharest = ["179132 MUNICIPIUL BUCURESTI"];
+
+    [Fact]
+    public void Reads_kilometres_with_decimals_from_a_matrix_without_a_category()
+    {
+        // GOS106B pivot rows for Bucharest (real, fetched 2026-12-03): one locality, so INS's TOTAL equals it.
+        var rows = TempoTable.Parse("""
+            Judete, Localitati , Ani, UM: Km, Valoare
+            Municipiul Bucuresti, TOTAL, Anul 1990, Kilometri, 2065.8
+            Municipiul Bucuresti, TOTAL, Anul 2015, Kilometri, 2800.2
+            Municipiul Bucuresti, TOTAL, Anul 2025, Kilometri, 2544.5
+            Municipiul Bucuresti, 179132 MUNICIPIUL BUCURESTI, Anul 1990, Kilometri, 2065.8
+            Municipiul Bucuresti, 179132 MUNICIPIUL BUCURESTI, Anul 2015, Kilometri, 2800.2
+            Municipiul Bucuresti, 179132 MUNICIPIUL BUCURESTI, Anul 2025, Kilometri, 2544.5
+            """, 5).Rows;
+
+        var result = TempoLocalityBuilder.ReadCounty(
+            TempoLocalityBuilder.Canonical(rows, prefixColumns: 0, hasCategory: false), Bucharest,
+            new Dictionary<string, string> { [""] = "water_network_km" }, TestGeography.Create(), "GOS106B Bucuresti", fromYear: 1990);
+
+        Assert.Empty(result.Problems);
+        Assert.Contains(result.Observations, o => o is { GeoId: "RO_179132", Period: "1990", Value: 2065.8 });
+        Assert.Contains(result.Observations, o => o is { GeoId: "RO321", Period: "2015", Value: 2800.2 });
+        Assert.Contains(result.Observations, o => o is { GeoId: "RO_179132", Period: "2025", Value: 2544.5 });
+    }
+
+    [Fact]
+    public void Matches_a_category_whose_comma_the_pivot_wrote_as_a_space_and_adds_up_the_ownership_forms()
+    {
+        // SAN102C pivot rows for Bucharest, 2024 (real, fetched 2026-12-03). The metadata label is "In spitale, inclusiv …";
+        // the pivot writes "In spitale  inclusiv …" (comma → space), so an exact match would lose every hospital bed.
+        var rows = TempoTable.Parse("""
+            Categorii de unitati sanitare , Forme de proprietate, Judete, Localitati , Ani, UM: Numar, Valoare
+            In spitale  inclusiv in centre de sanatate cu paturi de spital - paturi pentru internare continua, Proprietate publica, Municipiul Bucuresti, TOTAL, Anul 2024, Numar, 20322
+            In spitale  inclusiv in centre de sanatate cu paturi de spital - paturi pentru internare continua, Proprietate publica, Municipiul Bucuresti, 179132 MUNICIPIUL BUCURESTI, Anul 2024, Numar, 20322
+            In spitale  inclusiv in centre de sanatate cu paturi de spital - paturi pentru internare continua, Proprietate privata, Municipiul Bucuresti, TOTAL, Anul 2024, Numar, 2606
+            In spitale  inclusiv in centre de sanatate cu paturi de spital - paturi pentru internare continua, Proprietate privata, Municipiul Bucuresti, 179132 MUNICIPIUL BUCURESTI, Anul 2024, Numar, 2606
+            In spitale  inclusiv in centre de sanatate cu paturi de spital - paturi pentru cazuri de zi, Proprietate publica, Municipiul Bucuresti, TOTAL, Anul 2024, Numar, 1076
+            In spitale  inclusiv in centre de sanatate cu paturi de spital - paturi pentru cazuri de zi, Proprietate publica, Municipiul Bucuresti, 179132 MUNICIPIUL BUCURESTI, Anul 2024, Numar, 1076
+            In spitale  inclusiv in centre de sanatate cu paturi de spital - paturi pentru cazuri de zi, Proprietate privata, Municipiul Bucuresti, TOTAL, Anul 2024, Numar, 441
+            In spitale  inclusiv in centre de sanatate cu paturi de spital - paturi pentru cazuri de zi, Proprietate privata, Municipiul Bucuresti, 179132 MUNICIPIUL BUCURESTI, Anul 2024, Numar, 441
+            """, 7).Rows;
+        var indicators = TempoLocalityBuilder.HospitalBeds(new TempoClient(null!)).Spec.Indicators
+            .Take(2).ToDictionary(i => i.Option!, i => i.Definition.Id);
+
+        var result = TempoLocalityBuilder.ReadCounty(
+            TempoLocalityBuilder.Canonical(rows, prefixColumns: 2, hasCategory: true), Bucharest, indicators, TestGeography.Create(), "SAN102C Bucuresti", fromYear: 1990);
+
+        Assert.Empty(result.Problems);
+        Assert.Contains(result.Observations, o => o is { IndicatorId: "hospital_beds", GeoId: "RO_179132", Period: "2024", Value: 22928 });
+        Assert.Contains(result.Observations, o => o is { IndicatorId: "hospital_beds", GeoId: "RO321", Value: 22928 });
+        Assert.Contains(result.Observations, o => o is { IndicatorId: "hospital_day_beds", GeoId: "RO_179132", Value: 1517 });
+    }
+
+    [Fact]
+    public void Adds_up_the_three_ownership_forms_of_SAN101B()
+    {
+        // SAN101B pivot rows for Bucharest, pharmacies in 2000 (real, fetched 2026-12-03): public, mixed and private.
+        var rows = TempoTable.Parse("""
+            Categorii de unitati sanitare, Forme de proprietate, Judete, Localitati , Ani, UM: Numar, Valoare
+            Farmacii, Proprietate publica, Municipiul Bucuresti, TOTAL, Anul 2000, Numar, 52
+            Farmacii, Proprietate publica, Municipiul Bucuresti, 179132 MUNICIPIUL BUCURESTI, Anul 2000, Numar, 52
+            Farmacii, Proprietate mixta, Municipiul Bucuresti, TOTAL, Anul 2000, Numar, 34
+            Farmacii, Proprietate mixta, Municipiul Bucuresti, 179132 MUNICIPIUL BUCURESTI, Anul 2000, Numar, 34
+            Farmacii, Proprietate privata, Municipiul Bucuresti, TOTAL, Anul 2000, Numar, 400
+            Farmacii, Proprietate privata, Municipiul Bucuresti, 179132 MUNICIPIUL BUCURESTI, Anul 2000, Numar, 400
+            """, 7).Rows;
+
+        var result = TempoLocalityBuilder.ReadCounty(
+            TempoLocalityBuilder.Canonical(rows, prefixColumns: 2, hasCategory: true), Bucharest,
+            new Dictionary<string, string> { ["Farmacii"] = "pharmacies" }, TestGeography.Create(), "SAN101B Bucuresti", fromYear: 1995);
+
+        Assert.Empty(result.Problems);
+        Assert.Contains(result.Observations, o => o is { GeoId: "RO_179132", Period: "2000", Value: 486 });
+        Assert.Contains(result.Observations, o => o is { GeoId: "RO321", Period: "2000", Value: 486 });
+    }
+
+    [Fact]
+    public void Every_health_unit_and_bed_category_of_the_matrices_is_published()
+    {
+        var tempo = new TempoClient(null!);
+        Assert.Equal(36, TempoLocalityBuilder.HealthUnits(tempo).Spec.Indicators.Count);
+        Assert.Equal(17, TempoLocalityBuilder.HospitalBeds(tempo).Spec.Indicators.Count);
+        Assert.Equal(1995, TempoLocalityBuilder.HealthUnits(tempo).Spec.FirstYear);
+        Assert.Null(TempoLocalityBuilder.MedicalStaff(tempo).Spec.FirstYear); // existing specs keep 2015
+    }
+
+    [Fact]
     public void Each_dataset_has_unique_indicators_taken_from_INS_totals()
     {
         var tempo = new TempoClient(null!);
-        foreach (var builder in new[] { TempoLocalityBuilder.DwellingsCompleted(tempo), TempoLocalityBuilder.Tourism(tempo), TempoLocalityBuilder.SchoolPopulation(tempo) })
+        foreach (var builder in new[]
+                 {
+                     TempoLocalityBuilder.DwellingsCompleted(tempo), TempoLocalityBuilder.Tourism(tempo), TempoLocalityBuilder.SchoolPopulation(tempo),
+                     TempoLocalityBuilder.DwellingStock(tempo), TempoLocalityBuilder.VitalEvents(tempo), TempoLocalityBuilder.MedicalStaff(tempo),
+                     TempoLocalityBuilder.WaterNetwork(tempo), TempoLocalityBuilder.SewerNetwork(tempo), TempoLocalityBuilder.HealthUnits(tempo),
+                     TempoLocalityBuilder.HospitalBeds(tempo),
+                 })
         {
             Assert.NotEmpty(builder.Spec.Indicators);
             Assert.Equal(builder.Spec.Indicators.Count, builder.Spec.Indicators.Select(i => i.Definition.Id).Distinct().Count());

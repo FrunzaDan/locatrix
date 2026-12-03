@@ -48,7 +48,9 @@ test('finds a municipality, zooms to it and shows its dossier ranked among all m
   await expect.poll(() => param(page, 'place')).toBe(uat.id);
   await expect.poll(() => zoomOf(page)).toBeGreaterThanOrEqual(8);
   await expect(panel(page).locator('lx-map-legend')).toContainText('by municipality (UAT)');
-  expect(requests).toHaveLength(1);
+  // Framed with the published bounds and drawn from the tiles, never from the municipality GeoJSON.
+  await expect.poll(() => requests.filter((u) => u.endsWith('.pmtiles')).length).toBeGreaterThan(0);
+  expect(requests.filter((u) => u.endsWith('.geojson'))).toEqual([]);
 });
 
 test('opens the county of a municipality from its dossier', async ({ page }) => {

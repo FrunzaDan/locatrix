@@ -50,6 +50,35 @@ public static class OverlayTiling
             spec.MinZoom, spec.MaxZoom, [bounds.MinX, bounds.MinY, bounds.MaxX, bounds.MaxY], metadata));
     }
 
+    /// <summary>
+    /// An archive of tiles the builder cut itself (a layer too large for <see cref="Archive(OverlayBuildOutput)"/>), with the
+    /// same metadata.
+    /// </summary>
+    public static byte[] Archive(OverlayDraft draft, IReadOnlyDictionary<(int Z, int X, int Y), byte[]> tiles, double[] bounds)
+    {
+        var spec = draft.Tiles ?? throw new InvalidOperationException($"Overlay {draft.Id} does not ask for tiles.");
+        var fields = new Dictionary<string, string> { ["id"] = "String", ["name"] = "String" };
+        foreach (var p in draft.Properties)
+        {
+            fields[p.Id] = p.Kind == OverlayPropertyKind.Number ? "Number" : "String";
+        }
+
+        var metadata = JsonSerializer.Serialize(new Dictionary<string, object>
+        {
+            ["name"] = draft.Title,
+            ["description"] = draft.Description,
+            ["type"] = "overlay",
+            ["vector_layers"] = new[]
+            {
+                new Dictionary<string, object>
+                {
+                    ["id"] = LayerName(draft), ["fields"] = fields, ["minzoom"] = spec.MinZoom, ["maxzoom"] = spec.MaxZoom,
+                },
+            },
+        });
+        return PmTilesWriter.Write(tiles, new PmTilesInfo(spec.MinZoom, spec.MaxZoom, bounds, metadata));
+    }
+
     /// <summary><c>id</c>, <c>name</c> and every declared property with a value (MVT has no null).</summary>
     private static List<KeyValuePair<string, object>> Properties(OverlayFeature feature)
     {

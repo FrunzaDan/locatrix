@@ -12,4 +12,10 @@ public interface IArtifactStore
     byte[]? Read(string relativePath);
 
     void Write(string relativePath, byte[] bytes);
+
+    /// <returns>The paths of the files directly in a folder (relative, with '/'), or none when it does not exist.</returns>
+    IReadOnlyList<string> List(string relativeDirectory);
+
+    /// <summary>Deletes a file; a missing file is not an error.</summary>
+    void Delete(string relativePath);
 }

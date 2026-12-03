@@ -260,6 +260,53 @@ test('rates SO2 and CO against the EU limits and shows benzene capture without a
   }
 });
 
+test('rates benzo(a)pyrene and metals against the EU values and shows time coverage', async ({
+  page,
+}) => {
+  const stations = published.features('air-quality-stations');
+  const bands = published
+    .overlay('air-quality-stations')
+    .properties.find((p) => p.id === 'bapMean')!.bands!;
+  const bandOf = (v: number) => bands.findIndex((b) => b.upTo === undefined || v <= b.upTo);
+  const withMean = stations.filter((f) => typeof f.properties['bapMean'] === 'number');
+  expect(withMean.length).toBeGreaterThan(0);
+  const top = withMean.reduce((a, b) =>
+    Number(a.properties['bapMean']) >= Number(b.properties['bapMean']) ? a : b,
+  );
+  const bap = Number(top.properties['bapMean']);
+  await page.goto(
+    `/gods-eye?layer=none&overlays=air-quality-stations&measures=air-quality-stations:bapMean&feature=air-quality-stations/${top.id}`,
+  );
+  const legend = panel(page).getByRole('list', { name: 'Benzo(a)pyrene annual mean legend' });
+  for (const [i, band] of bands.entries()) {
+    const n = withMean.filter((f) => bandOf(Number(f.properties['bapMean'])) === i).length;
+    await expect(legend.locator('li').nth(i)).toContainText(band.label);
+    await expect(legend.locator('li').nth(i)).toContainText(`(${formatted(n, 0)})`);
+  }
+  await expect(card(page)).toContainText(`${formatted(bap, 2)} ng/m³`);
+  await expect(card(page)).toContainText(bands[bandOf(bap)].label);
+  await expect(card(page)).toContainText(
+    `${formatted(Number(top.properties['bapCoverage']), 1)} %`,
+  );
+  await expect(card(page)).toContainText('2004/107/EC');
+  expect(param(page, 'measures')).toBe('air-quality-stations:bapMean');
+
+  // A metal series short of the minimum time coverage shows its coverage but no mean.
+  const short = stations.find(
+    (f) => typeof f.properties['pbCoverage'] === 'number' && f.properties['pbMean'] === null,
+  );
+  if (short) {
+    await page.goto(
+      `/gods-eye?layer=none&overlays=air-quality-stations&feature=air-quality-stations/${short.id}`,
+    );
+    const row = card(page).locator('dl > div').filter({ hasText: 'Lead annual mean' });
+    await expect(row).toContainText('Not available');
+    await expect(card(page)).toContainText(
+      `${formatted(Number(short.properties['pbCoverage']), 1)} %`,
+    );
+  }
+});
+
 test('maps protected-area share against another indicator on a 3 × 3 grid', async ({ page }) => {
   const share = 'ro-protected-area-share/protected_area_share';
   const other = 'ro-education-per-capita/education_units_per_1000';

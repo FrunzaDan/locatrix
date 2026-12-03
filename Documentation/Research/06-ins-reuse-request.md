@@ -1,6 +1,7 @@
 # Confirming INS reuse terms for TEMPO-Online data (risk R-03)
 
-Status: **request sent 2026-12-02, awaiting INS reply** (no registration number recorded here yet). Terms checked 2026-12-02.
+Status: **closed on the owner's decision, 2026-12-03** (INS data is public data and may be used; INS's reply is no longer
+waited for before building INS series; file it here if it arrives). Request sent 2026-12-02. Terms checked 2026-12-02.
 **Owner's decision, 2026-12-02:** TEMPO figures are public statistics and may be reused, commercial use included, with
 the source quoted precisely and the data not altered. The owner's evidence is listed under Sources. The app
 now marks TEMPO "allowed" (step 4 below, done early). INS's written reply is still expected; file it as in step 4.
@@ -42,6 +43,51 @@ replaced Law 179/2022 was not verified.
    - close R-03 in Documentation/Roadmap/roadmap.md and update this note (R-03 is mitigated until then).
 5. If INS refuses or sets conditions we cannot meet, TEMPO datasets must be hidden from production views
    before a commercial launch. Eurostat `demo_r_pjanaggr3` still covers county population.
+
+## OGL-ROU-1.0 review (2026-12-02)
+Text read in full: `https://data.gov.ro/base/images/logoinst/OGL-ROU-1.0.pdf` (4 pages, SGG, 2014), and the summary on
+`https://data.gov.ro/pages/licence`. Compared with how Locatrix uses TEMPO (this note, `SourceRegistry.InsTempo`).
+
+**1. OGL-ROU-1.0 is probably not the licence that governs TEMPO.** Its section D excludes information "care nu au fost
+publicate de autor cu menționarea acestei licențe" (not published by the author with a mention of this licence). INS
+itself lists TEMPO-Online on data.gov.ro as `baza-de-date-statistice-tempo` (created 2023-04-26, changed 2025-05-12,
+licence **CC BY 4.0**, one resource: the TEMPO-Online link), and its R package as `pachetul-tempo` (CC BY 4.0). Of INS's
+50 packages there, 47 are CC BY 4.0 and 3 are OGL-ROU-1.0 (`siruta` 2014, `cpsa`, `caen-clase-rev2`); Locatrix uses
+none of the 3. data.gov.ro has recommended CC BY 4.0 since July 2020; Law 179/2022 art. 11(4) names CC BY 4.0 or CC0 as
+the recommended licences; datasets published under OGL-ROU-1.0 before stay under it. Whether INS means the catalogue
+licence to cover every TEMPO matrix is *to confirm*: question 6 of the email asks it.
+
+| Term | OGL-ROU-1.0 | CC BY 4.0 (INS's TEMPO entry) | INS reuse page | Locatrix today |
+|---|---|---|---|---|
+| Commercial use | Allowed ("în scop comercial sau necomercial") | Allowed | "can allow" (Law 109/2007) | Allowed (owner, 2026-12-02) |
+| Attribution | Text given by the licensor + where it was published; else "Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0" (C1) | Credit, licence notice or link, indicate changes (3(a)(1)) | "NIS Romania, www.insse.ro", TEMPO link, survey title, year | "Source: INS (www.insse.ro), TEMPO-Online" + matrix + period + link; **no licence named** |
+| Changes | May adapt; must not distort or mislead (C2) | May adapt; must say so | "Any distorsion … is not allowed" | Values unaltered; ratios show their formula (ADR-0012) |
+| Endorsement | Must not suggest official status or a privileged relation with a public body (C2) | No endorsement implied (2(a)(6)) | — | Not stated anywhere |
+| Personal data | Must not create or re-identify personal data (C2, D) | — | — | Aggregates only |
+| Disclaimer | "ca atare", no liability for accuracy or completeness (E) | As-is (5) | — | Not stated |
+| Breach | Licence ends automatically (E) | Ends; reinstated if fixed within 30 days (6) | — | — |
+
+**2. Wording to change when INS replies** (step 4 above):
+- If INS confirms CC BY 4.0 (or "free reuse with attribution"): `SourceRegistry.InsTempo` licence becomes CC BY 4.0
+  (name "Creative Commons Attribution 4.0 — INS via data.gov.ro", URL the CC BY 4.0 deed, `CommercialUse.Allowed`);
+  attribution "Source: INS (www.insse.ro), TEMPO-Online, <matrix> <title>, <year>; CC BY 4.0"; derived values say
+  "computed by Locatrix from INS data"; 01 summary row "Licence" → CC BY 4.0; close R-03.
+- If INS gives its own wording: use it verbatim and keep the rest; if it cites OGL-ROU-1.0, use its text, and the fallback
+  sentence above only where no text is given.
+- In every case add one line where sources are listed (Datasets page, CSV/JSON headers): "Locatrix is not affiliated with
+  or endorsed by the data publishers. Data are provided as is by their publishers; values computed by Locatrix are
+  marked." This covers OGL C2/E and CC BY 2(a)(6)/5 for all data.gov.ro sources.
+- Check that CSV/JSON downloads carry the attribution and licence (a download is sharing under CC BY 3(a)).
+
+**3. Found on the way: ANOFM is partly OGL-ROU-1.0.** 17 of ANOFM's 90 "șomaj" packages are `uk-ogl` (OGL-ROU-1.0):
+every month from January 2019 to May 2020 (there is no August 2019 package), plus the undated `somajul-inregistrat`. `SourceRegistry.Anofm` labels all of
+them CC BY 4.0. Commercial use is allowed under both, and "Source: ANOFM, via data.gov.ro" meets C1 when the package gives
+no attribution text (*to confirm* per package), but the licence label is wrong for those months. Proposed:
+"CC BY 4.0; January 2019 – May 2020 under OGL-ROU-1.0".
+**Done 2026-12-02** (re-checked on data.gov.ro: same 17 packages; `somajul-inregistrat` is August–December 2018 and its
+August file is published as 2018-08): the builder reads each package's licence and the dataset lists two sources,
+`anofm` (CC BY 4.0) and `anofm-ogl` (OGL-ROU-1.0, link https://data.gov.ro/pages/licence, attribution with the C1
+sentence); the dataset notes name the OGL months (2018-08, 2019-01 – 2019-04, 2019-06 – 2019-07, 2019-09 – 2020-05).
 
 ## Draft email (Romanian)
 Subject: Solicitare de reutilizare a datelor TEMPO-Online în scop comercial
@@ -99,3 +145,7 @@ Subject: Solicitare de reutilizare a datelor TEMPO-Online în scop comercial
 - https://insse.ro/cms/en/content/re-use-ess-statistics (read 2026-12-02)
 - Law 179/2022, text as published by ONRC: https://www.onrc.ro/documente/legislatie/LEGE%20nr.%20179%20din%209%20iunie%202022.docx (read 2026-12-02)
 - Commission Implementing Regulation (EU) 2023/138 (high-value datasets): https://eur-lex.europa.eu/eli/reg_impl/2023/138/oj (annex not read)
+- OGL-ROU-1.0 full text: https://data.gov.ro/base/images/logoinst/OGL-ROU-1.0.pdf; summary and Law 179/2022 art. 11: https://data.gov.ro/pages/licence (read 2026-12-02)
+- INS packages on data.gov.ro: https://data.gov.ro/api/3/action/package_show?id=baza-de-date-statistice-tempo and `package_search?fq=organization:institutul-national-de-statistica` (verified 2026-12-02)
+- CC BY 4.0 legal code: https://creativecommons.org/licenses/by/4.0/legalcode.en (sections 2, 3, 5, 6)
+- ANOFM licences: https://data.gov.ro/api/3/action/package_search?fq=organization:agentia-nationala-pentru-ocuparea-fortei-de-munca (verified 2026-12-02)

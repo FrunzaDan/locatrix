@@ -63,11 +63,12 @@ from[], to[], effectiveDate, legalAct }` and geometry storage in PostGIS.
 ## Observations
 
 ```
-Observation   { indicatorId, geoId, period, value: number | null }
+Observation   { indicatorId, geoId, period, value: number | null, flag?: string }
 ```
 Published as rows `[indicator, geo, period, value]` to keep files small. Missing values are omitted
-rather than null. A future `flag` column will carry source flags (provisional `p`, estimated `e`), which
-Eurostat already provides.
+rather than null. A fifth `flag` column carries the source's status code (Eurostat `p` provisional, `e` estimated,
+`b` break in time series) when any value has one; the dataset's catalog `flags` give each code's label in the
+source's words (ADR-0009 amendment, 2026-12-02).
 
 ## Build report
 
@@ -80,7 +81,7 @@ DatasetBuildResult
 ```
 Issue codes in use: `geo.unmatched`, `geo.ambiguous`, `value.invalid`, `value.out_of_range`,
 `source.missing_period`, `source.missing_resource`, `source.http_error`, `source.schema_changed`,
-`duplicate.observation`.
+`duplicate.observation`, `privacy.withheld` (info: values from fewer than 10 people not published, ADR-0020).
 
 ## Private datasets (Milestone 3, design notes)
 - `Dataset.ownerOrganizationId` (null = public). The same Indicator/Observation model applies.

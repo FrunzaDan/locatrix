@@ -1,4 +1,5 @@
 import { DatasetInfo, IndicatorDefinition } from '../interfaces/catalog';
+import { valueFlag, ValueFlag } from './flags';
 import { rankAt } from './insights';
 import { ObservationIndex } from './observation-index';
 
@@ -14,6 +15,9 @@ export interface ProfileRow {
   readonly of: number;
   /** Country value in the same period, when published. */
   readonly countryValue: number | null;
+  /** The source's status flags on `value` and `countryValue` (ADR-0009 amendment); null when none. */
+  readonly flag: ValueFlag | null;
+  readonly countryFlag: ValueFlag | null;
 }
 
 export interface ProfileGroup {
@@ -45,7 +49,7 @@ export function placeProfile(input: PlaceProfileInput): ProfileGroup[] {
       continue;
     }
     const rows = dataset.indicators.map((indicator) =>
-      profileRow(index, indicator, dataset.id, input),
+      profileRow(index, indicator, dataset, input),
     );
     groups.push({ dataset, rows });
   }
@@ -55,16 +59,25 @@ export function placeProfile(input: PlaceProfileInput): ProfileGroup[] {
 function profileRow(
   index: ObservationIndex,
   indicator: IndicatorDefinition,
-  datasetId: string,
+  dataset: DatasetInfo,
   input: PlaceProfileInput,
 ): ProfileRow {
-  const preferred = input.preferredPeriod?.(datasetId, indicator.id);
+  const preferred = input.preferredPeriod?.(dataset.id, indicator.id);
   const period =
     preferred !== undefined && index.value(indicator.id, input.placeId, preferred) !== undefined
       ? preferred
       : (index.series(indicator.id, input.placeId).at(-1)?.period ?? null);
   if (period === null) {
-    return { indicator, period: null, value: null, rank: null, of: 0, countryValue: null };
+    return {
+      indicator,
+      period: null,
+      value: null,
+      rank: null,
+      of: 0,
+      countryValue: null,
+      flag: null,
+      countryFlag: null,
+    };
   }
   const ranked = rankAt(index, indicator.id, period, input.peerIds, indicator.direction);
   const position = ranked.findIndex((r) => r.geoId === input.placeId);
@@ -75,5 +88,7 @@ function profileRow(
     rank: position >= 0 ? position + 1 : null,
     of: ranked.length,
     countryValue: index.value(indicator.id, input.countryId, period) ?? null,
+    flag: valueFlag(dataset, index.flag(indicator.id, input.placeId, period)),
+    countryFlag: valueFlag(dataset, index.flag(indicator.id, input.countryId, period)),
   };
 }

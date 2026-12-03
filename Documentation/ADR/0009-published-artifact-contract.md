@@ -15,3 +15,56 @@ source keeps the same version hash. Published artifacts are committed to git in 
 + The frontend can be developed and run without the pipeline. The contract maps 1:1 onto future API DTOs.
 − Only the latest version is served in M1. History lives in git and in the raw cache.
   Multi-version serving arrives with the database.
+
+## Amendment (2026-12-02): source status flags
+Eurostat marks some values as provisional, estimated, a break in the time series and so on. Readers need to see
+that, and the app must not hard-code what a code means. JSON-stat carries a `status` per value (a string, an array
+or an object keyed by value index, https://json-stat.org/full/#status) and gives the codes no standard meaning;
+Eurostat publishes the meaning in `extension.status.label` (checked in the cached responses of 2026-12-02:
+`{"p": "provisional", "b": "break in time series"}` for nama_10r_3gdp, `{"e": "estimated"}` for demo_r_pjanaggr3).
+Eurostat lists the codes at https://ec.europa.eu/eurostat/web/main/data/database (b, d, e, f, i, m, n, p, u; from
+27 January 2025 confidentiality flags are a separate list).
+
+- `observations.json` may have a fifth column, `flag`: the source's code for that value, exactly as published, or
+  `null`. The column is written only when at least one value has a flag, so other datasets keep their bytes and
+  versions. Readers accept four or five columns; older artifacts load unchanged.
+- A catalog dataset may have `flags: [{code, label?, count}]`: one entry per code used by its observations, with the
+  source's label and how many values carry it. Absent when no value has a flag. `label` is absent when the source did
+  not describe the code: the value keeps the bare code and the build report has a `source.flag_unknown` warning (the
+  dataset is then `partial`), never a dropped flag.
+- No `schemaVersion` bump: both fields are optional and older readers ignore them.
+- The web app shows a flag in words next to the value (Explore and municipality tables, map tooltips, place dossier,
+  entity panel), with the code in the hover text and a legend under tables; CSV exports get `flag` and
+  `flag_meaning` columns. Flags use neutral colours: they say how final a value is, not whether it is better or worse.
+- Derived datasets (ADR-0012) do not inherit their inputs' flags yet; none of their inputs carries flags today.
+
+## Amendment (2026-12-03): large datasets published per year
+The municipal budget datasets reached 16–24 MB of JSON each (2.9 MB gzipped) and `src/UI/public/data` 189 MB. Every
+new year would rewrite the whole file in git, and a reader downloads it in one piece. The owner chose to split per
+year (option A of three: split, keep single files, move the data out of git).
+
+- An observations file larger than 5 MiB (`ArtifactPublisher.SplitBytes`) is published as one file per year,
+  `datasets/<id>/years/<yyyy>.json`, each an observations artifact of that year's rows (`datasetId`, `year`,
+  `licence` when the dataset has one, `columns`, `rows`) **without** the dataset's version, so a year whose rows did
+  not change keeps its bytes. Every period starts with its four-digit year (checked; otherwise the build fails).
+- `observationsPath` stays `datasets/<id>/observations.json`, which then holds a manifest: `datasetId`, `version`,
+  `licence?`, `columns` and `parts: [{year, path, observationCount, hash}]` and no `rows`. `hash` is the first 8 hex
+  digits of the SHA-256 of the part's bytes; the web app adds it as `?v=` so a browser cache never mixes two builds.
+- The version is still the hash of all rows, so splitting changes no version. Yearly files a dataset no longer has
+  are deleted; a dataset that fits one file again loses its `years/` folder. The build report says when a dataset was
+  split (`observations.split`, info).
+- No `schemaVersion` bump: smaller datasets are unchanged, and an older reader fails loudly on a manifest (no `rows`)
+  rather than showing wrong numbers. The pipeline (derived datasets) and the web app read both forms; the web app
+  loads the yearly files in parallel and joins them, refusing a part whose dataset, columns or row count do not match
+  the manifest. The dataset page's JSON download is the joined file.
+- Views load only the years they show (same day, owner: "start loading only the years a view needs"). The manifest
+  also carries `coverage`: indicator id → geographic level → the sorted periods with at least one value, so a view
+  lists its periods before loading a row. The web app's `ObservationStore` then loads one year for a map, a table or
+  a correlation axis; for a place's dossier, the years of each indicator's latest row of the place, in one go; all
+  years only for a time series (Explore's place panel, Analytics compare). A dataset published as one file is always
+  loaded whole. For the dossier the manifest carries `earlier`: indicator id → year → the places whose last row is in
+  that year, before the indicator's last year (every other place with a row has it in the last year). A first
+  version searched back a year at a time where the place had no value; for sparse indicators (TEMPO lists only the
+  communes that have a sanatorium) that walked back through all 31 years of `ro-health-units-uat` (78 MB, too slow
+  for the e2e suite), so the search was replaced by `earlier` (20 KB gzipped for health units, empty for most
+  datasets). `coverage` and `earlier` are in the manifest only, so versions and yearly files keep their bytes.

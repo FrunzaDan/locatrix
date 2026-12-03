@@ -29,7 +29,8 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
         var dataPath = Path.Combine(dir, key + ".bin");
         var metaPath = Path.Combine(dir, key + ".json");
 
-        if (!options.Refresh && File.Exists(dataPath) && File.Exists(metaPath))
+        // A zero-byte cached file is never a real answer (older builds cached empty HTTP 200s): fetch it again.
+        if (!options.Refresh && File.Exists(dataPath) && File.Exists(metaPath) && new FileInfo(dataPath).Length > 0)
         {
             var meta = JsonSerializer.Deserialize<RawMeta>(await File.ReadAllTextAsync(metaPath, ct), JsonOptions);
             if (meta is not null)
@@ -50,18 +51,34 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
                 request.Content = new StringContent(body, Encoding.UTF8, "application/json");
             }
 
-            using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            HttpResponseMessage response;
+            try
+            {
+                response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            {
+                // HttpClient reports its own timeout as a cancellation; it is the source's failure, not the user's.
+                throw new SourceUnavailableException(url, 0, $"No answer within {http.Timeout.TotalMinutes:0.#} min");
+            }
+
+            using var _ = response;
             if (!response.IsSuccessStatusCode)
             {
                 throw new SourceUnavailableException(url, (int)response.StatusCode);
             }
 
-            var bytes = await response.Content.ReadAsByteArrayAsync(ct);
             Directory.CreateDirectory(dir);
-            await File.WriteAllBytesAsync(dataPath, bytes, ct);
+            var (sha256, length) = await DownloadAsync(response.Content, dataPath, ct);
+            if (length == 0)
+            {
+                // An empty success (INS TEMPO's pivot does this under load) must not be cached as the source's answer.
+                File.Delete(dataPath);
+                throw new SourceUnavailableException(url, (int)response.StatusCode, $"Empty answer (HTTP {(int)response.StatusCode})");
+            }
 
-            var raw = new RawFile(url, dataPath, Hash(bytes), DateTimeOffset.UtcNow, FromCache: false);
-            var metaJson = JsonSerializer.Serialize(new RawMeta(url, body, raw.Sha256, raw.RetrievedAt, bytes.Length), JsonOptions);
+            var raw = new RawFile(url, dataPath, sha256, DateTimeOffset.UtcNow, FromCache: false);
+            var metaJson = JsonSerializer.Serialize(new RawMeta(url, body, raw.Sha256, raw.RetrievedAt, length), JsonOptions);
             await File.WriteAllTextAsync(metaPath, metaJson, ct);
             return raw;
         }
@@ -72,6 +89,40 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
     }
 
     public void Dispose() => _gate.Dispose();
+
+    /// <summary>
+    /// Streams the response body to a temporary file next to <paramref name="dataPath"/>, hashing it as it is written,
+    /// then moves it into place: a large file (the 966 MB risk-zone geodatabase, ADR-0017) never sits in memory, and an
+    /// interrupted download never leaves a partial file where the cache would find it.
+    /// </summary>
+    private static async Task<(string Sha256, long Length)> DownloadAsync(HttpContent content, string dataPath, CancellationToken ct)
+    {
+        var partPath = dataPath + ".part";
+        try
+        {
+            using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            long length = 0;
+            await using (var source = await content.ReadAsStreamAsync(ct))
+            await using (var target = new FileStream(partPath, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16, useAsync: true))
+            {
+                var buffer = new byte[1 << 16];
+                int read;
+                while ((read = await source.ReadAsync(buffer, ct)) > 0)
+                {
+                    hash.AppendData(buffer, 0, read);
+                    await target.WriteAsync(buffer.AsMemory(0, read), ct);
+                    length += read;
+                }
+            }
+
+            File.Move(partPath, dataPath, overwrite: true);
+            return (Convert.ToHexStringLower(hash.GetHashAndReset()), length);
+        }
+        finally
+        {
+            File.Delete(partPath);
+        }
+    }
 
     private static string Hash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
 

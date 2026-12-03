@@ -25,9 +25,11 @@
   </fieldset>
 </div>
 
-@if (xIndex.error() || yIndex.error()) {
+@if (xOutline.error() || yOutline.error() || xIndex.error() || yIndex.error()) {
   <lx-view-state kind="error" message="Observations could not be loaded." />
-} @else if (xIndex.isLoading() || yIndex.isLoading()) {
+} @else if (
+  xOutline.isLoading() || yOutline.isLoading() || xIndex.isLoading() || yIndex.isLoading()
+) {
   <lx-view-state kind="loading" message="Loading observations…" />
 } @else if (points().length < 3) {
   <lx-view-state

@@ -23,7 +23,23 @@ public sealed record CountryInfo(
     IReadOnlyDictionary<string, string> Boundaries,
     /// <summary>Level id → id of the source (in <see cref="PublishedCatalog.Sources"/>) the boundaries come from.</summary>
     IReadOnlyDictionary<string, string> BoundarySources,
-    double[]? Bbox);
+    double[]? Bbox,
+    /// <summary>
+    /// Level id → vector tiles of that level's boundaries (ADR-0016, 2026-12-02 amendment). Optional: a level without
+    /// an entry, and catalogs written before the field existed, are drawn from the GeoJSON in <see cref="Boundaries"/>.
+    /// </summary>
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, BoundaryTiles>? BoundaryTiles = null);
+
+/// <summary>
+/// A PMTiles archive of one boundary level (ADR-0016, 2026-12-02 amendment), drawn instead of the level's GeoJSON. Its
+/// one MVT layer <paramref name="Layer"/> holds a feature per place with the properties <c>id</c> (the canonical id,
+/// for feature-state) and <c>name</c>. The GeoJSON stays published for downloads.
+/// </summary>
+/// <param name="BoundsPath">
+/// A JSON file with each place's bounding box (<c>{"level":…,"bounds":{"&lt;id&gt;":[west, south, east, north]}}</c>), so
+/// the map can move to a place without downloading its polygon.
+/// </param>
+public sealed record BoundaryTiles(string Path, string Layer, int MinZoom, int MaxZoom, string BoundsPath);
 
 public sealed record GeoLevelInfo(string Id, string Name, bool HasBoundaries);
 
@@ -45,6 +61,10 @@ public static class CommercialUse
     public const string Unconfirmed = "unconfirmed";
 }
 
+/// <param name="Licence">
+/// The licence of the published artifact itself, when it is not simply each source's own: a derived database that
+/// must be shared under its input's share-alike licence (ODbL for OpenStreetMap data, ADR-0018). Null otherwise.
+/// </param>
 public sealed record DatasetInfo(
     string Id,
     string Title,
@@ -63,7 +83,21 @@ public sealed record DatasetInfo(
     string Status,
     string Version,
     string ObservationsPath,
-    Provenance Provenance);
+    Provenance Provenance,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<ObservationFlag>? Flags = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Licence? Licence = null);
+
+/// <summary>
+/// A status flag the source attaches to some of a dataset's values (ADR-0009, 2026-12-02 amendment). Listed once per
+/// code used by the published observations, with the source's own words for it, so the web app never hard-codes them.
+/// </summary>
+/// <param name="Code">The code as published by the source (on observation rows in the <c>flag</c> column).</param>
+/// <param name="Label">The source's label ("provisional"); null when the source did not describe the code (reported).</param>
+/// <param name="Count">How many published observations carry the code.</param>
+public sealed record ObservationFlag(
+    string Code,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Label,
+    int Count);
 
 /// <param name="DerivedLevels">Levels whose values Locatrix computes as sums of smaller areas.</param>
 /// <param name="Formula">For indicators Locatrix computes from other datasets: how, in plain words. Null otherwise.</param>
@@ -102,6 +136,7 @@ public sealed record Provenance(
 /// <param name="Geometry">One of <see cref="OverlayGeometry"/> values.</param>
 /// <param name="Period">What the features describe in time, in words (e.g. "2025", "1900–2026").</param>
 /// <param name="Properties">The feature properties shown to users, in display order. Every feature also has <c>name</c>.</param>
+/// <param name="Licence">The licence of the published layer itself, as for <see cref="DatasetInfo.Licence"/> (ADR-0018).</param>
 public sealed record OverlayInfo(
     string Id,
     string Title,
@@ -118,7 +153,8 @@ public sealed record OverlayInfo(
     IReadOnlyList<OverlayProperty> Properties,
     OverlayStyle Style,
     Provenance Provenance,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OverlayTiles? Tiles = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OverlayTiles? Tiles = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Licence? Licence = null);
 
 /// <summary>
 /// A PMTiles archive of the overlay's features (ADR-0016), drawn instead of the GeoJSON file. Tiles hold one MVT
@@ -167,15 +203,25 @@ public static class BandRating
 /// <summary>
 /// How features differ on the map: by a category property (colour) and/or a numeric property (size).
 /// <paramref name="Measures"/> lists numeric properties the reader may colour features by instead of the categories.
+/// <paramref name="Ordered"/>: the categories are classes from least to most (population density), neither better nor
+/// worse: drawn light → dark on one neutral hue, as a solid layer without outlines (a grid, ADR-0022). Null otherwise.
 /// </summary>
 public sealed record OverlayStyle(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ColorBy = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OverlayCategory>? Categories = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? SizeBy = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double[]? SizeDomain = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Measures = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Measures = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Ordered = null);
 
-public sealed record OverlayCategory(string Value, string Label);
+/// <param name="Severity">
+/// For categories a cited source ranks from less to more severe (IGSU's flood depth classes): 1 (least) to 3 (most). The
+/// web app then draws them on the "worse" ramp with a warning icon instead of neutral colours (ADR-0015). All or none.
+/// </param>
+public sealed record OverlayCategory(
+    string Value,
+    string Label,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Severity = null);
 
 public static class OverlayGeometry
 {

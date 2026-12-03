@@ -9,26 +9,37 @@ import {
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { take } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
+import { APP_CONFIG } from '../../constants/app-config.constants';
+import { BasemapService } from '../../services/basemap.service';
 import { CatalogStore } from '../../services/catalog-store.service';
 import { GeographyStore } from '../../services/geography-store.service';
 import { groupIndicators } from '../../utils/indicator-groups';
 import { ObservationStore } from '../../services/observation-store.service';
 import { rankAt, rankOrder } from '../../utils/insights';
 import { parseIndicatorKey } from '../../interfaces/catalog';
-import { GeoLevel } from '../../interfaces/geography';
-import { ChoroplethMapComponent, MapOverlay } from '../choropleth-map/choropleth-map.component';
+import { BoundaryCollection, GeoLevel } from '../../interfaces/geography';
+import { LocatrixDataSource } from '../../services/data-source.service';
+import {
+  ChoroplethMapComponent,
+  MapBoundaries,
+  MapOverlay,
+  MapTileBoundaries,
+} from '../choropleth-map/choropleth-map.component';
+import { LinkNoticeComponent } from '../link-notice/link-notice.component';
 import { IconComponent } from '../icon/icon.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { SourceAttributionComponent } from '../source-attribution/source-attribution.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
 import { indicatorScale, verdictOf, verdictText } from '../../utils/color-scale';
 import { downloadText, slug } from '../../utils/export';
+import { flagLookup, valueFlag } from '../../utils/flags';
 import { formatPeriod, formatValue } from '../../utils/format';
 import { featureBounds } from '../../utils/geometry';
 import { lowerFirst } from '../../utils/text';
@@ -36,7 +47,10 @@ import { CATEGORICAL, CHART_INK } from '../../utils/palette';
 import { LineSeries } from '../charts/line-chart/line-chart.component';
 import { EntityDetail, EntityPanelComponent } from '../entity-panel/entity-panel.component';
 import { GeoValueRow, GeoValueTableComponent } from '../geo-value-table/geo-value-table.component';
+import { ValueFlagComponent } from '../value-flag/value-flag.component';
 import { valueOf } from '../../utils/resource-value';
+import { sameYearsRequest, yearsRequest } from '../../utils/dataset-outline';
+import { mapAttribution } from '../../utils/attribution';
 
 /**
  * Map Explorer: pick an indicator and period, map it by county or, where the dataset and the boundaries exist,
@@ -47,6 +61,7 @@ import { valueOf } from '../../utils/resource-value';
   selector: 'lx-explore-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LinkNoticeComponent,
     RouterLink,
     MatButton,
     MatButtonToggleModule,
@@ -60,6 +75,7 @@ import { valueOf } from '../../utils/resource-value';
     GeoValueTableComponent,
     SourceAttributionComponent,
     ViewStateComponent,
+    ValueFlagComponent,
   ],
   templateUrl: './explore.component.html',
   styleUrl: './explore.component.scss',
@@ -68,6 +84,10 @@ export class ExploreComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
   private readonly observations = inject(ObservationStore);
+  private readonly dataSource = inject(LocatrixDataSource);
+  private readonly defaultBasemap = inject(APP_CONFIG).basemaps[0];
+  /** The default basemap (ADR-0019), or boundaries only. */
+  protected readonly basemapStyle = inject(BasemapService).styleOf(() => this.defaultBasemap);
 
   /** Query params (router input binding). */
   readonly dataset = input<string>();
@@ -141,8 +161,77 @@ export class ExploreComponent {
     })),
   );
 
+  /**
+   * Parts of the link (`dataset`, `indicator`, `level`) that could not be used, with what is shown instead. Judged
+   * against the whole catalog (not the category filter) once it is loaded; cleared when dismissed.
+   */
+  protected readonly linkNotices = computed<readonly string[]>(() => {
+    const coarse = this.coarseLevel();
+    const options = this.catalog.indicatorOptions();
+    if (!coarse || options.length === 0) {
+      return [];
+    }
+    const notices: string[] = [];
+    const dataset = this.dataset();
+    const indicator = this.indicator();
+    const mappable = groupIndicators(options, coarse).flatMap((g) => g.items.map((i) => i.value));
+    const fromQuery = dataset && indicator ? `${dataset}/${indicator}` : null;
+    const shown = fromQuery && mappable.includes(fromQuery) ? fromQuery : (mappable[0] ?? null);
+    const shownName = this.catalog.indicatorOption(parseIndicatorKey(shown ?? ''))?.indicator.name;
+    const instead = shownName ? `; showing ${shownName}` : '';
+    if (fromQuery && fromQuery !== shown) {
+      notices.push(`“${fromQuery}” is not an indicator that can be mapped here${instead}.`);
+    } else if (!fromQuery && (dataset || indicator)) {
+      notices.push(
+        dataset
+          ? `The link names the dataset “${dataset}” but no indicator${instead}.`
+          : `The link names the indicator “${indicator}” but no dataset${instead}.`,
+      );
+    }
+    const level = this.level();
+    const fine = this.fineLevel();
+    if (level && !this.boundaryLevels().some((l) => l === level)) {
+      notices.push(`“${level}” is not a map level; showing ${this.levelName(coarse)}.`);
+    } else if (level && level === fine && shown) {
+      const option = this.catalog.indicatorOption(parseIndicatorKey(shown));
+      if (option && !option.dataset.geoLevels.includes(fine)) {
+        notices.push(
+          `${option.indicator.name} has no values by ${lowerFirst(this.levelName(fine))}; showing ${this.levelName(coarse)}.`,
+        );
+      }
+    }
+    return notices;
+  });
+  private readonly noticesDismissed = linkedSignal({
+    source: this.linkNotices,
+    computation: () => false,
+  });
+  protected readonly visibleNotices = computed(() =>
+    this.noticesDismissed() ? [] : this.linkNotices(),
+  );
+
+  protected dismissNotices(): void {
+    this.noticesDismissed.set(true);
+  }
+
+  /** Levels whose tiles could not be read: drawn from their GeoJSON instead. */
+  private readonly failedTiles = signal<readonly GeoLevel[]>([]);
+  /** The map level as vector tiles (ADR-0016 amendment), when the catalog publishes them. */
+  private readonly tiles = computed<MapTileBoundaries | null>(() => {
+    const level = this.mapLevel();
+    const tiles = this.catalog.boundaryTiles(level);
+    if (!level || !tiles || this.failedTiles().includes(level)) {
+      return null;
+    }
+    return {
+      url: new URL(this.dataSource.artifactUrl(tiles.path), document.baseURI).href,
+      layer: tiles.layer,
+      ids: this.places().map((p) => p.id),
+    };
+  });
+  /** The map level's GeoJSON, unless it is drawn from tiles. */
   protected readonly boundaries = rxResource({
-    params: () => this.mapLevel() ?? undefined,
+    params: () => (this.tiles() ? undefined : (this.mapLevel() ?? undefined)),
     stream: ({ params }) => this.geography.boundaries(params),
   });
   /** County borders drawn over the municipality fill. */
@@ -161,12 +250,33 @@ export class ExploreComponent {
         }
       : null;
   });
-  protected readonly index = rxResource({
+  /** Which periods the indicator has per level; for a dataset published per year, without loading its rows. */
+  protected readonly outline = rxResource({
     params: () => this.option()?.dataset.id,
+    stream: ({ params }) => this.observations.outline(params),
+  });
+  /** The observations of the shown period's year (all of a one-file dataset; ADR-0009 amendment). */
+  private readonly indexRequest = computed(
+    () => yearsRequest(valueOf(this.outline), this.option()?.dataset.id, [this.period()]),
+    { equal: sameYearsRequest },
+  );
+  protected readonly index = rxResource({
+    params: () => this.indexRequest(),
+    stream: ({ params }) => this.observations.request(params),
+  });
+  /** Every year of a dataset published per year, loaded only for the selected place's time series. */
+  protected readonly seriesIndex = rxResource({
+    params: () =>
+      this.selectedId() && valueOf(this.outline)?.perYear ? this.option()?.dataset.id : undefined,
     stream: ({ params }) => this.observations.index(params),
   });
 
-  protected readonly boundaryCollection = computed(() => valueOf(this.boundaries));
+  protected readonly boundaryCollection = computed<MapBoundaries | undefined>(
+    () => this.tiles() ?? valueOf(this.boundaries),
+  );
+  /** Set while the GeoJSON of a tiled level is downloaded for an export. */
+  protected readonly exporting = signal(false);
+  protected readonly exportFailed = signal(false);
 
   /** Places drawn on the map (counties or municipalities). */
   private readonly places = computed(() => {
@@ -176,12 +286,13 @@ export class ExploreComponent {
   private readonly placeIds = computed(() => new Set(this.places().map((c) => c.id)));
 
   protected readonly periods = computed(() => {
-    const index = valueOf(this.index);
+    const outline = valueOf(this.outline);
     const option = this.option();
-    if (!index || !option || index.datasetId !== option.dataset.id) {
+    const level = this.mapLevel();
+    if (!outline || !option || !level || outline.datasetId !== option.dataset.id) {
       return [];
     }
-    return index.periods(option.indicator.id, this.placeIds()).slice().reverse();
+    return outline.periods(option.indicator.id, level, this.placeIds()).slice().reverse();
   });
   protected readonly periodOptions = computed(() =>
     this.periods().map((p) => ({ label: formatPeriod(p), value: p })),
@@ -204,7 +315,7 @@ export class ExploreComponent {
     const index = valueOf(this.index);
     const option = this.option();
     const period = this.period();
-    return index && option && period
+    return index && option && period && index.datasetId === option.dataset.id && index.holds(period)
       ? index.valuesAt(option.indicator.id, period, this.placeIds())
       : new Map();
   });
@@ -244,6 +355,7 @@ export class ExploreComponent {
       detail: fine ? this.placeDetail(c.id) : undefined,
       value: this.values().get(c.id) ?? null,
       rank: rankById.get(c.id) ?? null,
+      flag: valueFlag(option.dataset, index.flag(option.indicator.id, c.id, period)),
     }));
   });
 
@@ -273,6 +385,7 @@ export class ExploreComponent {
       detail: this.placeDetail(u.id, false),
       value: index.value(option.indicator.id, u.id, period) ?? null,
       rank: rankById.get(u.id) ?? null,
+      flag: valueFlag(option.dataset, index.flag(option.indicator.id, u.id, period)),
     }));
   });
 
@@ -280,6 +393,23 @@ export class ExploreComponent {
     source: this.selectedId,
     // Clearing the selection returns to the county ranking; otherwise the user's tab choice is kept.
     computation: (id, previous) => (id ? (previous?.value ?? 'ranking') : 'ranking'),
+  });
+
+  /** The source's flag on a place's mapped value, in words (map tooltip); null when it has none. */
+  protected readonly flagOf = computed(() =>
+    flagLookup(valueOf(this.index), this.option(), this.period()),
+  );
+  /** The flag of the national value shown in the side panel. */
+  protected readonly nationalFlag = computed(() => {
+    const index = valueOf(this.index);
+    const option = this.option();
+    const period = this.period();
+    return index && option && period
+      ? valueFlag(
+          option.dataset,
+          index.flag(option.indicator.id, this.geography.countryCode, period),
+        )
+      : null;
   });
 
   protected readonly nationalValue = computed(() => {
@@ -296,20 +426,25 @@ export class ExploreComponent {
     const entity = this.geography.entity(id);
     const index = valueOf(this.index);
     const option = this.option();
-    if (!entity || !index || !option) {
+    if (!entity || !index || !option || index.datasetId !== option.dataset.id) {
       return null;
     }
+    // A dataset published per year has only the shown year in `index`: the time series reads every year, and is
+    // drawn once they have loaded.
+    const all = valueOf(this.outline)?.perYear ? valueOf(this.seriesIndex) : index;
+    const seriesOf = (id: string) =>
+      all?.datasetId === option.dataset.id ? all.series(option.indicator.id, id) : [];
     const series: LineSeries[] = [
       {
         id: entity.id,
         name: entity.name,
         color: CATEGORICAL[0],
-        points: index.series(option.indicator.id, entity.id),
+        points: seriesOf(entity.id),
       },
     ];
     // For non-additive measures (rates, per-capita) the national value is a meaningful reference line.
     const country = this.geography.country();
-    const national = index.series(option.indicator.id, this.geography.countryCode);
+    const national = seriesOf(this.geography.countryCode);
     if (option.indicator.aggregation === 'none' && national.length > 0 && country) {
       series.push({
         id: country.id,
@@ -338,6 +473,10 @@ export class ExploreComponent {
       },
       rank: row?.rank ?? undefined,
       of: this.values().size,
+      flag:
+        this.period() !== undefined
+          ? valueFlag(option.dataset, index.flag(option.indicator.id, entity.id, this.period()!))
+          : null,
       series,
     };
   });
@@ -359,7 +498,12 @@ export class ExploreComponent {
     () => this.geography.entity(this.selectedId())?.name ?? '',
   );
   protected readonly bbox = computed(() => this.catalog.country()?.bbox ?? null);
-  protected readonly boundaryAttribution = computed(() => this.attributionFor(this.mapLevel()));
+  /** Boundary attribution, plus the dataset's own licence attribution when it has one (ODbL, ADR-0018). */
+  protected readonly boundaryAttribution = computed(() =>
+    mapAttribution(this.attributionFor(this.mapLevel()), [this.option()?.dataset], (ids) =>
+      this.catalog.sources(ids),
+    ),
+  );
   protected readonly exportContext = computed(() => {
     const o = this.option();
     return o
@@ -379,11 +523,38 @@ export class ExploreComponent {
   /** From the table: select the place and, for small areas, bring it into view. */
   protected selectFromTable(id: string): void {
     this.selectEntity(id);
+    if (!this.isFine() || this.selectedId() !== id) {
+      return;
+    }
+    const level = this.mapLevel();
+    if (this.tiles() && level) {
+      // Tiled levels publish each place's extent; their polygons are never downloaded whole.
+      this.geography
+        .bounds(level)
+        .pipe(take(1))
+        .subscribe({
+          next: (file) => {
+            const bounds = file.bounds[id];
+            if (bounds && this.selectedId() === id) {
+              this.map()?.fitBox(bounds, 48, 11);
+            }
+          },
+          error: () => undefined, // the place stays selected; the camera does not move
+        });
+      return;
+    }
     const feature = valueOf(this.boundaries)?.features.find((f) => f.id === id);
-    const bounds =
-      feature && this.isFine() && this.selectedId() === id ? featureBounds(feature) : null;
+    const bounds = feature ? featureBounds(feature) : null;
     if (bounds) {
       this.map()?.fitBox(bounds, 48, 11);
+    }
+  }
+
+  /** The level's tiles could not be read: draw it from its GeoJSON. */
+  protected onBoundaryTilesFailed(url: string): void {
+    const level = this.mapLevel();
+    if (level && url === this.tiles()?.url) {
+      this.failedTiles.update((levels) => [...levels, level]);
     }
   }
 
@@ -414,11 +585,43 @@ export class ExploreComponent {
     this.category.set(category);
   }
 
-  /** Exports the current choropleth as GeoJSON (boundaries + value), with attribution in the collection metadata. */
+  /**
+   * Exports the current choropleth as GeoJSON (boundaries + value), with attribution in the collection metadata. A
+   * level drawn from tiles has its GeoJSON downloaded now.
+   */
   protected exportGeoJson(): void {
-    const boundaries = valueOf(this.boundaries);
+    const loaded = valueOf(this.boundaries);
+    const level = this.mapLevel();
+    if (loaded) {
+      this.writeGeoJson(loaded);
+      return;
+    }
+    if (!level || this.exporting()) {
+      return;
+    }
+    this.exporting.set(true);
+    this.exportFailed.set(false);
+    this.geography
+      .boundaries(level)
+      .pipe(take(1))
+      .subscribe({
+        next: (boundaries) => {
+          this.exporting.set(false);
+          // The level may have changed meanwhile; export only what the map still shows.
+          if (this.mapLevel() === level) {
+            this.writeGeoJson(boundaries);
+          }
+        },
+        error: () => {
+          this.exporting.set(false);
+          this.exportFailed.set(true);
+        },
+      });
+  }
+
+  private writeGeoJson(boundaries: BoundaryCollection): void {
     const option = this.option();
-    if (!boundaries || !option) {
+    if (!option) {
       return;
     }
     const collection = {
@@ -430,9 +633,11 @@ export class ExploreComponent {
         period: this.period(),
         attribution: [
           ...this.sources().map((s) => s.attribution),
-          this.boundaryAttribution(),
+          this.attributionFor(this.mapLevel()),
           this.overlay()?.attribution ?? '',
         ].filter(Boolean),
+        // A dataset under its own licence keeps it with every copy (ODbL 4.2, ADR-0018).
+        ...(option.dataset.licence ? { licence: option.dataset.licence } : {}),
       },
       features: boundaries.features.map((f) => ({
         ...f,

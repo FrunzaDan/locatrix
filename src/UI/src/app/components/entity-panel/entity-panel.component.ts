@@ -4,6 +4,8 @@ import { IconComponent } from '../icon/icon.component';
 import { LineChartComponent, LineSeries } from '../charts/line-chart/line-chart.component';
 import { formatPeriod, formatRank, formatValue } from '../../utils/format';
 import { Verdict } from '../../utils/color-scale';
+import { ValueFlag } from '../../utils/flags';
+import { ValueFlagComponent } from '../value-flag/value-flag.component';
 
 export interface EntityDetail {
   readonly id: string;
@@ -16,6 +18,8 @@ export interface EntityDetail {
   readonly comparison?: { readonly verdict: Verdict; readonly text: string };
   readonly rank: number | undefined;
   readonly of: number;
+  /** The source's status flag on the value (ADR-0009 amendment). */
+  readonly flag?: ValueFlag | null;
   readonly series: readonly LineSeries[];
 }
 
@@ -23,7 +27,7 @@ export interface EntityDetail {
 @Component({
   selector: 'lx-entity-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LineChartComponent, MatIconButton, IconComponent],
+  imports: [LineChartComponent, MatIconButton, IconComponent, ValueFlagComponent],
   templateUrl: './entity-panel.component.html',
   styleUrl: './entity-panel.component.scss',
 })

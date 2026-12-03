@@ -27,7 +27,8 @@ public sealed record InputIndicator(string DatasetId, string IndicatorId);
 /// <summary>
 /// numerator ÷ denominator × <paramref name="Scale"/>, for each place and numerator period.
 /// <paramref name="DenominatorPeriod"/> maps a numerator period to the denominator period to divide by (null: no
-/// matching period); <paramref name="PeriodRule"/> says the same in words, for the dataset notes.
+/// matching period); <paramref name="PeriodRule"/> says the same in words, for the dataset notes. <paramref name="Places"/>,
+/// when given, keeps only the places (geo ids) whose numerator and denominator cover the same people.
 /// </summary>
 public sealed record RatioDefinition(
     IndicatorDefinition Indicator,
@@ -35,7 +36,8 @@ public sealed record RatioDefinition(
     InputIndicator Denominator,
     double Scale,
     Func<string, string?> DenominatorPeriod,
-    string PeriodRule);
+    string PeriodRule,
+    Func<string, bool>? Places = null);
 
 public sealed record RatioDatasetSpec(
     string Id,
@@ -105,9 +107,25 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
             used.SelectMany(d => d.Provenance.SourceUrls).Distinct(StringComparer.Ordinal).ToList(),
             used.Max(d => d.Provenance.RetrievedAt),
             used.Select(d => d.Provenance.SourceUpdatedAt).Where(d => d is not null).Max(StringComparer.Ordinal),
-            notes);
+            notes,
+            Licence: InheritedLicence(used));
 
         return new DatasetBuildOutput(draft, observations);
+    }
+
+    /// <summary>
+    /// A ratio computed from a dataset with its own (share-alike) licence is a derivative of it and keeps that licence
+    /// (ADR-0018). Inputs under two different own licences cannot be combined.
+    /// </summary>
+    public static Licence? InheritedLicence(IReadOnlyList<DatasetInfo> inputs)
+    {
+        var licences = inputs.Select(d => d.Licence).OfType<Licence>().DistinctBy(l => l.Id).ToList();
+        return licences.Count switch
+        {
+            0 => null,
+            1 => licences[0],
+            _ => throw new InvalidDataException($"Inputs carry different licences ({string.Join(", ", licences.Select(l => l.Id))}); they cannot be combined."),
+        };
     }
 
     /// <summary>Computes one ratio for every place and period of the numerator; gaps are reported, never filled.</summary>
@@ -120,7 +138,7 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
         var missing = new List<string>();
         var zero = new List<string>();
 
-        foreach (var n in numerator)
+        foreach (var n in numerator.Where(o => ratio.Places is null || ratio.Places(o.GeoId)))
         {
             var period = ratio.DenominatorPeriod(n.Period);
             if (period is null)

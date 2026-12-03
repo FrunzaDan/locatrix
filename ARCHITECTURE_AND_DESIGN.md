@@ -111,7 +111,7 @@ report. The previous published version is kept (the build doesn't overwrite it w
 | 2. Normalized data | in-memory records inside the build | Typed records with canonical geo ids |
 | 3. Geographic reference | `public/data/geo/<CC>/entities.json`, `boundaries-<level>.geojson` | Entities, hierarchy, code crosswalk; polygons |
 | 4. Derived indicators | inside dataset observations, flagged in indicator metadata | e.g. county sums of UAT population |
-| 5. Visualization-ready | `public/data/datasets/<id>/observations.json` | Compact observation arrays |
+| 5. Visualization-ready | `public/data/datasets/<id>/observations.json` (+ `years/<yyyy>.json` over 5 MiB, ADR-0009) | Compact observation arrays |
 
 In Milestone 2, layers 1–4 move to object storage + PostgreSQL/PostGIS (schemas `raw`, `core`, `geo`,
 `mart`), and layer 5 becomes API responses and vector tiles.
@@ -126,13 +126,18 @@ In Milestone 2, layers 1–4 move to object storage + PostgreSQL/PostGIS (schema
                   "entitiesPath": "geo/RO/entities.json",
                   "boundaries": { "nuts3": "geo/RO/boundaries-nuts3.geojson",
                                   "lau": "geo/RO/boundaries-lau.geojson" },
-                  "boundarySources": { "nuts3": "hdx-ancpi", "lau": "ancpi-uat" } }],   // level → source id
+                  "boundarySources": { "nuts3": "hdx-ancpi", "lau": "ancpi-uat" },     // level → source id
+                  "boundaryTiles"?: { "lau": { "path": "geo/RO/boundaries-lau.pmtiles", "layer": "lau",
+                                     "minZoom": 0, "maxZoom": 10, "boundsPath": "geo/RO/bounds-lau.json" } } }],
+                                                                     // ADR-0016 amendment: drawn instead of the GeoJSON
   "sources":  [{ "id": "eurostat", "name": "...", "url": "...", "licence": {...}, "attribution": "..." }],
   "datasets": [{ "id": "...", "title": "...", "category": "demographics", "sourceIds": ["eurostat"],
                  "countryCode": "RO", "geoLevels": ["nuts3"], "temporalResolution": "annual",
                  "periods": ["2014", ...], "indicators": [{ "id": "...", "unit": "persons", "aggregation": "sum", "formula"?: "...", ... }],
                  "status": "published", "version": "20261202-1a2b3c4d", "observationsPath": "datasets/<id>/observations.json",
-                 "provenance": { "retrievedAt": "...", "sourceUrls": [...], "sourceUpdatedAt": "..." }, ... }],
+                 "provenance": { "retrievedAt": "...", "sourceUrls": [...], "sourceUpdatedAt": "..." },
+                 "flags"?: [{ "code": "p", "label": "provisional", "count": 86 }],    // ADR-0009 amendment
+                 "licence"?: { "id": "ODbL-1.0", "name": "...", "url": "...", "commercialUse": "allowed" }, ... }],  // ADR-0018
   "overlays"?: [{ "id": "earthquakes", "title": "...", "geometry": "point", "sourceIds": ["usgs-comcat"],
                   "period": "1973–2026", "featureCount": 1046, "status": "published", "version": "...",
                   "path": "overlays/earthquakes/features.geojson",
@@ -140,21 +145,26 @@ In Milestone 2, layers 1–4 move to object storage + PostgreSQL/PostGIS (schema
                   "style": { "sizeBy": "magnitude", "sizeDomain": [2.5, 8] },   // or colorBy + categories, measures
                   "provenance": { ... },                                          // ADR-0013
                   "tiles"?: { "path": "overlays/<id>/tiles.pmtiles", "layer": "<id>",   // ADR-0016: the map
-                              "minZoom": 0, "maxZoom": 11 } }] }                   // draws these instead
+                              "minZoom": 0, "maxZoom": 11 },                       // draws these instead
+                  "licence"?: { ... } }] }                                        // ADR-0018: own licence (ODbL)
 
 // datasets/<id>/observations.json   (columnar-ish rows to keep files small)
 { "datasetId": "...", "version": "...", "columns": ["indicator","geo","period","value"],
   "rows": [["population","RO111","2024",555957], ...] }
+// with source status flags the columns end in "flag": [..., "value", "flag"], rows [..., 16800, "p"] or [..., null]
 
 // overlays/<id>/features.geojson   (RFC 7946; every feature has id, name and only the declared properties)
 { "type": "FeatureCollection", "features": [{ "type": "Feature", "id": "us7000tyw8",
   "properties": { "id": "us7000tyw8", "name": "M 5.3 - ...", "magnitude": 5.3, ... }, "geometry": { ... } }] }
 
 // overlays/<id>/tiles.pmtiles   (PMTiles v3, gzip MVT, one layer; read with HTTP Range requests; ADR-0016)
+// geo/<CC>/boundaries-<level>.pmtiles   (same format; one feature per place with id and name; ADR-0016 amendment)
+// geo/<CC>/bounds-<level>.json   { "level": "lau", "bounds": { "RO_1017": [w, s, e, n], ... } }
 ```
 The C# records in `Locatrix.Domain` and the TypeScript interfaces in `src/UI/src/app/interfaces/` mirror this contract. Changing it requires bumping `schemaVersion`;
 adding an optional field that older readers can ignore does not (e.g. `boundarySources`, `formula` (ADR-0012),
-`overlays` (ADR-0013), `tiles` (ADR-0016)).
+`overlays` (ADR-0013), `tiles` and `boundaryTiles` (ADR-0016), `licence` (ADR-0018; also written into the observations
+file and, with `attribution`, as foreign members of the overlay GeoJSON)).
 
 ## 7. Frontend architecture
 
@@ -195,6 +205,7 @@ inject services (they take inputs).
 - Modular monolith: module folders (`Catalog`, `Geography`, `Observations`, `Ingestion`, `Identity`, `Uploads`)
   with internal services and explicit public interfaces. One deployable, one database, a schema per module.
 - Background ingestion: hosted service + persisted job table (Hangfire/Quartz only if needed).
-- Vector tiles for UAT boundaries (PMTiles generated in the pipeline, or `ST_AsMVT`).
+- Vector tiles for UAT boundaries: done in M1 as PMTiles from the pipeline (ADR-0016 amendment); `ST_AsMVT` only if
+  boundaries become dynamic.
 - Frontend switches `DataSource` to `ApiDataSource`. Feature code doesn't change.
 - Docker Compose: `postgis/postgis`, API, web.

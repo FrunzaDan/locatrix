@@ -81,6 +81,9 @@ dd {
 .attribution {
   font-size: 12px;
 }
+.own-licence {
+  margin: 0 0 12px;
+}
 .ind-name {
   font-weight: 500;
 }
@@ -112,4 +115,8 @@ dd {
   .layout {
     grid-template-columns: 1fr;
   }
+}
+
+.disclaimer {
+  margin-top: 12px;
 }
