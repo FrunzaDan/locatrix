@@ -72,6 +72,8 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
 
     public string DatasetId => spec.DatasetId;
 
+    public IReadOnlyCollection<string> IndicatorIds => [.. spec.Indicators.Select(i => i.Definition.Id)];
+
     public TempoLocalitySpec Spec => spec;
 
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)

@@ -31,6 +31,15 @@
   >
     <lx-icon name="download" matButtonIcon /> CSV
   </button>
+  <a matButton="outlined" class="place-page" [routerLink]="['/places', place().id]">
+    <lx-icon name="arrow_forward" matButtonIcon />
+    <ng-container
+      i18n="
+        Link from the place details on the map to the place's own
+        page@@places.placeDossier.openPlacePage"
+      >Open place page</ng-container
+    >
+  </a>
   @if (place().parent; as parent) {
     <button
       matButton
@@ -103,6 +112,9 @@
                   }
                   {{ c.text }}
                 </span>
+              }
+              @if (bandRanks().get(key(g.dataset, r)); as band) {
+                <span class="band">{{ band }}</span>
               }
             } @else {
               <ng-container

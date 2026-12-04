@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "whatsNew" area (ADR-0026, ai_docs/i18n.md): ids start with "whatsNew.". Last changed /
+     last checked on the dataset pages, the dashboard's "Recently changed" card (agent F, wave 10). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="whatsNew.dashboard.heading">
+      <notes>
+        <note category="description">Heading of the dashboard card of the newest data changes</note>
+      </notes>
+      <segment>
+        <source> Recently changed </source>
+        <target> Modificate recent </target>
+      </segment>
+    </unit>
+    <unit id="whatsNew.dashboard.intro">
+      <notes>
+        <note category="description">Under Recently changed, read from the changelog</note>
+      </notes>
+      <segment>
+        <source> The newest changes to the published datasets and map layers, from the data changelog. </source>
+        <target> Cele mai noi modificări ale seturilor de date și ale straturilor de hartă publicate, din jurnalul de modificări al datelor. </target>
+      </segment>
+    </unit>
+    <unit id="whatsNew.dashboard.introVersions">
+      <notes>
+        <note category="description">Under Recently changed when no changelog is published: the list shows the dates of the
+          current versions</note>
+      </notes>
+      <segment>
+        <source> No changelog is published: these are the dates of the current versions. </source>
+        <target> Nu este publicat niciun jurnal de modificări: acestea sunt datele versiunilor curente. </target>
+      </segment>
+    </unit>
+    <unit id="whatsNew.dashboard.empty">
+      <notes>
+        <note category="description">Recently changed card when nothing is published</note>
+      </notes>
+      <segment>
+        <source> Nothing published yet. </source>
+        <target> Nu este publicat încă nimic. </target>
+      </segment>
+    </unit>
+    <unit id="whatsNew.dashboard.loading">
+      <notes>
+        <note category="description">While the changelog loads</note>
+      </notes>
+      <segment>
+        <source>Loading recent changes…</source>
+        <target>Se încarcă modificările recente…</target>
+      </segment>
+    </unit>
+    <unit id="whatsNew.dashboard.added">
+      <notes>
+        <note category="description">Recently changed card, what happened to a dataset or map layer, first published</note>
+      </notes>
+      <segment>
+        <source>Added</source>
+        <target>Adăugat</target>
+      </segment>
+    </unit>
+    <unit id="whatsNew.dashboard.changed">
+      <notes>
+        <note category="description">Recently changed card, what happened to a dataset or map layer, its values or features changed</note>
+      </notes>
+      <segment>
+        <source>New version</source>
+        <target>Versiune nouă</target>
+      </segment>
+    </unit>
+    <unit id="whatsNew.dashboard.removed">
+      <notes>
+        <note category="description">Recently changed card, what happened to a dataset or map layer, no longer published</note>
+      </notes>
+      <segment>
+        <source>Removed</source>
+        <target>Eliminat</target>
+      </segment>
+    </unit>
+    <unit id="whatsNew.dashboard.current">
+      <notes>
+        <note category="description">Recently changed card, the date its current version was published (no record of what came before)</note>
+      </notes>
+      <segment>
+        <source>Current version</source>
+        <target>Versiunea curentă</target>
+      </segment>
+    </unit>
+    <unit id="whatsNew.dashboard.mapLayer">
+      <notes>
+        <note category="description">Recently changed card, marks a map layer (not a dataset)</note>
+      </notes>
+      <segment>
+        <source>Map layer</source>
+        <target>Strat de hartă</target>
+      </segment>
+    </unit>
+    <unit id="whatsNew.datasetList.lastChanged">
+      <notes>
+        <note category="description">Dataset card: the date of the dataset&apos;s current version, when its published values
+                  last changed</note>
+      </notes>
+      <segment>
+        <source> Last changed </source>
+        <target> Ultima modificare </target>
+      </segment>
+    </unit>
+    <unit id="whatsNew.datasetList.lastChecked">
+      <notes>
+        <note category="description">Dataset card: when the pipeline last asked the dataset&apos;s sources whether they
+                  changed</note>
+      </notes>
+      <segment>
+        <source> Last checked </source>
+        <target> Ultima verificare </target>
+      </segment>
+    </unit>
+    <unit id="whatsNew.datasetDetail.lastChanged">
+      <notes>
+        <note category="description">Dataset metadata: the date of the current version, when the published values last
+                changed</note>
+      </notes>
+      <segment>
+        <source> Last changed </source>
+        <target> Ultima modificare </target>
+      </segment>
+    </unit>
+    <unit id="whatsNew.datasetDetail.lastChecked">
+      <notes>
+        <note category="description">Dataset metadata: when the pipeline last asked the sources whether they
+                changed</note>
+      </notes>
+      <segment>
+        <source> Last checked </source>
+        <target> Ultima verificare </target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

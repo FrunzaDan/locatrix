@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FeatureTableComponent, FeatureTableRow } from './feature-table.component';
 
@@ -30,6 +31,31 @@ describe('FeatureTableComponent', () => {
     )!;
     expect(hilltop.textContent).toContain('9.8 °C (within the test limit)');
     expect(el.querySelector('.toolbar')?.textContent).toContain('2 points');
+  });
+
+  it("shows the page's own count while no filter is typed, and the filter's count after", async () => {
+    @Component({
+      imports: [FeatureTableComponent],
+      template: `<lx-feature-table [columns]="[]" [rows]="rows" entityLabel="points"
+        ><span lxFeatureCount>one point</span></lx-feature-table
+      >`,
+    })
+    class Host {
+      readonly rows = rows.slice(0, 1);
+    }
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const toolbar = () => el.querySelector('.toolbar .lx-muted')!;
+    expect(toolbar().textContent?.trim()).toBe('one point');
+    expect(toolbar().textContent).not.toContain('1 points');
+
+    const input = el.querySelector<HTMLInputElement>('input[type="search"]')!;
+    input.value = 'hill';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(el.querySelector<HTMLElement>('[lxFeatureCount]')!.parentElement!.hidden).toBe(true);
+    expect(toolbar().textContent).toContain('1 of 1 points');
   });
 
   it('opens a feature from the keyboard with a button on its name', async () => {

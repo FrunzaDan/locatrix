@@ -2,7 +2,7 @@ import { mean } from './color-scale';
 import { DatasetInfo, IndicatorDefinition } from '../interfaces/catalog';
 import { coverageGapCodes } from './coverage-gaps';
 import { valueFlag, ValueFlag } from './flags';
-import { rankAt } from './insights';
+import { rankAt, rankMap } from './insights';
 import { ObservationIndex } from './observation-index';
 
 /** One indicator's value for one place, with the context needed to read it. */
@@ -11,7 +11,10 @@ export interface ProfileRow {
   /** Period of `value`: the requested period if the place has a value there, else its latest. */
   readonly period: string | null;
   readonly value: number | null;
-  /** Position among peers with a value in the same period, 1 = highest value. */
+  /**
+   * Position among peers with a value in the same period: 1 = best with a direction, else the highest (ADR-0015);
+   * tied values share the better rank, as in the place files (ADR-0037).
+   */
   readonly rank: number | null;
   /** Number of peers with a value in that period. */
   readonly of: number;
@@ -92,12 +95,13 @@ function profileRow(
     indicator.direction,
     coverageGapCodes(dataset),
   );
-  const position = ranked.findIndex((r) => r.geoId === input.placeId);
+  // Ties share the better rank (rankMap), as in the place files.
+  const rank = rankMap(ranked).get(input.placeId) ?? null;
   return {
     indicator,
     period,
     value: index.value(indicator.id, input.placeId, period) ?? null,
-    rank: position >= 0 ? position + 1 : null,
+    rank,
     of: ranked.length,
     countryValue: index.value(indicator.id, input.countryId, period) ?? null,
     average: mean(ranked.map((r) => r.value)) ?? null,

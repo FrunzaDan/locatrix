@@ -2,6 +2,7 @@
  * The app's view of src/API/LocatrixApi/Locatrix.Domain/Geography/GeoModels.cs and the boundary files, checked against
  * the artifact JSON Schemas in `contract.ts` (ADR-0033). The level ids come from `GeoLevels` through the schema.
  */
+import type { ArtifactCredits } from './catalog';
 import type { GeoLevel } from './generated/artifacts';
 
 export type { GeoLevel };
@@ -28,7 +29,11 @@ export interface GeoEntity {
   readonly formerIds?: readonly string[];
 }
 
-export interface GeographyArtifact {
+/**
+ * `geo/<CC>/entities.json`. Published files carry the register's credits after the ids (ADR-0025 amendment of
+ * 2026-12-04, contents type `geography`); older files have none.
+ */
+export interface GeographyArtifact extends Partial<ArtifactCredits> {
   readonly countryCode: string;
   readonly edition: string;
   readonly source: string;
@@ -43,7 +48,11 @@ export interface BoundaryFeature {
   readonly geometry: { readonly type: 'Polygon' | 'MultiPolygon'; readonly coordinates: unknown };
 }
 
-export interface BoundaryCollection {
+/**
+ * A boundary level's GeoJSON; published files carry the level's credits as RFC 7946 foreign members (ADR-0025
+ * amendment, contents type `boundaries`); older files have none.
+ */
+export interface BoundaryCollection extends Partial<ArtifactCredits> {
   readonly type: 'FeatureCollection';
   readonly features: readonly BoundaryFeature[];
 }

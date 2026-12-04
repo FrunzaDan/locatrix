@@ -4,6 +4,7 @@ using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Sources.Gisco;
 using Locatrix.BusinessLogic.Sources.Osm;
 using Locatrix.BusinessLogic.Specs;
+using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
 using Locatrix.Tests.Common;
 using NetTopologySuite.Geometries;
@@ -176,7 +177,8 @@ public class OsmCountTests
         Assert.False(values.ContainsKey(("hospital_distance_km", "RO")));
         Assert.Contains(issues.Issues, i => i.Message.Contains("RO_179132", StringComparison.Ordinal));
         Assert.Equal(8, OsmHealthDistanceBuilder.Indicators.Count);
-        Assert.All(OsmHealthDistanceBuilder.Indicators, i => Assert.Null(i.Direction));
+        // Lower is better: the owner's decision of 2026-12-04 (ADR-0036, ADR-0015 amendment).
+        Assert.All(OsmHealthDistanceBuilder.Indicators, i => Assert.Equal(IndicatorDirection.LowerIsBetter, i.Direction));
         Assert.Contains(OsmHealthDistanceBuilder.Indicators, i => i.Id == "pharmacy_beyond_20km_share" && i.Unit == "% of residents");
         Assert.Equal(GeoLevels.Nuts3, OsmCountBuilder.DerivedLevels[0]);
     }

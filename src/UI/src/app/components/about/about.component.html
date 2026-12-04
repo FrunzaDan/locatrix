@@ -1,0 +1,621 @@
+<lx-page-header
+  eyebrow="Methodology"
+  i18n-eyebrow="Small heading above the title of the about page@@about.page.eyebrow"
+  [title]="title"
+  subtitle="Where the values come from, how they are made, what the colours and flags mean, and the licences that apply."
+  i18n-subtitle="Subtitle of the about and methodology page@@about.page.subtitle"
+/>
+
+@if (catalog.error()) {
+  <lx-view-state
+    kind="error"
+    message="The data catalog could not be loaded, so the sources and methods cannot be listed."
+    i18n-message="Error when the catalog file could not be read@@about.page.catalogError"
+  />
+} @else if (catalog.isLoading()) {
+  <lx-view-state
+    kind="loading"
+    message="Loading catalog…"
+    i18n-message="Shown while the catalog loads@@about.page.catalogLoading"
+  />
+} @else {
+  <div class="sections">
+    <!-- 1. What the app is -->
+    <section class="lx-card" aria-labelledby="about-what">
+      <h2
+        id="about-what"
+        i18n="Heading of the first section; APP is the app's name@@about.page.whatHeading"
+      >
+        What {{ appName }} is
+      </h2>
+      <p
+        i18n="
+          What the app is; APP is its name, COUNTRY the country the catalog
+          covers@@about.page.whatIntro"
+      >
+        {{ appName }} shows public data about {{ countryName() }} on maps, charts and tables.
+        Nothing is typed in or estimated: every value comes from a cited source and reaches this app
+        through a data pipeline that downloads it, matches each place to the official geography and
+        publishes it unaltered, except for the computations this page lists.
+      </p>
+      <dl class="facts">
+        <div>
+          <dt i18n="Fact: how many datasets the catalog publishes@@about.page.factDatasets">
+            Datasets
+          </dt>
+          <dd class="lx-num">{{ number(catalog.datasets().length) }}</dd>
+        </div>
+        <div>
+          <dt
+            i18n="
+              Fact: how many map layers (overlays) the catalog publishes@@about.page.factOverlays"
+          >
+            Map layers
+          </dt>
+          <dd class="lx-num">{{ number(catalog.overlays().length) }}</dd>
+        </div>
+        <div>
+          <dt i18n="Fact: how many sources the catalog cites@@about.page.factSources">Sources</dt>
+          <dd class="lx-num" data-fact="sources">{{ number(sources().length) }}</dd>
+        </div>
+        <div>
+          <dt i18n="Fact: the date the published data were built@@about.page.factBuilt">
+            Data built
+          </dt>
+          <dd>{{ builtAt() }}</dd>
+        </div>
+      </dl>
+      <p i18n="Where to find a value's source@@about.page.whereFrom">
+        Each dataset's page names its sources, licences, version and notes; every download carries
+        the same credits. See the <a routerLink="/datasets">dataset catalog</a>.
+      </p>
+    </section>
+
+    <!-- 2. How values are made -->
+    <section class="lx-card" aria-labelledby="about-how">
+      <h2
+        id="about-how"
+        i18n="Heading of the section on how values are made@@about.page.howHeading"
+      >
+        How values are made
+      </h2>
+
+      <h3 i18n="Subheading: values as the sources publish them@@about.page.fromSourcesHeading">
+        From the sources
+      </h3>
+      <p i18n="How the pipeline treats source files@@about.page.fromSources">
+        The pipeline reads each source's files as they are published, checks them, gives every place
+        its identifier and publishes the values. Problems it finds are never dropped silently: they
+        are listed in the build report on the
+        <a routerLink="/admin">Data operations</a> page.
+      </p>
+
+      <h3 i18n="Subheading: values computed from smaller areas@@about.page.derivedHeading">
+        Sums of smaller areas
+      </h3>
+      <p i18n="Explains values computed for a level; APP is the app's name@@about.page.derived">
+        Where a source does not publish a level, {{ appName }} computes it from the places within
+        it: totals as their sum, rates and shares from the sums of their parts. Dataset pages and
+        downloads mark these values as computed by {{ appName }}.
+      </p>
+      @if (derivedLevels().length > 0) {
+        <table class="lx-table plain">
+          <caption i18n="Caption of the table of computed levels@@about.page.derivedCaption">
+            Indicators with values computed from smaller areas, by level
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" i18n="Column: a geographic level@@about.page.levelColumn">Level</th>
+              <th
+                scope="col"
+                class="num"
+                i18n="Column: indicators whose values at the level are sums@@about.page.sumsColumn"
+              >
+                Sums of smaller areas
+              </th>
+              <th
+                scope="col"
+                class="num"
+                i18n="
+                  Column: rates and shares worked out from the sums of their
+                  parts@@about.page.ratesColumn"
+              >
+                Rates and shares from smaller areas
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of derivedLevels(); track row.level) {
+              <tr>
+                <th scope="row">{{ catalog.levelName(row.level) }}</th>
+                <td class="num lx-num">{{ number(row.sums) }}</td>
+                <td class="num lx-num">{{ number(row.rates) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      <h3 i18n="Subheading: indicators computed with a formula@@about.page.formulasHeading">
+        Ratios and other computed indicators
+      </h3>
+      <p
+        i18n="
+          Explains indicators the pipeline computes with a formula (ADR-0012); APP is the app's
+          name@@about.page.formulas"
+      >
+        Some indicators are not published by any source: {{ appName }} computes them from published
+        datasets with a fixed formula, shown next to the value, in downloads and in the list below.
+        A place without a positive denominator for the period gets no value.
+      </p>
+      @if (formulas().length > 0) {
+        <details>
+          <summary>
+            <span
+              i18n="Opens the list of formulas@@about.page.formulasSummary"
+              >{formulaCount(), plural,
+                =1 {Show the formula of 1 indicator}
+                other {Show the formulas of {{ number(formulaCount()) }} indicators}
+              }</span
+            >
+          </summary>
+          <div class="table-scroll">
+            <table class="lx-table">
+              <caption i18n="Caption of the table of formulas@@about.page.formulasCaption">
+                Indicators computed with a formula, by dataset
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" i18n="Column: the dataset@@about.page.formulaDatasetColumn">
+                    Dataset
+                  </th>
+                  <th scope="col" i18n="Column: the indicator@@about.page.formulaIndicatorColumn">
+                    Indicator
+                  </th>
+                  <th scope="col" i18n="Column: the formula in words@@about.page.formulaColumn">
+                    Formula
+                  </th>
+                </tr>
+              </thead>
+              @for (group of formulas(); track group.dataset.id) {
+                <tbody>
+                  @for (i of group.indicators; track i.id; let first = $first) {
+                    <tr>
+                      @if (first) {
+                        <th scope="rowgroup" [attr.rowspan]="group.indicators.length">
+                          <a [routerLink]="['/datasets', group.dataset.id]">{{
+                            group.dataset.title
+                          }}</a>
+                        </th>
+                      }
+                      <td>{{ i.name }}</td>
+                      <td class="formula">{{ i.formula }}</td>
+                    </tr>
+                  }
+                </tbody>
+              }
+            </table>
+          </div>
+        </details>
+      }
+
+      <h3 i18n="Subheading: values computed in the browser (ADR-0030)@@about.page.browserHeading">
+        Values computed in your browser
+      </h3>
+      <p
+        i18n="
+          Explains the % change computed in the browser (ADR-0030); APP is the app's name, FORMULA
+          the formula in symbols@@about.page.browser"
+      >
+        On the Analytics page an axis can show the % change between two periods. {{ appName }}
+        computes it in your browser from the two published values with one formula,
+        <code>{{ percentChangeFormula }}</code>, where a is the earlier value and b the later one.
+        It is marked “(computed)” in the axis label, the table, the written reading and the CSV,
+        keeps the source flags of both values, and leaves out the places with a missing value or a
+        base of 0 or less, saying how many.
+      </p>
+
+      <h3 i18n="Subheading: versions and stale datasets@@about.page.versionsHeading">
+        Versions and freshness
+      </h3>
+      <p i18n="Explains versions and the stale status@@about.page.versions">
+        Every dataset and map layer has a version that changes whenever its published values change;
+        its page shows it. When a source cannot be read or fails its checks, the previous version
+        stays published and is marked Stale; Partial means that some parts are missing.
+      </p>
+      @if (statuses().length > 0) {
+        <ul
+          class="statuses"
+          aria-label="Datasets and map layers by status"
+          i18n-aria-label="Accessible name of the status counts@@about.page.statusesLabel"
+        >
+          @for (s of statuses(); track s.status) {
+            <li>
+              <lx-status-tag [status]="s.status" />&ngsp;<span class="lx-num">{{
+                number(s.count)
+              }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <!-- 3. Colours -->
+    <section class="lx-card" aria-labelledby="about-colours">
+      <h2
+        id="about-colours"
+        i18n="Heading of the section on map colours@@about.page.coloursHeading"
+      >
+        What the colours mean
+      </h2>
+      <p
+        i18n="
+          How a map chooses its reference; COUNTRY is the country the catalog
+          covers@@about.page.coloursReference"
+      >
+        Every map colours a place against a reference: a rate or share against the value of
+        {{ countryName() }} as a whole, a total (or a rate without such a value) against the average
+        of the places shown. The legend, the tooltip and the table say which.
+      </p>
+
+      <h3 i18n="Subheading: colours that say better or worse@@about.page.betterHeading">
+        Better or worse
+      </h3>
+      <p i18n="When colours say better or worse (ADR-0015)@@about.page.better">
+        Only an indicator with a direction (listed below), or a value rated against a cited limit,
+        is coloured better or worse: greens for better, reds for worse, yellow for about the same. A
+        thumb icon and words such as “Better than …” always go with the colour.
+      </p>
+      <div class="scale">
+        <div class="swatches" aria-hidden="true">
+          @for (c of ratingScale; track $index) {
+            <span class="swatch" [style.background]="c"></span>
+          }
+        </div>
+        <div class="scale-words">
+          <span i18n="Left end of the rating scale@@about.page.scaleWorse">Worse</span>
+          <span i18n="Middle of the rating scale@@about.page.scaleSame">About the same</span>
+          <span i18n="Right end of the rating scale@@about.page.scaleBetter">Better</span>
+        </div>
+      </div>
+
+      <h3 i18n="Subheading: colours that say higher or lower@@about.page.higherHeading">
+        Higher or lower
+      </h3>
+      <p i18n="Colours of an indicator without a direction@@about.page.higher">
+        Without a direction a higher value is not a better one: greens for higher, yellows for lower
+        and a pale lime for the same, never red. Arrows and words such as “Higher than …” go with
+        the colour.
+      </p>
+      <div class="scale">
+        <div class="swatches" aria-hidden="true">
+          @for (c of aboveScale; track $index) {
+            <span class="swatch" [style.background]="c"></span>
+          }
+        </div>
+        <div class="scale-words">
+          <span i18n="Left end of the higher/lower scale@@about.page.scaleLower">Lower</span>
+          <span i18n="Middle of the higher/lower scale@@about.page.scaleEqual">Same</span>
+          <span i18n="Right end of the higher/lower scale@@about.page.scaleHigher">Higher</span>
+        </div>
+      </div>
+
+      <h3 i18n="Subheading: places without a value@@about.page.noDataHeading">No data</h3>
+      <p class="no-data">
+        <span class="swatch" aria-hidden="true" [style.background]="noData"></span>
+        <span i18n="What grey means on a map@@about.page.noData"
+          >Grey: no value for the place. A value that is a coverage gap is drawn hatched (see the
+          flags below).</span
+        >
+      </p>
+    </section>
+
+    <!-- 4. Flags -->
+    <section class="lx-card" aria-labelledby="about-flags">
+      <h2 id="about-flags" i18n="Heading of the section on source flags@@about.page.flagsHeading">
+        Flags, breaks in series and coverage gaps
+      </h2>
+      <p i18n="What source flags are (ADR-0009, ADR-0027); APP is the app's name@@about.page.flags">
+        Sources mark some values with a flag, such as estimated or provisional. {{ appName }} keeps
+        every flag with its meaning in the source's words and shows it next to the value, in map
+        tooltips, charts and downloads. A break in series means values before and after it are not
+        fully comparable; trend charts draw it as a dashed line. A coverage gap is a value recorded
+        where the source's coverage is incomplete: it is kept and shown with its flag, but left out
+        of colours, ranks and correlations, and drawn hatched on maps.
+      </p>
+      @if (flags().length > 0) {
+        <div class="table-scroll">
+          <table class="lx-table">
+            <caption i18n="Caption of the flags table@@about.page.flagsCaption">
+              Flags in the published datasets
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" i18n="Column: the flag code@@about.page.codeColumn">Code</th>
+                <th
+                  scope="col"
+                  i18n="
+                    Column: what the flag means, in the source's words@@about.page.meaningColumn"
+                >
+                  Meaning (source's words)
+                </th>
+                <th scope="col" i18n="Column: kind of flag@@about.page.kindColumn">Kind</th>
+                <th
+                  scope="col"
+                  class="num"
+                  i18n="Column: how many published values carry the flag@@about.page.valuesColumn"
+                >
+                  Values
+                </th>
+                <th
+                  scope="col"
+                  i18n="Column: the datasets that use the flag@@about.page.datasetsColumn"
+                >
+                  Datasets
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of flags(); track f.code) {
+                <tr>
+                  <th scope="row">
+                    <code>{{ f.code }}</code>
+                  </th>
+                  <td>{{ flagLabel(f) }}</td>
+                  <td>{{ flagKind(f) }}</td>
+                  <td class="num lx-num">{{ number(f.count) }}</td>
+                  <td>
+                    <ul class="inline-list">
+                      @for (d of f.datasets; track d.id) {
+                        <li>
+                          <a [routerLink]="['/datasets', d.id]">{{ d.title }}</a>
+                        </li>
+                      }
+                    </ul>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="lx-muted" i18n="Shown when no dataset has flags@@about.page.noFlags">
+          No published dataset has flags.
+        </p>
+      }
+    </section>
+
+    <!-- 5. Privacy -->
+    <section class="lx-card" aria-labelledby="about-privacy">
+      <h2 id="about-privacy" i18n="Heading of the section on privacy@@about.page.privacyHeading">
+        Privacy and withheld values
+      </h2>
+      <p i18n="Introduces the quoted privacy notes; APP is the app's name@@about.page.privacy">
+        Where a source's data could identify a person, the dataset's notes say which values are
+        withheld and why. They are quoted below as {{ appName }} publishes them.
+      </p>
+      @if (privacy().length > 0) {
+        <ul class="privacy">
+          @for (p of privacy(); track p.item.id) {
+            <li>
+              @if (p.kind === 'dataset') {
+                <a [routerLink]="['/datasets', p.item.id]">{{ p.item.title }}</a>
+              } @else {
+                <span class="layer-title">{{ p.item.title }}</span>
+              }
+              @for (n of p.notes; track $index) {
+                <blockquote>{{ n }}</blockquote>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="lx-muted" i18n="Shown when no notes state withheld values@@about.page.noPrivacy">
+          No dataset's notes state withheld values.
+        </p>
+      }
+    </section>
+
+    <!-- 6. Directions -->
+    <section class="lx-card" aria-labelledby="about-directions">
+      <h2
+        id="about-directions"
+        i18n="
+          Heading of the section listing indicators with a better side@@about.page.directionsHeading"
+      >
+        Indicators with a better side
+      </h2>
+      <p i18n="Introduces the indicators with a direction (ADR-0015)@@about.page.directions">
+        These indicators have a direction: a cited reference says whether a higher or a lower value
+        is better, so their maps say better or worse. Every other indicator is coloured higher or
+        lower.
+      </p>
+      @if (directed().length > 0) {
+        <details>
+          <summary>
+            <span
+              i18n="Opens the list of indicators with a direction@@about.page.directionsSummary"
+              >{directedCount(), plural,
+                =1 {Show 1 indicator}
+                other {Show {{ number(directedCount()) }} indicators}
+              }</span
+            >
+          </summary>
+          <div class="table-scroll">
+            <table class="lx-table">
+              <caption i18n="Caption of the directions table@@about.page.directionsCaption">
+                Indicators with a better side, by dataset
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" i18n="Column: the dataset@@about.page.directionDatasetColumn">
+                    Dataset
+                  </th>
+                  <th scope="col" i18n="Column: the indicator@@about.page.directionIndicatorColumn">
+                    Indicator
+                  </th>
+                  <th
+                    scope="col"
+                    i18n="Column: which side of a value is better@@about.page.directionColumn"
+                  >
+                    Better when
+                  </th>
+                </tr>
+              </thead>
+              @for (group of directed(); track group.dataset.id) {
+                <tbody>
+                  @for (i of group.indicators; track i.id; let first = $first) {
+                    <tr>
+                      @if (first) {
+                        <th scope="rowgroup" [attr.rowspan]="group.indicators.length">
+                          <a [routerLink]="['/datasets', group.dataset.id]">{{
+                            group.dataset.title
+                          }}</a>
+                        </th>
+                      }
+                      <td>{{ i.name }}</td>
+                      <td>{{ directionText(i.direction) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              }
+            </table>
+          </div>
+        </details>
+      } @else {
+        <p class="lx-muted" i18n="Shown when no indicator has a direction@@about.page.noDirections">
+          No indicator has a direction.
+        </p>
+      }
+    </section>
+
+    <!-- 7. Sources and licences -->
+    <section class="lx-card" aria-labelledby="about-sources">
+      <h2
+        id="about-sources"
+        i18n="Heading of the sources and licences section@@about.page.sourcesHeading"
+      >
+        Sources and licences
+      </h2>
+      <p i18n="Introduces the sources table@@about.page.sources">
+        Every source the data come from, with its licence and the attribution it requires. Keep the
+        attribution with any copy of the data.
+      </p>
+      <div class="table-scroll">
+        <table class="lx-table sources-table">
+          <caption i18n="Caption of the sources table@@about.page.sourcesCaption">
+            Sources
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" i18n="Column: the source@@about.page.sourceColumn">Source</th>
+              <th scope="col" i18n="Column: who publishes the source@@about.page.publisherColumn">
+                Publisher
+              </th>
+              <th scope="col" i18n="Column: the source's licence@@about.page.licenceColumn">
+                Licence
+              </th>
+              <th
+                scope="col"
+                i18n="
+                  Column: whether the licence allows commercial use@@about.page.commercialColumn"
+              >
+                Commercial use
+              </th>
+              <th
+                scope="col"
+                i18n="Column: the attribution the licence requires@@about.page.attributionColumn"
+              >
+                Required attribution
+              </th>
+              <th
+                scope="col"
+                class="num"
+                i18n="Column: how many datasets use the source@@about.page.usedDatasetsColumn"
+              >
+                Datasets
+              </th>
+              <th
+                scope="col"
+                class="num"
+                i18n="Column: how many map layers use the source@@about.page.usedOverlaysColumn"
+              >
+                Map layers
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (u of sources(); track u.source.id) {
+              <tr>
+                <th scope="row">
+                  <a lxNewTab [href]="u.source.url">{{ u.source.name }}</a>
+                </th>
+                <td>{{ u.source.publisher }}</td>
+                <td>
+                  <a lxNewTab [href]="u.source.licence.url">{{ u.source.licence.name }}</a>
+                </td>
+                <td><lx-status-tag [status]="u.source.licence.commercialUse" /></td>
+                <td i18n="A source's required attribution, quoted@@about.page.attributionQuote">
+                  “{{ u.source.attribution }}”
+                </td>
+                <td class="num lx-num">{{ number(u.datasets) }}</td>
+                <td class="num lx-num">{{ number(u.overlays) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (licences().length > 0) {
+        <h3 i18n="Subheading: data with a licence of their own@@about.page.ownLicenceHeading">
+          Data under a licence of their own
+        </h3>
+        @for (l of licences(); track l.licence.id) {
+          <div class="own-licence">
+            <p
+              i18n="
+                A licence some datasets and layers carry as their own
+                (ADR-0018)@@about.page.ownLicence"
+            >
+              Under the <a lxNewTab [href]="l.licence.url">{{ l.licence.name }}</a>, the licence of
+              the source they are derived from. Keep the licence and the attributions with any copy.
+            </p>
+            @if (l.datasets.length > 0) {
+              <h4 i18n="Heading of the datasets under a licence@@about.page.ownLicenceDatasets">
+                Datasets
+              </h4>
+              <ul class="inline-list">
+                @for (d of l.datasets; track d.id) {
+                  <li>
+                    <a [routerLink]="['/datasets', d.id]">{{ d.title }}</a>
+                  </li>
+                }
+              </ul>
+            }
+            @if (l.overlays.length > 0) {
+              <h4 i18n="Heading of the map layers under a licence@@about.page.ownLicenceOverlays">
+                Map layers
+              </h4>
+              <ul class="inline-list">
+                @for (o of l.overlays; track o.id) {
+                  <li>{{ o.title }}</li>
+                }
+              </ul>
+            }
+          </div>
+        }
+      }
+    </section>
+
+    <!-- 8. Disclaimer -->
+    <section class="lx-card" aria-labelledby="about-disclaimer">
+      <h2
+        id="about-disclaimer"
+        i18n="Heading of the disclaimer section@@about.page.disclaimerHeading"
+      >
+        Disclaimer
+      </h2>
+      <lx-data-disclaimer class="disclaimer" [aboutLink]="false" />
+    </section>
+  </div>
+}

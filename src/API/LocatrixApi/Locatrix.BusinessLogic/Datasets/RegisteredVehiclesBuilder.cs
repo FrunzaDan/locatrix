@@ -68,6 +68,11 @@ public sealed partial class RegisteredVehiclesBuilder : IDatasetBuilder
 
     public string DatasetId => "ro-registered-vehicles";
 
+    /// <summary>The indicators of every build's draft.</summary>
+    private static IReadOnlyList<IndicatorDefinition> DraftIndicators => [Vehicles, PassengerCars, ElectricCars, HybridCars];
+
+    public IReadOnlyCollection<string> IndicatorIds => [.. DraftIndicators.Select(i => i.Id)];
+
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
     {
         var ckan = new CkanClient(context.Raw, "data-gov-ro", "https://data.gov.ro");
@@ -123,7 +128,7 @@ public sealed partial class RegisteredVehiclesBuilder : IDatasetBuilder
             "Vehicles registered on 31 December of each year by county, from the national fleet register kept by DRPCIV: all vehicles, passenger cars, and electric and hybrid passenger cars. The national value is the sum of the counties.",
             Categories.Transport, ["vehicles", "cars", "electric cars", "transport", "county"],
             [SourceRegistry.DrpcivVehicles.Id], TemporalResolution.Annual, "Yearly (fleet on 31 December, published by 31 March)",
-            [Vehicles, PassengerCars, ElectricCars, HybridCars],
+            DraftIndicators,
             urls, retrievedAt, package.MetadataModified,
             [
                 "Vehicles are counted in the county of registration given by DRPCIV (column JUDET), which need not be where they are driven.",

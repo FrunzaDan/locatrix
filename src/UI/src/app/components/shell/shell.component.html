@@ -81,6 +81,12 @@
     >
       <lx-icon name="menu" [size]="22" />
     </button>
+    <!-- The search and Material's autocomplete load after the first paint, outside the initial bundle. -->
+    @defer (on idle) {
+      <lx-global-search />
+    } @placeholder {
+      <div class="search-slot" aria-hidden="true"></div>
+    }
     <div class="spacer"></div>
     @if (country(); as c) {
       <span class="chip country"><lx-icon name="location_on" />{{ c.name }}</span>

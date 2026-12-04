@@ -64,6 +64,11 @@ public sealed class PopulationGridBuilder(UatBoundaryBuilder uats) : IDatasetBui
 
     public string DatasetId => "ro-population-grid-uat";
 
+    /// <summary>The indicators of every build's draft.</summary>
+    private static IReadOnlyList<IndicatorDefinition> DraftIndicators => [InhabitedArea, InhabitedShare, WeightedDensity, ModerateDensityShare, HighDensityShare];
+
+    public IReadOnlyCollection<string> IndicatorIds => [.. DraftIndicators.Select(i => i.Id)];
+
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
     {
         var grid = await CensusGridSource.LoadAsync(context.Raw, context.Issues, ct);
@@ -99,7 +104,7 @@ public sealed class PopulationGridBuilder(UatBoundaryBuilder uats) : IDatasetBui
             [SourceRegistry.GiscoCensusGrid.Id, SourceRegistry.AncpiUat.Id, SourceRegistry.InsSiruta.Id],
             TemporalResolution.Snapshot,
             "Every 10 years (census)",
-            [InhabitedArea, InhabitedShare, WeightedDensity, ModerateDensityShare, HighDensityShare],
+            DraftIndicators,
             [CensusGridSource.Url, CensusGridSource.ReleaseUrl, UatBoundaryBuilder.ServiceUrl],
             grid.File.RetrievedAt,
             "2024-07-18",

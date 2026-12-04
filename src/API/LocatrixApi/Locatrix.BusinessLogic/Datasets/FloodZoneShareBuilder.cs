@@ -33,6 +33,11 @@ public sealed class FloodZoneShareBuilder(FloodZoneAnalysis analysis) : IDataset
 
     public string DatasetId => "ro-flood-zone-share";
 
+    /// <summary>The indicators of every build's draft.</summary>
+    private static IReadOnlyList<IndicatorDefinition> DraftIndicators => [AnyShare, .. DepthShares];
+
+    public IReadOnlyCollection<string> IndicatorIds => [.. DraftIndicators.Select(i => i.Id)];
+
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
     {
         var (file, result) = await analysis.GetAsync(context.Raw, context.Geography, context.Issues, ct);
@@ -76,7 +81,7 @@ public sealed class FloodZoneShareBuilder(FloodZoneAnalysis analysis) : IDataset
             [SourceRegistry.IgsuRiskZones.Id, SourceRegistry.AncpiUat.Id, SourceRegistry.InsSiruta.Id],
             TemporalResolution.Snapshot,
             "When IGSU publishes a new edition of the natural risk zones",
-            [AnyShare, .. DepthShares],
+            DraftIndicators,
             [file.Url, UatBoundaryUrl],
             file.RetrievedAt,
             file.SourceUpdatedAt,

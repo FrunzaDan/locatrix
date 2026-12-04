@@ -119,6 +119,11 @@ nav {
   .spacer {
     flex: 1;
   }
+  /* Keeps the search's room until it has loaded (lx-global-search: 360 px field; a 40 px button when small). */
+  .search-slot {
+    width: min(360px, 36vw);
+    height: 40px;
+  }
   .menu {
     display: none;
     border: 0;
@@ -154,6 +159,9 @@ nav {
   .topbar {
     padding: 0 12px;
     gap: 8px;
+    .search-slot {
+      width: 40px;
+    }
     .chip.country {
       display: none;
     }

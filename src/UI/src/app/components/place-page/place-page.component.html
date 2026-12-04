@@ -1,0 +1,492 @@
+@if (entity(); as e) {
+  <lx-page-header [eyebrow]="levelName()" [title]="e.name">
+    <div class="header-actions">
+      <a matButton="filled" routerLink="/gods-eye" [queryParams]="mapQuery()">
+        <lx-icon name="public" matButtonIcon />
+        <ng-container
+          i18n="Button that opens the place on the full-screen map@@placePage.page.showOnMap"
+          >Show on map</ng-container
+        >
+      </a>
+      <a matButton="outlined" routerLink="/explore" [queryParams]="exploreQuery()">
+        <lx-icon name="map" matButtonIcon />
+        <ng-container i18n="Button that opens the place on the Explore page@@placePage.page.explore"
+          >Explore</ng-container
+        >
+      </a>
+      <lx-copy-link />
+    </div>
+  </lx-page-header>
+  @if (parent(); as p) {
+    <p
+      class="parent"
+      i18n="
+        Under a place's name: the place it lies in and that place's level in lower case, e.g. Part
+        of Cluj (county)@@placePage.page.partOf"
+    >
+      Part of
+      <a [routerLink]="['/places', p.id]">{{
+        p.name // i18n(ph="place")
+      }}</a>
+      ({{
+        parentLevel()  // i18n(ph="level")
+      }})
+    </p>
+  }
+
+  @if (fileLoading()) {
+    <lx-view-state
+      kind="loading"
+      message="Loading the place’s values…"
+      i18n-message="While a place's file loads@@placePage.page.loading"
+    />
+  } @else if (fileError()) {
+    <p class="error" role="alert">
+      <lx-icon name="cancel" />
+      <span i18n="The place's file failed to load@@placePage.page.fileError"
+        >The values of this place could not be loaded. Open it on the map or in Explore
+        instead.</span
+      >
+    </p>
+  } @else if (place() === null) {
+    <section class="lx-card notice" aria-labelledby="place-no-file">
+      <h2
+        id="place-no-file"
+        i18n="Heading of the notice when a place has no place file@@placePage.page.noFileHeading"
+      >
+        Values not summarised here yet
+      </h2>
+      <p i18n="The catalog publishes no place files for this place's level@@placePage.page.noFile">
+        The values of this place are not yet published in one file, so this page does not list them.
+        They are all on the maps:
+      </p>
+      <ul class="links">
+        <li>
+          <a routerLink="/gods-eye" [queryParams]="mapQuery()"
+            ><ng-container
+              i18n="
+                Link to the place on the full-screen map, in the no-file
+                notice@@placePage.page.noFileMap"
+              >Open
+              {{
+                e.name // i18n(ph="place")
+              }}
+              on God’s Eye</ng-container
+            ></a
+          >
+        </li>
+        <li>
+          <a routerLink="/explore" [queryParams]="exploreQuery()"
+            ><ng-container
+              i18n="
+                Link to the place on the Explore page, in the no-file
+                notice@@placePage.page.noFileExplore"
+              >Open
+              {{
+                e.name // i18n(ph="place")
+              }}
+              in Explore</ng-container
+            ></a
+          >
+        </li>
+      </ul>
+    </section>
+  }
+
+  @if (place()) {
+    <section class="lx-card" aria-labelledby="place-headlines">
+      <h2
+        id="place-headlines"
+        i18n="Heading of a place's headline values@@placePage.page.headlines"
+      >
+        Headline values
+      </h2>
+      @if (headlines().length > 0) {
+        <div class="kpis">
+          @for (h of headlines(); track h.label) {
+            <lx-kpi-card
+              [label]="h.label"
+              [value]="h.value"
+              [caption]="h.caption"
+              [flag]="h.flag"
+            />
+          }
+        </div>
+      } @else {
+        <p
+          class="lx-muted"
+          i18n="The place has none of the headline values@@placePage.page.noHeadlines"
+        >
+          None of the headline values is published for this place.
+        </p>
+      }
+    </section>
+
+    <section class="lx-card" aria-labelledby="place-stand-out">
+      <h2
+        id="place-stand-out"
+        i18n="Heading of the values where a place stands out@@placePage.page.standOut"
+      >
+        Where it stands out
+      </h2>
+      <p
+        class="lx-card-subtitle"
+        i18n="
+          What the list of stand-out values holds; SHARE is a percentage, PEERS a count, e.g. 10%
+          and 20@@placePage.page.standOutIntro"
+      >
+        Latest values in the top or bottom
+        {{
+          standOutShare // i18n(ph="share")
+        }}
+        of at least
+        {{
+          standOutPeers // i18n(ph="peers")
+        }}
+        places of the same level.
+      </p>
+      @if (standOuts().length > 0) {
+        <ul class="stand-out">
+          @for (s of standOuts(); track s.view.row) {
+            <li>
+              @if (s.icon; as icon) {
+                <lx-icon [name]="icon" [size]="16" [class]="s.tone" />
+              }
+              <span>
+                <strong>{{ s.view.row.indicator.name }}</strong>:
+                <span class="lx-num">{{ s.view.value }}</span>
+                @if (s.view.flag; as flag) {
+                  <lx-value-flag [flag]="flag" />
+                }
+                ({{ s.view.period }}). {{ s.text }} ({{ s.view.rank }}).
+                @if (s.view.explore; as q) {
+                  <a
+                    routerLink="/explore"
+                    [queryParams]="q"
+                    i18n="
+                      Link from a stand-out value to Explore with that indicator, every place of the
+                      level on the map@@placePage.page.seeAllOnMap"
+                    >See all places on the map</a
+                  >
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="lx-muted" i18n="No value of the place stands out@@placePage.page.noStandOut">
+          No value stands out.
+        </p>
+      }
+    </section>
+
+    <section aria-labelledby="place-values" class="values">
+      <h2
+        id="place-values"
+        i18n="Heading of all a place's values, by category@@placePage.page.values"
+      >
+        Values by category
+      </h2>
+      @for (c of tables(); track c.id) {
+        <section class="lx-card" [attr.aria-labelledby]="'place-category-' + c.id">
+          <h3 [id]="'place-category-' + c.id">{{ c.name }}</h3>
+          @for (d of c.datasets; track d.dataset.id) {
+            <div class="table-scroll">
+              <table class="values-table">
+                <caption>
+                  <a [routerLink]="['/datasets', d.dataset.id]">{{ d.dataset.title }}</a>
+                  @if (d.dataset.status !== 'published') {
+                    <lx-status-tag [status]="d.dataset.status" />
+                  }
+                </caption>
+                <thead>
+                  <tr>
+                    <th
+                      scope="col"
+                      i18n="Values table column: the indicator@@placePage.page.colIndicator"
+                    >
+                      Indicator
+                    </th>
+                    <th
+                      scope="col"
+                      class="num"
+                      i18n="Values table column: the latest value@@placePage.page.colValue"
+                    >
+                      Latest value
+                    </th>
+                    <th
+                      scope="col"
+                      i18n="Values table column: the period of the value@@placePage.page.colPeriod"
+                    >
+                      Period
+                    </th>
+                    <th
+                      scope="col"
+                      i18n="
+                        Values table column: the value against its
+                        reference@@placePage.page.colComparison"
+                    >
+                      Compared with
+                    </th>
+                    <th
+                      scope="col"
+                      i18n="
+                        Values table column: rank among the places of the
+                        level@@placePage.page.colRank"
+                    >
+                      Rank
+                    </th>
+                    <th
+                      scope="col"
+                      i18n="
+                        Values table column: a small line of every value over
+                        time@@placePage.page.colTrend"
+                    >
+                      Trend
+                    </th>
+                    <th scope="col">
+                      <span
+                        class="lx-visually-hidden"
+                        i18n="
+                          Hidden header of the column of links to the map@@placePage.page.colMap"
+                        >Map</span
+                      >
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (r of d.rows; track r.row.indicator.id) {
+                    <tr>
+                      <th scope="row">
+                        <span class="indicator-name">{{ r.row.indicator.name }}</span>
+                        @if (r.computed === 'formula') {
+                          <span
+                            class="computed lx-muted"
+                            i18n="
+                              Under an indicator the app computes with a formula; APP is the app's
+                              name@@placePage.page.computedFormula"
+                            >Computed by
+                            {{
+                              appName  // i18n(ph="app")
+                            }}:
+                            {{
+                              r.row.indicator.formula // i18n(ph="formula")
+                            }}</span
+                          >
+                        } @else if (r.computed === 'sum') {
+                          <span
+                            class="computed lx-muted"
+                            i18n="
+                              Under an indicator whose value at this level the app adds up from
+                              smaller areas@@placePage.page.computedSum"
+                            >Computed by
+                            {{
+                              appName // i18n(ph="app")
+                            }}
+                            from smaller areas</span
+                          >
+                        }
+                      </th>
+                      <td class="num">
+                        <span class="lx-num">{{ r.value }}</span>
+                        @if (r.flag; as flag) {
+                          <lx-value-flag [flag]="flag" />
+                        }
+                      </td>
+                      <td>{{ r.period }}</td>
+                      <td>
+                        @if (r.comparison; as cmp) {
+                          <span class="verdict">
+                            @if (cmp.icon; as icon) {
+                              <lx-icon [name]="icon" [size]="14" [class]="cmp.tone" />
+                            }
+                            {{ cmp.text }}
+                          </span>
+                        } @else {
+                          –
+                        }
+                      </td>
+                      <td>
+                        @if (r.rank) {
+                          <div>{{ r.rank }}</div>
+                          @if (r.percentile) {
+                            <div class="lx-muted small">{{ r.percentile }}</div>
+                          }
+                          @if (r.bandRank) {
+                            <div class="lx-muted small">{{ r.bandRank }}</div>
+                          }
+                        } @else {
+                          –
+                        }
+                      </td>
+                      <td>
+                        @if (r.row.series.length > 1) {
+                          <lx-sparkline
+                            [points]="r.row.series"
+                            [unit]="r.row.indicator.unit"
+                            [decimals]="r.row.indicator.decimals"
+                          />
+                        }
+                      </td>
+                      <td class="map">
+                        @if (r.explore; as q) {
+                          <a routerLink="/explore" [queryParams]="q" [attr.aria-label]="r.mapLabel">
+                            <lx-icon name="map" />
+                          </a>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+      }
+    </section>
+
+    <section class="lx-card" aria-labelledby="place-neighbours">
+      <h2
+        id="place-neighbours"
+        i18n="Heading of the places that share a border with a place@@placePage.page.neighbours"
+      >
+        Neighbours
+      </h2>
+      @if (neighbours().length > 0) {
+        <ul class="chips">
+          @for (n of neighbours(); track n.id) {
+            <li>
+              <a [routerLink]="['/places', n.id]">{{ n.name }}</a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p
+          class="lx-muted"
+          i18n="The place has no published neighbours@@placePage.page.noNeighbours"
+        >
+          No place of the same level shares a published border with this one.
+        </p>
+      }
+    </section>
+  }
+
+  @if (children().length > 0) {
+    <section class="lx-card" aria-labelledby="place-children">
+      <h2 id="place-children" i18n="Heading of the places inside a place@@placePage.page.children">
+        Places inside
+      </h2>
+      <div class="children">
+        @for (g of children(); track g.level) {
+          <lx-place-children-table [caption]="g.caption" [noun]="g.noun" [places]="g.places" />
+        }
+      </div>
+    </section>
+  }
+
+  @if (place(); as file) {
+    <section class="lx-card" aria-labelledby="place-gaps">
+      <h2
+        id="place-gaps"
+        i18n="Heading of the datasets without a value for a place@@placePage.page.gaps"
+      >
+        Data gaps
+      </h2>
+      @if (missing().length > 0) {
+        <p
+          i18n="
+            Before the list of datasets published at the level without a value for the
+            place@@placePage.page.gapsIntro"
+        >
+          These datasets are published for this level but have no value for this place:
+        </p>
+        <ul class="gaps">
+          @for (m of missing(); track m.id) {
+            <li>
+              @if (m.listed) {
+                <a [routerLink]="['/datasets', m.id]">{{ m.title }}</a>
+              } @else {
+                {{ m.title }}
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p
+          class="lx-muted"
+          i18n="Every dataset of the level has a value for the place@@placePage.page.noGaps"
+        >
+          Every dataset published for this level has a value for this place.
+        </p>
+      }
+    </section>
+
+    <section class="lx-card" aria-labelledby="place-sources">
+      <h2
+        id="place-sources"
+        i18n="Heading of the sources and licences of a place's values@@placePage.page.sources"
+      >
+        Sources and licences
+      </h2>
+      <lx-source-attribution [sources]="sources()" />
+      <lx-data-disclaimer class="disclaimer" />
+    </section>
+
+    <section class="lx-card" aria-labelledby="place-downloads">
+      <h2 id="place-downloads" i18n="Heading of a place's downloads@@placePage.page.downloads">
+        Downloads
+      </h2>
+      <p
+        class="lx-card-subtitle"
+        i18n="What the place's downloads hold@@placePage.page.downloadsIntro"
+      >
+        Every value of this place in every period, with its sources, licences and flags.
+      </p>
+      <div class="header-actions">
+        <button matButton="outlined" type="button" (click)="exportCsv()">
+          <lx-icon name="download" matButtonIcon />
+          CSV
+        </button>
+        @if (jsonUrl(); as url) {
+          <a matButton="outlined" [href]="url" download>
+            <lx-icon name="download" matButtonIcon />
+            <ng-container i18n="Link to the published place file@@placePage.page.json"
+              >Published file (JSON)</ng-container
+            >
+          </a>
+        }
+      </div>
+      <p class="lx-muted small version">
+        <ng-container i18n="The place file's version id@@placePage.page.version"
+          >Version</ng-container
+        >
+        <code>{{ file.version }}</code>
+      </p>
+    </section>
+  }
+} @else if (geographyError()) {
+  <lx-view-state
+    kind="error"
+    message="The list of places could not be loaded."
+    i18n-message="The geography failed to load on a place's page@@placePage.page.geographyError"
+  />
+} @else if (notFound()) {
+  <lx-page-header
+    title="Place not found"
+    i18n-title="Heading when the address names no known place@@placePage.page.notFoundTitle"
+  />
+  <section class="lx-card">
+    <p i18n="The address names no known place, then links onward@@placePage.page.notFound">
+      “{{
+        id()  // i18n(ph="id")
+      }}” is not a place in the published geography. Find it on
+      <a routerLink="/explore">Explore</a> or <a routerLink="/gods-eye">God’s Eye</a>.
+    </p>
+  </section>
+} @else {
+  <lx-view-state
+    kind="loading"
+    message="Loading the place…"
+    i18n-message="While the list of places loads on a place's page@@placePage.page.geographyLoading"
+  />
+}

@@ -983,6 +983,15 @@
         <target>Apropiați harta</target>
       </segment>
     </unit>
+    <unit id="places.placeDossier.openPlacePage">
+      <notes>
+        <note category="description">Link from the place details on the map to the place&apos;s own page</note>
+      </notes>
+      <segment>
+        <source>Open place page</source>
+        <target>Deschideți pagina locului</target>
+      </segment>
+    </unit>
     <unit id="places.placeDossier.openParent">
       <notes>
         <note category="description">Opens the area a place belongs to, e.g. Open Cluj</note>

@@ -1,5 +1,13 @@
 <div class="toolbar">
-  <span class="lx-muted">{{ countText() }}</span>
+  <span class="lx-muted">
+    <!-- The page may give its own count in the plural form of its noun (an ICU message: "1 point", "12 points"). -->
+    <span [hidden]="query() !== ''"
+      ><ng-content select="[lxFeatureCount]">{{ countText() }}</ng-content></span
+    >
+    @if (query()) {
+      {{ matchText() }}
+    }
+  </span>
   <mat-form-field class="filter" subscriptSizing="dynamic">
     <lx-icon name="search" matPrefix />
     <input

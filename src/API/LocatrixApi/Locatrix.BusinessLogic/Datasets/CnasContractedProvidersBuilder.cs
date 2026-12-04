@@ -94,6 +94,11 @@ public sealed partial class CnasContractedProvidersBuilder : IDatasetBuilder
 
     public string DatasetId => "ro-cnas-contracted-providers";
 
+    /// <summary>The indicators of every build's draft.</summary>
+    private static IReadOnlyList<IndicatorDefinition> DraftIndicators => [.. Types.Select(t => t.Indicator)];
+
+    public IReadOnlyCollection<string> IndicatorIds => [.. DraftIndicators.Select(i => i.Id)];
+
     private static IndicatorDefinition Type(string id, string name, string what) => new(
         $"providers_{id}", name,
         $"{what} under contract with the county health insurance house on 31 March of the year, counted once per house by fiscal code.",
@@ -180,7 +185,7 @@ public sealed partial class CnasContractedProvidersBuilder : IDatasetBuilder
             "Hospitals, clinics, laboratories, dental practices, pharmacies, family medicine practices and other providers under contract with the county health insurance houses on 31 March, by type and county, from the National Health Insurance House (CNAS)'s lists of contracted providers on data.gov.ro.",
             Categories.Health, ["health", "health insurance", "hospitals", "pharmacies", "dental care", "primary care", "county"],
             [SourceRegistry.CnasProviders.Id], TemporalResolution.Annual, "Yearly (lists on 31 March)",
-            [.. Types.Select(t => t.Indicator)],
+            DraftIndicators,
             urls, retrievedAt, updated,
             [
                 "One list per type of contract and year, as on 31 March (2024, 2025, 2026). A provider is counted once per county house and type, by its fiscal code: a company running several pharmacies or clinics in a county counts once, and a provider with contracts in two counties counts in both. The national value is the sum of the counties.",

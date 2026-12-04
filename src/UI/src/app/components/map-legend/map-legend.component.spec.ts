@@ -41,3 +41,46 @@ describe('MapLegendComponent with coverage gaps (ADR-0027)', () => {
     expect(el.querySelector('li.gap')).toBeNull();
   });
 });
+
+describe('MapLegendComponent with the distribution strip (roadmap D3)', () => {
+  const values = new Map([
+    ['XX1', 1],
+    ['XX2', 3],
+    ['XX3', 5],
+  ]);
+
+  async function render(inputs: Record<string, unknown>) {
+    const fixture = TestBed.createComponent(MapLegendComponent);
+    fixture.componentRef.setInput(
+      'scale',
+      referenceScale([1, 3, 5], { value: 3, label: 'Testland', direction: 'higher-is-better' }),
+    );
+    for (const [key, value] of Object.entries(inputs)) {
+      fixture.componentRef.setInput(key, value);
+    }
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('ends with the strip of the values shown and the selected place on it', async () => {
+    const el = await render({
+      values,
+      places: 'regions',
+      selectedId: 'XX3',
+      selectedName: 'East',
+      direction: 'higher-is-better',
+    });
+    const strip = el.querySelector('lx-distribution-strip')!;
+    expect(strip).toBe(el.lastElementChild);
+    expect(strip.querySelector('.key')?.textContent).toContain('East');
+    expect(strip.querySelector('.words')?.textContent?.trim()).toBe('Better than 100% of regions');
+  });
+
+  it('shows no strip without the level’s places or with fewer than two values', async () => {
+    expect((await render({ values })).querySelector('lx-distribution-strip')).toBeNull();
+    const one = new Map([['XX1', 1]]);
+    expect(
+      (await render({ values: one, places: 'regions' })).querySelector('lx-distribution-strip'),
+    ).toBeNull();
+  });
+});

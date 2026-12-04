@@ -119,7 +119,7 @@ public class BoundaryTileTests
     {
         var places = Places();
 
-        var tiles = BoundaryTiling.Build(GeoLevels.Lau, "Municipalities", places, 0, 9, 2);
+        var tiles = BoundaryTiling.Build(GeoLevels.Lau, "Municipalities", places, 0, 9, 2, "Source: test survey");
 
         Assert.Equal(("lau", 0, 9), (tiles.Layer, tiles.MinZoom, tiles.MaxZoom));
         Assert.Equal(Enumerable.Range(0, 10), tiles.Zooms.Select(z => z.Zoom));
@@ -159,7 +159,7 @@ public class BoundaryTileTests
         try
         {
             var publisher = new ArtifactPublisher(new ArtifactFileStore(new ArtifactStoreOptions { Directory = dir }));
-            var tiles = BoundaryTiling.Build(GeoLevels.Lau, "Municipalities", Places(), 0, 4, 2);
+            var tiles = BoundaryTiling.Build(GeoLevels.Lau, "Municipalities", Places(), 0, 4, 2, "Source: test survey");
             var issues = new IssueLog();
 
             var entry = publisher.PublishBoundaryTiles("RO", GeoLevels.Lau, tiles, issues);

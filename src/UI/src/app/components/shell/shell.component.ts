@@ -19,6 +19,7 @@ import { APP_CONFIG } from '../../constants/app-config.constants';
 import { ADMIN_ITEMS, NAV_ITEMS } from '../../constants/nav-items.constants';
 import { LANGUAGE_STORAGE_KEY, LANGUAGES } from '../../constants/languages.constants';
 import { languageUrl } from '../../utils/language-url';
+import { GlobalSearchComponent } from '../global-search/global-search.component';
 
 const NARROW_QUERY = '(max-width: 960px)';
 
@@ -26,7 +27,14 @@ const NARROW_QUERY = '(max-width: 960px)';
 @Component({
   selector: 'lx-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, DataDisclaimerComponent],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    IconComponent,
+    DataDisclaimerComponent,
+    GlobalSearchComponent,
+  ],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
   host: { '[class.nav-open]': 'navOpen()' },

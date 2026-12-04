@@ -132,6 +132,7 @@
         [flagOf]="flagOf()"
         [direction]="option()?.indicator?.direction"
         [placeName]="placeName"
+        [legendPlaces]="placesNoun()"
         [attribution]="boundaryAttribution()"
         [overlay]="overlay()"
         [outlineWidth]="isFine() ? 0.4 : 1"
@@ -172,6 +173,8 @@
         [decimals]="option()?.indicator?.decimals ?? 0"
         [period]="selectedPeriod()"
         [rankOrder]="rankOrder()"
+        [distribution]="selectedDistribution()"
+        [bandRank]="bandRank()"
         (closed)="selectedId.set(null)"
       />
     } @else if (option(); as o) {

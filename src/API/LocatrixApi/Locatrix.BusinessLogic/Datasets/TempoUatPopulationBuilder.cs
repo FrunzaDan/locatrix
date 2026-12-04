@@ -38,6 +38,11 @@ public sealed partial class TempoUatPopulationBuilder(TempoClient tempo) : IData
 
     public string DatasetId => "ro-population-uat";
 
+    /// <summary>The indicators of every build's draft.</summary>
+    private static IReadOnlyList<IndicatorDefinition> DraftIndicators => [Population];
+
+    public IReadOnlyCollection<string> IndicatorIds => [.. DraftIndicators.Select(i => i.Id)];
+
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
     {
         var matrix = await tempo.GetMatrixAsync(Matrix, ct);
@@ -157,7 +162,7 @@ public sealed partial class TempoUatPopulationBuilder(TempoClient tempo) : IData
             "Population by domicile on 1 January for every municipality, town and commune (UAT), from 1992, with county and national totals: sums of the UAT values, or INS's own totals for years in which a UAT did not exist yet.",
             Categories.Demographics, ["population", "uat", "municipality", "commune"],
             [SourceRegistry.InsTempo.Id, SourceRegistry.InsSiruta.Id], TemporalResolution.Annual, "Annual",
-            [Population], urls, retrievedAt, ToIsoDate(matrix.LastUpdate),
+            DraftIndicators, urls, retrievedAt, ToIsoDate(matrix.LastUpdate),
             [
                 $"INS TEMPO matrix {Matrix}: {matrix.MatrixName.Trim()}",
                 "UATs are joined by the SIRUTA code embedded in TEMPO locality labels.",

@@ -1,4 +1,6 @@
 using System.Text.Json;
+using Locatrix.BusinessLogic.Publishing;
+using Locatrix.BusinessLogic.Sources;
 using Locatrix.BusinessLogic.Tiles;
 using Locatrix.Domain.Catalog;
 
@@ -36,6 +38,7 @@ public static class OverlayTiling
         {
             ["name"] = draft.Title,
             ["description"] = draft.Description,
+            ["attribution"] = Attribution(draft),
             ["type"] = "overlay",
             ["vector_layers"] = new[]
             {
@@ -67,6 +70,7 @@ public static class OverlayTiling
         {
             ["name"] = draft.Title,
             ["description"] = draft.Description,
+            ["attribution"] = Attribution(draft),
             ["type"] = "overlay",
             ["vector_layers"] = new[]
             {
@@ -77,6 +81,16 @@ public static class OverlayTiling
             },
         });
         return PmTilesWriter.Write(tiles, new PmTilesInfo(spec.MinZoom, spec.MaxZoom, bounds, metadata));
+    }
+
+    /// <summary>
+    /// The metadata's <c>attribution</c> (ADR-0025 amendment): the overlay's sources' required attributions, as its
+    /// GeoJSON credits join them.
+    /// </summary>
+    public static string Attribution(OverlayDraft draft)
+    {
+        ArgumentNullException.ThrowIfNull(draft);
+        return PublishedCredits.AttributionOf(draft.SourceIds, SourceRegistry.All);
     }
 
     /// <summary><c>id</c>, <c>name</c> and every declared property with a value (MVT has no null).</summary>

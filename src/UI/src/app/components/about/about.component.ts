@@ -1,0 +1,138 @@
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { APP_CONFIG } from '../../constants/app-config.constants';
+import { IndicatorDirection } from '../../interfaces/catalog';
+import { CatalogStore } from '../../services/catalog-store.service';
+import { PERCENT_CHANGE_FORMULA } from '../../utils/computed-values';
+import { formatDate, formatNumber } from '../../utils/format';
+import {
+  collectFlags,
+  computedIndicators,
+  derivedLevelCounts,
+  directedIndicators,
+  FlagSummary,
+  ownLicences,
+  privacyNotes,
+  sourceUses,
+  statusCounts,
+} from '../../utils/methodology';
+import {
+  ABOVE_SAME,
+  aboveArm,
+  BELOW_YELLOWS,
+  NO_DATA,
+  RATING,
+  RATING_NEUTRAL,
+} from '../../utils/palette';
+import { DataDisclaimerComponent } from '../data-disclaimer/data-disclaimer.component';
+import { NewTabLinkComponent } from '../new-tab-link/new-tab-link.component';
+import { PageHeaderComponent } from '../page-header/page-header.component';
+import { StatusTagComponent } from '../status-tag/status-tag.component';
+import { ViewStateComponent } from '../view-state/view-state.component';
+
+/**
+ * Words that mark a provenance note about values withheld for privacy, in the catalog's source language (English):
+ * a note without a translation stays English in every build. The build's own words come from `LOCAL_PRIVACY_TERMS`.
+ */
+const SOURCE_PRIVACY_TERMS = ['privacy', 'confidential', 'withheld', 'suppressed'];
+
+/** The same words in the build's language, as the catalog's translated notes use them. */
+const LOCAL_PRIVACY_TERMS = $localize`:Words, separated by a vertical bar, that the catalog's notes use when values are withheld for privacy or confidentiality; translate each as the translated notes say it (lower case, stems are fine)@@about.page.privacyTerms:privacy|confidential|withheld|suppressed`;
+
+/**
+ * About and methodology (roadmap D9): what the app is, how values are made, colours, flags, privacy, directions,
+ * sources and licences. Everything listed comes from the catalog (`utils/methodology.ts`); the page names no country,
+ * source or level itself.
+ */
+@Component({
+  selector: 'lx-about-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    RouterLink,
+    DataDisclaimerComponent,
+    NewTabLinkComponent,
+    PageHeaderComponent,
+    StatusTagComponent,
+    ViewStateComponent,
+  ],
+  templateUrl: './about.component.html',
+  styleUrl: './about.component.scss',
+})
+export class AboutComponent {
+  protected readonly catalog = inject(CatalogStore);
+  protected readonly appName = inject(APP_CONFIG).appName;
+
+  protected readonly title = $localize`:Title of the about and methodology page; APP is the app's name@@about.page.title:About ${this.appName}:app:`;
+  protected readonly number = formatNumber;
+  protected readonly percentChangeFormula = PERCENT_CHANGE_FORMULA;
+
+  protected readonly countryName = computed(() => this.catalog.country()?.name ?? '');
+  protected readonly builtAt = computed(() => formatDate(this.catalog.catalog()?.generatedAt));
+  protected readonly sources = computed(() =>
+    sourceUses(
+      this.catalog.catalog()?.sources ?? [],
+      this.catalog.datasets(),
+      this.catalog.overlays(),
+    ),
+  );
+  protected readonly statuses = computed(() =>
+    statusCounts([...this.catalog.datasets(), ...this.catalog.overlays()]),
+  );
+  protected readonly derivedLevels = computed(() =>
+    derivedLevelCounts(
+      this.catalog.datasets(),
+      (this.catalog.country()?.levels ?? []).map((l) => l.id),
+    ),
+  );
+  protected readonly formulas = computed(() => computedIndicators(this.catalog.datasets()));
+  protected readonly formulaCount = computed(() => countOf(this.formulas()));
+  protected readonly flags = computed(() => collectFlags(this.catalog.datasets()));
+  protected readonly privacy = computed(() =>
+    privacyNotes(this.catalog.datasets(), this.catalog.overlays(), [
+      ...SOURCE_PRIVACY_TERMS,
+      ...LOCAL_PRIVACY_TERMS.split('|'),
+    ]),
+  );
+  protected readonly directed = computed(() => directedIndicators(this.catalog.datasets()));
+  protected readonly directedCount = computed(() => countOf(this.directed()));
+  protected readonly licences = computed(() =>
+    ownLicences(this.catalog.datasets(), this.catalog.overlays()),
+  );
+
+  /** The rating scale, worst first (dark red → yellow → dark green). */
+  protected readonly ratingScale: readonly string[] = RATING;
+  protected readonly neutralIndex = RATING_NEUTRAL;
+  /** Without a direction: the deepest yellow (lowest) first, the pale "same", then the greens up to the darkest. */
+  protected readonly aboveScale: readonly string[] = [
+    ...[...BELOW_YELLOWS].reverse(),
+    ABOVE_SAME,
+    ...aboveArm('higher', RATING_NEUTRAL),
+  ];
+  protected readonly noData = NO_DATA;
+
+  protected directionText(direction: IndicatorDirection): string {
+    return direction === 'higher-is-better'
+      ? $localize`:An indicator whose higher values are better@@about.page.higherIsBetter:Higher is better`
+      : $localize`:An indicator whose lower values are better@@about.page.lowerIsBetter:Lower is better`;
+  }
+
+  protected flagKind(flag: FlagSummary): string {
+    if (flag.coverageGap) {
+      return $localize`:Kind of flag - a value recorded where the source's coverage is incomplete (ADR-0027)@@about.page.kindCoverageGap:Coverage gap`;
+    }
+    if (flag.seriesBreak) {
+      return $localize`:Kind of flag - values before and after it are not fully comparable@@about.page.kindSeriesBreak:Break in series`;
+    }
+    return $localize`:Kind of flag - a status the source gives a value (estimated, provisional…)@@about.page.kindStatus:Status`;
+  }
+
+  protected flagLabel(flag: FlagSummary): string {
+    return flag.labels.length > 0
+      ? flag.labels.join('; ')
+      : $localize`:Meaning of a flag code the source did not describe@@about.page.flagUndescribed:not described by the source`;
+  }
+}
+
+function countOf(groups: readonly { readonly indicators: readonly unknown[] }[]): number {
+  return groups.reduce((n, g) => n + g.indicators.length, 0);
+}

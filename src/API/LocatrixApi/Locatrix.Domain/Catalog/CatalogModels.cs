@@ -49,7 +49,8 @@ public sealed record CountryInfo(
     IReadOnlyDictionary<string, string> BoundarySources,
     double[]? Bbox,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, BoundaryTiles>? BoundaryTiles = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FeaturedIndicators? Featured = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FeaturedIndicators? Featured = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Places.PlaceFiles? Places = null);
 
 /// <summary>
 /// A PMTiles archive of one boundary level (ADR-0016, 2026-12-02 amendment), drawn instead of the level's GeoJSON. Its

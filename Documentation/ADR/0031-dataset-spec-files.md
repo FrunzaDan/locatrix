@@ -72,3 +72,17 @@ waves add many more. The owner decided (O5) that a new dataset of a known kind i
   "Localitati"; nothing else in the layout check changes. Communes then have no value (`source.not_listed`, info), and
   a per-inhabitant ratio of such a count names the counties and the country in `excludePlaces`, because their totals
   cover towns only.
+
+## Amendment (2026-12-04, wave 10): ratio inputs checked at start-up
+- **Before:** a ratio input (dataset or indicator id) that no builder publishes failed only that ratio's step at run
+  time; a test checked the inputs against the committed catalog.
+- **Now:** every dataset builder declares the indicator ids it can publish before it runs (`IDatasetBuilder.IndicatorIds`
+  and `IDerivedDatasetBuilder.IndicatorIds`; spec builders from their spec, bespoke builders from the list their draft
+  uses, local budgets every line of their view). Putting the pipeline together (`AddBusinessLogic`, the
+  `PipelineRunner` factory) runs `Specs/RatioInputCheck`: every numerator, denominator and `plus` line must name a
+  dataset some builder builds and an indicator it declares, else `InvalidDataException("Dataset spec <file>: ratio <id>:
+  …")` and the CLI stops with exit 2, before any download. All 218 inputs of the 45 ratio specs (104 distinct dataset,
+  indicator and `plus` combinations, 50 datasets) are covered, dataset and indicator. What stays a run-time check: whether a build actually publishes a declared indicator (a budget
+  line no year's table lists, an exam part with no readable year).
+- **Kept true:** the runner fails a step whose draft names an indicator its builder does not declare, so the
+  declarations cannot drift from what is published.

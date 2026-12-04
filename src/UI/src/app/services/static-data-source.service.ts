@@ -13,6 +13,7 @@ import {
 import { APP_CONFIG } from '../constants/app-config.constants';
 import { BuildReport } from '../interfaces/build-report';
 import { Catalog, OverlayCollection } from '../interfaces/catalog';
+import { Changelog } from '../interfaces/changelog';
 import {
   BoundaryCollection,
   BoundsArtifact,
@@ -25,6 +26,7 @@ import {
   ObservationsManifest,
   ObservationsYearPart,
 } from '../interfaces/observations';
+import { PlaceArtifact } from '../interfaces/place';
 import { localiseCatalog } from '../utils/catalog-text';
 import { appLanguage } from '../utils/locale';
 import { isManifest, joinParts } from '../utils/observation-parts';
@@ -137,8 +139,22 @@ export class StaticDataSource extends LocatrixDataSource {
     return this.get<BuildReport>('build-report.json');
   }
 
+  changelog(): Observable<Changelog> {
+    return this.get<Changelog>('changelog.json');
+  }
+
   artifactUrl(relativePath: string): string {
     return `${this.baseUrl}/${relativePath}`;
+  }
+
+  override place(countryCode: string, level: GeoLevel, placeId: string): Observable<PlaceArtifact> {
+    return this.country(countryCode).pipe(
+      switchMap((c) =>
+        c.places?.levels.includes(level)
+          ? this.get<PlaceArtifact>(`${c.places.path}/${level}/${encodeURIComponent(placeId)}.json`)
+          : throwError(() => new Error(`No place files for ${level} in ${countryCode}`)),
+      ),
+    );
   }
 
   private country(countryCode: string) {

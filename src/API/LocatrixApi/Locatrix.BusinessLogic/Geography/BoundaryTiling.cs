@@ -24,9 +24,13 @@ public static class BoundaryTiling
     /// <summary>Bounds are rounded outwards to 4 decimals (about 10 m), enough to frame a place.</summary>
     private const int BoundsDecimals = 4;
 
+    /// <param name="attribution">
+    /// The required attribution of the polygons' source, written as the archive metadata's <c>attribution</c> (the key map
+    /// libraries show; ADR-0025 amendment), as the level's GeoJSON credits word it.
+    /// </param>
     public static BoundaryTileArchive Build(
         string level, string title, IReadOnlyList<(GeoEntity Entity, Geometry Geometry)> places,
-        int minZoom, int maxZoom, double toleranceUnits)
+        int minZoom, int maxZoom, double toleranceUnits, string attribution)
     {
         if (places.Count == 0)
         {
@@ -47,6 +51,7 @@ public static class BoundaryTiling
         var metadata = JsonSerializer.Serialize(new Dictionary<string, object>
         {
             ["name"] = title,
+            ["attribution"] = attribution,
             ["type"] = "overlay",
             ["vector_layers"] = new[]
             {

@@ -120,6 +120,30 @@
             </dt>
             <dd class="lx-num">{{ number(d.observationCount) }}</dd>
           </div>
+          @if (lastChanged(d.version); as changed) {
+            <div>
+              <dt
+                i18n="
+                  Dataset card: the date of the dataset's current version, when its published values
+                  last changed@@whatsNew.datasetList.lastChanged"
+              >
+                Last changed
+              </dt>
+              <dd>{{ changed }}</dd>
+            </div>
+          }
+          @if (lastChecked(d.id); as checked) {
+            <div>
+              <dt
+                i18n="
+                  Dataset card: when the pipeline last asked the dataset's sources whether they
+                  changed@@whatsNew.datasetList.lastChecked"
+              >
+                Last checked
+              </dt>
+              <dd>{{ checked }}</dd>
+            </div>
+          }
         </dl>
         <div class="footer lx-muted">
           <span>{{ sourceNames(d.sourceIds) }}</span>

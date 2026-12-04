@@ -11,6 +11,7 @@
  */
 import type * as Published from './generated/artifacts';
 import type { BuildIssue, BuildReport, BuildStepResult } from './build-report';
+import type { Changelog, ChangelogEntry } from './changelog';
 import type {
   ArtifactCredits,
   BoundaryTiles,
@@ -112,4 +113,7 @@ export type ContractChecks = [
   Expect<Mirrors<BuildReport, Published.BuildReport>>,
   Expect<Mirrors<BuildStepResult, Published.BuildStepResult>>,
   Expect<Mirrors<BuildIssue, Published.BuildIssue>>,
+  // changelog.json
+  Expect<Mirrors<Changelog, Published.ChangelogArtifact>>,
+  Expect<Mirrors<ChangelogEntry, Published.ChangelogEntry>>,
 ];

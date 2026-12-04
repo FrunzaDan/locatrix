@@ -42,6 +42,11 @@ public sealed partial class CnasOutpatientDoctorsBuilder : IDatasetBuilder
 
     public string DatasetId => "ro-cnas-outpatient-doctors";
 
+    /// <summary>The indicators of every build's draft.</summary>
+    private static IReadOnlyList<IndicatorDefinition> DraftIndicators => [Doctors, Specialists, Senior];
+
+    public IReadOnlyCollection<string> IndicatorIds => [.. DraftIndicators.Select(i => i.Id)];
+
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
     {
         var ckan = new CkanClient(context.Raw, "data-gov-ro", "https://data.gov.ro");
@@ -85,7 +90,7 @@ public sealed partial class CnasOutpatientDoctorsBuilder : IDatasetBuilder
             "Doctors of clinical specialties working in outpatient specialty care under contract with the county health insurance houses, at the end of each quarter, by county, from the National Health Insurance House (CNAS).",
             Categories.Health, ["health", "doctors", "outpatient care", "health insurance", "county", "quarterly"],
             [SourceRegistry.CnasDoctors.Id], TemporalResolution.Quarterly, "Quarterly, published about three months after the quarter",
-            [Doctors, Specialists, Senior],
+            DraftIndicators,
             urls, retrievedAt, package.MetadataModified,
             [
                 "Each county health insurance house (CAS) is published as its county; the Bucharest house as Bucharest.",

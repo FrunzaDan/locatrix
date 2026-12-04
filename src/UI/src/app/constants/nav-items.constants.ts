@@ -33,6 +33,11 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: $localize`:Name of the compare and correlation page in the navigation@@core.nav.analytics:Analytics`,
     icon: 'show_chart',
   },
+  {
+    path: '/about',
+    label: $localize`:Name of the about and methodology page in the navigation@@about.nav.about:About`,
+    icon: 'info',
+  },
 ];
 
 export const ADMIN_ITEMS: readonly NavItem[] = [

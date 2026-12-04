@@ -163,6 +163,30 @@
             <code>{{ d.version }}</code>
           </dd>
         </div>
+        @if (lastChanged(); as changed) {
+          <div>
+            <dt
+              i18n="
+                Dataset metadata: the date of the current version, when the published values last
+                changed@@whatsNew.datasetDetail.lastChanged"
+            >
+              Last changed
+            </dt>
+            <dd>{{ changed }}</dd>
+          </div>
+        }
+        @if (lastChecked(); as checked) {
+          <div>
+            <dt
+              i18n="
+                Dataset metadata: when the pipeline last asked the sources whether they
+                changed@@whatsNew.datasetDetail.lastChecked"
+            >
+              Last checked
+            </dt>
+            <dd>{{ checked }}</dd>
+          </div>
+        }
       </dl>
       @if (d.tags.length) {
         <div class="tags">

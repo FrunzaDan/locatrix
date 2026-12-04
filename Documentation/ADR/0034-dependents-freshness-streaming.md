@@ -66,3 +66,34 @@ Options 2 and 4; for unknown, rebuild by default and skip with `--changed=strict
   that publishes the same version).
 − `build-report.json` gains optional `run`, `sources`, `inputs`, `freshness` members (the report schema of ADR-0033
   is regenerated); no catalog or contract change.
+
+## Amendment (2026-12-04, wave 10 F, roadmap D8): the changelog
+`freshness` says when a step's sources were last checked, and a version's `yyyyMMdd` prefix when its content last
+changed; neither says what changed over time, and the build report keeps only the last run. A "what's new" view
+needs a record that grows.
+
+- **`changelog.json`** in the publish folder (`Publishing/PublishedChangelog`, record `Domain/Build/Changelog.cs`,
+  schema `changelog.schema.json`): `{schemaVersion: 1, entries: [...]}`, newest first, every entry kept. An entry is
+  `{date, kind: dataset|overlay, id, change: added|changed|removed, version, previousVersion?, observationCount?,
+  previousObservationCount?}` (overlays: `featureCount?`, `previousFeatureCount?`).
+- **When.** `ArtifactPublisher.PublishCatalog` compares the new catalog with the one still on disk before replacing
+  it: an id new to the catalog is `added`, a different version is `changed`, an id gone is `removed`; the date is the
+  build's (UTC). One build's entries go first, by kind and then id. A failed or stale step keeps its previous entry
+  and version, and an unchanged rebuild keeps its version, so neither adds anything; with no entry the file keeps its
+  bytes. A `--changed` run that builds nothing writes no catalog and so no entry. A file that does not parse stops the
+  catalog write and names the file (fix it, or delete it to seed it again). Today the runner keeps every previous
+  catalog entry it did not build (also of a builder no longer registered), so `removed` appears only once an entry
+  leaves the catalog some other way.
+- **Seed.** When the file is missing, it is written with one `added` entry per published dataset and overlay, dated
+  from its version's `yyyyMMdd` prefix and marked `seeded: true`. That date is when the current content was first
+  published, **not** when the dataset was added: there is no history to read, and the seed does not invent one. The
+  web app words a seeded entry "Current version", not "Added". First seed, 2026-12-04: 135 entries (124 datasets, 11
+  overlays), all dated 2026-12-04 (the credits amendment of ADR-0025 gave every artifact a new version that day).
+- **Web.** `LocatrixDataSource.changelog()`; `FreshnessStore` (fetched only when a view asks). Dataset list and page:
+  "Last changed" (version date) and "Last checked" (the step's `freshness.checkedAt`, shown only when a `--changed`
+  run checked it). Dashboard: a "Recently changed" card, each dataset or layer once, in words; without a changelog it
+  lists the versions' dates and says so.
+
+Consequences: + a growing, schema-checked record of what changed, without reading git; − the file grows by one entry
+per changed artifact and build (a full rebuild after a contract change adds ~135 entries, ~30 KB); − "Last checked"
+on the dataset list costs the build report download (2.9 MB, cached) the first time the list opens.

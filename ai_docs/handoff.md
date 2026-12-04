@@ -1,32 +1,49 @@
-# Handoff (2026-12-04, seventh session: waves 7, 8 and 9)
+# Handoff (2026-12-04, eighth session: wave 10, and wave 11a planned)
 
 ## Opening prompt for the next session
 
-> Read CLAUDE.md, ai_docs/index.md, ai_docs/handoff.md, ai_docs/status.md and Documentation/Roadmap/roadmap.md.
-> Nothing since commit 400c1ae is committed (waves 6–9 included); git is mine. Run `./build-test.sh` to confirm
-> the tree is green. Waves 7–9 are done. Ask me the wave 9 questions in status.md (directions, age by sex, data size),
-> then plan wave 10 (place artifacts, place pages and search; roadmap workstream D) across agents in APFS clones.
+> Read CLAUDE.md, ai_docs/index.md, ai_docs/handoff.md, ai_docs/status.md, Documentation/Roadmap/roadmap.md and
+> Documentation/Roadmap/agent-plan-2026-12-04e.md. Wave 10 is done (plan 04d); git is mine, so check `git status`
+> for what I have not committed yet. Run `./build-test.sh` to confirm the tree is green. Then run wave 11a (faster
+> development, plan 04e; my decisions are in it): agents K and N on Opus, T, D and C on Sonnet, each in an APFS clone
+> with the scripts in `tools/agents/`. Merge T first so the others use its locks.
 
 ## State
 
-- 2026-12-04, seventh session, wave 9 (agent-plan-2026-12-04c.md): T (TEMPO UAT matrices, dwelling stock from
-  1990), A (age groups, land fund, census tables), E (NUTS 2 regions, Eurostat; ADR-0035), O (OSM counts, distance;
-  ADR-0036), H (ANMCS, CNAS, INSP) merged; 124 datasets, 665 MB; full rebuild clean; `./build-test.sh`: BUILDTEST9.
-  Before merging, copy each agent clone's `data/raw` into the real cache (`rsync -a --ignore-existing`) so the full
-  build does not download again.
-- 2026-12-04, seventh session, wave 8 (agent-plan-2026-12-04b.md): S (spec files, ADR-0031), P (country pack,
-  ADR-0032), J (JSON Schemas + generated TS, ADR-0033), D (dependents, kept boundaries, `--changed`, ADR-0034) merged;
-  Geofabrik https → http redirect handled over https only (`HttpsUpgradeRedirectHandler`); full rebuild
-  byte-identical to before; `./build-test.sh`: green (.NET 604, web 416, i18n 789/789, e2e 80 + 1 skipped).
-- Adding a dataset of a known kind (TEMPO locality, Eurostat regional, ratio) is now one file in
-  `Countries/RO/Specs/<category>/`; see `ai_docs/build-and-run.md` and ADR-0031.
-- 2026-12-04, seventh session: wave 7 (agent-plan-2026-12-04.md) merged — K2 (Explore link), Q2 (credits in
-  published files), C (correlation: % change, log, lag, dot size; ADR-0030), R (7 datasets, dwelling break flag);
-  3 correlation examples added; full pipeline rebuilt (18 min); `./build-test.sh` green (.NET 522, web 416, i18n
-  789/789, e2e 80 + 1 skipped).
-- Merge tooling (session scratchpad, gone after a reboot): `merge-agent.sh <clone> [base]` — rsync -c lists the
-  agent's changes against the base clone (skips public/data, data/, build outputs, src/UI/tmp), takes the agent's file
-  where the real tree equals the base, else `git merge-file` (markers on conflict). Clones `cp -cR` taken together.
+- 2026-12-04, eighth session, wave 10 (agent-plan-2026-12-04d.md):
+  - The owner's answers at the start: all 141 wave 9 directions kept; the OSM distances lower-is-better; age by sex
+    waits for O7; place files with full series.
+  - Phase 0 by the main session, before the clones:
+    - the place-file contract (`Locatrix.Domain/Places/PlaceModels.cs` → `schema/place.schema.json` → generated TS,
+      `interfaces/place.ts`);
+    - `LocatrixDataSource.place()`, `PlaceStore`;
+    - one translation area file per agent.
+    This kept the merge conflicts to 5 trivial ones.
+  - Eight agents:
+    - P: place files, ADR-0037;
+    - G: place page;
+    - S: search;
+    - R: dossier and compare on place files;
+    - V: distribution strip and band rank;
+    - M: About page;
+    - F: changelog and freshness;
+    - Q: ratio-input check at start-up, credits in boundaries/entities/PMTiles, a download-credits e2e, ICU point
+      counts.
+    Then a G follow-up: one set of rank words (V's `utils/distribution.ts`) and band ranks in the dossier.
+  - A usage limit stopped six agents at 10:40. They resumed from their transcripts after the reset.
+  - Main-session fixes:
+    - ties share ranks everywhere (`rankMap`), and the pipeline's percentile uses the web formula;
+    - `PlaceStore` caches one request per place;
+    - the e2e `DatasetEntry` type.
+  - Place files: 449–455 MB. The owner first chose to keep them out of git, then (same day) to **commit** them. The
+    `.gitignore` line is gone; `build.sh` step 4/5 and `run.sh` rebuild them only if the folder is missing.
+  - Measured: a UAT dossier/place page reads a 167 KB place file instead of 174 MB of datasets.
+- Last runs: see status.md "Last verified".
+- Wave 11a planned and decided (plan 04e): skip unchanged steps on a plain `build` plus a flood cache (K),
+  incremental place files (N), wave tooling (T), docs diet (D), quick checks (C).
+- Wave tooling: `tools/agents/` (`merge-agent.sh`, `run-pipeline-locked.sh`, `run-ui-locked.sh`; locks in
+  `$LOCATRIX_LOCK_DIR`, default `$TMPDIR/locatrix-locks`), copied from the session scratchpad so a reboot no longer
+  loses them. The full web suite takes 4 s and needs no lock; e2e and `npm run build` do.
 
 ## Docs layout (2026-12-03)
 
@@ -35,6 +52,12 @@
   decisions O1–O10 and risks R-01 to R-14.
 
 ## Earlier sessions
+
+- 2026-12-04, seventh session: waves 7 (plan 04: Explore link, credits in files, correlation options; ADR-0030),
+  8 (plan 04b: spec files, country pack, JSON Schemas, dependents/`--changed`; ADR-0031–0034) and 9 (plan 04c: TEMPO UAT
+  matrices, age groups, NUTS 2 regions, OSM counts and distance, health lists; ADR-0035, 0036). Before merging, copy
+  each agent clone's `data/raw` into the real cache (`rsync -a --ignore-existing`) so the full build does not
+  download again.
 
 - 2026-12-03, sixth session: wave 6 (agent-plan-2026-12-03d.md) merged — X (ADR-0029 catalog texts), GE, U, V, W1,
   W2; data rebuilt; missing translations are a build error; `./build-test.sh` green (.NET 497, web 366, e2e 74 + 1
@@ -64,6 +87,16 @@
   line in Analytics CSVs, operators).
 
 ## Owner decisions and preferences (keep)
+
+- 2026-12-04 (eighth session):
+  - wave 9's 141 directions are kept, and the OSM distances are lower-is-better;
+  - age by sex waits for O7;
+  - place files hold full series and are **committed** (after first choosing to keep them out of git the same day);
+  - ties share ranks;
+  - "use more agents": waves are split across many agents;
+  - wave 11a: mixed models (Sonnet for well-specified agents, Opus for the pipeline), dev scripts in the repo
+    (`tools/agents/`, `check.sh`; no CI), the flood cache under `data/raw`;
+  - pipeline steps run only when something they depend on changed (agent K, wave 11a).
 
 - 2026-12-04 (seventh session): "go with your recommendations": O5 yes (JSON spec files for known dataset kinds,
   wave 8); O7 yes (generated data out of git as a versioned bundle, release wave; the owner does the git side); wave 7
@@ -100,6 +133,14 @@
   indication, not the legal three-year check.
 
 ## Worth knowing
+
+- Waves (wave 10): a phase 0 by the main session (shared contracts, translation area files, route slots and owned
+  files per agent) keeps conflicts trivial. Generated files (`schema/*.json`, `generated/artifacts.ts`) are
+  regenerated after a merge, never hand-merged. Agents measure and report sizes and bytes; the main session re-measures
+  on real data.
+- Place files: `build --only places` (~75 s, reads every published value); `PlaceStore` (null when the catalog lists
+  none for a level); `testing/place-fixture.ts` and `testing/place-file-builder.ts` for specs; ranks via `rankMap` /
+  `positionOf`.
 
 - Parallel agents: clone with `cp -cR` (APFS, instant); worktrees start from HEAD, which lacks the uncommitted work.
   Merge script used this session: scratchpad `merge-agent.sh` (diff3 against the baseline clone; skips public/data).

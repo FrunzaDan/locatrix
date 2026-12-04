@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
 import { catchError, forkJoin, map, of } from 'rxjs';
 import { CatalogStore } from '../../services/catalog-store.service';
+import { FreshnessStore } from '../../services/freshness-store.service';
 import { GeographyStore } from '../../services/geography-store.service';
 import { ObservationStore } from '../../services/observation-store.service';
 import { headline, laggedPeriod, rankAt, rankChange } from '../../utils/insights';
@@ -22,8 +23,10 @@ import {
   formatDelta,
   formatNumber,
   formatPeriod,
+  formatUtcDate,
   formatValue,
 } from '../../utils/format';
+import { recentChanges, RecentChange, RecentChangeKind } from '../../utils/whats-new';
 import { pluralCategory } from '../../utils/locale';
 import { listInWords, lowerFirst } from '../../utils/text';
 import { defaultMapLevel, mapLevels } from '../../utils/map-levels';
@@ -53,6 +56,22 @@ interface KpiView {
   readonly caption: string;
 }
 
+/** One row of the "Recently changed" card. */
+interface RecentView {
+  readonly key: string;
+  readonly title: string;
+  /** "Map layer" for an overlay; null for a dataset. */
+  readonly kind: string | null;
+  readonly change: string;
+  readonly date: string;
+  readonly iso: string;
+  readonly link: readonly string[] | null;
+  readonly query: Record<string, string> | null;
+}
+
+/** How many changes the "Recently changed" card lists. */
+const RECENT_LIMIT = 8;
+
 interface RankingView {
   readonly title: string;
   readonly subtitle: string;
@@ -80,6 +99,7 @@ export class DashboardComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
   private readonly observations = inject(ObservationStore);
+  private readonly freshnessStore = inject(FreshnessStore);
   /**
    * Featured indicators: the catalog's headline indicators (ADR-0029), else this deployment's
    * `APP_CONFIG.countryContent`; never named here.
@@ -312,6 +332,27 @@ export class DashboardComponent {
     });
   });
 
+  constructor() {
+    this.freshnessStore.loadChangelog();
+  }
+
+  /** Whether the "Recently changed" card reads the changelog (else the versions' dates; ADR-0034 amendment). */
+  protected readonly recentFromChangelog = computed(
+    () => !!this.freshnessStore.changelog()?.entries.length,
+  );
+
+  /** The newest changes, each dataset or layer once; null while the changelog loads. */
+  protected readonly recent = computed<RecentView[] | null>(() =>
+    this.freshnessStore.changelogSettled()
+      ? recentChanges(
+          this.datasets(),
+          this.catalog.overlays(),
+          this.freshnessStore.changelog(),
+          RECENT_LIMIT,
+        ).map(recentView)
+      : null,
+  );
+
   protected readonly freshness = computed(() =>
     this.datasets().map((d) => ({
       id: d.id,
@@ -400,4 +441,27 @@ function labelledCount(value: number, noun: string): string {
     default:
       return $localize`:Number of places of a level, plural form other (Romanian 20+, with de), e.g. 42 counties@@places.dashboard.placesOther:${n}:count: ${noun}:noun:`;
   }
+}
+
+const CHANGE_WORDS: Record<RecentChangeKind, string> = {
+  added: $localize`:Recently changed card, what happened to a dataset or map layer, first published@@whatsNew.dashboard.added:Added`,
+  changed: $localize`:Recently changed card, what happened to a dataset or map layer, its values or features changed@@whatsNew.dashboard.changed:New version`,
+  removed: $localize`:Recently changed card, what happened to a dataset or map layer, no longer published@@whatsNew.dashboard.removed:Removed`,
+  current: $localize`:Recently changed card, the date its current version was published (no record of what came before)@@whatsNew.dashboard.current:Current version`,
+};
+
+function recentView(c: RecentChange): RecentView {
+  const overlay = c.kind === 'overlay';
+  return {
+    key: `${c.kind}/${c.id}`,
+    title: c.title,
+    kind: overlay
+      ? $localize`:Recently changed card, marks a map layer (not a dataset)@@whatsNew.dashboard.mapLayer:Map layer`
+      : null,
+    change: CHANGE_WORDS[c.change],
+    date: formatUtcDate(c.date),
+    iso: c.date,
+    link: !c.listed ? null : overlay ? ['/gods-eye'] : ['/datasets', c.id],
+    query: c.listed && overlay ? { overlays: c.id } : null,
+  };
 }

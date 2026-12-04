@@ -25,6 +25,7 @@ public partial class PublishedArtifactTests
     {
         "catalog.json" => ArtifactSchemas.Catalog,
         "build-report.json" => ArtifactSchemas.BuildReportFile,
+        "changelog.json" => ArtifactSchemas.Changelog,
         _ when relative.EndsWith(".pmtiles", StringComparison.Ordinal) => null,
         _ when EntitiesPath().IsMatch(relative) => ArtifactSchemas.Entities,
         _ when BoundsPath().IsMatch(relative) => ArtifactSchemas.Bounds,
@@ -33,6 +34,7 @@ public partial class PublishedArtifactTests
             root?.TryGetProperty("parts", out _) == true ? ArtifactSchemas.ObservationsManifest : ArtifactSchemas.Observations,
         _ when YearPath().IsMatch(relative) => ArtifactSchemas.ObservationsYear,
         _ when OverlayPath().IsMatch(relative) => ArtifactSchemas.OverlayFeatures,
+        _ when PlacePath().IsMatch(relative) => ArtifactSchemas.Place,
         _ => throw new InvalidDataException($"{relative}: no artifact schema covers this file; add one to ArtifactSchemas (ADR-0033)."),
     };
 
@@ -181,6 +183,7 @@ public partial class PublishedArtifactTests
         Assert.Equal(ArtifactSchemas.Boundaries, SchemaFor("geo/RO/boundaries-nuts3.geojson"));
         Assert.Equal(ArtifactSchemas.ObservationsYear, SchemaFor("datasets/ro-x/years/2024.json"));
         Assert.Null(SchemaFor("overlays/x/tiles.pmtiles"));
+        Assert.Equal(ArtifactSchemas.Place, SchemaFor("places/RO/lau/RO_1017.json"));
         Assert.Throws<InvalidDataException>(() => SchemaFor("datasets/ro-x/extra.json"));
     }
 
@@ -209,4 +212,7 @@ public partial class PublishedArtifactTests
 
     [GeneratedRegex(@"^overlays/[a-z0-9-]+/features\.geojson$")]
     private static partial Regex OverlayPath();
+
+    [GeneratedRegex(@"^places/[A-Z]{2}/[a-z0-9]+/[A-Za-z0-9_-]+\.json$")]
+    private static partial Regex PlacePath();
 }

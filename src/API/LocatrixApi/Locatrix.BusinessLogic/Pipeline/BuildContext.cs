@@ -84,5 +84,12 @@ public interface IDatasetBuilder
 {
     string DatasetId { get; }
 
+    /// <summary>
+    /// Every indicator id the builder can publish, known before it runs. A build may publish fewer (a line no year's
+    /// table lists), never another: the pipeline fails the step if the draft names one outside this list. Ratio spec
+    /// inputs are checked against it when the pipeline is put together (ADR-0031 amendment).
+    /// </summary>
+    IReadOnlyCollection<string> IndicatorIds { get; }
+
     Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct);
 }

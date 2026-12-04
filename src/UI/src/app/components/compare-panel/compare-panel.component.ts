@@ -11,6 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { catchError, forkJoin, map, Observable, of } from 'rxjs';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButton } from '@angular/material/button';
 import { MatChipsModule } from '@angular/material/chips';
@@ -18,6 +19,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { CatalogStore } from '../../services/catalog-store.service';
 import { GeographyStore } from '../../services/geography-store.service';
 import { ObservationStore } from '../../services/observation-store.service';
+import { PlaceStore } from '../../services/place-store.service';
+import { PlaceArtifact } from '../../interfaces/place';
+import { placeFilesSeries } from '../../utils/place-file-profile';
 import { parseIndicatorKey } from '../../interfaces/catalog';
 import { LineChartComponent, LineSeries } from '../charts/line-chart/line-chart.component';
 import { IconComponent } from '../icon/icon.component';
@@ -73,6 +77,7 @@ export class ComparePanelComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
   private readonly observations = inject(ObservationStore);
+  private readonly placeStore = inject(PlaceStore);
   private readonly config = inject(APP_CONFIG);
   protected readonly max = MAX_COMPARED;
   protected readonly maximumReached = $localize`:Placeholder of the place search when the maximum number of places is chosen@@data.comparePanel.maximumReached:Maximum reached`;
@@ -99,10 +104,86 @@ export class ComparePanelComponent {
     this.catalog.sources(this.option()?.dataset.sourceIds ?? []),
   );
 
-  protected readonly index = rxResource({
+  /** Which periods the dataset has; it says whether the dataset is published per year (ADR-0009 amendment). */
+  protected readonly outline = rxResource({
     params: () => this.option()?.dataset.id,
+    stream: ({ params }) => this.observations.outline(params),
+  });
+  private readonly perYear = computed(() => {
+    const outline = valueOf(this.outline);
+    return outline && outline.datasetId === this.option()?.dataset.id ? outline.perYear : undefined;
+  });
+
+  /**
+   * The compared places' files (ADR-0037), read instead of every year of a dataset published per year: at most
+   * {@link MAX_COMPARED} small files, shared by every indicator. A place without one (no files for its level, or a
+   * file that fails) is null and the dataset is read instead.
+   */
+  private readonly filesRequest = computed(
+    () => (this.perYear() ? [...this.selection()] : undefined),
+    { equal: (a, b) => a?.join() === b?.join() },
+  );
+  protected readonly placeFiles = rxResource({
+    params: () => this.filesRequest(),
+    stream: ({ params }) =>
+      params.length === 0
+        ? of(new Map<string, PlaceArtifact | null>())
+        : forkJoin(
+            params.map((id) => this.placeFile(id).pipe(map((file) => [id, file] as const))),
+          ).pipe(map((entries) => new Map(entries))),
+  });
+  /** The files last loaded, kept while a newly added place's file loads so the chart does not blink. */
+  private readonly files = linkedSignal<
+    {
+      readonly loading: boolean;
+      readonly value: ReadonlyMap<string, PlaceArtifact | null> | undefined;
+    },
+    ReadonlyMap<string, PlaceArtifact | null> | undefined
+  >({
+    source: () => ({ loading: this.placeFiles.isLoading(), value: valueOf(this.placeFiles) }),
+    computation: (now, previous) => (now.loading ? previous?.value : now.value),
+  });
+  /** Each compared place's series from its file; null when the dataset is read instead. */
+  private readonly fileSeries = computed(() => {
+    const option = this.option();
+    const files = this.files();
+    if (!option || !files || !this.perYear()) {
+      return null;
+    }
+    return placeFilesSeries(
+      files,
+      // A place added a moment ago joins once its file is in.
+      this.selection().filter((id) => files.has(id)),
+      option.dataset,
+      option.indicator.id,
+    );
+  });
+  /** Every observation of the dataset: a dataset in one file, or one whose places' files cannot give the series. */
+  private readonly readDataset = computed(
+    () =>
+      this.perYear() === false ||
+      (this.perYear() === true &&
+        !this.placeFiles.isLoading() &&
+        (!!this.placeFiles.error() || this.fileSeries() === null)),
+  );
+  protected readonly index = rxResource({
+    params: () => (this.readDataset() ? this.option()?.dataset.id : undefined),
     stream: ({ params }) => this.observations.index(params),
   });
+  protected readonly loadError = computed(() => !!this.outline.error() || !!this.index.error());
+  protected readonly loading = computed(
+    () =>
+      this.outline.isLoading() ||
+      this.index.isLoading() ||
+      (this.placeFiles.isLoading() && this.series().length === 0),
+  );
+
+  private placeFile(id: string): Observable<PlaceArtifact | null> {
+    const entity = this.geography.entity(id);
+    return entity
+      ? this.placeStore.place(entity.level, id).pipe(catchError(() => of(null)))
+      : of(null);
+  }
 
   /**
    * Entities of the levels the dataset is published at. A place whose parent is at a level with published boundaries
@@ -258,17 +339,22 @@ export class ComparePanelComponent {
   }
 
   protected readonly series = computed<LineSeries[]>(() => {
-    const index = valueOf(this.index);
     const option = this.option();
-    if (!index || !option || index.datasetId !== option.dataset.id) {
+    const fromFiles = this.fileSeries();
+    const index = valueOf(this.index);
+    if (!option || (!fromFiles && (!index || index.datasetId !== option.dataset.id))) {
       return [];
     }
+    const pointsOf = (id: string) =>
+      fromFiles
+        ? (fromFiles.get(id) ?? [])
+        : flaggedSeries(index!, option.dataset, option.indicator.id, id);
     return this.selection()
       .map((id) => ({
         id,
         name: this.geography.name(id),
         color: this.colorOf(id),
-        points: flaggedSeries(index, option.dataset, option.indicator.id, id),
+        points: pointsOf(id),
       }))
       .filter((s) => s.points.length > 0);
   });

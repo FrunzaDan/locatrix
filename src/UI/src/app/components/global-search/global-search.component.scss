@@ -1,0 +1,57 @@
+:host {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  /* A compact field that fits the 56 px top bar. */
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+}
+
+.field {
+  width: min(360px, 36vw);
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.toggle {
+  display: none;
+}
+
+/* The `/` key hint inside the field; hidden from screen readers (the input has aria-keyshortcuts). */
+.shortcut {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-right: 8px;
+  border: 1px solid var(--lx-border);
+  border-radius: 4px;
+  font-family: var(--lx-font);
+  font-size: 12px;
+  color: var(--lx-text-secondary);
+}
+
+/* Small screens: a search button; the field opens over the top bar (its nearest positioned ancestor). */
+@media (max-width: 600px) {
+  .toggle {
+    display: inline-flex;
+  }
+  .field {
+    display: none;
+    width: auto;
+  }
+  :host(.open) .field {
+    display: flex;
+    align-items: center;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 0 12px;
+    background: var(--lx-surface);
+  }
+  .shortcut {
+    display: none;
+  }
+}

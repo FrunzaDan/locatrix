@@ -49,6 +49,11 @@ public sealed partial class SchoolNetworkBuilder(IRawStore raw) : IDatasetBuilde
 
     public string DatasetId => "ro-school-network";
 
+    /// <summary>The indicators of every build's draft.</summary>
+    private static IReadOnlyList<IndicatorDefinition> DraftIndicators => [Units, LegalEntities, Private];
+
+    public IReadOnlyCollection<string> IndicatorIds => [.. DraftIndicators.Select(i => i.Id)];
+
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
     {
         var ckan = new CkanClient(raw, "data-gov-ro", "https://data.gov.ro");
@@ -78,7 +83,7 @@ public sealed partial class SchoolNetworkBuilder(IRawStore raw) : IDatasetBuilde
             "Number of education units (schools, kindergartens, high schools and attached structures) in every municipality, town and commune, from the Ministry of Education's school network. County and national values are sums computed by Locatrix.",
             Categories.Education, ["education", "schools", "kindergartens", "uat"],
             [SourceRegistry.SchoolNetwork.Id, SourceRegistry.InsSiruta.Id], TemporalResolution.Snapshot, "Yearly (per school year)",
-            [Units, LegalEntities, Private], [resource.Url], file.RetrievedAt, latest.Package.MetadataModified,
+            DraftIndicators, [resource.Url], file.RetrievedAt, latest.Package.MetadataModified,
             [
                 $"data.gov.ro package {latest.Package.Name}, school year {latest.Year}.",
                 "Only rows of type \"Unitate de învățământ\" are counted; clubs, sports clubs, inspectorates, teacher-training houses and resource centres are not.",

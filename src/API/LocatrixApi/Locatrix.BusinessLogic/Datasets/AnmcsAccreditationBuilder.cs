@@ -61,6 +61,11 @@ public sealed partial class AnmcsAccreditationBuilder : IDatasetBuilder
 
     public string DatasetId => "ro-anmcs-hospital-accreditation";
 
+    /// <summary>The indicators of every build's draft.</summary>
+    private static IReadOnlyList<IndicatorDefinition> DraftIndicators => [.. AccreditationCategories.Select(c => c.Indicator), Categorised, InProcess];
+
+    public IReadOnlyCollection<string> IndicatorIds => [.. DraftIndicators.Select(i => i.Id)];
+
     private static IndicatorDefinition Indicator(string numeral, string name, string words) => new(
         $"hospitals_category_{numeral}", name,
         $"Hospitals {words} in the second accreditation cycle, as listed by ANMCS in December of the year.",
@@ -129,7 +134,7 @@ public sealed partial class AnmcsAccreditationBuilder : IDatasetBuilder
             "Hospitals by accreditation category of the second accreditation cycle, by county, from the lists the National Authority for Quality Management in Health (ANMCS) publishes every December on data.gov.ro. Public and private hospitals are both listed.",
             Categories.Health, ["health", "hospitals", "accreditation", "quality", "county"],
             [.. sources], TemporalResolution.Annual, "Yearly (lists of December; none for 2019)",
-            [.. AccreditationCategories.Select(c => c.Indicator), Categorised, InProcess],
+            DraftIndicators,
             urls, retrievedAt, updated,
             [
                 "Categories of the second accreditation cycle (ANMCS Order 10/2018) as the lists word them: II accredited with recommendations, III accredited with reservations, IV accredited with reduced confidence, V decision to extend the accreditation process, VI not accredited. No list places a hospital in category I.",

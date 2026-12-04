@@ -2,10 +2,12 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Locatrix.BusinessLogic.Countries.RO;
+using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Overlays;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Publishing;
 using Locatrix.BusinessLogic.Sources;
+using Locatrix.BusinessLogic.Tiles;
 using Locatrix.DataAccess.Artifacts;
 using Locatrix.DataAccess.Configuration;
 using Locatrix.Domain.Build;
@@ -184,6 +186,98 @@ public sealed class PublishedCreditsTests : IDisposable
             TestGeography.Create(), previous, day1.AddDays(1))!.Version);
         Assert.NotEqual(entry.Version, publisher.PublishOverlay("test-overlay", Overlay(null), new IssueLog(),
             TestGeography.Create(), previous, day1.AddDays(1))!.Version);
+    }
+
+    [Fact]
+    public void A_boundary_geojson_carries_the_credits_between_type_and_features()
+    {
+        var publisher = new ArtifactPublisher(new ArtifactFileStore(new ArtifactStoreOptions { Directory = dir }), [Romania()]);
+        var square = new GeometryFactory().ToGeometry(new Envelope(23.5, 23.7, 46.0, 46.2));
+        var geoJson = BoundaryGeoJson.Write([(new GeoEntity("RO121", "RO", GeoLevels.Nuts3, "Alba", "RO", new GeoCodes()), square)]);
+        var issues = new IssueLog();
+
+        var path = publisher.PublishBoundaries("RO", new BoundaryArtifact(GeoLevels.Nuts3, geoJson, [23.5, 46.0, 23.7, 46.2], 1, "test://hdx", SourceRegistry.HdxAncpi.Id), issues);
+
+        Assert.Equal("geo/RO/boundaries-nuts3.geojson", path);
+        using var doc = Read(path);
+        Assert.Equal(["type", "attribution", "sources", "contents", "disclaimer", "features"], doc.RootElement.EnumerateObject().Select(p => p.Name));
+        Assert.Equal(SourceRegistry.HdxAncpi.Attribution, doc.RootElement.GetProperty("attribution").GetString());
+        var content = doc.RootElement.GetProperty("contents")[0];
+        Assert.Equal(("boundaries", "nuts3", "County boundaries"),
+            (content.GetProperty("type").GetString(), content.GetProperty("id").GetString(), content.GetProperty("title").GetString()));
+        Assert.Equal(PublishedCredits.Disclaimer, doc.RootElement.GetProperty("disclaimer").GetString());
+        // The features are the country pack's bytes, unchanged.
+        using var original = JsonDocument.Parse(geoJson);
+        Assert.Equal(original.RootElement.GetProperty("features").GetRawText(), doc.RootElement.GetProperty("features").GetRawText());
+        Assert.Empty(issues.Issues);
+
+        var unknown = new IssueLog();
+        publisher.PublishBoundaries("RO", new BoundaryArtifact(GeoLevels.Lau, geoJson, [0, 0, 1, 1], 1, "test://x", "nowhere"), unknown);
+        Assert.Equal(IssueCodes.CreditsSourceUnknown, Assert.Single(unknown.Issues).Code);
+        Assert.Throws<InvalidDataException>(() => BoundaryCredits.Add("{\"features\":[]}"u8.ToArray(), PublishedCredits.ForBoundaries(
+            GeoLevels.Lau, "Municipality", SourceRegistry.AncpiUat.Id, SourceRegistry.All, new IssueLog()), JsonSerializerOptions.Web));
+    }
+
+    [Fact]
+    public void Entities_json_carries_the_registers_credits_between_its_ids_and_the_entities()
+    {
+        var publisher = Publisher();
+        var geography = TestGeography.Create();
+        var issues = new IssueLog();
+
+        publisher.PublishGeography(new GeographyReference(
+            geography.CountryCode, geography.Edition, geography.SourceUrl, geography.Entities, sourceIds: [SourceRegistry.InsSiruta.Id]), issues);
+
+        using var doc = Read("geo/RO/entities.json");
+        Assert.Equal(["countryCode", "edition", "source", "attribution", "sources", "contents", "disclaimer", "entities"],
+            doc.RootElement.EnumerateObject().Select(p => p.Name));
+        Assert.Equal(SourceRegistry.InsSiruta.Attribution, doc.RootElement.GetProperty("attribution").GetString());
+        var content = doc.RootElement.GetProperty("contents")[0];
+        Assert.Equal(("geography", "RO", "Places of Romania: ids, names, levels and codes"),
+            (content.GetProperty("type").GetString(), content.GetProperty("id").GetString(), content.GetProperty("title").GetString()));
+        Assert.Equal(geography.Entities.Count, doc.RootElement.GetProperty("entities").GetArrayLength());
+        Assert.Empty(issues.Issues);
+    }
+
+    [Fact]
+    public void Tile_archives_name_the_attribution_in_their_metadata()
+    {
+        var places = new List<(GeoEntity, Geometry)>
+        {
+            (new GeoEntity("RO121", "RO", GeoLevels.Nuts3, "Alba", "RO", new GeoCodes()), new GeometryFactory().ToGeometry(new Envelope(23.5, 23.7, 46.0, 46.2))),
+        };
+        var boundary = BoundaryTiling.Build(GeoLevels.Nuts3, "Counties", places, 0, 3, 2, SourceRegistry.HdxAncpi.Attribution);
+        Assert.Equal(SourceRegistry.HdxAncpi.Attribution, MetadataOf(boundary.Archive).GetProperty("attribution").GetString());
+
+        var output = Overlay(SourceRegistry.OpenStreetMap.Licence);
+        var tiled = output with { Overlay = output.Overlay with { Tiles = new OverlayTileSpec(0, 3) } };
+        var metadata = MetadataOf(OverlayTiling.Archive(tiled));
+        Assert.Equal("© OpenStreetMap contributors", metadata.GetProperty("attribution").GetString());
+        Assert.Equal(PublishedCredits.ForOverlay(tiled.Overlay, SourceRegistry.All, new IssueLog()).Attribution, OverlayTiling.Attribution(tiled.Overlay));
+        Assert.Equal("Source: Eurostat · Source: INS (www.insse.ro), TEMPO-Online",
+            PublishedCredits.AttributionOf(["eurostat", "nowhere", "ins-tempo", "eurostat"], SourceRegistry.All));
+    }
+
+    private static JsonElement MetadataOf(byte[] archive)
+    {
+        var header = PmTilesReader.ReadHeader(archive);
+        var bytes = archive.AsSpan((int)header.MetadataOffset, (int)header.MetadataLength).ToArray();
+        return JsonDocument.Parse(PmTilesReader.Metadata(bytes, header.InternalCompression)).RootElement.Clone();
+    }
+
+    private static RomaniaPack Romania()
+    {
+        var counties = new CountyBoundaryBuilder(new NoDownloads());
+        return new RomaniaPack(counties, new RegionBoundaryBuilder(counties), new UatBoundaryBuilder(new NoDownloads()));
+    }
+
+    private sealed class NoDownloads : BusinessLogic.Abstractions.IRawStore
+    {
+        public Task<BusinessLogic.Abstractions.RawFile> GetAsync(string sourceId, string url, CancellationToken ct) =>
+            throw new InvalidOperationException($"No downloads in this test: {url}");
+
+        public Task<BusinessLogic.Abstractions.RawFile> PostJsonAsync(string sourceId, string url, string jsonBody, CancellationToken ct) =>
+            throw new InvalidOperationException($"No downloads in this test: {url}");
     }
 
     /// <summary>

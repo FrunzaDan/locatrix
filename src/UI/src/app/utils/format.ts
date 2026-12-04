@@ -196,7 +196,7 @@ export function formatRank(
  * An ordinal number by the language's ordinal plural rules: English 1st, 2nd, 3rd, 4th, 11th, 22nd; Romanian has
  * "one" (1: prima) and "other" (a 2-a, a 22-a).
  */
-function ordinal(rank: number): string {
+export function ordinal(rank: number): string {
   const n = formatNumber(rank);
   switch (new Intl.PluralRules(formatLocale(), { type: 'ordinal' }).select(rank)) {
     case 'one':

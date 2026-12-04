@@ -148,6 +148,9 @@
         "featured": {
           "description": "The country's headline indicators for a dashboard (ADR-0029); absent in older catalogs.",
           "$ref": "#/$defs/FeaturedIndicators"
+        },
+        "places": {
+          "$ref": "#/$defs/PlaceFiles"
         }
       },
       "required": [
@@ -746,6 +749,28 @@
       "description": "A period, starting with its four-digit year: `2024` (a year or a snapshot), `2024-Q2` (quarter), `2024-06` (month), `2025-2026` (a school year).",
       "type": "string",
       "pattern": "^[0-9]{4}(-(Q[1-4]|0[1-9]|1[0-2]|[0-9]{4}))?$"
+    },
+    "PlaceFiles": {
+      "description": "Where a country's place files are (ADR-0037): `<Path>/<level>/<id>.json`.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "The folder, relative to the catalog (`places/RO`).",
+          "type": "string"
+        },
+        "levels": {
+          "description": "The levels with a file for every place.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GeoLevel"
+          }
+        }
+      },
+      "required": [
+        "path",
+        "levels"
+      ],
+      "additionalProperties": false
     },
     "PluralCategory": {
       "description": "A CLDR plural category (https://cldr.unicode.org/index/cldr-spec/plural-rules).",

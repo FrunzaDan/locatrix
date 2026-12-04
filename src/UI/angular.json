@@ -32,7 +32,12 @@
               "src/locale/godsEye.ro.xlf",
               "src/locale/places.ro.xlf",
               "src/locale/datasets.ro.xlf",
-              "src/locale/data.ro.xlf"
+              "src/locale/data.ro.xlf",
+              "src/locale/placePage.ro.xlf",
+              "src/locale/search.ro.xlf",
+              "src/locale/position.ro.xlf",
+              "src/locale/about.ro.xlf",
+              "src/locale/whatsNew.ro.xlf"
             ]
           }
         }

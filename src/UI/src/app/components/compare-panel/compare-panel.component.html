@@ -43,13 +43,13 @@
   </mat-form-field>
 </div>
 
-@if (index.error()) {
+@if (loadError()) {
   <lx-view-state
     kind="error"
     message="Observations for this dataset could not be loaded."
     i18n-message="Error in the time comparison@@data.comparePanel.loadError"
   />
-} @else if (index.isLoading()) {
+} @else if (loading()) {
   <lx-view-state
     kind="loading"
     message="Loading observations…"

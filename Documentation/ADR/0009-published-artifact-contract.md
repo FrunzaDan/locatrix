@@ -101,3 +101,9 @@ first year of each county's series).
   entries keep `commercialUse`).
 - The dataset `version` hash covers the credits and the rows (a credit change is a content change); splitting into
   yearly files still changes no version, and a yearly file keeps its bytes while its rows and the credits do not change.
+
+## Amendment (2026-12-04): place files (ADR-0037)
+- A new artifact kind, `places/<CC>/<level>/<id>.json`, one per place at every level, written by the `places` step from
+  the published observations (never from a source); the catalog's optional `countries[].places` (`{path, levels}`)
+  points to them. Optional for readers: no `schemaVersion` bump. Each file has its own `version` (hash of the file
+  without it) and keeps it while its content is unchanged.

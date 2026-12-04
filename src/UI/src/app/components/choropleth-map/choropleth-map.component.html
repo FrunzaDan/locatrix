@@ -86,7 +86,17 @@
     </section>
   }
   @if (showLegend() && scale().classes.length > 0) {
-    <lx-map-legend class="legend" [scale]="scale()" [title]="legendTitle()" [format]="format()" />
+    <lx-map-legend
+      class="legend"
+      [scale]="scale()"
+      [title]="legendTitle()"
+      [format]="format()"
+      [values]="values()"
+      [places]="legendPlaces()"
+      [selectedId]="selectedId()"
+      [selectedName]="selectedName()"
+      [direction]="direction()"
+    />
   }
 }
 <div class="lx-visually-hidden" role="status" aria-live="polite" aria-atomic="true">

@@ -44,7 +44,7 @@ static pipeline already reads files of 320 MB (exams), 358 MB (air quality) and 
 "a source that cannot be reduced to published aggregates at build time". The other triggers still hold: auth,
 uploads, spatial queries at run time, over ~10 MB per view, admin-triggered imports. Owner decision O10.
 
-## Workstream A: finish what is open (S–M) — done 2026-12-04 (wave 7), except the 3 rows marked open
+## Workstream A: finish what is open (S–M) — done 2026-12-04 (waves 7 and 10), except the row marked open
 
 | Item | Size | Notes |
 |---|---|---|
@@ -55,8 +55,8 @@ uploads, spatial queries at run time, over ~10 MB per view, admin-triggered impo
 | ✅ "1 județe" (`catalog.levelCount()`), `formatOverlayDate` through `utils/format.ts` | S | Small UI bugs |
 | ✅ Per-value flag for the dwelling-stock 2020/2021 break (`seriesBreak`, as GDP) | S | Today only in the notes |
 | ✅ Pipeline ratios with examples: education spend per pupil, capital and EU-project shares of budgets, transfers per capita, UAT area and density per km², health spend per capita | M | Done; 3 examples added |
-| Open: God's Eye `feature-table` count ("1 points", "de" after 20+) | S | Waits for O1 |
-| Open: credits in boundary GeoJSON, `*.pmtiles`, `entities.json`; e2e check of the `/en/` JSON download | S | From Q2 |
+| ✅ God's Eye `feature-table` count as an ICU plural ("1 point"; "de" after 20+ as the other messages, O1 later) | S | Wave 10 (Q) |
+| ✅ Credits in boundary GeoJSON, `*.pmtiles` metadata, `entities.json`; e2e check of the `/en/` JSON download | S | Wave 10 (Q); ADR-0025 amendment |
 | Open: Explore category filter and drill tab in the link | S | From K2; owner says if wanted |
 
 ## Workstream B: make the data modular (L) — B1, B3, B5, B6, B7 done 2026-12-04 (wave 8); B2, B4 open
@@ -126,15 +126,15 @@ Every per-UAT count also gets its per-capita ratio as a spec file. That is cheap
 
 | Item | Size | What it gives |
 |---|---|---|
-| **D1 Place pages** `/places/<id>` + **global search** in the shell (places and datasets) | L | A shareable profile per county and UAT: headline values by category, rank and percentile, sparklines, where the place stands out (top/bottom decile vs the country), neighbours, overlays inside (stations, protected and flood share), data gaps listed. Reuses `place-dossier` and `utils/place-profile` |
-| **D2 Place artifacts** `places/<level>/<id>.json` from the pipeline | M | Every indicator's series and ranks for one place in one small file. Replaces the 44–105 MB dossier load and feeds D1 and the time series. Optional contract field, ADR-0009 amendment |
-| D3 Where a value sits | M | A distribution strip in the legend and dossier (this place among all), percentile, rank among places of a similar size (population bands), so a commune isn't ranked against Bucharest |
+| ✅ **D1 Place pages** `/places/<id>` + **global search** in the shell (places and datasets); wave 10 | L | A shareable profile per county and UAT: headline values by category, rank and percentile, sparklines, where the place stands out (top/bottom decile vs the country), neighbours, overlays inside (stations, protected and flood share), data gaps listed. Reuses `place-dossier` and `utils/place-profile` |
+| ✅ **D2 Place artifacts** `places/<CC>/<level>/<id>.json` from the pipeline (ADR-0037; 449 MB, committed); wave 10 | M | Every indicator's series and ranks for one place in one small file. Replaces the 44–105 MB dossier load and feeds D1 and the time series. Optional contract field, ADR-0009 amendment |
+| ✅ D3 Where a value sits (strip in the legend and Explore panel; band rank from the place files); wave 10 | M | A distribution strip in the legend and dossier (this place among all), percentile, rank among places of a similar size (population bands), so a commune isn't ranked against Bucharest |
 | D4 Per-capita / per-km² toggle for counts | M | Computed in the browser from concept keys (B4) and marked as computed. Owner decision O6, as for % change |
 | D5 Time | M | Play through the periods on Explore and God's Eye; a "change between two periods" map, sharing C's % change logic |
 | D6 Map questions | S | Guided views for Explore and God's Eye, like the correlation examples: they ask and point, and never state a result |
 | D7 Take it away | M | PNG of a map or chart (MapLibre canvas, ECharts `getDataURL`) with the credits drawn in; a print-friendly place report; an embed route without the app's chrome |
-| D8 Freshness and "what's new" | S–M | "Last changed / last checked" per dataset (B6); a changelog of version changes taken from the build report |
-| D9 About and methodology page | S | How values are made, colour rules, flags, privacy suppression, licence per source (all from the catalog) |
+| ✅ D8 Freshness and "what's new" (`changelog.json`, ADR-0034 amendment); wave 10 | S–M | "Last changed / last checked" per dataset (B6); a changelog of version changes taken from the build report |
+| ✅ D9 About and methodology page (`/about`); wave 10 | S | How values are made, colour rules, flags, privacy suppression, licence per source (all from the catalog) |
 | D10 Dashboard rework | M | Category tiles, coverage, newest and changed datasets, biggest movers (computed, marked) |
 | D11 Nearby | S–M | From a clicked place, the overlay points within a radius, worked out in the browser on the loaded GeoJSON |
 | D12 Dark mode | M | Palette re-validated in both themes (dataviz script); basemap dark style |
@@ -165,8 +165,9 @@ kind and category, PostgreSQL schemas per module.
 | 7 ✅ | Workstream A (wave B of plan 03d + small items), done 2026-12-04 | Already planned; small |
 | 8 ✅ | B1 spec files, B3 country pack, B5 schema, B6 dependents, B7 streaming; done 2026-12-04 | Each later dataset becomes a file. Acceptance: byte-identical rebuild |
 | 9 ✅ | C1–C5 on spec files (age/sex, utilities, NUTS 3 extras, NUTS 2 level, OSM layers + distance, health lists) | Biggest data gain for the least code once B lands |
-| 10 | D2 place artifacts, D1 place pages + search, D3, D9 | The largest UX gain; fixes the heavy dossier |
-| 11 | D5 time, D4 per-capita, D7 exports, D10 dashboard, D8 | Builds on D2 and B4 |
+| 10 ✅ | D2 place files, D1 place pages + search, D3, D9; also D8 and small A items; done 2026-12-04 (plan 04d) | The largest UX gain; fixes the heavy dossier (174 MB → 167 KB for a UAT) |
+| 11a | Faster development (plan 04e): flood-analysis cache, incremental place files, wave tooling in the repo, docs diet, quick checks | Measured: full build 18 min (11 of it flood), +75 s per `--only`, 19-min lock waits, usage-limit stops |
+| 11 | D5 time, D4 per-capita, D7 exports, D10 dashboard | Builds on D2 and B4 |
 | 12 | Workstream E: host, data out of git, review, performance, D12 dark mode | Owner choices can start any time; nothing above waits on them |
 | research | C6 NetCDF climate, C6 CORINE, C7 ONRC (DPIA), C7 turnout, budgets 2015–2023 | Each needs a decision or an ADR first |
 

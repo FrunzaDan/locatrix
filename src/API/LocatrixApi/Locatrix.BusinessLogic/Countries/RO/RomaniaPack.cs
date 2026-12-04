@@ -36,4 +36,17 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
 
     public CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries, FeaturedIndicators? featured) =>
         CountryPacks.StandardCountryInfo(this, geography, boundaries, featured);
+
+    /// <summary>
+    /// INS population by domicile (UATs, counties, every year since 1992), then Eurostat's resident population (counties),
+    /// then the 2021 census, as the web app's <c>populationIndicators</c>; development regions (none of those) take
+    /// Eurostat's population of the demographic balance.
+    /// </summary>
+    public IReadOnlyList<IndicatorRef> PopulationIndicators { get; } =
+    [
+        new("ro-population-uat", "population_domicile"),
+        new("ro-population-nuts3", "population"),
+        new("ro-census-2021-uat", "resident_population"),
+        new("ro-population-change-nuts3", "population"),
+    ];
 }

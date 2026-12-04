@@ -40,6 +40,11 @@ public sealed class UatAreaBuilder(UatBoundaryBuilder uats) : IDatasetBuilder
 
     public string DatasetId => "ro-uat-area";
 
+    /// <summary>The indicators of every build's draft.</summary>
+    private static IReadOnlyList<IndicatorDefinition> DraftIndicators => [Area];
+
+    public IReadOnlyCollection<string> IndicatorIds => [.. DraftIndicators.Select(i => i.Id)];
+
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
     {
         var metadata = await context.Raw.GetAsync(RawSource, $"{UatBoundaryBuilder.ServiceUrl}?f=json", ct);
@@ -91,7 +96,7 @@ public sealed class UatAreaBuilder(UatBoundaryBuilder uats) : IDatasetBuilder
             [SourceRegistry.AncpiUat.Id, SourceRegistry.InsSiruta.Id],
             TemporalResolution.Snapshot,
             "When ANCPI updates the UAT polygons",
-            [Area],
+            DraftIndicators,
             [UatBoundaryBuilder.ServiceUrl],
             count.RetrievedAt,
             edited?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),

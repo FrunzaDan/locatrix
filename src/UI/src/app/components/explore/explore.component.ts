@@ -11,7 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { take } from 'rxjs';
+import { catchError, forkJoin, map, of, take } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -24,7 +24,9 @@ import { CatalogStore } from '../../services/catalog-store.service';
 import { GeographyStore } from '../../services/geography-store.service';
 import { groupIndicators } from '../../utils/indicator-groups';
 import { ObservationStore } from '../../services/observation-store.service';
-import { rankAt, rankOrder } from '../../utils/insights';
+import { PlaceStore } from '../../services/place-store.service';
+import { placeFilesSeries } from '../../utils/place-file-profile';
+import { rankAt, rankMap, rankOrder } from '../../utils/insights';
 import { parseIndicatorKey } from '../../interfaces/catalog';
 import { BoundaryCollection, GeoLevel } from '../../interfaces/geography';
 import { LocatrixDataSource } from '../../services/data-source.service';
@@ -56,7 +58,12 @@ import { listInWords, lowerFirst } from '../../utils/text';
 import { defaultMapLevel, mapLevels, overviewLevels } from '../../utils/map-levels';
 import { CATEGORICAL, CHART_INK } from '../../utils/palette';
 import { LineSeries } from '../charts/line-chart/line-chart.component';
-import { EntityDetail, EntityPanelComponent } from '../entity-panel/entity-panel.component';
+import {
+  EntityDetail,
+  EntityDistribution,
+  EntityPanelComponent,
+} from '../entity-panel/entity-panel.component';
+import { bandRankWords } from '../../utils/distribution';
 import { GeoValueRow, GeoValueTableComponent } from '../geo-value-table/geo-value-table.component';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
 import { settledFor, valueOf } from '../../utils/resource-value';
@@ -110,6 +117,7 @@ export class ExploreComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly geography = inject(GeographyStore);
   private readonly observations = inject(ObservationStore);
+  private readonly placeStore = inject(PlaceStore);
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly defaultBasemap = inject(APP_CONFIG).basemaps[0];
   private readonly appName = inject(APP_CONFIG).appName;
@@ -340,10 +348,55 @@ export class ExploreComponent {
     params: () => this.indexRequest(),
     stream: ({ params }) => this.observations.request(params),
   });
-  /** Every year of a dataset published per year, loaded only for the selected place's time series. */
+  /**
+   * The selected place's file and the country's (ADR-0037), for the trend of a dataset published per year: two small
+   * files instead of every year. Null when either has none (or fails); every year is then read as before.
+   */
+  protected readonly seriesFiles = rxResource({
+    params: () => {
+      const entity = this.geography.entity(this.selectedId());
+      const country = this.geography.country();
+      return entity && country && valueOf(this.outline)?.perYear ? { entity, country } : undefined;
+    },
+    stream: ({ params }) =>
+      forkJoin([
+        this.placeStore.place(params.entity.level, params.entity.id),
+        this.placeStore.place(params.country.level, params.country.id),
+      ]).pipe(
+        map(([place, country]) =>
+          place && country
+            ? new Map([
+                [place.id, place],
+                [country.id, country],
+              ])
+            : null,
+        ),
+        catchError(() => of(null)),
+      ),
+  });
+  /** The selected place's and the country's series from their files; null when every year is read instead. */
+  private readonly fileSeries = computed(() => {
+    const files = valueOf(this.seriesFiles);
+    const option = this.option();
+    const id = this.selectedId();
+    return files && option && id
+      ? placeFilesSeries(
+          files,
+          [id, this.geography.countryCode],
+          option.dataset,
+          option.indicator.id,
+        )
+      : null;
+  });
+  /** Every year of a dataset published per year, loaded for the selected place's time series without its file. */
   protected readonly seriesIndex = rxResource({
     params: () =>
-      this.selectedId() && valueOf(this.outline)?.perYear ? this.option()?.dataset.id : undefined,
+      this.selectedId() &&
+      valueOf(this.outline)?.perYear &&
+      !this.seriesFiles.isLoading() &&
+      !this.fileSeries()
+        ? this.option()?.dataset.id
+        : undefined,
     stream: ({ params }) => this.observations.index(params),
   });
 
@@ -479,7 +532,7 @@ export class ExploreComponent {
       option.indicator.direction,
       coverageGapCodes(option.dataset),
     );
-    const rankById = new Map(ranked.map((r, i) => [r.geoId, i + 1]));
+    const rankById = rankMap(ranked);
     const fine = this.isFine();
     return this.places().map((c) => ({
       id: c.id,
@@ -513,7 +566,7 @@ export class ExploreComponent {
       option.indicator.direction,
       coverageGapCodes(option.dataset),
     );
-    const rankById = new Map(ranked.map((r, i) => [r.geoId, i + 1]));
+    const rankById = rankMap(ranked);
     return uats.map((u) => ({
       id: u.id,
       name: u.name,
@@ -564,13 +617,16 @@ export class ExploreComponent {
     if (!entity || !index || !option || index.datasetId !== option.dataset.id) {
       return null;
     }
-    // A dataset published per year has only the shown year in `index`: the time series reads every year, and is
-    // drawn once they have loaded.
+    // A dataset published per year has only the shown year in `index`: the time series reads the place files, else
+    // every year, and is drawn once they have loaded.
     const all = valueOf(this.outline)?.perYear ? valueOf(this.seriesIndex) : index;
+    const fromFiles = this.fileSeries();
     const seriesOf = (id: string) =>
-      all?.datasetId === option.dataset.id
-        ? flaggedSeries(all, option.dataset, option.indicator.id, id)
-        : [];
+      fromFiles
+        ? (fromFiles.get(id) ?? [])
+        : all?.datasetId === option.dataset.id
+          ? flaggedSeries(all, option.dataset, option.indicator.id, id)
+          : [];
     const series: LineSeries[] = [
       {
         id: entity.id,
@@ -624,6 +680,61 @@ export class ExploreComponent {
           : null,
       series,
     };
+  });
+
+  /** Where the selected place's value sits among the places shown (roadmap D3); null without a measured value. */
+  protected readonly selectedDistribution = computed<EntityDistribution | null>(() => {
+    const id = this.selectedId();
+    const option = this.option();
+    const measured = this.measured().measured;
+    return id && option && measured.has(id) && measured.size >= 2
+      ? {
+          values: this.values(),
+          scale: this.scale(),
+          direction: option.indicator.direction,
+          places: this.placesNoun(),
+          format: this.formatFn(),
+        }
+      : null;
+  });
+
+  /** The selected place's level and id, for its place file (ADR-0037). */
+  private readonly selectedPlace = computed(
+    () => {
+      const entity = this.geography.entity(this.selectedId());
+      return entity ? { level: entity.level, id: entity.id } : undefined;
+    },
+    { equal: (a, b) => a?.id === b?.id && a?.level === b?.level },
+  );
+  /** The selected place's file; null when the catalog lists none for its level (older catalogs). */
+  private readonly placeFile = rxResource({
+    params: () => this.selectedPlace(),
+    stream: ({ params }) => this.placeStore.place(params.level, params.id),
+  });
+  /**
+   * "4th highest of 636 UATs with 1,512–2,480 inhabitants (2026)": the rank among places of a similar size, from the
+   * place file, for the indicator and period shown (the file ranks the latest period only).
+   */
+  protected readonly bandRank = computed(() => {
+    if (this.placeFile.error()) {
+      return $localize`:Shown in the selected place's panel when its file with the rank among places of a similar size failed to load@@position.explore.bandFailed:The rank among places of a similar size could not be loaded.`;
+    }
+    const file = valueOf(this.placeFile);
+    const option = this.option();
+    if (!file || !option || file.id !== this.selectedId()) {
+      return null;
+    }
+    const latest = file.datasets
+      .find((d) => d.id === option.dataset.id)
+      ?.indicators.find((i) => i.id === option.indicator.id)?.latest;
+    return latest && latest.period === this.selectedPeriod() && latest.bandOf
+      ? bandRankWords(
+          latest,
+          file.peers.band,
+          option.indicator.direction,
+          this.catalog.levelCount(file.level, latest.bandOf),
+        )
+      : null;
   });
 
   protected readonly countryName = computed(

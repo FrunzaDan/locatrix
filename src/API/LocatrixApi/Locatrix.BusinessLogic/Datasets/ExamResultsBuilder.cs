@@ -81,6 +81,8 @@ public sealed partial class ExamResultsBuilder(IRawStore raw, ExamSpec spec) : I
 
     public string DatasetId => spec.DatasetId;
 
+    public IReadOnlyCollection<string> IndicatorIds => [.. spec.Indicators.Select(i => i.Definition.Id)];
+
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
     {
         var ckan = new CkanClient(raw, "data-gov-ro", "https://data.gov.ro");

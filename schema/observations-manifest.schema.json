@@ -5,7 +5,7 @@
   "$ref": "#/$defs/ObservationsManifest",
   "$defs": {
     "ArtifactCredits": {
-      "description": "The credits a published observations file (single file, manifest and every yearly part) and an overlay GeoJSON carry as top-level members, before the data (ADR-0025, 2026-12-04 amendment; ADR-0009 note): the same members, shape and English wording as the web app's JSON downloads (`jsonCredits` in `utils/download-credits.ts`). Optional for readers: files published before them have none, and readers ignore members they do not know (RFC 7946 §6.1 foreign members in GeoJSON). Written in English, the catalog's language; the web app localises a download (ADR-0029).",
+      "description": "The credits a published observations file (single file, manifest and every yearly part), an overlay GeoJSON, a boundary GeoJSON and `entities.json` carry as top-level members, before the data (ADR-0025, 2026-12-04 amendments; ADR-0009 note): the same members, shape and English wording as the web app's JSON downloads (`jsonCredits` in `utils/download-credits.ts`). Optional for readers: files published before them have none, and readers ignore members they do not know (RFC 7946 §6.1 foreign members in GeoJSON). Written in English, the catalog's language; the web app localises a download (ADR-0029).",
       "type": "object",
       "properties": {
         "attribution": {
@@ -54,7 +54,7 @@
       "type": "object",
       "properties": {
         "type": {
-          "description": "What the entry is: `dataset`, `overlay` or `boundaries` (the download's `CreditPart.kind`).",
+          "description": "What the entry is: `dataset`, `overlay` or `boundaries` (the download's `CreditPart.kind`; a boundary entry's id is the level), or `geography` (`entities.json`; its id is the country code).",
           "$ref": "#/$defs/CreditContentType"
         },
         "id": {
@@ -91,11 +91,12 @@
       "additionalProperties": false
     },
     "CreditContentType": {
-      "description": "What a credits entry is (the web app's `CreditPart.kind`); published files hold `dataset` or `overlay`.",
+      "description": "What a credits entry is: the web app's `CreditPart.kind` (`dataset`, `overlay`, `boundaries` with the level as id), or `geography` (`entities.json`, the country code as id).",
       "enum": [
         "dataset",
         "overlay",
-        "boundaries"
+        "boundaries",
+        "geography"
       ]
     },
     "CreditSource": {

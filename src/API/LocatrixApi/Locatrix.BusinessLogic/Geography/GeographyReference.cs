@@ -11,13 +11,15 @@ namespace Locatrix.BusinessLogic.Geography;
 /// (a village, a city district); this maps them to the published municipality.
 /// </param>
 /// <param name="aliases">The country's known irregular spellings of place names, for the matcher.</param>
+/// <param name="sourceIds">The catalog source ids of the register the entities come from, for the credits of <c>entities.json</c>.</param>
 public sealed class GeographyReference(
     string countryCode,
     string edition,
     string sourceUrl,
     IReadOnlyList<GeoEntity> entities,
     IReadOnlyDictionary<string, string>? localityParents = null,
-    IReadOnlyDictionary<(string Level, string Key), string>? aliases = null)
+    IReadOnlyDictionary<(string Level, string Key), string>? aliases = null,
+    IReadOnlyList<string>? sourceIds = null)
 {
     private readonly IReadOnlyDictionary<string, string> _localityParents =
         localityParents ?? new Dictionary<string, string>(StringComparer.Ordinal);
@@ -27,6 +29,9 @@ public sealed class GeographyReference(
     public string Edition { get; } = edition;
 
     public string SourceUrl { get; } = sourceUrl;
+
+    /// <summary>The catalog source ids of the register (ADR-0025 amendment: the credits of <c>entities.json</c>).</summary>
+    public IReadOnlyList<string> SourceIds { get; } = sourceIds ?? [];
 
     public IReadOnlyList<GeoEntity> Entities { get; } = entities;
 

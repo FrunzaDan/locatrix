@@ -78,7 +78,7 @@ public sealed class UatBoundaryBuilder(IRawStore raw) : IBoundarySource
         if (TileZooms is var (minZoom, maxZoom))
         {
             tiles = BoundaryTiling.Build(GeoLevels.Lau, "Municipalities (UAT)", entities.Zip(geometries).ToList(),
-                minZoom, maxZoom, TileToleranceUnits);
+                minZoom, maxZoom, TileToleranceUnits, SourceRegistry.AncpiUat.Attribution);
             issues.Info("geo.tiles", BoundaryTiling.Describe(tiles), ServiceUrl);
         }
 

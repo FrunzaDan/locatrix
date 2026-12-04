@@ -96,16 +96,28 @@ public sealed class ArtifactPublisher(IArtifactStore store, IEnumerable<ICountry
     private static readonly string[] Columns = ["indicator", "geo", "period", "value"];
     private static readonly string[] FlaggedColumns = [.. Columns, "flag"];
 
-    public void PublishGeography(GeographyReference geography)
+    /// <summary>Writes <c>geo/&lt;CC&gt;/entities.json</c>, its credits after the ids (ADR-0025 amendment).</summary>
+    /// <param name="issues">Gets a warning for a register source the registry does not have.</param>
+    public void PublishGeography(GeographyReference geography, IssueLog issues)
     {
-        var artifact = new GeographyArtifact(geography.CountryCode, geography.Edition, geography.SourceUrl, geography.Entities);
+        ArgumentNullException.ThrowIfNull(geography);
+        var credits = PublishedCredits.ForGeography(geography, Sources, issues);
+        var artifact = new GeographyArtifact(
+            geography.CountryCode, geography.Edition, geography.SourceUrl,
+            credits.Attribution, credits.Licence, credits.Sources, credits.Contents, credits.Disclaimer,
+            geography.Entities);
         Write(Path.Combine("geo", geography.CountryCode, "entities.json"), JsonSerializer.SerializeToUtf8Bytes(artifact, Compact));
     }
 
-    public string PublishBoundaries(string countryCode, BoundaryArtifact boundaries)
+    /// <summary>Writes a boundary level's GeoJSON with its credits between <c>type</c> and <c>features</c> (ADR-0025 amendment).</summary>
+    /// <param name="issues">Gets a warning for a source the registry does not have.</param>
+    public string PublishBoundaries(string countryCode, BoundaryArtifact boundaries, IssueLog issues)
     {
+        ArgumentNullException.ThrowIfNull(boundaries);
         var relative = $"geo/{countryCode}/boundaries-{boundaries.Level}.geojson";
-        Write(relative, boundaries.GeoJson);
+        var credits = PublishedCredits.ForBoundaries(
+            boundaries.Level, LevelNames(countryCode).GetValueOrDefault(boundaries.Level, boundaries.Level), boundaries.SourceId, Sources, issues);
+        Write(relative, BoundaryCredits.Add(boundaries.GeoJson, credits, Compact));
         return relative;
     }
 
@@ -490,8 +502,16 @@ public sealed class ArtifactPublisher(IArtifactStore store, IEnumerable<ICountry
         }
     }
 
-    public void PublishCatalog(PublishedCatalog catalog) =>
+    public void PublishCatalog(PublishedCatalog catalog)
+    {
+        // The changelog compares with the catalog still on disk, so it goes first (ADR-0034, 2026-12-04 amendment).
+        if (PublishedChangelog.UpdateFile(store.Read(PublishedChangelog.FileName), ReadPreviousCatalog(), catalog) is { } changelog)
+        {
+            Write(PublishedChangelog.FileName, changelog);
+        }
+
         Write("catalog.json", JsonSerializer.SerializeToUtf8Bytes(catalog, Indented));
+    }
 
     public void PublishReport(BuildReport report) =>
         Write("build-report.json", JsonSerializer.SerializeToUtf8Bytes(report, Indented));

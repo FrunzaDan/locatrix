@@ -73,13 +73,17 @@ export class FeatureTableComponent {
     const caption = this.caption() || this.entityLabel();
     return caption.charAt(0).toUpperCase() + caption.slice(1);
   });
-  /** Rows in the table, or left by the name filter: "160 points", "12 of 160 points". */
-  protected readonly countText = computed(() => {
+  /**
+   * Rows in the table, "160 features", unless the page projects its own count (an element with `lxFeatureCount`, an
+   * ICU plural such as God's Eye's "1 point" / "160 points").
+   */
+  protected readonly countText = computed(
+    () => `${formatNumber(this.rows().length)} ${this.entityLabel()}`,
+  );
+  /** Rows left by the name filter: "12 of 160 points". */
+  protected readonly matchText = computed(() => {
     const all = formatNumber(this.rows().length);
     const noun = this.entityLabel();
-    if (!this.query()) {
-      return `${all} ${noun}`;
-    }
     const shown = formatNumber(this.matches());
     return $localize`:Rows left by a table's name filter, e.g. '12 of 160 points'@@maps.featureTable.matchCount:${shown}:shown: of ${all}:all: ${noun}:noun:`;
   });

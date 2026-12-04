@@ -35,6 +35,11 @@ public sealed class CnasFamilyDoctorsBuilder : IDatasetBuilder
 
     public string DatasetId => "ro-cnas-family-doctors";
 
+    /// <summary>The indicators of every build's draft.</summary>
+    private static IReadOnlyList<IndicatorDefinition> DraftIndicators => [Doctors, MeanIncome];
+
+    public IReadOnlyCollection<string> IndicatorIds => [.. DraftIndicators.Select(i => i.Id)];
+
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
     {
         var ckan = new CkanClient(context.Raw, "data-gov-ro", "https://data.gov.ro");
@@ -99,7 +104,7 @@ public sealed class CnasFamilyDoctorsBuilder : IDatasetBuilder
             "Family doctors under contract with the county health insurance houses who were paid for the whole quarter, and their average gross income per quarter, by county, from the National Health Insurance House (CNAS)'s quarterly tables of family doctors' incomes by list size.",
             Categories.Health, ["health", "family doctors", "primary care", "health insurance", "income", "county", "quarterly"],
             [SourceRegistry.CnasDoctors.Id], TemporalResolution.Quarterly, "Quarterly, published a few months after the quarter",
-            [Doctors, MeanIncome],
+            DraftIndicators,
             urls, retrievedAt, package.MetadataModified,
             [
                 "CNAS classifies only the family doctors paid for the whole quarter, so the count is lower than the number of family doctors under contract (INS's yearly count is in ro-medical-staff-uat).",

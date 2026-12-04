@@ -31,7 +31,7 @@ test('Explore: after choosing an indicator and a level, the copied link reopens 
   await page.goto('explore');
   await mapReady(page);
   // Choose from the controls, as a person does: the page writes its choice into the URL.
-  await page.getByRole('combobox', { name: 'Indicator' }).click();
+  await page.getByRole('combobox', { name: 'Indicator', exact: true }).click();
   await page.getByRole('option', { name: indicator.name, exact: true }).first().click();
   await expect.poll(() => param(page, 'indicator')).toBe(indicator.id);
   expect(param(page, 'dataset')).toBe(schools.id);
@@ -50,7 +50,9 @@ test('Explore: after choosing an indicator and a level, the copied link reopens 
   await again.goto('about:blank');
   await again.goto(copied);
   await mapReady(again);
-  await expect(again.getByRole('combobox', { name: 'Indicator' })).toContainText(indicator.name);
+  await expect(again.getByRole('combobox', { name: 'Indicator', exact: true })).toContainText(
+    indicator.name,
+  );
   if ((await fine.count()) > 0) {
     await expect(
       again.getByRole('radiogroup', { name: 'Map level' }).getByRole('radio').last(),

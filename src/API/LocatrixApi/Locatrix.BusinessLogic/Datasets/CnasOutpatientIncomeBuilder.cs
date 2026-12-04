@@ -56,6 +56,11 @@ public sealed partial class CnasOutpatientIncomeBuilder : IDatasetBuilder
 
     public string DatasetId => "ro-cnas-outpatient-doctor-income";
 
+    /// <summary>The indicators of every build's draft.</summary>
+    private static IReadOnlyList<IndicatorDefinition> DraftIndicators => [DoctorsFullDay, MeanIncomeFullDay, DoctorsReduced, MeanIncomeReduced];
+
+    public IReadOnlyCollection<string> IndicatorIds => [.. DraftIndicators.Select(i => i.Id)];
+
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
     {
         var ckan = new CkanClient(context.Raw, "data-gov-ro", "https://data.gov.ro");
@@ -154,7 +159,7 @@ public sealed partial class CnasOutpatientIncomeBuilder : IDatasetBuilder
             "Doctors of clinical specialties in outpatient specialty care under contract with the county health insurance houses, and their average gross income per quarter, by county and working programme (7 hours or more; reduced hours), from the National Health Insurance House (CNAS)'s quarterly income tables by specialty.",
             Categories.Health, ["health", "doctors", "outpatient care", "health insurance", "income", "county", "quarterly"],
             [SourceRegistry.CnasDoctors.Id], TemporalResolution.Quarterly, "Quarterly, published a few months after the quarter",
-            [DoctorsFullDay, MeanIncomeFullDay, DoctorsReduced, MeanIncomeReduced],
+            DraftIndicators,
             urls, retrievedAt, package.MetadataModified,
             [
                 "Doctors are summed over CNAS's 45 specialties (and competences and complementary-study certificates); the source does not say whether a doctor paid under two of them is counted twice. The quarterly headcount of outpatient doctors is in ro-cnas-outpatient-doctors.",

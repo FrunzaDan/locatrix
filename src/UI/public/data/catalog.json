@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-04T06:31:33.232947+00:00",
+  "generatedAt": "2026-12-04T09:12:09.145367+00:00",
   "countries": [
     {
       "code": "RO",
@@ -150,6 +150,15 @@
             "mode": "decline",
             "lag": 10
           }
+        ]
+      },
+      "places": {
+        "path": "places/RO",
+        "levels": [
+          "country",
+          "nuts2",
+          "nuts3",
+          "lau"
         ]
       }
     }
@@ -14416,7 +14425,8 @@
             "nuts3",
             "country"
           ],
-          "formula": "\u03A3 (residents of a 1 km cell \u00D7 straight-line km from its centre to the nearest hospital) \u00F7 \u03A3 residents"
+          "formula": "\u03A3 (residents of a 1 km cell \u00D7 straight-line km from its centre to the nearest hospital) \u00F7 \u03A3 residents",
+          "direction": "lower-is-better"
         },
         {
           "id": "hospital_beyond_5km_share",
@@ -14429,7 +14439,8 @@
             "nuts3",
             "country"
           ],
-          "formula": "residents of 1 km cells more than 5 km from the nearest hospital \u00F7 residents \u00D7 100"
+          "formula": "residents of 1 km cells more than 5 km from the nearest hospital \u00F7 residents \u00D7 100",
+          "direction": "lower-is-better"
         },
         {
           "id": "hospital_beyond_10km_share",
@@ -14442,7 +14453,8 @@
             "nuts3",
             "country"
           ],
-          "formula": "residents of 1 km cells more than 10 km from the nearest hospital \u00F7 residents \u00D7 100"
+          "formula": "residents of 1 km cells more than 10 km from the nearest hospital \u00F7 residents \u00D7 100",
+          "direction": "lower-is-better"
         },
         {
           "id": "hospital_beyond_20km_share",
@@ -14455,7 +14467,8 @@
             "nuts3",
             "country"
           ],
-          "formula": "residents of 1 km cells more than 20 km from the nearest hospital \u00F7 residents \u00D7 100"
+          "formula": "residents of 1 km cells more than 20 km from the nearest hospital \u00F7 residents \u00D7 100",
+          "direction": "lower-is-better"
         },
         {
           "id": "pharmacy_distance_km",
@@ -14468,7 +14481,8 @@
             "nuts3",
             "country"
           ],
-          "formula": "\u03A3 (residents of a 1 km cell \u00D7 straight-line km from its centre to the nearest pharmacy) \u00F7 \u03A3 residents"
+          "formula": "\u03A3 (residents of a 1 km cell \u00D7 straight-line km from its centre to the nearest pharmacy) \u00F7 \u03A3 residents",
+          "direction": "lower-is-better"
         },
         {
           "id": "pharmacy_beyond_5km_share",
@@ -14481,7 +14495,8 @@
             "nuts3",
             "country"
           ],
-          "formula": "residents of 1 km cells more than 5 km from the nearest pharmacy \u00F7 residents \u00D7 100"
+          "formula": "residents of 1 km cells more than 5 km from the nearest pharmacy \u00F7 residents \u00D7 100",
+          "direction": "lower-is-better"
         },
         {
           "id": "pharmacy_beyond_10km_share",
@@ -14494,7 +14509,8 @@
             "nuts3",
             "country"
           ],
-          "formula": "residents of 1 km cells more than 10 km from the nearest pharmacy \u00F7 residents \u00D7 100"
+          "formula": "residents of 1 km cells more than 10 km from the nearest pharmacy \u00F7 residents \u00D7 100",
+          "direction": "lower-is-better"
         },
         {
           "id": "pharmacy_beyond_20km_share",
@@ -14507,7 +14523,8 @@
             "nuts3",
             "country"
           ],
-          "formula": "residents of 1 km cells more than 20 km from the nearest pharmacy \u00F7 residents \u00D7 100"
+          "formula": "residents of 1 km cells more than 20 km from the nearest pharmacy \u00F7 residents \u00D7 100",
+          "direction": "lower-is-better"
         }
       ],
       "entityCount": 3224,
@@ -20261,7 +20278,7 @@
       "period": "census 2021 (1 December 2021)",
       "featureCount": 71167,
       "status": "published",
-      "version": "20261204-60945c9e",
+      "version": "20261204-162ca68e",
       "path": "overlays/ro-population-grid/features.geojson",
       "properties": [
         {
@@ -21063,7 +21080,7 @@
       "period": "2017 (valid until 2027-02-24)",
       "featureCount": 1781061,
       "status": "published",
-      "version": "20261204-8f754393",
+      "version": "20261204-aa9371b1",
       "path": "overlays/ro-flood-zones/features.geojson",
       "properties": [
         {
@@ -21139,7 +21156,7 @@
       "period": "as of 2025-02-06",
       "featureCount": 1578,
       "status": "published",
-      "version": "20261204-a3148dd4",
+      "version": "20261204-aeedd32f",
       "path": "overlays/ro-protected-areas/features.geojson",
       "properties": [
         {

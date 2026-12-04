@@ -4,7 +4,7 @@
  * the repository root, then `npm run schema:types`. interfaces/contract.ts checks the hand-written interfaces against
  * these types.
  *
- * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildReport (build-report.schema.json), PublishedCatalog (catalog.schema.json), GeographyArtifact (entities.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json).
+ * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildReport (build-report.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), GeographyArtifact (entities.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json).
  */
 
 /**
@@ -14,12 +14,12 @@
 export type Aggregation = 'sum' | 'none';
 
 /**
- * The credits a published observations file (single file, manifest and every yearly part) and an overlay GeoJSON
- * carry as top-level members, before the data (ADR-0025, 2026-12-04 amendment; ADR-0009 note): the same members,
- * shape and English wording as the web app's JSON downloads (`jsonCredits` in `utils/download-credits.ts`). Optional
- * for readers: files published before them have none, and readers ignore members they do not know (RFC 7946 §6.1
- * foreign members in GeoJSON). Written in English, the catalog's language; the web app localises a download
- * (ADR-0029).
+ * The credits a published observations file (single file, manifest and every yearly part), an overlay GeoJSON, a
+ * boundary GeoJSON and `entities.json` carry as top-level members, before the data (ADR-0025, 2026-12-04 amendments;
+ * ADR-0009 note): the same members, shape and English wording as the web app's JSON downloads (`jsonCredits` in
+ * `utils/download-credits.ts`). Optional for readers: files published before them have none, and readers ignore
+ * members they do not know (RFC 7946 §6.1 foreign members in GeoJSON). Written in English, the catalog's language;
+ * the web app localises a download (ADR-0029).
  */
 export interface ArtifactCredits {
   /** Every required attribution of the sources, each once, joined with " · ". */
@@ -52,9 +52,19 @@ export interface BoundaryFeature {
   readonly geometry: PolygonGeometry | MultiPolygonGeometry;
 }
 
-/** The places of one level as polygons. */
+/** The places of one level as polygons, with the level's credits as foreign members before them. */
 export interface BoundaryFeatureCollection {
   readonly type: 'FeatureCollection';
+  /** Every required attribution of the sources, each once, joined with " · ". */
+  readonly attribution: string;
+  /** The artifact's own licence (ODbL for OpenStreetMap data, ADR-0018); null when each source's applies. */
+  readonly licence?: LicenceRef;
+  /** Each source once, in the order the artifact names them. */
+  readonly sources: readonly CreditSource[];
+  /** What the file holds (one entry: the dataset or the layer), with the values the pipeline computed. */
+  readonly contents: readonly CreditContent[];
+  /** The data disclaimer the web app shows under the sources and writes into every download. */
+  readonly disclaimer: string;
   readonly features: readonly BoundaryFeature[];
 }
 
@@ -128,11 +138,65 @@ export interface BuildStepResult {
   readonly freshness?: StepFreshness;
 }
 
+/** A calendar date, `yyyy-MM-dd`. */
+export type CalendarDate = string;
+
 /** A dataset or overlay category (the `category` of a dataset or overlay) with its display name ("Demographics"). */
 export interface CategoryInfo {
   readonly id: string;
   readonly name: string;
 }
+
+/**
+ * What changed in the published data, build by build: `changelog.json` (ADR-0034, 2026-12-04 amendment). The
+ * publisher adds an entry whenever a dataset's or an overlay's version changes or it is added or removed; a failed or
+ * stale step keeps its version and so adds nothing. Entries are kept, newest first.
+ */
+export interface ChangelogArtifact {
+  /** The changelog's own contract version (ChangelogArtifact.CurrentSchemaVersion). */
+  readonly schemaVersion: number;
+  /** Every change recorded so far, newest first; one build's entries by kind, then id. */
+  readonly entries: readonly ChangelogEntry[];
+}
+
+/**
+ * What happened to a dataset or an overlay in a build. `added`: Published for the first time (or, seeded, published
+ * in this version). `changed`: A new version: its content (values, features or credits) changed. `removed`: No longer
+ * in the catalog.
+ */
+export type ChangelogChanges = 'added' | 'changed' | 'removed';
+
+/** One dataset or overlay that was added, changed or removed by one build. */
+export interface ChangelogEntry {
+  /** The build's date (UTC); for a seeded entry the date of the version it names. */
+  readonly date: CalendarDate;
+  /** Whether a dataset or an overlay changed. */
+  readonly kind: ChangelogKinds;
+  /** The dataset's or overlay's id in the catalog. */
+  readonly id: string;
+  /** Added, changed (a new version) or removed. */
+  readonly change: ChangelogChanges;
+  /** The version published by this change; for a removal, the last version that was published. */
+  readonly version: Version;
+  /** The version this change replaced (changed only). */
+  readonly previousVersion?: Version;
+  /** Datasets: the number of values in Version. */
+  readonly observationCount?: number;
+  /** Datasets: the number of values in PreviousVersion. */
+  readonly previousObservationCount?: number;
+  /** Overlays: the number of features in Version. */
+  readonly featureCount?: number;
+  /** Overlays: the number of features in PreviousVersion. */
+  readonly previousFeatureCount?: number;
+  /**
+   * True for the entries written when the file was first made: one "added" per published dataset and overlay, dated
+   * from its version (the day its current content was first published), not from a record of when it was added.
+   */
+  readonly seeded?: boolean;
+}
+
+/** What a changelog entry is about. */
+export type ChangelogKinds = 'dataset' | 'overlay';
 
 export type CommercialUse = 'allowed' | 'not-allowed' | 'unconfirmed';
 
@@ -156,10 +220,14 @@ export interface CountryInfo {
   readonly boundaryTiles?: Readonly<Partial<Record<GeoLevel, BoundaryTiles>>>;
   /** The country's headline indicators for a dashboard (ADR-0029); absent in older catalogs. */
   readonly featured?: FeaturedIndicators;
+  readonly places?: PlaceFiles;
 }
 
 export interface CreditContent {
-  /** What the entry is: `dataset`, `overlay` or `boundaries` (the download's `CreditPart.kind`). */
+  /**
+   * What the entry is: `dataset`, `overlay` or `boundaries` (the download's `CreditPart.kind`; a boundary entry's id
+   * is the level), or `geography` (`entities.json`; its id is the country code).
+   */
   readonly type: CreditContentType;
   readonly id: string;
   readonly title: string;
@@ -171,8 +239,11 @@ export interface CreditContent {
   readonly computed?: readonly string[];
 }
 
-/** What a credits entry is (the web app's `CreditPart.kind`); published files hold `dataset` or `overlay`. */
-export type CreditContentType = 'dataset' | 'overlay' | 'boundaries';
+/**
+ * What a credits entry is: the web app's `CreditPart.kind` (`dataset`, `overlay`, `boundaries` with the level as id),
+ * or `geography` (`entities.json`, the country code as id).
+ */
+export type CreditContentType = 'dataset' | 'overlay' | 'boundaries' | 'geography';
 
 /** One source of the data, with the attribution its licence requires and the licence itself. */
 export interface CreditSource {
@@ -273,11 +344,28 @@ export interface GeoEntity {
   readonly formerIds?: readonly string[];
 }
 
-/** Published geography reference artifact (geo/<CC>/entities.json). */
+/**
+ * Published geography reference artifact (geo/<CC>/entities.json). Its credits come after the ids and before the
+ * entities, in the shape of the other published files (ADR-0025, 2026-12-04 amendments).
+ */
 export interface GeographyArtifact {
+  /** The country's ISO code. */
   readonly countryCode: string;
+  /** The edition of the national register the entities come from (e.g. "SIRUTA 2026-S1"). */
   readonly edition: string;
+  /** The address of the register file read. */
   readonly source: string;
+  /** Every required attribution of the register's sources, each once, joined with " · ". */
+  readonly attribution: string;
+  /** The file's own licence; null: each source's licence applies. */
+  readonly licence?: LicenceRef;
+  /** Each source of the register once. */
+  readonly sources: readonly CreditSource[];
+  /** What the file holds: one entry of type `geography`, the country's code. */
+  readonly contents: readonly CreditContent[];
+  /** The data disclaimer the web app shows and writes into every download. */
+  readonly disclaimer: string;
+  /** The places, coarse levels first. */
   readonly entities: readonly GeoEntity[];
 }
 
@@ -604,6 +692,127 @@ export interface OverlayTiles {
  */
 export type Period = string;
 
+/**
+ * Everything the published datasets say about one place, in one small file: `places/<CC>/<level>/<id>.json`
+ * (ADR-0037). Every value is copied from a published observations file; ranks, percentiles and population bands are
+ * worked out by the pipeline from those values only. Credits come first, in the shape of the other observation files
+ * (ADR-0025 amendment).
+ */
+export interface PlaceArtifact {
+  /** The place's canonical id (ADR-0023), as in `entities.json`. */
+  readonly id: string;
+  /** The place's name, as in `entities.json`. */
+  readonly name: string;
+  /** The place's level. */
+  readonly level: GeoLevel;
+  /** The country's ISO code. */
+  readonly countryCode: string;
+  /** The place it lies in, one level up (a UAT's county); null for the country. */
+  readonly parentId?: string;
+  /** `yyyyMMdd-<sha8>` of the file's content without the version; unchanged content keeps it. */
+  readonly version: Version;
+  /** Every required attribution of the place's sources, each once, joined with " · ". */
+  readonly attribution: string;
+  /** The file's own licence; null: each source's and each dataset's licence applies (see Contents). */
+  readonly licence?: LicenceRef;
+  /** Each source of the datasets below once. */
+  readonly sources: readonly CreditSource[];
+  /** One entry per dataset below, with its own licence and computed-value notes. */
+  readonly contents: readonly CreditContent[];
+  /** The data disclaimer the web app shows and writes into every download. */
+  readonly disclaimer: string;
+  /** The places this one is ranked among. */
+  readonly peers: PlacePeers;
+  /** Ids of the places at the same level that share a border with this one, sorted; empty when none or no boundaries. */
+  readonly neighbours: readonly string[];
+  /** Every dataset with at least one value for this place, in catalog order. */
+  readonly datasets: readonly PlaceDataset[];
+  /** Ids of the datasets published at this level that have no value for this place, in catalog order. */
+  readonly missing: readonly string[];
+}
+
+export interface PlaceDataset {
+  /** The dataset's id in the catalog. */
+  readonly id: string;
+  /** The dataset's version the values were copied from. */
+  readonly version: Version;
+  /**
+   * The periods this place has a value in for any of the dataset's indicators, ascending; every indicator's `values`
+   * line up with it.
+   */
+  readonly periods: readonly Period[];
+  /** The dataset's indicators with at least one value for this place, in catalog order. */
+  readonly indicators: readonly PlaceIndicator[];
+}
+
+/** Where a country's place files are (ADR-0037): `<Path>/<level>/<id>.json`. */
+export interface PlaceFiles {
+  /** The folder, relative to the catalog (`places/RO`). */
+  readonly path: string;
+  /** The levels with a file for every place. */
+  readonly levels: readonly GeoLevel[];
+}
+
+export interface PlaceIndicator {
+  /** The indicator's id in the catalog. */
+  readonly id: string;
+  /** One value per period of the dataset entry; null where the indicator has none for this place. */
+  readonly values: readonly (number | null)[];
+  /** The source's status flag per period, lined up with Values; left out when no value has one. */
+  readonly flags?: readonly (string | null)[];
+  /**
+   * The value in the place's latest period with a value, with its rank. A coverage gap there is still the latest
+   * value, without a rank (as the web app's place profile).
+   */
+  readonly latest?: PlaceLatest;
+}
+
+/**
+ * The place's latest value of an indicator and where it sits among its peers in that period. Ranks follow the
+ * indicator's direction (rank 1 = best; without a direction, the highest) and leave out values whose flag is a
+ * coverage gap (ADR-0015, ADR-0027), as the web app's ranks do.
+ */
+export interface PlaceLatest {
+  /** The place's latest period with a value. */
+  readonly period: Period;
+  /** The value in that period. */
+  readonly value: number;
+  /** Its source status flag; null when none. */
+  readonly flag?: string;
+  /**
+   * Position among the peers with a value in that period, 1 = best or highest; ties share the better rank. Null when
+   * the value is a coverage gap.
+   */
+  readonly rank?: number;
+  /** Number of peers with a value in that period (coverage gaps left out). */
+  readonly of: number;
+  /**
+   * Share of those peers that rank below this place, 0–100, one decimal: (of − rank) ÷ (of − 1) × 100; null when
+   * fewer than two peers or no rank.
+   */
+  readonly percentile?: number;
+  /** Rank among the peers in the same population band, as Rank; null without a band. */
+  readonly bandRank?: number;
+  /** Number of peers in the band with a value in that period; null without a band. */
+  readonly bandOf?: number;
+  /** The country's value in that period, when published. */
+  readonly countryValue?: number;
+  /** The country value's source status flag; null when none. */
+  readonly countryFlag?: string;
+  /** Mean of the peers' values in that period (coverage gaps left out): the reference of a total. */
+  readonly average?: number;
+}
+
+export interface PlacePeers {
+  /** Number of places at the level in the country, this one included. */
+  readonly count: number;
+  /**
+   * The population band this place falls in, for "rank among places of a similar size"; null when the level has no
+   * population indicator or the place no population.
+   */
+  readonly band?: PopulationBand;
+}
+
 /** A CLDR plural category (https://cldr.unicode.org/index/cldr-spec/plural-rules). */
 export type PluralCategory = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
 
@@ -618,6 +827,29 @@ export interface PolygonGeometry {
   readonly type: 'Polygon';
   /** The exterior ring (counter-clockwise), then the holes (clockwise); each closed, with at least four positions. */
   readonly coordinates: readonly (readonly Position[])[];
+}
+
+/**
+ * One of five bands of equal size (quintiles) of the places at a level by their latest published population, so a
+ * small place is ranked among places of a similar size. The bounds are population values of the places themselves.
+ */
+export interface PopulationBand {
+  /** The population dataset. */
+  readonly datasetId: string;
+  /** The population indicator. */
+  readonly indicatorId: string;
+  /** The period of the populations the bands are cut from. */
+  readonly period: Period;
+  /** The band, 1 (smallest places) to Of. */
+  readonly index: number;
+  /** The number of bands (5). */
+  readonly of: number;
+  /** The smallest population in the band. */
+  readonly from: number;
+  /** The largest population in the band. */
+  readonly to: number;
+  /** Number of places in the band. */
+  readonly count: number;
 }
 
 /** [longitude, latitude] in degrees (EPSG:4326). */

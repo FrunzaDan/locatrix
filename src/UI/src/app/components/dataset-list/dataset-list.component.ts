@@ -4,12 +4,14 @@ import { MatInput } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
 import { CatalogStore } from '../../services/catalog-store.service';
+import { FreshnessStore } from '../../services/freshness-store.service';
 import { IconComponent } from '../icon/icon.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { StatusTagComponent } from '../status-tag/status-tag.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
 import { DataDisclaimerComponent } from '../data-disclaimer/data-disclaimer.component';
-import { formatDate, formatNumber, formatPeriod } from '../../utils/format';
+import { formatDate, formatNumber, formatPeriod, formatUtcDate } from '../../utils/format';
+import { versionDate } from '../../utils/whats-new';
 
 /** Dataset catalog: searchable, filterable list of published datasets. */
 @Component({
@@ -31,6 +33,11 @@ import { formatDate, formatNumber, formatPeriod } from '../../utils/format';
 })
 export class DatasetListComponent {
   protected readonly catalog = inject(CatalogStore);
+  private readonly freshness = inject(FreshnessStore);
+
+  constructor() {
+    this.freshness.loadChecks();
+  }
 
   protected readonly query = signal('');
   protected readonly category = signal<string | null>(null);
@@ -83,5 +90,17 @@ export class DatasetListComponent {
 
   protected date(iso: string): string {
     return formatDate(iso);
+  }
+
+  /** The date of the dataset's current version: when its content last changed (ADR-0009 version). */
+  protected lastChanged(version: string): string | null {
+    const date = versionDate(version);
+    return date ? formatUtcDate(date) : null;
+  }
+
+  /** When `build --changed` last checked the dataset's sources (ADR-0034); null when never. */
+  protected lastChecked(datasetId: string): string | null {
+    const checked = this.freshness.lastChecked(datasetId);
+    return checked ? formatDate(checked) : null;
   }
 }

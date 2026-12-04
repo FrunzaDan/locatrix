@@ -9,3 +9,13 @@
 } @else {
   <p>{{ text }}</p>
 }
+@if (aboutLink()) {
+  <p>
+    <a
+      routerLink="/about"
+      i18n="
+        Link under the data disclaimer to the about and methodology page@@about.dataDisclaimer.link"
+      >About the data and methodology</a
+    >
+  </p>
+}

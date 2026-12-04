@@ -10,6 +10,8 @@ import {
 import { IconComponent } from '../icon/icon.component';
 import { upperFirst } from '../../utils/coverage-gaps';
 import { IconName } from '../../constants/icons.constants';
+import { IndicatorDirection } from '../../interfaces/catalog';
+import { DistributionStripComponent } from '../distribution-strip/distribution-strip.component';
 
 interface LegendGroup {
   readonly verdict: Verdict;
@@ -23,12 +25,13 @@ interface LegendGroup {
  * Class legend for a choropleth: swatch + value range per class, plus "no data" and, when some values are coverage
  * gaps (ADR-0027), a hatched entry with the flag's label. For a scale that says better or worse
  * than a reference, the classes are grouped under "Better than …" / "Worse than …" with an icon, so the meaning never
- * rests on colour alone.
+ * rests on colour alone. Given the level's plural (`places`), it ends with a strip of every place's value and the
+ * selected place on it (`lx-distribution-strip`, roadmap D3).
  */
 @Component({
   selector: 'lx-map-legend',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent],
+  imports: [IconComponent, DistributionStripComponent],
   templateUrl: './map-legend.component.html',
   styleUrl: './map-legend.component.scss',
 })
@@ -36,6 +39,19 @@ export class MapLegendComponent {
   readonly scale = input.required<ColorScale>();
   readonly title = input('');
   readonly format = input<(value: number) => string>((v) => String(v));
+  /** The values shown, for the distribution strip; the strip shows with two or more and `places`. */
+  readonly values = input<ReadonlyMap<string, number>>(new Map());
+  /** The level's plural in a sentence ("counties"); empty: no strip. */
+  readonly places = input('');
+  readonly selectedId = input<string | null>(null);
+  readonly selectedName = input<string | undefined>(undefined);
+  readonly direction = input<IndicatorDirection | undefined>(undefined);
+
+  protected readonly showStrip = computed(() => {
+    const gaps = this.scale().gap?.ids;
+    const measured = [...this.values().keys()].filter((id) => !gaps?.has(id)).length;
+    return !!this.places() && measured >= 2;
+  });
 
   /** The legend entry of coverage-gap places ("None mapped in OpenStreetMap", ADR-0027); null when none. */
   protected readonly gapLabel = computed(() => {

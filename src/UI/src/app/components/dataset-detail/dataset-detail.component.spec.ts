@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { Observable, of } from 'rxjs';
+import { BuildReport } from '../../interfaces/build-report';
 import { Licence } from '../../interfaces/catalog';
 import { LocatrixDataSource } from '../../services/data-source.service';
 import {
@@ -167,5 +169,65 @@ describe('DatasetDetailComponent downloads', () => {
     const { name, error } = await download('Part 2 of 6', 7, undefined, listed);
     expect(name).toBeUndefined();
     expect(error).toContain('The dataset has 3 rows, not the 6 the catalog lists');
+  });
+});
+
+describe('DatasetDetailComponent freshness', () => {
+  async function overview(source: FakeDataSource): Promise<Record<string, string | undefined>> {
+    TestBed.configureTestingModule({
+      providers: [
+        ...provideFakeData(),
+        { provide: LocatrixDataSource, useValue: source },
+        provideRouter([]),
+      ],
+    });
+    const fixture = TestBed.createComponent(DatasetDetailComponent);
+    fixture.componentRef.setInput('id', dataset.id);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return Object.fromEntries(
+      [...(fixture.nativeElement as HTMLElement).querySelectorAll('.meta > div')].map((d) => [
+        d.querySelector('dt')?.textContent?.trim(),
+        d.querySelector('dd')?.textContent?.trim(),
+      ]),
+    );
+  }
+
+  it('says when the dataset last changed, from its version, and omits a check that never ran', async () => {
+    const facts = await overview(new FakeDataSource(testCatalog([dataset])));
+    expect(facts['Last changed']).toBe('1 Jan 2026');
+    expect(facts['Last checked']).toBeUndefined();
+  });
+
+  it('says when build --changed last checked the sources', async () => {
+    class Checked extends FakeDataSource {
+      override buildReport(): Observable<BuildReport> {
+        return of({
+          generatedAt: '2026-12-04T10:00:00Z',
+          steps: [
+            {
+              id: dataset.id,
+              kind: 'dataset',
+              status: 'published',
+              startedAt: '2026-12-04T10:00:00Z',
+              durationMs: 1,
+              rowsRead: 1,
+              rowsPublished: 1,
+              issues: [],
+              freshness: {
+                checkedAt: '2026-12-03T12:00:00Z',
+                changed: 'no',
+                ran: false,
+                reason: 'No source changed.',
+                sources: [],
+              },
+            },
+          ],
+        });
+      }
+    }
+    expect((await overview(new Checked(testCatalog([dataset]))))['Last checked']).toBe(
+      '03 Dec 2026',
+    );
   });
 });

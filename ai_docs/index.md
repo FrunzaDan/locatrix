@@ -4,7 +4,7 @@
 
 A location-intelligence platform for public data (Romania first): a .NET 10 data pipeline downloads cited
 sources, matches them to a geographic reference and publishes versioned JSON/GeoJSON artifacts; an Angular 22
-SPA reads those static files (Dashboard, Explore, God's Eye map, Datasets, Analytics, Data operations).
+SPA reads those static files (Dashboard, Explore, God's Eye map, Datasets, place pages, Analytics, About, Data operations; search in the shell).
 Static-first (ADR-0001): no HTTP API or database until Milestone 2.
 
 ## Key files / paths
@@ -25,6 +25,7 @@ src/
     Locatrix.Tests/          # xUnit v3, one folder per area; Architecture/ checks the layering
   UI/src/app/                # components/, services/, interfaces/, utils/, constants/, testing/
 Documentation/               # Project_Overview, Domain_Model, ADR/, Research/, Roadmap/
+tools/agents/                # wave scripts: locks, merge of agent clones (dev only, no CI)
 build.sh, build-test.sh, run.sh, global.json; .vscode/
 ```
 
@@ -55,6 +56,9 @@ sources (Eurostat, INS TEMPO, data.gov.ro CKAN, HDX, ANCPI, ANM, ANPM, USGS)
 - **Derived dataset** — a ratio of two published datasets (ADR-0012). **Overlay** — points/polygons that are not values of a place (ADR-0013).
 - **Stale** — a dataset whose latest build failed; its previous version stays published.
 - **PMTiles** — one-file archive of vector tiles read with HTTP Range requests; a tiled overlay's `tiles` (ADR-0016).
+- **Place file** — `places/<CC>/<level>/<id>.json`: one place's series of every indicator and its latest rank, percentile
+  and population-band rank (ADR-0037); read by the place page, the dossier and compare.
+- **Changelog** — `changelog.json`: dataset/overlay versions added, changed or removed per build (ADR-0034 amendment).
 
 ## Gotchas / conventions
 

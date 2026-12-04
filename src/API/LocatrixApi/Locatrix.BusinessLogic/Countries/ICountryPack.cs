@@ -51,7 +51,16 @@ public interface ICountryPack
 
     /// <summary>The country's catalog entry (<see cref="CountryPacks.StandardCountryInfo"/> unless it needs more).</summary>
     CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries, FeaturedIndicators? featured);
+
+    /// <summary>
+    /// The published population indicators, in order of preference, that cut a level's places into population bands
+    /// (ADR-0037): for each level the first one with values at that level is used. Empty: no bands.
+    /// </summary>
+    IReadOnlyList<IndicatorRef> PopulationIndicators => [];
 }
+
+/// <summary>An indicator of a published dataset.</summary>
+public sealed record IndicatorRef(string DatasetId, string IndicatorId);
 
 /// <summary>Builds one boundary level of a country from its source.</summary>
 public interface IBoundarySource

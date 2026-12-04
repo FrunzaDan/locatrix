@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { map, Observable, of } from 'rxjs';
+import { map, Observable, of, throwError } from 'rxjs';
+import { Changelog } from '../../interfaces/changelog';
 import { LocatrixDataSource } from '../../services/data-source.service';
 import { ObservationsArtifact } from '../../interfaces/observations';
 import { GeographyArtifact } from '../../interfaces/geography';
@@ -10,6 +11,7 @@ import {
   TEST_CONFIG,
   testCatalog,
   testDataset,
+  testOverlay,
 } from '../../testing/fake-data-source';
 import { DashboardComponent } from './dashboard.component';
 import { APP_CONFIG } from '../../constants/app-config.constants';
@@ -365,5 +367,60 @@ describe('DashboardComponent place counts', () => {
 
   it('counts one place by the level’s name when the catalog has no count forms', async () => {
     expect(await coverageOf(new OneProvince())).toBe('1 province · 3 parish (local)');
+  });
+});
+
+describe('DashboardComponent recently changed', () => {
+  const withLayer = { ...testCatalog(), overlays: [testOverlay()] };
+  async function recentRows(source: FakeDataSource): Promise<HTMLElement> {
+    TestBed.configureTestingModule({
+      providers: [
+        ...provideFakeData(),
+        { provide: LocatrixDataSource, useValue: source },
+        provideRouter([]),
+      ],
+    });
+    const fixture = TestBed.createComponent(DashboardComponent);
+    for (let i = 0; i < 3; i++) {
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+    return (fixture.nativeElement as HTMLElement).querySelector('.recent')!;
+  }
+
+  const rows = (card: HTMLElement) =>
+    [...card.querySelectorAll('.recent-list li')].map((li) =>
+      li.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+
+  it('lists the changelog’s newest changes in words, each linked to its dataset or layer', async () => {
+    const card = await recentRows(new FakeDataSource(withLayer));
+    expect(rows(card)).toEqual([
+      'Population by region New version · 1 Jan 2026',
+      'Weather stations Map layer · Current version · 1 Jan 2026',
+    ]);
+    const links = [...card.querySelectorAll<HTMLAnchorElement>('.recent-list a')];
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      '/datasets/xx-population',
+      '/gods-eye?overlays=xx-stations',
+    ]);
+    expect(card.querySelector('time')?.getAttribute('datetime')).toBe('2026-01-01');
+    expect(card.querySelector('.lx-card-subtitle')?.textContent).toContain('changelog');
+  });
+
+  it('falls back to the version dates when no changelog is published', async () => {
+    class NoChangelog extends FakeDataSource {
+      override changelog(): Observable<Changelog> {
+        return throwError(() => new Error('404'));
+      }
+    }
+    const card = await recentRows(new NoChangelog(withLayer));
+    expect(rows(card)).toEqual([
+      'Population by region Current version · 1 Jan 2026',
+      'Weather stations Map layer · Current version · 1 Jan 2026',
+    ]);
+    expect(card.querySelector('.lx-card-subtitle')?.textContent).toContain(
+      'dates of the current versions',
+    );
   });
 });

@@ -15,6 +15,9 @@ interface Entity {
 interface DatasetEntry {
   id: string;
   title: string;
+  description: string;
+  category: string;
+  tags: string[];
   status: string;
   geoLevels: string[];
   observationsPath: string;
@@ -75,6 +78,11 @@ export const published = {
       sources: { id: string; attribution: string }[];
     }>('catalog.json'),
   entities: () => readJson<{ entities: Entity[] }>('geo/RO/entities.json').entities,
+  /** What changed, newest first (ADR-0034 amendment). */
+  changelog: () =>
+    readJson<{ entries: { date: string; kind: string; id: string; change: string }[] }>(
+      'changelog.json',
+    ),
   entity(level: string, name: string): Entity {
     const found = this.entities().filter((e) => e.level === level && e.name === name);
     if (found.length !== 1) {

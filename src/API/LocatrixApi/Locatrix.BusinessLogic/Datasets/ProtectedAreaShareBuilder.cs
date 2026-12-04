@@ -39,6 +39,11 @@ public sealed class ProtectedAreaShareBuilder(UatBoundaryBuilder uats) : IDatase
 
     public string DatasetId => "ro-protected-area-share";
 
+    /// <summary>The indicators of every build's draft.</summary>
+    private static IReadOnlyList<IndicatorDefinition> DraftIndicators => [AnyShare, Natura2000Share];
+
+    public IReadOnlyCollection<string> IndicatorIds => [.. DraftIndicators.Select(i => i.Id)];
+
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
     {
         var source = await ProtectedAreasSource.LoadAsync(context.Raw, context.Issues, n => context.RowsRead = n, ct);
@@ -69,7 +74,7 @@ public sealed class ProtectedAreaShareBuilder(UatBoundaryBuilder uats) : IDatase
             [SourceRegistry.ProtectedAreas.Id, SourceRegistry.AncpiUat.Id, SourceRegistry.InsSiruta.Id],
             TemporalResolution.Snapshot,
             "When the ministry updates the protected-area layer",
-            [AnyShare, Natura2000Share],
+            DraftIndicators,
             [source.SourceUrl, UatBoundaryBuilder.ServiceUrl],
             source.RetrievedAt,
             source.SourceUpdatedAt,

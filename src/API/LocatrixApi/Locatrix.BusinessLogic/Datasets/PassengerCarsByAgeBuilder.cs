@@ -55,6 +55,11 @@ public sealed partial class PassengerCarsByAgeBuilder : IDatasetBuilder
 
     public string DatasetId => "ro-passenger-cars-by-age";
 
+    /// <summary>The indicators of every build's draft.</summary>
+    private static IReadOnlyList<IndicatorDefinition> DraftIndicators => [Cars, .. Ages, .. AgesSince2013, Diesel, Petrol];
+
+    public IReadOnlyCollection<string> IndicatorIds => [.. DraftIndicators.Select(i => i.Id)];
+
     private static IndicatorDefinition Age(string id, string label) => new(
         $"cars_age_{id}", $"Passenger cars aged {label}",
         $"Passenger cars registered on 31 December whose age (years since manufacture, DRPCIV's band) is {label}.",
@@ -103,7 +108,7 @@ public sealed partial class PassengerCarsByAgeBuilder : IDatasetBuilder
             "Passenger cars registered on 31 December by age band (years since manufacture) and by fuel (diesel, petrol), for every county and the country, from the summary sheets of DRPCIV's yearly Excel fleet workbooks on data.gov.ro.",
             Categories.Transport, ["vehicles", "cars", "vehicle age", "diesel", "transport", "county"],
             [SourceRegistry.DrpcivVehicles.Id], TemporalResolution.Annual, "Yearly (fleet on 31 December)",
-            [Cars, .. Ages, .. AgesSince2013, Diesel, Petrol],
+            DraftIndicators,
             urls, retrievedAt, package.MetadataModified,
             [
                 "Values are DRPCIV's own summary rows (one per county sheet and the national sheet); the make and model detail below them is not read.",

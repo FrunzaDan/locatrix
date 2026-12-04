@@ -1,0 +1,63 @@
+<button
+  #toggle
+  matIconButton
+  type="button"
+  class="toggle"
+  aria-label="Search"
+  i18n-aria-label="Small screens: the button that opens the search field@@search.globalSearch.open"
+  aria-controls="lx-global-search"
+  [attr.aria-expanded]="open()"
+  (click)="expand()"
+>
+  <lx-icon name="search" [size]="22" />
+</button>
+
+<div class="field" id="lx-global-search">
+  <label
+    class="lx-visually-hidden"
+    for="lx-global-search-input"
+    i18n="Accessible name of the search field in the top bar@@search.globalSearch.label"
+    >Search places, datasets and indicators</label
+  >
+  <mat-form-field subscriptSizing="dynamic" appearance="outline">
+    <lx-icon name="search" matPrefix />
+    <input
+      #field
+      id="lx-global-search-input"
+      matInput
+      type="text"
+      enterkeyhint="search"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Search…"
+      i18n-placeholder="
+        Placeholder of the search field; the slash key focuses it@@search.globalSearch.placeholder"
+      aria-keyshortcuts="/"
+      [matAutocomplete]="results"
+      (focus)="activate()"
+      (input)="onInput(field.value)"
+      (keydown)="onKeydown($event)"
+      (blur)="onBlur()"
+    />
+    <kbd matSuffix class="shortcut" aria-hidden="true">/</kbd>
+  </mat-form-field>
+  <mat-autocomplete
+    #results
+    class="lx-global-search-panel"
+    [autoActiveFirstOption]="true"
+    [displayWith]="displayNothing"
+    (optionSelected)="onSelected($event)"
+  >
+    @for (group of groups(); track group.kind) {
+      <mat-optgroup [label]="group.label">
+        @for (hit of group.hits; track hit.key) {
+          <mat-option [value]="hit" [attr.aria-label]="hit.name + ', ' + hit.detail">
+            {{ hit.name }} <span class="lx-muted lx-option-detail">{{ hit.detail }}</span>
+          </mat-option>
+        }
+      </mat-optgroup>
+    }
+  </mat-autocomplete>
+</div>
+
+<div class="lx-visually-hidden status" aria-live="polite">{{ status() }}</div>

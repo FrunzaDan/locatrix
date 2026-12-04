@@ -1,0 +1,850 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "about" area (ADR-0026, ai_docs/i18n.md): ids start with "about.". About and
+     methodology page, its route title and nav item, and the data disclaimer's link to it (agent M). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="about.title.about">
+      <notes>
+        <note category="description">Browser tab title of the about and methodology page</note>
+      </notes>
+      <segment>
+        <source>About and methodology · Locatrix</source>
+        <target>Despre date și metodologie · Locatrix</target>
+      </segment>
+    </unit>
+    <unit id="about.page.eyebrow">
+      <notes>
+        <note category="description">Small heading above the title of the about page</note>
+      </notes>
+      <segment>
+        <source>Methodology</source>
+        <target>Metodologie</target>
+      </segment>
+    </unit>
+    <unit id="about.page.subtitle">
+      <notes>
+        <note category="description">Subtitle of the about and methodology page</note>
+      </notes>
+      <segment>
+        <source>Where the values come from, how they are made, what the colours and flags mean, and the licences that apply.</source>
+        <target>De unde provin valorile, cum sunt obținute, ce înseamnă culorile și marcajele și ce licențe se aplică.</target>
+      </segment>
+    </unit>
+    <unit id="about.page.catalogError">
+      <notes>
+        <note category="description">Error when the catalog file could not be read</note>
+      </notes>
+      <segment>
+        <source>The data catalog could not be loaded, so the sources and methods cannot be listed.</source>
+        <target>Catalogul de date nu a putut fi încărcat, așa că sursele și metodele nu pot fi enumerate.</target>
+      </segment>
+    </unit>
+    <unit id="about.page.catalogLoading">
+      <notes>
+        <note category="description">Shown while the catalog loads</note>
+      </notes>
+      <segment>
+        <source>Loading catalog…</source>
+        <target>Se încarcă catalogul…</target>
+      </segment>
+    </unit>
+    <unit id="about.page.whatHeading">
+      <notes>
+        <note category="description">Heading of the first section; APP is the app&apos;s name</note>
+      </notes>
+      <segment>
+        <source> What <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> is </source>
+        <target>Ce este <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="about.page.whatIntro">
+      <notes>
+        <note category="description">What the app is; APP is its name, COUNTRY the country the catalog
+          covers</note>
+      </notes>
+      <segment>
+        <source> <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> shows public data about <ph id="1" equiv="INTERPOLATION_1" disp="{{ countryName() }}"/> on maps, charts and tables. Nothing is typed in or estimated: every value comes from a cited source and reaches this app through a data pipeline that downloads it, matches each place to the official geography and publishes it unaltered, except for the computations this page lists. </source>
+        <target><ph id="0" equiv="INTERPOLATION"/> prezintă date publice despre <ph id="1" equiv="INTERPOLATION_1"/> pe hărți, grafice și tabele. Nimic nu este introdus de mână sau estimat: fiecare valoare provine dintr-o sursă citată și ajunge în această aplicație printr-un proces de generare a datelor care o descarcă, potrivește fiecare loc cu geografia oficială și o publică nemodificată, cu excepția calculelor enumerate pe această pagină.</target>
+      </segment>
+    </unit>
+    <unit id="about.page.factDatasets">
+      <notes>
+        <note category="description">Fact: how many datasets the catalog publishes</note>
+      </notes>
+      <segment>
+        <source> Datasets </source>
+        <target>Seturi de date</target>
+      </segment>
+    </unit>
+    <unit id="about.page.factOverlays">
+      <notes>
+        <note category="description">Fact: how many map layers (overlays) the catalog publishes</note>
+      </notes>
+      <segment>
+        <source> Map layers </source>
+        <target>Straturi de hartă</target>
+      </segment>
+    </unit>
+    <unit id="about.page.factSources">
+      <notes>
+        <note category="description">Fact: how many sources the catalog cites</note>
+      </notes>
+      <segment>
+        <source>Sources</source>
+        <target>Surse</target>
+      </segment>
+    </unit>
+    <unit id="about.page.factBuilt">
+      <notes>
+        <note category="description">Fact: the date the published data were built</note>
+      </notes>
+      <segment>
+        <source> Data built </source>
+        <target>Date generate la</target>
+      </segment>
+    </unit>
+    <unit id="about.page.whereFrom">
+      <notes>
+        <note category="description">Where to find a value&apos;s source</note>
+      </notes>
+      <segment>
+        <source> Each dataset&apos;s page names its sources, licences, version and notes; every download carries the same credits. See the <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/datasets&quot;&gt;" dispEnd="&lt;/a&gt;">dataset catalog</pc>. </source>
+        <target>Pagina fiecărui set de date îi numește sursele, licențele, versiunea și notele; fiecare descărcare conține aceleași mențiuni. Consultați <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link">catalogul de seturi de date</pc>.</target>
+      </segment>
+    </unit>
+    <unit id="about.page.howHeading">
+      <notes>
+        <note category="description">Heading of the section on how values are made</note>
+      </notes>
+      <segment>
+        <source> How values are made </source>
+        <target>Cum sunt obținute valorile</target>
+      </segment>
+    </unit>
+    <unit id="about.page.fromSourcesHeading">
+      <notes>
+        <note category="description">Subheading: values as the sources publish them</note>
+      </notes>
+      <segment>
+        <source> From the sources </source>
+        <target>Din surse</target>
+      </segment>
+    </unit>
+    <unit id="about.page.fromSources">
+      <notes>
+        <note category="description">How the pipeline treats source files</note>
+      </notes>
+      <segment>
+        <source> The pipeline reads each source&apos;s files as they are published, checks them, gives every place its identifier and publishes the values. Problems it finds are never dropped silently: they are listed in the build report on the <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/admin&quot;&gt;" dispEnd="&lt;/a&gt;">Data operations</pc> page. </source>
+        <target>Procesul de generare a datelor citește fișierele fiecărei surse așa cum sunt publicate, le verifică, atribuie fiecărui loc identificatorul său și publică valorile. Problemele găsite nu sunt niciodată ignorate în tăcere: ele sunt enumerate în raportul de generare de pe pagina <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link">Operațiuni cu date</pc>.</target>
+      </segment>
+    </unit>
+    <unit id="about.page.derivedHeading">
+      <notes>
+        <note category="description">Subheading: values computed from smaller areas</note>
+      </notes>
+      <segment>
+        <source> Sums of smaller areas </source>
+        <target>Sume ale unităților teritoriale mai mici</target>
+      </segment>
+    </unit>
+    <unit id="about.page.derived">
+      <notes>
+        <note category="description">Explains values computed for a level; APP is the app&apos;s name</note>
+      </notes>
+      <segment>
+        <source> Where a source does not publish a level, <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> computes it from the places within it: totals as their sum, rates and shares from the sums of their parts. Dataset pages and downloads mark these values as computed by <ph id="1" equiv="INTERPOLATION" disp="{{ appName }}"/>. </source>
+        <target>Când o sursă nu publică un anumit nivel, <ph id="0" equiv="INTERPOLATION"/> îl calculează din locurile cuprinse în el: totalurile ca sumă a acestora, ratele și ponderile din sumele componentelor lor. Paginile seturilor de date și descărcările marchează aceste valori ca fiind calculate de <ph id="1" equiv="INTERPOLATION"/>.</target>
+      </segment>
+    </unit>
+    <unit id="about.page.derivedCaption">
+      <notes>
+        <note category="description">Caption of the table of computed levels</note>
+      </notes>
+      <segment>
+        <source> Indicators with values computed from smaller areas, by level </source>
+        <target>Indicatori cu valori calculate din unitățile teritoriale mai mici, pe niveluri</target>
+      </segment>
+    </unit>
+    <unit id="about.page.levelColumn">
+      <notes>
+        <note category="description">Column: a geographic level</note>
+      </notes>
+      <segment>
+        <source>Level</source>
+        <target>Nivel</target>
+      </segment>
+    </unit>
+    <unit id="about.page.sumsColumn">
+      <notes>
+        <note category="description">Column: indicators whose values at the level are sums</note>
+      </notes>
+      <segment>
+        <source> Sums of smaller areas </source>
+        <target>Sume ale unităților mai mici</target>
+      </segment>
+    </unit>
+    <unit id="about.page.ratesColumn">
+      <notes>
+        <note category="description">Column: rates and shares worked out from the sums of their
+                    parts</note>
+      </notes>
+      <segment>
+        <source> Rates and shares from smaller areas </source>
+        <target>Rate și ponderi din unitățile mai mici</target>
+      </segment>
+    </unit>
+    <unit id="about.page.formulasHeading">
+      <notes>
+        <note category="description">Subheading: indicators computed with a formula</note>
+      </notes>
+      <segment>
+        <source> Ratios and other computed indicators </source>
+        <target>Rapoarte și alți indicatori calculați</target>
+      </segment>
+    </unit>
+    <unit id="about.page.formulas">
+      <notes>
+        <note category="description">Explains indicators the pipeline computes with a formula (ADR-0012); APP is the app&apos;s
+          name</note>
+      </notes>
+      <segment>
+        <source> Some indicators are not published by any source: <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> computes them from published datasets with a fixed formula, shown next to the value, in downloads and in the list below. A place without a positive denominator for the period gets no value. </source>
+        <target>Unii indicatori nu sunt publicați de nicio sursă: <ph id="0" equiv="INTERPOLATION"/> îi calculează din seturi de date publicate, cu o formulă fixă, afișată lângă valoare, în descărcări și în lista de mai jos. Un loc fără un numitor pozitiv pentru perioada respectivă nu primește nicio valoare.</target>
+      </segment>
+    </unit>
+    <unit id="about.page.formulasSummary">
+      <notes>
+        <note category="description">Opens the list of formulas</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {Show the formula of 1 indicator} other {Show the formulas of <ph id="0" equiv="INTERPOLATION"/> indicators}}</source>
+        <target>{VAR_PLURAL, plural, =1 {Afișați formula unui indicator} few {Afișați formulele a <ph id="0" equiv="INTERPOLATION"/> indicatori} other {Afișați formulele a <ph id="0" equiv="INTERPOLATION"/> de indicatori}}</target>
+      </segment>
+    </unit>
+    <unit id="about.page.formulasCaption">
+      <notes>
+        <note category="description">Caption of the table of formulas</note>
+      </notes>
+      <segment>
+        <source> Indicators computed with a formula, by dataset </source>
+        <target>Indicatori calculați cu o formulă, pe seturi de date</target>
+      </segment>
+    </unit>
+    <unit id="about.page.formulaDatasetColumn">
+      <notes>
+        <note category="description">Column: the dataset</note>
+      </notes>
+      <segment>
+        <source> Dataset </source>
+        <target>Set de date</target>
+      </segment>
+    </unit>
+    <unit id="about.page.formulaIndicatorColumn">
+      <notes>
+        <note category="description">Column: the indicator</note>
+      </notes>
+      <segment>
+        <source> Indicator </source>
+        <target>Indicator</target>
+      </segment>
+    </unit>
+    <unit id="about.page.formulaColumn">
+      <notes>
+        <note category="description">Column: the formula in words</note>
+      </notes>
+      <segment>
+        <source> Formula </source>
+        <target>Formulă</target>
+      </segment>
+    </unit>
+    <unit id="about.page.browserHeading">
+      <notes>
+        <note category="description">Subheading: values computed in the browser (ADR-0030)</note>
+      </notes>
+      <segment>
+        <source> Values computed in your browser </source>
+        <target>Valori calculate în browserul dumneavoastră</target>
+      </segment>
+    </unit>
+    <unit id="about.page.browser">
+      <notes>
+        <note category="description">Explains the % change computed in the browser (ADR-0030); APP is the app&apos;s name, FORMULA
+          the formula in symbols</note>
+      </notes>
+      <segment>
+        <source> On the Analytics page an axis can show the % change between two periods. <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> computes it in your browser from the two published values with one formula, <pc id="1" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;"><ph id="2" equiv="INTERPOLATION_1" disp="{{ percentChangeFormula }}"/></pc>, where a is the earlier value and b the later one. It is marked “(computed)” in the axis label, the table, the written reading and the CSV, keeps the source flags of both values, and leaves out the places with a missing value or a base of 0 or less, saying how many. </source>
+        <target>Pe pagina Analize, o axă poate afișa variația % între două perioade. <ph id="0" equiv="INTERPOLATION"/> o calculează în browserul dumneavoastră din cele două valori publicate, cu o singură formulă, <pc id="1" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other"><ph id="2" equiv="INTERPOLATION_1"/></pc>, unde a este valoarea mai veche, iar b cea mai recentă. Ea este marcată „(calculată)” în eticheta axei, în tabel, în interpretarea scrisă și în CSV, păstrează marcajele sursei pentru ambele valori și lasă deoparte locurile cu o valoare lipsă sau cu o bază de 0 sau mai mică, precizând câte sunt.</target>
+      </segment>
+    </unit>
+    <unit id="about.page.versionsHeading">
+      <notes>
+        <note category="description">Subheading: versions and stale datasets</note>
+      </notes>
+      <segment>
+        <source> Versions and freshness </source>
+        <target>Versiuni și actualitate</target>
+      </segment>
+    </unit>
+    <unit id="about.page.versions">
+      <notes>
+        <note category="description">Explains versions and the stale status</note>
+      </notes>
+      <segment>
+        <source> Every dataset and map layer has a version that changes whenever its published values change; its page shows it. When a source cannot be read or fails its checks, the previous version stays published and is marked Stale; Partial means that some parts are missing. </source>
+        <target>Fiecare set de date și strat de hartă are o versiune care se schimbă ori de câte ori se schimbă valorile publicate; pagina sa o afișează. Când o sursă nu poate fi citită sau nu trece verificările, versiunea anterioară rămâne publicată și este marcată Neactualizat; Parțial înseamnă că lipsesc unele părți.</target>
+      </segment>
+    </unit>
+    <unit id="about.page.statusesLabel">
+      <notes>
+        <note category="description">Accessible name of the status counts</note>
+      </notes>
+      <segment>
+        <source>Datasets and map layers by status</source>
+        <target>Seturi de date și straturi de hartă, după stare</target>
+      </segment>
+    </unit>
+    <unit id="about.page.coloursHeading">
+      <notes>
+        <note category="description">Heading of the section on map colours</note>
+      </notes>
+      <segment>
+        <source> What the colours mean </source>
+        <target>Ce înseamnă culorile</target>
+      </segment>
+    </unit>
+    <unit id="about.page.coloursReference">
+      <notes>
+        <note category="description">How a map chooses its reference; COUNTRY is the country the catalog
+          covers</note>
+      </notes>
+      <segment>
+        <source> Every map colours a place against a reference: a rate or share against the value of <ph id="0" equiv="INTERPOLATION" disp="{{ countryName() }}"/> as a whole, a total (or a rate without such a value) against the average of the places shown. The legend, the tooltip and the table say which. </source>
+        <target>Fiecare hartă colorează un loc în raport cu o referință: o rată sau o pondere în raport cu valoarea pentru <ph id="0" equiv="INTERPOLATION"/> în ansamblu, un total (sau o rată fără o astfel de valoare) în raport cu media locurilor afișate. Legenda, informația afișată la trecerea cursorului și tabelul precizează care este referința.</target>
+      </segment>
+    </unit>
+    <unit id="about.page.betterHeading">
+      <notes>
+        <note category="description">Subheading: colours that say better or worse</note>
+      </notes>
+      <segment>
+        <source> Better or worse </source>
+        <target>Mai bine sau mai rău</target>
+      </segment>
+    </unit>
+    <unit id="about.page.better">
+      <notes>
+        <note category="description">When colours say better or worse (ADR-0015)</note>
+      </notes>
+      <segment>
+        <source> Only an indicator with a direction (listed below), or a value rated against a cited limit, is coloured better or worse: greens for better, reds for worse, yellow for about the same. A thumb icon and words such as “Better than …” always go with the colour. </source>
+        <target>Doar un indicator cu o direcție (enumerați mai jos) sau o valoare evaluată față de o limită citată este colorat ca mai bun sau mai rău: verde pentru mai bine, roșu pentru mai rău, galben pentru aproximativ la fel. O pictogramă cu degetul mare și cuvinte precum „Mai bine decât …” însoțesc întotdeauna culoarea.</target>
+      </segment>
+    </unit>
+    <unit id="about.page.scaleWorse">
+      <notes>
+        <note category="description">Left end of the rating scale</note>
+      </notes>
+      <segment>
+        <source>Worse</source>
+        <target>Mai rău</target>
+      </segment>
+    </unit>
+    <unit id="about.page.scaleSame">
+      <notes>
+        <note category="description">Middle of the rating scale</note>
+      </notes>
+      <segment>
+        <source>About the same</source>
+        <target>Aproximativ la fel</target>
+      </segment>
+    </unit>
+    <unit id="about.page.scaleBetter">
+      <notes>
+        <note category="description">Right end of the rating scale</note>
+      </notes>
+      <segment>
+        <source>Better</source>
+        <target>Mai bine</target>
+      </segment>
+    </unit>
+    <unit id="about.page.higherHeading">
+      <notes>
+        <note category="description">Subheading: colours that say higher or lower</note>
+      </notes>
+      <segment>
+        <source> Higher or lower </source>
+        <target>Mai mare sau mai mic</target>
+      </segment>
+    </unit>
+    <unit id="about.page.higher">
+      <notes>
+        <note category="description">Colours of an indicator without a direction</note>
+      </notes>
+      <segment>
+        <source> Without a direction a higher value is not a better one: greens for higher, yellows for lower and a pale lime for the same, never red. Arrows and words such as “Higher than …” go with the colour. </source>
+        <target>Fără o direcție, o valoare mai mare nu este una mai bună: verde pentru mai mare, galben pentru mai mic și un verde-gălbui pal pentru egal, niciodată roșu. Săgeți și cuvinte precum „Mai mare decât …” însoțesc culoarea.</target>
+      </segment>
+    </unit>
+    <unit id="about.page.scaleLower">
+      <notes>
+        <note category="description">Left end of the higher/lower scale</note>
+      </notes>
+      <segment>
+        <source>Lower</source>
+        <target>Mai mic</target>
+      </segment>
+    </unit>
+    <unit id="about.page.scaleEqual">
+      <notes>
+        <note category="description">Middle of the higher/lower scale</note>
+      </notes>
+      <segment>
+        <source>Same</source>
+        <target>Egal</target>
+      </segment>
+    </unit>
+    <unit id="about.page.scaleHigher">
+      <notes>
+        <note category="description">Right end of the higher/lower scale</note>
+      </notes>
+      <segment>
+        <source>Higher</source>
+        <target>Mai mare</target>
+      </segment>
+    </unit>
+    <unit id="about.page.noDataHeading">
+      <notes>
+        <note category="description">Subheading: places without a value</note>
+      </notes>
+      <segment>
+        <source>No data</source>
+        <target>Fără date</target>
+      </segment>
+    </unit>
+    <unit id="about.page.noData">
+      <notes>
+        <note category="description">What grey means on a map</note>
+      </notes>
+      <segment>
+        <source>Grey: no value for the place. A value that is a coverage gap is drawn hatched (see the flags below).</source>
+        <target>Gri: locul nu are valoare. O valoare care este o lacună de acoperire este desenată hașurat (vedeți marcajele de mai jos).</target>
+      </segment>
+    </unit>
+    <unit id="about.page.flagsHeading">
+      <notes>
+        <note category="description">Heading of the section on source flags</note>
+      </notes>
+      <segment>
+        <source> Flags, breaks in series and coverage gaps </source>
+        <target>Marcaje, întreruperi ale seriilor și lacune de acoperire</target>
+      </segment>
+    </unit>
+    <unit id="about.page.flags">
+      <notes>
+        <note category="description">What source flags are (ADR-0009, ADR-0027); APP is the app&apos;s name</note>
+      </notes>
+      <segment>
+        <source> Sources mark some values with a flag, such as estimated or provisional. <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> keeps every flag with its meaning in the source&apos;s words and shows it next to the value, in map tooltips, charts and downloads. A break in series means values before and after it are not fully comparable; trend charts draw it as a dashed line. A coverage gap is a value recorded where the source&apos;s coverage is incomplete: it is kept and shown with its flag, but left out of colours, ranks and correlations, and drawn hatched on maps. </source>
+        <target>Sursele marchează unele valori, de exemplu ca estimate sau provizorii. <ph id="0" equiv="INTERPOLATION"/> păstrează fiecare marcaj cu semnificația sa în cuvintele sursei și îl afișează lângă valoare, în informațiile de pe hartă, în grafice și în descărcări. O întrerupere a seriei înseamnă că valorile de dinainte și de după ea nu sunt pe deplin comparabile; graficele de evoluție o desenează ca linie întreruptă. O lacună de acoperire este o valoare înregistrată acolo unde acoperirea sursei este incompletă: ea este păstrată și afișată cu marcajul său, dar este lăsată deoparte din culori, clasamente și corelații și este desenată hașurat pe hărți.</target>
+      </segment>
+    </unit>
+    <unit id="about.page.flagsCaption">
+      <notes>
+        <note category="description">Caption of the flags table</note>
+      </notes>
+      <segment>
+        <source> Flags in the published datasets </source>
+        <target>Marcaje în seturile de date publicate</target>
+      </segment>
+    </unit>
+    <unit id="about.page.codeColumn">
+      <notes>
+        <note category="description">Column: the flag code</note>
+      </notes>
+      <segment>
+        <source>Code</source>
+        <target>Cod</target>
+      </segment>
+    </unit>
+    <unit id="about.page.meaningColumn">
+      <notes>
+        <note category="description">Column: what the flag means, in the source&apos;s words</note>
+      </notes>
+      <segment>
+        <source> Meaning (source&apos;s words) </source>
+        <target>Semnificație (cuvintele sursei)</target>
+      </segment>
+    </unit>
+    <unit id="about.page.kindColumn">
+      <notes>
+        <note category="description">Column: kind of flag</note>
+      </notes>
+      <segment>
+        <source>Kind</source>
+        <target>Tip</target>
+      </segment>
+    </unit>
+    <unit id="about.page.valuesColumn">
+      <notes>
+        <note category="description">Column: how many published values carry the flag</note>
+      </notes>
+      <segment>
+        <source> Values </source>
+        <target>Valori</target>
+      </segment>
+    </unit>
+    <unit id="about.page.datasetsColumn">
+      <notes>
+        <note category="description">Column: the datasets that use the flag</note>
+      </notes>
+      <segment>
+        <source> Datasets </source>
+        <target>Seturi de date</target>
+      </segment>
+    </unit>
+    <unit id="about.page.noFlags">
+      <notes>
+        <note category="description">Shown when no dataset has flags</note>
+      </notes>
+      <segment>
+        <source> No published dataset has flags. </source>
+        <target>Niciun set de date publicat nu are marcaje.</target>
+      </segment>
+    </unit>
+    <unit id="about.page.privacyHeading">
+      <notes>
+        <note category="description">Heading of the section on privacy</note>
+      </notes>
+      <segment>
+        <source> Privacy and withheld values </source>
+        <target>Confidențialitate și valori reținute</target>
+      </segment>
+    </unit>
+    <unit id="about.page.privacy">
+      <notes>
+        <note category="description">Introduces the quoted privacy notes; APP is the app&apos;s name</note>
+      </notes>
+      <segment>
+        <source> Where a source&apos;s data could identify a person, the dataset&apos;s notes say which values are withheld and why. They are quoted below as <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> publishes them. </source>
+        <target>Acolo unde datele unei surse ar putea identifica o persoană, notele setului de date precizează ce valori sunt reținute și de ce. Ele sunt citate mai jos așa cum le publică <ph id="0" equiv="INTERPOLATION"/>.</target>
+      </segment>
+    </unit>
+    <unit id="about.page.noPrivacy">
+      <notes>
+        <note category="description">Shown when no notes state withheld values</note>
+      </notes>
+      <segment>
+        <source> No dataset&apos;s notes state withheld values. </source>
+        <target>Notele niciunui set de date nu menționează valori reținute.</target>
+      </segment>
+    </unit>
+    <unit id="about.page.directionsHeading">
+      <notes>
+        <note category="description">Heading of the section listing indicators with a better side</note>
+      </notes>
+      <segment>
+        <source> Indicators with a better side </source>
+        <target>Indicatori cu o direcție mai bună</target>
+      </segment>
+    </unit>
+    <unit id="about.page.directions">
+      <notes>
+        <note category="description">Introduces the indicators with a direction (ADR-0015)</note>
+      </notes>
+      <segment>
+        <source> These indicators have a direction: a cited reference says whether a higher or a lower value is better, so their maps say better or worse. Every other indicator is coloured higher or lower. </source>
+        <target>Acești indicatori au o direcție: o referință citată arată dacă o valoare mai mare sau una mai mică este mai bună, așa că hărțile lor arată mai bine sau mai rău. Orice alt indicator este colorat ca mai mare sau mai mic.</target>
+      </segment>
+    </unit>
+    <unit id="about.page.directionsSummary">
+      <notes>
+        <note category="description">Opens the list of indicators with a direction</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {Show 1 indicator} other {Show <ph id="0" equiv="INTERPOLATION"/> indicators}}</source>
+        <target>{VAR_PLURAL, plural, =1 {Afișați un indicator} few {Afișați <ph id="0" equiv="INTERPOLATION"/> indicatori} other {Afișați <ph id="0" equiv="INTERPOLATION"/> de indicatori}}</target>
+      </segment>
+    </unit>
+    <unit id="about.page.directionsCaption">
+      <notes>
+        <note category="description">Caption of the directions table</note>
+      </notes>
+      <segment>
+        <source> Indicators with a better side, by dataset </source>
+        <target>Indicatori cu o direcție mai bună, pe seturi de date</target>
+      </segment>
+    </unit>
+    <unit id="about.page.directionDatasetColumn">
+      <notes>
+        <note category="description">Column: the dataset</note>
+      </notes>
+      <segment>
+        <source> Dataset </source>
+        <target>Set de date</target>
+      </segment>
+    </unit>
+    <unit id="about.page.directionIndicatorColumn">
+      <notes>
+        <note category="description">Column: the indicator</note>
+      </notes>
+      <segment>
+        <source> Indicator </source>
+        <target>Indicator</target>
+      </segment>
+    </unit>
+    <unit id="about.page.directionColumn">
+      <notes>
+        <note category="description">Column: which side of a value is better</note>
+      </notes>
+      <segment>
+        <source> Better when </source>
+        <target>Mai bine când</target>
+      </segment>
+    </unit>
+    <unit id="about.page.noDirections">
+      <notes>
+        <note category="description">Shown when no indicator has a direction</note>
+      </notes>
+      <segment>
+        <source> No indicator has a direction. </source>
+        <target>Niciun indicator nu are o direcție.</target>
+      </segment>
+    </unit>
+    <unit id="about.page.sourcesHeading">
+      <notes>
+        <note category="description">Heading of the sources and licences section</note>
+      </notes>
+      <segment>
+        <source> Sources and licences </source>
+        <target>Surse și licențe</target>
+      </segment>
+    </unit>
+    <unit id="about.page.sources">
+      <notes>
+        <note category="description">Introduces the sources table</note>
+      </notes>
+      <segment>
+        <source> Every source the data come from, with its licence and the attribution it requires. Keep the attribution with any copy of the data. </source>
+        <target>Fiecare sursă din care provin datele, cu licența sa și atribuirea pe care o cere. Păstrați atribuirea în orice copie a datelor.</target>
+      </segment>
+    </unit>
+    <unit id="about.page.sourcesCaption">
+      <notes>
+        <note category="description">Caption of the sources table</note>
+      </notes>
+      <segment>
+        <source> Sources </source>
+        <target>Surse</target>
+      </segment>
+    </unit>
+    <unit id="about.page.sourceColumn">
+      <notes>
+        <note category="description">Column: the source</note>
+      </notes>
+      <segment>
+        <source>Source</source>
+        <target>Sursă</target>
+      </segment>
+    </unit>
+    <unit id="about.page.publisherColumn">
+      <notes>
+        <note category="description">Column: who publishes the source</note>
+      </notes>
+      <segment>
+        <source> Publisher </source>
+        <target>Editor</target>
+      </segment>
+    </unit>
+    <unit id="about.page.licenceColumn">
+      <notes>
+        <note category="description">Column: the source&apos;s licence</note>
+      </notes>
+      <segment>
+        <source> Licence </source>
+        <target>Licență</target>
+      </segment>
+    </unit>
+    <unit id="about.page.commercialColumn">
+      <notes>
+        <note category="description">Column: whether the licence allows commercial use</note>
+      </notes>
+      <segment>
+        <source> Commercial use </source>
+        <target>Utilizare comercială</target>
+      </segment>
+    </unit>
+    <unit id="about.page.attributionColumn">
+      <notes>
+        <note category="description">Column: the attribution the licence requires</note>
+      </notes>
+      <segment>
+        <source> Required attribution </source>
+        <target>Atribuire obligatorie</target>
+      </segment>
+    </unit>
+    <unit id="about.page.usedDatasetsColumn">
+      <notes>
+        <note category="description">Column: how many datasets use the source</note>
+      </notes>
+      <segment>
+        <source> Datasets </source>
+        <target>Seturi de date</target>
+      </segment>
+    </unit>
+    <unit id="about.page.usedOverlaysColumn">
+      <notes>
+        <note category="description">Column: how many map layers use the source</note>
+      </notes>
+      <segment>
+        <source> Map layers </source>
+        <target>Straturi de hartă</target>
+      </segment>
+    </unit>
+    <unit id="about.page.attributionQuote">
+      <notes>
+        <note category="description">A source&apos;s required attribution, quoted</note>
+      </notes>
+      <segment>
+        <source> “<ph id="0" equiv="INTERPOLATION" disp="{{ u.source.attribution }}"/>” </source>
+        <target>„<ph id="0" equiv="INTERPOLATION"/>”</target>
+      </segment>
+    </unit>
+    <unit id="about.page.ownLicenceHeading">
+      <notes>
+        <note category="description">Subheading: data with a licence of their own</note>
+      </notes>
+      <segment>
+        <source> Data under a licence of their own </source>
+        <target>Date sub o licență proprie</target>
+      </segment>
+    </unit>
+    <unit id="about.page.ownLicence">
+      <notes>
+        <note category="description">A licence some datasets and layers carry as their own
+                (ADR-0018)</note>
+      </notes>
+      <segment>
+        <source> Under the <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a lxNewTab [href]=&quot;l.licence.url&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ l.licence.name }}"/></pc>, the licence of the source they are derived from. Keep the licence and the attributions with any copy. </source>
+        <target>Sub licența <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link"><ph id="1" equiv="INTERPOLATION"/></pc>, licența sursei din care provin. Păstrați licența și atribuirile în orice copie.</target>
+      </segment>
+    </unit>
+    <unit id="about.page.ownLicenceDatasets">
+      <notes>
+        <note category="description">Heading of the datasets under a licence</note>
+      </notes>
+      <segment>
+        <source> Datasets </source>
+        <target>Seturi de date</target>
+      </segment>
+    </unit>
+    <unit id="about.page.ownLicenceOverlays">
+      <notes>
+        <note category="description">Heading of the map layers under a licence</note>
+      </notes>
+      <segment>
+        <source> Map layers </source>
+        <target>Straturi de hartă</target>
+      </segment>
+    </unit>
+    <unit id="about.page.disclaimerHeading">
+      <notes>
+        <note category="description">Heading of the disclaimer section</note>
+      </notes>
+      <segment>
+        <source> Disclaimer </source>
+        <target>Declinarea responsabilității</target>
+      </segment>
+    </unit>
+    <unit id="about.page.privacyTerms">
+      <notes>
+        <note category="description">Words, separated by a vertical bar, that the catalog&apos;s notes use when values are withheld for privacy or confidentiality; translate each as the translated notes say it (lower case, stems are fine)</note>
+      </notes>
+      <segment>
+        <source>privacy|confidential|withheld|suppressed</source>
+        <target>confidențial|reținut|suprimat</target>
+      </segment>
+    </unit>
+    <unit id="about.page.title">
+      <notes>
+        <note category="description">Title of the about and methodology page; APP is the app&apos;s name</note>
+      </notes>
+      <segment>
+        <source>About <ph id="0" equiv="app" disp="this.appName"/></source>
+        <target>Despre <ph id="0" equiv="app"/></target>
+      </segment>
+    </unit>
+    <unit id="about.page.higherIsBetter">
+      <notes>
+        <note category="description">An indicator whose higher values are better</note>
+      </notes>
+      <segment>
+        <source>Higher is better</source>
+        <target>Mai mare este mai bine</target>
+      </segment>
+    </unit>
+    <unit id="about.page.lowerIsBetter">
+      <notes>
+        <note category="description">An indicator whose lower values are better</note>
+      </notes>
+      <segment>
+        <source>Lower is better</source>
+        <target>Mai mic este mai bine</target>
+      </segment>
+    </unit>
+    <unit id="about.page.kindCoverageGap">
+      <notes>
+        <note category="description">Kind of flag - a value recorded where the source&apos;s coverage is incomplete (ADR-0027)</note>
+      </notes>
+      <segment>
+        <source>Coverage gap</source>
+        <target>Lacună de acoperire</target>
+      </segment>
+    </unit>
+    <unit id="about.page.kindSeriesBreak">
+      <notes>
+        <note category="description">Kind of flag - values before and after it are not fully comparable</note>
+      </notes>
+      <segment>
+        <source>Break in series</source>
+        <target>Întrerupere a seriei</target>
+      </segment>
+    </unit>
+    <unit id="about.page.kindStatus">
+      <notes>
+        <note category="description">Kind of flag - a status the source gives a value (estimated, provisional…)</note>
+      </notes>
+      <segment>
+        <source>Status</source>
+        <target>Stare</target>
+      </segment>
+    </unit>
+    <unit id="about.page.flagUndescribed">
+      <notes>
+        <note category="description">Meaning of a flag code the source did not describe</note>
+      </notes>
+      <segment>
+        <source>not described by the source</source>
+        <target>nedescris de sursă</target>
+      </segment>
+    </unit>
+    <unit id="about.dataDisclaimer.link">
+      <notes>
+        <note category="description">Link under the data disclaimer to the about and methodology page</note>
+      </notes>
+      <segment>
+        <source>About the data and methodology</source>
+        <target>Despre date și metodologie</target>
+      </segment>
+    </unit>
+    <unit id="about.nav.about">
+      <notes>
+        <note category="description">Name of the about and methodology page in the navigation</note>
+      </notes>
+      <segment>
+        <source>About</source>
+        <target>Despre</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

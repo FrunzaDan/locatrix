@@ -4,6 +4,7 @@ using Locatrix.BusinessLogic.Countries;
 using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Pipeline;
+using Locatrix.BusinessLogic.Places;
 using Locatrix.BusinessLogic.Publishing;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
@@ -55,7 +56,15 @@ public class CountryPackTests
         Assert.Equal([new CategoryInfo(Categories.Demographics, "People")], catalog.Categories!);
 
         var report = JsonSerializer.Deserialize<BuildReport>(store.Files["build-report.json"], Web)!;
-        Assert.Equal(["geography", "boundaries-nuts3", "catalog-texts"], report.Steps.Select(s => s.Id));
+        Assert.Equal(["geography", "boundaries-nuts3", "places", "catalog-texts"], report.Steps.Select(s => s.Id));
+
+        // Place files (ADR-0037): one per place at every level, neighbours from the level's polygons.
+        Assert.Equal("places/XF", country.Places!.Path);
+        Assert.Equal([GeoLevels.Country, GeoLevels.Nuts3], country.Places.Levels);
+        var north = JsonSerializer.Deserialize<Domain.Places.PlaceArtifact>(store.Files["places/XF/nuts3/XF1.json"], Web)!;
+        Assert.Equal(("North", "XF"), (north.Name, north.ParentId));
+        Assert.Equal(["XF2"], north.Neighbours);
+        Assert.Contains("places/XF/country/XF.json", store.Files.Keys);
     }
 
     [Fact]
@@ -82,7 +91,7 @@ public class CountryPackTests
             System.Text.Encoding.UTF8.GetString(store.Files["datasets/xg-people/observations.json"]), StringComparison.Ordinal);
 
         var report = JsonSerializer.Deserialize<BuildReport>(store.Files["build-report.json"], Web)!;
-        Assert.Equal(["xf-geography", "xg-geography", "xf-boundaries-nuts3", "xg-boundaries-nuts3", "xf-people", "xg-people", "catalog-texts"],
+        Assert.Equal(["xf-geography", "xg-geography", "xf-boundaries-nuts3", "xg-boundaries-nuts3", "xf-people", "xg-people", "xf-places", "xg-places", "catalog-texts"],
             report.Steps.Select(s => s.Id));
     }
 
@@ -115,7 +124,7 @@ public class CountryPackTests
 
     private static PipelineRunner Runner(
         IRawStore raw, MemoryArtifactStore store, IReadOnlyList<ICountryPack> packs, IReadOnlyList<IDatasetBuilder>? builders = null) =>
-        new(raw, new ArtifactPublisher(store, packs), packs, builders ?? [], [], [], new NoRemoteFiles(), NullLogger<PipelineRunner>.Instance);
+        new(raw, new ArtifactPublisher(store, packs), packs, builders ?? [], [], [], new NoRemoteFiles(), new PlaceFilesBuilder(store), NullLogger<PipelineRunner>.Instance);
 
     /// <summary>A country with a country level and one boundary level of two square provinces.</summary>
     private sealed class FakePack(string code, string name, string regionName, string countryLevelName = "Country") : ICountryPack
@@ -178,7 +187,7 @@ public class CountryPackTests
             var envelope = new Envelope(0, 2, 0, 1);
             return Task.FromResult(new BoundaryArtifact(GeoLevels.Nuts3, BoundaryGeoJson.Write(places), BoundaryGeoJson.Bbox(envelope),
                 places.Count, $"test://{code}/boundaries", $"{code.ToLowerInvariant()}-survey",
-                BoundaryTiling.Build(GeoLevels.Nuts3, "Provinces", places, 0, 2, 2)));
+                BoundaryTiling.Build(GeoLevels.Nuts3, "Provinces", places, 0, 2, 2, $"Source: {code} survey")));
         }
     }
 
@@ -186,6 +195,8 @@ public class CountryPackTests
     private class FakeDatasetBuilder(string id) : IDatasetBuilder
     {
         public string DatasetId => id;
+
+        public IReadOnlyCollection<string> IndicatorIds => ["people"];
 
         public Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
         {

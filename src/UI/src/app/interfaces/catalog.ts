@@ -16,6 +16,7 @@ import type {
   TemporalResolution,
 } from './generated/artifacts';
 import { GeoLevel } from './geography';
+import type { PlaceFiles } from './place';
 
 export type {
   Aggregation,
@@ -72,6 +73,8 @@ export interface CountryInfo {
   readonly boundaryTiles?: Readonly<Partial<Record<GeoLevel, BoundaryTiles>>>;
   /** The dashboard's headline indicators (ADR-0029); absent in older catalogs. */
   readonly featured?: FeaturedIndicators;
+  /** Where the place files are (ADR-0037); absent in older catalogs, then a place's values come from the datasets. */
+  readonly places?: PlaceFiles;
 }
 
 /** Headline indicators chosen by the pipeline; each one's dataset and indicator are in the catalog. */
@@ -161,7 +164,8 @@ export interface CreditSource {
 }
 
 export interface CreditContent {
-  readonly type: 'dataset' | 'overlay' | 'boundaries';
+  /** `boundaries`: the id is the level; `geography` (`entities.json`): the id is the country code. */
+  readonly type: 'dataset' | 'overlay' | 'boundaries' | 'geography';
   readonly id: string;
   readonly title: string;
   readonly licence?: LicenceRef;

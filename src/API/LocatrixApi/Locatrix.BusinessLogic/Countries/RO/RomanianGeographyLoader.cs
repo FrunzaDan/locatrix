@@ -62,7 +62,7 @@ public static partial class RomanianGeographyLoader
 
         issues.Info("geo.summary", $"{regions.Count} development regions, {counties} counties, {uats} UATs, {records.Count} SIRUTA records.");
         return new GeographyReference(SirutaRegister.CountryCode, $"SIRUTA {latest.Edition}", latest.Resource.Url, entities,
-            SirutaRegister.LocalityParents(records), RomanianGeoAliases.Create());
+            SirutaRegister.LocalityParents(records), RomanianGeoAliases.Create(), [Sources.SourceRegistry.InsSiruta.Id]);
     }
 
     /// <summary>"siruta_s1_2026.csv" → "2026-S1"; "siruta_an_2024.csv" → "2024-AN".</summary>

@@ -109,3 +109,4 @@ The main session, after the merge:
     filter row now wraps (flex instead of a fixed grid). The copy-link test now picks the last level toggle.
   - The datasets search test modelled only titles and indicator names. It now uses the page's fields (description,
     category and tags too); a new dataset mentions "unemployment" in its description.
+- Second `./build-test.sh`: green (.NET 690, web 424, i18n 790/790, e2e 80 + 1 skipped). Wave 9 done.

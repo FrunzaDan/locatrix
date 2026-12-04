@@ -115,6 +115,8 @@ public sealed partial class TempoUatPopulationAgeBuilder(TempoClient tempo, stri
 
     public string DatasetId => datasetId;
 
+    public IReadOnlyCollection<string> IndicatorIds => [.. cells.Select(c => c.Indicator.Id)];
+
     public IReadOnlyList<Cell> Cells => cells;
 
     /// <summary>"0–4" … "80–84", "85+" for group 0 … 17.</summary>

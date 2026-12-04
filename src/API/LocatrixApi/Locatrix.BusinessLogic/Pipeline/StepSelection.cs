@@ -17,7 +17,9 @@ public sealed record StepSelection(IReadOnlySet<string>? Requested, IReadOnlyLis
     /// <summary>Whether a dataset or overlay id is built in this run.</summary>
     public bool Includes(string id) => Requested is null || Requested.Contains(id) || Dependents.Contains(id, StringComparer.Ordinal);
 
-    public static StepSelection Resolve(IReadOnlySet<string>? requested, bool withDependents, IEnumerable<IDerivedDatasetBuilder> derived)
+    /// <param name="later">Steps that run after every dataset and read many of them; added after the derived datasets.</param>
+    public static StepSelection Resolve(
+        IReadOnlySet<string>? requested, bool withDependents, IEnumerable<IDerivedDatasetBuilder> derived, IEnumerable<DependentStep>? later = null)
     {
         if (requested is null)
         {
@@ -33,6 +35,15 @@ public sealed record StepSelection(IReadOnlySet<string>? Requested, IReadOnlyLis
             {
                 selected.Add(builder.DatasetId);
                 added.Add(builder.DatasetId);
+            }
+        }
+
+        foreach (var step in later ?? [])
+        {
+            if (!selected.Contains(step.Id) && step.InputIds.Any(selected.Contains))
+            {
+                selected.Add(step.Id);
+                added.Add(step.Id);
             }
         }
 
@@ -63,3 +74,9 @@ public sealed record StepSelection(IReadOnlySet<string>? Requested, IReadOnlyLis
         return ordered;
     }
 }
+
+/// <summary>
+/// A step that is not a dataset but reads datasets (or other steps' files), such as the place files (ADR-0037): it is
+/// rebuilt as a dependent when any of <paramref name="InputIds"/> is.
+/// </summary>
+public sealed record DependentStep(string Id, IReadOnlySet<string> InputIds);

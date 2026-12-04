@@ -1,4 +1,4 @@
-import { headline, laggedPeriod, rankAt, rankChange } from './insights';
+import { headline, laggedPeriod, rankAt, rankChange, rankMap } from './insights';
 import { ObservationIndex } from './observation-index';
 
 describe('insights', () => {
@@ -49,5 +49,22 @@ describe('insights', () => {
     const rate = headline(index, 'rate', 'RO', 1, 'percent');
     expect(rate?.deltaKind).toBe('pp');
     expect(rate?.delta).toBeCloseTo(-0.2, 10);
+  });
+});
+
+describe('rankMap', () => {
+  it('gives tied values the better rank, as the place files do', () => {
+    const ranks = rankMap([
+      { geoId: 'a', value: 9 },
+      { geoId: 'b', value: 7 },
+      { geoId: 'c', value: 7 },
+      { geoId: 'd', value: 5 },
+    ]);
+    expect([...ranks]).toEqual([
+      ['a', 1],
+      ['b', 2],
+      ['c', 2],
+      ['d', 4],
+    ]);
   });
 });

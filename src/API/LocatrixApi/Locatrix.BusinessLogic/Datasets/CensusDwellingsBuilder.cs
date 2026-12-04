@@ -56,6 +56,11 @@ public sealed class CensusDwellingsBuilder : IDatasetBuilder
 
     public string DatasetId => "ro-census-2021-dwellings";
 
+    /// <summary>The indicators of every build's draft.</summary>
+    private static IReadOnlyList<IndicatorDefinition> DraftIndicators => Published.Select(p => p.Indicator).ToList();
+
+    public IReadOnlyCollection<string> IndicatorIds => [.. DraftIndicators.Select(i => i.Id)];
+
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
     {
         var sourceId = SourceRegistry.InsCensus.Id;
@@ -74,7 +79,7 @@ public sealed class CensusDwellingsBuilder : IDatasetBuilder
             "Buildings with dwellings, conventional dwellings (all and occupied), living rooms and their floor area on 1 December 2021 for every municipality, town and commune (UAT), with INS's county and national figures. From the final results of the 2021 Population and Housing Census.",
             Categories.Housing, ["housing", "dwellings", "census", "living space", "uat"],
             [sourceId, SourceRegistry.InsSiruta.Id], TemporalResolution.Snapshot, "Every 10 years (census)",
-            Published.Select(p => p.Indicator).ToList(), [CensusAgeBuilder.ResultsPage, url], file.RetrievedAt, null,
+            DraftIndicators, [CensusAgeBuilder.ResultsPage, url], file.RetrievedAt, null,
             [
                 "INS, Recensământul populației și locuințelor din anul 2021 (RPL2021), date definitive: table 7.12, \"Clădiri, locuințe, camere de locuit și suprafața camerelor de locuit\" (revised).",
                 "Reference moment: 1 December 2021. The period 2021 is the census year." + (CensusAgeBuilder.UploadMonth(url) is { } month ? $" INS uploaded this file in {month}." : ""),

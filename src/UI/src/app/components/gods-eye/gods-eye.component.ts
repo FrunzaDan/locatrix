@@ -32,10 +32,13 @@ import { CatalogStore, IndicatorOption } from '../../services/catalog-store.serv
 import { LocatrixDataSource } from '../../services/data-source.service';
 import { GeographyStore } from '../../services/geography-store.service';
 import { ObservationStore } from '../../services/observation-store.service';
+import { PlaceStore } from '../../services/place-store.service';
 import { settledFor, valueOf } from '../../utils/resource-value';
 import { ObservationIndex } from '../../utils/observation-index';
 import { bivariateCellShort, bivariateCellText, bivariateClasses } from '../../utils/bivariate';
 import { placeProfile } from '../../utils/place-profile';
+import { placeFileGaps, placeFileGroup } from '../../utils/place-file-profile';
+import { bandRankWords } from '../../utils/distribution';
 import { sameYearsRequest, yearsRequest } from '../../utils/dataset-outline';
 import { flagLookup, valueFlag } from '../../utils/flags';
 import { rankOrder } from '../../utils/insights';
@@ -234,6 +237,7 @@ export class GodsEyeComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
   private readonly observations = inject(ObservationStore);
+  private readonly places = inject(PlaceStore);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly dataSource = inject(LocatrixDataSource);
@@ -642,6 +646,10 @@ export class GodsEyeComponent {
     flagLookup(valueOf(this.index), this.option(), this.selectedPeriod()),
   );
   protected readonly fillLevelName = computed(() => this.levelName(this.fillLevel()));
+  /** The fill level's plural in a sentence ("counties"), for the legend's distribution strip. */
+  protected readonly fillPlaces = computed(() =>
+    lowerFirst(this.catalog.levelPlural(this.fillLevel())),
+  );
   /** What the map is, for screen readers. */
   protected readonly mapAriaLabel = computed(() => {
     const o = this.option();
@@ -1208,7 +1216,7 @@ export class GodsEyeComponent {
     const entity = this.geography.entity(this.geography.currentId(this.place()));
     return entity && this.boundaryLevels().includes(entity.level) ? entity.id : null;
   });
-  private readonly selectedEntity = computed(() => this.geography.entity(this.selectedId()));
+  protected readonly selectedEntity = computed(() => this.geography.entity(this.selectedId()));
 
   /** Place to move the camera to as soon as its boundary is available. */
   private readonly pendingFit = signal<string | null>(null);
@@ -1219,22 +1227,56 @@ export class GodsEyeComponent {
     return level ? this.catalog.datasets().filter((d) => d.geoLevels.includes(level)) : [];
   });
 
+  /** The period the dossier shows for an indicator: the map's for the indicator on the map. */
+  private readonly preferredPeriod = computed(() => {
+    const option = this.option();
+    const period = this.selectedPeriod();
+    return (datasetId: string, indicatorId: string): string | undefined =>
+      option?.dataset.id === datasetId && option.indicator.id === indicatorId ? period : undefined;
+  });
+
   /**
-   * Loads every dataset once a place is selected; a dataset that fails is reported, not dropped silently. Of a dataset
-   * published per year only the years holding the place's latest values are loaded, plus the map's year when it is
-   * the layer's dataset (ADR-0009 amendment).
+   * The selected place's file (ADR-0037): every dataset's values and latest ranks in one small download. Null when the
+   * catalog lists no place files for the level; the dossier then loads the datasets.
+   */
+  private readonly placeFileRequest = computed(
+    () => {
+      const entity = this.selectedEntity();
+      return entity ? { level: entity.level, id: entity.id } : undefined;
+    },
+    { equal: (a, b) => a?.id === b?.id && a?.level === b?.level },
+  );
+  protected readonly placeFile = rxResource({
+    params: () => this.placeFileRequest(),
+    stream: ({ params }) => this.places.place(params.level, params.id),
+  });
+
+  /**
+   * The datasets to load once a place is selected: every one without a place file, else only those the file cannot
+   * give (the map's period for the mapped indicator when it is not the place's latest, or a dataset of another
+   * version). A dataset that fails is reported, not dropped silently. Of a dataset published per year only the years
+   * holding the place's latest values are loaded, plus the map's year when it is the layer's dataset (ADR-0009
+   * amendment).
    */
   private readonly profileRequest = computed(
     () => {
       const entity = this.selectedEntity();
-      if (!entity) {
+      const file = valueOf(this.placeFile);
+      if (!entity || file === undefined) {
         return undefined;
       }
       const layer = this.indexRequest();
+      const datasets = file
+        ? placeFileGaps({
+            file,
+            datasets: this.profileDatasets(),
+            preferredPeriod: this.preferredPeriod(),
+          })
+        : this.profileDatasets();
       return {
         placeId: entity.id,
         level: entity.level,
-        datasets: this.profileDatasets().map((d) => ({
+        datasets: datasets.map((d) => ({
           id: d.id,
           periods: layer?.datasetId === d.id && layer.years ? layer.years : [],
         })),
@@ -1245,15 +1287,20 @@ export class GodsEyeComponent {
   protected readonly profileIndexes = rxResource({
     params: () => this.profileRequest(),
     stream: ({ params }) =>
-      forkJoin(
-        params.datasets.map(({ id, periods }) =>
-          this.observations.forPlace(id, params.placeId, params.level, periods).pipe(
-            map((index): readonly [string, ObservationIndex | null] => [id, index]),
-            catchError(() => of([id, null] as const)),
+      params.datasets.length === 0
+        ? of([])
+        : forkJoin(
+            params.datasets.map(({ id, periods }) =>
+              this.observations.forPlace(id, params.placeId, params.level, periods).pipe(
+                map((index): readonly [string, ObservationIndex | null] => [id, index]),
+                catchError(() => of([id, null] as const)),
+              ),
+            ),
           ),
-        ),
-      ),
   });
+  protected readonly dossierLoading = computed(
+    () => this.placeFile.isLoading() || this.profileIndexes.isLoading(),
+  );
 
   protected readonly dossierPlace = computed<DossierPlace | null>(() => {
     const entity = this.selectedEntity();
@@ -1279,7 +1326,8 @@ export class GodsEyeComponent {
   protected readonly dossierGroups = computed<DossierGroup[]>(() => {
     const entity = this.selectedEntity();
     const loaded = valueOf(this.profileIndexes) ?? [];
-    if (!entity) {
+    const file = valueOf(this.placeFile);
+    if (!entity || file === undefined) {
       return [];
     }
     const indexes = new Map<string, ObservationIndex>();
@@ -1288,25 +1336,67 @@ export class GodsEyeComponent {
         indexes.set(id, index);
       }
     }
-    const option = this.option();
-    const period = this.selectedPeriod();
-    return placeProfile({
-      placeId: entity.id,
-      peerIds: new Set(this.geography.atLevel(entity.level).map((e) => e.id)),
-      countryId: this.geography.countryCode,
-      datasets: this.profileDatasets(),
-      indexes,
-      preferredPeriod: (datasetId, indicatorId) =>
-        option?.dataset.id === datasetId && option.indicator.id === indicatorId
-          ? period
-          : undefined,
-    }).map((group) => ({ ...group, sources: this.catalog.sources(group.dataset.sourceIds) }));
+    const preferredPeriod = this.preferredPeriod();
+    const fromObservations = (datasets: readonly DatasetInfo[]) =>
+      placeProfile({
+        placeId: entity.id,
+        peerIds: new Set(this.geography.atLevel(entity.level).map((e) => e.id)),
+        countryId: this.geography.countryCode,
+        datasets,
+        indexes,
+        preferredPeriod,
+      });
+    // From the place file where it can say, else from the observations loaded for it (`profileRequest`).
+    const groups = file
+      ? this.profileDatasets().flatMap(
+          (d) => placeFileGroup(file, d, preferredPeriod) ?? fromObservations([d]),
+        )
+      : fromObservations(this.profileDatasets());
+    return groups.map((group) => ({
+      ...group,
+      sources: this.catalog.sources(group.dataset.sourceIds),
+    }));
+  });
+
+  /**
+   * The rank among places of a similar size (`bandRankWords`) of each dossier row the place file gives: the file's
+   * dataset version and latest period and value match the row. None without a file (the observations path).
+   */
+  protected readonly dossierBandRanks = computed(() => {
+    const ranks = new Map<string, string>();
+    const file = valueOf(this.placeFile);
+    const band = file?.peers.band;
+    if (!file || !band) {
+      return ranks;
+    }
+    for (const group of this.dossierGroups()) {
+      const entry = file.datasets.find((d) => d.id === group.dataset.id);
+      if (!entry || entry.version !== group.dataset.version) {
+        continue;
+      }
+      for (const row of group.rows) {
+        const latest = entry.indicators.find((i) => i.id === row.indicator.id)?.latest;
+        if (!latest?.bandOf || latest.period !== row.period || latest.value !== row.value) {
+          continue;
+        }
+        const words = bandRankWords(
+          latest,
+          band,
+          row.indicator.direction,
+          this.catalog.levelCount(file.level, latest.bandOf),
+        );
+        if (words) {
+          ranks.set(`${group.dataset.id}/${row.indicator.id}`, words);
+        }
+      }
+    }
+    return ranks;
   });
 
   protected readonly failedDatasets = computed(() => {
     const loaded = valueOf(this.profileIndexes) ?? [];
     const failedIds = new Set(loaded.filter(([, index]) => !index).map(([id]) => id));
-    if (this.profileIndexes.error()) {
+    if (this.placeFile.error() || this.profileIndexes.error()) {
       return [
         $localize`:Subject of "… could not be loaded" in the place details when no dataset could be read@@godsEye.dossier.allFailed:The datasets`,
       ];

@@ -26,7 +26,15 @@ public static class BusinessLogicDependencyInjection
         services.AddSingleton<UatBoundaryBuilder>();
         services.AddSingleton<ICountryPack, RomaniaPack>();
         services.AddSingleton<ArtifactPublisher>();
-        services.AddSingleton<PipelineRunner>();
+        // Putting the pipeline together checks the ratio specs' inputs against every builder's dataset and indicator ids
+        // (ADR-0031 amendment): a bad input stops the build here, naming its spec file, before any download.
+        services.AddSingleton(sp =>
+        {
+            var runner = ActivatorUtilities.CreateInstance<PipelineRunner>(sp);
+            RatioInputCheck.Check(DatasetSpecs.Embedded, runner.BuildableIndicators());
+            return runner;
+        });
+        services.AddSingleton<Places.PlaceFilesBuilder>();
         services.AddSingleton<Overlays.FloodZones.FloodZoneAnalysis>();
 
         // Datasets of a known kind (TEMPO locality matrix, Eurostat regional table, ratio) are spec files, one builder per

@@ -1,6 +1,7 @@
 import { Observable, throwError } from 'rxjs';
 import { BuildReport } from '../interfaces/build-report';
 import { Catalog, OverlayCollection } from '../interfaces/catalog';
+import { Changelog } from '../interfaces/changelog';
 import {
   BoundaryCollection,
   BoundsArtifact,
@@ -13,6 +14,7 @@ import {
   ObservationsManifest,
   ObservationsYearPart,
 } from '../interfaces/observations';
+import { PlaceArtifact } from '../interfaces/place';
 
 /**
  * Port for all platform data. Milestone 1 implementation: {@link StaticDataSource} (published JSON files).
@@ -40,8 +42,17 @@ export abstract class LocatrixDataSource {
   ): Observable<ObservationsYearPart> {
     return throwError(() => new Error(`${manifest.datasetId}: no file for ${part.year}`));
   }
+  /**
+   * One place's file (ADR-0037), when the catalog lists place files for its country and level
+   * (`CountryInfo.places`). Callers check that first and otherwise read the datasets; the default has none.
+   */
+  place(countryCode: string, level: GeoLevel, placeId: string): Observable<PlaceArtifact> {
+    return throwError(() => new Error(`${countryCode}: no place file for ${level} ${placeId}`));
+  }
   abstract overlay(overlayId: string): Observable<OverlayCollection>;
   abstract buildReport(): Observable<BuildReport>;
+  /** What changed in the published data, newest first (ADR-0034 amendment); an error where none is published. */
+  abstract changelog(): Observable<Changelog>;
   /** Absolute URL for downloading a published artifact as-is. */
   abstract artifactUrl(relativePath: string): string;
 }

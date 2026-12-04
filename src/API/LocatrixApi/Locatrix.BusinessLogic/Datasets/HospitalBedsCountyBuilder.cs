@@ -54,6 +54,11 @@ public sealed partial class HospitalBedsCountyBuilder : IDatasetBuilder
 
     public string DatasetId => "ro-ms-hospital-beds-county";
 
+    /// <summary>The indicators of every build's draft.</summary>
+    private static IReadOnlyList<IndicatorDefinition> DraftIndicators => [Hospitals, Beds];
+
+    public IReadOnlyCollection<string> IndicatorIds => [.. DraftIndicators.Select(i => i.Id)];
+
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
     {
         var ckan = new CkanClient(context.Raw, "data-gov-ro", "https://data.gov.ro");
@@ -150,7 +155,7 @@ public sealed partial class HospitalBedsCountyBuilder : IDatasetBuilder
             "Hospitals and hospital beds on 31 December by county, from the Ministry of Health's yearly table on data.gov.ro (published by the ministry, and for 2020–2022 by the National Institute of Public Health, INSP). It covers hospitals under the Ministry of Health, local administrations and the Romanian Academy.",
             Categories.Health, ["health", "hospitals", "hospital beds", "county"],
             [SourceRegistry.MsHospitals.Id, SourceRegistry.MsHospitalsOgl.Id, SourceRegistry.InspHospitals.Id], TemporalResolution.Annual, "Yearly (irregular: the years published)",
-            [Hospitals, Beds],
+            DraftIndicators,
             urls, retrievedAt, updated,
             [
                 "The table's owner columns (Ministry of Health, local administration, Romanian Academy) add up to its totals: private hospitals and hospitals of other ministries are not in it.",

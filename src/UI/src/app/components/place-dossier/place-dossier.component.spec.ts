@@ -116,6 +116,13 @@ describe('PlaceDossierComponent accessibility', () => {
     expect(getDebugNode(button)!.injector.get(MatTooltip).message).toBe('Show on the map');
   });
 
+  it('links to the place’s own page', async () => {
+    const el = await render();
+    const link = el.querySelector<HTMLAnchorElement>('a.place-page')!;
+    expect(link.getAttribute('href')).toBe('/places/XX1');
+    expect(link.textContent?.trim()).toBe('Open place page');
+  });
+
   it('says that a source’s licence link opens a new tab', async () => {
     const el = await render();
     const link = el.querySelector<HTMLAnchorElement>('lx-source-attribution a')!;

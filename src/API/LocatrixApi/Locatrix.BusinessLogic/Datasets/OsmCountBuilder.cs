@@ -39,6 +39,8 @@ public sealed class OsmCountBuilder(OsmPoiSource source, OsmCountSpec spec) : ID
 
     public string DatasetId => spec.DatasetId;
 
+    public IReadOnlyCollection<string> IndicatorIds => [.. spec.Indicators.Select(i => i.Definition.Id)];
+
     public OsmCountSpec Spec => spec;
 
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)

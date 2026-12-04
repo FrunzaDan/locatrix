@@ -38,10 +38,21 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'places/:id',
+    title: $localize`:Browser tab title of a place's page until its name is known@@placePage.title.place:Place · Locatrix`,
+    loadComponent: () =>
+      import('./components/place-page/place-page.component').then((m) => m.PlacePageComponent),
+  },
+  {
     path: 'analytics',
     title: $localize`:Browser tab title of the Analytics page@@core.title.analytics:Analytics · Locatrix`,
     loadComponent: () =>
       import('./components/analytics/analytics.component').then((m) => m.AnalyticsComponent),
+  },
+  {
+    path: 'about',
+    title: $localize`:Browser tab title of the about and methodology page@@about.title.about:About and methodology · Locatrix`,
+    loadComponent: () => import('./components/about/about.component').then((m) => m.AboutComponent),
   },
   {
     path: 'admin',

@@ -95,3 +95,28 @@ artifacts carried `licence`/`attribution` (ADR-0018). Wave 7, agent Q2.
   yearly part of `ro-medical-staff-uat` 614 → 615 KB, `osm-pharmacies` +0.8 KB.
 - Readers ignore the members: the pipeline's `ParseObservations` reads `columns`/`rows` only; the app's `joinParts`
   keeps the manifest's credits on the joined artifact. No `schemaVersion` bump (ADR-0009 note).
+
+## Amendment (2026-12-04, wave 10): credits in boundary files, entities.json and tile archives
+
+The 2026-12-04 amendment left boundary GeoJSON, `entities.json` and the `*.pmtiles` archives without credits (open).
+Wave 10, agent Q.
+
+- **Boundary GeoJSON** (`geo/<CC>/boundaries-<level>.geojson`): `type`, the credits, `features`, as the overlay GeoJSON.
+  The entry is the app's `boundaryCredit`: `{type: "boundaries", id: <level>, title: "<catalog level name> boundaries",
+  sources: [<the level's boundary source>]}`, no computed notes (the app's download has none either). The country
+  packs still write the polygons; `ArtifactPublisher.PublishBoundaries` adds the members (`BoundaryCredits.Add`, a
+  splice after `"type"`, so the features stay byte for byte; checked on the three published levels).
+- **`entities.json`**: `countryCode, edition, source`, the credits, `entities`. A new contents type, `geography`
+  (id = the country code, title "Places of <country>: ids, names, levels and codes"); the sources are the register's
+  (`GeographyReference.SourceIds`, set by the pack: SIRUTA for Romania). The members are fields of the
+  `GeographyArtifact` record, as in agent P's `PlaceArtifact`, so the schema and TS types are generated.
+- **Tile archives** (boundary and overlay `*.pmtiles`): the metadata JSON gets `attribution` (the key TileJSON 3.0.0
+  and map libraries use), the sources' attributions joined with " · " as in the credits' `attribution`
+  (`PublishedCredits.AttributionOf`; boundaries: the level source's). Only attribution: the archive is binary and read by
+  map libraries, the full credits live in the GeoJSON next to it.
+- **Readers**: the app reads these files through `BoundaryCollection` / `GeographyArtifact`, which now extend
+  `Partial<ArtifactCredits>` (older files have none); Explore's GeoJSON export builds its own credits and never spreads
+  the boundary file, so no member is duplicated. Schemas: `BoundaryFeatureCollection` uses the shared credits part,
+  `CreditContentType` adds `geography`.
+- **Effects**: boundary files have no version; their bytes grow by 780–835 bytes, `entities.json` by 767 bytes, the
+  UAT archive by 39 bytes. Overlay archives change bytes, so each tiled overlay's version changes once, on its next build.

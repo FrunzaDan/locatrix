@@ -1,0 +1,34 @@
+<table mat-table [dataSource]="dataSource" class="lx-table">
+  <caption>
+    {{
+      caption()
+    }}
+  </caption>
+  <ng-container matColumnDef="name">
+    <th
+      mat-header-cell
+      *matHeaderCellDef
+      scope="col"
+      i18n="Column of the names of the places inside a place@@placePage.childrenTable.name"
+    >
+      Name
+    </th>
+    <td mat-cell *matCellDef="let p">
+      <a [routerLink]="['/places', p.id]">{{ p.name }}</a>
+    </td>
+  </ng-container>
+  <tr mat-header-row *matHeaderRowDef="columns"></tr>
+  <tr mat-row *matRowDef="let row; columns: columns"></tr>
+</table>
+@if (places().length > pageSize()) {
+  <mat-paginator
+    [pageSize]="pageSize()"
+    [hidePageSize]="true"
+    [showFirstLastButtons]="true"
+    [attr.aria-label]="paginatorLabel()"
+    (page)="announcePage($event)"
+  />
+}
+<div class="lx-visually-hidden" role="status" aria-live="polite" aria-atomic="true">
+  {{ announcement() }}
+</div>

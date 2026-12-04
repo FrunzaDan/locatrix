@@ -5,6 +5,14 @@
     @if (detail().context) {
       <div class="context lx-muted">{{ detail().context }}</div>
     }
+    <a class="place-link" [routerLink]="['/places', detail().id]"
+      ><ng-container
+        i18n="
+          Link from the selected place's panel to the place's own
+          page@@placePage.entityPanel.placePage"
+        >Place page</ng-container
+      ><lx-icon name="arrow_forward" [size]="14"
+    /></a>
   </div>
   <button
     matIconButton
@@ -44,4 +52,30 @@
     [decimals]="decimals()"
     [height]="220"
   />
+}
+@if (distribution() || bandRank()) {
+  <section class="position" aria-labelledby="lx-entity-position">
+    <h3
+      id="lx-entity-position"
+      i18n="
+        Heading of where the selected place's value sits among the places
+        shown@@position.entityPanel.heading"
+    >
+      Where it stands
+    </h3>
+    @if (distribution(); as d) {
+      <lx-distribution-strip
+        [values]="d.values"
+        [scale]="d.scale"
+        [places]="d.places"
+        [format]="d.format"
+        [direction]="d.direction"
+        [selectedId]="detail().id"
+        [selectedName]="detail().name"
+      />
+    }
+    @if (bandRank(); as band) {
+      <p class="band">{{ band }}</p>
+    }
+  </section>
 }

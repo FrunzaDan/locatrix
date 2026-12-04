@@ -16,6 +16,9 @@ public interface IDerivedDatasetBuilder
 {
     string DatasetId { get; }
 
+    /// <summary>Every indicator id the builder publishes (see <see cref="IDatasetBuilder.IndicatorIds"/>).</summary>
+    IReadOnlyCollection<string> IndicatorIds { get; }
+
     IReadOnlyList<string> InputDatasetIds { get; }
 
     DatasetBuildOutput Build(IReadOnlyDictionary<string, PublishedDataset> inputs, IssueLog issues);
@@ -76,6 +79,8 @@ public sealed record RatioDatasetSpec(
 public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDatasetBuilder
 {
     public string DatasetId => spec.Id;
+
+    public IReadOnlyCollection<string> IndicatorIds { get; } = [.. spec.Ratios.Select(r => r.Indicator.Id)];
 
     public IReadOnlyList<string> InputDatasetIds { get; } = spec.Ratios
         .SelectMany(r => new[] { r.Numerator.DatasetId, r.Denominator.DatasetId })

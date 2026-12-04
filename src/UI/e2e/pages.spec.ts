@@ -8,12 +8,33 @@ test('dashboard shows data freshness and KPIs', async ({ page }) => {
   await expect(page.locator('lx-kpi-card').nth(2)).toBeVisible();
 });
 
+test('the dashboard lists the newest changes from the changelog, linked to their datasets', async ({
+  page,
+}) => {
+  const datasets = new Map(published.catalog().datasets.map((d) => [d.id, d]));
+  const newest = published
+    .changelog()
+    .entries.find((e) => e.kind === 'dataset' && datasets.has(e.id));
+  if (!newest) {
+    throw new Error('The published changelog names no dataset of the catalog');
+  }
+  await page.goto('dashboard');
+  const card = page.locator('.recent');
+  await expect(card.getByRole('heading', { name: 'Recently changed' })).toBeVisible();
+  await expect(card.locator(`time[datetime="${newest.date}"]`).first()).toBeVisible();
+  await card.getByRole('link', { name: datasets.get(newest.id)?.title, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/datasets/${newest.id}$`));
+  await expect(page.getByText('Last changed', { exact: true })).toBeVisible();
+});
+
 test('explore maps an indicator and opens a county with its trend', async ({ page }) => {
   await page.goto('explore?dataset=ro-registered-unemployment&indicator=unemployment_rate');
   await mapReady(page);
   await page.getByLabel('Filter counties by name').fill('vaslui');
   await page.getByRole('cell', { name: 'Vaslui' }).click();
-  await expect(page.locator('lx-entity-panel').getByText('Vaslui')).toBeVisible();
+  await expect(
+    page.locator('lx-entity-panel').getByRole('heading', { name: 'Vaslui' }),
+  ).toBeVisible();
   await expect(page.locator('lx-entity-panel lx-line-chart canvas')).toBeVisible();
 });
 
@@ -42,7 +63,10 @@ test('colours an indicator with a direction as better or worse than the national
   await page.goto(`explore?dataset=${dataset.id}&indicator=unemployment_rate`);
   await mapReady(page);
   const legend = page.locator('lx-map-legend');
-  await expect(legend.getByText(`${country.name}: ${formatted(national, 2)}`)).toBeVisible();
+  // The reference line; the distribution strip below it names the country's value too.
+  await expect(legend.locator('div.reference')).toContainText(
+    `${country.name}: ${formatted(national, 2)}`,
+  );
   await expect(legend.getByText(`Better than ${country.name}`)).toBeVisible();
   await expect(legend.getByText(`Worse than ${country.name}`)).toBeVisible();
 

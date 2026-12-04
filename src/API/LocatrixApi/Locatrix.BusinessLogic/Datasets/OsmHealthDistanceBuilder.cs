@@ -36,6 +36,8 @@ public sealed class OsmHealthDistanceBuilder(OsmPoiSource source, UatBoundaryBui
 
     public string DatasetId => "ro-osm-health-distance";
 
+    public IReadOnlyCollection<string> IndicatorIds => [.. Indicators.Select(i => i.Id)];
+
     /// <summary>A kind of facility: indicator prefix, English words, and the osm-count dataset and indicator it is taken from.</summary>
     public sealed record Facility(string Prefix, string One, string Other, string CountDataset, string CountIndicator);
 
@@ -47,14 +49,16 @@ public sealed class OsmHealthDistanceBuilder(OsmPoiSource source, UatBoundaryBui
             $"{f.Prefix}_distance_km", $"Mean straight-line distance to the nearest {f.One}",
             $"Straight-line distance, not travel time: the average over residents (census grid 2021) of the distance from the centre of their 1 km grid cell to the nearest {f.One} mapped in OpenStreetMap.",
             "km", Aggregation.None, 1, OsmCountBuilder.DerivedLevels,
-            $"Σ (residents of a 1 km cell × straight-line km from its centre to the nearest {f.One}) ÷ Σ residents");
+            $"Σ (residents of a 1 km cell × straight-line km from its centre to the nearest {f.One}) ÷ Σ residents",
+            IndicatorDirection.LowerIsBetter);
         foreach (var km in ThresholdsKm)
         {
             yield return new IndicatorDefinition(
                 $"{f.Prefix}_beyond_{km}km_share", $"Residents more than {km} km in a straight line from a {f.One}",
                 $"Share of residents (census grid 2021) whose 1 km grid cell's centre lies more than {km} km in a straight line from the nearest {f.One} mapped in OpenStreetMap. Straight-line distance, not travel time.",
                 "% of residents", Aggregation.None, 1, OsmCountBuilder.DerivedLevels,
-                $"residents of 1 km cells more than {km} km from the nearest {f.One} ÷ residents × 100");
+                $"residents of 1 km cells more than {km} km from the nearest {f.One} ÷ residents × 100",
+                IndicatorDirection.LowerIsBetter);
         }
     }
 

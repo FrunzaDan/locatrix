@@ -7,7 +7,8 @@ everything, `build-test.sh` builds and checks/tests everything, `run.sh` starts 
 
 ## Key files / paths
 
-- `build.sh` (no options): .NET restore, build `-warnaserror`; in `src/UI`: npm ci, production build. Renames
+- `build.sh` (no options): .NET restore, build `-warnaserror`; place files with `build --only places` only if
+  `public/data/places` is missing (ADR-0037); in `src/UI`: npm ci, production build. Renames
   node_modules before deleting it (`npm ci` hits ENOTEMPTY when Finder writes a .DS_Store mid-delete).
 - `build-test.sh [--skip-tests] [--skip-e2e]`: runs `build.sh`, then `dotnet format --verify-no-changes`, .NET
   tests, format:check, lint, web tests, the e2e suite. Neither script runs the pipeline.
@@ -17,6 +18,9 @@ everything, `build-test.sh` builds and checks/tests everything, `run.sh` starts 
   both, so the switch works). Each `ng serve` proxies `/basemap` (and the other language) via `proxy*.conf.mjs`.
 - `global.json`: SDK 10.0.401 (`latestFeature`), test runner Microsoft.Testing.Platform.
 - `.vscode/`: "Pipeline" (`Locatrix.Cli` launch profile `build`), "ng serve", "ng test"; tasks `run.sh`, `build.sh`, `build-test.sh`, `ng serve`, `ng test`.
+
+- `tools/agents/`: wave scripts (locks, three-way merge of an agent clone; README there). Wave 11a (plan 04e) adds
+  clone/status scripts and `check.sh`.
 
 ## Commands
 
@@ -35,13 +39,16 @@ everything, `build-test.sh` builds and checks/tests everything, `run.sh` starts 
   or cannot be checked (`=strict`: only what changed); `--dry-run` only prints the check/selection.
   Several ids in one run share caches (both flood artifacts: one analysis); an unknown id stops with exit 2. The CLI caps
   the GC heap at 3 GiB (`RuntimeHostConfigurationOption` in `Locatrix.Cli.csproj`; override with `DOTNET_GCHeapHardLimit`).
-  Defaults: out `src/UI/public/data`, raw `data/raw`. With a warm cache, `ro-protected-area-share` alone took ~1 min (2026-12-02).
+  Defaults: out `src/UI/public/data`, raw `data/raw`.
+  Skipping work today: `--only` (+ `--no-dependents`), `--changed`, kept boundaries. A full build is ~20 min, 714 s of
+  it the flood analysis; wave 11a makes a plain `build` skip unchanged steps (input fingerprints) and caches the flood
+  analysis. With a warm cache, `ro-protected-area-share` alone took ~1 min (2026-12-02).
 - Contract (ADR-0033): after changing a `Locatrix.Domain` record or its doc comment, run
   `dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- schema` (rewrites `schema/*.schema.json`; `--check` only compares)
   and `npm run schema:types` in `src/UI` (regenerates `interfaces/generated/artifacts.ts`); `npm run schema:check` (in
   `build-test.sh`) fails on a stale TS file or a hand-written interface that no longer matches.
-- Dataset specs (ADR-0031): `Locatrix.BusinessLogic/Countries/<CC>/Specs/<category>/<id>.json`, embedded; a bad file stops
-  the CLI with exit 2 before any download.
+- Dataset specs (ADR-0031): `Locatrix.BusinessLogic/Countries/<CC>/Specs/<category>/<id>.json`, embedded; a bad file, or a
+  ratio input (dataset or indicator id) no builder declares, stops the CLI with exit 2 before any download.
 - Basemap (ADR-0019): `dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- basemap [--maxzoom 15] [--bbox w,s,e,n]
   [--no-clip] [--build yyyymmdd] [--dry-run]` → `data/basemap/` (git-ignored): `basemap.pmtiles` (896 MB, ~1 min),
   `fonts/`, `sprites/`, `manifest.json`. Resumes a `.part`; needs ~1.4 GB free. Without it the maps fall back.

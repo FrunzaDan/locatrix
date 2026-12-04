@@ -1,0 +1,469 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placePage" area (ADR-0026, ai_docs/i18n.md): ids start with "placePage.". -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placePage.title.place">
+      <notes>
+        <note category="description">Browser tab title of a place&apos;s page until its name is known</note>
+      </notes>
+      <segment>
+        <source>Place · Locatrix</source>
+        <target>Loc · Locatrix</target>
+      </segment>
+    </unit>
+    <unit id="placePage.entityPanel.placePage">
+      <notes>
+        <note category="description">Link from the selected place&apos;s panel to the place&apos;s own
+          page</note>
+      </notes>
+      <segment>
+        <source>Place page</source>
+        <target>Pagina locului</target>
+      </segment>
+    </unit>
+    <unit id="placePage.childrenTable.name">
+      <notes>
+        <note category="description">Column of the names of the places inside a place</note>
+      </notes>
+      <segment>
+        <source> Name </source>
+        <target>Nume</target>
+      </segment>
+    </unit>
+    <unit id="placePage.childrenTable.pages">
+      <notes>
+        <note category="description">Accessible name of the paginator of the places inside a place, e.g. Municipalities in Cluj, pages</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="caption" disp="caption"/>, pages</source>
+        <target><ph id="0" equiv="caption"/>, pagini</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.showOnMap">
+      <notes>
+        <note category="description">Button that opens the place on the full-screen map</note>
+      </notes>
+      <segment>
+        <source>Show on map</source>
+        <target>Arată pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.explore">
+      <notes>
+        <note category="description">Button that opens the place on the Explore page</note>
+      </notes>
+      <segment>
+        <source>Explore</source>
+        <target>Explorare</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.partOf">
+      <notes>
+        <note category="description">Under a place&apos;s name: the place it lies in and that place&apos;s level in lower case, e.g. Part
+        of Cluj (county)</note>
+      </notes>
+      <segment>
+        <source> Part of <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [routerLink]=&quot;[&apos;/places&apos;, p.id]&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="PLACE" disp="{{
+        p.name // i18n(ph=&quot;place&quot;)
+      }}"/></pc> (<ph id="2" equiv="LEVEL" disp="{{
+        parentLevel()  // i18n(ph=&quot;level&quot;)
+      }}"/>) </source>
+        <target>Face parte din <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [routerLink]=&quot;[&apos;/places&apos;, p.id]&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="PLACE"/></pc> (<ph id="2" equiv="LEVEL"/>)</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.loading">
+      <notes>
+        <note category="description">While a place&apos;s file loads</note>
+      </notes>
+      <segment>
+        <source>Loading the place’s values…</source>
+        <target>Se încarcă valorile locului…</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.fileError">
+      <notes>
+        <note category="description">The place&apos;s file failed to load</note>
+      </notes>
+      <segment>
+        <source>The values of this place could not be loaded. Open it on the map or in Explore instead.</source>
+        <target>Valorile acestui loc nu au putut fi încărcate. Deschideți-l pe hartă sau în Explorare.</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.noFileHeading">
+      <notes>
+        <note category="description">Heading of the notice when a place has no place file</note>
+      </notes>
+      <segment>
+        <source> Values not summarised here yet </source>
+        <target>Valorile nu sunt încă rezumate aici</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.noFile">
+      <notes>
+        <note category="description">The catalog publishes no place files for this place&apos;s level</note>
+      </notes>
+      <segment>
+        <source> The values of this place are not yet published in one file, so this page does not list them. They are all on the maps: </source>
+        <target>Valorile acestui loc nu sunt încă publicate într-un singur fișier, așa că această pagină nu le listează. Toate se află pe hărți:</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.noFileMap">
+      <notes>
+        <note category="description">Link to the place on the full-screen map, in the no-file
+                notice</note>
+      </notes>
+      <segment>
+        <source>Open <ph id="0" equiv="PLACE" disp="{{
+                e.name // i18n(ph=&quot;place&quot;)
+              }}"/> on God’s Eye</source>
+        <target>Deschideți <ph id="0" equiv="PLACE"/> în God’s Eye</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.noFileExplore">
+      <notes>
+        <note category="description">Link to the place on the Explore page, in the no-file
+                notice</note>
+      </notes>
+      <segment>
+        <source>Open <ph id="0" equiv="PLACE" disp="{{
+                e.name // i18n(ph=&quot;place&quot;)
+              }}"/> in Explore</source>
+        <target>Deschideți <ph id="0" equiv="PLACE"/> în Explorare</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.headlines">
+      <notes>
+        <note category="description">Heading of a place&apos;s headline values</note>
+      </notes>
+      <segment>
+        <source> Headline values </source>
+        <target>Valori principale</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.noHeadlines">
+      <notes>
+        <note category="description">The place has none of the headline values</note>
+      </notes>
+      <segment>
+        <source> None of the headline values is published for this place. </source>
+        <target>Niciuna dintre valorile principale nu este publicată pentru acest loc.</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.standOut">
+      <notes>
+        <note category="description">Heading of the values where a place stands out</note>
+      </notes>
+      <segment>
+        <source> Where it stands out </source>
+        <target>Unde se remarcă</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.standOutIntro">
+      <notes>
+        <note category="description">What the list of stand-out values holds; SHARE is a percentage, PEERS a count, e.g. 10%
+          and 20</note>
+      </notes>
+      <segment>
+        <source> Latest values in the top or bottom <ph id="0" equiv="SHARE" disp="{{
+          standOutShare // i18n(ph=&quot;share&quot;)
+        }}"/> of at least <ph id="1" equiv="PEERS" disp="{{
+          standOutPeers // i18n(ph=&quot;peers&quot;)
+        }}"/> places of the same level. </source>
+        <target>Valori recente aflate în primele sau ultimele <ph id="0" equiv="SHARE"/> dintre cel puțin <ph id="1" equiv="PEERS"/> de locuri de același nivel.</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.noStandOut">
+      <notes>
+        <note category="description">No value of the place stands out</note>
+      </notes>
+      <segment>
+        <source> No value stands out. </source>
+        <target>Nicio valoare nu se remarcă.</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.values">
+      <notes>
+        <note category="description">Heading of all a place&apos;s values, by category</note>
+      </notes>
+      <segment>
+        <source> Values by category </source>
+        <target>Valori pe categorii</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.colIndicator">
+      <notes>
+        <note category="description">Values table column: the indicator</note>
+      </notes>
+      <segment>
+        <source> Indicator </source>
+        <target>Indicator</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.colValue">
+      <notes>
+        <note category="description">Values table column: the latest value</note>
+      </notes>
+      <segment>
+        <source> Latest value </source>
+        <target>Ultima valoare</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.colPeriod">
+      <notes>
+        <note category="description">Values table column: the period of the value</note>
+      </notes>
+      <segment>
+        <source> Period </source>
+        <target>Perioadă</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.colComparison">
+      <notes>
+        <note category="description">Values table column: the value against its
+                        reference</note>
+      </notes>
+      <segment>
+        <source> Compared with </source>
+        <target>Comparație</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.colRank">
+      <notes>
+        <note category="description">Values table column: rank among the places of the
+                        level</note>
+      </notes>
+      <segment>
+        <source> Rank </source>
+        <target>Loc în clasament</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.colTrend">
+      <notes>
+        <note category="description">Values table column: a small line of every value over
+                        time</note>
+      </notes>
+      <segment>
+        <source> Trend </source>
+        <target>Evoluție</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.colMap">
+      <notes>
+        <note category="description">Hidden header of the column of links to the map</note>
+      </notes>
+      <segment>
+        <source>Map</source>
+        <target>Hartă</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.computedFormula">
+      <notes>
+        <note category="description">Under an indicator the app computes with a formula; APP is the app&apos;s
+                              name</note>
+      </notes>
+      <segment>
+        <source>Computed by <ph id="0" equiv="APP" disp="{{
+                              appName  // i18n(ph=&quot;app&quot;)
+                            }}"/>: <ph id="1" equiv="FORMULA" disp="{{
+                              r.row.indicator.formula // i18n(ph=&quot;formula&quot;)
+                            }}"/></source>
+        <target>Calculat de <ph id="0" equiv="APP"/>: <ph id="1" equiv="FORMULA"/></target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.computedSum">
+      <notes>
+        <note category="description">Under an indicator whose value at this level the app adds up from
+                              smaller areas</note>
+      </notes>
+      <segment>
+        <source>Computed by <ph id="0" equiv="APP" disp="{{
+                              appName // i18n(ph=&quot;app&quot;)
+                            }}"/> from smaller areas</source>
+        <target>Calculat de <ph id="0" equiv="APP"/> din zone mai mici</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.neighbours">
+      <notes>
+        <note category="description">Heading of the places that share a border with a place</note>
+      </notes>
+      <segment>
+        <source> Neighbours </source>
+        <target>Vecini</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.noNeighbours">
+      <notes>
+        <note category="description">The place has no published neighbours</note>
+      </notes>
+      <segment>
+        <source> No place of the same level shares a published border with this one. </source>
+        <target>Niciun loc de același nivel nu are o graniță publicată comună cu acesta.</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.children">
+      <notes>
+        <note category="description">Heading of the places inside a place</note>
+      </notes>
+      <segment>
+        <source> Places inside </source>
+        <target>Locuri componente</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.gaps">
+      <notes>
+        <note category="description">Heading of the datasets without a value for a place</note>
+      </notes>
+      <segment>
+        <source> Data gaps </source>
+        <target>Date lipsă</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.gapsIntro">
+      <notes>
+        <note category="description">Before the list of datasets published at the level without a value for the
+            place</note>
+      </notes>
+      <segment>
+        <source> These datasets are published for this level but have no value for this place: </source>
+        <target>Aceste seturi de date sunt publicate pentru acest nivel, dar nu au nicio valoare pentru acest loc:</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.noGaps">
+      <notes>
+        <note category="description">Every dataset of the level has a value for the place</note>
+      </notes>
+      <segment>
+        <source> Every dataset published for this level has a value for this place. </source>
+        <target>Fiecare set de date publicat pentru acest nivel are o valoare pentru acest loc.</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.sources">
+      <notes>
+        <note category="description">Heading of the sources and licences of a place&apos;s values</note>
+      </notes>
+      <segment>
+        <source> Sources and licences </source>
+        <target>Surse și licențe</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.downloads">
+      <notes>
+        <note category="description">Heading of a place&apos;s downloads</note>
+      </notes>
+      <segment>
+        <source> Downloads </source>
+        <target>Descărcări</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.downloadsIntro">
+      <notes>
+        <note category="description">What the place&apos;s downloads hold</note>
+      </notes>
+      <segment>
+        <source> Every value of this place in every period, with its sources, licences and flags. </source>
+        <target>Fiecare valoare a acestui loc, în fiecare perioadă, cu sursele, licențele și marcajele sale.</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.json">
+      <notes>
+        <note category="description">Link to the published place file</note>
+      </notes>
+      <segment>
+        <source>Published file (JSON)</source>
+        <target>Fișierul publicat (JSON)</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.version">
+      <notes>
+        <note category="description">The place file&apos;s version id</note>
+      </notes>
+      <segment>
+        <source>Version</source>
+        <target>Versiune</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.geographyError">
+      <notes>
+        <note category="description">The geography failed to load on a place&apos;s page</note>
+      </notes>
+      <segment>
+        <source>The list of places could not be loaded.</source>
+        <target>Lista locurilor nu a putut fi încărcată.</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.notFoundTitle">
+      <notes>
+        <note category="description">Heading when the address names no known place</note>
+      </notes>
+      <segment>
+        <source>Place not found</source>
+        <target>Locul nu a fost găsit</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.notFound">
+      <notes>
+        <note category="description">The address names no known place, then links onward</note>
+      </notes>
+      <segment>
+        <source> “<ph id="0" equiv="ID" disp="{{
+        id()  // i18n(ph=&quot;id&quot;)
+      }}"/>” is not a place in the published geography. Find it on <pc id="1" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/explore&quot;&gt;" dispEnd="&lt;/a&gt;">Explore</pc> or <pc id="2" equivStart="START_LINK_1" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/gods-eye&quot;&gt;" dispEnd="&lt;/a&gt;">God’s Eye</pc>. </source>
+        <target>„<ph id="0" equiv="ID"/>” nu este un loc din geografia publicată. Căutați-l în <pc id="1" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/explore&quot;&gt;" dispEnd="&lt;/a&gt;">Explorare</pc> sau în <pc id="2" equivStart="START_LINK_1" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/gods-eye&quot;&gt;" dispEnd="&lt;/a&gt;">God’s Eye</pc>.</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.geographyLoading">
+      <notes>
+        <note category="description">While the list of places loads on a place&apos;s page</note>
+      </notes>
+      <segment>
+        <source>Loading the place…</source>
+        <target>Se încarcă locul…</target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.childrenCaption">
+      <notes>
+        <note category="description">Caption of the table of the places of one level inside a place, e.g. Municipalities in Cluj</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="places" disp="plural"/> in <ph id="1" equiv="place" disp="name"/></source>
+        <target><ph id="0" equiv="places"/> din <ph id="1" equiv="place"/></target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.documentTitle">
+      <notes>
+        <note category="description">Browser tab title of a place&apos;s page, e.g. Cluj · Locatrix</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="place" disp="name"/> · <ph id="1" equiv="app" disp="app"/></source>
+        <target><ph id="0" equiv="place"/> · <ph id="1" equiv="app"/></target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.mapIndicator">
+      <notes>
+        <note category="description">Accessible name of the link that maps an indicator in Explore, e.g. Show Population on the map</note>
+      </notes>
+      <segment>
+        <source>Show <ph id="0" equiv="indicator" disp="name"/> on the map</source>
+        <target>Arată <ph id="0" equiv="indicator"/> pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="placePage.sparkline.summary">
+      <notes>
+        <note category="description">Text summary of a small trend line from its first to its last value; START and END are a period and its value, e.g. 2015 then 1,200</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="start" disp="start"/> → <ph id="1" equiv="end" disp="end"/></source>
+        <target><ph id="0" equiv="start"/> → <ph id="1" equiv="end"/></target>
+      </segment>
+    </unit>
+    <unit id="placePage.page.seeAllOnMap">
+      <notes>
+        <note category="description">Link from a stand-out value to Explore with that indicator, every place of the level on the map</note>
+      </notes>
+      <segment>
+        <source>See all places on the map</source>
+        <target>Vedeți toate locurile pe hartă</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

@@ -13,13 +13,16 @@ test('maps counties by default and loads municipality boundaries only when asked
   await page.goto(`explore?${SCHOOLS}`);
   await mapReady(page);
   await expect(page.getByRole('tab', { name: 'Counties' })).toBeVisible();
-  await expect(page.getByText(`${published.count('nuts3')} counties`)).toBeVisible();
+  // Exact: the legend's strip also says "Values of 42 counties, …" to screen readers.
+  await expect(
+    page.getByText(`${published.count('nuts3')} counties`, { exact: true }),
+  ).toBeVisible();
   expect(lau).toEqual([]);
 
   await page.getByRole('radio', { name: 'Municipality (UAT)' }).click();
   await expect(page.getByRole('tab', { name: 'Municipalities' })).toBeVisible();
   await expect(
-    page.getByText(`${formatted(published.count('lau'), 0)} municipalities`),
+    page.getByText(`${formatted(published.count('lau'), 0)} municipalities`, { exact: true }),
   ).toBeVisible();
   // Drawn from the vector tiles (ADR-0016 amendment); the GeoJSON is only downloaded for an export.
   await expect.poll(() => lau.filter((u) => u.endsWith('.pmtiles')).length).toBeGreaterThan(0);

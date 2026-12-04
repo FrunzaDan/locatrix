@@ -5,6 +5,7 @@ using Locatrix.BusinessLogic.Derived;
 using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Localisation;
 using Locatrix.BusinessLogic.Overlays;
+using Locatrix.BusinessLogic.Places;
 using Locatrix.BusinessLogic.Publishing;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
@@ -14,7 +15,7 @@ namespace Locatrix.BusinessLogic.Pipeline;
 
 /// <summary>
 /// Runs a full build: geography reference → boundaries (both per country pack, ADR-0032) → dataset builders → derived
-/// datasets → overlays → publish. Each step is isolated; a failing dataset is reported and does not stop the others.
+/// datasets → overlays → place files (ADR-0037) → publish. Each step is isolated; a failing dataset is reported and does not stop the others.
 /// </summary>
 /// <param name="countries">The country packs, in registration order; the first is the default country of builders.</param>
 public sealed class PipelineRunner(
@@ -25,8 +26,18 @@ public sealed class PipelineRunner(
     IEnumerable<IDerivedDatasetBuilder> derivedBuilders,
     IEnumerable<IOverlayBuilder> overlayBuilders,
     IRemoteFiles remote,
+    PlaceFilesBuilder placeFiles,
     ILogger<PipelineRunner> logger)
 {
+    /// <summary>
+    /// Every dataset the pipeline can build (source and derived builders) with the indicator ids it can publish, known
+    /// before any download: what ratio spec inputs are checked against at start-up (<c>Specs/RatioInputCheck</c>).
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlyCollection<string>> BuildableIndicators() =>
+        builders.Select(b => (b.DatasetId, b.IndicatorIds))
+            .Concat(derivedBuilders.Select(b => (b.DatasetId, b.IndicatorIds)))
+            .ToDictionary(b => b.DatasetId, b => b.IndicatorIds, StringComparer.Ordinal);
+
     /// <returns>0 when every step succeeded, 1 when at least one step failed.</returns>
     public async Task<int> RunAsync(PipelineOptions options, CancellationToken ct)
     {
@@ -37,7 +48,8 @@ public sealed class PipelineRunner(
         if (options.OnlyIds is { } only)
         {
             var known = builders.Select(b => b.DatasetId).Concat(derivedBuilders.Select(b => b.DatasetId))
-                .Concat(overlayBuilders.Select(b => b.OverlayId)).Concat(BoundaryStepIds()).ToHashSet(StringComparer.Ordinal);
+                .Concat(overlayBuilders.Select(b => b.OverlayId)).Concat(BoundaryStepIds()).Concat(PlaceStepIds())
+                .ToHashSet(StringComparer.Ordinal);
             var unknown = only.Where(id => !known.Contains(id)).Order(StringComparer.Ordinal).ToList();
             if (only.Count == 0 || unknown.Count > 0)
             {
@@ -62,7 +74,7 @@ public sealed class PipelineRunner(
         StepSelection selection;
         try
         {
-            selection = StepSelection.Resolve(requested, options.WithDependents, derivedBuilders);
+            selection = StepSelection.Resolve(requested, options.WithDependents, derivedBuilders, PlaceSteps());
         }
         catch (InvalidDataException ex)
         {
@@ -110,7 +122,7 @@ public sealed class PipelineRunner(
                     throw new InvalidDataException($"The {pack.Name} pack loaded a geography for '{loaded.CountryCode}', not '{pack.Code}'.");
                 }
 
-                publisher.PublishGeography(loaded);
+                publisher.PublishGeography(loaded, geoIssues);
                 geographies[pack.Code] = loaded;
                 steps.Add(Step(StepId(pack, "geography"), "geography", geoIssues, buildTime, geoTimer, loaded.Entities.Count, loaded.Entities.Count));
             }
@@ -168,9 +180,11 @@ public sealed class PipelineRunner(
             try
             {
                 output = await builder.BuildAsync(context, ct);
+                CheckDeclaredIndicators(builder.DatasetId, builder.IndicatorIds, output.Dataset);
             }
             catch (Exception ex) when (!ct.IsCancellationRequested)
             {
+                output = null;
                 issues.Error(IssueCodes.BuildFailed, ex.Message);
                 logger.LogError(ex, "Dataset {DatasetId} failed.", builder.DatasetId);
             }
@@ -205,9 +219,11 @@ public sealed class PipelineRunner(
                 }
 
                 output = builder.Build(inputs, issues);
+                CheckDeclaredIndicators(builder.DatasetId, builder.IndicatorIds, output.Dataset);
             }
             catch (Exception ex) when (!ct.IsCancellationRequested)
             {
+                output = null;
                 issues.Error(IssueCodes.BuildFailed, ex.Message);
                 logger.LogError(ex, "Derived dataset {DatasetId} failed.", builder.DatasetId);
             }
@@ -258,14 +274,68 @@ public sealed class PipelineRunner(
             steps.AddRange(previousReport?.Steps.Where(s => keptIds.Contains(s.Id)).Select(s => WithFreshness(s, freshness)) ?? []);
         }
 
-        // 6. Catalog texts (ADR-0029): the featured indicators, category names and every text in the other languages,
+        // 6. Place files (ADR-0037): one per place, from every published dataset; a dependent of every dataset and boundary
+        // level. When the step does not run or fails, the catalog keeps the previous files' entry and the report its step.
+        var placeFilesOf = new Dictionary<string, Domain.Places.PlaceFiles?>(StringComparer.Ordinal);
+        foreach (var pack in packs)
+        {
+            var stepId = StepId(pack, PlacesStep);
+            var previousPlaces = previous?.Countries.FirstOrDefault(c => c.Code == pack.Code)?.Places;
+            placeFilesOf[pack.Code] = previousPlaces;
+            if (!selection.Includes(stepId))
+            {
+                if (previousReport?.Steps.FirstOrDefault(s => s.Id == stepId) is { } kept)
+                {
+                    steps.Add(WithFreshness(kept, freshness));
+                }
+
+                continue;
+            }
+
+            var issues = new IssueLog();
+            var timer = Stopwatch.StartNew();
+            logger.LogInformation("Writing place files of {Country}", pack.Code);
+            PlaceFilesResult? result = null;
+            try
+            {
+                result = placeFiles.Build(new PlaceFilesInput(
+                    geographies[pack.Code], datasets, countryBoundaries[pack.Code].Files, pack.PopulationIndicators,
+                    ArtifactPublisher.Sources, publisher.LevelNames(pack.Code), buildTime), issues, ct);
+            }
+            catch (Exception ex) when (!ct.IsCancellationRequested)
+            {
+                issues.Error(IssueCodes.BuildFailed, ex.Message);
+                logger.LogError(ex, "Place files of {Country} failed.", pack.Code);
+            }
+
+            if (result is not null && !issues.HasErrors)
+            {
+                placeFilesOf[pack.Code] = result.Files;
+                var count = result.Written + result.Unchanged;
+                issues.Info("places.files",
+                    $"{count} place files: {result.Written} written, {result.Unchanged} unchanged, {result.Removed} removed; " +
+                    $"{result.TotalBytes / (1024.0 * 1024.0):0.0} MB in all, the largest {result.Largest.Path} ({result.Largest.Bytes / 1024} KB).");
+                if (result.TotalBytes > PlaceFilesBuilder.WarnBytes)
+                {
+                    issues.Warning("places.size",
+                        $"The place files take {result.TotalBytes / (1024 * 1024)} MB, above {PlaceFilesBuilder.WarnBytes / (1024 * 1024)} MB (ADR-0037).");
+                }
+            }
+
+            steps.Add(new BuildStepResult(stepId, PlacesStep,
+                issues.HasErrors ? DatasetStatus.Failed : issues.HasWarnings ? DatasetStatus.Partial : DatasetStatus.Published,
+                buildTime, timer.ElapsedMilliseconds, result?.ValuesRead ?? 0, issues.HasErrors ? 0 : (result?.Written ?? 0) + (result?.Unchanged ?? 0),
+                issues.Issues));
+        }
+
+        // 7. Catalog texts (ADR-0029): the featured indicators, category names and every text in the other languages,
         // over the whole catalog (entries kept from the previous build included). Its own report step.
         var textIssues = new IssueLog();
         var textTimer = Stopwatch.StartNew();
         var catalog = new PublishedCatalog(
             PublishedCatalog.CurrentSchemaVersion, buildTime,
-            packs.Select(pack => pack.CountryInfo(geographies[pack.Code], countryBoundaries[pack.Code],
-                CountryPacks.PublishedFeatured(pack.Featured, datasets, textIssues))).ToList(),
+            packs.Select(pack => WithPlaces(pack.CountryInfo(geographies[pack.Code], countryBoundaries[pack.Code],
+                CountryPacks.PublishedFeatured(pack.Featured, datasets, textIssues)), placeFilesOf[pack.Code])).ToList(),
             ArtifactPublisher.Sources,
             datasets.OrderBy(d => d.Category, StringComparer.Ordinal).ThenBy(d => d.Id, StringComparer.Ordinal).ToList(),
             overlays.Count == 0 ? null : overlays.OrderBy(o => o.Category, StringComparer.Ordinal).ThenBy(o => o.Id, StringComparer.Ordinal).ToList(),
@@ -336,7 +406,7 @@ public sealed class PipelineRunner(
                     var inputs = BoundaryInputs.Record(geography, requests.Log.Requests, buildTime);
                     if (!issues.HasErrors)
                     {
-                        boundaries[level] = publisher.PublishBoundaries(geography.CountryCode, artifact);
+                        boundaries[level] = publisher.PublishBoundaries(geography.CountryCode, artifact, issues);
                         boundarySources[level] = artifact.SourceId;
                         if (artifact.Tiles is { } tiles)
                         {
@@ -388,6 +458,40 @@ public sealed class PipelineRunner(
         return packs.SelectMany(pack => pack.Boundaries.Select(source => StepIdOf(packs.Count, pack, $"boundaries-{source.Level}")));
     }
 
+    private static CountryInfo WithPlaces(CountryInfo country, Domain.Places.PlaceFiles? places) => country with { Places = places };
+
+    /// <summary>The place-file step's id and kind (ADR-0037).</summary>
+    public const string PlacesStep = "places";
+
+    /// <summary>Place-file step ids <c>--only</c> accepts, one per country.</summary>
+    private IEnumerable<string> PlaceStepIds()
+    {
+        var packs = countries.ToList();
+        return packs.Select(pack => StepIdOf(packs.Count, pack, PlacesStep));
+    }
+
+    /// <summary>
+    /// Each country's place-file step as a dependent of every dataset and boundary level (ADR-0034, ADR-0037): building
+    /// any of them rebuilds the place files, unless <c>--no-dependents</c>.
+    /// </summary>
+    private IEnumerable<DependentStep> PlaceSteps()
+    {
+        var inputs = builders.Select(b => b.DatasetId).Concat(derivedBuilders.Select(b => b.DatasetId)).Concat(BoundaryStepIds())
+            .ToHashSet(StringComparer.Ordinal);
+        return PlaceStepIds().Select(id => new DependentStep(id, inputs));
+    }
+
+    /// <summary>A builder publishes only the indicators it declares, so the start-up check of ratio inputs stays true.</summary>
+    public static void CheckDeclaredIndicators(string datasetId, IReadOnlyCollection<string> declared, DatasetDraft draft)
+    {
+        var undeclared = draft.Indicators.Select(i => i.Id).Where(id => !declared.Contains(id, StringComparer.Ordinal)).ToList();
+        if (undeclared.Count > 0)
+        {
+            throw new InvalidDataException(
+                $"{datasetId}: the draft has indicators its builder does not declare in IndicatorIds: {string.Join(", ", undeclared)}.");
+        }
+    }
+
     /// <summary>One pack keeps the plain step ids ("geography", "boundaries-lau"); with several, each is prefixed with its code.</summary>
     private static string StepIdOf(int packCount, ICountryPack pack, string id) => packCount == 1 ? id : $"{pack.Code.ToLowerInvariant()}-{id}";
 
@@ -419,13 +523,13 @@ public sealed class PipelineRunner(
 
         if (selection.Dependents.Count > 0)
         {
-            logger.LogInformation("Also rebuilding {Count} dependent derived dataset(s) (--no-dependents skips them): {Ids}",
+            logger.LogInformation("Also rebuilding {Count} dependent step(s) (derived datasets, place files; --no-dependents skips them): {Ids}",
                 selection.Dependents.Count, string.Join(", ", selection.Dependents));
         }
 
         if (selection.NotRebuilt.Count > 0)
         {
-            logger.LogWarning("--no-dependents: {Count} derived dataset(s) that read a rebuilt dataset keep their published version: {Ids}",
+            logger.LogWarning("--no-dependents: {Count} step(s) that read a rebuilt dataset keep their published files: {Ids}",
                 selection.NotRebuilt.Count, string.Join(", ", selection.NotRebuilt));
         }
     }

@@ -29,6 +29,19 @@ export function rankAt(
     .sort((a, b) => sign * (b.value - a.value));
 }
 
+/**
+ * Each place's rank in a `rankAt` list, tied values sharing the better rank (1, 2, 2, 4), as the place files rank
+ * (ADR-0037) and `positionOf` (utils/distribution.ts) does.
+ */
+export function rankMap(ranked: readonly RankedValue[]): Map<string, number> {
+  const ranks = new Map<string, number>();
+  ranked.forEach((r, i) => {
+    const previous = i > 0 ? ranked[i - 1] : undefined;
+    ranks.set(r.geoId, previous && previous.value === r.value ? ranks.get(previous.geoId)! : i + 1);
+  });
+  return ranks;
+}
+
 /** What rank 1 means: the best place for an indicator with a direction, else the highest value. */
 export function rankOrder(direction: IndicatorDirection | undefined): 'best' | 'highest' {
   return direction ? 'best' : 'highest';

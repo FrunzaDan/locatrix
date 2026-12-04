@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "position" area (ADR-0026, ai_docs/i18n.md): ids start with "position.". -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="position.distributionStrip.summaryFew">
+      <notes>
+        <note category="description">Text equivalent of a strip of values, plural form &quot;few&quot; (Romanian 2–19…; unused in English), e.g. &quot;Values of 12 counties, from 1.2 to 9.8&quot;</note>
+      </notes>
+      <segment>
+        <source>Values of <ph id="0" equiv="count" disp="n"/> <ph id="1" equiv="places" disp="places"/>, from <ph id="2" equiv="min" disp="min"/> to <ph id="3" equiv="max" disp="max"/></source>
+        <target>Valorile a <ph id="0" equiv="count"/> <ph id="1" equiv="places"/>, de la <ph id="2" equiv="min"/> la <ph id="3" equiv="max"/></target>
+      </segment>
+    </unit>
+    <unit id="position.distributionStrip.summary">
+      <notes>
+        <note category="description">Text equivalent of a strip of values, e.g. &quot;Values of 42 counties, from 1.2 to 9.8&quot;</note>
+      </notes>
+      <segment>
+        <source>Values of <ph id="0" equiv="count" disp="n"/> <ph id="1" equiv="places" disp="places"/>, from <ph id="2" equiv="min" disp="min"/> to <ph id="3" equiv="max" disp="max"/></source>
+        <target>Valorile a <ph id="0" equiv="count"/> de <ph id="1" equiv="places"/>, de la <ph id="2" equiv="min"/> la <ph id="3" equiv="max"/></target>
+      </segment>
+    </unit>
+    <unit id="position.distributionStrip.beyondLow">
+      <notes>
+        <note category="description">Under a strip of values whose far-out low values are drawn compressed at its left end, e.g. &quot;2 below 1.0, at the left end on a compressed scale&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> below <ph id="1" equiv="value" disp="value"/>, at the left end on a compressed scale</source>
+        <target><ph id="0" equiv="count"/> sub <ph id="1" equiv="value"/>, la capătul din stânga, pe o scară comprimată</target>
+      </segment>
+    </unit>
+    <unit id="position.distributionStrip.beyondHigh">
+      <notes>
+        <note category="description">Under a strip of values whose far-out high values are drawn compressed at its right end, e.g. &quot;3 above 980, at the right end on a compressed scale&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> above <ph id="1" equiv="value" disp="value"/>, at the right end on a compressed scale</source>
+        <target><ph id="0" equiv="count"/> peste <ph id="1" equiv="value"/>, la capătul din dreapta, pe o scară comprimată</target>
+      </segment>
+    </unit>
+    <unit id="position.distribution.betterThan">
+      <notes>
+        <note category="description">Where a place&apos;s value sits among the places of its level, upper half, indicator with a better side, e.g. &quot;Better than 87 % of counties&quot;</note>
+      </notes>
+      <segment>
+        <source>Better than <ph id="0" equiv="share" disp="share"/> of <ph id="1" equiv="places" disp="places"/></source>
+        <target>Mai bine decât la <ph id="0" equiv="share"/> dintre <ph id="1" equiv="places"/></target>
+      </segment>
+    </unit>
+    <unit id="position.distribution.higherThan">
+      <notes>
+        <note category="description">Where a place&apos;s value sits among the places of its level, upper half, indicator without a better side, e.g. &quot;Higher than 87 % of counties&quot;</note>
+      </notes>
+      <segment>
+        <source>Higher than <ph id="0" equiv="share" disp="share"/> of <ph id="1" equiv="places" disp="places"/></source>
+        <target>Mai mare decât la <ph id="0" equiv="share"/> dintre <ph id="1" equiv="places"/></target>
+      </segment>
+    </unit>
+    <unit id="position.distribution.worseThan">
+      <notes>
+        <note category="description">Where a place&apos;s value sits among the places of its level, lower half, indicator with a better side, e.g. &quot;Worse than 80 % of counties&quot;</note>
+      </notes>
+      <segment>
+        <source>Worse than <ph id="0" equiv="share" disp="share"/> of <ph id="1" equiv="places" disp="places"/></source>
+        <target>Mai rău decât la <ph id="0" equiv="share"/> dintre <ph id="1" equiv="places"/></target>
+      </segment>
+    </unit>
+    <unit id="position.distribution.lowerThan">
+      <notes>
+        <note category="description">Where a place&apos;s value sits among the places of its level, lower half, indicator without a better side, e.g. &quot;Lower than 80 % of counties&quot;</note>
+      </notes>
+      <segment>
+        <source>Lower than <ph id="0" equiv="share" disp="share"/> of <ph id="1" equiv="places" disp="places"/></source>
+        <target>Mai mic decât la <ph id="0" equiv="share"/> dintre <ph id="1" equiv="places"/></target>
+      </segment>
+    </unit>
+    <unit id="position.distribution.firstBest">
+      <notes>
+        <note category="description">Rank 1 among a counted set of places, ordered best first, e.g. &quot;Best of 636 UATs&quot;</note>
+      </notes>
+      <segment>
+        <source>Best of <ph id="0" equiv="count" disp="count"/></source>
+        <target>Cea mai bună din <ph id="0" equiv="count"/></target>
+      </segment>
+    </unit>
+    <unit id="position.distribution.firstHighest">
+      <notes>
+        <note category="description">Rank 1 among a counted set of places, ordered highest first, e.g. &quot;Highest of 636 UATs&quot;</note>
+      </notes>
+      <segment>
+        <source>Highest of <ph id="0" equiv="count" disp="count"/></source>
+        <target>Cea mai mare din <ph id="0" equiv="count"/></target>
+      </segment>
+    </unit>
+    <unit id="position.distribution.rankBest">
+      <notes>
+        <note category="description">A rank among a counted set of places, ordered best first, e.g. &quot;4th best of 636 UATs&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="position" disp="position"/> best of <ph id="1" equiv="count" disp="count"/></source>
+        <target><ph id="0" equiv="position"/> cea mai bună din <ph id="1" equiv="count"/></target>
+      </segment>
+    </unit>
+    <unit id="position.distribution.rankHighest">
+      <notes>
+        <note category="description">A rank among a counted set of places, ordered highest first, e.g. &quot;4th highest of 636 UATs&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="position" disp="position"/> highest of <ph id="1" equiv="count" disp="count"/></source>
+        <target><ph id="0" equiv="position"/> cea mai mare din <ph id="1" equiv="count"/></target>
+      </segment>
+    </unit>
+    <unit id="position.distribution.bandPeopleOne">
+      <notes>
+        <note category="description">A population band, plural form &quot;one&quot; (the upper bound is 1)</note>
+      </notes>
+      <segment>
+        <source>with <ph id="0" equiv="from" disp="from"/>–<ph id="1" equiv="to" disp="to"/> inhabitant</source>
+        <target>cu <ph id="0" equiv="from"/>–<ph id="1" equiv="to"/> locuitor</target>
+      </segment>
+    </unit>
+    <unit id="position.distribution.bandPeopleFew">
+      <notes>
+        <note category="description">A population band, plural form &quot;few&quot; (Romanian upper bound 0, 2–19, 101–119…; unused in English)</note>
+      </notes>
+      <segment>
+        <source>with <ph id="0" equiv="from" disp="from"/>–<ph id="1" equiv="to" disp="to"/> inhabitants</source>
+        <target>cu <ph id="0" equiv="from"/>–<ph id="1" equiv="to"/> locuitori</target>
+      </segment>
+    </unit>
+    <unit id="position.distribution.bandPeopleOther">
+      <notes>
+        <note category="description">A population band, plural form &quot;other&quot; (English 0, 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source>with <ph id="0" equiv="from" disp="from"/>–<ph id="1" equiv="to" disp="to"/> inhabitants</source>
+        <target>cu <ph id="0" equiv="from"/>–<ph id="1" equiv="to"/> de locuitori</target>
+      </segment>
+    </unit>
+    <unit id="position.distribution.bandRank">
+      <notes>
+        <note category="description">A rank among places of a similar population, e.g. &quot;4th highest of 636 UATs&quot; + &quot;with 1,512–2,480 inhabitants&quot; + the population&apos;s year</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="rank" disp="ranked"/> <ph id="1" equiv="people" disp="people"/> (<ph id="2" equiv="period" disp="period"/>)</source>
+        <target><ph id="0" equiv="rank"/> <ph id="1" equiv="people"/> (<ph id="2" equiv="period"/>)</target>
+      </segment>
+    </unit>
+    <unit id="position.entityPanel.heading">
+      <notes>
+        <note category="description">Heading of where the selected place&apos;s value sits among the places shown</note>
+      </notes>
+      <segment>
+        <source> Where it stands </source>
+        <target> Unde se situează </target>
+      </segment>
+    </unit>
+    <unit id="position.explore.bandFailed">
+      <notes>
+        <note category="description">Shown in the selected place&apos;s panel when its file with the rank among places of a similar size failed to load</note>
+      </notes>
+      <segment>
+        <source>The rank among places of a similar size could not be loaded.</source>
+        <target>Clasamentul printre locurile de mărime similară nu a putut fi încărcat.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

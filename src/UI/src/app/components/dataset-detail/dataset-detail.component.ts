@@ -4,6 +4,7 @@ import { MatButton } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import { firstValueFrom } from 'rxjs';
 import { CatalogStore } from '../../services/catalog-store.service';
+import { FreshnessStore } from '../../services/freshness-store.service';
 import { GeographyStore } from '../../services/geography-store.service';
 import { ObservationStore } from '../../services/observation-store.service';
 import { IconComponent } from '../icon/icon.component';
@@ -31,7 +32,14 @@ import { GeoLevel } from '../../interfaces/geography';
 import { creditLines, credits, datasetCredit, downloadCredits } from '../../utils/download-credits';
 import { DataDisclaimerComponent } from '../data-disclaimer/data-disclaimer.component';
 import { valueFlag } from '../../utils/flags';
-import { formatDate, formatNumber, formatPeriod, unitLabel } from '../../utils/format';
+import {
+  formatDate,
+  formatNumber,
+  formatPeriod,
+  formatUtcDate,
+  unitLabel,
+} from '../../utils/format';
+import { versionDate } from '../../utils/whats-new';
 import { pluralCategory } from '../../utils/locale';
 
 const CSV_HEADER = [
@@ -69,11 +77,27 @@ export class DatasetDetailComponent {
   protected readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
   private readonly observations = inject(ObservationStore);
+  private readonly freshness = inject(FreshnessStore);
   private readonly appName = inject(APP_CONFIG).appName;
   protected readonly excelRowLimit = inject(EXCEL_ROW_LIMIT);
 
   /** Route parameter (router input binding). */
   readonly id = input.required<string>();
+
+  /** The date of the current version: when the published content last changed (ADR-0009 version). */
+  protected readonly lastChanged = computed(() => {
+    const date = versionDate(this.dataset()?.version);
+    return date ? formatUtcDate(date) : null;
+  });
+  /** When `build --changed` last checked the dataset's sources (ADR-0034); null when never. */
+  protected readonly lastChecked = computed(() => {
+    const checked = this.freshness.lastChecked(this.id());
+    return checked ? formatDate(checked) : null;
+  });
+
+  constructor() {
+    this.freshness.loadChecks();
+  }
 
   protected readonly dataset = computed(() => this.catalog.dataset(this.id()));
   protected readonly sources = computed(() =>

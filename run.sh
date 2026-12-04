@@ -93,6 +93,14 @@ else
     echo "    Warning: some datasets failed or are stale; see the Data operations page." >&2
   fi
 fi
+# Place files (ADR-0037) are committed with the data; if the folder is missing, build them (about a
+# minute). A pipeline run above rebuilds them with the datasets.
+if [[ -f "$CATALOG" && ! -d "$UI_DIR/public/data/places" ]]; then
+  echo "    Building the place files (build --only places)."
+  if ! (cd "$ROOT_DIR" && dotnet run --project "$CLI_PROJ" -- build --only places); then
+    echo "    Warning: the place files could not be built; place pages will say so." >&2
+  fi
+fi
 
 echo "==> [3/4] Basemap"
 if [[ -n "$FETCH_BASEMAP" ]]; then

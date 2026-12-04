@@ -1,0 +1,51 @@
+@if (layout(); as l) {
+  <div class="plot" aria-hidden="true">
+    <svg [attr.viewBox]="'0 0 ' + width + ' 30'" preserveAspectRatio="none" focusable="false">
+      <path class="baseline" [attr.d]="baseline()" [attr.stroke]="ink.axis" />
+      @if (breaks()) {
+        <path class="break" [attr.d]="breaks()" [attr.stroke]="ink.secondary" />
+      }
+      @for (t of ticks(); track t.color) {
+        <path class="tick" [attr.d]="t.d" [attr.stroke]="t.color" />
+      }
+      @if (referenceX() !== null) {
+        <path
+          class="reference"
+          [attr.d]="'M' + referenceX() + ' 3V30'"
+          [attr.stroke]="ink.primary"
+        />
+      }
+      @if (selected(); as s) {
+        <path class="selected" [attr.d]="'M' + s.x * width + ' 6V30'" [attr.stroke]="ink.primary" />
+      }
+    </svg>
+    @if (selected(); as s) {
+      <span class="marker" [style.left.%]="s.x * 100"></span>
+    }
+  </div>
+  <div class="ends" aria-hidden="true">
+    <span>{{ format()(l.min) }}</span>
+    <span>{{ format()(l.max) }}</span>
+  </div>
+  <p class="lx-visually-hidden">{{ summary() }}</p>
+  @for (note of beyond(); track $index) {
+    <p class="note">{{ note }}</p>
+  }
+  <ul class="key">
+    @if (reference(); as r) {
+      <li>
+        <span class="key-line" aria-hidden="true"></span>
+        {{ r.heading ?? r.label }}: {{ format()(r.value) }}
+      </li>
+    }
+    @if (selected(); as s) {
+      <li>
+        <span class="key-marker" aria-hidden="true"></span>
+        {{ selectedName() ?? selectedId() }}: {{ format()(s.value) }}
+      </li>
+    }
+  </ul>
+  @if (words(); as w) {
+    <p class="words">{{ w }}</p>
+  }
+}

@@ -4,6 +4,7 @@ import { AppConfig, APP_CONFIG } from '../constants/app-config.constants';
 import { LocatrixDataSource } from '../services/data-source.service';
 import { BuildReport } from '../interfaces/build-report';
 import { Catalog, DatasetInfo, OverlayCollection, OverlayInfo } from '../interfaces/catalog';
+import { Changelog } from '../interfaces/changelog';
 import {
   BoundaryCollection,
   BoundsArtifact,
@@ -11,6 +12,8 @@ import {
   GeographyArtifact,
 } from '../interfaces/geography';
 import { ObservationsArtifact } from '../interfaces/observations';
+import { PlaceArtifact } from '../interfaces/place';
+import { testPlaceFile } from './place-fixture';
 
 /** Test-only configuration for a fictional country, so tests never depend on the published Romanian data. */
 export const TEST_CONFIG: AppConfig = {
@@ -250,6 +253,32 @@ export const TEST_OVERLAY_FEATURES: OverlayCollection = {
   ],
 };
 
+/** A small changelog of the test catalog: the dataset got a new version, the overlay was added (seeded). */
+export const TEST_CHANGELOG: Changelog = {
+  schemaVersion: 1,
+  entries: [
+    {
+      date: '2026-01-01',
+      kind: 'dataset',
+      id: 'xx-population',
+      change: 'changed',
+      version: '20260101-abcdef12',
+      previousVersion: '20251201-01234567',
+      observationCount: 3,
+      previousObservationCount: 2,
+    },
+    {
+      date: '2026-01-01',
+      kind: 'overlay',
+      id: 'xx-stations',
+      change: 'added',
+      version: '20260101-abcdef12',
+      featureCount: 2,
+      seeded: true,
+    },
+  ],
+};
+
 /** In-memory {@link LocatrixDataSource}; pass `catalog: null` to simulate a failed catalog request. */
 export class FakeDataSource extends LocatrixDataSource {
   constructor(private readonly catalogValue: Catalog | null = testCatalog()) {
@@ -296,6 +325,14 @@ export class FakeDataSource extends LocatrixDataSource {
     });
   }
 
+  /** The place files of `testing/place-fixture.ts` (XX, XX1, XX2); any other place or level fails like a missing file. */
+  override place(countryCode: string, level: GeoLevel, placeId: string): Observable<PlaceArtifact> {
+    const file = testPlaceFile(placeId);
+    return file && file.level === level && file.countryCode === countryCode
+      ? of(file)
+      : throwError(() => new Error(`No place file ${countryCode}/${level}/${placeId}`));
+  }
+
   overlay(overlayId: string): Observable<OverlayCollection> {
     return this.catalogValue?.overlays?.some((o) => o.id === overlayId)
       ? of(TEST_OVERLAY_FEATURES)
@@ -304,6 +341,10 @@ export class FakeDataSource extends LocatrixDataSource {
 
   buildReport(): Observable<BuildReport> {
     return of({ generatedAt: '2026-01-01T00:00:00Z', steps: [] });
+  }
+
+  changelog(): Observable<Changelog> {
+    return of(TEST_CHANGELOG);
   }
 
   artifactUrl(relativePath: string): string {

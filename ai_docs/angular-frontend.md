@@ -15,6 +15,8 @@ like the sibling repos' UIs (ADR-0014). It reads only the published artifacts.
   load only the years shown (`yearsRequest` + `sameYearsRequest` in a `computed` so a one-file dataset never reloads),
   `forPlace()` the dossier's latest years in one go (`placeYears` from the manifest's `earlier`), `index()` all years (time series only). `ObservationIndex.holds(period)`
   tells "not loaded" from "no value". `utils/dataset-outline`, `utils/observation-parts`; specs use `PerYearDataSource`.
+- Place files (ADR-0037, `PlaceStore.place()`, null = none for the level → load as before): the God's Eye dossier reads them via `utils/place-file-profile.ts` (same `ProfileGroup`s as `placeProfile()`, ties share the better rank in both) and loads a dataset only where the file can't say (map period ≠ the latest, other version);
+  Analytics compare (per-year datasets) and Explore's trend read the places' files, not every year. Specs build files with `testing/place-file-builder.ts`.
 - `interfaces/`: artifact contract; `generated/artifacts.ts` comes from `schema/` (`npm run schema:types`, never edited)
   and `contract.ts` checks the hand-written interfaces against it at compile time; value unions are re-exported from it
   (ADR-0033). `constants/`: `APP_CONFIG`, nav items, icon paths.
@@ -27,6 +29,9 @@ like the sibling repos' UIs (ADR-0014). It reads only the published artifacts.
   `defaultMapLevel()`: the pair's coarse level if the dataset has it, else its first extra level, else the fine one.
   Explore (toggle per level, disabled without data), God's Eye (fill, county outlines over a region fill), dashboard
   rankings and the correlation default use it. Test fixture: `testing/other-levels.ts` `AreasProvincesParishes`.
+- Freshness (ADR-0034 amendment): `FreshnessStore` (changelog and build report, fetched on `loadChangelog()`/`loadChecks()`),
+  `utils/whats-new.ts` (`versionDate`, `lastChecks`, `recentChanges`). Dataset list/page: "Last changed" (version date,
+  `formatUtcDate`) and "Last checked" (only with a `freshness` check); dashboard "Recently changed" (changelog, else version dates).
 - `utils/`: pure, unit-tested: analytics (`ObservationIndex`, stats, insights, `placeProfile`, bivariate), format, palette, export, `valueOf()`.
 - `testing/FakeDataSource`: fictional country "XX" for specs.
 - Rules: components → services/utils/interfaces/constants; utils → interfaces; interfaces → nothing. Pages never
@@ -79,9 +84,15 @@ like the sibling repos' UIs (ADR-0014). It reads only the published artifacts.
   reading are then of log10 (said in the reading), ρ unchanged. Lag (2D, both datasets annual, no % change): Y = X + k
   years, |k| ≤ `MAX_LAG` (10), table of r/ρ/n per k. Dot size (2D): area ∝ population (`countryContent.populationIndicators`,
   first published at the level; year ≤ X's), key, unsized places dashed and counted. Examples clear `from`/`lag`.
+- Global search (`components/global-search`, shell top bar, `@defer (on idle)`): places (name, level word, parent), datasets, indicators;
+  ranking in `utils/search.ts` (`fold()`, exact > prefix > word start > contains, coarse level first); entities load on first focus; `/` focuses it.
 - Bad-link notice (`lx-link-notice`, "Parts of this link could not be used.") on Analytics, Explore and God's Eye: each
   page says in words which parameter it could not use and what it shows instead. Explore and God's Eye judge the
   opening link once (`checkLink()`), when `ready()`, before they rewrite the URL; the notice stays until dismissed.
+- Place page `/places/:id` (`components/place-page`, roadmap D1): reads the place file (`PlaceStore`, ADR-0037); values by
+  category with verdict, rank, percentile, band rank and `lx-sparkline` (inline SVG, summary in words), stand-outs (≥ 90 / ≤ 10
+  percentile, ≥ 20 peers), neighbours, places inside, gaps, CSV + JSON; pure helpers `utils/place-file.ts`; no file → notice + map links.
+  Position words (percentile, band rank) come from `utils/distribution.ts` on the page, Explore and the dossier alike; no strip there (one file has no peers' values).
 - Place ids from a link (God's Eye and Explore `place`, Analytics `places`) go through `GeographyStore.currentId()`: an entity's
   `formerIds` (ADR-0023) open the place silently and the URL is rewritten to the current id.
 - Tiled overlays (`info.tiles`, ADR-0016): drawn from `pmtiles://` (protocol registered with the worker), GeoJSON never
@@ -102,6 +113,9 @@ like the sibling repos' UIs (ADR-0014). It reads only the published artifacts.
   `comment='#'` drops them). Past Excel's `EXCEL_MAX_ROWS` (`csvSize`/`csvParts`) the dataset page warns by the CSV
   button and offers parts that each keep the notes; `downloadCsv` splits any other such CSV (ADR-0025 amendment).
   JSON/GeoJSON: top-level `attribution`, `licence`, `sources`, `contents`, `disclaimer`. God's Eye's overlay link fetches the layer and adds them (its `href` stays the published file).
+- About and methodology (`/about`, `components/about`, roadmap D9): every list from the catalog via `utils/methodology.ts`
+  (flags, directions, formulas, derived levels, own licences, sources); privacy = provenance notes matching `about.page.privacyTerms`
+  (English + build language; the catalog has no suppression field). `lx-data-disclaimer` links to it (`[aboutLink]="false"` there).
 - Own licence (ADR-0018): `mapAttribution()` (`utils/attribution.ts`) adds the linked "© OpenStreetMap contributors" and
   licence to the map attribution for a dataset/overlay with `licence`; overlays offer "Download the data (GeoJSON)".
 - Source flags (ADR-0009 amendment): `ObservationIndex.flag()`, `utils/flags.ts` (`valueFlag`, `flagLookup`, legend) and
@@ -114,12 +128,15 @@ like the sibling repos' UIs (ADR-0014). It reads only the published artifacts.
 - Coverage gaps (ADR-0027, `utils/coverage-gaps.ts`): a flag with `coverageGap` ("none mapped in OpenStreetMap") keeps its
   value and flag but is left out of colour classes (`splitCoverageGaps` → `withCoverageGaps` → `ColorScale.gap`), ranks
   (`rankAt(…, gapCodes)`), verdicts and correlations; the map hatches it (`GAP_LAYER`, `hatchImage()`), the legend names it.
+- Where a value sits (D3): `utils/distribution.ts` ranks like the place files (`positionOf`, `percentileWords`, `bandRankWords`);
+  `lx-distribution-strip` (ticks in the scale's colours, reference line, selected = triangle, far-out values beyond 3 × IQR
+  in compressed ends) ends the map legend (`places` input) and Explore's entity panel (+ band rank from `PlaceStore`).
 - Accessibility (ADR-0024, WCAG 2.2 AA): the map canvas is one tab stop (`role="application"`, keys in its description);
   Enter selects under the centre mark, N / P step by rank (`placeRequested`, `utils/map-places.ts`), a live region says
   value + rank. The keys live in one list, `MAP_KEYS` (`utils/map-keys.ts`): the key handler (`mapKeyAction`), the
   canvas description, the hint on the focused map and the "Keyboard" control (under the zoom buttons; a non-modal
   dialog, also `?` on the map; Escape returns focus) all read it. Table views: Explore's `lx-geo-value-table` (`reference` → better/worse column; names are buttons), God's
-  Eye "Show as table" (`?table=1`; bivariate: both values + "Map colour" thirds, `utils/bivariate.ts`, + `lx-feature-table` per overlay). Shell: skip link, `aria-current`, inert hidden nav; reduced motion.
+  Eye "Show as table" (`?table=1`; bivariate: both values + "Map colour" thirds, `utils/bivariate.ts`, + `lx-feature-table` per overlay, whose row count God's Eye projects as an ICU plural with `lxFeatureCount`). Shell: skip link, `aria-current`, inert hidden nav; reduced motion.
   Links to a new tab: `<a lxNewTab [href]>` (`components/new-tab-link`: target, `rel="noopener"`, open_in_new icon,
   hidden "(opens in a new tab)"); HTML strings (map attribution) use `newTabLink()` + `.lx-new-tab-icon`. Never meaning
   in a `title` alone: visible text / `aria-describedby`, or `matTooltip` on a focusable element.

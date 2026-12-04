@@ -3,7 +3,10 @@
 # (src/API/LocatrixApi; warnings are errors), installs the Angular app's dependencies and makes
 # its production build (src/UI/dist). ./build-test.sh runs this, then every check and test.
 # It does not download data: ./run.sh --rebuild-data runs the pipeline, ./run.sh --fetch-basemap
-# the self-hosted basemap (data/basemap, never part of a build; ADR-0019).
+# the self-hosted basemap (data/basemap, never part of a build; ADR-0019). The one exception: if the place
+# files (src/UI/public/data/places, ADR-0037; committed like the rest of public/data) are missing, this
+# builds them from the published data (`build --only places`, about a minute; it reads the geography
+# register from data/raw and fetches it once if that cache is empty).
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -30,7 +33,7 @@ remove_old_node_modules() {
   echo "    Warning: could not fully delete src/UI/$stale; delete it by hand." >&2
 }
 
-echo "==> [1/4] Checking prerequisites"
+echo "==> [1/5] Checking prerequisites"
 missing=()
 for cmd in dotnet node npm; do
   command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
@@ -42,14 +45,26 @@ if [[ ${#missing[@]} -gt 0 ]]; then
   exit 1
 fi
 
-echo "==> [2/4] Restoring .NET solution"
+echo "==> [2/5] Restoring .NET solution"
 dotnet restore "$SLN"
 
-echo "==> [3/4] Building .NET solution"
+echo "==> [3/5] Building .NET solution"
 # Warnings fail the build (TreatWarningsAsErrors in src/API/LocatrixApi/Directory.Build.props).
 dotnet build "$SLN" --no-restore --configuration Debug -warnaserror
 
-echo "==> [4/4] Installing dependencies and building the Angular app"
+echo "==> [4/5] Place files (ADR-0037)"
+# Committed with the rest of public/data; every pipeline run rebuilds them. Only if the folder is missing
+# (deleted by hand) are they rebuilt here, because the web build below copies public/data into dist.
+# By hand: dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build --only places
+if [[ -d "$UI_DIR/public/data/places" ]]; then
+  echo "    Present (rebuild with: build --only places)."
+elif [[ ! -f "$UI_DIR/public/data/catalog.json" ]]; then
+  echo "    Skipped: no published data (./run.sh --rebuild-data runs the pipeline)."
+else
+  (cd "$ROOT_DIR" && dotnet run --project src/API/LocatrixApi/Locatrix.Cli --no-build -- build --only places)
+fi
+
+echo "==> [5/5] Installing dependencies and building the Angular app"
 (
   cd "$UI_DIR"
   remove_old_node_modules

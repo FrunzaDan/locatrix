@@ -381,6 +381,24 @@
         <target>zone</target>
       </segment>
     </unit>
+    <unit id="godsEye.table.pointCount">
+      <notes>
+        <note category="description">Number of rows of an overlay of points in its table</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 point} other {<ph id="0" equiv="INTERPOLATION"/> points}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 punct} few {<ph id="0" equiv="INTERPOLATION"/> puncte} other {<ph id="0" equiv="INTERPOLATION"/> de puncte}}</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.table.areaCount">
+      <notes>
+        <note category="description">Number of rows of an overlay of areas in its table</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 area} other {<ph id="0" equiv="INTERPOLATION"/> areas}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 zonă} few {<ph id="0" equiv="INTERPOLATION"/> zone} other {<ph id="0" equiv="INTERPOLATION"/> de zone}}</target>
+      </segment>
+    </unit>
     <unit id="godsEye.overlay.stale">
       <notes>
         <note category="description">Overlay status explained, the latest build of the layer failed</note>

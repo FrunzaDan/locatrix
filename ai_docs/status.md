@@ -1,122 +1,109 @@
-# Status (updated 2026-12-04, after wave 9)
+# Status (updated 2026-12-04, after wave 10)
 
-Current state only. What was built and how each piece was checked: `Documentation/Roadmap/history.md`.
-Where it goes next: `Documentation/Roadmap/roadmap.md` (workstreams, sequence, owner decisions).
+Current state only. What was built and how each piece was checked: `Documentation/Roadmap/history.md` and the
+per-wave plans (`agent-plan-*.md`; wave 10 = `04d`). Where it goes next: `Documentation/Roadmap/roadmap.md`.
 
 ## Snapshot
 
-- Milestone 1 (static platform) is done. The pipeline runs in full in 18 min (3 GiB heap cap, peak 3.1 GB, 140
-  steps, no failed step), and every value shown traces to a catalog source.
-- Modular data (wave 8, roadmap workstream B):
-  - a TEMPO, Eurostat regional, OSM count or ratio dataset is one JSON spec file (90 today: 22 TEMPO, 18 Eurostat,
-    5 OSM, 45 ratio; ADR-0031, ADR-0036);
-  - the country lives in a pack (`Countries/RO/`, `ICountryPack`, ADR-0032);
-  - the published contract has JSON Schemas (`schema/`, 9 kinds) with TS types generated from them (ADR-0033);
-  - `--only` rebuilds dependents, boundaries are kept when unchanged, and `build --changed` asks the sources
-    (ADR-0034).
-- Data (`src/UI/public/data`, 665 MB after wave 9, up from 341 MB):
-  - 124 datasets and 998 indicators, 155 with a better/worse direction (ADR-0015; 141 added in wave 9, owner review
-    pending);
-  - 11 overlays (5 ODbL) and 29 sources;
-  - levels: country, 8 development regions (NUTS 2, ADR-0035), 42 counties, 3,181 UATs;
-  - by category: health 26, demographics 23, economy 23, infrastructure 13, education 10, labour 9, housing 8,
-    transport 6, administration 2, environment 2, tourism 2.
-
-  Every observation file, yearly part and overlay GeoJSON carries its credits (ADR-0025 amendment).
-- Pages:
-  - Dashboard.
-  - Explore: region, county and UAT level (the two finest levels drill down); dataset, indicator, level, period
-    and place are all in the link.
-  - God's Eye: fill, overlays and bivariate mode, PMTiles, self-hosted basemap.
-  - Datasets: detail page, CSV/JSON and Excel-sized parts with credits.
-  - Analytics: compare up to 6 places; correlation in 2D and 3D, with written readings, 17 + 6 example questions,
-    % change between periods (computed in the browser, ADR-0030), log axes, lag control, dot size by population,
-    and any level with at least 3 places.
-  - Data operations (build report).
-- Cross-cutting:
-  - every view is in the URL, with "Copy link" and notices for bad link values;
-  - keyboard-usable maps with "Map keys" help and `?`, and table alternatives (WCAG 2.2 A/AA checked by axe);
-  - source and Locatrix flags in words, including series breaks (GDP 2012; dwelling stock and floor area at the
-    censuses: 1991, 2001, 2011, 2021);
-  - coverage-gap hatching;
-  - English and Romanian builds (`/en/`, `/ro/`; UI 790/790 and catalog texts 3,001/3,001 translated);
-  - motion off under reduced motion.
+- Milestone 1 (static platform) is done; M1.5 workstream D is half done (D1, D2, D3, D8, D9 in wave 10). Every value
+  shown traces to a catalog source.
+- Modular data (wave 8): spec files for known kinds (ADR-0031), a country pack (ADR-0032), JSON Schemas with
+  generated TS (ADR-0033), dependents and `--changed` (ADR-0034). Since wave 10, ratio spec inputs are checked at
+  start-up: every builder declares its `IndicatorIds`, and a bad input exits 2 naming the file.
+- Data (`src/UI/public/data`, ~1.1 GB: 665 MB of datasets etc. + 455 MB of place files, all committed):
+  - 124 datasets, 998 indicators, 163 with a better/worse direction (ADR-0015; the owner kept all of wave 9's), 11
+    overlays (5 ODbL), 29 sources; levels country, 8 development regions, 42 counties, 3,181 UATs;
+  - **place files** (ADR-0037): `places/RO/<level>/<id>.json`, 3,232 files, every indicator's series for one place
+    with its latest rank (ties share), percentile, population-band rank, country value, peers' mean, neighbours and
+    missing datasets. A UAT page loads 167 KB instead of 174 MB;
+  - `changelog.json` (ADR-0034 amendment): versions added/changed/removed per build, seeded from version dates;
+  - credits in every observations file, overlay GeoJSON, boundary GeoJSON, `entities.json` and PMTiles metadata.
+- Pages: Dashboard ("Recently changed" card), Explore (distribution strip in the legend and side panel, place-page
+  link), God's Eye (dossier from place files, band rank), Datasets ("Last changed / last checked"), **place pages**
+  `/places/<id>`, Analytics (compare reads place files), **About** `/about` (methodology, colours, flags, privacy,
+  directions, sources), Data operations. **Global search** in the shell (places, datasets, indicators; `/`).
+- Cross-cutting: every view in the URL; keyboard-usable maps; WCAG 2.2 AA checked by axe; flags in words; English and
+  Romanian builds (976/976 UI texts).
 
 ## Last verified
 
-- 2026-12-04 after wave 8: a full pipeline build (exit 0, 18 min) was byte-identical to the build before wave 8,
-  apart from catalog `generatedAt` and the build report's timings and new fields. `./build-test.sh`: green (.NET 604, web 416, i18n 789/789, e2e 80 + 1 skipped).
-- Geofabrik's https URL redirects to plain http; `HttpsUpgradeRedirectHandler` follows it over https, never plain
-  http (checked live 2026-12-04: 200, 335 MB file of 2026-12-04).
-- 2026-12-04 after wave 9: full pipeline build exit 0, 18 min, peak 3.1 GB, 140 steps (84 published, 56 partial,
-  none failed); only the four datasets meant to change got new versions (dwelling stock and its ratio, MS hospital
-  beds and its ratio). `./build-test.sh`: BUILDTEST9.
-- Nothing since commit 400c1ae is committed; that includes waves 6–9. Git is the owner's.
+- 2026-12-04, wave 10:
+  - full pipeline build: exit 0, 19 min, 141 steps (85 published, 56 partial, 0 failed). No dataset version changed;
+    the geography credits, 3 overlay PMTiles, the changelog and the place files did;
+  - `./build-test.sh`: .NET 727/727, web 71 files (559 tests), i18n 976/976, e2e 100 passed, 1 skipped. Three e2e
+    locators were made unambiguous after the new search box, position list and distribution strip; the app was not
+    at fault.
 
 ## Known issues
 
-- Size:
-  - `public/data` (665 MB; T's TEMPO matrices +186 MB, A's age groups and land fund +129 MB) and the tile archives
-    live in git until O7's bundle (release wave).
-  - `ro-health-units-uat` is 81 MB (accepted, option c).
-  - Time series and the 1999–2005 budget dossier still load most yearly files.
-  - The 3D tab's echarts-gl chunk is ~1.8 MB, ~450 kB compressed (its ES build doesn't resolve, ADR-0028).
-- Hosting: no production host chosen. It must answer Range requests with 206 (PMTiles, basemap); the basemap goes
-  next to the app (owner).
+- Size and git:
+  - `public/data` is ~1.1 GB in git, place files included (owner, 2026-12-04). Every dataset rebuild rewrites ~3,200
+    place files (~88 MB compressed in history). This is fixed by O7's data bundle (release wave).
+  - `ro-health-units-uat` is 81 MB (accepted). The catalog (1.77 MB) is now the largest download on a place page.
+  - The 3D tab's echarts-gl chunk is ~1.8 MB, ~450 kB compressed (ADR-0028).
+- Build speed (plan `agent-plan-2026-12-04e.md`, wave 11a):
+  - a full pipeline build takes ~20 min. 714 of its 1,088 s are the flood analysis of an unchanged 2026 IGSU file,
+    and a plain `build` recomputes every step even when nothing changed;
+  - every `--only <dataset>` adds ~75 s for the place files.
+- Hosting: no production host chosen; it must answer Range requests with 206 (PMTiles, basemap).
 - Pipeline:
   - The TEMPO API is undocumented (R-01); its pivot can hang or answer an empty 200.
-  - A ratio spec's inputs (dataset and indicator ids) are checked only by a test, not when the build starts.
-  - `--changed`: steps that share the local-budget cache may stay "unknown" (then they are built by default).
-  - The JSON Schemas do not cover `.pmtiles`.
+  - `--changed`: steps that share the local-budget cache may stay "unknown"; `--changed` does not notice code changes.
   - `CatalogLocaliserTests` read the published catalog, so a changed catalog text fails them until the data is
     rebuilt.
-- Credits: boundary GeoJSON, `*.pmtiles` and `entities.json` carry none yet. Published files carry English credits;
-  `/ro/` downloads write their own.
+  - Changelog `removed` never fires: the runner keeps catalog entries of builders that no longer exist.
+  - "Last checked" shows only after a `build --changed` run, and loads the 2.9 MB build report.
+- Credits: the development-region boundaries are unions Locatrix computes from the counties; neither the file nor the
+  download credit says so. Published files carry English credits; `/ro/` downloads write their own.
 - Source gaps (all reported in the build report):
-  - local budgets: 2015–2023 not on data.gov.ro; 647 old UAT names unmatched (kept in totals); the national
-    county-council value leaves out Bucharest's General Council;
-  - local-budget ratios: places with no denominator or missing a line (e.g. Vrancea 2008 VAT lines) are left out;
-  - CNAS income tables are often inconsistent (not published);
-  - Bac 2015 session 2 is not one-to-one (not published);
+  - local budgets 2015–2023 are not on data.gov.ro; 647 old UAT names are unmatched (kept in totals); the national
+    county-council value leaves out Bucharest's General Council; local-budget ratios leave out places with no
+    denominator or a missing line;
+  - CNAS income tables are inconsistent (not published); Bac 2015 session 2 is not one-to-one (not published);
   - ANOFM Sep–Dec 2018 rate files are not used;
-  - E1a marks unsampled days −1, so the BaP/metals 90 % capture can't be checked;
+  - E1a marks unsampled days −1;
   - CERNELE is unmatched in `ro-health-units-uat` and in `ro-school-population` 1992–1995;
   - the health yearbook is read with INS's legend.
-- Data notes not yet per value: population by domicile includes emigrants. UAT areas differ from INS's frozen 2014
-  land fund (`ro-uat-land-fund`) by a median of 0.46 %; 828 of 3,181 differ by more than 2 % (country +0.001 %;
-  measured 2026-12-04, wave 9).
-- OSM coverage is uneven: pharmacies are mapped in 752 of 3,181 UATs, so the pharmacy-ratio quantile legend has 2
-  classes.
-- Map: small UATs vanish below zoom 4. The v4 sprite lacks `townhall` (one warning in Detailed). Offline, MapLibre
-  logs "Unable to perform style diff" once while falling back.
+- Data notes: population by domicile includes emigrants. UAT areas differ from INS's 2014 land fund by a median of
+  0.46 %. OSM coverage is uneven (pharmacies mapped in 752 of 3,181 UATs).
+- Map: small UATs vanish below zoom 4. The v4 sprite lacks `townhall`. Offline, MapLibre logs "Unable to perform
+  style diff" once.
 - UI:
   - no dark mode;
-  - God's Eye's `feature-table` count reads "1 points" and has no Romanian "de" after 20+ (waits for O1);
-  - Explore's category filter and drill-down tab are not in the link.
+  - Explore's category filter and drill-down tab are not in the link;
+  - the About page finds privacy notes by words (the catalog has no suppression field);
+  - the place page shows position words, not the strip, because one place file lacks the peers' values;
+  - search's `/` does nothing for the moment before the deferred box loads;
+  - the e2e God's Eye "derived indicator" test was near its 15 s limit under load.
 
 ## Open owner decisions
 
 Listed with options in roadmap.md §Owner decisions (O1–O10):
-- native-speaker review of the Romanian, and "de" after 20+;
+- native-speaker review of the Romanian, now including the new place-page, search, position, About and what's-new
+  texts, and "de" after 20+;
 - whether a ratio inherits a flagged input's flag;
-- an OSM "lower bound" flag on sums, and "none mapped" out of ranks;
+- an OSM "lower bound" flag on sums;
 - the basemap/OSM questions from 2026-12-02;
 - browser-computed per-capita, the production host, new sources, and M2 trigger 3.
 
-New from wave 9 (agent-plan-2026-12-04c.md):
-- the 141 new better/worse directions (ADR-0015 amendment, all cited or widely accepted): confirm or trim;
-- a direction for the straight-line distances to the nearest hospital and pharmacy (ADR-0036);
-- publish POP107D's 36 age groups by sex (~150 MB more; one DI line);
-- the data size (665 MB) until O7's bundle.
-
-Decided 2026-12-04: O5 yes (done in wave 8), O7 yes (release wave); the wave 7 questions keep the agents'
-defaults; `ro-dwelling-stock` back to 1990 and AGR101B "official area" (both done in wave 9).
+Decided 2026-12-04 (eighth session):
+- all 141 wave 9 directions kept, and the OSM distances are lower-is-better;
+- POP107D age by sex waits for O7;
+- place files hold full series, are committed (after first choosing out of git the same day), and ties share
+  ranks;
+- wave 11a uses mixed models (Sonnet for D, C and T; Opus for K and N), dev scripts in the repo, and the flood cache
+  under `data/raw`;
+- pipeline steps run only when something they depend on changed (sources, spec, input datasets, code); flood zones
+  and protected areas are no longer rebuilt every time.
 
 ## Next tasks
 
-1. Wave 10: place artifacts (D2), place pages and search (D1), D3, D9 (roadmap workstream D). Place artifacts also
-   cut what a dossier loads, which matters more now that the data has doubled.
-2. Data left from workstream C: C6/C7 need an ADR or owner decision; INSP's other tables; `tempo-locality` options
-   for a non-Total extra dimension (AGR101B private land) and two-dimensional categories (age × sex).
-3. Small: check ratio inputs when specs load; an e2e check that the `/en/` JSON download keeps the published file's
-   credits.
+1. **Wave 11a, faster development** (`agent-plan-2026-12-04e.md`, decided):
+   - K: skip unchanged steps on a plain `build` (input fingerprints) and a flood-analysis disk cache;
+   - N: incremental place files;
+   - T: wave tooling in `tools/agents/`;
+   - D: docs diet;
+   - C: `check.sh`, test traits and e2e workers.
+2. Wave 11: D5 time, D4 per-capita (O6), D7 exports, D10 dashboard.
+3. Data: C6/C7 need an ADR or owner decision; INSP's other tables; `tempo-locality` options for a non-Total extra
+   dimension and two-dimensional categories.

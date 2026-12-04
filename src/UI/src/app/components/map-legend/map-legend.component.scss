@@ -53,3 +53,9 @@ li {
 ul + ul {
   margin-top: 6px;
 }
+.strip {
+  min-width: 180px;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--lx-border);
+}

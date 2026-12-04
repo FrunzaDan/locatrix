@@ -95,6 +95,64 @@
     }
   </section>
 
+  <section class="lx-card recent" aria-labelledby="recent-heading">
+    <h2
+      id="recent-heading"
+      i18n="Heading of the dashboard card of the newest data changes@@whatsNew.dashboard.heading"
+    >
+      Recently changed
+    </h2>
+    @if (recentFromChangelog()) {
+      <p
+        class="lx-card-subtitle"
+        i18n="Under Recently changed, read from the changelog@@whatsNew.dashboard.intro"
+      >
+        The newest changes to the published datasets and map layers, from the data changelog.
+      </p>
+    } @else {
+      <p
+        class="lx-card-subtitle"
+        i18n="
+          Under Recently changed when no changelog is published: the list shows the dates of the
+          current versions@@whatsNew.dashboard.introVersions"
+      >
+        No changelog is published: these are the dates of the current versions.
+      </p>
+    }
+    @if (recent(); as items) {
+      <ul class="recent-list">
+        @for (c of items; track c.key) {
+          <li>
+            @if (c.link) {
+              <a [routerLink]="c.link" [queryParams]="c.query">{{ c.title }}</a>
+            } @else {
+              <span>{{ c.title }}</span>
+            }
+            <span class="lx-muted recent-meta">
+              @if (c.kind) {
+                {{ c.kind }} ·
+              }
+              {{ c.change }} · <time [attr.datetime]="c.iso">{{ c.date }}</time>
+            </span>
+          </li>
+        } @empty {
+          <li
+            class="lx-muted"
+            i18n="Recently changed card when nothing is published@@whatsNew.dashboard.empty"
+          >
+            Nothing published yet.
+          </li>
+        }
+      </ul>
+    } @else {
+      <lx-view-state
+        kind="loading"
+        message="Loading recent changes…"
+        i18n-message="While the changelog loads@@whatsNew.dashboard.loading"
+      />
+    }
+  </section>
+
   <section class="lx-card freshness">
     <h2 i18n="Heading of the table of datasets and their dates@@places.dashboard.freshness">
       Data freshness

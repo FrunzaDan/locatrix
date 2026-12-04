@@ -55,6 +55,11 @@ public sealed class HealthUnitsHistoryBuilder : IDatasetBuilder
 
     public string DatasetId => "ro-health-units-history";
 
+    /// <summary>The indicators of every build's draft.</summary>
+    private static IReadOnlyList<IndicatorDefinition> DraftIndicators => Tables.Select(t => t.Indicator).ToList();
+
+    public IReadOnlyCollection<string> IndicatorIds => [.. DraftIndicators.Select(i => i.Id)];
+
     private static IndicatorDefinition Count(string id, string name, string description, string unit) =>
         new(id, name, description, unit, Aggregation.Sum, 0, []);
 
@@ -79,7 +84,7 @@ public sealed class HealthUnitsHistoryBuilder : IDatasetBuilder
             "Public-sector hospitals, hospital beds, polyclinics, dispensaries, crèches and pharmacies by county in 1970, 1980, 1989, 1990 and every year 1995–2014, with the hospital beds per 1,000 inhabitants the yearbook publishes. From the Ministry of Health's yearbook tables 103–110 on data.gov.ro.",
             Categories.Health, ["health", "hospitals", "hospital beds", "pharmacies", "history", "county"],
             [SourceRegistry.MsHospitalsOgl.Id], TemporalResolution.Annual, "Not updated (yearbook tables up to 2014)",
-            Tables.Select(t => t.Indicator).ToList(),
+            DraftIndicators,
             [resource.Url], file.RetrievedAt, package.MetadataModified,
             [
                 "The tables say their source is the National Institute of Statistics (INS) and CNSISP-INSP (the crèches table: INS only).",

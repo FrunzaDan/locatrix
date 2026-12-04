@@ -73,6 +73,11 @@ public sealed partial class CensusAgeBuilder : IDatasetBuilder
 
     public string DatasetId => "ro-census-2021-uat";
 
+    /// <summary>The indicators of every build's draft.</summary>
+    private static IReadOnlyList<IndicatorDefinition> DraftIndicators => [Resident, Age0To14, Age15To64, Age65Plus];
+
+    public IReadOnlyCollection<string> IndicatorIds => [.. DraftIndicators.Select(i => i.Id)];
+
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
     {
         var sourceId = SourceRegistry.InsCensus.Id;
@@ -95,7 +100,7 @@ public sealed partial class CensusAgeBuilder : IDatasetBuilder
             "Usually resident population on 1 December 2021 and its broad age groups (0–14, 15–64, 65 and over) for every municipality, town and commune (UAT), with INS's county and national figures. From the final results of the 2021 Population and Housing Census.",
             Categories.Demographics, ["population", "census", "age", "ageing", "uat"],
             [sourceId, SourceRegistry.InsSiruta.Id], TemporalResolution.Snapshot, "Every 10 years (census)",
-            [Resident, Age0To14, Age15To64, Age65Plus], [ResultsPage, url], file.RetrievedAt, null,
+            DraftIndicators, [ResultsPage, url], file.RetrievedAt, null,
             [
                 "INS, Recensământul populației și locuințelor din anul 2021 (RPL2021), date definitive: table 1.03, \"Populația rezidentă pe sexe și grupe de vârstă\" (sheets 1.03.1 and 1.03.2).",
                 "Reference moment: 1 December 2021. The period 2021 is the census year." + (UploadMonth(url) is { } month ? $" INS uploaded this file in {month}." : ""),

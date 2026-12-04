@@ -51,6 +51,11 @@ public sealed partial class AnofmUnemploymentBuilder : IDatasetBuilder
 
     public string DatasetId => "ro-registered-unemployment";
 
+    /// <summary>The indicators of every build's draft.</summary>
+    private static IReadOnlyList<IndicatorDefinition> DraftIndicators => [Total, Female, Male, WithBenefit, WithoutBenefit, Rate, RateFemale, RateMale];
+
+    public IReadOnlyCollection<string> IndicatorIds => [.. DraftIndicators.Select(i => i.Id)];
+
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
     {
         var ckan = new CkanClient(context.Raw, "data-gov-ro", "https://data.gov.ro");
@@ -131,7 +136,7 @@ public sealed partial class AnofmUnemploymentBuilder : IDatasetBuilder
             "Monthly registered unemployment from the National Employment Agency (ANOFM): number of registered unemployed (by sex, benefit status) and registered unemployment rate, by county.",
             Categories.Labour, ["unemployment", "labour market", "monthly", "county"],
             oglPeriods.Count == 0 ? [SourceRegistry.Anofm.Id] : [SourceRegistry.Anofm.Id, SourceRegistry.AnofmOgl.Id], TemporalResolution.Monthly, "Monthly, published with ~1–2 months delay",
-            [Total, Female, Male, WithBenefit, WithoutBenefit, Rate, RateFemale, RateMale],
+            DraftIndicators,
             urls, retrievedAt, null,
             [
                 "Counties are published by name; matched to SIRUTA counties by normalized name, alias, or wildcard for damaged characters.",

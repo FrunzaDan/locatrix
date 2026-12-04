@@ -56,6 +56,9 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
 
     public string DatasetId => spec.Id;
 
+    /// <summary>The lines of the view (headline: its computed lines); a build publishes those with a value in a year read.</summary>
+    public IReadOnlyCollection<string> IndicatorIds => [.. Candidates(spec).Select(i => i.Id)];
+
     public LocalBudgetDatasetSpec Spec => spec;
 
     public static IndicatorDefinition Revenue(LocalBudgetLevel level) => new(
@@ -163,6 +166,11 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
         _ => !LocalBudgetLayouts.ForYear(year).OldClassification,
     };
 
+    /// <summary>Every indicator a dataset can publish: the headline lines, or every line of its view.</summary>
+    public static IReadOnlyList<IndicatorDefinition> Candidates(LocalBudgetDatasetSpec spec) => spec.View == LocalBudgetView.Headline
+        ? HeadlineIndicators(spec.Level)
+        : [.. LocalBudgetLayouts.Lines.Where(l => Includes(spec.View, l)).Select(l => LineIndicator(l, spec.Level))];
+
     /// <summary>Whether a dataset of this view publishes a line (detail views; the headline view computes its own).</summary>
     public static bool Includes(LocalBudgetView view, BudgetLine line) => view switch
     {
@@ -229,11 +237,7 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
         }
 
         var published = observations.Select(o => o.IndicatorId).ToHashSet(StringComparer.Ordinal);
-        var indicators = (spec.View == LocalBudgetView.Headline
-                ? HeadlineIndicators(spec.Level)
-                : LocalBudgetLayouts.Lines.Where(l => Includes(spec.View, l)).Select(l => LineIndicator(l, spec.Level)).ToList())
-            .Where(i => published.Contains(i.Id))
-            .ToList();
+        var indicators = Candidates(spec).Where(i => published.Contains(i.Id)).ToList();
         var sources = editions.Select(e => e.Source).DistinctBy(s => s.Id).ToList();
         var packages = sources.Select(s => s.Id == SourceRegistry.MdlpaLocalBudgetsOgl.Id ? LocalBudgetSource.ArchivePackage : LocalBudgetSource.CurrentPackage).ToList();
         var draft = new DatasetDraft(

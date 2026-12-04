@@ -66,7 +66,7 @@ Option 3.
   and yellow below it (yellow shades deepening to ochre at the minimum, a pale lime when equal), never red: a lower
   value is not a worse one. Their words say "Higher / Lower than …" with arrows, never "better / worse". Red stays
   only where a direction or a cited limit says worse (directed indicators, air-quality bands, flood depth).
-+ Amended 2026-12-04 (wave 9; set by agents E, H and A and listed here by the main session; **owner review pending**).
++ Amended 2026-12-04 (wave 9; set by agents E, H and A and listed here by the main session; confirmed by the owner below).
   The 141 new directions follow this ADR's rule: each has an accepted better side or a cited target.
   - Eurostat, NUTS 2:
     - employment rate, all ages and sexes, higher (EU 2030 target: at least 78 % of people aged 20–64 in work;
@@ -83,5 +83,6 @@ Option 3.
   - Census 2021: `unemployed_share_of_active`, lower.
   - ANMCS: `hospitals_accredited_share`, higher. Accreditation is the legal quality standard for hospitals (Law
     95/2006, title VII).
-  - No direction, owner decision pending: the OSM straight-line distances to the nearest hospital or pharmacy
-    (ADR-0036), and the per-capita counts of wave 9.
+  - No direction: the per-capita counts of wave 9 (publisher checks, as counts).
++ Owner review 2026-12-04 (eighth session): all 141 kept. The OSM straight-line distances to the nearest hospital or
+  pharmacy and the shares of residents beyond 5, 10 and 20 km are lower-is-better (owner decision; ADR-0036).

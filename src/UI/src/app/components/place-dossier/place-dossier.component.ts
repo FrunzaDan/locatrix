@@ -74,6 +74,11 @@ export class PlaceDossierComponent {
   readonly failed = input<readonly string[]>([]);
   /** Indicator key currently on the map. */
   readonly activeKey = input<string | null>(null);
+  /**
+   * Rank among places of a similar size in words, by indicator key (`<dataset>/<indicator>`), for the rows the place
+   * file gives (ADR-0037, `bandRankWords`); none for rows read from the observations.
+   */
+  readonly bandRanks = input<ReadonlyMap<string, string>>(new Map());
 
   readonly closed = output<void>();
   readonly zoomTo = output<void>();

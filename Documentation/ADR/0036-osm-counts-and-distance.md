@@ -51,7 +51,8 @@ Options 2, 3b, 4b and 5 (several).
   the country's UATs). Residents of a cell crossing UAT borders are shared by area (`PopulationGridBuilder.Pieces`,
   ADR-0022). Per UAT, county and country: the resident-weighted mean (km) and the shares of residents beyond 5, 10 and
   20 km. Named "straight-line distance, not travel time" in every title, description and note. ODbL (OSM) combined with
-  the grid (CC BY 4.0, which allows it with attribution, ADR-0018) and the UAT polygons. No direction (owner decides).
+  the grid (CC BY 4.0, which allows it with attribution, ADR-0018) and the UAT polygons. Lower is better (owner,
+  2026-12-04, eighth session): the mean distance and the shares beyond 5, 10 and 20 km.
 
 ## Consequences
 + A new OSM count is one JSON file; its tags are reviewable and published with it.

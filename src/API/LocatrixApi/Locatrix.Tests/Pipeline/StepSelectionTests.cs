@@ -48,6 +48,24 @@ public class StepSelectionTests
     }
 
     [Fact]
+    public void A_dependent_step_follows_any_of_its_inputs_and_can_be_asked_for_alone()
+    {
+        DependentStep[] places = [new("places", new HashSet<string>(["population", "doctors", "per-capita", "boundaries-lau"]))];
+
+        var viaDerived = StepSelection.Resolve(new HashSet<string>(["area"]), withDependents: true, Derived, places);
+        Assert.Equal(["ratio-of-ratio", "density"], viaDerived.Dependents); // area is not a place input, and no derived one is listed
+        var viaDataset = StepSelection.Resolve(new HashSet<string>(["doctors"]), withDependents: true, Derived, places);
+        Assert.Equal(["per-capita", "ratio-of-ratio", "places"], viaDataset.Dependents);
+        Assert.Equal(["places"], StepSelection.Resolve(new HashSet<string>(["boundaries-lau"]), withDependents: true, Derived, places).Dependents);
+        Assert.Equal(["per-capita", "ratio-of-ratio", "places"], StepSelection.Resolve(new HashSet<string>(["doctors"]), withDependents: false, Derived, places).NotRebuilt);
+
+        var alone = StepSelection.Resolve(new HashSet<string>(["places"]), withDependents: true, Derived, places);
+        Assert.Empty(alone.Dependents);
+        Assert.True(alone.Includes("places"));
+        Assert.False(alone.Includes("population"));
+    }
+
+    [Fact]
     public void Without_only_everything_is_built_and_nothing_is_a_dependent()
     {
         var selection = StepSelection.Resolve(null, withDependents: true, Derived);
@@ -83,6 +101,8 @@ public class StepSelectionTests
     private sealed class Fake(string id, params string[] inputs) : IDerivedDatasetBuilder
     {
         public string DatasetId => id;
+
+        public IReadOnlyCollection<string> IndicatorIds => [];
 
         public IReadOnlyList<string> InputDatasetIds => inputs;
 

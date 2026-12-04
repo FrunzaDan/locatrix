@@ -1,10 +1,13 @@
 import { IconName } from '../../constants/icons.constants';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
+import { RouterLink } from '@angular/router';
 import { IconComponent } from '../icon/icon.component';
 import { LineChartComponent, LineSeries } from '../charts/line-chart/line-chart.component';
 import { formatPeriod, formatRank, formatValue } from '../../utils/format';
-import { Verdict } from '../../utils/color-scale';
+import { ColorScale, Verdict } from '../../utils/color-scale';
+import { IndicatorDirection } from '../../interfaces/catalog';
+import { DistributionStripComponent } from '../distribution-strip/distribution-strip.component';
 import { ValueFlag } from '../../utils/flags';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
 
@@ -31,11 +34,28 @@ export interface EntityDetail {
   readonly series: readonly LineSeries[];
 }
 
+/** Where the selected place's value sits among the values shown (roadmap D3), for `lx-distribution-strip`. */
+export interface EntityDistribution {
+  readonly values: ReadonlyMap<string, number>;
+  readonly scale: ColorScale;
+  readonly direction?: IndicatorDirection;
+  /** The level's plural in a sentence ("counties"). */
+  readonly places: string;
+  readonly format: (value: number) => string;
+}
+
 /** Details of the selected entity: value, rank, and its time series (optionally with the national reference). */
 @Component({
   selector: 'lx-entity-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LineChartComponent, MatIconButton, IconComponent, ValueFlagComponent],
+  imports: [
+    LineChartComponent,
+    MatIconButton,
+    IconComponent,
+    ValueFlagComponent,
+    DistributionStripComponent,
+    RouterLink,
+  ],
   templateUrl: './entity-panel.component.html',
   styleUrl: './entity-panel.component.scss',
 })
@@ -48,6 +68,10 @@ export class EntityPanelComponent {
   /** What rank 1 means: the best place (indicator with a direction) or the highest value. */
   readonly rankOrder = input<'best' | 'highest'>('highest');
   readonly closed = output<void>();
+  /** Where the value sits among the places shown; null: no strip (no value, a coverage gap, fewer than two places). */
+  readonly distribution = input<EntityDistribution | null>(null);
+  /** The rank among places of a similar size, in words, from the place file (ADR-0037); null when none. */
+  readonly bandRank = input<string | null>(null);
 
   protected format(value: number | undefined): string {
     return formatValue(value, this.unit(), this.decimals());

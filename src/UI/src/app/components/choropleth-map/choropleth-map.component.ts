@@ -265,6 +265,13 @@ export class ChoroplethMapComponent {
   readonly controlsPosition = input<'top-right' | 'bottom-right'>('top-right');
   /** Set false when the page shows the legend elsewhere. */
   readonly showLegend = input(true);
+  /** The level's plural in a sentence ("counties"): the legend then ends with the values' distribution strip. */
+  readonly legendPlaces = input('');
+  /** The selected place's name for the legend's strip. */
+  protected readonly selectedName = computed(() => {
+    const id = this.selectedId();
+    return id ? (this.placeName()?.(id) ?? undefined) : undefined;
+  });
   /** Point and polygon layers drawn above the fill, in order (later ones on top). */
   readonly featureLayers = input<readonly MapFeatureLayer[]>([]);
   readonly selectedFeature = input<MapFeatureRef | null>(null);
