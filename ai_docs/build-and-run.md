@@ -28,7 +28,8 @@ everything, `build-test.sh` builds and checks/tests everything, `run.sh` starts 
   `npm run serve:dist` (that layout on 4213 like a host), `npm run extract-i18n`, `npm run i18n:missing` ([i18n](i18n.md)),
   e2e: [e2e-tests](e2e-tests.md) (`npm run build && npm run e2e`); contract commands: [artifact-contract](artifact-contract.md).
 - .NET (from the repo root): `dotnet build src/API/LocatrixApi/Locatrix.slnx`, `dotnet format …`,
-  `dotnet test --solution src/API/LocatrixApi/Locatrix.slnx` (run from the root so global.json applies).
+  `dotnet test --solution src/API/LocatrixApi/Locatrix.slnx` (run from the root so global.json applies). Short of
+  memory: `dotnet build … -m:1`, then `dotnet test --solution … --no-build` (never `-m:1` on `dotnet test`: zero tests run).
 - Pipeline: `dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build [--refresh] [--only <id>[,<id>…]] [--no-dependents]
   [--changed[=strict]] [--force] [--dry-run] [--out <dir>] [--raw <dir>]` (ADR-0034). `--only` also rebuilds the derived datasets that
   read the ids, transitively (logged, report `run.dependents`; `--no-dependents` skips them); a boundary step id

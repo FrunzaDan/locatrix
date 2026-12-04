@@ -32,9 +32,14 @@ public static class BusinessLogicDependencyInjection
         {
             var runner = ActivatorUtilities.CreateInstance<PipelineRunner>(sp);
             RatioInputCheck.Check(DatasetSpecs.Embedded, runner.BuildableIndicators());
+            // The two-source checks (ADR-0042) are read with the step; their sides are checked the same way.
+            Checks.ChecksLoader.CheckInputs(sp.GetRequiredService<Pipeline.ChecksStep>().Declarations, runner.BuildableIndicators());
             return runner;
         });
         services.AddSingleton<Places.PlaceFilesBuilder>();
+        // Two-source checks (ADR-0042): reads every pack's checks.json when the pipeline is put together.
+        services.AddSingleton(sp => new Pipeline.ChecksStep(
+            sp.GetRequiredService<Abstractions.IArtifactStore>(), sp.GetRequiredService<ArtifactPublisher>(), sp.GetServices<ICountryPack>()));
         services.AddSingleton<Overlays.FloodZones.FloodZoneAnalysis>();
         services.AddSingleton<Overlays.FloodValidity>();
         services.AddSingleton(TimeProvider.System);
@@ -69,6 +74,7 @@ public static class BusinessLogicDependencyInjection
         }
 
         services.AddSingleton<OsmPoiSource>();
+        services.AddSingleton<UatPlacing>();
         // OpenStreetMap counts per UAT are spec files of kind osm-count (ADR-0036), one builder per file.
         foreach (var spec in specs.OsmCounts)
         {

@@ -1,0 +1,111 @@
+@if (active(); as scene) {
+  <section
+    class="scene-banner"
+    role="region"
+    aria-labelledby="scene-banner-title"
+    data-testid="scene-banner"
+  >
+    <p class="scene-banner-title" id="scene-banner-title">
+      <span
+        class="lx-muted"
+        i18n="Label before the title of the open scene in its banner@@scenes.banner.label"
+        >Scene:</span
+      >
+      <strong>{{ scene.title }}</strong>
+    </p>
+    <p class="scene-question">{{ scene.question }}</p>
+    @if (expanded()) {
+      <div class="scene-details" id="scene-details">
+        <p class="scene-detail-heading">
+          <strong
+            i18n="Heading of what to look for in a scene, in its banner@@scenes.banner.lookFor"
+            >What to look for</strong
+          >
+        </p>
+        <p>{{ scene.lookFor }}</p>
+        <p class="scene-detail-heading">
+          <strong i18n="Heading of the caveats of a scene, in its banner@@scenes.banner.caveats"
+            >Keep in mind</strong
+          >
+        </p>
+        <ul>
+          @for (caveat of scene.caveats; track $index) {
+            <li>{{ caveat }}</li>
+          }
+        </ul>
+      </div>
+    }
+    <div class="scene-actions">
+      <button
+        matButton
+        type="button"
+        class="scene-more"
+        [attr.aria-expanded]="expanded()"
+        [attr.aria-controls]="expanded() ? 'scene-details' : null"
+        (click)="expanded.set(!expanded())"
+      >
+        <lx-icon name="expand_more" matButtonIcon [class.turned]="expanded()" />
+        @if (expanded()) {
+          <ng-container
+            i18n="Hides what to look for and the caveats of the open scene@@scenes.banner.less"
+            >Less</ng-container
+          >
+        } @else {
+          <ng-container
+            i18n="Shows what to look for and the caveats of the open scene@@scenes.banner.more"
+            >What to look for and caveats</ng-container
+          >
+        }
+      </button>
+      @if (scatterQuery(); as query) {
+        <a matButton routerLink="/analytics" [queryParams]="query" class="scene-scatter">
+          <lx-icon name="scatter_plot" matButtonIcon />
+          <ng-container
+            i18n="
+              Link from a scene to the same two indicators as a scatter in
+              Analytics@@scenes.banner.scatter"
+            >Open as a scatter</ng-container
+          >
+        </a>
+      }
+      <button matButton="outlined" type="button" class="scene-leave" (click)="leave()">
+        <lx-icon name="close" matButtonIcon />
+        <ng-container i18n="Leaves the open scene; the map keeps its layers@@scenes.banner.leave"
+          >Leave scene</ng-container
+        >
+      </button>
+    </div>
+  </section>
+}
+@if (scenes().length > 0) {
+  <section class="scenes" aria-labelledby="scenes-heading">
+    <h2
+      id="scenes-heading"
+      i18n="Heading of the list of guided views of the map@@scenes.panel.heading"
+    >
+      Scenes
+    </h2>
+    <p
+      class="lx-muted scenes-intro"
+      i18n="Under the heading of the scenes of the map@@scenes.panel.intro"
+    >
+      Guided views that ask a question of the map. Changing a layer leaves the scene.
+    </p>
+    <ul class="scene-cards">
+      @for (scene of scenes(); track scene.id) {
+        <li>
+          <button
+            type="button"
+            class="scene-card"
+            [class.active]="scene.id === active()?.id"
+            [attr.aria-current]="scene.id === active()?.id ? 'true' : null"
+            (click)="open(scene)"
+          >
+            <span class="scene-card-title">{{ scene.title }}</span>
+            <span class="scene-card-question">{{ scene.question }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+}

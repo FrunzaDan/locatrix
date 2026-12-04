@@ -4,7 +4,7 @@
  * the repository root, then `npm run schema:types`. interfaces/contract.ts checks the hand-written interfaces against
  * these types.
  *
- * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildReport (build-report.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), GeographyArtifact (entities.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json).
+ * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildReport (build-report.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), GeographyArtifact (entities.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json).
  */
 
 /**
@@ -162,6 +162,54 @@ export interface BuildStepResult {
 /** A calendar date, `yyyy-MM-dd`. */
 export type CalendarDate = string;
 
+/**
+ * `catalog-details.json` (ADR-0044): the members of each dataset and overlay that only the dataset page, About, the
+ * overlay card and Data operations read, kept out of the catalog every page loads. The web app loads it on first
+ * need; its CatalogDetails.GeneratedAt equals the catalog's of the same build.
+ */
+export interface CatalogDetails {
+  /** The catalog's schema version (PublishedCatalog.CurrentSchemaVersion). */
+  readonly schemaVersion: number;
+  readonly generatedAt: string;
+  /** One entry per dataset of the catalog, in the catalog's order. */
+  readonly datasets: readonly CatalogEntryDetails[];
+  /** One entry per overlay of the catalog, in the catalog's order. */
+  readonly overlays: readonly CatalogEntryDetails[];
+}
+
+/** A dataset's or overlay's details: its provenance's source URLs and notes. */
+export interface CatalogEntryDetails {
+  /** The dataset or overlay id in the catalog. */
+  readonly id: string;
+  /** The files the build read (up to 20; a note says how many when there were more). */
+  readonly sourceUrls: readonly string[];
+  /** The source's and the build's notes on the values, in English (translated through CatalogTexts). */
+  readonly notes: readonly string[];
+}
+
+/**
+ * `catalog-texts/<language>.json` (part `core`) and `catalog-texts/<language>.details.json` (part `details`),
+ * ADR-0044: the translation table of ADR-0029 for one language, split by the file whose texts it translates, so a
+ * page that never opens details does not load their translations. Only the language's own build loads them; English
+ * (the catalog's language) has none. A text of both files is in the core part only.
+ */
+export interface CatalogTexts {
+  readonly schemaVersion: number;
+  readonly generatedAt: string;
+  /** The language code ("ro"). */
+  readonly language: string;
+  /** One of CatalogTextsPart values. */
+  readonly part: CatalogTextsPart;
+  /** English text as written in the catalog → that text in the language; only texts that differ. */
+  readonly texts: Readonly<Record<string, string>>;
+}
+
+/**
+ * Which file's texts a CatalogTexts translates. `core`: The texts of `catalog.json`. `details`: The texts of
+ * `catalog-details.json` not already in the core part.
+ */
+export type CatalogTextsPart = 'core' | 'details';
+
 /** A dataset or overlay category (the `category` of a dataset or overlay) with its display name ("Demographics"). */
 export interface CategoryInfo {
   readonly id: string;
@@ -218,6 +266,81 @@ export interface ChangelogEntry {
 
 /** What a changelog entry is about. */
 export type ChangelogKinds = 'dataset' | 'overlay';
+
+/** One declared check and what it found. */
+export interface CheckFinding {
+  readonly id: string;
+  readonly countryCode: string;
+  readonly title: string;
+  readonly description: string;
+  /** The level compared (a level id of the country). */
+  readonly level: string;
+  /** The official source. */
+  readonly a: CheckSide;
+  /** The second source (OpenStreetMap, another agency). */
+  readonly b: CheckSide;
+  readonly summary: CheckSummary;
+  /** The tests the declaration asked for, in its order. */
+  readonly tests: readonly CheckTestResult[];
+}
+
+/** A place a test found, with the value on each side (null: no value on that side). */
+export interface CheckPlace {
+  readonly geoId: string;
+  readonly a?: number;
+  readonly b?: number;
+}
+
+/**
+ * `checks.json` (ADR-0042): the two-source checks of the build, each comparing an official count with a second source
+ * for the same thing per place. Findings, never values of a place: not ranked, not coloured better or worse.
+ */
+export interface ChecksArtifact {
+  readonly schemaVersion: number;
+  readonly generatedAt: string;
+  readonly findings: readonly CheckFinding[];
+  /** The sources of every compared indicator (ADR-0025); null in files written before credits. */
+  readonly credits?: ArtifactCredits;
+  /** Translations of the findings' texts, as the catalog's (ADR-0029): language → English → text. */
+  readonly texts?: Readonly<Record<string, Readonly<Record<string, string>>>>;
+}
+
+/** One side of a check: the indicator and the period compared (each side's latest, named). */
+export interface CheckSide {
+  readonly datasetId: string;
+  readonly indicatorId: string;
+  readonly period: string;
+  /**
+   * Further indicators of the same dataset added to IndicatorId per place (OpenStreetMap's schools and kindergartens
+   * against the ministry's units, which count both); null when the side is one indicator.
+   */
+  readonly plus?: readonly string[];
+}
+
+export interface CheckSummary {
+  readonly totalA: number;
+  readonly totalB: number;
+  /** Places with a value on both sides. */
+  readonly placesWithBoth: number;
+  /** Of those, places where both values are equal. */
+  readonly placesAgreeing: number;
+  /** For information only (the reading is agreement, not correlation); null below 3 places. */
+  readonly pearsonR?: number;
+}
+
+/** A test's result: how many places, and each with both values. */
+export interface CheckTestResult {
+  /** One of CheckTests values. */
+  readonly test: CheckTests;
+  readonly count: number;
+  readonly places: readonly CheckPlace[];
+}
+
+/**
+ * `b-above-a`: B counts more than A (for OSM against an official list: points that may be stale). `a-only`: A has
+ * some, B has none. `b-only`: B has some, A has none.
+ */
+export type CheckTests = 'b-above-a' | 'a-only' | 'b-only';
 
 export type CommercialUse = 'allowed' | 'not-allowed' | 'unconfirmed';
 
@@ -427,9 +550,22 @@ export interface IndicatorDefinition {
    * Null when no side is defensibly better; the web app then colours magnitude only (ADR-0015).
    */
   readonly direction?: IndicatorDirection;
+  /**
+   * IndicatorKind: observed (null, the default) or modelled (a projection, ADR-0041): never ranked against
+   * observations, left out of movers and stand-outs, labelled "Modelled (scenario)" wherever shown.
+   */
+  readonly kind?: IndicatorKind;
+  /** The scenario of a modelled indicator ("RCP4.5"); null for observed indicators. */
+  readonly scenario?: string;
 }
 
 export type IndicatorDirection = 'higher-is-better' | 'lower-is-better';
+
+/**
+ * Whether an indicator's values were measured or come from a model (ADR-0041). Absent in the published file means
+ * IndicatorKind.Observed; a modelled indicator always names its IndicatorDefinition.Scenario.
+ */
+export type IndicatorKind = 'observed' | 'modelled';
 
 export interface InputFile {
   readonly source: string;
@@ -876,15 +1012,20 @@ export interface PopulationBand {
 /** [longitude, latitude] in degrees (EPSG:4326). */
 export type Position = readonly [number, number];
 
+/** Where a dataset's or overlay's values came from and when. */
 export interface Provenance {
-  readonly sourceUrls: readonly string[];
   readonly retrievedAt: string;
   readonly sourceUpdatedAt: string | null;
   readonly geographyEdition: string;
-  readonly notes: readonly string[];
 }
 
-/** Root of the published catalog artifact (catalog.json). Schema documented in ARCHITECTURE_AND_DESIGN.md. */
+/**
+ * Root of the published catalog (ADR-0009), and since schema version 2 the core file `catalog.json` (ADR-0044): what
+ * lists, maps, search and the dashboard need, loaded by every page. Two kinds of members are in memory only (the
+ * pipeline's whole catalog) and published in their own files by `Publishing/CatalogFiles`: PublishedCatalog.Texts
+ * (`catalog-texts/<language>.json`, CatalogTexts) and each entry's provenance notes and source URLs
+ * (`catalog-details.json`, CatalogDetails). Every file of one build carries its PublishedCatalog.GeneratedAt.
+ */
 export interface PublishedCatalog {
   readonly schemaVersion: number;
   readonly generatedAt: string;
@@ -894,17 +1035,70 @@ export interface PublishedCatalog {
   readonly overlays?: readonly OverlayInfo[];
   /** Display names of the dataset and overlay categories (ADR-0029); absent in older catalogs. */
   readonly categories?: readonly CategoryInfo[];
-  /**
-   * The catalog's texts in other languages (ADR-0029): language code → English text as written in this catalog → that
-   * text in the language. Every text field (names, descriptions, units, notes, flag and category labels…) is looked
-   * up by its English value; a text without an entry is shown in English and reported in the build report. Absent
-   * when no language has translations. English is the catalog itself.
-   */
-  readonly texts?: Readonly<Record<string, Readonly<Record<string, string>>>>;
+  readonly scenes?: readonly SceneInfo[];
 }
 
 /** `value`: The highest values of the latest period. */
 export type RankingMode = 'value' | 'growth' | 'decline';
+
+export interface SceneIndicator {
+  readonly datasetId: string;
+  readonly indicatorId: string;
+  /** The period shown; null = the indicator's default period. */
+  readonly period?: string;
+}
+
+/**
+ * A God's Eye scene (ADR-0043): a stored view of published layers with a question that asks and points, never a
+ * result. Declared in the country pack's `scenes.json`; the pipeline publishes only scenes whose every id and period
+ * is in the catalog. Texts are catalog texts (translated through PublishedCatalog.Texts).
+ */
+export interface SceneInfo {
+  readonly id: string;
+  readonly countryCode: string;
+  readonly title: string;
+  readonly question: string;
+  readonly lookFor: string;
+  /** What the reader should keep in mind (periods of each layer, scope of a source). */
+  readonly caveats: readonly string[];
+  readonly view: SceneView;
+  /** The same question as a scatter in Analytics → Correlation; null when it has none. */
+  readonly scatter?: SceneScatter;
+}
+
+/** An overlay of a scene coloured by one of its declared measures (OverlayStyle.Measures). */
+export interface SceneMeasure {
+  /** An overlay the scene shows (in SceneView.Overlays). */
+  readonly overlayId: string;
+  /** The measure: one of the overlay's declared measure properties. */
+  readonly property: string;
+}
+
+/** The scene's question as a correlation (x, y, level), each indicator with its period. */
+export interface SceneScatter {
+  readonly x: SceneIndicator;
+  readonly y: SceneIndicator;
+  readonly level: string;
+}
+
+/** What a scene shows: the map's level, fill, optional compare indicator, overlays, value view and camera. */
+export interface SceneView {
+  /** The level the fill is drawn at (a level id of the country). */
+  readonly level: string;
+  readonly fill: SceneIndicator;
+  readonly compare?: SceneIndicator;
+  readonly overlays?: readonly string[];
+  /** The value view (`published`, `change`, `diff`, `capita`, `km2`); null = as published. */
+  readonly values?: string;
+  /** The earlier period of a change or difference view; null otherwise. */
+  readonly from?: string;
+  /** A place id to select and frame; null to frame Bbox or the country. */
+  readonly place?: string;
+  /** [west, south, east, north] in degrees to frame; null to frame the place or the country. */
+  readonly bbox?: readonly number[];
+  /** How overlays of Overlays are coloured: at most one measure per overlay; null = their default colours. */
+  readonly measures?: readonly SceneMeasure[];
+}
 
 export interface SourceCheck {
   readonly kind: string;

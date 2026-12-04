@@ -4,7 +4,7 @@ namespace Locatrix.BusinessLogic.Specs;
 
 /// <summary>
 /// Checks every ratio spec's inputs when the pipeline is put together, before any download (ADR-0031 amendment): each
-/// numerator and denominator (and each <c>plus</c> line) names a dataset some builder of the pipeline builds and an
+/// numerator and denominator (each term of a signed sum, and each <c>plus</c> line) names a dataset some builder of the pipeline builds and an
 /// indicator that builder can publish (<see cref="Pipeline.IDatasetBuilder.IndicatorIds"/>). A bad input throws
 /// <see cref="InvalidDataException"/> naming the spec file, like any other spec problem, so the CLI stops with exit 2.
 /// Whether a build actually publishes the indicator (a budget line the tables lack) is still found when the ratio runs.
@@ -23,9 +23,19 @@ public static class RatioInputCheck
             var file = files[spec.Id];
             foreach (var ratio in spec.Ratios)
             {
-                Input(file, ratio.Indicator.Id, "numerator", ratio.Numerator, buildable);
-                Input(file, ratio.Indicator.Id, "denominator", ratio.Denominator, buildable);
+                Operand(file, ratio.Indicator.Id, "numerator", ratio.Numerator, buildable);
+                Operand(file, ratio.Indicator.Id, "denominator", ratio.Denominator, buildable);
             }
+        }
+    }
+
+    /// <summary>Every term of a signed sum is checked; a bad one is named by its place in the sum.</summary>
+    private static void Operand(
+        string file, string ratio, string role, RatioOperand operand, IReadOnlyDictionary<string, IReadOnlyCollection<string>> buildable)
+    {
+        for (var i = 0; i < operand.Terms.Count; i++)
+        {
+            Input(file, ratio, operand.IsSingle ? role : $"{role} term {i + 1}", operand.Terms[i].Input, buildable);
         }
     }
 

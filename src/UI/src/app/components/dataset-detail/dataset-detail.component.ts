@@ -97,6 +97,7 @@ export class DatasetDetailComponent {
 
   constructor() {
     this.freshness.loadChecks();
+    this.catalog.loadDetails();
   }
 
   protected readonly dataset = computed(() => this.catalog.dataset(this.id()));
@@ -128,9 +129,13 @@ export class DatasetDetailComponent {
   protected readonly indicatorColumns = ['name', 'unit', 'aggregation', 'derived', 'map'];
   protected readonly levelNames = computed(() => this.levelList(this.dataset()?.geoLevels ?? []));
 
+  /** The dataset's notes and source URLs: in the catalog's details, loaded with the page (ADR-0044). */
+  private readonly details = computed(() => this.catalog.datasetDetails(this.id()));
+  protected readonly notes = computed(() => this.details()?.notes ?? []);
+  protected readonly sourceUrls = computed(() => this.details()?.sourceUrls ?? []);
   protected readonly showAllUrls = signal(false);
   protected readonly visibleUrls = computed(() => {
-    const urls = this.dataset()?.provenance.sourceUrls ?? [];
+    const urls = this.sourceUrls();
     return this.showAllUrls() ? urls : urls.slice(0, 5);
   });
 

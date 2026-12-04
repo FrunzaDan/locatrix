@@ -1,5 +1,5 @@
 import { DatasetInfo, Licence } from '../interfaces/catalog';
-import { testCatalog, testDataset, testOverlay } from '../testing/fake-data-source';
+import { testCatalog, testDataset, testDetails, testOverlay } from '../testing/fake-data-source';
 import {
   collectFlags,
   computedIndicators,
@@ -17,11 +17,6 @@ const ODBL: Licence = {
   url: 'https://opendatacommons.org/licenses/odbl/1-0/',
   commercialUse: 'allowed',
 };
-
-const provenance = (notes: string[]): DatasetInfo['provenance'] => ({
-  ...testDataset().provenance,
-  notes,
-});
 
 const indicator = (
   overrides: Partial<DatasetInfo['indicators'][number]>,
@@ -62,11 +57,13 @@ const counts = testDataset({
     { code: 'x', count: 1 },
   ],
   licence: ODBL,
-  provenance: provenance([
-    'Privacy: a value from fewer than 10 people is withheld.',
-    'Places are matched by name.',
-  ]),
 });
+
+/** The details of `counts` (ADR-0044: the notes are there, not in the catalog). */
+const COUNTS_NOTES = [
+  'Privacy: a value from fewer than 10 people is withheld.',
+  'Places are matched by name.',
+];
 
 describe('methodology', () => {
   it('lists each flag code once, coverage gaps and breaks first, with every label and dataset', () => {
@@ -140,8 +137,19 @@ describe('methodology', () => {
   });
 
   it('quotes the notes that state suppression, matching any term without case', () => {
-    const layer = testOverlay({ provenance: provenance(['Some values are CONFIDENTIAL.']) });
-    const notes = privacyNotes([rates, counts], [layer], ['withheld', ' confidential ', '']);
+    const layer = testOverlay();
+    const details = testDetails(testCatalog([rates, counts]), {
+      'xx-counts': COUNTS_NOTES,
+    });
+    const withLayer = {
+      ...details,
+      overlays: [{ id: layer.id, sourceUrls: [], notes: ['Some values are CONFIDENTIAL.'] }],
+    };
+    const notes = privacyNotes([rates, counts], [layer], withLayer, [
+      'withheld',
+      ' confidential ',
+      '',
+    ]);
     expect(notes).toEqual([
       {
         item: { id: 'xx-counts', title: 'Counts' },
@@ -154,7 +162,7 @@ describe('methodology', () => {
         notes: ['Some values are CONFIDENTIAL.'],
       },
     ]);
-    expect(privacyNotes([counts], [], [])).toEqual([]);
+    expect(privacyNotes([counts], [], withLayer, [])).toEqual([]);
   });
 
   it('counts statuses in a fixed order and leaves absent ones out', () => {

@@ -1,0 +1,104 @@
+{
+  "$schema": "../../Specs/checks.schema.json",
+  "checks": [
+    {
+      "id": "ro-schools-ministry-osm",
+      "title": {
+        "en": "Schools: the ministry's school network and OpenStreetMap",
+        "ro": "Școli: rețeaua școlară a ministerului și OpenStreetMap"
+      },
+      "description": {
+        "en": "The ministry's school network counts every education unit, kindergartens and units attached to another school included; OpenStreetMap counts the schools and kindergartens volunteers have mapped, often one per building or site. The two sources differ here: scope (units against buildings), date (a school year against the map's date) and how much of the place has been mapped. Where OpenStreetMap has more, a point may be a closed or merged school still on the map; where it has none, the place may not be mapped yet.",
+        "ro": "Rețeaua școlară a ministerului numără fiecare unitate de învățământ, inclusiv grădinițele și structurile arondate altei școli; OpenStreetMap numără școlile și grădinițele cartografiate de voluntari, adesea câte una pentru fiecare clădire sau amplasament. Cele două surse diferă aici prin acoperire (unități față de clădiri), dată (un an școlar față de data hărții) și cât de mult din loc a fost cartografiat. Unde OpenStreetMap are mai multe, un punct poate fi o școală închisă sau comasată rămasă pe hartă; unde nu are niciuna, este posibil ca locul să nu fie încă cartografiat."
+      },
+      "level": "lau",
+      "a": { "datasetId": "ro-school-network", "indicatorId": "education_units" },
+      "b": { "datasetId": "ro-osm-schools", "indicatorId": "schools", "plus": ["kindergartens"] },
+      "tests": ["b-above-a", "a-only", "b-only"]
+    },
+    {
+      "id": "ro-pharmacies-ins-osm",
+      "title": { "en": "Pharmacies: INS and OpenStreetMap", "ro": "Farmacii: INS și OpenStreetMap" },
+      "description": {
+        "en": "INS counts pharmacies as companies that sell medicines at retail, in its yearly health statistics (pharmacy points are counted separately); OpenStreetMap counts the pharmacies volunteers have mapped. The two sources differ here: scope (INS's definition against any shop tagged as a pharmacy), date (INS's year against the map's date) and mapping effort, often lower in rural places. Where INS counts pharmacies and the map shows none, look for a gap in the map, not in the place.",
+        "ro": "INS numără farmaciile ca societăți care vând medicamente cu amănuntul, în statisticile sanitare anuale (punctele farmaceutice sunt numărate separat); OpenStreetMap numără farmaciile cartografiate de voluntari. Cele două surse diferă aici prin acoperire (definiția INS față de orice magazin etichetat ca farmacie), dată (anul INS față de data hărții) și efortul de cartografiere, adesea mai mic în mediul rural. Unde INS numără farmacii, iar harta nu arată niciuna, căutați un gol al hărții, nu al locului."
+      },
+      "level": "lau",
+      "a": { "datasetId": "ro-health-units-uat", "indicatorId": "pharmacies" },
+      "b": { "datasetId": "ro-osm-pharmacies", "indicatorId": "pharmacies" },
+      "tests": ["a-only", "b-above-a", "b-only"]
+    },
+    {
+      "id": "ro-hospitals-ins-osm",
+      "title": { "en": "Hospitals: INS and OpenStreetMap", "ro": "Spitale: INS și OpenStreetMap" },
+      "description": {
+        "en": "INS counts hospitals as health units with beds and legal personality (from 2022 also health centres with hospital beds); OpenStreetMap counts the elements tagged as hospitals, which can be clinics, separate buildings or wards of one hospital. The two sources differ here: scope (legal units against mapped buildings), date (INS's year against the map's date) and mapping effort.",
+        "ro": "INS numără spitalele ca unități sanitare cu paturi și personalitate juridică (din 2022 și centrele de sănătate cu paturi de spital); OpenStreetMap numără elementele etichetate ca spital, care pot fi clinici, clădiri separate sau secții ale aceluiași spital. Cele două surse diferă aici prin acoperire (unități juridice față de clădiri cartografiate), dată (anul INS față de data hărții) și efortul de cartografiere."
+      },
+      "level": "lau",
+      "a": { "datasetId": "ro-health-units-uat", "indicatorId": "hospitals" },
+      "b": { "datasetId": "ro-osm-health-facilities", "indicatorId": "hospitals" },
+      "tests": ["b-only", "a-only", "b-above-a"]
+    },
+    {
+      "id": "ro-hospitals-ins-ms",
+      "title": {
+        "en": "Hospitals per county: INS and the Ministry of Health",
+        "ro": "Spitale pe județ: INS și Ministerul Sănătății"
+      },
+      "description": {
+        "en": "INS counts every hospital, private ones included; the Ministry of Health's table lists the hospitals under the ministry, local administrations and the Romanian Academy. The two sources differ here mainly by scope: the ministry's list is mostly a part of what INS counts, so a county where the ministry counts more is worth a look. Both are compared for the same year.",
+        "ro": "INS numără toate spitalele, inclusiv pe cele private; tabelul Ministerului Sănătății cuprinde spitalele din subordinea ministerului, a administrațiilor locale și a Academiei Române. Cele două surse diferă aici mai ales prin acoperire: lista ministerului este în mare parte o parte din ce numără INS, deci un județ în care ministerul numără mai multe merită privit. Ambele sunt comparate pentru același an."
+      },
+      "level": "nuts3",
+      "periods": "latest-shared",
+      "a": { "datasetId": "ro-health-units-uat", "indicatorId": "hospitals" },
+      "b": { "datasetId": "ro-ms-hospital-beds-county", "indicatorId": "hospitals" },
+      "tests": ["b-above-a"]
+    },
+    {
+      "id": "ro-hospital-beds-ins-ms",
+      "title": {
+        "en": "Hospital beds per county: INS and the Ministry of Health",
+        "ro": "Paturi de spital pe județ: INS și Ministerul Sănătății"
+      },
+      "description": {
+        "en": "INS counts the continuous-admission beds of every hospital, private hospitals and those of other ministries included; the Ministry of Health's table counts the beds of the hospitals it lists. The two sources differ here by scope: a gap between their totals is expected and is not a mistake in either. Both are compared for the same year.",
+        "ro": "INS numără paturile pentru spitalizare continuă din toate spitalele, inclusiv din cele private și din cele ale altor ministere; tabelul Ministerului Sănătății numără paturile spitalelor pe care le cuprinde. Cele două surse diferă aici prin acoperire: o diferență între totalurile lor este de așteptat și nu este o greșeală a niciuneia. Ambele sunt comparate pentru același an."
+      },
+      "level": "nuts3",
+      "periods": "latest-shared",
+      "a": { "datasetId": "ro-hospital-beds-uat", "indicatorId": "hospital_beds" },
+      "b": { "datasetId": "ro-ms-hospital-beds-county", "indicatorId": "hospital_beds" },
+      "tests": ["b-above-a"]
+    },
+    {
+      "id": "ro-family-doctors-ins-cnas",
+      "title": { "en": "Family doctors per county: INS and CNAS", "ro": "Medici de familie pe județ: INS și CNAS" },
+      "description": {
+        "en": "INS counts the family doctors among the doctors of its yearly health statistics; CNAS counts the family doctors under contract with the county health insurance house who were paid for the whole quarter. The two sources differ here: scope (every family doctor against contracted ones paid for a whole quarter) and date (a year against a quarter).",
+        "ro": "INS numără medicii de familie dintre medicii din statisticile sanitare anuale; CNAS numără medicii de familie aflați în contract cu casa județeană de asigurări de sănătate și plătiți pentru întregul trimestru. Cele două surse diferă aici prin acoperire (toți medicii de familie față de cei în contract, plătiți un trimestru întreg) și dată (un an față de un trimestru)."
+      },
+      "level": "nuts3",
+      "a": { "datasetId": "ro-medical-staff-uat", "indicatorId": "family_doctors" },
+      "b": { "datasetId": "ro-cnas-family-doctors", "indicatorId": "family_doctors_full_quarter" },
+      "tests": ["b-above-a"]
+    },
+    {
+      "id": "ro-population-domicile-census",
+      "title": {
+        "en": "Population: by domicile and census 2021 residents",
+        "ro": "Populația: după domiciliu și rezidenții recensământului din 2021"
+      },
+      "description": {
+        "en": "INS's population by domicile counts people by their legal address on 1 January; the 2021 census counts the usual residents on 1 December 2021, people living in the place for at least 12 months. The two sources differ here: concept (a legal address against where people live; people working abroad keep their domicile) and date (January against December). Where the census counts more, some people may live there without having moved their address.",
+        "ro": "Populația după domiciliu a INS numără persoanele după adresa legală la 1 ianuarie; recensământul din 2021 numără populația rezidentă la 1 decembrie 2021, persoanele care locuiesc în loc de cel puțin 12 luni. Cele două surse diferă aici prin concept (adresa legală față de locul în care trăiesc oamenii; cei care lucrează în străinătate își păstrează domiciliul) și dată (ianuarie față de decembrie). Unde recensământul numără mai mulți, este posibil ca unii oameni să locuiască acolo fără să-și fi mutat adresa."
+      },
+      "level": "lau",
+      "periods": "latest-shared",
+      "a": { "datasetId": "ro-population-uat", "indicatorId": "population_domicile" },
+      "b": { "datasetId": "ro-census-2021-uat", "indicatorId": "resident_population" },
+      "tests": ["b-above-a"]
+    }
+  ]
+}

@@ -408,25 +408,42 @@
         Where a source's data could identify a person, the dataset's notes say which values are
         withheld and why. They are quoted below as {{ appName }} publishes them.
       </p>
-      @if (privacy().length > 0) {
-        <ul class="privacy">
-          @for (p of privacy(); track p.item.id) {
-            <li>
-              @if (p.kind === 'dataset') {
-                <a [routerLink]="['/datasets', p.item.id]">{{ p.item.title }}</a>
-              } @else {
-                <span class="layer-title">{{ p.item.title }}</span>
-              }
-              @for (n of p.notes; track $index) {
-                <blockquote>{{ n }}</blockquote>
-              }
-            </li>
-          }
-        </ul>
-      } @else {
-        <p class="lx-muted" i18n="Shown when no notes state withheld values@@about.page.noPrivacy">
-          No dataset's notes state withheld values.
+      @if (catalog.detailsResource.error()) {
+        <p
+          class="lx-muted"
+          role="status"
+          i18n="
+            Shown when the dataset notes, where the privacy notes are, could not be
+            read@@catalog.about.detailsError"
+        >
+          The datasets' notes could not be loaded. Reload the page to try again.
         </p>
+      } @else if (privacy(); as found) {
+        @if (found.length > 0) {
+          <ul class="privacy">
+            @for (p of found; track p.item.id) {
+              <li>
+                @if (p.kind === 'dataset') {
+                  <a [routerLink]="['/datasets', p.item.id]">{{ p.item.title }}</a>
+                } @else {
+                  <span class="layer-title">{{ p.item.title }}</span>
+                }
+                @for (n of p.notes; track $index) {
+                  <blockquote>{{ n }}</blockquote>
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          <p
+            class="lx-muted"
+            i18n="Shown when no notes state withheld values@@about.page.noPrivacy"
+          >
+            No dataset's notes state withheld values.
+          </p>
+        }
+      } @else {
+        <lx-view-state kind="loading" />
       }
     </section>
 

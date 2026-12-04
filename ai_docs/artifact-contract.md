@@ -12,6 +12,9 @@ How the C# artifact records become JSON Schemas and TS interfaces, and how they 
   which `interfaces/contract.ts` checks the hand-written TS against (ADR-0033). After changing a record or its doc
   comment, run both commands; `Locatrix.Tests/Schema` fails on stale schemas and on any published file that breaks one,
   `npm run schema:check` (in `build-test.sh`) on stale TS.
+- A record member marked `[JsonIgnore]` lives in memory only (`PublishedCatalog.Texts`, `Provenance.SourceUrls`/`Notes`,
+  ADR-0044): not in the schema, not required (`SchemaBuilder.Close`), not in the generated TS. Tests read the merged
+  catalog through `RepoPaths.Catalog`; `catalog-details`, `catalog-texts` and `checks` have their own schemas.
 
 - Contract (ADR-0033): after changing a `Locatrix.Domain` record or its doc comment, run
   `dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- schema` (rewrites `schema/*.schema.json`; `--check` only compares)

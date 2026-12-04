@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Sources;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
@@ -18,7 +19,7 @@ public sealed record EarthquakeEvent(
 /// that is the part covered by the USGS public-domain statement. Events from other catalogues (e.g. ISC-GEM,
 /// CC BY-SA 3.0) are left out and listed in the build report.
 /// </summary>
-public sealed class EarthquakesOverlayBuilder : IOverlayBuilder
+public sealed class EarthquakesOverlayBuilder(UatPlacing placing) : IOverlayBuilder
 {
     public const string ServiceUrl = "https://earthquake.usgs.gov/fdsnws/event/1/query";
     private const string UsgsNetwork = "us";
@@ -71,9 +72,12 @@ public sealed class EarthquakesOverlayBuilder : IOverlayBuilder
         }
 
         var factory = new GeometryFactory(new PrecisionModel(), 4326);
-        var features = published.Select(e => new OverlayFeature(e.Id, e.Title ?? $"M {e.Magnitude} earthquake",
-                factory.CreatePoint(new Coordinate(e.Longitude, e.Latitude)),
-                new Dictionary<string, object?>
+        var locator = await placing.LocatorAsync(context.Geography, ct);
+        var outside = 0;
+        var features = published.Select(e =>
+            {
+                var point = factory.CreatePoint(new Coordinate(e.Longitude, e.Latitude));
+                var properties = new Dictionary<string, object?>
                 {
                     ["magnitude"] = e.Magnitude,
                     ["magnitudeType"] = e.MagnitudeType,
@@ -81,8 +85,16 @@ public sealed class EarthquakesOverlayBuilder : IOverlayBuilder
                     ["depthKm"] = e.DepthKm is { } d ? Math.Round(d, 1, MidpointRounding.AwayFromZero) : null,
                     ["place"] = e.Place,
                     ["url"] = e.Url,
-                }))
+                };
+                if (!UatPlacing.AddPlace(properties, locator, point, context.Geography))
+                {
+                    outside++;
+                }
+
+                return new OverlayFeature(e.Id, e.Title ?? $"M {e.Magnitude} earthquake", point, properties);
+            })
             .ToList();
+        UatPlacing.ReportOutside(context.Issues, outside, features.Count, "earthquakes", UatBoundaryBuilder.ServiceUrl);
 
         var first = published.Min(e => e.Time).Year;
         var last = published.Max(e => e.Time).Year;
@@ -101,6 +113,8 @@ public sealed class EarthquakesOverlayBuilder : IOverlayBuilder
                 new OverlayProperty("depthKm", "Depth", OverlayPropertyKind.Number, "km", 0),
                 new OverlayProperty("place", "Location (USGS)", OverlayPropertyKind.Text),
                 new OverlayProperty("url", "USGS event page", OverlayPropertyKind.Url),
+                OsmLayers.MunicipalityProperty,
+                OsmLayers.UatProperty,
             ],
             new OverlayStyle(SizeBy: "magnitude", SizeDomain: [MinMagnitude, 8]),
             [url],
@@ -109,6 +123,7 @@ public sealed class EarthquakesOverlayBuilder : IOverlayBuilder
             [
                 "Events inside the bounding box of the country's county boundaries, so some lie in neighbouring countries or the Black Sea.",
                 "The catalogue is not equally complete over time: before the 1970s only large events are listed, and small events are better recorded in recent decades.",
+                "Each event's municipality (UAT) is found by Locatrix in ANCPI's UAT polygons; events outside every UAT (abroad, the sea) have none.",
                 "Magnitudes are of different types (Mw, mb, ML…), as reported by USGS.",
                 "Events whose preferred solution comes from other catalogues (for example ISC-GEM, licensed CC BY-SA 3.0) are not shown; see the build report.",
             ],

@@ -1,0 +1,9 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "Locatrix's Romanian for the generated notes of the wave 13 derived datasets (signed sums in ratio specs, ADR-0012 amendment). Their own texts sit next to the English in their spec files (Countries/<CC>/Specs, ADR-0031).",
+  "texts": {
+    "Values whose numerator carries the flag 'p' (provisional) carry it too.": "Valorile al căror numărător poartă marcajul „p” (provizoriu) îl poartă și ele.",
+    "Values whose numerator carries the flag 'b' (break in time series) carry it too.": "Valorile al căror numărător poartă marcajul „b” (întrerupere în seria de timp) îl poartă și ele."
+  }
+}

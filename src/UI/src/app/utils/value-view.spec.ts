@@ -85,6 +85,17 @@ describe('value view', () => {
     expect(viewNeeds(PUBLISHED, context)).toEqual([]);
   });
 
+  it('offers no % change for a modelled indicator (ADR-0041)', () => {
+    const observed = viewOptions(context).map((o) => o.kind);
+    expect(observed).toContain('change');
+    const modelled = { ...indicator, kind: 'modelled' as const, scenario: 'RCP4.5' };
+    const options = viewOptions({ ...context, subject: { ...subject, indicator: modelled } });
+    // The % change gives way to the difference, which ADR-0030 offers for every modelled indicator.
+    expect(options.map((o) => o.kind)).toEqual(
+      observed.map((k) => (k === 'change' ? 'difference' : k)),
+    );
+  });
+
   it('joins the needs of several levels, one per dataset, and compares them by content', () => {
     const joined = joinNeeds(
       [{ datasetId: 'a', periods: ['2024'] }],

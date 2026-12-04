@@ -1,0 +1,46 @@
+namespace Locatrix.Domain.Catalog;
+
+/// <summary>
+/// <c>catalog-details.json</c> (ADR-0044): the members of each dataset and overlay that only the dataset page, About,
+/// the overlay card and Data operations read, kept out of the catalog every page loads. The web app loads it on first
+/// need; its <see cref="GeneratedAt"/> equals the catalog's of the same build.
+/// </summary>
+/// <param name="SchemaVersion">The catalog's schema version (<see cref="PublishedCatalog.CurrentSchemaVersion"/>).</param>
+/// <param name="Datasets">One entry per dataset of the catalog, in the catalog's order.</param>
+/// <param name="Overlays">One entry per overlay of the catalog, in the catalog's order.</param>
+public sealed record CatalogDetails(
+    int SchemaVersion,
+    DateTimeOffset GeneratedAt,
+    IReadOnlyList<CatalogEntryDetails> Datasets,
+    IReadOnlyList<CatalogEntryDetails> Overlays);
+
+/// <summary>A dataset's or overlay's details: its provenance's source URLs and notes.</summary>
+/// <param name="Id">The dataset or overlay id in the catalog.</param>
+/// <param name="SourceUrls">The files the build read (up to 20; a note says how many when there were more).</param>
+/// <param name="Notes">The source's and the build's notes on the values, in English (translated through <see cref="CatalogTexts"/>).</param>
+public sealed record CatalogEntryDetails(string Id, IReadOnlyList<string> SourceUrls, IReadOnlyList<string> Notes);
+
+/// <summary>
+/// <c>catalog-texts/&lt;language&gt;.json</c> (part <c>core</c>) and <c>catalog-texts/&lt;language&gt;.details.json</c>
+/// (part <c>details</c>), ADR-0044: the translation table of ADR-0029 for one language, split by the file whose texts it
+/// translates, so a page that never opens details does not load their translations. Only the language's own build
+/// loads them; English (the catalog's language) has none. A text of both files is in the core part only.
+/// </summary>
+/// <param name="Language">The language code ("ro").</param>
+/// <param name="Part">One of <see cref="CatalogTextsPart"/> values.</param>
+/// <param name="Texts">English text as written in the catalog → that text in the language; only texts that differ.</param>
+public sealed record CatalogTexts(
+    int SchemaVersion,
+    DateTimeOffset GeneratedAt,
+    string Language,
+    string Part,
+    IReadOnlyDictionary<string, string> Texts);
+
+/// <summary>Which file's texts a <see cref="CatalogTexts"/> translates.</summary>
+public static class CatalogTextsPart
+{
+    /// <summary>The texts of <c>catalog.json</c>.</summary>
+    public const string Core = "core";
+    /// <summary>The texts of <c>catalog-details.json</c> not already in the core part.</summary>
+    public const string Details = "details";
+}

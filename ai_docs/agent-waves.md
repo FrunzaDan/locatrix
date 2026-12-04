@@ -18,7 +18,7 @@ merges and verifies; agents work in clones. The plan is a file `Documentation/Ro
   `data/raw` included; refuses below 20 GB free). Unchanged `base` is read-only.
 - Pipeline only via `run-locked.sh pipeline <clone> build --only <ids>`; `npm run build` and e2e only via
   `run-locked.sh e2e <clone> <command…>` with your own `E2E_PORT` (wave 11a: K 4411 … T 4415; wave 11: R 4421, H 4422,
-  W 4423, P 4424, E 4425, Q 4426, B 4427; wave 12: G 4431, K 4432, N 4433, F 4434, V 4435, H 4436, S 4437). One spec: `… run-locked.sh e2e <clone> npm run e2e -- e2e/<spec>.ts` (Playwright needs
+  W 4423, P 4424, E 4425, Q 4426, B 4427; wave 12: G 4431, K 4432, N 4433, F 4434, V 4435, H 4436, S 4437; wave 13: A 4441, K 4442, V 4443, D 4444, U 4445, C 4446, S 4447, T 4448). One spec: `… run-locked.sh e2e <clone> npm run e2e -- e2e/<spec>.ts` (Playwright needs
   its config; a bare `npx playwright test e2e/x.ts` fails with "Invalid URL").
   The web unit suite (~4 s), single specs and `dotnet build/test` need no lock (wave 10 waited up to 19 min for one).
 - `wave-status.sh <wave-dir>`: changed files per clone, lock holders.
@@ -50,3 +50,5 @@ after; "Doc lines"; anything open or needing an owner decision.
 
 Sonnet for well-specified agents (docs, checks, scripts); Opus for pipeline and cross-cutting work; review Sonnet merges
 more closely. 8 GB RAM: one pipeline and one build/e2e at a time; the owner wants many agents per wave, so the locks serialise heavy runs.
+.NET on 8 GB: `dotnet build <sln> -m:1` (a parallel build can be killed, exit 137), then `dotnet test --solution <sln>
+--no-build` without `-m:1` (with it, MTP runs zero tests, exit 5). `wave-status.sh` lists only clones, not scratch folders.

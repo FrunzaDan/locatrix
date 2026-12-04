@@ -20,10 +20,57 @@ public static class CatalogLocaliser
     public static readonly IReadOnlySet<string> AppFormattedUnits = new HashSet<string>(["percent", "persons"], StringComparer.Ordinal);
 
     /// <summary>
-    /// Every text field of the catalog shown to readers, with where it is (for the report). The web app's
+    /// Every text field of the catalog shown to readers, with where it is (for the report): those of the core file
+    /// (<see cref="CoreTexts"/>) and of <c>catalog-details.json</c> (<see cref="DetailTexts"/>, ADR-0044). The web app's
     /// <c>utils/catalog-text.ts</c> translates exactly these fields; ids, codes, URLs, tags and dates are not texts.
     /// </summary>
-    public static IEnumerable<(string Text, string Where)> Texts(PublishedCatalog catalog)
+    public static IEnumerable<(string Text, string Where)> Texts(PublishedCatalog catalog) =>
+        CoreTexts(catalog).Concat(DetailTexts(catalog));
+
+    /// <summary>The texts of <c>catalog-details.json</c> (ADR-0044): each dataset's and overlay's provenance notes.</summary>
+    public static IEnumerable<(string Text, string Where)> DetailTexts(PublishedCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        foreach (var d in catalog.Datasets)
+        {
+            foreach (var note in d.Provenance.Notes)
+            {
+                yield return (note, $"{d.Id} note");
+            }
+        }
+
+        foreach (var o in catalog.Overlays ?? [])
+        {
+            foreach (var note in o.Provenance.Notes)
+            {
+                yield return (note, $"{o.Id} note");
+            }
+        }
+    }
+
+    /// <summary>
+    /// A language's translation table split by the file whose texts it translates (ADR-0044): the core part holds every
+    /// text of <c>catalog.json</c> (and any entry no field uses), the details part the texts only
+    /// <c>catalog-details.json</c> has.
+    /// </summary>
+    public static (IReadOnlyDictionary<string, string> Core, IReadOnlyDictionary<string, string> Details) Split(
+        PublishedCatalog catalog, IReadOnlyDictionary<string, string> table)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        var details = DetailTexts(catalog).Select(t => t.Text).ToHashSet(StringComparer.Ordinal);
+        details.ExceptWith(CoreTexts(catalog).Select(t => t.Text));
+        var core = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        var detail = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (text, translation) in table)
+        {
+            (details.Contains(text) ? detail : core)[text] = translation;
+        }
+
+        return (core, detail);
+    }
+
+    /// <summary>The texts of the core file <c>catalog.json</c> (ADR-0044).</summary>
+    public static IEnumerable<(string Text, string Where)> CoreTexts(PublishedCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         foreach (var country in catalog.Countries)
@@ -54,6 +101,17 @@ public static class CatalogLocaliser
             yield return (category.Name, $"category {category.Id}");
         }
 
+        foreach (var scene in catalog.Scenes ?? [])
+        {
+            yield return (scene.Title, $"scene {scene.Id} title");
+            yield return (scene.Question, $"scene {scene.Id} question");
+            yield return (scene.LookFor, $"scene {scene.Id} look for");
+            foreach (var caveat in scene.Caveats)
+            {
+                yield return (caveat, $"scene {scene.Id} caveat");
+            }
+        }
+
         foreach (var source in catalog.Sources)
         {
             yield return (source.Name, $"source {source.Id} name");
@@ -67,11 +125,6 @@ public static class CatalogLocaliser
             yield return (d.Title, $"{d.Id} title");
             yield return (d.Description, $"{d.Id} description");
             yield return (d.UpdateFrequency, $"{d.Id} update frequency");
-            foreach (var note in d.Provenance.Notes)
-            {
-                yield return (note, $"{d.Id} note");
-            }
-
             foreach (var flag in d.Flags ?? [])
             {
                 if (flag.Label is { } label)
@@ -106,11 +159,6 @@ public static class CatalogLocaliser
             yield return (o.Title, $"{o.Id} title");
             yield return (o.Description, $"{o.Id} description");
             yield return (o.Period, $"{o.Id} period");
-            foreach (var note in o.Provenance.Notes)
-            {
-                yield return (note, $"{o.Id} note");
-            }
-
             if (o.Licence is { } licence)
             {
                 yield return (licence.Name, $"{o.Id} licence");

@@ -5,6 +5,7 @@ import {
   provideFakeData,
   testCatalog,
   testDataset,
+  testDetails,
   testOverlay,
 } from '../../testing/fake-data-source';
 import { PERCENT_CHANGE_FORMULA } from '../../utils/computed-values';
@@ -48,7 +49,6 @@ function aboutCatalog(): Catalog {
       { code: 'b', label: 'break in time series', count: 1, seriesBreak: true },
       { code: 'none', label: 'none mapped', count: 2, coverageGap: true },
     ],
-    provenance: { ...base.provenance, notes: [PRIVACY_NOTE, 'Places matched by name.'] },
     licence: ODBL,
   });
   const population = testDataset({
@@ -78,9 +78,13 @@ function aboutCatalog(): Catalog {
 }
 
 async function render(catalog: Catalog | null = aboutCatalog()): Promise<HTMLElement> {
+  // The rates' notes are in the details (ADR-0044).
+  const details = catalog
+    ? testDetails(catalog, { 'xx-rates': [PRIVACY_NOTE, 'Places matched by name.'] })
+    : null;
   await TestBed.configureTestingModule({
     imports: [AboutComponent],
-    providers: [provideRouter([]), ...provideFakeData(catalog)],
+    providers: [provideRouter([]), ...provideFakeData(catalog, details)],
   }).compileComponents();
   const fixture = TestBed.createComponent(AboutComponent);
   await fixture.whenStable();

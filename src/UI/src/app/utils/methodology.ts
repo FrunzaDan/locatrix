@@ -1,4 +1,6 @@
 import {
+  CatalogDetails,
+  CatalogEntryDetails,
   DatasetInfo,
   DatasetStatus,
   IndicatorDefinition,
@@ -210,14 +212,18 @@ export interface PrivacyNote {
 
 /**
  * Provenance notes that contain any of `terms` (case-insensitive), as published: the catalog has no field for
- * suppression, so the page quotes the notes that say it in words. `terms` come from the page in every language the
- * notes may be in (a note without a translation stays in English).
+ * suppression, so the page quotes the notes that say it in words. The notes are in the catalog's details (ADR-0044).
+ * `terms` come from the page in every language the notes may be in (a note without a translation stays in English).
  */
 export function privacyNotes(
   datasets: readonly DatasetInfo[],
   overlays: readonly OverlayInfo[],
+  details: Pick<CatalogDetails, 'datasets' | 'overlays'>,
   terms: readonly string[],
 ): PrivacyNote[] {
+  const notesOf = (entries: readonly CatalogEntryDetails[]) =>
+    new Map(entries.map((e) => [e.id, e.notes] as const));
+  const notes = { dataset: notesOf(details.datasets), overlay: notesOf(details.overlays) };
   const needles = terms.map((t) => t.trim().toLocaleLowerCase()).filter(Boolean);
   const matching = (notes: readonly string[]) => [
     ...new Set(notes.filter((n) => needles.some((t) => n.toLocaleLowerCase().includes(t)))),
@@ -227,8 +233,8 @@ export function privacyNotes(
     kind: PrivacyNote['kind'],
   ): PrivacyNote[] =>
     items.flatMap((i) => {
-      const notes = matching(i.provenance.notes);
-      return notes.length > 0 ? [{ item: { id: i.id, title: i.title }, kind, notes }] : [];
+      const found = matching(notes[kind].get(i.id) ?? []);
+      return found.length > 0 ? [{ item: { id: i.id, title: i.title }, kind, notes: found }] : [];
     });
   return [...of(datasets, 'dataset'), ...of(overlays, 'overlay')];
 }

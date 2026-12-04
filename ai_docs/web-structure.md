@@ -10,6 +10,10 @@ like the sibling repos' UIs (ADR-0014). It reads only the published artifacts.
 - `components/<name>/<name>.component.{ts,html,scss}`: pages (dashboard, explore, gods-eye, dataset-list,
   dataset-detail, analytics, admin; lazy routes in `app.routes.ts`), their panels, shared UI (choropleth-map,
   charts/*, kpi-card, icon, view-state, …) and `shell`.
+- Catalog (ADR-0044): `catalog()` = core plus, off English, `catalog-texts/<lang>.json`; `catalogDetails()` = details
+  plus details texts, once, on first need (`CatalogStore.loadDetails()`, `detailsResource`, `datasetDetails(id)`,
+  `overlayDetails(id)`; readers: dataset page, About, the God's Eye feature card). A file of another build is fetched
+  once more with `?reload=`, then refused; schema version ≠ 2 refused. `localiseCatalog`/`localiseDetails`; specs use `testDetails()`.
 - `services/`: `LocatrixDataSource` (abstract) → `StaticDataSource`; signal stores `CatalogStore`, `GeographyStore`, `ObservationStore`. Datasets published per year
   (ADR-0009 amendments): `outline()` lists periods per level from the manifest's `coverage`, `years()`/`request()`
   load only the years shown (`yearsRequest` + `sameYearsRequest` in a `computed` so a one-file dataset never reloads),

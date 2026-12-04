@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "difference" area (ADR-0026, ai_docs/i18n.md): ids start with "difference.". The difference value view (wave 13, agent V). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="difference.control.option">
+      <notes>
+        <note category="description">Option of the values select, the difference (later minus earlier value) of each place since a period chosen in a second select</note>
+      </notes>
+      <segment>
+        <source>Difference since …</source>
+        <target>Diferență față de …</target>
+      </segment>
+    </unit>
+    <unit id="difference.control.since">
+      <notes>
+        <note category="description">Label of the select of the earlier period a difference is computed from</note>
+      </notes>
+      <segment>
+        <source>Since</source>
+        <target>Față de</target>
+      </segment>
+    </unit>
+    <unit id="difference.values.notBefore">
+      <notes>
+        <note category="description">Why a difference map cannot be shown; from and to are periods, e.g. 2024</note>
+      </notes>
+      <segment>
+        <source>A difference is computed from an earlier period: <ph id="0" equiv="from" disp="fromLabel"/> is not before <ph id="1" equiv="to" disp="toLabel"/>.</source>
+        <target>O diferență se calculează față de o perioadă anterioară: <ph id="0" equiv="from"/> nu este înainte de <ph id="1" equiv="to"/>.</target>
+      </segment>
+    </unit>
+    <unit id="difference.values.notLoaded">
+      <notes>
+        <note category="description">Why a difference map cannot be shown; from and to are periods, e.g. 2020 and 2024</note>
+      </notes>
+      <segment>
+        <source>The values of <ph id="0" equiv="from" disp="fromLabel"/> and <ph id="1" equiv="to" disp="toLabel"/> could not both be loaded.</source>
+        <target>Valorile din <ph id="0" equiv="from"/> și <ph id="1" equiv="to"/> nu au putut fi încărcate amândouă.</target>
+      </segment>
+    </unit>
+    <unit id="difference.values.none">
+      <notes>
+        <note category="description">Why a difference map cannot be shown; from and to are periods, e.g. 2020 and 2024</note>
+      </notes>
+      <segment>
+        <source>No place has a comparable value in both <ph id="0" equiv="from" disp="fromLabel"/> and <ph id="1" equiv="to" disp="toLabel"/> to compute a difference from.</source>
+        <target>Niciun loc nu are o valoare comparabilă și în <ph id="0" equiv="from"/>, și în <ph id="1" equiv="to"/>, pentru a calcula o diferență.</target>
+      </segment>
+    </unit>
+    <unit id="difference.values.noteFormula">
+      <notes>
+        <note category="description">Note of a difference map (CSV, image); key is dataset/indicator; formula is b − a; unit is the unit of the difference, e.g. pp for percentage points</note>
+      </notes>
+      <segment>
+        <source>Computed by Locatrix from published values, not published by the source: difference of <ph id="0" equiv="indicator" disp="indicator.name"/> (<ph id="1" equiv="key" disp="key"/>) from <ph id="2" equiv="from" disp="fromLabel"/> (a) to <ph id="3" equiv="to" disp="toLabel"/> (b) = <ph id="4" equiv="formula" disp="DIFFERENCE_FORMULA"/>, in <ph id="5" equiv="unit" disp="unitLabel(unit)"/>.</source>
+        <target>Calculat de Locatrix din valori publicate, nepublicat de sursă: diferența pentru <ph id="0" equiv="indicator"/> (<ph id="1" equiv="key"/>) de la <ph id="2" equiv="from"/> (a) la <ph id="3" equiv="to"/> (b) = <ph id="4" equiv="formula"/>, în <ph id="5" equiv="unit"/>.</target>
+      </segment>
+    </unit>
+    <unit id="difference.values.noteLeftOut">
+      <notes>
+        <note category="description">Note of a difference map (CSV, image), the places without a computed value and why; the counts are &quot;1 place&quot;, &quot;3 places&quot;</note>
+      </notes>
+      <segment>
+        <source>Left out: <ph id="0" equiv="missing" disp="left.missing"/> with a value in only one of the two periods, <ph id="1" equiv="gaps" disp="left.gaps"/> whose value in either period is a coverage gap (not a measured value), <ph id="2" equiv="breaks" disp="left.breaks"/> with a series break at either end (the two values are not comparable).</source>
+        <target>Omise: <ph id="0" equiv="missing"/> cu valoare într-o singură perioadă dintre cele două, <ph id="1" equiv="gaps"/> pentru care valoarea dintr-una dintre perioade este o lipsă de acoperire (nu o valoare măsurată), <ph id="2" equiv="breaks"/> cu o ruptură de serie la unul dintre capete (cele două valori nu sunt comparabile).</target>
+      </segment>
+    </unit>
+    <unit id="difference.values.noteReferenceAverage">
+      <notes>
+        <note category="description">Note of a difference map (CSV, image), when the country has no difference to compare with</note>
+      </notes>
+      <segment>
+        <source>Colours compare each place with the average difference of the places shown.</source>
+        <target>Culorile compară fiecare loc cu diferența medie a locurilor afișate.</target>
+      </segment>
+    </unit>
+    <unit id="difference.values.noteReference">
+      <notes>
+        <note category="description">Note of a difference map (CSV, image); difference is the country’s difference, e.g. +0.4 pp</note>
+      </notes>
+      <segment>
+        <source>Colours compare each place with the country’s difference, computed the same way from its published values: <ph id="0" equiv="difference" disp="formatDifference(countryValue, unit, decimals)"/>.</source>
+        <target>Culorile compară fiecare loc cu diferența țării, calculată în același mod din valorile ei publicate: <ph id="0" equiv="difference"/>.</target>
+      </segment>
+    </unit>
+    <unit id="difference.values.inputs">
+      <notes>
+        <note category="description">The two published inputs of a computed difference in a map tooltip or the place details; a and b are values with their unit, from and to periods</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="a" disp="published(start.value(indicator.id, id, from))"/> in <ph id="1" equiv="from" disp="fromLabel"/> and <ph id="2" equiv="b" disp="published(end.value(indicator.id, id, period))"/> in <ph id="3" equiv="to" disp="toLabel"/></source>
+        <target><ph id="0" equiv="a"/> în <ph id="1" equiv="from"/> și <ph id="2" equiv="b"/> în <ph id="3" equiv="to"/></target>
+      </segment>
+    </unit>
+    <unit id="difference.values.noChange">
+      <notes>
+        <note category="description">After a computed difference of 0 in a map tooltip; inputs are the two published values with their periods</note>
+      </notes>
+      <segment>
+        <source>no change, <ph id="0" equiv="inputs" disp="inputsText"/></source>
+        <target>fără schimbare, <ph id="0" equiv="inputs"/></target>
+      </segment>
+    </unit>
+    <unit id="difference.values.computedFrom">
+      <notes>
+        <note category="description">After a computed difference in a map tooltip or the place details; inputs are the two published values with their periods</note>
+      </notes>
+      <segment>
+        <source>computed from <ph id="0" equiv="inputs" disp="inputsText"/></source>
+        <target>calculat din <ph id="0" equiv="inputs"/></target>
+      </segment>
+    </unit>
+    <unit id="difference.values.label">
+      <notes>
+        <note category="description">Added to the legend title and the table header of a difference map; from and to are periods</note>
+      </notes>
+      <segment>
+        <source>Difference <ph id="0" equiv="from" disp="fromLabel"/>–<ph id="1" equiv="to" disp="toLabel"/> (computed)</source>
+        <target>Diferență <ph id="0" equiv="from"/>–<ph id="1" equiv="to"/> (calculată)</target>
+      </segment>
+    </unit>
+    <unit id="difference.values.zero">
+      <notes>
+        <note category="description">A difference of exactly 0 between two periods</note>
+      </notes>
+      <segment>
+        <source>no change</source>
+        <target>fără schimbare</target>
+      </segment>
+    </unit>
+    <unit id="difference.values.pointsLong">
+      <notes>
+        <note category="description">The unit of a difference of two percentages</note>
+      </notes>
+      <segment>
+        <source>percentage points (pp)</source>
+        <target>puncte procentuale (pp)</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

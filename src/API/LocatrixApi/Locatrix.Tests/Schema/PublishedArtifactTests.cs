@@ -24,9 +24,12 @@ public partial class PublishedArtifactTests
     public static string? SchemaFor(string relative, JsonElement? root = null) => relative switch
     {
         "catalog.json" => ArtifactSchemas.Catalog,
+        "catalog-details.json" => ArtifactSchemas.CatalogDetailsFile,
+        _ when CatalogTextsPath().IsMatch(relative) => ArtifactSchemas.CatalogTextsFile,
         "build-report.json" => ArtifactSchemas.BuildReportFile,
         "build-inputs.json" => ArtifactSchemas.BuildInputsFile,
         "changelog.json" => ArtifactSchemas.Changelog,
+        "checks.json" => ArtifactSchemas.Checks,
         _ when relative.EndsWith(".pmtiles", StringComparison.Ordinal) => null,
         _ when EntitiesPath().IsMatch(relative) => ArtifactSchemas.Entities,
         _ when BoundsPath().IsMatch(relative) => ArtifactSchemas.Bounds,
@@ -197,6 +200,9 @@ public partial class PublishedArtifactTests
             .Order(StringComparer.Ordinal)];
 
     private static JsonDocument Read(string relative) => JsonDocument.Parse(File.ReadAllBytes(Path.Combine(RepoPaths.PublishedData, relative)));
+
+    [GeneratedRegex(@"^catalog-texts/[a-z]{2,3}(-[A-Za-z0-9]+)*(\.details)?\.json$")]
+    private static partial Regex CatalogTextsPath();
 
     [GeneratedRegex(@"^geo/[A-Z]{2}/entities\.json$")]
     private static partial Regex EntitiesPath();

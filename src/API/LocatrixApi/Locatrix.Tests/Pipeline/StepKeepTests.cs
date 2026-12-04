@@ -19,7 +19,7 @@ namespace Locatrix.Tests.Pipeline;
 /// ADR-0038 end to end, in memory: a plain build keeps every unchanged step and writes the same files; <c>--force</c>,
 /// <c>--only</c> and a changed source file run what they should, and dependents follow their inputs' versions.
 /// </summary>
-public class StepKeepTests
+public partial class StepKeepTests
 {
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 

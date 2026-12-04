@@ -1,0 +1,167 @@
+{
+  "$schema": "../../Publishing/scenes.schema.json",
+  "scenes": [
+    {
+      "id": "waters-edge",
+      "title": { "en": "Water's edge", "ro": "La marginea apei" },
+      "question": {
+        "en": "Where do the 10-year flood zones cross the places and 1 km cells where many people live?",
+        "ro": "Unde se întâlnesc zonele inundabile la 10 ani cu locurile și celulele de 1 km în care trăiesc mulți oameni?"
+      },
+      "lookFor": {
+        "en": "Places dark in both colours of the legend, and the flood zones drawn over the denser grid cells when you zoom in.",
+        "ro": "Locurile închise la culoare în ambele culori ale legendei și zonele inundabile desenate peste celulele mai dense ale grilei, când măriți harta."
+      },
+      "caveats": [
+        {
+          "en": "The flood zones are IGSU's 2016–2017 edition (published 2017); the population density is for 1 January 2017, by domicile; the 1 km grid counts the residents of the 2021 census.",
+          "ro": "Zonele inundabile sunt ediția IGSU 2016–2017 (publicată în 2017); densitatea populației este la 1 ianuarie 2017, după domiciliu; grila de 1 km numără rezidenții recensământului din 2021."
+        },
+        {
+          "en": "The population by domicile includes people living abroad, so it can be higher than the number of people who live there.",
+          "ro": "Populația după domiciliu include persoanele care locuiesc în străinătate, deci poate fi mai mare decât numărul celor care locuiesc acolo."
+        },
+        {
+          "en": "A share of the area in a flood zone is not a share of the people in it.",
+          "ro": "O pondere din suprafață aflată în zona inundabilă nu este o pondere din populația aflată în ea."
+        }
+      ],
+      "view": {
+        "level": "lau",
+        "fill": { "datasetId": "ro-flood-zone-share", "indicatorId": "flood_zone_share", "period": "2017" },
+        "compare": { "datasetId": "ro-population-density", "indicatorId": "population_density", "period": "2017" },
+        "overlays": ["ro-flood-zones", "ro-population-grid"]
+      },
+      "scatter": {
+        "x": { "datasetId": "ro-population-density", "indicatorId": "population_density", "period": "2017" },
+        "y": { "datasetId": "ro-flood-zone-share", "indicatorId": "flood_zone_share", "period": "2017" },
+        "level": "lau"
+      }
+    },
+    {
+      "id": "how-far-to-care",
+      "title": { "en": "How far to care", "ro": "Cât de departe e îngrijirea" },
+      "question": {
+        "en": "Which places are both far from a hospital and older than the country as a whole?",
+        "ro": "Care locuri sunt în același timp departe de un spital și mai îmbătrânite decât țara în ansamblu?"
+      },
+      "lookFor": {
+        "en": "Places in the legend's corner of long distances and high shares aged 65 and over, and where the hospital points thin out around them.",
+        "ro": "Locurile din colțul legendei cu distanțe mari și ponderi mari ale persoanelor de 65 de ani și peste, și unde punctele spitalelor se răresc în jurul lor."
+      },
+      "caveats": [
+        {
+          "en": "The distances are from the hospitals mapped in OpenStreetMap as of 2026; the shares aged 65 and over are from the 2021 census.",
+          "ro": "Distanțele sunt față de spitalele cartografiate în OpenStreetMap în 2026; ponderile persoanelor de 65 de ani și peste provin din recensământul din 2021."
+        },
+        {
+          "en": "Straight-line distance, not travel time by road; a hospital in OpenStreetMap may be missing or no longer open.",
+          "ro": "Distanță în linie dreaptă, nu timp de deplasare pe drum; un spital poate lipsi din OpenStreetMap sau poate să nu mai funcționeze."
+        }
+      ],
+      "view": {
+        "level": "lau",
+        "fill": { "datasetId": "ro-osm-health-distance", "indicatorId": "hospital_distance_km", "period": "2026" },
+        "compare": { "datasetId": "ro-census-age-shares", "indicatorId": "share_65_plus", "period": "2021" },
+        "overlays": ["osm-hospitals"]
+      },
+      "scatter": {
+        "x": { "datasetId": "ro-osm-health-distance", "indicatorId": "hospital_distance_km", "period": "2026" },
+        "y": { "datasetId": "ro-census-age-shares", "indicatorId": "share_65_plus", "period": "2021" },
+        "level": "lau"
+      }
+    },
+    {
+      "id": "register-and-map",
+      "title": { "en": "The register and the map", "ro": "Registrul și harta" },
+      "question": {
+        "en": "Where does the map show schools that the ministry's list does not, and where the other way round?",
+        "ro": "Unde arată harta școli pe care lista ministerului nu le are și unde invers?"
+      },
+      "lookFor": {
+        "en": "Places where one colour of the legend is strong and the other weak, and the school points there: a school may have closed or merged, or not be mapped yet.",
+        "ro": "Locurile în care o culoare a legendei este puternică și cealaltă slabă, și punctele școlilor de acolo: o școală poate fi închisă sau comasată ori încă necartografiată."
+      },
+      "caveats": [
+        {
+          "en": "The ministry's school network is for the 2025–2026 school year; the OpenStreetMap schools are as mapped in 2026.",
+          "ro": "Rețeaua școlară a ministerului este pentru anul școlar 2025–2026; școlile din OpenStreetMap sunt cele cartografiate în 2026."
+        },
+        {
+          "en": "A check of two sources, not a count of schools: the ministry's units include structures attached to another school, and OpenStreetMap counts what volunteers have mapped.",
+          "ro": "O verificare a două surse, nu o numărătoare a școlilor: unitățile ministerului includ structurile arondate altei școli, iar OpenStreetMap numără ce au cartografiat voluntarii."
+        }
+      ],
+      "view": {
+        "level": "lau",
+        "fill": { "datasetId": "ro-school-network", "indicatorId": "education_units", "period": "2025-2026" },
+        "compare": { "datasetId": "ro-osm-schools", "indicatorId": "schools", "period": "2026" },
+        "overlays": ["osm-schools"]
+      },
+      "scatter": {
+        "x": { "datasetId": "ro-school-network", "indicatorId": "education_units", "period": "2025-2026" },
+        "y": { "datasetId": "ro-osm-schools", "indicatorId": "schools", "period": "2026" },
+        "level": "lau"
+      }
+    },
+    {
+      "id": "air-we-breathe",
+      "title": { "en": "Air we breathe", "ro": "Aerul pe care îl respirăm" },
+      "question": {
+        "en": "How many dense places and 1 km cells have no air quality station near them?",
+        "ro": "Câte locuri dense și celule de 1 km nu au nicio stație de calitate a aerului în apropiere?"
+      },
+      "lookFor": {
+        "en": "Dense places and grid cells far from every station, and the stations' colours against the EU limits named in their legend.",
+        "ro": "Locurile și celulele grilei dense aflate departe de orice stație, și culorile stațiilor față de limitele UE numite în legenda lor."
+      },
+      "caveats": [
+        {
+          "en": "The stations show their 2024 annual means; the population density is for 1 January 2024, by domicile; the 1 km grid counts the residents of the 2021 census.",
+          "ro": "Stațiile arată mediile anuale din 2024; densitatea populației este la 1 ianuarie 2024, după domiciliu; grila de 1 km numără rezidenții recensământului din 2021."
+        },
+        {
+          "en": "Station coverage, not exposure: a station measures the air where it stands, and a place without one is not known to have clean air.",
+          "ro": "Acoperirea cu stații, nu expunerea: o stație măsoară aerul acolo unde se află, iar despre un loc fără stație nu se știe că are aer curat."
+        }
+      ],
+      "view": {
+        "level": "lau",
+        "fill": { "datasetId": "ro-population-density", "indicatorId": "population_density", "period": "2024" },
+        "overlays": ["air-quality-stations", "ro-population-grid"],
+        "measures": [{ "overlayId": "air-quality-stations", "property": "pm25Mean" }]
+      }
+    },
+    {
+      "id": "public-money-per-person",
+      "title": { "en": "Public money, per person", "ro": "Bani publici, pe persoană" },
+      "question": {
+        "en": "Where does the local budget spend much more or much less per inhabitant than in the places around?",
+        "ro": "Unde cheltuiește bugetul local mult mai mult sau mult mai puțin pe locuitor decât în locurile din jur?"
+      },
+      "lookFor": {
+        "en": "Places that stand apart in colour from their neighbours, and whether they stay apart when you play the years back.",
+        "ro": "Locurile care se deosebesc ca nuanță de vecinii lor și dacă rămân diferite când redați anii anteriori."
+      },
+      "caveats": [
+        {
+          "en": "Expenditure is for 2024 and is divided by the population by domicile, which includes people living abroad; the scatter's own revenue share is also for 2024.",
+          "ro": "Cheltuielile sunt pentru 2024 și sunt împărțite la populația după domiciliu, care include persoanele ce locuiesc în străinătate; ponderea veniturilor proprii din graficul de dispersie este tot pentru 2024."
+        },
+        {
+          "en": "Spending in one year can reflect a single large investment; county values cover the municipalities of the county, not the county council.",
+          "ro": "Cheltuielile dintr-un an pot reflecta o singură investiție mare; valorile județelor cuprind localitățile județului, nu consiliul județean."
+        }
+      ],
+      "view": {
+        "level": "lau",
+        "fill": { "datasetId": "ro-local-budget-per-capita", "indicatorId": "expenditure_per_capita", "period": "2024" }
+      },
+      "scatter": {
+        "x": { "datasetId": "ro-local-budget-per-capita", "indicatorId": "own_revenue_share", "period": "2024" },
+        "y": { "datasetId": "ro-local-budget-per-capita", "indicatorId": "expenditure_per_capita", "period": "2024" },
+        "level": "lau"
+      }
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import {
   niceStep,
+  readAgreement,
   readCorrelation,
   ReadingPoint,
   readThreeWay,
@@ -151,5 +152,46 @@ describe('Correlation reading', () => {
     expect(t.effect).toBe('explains');
     expect(t.rSquaredXZ!).toBeGreaterThanOrEqual(t.rSquaredX);
     expect(readThreeWay(pts.slice(0, 2))).toBeNull();
+  });
+});
+
+describe('Agreement reading (two sources)', () => {
+  it('counts places on, above and below the line y = x and names the farthest', () => {
+    const a = readAgreement(
+      points([
+        [10, 10],
+        [10, 14],
+        [20, 50],
+        [30, 31],
+        [40, 35],
+        [50, 10],
+        [60, 61],
+        [70, 71],
+        [80, 20],
+      ]),
+    )!;
+    expect(a.n).toBe(9);
+    expect(a.same).toBe(1);
+    expect(a.above).toBe(5);
+    expect(a.below).toBe(3);
+    expect(a.same + a.above + a.below).toBe(a.n);
+    // Largest Y − X first, at most three each side.
+    expect(a.farAbove.map((p) => p.name)).toEqual(['Place 2', 'Place 1', 'Place 3']);
+    expect(a.farBelow.map((p) => p.name)).toEqual(['Place 8', 'Place 5', 'Place 4']);
+  });
+
+  it('is null without places', () => {
+    expect(readAgreement([])).toBeNull();
+  });
+
+  it('reads two identical series as full agreement', () => {
+    const a = readAgreement(
+      points([
+        [1, 1],
+        [2, 2],
+        [3, 3],
+      ]),
+    )!;
+    expect(a).toMatchObject({ same: 3, above: 0, below: 0, farAbove: [], farBelow: [] });
   });
 });

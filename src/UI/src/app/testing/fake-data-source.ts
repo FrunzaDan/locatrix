@@ -3,8 +3,15 @@ import { Observable, of, throwError } from 'rxjs';
 import { AppConfig, APP_CONFIG } from '../constants/app-config.constants';
 import { LocatrixDataSource } from '../services/data-source.service';
 import { BuildReport } from '../interfaces/build-report';
-import { Catalog, DatasetInfo, OverlayCollection, OverlayInfo } from '../interfaces/catalog';
+import {
+  Catalog,
+  CatalogDetails,
+  DatasetInfo,
+  OverlayCollection,
+  OverlayInfo,
+} from '../interfaces/catalog';
 import { Changelog } from '../interfaces/changelog';
+import { ChecksArtifact } from '../interfaces/checks';
 import {
   BoundaryCollection,
   BoundsArtifact,
@@ -112,11 +119,9 @@ export function testDataset(overrides: Partial<DatasetInfo> = {}): DatasetInfo {
     version: '20260101-abcdef12',
     observationsPath: 'datasets/xx-population/observations.json',
     provenance: {
-      sourceUrls: [],
       retrievedAt: '2026-01-01T00:00:00Z',
       sourceUpdatedAt: null,
       geographyEdition: 'test',
-      notes: [],
     },
     ...overrides,
   };
@@ -124,7 +129,7 @@ export function testDataset(overrides: Partial<DatasetInfo> = {}): DatasetInfo {
 
 export function testCatalog(datasets: DatasetInfo[] = [testDataset()]): Catalog {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     generatedAt: '2026-01-01T00:00:00Z',
     countries: [
       {
@@ -218,13 +223,31 @@ export function testOverlay(overrides: Partial<OverlayInfo> = {}): OverlayInfo {
       ],
     },
     provenance: {
-      sourceUrls: [],
       retrievedAt: '2026-01-01T00:00:00Z',
       sourceUpdatedAt: null,
       geographyEdition: 'test',
-      notes: ['Computed by the test from daily values.'],
     },
     ...overrides,
+  };
+}
+
+/** The notes of the test entries by id: what `catalog-details.json` holds (ADR-0044). */
+export const TEST_NOTES: Readonly<Record<string, readonly string[]>> = {
+  'xx-stations': ['Computed by the test from daily values.'],
+};
+
+/** The details of a test catalog (ADR-0044): an entry per dataset and overlay, notes from `notes`, no source URLs. */
+export function testDetails(
+  catalog: Catalog = testCatalog(),
+  notes: Readonly<Record<string, readonly string[]>> = TEST_NOTES,
+  sourceUrls: Readonly<Record<string, readonly string[]>> = {},
+): CatalogDetails {
+  const entry = (id: string) => ({ id, sourceUrls: sourceUrls[id] ?? [], notes: notes[id] ?? [] });
+  return {
+    schemaVersion: catalog.schemaVersion,
+    generatedAt: catalog.generatedAt,
+    datasets: catalog.datasets.map((d) => entry(d.id)),
+    overlays: (catalog.overlays ?? []).map((o) => entry(o.id)),
   };
 }
 
@@ -279,9 +302,15 @@ export const TEST_CHANGELOG: Changelog = {
   ],
 };
 
-/** In-memory {@link LocatrixDataSource}; pass `catalog: null` to simulate a failed catalog request. */
+/**
+ * In-memory {@link LocatrixDataSource}; pass `catalog: null` to simulate a failed catalog request, `details: null` a
+ * failed details request. The details default to {@link testDetails} of the catalog.
+ */
 export class FakeDataSource extends LocatrixDataSource {
-  constructor(private readonly catalogValue: Catalog | null = testCatalog()) {
+  constructor(
+    private readonly catalogValue: Catalog | null = testCatalog(),
+    private readonly detailsValue?: CatalogDetails | null,
+  ) {
     super();
   }
 
@@ -289,6 +318,12 @@ export class FakeDataSource extends LocatrixDataSource {
     return this.catalogValue
       ? of(this.catalogValue)
       : throwError(() => new Error('catalog unavailable'));
+  }
+
+  catalogDetails(): Observable<CatalogDetails> {
+    return this.catalogValue && this.detailsValue !== null
+      ? of(this.detailsValue ?? testDetails(this.catalogValue))
+      : throwError(() => new Error('catalog details unavailable'));
   }
 
   geography(countryCode: string): Observable<GeographyArtifact> {
@@ -347,14 +382,21 @@ export class FakeDataSource extends LocatrixDataSource {
     return of(TEST_CHANGELOG);
   }
 
+  override checks(): Observable<ChecksArtifact> {
+    return of({ schemaVersion: 1, generatedAt: '2026-01-01T00:00:00Z', findings: [] });
+  }
+
   artifactUrl(relativePath: string): string {
     return `data/${relativePath}`;
   }
 }
 
-export function provideFakeData(catalog: Catalog | null = testCatalog()): Provider[] {
+export function provideFakeData(
+  catalog: Catalog | null = testCatalog(),
+  details?: CatalogDetails | null,
+): Provider[] {
   return [
     { provide: APP_CONFIG, useValue: TEST_CONFIG },
-    { provide: LocatrixDataSource, useValue: new FakeDataSource(catalog) },
+    { provide: LocatrixDataSource, useValue: new FakeDataSource(catalog, details) },
   ];
 }

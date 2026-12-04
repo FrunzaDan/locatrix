@@ -1,4 +1,4 @@
-# Status (updated 2026-12-04, after wave 12)
+# Status (updated 2026-12-04, after wave 13)
 
 Current state only. What was built and how each piece was checked: `Documentation/Roadmap/history.md` and the
 per-wave plans (`agent-plan-*.md`; wave 10 = `04d`). Where it goes next: `Documentation/Roadmap/roadmap.md`.
@@ -12,7 +12,7 @@ per-wave plans (`agent-plan-*.md`; wave 10 = `04d`). Where it goes next: `Docume
   generated TS (ADR-0033), dependents and `--changed` (ADR-0034). Since wave 10, ratio spec inputs are checked at
   start-up: every builder declares its `IndicatorIds`, and a bad input exits 2 naming the file.
 - Data (`src/UI/public/data`, ~1.1 GB: 665 MB of datasets etc. + 455 MB of place files, all committed):
-  - 124 datasets, 998 indicators, 163 with a better/worse direction (ADR-0015; the owner kept all of wave 9's), 11
+  - 132 datasets (wave 13: 8 derived, signed sums), 1,011 indicators, 163 with a better/worse direction (ADR-0015; the owner kept all of wave 9's), 11
     overlays (5 ODbL), 29 sources; levels country, 8 development regions, 42 counties, 3,181 UATs;
   - **place files** (ADR-0037): `places/RO/<level>/<id>.json`, 3,232 files, every indicator's series for one place
     with its latest rank (ties share), percentile, population-band rank, country value, peers' mean, neighbours and
@@ -23,10 +23,20 @@ per-wave plans (`agent-plan-*.md`; wave 10 = `04d`). Where it goes next: `Docume
   link), God's Eye (dossier from place files, band rank), Datasets ("Last changed / last checked"), **place pages**
   `/places/<id>`, Analytics (compare reads place files), **About** `/about` (methodology, colours, flags, privacy,
   directions, sources), Data operations. **Global search** in the shell (places, datasets, indicators; `/`).
+- Wave 13 (no new data, ADRs 0041–0044): observed/modelled indicator kind (no modelled data yet); difference value
+  view; 16 correlation templates incl. 4 "same thing, two sources" with a 45° line; `uat` + `municipality` on every
+  point overlay and a place link on the feature card; two-source checks (`checks.json`, dashboard tile, Data
+  operations); 5 God's Eye scenes (`catalog.scenes`); the catalog split into core, details and texts (English pages
+  load 24 % of the old catalog bytes gzip, the Romanian dashboard 56.7 %: over ADR-0044's 55 %).
 - Cross-cutting: every view in the URL; keyboard-usable maps; WCAG 2.2 AA checked by axe; flags in words; English and
-  Romanian builds (1094/1094 UI texts).
+  Romanian builds (1266/1266 UI texts).
 
 ## Last verified
+
+- 2026-12-04, wave 13 (plan 04h, Progress has every number): plain `build` 19 min 17 s (150 steps ran after K's, D's
+  and U's code changes; 90 published, 60 partial, 0 stale/failed), then 3.5 s (148 kept, `build-inputs.json`
+  identical); `./build-test.sh` green: .NET 893/893, web 101 files (815 tests), i18n 1266/1266, e2e 162 passed,
+  2 skipped (5.5 min). Bundle initial 687.92 kB (warning 680 kB, error 720 kB).
 
 - 2026-12-04, wave 12 (plan 04g, Progress has every number): plain `build` 15 min 11 s (every step once after S's code
   change, under agent load), then 23.7 s (139 kept; `build-inputs.json` identical); `./build-test.sh` green: .NET
@@ -129,6 +139,9 @@ Listed with options in roadmap.md §Owner decisions (O1–O10):
 - an OSM "lower bound" flag on sums;
 - the basemap/OSM questions from 2026-12-02;
 - the production host, new sources, and M2 trigger 3;
+- after wave 13 (plan 04h): the Romanian catalog bytes (56.7 % vs ADR-0044's 55 %: move indicator descriptions to the
+  details, or accept); V's rule leaving series-break places out of the difference view; 1,911 UAT-years with beds but
+  0 hospitals in INS (reported, not fixed); the 680 kB bundle warning (687.92 kB); Romanian of `checks.json`/scenes;
 Decided 2026-12-04 (tenth session, after wave 11): roadmap O11 (`build-inputs.json` in `dist/`; per inhabitant: the
 level's year, else the place's latest earlier; the played legend names its average; tiles link to the dataset list;
 monthly/quarterly movers vs a year earlier; only `/embed/*` framable). Done the same session.
@@ -154,9 +167,9 @@ Decided 2026-12-04 (eighth session):
 
 ## Next tasks
 
-1. Wave 12 is done (plan 04g). Research 07 (`Documentation/Research/07-candidate-sources/`, README first) re-planned
-   the roadmap: waves 13–16 and workstreams G (new data), H (live, owner-gated), I (integration design), with 10 ADRs
-   and the owner decisions listed there. The owner plans and starts them in a new session.
+1. Wave 13 is done (plan 04h). Next: wave 14, cheap new data (sketch in plan 04h; ADR-0045 point counts first),
+   then 15 (new kinds) and 16 (live). Wave 13 leftovers: Analytics opens a modelled indicator on its latest period
+   (apply `defaultPeriod`); the Romanian catalog bytes; the bundle warning.
 2. Data: C6/C7 need an ADR or owner decision; INSP's other tables; `tempo-locality` options for a non-Total extra
    dimension and two-dimensional categories; the owner's candidate sources (Research 07: link check done; licences,
    formats and coverage being researched).

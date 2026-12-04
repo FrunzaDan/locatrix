@@ -8,10 +8,13 @@ PostgreSQL + PostGIS arrive in M2 behind `Locatrix.DataAccess`.
 
 ## Key files / paths
 
-- `catalog.json`: countries (`levels[].hasBoundaries`, `boundaries`, `boundarySources` level → source id),
-  sources (licence, attribution), `datasets[]`, `overlays[]` (contract: `ARCHITECTURE_AND_DESIGN.md` §6, ADR-0009);
-  optional (ADR-0029): `levels[].plural`/`counts` (per language and plural category), `featured`, `categories`, and
-  `texts` (language → English text → translation, rebuilt on every build by the `catalog-texts` step).
+- `catalog.json` (core, compact, `schemaVersion` 2, ADR-0044): countries (`levels[].hasBoundaries`, `boundaries`,
+  `boundarySources`), sources, `datasets[]`, `overlays[]`, `scenes?` (ADR-0043) (contract: `ARCHITECTURE_AND_DESIGN.md`
+  §6, ADR-0009); optional (ADR-0029): `levels[].plural`/`counts`, `featured`, `categories`. Split off:
+  `catalog-details.json` (per dataset/overlay `{id, sourceUrls, notes}`) and `catalog-texts/<lang>.json` (core texts) +
+  `<lang>.details.json` (details texts), each `{schemaVersion, generatedAt, language, part, texts}`; one build shares
+  `generatedAt`; written core last by `Publishing/CatalogFiles`, read back as one by `CatalogFiles.Read` (v1 too).
+- `checks.json` (ADR-0042): two-source findings, read by the dashboard and Data operations ([two-source-checks](two-source-checks.md)).
 - `geo/<CC>/entities.json` (an entity's optional `formerIds`: ids it had before, for old links only, ADR-0023),
   `geo/<CC>/boundaries-nuts2.geojson` (8 development regions dissolved from the counties, ADR-0035),
   `boundaries-nuts3.geojson`, `boundaries-lau.geojson`; UATs also as
@@ -36,16 +39,15 @@ PostgreSQL + PostGIS arrive in M2 behind `Locatrix.DataAccess`.
 - `build-report.json` (never in the catalog, so it does not churn): a step per geography/boundary level/dataset/overlay
   with its issues; ADR-0034: `run` (mode, requested, dependents), per step `sources` (each source's own date as built),
   `freshness` (last `--changed`), `inputs` (fingerprint: hash, code, geography, spec, datasets, other), `keptSince`.
-- `build-inputs.json` (ADR-0038 amendment, wave 11, `Publishing/PublishedBuildInputs`): `{schemaVersion, steps: [{id,
-  hash, files}]}`, each step's source files for its fingerprint; committed with the report, never read by the app; a
-  step without its entry (or another hash) runs once. Commit both files together.
+- `build-inputs.json` (ADR-0038, `Publishing/PublishedBuildInputs`): each step's source files for its fingerprint, never
+  read by the app; a step without its entry (or another hash) runs once. Commit it with the report.
 - `changelog.json` (ADR-0034 amendment, `Publishing/PublishedChangelog`): entries `{date, kind, id, change:
   added|changed|removed, version, previousVersion?, counts}`, newest first, appended when the catalog is written (version
   changed, id added; a builder gone is `removed` once and its entry stays in the catalog; stale/unchanged adds nothing). Missing → seeded from the versions' dates (`seeded: true`).
 - `data/raw/<source>/<sha>.bin|.json`: download cache (`RawStore`; the `.json` keeps the server's `Last-Modified`), git-ignored;
   `--refresh` ignores it. `data/raw/_computed/flood-analysis/<key>.bin`: the flood analysis (ADR-0038); `--refresh` clears it.
-- Bundle (ADR-0039, **proposed**; data stays in git): `tools/data/pack.sh` → one reproducible `tar.gz` (204 MB, 4,108
-  files) + pointer `data-bundle.json` (SHA-256, size, URL); `fetch.sh` verifies and swaps it in. Places: [place-files](place-files.md). Models, schemas and generated TS: [artifact-contract](artifact-contract.md).
+- Bundle (ADR-0039, proposed): `tools/data/pack.sh` → `tar.gz` + `data-bundle.json`; `fetch.sh` verifies and swaps it in.
+  Places: [place-files](place-files.md). Models, schemas and generated TS: [artifact-contract](artifact-contract.md).
 
 ## How it works
 

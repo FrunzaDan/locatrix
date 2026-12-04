@@ -21,6 +21,7 @@ The Playwright suite in `src/UI/e2e`. Commands and scripts: [build-and-run](buil
 - `e2e/performance.spec.ts` (wave 12): bytes (raw and gzip), requests and ready time per page against
   `e2e/performance-budget.json` (bytes +15 %, times ×2 with floors); echarts-gl only on Analytics' 3D tab. After a change
   that moves a number on purpose: `UPDATE_BUDGET=1 npm run e2e -- e2e/performance.spec.ts`, then commit the JSON.
+  Per page also `catalogRaw`/`catalogGzip` (ADR-0044), cases `dataset-detail`, `dashboard-ro`, `dataset-detail-ro`.
 - `dark-mode.spec.ts`: axe in dark on every page and the embed, switch persistence, first paint, print light, `theme=`.
 - Hosts (wave 12, `Documentation/Hosting.md`): `E2E_BASE_URL=https://…/` runs the suite against a host (no local server);
   `static-server.mjs --headers <_headers> --compress` + `tools/host/check-host.sh <url>` try the host rules locally.

@@ -1,16 +1,27 @@
-# Handoff (2026-12-04, tenth session: waves 11 and 12 done)
+# Handoff (2026-12-04, eleventh session: wave 13 done)
 
 ## Opening prompt for the next session
 
 > Read CLAUDE.md, ai_docs/index.md, ai_docs/handoff.md and ai_docs/status.md, then
-> Documentation/Research/07-candidate-sources/README.md (the research summary; the other files there are the details)
-> and the roadmap's "Re-plan" section and waves 13–16. Git is mine: check `git status` (wave 12 and the research are
-> uncommitted unless I say so) and run `./build-test.sh`. Then plan the implementation as waves of parallel agents
-> (protocol: ai_docs/agent-waves.md; one plan file per wave in Documentation/Roadmap/agent-plan-<date>.md, with owner
-> questions and your recommendation first): start with wave 13, list the ADRs each wave needs, and ask me the open
-> owner decisions from Research 07 before the waves that depend on them.
+> Documentation/Roadmap/agent-plan-2026-12-04h.md (wave 13 and the sketch of waves 14–16) and the roadmap's "Re-plan"
+> section. Git is mine: check `git status` (waves 12–13 and the research are uncommitted unless I say so) and run
+> `./build-test.sh`. Then write the wave 14 plan (cheap new data) in Documentation/Roadmap/agent-plan-<date>.md in the
+> format of 04h, with ADR-0045 (point counts per UAT) before or in phase 0; ask me the open owner decisions (one set,
+> recommendation first: the Romanian catalog bytes over ADR-0044's 55 %, V's series-break rule, the bundle warning),
+> then run phase 0 and the agents per ai_docs/agent-waves.md, merge, rebuild the data and keep `./build-test.sh` green.
 
 ## State
+
+- 2026-12-04, eleventh session, wave 13 (agent-plan-2026-12-04h.md; Progress has every number): owner answers O13–O16
+  (integrity and crime counts per UAT and per county, counts only; turnout, mayor's party and census identity as full
+  bars, neutral, no ranks; only USGS live, browser-direct, the rest via an M2 proxy; blank-licence sources with the gap
+  recorded, new categories with aliases, RO-ADAPT shown as modelled, "God's Eye" kept); ADRs 0041–0044 and the
+  0012/0013/0030 amendments accepted. Phase 0 by the main session (kind/scenario, scenes and checks seams, six i18n
+  areas). Eight agents (A, K, D, C, S Opus; V, U, T Sonnet), 6–57 min each; 4 merge conflicts (value views K+V; spec
+  files K+D twice; the `/Specs/` filter S+C), all kept both sides. Owner requests done in the session: the feature
+  card links the place; typed scene `measures`. Main session after the merge: R² and "linear association" hidden on
+  two-source charts, `wave-status.sh` fixed, `dotnet test` advice corrected, three new notes. Green: .NET 893, web
+  815, i18n 1266, e2e 162 + 2 skipped; data rebuilt (150 steps, then 148 kept).
 
 - 2026-12-04, tenth session, wave 12 (agent-plan-2026-12-04g.md; Progress has every number): owner answers: data stays
   in git for now (bundle tooling + ADR-0039 proposed), tests on the fetched bundle later, dark mode system + switch,
@@ -88,6 +99,10 @@
 
 ## Owner decisions needed
 
+- Wave 13: the Romanian dashboard loads 56.7 % of the old catalog bytes (ADR-0044 target 55 %): move indicator
+  descriptions to the details (A's next step) or accept; V leaves series-break places out of the difference view
+  (the change view keeps them); 1,911 UAT-years with hospital beds but 0 hospitals in INS (D; reported only); the
+  initial bundle 687.92 kB (warning 680, error 720); Romanian texts of `checks.json`, `checks.ro.xlf` and the scenes.
 - Wave 12: dark sequential ramps lifted or reversed (K kept lifted); the plain basemap's dark flavor (`black` or
   `dark`); should an expired flood package fail every build (today: exit 1) or only warn; when to move the data out of
   git (ADR-0039 steps); which live data, if any, Locatrix shows (Research 07, group D).
@@ -102,6 +117,17 @@
 
 ## Owner decisions and preferences (keep)
 
+- 2026-12-04 (eleventh session, wave 13 planning, plan 04h):
+  - **integrity and crime counts per UAT as well as per county** (owner: "the purpose is to have the information
+    explained in detail; a UAT is not that personal"; replaces "county only"). Safeguards kept: counts only (no
+    names, case numbers, links to cases or accusations; presumption-of-innocence wording); indictments, convictions
+    and offences solved never mixed; never laid over or templated with the mayor's party. No suppression of tiny counts;
+  - elections: turnout per UAT 2009–2026, the mayor's party per UAT (party only), census 2021 ethnicity, language and
+    religion as full bars; neutral colours, no ranks (ADR-0048, wave 15);
+  - live data: USGS earthquakes browser-direct only; aircraft, ANM warnings, webcams wait for an M2 proxy; no key in
+    browser code;
+  - accepted: blank-licence sources with "licence not stated" recorded; new categories with old ids as aliases;
+    RO-ADAPT projections (RCP4.5 and RCP8.5, labelled modelled); the page name "God's Eye" kept while non-commercial.
 - 2026-12-04 (tenth session, research): cdep.ro (deputies per county, member records, roll-call votes) may be reused
   with credit (source named and linked); it is public information, free and reusable commercially too (owner, on legal advice, as for INS). Separately, **Locatrix is non-commercial for now** (owner, 2026-12-04; it may
   change and the owner will say; until then non-commercial-only sources such as OpenSky, adsb.fi and Open-Meteo's

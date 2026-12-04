@@ -45,7 +45,13 @@
               "src/locale/exports.ro.xlf",
               "src/locale/embed.ro.xlf",
               "src/locale/dashboard.ro.xlf",
-              "src/locale/theme.ro.xlf"
+              "src/locale/theme.ro.xlf",
+              "src/locale/catalog.ro.xlf",
+              "src/locale/kinds.ro.xlf",
+              "src/locale/difference.ro.xlf",
+              "src/locale/checks.ro.xlf",
+              "src/locale/scenes.ro.xlf",
+              "src/locale/templates.ro.xlf"
             ]
           }
         }

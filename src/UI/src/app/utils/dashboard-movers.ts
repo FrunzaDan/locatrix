@@ -1,5 +1,6 @@
 import { IndicatorDirection } from '../interfaces/catalog';
 import { percentChanges } from './computed-values';
+import { KindOf, isModelled } from './indicator-kind';
 
 /** One place's % change between two periods (ADR-0030), with the published values it was computed from. */
 export interface Mover {
@@ -39,6 +40,14 @@ export function moverPeriods(periods: readonly string[]): { from: string; to: st
     from: yearEarlier && periods.includes(yearEarlier) ? yearEarlier : periods[periods.length - 2],
     to,
   };
+}
+
+/**
+ * Whether the movers and KPIs may show an indicator: observed ones only. A modelled indicator (a projection, ADR-0041)
+ * has no "news": its later periods are scenarios, not changes that happened.
+ */
+export function showsMovers(indicator: KindOf): boolean {
+  return !isModelled(indicator);
 }
 
 /** Places whose value at either period carries a coverage-gap flag (ADR-0027): left out, not counted as missing. */

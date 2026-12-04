@@ -1,11 +1,12 @@
 import {
   Catalog,
+  CatalogDetails,
+  CatalogEntryDetails,
   CountryInfo,
   DatasetInfo,
   IndicatorDefinition,
   Licence,
   OverlayInfo,
-  Provenance,
   SourceInfo,
 } from '../interfaces/catalog';
 
@@ -15,21 +16,21 @@ import {
  */
 export const APP_FORMATTED_UNITS: ReadonlySet<string> = new Set(['percent', 'persons']);
 
+/** A language's translations of catalog texts: English text → translation (`CatalogTexts.texts`, ADR-0029). */
+export type TextTable = Readonly<Record<string, string>>;
+
 /**
- * The catalog with its texts in `language` (ADR-0029): every text field the app shows is replaced by its translation
- * from `catalog.texts[language]`, looked up by the English text; a text without one stays English. The same fields as
- * the pipeline's `CatalogLocaliser.Texts`. Ids, codes, paths, dates and the per-language level counts are untouched;
- * the translation table itself is dropped, so components only ever see one language.
+ * The catalog with its texts translated by `table` (ADR-0029; the core part of `catalog-texts/<language>.json`,
+ * ADR-0044): every text field the app shows is replaced by its translation, looked up by the English text; a text
+ * without one stays English. The same fields as the pipeline's `CatalogLocaliser.CoreTexts`. Ids, codes, paths, dates
+ * and the per-language level counts are untouched. Without a table (English) the catalog is returned as it is.
  */
-export function localiseCatalog(catalog: Catalog, language: string): Catalog {
-  const { texts, ...rest } = catalog;
-  const table = texts?.[language];
+export function localiseCatalog(catalog: Catalog, table: TextTable | undefined): Catalog {
   if (!table) {
-    return rest;
+    return catalog;
   }
   const t = (text: string): string => table[text] ?? text;
   const licence = (l: Licence): Licence => ({ ...l, name: t(l.name) });
-  const provenance = (p: Provenance): Provenance => ({ ...p, notes: p.notes.map(t) });
 
   const country = (c: CountryInfo): CountryInfo => ({
     ...c,
@@ -71,7 +72,6 @@ export function localiseCatalog(catalog: Catalog, language: string): Catalog {
     description: t(d.description),
     updateFrequency: t(d.updateFrequency),
     indicators: d.indicators.map(indicator),
-    provenance: provenance(d.provenance),
     ...(d.flags === undefined
       ? {}
       : { flags: d.flags.map((f) => (f.label === undefined ? f : { ...f, label: t(f.label) })) }),
@@ -83,7 +83,6 @@ export function localiseCatalog(catalog: Catalog, language: string): Catalog {
     title: t(o.title),
     description: t(o.description),
     period: t(o.period),
-    provenance: provenance(o.provenance),
     properties: o.properties.map((p) => ({
       ...p,
       name: t(p.name),
@@ -102,13 +101,46 @@ export function localiseCatalog(catalog: Catalog, language: string): Catalog {
   });
 
   return {
-    ...rest,
-    countries: rest.countries.map(country),
-    sources: rest.sources.map(source),
-    datasets: rest.datasets.map(dataset),
-    ...(rest.overlays === undefined ? {} : { overlays: rest.overlays.map(overlay) }),
-    ...(rest.categories === undefined
+    ...catalog,
+    countries: catalog.countries.map(country),
+    sources: catalog.sources.map(source),
+    datasets: catalog.datasets.map(dataset),
+    ...(catalog.overlays === undefined ? {} : { overlays: catalog.overlays.map(overlay) }),
+    ...(catalog.categories === undefined
       ? {}
-      : { categories: rest.categories.map((c) => ({ ...c, name: t(c.name) })) }),
+      : { categories: catalog.categories.map((c) => ({ ...c, name: t(c.name) })) }),
+    ...(catalog.scenes === undefined
+      ? {}
+      : {
+          scenes: catalog.scenes.map((s) => ({
+            ...s,
+            title: t(s.title),
+            question: t(s.question),
+            lookFor: t(s.lookFor),
+            caveats: s.caveats.map(t),
+          })),
+        }),
+  };
+}
+
+/**
+ * The details with their notes translated by `table` (ADR-0044: the core and details parts of the language's texts
+ * together, since a text of both files is in the core part only). The same fields as `CatalogLocaliser.DetailTexts`.
+ */
+export function localiseDetails(
+  details: CatalogDetails,
+  table: TextTable | undefined,
+): CatalogDetails {
+  if (!table) {
+    return details;
+  }
+  const entry = (e: CatalogEntryDetails): CatalogEntryDetails => ({
+    ...e,
+    notes: e.notes.map((n) => table[n] ?? n),
+  });
+  return {
+    ...details,
+    datasets: details.datasets.map(entry),
+    overlays: details.overlays.map(entry),
   };
 }

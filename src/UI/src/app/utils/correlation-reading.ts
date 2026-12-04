@@ -175,6 +175,40 @@ function crowdedAxis(values: readonly number[], axis: 'x' | 'y'): CorrelationRea
   return share >= CROWDED_SHARE ? { axis, share } : null;
 }
 
+/**
+ * "Same thing, two sources" (template `line: 'identity'`): how the two values of each place compare with the 45° line
+ * y = x, instead of a trend. Computed from the points only.
+ */
+export interface AgreementReading {
+  readonly n: number;
+  /** Places whose two values are equal. */
+  readonly same: number;
+  /** Places with Y above the line (Y larger than X) and below it (Y smaller), counted. */
+  readonly above: number;
+  readonly below: number;
+  /** The places farthest from the line on each side, by the difference Y − X in the plotted units (at most 3 each). */
+  readonly farAbove: readonly ReadingPoint[];
+  readonly farBelow: readonly ReadingPoint[];
+}
+
+/** The agreement reading; null for no places. Ties on the difference keep the order of the points. */
+export function readAgreement(points: readonly ReadingPoint[]): AgreementReading | null {
+  if (points.length === 0) {
+    return null;
+  }
+  const diff = (p: ReadingPoint) => p.y - p.x;
+  const above = points.filter((p) => diff(p) > 0);
+  const below = points.filter((p) => diff(p) < 0);
+  return {
+    n: points.length,
+    same: points.length - above.length - below.length,
+    above: above.length,
+    below: below.length,
+    farAbove: [...above].sort((a, b) => diff(b) - diff(a)).slice(0, MAX_OUTLIERS),
+    farBelow: [...below].sort((a, b) => diff(a) - diff(b)).slice(0, MAX_OUTLIERS),
+  };
+}
+
 export interface ThreeWayPoint extends ReadingPoint {
   readonly z: number;
 }

@@ -45,3 +45,24 @@ in the catalog that the UI shows next to the value. `--only <input>` also rebuil
   build report compares the national sum with INS's land fund (TEMPO AGR101B, 2014: 238,390.71 km²; first build
   238,393.88 km², +0.001 %). The period is the year ANCPI last edited the layer. No separate ADR: the projection was
   decided in ADR-0022 and the rest is a period rule, stated in the dataset notes.
+
+## Amendment (2026-12-04, wave 13 plan 04h; accepted by the owner 2026-12-04): signed sums in ratio specs
+
+Research 07 (`correlations.md` §4) lists derived indicators that are not a plain A ÷ B: the absent-population share
+((domicile − census residents) ÷ domicile × 100), natural change per 1,000 ((births − deaths) ÷ population × 1,000),
+net domicile migration per 1,000, pupils per school-age child (pupils ÷ (age 5–9 + 10–14 + 15–19)).
+
+- A ratio spec's `numerator` and `denominator` may each be one input (as today) or a **signed sum** of up to four
+  inputs (`{"sum": [{"input": …}, {"input": …, "sign": -1}]}`), all with the same period rule. Nothing else: no
+  products, no constants other than `scale`, no conditions (roadmap risk R-14, "no home-made language").
+- A place is left out (and counted in the build report) when any term is missing; a negative result is kept only when
+  the spec says `allowNegative` (natural change, net migration, absent share; ADR-0035 has the same flag).
+- The formula text in the catalog names every term. Flags: a term's flag is carried only when listed in
+  `carriedFlags`, as before.
+
+Implementation (wave 13, agent D; within the decision above): terms are `RatioTerm(Input, Sign)` in a `RatioOperand`
+(2–4 terms; the loader refuses a sign other than ±1, a nested sum, a repeated term, and a subtracted term when the
+formula has no '−'). Issues: `derived.missing-term` (warning, a place lacking a term), `derived.term-no-period` (info,
+once per period only some terms have), `derived.negative` (warning, value left out) / `derived.negative-kept` (info,
+with `allowNegative`). Two optional fields were added: `toYear` (with `fromYear`, bounds the periods; used where the
+denominator exists for one year only) and ratio-level `notes` (published after the formulas, naming both periods).

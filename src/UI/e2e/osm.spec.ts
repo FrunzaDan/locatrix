@@ -25,6 +25,14 @@ test('shows an OSM pharmacy with its municipality, the ODbL attribution and the 
     String(pharmacy.properties['name']),
   );
   await expect(card(page)).toContainText(String(pharmacy.properties['municipality']));
+  // The municipality links its place page (ADR-0013, 2026-12-04 amendment: every point names its UAT).
+  const placeLink = card(page).getByRole('link', {
+    name: String(pharmacy.properties['municipality']),
+  });
+  await expect(placeLink).toHaveAttribute(
+    'href',
+    new RegExp(`/places/${String(pharmacy.properties['uat'])}$`),
+  );
   await expect(card(page)).toContainText('© OpenStreetMap contributors');
   await expect(card(page).getByRole('link', { name: 'Open Database License 1.0' })).toHaveAttribute(
     'href',

@@ -100,3 +100,24 @@ describe('CatalogStore: words from the catalog (ADR-0029)', () => {
     expect(store.dashboard()).toBe(TEST_CONFIG.countryContent.dashboard);
   });
 });
+
+describe('CatalogStore: details on first need (ADR-0044)', () => {
+  it('loads the details only after loadDetails() and finds an entry by id', async () => {
+    TestBed.configureTestingModule({ providers: [...provideFakeData()] });
+    const store = TestBed.inject(CatalogStore);
+    TestBed.tick();
+    await Promise.resolve();
+    expect(store.detailsResource.status()).toBe('idle');
+    expect(store.datasetDetails('xx-population')).toBeUndefined();
+
+    store.loadDetails();
+    TestBed.tick();
+    await Promise.resolve();
+    expect(store.datasetDetails('xx-population')).toEqual({
+      id: 'xx-population',
+      sourceUrls: [],
+      notes: [],
+    });
+    expect(store.overlayDetails('unknown')).toBeUndefined();
+  });
+});

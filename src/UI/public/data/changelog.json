@@ -3,6 +3,160 @@
   "entries": [
     {
       "date": "2026-12-04",
+      "kind": "dataset",
+      "id": "ro-absent-population-share",
+      "change": "added",
+      "version": "20261204-6281a316",
+      "observationCount": 3224
+    },
+    {
+      "date": "2026-12-04",
+      "kind": "dataset",
+      "id": "ro-ageing-index",
+      "change": "added",
+      "version": "20261204-efda5476",
+      "observationCount": 109820
+    },
+    {
+      "date": "2026-12-04",
+      "kind": "dataset",
+      "id": "ro-agriculture-shares-nuts3",
+      "change": "added",
+      "version": "20261204-896a5994",
+      "observationCount": 2499
+    },
+    {
+      "date": "2026-12-04",
+      "kind": "dataset",
+      "id": "ro-beds-per-hospital",
+      "change": "added",
+      "version": "20261204-9f11bc45",
+      "observationCount": 9395
+    },
+    {
+      "date": "2026-12-04",
+      "kind": "dataset",
+      "id": "ro-jobs-per-employed-resident",
+      "change": "added",
+      "version": "20261204-122ae1a0",
+      "observationCount": 3224
+    },
+    {
+      "date": "2026-12-04",
+      "kind": "dataset",
+      "id": "ro-land-use-shares",
+      "change": "added",
+      "version": "20261204-0161feea",
+      "observationCount": 109540
+    },
+    {
+      "date": "2026-12-04",
+      "kind": "dataset",
+      "id": "ro-local-budget-county-council-ratios",
+      "change": "changed",
+      "version": "20261204-57d55f9e",
+      "previousVersion": "20261204-85869aba",
+      "observationCount": 1988,
+      "previousObservationCount": 1990
+    },
+    {
+      "date": "2026-12-04",
+      "kind": "dataset",
+      "id": "ro-local-budget-health-per-capita",
+      "change": "changed",
+      "version": "20261204-8bc0ac7b",
+      "previousVersion": "20261204-af80a33b",
+      "observationCount": 31969,
+      "previousObservationCount": 32006
+    },
+    {
+      "date": "2026-12-04",
+      "kind": "dataset",
+      "id": "ro-local-budget-per-capita",
+      "change": "changed",
+      "version": "20261204-d10d6378",
+      "previousVersion": "20261204-0349ea46",
+      "observationCount": 167238,
+      "previousObservationCount": 167249
+    },
+    {
+      "date": "2026-12-04",
+      "kind": "dataset",
+      "id": "ro-local-budget-spending-shares",
+      "change": "changed",
+      "version": "20261204-66ee667e",
+      "previousVersion": "20261204-c3d2a7fe",
+      "observationCount": 78652,
+      "previousObservationCount": 78656
+    },
+    {
+      "date": "2026-12-04",
+      "kind": "dataset",
+      "id": "ro-local-budget-transfers-per-capita",
+      "change": "changed",
+      "version": "20261204-6d092ea4",
+      "previousVersion": "20261204-ac4d045f",
+      "observationCount": 89515,
+      "previousObservationCount": 89516
+    },
+    {
+      "date": "2026-12-04",
+      "kind": "dataset",
+      "id": "ro-population-change-rates",
+      "change": "added",
+      "version": "20261204-9509ede4",
+      "observationCount": 248372
+    },
+    {
+      "date": "2026-12-04",
+      "kind": "dataset",
+      "id": "ro-pupils-per-school-age-child",
+      "change": "added",
+      "version": "20261204-b73ed6f7",
+      "observationCount": 106796
+    },
+    {
+      "date": "2026-12-04",
+      "kind": "overlay",
+      "id": "air-quality-stations",
+      "change": "changed",
+      "version": "20261204-cef8874e",
+      "previousVersion": "20261204-fa9dea2b",
+      "featureCount": 185,
+      "previousFeatureCount": 185
+    },
+    {
+      "date": "2026-12-04",
+      "kind": "overlay",
+      "id": "earthquakes",
+      "change": "changed",
+      "version": "20261204-5bf2acff",
+      "previousVersion": "20261204-cc284909",
+      "featureCount": 1046,
+      "previousFeatureCount": 1046
+    },
+    {
+      "date": "2026-12-04",
+      "kind": "overlay",
+      "id": "osm-transport-stops",
+      "change": "changed",
+      "version": "20261204-1aeb2548",
+      "previousVersion": "20261204-f7d419be",
+      "featureCount": 16855,
+      "previousFeatureCount": 16855
+    },
+    {
+      "date": "2026-12-04",
+      "kind": "overlay",
+      "id": "weather-stations",
+      "change": "changed",
+      "version": "20261204-bec8ba14",
+      "previousVersion": "20261204-567d6b0f",
+      "featureCount": 140,
+      "previousFeatureCount": 140
+    },
+    {
+      "date": "2026-12-04",
       "kind": "overlay",
       "id": "ro-flood-zones",
       "change": "changed",

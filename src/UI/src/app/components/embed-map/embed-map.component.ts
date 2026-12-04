@@ -52,6 +52,7 @@ import { DataDisclaimerComponent } from '../data-disclaimer/data-disclaimer.comp
 import { SourceAttributionComponent } from '../source-attribution/source-attribution.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
 import { embedTheme, ThemeService } from '../../services/theme.service';
+import { defaultPeriod, kindLabel, withKindLabel } from '../../utils/indicator-kind';
 
 const NO_EXTRA: ReadonlyMap<string, ObservationIndex> = new Map();
 
@@ -170,7 +171,13 @@ export class EmbedMapComponent {
       : [];
   });
   protected readonly selectedPeriod = computed(() =>
-    pickPeriod(this.periods(), this.period(), undefined, true),
+    pickPeriod(
+      this.periods(),
+      this.period(),
+      undefined,
+      true,
+      defaultPeriod(this.periods(), this.option()?.indicator, this.periods()[0]),
+    ),
   );
   private readonly index = rxResource({
     params: () =>
@@ -274,12 +281,17 @@ export class EmbedMapComponent {
   protected readonly placeName = (id: string): string | undefined =>
     this.geography.entity(id)?.name;
 
+  /** "Modelled (RCP4.5)" under each value in the map's tooltip; null for an observed indicator (ADR-0041). */
+  protected readonly kindNote = computed(() => kindLabel(this.option()?.indicator));
   protected readonly legendTitle = computed(() => {
     const o = this.option();
     const label = this.viewed()?.label;
     return o
-      ? [o.indicator.name, formatPeriod(this.selectedPeriod()), ...(label ? [label] : [])].join(
-          ', ',
+      ? withKindLabel(
+          [o.indicator.name, formatPeriod(this.selectedPeriod()), ...(label ? [label] : [])].join(
+            ', ',
+          ),
+          o.indicator,
         )
       : '';
   });

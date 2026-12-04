@@ -1,0 +1,834 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "templates" area (ADR-0026, ai_docs/i18n.md): ids start with "templates.". Correlation templates added in wave 13 and the two-source line (wave 13, agent T). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="templates.schoolUnits.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do school units follow the pupils?</source>
+        <target>Urmează unitățile de învățământ elevii?</target>
+      </segment>
+    </unit>
+    <unit id="templates.schoolUnits.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do places that lost more pupils between 2015 and 2025 keep more education units per 1,000 inhabitants in the 2025-2026 school year?</source>
+        <target>Păstrează localitățile care au pierdut mai mulți elevi între 2015 și 2025 mai multe unități de învățământ la 1.000 de locuitori în anul școlar 2025-2026?</target>
+      </segment>
+    </unit>
+    <unit id="templates.schoolUnits.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Where the places sit around the trend, and the places with many units per 1,000 inhabitants and a large fall in pupils. Y is a % change computed by Locatrix from 2015 to 2025; places with no pupils in 2015 are left out and counted.</source>
+        <target>Unde se află localitățile față de tendință și care au multe unități la 1.000 de locuitori și o scădere mare a numărului de elevi. Y este o schimbare în % calculată de Locatrix între 2015 și 2025; localitățile fără elevi în 2015 sunt lăsate deoparte și numărate.</target>
+      </segment>
+    </unit>
+    <unit id="templates.schoolUnits.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>X is for the 2025-2026 school year and Y covers 2015 to 2025: units are counted at the end of the period, so they say nothing about the units that closed in between.</source>
+        <target>X este pentru anul școlar 2025-2026, iar Y acoperă perioada 2015-2025: unitățile sunt numărate la sfârșitul perioadei, deci nu spun nimic despre unitățile desființate între timp.</target>
+      </segment>
+    </unit>
+    <unit id="templates.schoolUnits.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Education units include kindergartens and structures attached to another school: a place with one large school and a place with several small ones can have the same number of pupils.</source>
+        <target>Unitățile de învățământ includ grădinițele și structurile arondate altei școli: o localitate cu o școală mare și una cu mai multe școli mici pot avea același număr de elevi.</target>
+      </segment>
+    </unit>
+    <unit id="templates.schoolUnits.caveat3">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>In a small village a few pupils change the % change a lot; size the dots by population or switch to counties.</source>
+        <target>Într-un sat mic, câțiva elevi schimbă mult procentul; dimensionați punctele după populație sau treceți la județe.</target>
+      </segment>
+    </unit>
+    <unit id="templates.olderBeds.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Older counties, more hospital beds?</source>
+        <target>Județe mai îmbătrânite, mai multe paturi de spital?</target>
+      </segment>
+    </unit>
+    <unit id="templates.olderBeds.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do counties with a larger share of people aged 65 and over have more hospital beds per 1,000 inhabitants, whatever their GDP per inhabitant?</source>
+        <target>Au județele cu o pondere mai mare a persoanelor de 65 de ani și peste mai multe paturi de spital la 1.000 de locuitori, indiferent de PIB-ul pe locuitor?</target>
+      </segment>
+    </unit>
+    <unit id="templates.olderBeds.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the link between age and beds changes once GDP per inhabitant is held fixed (the partial correlation), and which counties are far from the trend.</source>
+        <target>Dacă legătura dintre vârstă și paturi se schimbă atunci când PIB-ul pe locuitor este ținut constant (corelația parțială) și care județe se abat mult de la tendință.</target>
+      </segment>
+    </unit>
+    <unit id="templates.olderBeds.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>The age share and the beds are for 2025, GDP per inhabitant for 2024.</source>
+        <target>Ponderea vârstnicilor și paturile sunt pentru 2025, PIB-ul pe locuitor pentru 2024.</target>
+      </segment>
+    </unit>
+    <unit id="templates.olderBeds.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Beds are counted where the hospital is, so a county with large regional hospitals also serves its neighbours; a few counties, such as the capital, can pull a scatter of counties (the reading names the one that moves r most).</source>
+        <target>Paturile sunt numărate acolo unde se află spitalul, deci un județ cu spitale regionale mari îi deservește și pe vecini; câteva județe, cum este capitala, pot trage după ele un grafic al județelor (comentariul îl numește pe cel care influențează cel mai mult r).</target>
+      </segment>
+    </unit>
+    <unit id="templates.farHospital.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Are older places farther from a hospital?</source>
+        <target>Sunt localitățile mai îmbătrânite mai departe de un spital?</target>
+      </segment>
+    </unit>
+    <unit id="templates.farHospital.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do municipalities with a larger share of people aged 65 and over have more of their residents more than 20 km in a straight line from a hospital?</source>
+        <target>Au localitățile cu o pondere mai mare a persoanelor de 65 de ani și peste mai mulți locuitori la peste 20 km în linie dreaptă de un spital?</target>
+      </segment>
+    </unit>
+    <unit id="templates.farHospital.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>How many places have no residents that far from a hospital and sit along the bottom, and the places far from the trend. Switch to counties to see whether the pattern holds at a coarser level.</source>
+        <target>Câte localități nu au locuitori atât de departe de un spital și se află în partea de jos a graficului, și care localități se abat mult de la tendință. Treceți la județe pentru a vedea dacă tiparul se păstrează la un nivel mai larg.</target>
+      </segment>
+    </unit>
+    <unit id="templates.farHospital.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>X is from the 2021 census and Y from hospitals mapped in OpenStreetMap in 2026 and the 2021 census grid.</source>
+        <target>X provine din recensământul din 2021, iar Y din spitalele cartografiate în OpenStreetMap în 2026 și din grila recensământului din 2021.</target>
+      </segment>
+    </unit>
+    <unit id="templates.farHospital.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>A pattern across municipalities says nothing about the older people themselves, only about the places they live in.</source>
+        <target>Un tipar între localități nu spune nimic despre persoanele vârstnice în sine, ci doar despre locurile în care locuiesc.</target>
+      </segment>
+    </unit>
+    <unit id="templates.farHospital.caveat3">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Distance is in a straight line to the nearest hospital volunteers have mapped, not travel time; mapping effort differs between places.</source>
+        <target>Distanța este în linie dreaptă până la cel mai apropiat spital cartografiat de voluntari, nu timpul de deplasare; efortul de cartografiere diferă de la un loc la altul.</target>
+      </segment>
+    </unit>
+    <unit id="templates.revenueDepartures.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Weak own revenue, people leaving later?</source>
+        <target>Venituri proprii mici, plecări mai târziu?</target>
+      </segment>
+    </unit>
+    <unit id="templates.revenueDepartures.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do municipalities with a lower own revenue per inhabitant in 2014 have more people leaving per 1,000 residents a year later, in 2015?</source>
+        <target>Au localitățile cu venituri proprii pe locuitor mai mici în 2014 mai multe persoane care pleacă la 1.000 de locuitori un an mai târziu, în 2015?</target>
+      </segment>
+    </unit>
+    <unit id="templates.revenueDepartures.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the places line up, then use the lag control to move Y further after 2014 (up to ten years) and see whether the pattern grows, fades or changes sign.</source>
+        <target>Dacă localitățile se aliniază, apoi folosiți controlul de decalaj pentru a muta Y mai departe după 2014 (până la zece ani) și vedeți dacă tiparul crește, scade sau își schimbă semnul.</target>
+      </segment>
+    </unit>
+    <unit id="templates.revenueDepartures.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Local budgets are published for 2014 and 2024 but not for the years between, so X stays at 2014 and only Y can move.</source>
+        <target>Bugetele locale sunt publicate pentru 2014 și 2024, dar nu și pentru anii dintre ele, așa că X rămâne la 2014 și doar Y poate fi mutat.</target>
+      </segment>
+    </unit>
+    <unit id="templates.revenueDepartures.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Departures are changes of domicile that were registered, not all moves; many people keep their old address.</source>
+        <target>Plecările sunt schimbări de domiciliu înregistrate, nu toate mutările; multe persoane își păstrează vechea adresă.</target>
+      </segment>
+    </unit>
+    <unit id="templates.revenueDepartures.caveat3">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>In a small municipality a handful of departures swings the rate; size the dots by population.</source>
+        <target>Într-o localitate mică, câteva plecări schimbă mult rata; dimensionați punctele după populație.</target>
+      </segment>
+    </unit>
+    <unit id="templates.euSewers.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>EU projects first, sewers later?</source>
+        <target>Mai întâi proiecte europene, apoi canalizare?</target>
+      </segment>
+    </unit>
+    <unit id="templates.euSewers.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Did municipalities that spent more of their budget on EU-funded projects in 2014 extend their sewer network more per 1,000 inhabitants between 2014 and 2024?</source>
+        <target>Au extins localitățile care au cheltuit o parte mai mare din buget pe proiecte europene în 2014 mai mult rețeaua de canalizare la 1.000 de locuitori între 2014 și 2024?</target>
+      </segment>
+    </unit>
+    <unit id="templates.euSewers.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the places line up, and the places that extended the network a lot with little EU spending in 2014. Y is a % change computed by Locatrix from 2014 to 2024; places with no sewer network in 2014 are left out and counted.</source>
+        <target>Dacă localitățile se aliniază și care localități și-au extins mult rețeaua cu cheltuieli europene mici în 2014. Y este o schimbare în % calculată de Locatrix între 2014 și 2024; localitățile fără rețea de canalizare în 2014 sunt lăsate deoparte și numărate.</target>
+      </segment>
+    </unit>
+    <unit id="templates.euSewers.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Budgets are published for 2009 to 2014 and for 2024 only: the EU spending of 2015 to 2023 is not in the data, so one year of spending is compared with ten years of change.</source>
+        <target>Bugetele sunt publicate doar pentru 2009-2014 și pentru 2024: cheltuielile europene din 2015-2023 nu sunt în date, deci un an de cheltuieli este comparat cu zece ani de schimbare.</target>
+      </segment>
+    </unit>
+    <unit id="templates.euSewers.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Only municipalities with a sewer network are shown; a missing value is not zero. Per 1,000 inhabitants, the ratio also rises when the population falls without any new pipe.</source>
+        <target>Sunt afișate doar localitățile cu rețea de canalizare; o valoare lipsă nu este zero. La 1.000 de locuitori, raportul crește și când populația scade, fără nicio conductă nouă.</target>
+      </segment>
+    </unit>
+    <unit id="templates.homesJobs.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>New homes where the jobs are?</source>
+        <target>Locuințe noi acolo unde sunt locuri de muncă?</target>
+      </segment>
+    </unit>
+    <unit id="templates.homesJobs.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Are more new dwellings completed per 1,000 inhabitants in municipalities with more employees per 1,000 inhabitants in 2024?</source>
+        <target>Se construiesc mai multe locuințe noi la 1.000 de locuitori în localitățile cu mai mulți salariați la 1.000 de locuitori în 2024?</target>
+      </segment>
+    </unit>
+    <unit id="templates.homesJobs.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the places that completed many homes are job centres or the places around them, and the places far from the trend. The 3D version adds how closely people live together.</source>
+        <target>Dacă localitățile cu multe locuințe finalizate sunt centre de locuri de muncă sau localitățile din jurul lor și care se abat mult de la tendință. Versiunea 3D adaugă cât de aproape locuiesc oamenii unii de alții.</target>
+      </segment>
+    </unit>
+    <unit id="templates.homesJobs.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Both axes are divided by the population of the same place, so part of any link can come from the shared denominator.</source>
+        <target>Ambele axe sunt împărțite la populația aceleiași localități, deci o parte din orice legătură poate veni din numitorul comun.</target>
+      </segment>
+    </unit>
+    <unit id="templates.homesJobs.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Employees are counted where their employer is registered, not where they live; commuters make job centres look richer in jobs.</source>
+        <target>Salariații sunt numărați acolo unde este înregistrat angajatorul, nu unde locuiesc; navetiștii fac centrele de locuri de muncă să pară mai bogate în locuri de muncă.</target>
+      </segment>
+    </unit>
+    <unit id="templates.homesJobs.caveat3">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Both values are for 2024; a year with few completions in a small place gives a noisy rate.</source>
+        <target>Ambele valori sunt pentru 2024; un an cu puține finalizări într-o localitate mică dă o rată instabilă.</target>
+      </segment>
+    </unit>
+    <unit id="templates.homesJobs3d.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>New homes, jobs and density</source>
+        <target>Locuințe noi, locuri de muncă și densitate</target>
+      </segment>
+    </unit>
+    <unit id="templates.homesJobs3d.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do municipalities with more employees per 1,000 inhabitants complete more new dwellings, once how closely people live together is held fixed?</source>
+        <target>Finalizează localitățile cu mai mulți salariați la 1.000 de locuitori mai multe locuințe noi, atunci când se ține constant cât de aproape locuiesc oamenii unii de alții?</target>
+      </segment>
+    </unit>
+    <unit id="templates.homesJobs3d.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the partial correlation differs from r: it compares places with a similar population-weighted density.</source>
+        <target>Dacă diferă corelația parțială de r: ea compară localități cu o densitate ponderată cu populația asemănătoare.</target>
+      </segment>
+    </unit>
+    <unit id="templates.homesJobs3d.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>X and Y are for 2024, Z (density from the census grid) for 2021.</source>
+        <target>X și Y sunt pentru 2024, Z (densitatea din grila recensământului) pentru 2021.</target>
+      </segment>
+    </unit>
+    <unit id="templates.homesJobs3d.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>X and Y are divided by the same population, so part of their link can come from the shared denominator; employees are counted where their employer is registered.</source>
+        <target>X și Y sunt împărțite la aceeași populație, deci o parte din legătura dintre ele poate veni din numitorul comun; salariații sunt numărați acolo unde este înregistrat angajatorul.</target>
+      </segment>
+    </unit>
+    <unit id="templates.parksTourists.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do protected landscapes draw tourists?</source>
+        <target>Atrag peisajele protejate turiști?</target>
+      </segment>
+    </unit>
+    <unit id="templates.parksTourists.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do municipalities with more of their area in protected natural areas have more overnight stays per 1,000 inhabitants in 2025?</source>
+        <target>Au localitățile cu o parte mai mare din suprafață în arii naturale protejate mai multe înnoptări la 1.000 de locuitori în 2025?</target>
+      </segment>
+    </unit>
+    <unit id="templates.parksTourists.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the places with much protected land stand out, and the places with many overnight stays and no protected land. Try the log scale for Y.</source>
+        <target>Dacă se remarcă localitățile cu mult teren protejat și localitățile cu multe înnoptări și fără teren protejat. Încercați scara logaritmică pentru Y.</target>
+      </segment>
+    </unit>
+    <unit id="templates.parksTourists.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Both values are for 2025. Only municipalities with tourist accommodation of at least 5 bed places have overnight stays: the chart shows that subset, and a missing value is not zero.</source>
+        <target>Ambele valori sunt pentru 2025. Doar localitățile cu cazare turistică de cel puțin 5 locuri au înnoptări: graficul arată acest subset, iar o valoare lipsă nu este zero.</target>
+      </segment>
+    </unit>
+    <unit id="templates.parksTourists.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Overnight stays per 1,000 inhabitants of a small village with one guesthouse can be very high. Protected areas often lie in mountains, which draw tourists for other reasons too.</source>
+        <target>Înnoptările la 1.000 de locuitori ale unui sat mic cu o singură pensiune pot fi foarte mari. Ariile protejate se află adesea în zone montane, care atrag turiști și din alte motive.</target>
+      </segment>
+    </unit>
+    <unit id="templates.floodLoss.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Flood zones and population change</source>
+        <target>Zone inundabile și evoluția populației</target>
+      </segment>
+    </unit>
+    <unit id="templates.floodLoss.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Did municipalities with more of their area in the 10-year flood zone lose more of their registered population between 2017 and 2025?</source>
+        <target>Au pierdut localitățile cu o parte mai mare din suprafață în zona inundabilă la 10 ani mai mult din populația cu domiciliul între 2017 și 2025?</target>
+      </segment>
+    </unit>
+    <unit id="templates.floodLoss.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the places with a large flood zone differ from the rest, and the places far from the trend. Y is a % change computed by Locatrix from 2017 to 2025.</source>
+        <target>Dacă localitățile cu o zonă inundabilă mare diferă de celelalte și care se abat mult de la tendință. Y este o schimbare în % calculată de Locatrix între 2017 și 2025.</target>
+      </segment>
+    </unit>
+    <unit id="templates.floodLoss.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>X is the flood map of 2017 and Y the change from 2017 to 2025. The share of the area says nothing about how many people live in the flood zone.</source>
+        <target>X este harta zonelor inundabile din 2017, iar Y schimbarea din 2017 până în 2025. Ponderea din suprafață nu spune nimic despre câți oameni locuiesc în zona inundabilă.</target>
+      </segment>
+    </unit>
+    <unit id="templates.floodLoss.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Population is by domicile, so it follows registrations rather than people who live in the place.</source>
+        <target>Populația este cea cu domiciliul, deci urmează înregistrările, nu persoanele care locuiesc efectiv în localitate.</target>
+      </segment>
+    </unit>
+    <unit id="templates.floodLoss.caveat3">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Places that lost people may have lost them for many reasons; the chart shows no cause.</source>
+        <target>Localitățile care au pierdut locuitori pot să-i fi pierdut din multe motive; graficul nu arată nicio cauză.</target>
+      </segment>
+    </unit>
+    <unit id="templates.familyInfant.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Family doctors and infant deaths</source>
+        <target>Medici de familie și decese ale sugarilor</target>
+      </segment>
+    </unit>
+    <unit id="templates.familyInfant.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Are deaths under 1 year per 1,000 live births lower in counties with more family doctors per 1,000 inhabitants in 2024?</source>
+        <target>Sunt decesele sub 1 an la 1.000 de născuți vii mai puține în județele cu mai mulți medici de familie la 1.000 de locuitori în 2024?</target>
+      </segment>
+    </unit>
+    <unit id="templates.familyInfant.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the counties line up at all, and the counties far from the trend. Counties are shown because municipalities have too few births for a rate.</source>
+        <target>Dacă județele se aliniază deloc și care județe se abat mult de la tendință. Sunt afișate județele, deoarece localitățile au prea puține nașteri pentru o rată.</target>
+      </segment>
+    </unit>
+    <unit id="templates.familyInfant.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Both values are for 2024. A county with few births in a year can swing the rate by chance.</source>
+        <target>Ambele valori sunt pentru 2024. Un județ cu puține nașteri într-un an poate avea o rată foarte schimbătoare, din întâmplare.</target>
+      </segment>
+    </unit>
+    <unit id="templates.familyInfant.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Family doctors are counted where they work; many causes other than care affect infant deaths, and a pattern across counties says nothing about single families.</source>
+        <target>Medicii de familie sunt numărați acolo unde lucrează; multe cauze în afara îngrijirii influențează decesele sugarilor, iar un tipar între județe nu spune nimic despre familii luate individual.</target>
+      </segment>
+    </unit>
+    <unit id="templates.incomersJobs.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do places that attract incomers have jobs?</source>
+        <target>Au locuri de muncă localitățile care atrag oameni din alte județe?</target>
+      </segment>
+    </unit>
+    <unit id="templates.incomersJobs.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do municipalities where more residents were born in another county have more employees per 1,000 inhabitants in 2021?</source>
+        <target>Au localitățile în care mai mulți locuitori s-au născut în alt județ mai mulți salariați la 1.000 de locuitori în 2021?</target>
+      </segment>
+    </unit>
+    <unit id="templates.incomersJobs.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the job centres are also the places with many incomers, and the places with many incomers but few local jobs, which may be homes for people who work elsewhere.</source>
+        <target>Dacă centrele de locuri de muncă sunt și localitățile cu mulți veniți din alte județe și care localități au mulți veniți, dar puține locuri de muncă locale, ceea ce poate însemna că sunt locuințe pentru oameni care lucrează în altă parte.</target>
+      </segment>
+    </unit>
+    <unit id="templates.incomersJobs.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>X is from the 2021 census (residents) and Y from employee counts for 2021 (by employer seat, per inhabitant by domicile): the two do not count the same people.</source>
+        <target>X provine din recensământul din 2021 (locuitori), iar Y din numărul de salariați pentru 2021 (după sediul angajatorului, la un locuitor cu domiciliul): cele două nu numără aceleași persoane.</target>
+      </segment>
+    </unit>
+    <unit id="templates.incomersJobs.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Employees are counted where their employer is registered, so a company seat can make a municipality look rich in jobs.</source>
+        <target>Salariații sunt numărați acolo unde este înregistrat angajatorul, deci sediul unei firme poate face o localitate să pară bogată în locuri de muncă.</target>
+      </segment>
+    </unit>
+    <unit id="templates.healthOutpatient.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Local health budgets and outpatient doctors</source>
+        <target>Bugete locale de sănătate și medici de ambulatoriu</target>
+      </segment>
+    </unit>
+    <unit id="templates.healthOutpatient.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do counties whose municipalities spend more on health per inhabitant in 2024 have more outpatient specialist doctors per 10,000 residents in the last quarter of 2024?</source>
+        <target>Au județele ale căror localități cheltuiesc mai mult pe sănătate pe locuitor în 2024 mai mulți medici specialiști de ambulatoriu la 10.000 de locuitori în ultimul trimestru din 2024?</target>
+      </segment>
+    </unit>
+    <unit id="templates.healthOutpatient.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the counties line up, and the counties with many outpatient doctors and low local health spending, or the reverse.</source>
+        <target>Dacă județele se aliniază și care județe au mulți medici de ambulatoriu și cheltuieli locale mici pentru sănătate, sau invers.</target>
+      </segment>
+    </unit>
+    <unit id="templates.healthOutpatient.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>X is a full year (2024) and Y the fourth quarter of 2024.</source>
+        <target>X este un an întreg (2024), iar Y trimestrul al patrulea din 2024.</target>
+      </segment>
+    </unit>
+    <unit id="templates.healthOutpatient.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Local-budget health spending leaves out the health insurance fund, which pays the outpatient doctors: the two come from different money.</source>
+        <target>Cheltuielile locale pentru sănătate nu includ casa de asigurări de sănătate, care plătește medicii de ambulatoriu: cele două provin din bani diferiți.</target>
+      </segment>
+    </unit>
+    <unit id="templates.healthOutpatient.caveat3">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Both axes are per head of the same population, so part of any link can come from the shared denominator; county values cover the municipalities, not the county council.</source>
+        <target>Ambele axe sunt raportate la populația aceluiași județ, deci o parte din orice legătură poate veni din numitorul comun; valorile județene acoperă localitățile, nu consiliul județean.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idSchools.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Schools: ministry list and OpenStreetMap</source>
+        <target>Școli: lista ministerului și OpenStreetMap</target>
+      </segment>
+    </unit>
+    <unit id="templates.idSchools.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do the ministry's count of education units and the number of schools mapped in OpenStreetMap agree, municipality by municipality?</source>
+        <target>Se potrivesc numărul de unități de învățământ al ministerului și numărul de școli cartografiate în OpenStreetMap, localitate cu localitate?</target>
+      </segment>
+    </unit>
+    <unit id="templates.idSchools.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Places on the dashed line have the same count in both. Below it, the ministry lists more than OpenStreetMap shows; above it, OpenStreetMap shows more.</source>
+        <target>Localitățile de pe linia punctată au același număr în ambele surse. Sub linie, ministerul listează mai multe decât arată OpenStreetMap; deasupra, OpenStreetMap arată mai multe.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idSchools.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>The two are not the same thing: the ministry counts education units (schools, kindergartens, high schools and attached structures, public and private), OpenStreetMap counts points tagged as schools.</source>
+        <target>Cele două nu sunt același lucru: ministerul numără unități de învățământ (școli, grădinițe, licee și structuri arondate, publice și private), OpenStreetMap numără puncte etichetate ca școli.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idSchools.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>X is the 2025-2026 school year and Y the OpenStreetMap extract of 2026; mapping effort differs between places, so a gap is not always a mistake in either source.</source>
+        <target>X este anul școlar 2025-2026, iar Y extrasul OpenStreetMap din 2026; efortul de cartografiere diferă de la un loc la altul, deci o diferență nu este întotdeauna o greșeală a uneia dintre surse.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idHospitals.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Hospitals: INS and OpenStreetMap</source>
+        <target>Spitale: INS și OpenStreetMap</target>
+      </segment>
+    </unit>
+    <unit id="templates.idHospitals.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do the number of hospitals counted by INS and the number mapped in OpenStreetMap agree, municipality by municipality?</source>
+        <target>Se potrivesc numărul de spitale numărate de INS și numărul celor cartografiate în OpenStreetMap, localitate cu localitate?</target>
+      </segment>
+    </unit>
+    <unit id="templates.idHospitals.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Places on the dashed line have the same count in both. Above it, OpenStreetMap shows more hospitals than INS counts; below it, fewer.</source>
+        <target>Localitățile de pe linia punctată au același număr în ambele surse. Deasupra ei, OpenStreetMap arată mai multe spitale decât numără INS; sub ea, mai puține.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idHospitals.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>INS counts health units with beds and legal personality (health centres with beds included from 2022); OpenStreetMap counts elements volunteers tagged as hospitals, which can be buildings or sites rather than legal units.</source>
+        <target>INS numără unitățile sanitare cu paturi și personalitate juridică (centrele de sănătate cu paturi incluse din 2022); OpenStreetMap numără elementele etichetate de voluntari ca spitale, care pot fi clădiri sau amplasamente, nu unități juridice.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idHospitals.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>X is for 2025 and Y for 2026; with few hospitals per municipality, one more or less moves a place off the line.</source>
+        <target>X este pentru 2025, iar Y pentru 2026; cu puține spitale pe localitate, unul în plus sau în minus mută o localitate de pe linie.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idPharmacies.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Pharmacies: INS and OpenStreetMap</source>
+        <target>Farmacii: INS și OpenStreetMap</target>
+      </segment>
+    </unit>
+    <unit id="templates.idPharmacies.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do the number of pharmacies counted by INS and the number mapped in OpenStreetMap agree, municipality by municipality?</source>
+        <target>Se potrivesc numărul de farmacii numărate de INS și numărul celor cartografiate în OpenStreetMap, localitate cu localitate?</target>
+      </segment>
+    </unit>
+    <unit id="templates.idPharmacies.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Places on the dashed line have the same count in both. Below it, INS counts more pharmacies than OpenStreetMap shows; above it, OpenStreetMap shows more.</source>
+        <target>Localitățile de pe linia punctată au același număr în ambele surse. Sub ea, INS numără mai multe farmacii decât arată OpenStreetMap; deasupra, OpenStreetMap arată mai multe.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idPharmacies.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>INS counts companies that sell medicines at retail (their points are counted separately); OpenStreetMap counts points tagged as pharmacies, so the two are not the same unit.</source>
+        <target>INS numără firmele care vând medicamente cu amănuntul (punctele lor de lucru sunt numărate separat); OpenStreetMap numără puncte etichetate ca farmacii, deci cele două nu sunt aceeași unitate.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idPharmacies.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>X is for 2025 and Y for 2026. OpenStreetMap shows what volunteers have mapped, and mapping effort differs between places.</source>
+        <target>X este pentru 2025, iar Y pentru 2026. OpenStreetMap arată ce au cartografiat voluntarii, iar efortul de cartografiere diferă de la un loc la altul.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idBeds.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Hospital beds: INS and the Ministry of Health</source>
+        <target>Paturi de spital: INS și Ministerul Sănătății</target>
+      </segment>
+    </unit>
+    <unit id="templates.idBeds.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do the number of hospital beds counted by INS and the number in the Ministry of Health table agree, county by county?</source>
+        <target>Se potrivesc numărul de paturi de spital numărate de INS și numărul din tabelul Ministerului Sănătății, județ cu județ?</target>
+      </segment>
+    </unit>
+    <unit id="templates.idBeds.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Counties on the dashed line have the same number of beds in both. Below it, INS counts more beds than the Ministry table; above it, fewer.</source>
+        <target>Județele de pe linia punctată au același număr de paturi în ambele surse. Sub ea, INS numără mai multe paturi decât tabelul ministerului; deasupra ei, mai puține.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idBeds.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>The two cover different sets of hospitals: INS counts beds with an operating decision in hospitals and health centres with beds, public and private; the Ministry table counts beds in the hospitals it lists. A gap shows a difference of scope, not an error in either.</source>
+        <target>Cele două acoperă seturi diferite de spitale: INS numără paturile cu decizie de funcționare din spitale și din centre de sănătate cu paturi, publice și private; tabelul ministerului numără paturile din spitalele pe care le listează. O diferență arată o deosebire de acoperire, nu o greșeală a vreuneia.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idBeds.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Both are for 2024, shown by county.</source>
+        <target>Ambele sunt pentru 2024, afișate pe județe.</target>
+      </segment>
+    </unit>
+    <unit id="templates.correlationPanel.identityKey">
+      <notes>
+        <note category="description">Key under a two-source chart; the dashed line is y = x</note>
+      </notes>
+      <segment>
+        <source>Dashed line at 45°: a place on it has the same value in both sources.</source>
+        <target>Linia punctată la 45°: o localitate aflată pe ea are aceeași valoare în ambele surse.</target>
+      </segment>
+    </unit>
+    <unit id="templates.correlationPanel.agreement.periods">
+      <notes>
+        <note category="description">Reading of a two-source chart; X and Y name the sources, the periods are such as 2025-2026</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="xName" disp="xName"/> is for <ph id="1" equiv="xPeriod" disp="xPeriod"/> and <ph id="2" equiv="yName" disp="yName"/> for <ph id="3" equiv="yPeriod" disp="yPeriod"/>: the two sources are not counts of the same day.</source>
+        <target><ph id="0" equiv="xName"/> este pentru <ph id="1" equiv="xPeriod"/>, iar <ph id="2" equiv="yName"/> pentru <ph id="3" equiv="yPeriod"/>: cele două surse nu numără în aceeași zi.</target>
+      </segment>
+    </unit>
+    <unit id="templates.correlationPanel.agreement.same">
+      <notes>
+        <note category="description">Reading of a two-source chart; how many places have the same value in both</note>
+      </notes>
+      <segment>
+        <source>Exactly the same value in both sources (on the dashed line): <ph id="0" equiv="same" disp="same"/>. Compared: <ph id="1" equiv="total" disp="total"/>.</source>
+        <target>Exact aceeași valoare în ambele surse (pe linia punctată): <ph id="0" equiv="same"/>. Comparate: <ph id="1" equiv="total"/>.</target>
+      </segment>
+    </unit>
+    <unit id="templates.correlationPanel.agreement.sides">
+      <notes>
+        <note category="description">Reading of a two-source chart; counts of places on each side of the line</note>
+      </notes>
+      <segment>
+        <source>Above the line (more in <ph id="0" equiv="yName" disp="yName"/> than in <ph id="1" equiv="xName" disp="xName"/>): <ph id="2" equiv="above" disp="above"/>. Below the line (less in <ph id="3" equiv="yName" disp="yName"/> than in <ph id="4" equiv="xName" disp="xName"/>): <ph id="5" equiv="below" disp="below"/>.</source>
+        <target>Deasupra liniei (mai mult în <ph id="0" equiv="yName"/> decât în <ph id="1" equiv="xName"/>): <ph id="2" equiv="above"/>. Sub linie (mai puțin în <ph id="3" equiv="yName"/> decât în <ph id="4" equiv="xName"/>): <ph id="5" equiv="below"/>.</target>
+      </segment>
+    </unit>
+    <unit id="templates.correlationPanel.agreement.farAbove">
+      <notes>
+        <note category="description">Reading of a two-source chart; the places farthest above the line</note>
+      </notes>
+      <segment>
+        <source>Farthest above the line: <ph id="0" equiv="places" disp="places"/>.</source>
+        <target>Cel mai sus față de linie: <ph id="0" equiv="places"/>.</target>
+      </segment>
+    </unit>
+    <unit id="templates.correlationPanel.agreement.farBelow">
+      <notes>
+        <note category="description">Reading of a two-source chart; the places farthest below the line</note>
+      </notes>
+      <segment>
+        <source>Farthest below the line: <ph id="0" equiv="places" disp="places"/>.</source>
+        <target>Cel mai jos față de linie: <ph id="0" equiv="places"/>.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

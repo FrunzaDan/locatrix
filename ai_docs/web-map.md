@@ -28,6 +28,9 @@ The MapLibre choropleth map, its levels, basemap, tiled boundaries, overlays and
   hover-only; `utils/overlay-format.ts`; bivariate `?compare=`; "Colour by" `?measures=<overlay>:<prop>`. A property
   with `bands` uses `STATUS` colours + icon + label (`utils/value-bands.ts`), else quantiles on `SEQUENTIAL_ORANGE`.
   The card drops a property `group` with no value for the feature (`cardProperties`; ADR-0013 amendment).
+  Every point overlay carries `uat` and `municipality` (wave 13, `UatPlacing`; a point outside every UAT has neither);
+  the card links the municipality row (else the `uat` row) to `/places/<uat>`; layer notes reach the card as an input
+  once the catalog details load (ADR-0044).
 - Own licence (ADR-0018): `mapAttribution()` (`utils/attribution.ts`) adds the linked "© OpenStreetMap contributors" and
   licence to the map attribution for a dataset/overlay with `licence`; overlays offer "Download the data (GeoJSON)".
 - Dark mode (ADR-0040): the self-hosted basemap switches flavor (`DARK_FLAVOR`: white → black, light → dark; same

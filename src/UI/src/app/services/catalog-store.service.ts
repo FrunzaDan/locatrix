@@ -1,7 +1,8 @@
-import { computed, inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import {
   BoundaryTiles,
+  CatalogEntryDetails,
   CountryInfo,
   FeaturedIndicators,
   DatasetInfo,
@@ -46,6 +47,38 @@ export class CatalogStore {
   readonly catalog = computed(() => valueOf(this.resource));
   readonly isLoading = this.resource.isLoading;
   readonly error = this.resource.error;
+
+  private readonly detailsWanted = signal(false);
+  /**
+   * Each dataset's and overlay's source URLs and notes (`catalog-details.json`, ADR-0044): idle until a page asks for
+   * them with {@link loadDetails}, then loaded once (notes in the build's language). Read with `valueOf`.
+   */
+  readonly detailsResource = rxResource({
+    params: () => (this.detailsWanted() ? true : undefined),
+    stream: () => this.dataSource.catalogDetails(),
+  });
+  private readonly detailsById = computed(() => {
+    const details = valueOf(this.detailsResource);
+    return {
+      datasets: new Map((details?.datasets ?? []).map((d) => [d.id, d] as const)),
+      overlays: new Map((details?.overlays ?? []).map((o) => [o.id, o] as const)),
+    };
+  });
+
+  /** Asks for the details (ADR-0044): the first call loads them, later calls do nothing. */
+  loadDetails(): void {
+    this.detailsWanted.set(true);
+  }
+
+  /** A dataset's source URLs and notes; undefined until the details are loaded ({@link loadDetails}). */
+  datasetDetails(id: string | undefined): CatalogEntryDetails | undefined {
+    return id === undefined ? undefined : this.detailsById().datasets.get(id);
+  }
+
+  /** An overlay's source URLs and notes; undefined until the details are loaded ({@link loadDetails}). */
+  overlayDetails(id: string | undefined): CatalogEntryDetails | undefined {
+    return id === undefined ? undefined : this.detailsById().overlays.get(id);
+  }
 
   readonly country = computed<CountryInfo | undefined>(() =>
     this.catalog()?.countries.find((c) => c.code === this.config.defaultCountry),

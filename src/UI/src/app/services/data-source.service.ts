@@ -1,7 +1,8 @@
 import { Observable, throwError } from 'rxjs';
 import { BuildReport } from '../interfaces/build-report';
-import { Catalog, OverlayCollection } from '../interfaces/catalog';
+import { Catalog, CatalogDetails, OverlayCollection } from '../interfaces/catalog';
 import { Changelog } from '../interfaces/changelog';
+import { ChecksArtifact } from '../interfaces/checks';
 import {
   BoundaryCollection,
   BoundsArtifact,
@@ -21,7 +22,13 @@ import { PlaceArtifact } from '../interfaces/place';
  * Milestone 2 adds an API-backed implementation; components depend only on this abstraction.
  */
 export abstract class LocatrixDataSource {
+  /** The core catalog (ADR-0044) with its texts in the build's language; loaded by every page. */
   abstract catalog(): Observable<Catalog>;
+  /**
+   * Each dataset's and overlay's source URLs and notes (`catalog-details.json`, ADR-0044), notes in the build's
+   * language: loaded on first need and cached; an error when they belong to another build than the catalog.
+   */
+  abstract catalogDetails(): Observable<CatalogDetails>;
   abstract geography(countryCode: string): Observable<GeographyArtifact>;
   abstract boundaries(countryCode: string, level: GeoLevel): Observable<BoundaryCollection>;
   /** Each place's bounding box at a level published as vector tiles (ADR-0016 amendment). */
@@ -53,6 +60,10 @@ export abstract class LocatrixDataSource {
   abstract buildReport(): Observable<BuildReport>;
   /** What changed in the published data, newest first (ADR-0034 amendment); an error where none is published. */
   abstract changelog(): Observable<Changelog>;
+  /** The two-source checks (`checks.json`, ADR-0042); an error where none is published. */
+  checks(): Observable<ChecksArtifact> {
+    return throwError(() => new Error('No two-source checks published'));
+  }
   /** Absolute URL for downloading a published artifact as-is. */
   abstract artifactUrl(relativePath: string): string;
 }

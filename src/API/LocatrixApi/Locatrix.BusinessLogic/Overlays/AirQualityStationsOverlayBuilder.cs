@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Sources;
 using Locatrix.BusinessLogic.Sources.Ckan;
@@ -20,7 +21,7 @@ public sealed record AirQualityStation(
 /// ("dataflow D", INSPIRE/AQD GML; data.gov.ro dataset <c>calitate-aer-metode-de-evaluare</c>, CC BY 4.0). The most
 /// recent year is used. Only station facts are read: the file also names contact persons, which are never published.
 /// </summary>
-public sealed partial class AirQualityStationsOverlayBuilder : IOverlayBuilder
+public sealed partial class AirQualityStationsOverlayBuilder(UatPlacing placing) : IOverlayBuilder
 {
     public const string Package = "calitate-aer-metode-de-evaluare";
 
@@ -101,9 +102,12 @@ public sealed partial class AirQualityStationsOverlayBuilder : IOverlayBuilder
 
         var factory = new GeometryFactory(new PrecisionModel(), 4326);
         var titleCase = CultureInfo.GetCultureInfo("ro-RO").TextInfo;
-        var features = open.Select(s => new OverlayFeature(s.Id, s.Name,
-                factory.CreatePoint(new Coordinate(s.Longitude, s.Latitude)),
-                new Dictionary<string, object?>
+        var locator = await placing.LocatorAsync(context.Geography, ct);
+        var outside = 0;
+        var features = open.Select(s =>
+            {
+                var point = factory.CreatePoint(new Coordinate(s.Longitude, s.Latitude));
+                var properties = new Dictionary<string, object?>
                 {
                     ["stationType"] = s.StationType,
                     ["area"] = s.Area,
@@ -138,12 +142,20 @@ public sealed partial class AirQualityStationsOverlayBuilder : IOverlayBuilder
                     ["niCoverage"] = CoverageOf(measured.ByStation, s.Id, AirQualityMeasurements.Nickel),
                     ["pbMean"] = SampledMeanOf(measured.ByStation, s.Id, AirQualityMeasurements.Lead),
                     ["pbCoverage"] = CoverageOf(measured.ByStation, s.Id, AirQualityMeasurements.Lead),
-                    ["municipality"] = s.Municipality is null ? null : titleCase.ToTitleCase(s.Municipality.ToLower(CultureInfo.GetCultureInfo("ro-RO"))),
+                    ["municipalityReported"] = s.Municipality is null ? null : titleCase.ToTitleCase(s.Municipality.ToLower(CultureInfo.GetCultureInfo("ro-RO"))),
                     ["euCode"] = s.EuCode,
                     ["since"] = s.Since,
                     ["altitude"] = s.AltitudeM,
-                }))
+                };
+                if (!UatPlacing.AddPlace(properties, locator, point, context.Geography))
+                {
+                    outside++;
+                }
+
+                return new OverlayFeature(s.Id, s.Name, point, properties);
+            })
             .ToList();
+        UatPlacing.ReportOutside(context.Issues, outside, features.Count, "stations", UatBoundaryBuilder.ServiceUrl);
 
         var draft = new OverlayDraft(
             OverlayId,
@@ -187,7 +199,9 @@ public sealed partial class AirQualityStationsOverlayBuilder : IOverlayBuilder
                 new OverlayProperty("niCoverage", "Nickel time coverage", OverlayPropertyKind.Number, "%", 1, Group: "Ni"),
                 new OverlayProperty("pbMean", "Lead annual mean", OverlayPropertyKind.Number, "µg/m³", 3, AirQualityMeasurements.SampledMeanBands(AirQualityMeasurements.Lead), Group: "Pb"),
                 new OverlayProperty("pbCoverage", "Lead time coverage", OverlayPropertyKind.Number, "%", 1, Group: "Pb"),
-                new OverlayProperty("municipality", "Municipality", OverlayPropertyKind.Text),
+                OsmLayers.MunicipalityProperty,
+                OsmLayers.UatProperty,
+                new OverlayProperty("municipalityReported", "Municipality (as in ANPM's station list)", OverlayPropertyKind.Text),
                 new OverlayProperty("euCode", "EU station code", OverlayPropertyKind.Text),
                 new OverlayProperty("since", "Operating since", OverlayPropertyKind.Date),
                 new OverlayProperty("altitude", "Altitude", OverlayPropertyKind.Number, "m", 0),
@@ -203,6 +217,7 @@ public sealed partial class AirQualityStationsOverlayBuilder : IOverlayBuilder
             latest.Resource.LastModified,
             [
                 "Station type follows the EU classification of the main emission source near the station (traffic, industrial, background); \"more than one type\" means its sampling points are classified differently.",
+                "Each station's municipality (UAT) is found by Locatrix from its coordinates in ANCPI's UAT polygons; the municipality name in ANPM's station list is shown as reported, and the two can differ.",
                 "Pollutants are those with a sampling point still operating at the end of the report.",
                 $"PM10, PM2.5 and NO2 values are computed by Locatrix from ANPM's validated {latest.Year} measurements (EU dataflow E1a): the annual mean is the mean of the valid hourly values, or of the daily values for instruments that report daily.",
                 "An annual mean is shown only when at least 90 % of the year's hours (or days) have a valid value, the minimum set by the EU Air Quality Directive 2008/50/EC (Annex XI). The data does not mark calibration and maintenance gaps, which the Directive does not count, so they count as missing here; the data capture is shown either way.",

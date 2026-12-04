@@ -5,6 +5,8 @@ namespace Locatrix.BusinessLogic.Specs;
 // The shapes of the spec files (ADR-0031), read strictly: an unknown member, a missing required member or a null where
 // none is allowed fails the load. Members with a default value are optional. dataset-spec.schema.json describes the same
 // shapes for people and editors; SpecSchemaTests keeps the two in step.
+// Every indicator record also takes Kind ("observed", the default, or "modelled") and Scenario (required when
+// modelled, refused otherwise): IndicatorKind, ADR-0041.
 
 /// <summary>The kinds of spec file, each naming the generic builder that reads it.</summary>
 public static class DatasetSpecKinds
@@ -52,7 +54,9 @@ public sealed record TempoIndicatorSpecFile(
     string Aggregation,
     int Decimals,
     string? Option = null,
-    string? Direction = null);
+    string? Direction = null,
+    string? Kind = null,
+    string? Scenario = null);
 
 public sealed record SeriesBreakSpecFile(int Year, string Code, LocalisedText Label);
 
@@ -89,9 +93,12 @@ public sealed record EurostatIndicatorSpecFile(
     int Decimals,
     string? Direction = null,
     IReadOnlyDictionary<string, string>? Filters = null,
-    bool AllowNegative = false);
+    bool AllowNegative = false,
+    string? Kind = null,
+    string? Scenario = null);
 
 /// <summary>A dataset of ratios between published indicators (ADR-0012).</summary>
+/// <param name="Notes">Published after the ratios' formulas and period rules (both periods and the caveats of a ratio that needs them).</param>
 public sealed record RatioSpecFile(
     string Kind,
     string Id,
@@ -102,6 +109,7 @@ public sealed record RatioSpecFile(
     string TemporalResolution,
     LocalisedText UpdateFrequency,
     IReadOnlyList<RatioIndicatorSpecFile> Ratios,
+    IReadOnlyList<LocalisedText>? Notes = null,
     [property: JsonPropertyName("$schema")] string? Schema = null);
 
 /// <summary>numerator ÷ denominator × scale; never summed up the levels (aggregation none).</summary>
@@ -110,6 +118,8 @@ public sealed record RatioSpecFile(
 /// <param name="ExcludePlaces">Geo ids left out (numerator and denominator do not cover the same people there).</param>
 /// <param name="CarriedFlags">Numerator flag codes the ratio carries (ADR-0027).</param>
 /// <param name="SnapshotDenominator">The denominator has exactly one period, used for every numerator period.</param>
+/// <param name="ToYear">Numerator periods of later years get no value (reported once).</param>
+/// <param name="AllowNegative">A result below zero is published (a balance); otherwise it is reported and left out.</param>
 public sealed record RatioIndicatorSpecFile(
     string Id,
     LocalisedText Name,
@@ -126,10 +136,23 @@ public sealed record RatioIndicatorSpecFile(
     int? FromYear = null,
     IReadOnlyList<string>? ExcludePlaces = null,
     IReadOnlyList<string>? CarriedFlags = null,
-    bool SnapshotDenominator = false);
+    bool SnapshotDenominator = false,
+    string? Kind = null,
+    string? Scenario = null,
+    int? ToYear = null,
+    bool AllowNegative = false);
 
+/// <summary>
+/// A numerator or denominator: one input (<see cref="Dataset"/> and <see cref="Indicator"/>, optionally <see cref="Plus"/>),
+/// or a signed sum of 2–4 inputs (<see cref="Sum"/>, ADR-0012 wave 13 amendment); never both.
+/// </summary>
 /// <param name="Plus">Further indicators of the same dataset added to <see cref="Indicator"/> (ADR-0012 amendment).</param>
-public sealed record RatioInputSpecFile(string Dataset, string Indicator, IReadOnlyList<string>? Plus = null);
+/// <param name="Sum">Terms added or subtracted, each one input of any dataset, all at the same period.</param>
+public sealed record RatioInputSpecFile(
+    string? Dataset = null, string? Indicator = null, IReadOnlyList<string>? Plus = null, IReadOnlyList<RatioTermSpecFile>? Sum = null);
+
+/// <summary>One term of a signed sum: an input (dataset and indicator, optionally plus) and its sign, 1 (default) or −1.</summary>
+public sealed record RatioTermSpecFile(RatioInputSpecFile Input, int Sign = 1);
 
 /// <summary>
 /// OpenStreetMap elements counted per UAT (ADR-0036): one indicator per set of tags, each element located by its point
@@ -163,7 +186,9 @@ public sealed record OsmCountIndicatorSpecFile(
     LocalisedText Unit,
     OsmCountedSpecFile Counted,
     IReadOnlyList<IReadOnlyDictionary<string, IReadOnlyList<string>>> Match,
-    IReadOnlyList<IReadOnlyDictionary<string, IReadOnlyList<string>>>? Except = null);
+    IReadOnlyList<IReadOnlyDictionary<string, IReadOnlyList<string>>>? Except = null,
+    string? Kind = null,
+    string? Scenario = null);
 
 /// <summary>"pharmacy" / "pharmacies": the build report's words for the counted elements (English, not published in the catalog).</summary>
 public sealed record OsmCountedSpecFile(string One, string Other);

@@ -565,8 +565,8 @@ public class LocalBudgetTests
     public void County_council_ratios_use_both_populations_and_publish_no_national_value()
     {
         var spec = DatasetSpecs.Embedded.RatioSpec("ro-local-budget-county-council-per-capita");
-        Assert.Equal(["ro-population-nuts3", "ro-population-uat"], spec.Ratios.Select(r => r.Denominator.DatasetId).Distinct().Order());
-        Assert.All(spec.Ratios, r => Assert.Equal("ro-local-budget-county-council", r.Numerator.DatasetId));
+        Assert.Equal(["ro-population-nuts3", "ro-population-uat"], spec.Ratios.SelectMany(r => r.Denominator.DatasetIds).Distinct().Order());
+        Assert.All(spec.Ratios, r => Assert.Equal(["ro-local-budget-county-council"], r.Numerator.DatasetIds));
 
         var ratio = spec.Ratios.Single(r => r.Indicator.Id == "council_expenditure_per_resident");
         var issues = new IssueLog();

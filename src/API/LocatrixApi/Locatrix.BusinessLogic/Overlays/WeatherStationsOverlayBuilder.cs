@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Locatrix.BusinessLogic.Abstractions;
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Sources;
 using Locatrix.Domain.Build;
@@ -25,7 +26,7 @@ public sealed record ClimateYear(int DaysInYear, int TemperatureDays, int Precip
 /// quality-controlled; CC BY 4.0, data.gov.ro dataset <c>climatologie-statii</c>). Station positions come from
 /// ANM's EDR API; daily values from its bulk download, one zip of monthly CSV files per station and year.
 /// </summary>
-public sealed partial class WeatherStationsOverlayBuilder : IOverlayBuilder
+public sealed partial class WeatherStationsOverlayBuilder(UatPlacing placing) : IOverlayBuilder
 {
     public const string LocationsUrl = "https://odp.meteoromania.ro/edrapi/collections/observations/locations";
     public const string BulkUrl = "https://odp.meteoromania.ro/station_data_series/climate/daily";
@@ -50,6 +51,8 @@ public sealed partial class WeatherStationsOverlayBuilder : IOverlayBuilder
         await ReportUnlocatedAsync(context, stations, ct);
 
         var factory = new GeometryFactory(new PrecisionModel(), 4326);
+        var locator = await placing.LocatorAsync(context.Geography, ct);
+        var outside = 0;
         var features = new List<OverlayFeature>();
         var noFile = new List<string>();
         var partialTemperature = new List<string>();
@@ -84,18 +87,25 @@ public sealed partial class WeatherStationsOverlayBuilder : IOverlayBuilder
                 partialPrecipitation.Add($"{station.Name} ({stats.PrecipitationDays} days)");
             }
 
-            features.Add(new OverlayFeature(station.Wsi, titleCase.ToTitleCase(station.Name.ToLower(CultureInfo.GetCultureInfo("ro-RO"))),
-                factory.CreatePoint(new Coordinate(station.Longitude, station.Latitude)),
-                new Dictionary<string, object?>
-                {
-                    ["wsi"] = station.Wsi,
-                    ["meanTemp"] = stats?.MeanTemp,
-                    ["minTemp"] = stats?.MinTemp,
-                    ["maxTemp"] = stats?.MaxTemp,
-                    ["precipitation"] = stats?.Precipitation,
-                    ["daysMeasured"] = stats?.TemperatureDays ?? 0,
-                }));
+            var point = factory.CreatePoint(new Coordinate(station.Longitude, station.Latitude));
+            var properties = new Dictionary<string, object?>
+            {
+                ["wsi"] = station.Wsi,
+                ["meanTemp"] = stats?.MeanTemp,
+                ["minTemp"] = stats?.MinTemp,
+                ["maxTemp"] = stats?.MaxTemp,
+                ["precipitation"] = stats?.Precipitation,
+                ["daysMeasured"] = stats?.TemperatureDays ?? 0,
+            };
+            if (!UatPlacing.AddPlace(properties, locator, point, context.Geography))
+            {
+                outside++;
+            }
+
+            features.Add(new OverlayFeature(station.Wsi, titleCase.ToTitleCase(station.Name.ToLower(CultureInfo.GetCultureInfo("ro-RO"))), point, properties));
         }
+
+        UatPlacing.ReportOutside(context.Issues, outside, features.Count, "stations", UatBoundaryBuilder.ServiceUrl);
 
         if (noFile.Count > 0)
         {
@@ -129,6 +139,8 @@ public sealed partial class WeatherStationsOverlayBuilder : IOverlayBuilder
                 new OverlayProperty("precipitation", "Total precipitation", OverlayPropertyKind.Number, "mm", 0),
                 new OverlayProperty("daysMeasured", "Days with temperature data", OverlayPropertyKind.Number, Decimals: 0),
                 new OverlayProperty("wsi", "WIGOS station id", OverlayPropertyKind.Text),
+                OsmLayers.MunicipalityProperty,
+                OsmLayers.UatProperty,
             ],
             new OverlayStyle(),
             urls,
@@ -137,6 +149,7 @@ public sealed partial class WeatherStationsOverlayBuilder : IOverlayBuilder
             [
                 $"Mean temperature is the average of the daily means (measured at 2 m). It, and the lowest and highest values, are published only when at least {MinTemperatureCoverage:P0} of the days of the year were measured.",
                 "Total precipitation is published only when every day of the year has a value. Days with a trace (under 0.05 mm, coded −1 by ANM) count as 0.",
+                "Each station's municipality (UAT) is found by Locatrix in ANCPI's UAT polygons; a station outside every UAT has none.",
                 "Computed by Locatrix from ANM daily values; ANM does not publish these yearly figures in this form.",
             ],
             Decimals: 4);

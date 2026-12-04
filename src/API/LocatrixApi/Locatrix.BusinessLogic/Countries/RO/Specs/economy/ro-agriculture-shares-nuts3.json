@@ -1,0 +1,106 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-agriculture-shares-nuts3",
+  "title": {
+    "en": "Agriculture's share of gross value added and of employment",
+    "ro": "Ponderea agriculturii în valoarea adăugată brută și în populația ocupată"
+  },
+  "description": {
+    "en": "Agriculture, forestry and fishing as a percentage of the gross value added of all activities and of the employed persons of all activities, by county (NUTS 3), development region (NUTS 2) and the country, from 2000. Computed by Locatrix from Eurostat's regional accounts as published in ro-gva-nuts3 and ro-employment-nuts3.",
+    "ro": "Agricultura, silvicultura și pescuitul ca procent din valoarea adăugată brută a tuturor activităților și din persoanele ocupate în toate activitățile, pe județe (NUTS 3), regiuni de dezvoltare (NUTS 2) și pentru țară, din 2000. Calculat de Locatrix din conturile regionale Eurostat publicate în ro-gva-nuts3 și ro-employment-nuts3."
+  },
+  "category": "economy",
+  "tags": [
+    "agriculture",
+    "gross value added",
+    "employment",
+    "nuts3"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "notes": [
+    {
+      "en": "Each share divides two values of the same table and year: GVA at current prices in EUR (nama_10r_3gva) and employed persons by place of work (nama_10r_3empers). Eurostat's employment by sector ends one year before its total (2023), so the employment share has no 2024 value.",
+      "ro": "Fiecare pondere împarte două valori din același tabel și an: VAB în prețuri curente, în EUR (nama_10r_3gva), și persoanele ocupate după locul de muncă (nama_10r_3empers). Ocuparea pe ramuri a Eurostat se oprește cu un an înaintea totalului (2023), deci ponderea în ocupare nu are valoare pentru 2024."
+    },
+    {
+      "en": "Employment counts persons, not full-time equivalents: many people in agriculture work part of the year or on their own small farms, so agriculture's share of employment is much larger than its share of value added.",
+      "ro": "Ocuparea numără persoane, nu echivalent normă întreagă: mulți dintre cei din agricultură lucrează doar o parte din an sau în propria gospodărie, deci ponderea agriculturii în ocupare este mult mai mare decât ponderea ei în valoarea adăugată."
+    }
+  ],
+  "ratios": [
+    {
+      "id": "agriculture_gva_share",
+      "name": {
+        "en": "Agriculture's share of gross value added",
+        "ro": "Ponderea agriculturii în valoarea adăugată brută"
+      },
+      "description": {
+        "en": "Gross value added of agriculture, forestry and fishing as a percentage of the gross value added of all activities (current prices, EUR).",
+        "ro": "Valoarea adăugată brută a agriculturii, silviculturii și pescuitului ca procent din valoarea adăugată brută a tuturor activităților (prețuri curente, EUR)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "gross value added of agriculture, forestry and fishing ÷ gross value added of all activities × 100",
+        "ro": "valoarea adăugată brută a agriculturii, silviculturii și pescuitului ÷ valoarea adăugată brută a tuturor activităților × 100"
+      },
+      "numerator": {
+        "dataset": "ro-gva-nuts3",
+        "indicator": "gva_eur_a"
+      },
+      "denominator": {
+        "dataset": "ro-gva-nuts3",
+        "indicator": "gva_eur_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are of the same year and the same Eurostat table.",
+        "ro": "Ambele valori sunt din același an și din același tabel Eurostat."
+      },
+      "carriedFlags": [
+        "p"
+      ]
+    },
+    {
+      "id": "agriculture_employment_share",
+      "name": {
+        "en": "Agriculture's share of employment",
+        "ro": "Ponderea agriculturii în populația ocupată"
+      },
+      "description": {
+        "en": "Persons employed in agriculture, forestry and fishing as a percentage of the persons employed in all activities (by place of work).",
+        "ro": "Persoanele ocupate în agricultură, silvicultură și pescuit ca procent din persoanele ocupate în toate activitățile (după locul de muncă)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "employed persons in agriculture, forestry and fishing ÷ employed persons in all activities × 100",
+        "ro": "persoane ocupate în agricultură, silvicultură și pescuit ÷ persoane ocupate în toate activitățile × 100"
+      },
+      "numerator": {
+        "dataset": "ro-employment-nuts3",
+        "indicator": "employed_a"
+      },
+      "denominator": {
+        "dataset": "ro-employment-nuts3",
+        "indicator": "employed_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are of the same year and the same Eurostat table.",
+        "ro": "Ambele valori sunt din același an și din același tabel Eurostat."
+      },
+      "carriedFlags": [
+        "b",
+        "p"
+      ]
+    }
+  ]
+}

@@ -396,12 +396,23 @@
         <dd>{{ d.provenance.geographyEdition }}</dd>
       </div>
     </dl>
-    @if (d.provenance.notes.length) {
+    @if (catalog.detailsResource.error()) {
+      <p
+        class="lx-muted"
+        role="status"
+        i18n="
+          Shown when the notes and source addresses of the datasets could not be
+          read@@catalog.datasetDetail.detailsError"
+      >
+        The notes and source URLs could not be loaded. Reload the page to try again.
+      </p>
+    }
+    @if (notes().length) {
       <h3 i18n="Heading of the source's notes on the dataset@@datasets.datasetDetail.notes">
         Notes
       </h3>
       <ul class="notes">
-        @for (n of d.provenance.notes; track $index) {
+        @for (n of notes(); track $index) {
           <li>{{ n }}</li>
         }
       </ul>
@@ -457,15 +468,15 @@
         </li>
       }
     </ul>
-    @if (d.provenance.sourceUrls.length > visibleUrls().length) {
+    @if (sourceUrls().length > visibleUrls().length) {
       <button matButton type="button" (click)="showAllUrls.set(true)">
         <ng-container
           i18n="
             Button that lists all the source's addresses (more than
             five)@@datasets.datasetDetail.showAllUrls"
-          >{d.provenance.sourceUrls.length, plural,
+          >{sourceUrls().length, plural,
             =1 {Show 1 URL}
-            other {Show all {{ number(d.provenance.sourceUrls.length) }} URLs}
+            other {Show all {{ number(sourceUrls().length) }} URLs}
           }</ng-container
         >
       </button>

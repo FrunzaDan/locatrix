@@ -207,7 +207,8 @@ public sealed class SchemaBuilder
 
     /// <summary>
     /// A record's object schema: its description, members, which are required and no others. A member the writer leaves
-    /// out when null is optional and never null; every other member is required (and may be null if its type allows).
+    /// out when null is optional and never null; a member it always leaves out (<c>[JsonIgnore]</c>) is not in the file;
+    /// every other member is required (and may be null if its type allows).
     /// </summary>
     private JsonObject Close(JsonTypeInfo typeInfo, JsonObject schema)
     {
@@ -217,6 +218,12 @@ public sealed class SchemaBuilder
         foreach (var property in typeInfo.Properties)
         {
             var member = properties[property.Name];
+            if (member is null)
+            {
+                // [JsonIgnore]: an in-memory member the file never holds (ADR-0044), which the exporter left out.
+                continue;
+            }
+
             var skipsNull = omitsNull || IgnoresNull(property);
             if (skipsNull && IsNullable(member))
             {

@@ -27,18 +27,27 @@ const listed = () => published.catalog().datasets.filter((d) => d.status !== 'fa
 /** Distinct flag codes over the listed datasets. */
 const flagCodes = () => new Set(listed().flatMap((d) => (d.flags ?? []).map((f) => f.code)));
 
-/** A catalog text in the build's language: the catalog's own translation table (ADR-0029), else the English. */
+/** A catalog text in the build's language: the language's core texts file (ADR-0029, ADR-0044), else the English. */
 function catalogText(text: string, language: 'en' | 'ro'): string {
   if (language === 'en') {
     return text;
   }
-  const catalog = JSON.parse(
+  const texts = JSON.parse(
     readFileSync(
-      join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data', 'catalog.json'),
+      join(
+        __dirname,
+        '..',
+        'dist',
+        'locatrix-web',
+        'browser',
+        'data',
+        'catalog-texts',
+        `${language}.json`,
+      ),
       'utf8',
     ),
-  ) as { texts?: Record<string, Record<string, string>> };
-  return catalog.texts?.[language]?.[text] ?? text;
+  ) as { texts: Record<string, string> };
+  return texts.texts[text] ?? text;
 }
 
 async function checkCounts(page: Page, language: 'en' | 'ro'): Promise<void> {

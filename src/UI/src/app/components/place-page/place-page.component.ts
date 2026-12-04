@@ -59,6 +59,7 @@ import { ChildPlace, PlaceChildrenTableComponent } from './place-children-table.
 import { ImageExportComponent } from '../image-export/image-export.component';
 import { dataDisclaimer } from '../../utils/download-credits';
 import { ImageFooter } from '../../utils/image-credits';
+import { kindLabel } from '../../utils/indicator-kind';
 
 /** How a value compares with its reference, in words and an icon (never colour alone, ADR-0015). */
 interface Comparison {
@@ -142,6 +143,8 @@ export class PlacePageComponent {
   protected readonly printedOn = formatDate(new Date().toISOString());
   protected readonly pageLink = inject(DOCUMENT).location.href;
 
+  /** "Modelled (RCP4.5)" under a modelled indicator's name in the values table; null when observed (ADR-0041). */
+  protected readonly kindOf = kindLabel;
   protected readonly standOutShare = formatPercent(STAND_OUT_SHARE / 100);
   protected readonly standOutPeers = formatNumber(STAND_OUT_MIN_PEERS);
 

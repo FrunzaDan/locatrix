@@ -1,4 +1,4 @@
-import { biggestMovers, gapPlaces, moverPeriods, moverWord } from './dashboard-movers';
+import { biggestMovers, gapPlaces, moverPeriods, moverWord, showsMovers } from './dashboard-movers';
 
 const from = new Map([
   ['A', 100],
@@ -100,5 +100,13 @@ describe('moverPeriods', () => {
   it('needs two periods', () => {
     expect(moverPeriods(['2024'])).toBeNull();
     expect(moverPeriods([])).toBeNull();
+  });
+});
+
+describe('showsMovers', () => {
+  it('shows observed indicators only, never a modelled one (ADR-0041)', () => {
+    expect(showsMovers({})).toBe(true);
+    expect(showsMovers({ kind: 'observed' })).toBe(true);
+    expect(showsMovers({ kind: 'modelled', scenario: 'RCP4.5' })).toBe(false);
   });
 });

@@ -6,6 +6,9 @@ The steps to add a dataset, a ratio or an overlay to the pipeline, mostly as one
 
 ## Add a dataset
 
+`DatasetSpecLoader.EmbeddedFiles` reads only `Countries/<CC>/Specs/**`: other country content (`scenes.json`,
+`checks.json`) is embedded next to the specs with its own loader.
+
 0. **A known kind is one JSON file, no C# (ADR-0031):** a TEMPO "by [category,] county and locality" matrix
    (`tempo-locality`), an annual Eurostat NUTS table (`eurostat-regional`), ratios of published indicators (`ratio`) or
    OSM elements counted per UAT (`osm-count`: `match`/`except` tag conditions, `mergeNested`; ADR-0036):
@@ -28,6 +31,11 @@ The steps to add a dataset, a ratio or an overlay to the pipeline, mostly as one
    denominator: `"snapshotDenominator": true`; `excludePlaces`, `carriedFlags` (ADR-0027). An input no builder
    declares stops the CLI at start-up (exit 2, naming the spec file). A rate/ratio/share with a
    defensibly better side gets `"direction"` (ADR-0015); counts never (publisher checks).
+   Signed sums (ADR-0012, wave 13): `numerator`/`denominator` may be `{"sum": [{"input": {…}}, {"input": {…}, "sign":
+   -1}]}` (2–4 terms, any datasets, same period; the formula shows each, '−' for subtracted ones). A place lacking a
+   term gets no value (`derived.missing-term`); a period only some terms have is reported once (`derived.term-no-period`);
+   `allowNegative` keeps values below 0 (else `derived.negative`, left out); `toYear` with `fromYear` bounds the
+   periods; ratio-level `notes` follow the formulas. Modelled indicators: [indicator-kind](indicator-kind.md).
 6. Stations, events, areas: `IOverlayBuilder` in `Overlays/`, every property and the style declared (ADR-0013).
    Values a builder cannot publish honestly are left out and reported. Large layers: `OverlayDraft.Tiles` (zooms)
    → `overlays/<id>/tiles.pmtiles`; `OverlayFeature.DetailGeometry` feeds the tiles at full resolution; no measures.

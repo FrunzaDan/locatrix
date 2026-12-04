@@ -31,6 +31,7 @@ public class SpecSchemaTests
         { "ratio", "", typeof(RatioSpecFile) },
         { "ratio", "ratios", typeof(RatioIndicatorSpecFile) },
         { "ratioInput", "", typeof(RatioInputSpecFile) },
+        { "ratioTerm", "", typeof(RatioTermSpecFile) },
         { "osmCount", "", typeof(OsmCountSpecFile) },
         { "osmCount", "indicators", typeof(OsmCountIndicatorSpecFile) },
         { "osmCounted", "", typeof(OsmCountedSpecFile) },
@@ -64,8 +65,26 @@ public class SpecSchemaTests
         Assert.Equal(Constants(typeof(Categories)), Strings(Def("category")["enum"]).Order(StringComparer.Ordinal));
         Assert.Equal(Constants(typeof(Aggregation)), Strings(Def("aggregation")["enum"]).Order(StringComparer.Ordinal));
         Assert.Equal(Constants(typeof(IndicatorDirection)), Strings(Def("direction")["enum"]).Order(StringComparer.Ordinal));
+        Assert.Equal(Constants(typeof(IndicatorKind)), Strings(Def("indicatorKind")["enum"]).Order(StringComparer.Ordinal));
         Assert.Equal(Constants(typeof(TemporalResolution)), Strings(Def("ratio")["properties"]!["temporalResolution"]!["enum"]).Order(StringComparer.Ordinal));
         Assert.Equal(Constants(typeof(GeoLevels)), Strings(Def("eurostatRegional")["properties"]!["geoLevels"]!["items"]!["enum"]).Order(StringComparer.Ordinal));
+    }
+
+    [Theory]
+    [MemberData(nameof(Shapes))]
+    public void Every_indicator_shape_takes_a_kind_and_scenario_under_the_kind_rule(string def, string member, Type record)
+    {
+        // ADR-0041: every record that declares an indicator has Kind and Scenario; its schema item applies the rule
+        // "modelled needs a scenario, observed has none".
+        if (record.GetProperty("Kind") is null || member == "")
+        {
+            return;
+        }
+
+        var item = Def(def)["properties"]![member]!["items"]!.AsObject();
+        Assert.Equal("#/$defs/kindRule", item["$ref"]!.GetValue<string>());
+        Assert.Equal("#/$defs/indicatorKind", item["properties"]!["kind"]!["$ref"]!.GetValue<string>());
+        Assert.Equal("#/$defs/scenario", item["properties"]!["scenario"]!["$ref"]!.GetValue<string>());
     }
 
     [Fact]

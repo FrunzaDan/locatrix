@@ -1,0 +1,76 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-beds-per-hospital",
+  "title": {
+    "en": "Hospital beds per hospital",
+    "ro": "Paturi de spital pe spital"
+  },
+  "description": {
+    "en": "Hospital beds (continuous admission) divided by the number of hospitals, in every municipality (UAT) that has a hospital, county and the country, from 1995: the average size of the hospitals in a place. Computed by Locatrix from two published INS datasets (TEMPO SAN102C and SAN101B).",
+    "ro": "Paturile de spital (spitalizare continuă) împărțite la numărul de spitale, în fiecare localitate (UAT) care are un spital, în fiecare județ și în țară, din 1995: mărimea medie a spitalelor dintr-o localitate. Calculat de Locatrix din două seturi de date INS publicate (TEMPO SAN102C și SAN101B)."
+  },
+  "category": "health",
+  "tags": [
+    "health",
+    "hospitals",
+    "beds",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "notes": [
+    {
+      "en": "Both counts are for the same year and the same place: beds of year Y (ro-hospital-beds-uat) over hospitals of year Y (ro-health-units-uat), public and private sector together. INS counts hospitals per municipality from 1995, so earlier years have no value.",
+      "ro": "Ambele numărători sunt pentru același an și aceeași localitate: paturile din anul A (ro-hospital-beds-uat) la spitalele din anul A (ro-health-units-uat), sectorul public și privat împreună. INS numără spitalele pe localități din 1995, deci anii anteriori nu au valoare."
+    },
+    {
+      "en": "From 2022 INS counts health centres with hospital beds as hospitals, so the series breaks between 2021 and 2022. An average hides the mix: one large county hospital and one small private clinic give a middle value.",
+      "ro": "Din 2022 INS numără centrele de sănătate cu paturi de spital ca spitale, deci seria se întrerupe între 2021 și 2022. O medie ascunde structura: un spital județean mare și o clinică privată mică dau o valoare de mijloc."
+    },
+    {
+      "en": "A place with beds but no hospital counted by INS that year gets no value and is listed in the build report.",
+      "ro": "O localitate cu paturi, dar fără spital numărat de INS în acel an, nu primește valoare și este enumerată în raportul de construire."
+    }
+  ],
+  "ratios": [
+    {
+      "id": "beds_per_hospital",
+      "name": {
+        "en": "Beds per hospital",
+        "ro": "Paturi pe spital"
+      },
+      "description": {
+        "en": "Hospital beds for continuous admission divided by the number of hospitals in the place.",
+        "ro": "Paturile de spital pentru spitalizare continuă împărțite la numărul de spitale din localitate."
+      },
+      "unit": {
+        "en": "beds per hospital",
+        "ro": "paturi pe spital"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "hospital beds (continuous admission) ÷ hospitals",
+        "ro": "paturi de spital (spitalizare continuă) ÷ spitale"
+      },
+      "numerator": {
+        "dataset": "ro-hospital-beds-uat",
+        "indicator": "hospital_beds"
+      },
+      "denominator": {
+        "dataset": "ro-health-units-uat",
+        "indicator": "hospitals"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "fromYear": 1995,
+      "periodRule": {
+        "en": "Beds of year Y are divided by the hospitals of year Y; hospitals per municipality start in 1995, so earlier years have no value.",
+        "ro": "Paturile din anul A sunt împărțite la spitalele din anul A; spitalele pe localități încep în 1995, deci anii anteriori nu au valoare."
+      }
+    }
+  ]
+}

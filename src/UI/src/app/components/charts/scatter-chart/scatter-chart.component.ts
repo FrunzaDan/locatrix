@@ -66,6 +66,11 @@ export class ScatterChartComponent implements ImageTarget {
   readonly height = input(360);
   /** Least-squares line to draw (null: none). */
   readonly trend = input<LinearFit | null>(null);
+  /**
+   * Draw the 45° line y = x (dashed, across both axes' range) instead of a trend: the same thing counted by two sources
+   * (template `line: 'identity'`). The trend input is then ignored.
+   */
+  readonly identity = input(false);
   /** Ids of the points whose name is written on the chart (e.g. the places far from the trend). */
   readonly labelled = input<readonly string[]>([]);
   /** Log scale (base 10) on an axis; every value on it must be above 0 (the panel checks). */
@@ -90,8 +95,22 @@ export class ScatterChartComponent implements ImageTarget {
     // The trend is a straight line in the plotted values: its ends are taken there and drawn back in data values.
     const xs = points.map((p) => (logX ? Math.log10(p.x) : p.x));
     const unplot = (v: number, log: boolean) => (log ? 10 ** v : v);
-    const trendSeries =
-      trend && points.length > 1
+    const identityEnds = identityLine(points);
+    const trendSeries = this.identity()
+      ? identityEnds
+        ? [
+            {
+              type: 'line',
+              silent: true,
+              tooltip: { show: false },
+              symbol: 'none',
+              z: 1,
+              lineStyle: { color: trendColor, width: 1.5, type: 'dashed' },
+              data: identityEnds,
+            },
+          ]
+        : []
+      : trend && points.length > 1
         ? [
             {
               type: 'line',
@@ -197,6 +216,25 @@ export class ScatterChartComponent implements ImageTarget {
       ],
     };
   });
+}
+
+/**
+ * The ends of the line y = x: from the smallest to the largest value on either axis, so it crosses the whole plot.
+ * Null with no points. A straight line y = x stays straight on log axes (the panel allows them only above 0).
+ */
+export function identityLine(
+  points: readonly { readonly x: number; readonly y: number }[],
+): [[number, number], [number, number]] | null {
+  if (points.length === 0) {
+    return null;
+  }
+  const values = points.flatMap((p) => [p.x, p.y]);
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  return [
+    [low, low],
+    [high, high],
+  ];
 }
 
 /** A log axis (base 10): ECharts takes the data values and spaces them by their logarithm. */

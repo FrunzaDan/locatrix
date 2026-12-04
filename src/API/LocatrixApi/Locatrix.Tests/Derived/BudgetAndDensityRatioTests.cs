@@ -59,7 +59,7 @@ public class BudgetAndDensityRatioTests
 
         // Kindergarten children and pre-university pupils together: INS's pre-university count leaves kindergartens out.
         var perPupil = DatasetSpecs.Embedded.RatioSpec("ro-local-budget-education-per-pupil").Ratios[0];
-        Assert.Equal(["pupils_preuniversity", "children_kindergarten"], perPupil.Denominator.Parts);
+        Assert.Equal(["pupils_preuniversity", "children_kindergarten"], perPupil.Denominator.Terms.Single().Input.Parts);
         Assert.Equal(["ro-local-budget-uat-expenditure-chapter", "ro-school-population", "ro-local-budget-uat-1999-2005"],
             new RatioDatasetBuilder(DatasetSpecs.Embedded.RatioSpec("ro-local-budget-education-per-pupil")).InputDatasetIds);
     }

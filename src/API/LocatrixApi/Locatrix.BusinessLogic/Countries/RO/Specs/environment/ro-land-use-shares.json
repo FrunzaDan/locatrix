@@ -1,0 +1,131 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-land-use-shares",
+  "title": {
+    "en": "Arable, forest and built-up land: shares of the official area (1990–2014)",
+    "ro": "Teren arabil, păduri și teren construit: ponderi în suprafața oficială (1990–2014)"
+  },
+  "description": {
+    "en": "Arable land, forests and other forest vegetation, and built-up land as percentages of INS's official area of every municipality (UAT), county and the country, from INS's land fund (1990–2014; forests and built-up land from 2010). Computed by Locatrix from the published dataset ro-uat-land-fund.",
+    "ro": "Terenul arabil, pădurile și alte terenuri cu vegetație forestieră și terenul construit ca procente din suprafața oficială INS a fiecărei localități (UAT), a fiecărui județ și a țării, din fondul funciar INS (1990–2014; pădurile și terenul construit din 2010). Calculat de Locatrix din setul de date publicat ro-uat-land-fund."
+  },
+  "category": "environment",
+  "tags": [
+    "land use",
+    "agriculture",
+    "forests",
+    "built-up land",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Not updated: INS's series ends in 2014",
+    "ro": "Nu se mai actualizează: seria INS se oprește în 2014"
+  },
+  "notes": [
+    {
+      "en": "Each share divides two areas of the same year from the same INS matrix (AGR101B). The last year is 2014: INS keeps the land fund at its 2014 level until the national cadastre is finished, so these shares do not show later changes.",
+      "ro": "Fiecare pondere împarte două suprafețe din același an, din aceeași matrice INS (AGR101B). Ultimul an este 2014: INS păstrează fondul funciar la nivelul din 2014 până la finalizarea cadastrului național, deci aceste ponderi nu arată schimbările ulterioare."
+    },
+    {
+      "en": "The area is INS's official area, not the area of the boundary polygons the map shows (ro-uat-area). Forests and built-up land are recorded only from 2010.",
+      "ro": "Suprafața este cea oficială a INS, nu suprafața poligoanelor de limită afișate pe hartă (ro-uat-area). Pădurile și terenul construit sunt înregistrate doar din 2010."
+    }
+  ],
+  "ratios": [
+    {
+      "id": "arable_land_share",
+      "name": {
+        "en": "Arable land share",
+        "ro": "Ponderea terenului arabil"
+      },
+      "description": {
+        "en": "Arable land as a percentage of INS's official area of the place.",
+        "ro": "Terenul arabil ca procent din suprafața oficială INS a localității."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "arable land ÷ official area × 100",
+        "ro": "terenul arabil ÷ suprafața oficială × 100"
+      },
+      "numerator": {
+        "dataset": "ro-uat-land-fund",
+        "indicator": "arable_land"
+      },
+      "denominator": {
+        "dataset": "ro-uat-land-fund",
+        "indicator": "total_area"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both areas are of the same year in the same INS matrix (AGR101B); forests and built-up land are recorded from 2010.",
+        "ro": "Ambele suprafețe sunt din același an, din aceeași matrice INS (AGR101B); pădurile și terenurile construite sunt înregistrate din 2010."
+      }
+    },
+    {
+      "id": "forest_land_share",
+      "name": {
+        "en": "Forest share",
+        "ro": "Ponderea pădurilor"
+      },
+      "description": {
+        "en": "Forests and other forest vegetation as a percentage of INS's official area of the place.",
+        "ro": "Pădurile și alte terenuri cu vegetație forestieră ca procent din suprafața oficială INS a localității."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "forests and other forest vegetation ÷ official area × 100",
+        "ro": "pădurile și alte terenuri cu vegetație forestieră ÷ suprafața oficială × 100"
+      },
+      "numerator": {
+        "dataset": "ro-uat-land-fund",
+        "indicator": "forest_land"
+      },
+      "denominator": {
+        "dataset": "ro-uat-land-fund",
+        "indicator": "total_area"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both areas are of the same year in the same INS matrix (AGR101B); forests and built-up land are recorded from 2010.",
+        "ro": "Ambele suprafețe sunt din același an, din aceeași matrice INS (AGR101B); pădurile și terenurile construite sunt înregistrate din 2010."
+      }
+    },
+    {
+      "id": "built_up_land_share",
+      "name": {
+        "en": "Built-up land share",
+        "ro": "Ponderea terenului construit"
+      },
+      "description": {
+        "en": "Built-up land as a percentage of INS's official area of the place.",
+        "ro": "Terenul construit ca procent din suprafața oficială INS a localității."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "built-up land ÷ official area × 100",
+        "ro": "terenul construit ÷ suprafața oficială × 100"
+      },
+      "numerator": {
+        "dataset": "ro-uat-land-fund",
+        "indicator": "built_up_land"
+      },
+      "denominator": {
+        "dataset": "ro-uat-land-fund",
+        "indicator": "total_area"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both areas are of the same year in the same INS matrix (AGR101B); forests and built-up land are recorded from 2010.",
+        "ro": "Ambele suprafețe sunt din același an, din aceeași matrice INS (AGR101B); pădurile și terenurile construite sunt înregistrate din 2010."
+      }
+    }
+  ]
+}

@@ -77,3 +77,20 @@ counted):
 Every one of these is marked "(computed)" in the legend title, table header, tooltip, dossier, CSV (input columns,
 formula, periods, counts left out), PNG footer, print and embed views. The pure functions live in
 `utils/value-view-change.ts` and `utils/value-view-per-capita.ts`, behind `utils/value-view.ts` (plan 04f, phase 0).
+
+## Amendment (2026-12-04, wave 13 plan 04h; accepted by the owner 2026-12-04): the difference view
+
+Research 07 (`app-design.md` §0, ADR 5): a % change is wrong for temperatures, days, shares and rates ("from 4 % to
+6 %" is +50 %, but the reader means +2 points). A fourth computed view:
+
+- **Difference:** value(`b`) − value(`a`) in the indicator's own unit, for every place, with `a` a chosen earlier
+  period and `b` the period shown; URL `values=diff&from=<period>`.
+- **Unit:** the indicator's unit; when the unit is a percentage the result is in **percentage points** ("pp").
+- **Offered** for indicators with `aggregation: none` (rates, shares, means, per-person values) and for every modelled
+  indicator (ADR-0041); for `aggregation: sum` the % change stays the only change view. The % change is no longer
+  offered for modelled indicators.
+- **Colours:** compared with the same difference of the country's published values; with a direction better green,
+  worse red; without, green above and yellow below; grey no value. Zero difference is neutral in words ("no change").
+- Same rules as the change view: a gap or missing end leaves the place out (counted), flags of either end carried in
+  one combined flag, "(computed)" with both periods in legend, tooltip, dossier, CSV (`value_a`, `value_b`, formula),
+  PNG footer and embed. Pure function in `utils/value-view-difference.ts`, behind `utils/value-view.ts`.

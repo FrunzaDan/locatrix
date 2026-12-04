@@ -176,7 +176,7 @@ kind and category, PostgreSQL schemas per module.
 | 11a ✅ | Faster development (plan 04e, done 2026-12-04; ADR-0038): flood-analysis cache, incremental place files, wave tooling in the repo, docs diet, quick checks | Measured: full build 18 min (11 of it flood), +75 s per `--only`, 19-min lock waits, usage-limit stops |
 | 11 | D5 time, D4 per-capita, D7 exports, D10 dashboard, report sidecar (plan 04f; **done** 2026-12-04, tenth session) | Builds on D2; B4 not needed (the catalog's `aggregation`) |
 | 12 | Workstream E prep + D12 (plan 04g; **done** 2026-12-04): data bundle tooling, host checker and samples, e2e budgets, dark mode, validity check, God's Eye/Explore leftovers | Owner choices (host, moving the data) can start any time |
-| 13 | No new data: correlation templates, derived indicators, `uat` on 4 overlays, official-vs-OSM checks as findings, God's Eye G0 scenes, catalog `kind` + difference view; catalog split (performance) | Research 07 (`Documentation/Research/07-candidate-sources/README.md` → "Suggested waves") |
+| 13 ✅ | No new data (plan 04h, **done** 2026-12-04, eleventh session; ADRs 0041–0044): 16 correlation templates, 8 derived datasets (signed sums), `uat` on every point overlay + place link, two-source checks as findings, 5 God's Eye scenes, catalog `kind` + difference view, catalog split (Romanian 56.7 % vs the 55 % target: owner) | Research 07 (`Documentation/Research/07-candidate-sources/README.md` → "Suggested waves") |
 | 14 | Cheap new data: TEMPO matrices, ANCPI cadastre per UAT, teachers, EV chargers, places of worship, Wikidata monuments, ANAR rivers, FIRMS fires + earthquakes per UAT, rail stations | Builders/licences exist or are verified (Research 07) |
 | 15 | New kinds: RO-ADAPT projections, public money (procurement, EU projects, Saligny), APIA land, elections/turnout, new categories | Each needs its ADR (Research 07 "ADRs") and owner answers |
 | 16 | Live: USGS earthquakes browser-direct (G1), webcam discovery design, proxy decision (M2) | Owner: commercial or not, live at all |
@@ -212,6 +212,10 @@ and D continue in waves 13–16 above; new for planning:
 | O9 | New sources | ONRC aggregates after a DPIA; election turnout only; NetCDF and CORINE tooling ADRs |
 | O11 ✅ | Wave 11 follow-ups — **decided 2026-12-04** | `build-inputs.json` ships in `dist/`; per inhabitant uses the level's population year and, for a place without it, the place's latest earlier one; the played legend says its average covers every year played; category tiles link to the dataset list (`?category=`); monthly and quarterly movers compare with a year earlier; only `/embed/*` may be framed |
 | O12 ✅ | Commercial use — **decided 2026-12-04: non-commercial for now** (may change; the owner will say) | Non-commercial-only sources allowed with their terms recorded (OpenSky, adsb.fi, Open-Meteo API); cdep.ro is public data (owner), reusable with credit, commercially too; no personal details of MPs |
+| O13 ✅ | Integrity and crime counts — **decided 2026-12-04: per UAT and per county** | Counts only, stages never mixed, no party overlay; no suppression of tiny counts (owner) |
+| O14 ✅ | Elections and census identity — **decided 2026-12-04** | Turnout per UAT, mayor's party per UAT (party only), census ethnicity/language/religion as full bars; neutral colours, no ranks |
+| O15 ✅ | Live data — **decided 2026-12-04** | USGS earthquakes browser-direct only; the rest waits for an M2 proxy; no key in the browser |
+| O16 ✅ | Research 07 leftovers — **decided 2026-12-04** | Blank-licence sources used with the gap recorded; new categories with aliases; RO-ADAPT projections shown as modelled; "God's Eye" kept while non-commercial |
 | O10 | M2 trigger 3 | Reword to "a source that cannot be reduced to aggregates at build time" / keep |
 
 ## Risks and technical unknowns

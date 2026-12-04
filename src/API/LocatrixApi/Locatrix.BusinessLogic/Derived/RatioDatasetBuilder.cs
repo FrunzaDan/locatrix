@@ -39,6 +39,52 @@ public sealed record InputIndicator(string DatasetId, string IndicatorId, IReadO
     public string Describe() => string.Join(" + ", Parts);
 }
 
+/// <summary>One term of a signed sum: an input added (<paramref name="Sign"/> 1) or subtracted (−1).</summary>
+public sealed record RatioTerm(InputIndicator Input, int Sign = 1)
+{
+    /// <summary>"live_births", or "(a + b)" when the input is itself a sum of lines.</summary>
+    public string Describe() => Input.Parts.Count > 1 ? $"({Input.Describe()})" : Input.Describe();
+}
+
+/// <summary>
+/// A ratio's numerator or denominator: one input, or a signed sum of up to four inputs (ADR-0012 wave 13 amendment), all
+/// taken at the same period. For each place and period every term must have a value; a place lacking one gets none.
+/// </summary>
+public sealed record RatioOperand(IReadOnlyList<RatioTerm> Terms)
+{
+    /// <summary>The most terms a signed sum may have (ADR-0012 amendment).</summary>
+    public const int MaxTerms = 4;
+
+    public RatioOperand(InputIndicator input)
+        : this([new RatioTerm(input)])
+    {
+    }
+
+    /// <summary>A plain input: one term, added.</summary>
+    public bool IsSingle => Terms is [{ Sign: 1 }];
+
+    /// <summary>Every dataset a term reads, in term order, each once.</summary>
+    public IReadOnlyList<string> DatasetIds => [.. Terms.Select(t => t.Input.DatasetId).Distinct(StringComparer.Ordinal)];
+
+    /// <summary>"a", "a + b" for lines of one dataset, "a − b" or "(a + b) − c" for a signed sum.</summary>
+    public string Describe()
+    {
+        if (IsSingle)
+        {
+            return Terms[0].Input.Describe();
+        }
+
+        var text = new System.Text.StringBuilder(Terms[0].Sign < 0 ? "−" : "");
+        text.Append(Terms[0].Describe());
+        foreach (var term in Terms.Skip(1))
+        {
+            text.Append(term.Sign < 0 ? " − " : " + ").Append(term.Describe());
+        }
+
+        return text.ToString();
+    }
+}
+
 /// <summary>
 /// numerator ÷ denominator × <paramref name="Scale"/>, for each place and numerator period.
 /// <paramref name="DenominatorPeriod"/> maps a numerator period to the denominator period to divide by (null: no
@@ -49,17 +95,20 @@ public sealed record InputIndicator(string DatasetId, string IndicatorId, IReadO
 /// the same, ADR-0027). Ratios carry no other flag (ADR-0009: inheriting flags in general is an open owner decision).
 /// <paramref name="SnapshotDenominator"/>: the denominator is a snapshot with exactly one period (e.g. today's area of a
 /// place); every numerator period <paramref name="DenominatorPeriod"/> accepts (returns non-null for) is divided by it.
+/// <paramref name="AllowNegative"/>: a result below zero is published (a balance such as natural change); otherwise it is
+/// reported and left out.
 /// </summary>
 public sealed record RatioDefinition(
     IndicatorDefinition Indicator,
-    InputIndicator Numerator,
-    InputIndicator Denominator,
+    RatioOperand Numerator,
+    RatioOperand Denominator,
     double Scale,
     Func<string, string?> DenominatorPeriod,
     string PeriodRule,
     Func<string, bool>? Places = null,
     IReadOnlyCollection<string>? CarriedFlags = null,
-    bool SnapshotDenominator = false);
+    bool SnapshotDenominator = false,
+    bool AllowNegative = false);
 
 public sealed record RatioDatasetSpec(
     string Id,
@@ -69,7 +118,8 @@ public sealed record RatioDatasetSpec(
     IReadOnlyList<string> Tags,
     string TemporalResolution,
     string UpdateFrequency,
-    IReadOnlyList<RatioDefinition> Ratios);
+    IReadOnlyList<RatioDefinition> Ratios,
+    IReadOnlyList<string>? Notes = null);
 
 /// <summary>
 /// A dataset of ratios between published indicators (e.g. education units per 1,000 inhabitants). Every value is
@@ -82,8 +132,9 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
 
     public IReadOnlyCollection<string> IndicatorIds { get; } = [.. spec.Ratios.Select(r => r.Indicator.Id)];
 
+    /// <summary>Every term's dataset of every ratio (dependents, ADR-0034; fingerprints, ADR-0038).</summary>
     public IReadOnlyList<string> InputDatasetIds { get; } = spec.Ratios
-        .SelectMany(r => new[] { r.Numerator.DatasetId, r.Denominator.DatasetId })
+        .SelectMany(r => r.Numerator.DatasetIds.Concat(r.Denominator.DatasetIds))
         .Distinct(StringComparer.Ordinal)
         .ToList();
 
@@ -111,18 +162,22 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
         foreach (var ratio in spec.Ratios)
         {
             observations.AddRange(Compute(
-                ratio, Indicator(inputs, ratio.Numerator, ratio.Indicator.Name, issues), Indicator(inputs, ratio.Denominator, ratio.Indicator.Name, issues), issues));
+                ratio,
+                Operand(inputs, ratio.Numerator, ratio.CarriedFlags, period => ratio.DenominatorPeriod(period) is not null, ratio.Indicator.Name, issues),
+                Operand(inputs, ratio.Denominator, null, null, ratio.Indicator.Name, issues),
+                issues));
         }
 
         var used = InputDatasetIds.Select(id => inputs[id].Info).ToList();
         var carried = spec.Ratios
-            .SelectMany(r => (inputs[r.Numerator.DatasetId].Info.Flags ?? [])
+            .SelectMany(r => r.Numerator.DatasetIds.SelectMany(id => inputs[id].Info.Flags ?? [])
                 .Where(f => r.CarriedFlags?.Contains(f.Code, StringComparer.Ordinal) == true))
             .DistinctBy(f => f.Code, StringComparer.Ordinal)
             .ToList();
         ReportFlagsNotCarried(inputs, issues);
         var notes = spec.Ratios
             .SelectMany(r => new[] { $"{r.Indicator.Name}: {r.Indicator.Formula}", r.PeriodRule })
+            .Concat(spec.Notes ?? [])
             .Concat(
             [
                 "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
@@ -155,7 +210,10 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
     {
         foreach (var ratio in spec.Ratios)
         {
-            foreach (var (input, carries) in new[] { (ratio.Numerator, ratio.CarriedFlags), (ratio.Denominator, null) })
+            var terms = ratio.Numerator.Terms.Select(t => (t.Input, Carries: ratio.CarriedFlags))
+                .Concat(ratio.Denominator.Terms.Select(t => (t.Input, Carries: (IReadOnlyCollection<string>?)null)))
+                .DistinctBy(t => (t.Input.DatasetId, t.Carries is null));
+            foreach (var (input, carries) in terms)
             {
                 var dropped = (inputs[input.DatasetId].Info.Flags ?? [])
                     .Where(f => carries?.Contains(f.Code, StringComparer.Ordinal) != true)
@@ -196,6 +254,9 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
         var noPeriod = new SortedSet<string>(StringComparer.Ordinal);
         var missing = new List<string>();
         var zero = new List<string>();
+        var negative = new List<string>();
+        var negativeKept = 0;
+        var bothZero = 0;
 
         foreach (var n in numerator.Where(o => ratio.Places is null || ratio.Places(o.GeoId)))
         {
@@ -217,11 +278,24 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
             if (d <= 0)
             {
                 zero.Add($"{n.GeoId} ({period})");
+                bothZero += n.Value == 0 ? 1 : 0;
                 continue;
             }
 
+            var value = Math.Round(n.Value / d * ratio.Scale, 4, MidpointRounding.AwayFromZero);
+            if (value < 0)
+            {
+                if (!ratio.AllowNegative)
+                {
+                    negative.Add($"{n.GeoId} ({n.Period}: {value.ToString(System.Globalization.CultureInfo.InvariantCulture)})");
+                    continue;
+                }
+
+                negativeKept++;
+            }
+
             var flag = n.Flag is { } code && ratio.CarriedFlags?.Contains(code, StringComparer.Ordinal) == true ? code : null;
-            result.Add(new Observation(ratio.Indicator.Id, n.GeoId, n.Period, Math.Round(n.Value / d * ratio.Scale, 4, MidpointRounding.AwayFromZero), flag));
+            result.Add(new Observation(ratio.Indicator.Id, n.GeoId, n.Period, value, flag));
         }
 
         var name = ratio.Indicator.Name;
@@ -238,7 +312,19 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
 
         if (zero.Count > 0)
         {
-            issues.Warning("derived.zero-denominator", $"{name}: {zero.Count} places have a denominator of 0; not computed: {Sample(zero)}");
+            var alsoZero = bothZero > 0 ? $" ({bothZero} of them have a numerator of 0 too)" : "";
+            issues.Warning("derived.zero-denominator", $"{name}: {zero.Count} places have a denominator of 0{alsoZero}; not computed: {Sample(zero)}");
+        }
+
+        if (negative.Count > 0)
+        {
+            issues.Warning("derived.negative",
+                $"{name}: {negative.Count} values are below zero, which this ratio does not allow, so they are left out: {Sample(negative)}");
+        }
+
+        if (negativeKept > 0)
+        {
+            issues.Info("derived.negative-kept", $"{name}: {negativeKept} values are below zero; the spec allows them (a balance).");
         }
 
         issues.Info("derived.summary", $"{name}: {result.Count} values computed from {numerator.Count} numerator values.");
@@ -253,6 +339,109 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
             ? periods[0]
             : throw new InvalidDataException(
                 $"{ratio.Indicator.Name}: the denominator {ratio.Denominator.Describe()} should be a snapshot with one period; it has {periods.Count}.");
+    }
+
+    /// <summary>
+    /// The values of a numerator or denominator: a plain input's own observations (with their flags), or the signed sum
+    /// of its terms (see <see cref="Combine"/>).
+    /// </summary>
+    private static List<Observation> Operand(
+        IReadOnlyDictionary<string, PublishedDataset> inputs, RatioOperand operand, IReadOnlyCollection<string>? carriedFlags,
+        Func<string, bool>? usedPeriods, string ratioName, IssueLog issues)
+    {
+        var terms = operand.Terms.Select(t => Indicator(inputs, t.Input, ratioName, issues)).ToList();
+        return operand.IsSingle ? terms[0] : Combine(operand, terms, carriedFlags, ratioName, issues, usedPeriods);
+    }
+
+    /// <summary>
+    /// Adds up the terms of a signed sum (each term's values in <paramref name="terms"/>, in term order) per place and
+    /// period. A period only some terms have gets no value (reported once per term); a place lacking a term in a period
+    /// every term has gets no value and is counted in the report, never summed from fewer terms. The sum carries the
+    /// first of its terms' flags that <paramref name="carriedFlags"/> lists, else none. <paramref name="usedPeriods"/>, when
+    /// given, names the periods the ratio divides (its period rule): a place lacking a term in another period is not
+    /// reported, since that period gets no value anyway (the ratio reports it once as having no denominator period).
+    /// </summary>
+    public static List<Observation> Combine(
+        RatioOperand operand, IReadOnlyList<IReadOnlyList<Observation>> terms, IReadOnlyCollection<string>? carriedFlags, string ratioName, IssueLog issues,
+        Func<string, bool>? usedPeriods = null)
+    {
+        ArgumentNullException.ThrowIfNull(operand);
+        ArgumentNullException.ThrowIfNull(terms);
+        if (terms.Count != operand.Terms.Count)
+        {
+            throw new ArgumentException($"{operand.Terms.Count} terms need {operand.Terms.Count} value lists; got {terms.Count}.", nameof(terms));
+        }
+
+        var described = operand.Describe();
+        var byTerm = terms
+            .Select(values => values.GroupBy(o => (o.GeoId, o.Period)).ToDictionary(g => g.Key, g => g.First()))
+            .ToList();
+        var periodsByTerm = terms.Select(values => values.Select(o => o.Period).ToHashSet(StringComparer.Ordinal)).ToList();
+        var allPeriods = periodsByTerm.SelectMany(p => p).ToHashSet(StringComparer.Ordinal);
+        for (var i = 0; i < terms.Count; i++)
+        {
+            var lacking = allPeriods.Where(p => !periodsByTerm[i].Contains(p)).Order(StringComparer.Ordinal).ToList();
+            if (lacking.Count > 0)
+            {
+                issues.Info("derived.term-no-period",
+                    $"{ratioName}: {operand.Terms[i].Describe()} ({operand.Terms[i].Input.DatasetId}) has no values for {Periods(lacking)}, so {described} has none there.");
+            }
+        }
+
+        var result = new List<Observation>();
+        var incomplete = new List<string>();
+        var common = allPeriods.Where(p => periodsByTerm.All(t => t.Contains(p))).ToHashSet(StringComparer.Ordinal);
+        var keys = byTerm.SelectMany(t => t.Keys).Where(k => common.Contains(k.Period)).Distinct()
+            .OrderBy(k => k.Period, StringComparer.Ordinal).ThenBy(k => k.GeoId, StringComparer.Ordinal);
+        foreach (var key in keys)
+        {
+            var lacking = Enumerable.Range(0, terms.Count).Where(i => !byTerm[i].ContainsKey(key)).ToList();
+            if (lacking.Count > 0)
+            {
+                if (usedPeriods?.Invoke(key.Period) == false)
+                {
+                    continue;
+                }
+
+                incomplete.Add($"{key.GeoId} ({key.Period}: no {string.Join(", ", lacking.Select(i => operand.Terms[i].Describe()))})");
+                continue;
+            }
+
+            var values = Enumerable.Range(0, terms.Count).Select(i => byTerm[i][key]).ToList();
+            var sum = values.Select((o, i) => operand.Terms[i].Sign * o.Value).Sum();
+            var flag = values.Select(o => o.Flag).FirstOrDefault(f => f is not null && carriedFlags?.Contains(f, StringComparer.Ordinal) == true);
+            result.Add(new Observation(described, key.GeoId, key.Period, Math.Round(sum, 6, MidpointRounding.AwayFromZero), flag));
+        }
+
+        if (incomplete.Count > 0)
+        {
+            issues.Warning("derived.missing-term",
+                $"{ratioName}: {incomplete.Count} places lack a term of {described} in a period every term has, so no value is published for them: {Sample(incomplete)}");
+        }
+
+        return result;
+    }
+
+    /// <summary>"2015", "1992–2020, 2022–2026": runs of consecutive years shortened, other periods listed.</summary>
+    private static string Periods(List<string> periods)
+    {
+        var parts = new List<string>();
+        var i = 0;
+        while (i < periods.Count)
+        {
+            var j = i;
+            while (j + 1 < periods.Count && periods[j].Length == 4 && periods[j + 1].Length == 4
+                   && int.TryParse(periods[j], System.Globalization.CultureInfo.InvariantCulture, out var a)
+                   && int.TryParse(periods[j + 1], System.Globalization.CultureInfo.InvariantCulture, out var b) && b == a + 1)
+            {
+                j++;
+            }
+
+            parts.Add(j > i ? $"{periods[i]}–{periods[j]}" : periods[i]);
+            i = j + 1;
+        }
+
+        return string.Join(", ", parts);
     }
 
     private static List<Observation> Indicator(IReadOnlyDictionary<string, PublishedDataset> inputs, InputIndicator input, string ratioName, IssueLog issues)

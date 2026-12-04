@@ -120,7 +120,7 @@ public class DatasetSpecLoaderTests
         var catalog = JsonSerializer.Deserialize<PublishedCatalog>(
             File.ReadAllBytes(Path.Combine(RepoRoot(), "src", "UI", "public", "data", "catalog.json")), Web)!;
         var indicators = catalog.Datasets.ToDictionary(d => d.Id, d => d.Indicators.Select(i => i.Id).ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);
-        foreach (var input in DatasetSpecs.Embedded.Ratios.SelectMany(s => s.Ratios).SelectMany(r => new[] { r.Numerator, r.Denominator }))
+        foreach (var input in DatasetSpecs.Embedded.Ratios.SelectMany(s => s.Ratios).SelectMany(r => r.Numerator.Terms.Concat(r.Denominator.Terms)).Select(t => t.Input))
         {
             Assert.True(indicators.ContainsKey(input.DatasetId), $"{input.DatasetId} is not published");
             Assert.All(input.Parts, p => Assert.Contains(p, indicators[input.DatasetId]));
@@ -200,6 +200,48 @@ public class DatasetSpecLoaderTests
         Assert.Contains("unknown temporalResolution", Problem(RatioPath, Edit(Ratio, o => o["temporalResolution"] = "daily")), StringComparison.Ordinal);
         Assert.Contains("ratio id 'dwellings_per_1000' is listed twice",
             Problem(RatioPath, Edit(Ratio, o => o["ratios"]!.AsArray().Add(o["ratios"]![0]!.DeepClone()))), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Reads_an_indicators_kind_and_scenario_and_refuses_a_modelled_one_without_a_scenario()
+    {
+        // Absent and "observed" both publish no kind (ADR-0041); a modelled indicator carries its scenario.
+        Assert.Null(Load((RatioPath, Ratio)).Ratios.Single().Ratios.Single().Indicator.Kind);
+        var observed = Load((TempoPath, Edit(Tempo, o => o["indicators"]![0]!["kind"] = "observed"))).Tempo.Single().Indicators.Single().Definition;
+        Assert.Null(observed.Kind);
+        Assert.Null(observed.Scenario);
+        var modelled = Load((RatioPath, Edit(Ratio, o =>
+        {
+            o["ratios"]![0]!["kind"] = "modelled";
+            o["ratios"]![0]!["scenario"] = "RCP4.5";
+        }))).Ratios.Single().Ratios.Single().Indicator;
+        Assert.Equal(IndicatorKind.Modelled, modelled.Kind);
+        Assert.Equal("RCP4.5", modelled.Scenario);
+        var tempo = Load((TempoPath, Edit(Tempo, o =>
+        {
+            o["indicators"]![0]!["kind"] = "modelled";
+            o["indicators"]![0]!["scenario"] = "RCP8.5";
+        }))).Tempo.Single().Indicators.Single().Definition;
+        Assert.Equal((IndicatorKind.Modelled, "RCP8.5"), (tempo.Kind, tempo.Scenario));
+
+        Assert.Equal(
+            $"Dataset spec {RatioPath}: indicator dwellings_per_1000: a modelled indicator needs its 'scenario' (such as \"RCP4.5\").",
+            Problem(RatioPath, Edit(Ratio, o => o["ratios"]![0]!["kind"] = "modelled")));
+        Assert.Contains("needs its 'scenario'", Problem(TempoPath, Edit(Tempo, o =>
+        {
+            o["indicators"]![0]!["kind"] = "modelled";
+            o["indicators"]![0]!["scenario"] = " ";
+        })), StringComparison.Ordinal);
+        Assert.Equal(
+            $"Dataset spec {TempoPath}: indicator dwellings_completed: 'scenario' is only for a modelled indicator (kind \"modelled\").",
+            Problem(TempoPath, Edit(Tempo, o => o["indicators"]![0]!["scenario"] = "RCP4.5")));
+        Assert.Contains("'scenario' is only for a modelled indicator", Problem(TempoPath, Edit(Tempo, o =>
+        {
+            o["indicators"]![0]!["kind"] = "observed";
+            o["indicators"]![0]!["scenario"] = "RCP4.5";
+        })), StringComparison.Ordinal);
+        Assert.Contains("unknown kind 'projected'; known: modelled, observed",
+            Problem(RatioPath, Edit(Ratio, o => o["ratios"]![0]!["kind"] = "projected")), StringComparison.Ordinal);
     }
 
     [Fact]

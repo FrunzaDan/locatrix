@@ -105,15 +105,22 @@ public sealed record PlaceFilesState(
     /// indicators' ids, directions and decimals and the coverage-gap flags, which rank, order and round the latest
     /// values but are not part of the version.
     /// </summary>
-    public static string KeyOf(DatasetInfo dataset)
+    /// <remarks>
+    /// A modelled indicator (ADR-0041) adds its kind and scenario, and the dataset's key the build year, which picks the
+    /// period of its latest values (<see cref="ModelledPeriods"/>); observed datasets' keys are as before.
+    /// </remarks>
+    public static string KeyOf(DatasetInfo dataset, int? buildYear = null)
     {
         ArgumentNullException.ThrowIfNull(dataset);
         var meta = new
         {
-            indicators = dataset.Indicators.Select(i => new object?[] { i.Id, i.Direction, i.Decimals }),
+            indicators = dataset.Indicators.Select(i => ModelledPeriods.IsModelled(i)
+                ? new object?[] { i.Id, i.Direction, i.Decimals, i.Kind, i.Scenario }
+                : new object?[] { i.Id, i.Direction, i.Decimals }),
             gaps = (dataset.Flags ?? []).Where(f => f.CoverageGap == true).Select(f => f.Code).Order(StringComparer.Ordinal),
         };
-        return $"{dataset.Version}:{Hash(JsonSerializer.SerializeToUtf8Bytes(meta, Compact))}";
+        var year = buildYear is { } y && dataset.Indicators.Any(ModelledPeriods.IsModelled) ? $":y{y}" : "";
+        return $"{dataset.Version}:{Hash(JsonSerializer.SerializeToUtf8Bytes(meta, Compact))}{year}";
     }
 
     /// <summary>

@@ -17,6 +17,8 @@ every dataset, boundary level and overlay. Layered like the sibling repos (ADR-0
   into every observations file and overlay GeoJSON, worded as the app's downloads; ADR-0025 amendment),
   `Publishing/PublishedChangelog` (`changelog.json`, written by `PublishCatalog` from the old vs new catalog; ADR-0034 amendment),
   `BusinessLogicDependencyInjection.cs`.
+- Wave 13: `Checks/` + `Pipeline/ChecksStep` ([two-source-checks](two-source-checks.md)); `Publishing/CatalogScenes` +
+  `SceneFiles` (scenes, [gods-eye](gods-eye.md)); `Publishing/CatalogFiles` (the split catalog, [database](database.md)).
 - `Locatrix.DataAccess/`: `Raw/RawStore` (streams to disk; records requests in `RawRequestLog`), `Remote/HttpRemoteFiles`
   (basemap, `--changed` probes), `Artifacts/ArtifactFileStore`, `Configuration/*Options`.
 - `Pipeline/` (ADR-0034): `StepSelection` (dependents from `InputDatasetIds`), `BoundaryInputs` (skip unchanged

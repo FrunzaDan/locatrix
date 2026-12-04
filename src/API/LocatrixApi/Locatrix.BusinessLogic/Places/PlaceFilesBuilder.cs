@@ -122,7 +122,7 @@ public sealed class PlaceFilesBuilder(IArtifactStore store)
         var bandsHash = PlaceFilesState.BandsOf(input.PopulationIndicators, datasets);
         var boundaryHashes = input.Boundaries.OrderBy(b => b.Key, StringComparer.Ordinal)
             .Select(b => new PlaceFilesState.LevelHash(b.Key, store.Read(b.Value) is { } bytes ? PlaceFilesState.Hash(bytes) : "-")).ToList();
-        var keys = datasets.ToDictionary(d => d.Id, PlaceFilesState.KeyOf, StringComparer.Ordinal);
+        var keys = datasets.ToDictionary(d => d.Id, d => PlaceFilesState.KeyOf(d, input.BuildTime.Year), StringComparer.Ordinal);
 
         var readTimer = Stopwatch.StartNew();
         var previous = ReadPrevious(input, places, paths, datasets, keys, format, geographyHash, bandsHash, out var fullReason);
@@ -459,13 +459,35 @@ public sealed class PlaceFilesBuilder(IArtifactStore store)
         var gapCodes = (dataset.Flags ?? []).Where(f => f.CoverageGap == true).Select(f => f.Code).ToHashSet(StringComparer.Ordinal);
         var isGap = values.Flags.Select(f => f is not null && gapCodes.Contains(f)).ToArray();
 
-        // The latest period of each place and indicator.
+        // The latest period of each place and indicator; for a modelled indicator (ADR-0041) the period of the place's
+        // values that contains the build year, else the nearest later one (never simply its last period).
         var latestPeriod = new int[indicatorCount * placeCount];
         Array.Fill(latestPeriod, -1);
+        var modelled = dataset.Indicators.Select(ModelledPeriods.IsModelled).ToArray();
+        var modelledPeriods = modelled.Any(m => m) ? new List<int>?[indicatorCount * placeCount] : null;
         for (var r = 0; r < n; r++)
         {
             var cell = (values.Indicator(r) * placeCount) + values.Place(r);
+            if (modelled[values.Indicator(r)])
+            {
+                (modelledPeriods![cell] ??= []).Add(values.Period(r));
+                continue;
+            }
+
             latestPeriod[cell] = Math.Max(latestPeriod[cell], values.Period(r));
+        }
+
+        if (modelledPeriods is not null)
+        {
+            var year = input.BuildTime.Year;
+            for (var cell = 0; cell < modelledPeriods.Length; cell++)
+            {
+                if (modelledPeriods[cell] is { } own)
+                {
+                    own.Sort();
+                    latestPeriod[cell] = own[ModelledPeriods.DefaultIndex([.. own.Select(p => values.Periods[p])], year)];
+                }
+            }
         }
 
         // Ranks: rows grouped by indicator and period; within a group, the peers are the places of the same level.

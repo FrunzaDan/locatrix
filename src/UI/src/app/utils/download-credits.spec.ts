@@ -90,6 +90,30 @@ describe('download credits', () => {
     ]);
   });
 
+  it('writes one note row per modelled indicator in the file, none for observed ones (ADR-0041)', () => {
+    const base = testDataset().indicators[0];
+    const climate = testDataset({
+      id: 'xx-climate',
+      indicators: [
+        { ...base, id: 'heat_rcp45', name: 'Hot days', kind: 'modelled', scenario: 'RCP4.5' },
+        { ...base, id: 'heat_rcp85', name: 'Hot days', kind: 'modelled', scenario: 'RCP8.5' },
+        { ...base, id: 'heat_observed', name: 'Hot days observed' },
+      ],
+    });
+    const part = datasetCredit(climate, [office], {
+      appName: 'TestApp',
+      indicatorIds: ['heat_rcp45', 'heat_observed'],
+    });
+    expect(part.modelled).toEqual([
+      'Hot days: Modelled (RCP4.5), values from a model, not measurements',
+    ]);
+    const lines = creditLines(credits([part], 'TestApp'));
+    expect(lines.at(-2)).toBe(
+      'Hot days: Modelled (RCP4.5), values from a model, not measurements.',
+    );
+    expect(datasetCredit(population, [office], { appName: 'TestApp' }).modelled).toBeUndefined();
+  });
+
   it('says each source’s licence applies when the dataset has none of its own', () => {
     const lines = creditLines(
       credits([datasetCredit(population, [office], { appName: 'TestApp' })], 'TestApp'),

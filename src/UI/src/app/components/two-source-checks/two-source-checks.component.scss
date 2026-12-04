@@ -1,0 +1,98 @@
+:host {
+  display: block;
+}
+h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+.finding {
+  border-top: 1px solid var(--lx-border);
+  padding-top: 16px;
+  margin-top: 16px;
+  h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  h4 {
+    margin: 16px 0 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--lx-text-secondary);
+  }
+}
+.description {
+  margin: 0 0 10px;
+  font-size: 14px;
+  max-width: 80ch;
+}
+dl {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.sides div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 2px 0;
+}
+.sides dt {
+  font-weight: 600;
+  min-width: 140px;
+}
+.sides dd,
+.summary dd {
+  margin: 0;
+}
+.indicator {
+  font-weight: 500;
+}
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px 16px;
+  dt {
+    color: var(--lx-text-secondary);
+    font-size: 12px;
+  }
+}
+.table-wrap {
+  overflow-x: auto;
+  max-width: 640px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+th,
+td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--lx-border);
+  text-align: left;
+}
+thead th {
+  font-weight: 600;
+  color: var(--lx-text-secondary);
+  font-size: 12px;
+}
+tbody th {
+  font-weight: 500;
+}
+/* Short place names ("Ip") still give a 24 px target (WCAG 2.2 target size). */
+tbody th a {
+  display: inline-block;
+  min-width: 24px;
+  min-height: 24px;
+  line-height: 24px;
+}
+.num {
+  text-align: right;
+}
+.more {
+  margin-top: 6px;
+}
+.credits {
+  margin: 16px 0 0;
+  font-size: 12px;
+}

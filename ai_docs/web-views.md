@@ -1,34 +1,14 @@
-# Web: value views, time, take-away, dashboard (waves 11–12)
+# Web: value views, time, take-away, dashboard (waves 11–13)
 
 ## What it is
 
 Roadmap D4, D5, D7, D10 (plan `agent-plan-2026-12-04f.md`): computed value views on the maps (change, per inhabitant,
 per km²), play through time, PNG downloads, the printed place page, `/embed/map` and the reworked dashboard.
 
-## Value views (`utils/value-view*.ts`, ADR-0030 + amendment)
+## Value views
 
-- Explore and God's Eye read the main indicator only through `viewValues(view, inputs)` → `ViewedValues` (values, one
-  `flag(id)`, `countryValue`, `label`, unit, decimals, `aggregation`, `csvColumns`, `notes`, optional `describe(id)`).
-  Published = what the index holds; a branch that cannot compute returns a reason (`unavailable`) and the page shows the
-  published values with a status line. Computed views return `aggregation: 'none'`: the colour reference is the
-  country's computed value (`scaleIndicator()` → `indicatorScale`).
-- Options: `viewOptions(context)` ("As published" + each branch's `xxxOption`, null = not offered). Extra inputs:
-  `viewNeeds` → `ObservationStore.viewInputs(needs)` (resource `viewExtra`, part of loading and `ready()`); Explore's
-  drill-down table goes through the view too (`joinNeeds`). `ViewInputs.context` lets a branch read catalog and content.
-- URL (`value-view-url.ts`): `values=published|change|capita|km2&from=<period>&pop=<dataset>/<indicator>` (not `view`:
-  God's Eye's camera); `nextValueView` applies a link's view once its options load and keeps a view the reader picked;
-  `valueViewNotice` for bad links. `lx-value-view-control`: kinds + the chosen option's `choices` select; hidden while
-  only "As published"; disabled on a bivariate map (published only).
-- Change (`value-view-change.ts`): "Change since …" + "Since" (earlier periods); `percentChanges`, base ≤ 0, missing end
-  or gap at either end left out and counted ("1 place": `placeCount`); one combined flag (`oneFlag`, codes `e/p`,
-  labels with periods; `flagLegend` keys by code and label, so `p` can show once per period); CSV
-  `value (<label>)`, `value_a (<from>, published)`, `value_b (<to>, published)`; tooltip, Explore's panel (`inputs`,
-  trend keeps the indicator's unit) and God's Eye's dossier (`activeNote`) name both inputs. Band rank hidden while
-  computed (place files rank published values).
-- Per inhabitant / per km² (`value-view-per-capita.ts`): `aggregation: sum` only, never a population/area indicator;
-  the level's population period (same year else the latest earlier); a place without it takes its own latest earlier
-  one (`placeDenominators`: note, flag, tooltip `describe`, CSV period); scale 1 / 1,000 / 100,000 so the
-  median ≥ 1; area = `countryContent.areaIndicators` (latest period); no denominator or 0 → left out and counted.
+Change, difference, per inhabitant, per km²: [web-value-views](web-value-views.md). Modelled indicators:
+[indicator-kind](indicator-kind.md).
 
 ## Play through time (`components/period-player`, `utils/period-range.ts`)
 
@@ -61,3 +41,5 @@ change (N then P); its URL also holds `category` and `tab=uat` (defaults left ou
   movers (featured indicators at the coarse map level, `moverPeriods`: latest vs the one before, a month or quarter vs
   a year earlier; `percentChanges`, "(computed)", better/worse only with a direction),
   newest datasets (version date), "Recently changed", rankings, freshness. Area `dashboard`.
+- Wave 13: a "Data checks" tile before freshness ([two-source-checks](two-source-checks.md)); KPIs and movers skip
+  modelled indicators ([indicator-kind](indicator-kind.md)).

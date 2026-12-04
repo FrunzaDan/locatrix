@@ -265,6 +265,9 @@
                     <tr>
                       <th scope="row">
                         <span class="indicator-name">{{ r.row.indicator.name }}</span>
+                        @if (kindOf(r.row.indicator); as kind) {
+                          <span class="computed lx-muted">{{ kind }}</span>
+                        }
                         @if (r.computed === 'formula') {
                           <span
                             class="computed lx-muted"

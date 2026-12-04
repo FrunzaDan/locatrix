@@ -87,6 +87,25 @@ describe('placeHeadlines', () => {
     ]);
   });
 
+  it('leaves a modelled indicator out of the headline values (ADR-0041)', () => {
+    const modelled = row('heat', { value: 31 });
+    const rows = [
+      {
+        ...modelled,
+        indicator: { ...modelled.indicator, kind: 'modelled' as const, scenario: 'RCP4.5' },
+      },
+    ];
+    expect(
+      placeHeadlines(rows, [{ datasetId: rows[0].dataset.id, indicatorId: 'heat', label: 'Heat' }]),
+    ).toEqual([]);
+    expect(
+      placeHeadlines(
+        [modelled],
+        [{ datasetId: modelled.dataset.id, indicatorId: 'heat', label: 'Heat' }],
+      ).length,
+    ).toBe(1);
+  });
+
   it('gives none for a place without any of them', () => {
     expect(placeHeadlines([row('a', undefined)], [])).toEqual([]);
   });
@@ -111,6 +130,16 @@ describe('standOuts', () => {
       ['edgeTop', 'top'],
       ['edgeBottom', 'bottom'],
     ]);
+  });
+
+  it('leaves modelled indicators out, however far out they rank (ADR-0041)', () => {
+    const top = row('heat', { rank: 1, percentile: 100 });
+    const modelled = {
+      ...top,
+      indicator: { ...top.indicator, kind: 'modelled' as const, scenario: 'RCP8.5' },
+    };
+    expect(standOuts([modelled])).toEqual([]);
+    expect(standOuts([top]).length).toBe(1);
   });
 
   it('takes another share and peer count', () => {

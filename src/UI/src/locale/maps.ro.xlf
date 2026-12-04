@@ -354,6 +354,15 @@
         <target>Deschideți</target>
       </segment>
     </unit>
+    <unit id="maps.overlayFeatureCard.openPlace">
+      <notes>
+        <note category="description">Tooltip of the place name in a map feature&apos;s details card (opens the page of the municipality that holds the feature)</note>
+      </notes>
+      <segment>
+        <source>Open the place&apos;s page</source>
+        <target>Deschideți pagina locului</target>
+      </segment>
+    </unit>
     <unit id="maps.bivariate.lowThird">
       <notes>
         <note category="description">A place&apos;s class of one variable on a bivariate map (its lowest third of values)</note>

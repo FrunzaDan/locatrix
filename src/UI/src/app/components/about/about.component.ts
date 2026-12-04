@@ -15,6 +15,7 @@ import { CatalogStore } from '../../services/catalog-store.service';
 import { embedSnippet } from '../../utils/embed';
 import { PERCENT_CHANGE_FORMULA } from '../../utils/computed-values';
 import { formatDate, formatNumber } from '../../utils/format';
+import { valueOf } from '../../utils/resource-value';
 import {
   collectFlags,
   computedIndicators,
@@ -124,12 +125,21 @@ export class AboutComponent {
   protected readonly formulas = computed(() => computedIndicators(this.catalog.datasets()));
   protected readonly formulaCount = computed(() => countOf(this.formulas()));
   protected readonly flags = computed(() => collectFlags(this.catalog.datasets()));
-  protected readonly privacy = computed(() =>
-    privacyNotes(this.catalog.datasets(), this.catalog.overlays(), [
-      ...SOURCE_PRIVACY_TERMS,
-      ...LOCAL_PRIVACY_TERMS.split('|'),
-    ]),
-  );
+  constructor() {
+    // The privacy section quotes the notes, which are in the catalog's details (ADR-0044).
+    this.catalog.loadDetails();
+  }
+
+  /** Undefined until the catalog's details, which hold the notes (ADR-0044), are loaded. */
+  protected readonly privacy = computed(() => {
+    const details = valueOf(this.catalog.detailsResource);
+    return details
+      ? privacyNotes(this.catalog.datasets(), this.catalog.overlays(), details, [
+          ...SOURCE_PRIVACY_TERMS,
+          ...LOCAL_PRIVACY_TERMS.split('|'),
+        ])
+      : undefined;
+  });
   protected readonly directed = computed(() => directedIndicators(this.catalog.datasets()));
   protected readonly directedCount = computed(() => countOf(this.directed()));
   protected readonly licences = computed(() =>

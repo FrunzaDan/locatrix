@@ -20,6 +20,13 @@ import { ViewStateComponent } from '../view-state/view-state.component';
 import { DataDisclaimerComponent } from '../data-disclaimer/data-disclaimer.component';
 import { formatDate, formatNumber, formatPeriod, formatUtcDate } from '../../utils/format';
 import { versionDate } from '../../utils/whats-new';
+import {
+  KindFilter,
+  includesModelled,
+  kindFilterLabel,
+  matchesKind,
+  parseKindFilter,
+} from '../../utils/indicator-kind';
 
 /** Dataset catalog: searchable, filterable list of published datasets. */
 @Component({
@@ -46,6 +53,8 @@ export class DatasetListComponent {
 
   /** `?category=<id>` (the dashboard's category tiles link here); an id the catalog does not list shows them all. */
   readonly category = input<string | undefined>();
+  /** `?kind=observed|modelled` (ADR-0041); absent or anything else: every dataset. */
+  readonly kind = input<string | undefined>();
 
   constructor() {
     this.freshness.loadChecks();
@@ -67,11 +76,33 @@ export class DatasetListComponent {
     });
   }
 
+  /** The kind filter is offered only when the catalog holds a modelled indicator (ADR-0041). */
+  protected readonly hasModelled = computed(() =>
+    includesModelled(this.catalog.datasets().flatMap((d) => d.indicators)),
+  );
+  protected readonly kindOptions: readonly { value: KindFilter; label: string }[] = (
+    ['observed', 'modelled'] as const
+  ).map((value) => ({ value, label: kindFilterLabel(value) }));
+  /** The kind filtered on: the link's, then the one picked; none while the catalog has no modelled indicator. */
+  protected readonly chosenKind = linkedSignal<KindFilter | null>(() =>
+    this.hasModelled() ? parseKindFilter(this.kind()) : null,
+  );
+
+  protected chooseKind(kind: KindFilter | null): void {
+    this.chosenKind.set(kind);
+    void this.router.navigate([], {
+      queryParams: { kind },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
   protected readonly filtered = computed(() => {
     const terms = this.query().trim().toLowerCase().split(/\s+/).filter(Boolean);
     const category = this.chosenCategory();
+    const kind = this.chosenKind();
     return this.catalog.datasets().filter((d) => {
-      if (category && d.category !== category) {
+      if ((category && d.category !== category) || !matchesKind(d, kind)) {
         return false;
       }
       const haystack = [

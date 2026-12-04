@@ -7,6 +7,7 @@ import {
   SourceInfo,
 } from '../interfaces/catalog';
 import { GeoLevel } from '../interfaces/geography';
+import { modelledNote } from './indicator-kind';
 import { SOURCE_LANGUAGE, appLanguage } from './locale';
 
 /**
@@ -29,6 +30,8 @@ export interface CreditPart {
   readonly sources: readonly SourceInfo[];
   /** Plain-words notes on the values the app computed (formulas, sums of smaller areas). */
   readonly computed: readonly string[];
+  /** Notes on indicators whose values come from a model ("Modelled (RCP4.5)", ADR-0041); absent when none. */
+  readonly modelled?: readonly string[];
 }
 
 export interface Credits {
@@ -80,6 +83,9 @@ export function datasetCredit(
           : $localize`:Download note on values of some levels (e.g. "County, Country") the app computed from smaller areas@@core.credits.computedFromSmaller:${i.name}:indicator:: ${levelList}:levels: values computed by ${appName}:app: from smaller areas`,
       ];
     });
+  const modelled = dataset.indicators
+    .filter((i) => !indicatorIds || indicatorIds.includes(i.id))
+    .flatMap((i) => modelledNote(i) ?? []);
   return {
     kind: 'dataset',
     id: dataset.id,
@@ -87,6 +93,7 @@ export function datasetCredit(
     ...(dataset.licence ? { licence: dataset.licence } : {}),
     sources,
     computed,
+    ...(modelled.length > 0 ? { modelled } : {}),
   };
 }
 
@@ -131,9 +138,16 @@ export function credits(
     }
     const key = `${p.kind}/${p.id}`;
     const seen = byKey.get(key);
+    const modelled = [...new Set([...(seen?.modelled ?? []), ...(p.modelled ?? [])])];
     byKey.set(
       key,
-      seen ? { ...seen, computed: [...new Set([...seen.computed, ...p.computed])] } : p,
+      seen
+        ? {
+            ...seen,
+            computed: [...new Set([...seen.computed, ...p.computed])],
+            ...(modelled.length > 0 ? { modelled } : {}),
+          }
+        : p,
     );
   }
   return { parts: [...byKey.values()], disclaimer: dataDisclaimer(appName) };
@@ -181,7 +195,9 @@ export function creditLines(c: Credits): string[] {
       (n) =>
         $localize`:CSV note on values the app computed; NOTE is one of the computed-value sentences@@core.credits.computedLine:Computed: ${n}:note:.`,
     );
-  return [...parts, ...sources, ...computed, c.disclaimer];
+  // One note row per modelled indicator (ADR-0041), in words.
+  const modelled = c.parts.flatMap((p) => p.modelled ?? []).map((n) => `${n}.`);
+  return [...parts, ...sources, ...computed, ...modelled, c.disclaimer];
 }
 
 export type JsonLicence = LicenceRef;

@@ -501,8 +501,8 @@ public class CountySeriesDerivedTests
                  })
         {
             var byId = spec.Ratios.ToDictionary(r => r.Indicator.Id);
-            Assert.Equal("population", byId[resident].Denominator.IndicatorId);
-            Assert.Equal("population_domicile", byId[resident + "_domicile"].Denominator.IndicatorId);
+            Assert.Equal("population", byId[resident].Denominator.Terms.Single().Input.IndicatorId);
+            Assert.Equal("population_domicile", byId[resident + "_domicile"].Denominator.Terms.Single().Input.IndicatorId);
             Assert.Contains("by domicile", byId[resident + "_domicile"].Indicator.Name, StringComparison.Ordinal);
             Assert.Contains("residents", byId[resident].Indicator.Name, StringComparison.Ordinal);
         }

@@ -131,6 +131,8 @@ kept. Any sample files they mention are gone; download them again if needed.
   **Never per UAT:** one mayor per UAT makes integrity counts personal data (GDPR art. 9/10). Show them per county or
   per DNA service only, with small numbers suppressed. Never mix indictments with convictions, and never lay a party
   map over integrity data. A lawyer has not reviewed these rules.
+  **Owner, 2026-12-04 (eleventh session): per UAT as well**, counts only, stages never mixed, no party overlay, no
+  suppression of tiny counts (roadmap O13; this overrides "never per UAT" above).
 - **13 question-framed views** (for example Saligny lei per inhabitant by the mayor's party, shown next to needs
   indicators; capital-spending share in election years; procurement concentration). Pitfalls: money follows needs and
   applications; small communes inflate per-inhabitant values; coalitions leave almost no "not aligned" group; 552

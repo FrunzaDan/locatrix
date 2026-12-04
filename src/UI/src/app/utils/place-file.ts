@@ -2,6 +2,7 @@ import { DatasetInfo, IndicatorDefinition } from '../interfaces/catalog';
 import { PlaceArtifact, PlaceDataset, PlaceIndicator, PlaceLatest } from '../interfaces/place';
 import { CsvValue } from './export';
 import { valueFlag } from './flags';
+import { isModelled } from './indicator-kind';
 
 /**
  * Reading one place's file (ADR-0037) for the place page: its datasets joined to the catalog, the series of an
@@ -99,7 +100,10 @@ export interface PlaceHeadline {
   readonly latest: PlaceLatest;
 }
 
-/** The headline indicators the place has a latest value of, in the catalog's order; none when it has none. */
+/**
+ * The headline indicators the place has a latest value of, in the catalog's order; none when it has none. Modelled
+ * indicators are left out (ADR-0041).
+ */
 export function placeHeadlines(
   rows: readonly PlaceIndicatorRow[],
   kpis: readonly {
@@ -112,7 +116,10 @@ export function placeHeadlines(
     const row = rows.find(
       (r) => r.dataset.id === kpi.datasetId && r.indicator.id === kpi.indicatorId,
     );
-    return row?.entry.latest ? [{ label: kpi.label, row, latest: row.entry.latest }] : [];
+    // A modelled indicator is never a headline value (ADR-0041).
+    return row?.entry.latest && !isModelled(row.indicator)
+      ? [{ label: kpi.label, row, latest: row.entry.latest }]
+      : [];
   });
 }
 
@@ -130,8 +137,8 @@ export interface StandOut {
 
 /**
  * The indicators whose latest value ranks the place in the top or bottom `share` % (percentile ≥ 100 − share or ≤
- * share) among at least `minPeers` places with a value. Values without a percentile (coverage gaps, ADR-0027) are
- * left out. The most extreme come first; ties keep the page's order.
+ * share) among at least `minPeers` places with a value. Values without a percentile (coverage gaps, ADR-0027) and
+ * modelled indicators (projections, ADR-0041) are left out. The most extreme come first; ties keep the page's order.
  */
 export function standOuts(
   rows: readonly PlaceIndicatorRow[],
@@ -142,7 +149,13 @@ export function standOuts(
     .flatMap((row) => {
       const latest = row.entry.latest;
       const percentile = latest?.percentile;
-      if (!latest || percentile === undefined || percentile === null || latest.of < minPeers) {
+      if (
+        isModelled(row.indicator) ||
+        !latest ||
+        percentile === undefined ||
+        percentile === null ||
+        latest.of < minPeers
+      ) {
         return [];
       }
       const side: StandOut['side'] | null =

@@ -37,7 +37,7 @@ public class ArtifactSchemaTests
         // [JsonIgnore(WhenWritingNull)]: absent rather than null.
         Assert.DoesNotContain("label", flag.GetProperty("required").EnumerateArray().Select(r => r.GetString()));
         Assert.Equal("string", flag.GetProperty("properties").GetProperty("label").GetProperty("type").GetString());
-        // Written indented with nulls (catalog.json): always present, may be null.
+        // Written with nulls (catalog.json): always present, may be null.
         Assert.Contains("sourceUpdatedAt", provenance.GetProperty("required").EnumerateArray().Select(r => r.GetString()));
         Assert.Equal(["string", "null"],
             provenance.GetProperty("properties").GetProperty("sourceUpdatedAt").GetProperty("type").EnumerateArray().Select(t => t.GetString()));

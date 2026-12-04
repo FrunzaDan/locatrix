@@ -195,7 +195,7 @@ public sealed class OsmTransportStops(OsmPoiSource source) : IOverlayBuilder
                 ["routeRef"] = OsmLayers.Tag(s.Poi, "route_ref"),
                 ["operator"] = OsmLayers.Tag(s.Poi, "operator") is { } o && operators.Contains(o) ? o : null,
             };
-            OsmLayers.AddPlace(properties, s.Poi, context.Geography, withUat: false);
+            OsmLayers.AddPlace(properties, s.Poi, context.Geography);
             return new OverlayFeature(s.Poi.Poi.Key, OsmLayers.Tag(s.Poi, "name") ?? $"Unnamed {labels[s.Class.Kind].ToLowerInvariant()}",
                 s.Poi.Poi.Location, properties);
         }).ToList();
@@ -213,6 +213,7 @@ public sealed class OsmTransportStops(OsmPoiSource source) : IOverlayBuilder
                 new OverlayProperty("routeRef", "Routes (as tagged)", OverlayPropertyKind.Text),
                 new OverlayProperty("operator", "Operator", OverlayPropertyKind.Text),
                 OsmLayers.MunicipalityProperty,
+                OsmLayers.UatProperty,
                 OsmLayers.OsmProperty,
             ],
             new OverlayStyle(ColorBy: "kind", Categories: Kinds),

@@ -10,6 +10,7 @@ import { ObservationStore } from '../../services/observation-store.service';
 import { headline, laggedPeriod, rankAt, rankChange } from '../../utils/insights';
 import { ObservationIndex } from '../../utils/observation-index';
 import { BarListComponent, BarListItem } from '../bar-list/bar-list.component';
+import { DataChecksTileComponent } from '../data-checks-tile/data-checks-tile.component';
 import { IconComponent } from '../icon/icon.component';
 import { IconName } from '../../constants/icons.constants';
 import { GeoLevel } from '../../interfaces/geography';
@@ -40,6 +41,7 @@ import {
   Mover,
   moverWord,
   MoverWord,
+  showsMovers,
 } from '../../utils/dashboard-movers';
 import { valueOf } from '../../utils/resource-value';
 import { changeFlags, valueFlag, ValueFlag, withFlag } from '../../utils/flags';
@@ -90,6 +92,8 @@ interface CategoryView {
   readonly datasets: string;
   readonly indicators: string;
   readonly latest: string | null;
+  /** Some of its indicators are modelled (ADR-0041): "Includes modelled data". */
+  readonly modelled: boolean;
   /** "Counties: 4 of 5 datasets". */
   readonly levels: readonly string[];
 }
@@ -137,6 +141,7 @@ interface RankingView {
     RouterLink,
     MatButton,
     IconComponent,
+    DataChecksTileComponent,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
@@ -229,7 +234,7 @@ export class DashboardComponent {
         option && index
           ? headline(index, spec.ref.indicatorId, countryId, spec.lag, option.indicator.unit)
           : undefined;
-      if (!option || !h) {
+      if (!option || !h || !showsMovers(option.indicator)) {
         return [];
       }
       const unit = option.indicator.unit;
@@ -387,6 +392,7 @@ export class DashboardComponent {
       datasets: datasetCount(t.datasets),
       indicators: indicatorCount(t.indicators),
       latest: t.latestPeriod ? formatPeriod(t.latestPeriod) : null,
+      modelled: t.modelled,
       levels: t.levels.map((l) =>
         levelCoverage(this.catalog.levelPlural(l.level), l.datasets, t.datasets),
       ),
@@ -412,7 +418,7 @@ export class DashboardComponent {
       const key = `${spec.ref.datasetId}/${spec.ref.indicatorId}`;
       const option = this.catalog.indicatorOption(spec.ref);
       const periods = option ? moverPeriods(option.dataset.periods) : null;
-      if (seen.has(key) || !option || !periods) {
+      if (seen.has(key) || !option || !periods || !showsMovers(option.indicator)) {
         return [];
       }
       seen.add(key);

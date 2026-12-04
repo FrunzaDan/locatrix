@@ -1,4 +1,5 @@
 import type {
+  AgreementReading,
   CorrelationReading,
   ThreeWayReading,
   TrendStep,
@@ -179,6 +180,48 @@ export function readingSentences(r: CorrelationReading, names: ReadingNames): st
     const axis = r.crowded.axis === 'x' ? xName : yName;
     lines.push(
       $localize`:Correlation reading when most places sit at the low end of an axis@@data.correlationPanel.reading.crowded:Most places (${share}:share:) sit in the lowest tenth of the range of ${axis}:indicator:, because a few large values stretch the axis. Sort the table to see them.`,
+    );
+  }
+  return lines;
+}
+
+export interface AgreementNames {
+  readonly xName: string;
+  readonly yName: string;
+  /** The periods of X and Y as shown ("2025-2026", "2026"). */
+  readonly xPeriod: string;
+  readonly yPeriod: string;
+}
+
+/**
+ * The reading of a "same thing, two sources" chart (template `line: 'identity'`): how many places agree, how many sit
+ * above and below the dashed 45° line, the places farthest from it, and the two periods. No r, no number but counts.
+ */
+export function agreementSentences(a: AgreementReading, names: AgreementNames): string[] {
+  const { xName, yName, xPeriod, yPeriod } = names;
+  const lines: string[] = [
+    $localize`:Reading of a two-source chart; X and Y name the sources, the periods are such as 2025-2026@@templates.correlationPanel.agreement.periods:${xName}:xName: is for ${xPeriod}:xPeriod: and ${yName}:yName: for ${yPeriod}:yPeriod:: the two sources are not counts of the same day.`,
+  ];
+  const same = placeCount(a.same);
+  const total = placeCount(a.n);
+  lines.push(
+    $localize`:Reading of a two-source chart; how many places have the same value in both@@templates.correlationPanel.agreement.same:Exactly the same value in both sources (on the dashed line): ${same}:same:. Compared: ${total}:total:.`,
+  );
+  const above = placeCount(a.above);
+  const below = placeCount(a.below);
+  lines.push(
+    $localize`:Reading of a two-source chart; counts of places on each side of the line@@templates.correlationPanel.agreement.sides:Above the line (more in ${yName}:yName: than in ${xName}:xName:): ${above}:above:. Below the line (less in ${yName}:yName: than in ${xName}:xName:): ${below}:below:.`,
+  );
+  if (a.farAbove.length > 0) {
+    const places = a.farAbove.map((p) => p.name).join(', ');
+    lines.push(
+      $localize`:Reading of a two-source chart; the places farthest above the line@@templates.correlationPanel.agreement.farAbove:Farthest above the line: ${places}:places:.`,
+    );
+  }
+  if (a.farBelow.length > 0) {
+    const places = a.farBelow.map((p) => p.name).join(', ');
+    lines.push(
+      $localize`:Reading of a two-source chart; the places farthest below the line@@templates.correlationPanel.agreement.farBelow:Farthest below the line: ${places}:places:.`,
     );
   }
   return lines;

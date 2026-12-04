@@ -330,9 +330,13 @@
             >Pearson r</span
           ><span class="value lx-num">{{ fixed(c.r, 2) }}</span>
         </div>
-        <div class="stat">
-          <span class="label">R²</span><span class="value lx-num">{{ fixed(c.rSquared, 2) }}</span>
-        </div>
+        <!-- A two-source chart has no trend line, so no R²; its reading is agreement (ADR-0042). -->
+        @if (!identity()) {
+          <div class="stat">
+            <span class="label">R²</span
+            ><span class="value lx-num">{{ fixed(c.rSquared, 2) }}</span>
+          </div>
+        }
         @let rho = reading()?.rho ?? null;
         @if (rho !== null) {
           <div class="stat">
@@ -350,15 +354,17 @@
             >Places (n)</span
           ><span class="value lx-num">{{ fixed(c.n, 0) }}</span>
         </div>
-        <p
-          class="reading"
-          i18n="
-            Summary of the correlation; strength such as strong positive, places such as 42 places,
-            level such as county@@data.correlationPanel.association"
-        >
-          A <strong>{{ strengthLabel() }}</strong> linear association across {{ placeCount(c.n) }},
-          by {{ levelNoun() }}.
-        </p>
+        @if (!identity()) {
+          <p
+            class="reading"
+            i18n="
+              Summary of the correlation; strength such as strong positive, places such as 42
+              places, level such as county@@data.correlationPanel.association"
+          >
+            A <strong>{{ strengthLabel() }}</strong> linear association across
+            {{ placeCount(c.n) }}, by {{ levelNoun() }}.
+          </p>
+        }
       } @else {
         <p
           class="reading"
@@ -448,11 +454,22 @@
           [x]="xAxis()"
           [y]="yAxis()"
           [height]="380"
-          [trend]="reading()?.fit ?? null"
+          [trend]="identity() ? null : (reading()?.fit ?? null)"
+          [identity]="identity()"
           [labelled]="labelledIds()"
           [logX]="logOn().x"
           [logY]="logOn().y"
         />
+      }
+      @if (identity()) {
+        <p class="identity-key lx-muted">
+          <span
+            i18n="
+              Key under a two-source chart; the dashed line is y =
+              x@@templates.correlationPanel.identityKey"
+            >Dashed line at 45°: a place on it has the same value in both sources.</span
+          >
+        </p>
       }
       @if (sizeKey(); as key) {
         <div class="size-key lx-muted">

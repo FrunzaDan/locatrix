@@ -56,7 +56,7 @@ import {
   templateQueryParams,
 } from '../../utils/correlation-templates';
 import { formatNumber, formatPeriod, formatValue } from '../../utils/format';
-import { readCorrelation, readThreeWay } from '../../utils/correlation-reading';
+import { readAgreement, readCorrelation, readThreeWay } from '../../utils/correlation-reading';
 import { groupIndicators } from '../../utils/indicator-groups';
 import { settledFor, valueOf } from '../../utils/resource-value';
 import { DatasetOutline, sameYearsRequest, yearsRequest } from '../../utils/dataset-outline';
@@ -99,6 +99,7 @@ import {
   orList,
   placeCount,
   quoted,
+  agreementSentences,
   readingSentences,
   strength,
   threeWaySentences,
@@ -313,13 +314,13 @@ export class CorrelationPanelComponent {
     ).map((template) => ({
       template,
       // An example shows published values of its own periods: a % change or a lag of the current view is dropped.
-      params: { ...templateQueryParams(template), ...NO_COMPUTED_VALUES },
+      params: { ...NO_COMPUTED_VALUES, ...templateQueryParams(template) },
       levelLabel: this.catalog.levelPlural(template.level),
     })),
   );
   /** The example whose axes, periods and level are all the current ones (also when opened from a shared link). */
   protected readonly activeTemplate = computed(() =>
-    this.xChange() || this.yChange() || this.zChange() || this.lagOn()
+    this.xChange() || this.zChange() || this.lagOn()
       ? undefined
       : matchingTemplate(
           this.examples().map((e) => e.template),
@@ -332,8 +333,12 @@ export class CorrelationPanelComponent {
             z: this.zKey(),
             zPeriod: this.zPeriod() ?? null,
           },
+          this.yChange()?.from ?? null,
         ),
   );
+
+  /** The view is a "same thing, two sources" example: the 45° line and the reading of agreement replace the trend. */
+  protected readonly identity = computed(() => this.activeTemplate()?.line === 'identity');
 
   /** Comparable levels all the indicators (two, or three in 3D) are published at, coarse first. */
   private readonly sharedLevels = computed(() => {
@@ -1033,6 +1038,18 @@ export class CorrelationPanelComponent {
     const ya = this.yAxis();
     const xo = this.xOption();
     const yo = this.yOption();
+    const agreement = this.identity() ? readAgreement(this.points()) : null;
+    if (agreement && xo && yo) {
+      return [
+        ...this.preface(),
+        ...agreementSentences(agreement, {
+          xName: xo.indicator.name,
+          yName: yo.indicator.name,
+          xPeriod: formatPeriod(this.xPeriod() ?? ''),
+          yPeriod: formatPeriod(this.yPeriod() ?? ''),
+        }),
+      ];
+    }
     return [
       ...this.preface(),
       ...(r && xo && yo

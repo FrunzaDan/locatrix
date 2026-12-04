@@ -109,6 +109,7 @@ import { PeriodPlayerComponent } from '../period-player/period-player.component'
 import { periodPlay, PlaySubject, samePlaySubject } from '../period-player/period-play';
 import { PlayScale } from '../../utils/period-range';
 import { ImageExportComponent } from '../image-export/image-export.component';
+import { defaultPeriod, KindOf, kindLabel, withKindLabel } from '../../utils/indicator-kind';
 
 const NO_EXTRA: ReadonlyMap<string, ObservationIndex> = new Map();
 
@@ -517,16 +518,26 @@ export class ExploreComponent {
    * indicators if it exists there), else the latest.
    */
   protected readonly selectedPeriod = linkedSignal<
-    { readonly periods: string[]; readonly linked: string | undefined },
+    {
+      readonly periods: string[];
+      readonly linked: string | undefined;
+      readonly indicator: KindOf | undefined;
+    },
     string | undefined
   >({
-    source: () => ({ periods: this.periods(), linked: this.period() }),
+    source: () => ({
+      periods: this.periods(),
+      linked: this.period(),
+      indicator: this.option()?.indicator,
+    }),
     computation: (now, previous) =>
       pickPeriod(
         now.periods,
         now.linked,
         previous?.value,
         !previous || this.fromOutside('period', previous.source.linked, now.linked),
+        // A modelled indicator opens on the period containing this year, not 2100 (ADR-0041).
+        defaultPeriod(now.periods, now.indicator, now.periods[0]),
       ),
   });
 
@@ -985,17 +996,26 @@ export class ExploreComponent {
   protected readonly periodLabel = computed(() => formatPeriod(this.selectedPeriod()));
   /** What rank 1 means for the mapped indicator (ADR-0015). */
   protected readonly rankOrder = computed(() => rankOrder(this.option()?.indicator.direction));
+  /** The value column's note in the tables: the view's label and "Modelled (RCP4.5)" (ADR-0041); null when neither. */
+  protected tableNote(viewLabel: string | null | undefined): string | null {
+    return withKindLabel(viewLabel ?? '', this.option()?.indicator) || null;
+  }
+  /** "Modelled (RCP4.5)" under each value in the map's tooltip; null for an observed indicator (ADR-0041). */
+  protected readonly kindNote = computed(() => kindLabel(this.option()?.indicator));
   protected readonly legendTitle = computed(() => {
     const o = this.option();
     const label = this.viewed()?.label;
     const fixed = this.scaleRange()?.label;
     return o
-      ? [
-          o.indicator.name,
-          this.periodLabel(),
-          ...(label ? [label] : []),
-          ...(fixed ? [fixed] : []),
-        ].join(', ')
+      ? withKindLabel(
+          [
+            o.indicator.name,
+            this.periodLabel(),
+            ...(label ? [label] : []),
+            ...(fixed ? [fixed] : []),
+          ].join(', '),
+          o.indicator,
+        )
       : '';
   });
   /** The indicator's name, with a computed view's label ("Population, % change 2020–2024 (computed)"). */

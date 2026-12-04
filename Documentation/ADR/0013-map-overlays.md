@@ -64,3 +64,12 @@ The publisher rejects a blank group.
 − The GeoPackage source needs SQLite: Microsoft.Data.Sqlite (MIT) with SQLitePCLRaw (Apache-2.0) and SQLite
   (public domain).
 − Overlay files are downloaded whole; the protected areas layer is ~1.2 MB gzipped.
+
+## Amendment (2026-12-04, wave 13 plan 04h; accepted by the owner 2026-12-04): every point overlay names its UAT
+
+Four point overlays had no `uat` property (`earthquakes`, `air-quality-stations`, `weather-stations`,
+`osm-transport-stops`), so they could not be joined to places (Research 07 `correlations.md` §1a, D14). Every point
+overlay now carries `uat` (the canonical id of the UAT that contains the point, by point-in-polygon on the published
+UAT boundaries, as the OSM facility layers do) and `municipality` (its name); a point outside the country has neither
+and is counted in the build report (earthquakes in the bounding box but outside Romania stay on the map). The feature
+card links the place. Counts per UAT from these layers are datasets of their own (a point-count spec kind, wave 14).

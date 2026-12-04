@@ -1,0 +1,74 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-jobs-per-employed-resident",
+  "title": {
+    "en": "Employees working in a place per employed resident (2021)",
+    "ro": "Salariați care lucrează într-o localitate la o persoană ocupată rezidentă (2021)"
+  },
+  "description": {
+    "en": "The average number of employees counted where they work in 2021, divided by the employed residents counted by the 2021 census, for every municipality (UAT), county and the country. Above 1 a place has more employees working in it than employed people living in it (people commute in); well below 1 most working residents work elsewhere or are not employees. Computed by Locatrix from two published INS datasets.",
+    "ro": "Numărul mediu de salariați numărați acolo unde lucrează în 2021, împărțit la persoanele ocupate rezidente numărate la recensământul din 2021, pentru fiecare localitate (UAT), județ și pentru țară. Peste 1 o localitate are mai mulți salariați care lucrează în ea decât persoane ocupate care locuiesc în ea (oamenii fac naveta spre ea); mult sub 1 cei mai mulți rezidenți ocupați lucrează în altă parte sau nu sunt salariați. Calculat de Locatrix din două seturi de date INS publicate."
+  },
+  "category": "labour",
+  "tags": [
+    "employment",
+    "employees",
+    "commuting",
+    "census",
+    "uat"
+  ],
+  "temporalResolution": "snapshot",
+  "updateFrequency": {
+    "en": "Every 10 years (census)",
+    "ro": "La fiecare 10 ani (recensământ)"
+  },
+  "notes": [
+    {
+      "en": "Two measures of 2021: employees are INS's average over the year 2021 (ro-employees-uat); employed residents are the census count on 1 December 2021 (ro-census-2021-activity).",
+      "ro": "Două măsuri din 2021: salariații sunt media INS pe anul 2021 (ro-employees-uat); persoanele ocupate rezidente sunt cele recenzate la 1 decembrie 2021 (ro-census-2021-activity)."
+    },
+    {
+      "en": "The numerator counts employees only; the census's employed also include the self-employed, family workers and farmers, so the ratio is lower where these are many. INS recalculated employees per locality from administrative sources, so a company's employees may be counted where it is registered rather than where they work.",
+      "ro": "Numărătorul numără doar salariații; persoanele ocupate de la recensământ includ și lucrătorii pe cont propriu, lucrătorii familiali și agricultorii, deci raportul este mai mic acolo unde aceștia sunt mulți. INS a recalculat salariații pe localități din surse administrative, așa că salariații unei firme pot fi numărați acolo unde este înregistrată firma, nu acolo unde lucrează."
+    }
+  ],
+  "ratios": [
+    {
+      "id": "jobs_per_employed_resident",
+      "name": {
+        "en": "Employees per employed resident (2021)",
+        "ro": "Salariați la o persoană ocupată rezidentă (2021)"
+      },
+      "description": {
+        "en": "Average number of employees working in the place in 2021 per employed resident counted by the 2021 census.",
+        "ro": "Numărul mediu de salariați care lucrează în localitate în 2021 la o persoană ocupată rezidentă recenzată în 2021."
+      },
+      "unit": {
+        "en": "employees per employed resident",
+        "ro": "salariați la o persoană ocupată rezidentă"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "average number of employees in 2021 ÷ employed residents on 1 December 2021",
+        "ro": "numărul mediu de salariați în 2021 ÷ persoane ocupate rezidente la 1 decembrie 2021"
+      },
+      "numerator": {
+        "dataset": "ro-employees-uat",
+        "indicator": "employees_average"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-activity",
+        "indicator": "employed_population"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "fromYear": 2021,
+      "toYear": 2021,
+      "periodRule": {
+        "en": "Only 2021: the employees of 2021 are divided by the employed residents of the 2021 census; other years have no census to divide by.",
+        "ro": "Doar 2021: salariații din 2021 sunt împărțiți la persoanele ocupate rezidente de la recensământul din 2021; ceilalți ani nu au un recensământ la care să fie împărțiți."
+      }
+    }
+  ]
+}

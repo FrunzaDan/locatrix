@@ -57,6 +57,18 @@ public interface ICountryPack
     /// (ADR-0037): for each level the first one with values at that level is used. Empty: no bands.
     /// </summary>
     IReadOnlyList<IndicatorRef> PopulationIndicators => [];
+
+    /// <summary>
+    /// The country's God's Eye scenes file (ADR-0043), relative to the BusinessLogic project
+    /// (<c>Countries/&lt;CC&gt;/scenes.json</c>); null when the country has none.
+    /// </summary>
+    string? ScenesFile => null;
+
+    /// <summary>
+    /// The country's two-source checks file (ADR-0042), relative to the BusinessLogic project
+    /// (<c>Countries/&lt;CC&gt;/checks.json</c>); null when the country has none.
+    /// </summary>
+    string? ChecksFile => null;
 }
 
 /// <summary>An indicator of a published dataset.</summary>

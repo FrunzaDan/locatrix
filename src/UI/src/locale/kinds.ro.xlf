@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "kinds" area (ADR-0026, ai_docs/i18n.md): ids start with "kinds.". Observed and modelled indicators: labels, the kind filter and the modelled notes (wave 13, agent K). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="kinds.dashboard.includesModelled">
+      <notes>
+        <note category="description">Category tile, some indicators are projections from a model, not
+                measurements</note>
+      </notes>
+      <segment>
+        <source> Includes modelled data </source>
+        <target> Include date modelate </target>
+      </segment>
+    </unit>
+    <unit id="kinds.datasetList.kind">
+      <notes>
+        <note category="description">Label of the dataset list&apos;s filter on observed or modelled (projected)
+          values</note>
+      </notes>
+      <segment>
+        <source>Kind</source>
+        <target>Tip</target>
+      </segment>
+    </unit>
+    <unit id="kinds.datasetList.allKinds">
+      <notes>
+        <note category="description">Kind filter option that shows observed and modelled datasets</note>
+      </notes>
+      <segment>
+        <source>Observed and modelled</source>
+        <target>Observate și modelate</target>
+      </segment>
+    </unit>
+    <unit id="kinds.indicatorKind.modelledScenario">
+      <notes>
+        <note category="description">Label of a value that comes from a model, not a measurement; SCENARIO is its scenario, e.g. RCP4.5</note>
+      </notes>
+      <segment>
+        <source>Modelled (<ph id="0" equiv="scenario" disp="scenario"/>)</source>
+        <target>Modelat (<ph id="0" equiv="scenario"/>)</target>
+      </segment>
+    </unit>
+    <unit id="kinds.indicatorKind.modelled">
+      <notes>
+        <note category="description">Label of a value that comes from a model, not a measurement, when the catalog names no scenario</note>
+      </notes>
+      <segment>
+        <source>Modelled</source>
+        <target>Modelat</target>
+      </segment>
+    </unit>
+    <unit id="kinds.datasetList.modelled">
+      <notes>
+        <note category="description">Option of the dataset list&apos;s kind filter, datasets with values from a model (projections)</note>
+      </notes>
+      <segment>
+        <source>Modelled</source>
+        <target>Modelate</target>
+      </segment>
+    </unit>
+    <unit id="kinds.datasetList.observed">
+      <notes>
+        <note category="description">Option of the dataset list&apos;s kind filter, datasets with measured values</note>
+      </notes>
+      <segment>
+        <source>Observed</source>
+        <target>Observate</target>
+      </segment>
+    </unit>
+    <unit id="kinds.credits.modelledNote">
+      <notes>
+        <note category="description">Download note on an indicator whose values come from a model; INDICATOR is its name, LABEL e.g. Modelled (RCP4.5)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="indicator.name"/>: <ph id="1" equiv="label" disp="label"/>, values from a model, not measurements</source>
+        <target><ph id="0" equiv="indicator"/>: <ph id="1" equiv="label"/>, valori dintr-un model, nu măsurători</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

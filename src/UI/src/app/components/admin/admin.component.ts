@@ -8,6 +8,7 @@ import { IconComponent } from '../icon/icon.component';
 import { NewTabLinkComponent } from '../new-tab-link/new-tab-link.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { StatusTagComponent } from '../status-tag/status-tag.component';
+import { TwoSourceChecksComponent } from '../two-source-checks/two-source-checks.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
 import { formatDate, formatNumber, formatTime } from '../../utils/format';
 import { pluralCategory } from '../../utils/locale';
@@ -55,7 +56,8 @@ function severityCount(severity: string, count: number): string {
 }
 
 /**
- * Data operations (read-only in Milestone 1): the last pipeline build report and the source/licence register.
+ * Data operations (read-only in Milestone 1): the last pipeline build report, the two-source checks (ADR-0042) and the
+ * source/licence register.
  * Triggering imports needs the Milestone 2 API with authentication (ADR-0001).
  */
 @Component({
@@ -67,6 +69,7 @@ function severityCount(severity: string, count: number): string {
     IconComponent,
     PageHeaderComponent,
     StatusTagComponent,
+    TwoSourceChecksComponent,
     ViewStateComponent,
   ],
   templateUrl: './admin.component.html',

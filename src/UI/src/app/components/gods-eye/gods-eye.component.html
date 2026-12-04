@@ -157,6 +157,14 @@
         (dismissed)="dismissNotices()"
       />
 
+      <lx-gods-eye-scenes
+        class="scenes"
+        [scenes]="scenes()"
+        [active]="activeScene()"
+        (opened)="openScene($event)"
+        (left)="leaveScene()"
+      />
+
       <mat-form-field subscriptSizing="dynamic" class="search">
         <mat-label i18n="Search field of the map@@godsEye.layers.search">Find a place</mat-label>
         <lx-icon name="search" matPrefix />
@@ -612,6 +620,7 @@
       [rotatable]="true"
       [showLegend]="!panelOpen() && !tableOpen()"
       [legendTitle]="legendTitle()"
+      [valueNote]="kindNote()"
       [legendPlaces]="fillPlaces()"
       [format]="formatFn()"
       [attribution]="fillAttribution()"
@@ -639,6 +648,7 @@
         [overlay]="card.overlay"
         [feature]="card.feature"
         [sources]="card.sources"
+        [notes]="card.notes"
         (closed)="selectedFeature.set(null)"
       />
     </aside>

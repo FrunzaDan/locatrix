@@ -96,7 +96,8 @@ public sealed partial class TextTranslations
     {
         var assembly = typeof(TextTranslations).Assembly;
         var files = EmbeddedResourceNames().Select(n => (n.Name, Json: Read(assembly, n.Resource))).ToList();
-        var inline = Specs.DatasetSpecs.Embedded.Translations;
+        // Spec files' inline texts (ADR-0031) and the God's Eye scenes' (ADR-0043).
+        var inline = Specs.DatasetSpecs.Embedded.Translations.Concat(Publishing.SceneFiles.EmbeddedTranslations).ToList();
         return [.. files
             .GroupBy(f => f.Name.Split('.')[0], StringComparer.Ordinal)
             .Select(g => Load(g.Key, g.Select(f => (f.Name, f.Json)), inline))];

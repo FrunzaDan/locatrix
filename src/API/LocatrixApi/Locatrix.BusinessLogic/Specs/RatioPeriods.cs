@@ -22,16 +22,17 @@ public static class RatioPeriods
 
     /// <summary>
     /// The named rule, limited to numerator periods whose year (their first four digits) is <paramref name="fromYear"/>
-    /// or later when given.
+    /// or later and <paramref name="toYear"/> or earlier, each when given.
     /// </summary>
-    public static Func<string, string?> Resolve(string name, int? fromYear)
+    public static Func<string, string?> Resolve(string name, int? fromYear, int? toYear = null)
     {
         var rule = ByName.TryGetValue(name, out var found)
             ? found
             : throw new ArgumentException($"Unknown period rule '{name}'; known: {string.Join(", ", ByName.Keys)}.", nameof(name));
-        return fromYear is not { } first
+        return fromYear is null && toYear is null
             ? rule
-            : period => period.Length >= 4 && int.TryParse(period.AsSpan(0, 4), NumberStyles.None, CultureInfo.InvariantCulture, out var year) && year >= first
+            : period => period.Length >= 4 && int.TryParse(period.AsSpan(0, 4), NumberStyles.None, CultureInfo.InvariantCulture, out var year)
+                        && year >= (fromYear ?? int.MinValue) && year <= (toYear ?? int.MaxValue)
                 ? rule(period)
                 : null;
     }

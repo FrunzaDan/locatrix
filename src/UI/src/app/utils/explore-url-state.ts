@@ -59,14 +59,16 @@ export function queryChanged(
 
 /**
  * The period to map among `periods` (latest first): a period the link has just named wins, then the one shown before
- * (kept when switching indicators), then the link's period, then the latest. Undefined when there is none.
+ * (kept when switching indicators), then the link's period, then `first`: the latest by default, a modelled
+ * indicator's default period when the page passes `defaultPeriod` (ADR-0041). Undefined when there is none.
  */
 export function pickPeriod(
   periods: readonly string[],
   linked: string | null | undefined,
   previous: string | null | undefined,
   linkChanged: boolean,
+  first: string | undefined = periods[0],
 ): string | undefined {
   const order = linkChanged ? [linked, previous] : [previous, linked];
-  return order.find((p): p is string => !!p && periods.includes(p)) ?? periods[0];
+  return order.find((p): p is string => !!p && periods.includes(p)) ?? first;
 }

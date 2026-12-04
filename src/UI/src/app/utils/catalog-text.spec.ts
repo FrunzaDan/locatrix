@@ -1,8 +1,8 @@
 import { Catalog } from '../interfaces/catalog';
-import { testCatalog, testDataset, testOverlay } from '../testing/fake-data-source';
-import { localiseCatalog } from './catalog-text';
+import { testCatalog, testDataset, testDetails, testOverlay } from '../testing/fake-data-source';
+import { localiseCatalog, localiseDetails, TextTable } from './catalog-text';
 
-/** A catalog as the pipeline publishes it for a two-language app: English texts plus the Romanian table. */
+/** A catalog as the pipeline publishes it for a two-language app (English texts; the Romanian table in `RO`). */
 function bilingualCatalog(): Catalog {
   const dataset = testDataset({
     flags: [{ code: 'p', label: 'provisional', count: 2 }],
@@ -47,34 +47,34 @@ function bilingualCatalog(): Catalog {
         ],
       }),
     ],
-    texts: {
-      ro: {
-        Testland: 'Testlanda',
-        Region: 'Regiune',
-        Regions: 'Regiuni',
-        Population: 'Populație',
-        'Fastest population growth': 'Cea mai rapidă creștere a populației',
-        Environment: 'Mediu',
-        'Test statistics': 'Statistici de test',
-        'Source: Test office': 'Sursa: Oficiul de test',
-        'Population by region': 'Populația pe regiuni',
-        provisional: 'provizoriu',
-        'EUR per inhabitant': 'EUR pe locuitor',
-        'income ÷ population': 'venit ÷ populație',
-        percent: 'procent',
-        'Weather stations': 'Stații meteorologice',
-        'Computed by the test from daily values.': 'Calculat de test din valorile zilnice.',
-        'Mean temperature': 'Temperatura medie',
-        Hot: 'Cald',
-        Synoptic: 'Sinoptică',
-      },
-    },
   };
 }
 
+/** The Romanian texts of `catalog-texts/ro.json` and `ro.details.json` together (ADR-0044). */
+const RO: TextTable = {
+  Testland: 'Testlanda',
+  Region: 'Regiune',
+  Regions: 'Regiuni',
+  Population: 'Populație',
+  'Fastest population growth': 'Cea mai rapidă creștere a populației',
+  Environment: 'Mediu',
+  'Test statistics': 'Statistici de test',
+  'Source: Test office': 'Sursa: Oficiul de test',
+  'Population by region': 'Populația pe regiuni',
+  provisional: 'provizoriu',
+  'EUR per inhabitant': 'EUR pe locuitor',
+  'income ÷ population': 'venit ÷ populație',
+  percent: 'procent',
+  'Weather stations': 'Stații meteorologice',
+  'Computed by the test from daily values.': 'Calculat de test din valorile zilnice.',
+  'Mean temperature': 'Temperatura medie',
+  Hot: 'Cald',
+  Synoptic: 'Sinoptică',
+};
+
 describe('localiseCatalog (ADR-0029)', () => {
   it('replaces every shown text by its translation and keeps the English of the others', () => {
-    const ro = localiseCatalog(bilingualCatalog(), 'ro');
+    const ro = localiseCatalog(bilingualCatalog(), RO);
     const country = ro.countries[0];
     expect(country.name).toBe('Testlanda');
     expect(country.levels[1]).toEqual(
@@ -98,38 +98,50 @@ describe('localiseCatalog (ADR-0029)', () => {
 
     const overlay = ro.overlays?.[0];
     expect(overlay?.title).toBe('Stații meteorologice');
-    expect(overlay?.provenance.notes).toEqual(['Calculat de test din valorile zilnice.']);
     expect(overlay?.properties[0].name).toBe('Temperatura medie');
     expect(overlay?.properties[0].bands?.map((b) => b.label)).toEqual(['Cool', 'Cald']);
     expect(overlay?.style.categories?.map((c) => c.label)).toEqual(['Sinoptică', 'Climate']);
   });
 
   it('translates units except the codes the app words itself', () => {
-    const units = localiseCatalog(bilingualCatalog(), 'ro').datasets[0].indicators.map(
-      (i) => i.unit,
-    );
+    const units = localiseCatalog(bilingualCatalog(), RO).datasets[0].indicators.map((i) => i.unit);
     expect(units).toEqual(['persons', 'EUR pe locuitor', 'percent']);
   });
 
   it('keeps ids, codes, paths and the per-language count forms', () => {
     const source = bilingualCatalog();
-    const ro = localiseCatalog(source, 'ro');
+    const ro = localiseCatalog(source, RO);
     expect(ro.datasets[0].id).toBe(source.datasets[0].id);
     expect(ro.datasets[0].observationsPath).toBe(source.datasets[0].observationsPath);
     expect(ro.countries[0].levels[1].counts).toEqual(source.countries[0].levels[1].counts);
     expect(ro.overlays?.[0].style.categories?.[0].value).toBe('synoptic');
   });
 
-  it('drops the translation table, so components see one language', () => {
-    expect(localiseCatalog(bilingualCatalog(), 'ro').texts).toBeUndefined();
-    const en = localiseCatalog(bilingualCatalog(), 'en');
-    expect(en.texts).toBeUndefined();
+  it('returns the catalog as published without a table (English)', () => {
+    const catalog = bilingualCatalog();
+    const en = localiseCatalog(catalog, undefined);
+    expect(en).toBe(catalog);
     expect(en.countries[0].name).toBe('Testland');
     expect(en.datasets[0].indicators[1].unit).toBe('EUR per inhabitant');
   });
 
   it('leaves a catalog without translations as it is', () => {
     const catalog = testCatalog();
-    expect(localiseCatalog(catalog, 'ro')).toEqual(catalog);
+    expect(localiseCatalog(catalog, {})).toEqual(catalog);
+  });
+});
+
+describe('localiseDetails (ADR-0044)', () => {
+  it('translates the notes and keeps ids and source URLs', () => {
+    const details = testDetails(bilingualCatalog());
+    const ro = localiseDetails(details, RO);
+    expect(ro.overlays[0].notes).toEqual(['Calculat de test din valorile zilnice.']);
+    expect(ro.overlays[0].id).toBe(details.overlays[0].id);
+    expect(ro.datasets[0].sourceUrls).toEqual(details.datasets[0].sourceUrls);
+  });
+
+  it('returns the details as published without a table (English)', () => {
+    const details = testDetails(bilingualCatalog());
+    expect(localiseDetails(details, undefined)).toBe(details);
   });
 });

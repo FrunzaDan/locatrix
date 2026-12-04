@@ -296,6 +296,8 @@ export class ChoroplethMapComponent implements ImageTarget {
   readonly describePlace = input<((id: string) => readonly string[]) | null>(null);
   /** The source's flag on a place's value, in words ("provisional"), added to its tooltip value. */
   readonly flagOf = input<((id: string) => string | null) | null>(null);
+  /** A last tooltip line under every place's value, e.g. "Modelled (RCP4.5)" (ADR-0041); null: none. */
+  readonly valueNote = input<string | null>(null);
   /** Direction of the mapped indicator: rank 1 is then the best place, else the highest value (ADR-0015). */
   readonly direction = input<IndicatorDirection | undefined>(undefined);
   /** A place's name for what the map says (tiled boundaries name a place only once its tile is drawn). */
@@ -543,14 +545,31 @@ export class ChoroplethMapComponent implements ImageTarget {
     });
   }
 
-  /** Moves the camera to a [minLon, minLat, maxLon, maxLat] box; returns false before the map exists. */
+  /**
+   * Moves the camera to a [minLon, minLat, maxLon, maxLat] box; returns false before the map exists. With `minZoom`,
+   * a box that would need less zoom is centred at that zoom instead (a God's Eye scene drawn at the finer level).
+   */
   fitBox(
     bounds: readonly [number, number, number, number],
     padding: number | FitPadding = 48,
     maxZoom = 12,
+    minZoom = 0,
   ): boolean {
     if (!this.map) {
       return false;
+    }
+    const camera =
+      minZoom > 0
+        ? this.map.cameraForBounds(bounds as unknown as LngLatBoundsLike, { padding, maxZoom })
+        : undefined;
+    if (camera?.center && (camera.zoom ?? 0) < minZoom) {
+      this.map.flyTo({
+        center: camera.center,
+        zoom: minZoom,
+        duration: FLY_DURATION,
+        essential: false,
+      });
+      return true;
     }
     // A curved flight (zoom out, travel, zoom in) rather than a jump, so the reader sees where the place is.
     this.map.fitBounds(bounds as unknown as LngLatBoundsLike, {
@@ -1250,8 +1269,14 @@ export class ChoroplethMapComponent implements ImageTarget {
     return { element, text: said.join(' '), key };
   }
 
-  /** What the tooltip says under a place's name: its value (or both values), flag and better/worse. */
+  /** What the tooltip says under a place's name: its value (or both values), flag and better/worse, and the value note. */
   private placeLines(id: string): readonly string[] {
+    const lines = this.valueLines(id);
+    const note = this.valueNote();
+    return note && lines.length > 0 ? [...lines, note] : lines;
+  }
+
+  private valueLines(id: string): readonly string[] {
     const describe = this.describePlace();
     if (describe) {
       return describe(id);

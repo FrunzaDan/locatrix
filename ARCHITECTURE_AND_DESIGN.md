@@ -116,7 +116,12 @@ report. The previous published version is kept (the build doesn't overwrite it w
 In Milestone 2, layers 1–4 move to object storage + PostgreSQL/PostGIS (schemas `raw`, `core`, `geo`,
 `mart`), and layer 5 becomes API responses and vector tiles.
 
-## 6. Published artifact contract (schema version 1)
+## 6. Published artifact contract (schema version 1; the catalog is at 2)
+
+Since wave 13 (ADR-0044) `catalog.json` is the compact core (`schemaVersion` 2): each provenance's `notes` and
+`sourceUrls` moved to `catalog-details.json`, and the translations (`texts`) to `catalog-texts/<lang>.json` +
+`<lang>.details.json`; all files of one build share `generatedAt`. The generated schemas in `schema/` are the contract;
+the sketch below is the original shape.
 
 ```jsonc
 // catalog.json

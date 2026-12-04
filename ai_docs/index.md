@@ -42,8 +42,11 @@ Read only the notes the task needs. Pipeline (.NET):
 Web (Angular):
 - [web-structure](web-structure.md) — folders, dependency rules, stores and data source, levels, freshness, UI kit, charts, languages.
 - [web-map](web-map.md) — the map, level roles, basemap, tiled boundaries and overlays, attribution.
-- [gods-eye](gods-eye.md) — the God's Eye page: fills, outlines, search, URL state, dossier.
-- [web-views](web-views.md) — value views (change, per inhabitant, per km²), play through time, PNG downloads, print, `/embed/map`, dashboard (wave 11).
+- [gods-eye](gods-eye.md) — the God's Eye page: fills, outlines, search, URL state, dossier, scenes.
+- [web-views](web-views.md) — play through time, PNG downloads, print, `/embed/map`, dashboard (waves 11–13).
+- [web-value-views](web-value-views.md) — values computed in the browser: change, difference, per inhabitant, per km².
+- [indicator-kind](indicator-kind.md) — observed vs modelled indicators: specs, place files, labels, what skips them.
+- [two-source-checks](two-source-checks.md) — two sources counting the same thing: the `checks` step, artifact, tile.
 - [web-analytics](web-analytics.md) — Explore and Analytics URLs, compare, correlation 2D/3D, copy link, downloads, About.
 - [web-colour-a11y](web-colour-a11y.md) — rating colours, flags, coverage gaps, accessibility, motion.
 - [place-page-search](place-page-search.md) — place page, place files in the web app, global search, rank words, old ids.

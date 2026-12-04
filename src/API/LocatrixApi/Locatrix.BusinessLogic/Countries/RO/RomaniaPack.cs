@@ -22,6 +22,10 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
 
     public string TranslationsFolder => "Localisation";
 
+    public string? ScenesFile => "Countries/RO/scenes.json";
+
+    public string? ChecksFile => "Countries/RO/checks.json";
+
     /// <summary>Counties first: they frame the country (and the regions are dissolved from the same coverage).</summary>
     public IReadOnlyList<IBoundarySource> Boundaries { get; } = [counties, regions, uats];
 

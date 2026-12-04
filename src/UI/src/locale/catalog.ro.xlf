@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "catalog" area (ADR-0026, ai_docs/i18n.md): ids start with "catalog.". The catalog split: loading the core, the texts of the language and the details on demand (wave 13, agent A). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="catalog.datasetDetail.detailsError">
+      <notes>
+        <note category="description">Shown when the notes and source addresses of the datasets could not be read</note>
+      </notes>
+      <segment>
+        <source> The notes and source URLs could not be loaded. Reload the page to try again. </source>
+        <target>Notele și adresele surselor nu au putut fi încărcate. Reîncărcați pagina pentru a încerca din nou.</target>
+      </segment>
+    </unit>
+    <unit id="catalog.about.detailsError">
+      <notes>
+        <note category="description">Shown when the dataset notes, where the privacy notes are, could not be read</note>
+      </notes>
+      <segment>
+        <source> The datasets&apos; notes could not be loaded. Reload the page to try again. </source>
+        <target>Notele seturilor de date nu au putut fi încărcate. Reîncărcați pagina pentru a încerca din nou.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

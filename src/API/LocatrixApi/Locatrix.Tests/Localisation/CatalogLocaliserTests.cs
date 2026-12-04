@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Locatrix.BusinessLogic.Countries;
 using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Localisation;
@@ -6,26 +5,15 @@ using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Publishing;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
+using Locatrix.Tests.Schema;
 
 namespace Locatrix.Tests.Localisation;
 
-/// <summary>Runs on the published catalog (<c>src/UI/public/data/catalog.json</c>), the real texts the web app shows.</summary>
+/// <summary>Runs on the published catalog (<c>src/UI/public/data/catalog*.json</c>), the real texts the web app shows.</summary>
 public class CatalogLocaliserTests
 {
-    private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
-
-    private static readonly Lazy<PublishedCatalog> Published = new(() =>
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "src", "UI", "public", "data", "catalog.json")))
-        {
-            directory = directory.Parent;
-        }
-
-        Assert.NotNull(directory);
-        var json = File.ReadAllBytes(Path.Combine(directory.FullName, "src", "UI", "public", "data", "catalog.json"));
-        return JsonSerializer.Deserialize<PublishedCatalog>(json, Web)!;
-    });
+    /// <summary>The published catalog with its details' notes (ADR-0044), as the pipeline reads it.</summary>
+    private static readonly Lazy<PublishedCatalog> Published = new(() => RepoPaths.Catalog);
 
     private static TextTranslations Romanian => Assert.Single(TextTranslations.Embedded, t => t.Language == "ro");
 

@@ -113,4 +113,29 @@ describe('Correlation templates', () => {
     expect(availableTemplates([missing], [POPULATION, INCOME], ['nuts3'])).toEqual([]);
     expect(availableTemplates([t], [POPULATION, INCOME], ['nuts3'])).toEqual([t]);
   });
+
+  it('opens a template with a % change of Y with yfrom, and matches it only with that start', () => {
+    const t = template({
+      y: { ref: { datasetId: 'xx-income', indicatorId: 'income' }, period: '2023' },
+      yFrom: '2022',
+    });
+    expect(templateQueryParams(t)).toMatchObject({ yperiod: '2023', yfrom: '2022' });
+    expect(templateQueryParams(template())).not.toHaveProperty('yfrom');
+    const state = templateState(t);
+    expect(matchingTemplate([t], state, '2022')).toBe(t);
+    expect(matchingTemplate([t], state, null)).toBeNull();
+    expect(matchingTemplate([t], state, '2021')).toBeNull();
+    // A template without a start does not match a view that shows a % change.
+    expect(matchingTemplate([template()], templateState(template()), '2022')).toBeNull();
+    expect(availableTemplates([t], [POPULATION, INCOME], ['nuts3'])).toEqual([t]);
+    // The start must be one of Y's periods.
+    const bad = template({ yFrom: '1999' });
+    expect(availableTemplates([bad], [POPULATION, INCOME], ['nuts3'])).toEqual([]);
+  });
+
+  it('keeps the two-source option out of the link parameters (the template decides it)', () => {
+    const t = template({ line: 'identity' });
+    expect(templateQueryParams(t)).toEqual(templateQueryParams(template()));
+    expect(matchingTemplate([t], templateState(t))).toBe(t);
+  });
 });

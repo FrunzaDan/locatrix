@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://locatrix.local/schema/scenes.schema.json",
+  "title": "Locatrix God's Eye scenes (ADR-0043)",
+  "description": "Countries/<CC>/scenes.json: stored God's Eye views with a question that asks and points, never a result. Read strictly by SceneFiles (Publishing/SceneFiles.cs); every dataset, indicator, overlay, place and period is checked against the catalog being written, and a scene with a bad id is left out and reported. SceneFilesTests keeps this schema and the records in step.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["scenes"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "scenes": { "type": "array", "items": { "$ref": "#/$defs/scene" } }
+  },
+  "$defs": {
+    "text": {
+      "description": "English and every catalog language side by side: {\"en\": \"…\", \"ro\": \"…\"} (ADR-0031).",
+      "type": "object",
+      "required": ["en"],
+      "additionalProperties": false,
+      "properties": {
+        "en": { "type": "string", "minLength": 1 },
+        "ro": { "type": "string", "minLength": 1 }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "question", "lookFor", "caveats", "view"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$", "description": "Written in the web app's URL as scene=<id>." },
+        "title": { "$ref": "#/$defs/text" },
+        "question": { "$ref": "#/$defs/text", "description": "What the scene asks; never a result or a number." },
+        "lookFor": { "$ref": "#/$defs/text", "description": "What to look for on the map." },
+        "caveats": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/text" },
+          "description": "What to keep in mind; name the period of every layer."
+        },
+        "view": { "$ref": "#/$defs/view" },
+        "scatter": { "$ref": "#/$defs/scatter" }
+      }
+    },
+    "indicator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["datasetId", "indicatorId"],
+      "properties": {
+        "datasetId": { "type": "string" },
+        "indicatorId": { "type": "string" },
+        "period": { "type": "string", "minLength": 1, "description": "A period of the dataset; absent = the indicator's default period." }
+      }
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "fill"],
+      "properties": {
+        "level": { "type": "string", "description": "A level id of the country; the dataset must be published there." },
+        "fill": { "$ref": "#/$defs/indicator" },
+        "compare": { "$ref": "#/$defs/indicator" },
+        "overlays": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^[^:]+$" },
+          "description": "Overlay ids the scene switches on."
+        },
+        "measures": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["overlayId", "property"],
+            "properties": {
+              "overlayId": { "type": "string", "minLength": 1, "description": "An overlay of 'overlays'." },
+              "property": { "type": "string", "minLength": 1, "description": "One of the overlay's declared measures." }
+            }
+          },
+          "description": "How overlays are coloured: at most one measure per overlay; absent = their default colours."
+        },
+        "values": { "enum": ["published", "change", "diff", "capita", "km2"] },
+        "from": { "type": "string", "description": "The earlier period of a change or diff view (needed by them, allowed with no other)." },
+        "place": { "type": "string", "description": "A place id to select and frame (not with bbox)." },
+        "bbox": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "[west, south, east, north] in degrees to frame (not with place); absent: the country."
+        }
+      }
+    },
+    "scatter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "level"],
+      "properties": {
+        "x": { "$ref": "#/$defs/indicator" },
+        "y": { "$ref": "#/$defs/indicator" },
+        "level": { "type": "string" }
+      }
+    }
+  }
+}

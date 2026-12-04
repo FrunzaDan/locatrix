@@ -26,6 +26,7 @@ import {
 import { IconName } from '../../constants/icons.constants';
 import { lowerFirst } from '../../utils/text';
 import { rankOrder } from '../../utils/insights';
+import { withKindLabel } from '../../utils/indicator-kind';
 
 export interface DossierPlace {
   readonly id: string;
@@ -150,8 +151,9 @@ export class PlaceDossierComponent {
     return flagLegend(group.rows.flatMap((r) => [r.flag, r.countryFlag]));
   }
 
+  /** "2024", or "2021–2050, Modelled (RCP4.5)" for a modelled indicator (ADR-0041). */
   protected periodLabel(row: ProfileRow): string {
-    return formatPeriod(row.period);
+    return withKindLabel(formatPeriod(row.period), row.indicator);
   }
 
   protected rankLabel(row: ProfileRow): string {

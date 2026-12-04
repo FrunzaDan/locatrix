@@ -1,14 +1,16 @@
 /**
- * Published artifact contract, schema version 1 (ARCHITECTURE_AND_DESIGN.md §6): the app's view of
+ * Published artifact contract, schema version 2 (ADR-0044: core catalog, details and texts files; ARCHITECTURE_AND_DESIGN.md §6): the app's view of
  * src/API/LocatrixApi/Locatrix.Domain/Catalog/*.cs. Checked at compile time against the types generated from the
  * artifact JSON Schemas (`contract.ts`, ADR-0033); the value lists come from there.
  */
 import type {
   Aggregation,
   BandRating,
+  CatalogTextsPart,
   CommercialUse,
   DatasetStatus,
   IndicatorDirection,
+  IndicatorKind,
   OverlayGeometry,
   OverlayHue,
   OverlayPropertyKind,
@@ -21,9 +23,11 @@ import type { PlaceFiles } from './place';
 export type {
   Aggregation,
   BandRating,
+  CatalogTextsPart,
   CommercialUse,
   DatasetStatus,
   IndicatorDirection,
+  IndicatorKind,
   OverlayGeometry,
   OverlayHue,
   OverlayPropertyKind,
@@ -41,12 +45,58 @@ export interface Catalog {
   readonly overlays?: readonly OverlayInfo[];
   /** Display names of the dataset and overlay category ids (ADR-0029); absent in older catalogs. */
   readonly categories?: readonly CategoryInfo[];
-  /**
-   * The catalog's texts in other languages (ADR-0029): language → English text → translation. Only translations that
-   * differ from the English are listed; any other text is shown in English. `utils/catalog-text.ts` applies them when
-   * the catalog is loaded, so components only ever see texts in the build's language.
-   */
-  readonly texts?: Readonly<Record<string, Readonly<Record<string, string>>>>;
+  /** God's Eye scenes (ADR-0043): stored views with a question; absent when the build published none. */
+  readonly scenes?: readonly SceneInfo[];
+}
+
+/** A God's Eye scene (ADR-0043): a stored view of published layers with a question that asks, never a result. */
+export interface SceneInfo {
+  readonly id: string;
+  readonly countryCode: string;
+  readonly title: string;
+  readonly question: string;
+  readonly lookFor: string;
+  /** What the reader should keep in mind (each layer's period, a source's scope). */
+  readonly caveats: readonly string[];
+  readonly view: SceneView;
+  /** The same question in Analytics → Correlation; absent when it has none. */
+  readonly scatter?: SceneScatter;
+}
+
+/** What a scene shows. `values` is a value-view URL word (`change`, `diff`, `capita`, `km2`); absent = as published. */
+export interface SceneView {
+  readonly level: string;
+  readonly fill: SceneIndicator;
+  readonly compare?: SceneIndicator;
+  readonly overlays?: readonly string[];
+  readonly values?: string;
+  /** The earlier period of a change or difference view. */
+  readonly from?: string;
+  /** A place to select and frame; else `bbox`; else the country. */
+  readonly place?: string;
+  /** [west, south, east, north] in degrees. */
+  readonly bbox?: readonly number[];
+  /** How overlays of `overlays` are coloured: at most one measure per overlay; absent = their default colours. */
+  readonly measures?: readonly SceneMeasure[];
+}
+
+/** An overlay of a scene coloured by one of its declared measures (`OverlayStyle.measures`). */
+export interface SceneMeasure {
+  readonly overlayId: string;
+  readonly property: string;
+}
+
+/** An indicator of a scene; `period` absent = the indicator's default period. */
+export interface SceneIndicator {
+  readonly datasetId: string;
+  readonly indicatorId: string;
+  readonly period?: string;
+}
+
+export interface SceneScatter {
+  readonly x: SceneIndicator;
+  readonly y: SceneIndicator;
+  readonly level: string;
 }
 
 export interface CategoryInfo {
@@ -197,14 +247,48 @@ export interface IndicatorDefinition {
   readonly formula?: string;
   /** Which side of the national value is better; absent when neither is (ADR-0015). Rates and shares only. */
   readonly direction?: IndicatorDirection;
+  /** Observed (absent, the default) or modelled: a projection, never ranked against observations (ADR-0041). */
+  readonly kind?: IndicatorKind;
+  /** The scenario of a modelled indicator ("RCP4.5"); absent for observed ones. */
+  readonly scenario?: string;
 }
 
+/** When and from what the values came. The source URLs and notes are in the details (`CatalogEntryDetails`, ADR-0044). */
 export interface Provenance {
-  readonly sourceUrls: readonly string[];
   readonly retrievedAt: string;
   readonly sourceUpdatedAt: string | null;
   readonly geographyEdition: string;
+}
+
+/**
+ * `catalog-details.json` (ADR-0044): what only the dataset page, About and the overlay card read, loaded on first need
+ * (`LocatrixDataSource.catalogDetails()`, `CatalogStore.details`). Same `generatedAt` as the catalog of its build.
+ */
+export interface CatalogDetails {
+  readonly schemaVersion: number;
+  readonly generatedAt: string;
+  readonly datasets: readonly CatalogEntryDetails[];
+  readonly overlays: readonly CatalogEntryDetails[];
+}
+
+/** A dataset's or overlay's details: its provenance's source URLs and notes (in the build's language once loaded). */
+export interface CatalogEntryDetails {
+  readonly id: string;
+  readonly sourceUrls: readonly string[];
   readonly notes: readonly string[];
+}
+
+/**
+ * `catalog-texts/<language>.json` (part `core`) and `<language>.details.json` (part `details`), ADR-0029 and ADR-0044:
+ * English text → translation, only those that differ; any other text is shown in English. Loaded only off English;
+ * `utils/catalog-text.ts` applies them, so components only ever see texts in the build's language.
+ */
+export interface CatalogTexts {
+  readonly schemaVersion: number;
+  readonly generatedAt: string;
+  readonly language: string;
+  readonly part: CatalogTextsPart;
+  readonly texts: Readonly<Record<string, string>>;
 }
 
 export interface DatasetInfo {

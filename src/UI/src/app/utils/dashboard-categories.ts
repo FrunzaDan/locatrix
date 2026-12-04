@@ -1,13 +1,19 @@
 import { DatasetInfo } from '../interfaces/catalog';
 import { GeoLevel } from '../interfaces/geography';
+import { includesModelled, isModelled } from './indicator-kind';
 
 /** What the dashboard's category tile says about one catalog category. All numbers are read from the catalog. */
 export interface CategoryTile {
   readonly id: string;
   readonly datasets: number;
   readonly indicators: number;
-  /** The newest period any dataset of the category has (as published); null when none lists one. */
+  /**
+   * The newest period any dataset of the category with an observed indicator has (as published); null when none
+   * lists one. A modelled dataset's 2100 is not "latest" (ADR-0041).
+   */
   readonly latestPeriod: string | null;
+  /** True when one of the category's indicators is modelled: the tile says "includes modelled data" (ADR-0041). */
+  readonly modelled: boolean;
   /** Per published boundary level (coarse first): how many of the category's datasets have values at it. */
   readonly levels: readonly { readonly level: GeoLevel; readonly datasets: number }[];
 }
@@ -32,9 +38,11 @@ export function categoryTiles(
       indicators: list.reduce((n, d) => n + d.indicators.length, 0),
       latestPeriod:
         list
+          .filter((d) => d.indicators.some((i) => !isModelled(i)))
           .flatMap((d) => d.periods.at(-1) ?? [])
           .sort()
           .at(-1) ?? null,
+      modelled: includesModelled(list.flatMap((d) => d.indicators)),
       levels: boundaryLevels
         .map((level) => ({
           level,

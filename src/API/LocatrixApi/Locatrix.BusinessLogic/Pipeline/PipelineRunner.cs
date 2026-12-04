@@ -28,7 +28,8 @@ public sealed class PipelineRunner(
     IRemoteFiles remote,
     PlaceFilesBuilder placeFiles,
     ILogger<PipelineRunner> logger,
-    TimeProvider? clock = null)
+    TimeProvider? clock = null,
+    ChecksStep? checks = null)
 {
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
 
@@ -54,6 +55,7 @@ public sealed class PipelineRunner(
         {
             var known = builders.Select(b => b.DatasetId).Concat(derivedBuilders.Select(b => b.DatasetId))
                 .Concat(overlayBuilders.Select(b => b.OverlayId)).Concat(BoundaryStepIds()).Concat(PlaceStepIds())
+                .Concat(checks?.Dependents.Select(d => d.Id) ?? [])
                 .ToHashSet(StringComparer.Ordinal);
             var unknown = only.Where(id => !known.Contains(id)).Order(StringComparer.Ordinal).ToList();
             if (only.Count == 0 || unknown.Count > 0)
@@ -81,7 +83,7 @@ public sealed class PipelineRunner(
         StepSelection selection;
         try
         {
-            selection = StepSelection.Resolve(requested, options.WithDependents, derivedBuilders, PlaceSteps());
+            selection = StepSelection.Resolve(requested, options.WithDependents, derivedBuilders, [.. PlaceSteps(), .. checks?.Dependents ?? []]);
         }
         catch (InvalidDataException ex)
         {
@@ -420,6 +422,26 @@ public sealed class PipelineRunner(
         // The "valid until" of sources that state one, on every build: a kept or carried-over step copies its old issues.
         await CheckValidityAsync(steps, buildTime, GeographyOf, ct);
 
+        // Two-source checks (ADR-0042): findings over the published datasets, written to checks.json. A dependent of the
+        // datasets it reads (ADR-0034), kept when their versions are unchanged (ADR-0038); not selected, its step is carried.
+        if (checks is not null && checks.Declarations.Count > 0)
+        {
+            if (!selection.Includes(ChecksStep.StepId))
+            {
+                steps.AddRange(previousReport?.Steps.Where(s => s.Id == ChecksStep.StepId).Select(s => WithFreshness(s, freshness)) ?? []);
+            }
+            else
+            {
+                var checkParts = checks.Fingerprint(geographyHashes, datasets);
+                var (checksKept, checksReason) = await KeepAsync(ChecksStep.StepId, checkParts, [ChecksStep.FileName]);
+                if (!checksKept)
+                {
+                    logger.LogInformation("Running the two-source checks ({Reason})", checksReason);
+                    steps.Add(WithInputs(checks.Run(geographies, datasets, buildTime, ct), checkParts, null, buildTime));
+                }
+            }
+        }
+
         // 7. Catalog texts (ADR-0029): the featured indicators, category names and every text in the other languages,
         // over the whole catalog (entries kept from the previous build included). Its own report step.
         var textIssues = new IssueLog();
@@ -432,6 +454,12 @@ public sealed class PipelineRunner(
             datasets.OrderBy(d => d.Category, StringComparer.Ordinal).ThenBy(d => d.Id, StringComparer.Ordinal).ToList(),
             overlays.Count == 0 ? null : overlays.OrderBy(o => o.Category, StringComparer.Ordinal).ThenBy(o => o.Id, StringComparer.Ordinal).ToList(),
             CountryPacks.Categories(packs));
+        // God's Eye scenes (ADR-0043, wave 13 agent S): checked against this catalog, before its texts are translated.
+        catalog = catalog with
+        {
+            Scenes = CatalogScenes.Load(packs, catalog, textIssues,
+                (country, place) => geographies.TryGetValue(country, out var g) && g.Entities.Any(e => e.Id == place)),
+        };
         try
         {
             catalog = CatalogLocaliser.Localise(catalog, TextTranslations.Embedded, textIssues);
@@ -661,7 +689,7 @@ public sealed class PipelineRunner(
 
         if (selection.Dependents.Count > 0)
         {
-            logger.LogInformation("Also rebuilding {Count} dependent step(s) (derived datasets, place files; --no-dependents skips them): {Ids}",
+            logger.LogInformation("Also rebuilding {Count} dependent step(s) (derived datasets, place files, checks; --no-dependents skips them): {Ids}",
                 selection.Dependents.Count, string.Join(", ", selection.Dependents));
         }
 

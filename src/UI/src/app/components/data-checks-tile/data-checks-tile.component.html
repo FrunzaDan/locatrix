@@ -1,0 +1,31 @@
+@if (items().length > 0) {
+  <section class="lx-card" aria-labelledby="data-checks-heading">
+    <header class="card-head">
+      <h2
+        id="data-checks-heading"
+        i18n="Heading of the dashboard tile of the two-source checks@@checks.tile.heading"
+      >
+        Data checks
+      </h2>
+      <a class="more" routerLink="/admin" fragment="two-sources">
+        <ng-container
+          i18n="Link from the Data checks tile to the data operations page@@checks.tile.open"
+          >Open in Data operations</ng-container
+        >
+        <lx-icon name="arrow_forward" />
+      </a>
+    </header>
+    <p class="lx-card-subtitle" i18n="Under the heading Data checks@@checks.tile.intro">
+      Places where two published sources count the same thing differently, with the period of each
+      source. Findings about the sources, not values of the places.
+    </p>
+    <ul class="checks-list">
+      @for (c of items(); track c.id) {
+        <li>
+          <a routerLink="/admin" [fragment]="c.id">{{ c.title }}</a>
+          <span class="lx-muted meta">{{ c.count }} · {{ c.periods }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+}

@@ -11,6 +11,7 @@ using Locatrix.BusinessLogic.Publishing;
 using Locatrix.BusinessLogic.Sources;
 using Locatrix.BusinessLogic.Sources.Osm;
 using Locatrix.BusinessLogic.Specs;
+using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Observations;
 using Locatrix.Tests.Common;
@@ -179,6 +180,37 @@ public sealed class OsmLayerTests : IDisposable
         Assert.Null(ratio.Dataset.Indicators[0].Direction);
         Assert.Throws<InvalidDataException>(() => RatioDatasetBuilder.InheritedLicence(
             [Info("a", "x", SourceRegistry.OpenStreetMap.Licence), Info("b", "x", SourceRegistry.Eurostat.Licence)]));
+    }
+
+    [Fact]
+    public async Task Places_non_osm_points_in_their_uat_with_the_locator_of_the_osm_layers_and_counts_those_outside()
+    {
+        Source(); // registers the square test UATs
+        var geography = TestGeography.Create();
+        using var placing = new UatPlacing(new UatBoundaryBuilder(raw));
+        var locator = await placing.LocatorAsync(geography, CancellationToken.None);
+        Assert.Same(locator, await placing.LocatorAsync(geography, CancellationToken.None));
+
+        var inside = new Dictionary<string, object?>();
+        Assert.True(UatPlacing.AddPlace(inside, locator, new Point(26.1, 44.4), geography));
+        Assert.Equal("RO_179132", inside["uat"]);
+        Assert.Equal("Municipiul București, București", inside["municipality"]);
+
+        var abroad = new Dictionary<string, object?>();
+        Assert.False(UatPlacing.AddPlace(abroad, locator, new Point(28.9, 47.0), geography));
+        Assert.Empty(abroad);
+
+        var issues = new IssueLog();
+        UatPlacing.ReportOutside(issues, 1, 2, "stations");
+        Assert.Contains(issues.Issues, i => i is { Code: "geo.outside", Severity: IssueSeverity.Info } && i.Message.StartsWith("1 of 2 stations", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task The_stop_layer_declares_and_carries_uat_like_the_other_osm_layers()
+    {
+        var output = await new OsmTransportStops(Source()).BuildAsync(Context(out _), CancellationToken.None);
+        Assert.Contains(output.Overlay.Properties, p => p.Id == "uat");
+        Assert.Equal("RO_179132", Assert.Single(output.Features).Properties["uat"]);
     }
 
     private OsmPoiSource Source(byte[]? extract = null)

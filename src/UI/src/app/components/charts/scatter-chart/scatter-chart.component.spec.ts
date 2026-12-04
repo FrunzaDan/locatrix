@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideEchartsCore } from 'ngx-echarts';
-import { ScatterChartComponent, ScatterPoint } from './scatter-chart.component';
+import { identityLine, ScatterChartComponent, ScatterPoint } from './scatter-chart.component';
 
 interface ScatterDatum {
   readonly value: [number, number];
@@ -60,6 +60,17 @@ describe('ScatterChartComponent', () => {
       [10, 21],
       [1000, 2001],
     ]);
+  });
+
+  it('draws the 45° line y = x over both axes instead of the trend, when asked', () => {
+    // X from 10 to 1000, Y from 10 to 100: the line runs from the lowest to the highest value on either axis.
+    const option = render(points, { identity: true, trend: { slope: 2, intercept: 1 } });
+    expect(option.series).toHaveLength(2);
+    expect(option.series[1].data).toEqual([
+      [10, 10],
+      [1000, 1000],
+    ]);
+    expect(identityLine([])).toBeNull();
   });
 
   it('draws log axes, the trend given in log10 values drawn back as data values', () => {

@@ -136,6 +136,56 @@ public class PlaceFilesTests
         Assert.Equal("XX1", u1.ParentId);
     }
 
+    [Theory]
+    [InlineData(new[] { "1971-2000", "2021-2050", "2071-2100" }, 2026, 1)]
+    [InlineData(new[] { "1971-2000", "2071-2100" }, 2026, 1)] // none contains 2026: the nearest later one
+    [InlineData(new[] { "1971-2000", "2001-2020" }, 2026, 1)] // all before: the last
+    [InlineData(new[] { "2025", "2026", "2030" }, 2026, 1)]
+    [InlineData(new[] { "2024", "2027", "2030" }, 2026, 1)]
+    [InlineData(new string[0], 2026, -1)]
+    public void A_modelled_indicators_default_period_contains_the_build_year_else_the_nearest_later(string[] periods, int year, int expected) =>
+        Assert.Equal(expected, ModelledPeriods.DefaultIndex(periods, year));
+
+    [Fact]
+    public void A_modelled_indicator_is_ranked_within_its_scenario_and_period_and_its_latest_value_is_the_build_years_period()
+    {
+        var world = World.Create();
+        world.Publish(World.Projections());
+        world.Build(Day1);
+
+        var u10 = world.Place("lau", "XX_10").Datasets.Single(d => d.Id == "xx-projections");
+        Assert.Equal(["1971-2000", "2021-2050", "2071-2100"], u10.Periods);
+        var rcp45 = u10.Indicators.Single(i => i.Id == "tmax_rcp45");
+        var rcp85 = u10.Indicators.Single(i => i.Id == "tmax_rcp85");
+
+        // The period containing 2026, not 2071-2100; ranks only among the same indicator (scenario) and period: U10's
+        // RCP4.5 value 30.10 ranks 51st of 60 (higher first, no direction), whatever the RCP8.5 values are.
+        Assert.Equal(("2021-2050", 30.1, 51, 60), (rcp45.Latest!.Period, rcp45.Latest.Value, rcp45.Latest.Rank, rcp45.Latest.Of));
+        Assert.Equal(("2021-2050", 31.1, 51, 60), (rcp85.Latest!.Period, rcp85.Latest.Value, rcp85.Latest.Rank, rcp85.Latest.Of));
+        Assert.Equal(31.0, rcp45.Latest.CountryValue);
+        // Observed datasets keep their latest period.
+        Assert.Equal("2024", world.Place("lau", "XX_10").Datasets.Single(d => d.Id == "xx-population").Indicators.Single().Latest!.Period);
+
+        // The build year is part of a modelled dataset's key (it picks the period); an observed dataset's key is unchanged.
+        var projections = world.Datasets.Single(d => d.Id == "xx-projections");
+        Assert.NotEqual(PlaceFilesState.KeyOf(projections, 2026), PlaceFilesState.KeyOf(projections, 2051));
+        var population = world.Datasets.Single(d => d.Id == "xx-population");
+        Assert.Equal(PlaceFilesState.KeyOf(population), PlaceFilesState.KeyOf(population, 2026));
+    }
+
+    [Fact]
+    public void A_modelled_dataset_in_a_later_build_year_is_recomputed()
+    {
+        var world = World.Create();
+        world.Publish(World.Projections());
+        world.Build(Day1);
+        var copy = world.Copy();
+        var (result, _) = copy.Run(new DateTimeOffset(2051, 1, 1, 0, 0, 0, TimeSpan.Zero), new HashSet<string>(StringComparer.Ordinal));
+
+        Assert.Equal(["xx-projections"], result.Mode.Recomputed);
+        Assert.Equal("2071-2100", copy.Place("lau", "XX_10").Datasets.Single(d => d.Id == "xx-projections").Indicators[0].Latest!.Period);
+    }
+
     [Fact]
     public void Files_carry_credits_neighbours_and_nulls_only_in_value_lists()
     {
@@ -545,6 +595,28 @@ public class PlaceFilesTests
         public static DatasetBuildOutput Waits(int bump = 0) => new(
             Draft("xx-waits", new IndicatorDefinition("days", "Waiting days", "", "days", Aggregation.None, 0, [], Direction: IndicatorDirection.LowerIsBetter)),
             [.. Enumerable.Range(1, 59).Select(i => new Observation("days", $"XX_{i}", "2024", i is 5 or 6 ? 1 : i == 7 ? 10 + i - bump : 10 + i))]);
+
+        /// <summary>
+        /// Modelled (ADR-0041): two scenarios as two indicators over three 30-year periods; UAT i: 30 + i ÷ 100 (RCP4.5)
+        /// and 31 + i ÷ 100 (RCP8.5) in 2021-2050, U1 highest in 2071-2100; the country 31 and 32.
+        /// </summary>
+        public static DatasetBuildOutput Projections()
+        {
+            IndicatorDefinition Tmax(string id, string scenario) =>
+                new(id, $"Hottest day ({scenario})", "", "°C", Aggregation.None, 2, [], Kind: IndicatorKind.Modelled, Scenario: scenario);
+            return new DatasetBuildOutput(
+                Draft("xx-projections", Tmax("tmax_rcp45", "RCP4.5")) with { Indicators = [Tmax("tmax_rcp45", "RCP4.5"), Tmax("tmax_rcp85", "RCP8.5")] },
+                [
+                    .. new[] { ("tmax_rcp45", 0.0), ("tmax_rcp85", 1.0) }.SelectMany(s => Enumerable.Range(1, 60).SelectMany(i => new[]
+                    {
+                        new Observation(s.Item1, $"XX_{i}", "1971-2000", 25 + s.Item2),
+                        new Observation(s.Item1, $"XX_{i}", "2021-2050", 30 + s.Item2 + (i / 100.0)),
+                        new Observation(s.Item1, $"XX_{i}", "2071-2100", 40 + s.Item2 - (i / 100.0)),
+                    })),
+                    new Observation("tmax_rcp45", "XX", "2021-2050", 31),
+                    new Observation("tmax_rcp85", "XX", "2021-2050", 32),
+                ]);
+        }
 
         /// <summary>A dataset published after the first run: doctors in half the UATs and both counties.</summary>
         public static DatasetBuildOutput Doctors() => new(

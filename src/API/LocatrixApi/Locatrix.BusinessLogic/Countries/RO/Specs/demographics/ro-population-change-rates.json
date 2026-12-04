@@ -1,0 +1,192 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-population-change-rates",
+  "title": {
+    "en": "Natural change and net migration per 1,000 inhabitants",
+    "ro": "Sporul natural și soldul migrației la 1.000 de locuitori"
+  },
+  "description": {
+    "en": "Live births minus deaths, and arrivals minus departures with a change of domicile or of residence, per 1,000 inhabitants by domicile on 1 January, for every municipality (UAT), county and the country. Computed by Locatrix from published INS counts; INS publishes these balances per county only.",
+    "ro": "Născuții vii minus decedații și stabilirile minus plecările cu schimbarea domiciliului sau a reședinței, la 1.000 de locuitori după domiciliu de la 1 ianuarie, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din numărătorile INS publicate; INS publică aceste solduri numai pe județe."
+  },
+  "category": "demographics",
+  "tags": [
+    "population",
+    "births",
+    "deaths",
+    "migration",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "notes": [
+    {
+      "en": "Small municipalities have few births, deaths and moves, so their balances swing from year to year; compare several years before reading one.",
+      "ro": "Localitățile mici au puține nașteri, decese și mutări, așa că soldurile lor variază mult de la un an la altul; comparați mai mulți ani înainte de a citi unul singur."
+    },
+    {
+      "en": "Net migration with a change of domicile includes the international moves INS records (permanent emigrants and immigrants); people who leave the country without giving up their domicile are not counted. Bucharest is one municipality, so moves between its sectors cancel out.",
+      "ro": "Soldul migrației cu schimbarea domiciliului include mutările internaționale înregistrate de INS (emigranți și imigranți definitivi); persoanele care pleacă din țară fără să renunțe la domiciliu nu sunt numărate. Bucureștiul este o singură localitate, deci mutările între sectoarele sale se anulează."
+    },
+    {
+      "en": "Net migration with a change of residence counts registered temporary residences: every change is counted in the locality left and in the locality reached, so the national balance is zero.",
+      "ro": "Soldul migrației cu schimbarea reședinței numără reședințele temporare înregistrate: fiecare schimbare este numărată în localitatea părăsită și în cea de sosire, deci soldul național este zero."
+    }
+  ],
+  "ratios": [
+    {
+      "id": "natural_change_per_1000",
+      "name": {
+        "en": "Natural change per 1,000 inhabitants",
+        "ro": "Sporul natural la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Live births minus deaths during the year per 1,000 inhabitants by domicile on 1 January. Negative when there are more deaths than births.",
+        "ro": "Născuții vii minus decedații din cursul anului la 1.000 de locuitori după domiciliu de la 1 ianuarie. Negativ când decesele sunt mai multe decât nașterile."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "(live births − deaths) ÷ population by domicile on 1 January × 1,000",
+        "ro": "(născuți vii − decedați) ÷ populația după domiciliu la 1 ianuarie × 1.000"
+      },
+      "numerator": {
+        "sum": [
+          {
+            "input": {
+              "dataset": "ro-vital-events-uat",
+              "indicator": "live_births"
+            }
+          },
+          {
+            "input": {
+              "dataset": "ro-vital-events-uat",
+              "indicator": "deaths"
+            },
+            "sign": -1
+          }
+        ]
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Births and deaths in year Y are divided by the population on 1 January of Y; births and deaths per municipality start in 2015.",
+        "ro": "Nașterile și decesele din anul A sunt împărțite la populația de la 1 ianuarie a anului A; nașterile și decesele pe localități încep în 2015."
+      },
+      "allowNegative": true
+    },
+    {
+      "id": "net_domicile_migration_per_1000",
+      "name": {
+        "en": "Net migration with a change of domicile per 1,000 inhabitants",
+        "ro": "Soldul migrației cu schimbarea domiciliului la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Arrivals minus departures with a change of domicile during the year per 1,000 inhabitants by domicile on 1 January. Negative when more people left than arrived.",
+        "ro": "Stabilirile minus plecările cu schimbarea domiciliului din cursul anului la 1.000 de locuitori după domiciliu de la 1 ianuarie. Negativ când au plecat mai multe persoane decât au sosit."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "(arrivals with a change of domicile − departures with a change of domicile) ÷ population by domicile on 1 January × 1,000",
+        "ro": "(stabiliri cu domiciliul − plecări cu domiciliul) ÷ populația după domiciliu la 1 ianuarie × 1.000"
+      },
+      "numerator": {
+        "sum": [
+          {
+            "input": {
+              "dataset": "ro-domicile-migration-uat",
+              "indicator": "domicile_arrivals"
+            }
+          },
+          {
+            "input": {
+              "dataset": "ro-domicile-migration-uat",
+              "indicator": "domicile_departures"
+            },
+            "sign": -1
+          }
+        ]
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "fromYear": 1992,
+      "periodRule": {
+        "en": "Moves in year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no value.",
+        "ro": "Mutările din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au valoare."
+      },
+      "allowNegative": true
+    },
+    {
+      "id": "net_residence_migration_per_1000",
+      "name": {
+        "en": "Net migration with a change of residence per 1,000 inhabitants",
+        "ro": "Soldul migrației cu schimbarea reședinței la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Arrivals minus departures with a change of residence during the year per 1,000 inhabitants by domicile on 1 January. Negative when more residences were registered elsewhere by people leaving than by people arriving.",
+        "ro": "Stabilirile minus plecările cu schimbarea reședinței din cursul anului la 1.000 de locuitori după domiciliu de la 1 ianuarie. Negativ când plecările cu reședința sunt mai multe decât stabilirile."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "(arrivals with a change of residence − departures with a change of residence) ÷ population by domicile on 1 January × 1,000",
+        "ro": "(stabiliri de reședință − plecări cu reședința) ÷ populația după domiciliu la 1 ianuarie × 1.000"
+      },
+      "numerator": {
+        "sum": [
+          {
+            "input": {
+              "dataset": "ro-residence-migration-uat",
+              "indicator": "residence_arrivals"
+            }
+          },
+          {
+            "input": {
+              "dataset": "ro-residence-migration-uat",
+              "indicator": "residence_departures"
+            },
+            "sign": -1
+          }
+        ]
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "fromYear": 1992,
+      "periodRule": {
+        "en": "Moves in year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no value.",
+        "ro": "Mutările din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au valoare."
+      },
+      "carriedFlags": [
+        "reference_date_changed"
+      ],
+      "allowNegative": true
+    }
+  ]
+}

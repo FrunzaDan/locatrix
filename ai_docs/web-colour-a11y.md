@@ -34,6 +34,9 @@ How values are coloured (better or worse against a reference), source flags and 
   light colours; whatever draws passes them through `themedColor(color, theme)` (templates: a component `ink()`).
   New drawing code reads `COLOR_THEME` and uses `chartInk`/`mapInk`. Dark ramps are lifted, not reversed.
 
+- Modelled values (ADR-0041) are labelled in words in the legend, tooltip, table and rows; colours and directions work
+  as for observations, the reference being the country value of the same scenario and period.
+
 ## Gotchas / conventions
 
 - Colour (`utils/palette.ts`, the only place with hex values): the rating scale `RATING`, 21 nuances dark red (worst) →

@@ -1,0 +1,87 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-absent-population-share",
+  "title": {
+    "en": "Absent population: domicile population not counted as resident by the 2021 census",
+    "ro": "Populația absentă: populația după domiciliu nerecenzată ca rezidentă în 2021"
+  },
+  "description": {
+    "en": "The population by domicile minus the usually resident population of the 2021 census, as a share of the population by domicile, for every municipality (UAT), county and the country. A rough measure of the people who keep a legal address in a place but do not live there (abroad or elsewhere in Romania). Computed by Locatrix from two published INS datasets taken 11 months apart.",
+    "ro": "Populația după domiciliu minus populația rezidentă de la recensământul din 2021, ca pondere în populația după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. O măsură aproximativă a persoanelor care au domiciliul legal într-o localitate, dar nu locuiesc acolo (în străinătate sau în altă parte a țării). Calculat de Locatrix din două seturi de date INS publicate, măsurate la 11 luni distanță."
+  },
+  "category": "demographics",
+  "tags": [
+    "population",
+    "census",
+    "domicile",
+    "migration",
+    "uat"
+  ],
+  "temporalResolution": "snapshot",
+  "updateFrequency": {
+    "en": "Every 10 years (census)",
+    "ro": "La fiecare 10 ani (recensământ)"
+  },
+  "notes": [
+    {
+      "en": "Two dates: the population by domicile is INS's figure on 1 January 2021 (period 2021 of ro-population-uat); the resident population is the census count on 1 December 2021 (period 2021 of ro-census-2021-uat). Births, deaths and moves in the 11 months between them are part of the difference.",
+      "ro": "Două date: populația după domiciliu este cifra INS de la 1 ianuarie 2021 (perioada 2021 din ro-population-uat); populația rezidentă este cea recenzată la 1 decembrie 2021 (perioada 2021 din ro-census-2021-uat). Nașterile, decesele și mutările din cele 11 luni dintre ele fac parte din diferență."
+    },
+    {
+      "en": "The population by domicile counts legal addresses, including people who live abroad; the census counts people where they usually live (at least 12 months). A negative value means the census found more residents than there are people with a domicile there, for example in towns where students or workers live without changing their domicile.",
+      "ro": "Populația după domiciliu numără adresele legale, inclusiv persoanele care locuiesc în străinătate; recensământul numără persoanele acolo unde locuiesc de obicei (cel puțin 12 luni). O valoare negativă înseamnă că recensământul a găsit mai mulți rezidenți decât persoane cu domiciliul acolo, de exemplu în orașele în care studenții sau angajații locuiesc fără să-și schimbe domiciliul."
+    },
+    {
+      "en": "The census table gives no SIRUTA codes, so its places are matched by name within their county (see ro-census-2021-uat). A place without a census value gets no share and is counted in the build report.",
+      "ro": "Tabelul recensământului nu are coduri SIRUTA, deci localitățile sale sunt potrivite după nume în cadrul județului (vezi ro-census-2021-uat). O localitate fără valoare la recensământ nu primește pondere și este numărată în raportul de construire."
+    }
+  ],
+  "ratios": [
+    {
+      "id": "absent_population_share",
+      "name": {
+        "en": "Absent population share (2021)",
+        "ro": "Ponderea populației absente (2021)"
+      },
+      "description": {
+        "en": "Population by domicile on 1 January 2021 minus the census resident population on 1 December 2021, as a percentage of the population by domicile.",
+        "ro": "Populația după domiciliu la 1 ianuarie 2021 minus populația rezidentă recenzată la 1 decembrie 2021, ca procent din populația după domiciliu."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "(population by domicile on 1 January 2021 − census resident population on 1 December 2021) ÷ population by domicile × 100",
+        "ro": "(populația după domiciliu la 1 ianuarie 2021 − populația rezidentă la recensământul din 1 decembrie 2021) ÷ populația după domiciliu × 100"
+      },
+      "numerator": {
+        "sum": [
+          {
+            "input": {
+              "dataset": "ro-population-uat",
+              "indicator": "population_domicile"
+            }
+          },
+          {
+            "input": {
+              "dataset": "ro-census-2021-uat",
+              "indicator": "resident_population"
+            },
+            "sign": -1
+          }
+        ]
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The census year 2021 is paired with the population by domicile of 2021 (1 January 2021), in the numerator and the denominator.",
+        "ro": "Anul recensământului, 2021, este pus în pereche cu populația după domiciliu din 2021 (1 ianuarie 2021), la numărător și la numitor."
+      },
+      "allowNegative": true
+    }
+  ]
+}

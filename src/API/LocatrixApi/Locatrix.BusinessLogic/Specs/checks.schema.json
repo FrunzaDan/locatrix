@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Locatrix two-source checks file (ADR-0042)",
+  "description": "A country's two-source checks: Countries/<CC>/checks.json. Each check compares an official count (side a) with a second source (side b) for the same thing per place. The pipeline reads it strictly with ChecksLoader (unknown members, missing required members and nulls stop the build at start-up, naming the file); this schema documents the same format for people and editors. ChecksLoaderTests keeps the two in step and validates the committed files against it (so it uses only the keywords of the tests' JsonSchemaValidator; uniqueness is the loader's).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["checks"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "checks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/check" } }
+  },
+  "$defs": {
+    "text": {
+      "description": "A text in English and every catalog language, e.g. {\"en\": \"Pharmacies\", \"ro\": \"Farmacii\"}.",
+      "type": "object",
+      "required": ["en"],
+      "propertyNames": { "pattern": "^[a-z]{2}$" },
+      "additionalProperties": { "type": "string", "pattern": "\\S" }
+    },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+    "code": { "type": "string", "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$" },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "description", "level", "a", "b", "tests"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id", "description": "Unique; starts with the country code ('ro-')." },
+        "title": { "$ref": "#/$defs/text", "description": "What is compared." },
+        "description": {
+          "$ref": "#/$defs/text",
+          "description": "Why the two sources may differ (scope, date, mapping effort). Says 'the two sources differ here', never 'error'; asks and points, never states a number."
+        },
+        "level": { "enum": ["country", "nuts1", "nuts2", "nuts3", "lau", "locality"], "description": "The level compared." },
+        "a": { "$ref": "#/$defs/side", "description": "The official source." },
+        "b": { "$ref": "#/$defs/side", "description": "The second source (OpenStreetMap, another agency)." },
+        "tests": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["b-above-a", "a-only", "b-only"] },
+          "description": "b-above-a: b counts more than a; a-only: a > 0 and b = 0; b-only: b > 0 and a = 0. Over the places with a value on both sides, in the order shown."
+        },
+        "periods": {
+          "enum": ["latest", "latest-shared"],
+          "description": "latest (default): each side's latest period with values at the level; latest-shared: the latest period both sides have. Both periods are always shown."
+        }
+      }
+    },
+    "side": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["datasetId", "indicatorId"],
+      "properties": {
+        "datasetId": { "$ref": "#/$defs/id" },
+        "indicatorId": { "$ref": "#/$defs/code" },
+        "plus": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/code" },
+          "description": "Further indicators of the same dataset added per place (a place needs a value of each)."
+        }
+      }
+    }
+  }
+}

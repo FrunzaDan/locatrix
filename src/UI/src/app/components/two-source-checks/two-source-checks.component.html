@@ -1,0 +1,227 @@
+<section class="lx-card" id="two-sources" aria-labelledby="two-sources-heading">
+  <h2
+    id="two-sources-heading"
+    i18n="Heading of the data operations section of the two-source checks@@checks.section.heading"
+  >
+    Two sources
+  </h2>
+  <p class="lx-card-subtitle" i18n="Under the heading Two sources@@checks.section.intro">
+    Some things are counted by two published sources: an official one (A) and a second one (B).
+    Where the two differ, the places are listed here with both values. These are findings about the
+    sources, not values of the places: neither source is called wrong, and the places are listed by
+    name.
+  </p>
+  @if (checks.error()) {
+    <lx-view-state
+      kind="error"
+      message="checks.json could not be loaded, so the two-source checks are not shown. Run the pipeline to generate it."
+      i18n-message="
+        Error when the two-source checks file cannot be loaded; keep the file
+        name@@checks.section.error"
+    />
+  } @else if (checks.isLoading()) {
+    <lx-view-state
+      kind="loading"
+      message="Loading the two-source checks…"
+      i18n-message="Shown while the two-source checks load@@checks.section.loading"
+    />
+  } @else {
+    @for (f of findings(); track f.finding.id) {
+      <article class="finding" [id]="f.finding.id" [attr.aria-labelledby]="f.finding.id + '-title'">
+        <h3 [id]="f.finding.id + '-title'">{{ f.finding.title }}</h3>
+        <p class="description">{{ f.finding.description }}</p>
+        <dl class="sides">
+          <div>
+            <dt i18n="Label of the official source of a two-source check@@checks.section.sideA">
+              Source A (official)
+            </dt>
+            <dd>
+              <span class="indicator">{{ f.a.indicators }}</span>
+              <span class="lx-muted">
+                · <a [routerLink]="['/datasets', f.a.datasetId]">{{ f.a.dataset }}</a> ·
+                <span
+                  i18n="The period one side of a two-source check compares@@checks.section.period"
+                  >period {{ f.a.period }}</span
+                >
+                @if (f.a.sources) {
+                  · {{ f.a.sources }}
+                }
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt i18n="Label of the second source of a two-source check@@checks.section.sideB">
+              Source B
+            </dt>
+            <dd>
+              <span class="indicator">{{ f.b.indicators }}</span>
+              <span class="lx-muted">
+                · <a [routerLink]="['/datasets', f.b.datasetId]">{{ f.b.dataset }}</a> ·
+                <span
+                  i18n="The period one side of a two-source check compares@@checks.section.period"
+                  >period {{ f.b.period }}</span
+                >
+                @if (f.b.sources) {
+                  · {{ f.b.sources }}
+                }
+              </span>
+            </dd>
+          </div>
+        </dl>
+        <dl class="summary">
+          <div>
+            <dt i18n="Summary of a two-source check: the level compared@@checks.section.level">
+              Compared per
+            </dt>
+            <dd>{{ f.level }}</dd>
+          </div>
+          <div>
+            <dt
+              i18n="
+                Summary of a two-source check: places with a value from both
+                sources@@checks.section.withBoth"
+            >
+              Places with both values
+            </dt>
+            <dd class="lx-num">{{ number(f.finding.summary.placesWithBoth) }}</dd>
+          </div>
+          <div>
+            <dt
+              i18n="
+                Summary of a two-source check: places where both sources give the same
+                value@@checks.section.agreeing"
+            >
+              Of those, the same on both
+            </dt>
+            <dd class="lx-num">{{ number(f.finding.summary.placesAgreeing) }}</dd>
+          </div>
+          <div>
+            <dt
+              i18n="
+                Summary of a two-source check: the official source's total@@checks.section.totalA"
+            >
+              Total, source A
+            </dt>
+            <dd class="lx-num">{{ number(f.finding.summary.totalA) }}</dd>
+          </div>
+          <div>
+            <dt
+              i18n="Summary of a two-source check: the second source's total@@checks.section.totalB"
+            >
+              Total, source B
+            </dt>
+            <dd class="lx-num">{{ number(f.finding.summary.totalB) }}</dd>
+          </div>
+          @if (f.finding.summary.pearsonR !== undefined) {
+            <div>
+              <dt
+                i18n="
+                  Summary of a two-source check: Pearson's r of the two sources, shown for
+                  information only because the question is whether they
+                  agree@@checks.section.pearson"
+              >
+                Correlation r (for information only)
+              </dt>
+              <dd class="lx-num">{{ r(f.finding.summary.pearsonR) }}</dd>
+            </div>
+          }
+        </dl>
+        @for (t of f.tests; track t.key) {
+          <h4>
+            {{ t.label }}:
+            <span
+              class="lx-num"
+              i18n="Number of places a two-source test lists@@checks.section.placeCount"
+              >{t.count, plural, =1 {1 place} other {{{ number(t.count) }} places}}</span
+            >
+          </h4>
+          @if (t.count > 0) {
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th
+                      scope="col"
+                      i18n="Two-source table column: the place@@checks.section.colPlace"
+                    >
+                      Place
+                    </th>
+                    <th
+                      scope="col"
+                      class="num"
+                      i18n="
+                        Two-source table column: the official source's value and its period, e.g.
+                        'Source A, 2025'@@checks.section.colA"
+                    >
+                      Source A, {{ f.a.period }}
+                    </th>
+                    <th
+                      scope="col"
+                      class="num"
+                      i18n="
+                        Two-source table column: the second source's value and its period, e.g.
+                        'Source B, 2026'@@checks.section.colB"
+                    >
+                      Source B, {{ f.b.period }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (p of visible(t); track p.geoId) {
+                    <tr>
+                      <th scope="row">
+                        <a [routerLink]="['/places', p.geoId]">{{ name(p.geoId) }}</a>
+                      </th>
+                      <td class="num lx-num">{{ number(p.a) }}</td>
+                      <td class="num lx-num">{{ number(p.b) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            @if (canExpand(t)) {
+              <button
+                matButton
+                type="button"
+                class="more"
+                (click)="toggle(t.key)"
+                [attr.aria-expanded]="expanded().has(t.key)"
+              >
+                @if (expanded().has(t.key)) {
+                  <ng-container
+                    i18n="Button that shortens a two-source test's table@@checks.section.showFewer"
+                    >Show fewer places</ng-container
+                  >
+                } @else {
+                  <ng-container
+                    i18n="
+                      Button that shows every place of a two-source test's
+                      table@@checks.section.showAll"
+                    >Show all {{ number(t.count) }} places</ng-container
+                  >
+                }
+              </button>
+            }
+          }
+        }
+      </article>
+    } @empty {
+      <lx-view-state
+        kind="empty"
+        message="No two-source checks are published for this country."
+        i18n-message="When checks.json has no finding for the country@@checks.section.empty"
+      />
+    }
+    @if (attribution()) {
+      <p class="credits lx-muted">
+        <span
+          i18n="
+            Before the attribution of the sources the two-source checks
+            compare@@checks.section.credits"
+          >Sources:</span
+        >
+        {{ attribution() }}
+      </p>
+    }
+  }
+</section>

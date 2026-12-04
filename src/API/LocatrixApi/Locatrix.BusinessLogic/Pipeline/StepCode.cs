@@ -49,6 +49,9 @@ public static class StepCode
     /// <summary>Place files (ADR-0037).</summary>
     public static readonly IReadOnlyList<string> Places = [BusinessLogic + "Places/"];
 
+    /// <summary>Two-source checks (ADR-0042); the step itself is in <c>Pipeline/</c> (shared).</summary>
+    public static readonly IReadOnlyList<string> Checks = [BusinessLogic + "Checks/"];
+
     /// <summary>Every hashed file (path relative to the solution folder, '/'), as compiled into this build.</summary>
     public static IReadOnlyList<(string Path, string Sha256)> Files { get; } =
         [.. CodeHashesGenerated.Files.OrderBy(f => f.Path, StringComparer.Ordinal)];
@@ -60,6 +63,8 @@ public static class StepCode
     public static string DerivedHash { get; } = Hash([.. Shared, .. Derived]);
 
     public static string PlacesHash { get; } = Hash([.. Shared, .. Places]);
+
+    public static string ChecksHash { get; } = Hash([.. Shared, .. Checks]);
 
     /// <summary>The files a path list covers: a path ending in '/' is a folder (with its subfolders), else one file.</summary>
     public static IEnumerable<(string Path, string Sha256)> Covered(IReadOnlyList<string> paths)

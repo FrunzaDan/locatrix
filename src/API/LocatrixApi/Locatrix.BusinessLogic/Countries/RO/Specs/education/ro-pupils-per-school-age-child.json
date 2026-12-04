@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-pupils-per-school-age-child",
+  "title": {
+    "en": "Pupils per child of school age",
+    "ro": "Elevi la un copil de vârstă școlară"
+  },
+  "description": {
+    "en": "Pupils enrolled in pre-university education in every municipality (UAT), county and the country, divided by the children and young people aged 5–19 with their domicile there. Pupils are counted where their school is and children where they live, so the ratio shows where pupils go to school: above 1 a place teaches more pupils than it has children of that age, below 1 many travel elsewhere. Computed by Locatrix from two published INS datasets.",
+    "ro": "Elevii înscriși în învățământul preuniversitar din fiecare localitate (UAT), județ și din țară, împărțiți la copiii și tinerii de 5–19 ani cu domiciliul acolo. Elevii sunt numărați acolo unde este școala, iar copiii acolo unde locuiesc, deci raportul arată unde merg elevii la școală: peste 1 o localitate școlarizează mai mulți elevi decât copiii de vârsta respectivă pe care îi are, sub 1 mulți merg la școală în altă parte."
+  },
+  "category": "education",
+  "tags": [
+    "education",
+    "pupils",
+    "schools",
+    "age",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Yearly (per school year)",
+    "ro": "Anual (pe an școlar)"
+  },
+  "notes": [
+    {
+      "en": "Two dates: pupils are counted at the start of school year Y/Y+1 (INS's label Y, ro-school-population), the age groups on 1 January of Y+1 (ro-population-age-uat), the date that falls inside that school year.",
+      "ro": "Două date: elevii sunt numărați la începutul anului școlar A/A+1 (eticheta INS A, ro-school-population), grupele de vârstă la 1 ianuarie a anului A+1 (ro-population-age-uat), dată care cade în acel an școlar."
+    },
+    {
+      "en": "Ages 5–19 only approximate pre-university education: most five-year-olds are in kindergarten (not counted as pupils), and some pupils are older than 19. From school year 2012/2013 the preparatory class (age 6) is part of primary school, so values from 2012 include children who were in kindergarten before.",
+      "ro": "Vârstele de 5–19 ani aproximează doar învățământul preuniversitar: cei mai mulți copii de cinci ani sunt la grădiniță (nu sunt numărați ca elevi), iar unii elevi au peste 19 ani. Din anul școlar 2012/2013 clasa pregătitoare (6 ani) face parte din învățământul primar, deci valorile din 2012 includ copii care înainte erau la grădiniță."
+    },
+    {
+      "en": "Children are counted by domicile, including those who live abroad with their parents, which lowers the ratio where many families have left.",
+      "ro": "Copiii sunt numărați după domiciliu, inclusiv cei care locuiesc în străinătate cu părinții, ceea ce scade raportul acolo unde au plecat multe familii."
+    }
+  ],
+  "ratios": [
+    {
+      "id": "pupils_per_school_age_child",
+      "name": {
+        "en": "Pupils per child aged 5–19",
+        "ro": "Elevi la un copil de 5–19 ani"
+      },
+      "description": {
+        "en": "Pupils in pre-university education (where the school is) per child or young person aged 5–19 by domicile.",
+        "ro": "Elevii din învățământul preuniversitar (unde este școala) la un copil sau tânăr de 5–19 ani după domiciliu."
+      },
+      "unit": {
+        "en": "pupils per child aged 5–19",
+        "ro": "elevi la un copil de 5–19 ani"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "pupils in pre-university education ÷ (aged 5–9 + 10–14 + 15–19 on 1 January)",
+        "ro": "elevi în învățământul preuniversitar ÷ (5–9 + 10–14 + 15–19 ani la 1 ianuarie)"
+      },
+      "numerator": {
+        "dataset": "ro-school-population",
+        "indicator": "pupils_preuniversity"
+      },
+      "denominator": {
+        "dataset": "ro-population-age-uat",
+        "indicator": "age_5_9",
+        "plus": [
+          "age_10_14",
+          "age_15_19"
+        ]
+      },
+      "scale": 1,
+      "period": "next-year",
+      "periodRule": {
+        "en": "Pupils of school year Y/Y+1 (INS's label Y) are divided by the children aged 5–19 on 1 January of Y+1, the date that falls inside the school year.",
+        "ro": "Elevii din anul școlar A/A+1 (eticheta INS A) sunt împărțiți la copiii de 5–19 ani de la 1 ianuarie a anului A+1, dată care cade în anul școlar."
+      }
+    }
+  ]
+}

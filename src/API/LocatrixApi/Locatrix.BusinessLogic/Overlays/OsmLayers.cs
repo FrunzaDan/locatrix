@@ -6,6 +6,7 @@ using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Sources;
 using Locatrix.BusinessLogic.Sources.Osm;
 using Locatrix.Domain.Catalog;
+using Locatrix.Domain.Geography;
 using Locatrix.Domain.Observations;
 using NetTopologySuite.Index.Strtree;
 
@@ -41,8 +42,11 @@ public static partial class OsmLayers
 
     /// <summary>"Municipiul Cluj-Napoca, Cluj": the UAT and its county.</summary>
     public static string Municipality(LocatedPoi poi, GeographyReference geography)
+        => Municipality(poi.Uat ?? throw new InvalidOperationException("The point lies in no UAT."), geography);
+
+    /// <summary>"Municipiul Cluj-Napoca, Cluj": a UAT and its county.</summary>
+    public static string Municipality(GeoEntity uat, GeographyReference geography)
     {
-        var uat = poi.Uat ?? throw new InvalidOperationException("The point lies in no UAT.");
         var county = uat.ParentId is { } parent ? geography.Matcher.ById(parent)?.Name : null;
         return county is null ? uat.Name : $"{uat.Name}, {county}";
     }

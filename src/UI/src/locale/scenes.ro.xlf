@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "scenes" area (ADR-0026, ai_docs/i18n.md): ids start with "scenes.". God&apos;s Eye scenes: cards, banner and the scatter link (wave 13, agent S). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="scenes.banner.label">
+      <notes>
+        <note category="description">Label before the title of the open scene in its banner</note>
+      </notes>
+      <segment>
+        <source>Scene:</source>
+        <target>Scenă:</target>
+      </segment>
+    </unit>
+    <unit id="scenes.banner.lookFor">
+      <notes>
+        <note category="description">Heading of what to look for in a scene, in its banner</note>
+      </notes>
+      <segment>
+        <source>What to look for</source>
+        <target>Ce să urmăriți</target>
+      </segment>
+    </unit>
+    <unit id="scenes.banner.caveats">
+      <notes>
+        <note category="description">Heading of the caveats of a scene, in its banner</note>
+      </notes>
+      <segment>
+        <source>Keep in mind</source>
+        <target>De reținut</target>
+      </segment>
+    </unit>
+    <unit id="scenes.banner.less">
+      <notes>
+        <note category="description">Hides what to look for and the caveats of the open scene</note>
+      </notes>
+      <segment>
+        <source>Less</source>
+        <target>Mai puțin</target>
+      </segment>
+    </unit>
+    <unit id="scenes.banner.more">
+      <notes>
+        <note category="description">Shows what to look for and the caveats of the open scene</note>
+      </notes>
+      <segment>
+        <source>What to look for and caveats</source>
+        <target>Ce să urmăriți și precizări</target>
+      </segment>
+    </unit>
+    <unit id="scenes.banner.scatter">
+      <notes>
+        <note category="description">Link from a scene to the same two indicators as a scatter in Analytics</note>
+      </notes>
+      <segment>
+        <source>Open as a scatter</source>
+        <target>Deschideți ca grafic de dispersie</target>
+      </segment>
+    </unit>
+    <unit id="scenes.banner.leave">
+      <notes>
+        <note category="description">Leaves the open scene; the map keeps its layers</note>
+      </notes>
+      <segment>
+        <source>Leave scene</source>
+        <target>Ieșiți din scenă</target>
+      </segment>
+    </unit>
+    <unit id="scenes.panel.heading">
+      <notes>
+        <note category="description">Heading of the list of guided views of the map</note>
+      </notes>
+      <segment>
+        <source>Scenes</source>
+        <target>Scene</target>
+      </segment>
+    </unit>
+    <unit id="scenes.panel.intro">
+      <notes>
+        <note category="description">Under the heading of the scenes of the map</note>
+      </notes>
+      <segment>
+        <source>Guided views that ask a question of the map. Changing a layer leaves the scene.</source>
+        <target>Vizualizări ghidate care pun o întrebare hărții. Dacă schimbați un strat, ieșiți din scenă.</target>
+      </segment>
+    </unit>
+    <unit id="scenes.godsEye.badScene">
+      <notes>
+        <note category="description">Link notice; the scene from the link is unknown</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="scene" disp="quoted(scene)"/> is not a scene of this map; showing the layers of the link.</source>
+        <target><ph id="0" equiv="scene"/> nu este o scenă a acestei hărți; se afișează straturile din link.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

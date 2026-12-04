@@ -9,6 +9,8 @@ EXCLUDES=(--exclude=/src/UI/public/data/ --exclude=/data/ --exclude=node_modules
   --exclude=/src/UI/coverage/ --exclude=/src/UI/tmp/ --exclude=TestResults/ --exclude=.DS_Store --exclude=/.git/)
 for d in "$WAVE"/*(/N); do
   n=${d:t}; [[ $n == base || $n == *-test ]] && continue
+  # Only clones: an agent's own scratch folder (logs, notes) in the wave dir is not one and would list every file deleted.
+  [[ -f $d/build-test.sh && -d $d/tools/agents ]] || continue
   files=("${(@f)$(rsync -rcni --delete "${EXCLUDES[@]}" "$d/" "$WAVE/base/" | awk '{ i=index($0," "); r=substr($0,i+1); sub(/^ +/,"",r); if (r !~ /\/$/ && ($1 ~ /^>f/ || $1=="*deleting")) print ($1=="*deleting" ? "deleted " : "") r }')}")
   [[ -z ${files[1]} ]] && files=()
   echo "$n: ${#files[@]} files changed"

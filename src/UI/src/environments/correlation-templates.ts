@@ -418,4 +418,323 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
       $localize`:Caveat of a correlation example@@data.correlationTemplates3d.emptyHomes.caveat1:Only municipalities with tourist accommodation of at least 5 bed places have tourist nights, so this compares fewer places than the two-indicator example.`,
     ],
   },
+  {
+    id: 'school-units-follow-pupils',
+    title: $localize`:Title of a correlation example@@templates.schoolUnits.title:Do school units follow the pupils?`,
+    question: $localize`:Question of a correlation example@@templates.schoolUnits.question:Do places that lost more pupils between 2015 and 2025 keep more education units per 1,000 inhabitants in the 2025-2026 school year?`,
+    x: {
+      ref: { datasetId: 'ro-education-per-capita', indicatorId: 'education_units_per_1000' },
+      period: '2025-2026',
+    },
+    y: {
+      ref: { datasetId: 'ro-school-population', indicatorId: 'pupils_preuniversity' },
+      period: '2025',
+    },
+    yFrom: '2015',
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.schoolUnits.lookFor:Where the places sit around the trend, and the places with many units per 1,000 inhabitants and a large fall in pupils. Y is a % change computed by Locatrix from 2015 to 2025; places with no pupils in 2015 are left out and counted.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.schoolUnits.caveat1:X is for the 2025-2026 school year and Y covers 2015 to 2025: units are counted at the end of the period, so they say nothing about the units that closed in between.`,
+      $localize`:Caveat of a correlation example@@templates.schoolUnits.caveat2:Education units include kindergartens and structures attached to another school: a place with one large school and a place with several small ones can have the same number of pupils.`,
+      $localize`:Caveat of a correlation example@@templates.schoolUnits.caveat3:In a small village a few pupils change the % change a lot; size the dots by population or switch to counties.`,
+    ],
+  },
+  {
+    id: 'older-counties-more-beds-3d',
+    title: $localize`:Title of a correlation example@@templates.olderBeds.title:Older counties, more hospital beds?`,
+    question: $localize`:Question of a correlation example@@templates.olderBeds.question:Do counties with a larger share of people aged 65 and over have more hospital beds per 1,000 inhabitants, whatever their GDP per inhabitant?`,
+    x: {
+      ref: { datasetId: 'ro-population-age-structure', indicatorId: 'share_65_plus' },
+      period: '2025',
+    },
+    y: {
+      ref: { datasetId: 'ro-hospital-beds-per-capita', indicatorId: 'hospital_beds_per_1000' },
+      period: '2025',
+    },
+    z: { ref: { datasetId: 'ro-gdp-nuts3', indicatorId: 'gdp_per_inhabitant' }, period: '2024' },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.olderBeds.lookFor:Whether the link between age and beds changes once GDP per inhabitant is held fixed (the partial correlation), and which counties are far from the trend.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.olderBeds.caveat1:The age share and the beds are for 2025, GDP per inhabitant for 2024.`,
+      $localize`:Caveat of a correlation example@@templates.olderBeds.caveat2:Beds are counted where the hospital is, so a county with large regional hospitals also serves its neighbours; a few counties, such as the capital, can pull a scatter of counties (the reading names the one that moves r most).`,
+    ],
+  },
+  {
+    id: 'older-villages-farther-from-hospital',
+    title: $localize`:Title of a correlation example@@templates.farHospital.title:Are older places farther from a hospital?`,
+    question: $localize`:Question of a correlation example@@templates.farHospital.question:Do municipalities with a larger share of people aged 65 and over have more of their residents more than 20 km in a straight line from a hospital?`,
+    x: { ref: { datasetId: 'ro-census-age-shares', indicatorId: 'share_65_plus' }, period: '2021' },
+    y: {
+      ref: { datasetId: 'ro-osm-health-distance', indicatorId: 'hospital_beyond_20km_share' },
+      period: '2026',
+    },
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.farHospital.lookFor:How many places have no residents that far from a hospital and sit along the bottom, and the places far from the trend. Switch to counties to see whether the pattern holds at a coarser level.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.farHospital.caveat1:X is from the 2021 census and Y from hospitals mapped in OpenStreetMap in 2026 and the 2021 census grid.`,
+      $localize`:Caveat of a correlation example@@templates.farHospital.caveat2:A pattern across municipalities says nothing about the older people themselves, only about the places they live in.`,
+      $localize`:Caveat of a correlation example@@templates.farHospital.caveat3:Distance is in a straight line to the nearest hospital volunteers have mapped, not travel time; mapping effort differs between places.`,
+    ],
+  },
+  {
+    id: 'weak-revenue-then-departures',
+    title: $localize`:Title of a correlation example@@templates.revenueDepartures.title:Weak own revenue, people leaving later?`,
+    question: $localize`:Question of a correlation example@@templates.revenueDepartures.question:Do municipalities with a lower own revenue per inhabitant in 2014 have more people leaving per 1,000 residents a year later, in 2015?`,
+    x: {
+      ref: { datasetId: 'ro-local-budget-per-capita', indicatorId: 'own_revenue_per_capita' },
+      period: '2014',
+    },
+    y: {
+      ref: {
+        datasetId: 'ro-domicile-migration-rates',
+        indicatorId: 'domicile_departures_per_1000',
+      },
+      period: '2015',
+    },
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.revenueDepartures.lookFor:Whether the places line up, then use the lag control to move Y further after 2014 (up to ten years) and see whether the pattern grows, fades or changes sign.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.revenueDepartures.caveat1:Local budgets are published for 2014 and 2024 but not for the years between, so X stays at 2014 and only Y can move.`,
+      $localize`:Caveat of a correlation example@@templates.revenueDepartures.caveat2:Departures are changes of domicile that were registered, not all moves; many people keep their old address.`,
+      $localize`:Caveat of a correlation example@@templates.revenueDepartures.caveat3:In a small municipality a handful of departures swings the rate; size the dots by population.`,
+    ],
+  },
+  {
+    id: 'eu-projects-then-sewers',
+    title: $localize`:Title of a correlation example@@templates.euSewers.title:EU projects first, sewers later?`,
+    question: $localize`:Question of a correlation example@@templates.euSewers.question:Did municipalities that spent more of their budget on EU-funded projects in 2014 extend their sewer network more per 1,000 inhabitants between 2014 and 2024?`,
+    x: {
+      ref: {
+        datasetId: 'ro-local-budget-spending-shares',
+        indicatorId: 'eu_projects_expenditure_share',
+      },
+      period: '2014',
+    },
+    y: {
+      ref: { datasetId: 'ro-water-sewer-network-ratios', indicatorId: 'sewer_network_km_per_1000' },
+      period: '2024',
+    },
+    yFrom: '2014',
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.euSewers.lookFor:Whether the places line up, and the places that extended the network a lot with little EU spending in 2014. Y is a % change computed by Locatrix from 2014 to 2024; places with no sewer network in 2014 are left out and counted.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.euSewers.caveat1:Budgets are published for 2009 to 2014 and for 2024 only: the EU spending of 2015 to 2023 is not in the data, so one year of spending is compared with ten years of change.`,
+      $localize`:Caveat of a correlation example@@templates.euSewers.caveat2:Only municipalities with a sewer network are shown; a missing value is not zero. Per 1,000 inhabitants, the ratio also rises when the population falls without any new pipe.`,
+    ],
+  },
+  {
+    id: 'new-homes-where-the-jobs-are',
+    title: $localize`:Title of a correlation example@@templates.homesJobs.title:New homes where the jobs are?`,
+    question: $localize`:Question of a correlation example@@templates.homesJobs.question:Are more new dwellings completed per 1,000 inhabitants in municipalities with more employees per 1,000 inhabitants in 2024?`,
+    x: {
+      ref: { datasetId: 'ro-employees-per-capita', indicatorId: 'employees_per_1000' },
+      period: '2024',
+    },
+    y: {
+      ref: { datasetId: 'ro-dwellings-per-capita', indicatorId: 'dwellings_completed_per_1000' },
+      period: '2024',
+    },
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.homesJobs.lookFor:Whether the places that completed many homes are job centres or the places around them, and the places far from the trend. The 3D version adds how closely people live together.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.homesJobs.caveat1:Both axes are divided by the population of the same place, so part of any link can come from the shared denominator.`,
+      $localize`:Caveat of a correlation example@@templates.homesJobs.caveat2:Employees are counted where their employer is registered, not where they live; commuters make job centres look richer in jobs.`,
+      $localize`:Caveat of a correlation example@@templates.homesJobs.caveat3:Both values are for 2024; a year with few completions in a small place gives a noisy rate.`,
+    ],
+  },
+  {
+    id: 'new-homes-jobs-density-3d',
+    title: $localize`:Title of a correlation example@@templates.homesJobs3d.title:New homes, jobs and density`,
+    question: $localize`:Question of a correlation example@@templates.homesJobs3d.question:Do municipalities with more employees per 1,000 inhabitants complete more new dwellings, once how closely people live together is held fixed?`,
+    x: {
+      ref: { datasetId: 'ro-employees-per-capita', indicatorId: 'employees_per_1000' },
+      period: '2024',
+    },
+    y: {
+      ref: { datasetId: 'ro-dwellings-per-capita', indicatorId: 'dwellings_completed_per_1000' },
+      period: '2024',
+    },
+    z: {
+      ref: { datasetId: 'ro-population-grid-uat', indicatorId: 'population_weighted_density' },
+      period: '2021',
+    },
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.homesJobs3d.lookFor:Whether the partial correlation differs from r: it compares places with a similar population-weighted density.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.homesJobs3d.caveat1:X and Y are for 2024, Z (density from the census grid) for 2021.`,
+      $localize`:Caveat of a correlation example@@templates.homesJobs3d.caveat2:X and Y are divided by the same population, so part of their link can come from the shared denominator; employees are counted where their employer is registered.`,
+    ],
+  },
+  {
+    id: 'protected-landscapes-and-tourists',
+    title: $localize`:Title of a correlation example@@templates.parksTourists.title:Do protected landscapes draw tourists?`,
+    question: $localize`:Question of a correlation example@@templates.parksTourists.question:Do municipalities with more of their area in protected natural areas have more overnight stays per 1,000 inhabitants in 2025?`,
+    x: {
+      ref: { datasetId: 'ro-protected-area-share', indicatorId: 'protected_area_share' },
+      period: '2025',
+    },
+    y: {
+      ref: { datasetId: 'ro-tourism-intensity', indicatorId: 'tourist_nights_per_1000' },
+      period: '2025',
+    },
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.parksTourists.lookFor:Whether the places with much protected land stand out, and the places with many overnight stays and no protected land. Try the log scale for Y.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.parksTourists.caveat1:Both values are for 2025. Only municipalities with tourist accommodation of at least 5 bed places have overnight stays: the chart shows that subset, and a missing value is not zero.`,
+      $localize`:Caveat of a correlation example@@templates.parksTourists.caveat2:Overnight stays per 1,000 inhabitants of a small village with one guesthouse can be very high. Protected areas often lie in mountains, which draw tourists for other reasons too.`,
+    ],
+  },
+  {
+    id: 'flood-zones-and-population-change',
+    title: $localize`:Title of a correlation example@@templates.floodLoss.title:Flood zones and population change`,
+    question: $localize`:Question of a correlation example@@templates.floodLoss.question:Did municipalities with more of their area in the 10-year flood zone lose more of their registered population between 2017 and 2025?`,
+    x: {
+      ref: { datasetId: 'ro-flood-zone-share', indicatorId: 'flood_zone_share' },
+      period: '2017',
+    },
+    y: {
+      ref: { datasetId: 'ro-population-uat', indicatorId: 'population_domicile' },
+      period: '2025',
+    },
+    yFrom: '2017',
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.floodLoss.lookFor:Whether the places with a large flood zone differ from the rest, and the places far from the trend. Y is a % change computed by Locatrix from 2017 to 2025.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.floodLoss.caveat1:X is the flood map of 2017 and Y the change from 2017 to 2025. The share of the area says nothing about how many people live in the flood zone.`,
+      $localize`:Caveat of a correlation example@@templates.floodLoss.caveat2:Population is by domicile, so it follows registrations rather than people who live in the place.`,
+      $localize`:Caveat of a correlation example@@templates.floodLoss.caveat3:Places that lost people may have lost them for many reasons; the chart shows no cause.`,
+    ],
+  },
+  {
+    id: 'family-doctors-and-infant-deaths',
+    title: $localize`:Title of a correlation example@@templates.familyInfant.title:Family doctors and infant deaths`,
+    question: $localize`:Question of a correlation example@@templates.familyInfant.question:Are deaths under 1 year per 1,000 live births lower in counties with more family doctors per 1,000 inhabitants in 2024?`,
+    x: {
+      ref: { datasetId: 'ro-medical-staff-per-capita', indicatorId: 'family_doctors_per_1000' },
+      period: '2024',
+    },
+    y: {
+      ref: {
+        datasetId: 'ro-infant-mortality-uat',
+        indicatorId: 'infant_deaths_per_1000_live_births',
+      },
+      period: '2024',
+    },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.familyInfant.lookFor:Whether the counties line up at all, and the counties far from the trend. Counties are shown because municipalities have too few births for a rate.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.familyInfant.caveat1:Both values are for 2024. A county with few births in a year can swing the rate by chance.`,
+      $localize`:Caveat of a correlation example@@templates.familyInfant.caveat2:Family doctors are counted where they work; many causes other than care affect infant deaths, and a pattern across counties says nothing about single families.`,
+    ],
+  },
+  {
+    id: 'incomers-and-jobs',
+    title: $localize`:Title of a correlation example@@templates.incomersJobs.title:Do places that attract incomers have jobs?`,
+    question: $localize`:Question of a correlation example@@templates.incomersJobs.question:Do municipalities where more residents were born in another county have more employees per 1,000 inhabitants in 2021?`,
+    x: {
+      ref: {
+        datasetId: 'ro-census-2021-birthplace-shares',
+        indicatorId: 'born_in_other_county_share',
+      },
+      period: '2021',
+    },
+    y: {
+      ref: { datasetId: 'ro-employees-per-capita', indicatorId: 'employees_per_1000' },
+      period: '2021',
+    },
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.incomersJobs.lookFor:Whether the job centres are also the places with many incomers, and the places with many incomers but few local jobs, which may be homes for people who work elsewhere.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.incomersJobs.caveat1:X is from the 2021 census (residents) and Y from employee counts for 2021 (by employer seat, per inhabitant by domicile): the two do not count the same people.`,
+      $localize`:Caveat of a correlation example@@templates.incomersJobs.caveat2:Employees are counted where their employer is registered, so a company seat can make a municipality look rich in jobs.`,
+    ],
+  },
+  {
+    id: 'health-budget-and-outpatient-doctors',
+    title: $localize`:Title of a correlation example@@templates.healthOutpatient.title:Local health budgets and outpatient doctors`,
+    question: $localize`:Question of a correlation example@@templates.healthOutpatient.question:Do counties whose municipalities spend more on health per inhabitant in 2024 have more outpatient specialist doctors per 10,000 residents in the last quarter of 2024?`,
+    x: {
+      ref: {
+        datasetId: 'ro-local-budget-health-per-capita',
+        indicatorId: 'health_spend_per_capita',
+      },
+      period: '2024',
+    },
+    y: {
+      ref: {
+        datasetId: 'ro-cnas-outpatient-doctors-per-10k',
+        indicatorId: 'outpatient_doctors_per_10000',
+      },
+      period: '2024-Q4',
+    },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.healthOutpatient.lookFor:Whether the counties line up, and the counties with many outpatient doctors and low local health spending, or the reverse.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.healthOutpatient.caveat1:X is a full year (2024) and Y the fourth quarter of 2024.`,
+      $localize`:Caveat of a correlation example@@templates.healthOutpatient.caveat2:Local-budget health spending leaves out the health insurance fund, which pays the outpatient doctors: the two come from different money.`,
+      $localize`:Caveat of a correlation example@@templates.healthOutpatient.caveat3:Both axes are per head of the same population, so part of any link can come from the shared denominator; county values cover the municipalities, not the county council.`,
+    ],
+  },
+  {
+    id: 'schools-ministry-vs-osm',
+    title: $localize`:Title of a correlation example@@templates.idSchools.title:Schools: ministry list and OpenStreetMap`,
+    question: $localize`:Question of a correlation example@@templates.idSchools.question:Do the ministry's count of education units and the number of schools mapped in OpenStreetMap agree, municipality by municipality?`,
+    x: {
+      ref: { datasetId: 'ro-school-network', indicatorId: 'education_units' },
+      period: '2025-2026',
+    },
+    y: { ref: { datasetId: 'ro-osm-schools', indicatorId: 'schools' }, period: '2026' },
+    line: 'identity',
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.idSchools.lookFor:Places on the dashed line have the same count in both. Below it, the ministry lists more than OpenStreetMap shows; above it, OpenStreetMap shows more.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.idSchools.caveat1:The two are not the same thing: the ministry counts education units (schools, kindergartens, high schools and attached structures, public and private), OpenStreetMap counts points tagged as schools.`,
+      $localize`:Caveat of a correlation example@@templates.idSchools.caveat2:X is the 2025-2026 school year and Y the OpenStreetMap extract of 2026; mapping effort differs between places, so a gap is not always a mistake in either source.`,
+    ],
+  },
+  {
+    id: 'hospitals-ins-vs-osm',
+    title: $localize`:Title of a correlation example@@templates.idHospitals.title:Hospitals: INS and OpenStreetMap`,
+    question: $localize`:Question of a correlation example@@templates.idHospitals.question:Do the number of hospitals counted by INS and the number mapped in OpenStreetMap agree, municipality by municipality?`,
+    x: { ref: { datasetId: 'ro-health-units-uat', indicatorId: 'hospitals' }, period: '2025' },
+    y: { ref: { datasetId: 'ro-osm-health-facilities', indicatorId: 'hospitals' }, period: '2026' },
+    line: 'identity',
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.idHospitals.lookFor:Places on the dashed line have the same count in both. Above it, OpenStreetMap shows more hospitals than INS counts; below it, fewer.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.idHospitals.caveat1:INS counts health units with beds and legal personality (health centres with beds included from 2022); OpenStreetMap counts elements volunteers tagged as hospitals, which can be buildings or sites rather than legal units.`,
+      $localize`:Caveat of a correlation example@@templates.idHospitals.caveat2:X is for 2025 and Y for 2026; with few hospitals per municipality, one more or less moves a place off the line.`,
+    ],
+  },
+  {
+    id: 'pharmacies-ins-vs-osm',
+    title: $localize`:Title of a correlation example@@templates.idPharmacies.title:Pharmacies: INS and OpenStreetMap`,
+    question: $localize`:Question of a correlation example@@templates.idPharmacies.question:Do the number of pharmacies counted by INS and the number mapped in OpenStreetMap agree, municipality by municipality?`,
+    x: { ref: { datasetId: 'ro-health-units-uat', indicatorId: 'pharmacies' }, period: '2025' },
+    y: { ref: { datasetId: 'ro-osm-pharmacies', indicatorId: 'pharmacies' }, period: '2026' },
+    line: 'identity',
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.idPharmacies.lookFor:Places on the dashed line have the same count in both. Below it, INS counts more pharmacies than OpenStreetMap shows; above it, OpenStreetMap shows more.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.idPharmacies.caveat1:INS counts companies that sell medicines at retail (their points are counted separately); OpenStreetMap counts points tagged as pharmacies, so the two are not the same unit.`,
+      $localize`:Caveat of a correlation example@@templates.idPharmacies.caveat2:X is for 2025 and Y for 2026. OpenStreetMap shows what volunteers have mapped, and mapping effort differs between places.`,
+    ],
+  },
+  {
+    id: 'beds-ins-vs-ministry',
+    title: $localize`:Title of a correlation example@@templates.idBeds.title:Hospital beds: INS and the Ministry of Health`,
+    question: $localize`:Question of a correlation example@@templates.idBeds.question:Do the number of hospital beds counted by INS and the number in the Ministry of Health table agree, county by county?`,
+    x: { ref: { datasetId: 'ro-hospital-beds-uat', indicatorId: 'hospital_beds' }, period: '2024' },
+    y: {
+      ref: { datasetId: 'ro-ms-hospital-beds-county', indicatorId: 'hospital_beds' },
+      period: '2024',
+    },
+    line: 'identity',
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.idBeds.lookFor:Counties on the dashed line have the same number of beds in both. Below it, INS counts more beds than the Ministry table; above it, fewer.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.idBeds.caveat1:The two cover different sets of hospitals: INS counts beds with an operating decision in hospitals and health centres with beds, public and private; the Ministry table counts beds in the hospitals it lists. A gap shows a difference of scope, not an error in either.`,
+      $localize`:Caveat of a correlation example@@templates.idBeds.caveat2:Both are for 2024, shown by county.`,
+    ],
+  },
 ];

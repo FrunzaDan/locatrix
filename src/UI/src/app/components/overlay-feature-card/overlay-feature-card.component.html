@@ -23,6 +23,15 @@
       <dd [class.missing]="row.missing">
         @if (row.url) {
           <a lxNewTab [href]="row.url">{{ row.text }}</a>
+        } @else if (row.place) {
+          <a
+            [routerLink]="['/places', row.place]"
+            title="Open the place's page"
+            i18n-title="
+              Tooltip of the place name in a map feature's details card (opens the page of the
+              municipality that holds the feature)@@maps.overlayFeatureCard.openPlace"
+            >{{ row.text }}</a
+          >
         } @else {
           {{ row.text }}
         }
@@ -44,9 +53,9 @@
     layer@@maps.overlayFeatureCard.aboutLayer"
 >
   <p class="lx-muted">{{ overlay().description }}</p>
-  @if (overlay().provenance.notes.length > 0) {
+  @if (notes().length > 0) {
     <ul class="lx-muted">
-      @for (note of overlay().provenance.notes; track note) {
+      @for (note of notes(); track note) {
         <li>{{ note }}</li>
       }
     </ul>

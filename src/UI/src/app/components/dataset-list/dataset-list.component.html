@@ -42,6 +42,27 @@
       }
     </mat-select>
   </mat-form-field>
+  @if (hasModelled()) {
+    <mat-form-field>
+      <mat-label
+        i18n="
+          Label of the dataset list's filter on observed or modelled (projected)
+          values@@kinds.datasetList.kind"
+        >Kind</mat-label
+      >
+      <mat-select [value]="chosenKind()" (valueChange)="chooseKind($event)">
+        <mat-option
+          [value]="null"
+          i18n="
+            Kind filter option that shows observed and modelled datasets@@kinds.datasetList.allKinds"
+          >Observed and modelled</mat-option
+        >
+        @for (k of kindOptions; track k.value) {
+          <mat-option [value]="k.value">{{ k.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
   <span
     class="lx-muted count"
     role="status"

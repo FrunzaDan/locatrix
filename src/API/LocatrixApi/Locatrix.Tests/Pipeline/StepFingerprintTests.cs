@@ -133,10 +133,10 @@ public class StepFingerprintTests
 
         Assert.Contains(StepCode.Covered([.. StepCode.Shared, .. StepCode.Builders]), f => f.Path == "Locatrix.BusinessLogic/Overlays/FloodZones/FloodShare.cs");
         Assert.DoesNotContain(StepCode.Covered([.. StepCode.Shared, .. StepCode.Places]), f => f.Path.StartsWith("Locatrix.BusinessLogic/Datasets/", StringComparison.Ordinal));
-        Assert.Equal(3, new[] { StepCode.DatasetHash, StepCode.DerivedHash, StepCode.PlacesHash }.Distinct().Count());
+        Assert.Equal(4, new[] { StepCode.DatasetHash, StepCode.DerivedHash, StepCode.PlacesHash, StepCode.ChecksHash }.Distinct().Count());
 
         // Every BusinessLogic source file is in some group (a new top-level folder must be placed, ADR-0038).
-        var grouped = StepCode.Covered([.. StepCode.Shared, .. StepCode.Builders, .. StepCode.Derived, .. StepCode.Places,
+        var grouped = StepCode.Covered([.. StepCode.Shared, .. StepCode.Builders, .. StepCode.Derived, .. StepCode.Places, .. StepCode.Checks,
             "Locatrix.BusinessLogic/Localisation/", "Locatrix.BusinessLogic/Basemap/"]).Select(f => f.Path).ToHashSet(StringComparer.Ordinal);
         Assert.All(StepCode.Files, f => Assert.Contains(f.Path, grouped));
 

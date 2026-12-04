@@ -13,9 +13,20 @@ import type * as Published from './generated/artifacts';
 import type { BuildIssue, BuildReport, BuildStepResult } from './build-report';
 import type { Changelog, ChangelogEntry } from './changelog';
 import type {
+  CheckFinding,
+  CheckPlace,
+  ChecksArtifact,
+  CheckSide,
+  CheckSummary,
+  CheckTestResult,
+} from './checks';
+import type {
   ArtifactCredits,
   BoundaryTiles,
   Catalog,
+  CatalogDetails,
+  CatalogEntryDetails,
+  CatalogTexts,
   CategoryInfo,
   CountryInfo,
   CreditContent,
@@ -36,6 +47,11 @@ import type {
   OverlayStyle,
   OverlayTiles,
   Provenance,
+  SceneIndicator,
+  SceneInfo,
+  SceneMeasure,
+  SceneScatter,
+  SceneView,
   SourceInfo,
   ValueBand,
 } from './catalog';
@@ -68,6 +84,9 @@ type Expect<T extends true> = T;
 export type ContractChecks = [
   // catalog.json
   Expect<Mirrors<Catalog, Published.PublishedCatalog>>,
+  Expect<Mirrors<CatalogDetails, Published.CatalogDetails>>,
+  Expect<Mirrors<CatalogEntryDetails, Published.CatalogEntryDetails>>,
+  Expect<Mirrors<CatalogTexts, Published.CatalogTexts>>,
   Expect<Mirrors<CategoryInfo, Published.CategoryInfo>>,
   Expect<Mirrors<CountryInfo, Published.CountryInfo>>,
   Expect<Mirrors<GeoLevelInfo, Published.GeoLevelInfo>>,
@@ -116,4 +135,15 @@ export type ContractChecks = [
   // changelog.json
   Expect<Mirrors<Changelog, Published.ChangelogArtifact>>,
   Expect<Mirrors<ChangelogEntry, Published.ChangelogEntry>>,
+  Expect<Mirrors<SceneInfo, Published.SceneInfo>>,
+  Expect<Mirrors<SceneView, Published.SceneView>>,
+  Expect<Mirrors<SceneIndicator, Published.SceneIndicator>>,
+  Expect<Mirrors<SceneScatter, Published.SceneScatter>>,
+  Expect<Mirrors<SceneMeasure, Published.SceneMeasure>>,
+  Expect<Mirrors<ChecksArtifact, Published.ChecksArtifact>>,
+  Expect<Mirrors<CheckFinding, Published.CheckFinding>>,
+  Expect<Mirrors<CheckSide, Published.CheckSide>>,
+  Expect<Mirrors<CheckSummary, Published.CheckSummary>>,
+  Expect<Mirrors<CheckTestResult, Published.CheckTestResult>>,
+  Expect<Mirrors<CheckPlace, Published.CheckPlace>>,
 ];

@@ -23,6 +23,11 @@ URL state of Explore and Analytics, compare and correlation (2D/3D), copy link, 
   indicator, period or level. The "What to look for" box shows while the resolved view equals an example (also from a
   shared link). Texts ask and point, never state a result or a number; `e2e/correlation-templates.spec.ts` opens each.
   A template with `z` is shown only on the 3D tab, one without only on the 2D tab.
+  Wave 13: `yFrom` opens Y as a % change from that period (`yfrom=`; only if the period is in Y's dataset);
+  `line: 'identity'` = "same thing, two sources": the 45° line y = x (`scatter-chart` input `identity`), "Dashed line
+  at 45°…" under the chart, no trend line, no R² and no "linear association" (ADR-0042: r for information only);
+  `readAgreement` + `agreementSentences` give places on, above and below the line, naming both periods. The flag comes
+  from the matching example (`activeTemplate`), never the URL. New texts: area `templates`.
 - Correlation (2D) / (3D) (ADR-0028): one `lx-correlation-panel` in `mode="2d"|"3d"`. "Reading this chart" sentences
   come from `utils/correlation-reading.ts` (`readCorrelation`: trend step, R², ρ vs r, influential place, outliers
   named on the chart, crowded axis; `readThreeWay`: partial r, R² with Z, `threeWayEffect`). 3D chart

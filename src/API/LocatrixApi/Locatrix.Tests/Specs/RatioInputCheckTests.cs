@@ -115,7 +115,7 @@ public class RatioInputCheckTests
                 .BuildServiceProvider();
             var buildable = provider.GetRequiredService<PipelineRunner>().BuildableIndicators();
 
-            var inputs = DatasetSpecs.Embedded.Ratios.SelectMany(s => s.Ratios).SelectMany(r => new[] { r.Numerator, r.Denominator }).ToList();
+            var inputs = DatasetSpecs.Embedded.Ratios.SelectMany(s => s.Ratios).SelectMany(r => r.Numerator.Terms.Concat(r.Denominator.Terms)).Select(t => t.Input).ToList();
             Assert.True(inputs.Count >= 100, $"{inputs.Count} ratio inputs");
             Assert.All(inputs, i => Assert.True(buildable.ContainsKey(i.DatasetId) && i.Parts.All(buildable[i.DatasetId].Contains), $"{i.DatasetId}: {i.Describe()}"));
             Assert.Empty(directory.EnumerateFileSystemInfos()); // nothing downloaded or written

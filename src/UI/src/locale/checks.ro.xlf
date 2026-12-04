@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "checks" area (ADR-0026, ai_docs/i18n.md): ids start with "checks.". Two-source checks: the Data operations section and the dashboard tile (wave 13, agent C). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="checks.tile.heading">
+      <notes>
+        <note category="description">Heading of the dashboard tile of the two-source checks</note>
+      </notes>
+      <segment>
+        <source> Data checks </source>
+        <target> Verificarea datelor </target>
+      </segment>
+    </unit>
+    <unit id="checks.tile.open">
+      <notes>
+        <note category="description">Link from the Data checks tile to the data operations page</note>
+      </notes>
+      <segment>
+        <source>Open in Data operations</source>
+        <target>Deschideți în Operațiuni cu date</target>
+      </segment>
+    </unit>
+    <unit id="checks.tile.intro">
+      <notes>
+        <note category="description">Under the heading Data checks</note>
+      </notes>
+      <segment>
+        <source> Places where two published sources count the same thing differently, with the period of each source. Findings about the sources, not values of the places. </source>
+        <target> Locuri în care două surse publicate numără diferit același lucru, cu perioada fiecărei surse. Constatări despre surse, nu valori ale locurilor. </target>
+      </segment>
+    </unit>
+    <unit id="checks.section.heading">
+      <notes>
+        <note category="description">Heading of the data operations section of the two-source checks</note>
+      </notes>
+      <segment>
+        <source> Two sources </source>
+        <target> Două surse </target>
+      </segment>
+    </unit>
+    <unit id="checks.section.intro">
+      <notes>
+        <note category="description">Under the heading Two sources</note>
+      </notes>
+      <segment>
+        <source> Some things are counted by two published sources: an official one (A) and a second one (B). Where the two differ, the places are listed here with both values. These are findings about the sources, not values of the places: neither source is called wrong, and the places are listed by name. </source>
+        <target> Unele lucruri sunt numărate de două surse publicate: una oficială (A) și una a doua (B). Unde cele două diferă, locurile sunt enumerate aici cu ambele valori. Acestea sunt constatări despre surse, nu valori ale locurilor: niciuna dintre surse nu este numită greșită, iar locurile sunt enumerate după nume. </target>
+      </segment>
+    </unit>
+    <unit id="checks.section.error">
+      <notes>
+        <note category="description">Error when the two-source checks file cannot be loaded; keep the file
+        name</note>
+      </notes>
+      <segment>
+        <source>checks.json could not be loaded, so the two-source checks are not shown. Run the pipeline to generate it.</source>
+        <target>checks.json nu a putut fi încărcat, așa că verificările cu două surse nu sunt afișate. Rulați fluxul de date pentru a-l genera.</target>
+      </segment>
+    </unit>
+    <unit id="checks.section.loading">
+      <notes>
+        <note category="description">Shown while the two-source checks load</note>
+      </notes>
+      <segment>
+        <source>Loading the two-source checks…</source>
+        <target>Se încarcă verificările cu două surse…</target>
+      </segment>
+    </unit>
+    <unit id="checks.section.sideA">
+      <notes>
+        <note category="description">Label of the official source of a two-source check</note>
+      </notes>
+      <segment>
+        <source> Source A (official) </source>
+        <target> Sursa A (oficială) </target>
+      </segment>
+    </unit>
+    <unit id="checks.section.period">
+      <notes>
+        <note category="description">The period one side of a two-source check compares</note>
+      </notes>
+      <segment>
+        <source>period <ph id="0" equiv="INTERPOLATION" disp="{{ f.a.period }}"/></source>
+        <target>perioada <ph id="0" equiv="INTERPOLATION" disp="{{ f.a.period }}"/></target>
+      </segment>
+    </unit>
+    <unit id="checks.section.sideB">
+      <notes>
+        <note category="description">Label of the second source of a two-source check</note>
+      </notes>
+      <segment>
+        <source> Source B </source>
+        <target> Sursa B </target>
+      </segment>
+    </unit>
+    <unit id="checks.section.level">
+      <notes>
+        <note category="description">Summary of a two-source check: the level compared</note>
+      </notes>
+      <segment>
+        <source> Compared per </source>
+        <target> Comparat la nivel de </target>
+      </segment>
+    </unit>
+    <unit id="checks.section.withBoth">
+      <notes>
+        <note category="description">Summary of a two-source check: places with a value from both
+                sources</note>
+      </notes>
+      <segment>
+        <source> Places with both values </source>
+        <target> Locuri cu ambele valori </target>
+      </segment>
+    </unit>
+    <unit id="checks.section.agreeing">
+      <notes>
+        <note category="description">Summary of a two-source check: places where both sources give the same
+                value</note>
+      </notes>
+      <segment>
+        <source> Of those, the same on both </source>
+        <target> Dintre acestea, identice în ambele </target>
+      </segment>
+    </unit>
+    <unit id="checks.section.totalA">
+      <notes>
+        <note category="description">Summary of a two-source check: the official source&apos;s total</note>
+      </notes>
+      <segment>
+        <source> Total, source A </source>
+        <target> Total, sursa A </target>
+      </segment>
+    </unit>
+    <unit id="checks.section.totalB">
+      <notes>
+        <note category="description">Summary of a two-source check: the second source&apos;s total</note>
+      </notes>
+      <segment>
+        <source> Total, source B </source>
+        <target> Total, sursa B </target>
+      </segment>
+    </unit>
+    <unit id="checks.section.pearson">
+      <notes>
+        <note category="description">Summary of a two-source check: Pearson&apos;s r of the two sources, shown for
+                  information only because the question is whether they agree</note>
+      </notes>
+      <segment>
+        <source> Correlation r (for information only) </source>
+        <target> Corelația r (doar cu titlu informativ) </target>
+      </segment>
+    </unit>
+    <unit id="checks.section.placeCount">
+      <notes>
+        <note category="description">Number of places a two-source test lists</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 place} other {<ph id="0" equiv="INTERPOLATION"/> places}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 loc} few {<ph id="0" equiv="INTERPOLATION"/> locuri} other {<ph id="0" equiv="INTERPOLATION"/> de locuri}}</target>
+      </segment>
+    </unit>
+    <unit id="checks.section.colPlace">
+      <notes>
+        <note category="description">Two-source table column: the place</note>
+      </notes>
+      <segment>
+        <source> Place </source>
+        <target> Loc </target>
+      </segment>
+    </unit>
+    <unit id="checks.section.colA">
+      <notes>
+        <note category="description">Two-source table column: the official source&apos;s value and its period, e.g.
+                        &apos;Source A, 2025&apos;</note>
+      </notes>
+      <segment>
+        <source> Source A, <ph id="0" equiv="INTERPOLATION" disp="{{ f.a.period }}"/> </source>
+        <target> Sursa A, <ph id="0" equiv="INTERPOLATION" disp="{{ f.a.period }}"/> </target>
+      </segment>
+    </unit>
+    <unit id="checks.section.colB">
+      <notes>
+        <note category="description">Two-source table column: the second source&apos;s value and its period, e.g.
+                        &apos;Source B, 2026&apos;</note>
+      </notes>
+      <segment>
+        <source> Source B, <ph id="0" equiv="INTERPOLATION" disp="{{ f.b.period }}"/> </source>
+        <target> Sursa B, <ph id="0" equiv="INTERPOLATION" disp="{{ f.b.period }}"/> </target>
+      </segment>
+    </unit>
+    <unit id="checks.section.showFewer">
+      <notes>
+        <note category="description">Button that shortens a two-source test&apos;s table</note>
+      </notes>
+      <segment>
+        <source>Show fewer places</source>
+        <target>Afișați mai puține locuri</target>
+      </segment>
+    </unit>
+    <unit id="checks.section.showAll">
+      <notes>
+        <note category="description">Button that shows every place of a two-source test&apos;s table</note>
+      </notes>
+      <segment>
+        <source>Show all <ph id="0" equiv="INTERPOLATION" disp="{{ number(t.count) }}"/> places</source>
+        <target>Afișați toate cele <ph id="0" equiv="INTERPOLATION" disp="{{ number(t.count) }}"/> de locuri</target>
+      </segment>
+    </unit>
+    <unit id="checks.section.empty">
+      <notes>
+        <note category="description">When checks.json has no finding for the country</note>
+      </notes>
+      <segment>
+        <source>No two-source checks are published for this country.</source>
+        <target>Nu sunt publicate verificări cu două surse pentru această țară.</target>
+      </segment>
+    </unit>
+    <unit id="checks.section.credits">
+      <notes>
+        <note category="description">Before the attribution of the sources the two-source checks compare</note>
+      </notes>
+      <segment>
+        <source>Sources:</source>
+        <target>Surse:</target>
+      </segment>
+    </unit>
+    <unit id="checks.test.bAboveA">
+      <notes>
+        <note category="description">Heading of a two-source check&apos;s list of places where the second source counts more than the official one</note>
+      </notes>
+      <segment>
+        <source>Places where source B counts more than source A</source>
+        <target>Locuri în care sursa B numără mai mult decât sursa A</target>
+      </segment>
+    </unit>
+    <unit id="checks.test.aOnly">
+      <notes>
+        <note category="description">Heading of a two-source check&apos;s list of places where the official source counts some and the second none</note>
+      </notes>
+      <segment>
+        <source>Places where source A counts some and source B none</source>
+        <target>Locuri în care sursa A numără ceva, iar sursa B nimic</target>
+      </segment>
+    </unit>
+    <unit id="checks.test.bOnly">
+      <notes>
+        <note category="description">Heading of a two-source check&apos;s list of places where the second source counts some and the official none</note>
+      </notes>
+      <segment>
+        <source>Places where source B counts some and source A none</source>
+        <target>Locuri în care sursa B numără ceva, iar sursa A nimic</target>
+      </segment>
+    </unit>
+    <unit id="checks.count.listedOne">
+      <notes>
+        <note category="description">Count of places a two-source check lists, plural form &quot;one&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> place listed</source>
+        <target><ph id="0" equiv="count" disp="n"/> loc semnalat</target>
+      </segment>
+    </unit>
+    <unit id="checks.count.listedFew">
+      <notes>
+        <note category="description">Count of places a two-source check lists, plural form &quot;few&quot; (Romanian 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> places listed</source>
+        <target><ph id="0" equiv="count" disp="n"/> locuri semnalate</target>
+      </segment>
+    </unit>
+    <unit id="checks.count.listedOther">
+      <notes>
+        <note category="description">Count of places a two-source check lists, plural form &quot;other&quot; (Romanian 20+, with &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> places listed</source>
+        <target><ph id="0" equiv="count" disp="n"/> de locuri semnalate</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

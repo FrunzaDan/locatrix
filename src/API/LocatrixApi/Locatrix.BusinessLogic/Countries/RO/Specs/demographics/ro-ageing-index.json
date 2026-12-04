@@ -1,0 +1,81 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-ageing-index",
+  "title": {
+    "en": "Ageing index: people aged 65 and over per 100 children aged 0–14",
+    "ro": "Indicele de îmbătrânire: persoane de 65 de ani și peste la 100 de copii de 0–14 ani"
+  },
+  "description": {
+    "en": "People aged 65 and over per 100 children aged 0–14, by domicile on 1 January of every year from 1992, for every municipality (UAT), county and the country. Computed by Locatrix from INS's population by domicile by age group (TEMPO POP107D); the same as the share aged 65 and over divided by the share aged 0–14.",
+    "ro": "Persoanele de 65 de ani și peste la 100 de copii de 0–14 ani, după domiciliu, la 1 ianuarie a fiecărui an din 1992, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din populația după domiciliu pe grupe de vârstă a INS (TEMPO POP107D); egal cu ponderea persoanelor de 65 de ani și peste împărțită la ponderea celor de 0–14 ani."
+  },
+  "category": "demographics",
+  "tags": [
+    "population",
+    "age",
+    "ageing",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "notes": [
+    {
+      "en": "Both age groups are counted on the same date, 1 January of each year, by domicile: people who live abroad but keep their domicile are counted, which raises or lowers the index where many have left.",
+      "ro": "Ambele grupe de vârstă sunt numărate la aceeași dată, 1 ianuarie a fiecărui an, după domiciliu: persoanele care locuiesc în străinătate, dar își păstrează domiciliul, sunt numărate, ceea ce poate crește sau scădea indicele acolo unde au plecat mulți."
+    },
+    {
+      "en": "Computed from the 5-year age groups (65–69 to 85 and over, and 0–4 to 10–14), not from the rounded shares, so it matches the shares of ro-population-age-structure without their rounding.",
+      "ro": "Calculat din grupele de vârstă de 5 ani (65–69 până la 85 și peste, și 0–4 până la 10–14), nu din ponderile rotunjite, deci corespunde ponderilor din ro-population-age-structure fără rotunjirea lor."
+    }
+  ],
+  "ratios": [
+    {
+      "id": "ageing_index",
+      "name": {
+        "en": "Ageing index",
+        "ro": "Indicele de îmbătrânire"
+      },
+      "description": {
+        "en": "People aged 65 and over per 100 children aged 0–14, by domicile on 1 January. Above 100 there are more older people than children.",
+        "ro": "Persoanele de 65 de ani și peste la 100 de copii de 0–14 ani, după domiciliu, la 1 ianuarie. Peste 100 sunt mai mulți vârstnici decât copii."
+      },
+      "unit": {
+        "en": "people aged 65+ per 100 aged 0–14",
+        "ro": "persoane de 65+ ani la 100 de persoane de 0–14 ani"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "(aged 65–69 + 70–74 + 75–79 + 80–84 + 85 and over) ÷ (aged 0–4 + 5–9 + 10–14) × 100",
+        "ro": "(65–69 + 70–74 + 75–79 + 80–84 + 85 de ani și peste) ÷ (0–4 + 5–9 + 10–14 ani) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-population-age-uat",
+        "indicator": "age_65_69",
+        "plus": [
+          "age_70_74",
+          "age_75_79",
+          "age_80_84",
+          "age_85_plus"
+        ]
+      },
+      "denominator": {
+        "dataset": "ro-population-age-uat",
+        "indicator": "age_0_4",
+        "plus": [
+          "age_5_9",
+          "age_10_14"
+        ]
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both age groups are counted on 1 January of the same year (the same INS matrix).",
+        "ro": "Ambele grupe de vârstă sunt numărate la 1 ianuarie a aceluiași an (aceeași matrice INS)."
+      }
+    }
+  ]
+}

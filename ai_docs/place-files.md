@@ -12,6 +12,7 @@ One JSON file per place and level (ADR-0037), built by the `places` step; read b
 - `places/<CC>/<level>/<id>.json` (ADR-0037): one per place at every level (catalog `countries[].places`): credits, peers
   (+ population quintile band at levels ≥ 50 places), neighbours, per dataset `periods` + per indicator `values`/`flags?`/
   `latest` (rank 1 = best or highest, gaps left out, ties share, percentile, band rank, country value, peers' mean), `missing`.
+  A modelled indicator's `latest` is the period containing the build year ([indicator-kind](indicator-kind.md)).
 - `PlaceFilesState` (`places/<CC>/.state.json`, not an artifact, committed with the files): what the files were
   written from. `PreviousPlaceFile` reads a published file's entries as exact bytes. Runs are incremental (ADR-0037
   amendment): only datasets rebuilt in the run, or whose key (version + indicator direction/decimals + gap flags)

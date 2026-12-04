@@ -89,6 +89,16 @@
               >: {{ latest }}
             </p>
           }
+          @if (c.modelled) {
+            <p
+              class="lx-muted"
+              i18n="
+                Category tile, some indicators are projections from a model, not
+                measurements@@kinds.dashboard.includesModelled"
+            >
+              Includes modelled data
+            </p>
+          }
           @if (c.levels.length > 0) {
             <ul class="level-list lx-muted">
               @for (l of c.levels; track l) {
@@ -289,6 +299,8 @@
       />
     }
   </section>
+
+  <lx-data-checks-tile />
 
   <section class="lx-card freshness">
     <h2 i18n="Heading of the table of datasets and their dates@@places.dashboard.freshness">

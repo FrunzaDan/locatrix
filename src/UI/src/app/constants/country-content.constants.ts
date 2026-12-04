@@ -51,6 +51,17 @@ export interface CorrelationTemplate {
    * A template without it is offered on the 2D tab.
    */
   readonly z?: CorrelationTemplateAxis;
+  /**
+   * Y shows the % change from this earlier period to its own (ADR-0030): the template opens with `yfrom=` set.
+   * The period must be one of Y's dataset.
+   */
+  readonly yFrom?: string;
+  /**
+   * `'identity'`: "same thing, two sources" (Research 07). X and Y count the same thing from two sources, so the chart
+   * draws the 45° line y = x instead of the trend line and the reading is about agreement (places above and below
+   * the line, both periods), not about r. Absent: the trend line.
+   */
+  readonly line?: 'identity';
   /** Level whose places are correlated (a catalog level with boundaries that both datasets publish). */
   readonly level: GeoLevel;
   /** What to look for in the chart: patterns, outliers, what would support or contradict the idea. */

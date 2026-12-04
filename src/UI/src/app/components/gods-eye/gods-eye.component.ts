@@ -71,7 +71,10 @@ import {
   OverlayInfo,
   OverlayProperty,
   parseIndicatorKey,
+  SceneInfo,
 } from '../../interfaces/catalog';
+import { GodsEyeScenesComponent } from '../gods-eye-scenes/gods-eye-scenes.component';
+import { sceneBox, sceneLayerSignature, sceneMapQuery } from '../../utils/scene-url';
 import { GeoEntity, GeoLevel } from '../../interfaces/geography';
 import {
   ChoroplethMapComponent,
@@ -153,6 +156,7 @@ import {
   DossierPlace,
   PlaceDossierComponent,
 } from '../place-dossier/place-dossier.component';
+import { defaultPeriod, kindLabel, withKindLabel } from '../../utils/indicator-kind';
 
 const NARROW_QUERY = '(max-width: 960px)';
 /** From this zoom on, the map shows the finer boundary level (municipalities) when there is one. */
@@ -258,6 +262,7 @@ interface LayerGroup {
     ValueViewControlComponent,
     PeriodPlayerComponent,
     ImageExportComponent,
+    GodsEyeScenesComponent,
   ],
   templateUrl: './gods-eye.component.html',
   styleUrl: './gods-eye.component.scss',
@@ -303,6 +308,8 @@ export class GodsEyeComponent {
   readonly values = input<string>();
   readonly from = input<string>();
   readonly pop = input<string>();
+  /** The scene open (ADR-0043), while the reader has not changed a layer since. */
+  readonly scene = input<string>();
 
   protected readonly map = viewChild(ChoroplethMapComponent);
   private readonly narrow =
@@ -652,11 +659,17 @@ export class GodsEyeComponent {
         if (previous && periods.includes(previous)) {
           return previous;
         }
-        return periods[0];
+        return this.firstPeriod(periods);
       },
-      (previous, periods) => (previous && periods.includes(previous) ? previous : periods[0]),
+      (previous, periods) =>
+        previous && periods.includes(previous) ? previous : this.firstPeriod(periods),
     ),
   });
+
+  /** The latest period, or a modelled indicator's default period: the one containing this year (ADR-0041). */
+  private firstPeriod(periods: readonly string[]): string | undefined {
+    return defaultPeriod(periods, this.option()?.indicator, periods[0]);
+  }
 
   // ── The value view (wave 11): which values of the layer the map, legend, table and downloads show ──
   /** What the value-view branches may look at, at the filled level. */
@@ -896,6 +909,8 @@ export class GodsEyeComponent {
       ? $localize`:Accessible name of the map with an indicator (lower-case level name)@@godsEye.map.label:Map of ${o.indicator.name}:indicator: by ${this.levelNoun(this.fillLevel())}:level:`
       : $localize`:Accessible name of the map without an indicator@@godsEye.map.labelCountry:Map of ${this.countryName()}:country:`;
   });
+  /** "Modelled (RCP4.5)" under each value in the map's tooltip; null for an observed indicator (ADR-0041). */
+  protected readonly kindNote = computed(() => kindLabel(this.option()?.indicator));
   protected readonly legendTitle = computed(() => {
     const o = this.option();
     const label = this.viewed()?.label;
@@ -903,7 +918,10 @@ export class GodsEyeComponent {
       ? $localize`:Title of the map legend and of the table, e.g. "Population, 2024, by county"@@godsEye.legend.title:${o.indicator.name}:indicator:, ${formatPeriod(this.selectedPeriod())}:period:, by ${lowerFirst(this.fillLevelName())}:level:`
       : '';
     const fixed = this.scaleRange()?.label;
-    return [title, ...(o && label ? [label] : []), ...(o && fixed ? [fixed] : [])].join(', ');
+    return withKindLabel(
+      [title, ...(o && label ? [label] : []), ...(o && fixed ? [fixed] : [])].join(', '),
+      o?.indicator,
+    );
   });
   /** What a downloaded image of the map says under it (wave 11, agent E; owner, question 6). */
   protected readonly imageFooter = computed<ImageFooter | null>(() => {
@@ -1163,6 +1181,61 @@ export class GodsEyeComponent {
 
   protected readonly bbox = computed(() => this.catalog.country()?.bbox ?? null);
 
+  // ── Scenes (ADR-0043, wave 13 agent S): stored views of the catalog, opened from the layer panel ──
+  /** The country's scenes, in the catalog's order. */
+  protected readonly scenes = computed<readonly SceneInfo[]>(() =>
+    (this.catalog.catalog()?.scenes ?? []).filter(
+      (s) => s.countryCode === this.geography.countryCode,
+    ),
+  );
+  /** The scene the link names, while the reader keeps its layers; null after any layer change or "Leave scene". */
+  protected readonly activeScene = linkedSignal({
+    source: () => ({ link: { scene: this.scene() }, deps: this.scenes() }),
+    computation: this.writes.follow<
+      { scene: string | undefined },
+      readonly SceneInfo[],
+      SceneInfo | null
+    >(
+      ({ scene }, scenes) => scenes.find((s) => s.id === scene) ?? null,
+      (previous, scenes) => (previous && scenes.find((s) => s.id === previous.id)) ?? null,
+    ),
+  });
+  /** The layer parameters the open scene settled on (`sceneLayerSignature`); a change to them leaves the scene. */
+  private sceneLayers: { readonly id: string; readonly signature: string } | null = null;
+
+  /** Opens a scene: its layers through the link (as a link from outside would), and the camera to its box or place. */
+  protected openScene(scene: SceneInfo): void {
+    this.sceneLayers = null;
+    this.heldLevel.set(null);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: sceneMapQuery(scene),
+      queryParamsHandling: 'merge',
+      replaceUrl: false,
+    });
+    const place = scene.view.place;
+    if (place) {
+      this.fitTo(place);
+      return;
+    }
+    const box = sceneBox(scene, this.bbox());
+    const fine = scene.view.level === this.fineLevel();
+    if (box) {
+      this.map()?.fitBox(
+        box,
+        this.fitPadding(),
+        fine ? 12 : DETAIL_ZOOM - 0.5,
+        fine ? DETAIL_ZOOM : 0,
+      );
+    }
+  }
+
+  /** "Leave scene": the map keeps its layers, the banner and `scene=` go. */
+  protected leaveScene(): void {
+    this.sceneLayers = null;
+    this.activeScene.set(null);
+  }
+
   // ── Map overlays (stations, events, areas; ADR-0013) ─────────────────────
   protected readonly activeOverlayIds = linkedSignal({
     source: () => ({
@@ -1308,7 +1381,12 @@ export class GodsEyeComponent {
     const feature =
       typeof file === 'object' ? file.features.find((f) => f.id === ref?.featureId) : undefined;
     return entry && feature
-      ? { overlay: entry.info, feature, sources: this.catalog.sources(entry.info.sourceIds) }
+      ? {
+          overlay: entry.info,
+          feature,
+          sources: this.catalog.sources(entry.info.sourceIds),
+          notes: this.catalog.overlayDetails(entry.info.id)?.notes ?? [],
+        }
       : null;
   });
 
@@ -1828,6 +1906,12 @@ export class GodsEyeComponent {
         );
       }
     }
+    const scene = this.scene();
+    if (scene && !this.activeScene()) {
+      notices.push(
+        $localize`:Link notice; the scene from the link is unknown@@scenes.godsEye.badScene:${quoted(scene)}:scene: is not a scene of this map; showing the layers of the link.`,
+      );
+    }
     const feature = this.feature();
     if (feature && !this.selectedFeature()) {
       notices.push(
@@ -1860,6 +1944,12 @@ export class GodsEyeComponent {
   });
 
   constructor() {
+    // A feature's card shows its layer's notes, which are in the catalog's details (ADR-0044): load them on first need.
+    effect(() => {
+      if (this.selectedFeature()) {
+        this.catalog.loadDetails();
+      }
+    });
     // Judge the opening link once its data has loaded, before the URL is rewritten below.
     effect(() => {
       if (this.linkChecked || !this.ready()) {
@@ -1946,6 +2036,9 @@ export class GodsEyeComponent {
         table: this.tableOpen() ? '1' : null,
         ...valueViewQuery(this.layerKey() ? this.valueView() : PUBLISHED),
       };
+      // Read here so that leaving the scene rewrites the link.
+      const scene = this.activeScene();
+      params['scene'] = untracked(() => this.sceneAfter(params, scene));
       untracked(() => this.writeUrl(params));
     });
   }
@@ -2249,6 +2342,28 @@ export class GodsEyeComponent {
       facts.push(`${children.length} × ${this.levelName(children[0].level)}: ${kinds}`);
     }
     return facts;
+  }
+
+  /**
+   * The scene still open once the page has settled on `params`: the first settled write records the scene's layers,
+   * and any later change to them (fill, period, compare, overlays, measures, value view) leaves the scene.
+   */
+  private sceneAfter(params: Params, scene: SceneInfo | null): string | null {
+    if (!scene) {
+      this.sceneLayers = null;
+      return null;
+    }
+    const signature = sceneLayerSignature(params);
+    if (this.sceneLayers?.id !== scene.id) {
+      this.sceneLayers = { id: scene.id, signature };
+      return scene.id;
+    }
+    if (this.sceneLayers.signature === signature) {
+      return scene.id;
+    }
+    this.sceneLayers = null;
+    this.activeScene.set(null);
+    return null;
   }
 
   private writeUrl(params: Params): void {

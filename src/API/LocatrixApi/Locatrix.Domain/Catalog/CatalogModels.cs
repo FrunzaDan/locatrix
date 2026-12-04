@@ -2,13 +2,21 @@ using System.Text.Json.Serialization;
 
 namespace Locatrix.Domain.Catalog;
 
-/// <summary>Root of the published catalog artifact (catalog.json). Schema documented in ARCHITECTURE_AND_DESIGN.md.</summary>
+/// <summary>
+/// Root of the published catalog (ADR-0009), and since schema version 2 the core file <c>catalog.json</c> (ADR-0044):
+/// what lists, maps, search and the dashboard need, loaded by every page. Two kinds of members are in memory only (the
+/// pipeline's whole catalog) and published in their own files by <c>Publishing/CatalogFiles</c>: <see cref="Texts"/>
+/// (<c>catalog-texts/&lt;language&gt;.json</c>, <see cref="CatalogTexts"/>) and each entry's provenance notes and source
+/// URLs (<c>catalog-details.json</c>, <see cref="CatalogDetails"/>). Every file of one build carries its
+/// <see cref="GeneratedAt"/>.
+/// </summary>
 /// <param name="Categories">Display names of the dataset and overlay categories (ADR-0029); absent in older catalogs.</param>
 /// <param name="Texts">
-/// The catalog's texts in other languages (ADR-0029): language code → English text as written in this catalog → that
-/// text in the language. Every text field (names, descriptions, units, notes, flag and category labels…) is looked up
-/// by its English value; a text without an entry is shown in English and reported in the build report. Absent when no
-/// language has translations. English is the catalog itself.
+/// In memory only (ADR-0044): the catalog's texts in other languages (ADR-0029): language code → English text as written
+/// in this catalog → that text in the language. Every text field (names, descriptions, units, notes, flag and category
+/// labels…) is looked up by its English value; a text without an entry is shown in English and reported in the build
+/// report. Null when no language has translations. Published per language in <c>catalog-texts/</c>, split into the
+/// texts of <c>catalog.json</c> and those of <c>catalog-details.json</c>.
 /// </param>
 public sealed record PublishedCatalog(
     int SchemaVersion,
@@ -18,14 +26,64 @@ public sealed record PublishedCatalog(
     IReadOnlyList<DatasetInfo> Datasets,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OverlayInfo>? Overlays = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<CategoryInfo>? Categories = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? Texts = null)
+    [property: JsonIgnore] IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? Texts = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<SceneInfo>? Scenes = null)
 {
     /// <summary>
-    /// Unchanged by ADR-0029: <see cref="Categories"/>, <see cref="Texts"/>, a level's plural and count forms and a
-    /// country's featured indicators are optional members that older readers ignore.
+    /// 2 since ADR-0044 (the catalog split: texts and details in their own files; the web app refuses other versions).
+    /// Version 1 was one file with <c>texts</c> and full provenance; the pipeline still reads it once.
     /// </summary>
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = 2;
 }
+
+/// <summary>
+/// A God's Eye scene (ADR-0043): a stored view of published layers with a question that asks and points, never a
+/// result. Declared in the country pack's <c>scenes.json</c>; the pipeline publishes only scenes whose every id and
+/// period is in the catalog. Texts are catalog texts (translated through <see cref="PublishedCatalog.Texts"/>).
+/// </summary>
+/// <param name="Caveats">What the reader should keep in mind (periods of each layer, scope of a source).</param>
+/// <param name="Scatter">The same question as a scatter in Analytics → Correlation; null when it has none.</param>
+public sealed record SceneInfo(
+    string Id,
+    string CountryCode,
+    string Title,
+    string Question,
+    string LookFor,
+    IReadOnlyList<string> Caveats,
+    SceneView View,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SceneScatter? Scatter = null);
+
+/// <summary>What a scene shows: the map's level, fill, optional compare indicator, overlays, value view and camera.</summary>
+/// <param name="Level">The level the fill is drawn at (a level id of the country).</param>
+/// <param name="Values">The value view (<c>published</c>, <c>change</c>, <c>diff</c>, <c>capita</c>, <c>km2</c>); null = as published.</param>
+/// <param name="From">The earlier period of a change or difference view; null otherwise.</param>
+/// <param name="Place">A place id to select and frame; null to frame <paramref name="Bbox"/> or the country.</param>
+/// <param name="Bbox">[west, south, east, north] in degrees to frame; null to frame the place or the country.</param>
+/// <param name="Measures">How overlays of <paramref name="Overlays"/> are coloured: at most one measure per overlay; null = their default colours.</param>
+public sealed record SceneView(
+    string Level,
+    SceneIndicator Fill,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SceneIndicator? Compare = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Overlays = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Values = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? From = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Place = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double[]? Bbox = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<SceneMeasure>? Measures = null);
+
+/// <summary>An overlay of a scene coloured by one of its declared measures (<see cref="OverlayStyle.Measures"/>).</summary>
+/// <param name="OverlayId">An overlay the scene shows (in <see cref="SceneView.Overlays"/>).</param>
+/// <param name="Property">The measure: one of the overlay's declared measure properties.</param>
+public sealed record SceneMeasure(string OverlayId, string Property);
+
+/// <param name="Period">The period shown; null = the indicator's default period.</param>
+public sealed record SceneIndicator(
+    string DatasetId,
+    string IndicatorId,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Period = null);
+
+/// <summary>The scene's question as a correlation (x, y, level), each indicator with its period.</summary>
+public sealed record SceneScatter(SceneIndicator X, SceneIndicator Y, string Level);
 
 /// <summary>A dataset or overlay category (the <c>category</c> of a dataset or overlay) with its display name ("Demographics").</summary>
 public sealed record CategoryInfo(string Id, string Name);
@@ -178,6 +236,11 @@ public sealed record ObservationFlag(
 /// Which side of the national value is better (<see cref="IndicatorDirection"/>), for rates, per-person values and shares
 /// only. Null when no side is defensibly better; the web app then colours magnitude only (ADR-0015).
 /// </param>
+/// <param name="Kind">
+/// <see cref="IndicatorKind"/>: observed (null, the default) or modelled (a projection, ADR-0041): never ranked against
+/// observations, left out of movers and stand-outs, labelled "Modelled (scenario)" wherever shown.
+/// </param>
+/// <param name="Scenario">The scenario of a modelled indicator ("RCP4.5"); null for observed indicators.</param>
 public sealed record IndicatorDefinition(
     string Id,
     string Name,
@@ -187,7 +250,19 @@ public sealed record IndicatorDefinition(
     int Decimals,
     IReadOnlyList<string> DerivedLevels,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Formula = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Direction = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Direction = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Kind = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Scenario = null);
+
+/// <summary>
+/// Whether an indicator's values were measured or come from a model (ADR-0041). Absent in the published file means
+/// <see cref="Observed"/>; a modelled indicator always names its <see cref="IndicatorDefinition.Scenario"/>.
+/// </summary>
+public static class IndicatorKind
+{
+    public const string Observed = "observed";
+    public const string Modelled = "modelled";
+}
 
 public static class IndicatorDirection
 {
@@ -195,12 +270,21 @@ public static class IndicatorDirection
     public const string LowerIsBetter = "lower-is-better";
 }
 
+/// <summary>Where a dataset's or overlay's values came from and when.</summary>
+/// <param name="SourceUrls">
+/// In memory only (ADR-0044): the files the build read (up to 20). Published in <c>catalog-details.json</c>
+/// (<see cref="CatalogEntryDetails.SourceUrls"/>); read back by <c>Publishing/CatalogFiles</c>.
+/// </param>
+/// <param name="Notes">
+/// In memory only (ADR-0044): the source's and the build's notes on the values. Published in <c>catalog-details.json</c>
+/// (<see cref="CatalogEntryDetails.Notes"/>); read back by <c>Publishing/CatalogFiles</c>.
+/// </param>
 public sealed record Provenance(
-    IReadOnlyList<string> SourceUrls,
+    [property: JsonIgnore] IReadOnlyList<string> SourceUrls,
     DateTimeOffset RetrievedAt,
     string? SourceUpdatedAt,
     string GeographyEdition,
-    IReadOnlyList<string> Notes);
+    [property: JsonIgnore] IReadOnlyList<string> Notes);
 
 /// <summary>
 /// A map layer of points or polygons that are not observations of a geographic entity (stations, earthquakes,

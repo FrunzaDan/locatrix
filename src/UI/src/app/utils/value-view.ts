@@ -2,8 +2,10 @@ import { CountryContent } from '../constants/country-content.constants';
 import { Aggregation, DatasetInfo, IndicatorDefinition, IndicatorRef } from '../interfaces/catalog';
 import { GeoLevel } from '../interfaces/geography';
 import { ValueFlag, valueFlag } from './flags';
+import { isModelled } from './indicator-kind';
 import { ObservationIndex } from './observation-index';
 import { changeNeeds, changeOption, changeValues } from './value-view-change';
+import { differenceNeeds, differenceOption, differenceValues } from './value-view-difference';
 import {
   perAreaOption,
   perCapitaNeeds,
@@ -21,6 +23,8 @@ export type ValueView =
   | { readonly kind: 'published' }
   /** % change from `from` to the period shown. */
   | { readonly kind: 'change'; readonly from: string }
+  /** value(b) − value(a) in the indicator's unit (percentage points for a percentage), from `from` to the period shown. */
+  | { readonly kind: 'difference'; readonly from: string }
   /** Divided by the population indicator `population` (the level's first by default). */
   | { readonly kind: 'perCapita'; readonly population: IndicatorRef }
   /** Divided by the place's area in km². */
@@ -139,6 +143,7 @@ export interface ViewOption {
 export function viewChoice(view: ValueView): string | null {
   switch (view.kind) {
     case 'change':
+    case 'difference':
       return view.from;
     case 'perCapita':
       return `${view.population.datasetId}/${view.population.indicatorId}`;
@@ -167,9 +172,13 @@ export function viewOptions(context: ViewContext | null): readonly ViewOption[] 
   }
   return [
     published,
-    ...[changeOption(context), perCapitaOption(context), perAreaOption(context)].filter(
-      (o): o is ViewOption => !!o,
-    ),
+    // No % change for a modelled indicator: model output is not a measured trend (ADR-0041); the difference is offered.
+    ...[
+      isModelled(context.subject.indicator) ? null : changeOption(context),
+      differenceOption(context),
+      perCapitaOption(context),
+      perAreaOption(context),
+    ].filter((o): o is ViewOption => !!o),
   ];
 }
 
@@ -180,6 +189,8 @@ export function viewNeeds(view: ValueView, context: ViewContext): readonly ViewN
       return [];
     case 'change':
       return changeNeeds(view, context);
+    case 'difference':
+      return differenceNeeds(view, context);
     case 'perCapita':
     case 'perArea':
       return perCapitaNeeds(view, context);
@@ -218,7 +229,11 @@ export function viewValues(view: ValueView, inputs: ViewInputs): ViewedValues {
     return publishedValues(inputs);
   }
   const viewed =
-    view.kind === 'change' ? changeValues(view, inputs) : perCapitaValues(view, inputs);
+    view.kind === 'change'
+      ? changeValues(view, inputs)
+      : view.kind === 'difference'
+        ? differenceValues(view, inputs)
+        : perCapitaValues(view, inputs);
   return typeof viewed === 'string' || viewed === null
     ? {
         ...publishedValues(inputs),

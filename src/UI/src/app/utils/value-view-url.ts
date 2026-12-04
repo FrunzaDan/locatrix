@@ -2,8 +2,8 @@ import { indicatorKey, parseIndicatorKey } from '../interfaces/catalog';
 import { PUBLISHED, sameView, ValueView, viewChoice, ViewOption } from './value-view';
 
 /**
- * The value view in the URL of Explore and God's Eye (wave 11): `values=published|change|capita|km2`, `from=<period>`
- * (change) and `pop=<dataset>/<indicator>` (per inhabitant). `values` and not `view`, which God's Eye already uses
+ * The value view in the URL of Explore and God's Eye (wave 11): `values=published|change|diff|capita|km2`, `from=<period>`
+ * (change, diff) and `pop=<dataset>/<indicator>` (per inhabitant). `values` and not `view`, which God's Eye already uses
  * for the camera. Defaults are left out: the published values write no parameter.
  */
 export interface ValueViewParams {
@@ -15,6 +15,7 @@ export interface ValueViewParams {
 const KIND_PARAM = {
   published: 'published',
   change: 'change',
+  difference: 'diff',
   perCapita: 'capita',
   perArea: 'km2',
 } as const satisfies Record<ValueView['kind'], string>;
@@ -25,7 +26,7 @@ export function valueViewQuery(
 ): Readonly<Record<keyof ValueViewParams, string | null>> {
   return {
     values: view.kind === 'published' ? null : KIND_PARAM[view.kind],
-    from: view.kind === 'change' ? view.from : null,
+    from: view.kind === 'change' || view.kind === 'difference' ? view.from : null,
     pop: view.kind === 'perCapita' ? indicatorKey(view.population) : null,
   };
 }
@@ -40,6 +41,8 @@ export function parseValueView(params: ValueViewParams): ValueView | null {
       return PUBLISHED;
     case 'change':
       return params.from ? { kind: 'change', from: params.from } : null;
+    case 'diff':
+      return params.from ? { kind: 'difference', from: params.from } : null;
     case 'capita': {
       const population = params.pop ? parseIndicatorKey(params.pop) : null;
       return population ? { kind: 'perCapita', population } : null;
@@ -100,6 +103,9 @@ export function nextValueView(
 export function viewWithChoice(option: ViewOption, choice: string): ValueView {
   if (option.kind === 'change') {
     return { kind: 'change', from: choice };
+  }
+  if (option.kind === 'difference') {
+    return { kind: 'difference', from: choice };
   }
   if (option.kind === 'perCapita') {
     const population = parseIndicatorKey(choice);

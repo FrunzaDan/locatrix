@@ -9,6 +9,7 @@ import {
   testCatalog,
   testDataset,
 } from '../../testing/fake-data-source';
+import { modelledCatalog } from '../../testing/modelled-data';
 import { DatasetListComponent } from './dataset-list.component';
 
 describe('DatasetListComponent', () => {
@@ -66,6 +67,37 @@ describe('DatasetListComponent', () => {
     fixture.componentRef.setInput('category', 'Nowhere');
     await fixture.whenStable();
     expect(titles(fixture.nativeElement)).toHaveLength(2);
+  });
+
+  it('offers no kind filter while the catalog has no modelled indicator, and ignores kind= then', async () => {
+    const fixture = await render();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.filters mat-form-field').length).toBe(2);
+    fixture.componentRef.setInput('kind', 'modelled');
+    await fixture.whenStable();
+    expect(titles(el)).toHaveLength(2);
+  });
+
+  it('filters by kind with a catalog that holds a modelled indicator (ADR-0041)', async () => {
+    await TestBed.configureTestingModule({
+      imports: [DatasetListComponent],
+      providers: [provideRouter([]), ...provideFakeData(modelledCatalog())],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(DatasetListComponent);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.filters mat-form-field').length).toBe(3);
+    expect(el.querySelector('.filters')?.textContent).toContain('Kind');
+    expect(titles(el)).toEqual(['Population by region', 'Hot days, projected']);
+    fixture.componentRef.setInput('kind', 'modelled');
+    await fixture.whenStable();
+    expect(titles(el)).toEqual(['Hot days, projected']);
+    fixture.componentRef.setInput('kind', 'observed');
+    await fixture.whenStable();
+    expect(titles(el)).toEqual(['Population by region']);
+    fixture.componentRef.setInput('kind', 'projected');
+    await fixture.whenStable();
+    expect(titles(el)).toHaveLength(2);
   });
 
   const facts = (card: Element) =>

@@ -31,6 +31,7 @@ export function availableTemplates(
       levels.includes(t.level) &&
       usable(t.x, t.level) &&
       usable(t.y, t.level) &&
+      (!t.yFrom || !!byId.get(t.y.ref.datasetId)?.periods.includes(t.yFrom)) &&
       (!t.z || usable(t.z, t.level)),
   );
 }
@@ -54,13 +55,15 @@ export function isTemplate3d(template: CorrelationTemplate): boolean {
 }
 
 /**
- * The template the panel shows right now: the first whose axes, periods and level all equal the resolved state, so
- * its notes stay while the view is the template's (also from a shared link) and go as soon as anything changes. The
- * third axis counts only for a 3D template (the 2D tab passes `z` through without using it).
+ * The template the panel shows right now: the first whose axes, periods, level and start of Y's % change (`yFrom`,
+ * null for none) all equal the resolved state, so its notes stay while the view is the template's (also from a shared
+ * link) and go as soon as anything changes. The third axis counts only for a 3D template (the 2D tab passes `z`
+ * through without using it).
  */
 export function matchingTemplate(
   templates: readonly CorrelationTemplate[],
   state: CorrelationUrlState,
+  yFrom: string | null = null,
 ): CorrelationTemplate | null {
   return (
     templates.find((t) => {
@@ -71,6 +74,7 @@ export function matchingTemplate(
         s.y === state.y &&
         s.yPeriod === state.yPeriod &&
         s.level === state.level &&
+        (t.yFrom ?? null) === yFrom &&
         (!t.z || (s.z === state.z && s.zPeriod === state.zPeriod))
       );
     }) ?? null
@@ -89,6 +93,7 @@ export function templateQueryParams(template: CorrelationTemplate): Record<strin
     y: indicatorKey(template.y.ref),
     yperiod: template.y.period,
     level: template.level,
+    ...(template.yFrom ? { yfrom: template.yFrom } : {}),
     ...(template.z ? { z: indicatorKey(template.z.ref), zperiod: template.z.period } : {}),
   };
 }

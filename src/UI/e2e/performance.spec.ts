@@ -19,6 +19,8 @@ const TIME_FACTOR = 2;
 const READY_FLOOR_MS = 15_000;
 const DCL_FLOOR_MS = 3000;
 
+/** The catalog's files (ADR-0044): catalog.json, catalog-details.json, catalog-texts/<language>[.details].json. */
+const CATALOG_FILE = /\/data\/catalog(\.json|-details\.json|-texts\/)/;
 /** Text bodies the server would compress; others (fonts, images, tiles) are already compressed. */
 const TEXT_TYPE = /json|javascript|css|html|svg|xml|text\//;
 /** A string only the echarts-gl chunk contains (the library's own name; checked against the build) (ADR-0028): the chunk holding it is "the echarts-gl chunk". */
@@ -33,6 +35,9 @@ interface Measurement {
   cssGzip: number;
   dataRaw: number;
   dataGzip: number;
+  /** The catalog's files (ADR-0044: core, details, texts), a part of `data`. */
+  catalogRaw: number;
+  catalogGzip: number;
   otherRaw: number;
   requests: number;
   domContentLoadedMs: number;
@@ -115,6 +120,10 @@ async function measure(
   const responses = (await Promise.all(pending)).filter((r) => r !== null);
   const sum = (kind: Kind, field: 'raw' | 'gzip') =>
     responses.filter((r) => r.kind === kind).reduce((total, r) => total + r[field], 0);
+  const catalog = (field: 'raw' | 'gzip') =>
+    responses
+      .filter((r) => CATALOG_FILE.test(new URL(r.url).pathname))
+      .reduce((total, r) => total + r[field], 0);
   const measurement: Measurement = {
     jsRaw: sum('js', 'raw'),
     jsGzip: sum('js', 'gzip'),
@@ -122,6 +131,8 @@ async function measure(
     cssGzip: sum('css', 'gzip'),
     dataRaw: sum('data', 'raw'),
     dataGzip: sum('data', 'gzip'),
+    catalogRaw: catalog('raw'),
+    catalogGzip: catalog('gzip'),
     otherRaw: sum('other', 'raw'),
     requests: responses.length,
     domContentLoadedMs,
@@ -193,6 +204,19 @@ const CASES: PageCase[] = [
     expectGl: true,
   },
   { name: 'datasets', address: () => 'datasets', ready: mainContent },
+  // The dataset page reads the catalog's details (ADR-0044); the first listed dataset, so no id is hard-coded.
+  {
+    name: 'dataset-detail',
+    address: () => `datasets/${published.catalog().datasets[0].id}`,
+    ready: mainContent,
+  },
+  // The Romanian build loads the core part of its texts, and the details part on the dataset page (ADR-0044).
+  { name: 'dashboard-ro', address: () => '../ro/dashboard', ready: mainContent },
+  {
+    name: 'dataset-detail-ro',
+    address: () => `../ro/datasets/${published.catalog().datasets[0].id}`,
+    ready: mainContent,
+  },
   { name: 'about', address: () => 'about', ready: mainContent },
   {
     name: 'embed-map',
@@ -241,7 +265,7 @@ test.describe('performance budget', () => {
       const m = results.get(c.name)!.measurement;
       const up = (n: number) => Math.ceil(n * BYTE_MARGIN);
       file.pages[c.name] = {
-        comment: `Measured ${date}: ${m.requests} requests, JS ${m.jsRaw} B (${m.jsGzip} gzip), data ${m.dataRaw} B (${m.dataGzip} gzip), DOMContentLoaded ${m.domContentLoadedMs} ms, ready ${m.readyMs} ms.`,
+        comment: `Measured ${date}: ${m.requests} requests, JS ${m.jsRaw} B (${m.jsGzip} gzip), data ${m.dataRaw} B (${m.dataGzip} gzip), of which catalog ${m.catalogRaw} B (${m.catalogGzip} gzip), DOMContentLoaded ${m.domContentLoadedMs} ms, ready ${m.readyMs} ms.`,
         budget: {
           jsRaw: up(m.jsRaw),
           jsGzip: up(m.jsGzip),
@@ -249,6 +273,8 @@ test.describe('performance budget', () => {
           cssGzip: up(m.cssGzip),
           dataRaw: up(m.dataRaw),
           dataGzip: up(m.dataGzip),
+          catalogRaw: up(m.catalogRaw),
+          catalogGzip: up(m.catalogGzip),
           otherRaw: up(m.otherRaw),
           requests: up(m.requests),
           domContentLoadedMs: Math.max(DCL_FLOOR_MS, m.domContentLoadedMs * TIME_FACTOR),

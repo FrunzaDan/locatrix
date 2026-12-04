@@ -31,6 +31,9 @@ Source defects the validation caught, for the download layer, FileGDB and the po
   the publisher lists them in the catalog and warns `source.flag_unknown` for a code without a label (kept, not dropped).
   Codes the source defines as a series break (`DatasetDraft.SeriesBreakFlags`; Eurostat `b`) get `seriesBreak: true`.
 - USGS: only `net = us` events (others are CC BY-SA). ANPM D names people: station facts only. ANM: 20 stations lack a location.
+- Point overlays (wave 13, ADR-0013 amendment): USGS, ANPM, ANM and OSM builders place each point in ANCPI's UAT
+  polygons through the shared `Overlays/UatPlacing` (cached per build; its requests count in the fingerprint); a point
+  outside every UAT is kept, counted in one info issue `geo.outside`. ANPM's own text stays as `municipalityReported`.
 - ANPM E1a: validity 1/2/3; means only with 90 % capture; bad or repeated values reported, never averaged.
   Ozone (`OzoneOf`): Annex VII 8-hour means and summer-month rule, not the 90 % rule; times as written (+02:00).
   CO is in mg.m-3 (`UnitOf`); SO2/CO/benzene use the 90 % rule; `Daily8HourMaxima` serves ozone and CO.

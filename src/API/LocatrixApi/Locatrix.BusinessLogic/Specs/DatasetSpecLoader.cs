@@ -85,6 +85,7 @@ public static partial class DatasetSpecLoader
     private static readonly IReadOnlySet<string> KnownResolutions = ConstantsOf(typeof(TemporalResolution));
     private static readonly IReadOnlySet<string> KnownAggregations = ConstantsOf(typeof(Aggregation));
     private static readonly IReadOnlySet<string> KnownDirections = ConstantsOf(typeof(IndicatorDirection));
+    private static readonly IReadOnlySet<string> KnownKinds = ConstantsOf(typeof(IndicatorKind));
 
     /// <summary>The embedded spec files: (path from the project folder, e.g. "Countries/RO/Specs/housing/x.json", JSON).</summary>
     public static IReadOnlyList<(string Path, string Json)> EmbeddedFiles()
@@ -95,7 +96,8 @@ public static partial class DatasetSpecLoader
             .. assembly.GetManifestResourceNames()
                 .Where(n => n.StartsWith(ResourcePrefix, StringComparison.Ordinal) && n.EndsWith(".json", StringComparison.Ordinal))
                 .Select(n => (Path: n[ResourcePrefix.Length..].Replace('\\', '/'), Name: n))
-                .Where(f => f.Path.StartsWith("Countries/", StringComparison.Ordinal))
+                // Only Countries/<CC>/Specs/**: a country's other content (checks.json, scenes.json) has its own loader.
+                .Where(f => f.Path.StartsWith("Countries/", StringComparison.Ordinal) && f.Path.Contains("/Specs/", StringComparison.Ordinal))
                 .OrderBy(f => f.Path, StringComparer.Ordinal)
                 .Select(f => (f.Path, Read(assembly, f.Name))),
         ];
@@ -306,7 +308,7 @@ public static partial class DatasetSpecLoader
                 spec.Id, Text(spec.Title, "title"), Text(spec.Description, "description"), spec.Category, spec.Tags,
                 [
                     .. spec.Indicators.Select(i => new TempoIndicator(i.Matrix, i.Option,
-                        Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction))),
+                        Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario })),
                 ],
                 [.. spec.Notes.Select((n, index) => Text(n, $"notes[{index}]"))],
                 spec.SumOver,
@@ -354,7 +356,8 @@ public static partial class DatasetSpecLoader
             Unique(spec.Indicators.Select(i => EurostatIndicator.KeyOf(i.Code, i.Filters)), "indicator code and filters");
             var indicators = spec.Indicators
                 .Select(i => new EurostatIndicator(i.Code, i.Filters ?? new Dictionary<string, string>(),
-                    Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction), i.AllowNegative))
+                    Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario },
+                    i.AllowNegative))
                 .ToList();
 
             return new EurostatDatasetSpec(
@@ -377,28 +380,35 @@ public static partial class DatasetSpecLoader
                 That(RatioPeriods.ByName.ContainsKey(r.Period),
                     $"ratio {r.Id}: unknown period rule '{r.Period}'; known: {string.Join(", ", RatioPeriods.ByName.Keys)}.");
                 That(r.FromYear is null or >= 1900 and <= 2100, $"ratio {r.Id}: 'fromYear' {r.FromYear} is not a plausible year.");
-                Input(r.Id, "numerator", r.Numerator);
-                Input(r.Id, "denominator", r.Denominator);
+                That(r.ToYear is null or >= 1900 and <= 2100, $"ratio {r.Id}: 'toYear' {r.ToYear} is not a plausible year.");
+                That(r.FromYear is null || r.ToYear is null || r.FromYear <= r.ToYear, $"ratio {r.Id}: 'fromYear' {r.FromYear} is after 'toYear' {r.ToYear}.");
+                var numerator = Operand(r.Id, "numerator", r.Numerator);
+                var denominator = Operand(r.Id, "denominator", r.Denominator);
+                That(numerator.Terms.Concat(denominator.Terms).All(t => t.Sign > 0) || r.Formula.En.Contains('−', StringComparison.Ordinal),
+                    $"ratio {r.Id}: the formula must show every term, with '−' for the subtracted ones.");
                 That(r.ExcludePlaces is null || (r.ExcludePlaces.Count > 0 && r.ExcludePlaces.All(p => !string.IsNullOrWhiteSpace(p))),
                     $"ratio {r.Id}: 'excludePlaces' needs geo ids.");
                 That(r.CarriedFlags is null || (r.CarriedFlags.Count > 0 && r.CarriedFlags.All(f => !string.IsNullOrWhiteSpace(f))),
                     $"ratio {r.Id}: 'carriedFlags' needs flag codes.");
                 var exclude = r.ExcludePlaces?.ToHashSet(StringComparer.Ordinal);
                 ratios.Add(new RatioDefinition(
-                    Indicator(r.Id, r.Name, r.Description, r.Unit, Aggregation.None, r.Decimals, r.Formula, r.Direction),
-                    new InputIndicator(r.Numerator.Dataset, r.Numerator.Indicator, r.Numerator.Plus),
-                    new InputIndicator(r.Denominator.Dataset, r.Denominator.Indicator, r.Denominator.Plus),
+                    Indicator(r.Id, r.Name, r.Description, r.Unit, Aggregation.None, r.Decimals, r.Formula, r.Direction) with { Kind = IndicatorKindOf(r.Id, r.Kind, r.Scenario), Scenario = r.Scenario },
+                    numerator,
+                    denominator,
                     r.Scale,
-                    RatioPeriods.Resolve(r.Period, r.FromYear),
+                    RatioPeriods.Resolve(r.Period, r.FromYear, r.ToYear),
                     Text(r.PeriodRule, $"ratio {r.Id} periodRule"),
                     exclude is null ? null : geo => !exclude.Contains(geo),
                     r.CarriedFlags,
-                    r.SnapshotDenominator));
+                    r.SnapshotDenominator,
+                    r.AllowNegative));
             }
 
+            That(spec.Notes is null || spec.Notes.Count > 0, "'notes' is empty.");
             return new RatioDatasetSpec(
                 spec.Id, Text(spec.Title, "title"), Text(spec.Description, "description"), spec.Category, spec.Tags,
-                spec.TemporalResolution, Text(spec.UpdateFrequency, "updateFrequency"), ratios);
+                spec.TemporalResolution, Text(spec.UpdateFrequency, "updateFrequency"), ratios,
+                spec.Notes?.Select((n, index) => Text(n, $"notes[{index}]")).ToList());
         }
 
         public OsmCountSpec OsmCount(OsmCountSpecFile spec)
@@ -425,7 +435,7 @@ public static partial class DatasetSpecLoader
                     }
                 }
 
-                var definition = Indicator(i.Id, i.Name, i.Description, i.Unit, Aggregation.Sum, 0, null, null);
+                var definition = Indicator(i.Id, i.Name, i.Description, i.Unit, Aggregation.Sum, 0, null, null) with { Kind = IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario };
                 var filter = new OsmTagFilter(i.Match, i.Except);
                 foreach (var pair in filter.Pairs)
                 {
@@ -440,15 +450,42 @@ public static partial class DatasetSpecLoader
                 spec.Id, Text(spec.Title, "title"), Text(spec.Description, "description"), spec.Category, spec.Tags, indicators, notes, spec.MergeNested);
         }
 
-        private void Input(string ratio, string role, RatioInputSpecFile input)
+        /// <summary>A numerator or denominator: one input, or a signed sum of 2–4 inputs (ADR-0012 wave 13 amendment).</summary>
+        private RatioOperand Operand(string ratio, string role, RatioInputSpecFile operand)
         {
-            That(DatasetIdRegex().IsMatch(input.Dataset), $"ratio {ratio}: {role} dataset '{input.Dataset}' is not a dataset id.");
-            That(CodeRegex().IsMatch(input.Indicator), $"ratio {ratio}: {role} indicator '{input.Indicator}' must be lower_snake_case.");
+            if (operand.Sum is not { } sum)
+            {
+                return new RatioOperand(Input(ratio, role, operand));
+            }
+
+            That(operand.Dataset is null && operand.Indicator is null && operand.Plus is null,
+                $"ratio {ratio}: {role} has a 'sum' and a 'dataset', 'indicator' or 'plus'; give one input or a sum of inputs, not both.");
+            That(sum.Count is >= 2 and <= RatioOperand.MaxTerms, $"ratio {ratio}: {role} 'sum' needs 2–{RatioOperand.MaxTerms} terms; it has {sum.Count}.");
+            var terms = new List<RatioTerm>();
+            for (var i = 0; i < sum.Count; i++)
+            {
+                var where = $"{role} term {i + 1}";
+                That(sum[i].Input.Sum is null, $"ratio {ratio}: {where} is a sum; a term is one input.");
+                That(sum[i].Sign is 1 or -1, $"ratio {ratio}: {where} has sign {sum[i].Sign}; a sign is 1 or -1.");
+                terms.Add(new RatioTerm(Input(ratio, where, sum[i].Input), sum[i].Sign));
+            }
+
+            Unique(terms.SelectMany(t => t.Input.Parts.Select(p => $"{t.Input.DatasetId}/{p}")), $"{role} term of ratio {ratio}");
+            return new RatioOperand(terms);
+        }
+
+        private InputIndicator Input(string ratio, string role, RatioInputSpecFile input)
+        {
+            That(input.Dataset is not null && input.Indicator is not null, $"ratio {ratio}: {role} needs a 'dataset' and an 'indicator' (or a 'sum' of inputs).");
+            That(DatasetIdRegex().IsMatch(input.Dataset!), $"ratio {ratio}: {role} dataset '{input.Dataset}' is not a dataset id.");
+            That(CodeRegex().IsMatch(input.Indicator!), $"ratio {ratio}: {role} indicator '{input.Indicator}' must be lower_snake_case.");
             if (input.Plus is { } plus)
             {
                 That(plus.Count > 0 && plus.All(p => CodeRegex().IsMatch(p)), $"ratio {ratio}: {role} 'plus' needs lower_snake_case indicator ids.");
-                Unique([input.Indicator, .. plus], $"{role} part of ratio {ratio}");
+                Unique([input.Indicator!, .. plus], $"{role} part of ratio {ratio}");
             }
+
+            return new InputIndicator(input.Dataset!, input.Indicator!, input.Plus);
         }
 
         private void Common(string id, string category, IReadOnlyList<string> tags)
@@ -471,6 +508,21 @@ public static partial class DatasetSpecLoader
             return new IndicatorDefinition(
                 id, Text(name, $"indicator {id} name"), Text(description, $"indicator {id} description"), Text(unit, $"indicator {id} unit"),
                 aggregation, decimals, [], formula is null ? null : Text(formula, $"indicator {id} formula"), direction);
+        }
+
+        /// <summary>
+        /// An indicator's kind as published (ADR-0041): null for observed (the default, also when the file says
+        /// "observed"), <see cref="IndicatorKind.Modelled"/> for a projection, which must name its scenario; a scenario on
+        /// an observed indicator is refused.
+        /// </summary>
+        private string? IndicatorKindOf(string id, string? kind, string? scenario)
+        {
+            That(kind is null || KnownKinds.Contains(kind),
+                $"indicator {id}: unknown kind '{kind}'; known: {string.Join(", ", KnownKinds.Order(StringComparer.Ordinal))} (absent: observed).");
+            var modelled = kind == IndicatorKind.Modelled;
+            That(!modelled || !string.IsNullOrWhiteSpace(scenario), $"indicator {id}: a modelled indicator needs its 'scenario' (such as \"RCP4.5\").");
+            That(modelled || scenario is null, $"indicator {id}: 'scenario' is only for a modelled indicator (kind \"modelled\").");
+            return modelled ? IndicatorKind.Modelled : null;
         }
 
         /// <summary>The English of a text, after checking its languages; the translations are collected for the catalog.</summary>
