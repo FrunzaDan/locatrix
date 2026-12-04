@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   linkedSignal,
   signal,
@@ -11,7 +12,8 @@ import { NgxEchartsDirective } from 'ngx-echarts';
 import { chartSnapshot, ImageSnapshot, ImageTarget } from '../../../utils/image-credits';
 import { FlaggedPoint, flagLegend, ValueFlag } from '../../../utils/flags';
 import { formatCompact, formatPeriod, formatValue } from '../../../utils/format';
-import { CHART_INK } from '../../../utils/palette';
+import { ChartInk, themedColor } from '../../../utils/palette';
+import { COLOR_THEME } from '../../../services/theme.service';
 import {
   breakLineLabel,
   breakNote,
@@ -19,7 +21,7 @@ import {
   placedBreaks,
   trendTooltip,
 } from '../../../utils/trend-chart';
-import { AXIS_LABEL, chartMotion, TEXT_STYLE, TOOLTIP_BASE, VALUE_AXIS_BASE } from '../chart-theme';
+import { chartChrome, chartMotion, echartsThemeName } from '../chart-theme';
 
 export interface LineSeries {
   readonly id: string;
@@ -63,11 +65,14 @@ interface LegendSelectChanged {
 export class LineChartComponent implements ImageTarget {
   /** The ECharts instance once drawn (for the image download). */
   protected readonly chart = signal<ECharts | null>(null);
+  /** The theme drawn (D12): the options and the ECharts theme follow it, so a switch redraws the chart. */
+  private readonly theme = inject(COLOR_THEME);
+  protected readonly echartsTheme = computed(() => echartsThemeName(this.theme()));
 
   /** The chart as a PNG at twice the pixel ratio ("Download image", wave 11). */
   exportImage(): Promise<ImageSnapshot> {
     try {
-      return Promise.resolve(chartSnapshot(this.chart()));
+      return Promise.resolve(chartSnapshot(this.chart(), this.theme()));
     } catch (error) {
       return Promise.reject(error instanceof Error ? error : new Error(String(error)));
     }
@@ -102,7 +107,7 @@ export class LineChartComponent implements ImageTarget {
    */
   protected readonly breakLines = computed<EChartsCoreOption>(() => {
     const series = this.series();
-    const lines = breakMarkLines(series, this.breaks());
+    const lines = breakMarkLines(series, this.breaks(), chartChrome(this.theme()).ink);
     return { series: series.map((s, i) => ({ id: s.id, markLine: lines[i] ?? { data: [] } })) };
   });
 
@@ -129,10 +134,13 @@ export class LineChartComponent implements ImageTarget {
       (s) => new Map(s.points.flatMap((p) => (p.flag ? [[p.period, p.flag] as const] : []))),
     );
     // A new option shows every series again (the legend is reset), so the lines start from all of them.
-    const markLines = breakMarkLines(series, placedBreaks(series));
+    const theme = this.theme();
+    const chrome = chartChrome(theme);
+    const ink = chrome.ink;
+    const markLines = breakMarkLines(series, placedBreaks(series), ink);
 
     return {
-      textStyle: TEXT_STYLE,
+      textStyle: chrome.textStyle,
       ...chartMotion(),
       grid: {
         left: 8,
@@ -149,13 +157,13 @@ export class LineChartComponent implements ImageTarget {
             icon: 'roundRect',
             itemWidth: 12,
             itemHeight: 4,
-            textStyle: { color: CHART_INK.secondary },
+            textStyle: { color: ink.secondary },
           }
         : undefined,
       tooltip: {
-        ...TOOLTIP_BASE,
+        ...chrome.tooltipBase,
         trigger: 'axis',
-        axisPointer: { type: 'line', lineStyle: { color: CHART_INK.axis } },
+        axisPointer: { type: 'line', lineStyle: { color: ink.axis } },
         formatter: (params: AxisParam | AxisParam[]) => {
           const list = Array.isArray(params) ? params : [params];
           const period = list[0]?.axisValue ?? '';
@@ -177,18 +185,19 @@ export class LineChartComponent implements ImageTarget {
         type: 'category',
         data: periods,
         boundaryGap: false,
-        axisLabel: { ...AXIS_LABEL, formatter: (p: string) => formatPeriod(p) },
-        axisLine: { lineStyle: { color: CHART_INK.axis } },
+        axisLabel: { ...chrome.axisLabel, formatter: (p: string) => formatPeriod(p) },
+        axisLine: { lineStyle: { color: ink.axis } },
         axisTick: { show: false },
       },
       yAxis: {
-        ...VALUE_AXIS_BASE,
+        ...chrome.valueAxisBase,
         scale: true,
-        axisLabel: { ...AXIS_LABEL, formatter: (v: number) => compactAxis(v) },
+        axisLabel: { ...chrome.axisLabel, formatter: (v: number) => compactAxis(v) },
       },
       series: series.map((s, i) => {
         const byPeriod = new Map(s.points.map((p) => [p.period, p.value]));
         const flagged = s.points.filter((p) => p.flag);
+        const color = themedColor(s.color, theme);
         return {
           id: s.id,
           name: s.name,
@@ -197,11 +206,11 @@ export class LineChartComponent implements ImageTarget {
           connectNulls: false,
           showSymbol: false,
           symbolSize: 8,
-          lineStyle: { width: 2, color: s.color },
-          itemStyle: { color: s.color, borderColor: '#ffffff', borderWidth: 2 },
+          lineStyle: { width: 2, color },
+          itemStyle: { color, borderColor: ink.surface, borderWidth: 2 },
           emphasis: { focus: 'series' },
           endLabel: endLabels
-            ? { show: true, formatter: '{a}', color: CHART_INK.secondary, fontSize: 11 }
+            ? { show: true, formatter: '{a}', color: ink.secondary, fontSize: 11 }
             : undefined,
           // Push colliding end labels apart vertically instead of overprinting them.
           labelLayout: endLabels ? { moveOverlap: 'shiftY' } : undefined,
@@ -213,7 +222,7 @@ export class LineChartComponent implements ImageTarget {
                   symbol: 'diamond',
                   symbolSize: 10,
                   label: { show: false },
-                  itemStyle: { color: s.color, borderColor: '#ffffff', borderWidth: 1 },
+                  itemStyle: { color, borderColor: ink.surface, borderWidth: 1 },
                   data: flagged.map((p) => ({
                     name: p.flag?.label,
                     coord: [p.period, p.value],
@@ -235,6 +244,7 @@ export class LineChartComponent implements ImageTarget {
 function breakMarkLines(
   series: readonly LineSeries[],
   breaks: readonly PlacedBreak[],
+  ink: ChartInk,
 ): (object | undefined)[] {
   return series.map((s) => {
     const own = breaks.filter((b) => b.series[0] === s.name);
@@ -242,11 +252,11 @@ function breakMarkLines(
       ? {
           silent: true,
           symbol: ['none', 'none'],
-          lineStyle: { color: CHART_INK.secondary, type: 'dashed', width: 1 },
+          lineStyle: { color: ink.secondary, type: 'dashed', width: 1 },
           label: {
             formatter: '{b}',
             position: 'insideEndTop',
-            color: CHART_INK.secondary,
+            color: ink.secondary,
             fontSize: 11,
           },
           data: own.map((b) => ({ name: breakLineLabel(b), xAxis: b.period })),

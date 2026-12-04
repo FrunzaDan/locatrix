@@ -78,16 +78,6 @@
         <target>Se calculează cifrele-cheie…</target>
       </segment>
     </unit>
-    <unit id="places.dashboard.coverage">
-      <notes>
-        <note category="description">Title of the stat tile with the numbers of datasets, indicators and
-        places</note>
-      </notes>
-      <segment>
-        <source>Data coverage</source>
-        <target>Acoperirea datelor</target>
-      </segment>
-    </unit>
     <unit id="places.dashboard.insights">
       <notes>
         <note category="description">Accessible name of the ranking cards</note>
@@ -511,6 +501,33 @@
       <segment>
         <source><ph id="0" equiv="indicator" disp="name"/> has no values for “<ph id="1" equiv="period" disp="period"/>”; showing <ph id="2" equiv="shown" disp="formatPeriod(shownPeriod)"/>.</source>
         <target><ph id="0" equiv="indicator"/> nu are valori pentru „<ph id="1" equiv="period"/>”; se afișează <ph id="2" equiv="shown"/>.</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.noticeBadCategory">
+      <notes>
+        <note category="description">Link notice; the category from the link is not one of the catalog's</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="category" disp="category"/>” is not a category; showing all categories.</source>
+        <target>„<ph id="0" equiv="category"/>” nu este o categorie; se afișează toate categoriile.</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.noticeBadTab">
+      <notes>
+        <note category="description">Link notice; the tab from the link is not one of the tabs under the map</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="tab" disp="askedTab"/>” is not a tab; showing the ranking.</source>
+        <target>„<ph id="0" equiv="tab"/>” nu este o filă; se afișează clasamentul.</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.noticeTabNeedsPlace">
+      <notes>
+        <note category="description">Link notice; the drill-down tab needs a selected place</note>
+      </notes>
+      <segment>
+        <source>The drill-down tab needs a selected place; showing the ranking.</source>
+        <target>Fila de detaliere are nevoie de o localitate selectată; se afișează clasamentul.</target>
       </segment>
     </unit>
     <unit id="places.explore.noticeBadPeriodNone">

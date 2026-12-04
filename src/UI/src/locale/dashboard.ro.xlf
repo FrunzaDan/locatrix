@@ -193,5 +193,15 @@
         <target>Nicio schimbare</target>
       </segment>
     </unit>
+    <unit id="dashboard.published.title">
+      <notes>
+        <note category="description">Title of the stat tile with the numbers of datasets, indicators and the places on the
+        map (not the places with data)</note>
+      </notes>
+      <segment>
+        <source>Datasets and places</source>
+        <target>Seturi de date și localități</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

@@ -221,11 +221,12 @@
       >
         On the maps, an indicator that is a total can also be shown per inhabitant or per km².
         {{ appName }} computes these in your browser from published values only: the value divided
-        by the place's population (of the same year, else the latest earlier year, named in the
-        label) multiplied by 1, 1,000 or 100,000 so the numbers read well, or the value divided by
-        the place's area in km². They are marked “(computed)” in the legend, the table and the CSV,
-        keep the source flags of the value and of the population, and leave out the places without a
-        population or area, or with 0, saying how many.
+        by the population of the level's population year (the year of the value, else the latest
+        earlier one; a place without it takes its own latest earlier year, said in its tooltip and
+        in its CSV row) multiplied by 1, 1,000 or 100,000 so the numbers read well, or the value
+        divided by the place's area in km². They are marked “(computed)” in the legend, the table
+        and the CSV, keep the source flags of the value and of the population, and leave out the
+        places without a population or area, or with 0, saying how many.
       </p>
 
       <h3 i18n="Subheading: versions and stale datasets@@about.page.versionsHeading">
@@ -282,7 +283,7 @@
       <div class="scale">
         <div class="swatches" aria-hidden="true">
           @for (c of ratingScale; track $index) {
-            <span class="swatch" [style.background]="c"></span>
+            <span class="swatch" [style.background]="ink(c)"></span>
           }
         </div>
         <div class="scale-words">
@@ -303,7 +304,7 @@
       <div class="scale">
         <div class="swatches" aria-hidden="true">
           @for (c of aboveScale; track $index) {
-            <span class="swatch" [style.background]="c"></span>
+            <span class="swatch" [style.background]="ink(c)"></span>
           }
         </div>
         <div class="scale-words">
@@ -315,7 +316,7 @@
 
       <h3 i18n="Subheading: places without a value@@about.page.noDataHeading">No data</h3>
       <p class="no-data">
-        <span class="swatch" aria-hidden="true" [style.background]="noData"></span>
+        <span class="swatch" aria-hidden="true" [style.background]="ink(noData)"></span>
         <span i18n="What grey means on a map@@about.page.noData"
           >Grey: no value for the place. A value that is a coverage gap is drawn hatched (see the
           flags below).</span

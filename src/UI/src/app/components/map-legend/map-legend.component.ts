@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import {
   ColorClass,
   ColorScale,
@@ -12,6 +12,8 @@ import { upperFirst } from '../../utils/coverage-gaps';
 import { IconName } from '../../constants/icons.constants';
 import { IndicatorDirection } from '../../interfaces/catalog';
 import { DistributionStripComponent } from '../distribution-strip/distribution-strip.component';
+import { themedColor } from '../../utils/palette';
+import { COLOR_THEME } from '../../services/theme.service';
 
 interface LegendGroup {
   readonly verdict: Verdict;
@@ -46,6 +48,12 @@ export class MapLegendComponent {
   readonly selectedId = input<string | null>(null);
   readonly selectedName = input<string | undefined>(undefined);
   readonly direction = input<IndicatorDirection | undefined>(undefined);
+  /** The theme drawn (D12): swatches show the colours the map draws ({@link themedColor}). */
+  private readonly theme = inject(COLOR_THEME);
+
+  protected ink(color: string): string {
+    return themedColor(color, this.theme());
+  }
 
   protected readonly showStrip = computed(() => {
     const gaps = this.scale().gap?.ids;

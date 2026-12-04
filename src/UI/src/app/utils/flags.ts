@@ -132,21 +132,23 @@ export function flagTitle(flag: ValueFlag): string {
 }
 
 /**
- * Legend of the distinct flags among `flags`, ordered by code: "b = break in time series; p = provisional".
+ * Legend of the distinct flags among `flags`, ordered by code (and label): "b = break in time series; p = provisional".
  * Null when there are none.
  */
 export function flagLegend(flags: Iterable<ValueFlag | null | undefined>): string | null {
+  // Keyed by code and label: the flags of a change carry their period in the label ("provisional, 2020" and
+  // "provisional, 2024" are two entries under the same code "p"); other flags have one label per code.
   const byCode = new Map<string, ValueFlag>();
   for (const flag of flags) {
     if (flag) {
-      byCode.set(flag.code, flag);
+      byCode.set(`${flag.code}\u0000${flag.label}`, flag);
     }
   }
   if (byCode.size === 0) {
     return null;
   }
   return [...byCode.values()]
-    .sort((a, b) => a.code.localeCompare(b.code))
+    .sort((a, b) => a.code.localeCompare(b.code) || a.label.localeCompare(b.label))
     .map(
       (f) =>
         `${f.code} = ${f.described ? f.label : $localize`:Legend entry of a flag code the source did not describe, after "x ="@@core.flags.undescribed:not described by the source`}`,

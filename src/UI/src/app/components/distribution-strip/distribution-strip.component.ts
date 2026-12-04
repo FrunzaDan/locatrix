@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { IndicatorDirection } from '../../interfaces/catalog';
 import { ColorScale } from '../../utils/color-scale';
 import {
@@ -11,7 +11,8 @@ import {
 } from '../../utils/distribution';
 import { pluralCategory } from '../../utils/locale';
 import { formatNumber } from '../../utils/format';
-import { CHART_INK } from '../../utils/palette';
+import { chartInk, themedColor } from '../../utils/palette';
+import { COLOR_THEME } from '../../services/theme.service';
 
 /** Width of the SVG's user space; the strip stretches to its box (`preserveAspectRatio="none"`). */
 const WIDTH = 1000;
@@ -47,7 +48,9 @@ export class DistributionStripComponent {
   readonly places = input.required<string>();
   readonly format = input<(value: number) => string>((v) => String(v));
 
-  protected readonly ink = CHART_INK;
+  /** The theme drawn (D12): inks and tick colours as the map draws them. */
+  private readonly theme = inject(COLOR_THEME);
+  protected readonly ink = computed(() => chartInk(this.theme()));
   protected readonly width = WIDTH;
 
   private readonly gaps = computed(() => this.scale().gap?.ids);
@@ -70,7 +73,11 @@ export class DistributionStripComponent {
       parts.push(`M${x} 9V24`);
       byColor.set(color, parts);
     }
-    return [...byColor].map(([color, parts]) => ({ color, d: parts.join('') }));
+    const theme = this.theme();
+    return [...byColor].map(([color, parts]) => ({
+      color: themedColor(color, theme),
+      d: parts.join(''),
+    }));
   });
 
   /** The baseline, broken before each compressed end. */

@@ -1,6 +1,7 @@
 import { Flavor, layers, namedFlavor } from '@protomaps/basemaps';
 import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
-import { BasemapSource, SelfHostedBasemap } from '../constants/app-config.constants';
+import { BasemapFlavor, BasemapSource, SelfHostedBasemap } from '../constants/app-config.constants';
+import { ColorTheme } from './palette';
 
 /** What the map draws under the data: a style URL, a built style, or nothing (boundaries only). */
 export type BasemapStyle = string | StyleSpecification | null;
@@ -128,6 +129,31 @@ export function withBuildings3d(
     },
   };
   return [...styleLayers.slice(0, index), flat, extruded, ...styleLayers.slice(index + 1)];
+}
+
+/**
+ * The dark counterpart of each `@protomaps/basemaps` flavor (D12): the detailed light map turns `dark`, the plain white
+ * and grey ones turn `black` (the same minimal map, dark); dark flavors stay.
+ */
+export const DARK_FLAVOR: Readonly<Record<BasemapFlavor, BasemapFlavor>> = {
+  light: 'dark',
+  white: 'black',
+  grayscale: 'black',
+  dark: 'dark',
+  black: 'black',
+};
+
+/**
+ * A basemap source as drawn in `theme`: in dark, a self-hosted archive with its flavor's dark counterpart (same
+ * archive, fonts and folder; another sprite). A style URL (the public fallback) stays as it is: its host offers no
+ * dark style we vouch for.
+ */
+export function themedSource(source: BasemapSource, theme: ColorTheme): BasemapSource {
+  if (theme === 'light' || source.kind !== 'pmtiles') {
+    return source;
+  }
+  const flavor = DARK_FLAVOR[source.flavor];
+  return flavor === source.flavor ? source : { ...source, flavor };
 }
 
 /** Checks that a source can be drawn; resolves to the style, or rejects with the reason. */

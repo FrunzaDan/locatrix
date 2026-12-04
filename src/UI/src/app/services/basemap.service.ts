@@ -9,14 +9,18 @@ import {
   ResolvedBasemap,
   selfHostedStyle,
   selfHostedUrls,
+  themedSource,
 } from '../utils/basemap-style';
+import { ColorTheme } from '../utils/palette';
+import { COLOR_THEME } from './theme.service';
 
 /**
  * Picks the basemap to draw (ADR-0019): for each configured option, the first source that answers. A self-hosted
  * source counts when its archive answers a Range request with a PMTiles vector header and its sprite and fonts are
  * there; a style URL when the style loads. Each source is checked once per session, so a missing archive costs one
  * failed request, not one per tile. Labels follow the build's language (`LOCALE_ID`: `en`, `ro`; ADR-0019, ADR-0026)
- * unless the source pins a `labelLanguage`.
+ * unless the source pins a `labelLanguage`. In dark mode (D12) a self-hosted basemap draws its flavor's dark
+ * counterpart (`themedSource`); the public fallback style stays light.
  */
 @Injectable({ providedIn: 'root' })
 export class BasemapService {
@@ -26,6 +30,9 @@ export class BasemapService {
   private readonly resolved = new Map<BasemapOption, Promise<ResolvedBasemap>>();
   /** One check per URL: both flavors read the same archive, fonts and sprite folder. */
   private readonly fetched = new Map<string, Promise<unknown>>();
+  private readonly theme = inject(COLOR_THEME);
+  /** Each option's dark version, made once so its sources keep one check each. */
+  private readonly darkOptions = new WeakMap<BasemapOption, BasemapOption>();
 
   resolve(option: BasemapOption | undefined): Promise<ResolvedBasemap> {
     if (!option) {
@@ -50,15 +57,32 @@ export class BasemapService {
    */
   styleOf(selected: () => BasemapOption | undefined): Signal<BasemapStyle | undefined> {
     const style = signal<BasemapStyle | undefined>(undefined);
+    const current = () => this.forTheme(selected(), this.theme());
     effect(() => {
-      const option = selected();
+      const option = current();
       void this.resolve(option).then((r) => {
-        if (selected() === option) {
+        if (current() === option) {
           style.set(r.style);
         }
       });
     });
     return style.asReadonly();
+  }
+
+  /** The option as drawn in `theme`: its self-hosted sources in their dark flavor in dark mode. */
+  private forTheme(
+    option: BasemapOption | undefined,
+    theme: ColorTheme,
+  ): BasemapOption | undefined {
+    if (!option || theme === 'light') {
+      return option;
+    }
+    let dark = this.darkOptions.get(option);
+    if (!dark) {
+      dark = { ...option, sources: option.sources.map((s) => themedSource(s, theme)) };
+      this.darkOptions.set(option, dark);
+    }
+    return dark;
   }
 
   private check(source: BasemapSource): Promise<Exclude<BasemapStyle, null>> {

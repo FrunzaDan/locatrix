@@ -24,7 +24,8 @@ public static class PublishedChangelog
     /// <param name="previous">The catalog being replaced (null when there is none).</param>
     /// <param name="current">The catalog about to be published.</param>
     /// <exception cref="InvalidDataException">The existing file is not a changelog.</exception>
-    public static byte[]? UpdateFile(byte[]? existing, PublishedCatalog? previous, PublishedCatalog current)
+    /// <param name="retired">Entries of <paramref name="current"/> whose builder is gone (the catalog keeps them, ADR-0034): each is reported as removed once.</param>
+    public static byte[]? UpdateFile(byte[]? existing, PublishedCatalog? previous, PublishedCatalog current, IReadOnlySet<(string Kind, string Id)>? retired = null)
     {
         ChangelogArtifact? log = null;
         if (existing is not null)
@@ -44,18 +45,22 @@ public static class PublishedChangelog
             }
         }
 
-        return Update(log, previous, current) is { } updated ? JsonSerializer.SerializeToUtf8Bytes(updated, Indented) : null;
+        return Update(log, previous, current, retired) is { } updated ? JsonSerializer.SerializeToUtf8Bytes(updated, Indented) : null;
     }
 
     /// <returns>The changelog with this build's entries first, or null when it has none (and the file exists).</returns>
-    public static ChangelogArtifact? Update(ChangelogArtifact? existing, PublishedCatalog? previous, PublishedCatalog current)
+    public static ChangelogArtifact? Update(
+        ChangelogArtifact? existing, PublishedCatalog? previous, PublishedCatalog current, IReadOnlySet<(string Kind, string Id)>? retired = null)
     {
         if (existing is null)
         {
             return new ChangelogArtifact(ChangelogArtifact.CurrentSchemaVersion, Seed(current));
         }
 
-        var entries = Changes(previous, current, current.GeneratedAt.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        // A retired entry stays in the catalog, so it is reported once: not again while its newest entry is the removal.
+        var recorded = existing.Entries.GroupBy(e => (e.Kind, e.Id)).Where(g => g.First().Change == ChangelogChanges.Removed)
+            .Select(g => g.Key).ToHashSet();
+        var entries = Changes(previous, current, current.GeneratedAt.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), retired, recorded);
         return entries.Count == 0
             ? null
             : new ChangelogArtifact(ChangelogArtifact.CurrentSchemaVersion, [.. entries, .. existing.Entries]);
@@ -76,14 +81,26 @@ public static class PublishedChangelog
     ];
 
     /// <summary>The entries of one build: what was added, got a new version or was removed, by kind and then id.</summary>
-    public static IReadOnlyList<ChangelogEntry> Changes(PublishedCatalog? previous, PublishedCatalog current, string date)
+    /// <param name="retired">Entries still in <paramref name="current"/> whose builder is gone: removed, not added or changed.</param>
+    /// <param name="alreadyRemoved">Retired entries whose removal the changelog already records.</param>
+    public static IReadOnlyList<ChangelogEntry> Changes(
+        PublishedCatalog? previous, PublishedCatalog current, string date,
+        IReadOnlySet<(string Kind, string Id)>? retired = null, IReadOnlySet<(string Kind, string Id)>? alreadyRemoved = null)
     {
         var before = (previous is null ? [] : Entries(previous)).ToDictionary(e => (e.Kind, e.Id));
         var after = Entries(current).ToDictionary(e => (e.Kind, e.Id));
         var changes = new List<ChangelogEntry>();
         foreach (var (key, now) in after)
         {
-            if (!before.TryGetValue(key, out var then))
+            if (retired?.Contains(key) == true)
+            {
+                if (alreadyRemoved?.Contains(key) != true)
+                {
+                    changes.Add(new ChangelogEntry(date, now.Kind, now.Id, ChangelogChanges.Removed, now.Version,
+                        ObservationCount: now.Observations, FeatureCount: now.Features));
+                }
+            }
+            else if (!before.TryGetValue(key, out var then))
             {
                 changes.Add(new ChangelogEntry(date, now.Kind, now.Id, ChangelogChanges.Added, now.Version,
                     ObservationCount: now.Observations, FeatureCount: now.Features));

@@ -10,5 +10,5 @@
   animation: lx-fade-in var(--lx-motion-medium) var(--lx-ease-out) backwards;
 }
 .error {
-  color: #dc3c3d;
+  color: var(--lx-danger);
 }

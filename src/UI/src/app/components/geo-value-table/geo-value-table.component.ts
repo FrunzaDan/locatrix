@@ -28,6 +28,8 @@ import { formatNumber, formatValue } from '../../utils/format';
 import { rankOrderLabel } from '../../utils/insights';
 import { pluralCategory } from '../../utils/locale';
 import { fold } from '../../utils/text';
+import { themedColor } from '../../utils/palette';
+import { COLOR_THEME } from '../../services/theme.service';
 import {
   filterAnnouncement,
   pageAnnouncement,
@@ -222,6 +224,12 @@ export class GeoValueTableComponent {
   /** What the table's polite live region last said (a page or filter change; nothing on first render). */
   protected readonly announcement = signal('');
   private readonly intl = inject(TablePaginatorIntl);
+  /** The theme drawn (D12): swatches show the colours the map draws. */
+  private readonly theme = inject(COLOR_THEME);
+
+  protected ink(color: string): string {
+    return themedColor(color, this.theme());
+  }
   private readonly paginatorElement = viewChild(MatPaginator, { read: ElementRef });
 
   constructor() {

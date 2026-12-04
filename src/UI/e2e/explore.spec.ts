@@ -166,3 +166,33 @@ test('says which period and place of a link could not be used, and drops them fr
   await expect.poll(() => param(page, 'period')).not.toBe('1800');
   expect(param(page, 'place')).toBeNull();
 });
+
+test('puts the category filter and the drill-down tab in the link, and reopens them', async ({
+  page,
+}) => {
+  const county = published.entity('nuts3', 'Cluj');
+  const dataset = published.dataset('ro-school-network');
+  const category = dataset.category;
+  await page.goto(`explore?${SCHOOLS}&level=nuts3&place=${county.id}&tab=uat&category=${category}`);
+  await mapReady(page);
+  await expect(page.getByRole('tab', { name: `Municipalities in ${county.name}` })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(notice(page)).toHaveCount(0);
+  expect(param(page, 'tab')).toBe('uat');
+  expect(param(page, 'category')).toBe(category);
+
+  // Back to the ranking: the default is left out of the link.
+  await page.getByRole('tab', { name: 'Counties' }).click();
+  await expect.poll(() => param(page, 'tab')).toBeNull();
+  expect(param(page, 'category')).toBe(category);
+
+  // A value that is no tab and a category the catalog does not have: a notice each, and the link is corrected.
+  await page.goto(`explore?${SCHOOLS}&tab=nonsense&category=nonsense`);
+  await mapReady(page);
+  await expect(notice(page)).toContainText('“nonsense” is not a tab; showing the ranking.');
+  await expect(notice(page)).toContainText('“nonsense” is not a category; showing all categories.');
+  await expect.poll(() => param(page, 'tab')).toBeNull();
+  expect(param(page, 'category')).toBeNull();
+});

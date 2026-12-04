@@ -81,9 +81,9 @@ needs a record that grows.
   build's (UTC). One build's entries go first, by kind and then id. A failed or stale step keeps its previous entry
   and version, and an unchanged rebuild keeps its version, so neither adds anything; with no entry the file keeps its
   bytes. A `--changed` run that builds nothing writes no catalog and so no entry. A file that does not parse stops the
-  catalog write and names the file (fix it, or delete it to seed it again). Today the runner keeps every previous
-  catalog entry it did not build (also of a builder no longer registered), so `removed` appears only once an entry
-  leaves the catalog some other way.
+  catalog write and names the file (fix it, or delete it to seed it again). The runner keeps every previous
+  catalog entry it did not build (also of a builder no longer registered); since wave 12 it passes the entries of
+  builders that no longer exist to `PublishCatalog`, which records each as `removed` once (the entry stays).
 - **Seed.** When the file is missing, it is written with one `added` entry per published dataset and overlay, dated
   from its version's `yyyyMMdd` prefix and marked `seeded: true`. That date is when the current content was first
   published, **not** when the dataset was added: there is no history to read, and the seed does not invent one. The

@@ -1,6 +1,6 @@
 import { ColorScale } from './color-scale';
-import { formatAxisNumber } from './format';
-import { CHART_INK } from './palette';
+import { formatAxisNumber, formatNumber } from './format';
+import { chartInk, ColorTheme } from './palette';
 
 /**
  * What a downloaded image's footer says (wave 11, agent E; owner, question 6). Every line comes from what the screen
@@ -40,6 +40,40 @@ export const FOOTER_METRICS = {
   body: { size: 13, line: 18 },
   small: { size: 11, line: 15 },
 } as const;
+
+/** The most pixels high an image is made (a place card can be 14,000 px at the export scale; apps choke on that). */
+export const MAX_IMAGE_HEIGHT = 4096;
+
+/**
+ * The pixels per CSS pixel an image of `cssHeight` is drawn at: `scale`, or lower when `cssHeight * scale` would pass
+ * `MAX_IMAGE_HEIGHT`. The whole picture is drawn at that scale, so nothing is cut; the footer says it was reduced.
+ */
+export function fitScale(cssHeight: number, scale: number, max = MAX_IMAGE_HEIGHT): number {
+  return cssHeight * scale > max ? max / cssHeight : scale;
+}
+
+/** One axis of a correlation chart for its image's title. */
+export interface TitleAxis {
+  /** The axis label, e.g. "Population (2023)" or "Population, % change 2020–2024 (computed)". */
+  readonly label: string;
+  /** The indicator's name and the period of its values; null for a computed change (its label names its periods). */
+  readonly name: string;
+  readonly period: string | null;
+}
+
+/**
+ * The names a correlation image's title puts before "against": when every axis shows values of the same one period,
+ * the names alone and that period (the title says it once, "A against B (2023)"); otherwise each axis's own label.
+ */
+export function titleLabels(axes: readonly TitleAxis[]): {
+  readonly labels: readonly string[];
+  readonly period: string | null;
+} {
+  const period = axes[0]?.period ?? null;
+  return period !== null && axes.length > 1 && axes.every((a) => a.period === period)
+    ? { labels: axes.map((a) => a.name), period }
+    : { labels: axes.map((a) => a.label), period: null };
+}
 
 /** Width of a text in a style, in pixels (a canvas context's `measureText` in the component, a stub in tests). */
 export type MeasureText = (text: string, style: FooterStyle) => number;
@@ -137,7 +171,11 @@ export function legendEntries(
  * attribution (read from the map when it is drawn) and the disclaimer's short line. The legend is one line here;
  * {@link layoutFooter} draws it as swatches.
  */
-export function footerLines(footer: ImageFooter, basemapAttribution = ''): FooterLine[] {
+export function footerLines(
+  footer: ImageFooter,
+  basemapAttribution = '',
+  reducedTo = 1,
+): FooterLine[] {
   const legend = legendEntries(footer);
   const lines: FooterLine[] = [{ style: 'title', text: footer.title }];
   if (legend.length > 0) {
@@ -167,6 +205,14 @@ export function footerLines(footer: ImageFooter, basemapAttribution = ''): Foote
       text: $localize`:Map credits line of an image's footer, followed by the basemap's attribution@@exports.image.basemap:Map: ${basemap}:basemap:`,
     });
   }
+  if (reducedTo < 1) {
+    const percent = formatNumber(Math.max(1, Math.round(reducedTo * 100)));
+    const max = formatNumber(MAX_IMAGE_HEIGHT);
+    lines.push({
+      style: 'small',
+      text: $localize`:Line of an image's footer when a tall image was made smaller to stay within a height limit; PERCENT is its size compared with the full one, MAX the most pixels high@@exports.image.reduced:This image was reduced to ${percent}:percent: % of its full size so that it is at most ${max}:max: pixels high; nothing was cut.`,
+    });
+  }
   lines.push({ style: 'small', text: footer.disclaimer });
   return lines;
 }
@@ -180,6 +226,7 @@ export function layoutFooter(
   width: number,
   measure: MeasureText,
   basemapAttribution = '',
+  reducedTo = 1,
 ): FooterLayout {
   const m = FOOTER_METRICS;
   const inner = Math.max(40, width - 2 * m.padding);
@@ -192,7 +239,7 @@ export function layoutFooter(
     }
     y += m.blockGap;
   };
-  const lines = footerLines(footer, basemapAttribution);
+  const lines = footerLines(footer, basemapAttribution, reducedTo);
   const hasLegend = !!footer.scale;
   text(lines[0]);
   if (hasLegend) {
@@ -262,8 +309,14 @@ export interface ChartCanvas {
 /** Pixel ratio of a chart's PNG: sharp enough to read when pasted into a document. */
 export const CHART_PIXEL_RATIO = 2;
 
-/** Draws an ECharts instance as a snapshot on a white background; throws when the chart is not drawn yet. */
-export function chartSnapshot(chart: ChartCanvas | null | undefined): ImageSnapshot {
+/**
+ * Draws an ECharts instance as a snapshot on the theme's chart surface (white, or #191919 in dark mode, as on the
+ * page); throws when the chart is not drawn yet.
+ */
+export function chartSnapshot(
+  chart: ChartCanvas | null | undefined,
+  theme: ColorTheme = 'light',
+): ImageSnapshot {
   if (!chart) {
     throw new Error('The chart is not drawn yet.');
   }
@@ -271,7 +324,7 @@ export function chartSnapshot(chart: ChartCanvas | null | undefined): ImageSnaps
     dataUrl: chart.getDataURL({
       type: 'png',
       pixelRatio: CHART_PIXEL_RATIO,
-      backgroundColor: CHART_INK.surface,
+      backgroundColor: chartInk(theme).surface,
     }),
     width: chart.getWidth(),
     height: chart.getHeight(),

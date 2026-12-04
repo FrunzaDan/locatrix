@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { formatPeriod, formatValue } from '../../utils/format';
-import { CATEGORICAL } from '../../utils/palette';
+import { categoricalColor } from '../../utils/palette';
+import { COLOR_THEME } from '../../services/theme.service';
 
 /** A point of a sparkline: a period and its value. */
 export interface SparkPoint {
@@ -27,7 +28,9 @@ export class SparklineComponent {
   readonly width = input(96);
   readonly height = input(24);
 
-  protected readonly color = CATEGORICAL[0];
+  /** The first categorical slot of the theme drawn (D12). */
+  private readonly theme = inject(COLOR_THEME);
+  protected readonly color = computed(() => categoricalColor(0, this.theme()));
   /** Room for the end mark, so it is not clipped. */
   protected readonly pad = 3;
 

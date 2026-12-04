@@ -98,6 +98,27 @@
         >Open data catalog</span
       ></a
     >
+    <div
+      class="theme-switch"
+      role="group"
+      aria-label="Colour theme"
+      i18n-aria-label="
+        Accessible name of the three buttons that choose light, dark or the device's
+        theme@@theme.shell.switch"
+    >
+      @for (option of themeOptions; track option.choice) {
+        <button
+          type="button"
+          class="theme-option"
+          [attr.aria-pressed]="themeChoice() === option.choice"
+          [attr.aria-label]="option.label"
+          [title]="option.label"
+          (click)="chooseTheme(option.choice)"
+        >
+          <lx-icon [name]="option.icon" [size]="18" />
+        </button>
+      }
+    </div>
     @for (l of otherLanguages; track l.code) {
       <a
         class="chip link language"

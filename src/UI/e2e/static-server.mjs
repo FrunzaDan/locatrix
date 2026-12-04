@@ -3,12 +3,23 @@
 // address without an extension (it sends `/` and old links such as /gods-eye?place=… to /<language>/…). A missing
 // asset or data file answers 404 (so a missing artifact fails the test instead of returning a page). Answers single
 // range requests with 206 like a static host does: PMTiles archives are read that way (ADR-0016).
+//   node e2e/static-server.mjs <dir> [port] [--headers <file>] [--compress]
+// Options (off by default, so the e2e suite sees the plain server): `--headers <file>` applies the rules of a
+// `_headers` file (Netlify / Cloudflare Pages style, see Documentation/Hosting.md) and `--compress` answers text files
+// with brotli or gzip when the client accepts it (never .pmtiles, never a Range request). Together they let
+// tools/host/check-host.sh run green against this server.
 import { createServer } from 'node:http';
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, resolve, sep } from 'node:path';
+import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 
-const root = resolve(process.argv[2]);
-const port = Number(process.argv[3] ?? 4400);
+const args = process.argv.slice(2);
+const flagValue = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
+const positional = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--headers');
+const root = resolve(positional[0]);
+const port = Number(positional[1] ?? 4400);
+const headersFile = flagValue('--headers');
+const compress = args.includes('--compress');
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
@@ -28,6 +39,64 @@ if (!existsSync(join(root, 'index.html'))) {
   process.exit(1);
 }
 
+/**
+ * Rules of a `_headers` file: an unindented line is a path pattern (`*` matches anything, `:name` one segment), the
+ * indented lines under it are `Name: value` headers, or `! Name` to drop a header an earlier rule set. Every matching
+ * rule applies in file order; a repeated header is joined with ", " (what Netlify and Cloudflare Pages do).
+ */
+function parseHeaders(text) {
+  const rules = [];
+  for (const raw of text.split(/\r?\n/)) {
+    if (raw.trim() === '' || raw.trim().startsWith('#')) continue;
+    if (/^\s/.test(raw)) {
+      rules.at(-1)?.lines.push(raw.trim());
+    } else {
+      const source = raw
+        .trim()
+        .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+        .replace(/\*/g, '.*')
+        .replace(/:[A-Za-z_]+/g, '[^/]+');
+      rules.push({ pattern: new RegExp(`^${source}$`), lines: [] });
+    }
+  }
+  return rules;
+}
+const headerRules = headersFile ? parseHeaders(readFileSync(headersFile, 'utf8')) : [];
+function extraHeaders(urlPath) {
+  const out = new Map();
+  for (const rule of headerRules.filter((r) => r.pattern.test(urlPath))) {
+    for (const line of rule.lines) {
+      if (line.startsWith('!')) {
+        out.delete(line.slice(1).trim().toLowerCase());
+        continue;
+      }
+      const at = line.indexOf(':');
+      const name = line.slice(0, at).trim().toLowerCase();
+      const value = line.slice(at + 1).trim();
+      out.set(name, out.has(name) ? `${out.get(name)}, ${value}` : value);
+    }
+  }
+  return out;
+}
+const compressible = new Set(['.html', '.js', '.mjs', '.css', '.json', '.geojson', '.svg']);
+const compressed = new Map();
+/** The file's bytes in the best encoding the client accepts, cached (on-the-fly compression of a big file is slow). */
+function encoded(file, accept) {
+  const encoding = /\bbr\b/.test(accept) ? 'br' : /\bgzip\b/.test(accept) ? 'gzip' : undefined;
+  if (!encoding) return undefined;
+  const key = `${encoding}:${file}`;
+  if (!compressed.has(key)) {
+    const bytes = readFileSync(file);
+    compressed.set(
+      key,
+      encoding === 'br'
+        ? brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } })
+        : gzipSync(bytes),
+    );
+  }
+  return { encoding, body: compressed.get(key) };
+}
+
 const isFile = (file) => existsSync(file) && statSync(file).isFile();
 /** A language folder: a top-level folder with its own index.html (en/, ro/; data/ has none). */
 const isLanguage = (segment) => segment !== '' && isFile(join(root, segment, 'index.html'));
@@ -35,6 +104,7 @@ const isLanguage = (segment) => segment !== '' && isFile(join(root, segment, 'in
 createServer((req, res) => {
   const url = new URL(req.url ?? '/', 'http://localhost');
   const urlPath = decodeURIComponent(url.pathname);
+  for (const [name, value] of extraHeaders(urlPath)) res.setHeader(name, value);
   let file = resolve(join(root, urlPath));
   if (file !== root && !file.startsWith(root + sep)) {
     res.writeHead(403).end();
@@ -72,6 +142,20 @@ createServer((req, res) => {
       'content-length': end - start + 1,
     });
     createReadStream(file, { start, end }).pipe(res);
+    return;
+  }
+  const packed =
+    compress && compressible.has(extname(file))
+      ? encoded(file, String(req.headers['accept-encoding'] ?? ''))
+      : undefined;
+  if (packed) {
+    res.writeHead(200, {
+      'content-type': type,
+      'content-encoding': packed.encoding,
+      vary: 'Accept-Encoding',
+      'content-length': packed.body.length,
+    });
+    res.end(packed.body);
     return;
   }
   res.writeHead(200, { 'content-type': type, 'accept-ranges': 'bytes', 'content-length': size });

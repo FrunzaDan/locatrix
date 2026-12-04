@@ -1,12 +1,12 @@
-# Status (updated 2026-12-04, after wave 11)
+# Status (updated 2026-12-04, after wave 12)
 
 Current state only. What was built and how each piece was checked: `Documentation/Roadmap/history.md` and the
 per-wave plans (`agent-plan-*.md`; wave 10 = `04d`). Where it goes next: `Documentation/Roadmap/roadmap.md`.
 
 ## Snapshot
 
-- Milestone 1 (static platform) is done; M1.5 workstream D: D1–D5, D7–D10 done (wave 10; wave 11: D4 per inhabitant /
-  per km², D5 play and change map, D7 PNG/print/embed, D10 dashboard; `ai_docs/web-views.md`). Every value shown traces
+- Milestone 1 (static platform) is done; M1.5 workstream D: D1–D5, D7–D10, D12 done (wave 10; wave 11: D4 per inhabitant /
+  per km², D5 play and change map, D7 PNG/print/embed, D10 dashboard; wave 12: D12 dark mode, ADR-0040; `ai_docs/web-views.md`). Every value shown traces
   to a catalog source or is computed by an ADR-0030 formula and marked.
 - Modular data (wave 8): spec files for known kinds (ADR-0031), a country pack (ADR-0032), JSON Schemas with
   generated TS (ADR-0033), dependents and `--changed` (ADR-0034). Since wave 10, ratio spec inputs are checked at
@@ -27,6 +27,11 @@ per-wave plans (`agent-plan-*.md`; wave 10 = `04d`). Where it goes next: `Docume
   Romanian builds (1094/1094 UI texts).
 
 ## Last verified
+
+- 2026-12-04, wave 12 (plan 04g, Progress has every number): plain `build` 15 min 11 s (every step once after S's code
+  change, under agent load), then 23.7 s (139 kept; `build-inputs.json` identical); `./build-test.sh` green: .NET
+  789/789, web 90 files (737 tests), i18n 1108/1108, e2e 143 passed, 2 skipped (incl. the new performance budget and
+  dark-mode specs).
 
 - 2026-12-04, after roadmap O11 (tenth session): `./build-test.sh` green: .NET 777/777, web 87 files (692 tests),
   i18n 1094/1094, e2e 121 passed, 1 skipped; the Explore keyboard test 12/12 alone (it had failed 4 of 12 before).
@@ -56,19 +61,23 @@ per-wave plans (`agent-plan-*.md`; wave 10 = `04d`). Where it goes next: `Docume
   - one full run of `./build-test.sh` failed 5 e2e tests with 404s and a missing `dist/.../data/catalog.json`
     mid-run; not reproduced since (cause unknown). Its keyboard failure was two races, fixed after O11: a late
     "Centre of the map" talked over a selection, and Explore's own URL echo undid a quick N then P;
-  - God's Eye's place (`selectedId`) and period still follow every URL echo (Explore ignores its own: `written`);
   - `build-inputs.json` (2.7 MB, never read by the app) ships in `dist/` with the data (owner, 2026-12-04); commit it
     together with `build-report.json` (a report without it makes every step run once, ~6–13 min);
-  - image downloads: a place card image can be very tall (~2288 × 13862 px), narrow table headers wrap mid-word,
-    a correlation title can repeat a period; the CORS notice is untested against a real basemap host;
-  - change map: the flag legend keys by code ("p = provisional, 2024" may stand under rows where p is 2020's); a break
-    between the two ends is caught only when an end carries it; notes say "1 places";
-  - per inhabitant: not covered by e2e on God's Eye nor in Explore's drill-down; playing a per-km² view is not
-    covered by e2e; About still says the population year is "named in the label" (a place's own year is in its
-    tooltip and CSV row);
-  - period player: zooming God's Eye changes the level and ends a play;
-  - dashboard: "coverage" is datasets per level, not places; Explore has no category in its URL (tiles link to the
-    dataset list).
+  - image downloads: the CORS notice is untested against a real basemap host; the height cap (4,096 px) is unit-tested
+    only; a column whose words alone are wider than the card can still break mid-word;
+  - change map: a break between the two ends is caught only when an end carries it;
+  - per inhabitant in Explore's drill-down with a county-only population (`ro-population-nuts3`) shows "–" for every
+    municipality without saying why (pick a population that holds the municipalities).
+- Wave 12 (plan 04g):
+  - dark mode (ADR-0040): sequential ramps are lifted in dark, not reversed (owner's call); the plain basemap's dark
+    flavor is `black`; the public fallback basemap stays light; a print opened from dark may catch a canvas chart
+    before it is redrawn light; the bivariate grid's "both high" cell is 2.15:1 on dark;
+  - an expired flood package (after 2027-02-24) makes every build exit 1 (error issue on a kept step); a `--changed`
+    run that builds nothing does not check validity;
+  - performance budgets are exact for one build: a rebuild after `npm ci` changed the dashboard's JS (656 → 800 kB
+    raw) until regenerated (`UPDATE_BUDGET=1`); the catalog (1.8 MB) loads on every page;
+  - host samples: only `_headers` was run (locally); nginx and Caddy samples are untested; `E2E_BASE_URL` untested;
+  - data bundle (ADR-0039, proposed): `build.sh` does not fetch yet (the owner's switch step).
 
 - Size and git:
   - `public/data` is ~1.1 GB in git, place files included (owner, 2026-12-04). Every dataset rebuild rewrites ~3,200
@@ -80,15 +89,15 @@ per-wave plans (`agent-plan-*.md`; wave 10 = `04d`). Where it goes next: `Docume
   - any BusinessLogic change rebuilds the boundaries (MVID) and the place files (~30 s);
   - `--refresh` recomputes the flood analysis (~12 min);
   - `build-report.json` is 5.7 MB (was 2.9 MB) because of the per-step source file lists;
-  - the flood "valid until" warning is not re-evaluated while the flood steps are kept;
   - a population dataset version change rebuilds every place file (~15–70 s).
-- Hosting: no production host chosen; it must answer Range requests with 206 (PMTiles, basemap).
+- Hosting: no production host chosen (O8); `Documentation/Hosting.md` and `tools/host/check-host.sh` list and check every
+  rule (Range/206, languages, compression, caching, framing).
 - Pipeline:
   - The TEMPO API is undocumented (R-01); its pivot can hang or answer an empty 200.
   - `--changed`: steps that share the local-budget cache may stay "unknown"; `--changed` does not notice code changes.
   - `CatalogLocaliserTests` read the published catalog, so a changed catalog text fails them until the data is
     rebuilt.
-  - Changelog `removed` never fires: the runner keeps catalog entries of builders that no longer exist.
+  - Retired builders: the catalog keeps their entries (ADR-0034); the changelog records `removed` once (wave 12).
   - "Last checked" shows only after a `build --changed` run, and loads the 2.9 MB build report.
 - Credits: the development-region boundaries are unions Locatrix computes from the counties; neither the file nor the
   download credit says so. Published files carry English credits; `/ro/` downloads write their own.
@@ -106,8 +115,6 @@ per-wave plans (`agent-plan-*.md`; wave 10 = `04d`). Where it goes next: `Docume
 - Map: small UATs vanish below zoom 4. The v4 sprite lacks `townhall`. Offline, MapLibre logs "Unable to perform
   style diff" once.
 - UI:
-  - no dark mode;
-  - Explore's category filter and drill-down tab are not in the link;
   - the About page finds privacy notes by words (the catalog has no suppression field);
   - the place page shows position words, not the strip, because one place file lacks the peers' values;
   - search's `/` does nothing for the moment before the deferred box loads;
@@ -147,6 +154,9 @@ Decided 2026-12-04 (eighth session):
 
 ## Next tasks
 
-1. Wave 11 is done (plan 04f). Owner decisions from it: see roadmap and handoff "Owner decisions needed".
+1. Wave 12 is done (plan 04g). Research 07 (`Documentation/Research/07-candidate-sources/`, README first) re-planned
+   the roadmap: waves 13–16 and workstreams G (new data), H (live, owner-gated), I (integration design), with 10 ADRs
+   and the owner decisions listed there. The owner plans and starts them in a new session.
 2. Data: C6/C7 need an ADR or owner decision; INSP's other tables; `tempo-locality` options for a non-Total extra
-   dimension and two-dimensional categories.
+   dimension and two-dimensional categories; the owner's candidate sources (Research 07: link check done; licences,
+   formats and coverage being researched).

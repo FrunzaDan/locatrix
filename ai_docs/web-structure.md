@@ -44,3 +44,7 @@ like the sibling repos' UIs (ADR-0014). It reads only the published artifacts.
   and custom area ids, translations in `src/locale/<area>.ro.xlf`; numbers/dates only via `utils/format.ts`
   (`formatLocale()`); the shell's switch keeps route and query; data read from `../data`, shared by the builds.
 - Restart `ng serve` after editing `angular.json`.
+- Theme (D12, ADR-0040): `ThemeService` (system/light/dark in `localStorage` `lx-theme`; `data-theme` on `<html>`, set
+  by `index.html` before first paint; light while printing; `overrideWith` for the embed's `theme=`); the switch is in
+  the shell (area `theme`). Drawing code reads `COLOR_THEME`. CSS colours are `--lx-*` `light-dark()` tokens in
+  `styles.scss`: never a hex in component SCSS.

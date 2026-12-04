@@ -10,6 +10,25 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <meta name="color-scheme" content="light dark" />
+    <!--
+      Theme before the first paint (D12; ThemeService takes over once the app starts): a stored Light or Dark, or an
+      embed's theme=light|dark, sets data-theme so the page never flashes the other theme. Without either, the page
+      follows the system through color-scheme: light dark (styles.scss). Keep the key in step with THEME_STORAGE_KEY.
+    -->
+    <script>
+      (function () {
+        try {
+          var embed = /\/embed(\/|$)/.test(location.pathname);
+          var choice = embed
+            ? new URLSearchParams(location.search).get('theme')
+            : localStorage.getItem('lx-theme');
+          if (choice === 'light' || choice === 'dark') {
+            document.documentElement.setAttribute('data-theme', choice);
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <lx-root></lx-root>

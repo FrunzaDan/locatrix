@@ -125,6 +125,34 @@ test('shows the name of the area under the cursor', async ({ page }) => {
   await expect(page.locator('.lx-map-popup')).toContainText('units');
 });
 
+test('quick N then P ends on the previous place: the late echo of its own link does not undo P', async ({
+  page,
+}) => {
+  // A layer published by county only: framing a small county does not switch the map to municipalities.
+  await page.goto('gods-eye?layer=ro-gdp-nuts3/gdp_per_inhabitant');
+  await mapReady(page);
+  const map = page.getByRole('application');
+  const heading = dossier(page).getByRole('heading', { level: 2 });
+  await map.focus();
+  await page.keyboard.press('n');
+  await expect(heading).not.toBeEmpty();
+  const first = (await heading.textContent())!.trim();
+  await expect.poll(() => param(page, 'place')).not.toBeNull();
+  const firstId = param(page, 'place');
+
+  // N, then P as soon as the second place shows: before the router hands back the link N wrote.
+  await page.keyboard.press('n');
+  await expect(heading).not.toHaveText(first);
+  await page.keyboard.press('p');
+  await expect(heading).toHaveText(first);
+  await expect.poll(() => param(page, 'place')).toBe(firstId);
+  // Nothing comes back later to undo it.
+  await page.waitForTimeout(500);
+  await expect(heading).toHaveText(first);
+  expect(param(page, 'place')).toBe(firstId);
+  await expect(map).toBeFocused();
+});
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 

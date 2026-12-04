@@ -15,7 +15,7 @@
     >
       @for (id of selection(); track id) {
         <mat-chip-row (removed)="remove(id)">
-          <span class="swatch" [style.background]="colorOf(id)" aria-hidden="true"></span
+          <span class="swatch" [style.background]="ink(colorOf(id))" aria-hidden="true"></span
           >{{ entityName(id) }}
           <button matChipRemove type="button" [attr.aria-label]="removeLabel(entityName(id))">
             <lx-icon name="cancel" [size]="18" />
@@ -96,7 +96,7 @@
           </th>
           @for (s of series(); track s.id) {
             <th scope="col" class="num">
-              <span class="swatch" [style.background]="s.color" aria-hidden="true"></span
+              <span class="swatch" [style.background]="ink(s.color)" aria-hidden="true"></span
               >{{ s.name }}
             </th>
           }

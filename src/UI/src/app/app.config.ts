@@ -20,17 +20,20 @@ import { routes } from './app.routes';
 import { APP_CONFIG } from './constants/app-config.constants';
 import { LocatrixDataSource } from './services/data-source.service';
 import { StaticDataSource } from './services/static-data-source.service';
-import { paletteTokens } from './utils/palette';
+import { ThemeService } from './services/theme.service';
+import { paletteStyleTokens } from './utils/palette';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    // The palette as CSS custom properties (`--lx-rating-0…20`, `--lx-better`, `--lx-worse`, `--lx-no-data`).
+    // The palette as CSS custom properties (`--lx-rating-0…20`, `--lx-better`, `--lx-worse`, `--lx-no-data`), each a
+    // `light-dark()` pair that follows the page's colour scheme; and the theme (D12) applied to <html> from the start.
     provideAppInitializer(() => {
       const root = inject(DOCUMENT).documentElement;
-      for (const [name, value] of Object.entries(paletteTokens())) {
+      for (const [name, value] of Object.entries(paletteStyleTokens())) {
         root.style.setProperty(name, value);
       }
+      inject(ThemeService);
     }),
     provideRouter(
       routes,

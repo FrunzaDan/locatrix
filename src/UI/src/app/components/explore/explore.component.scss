@@ -85,7 +85,7 @@
   inset: 0 0 44px;
   display: grid;
   place-items: center;
-  background: rgba(255, 255, 255, 0.6);
+  background: var(--lx-veil);
   z-index: 2;
 }
 

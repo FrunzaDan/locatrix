@@ -27,8 +27,11 @@ public sealed class PipelineRunner(
     IEnumerable<IOverlayBuilder> overlayBuilders,
     IRemoteFiles remote,
     PlaceFilesBuilder placeFiles,
-    ILogger<PipelineRunner> logger)
+    ILogger<PipelineRunner> logger,
+    TimeProvider? clock = null)
 {
+    private readonly TimeProvider _clock = clock ?? TimeProvider.System;
+
     /// <summary>
     /// Every dataset the pipeline can build (source and derived builders) with the indicator ids it can publish, known
     /// before any download: what ratio spec inputs are checked against at start-up (<c>Specs/RatioInputCheck</c>).
@@ -42,7 +45,7 @@ public sealed class PipelineRunner(
     public async Task<int> RunAsync(PipelineOptions options, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(options);
-        var buildTime = DateTimeOffset.UtcNow;
+        var buildTime = _clock.GetUtcNow();
         var wallClock = Stopwatch.StartNew();
         var steps = new List<BuildStepResult>();
 
@@ -414,6 +417,9 @@ public sealed class PipelineRunner(
                 issues.Issues), placeParts, null, buildTime));
         }
 
+        // The "valid until" of sources that state one, on every build: a kept or carried-over step copies its old issues.
+        await CheckValidityAsync(steps, buildTime, GeographyOf, ct);
+
         // 7. Catalog texts (ADR-0029): the featured indicators, category names and every text in the other languages,
         // over the whole catalog (entries kept from the previous build included). Its own report step.
         var textIssues = new IssueLog();
@@ -442,7 +448,12 @@ public sealed class PipelineRunner(
             textIssues.HasErrors ? DatasetStatus.Failed : textIssues.HasWarnings ? DatasetStatus.Partial : DatasetStatus.Published,
             buildTime, textTimer.ElapsedMilliseconds, textCount, textIssues.HasErrors ? 0 : textCount, textIssues.Issues));
 
-        publisher.PublishCatalog(catalog);
+        // Entries of builders that no longer exist stay in the catalog (ADR-0034); the changelog reports each as removed once.
+        var retired = previous?.Datasets.Where(d => !builders.Any(b => b.DatasetId == d.Id) && !derivedBuilders.Any(b => b.DatasetId == d.Id))
+            .Select(d => (ChangelogKinds.Dataset, d.Id))
+            .Concat(previous.Overlays?.Where(o => overlayBuilders.All(b => b.OverlayId != o.Id)).Select(o => (ChangelogKinds.Overlay, o.Id)) ?? [])
+            .ToHashSet();
+        publisher.PublishCatalog(catalog, retired);
         publisher.PublishReport(new BuildReport(buildTime, steps) { Run = run });
 
         var failed = steps.Where(s => s.Status is DatasetStatus.Failed or DatasetStatus.Stale || s.Issues.Any(i => i.Severity == IssueSeverity.Error)).ToList();
@@ -454,6 +465,46 @@ public sealed class PipelineRunner(
 
         LogTimings(steps, buildTime, wallClock.Elapsed);
         return failed.Count == 0 ? 0 : 1;
+    }
+
+    /// <summary>
+    /// Replaces the validity issues of every report step whose builder knows its source's "valid until" date (kept, carried
+    /// over or run: one rule), from the date in the cached package and the run's clock. The step keeps its status and files.
+    /// </summary>
+    private async Task CheckValidityAsync(
+        List<BuildStepResult> steps, DateTimeOffset buildTime,
+        Func<object, GeographyReference> geographyOf, CancellationToken ct)
+    {
+        var today = DateOnly.FromDateTime(buildTime.UtcDateTime);
+        var checkedSteps = builders.Where(b => b is IValidityChecked).Select(b => (Id: b.DatasetId, Builder: (object)b))
+            .Concat(overlayBuilders.Where(b => b is IValidityChecked).Select(b => (Id: b.OverlayId, Builder: (object)b)));
+        foreach (var checkedBuilder in checkedSteps)
+        {
+            var index = steps.FindIndex(s => s.Id == checkedBuilder.Id);
+            if (index < 0)
+            {
+                continue;
+            }
+
+            SourceValidity? validity;
+            try
+            {
+                validity = await ((IValidityChecked)checkedBuilder.Builder).ValidUntilAsync(raw, geographyOf(checkedBuilder.Builder), ct);
+            }
+            catch (Exception ex) when (!ct.IsCancellationRequested)
+            {
+                logger.LogWarning(ex, "The validity of {Id} could not be checked.", checkedBuilder.Id);
+                continue;
+            }
+
+            if (validity is not null)
+            {
+                logger.LogInformation("{Id}: {What} valid until {Until:yyyy-MM-dd} ({Days} days from {Today:yyyy-MM-dd}).",
+                    checkedBuilder.Id, validity.What, validity.Until, validity.Until.DayNumber - today.DayNumber, today);
+            }
+
+            steps[index] = ValidityCheck.Apply(steps[index], validity, today);
+        }
     }
 
     /// <summary>

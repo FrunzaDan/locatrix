@@ -7,6 +7,7 @@ import {
   resolveBasemap,
   selfHostedStyle,
   selfHostedUrls,
+  themedSource,
 } from './basemap-style';
 
 const light: SelfHostedBasemap = { kind: 'pmtiles', baseUrl: 'basemap/', flavor: 'white' };
@@ -159,5 +160,29 @@ describe('basemap fallback order', () => {
     expect(result.skipped).toHaveLength(2);
     expect(probe).toHaveBeenCalledTimes(2);
     expect(await resolveBasemap([], probe)).toMatchObject({ style: null, sourceIndex: -1 });
+  });
+});
+
+describe('basemap in dark mode (D12)', () => {
+  it("draws a self-hosted archive in its flavor's dark counterpart and keeps the public style light", () => {
+    const [plain, rich] = basemapsAt('basemap/');
+    expect(themedSource(plain.sources[0], 'light')).toBe(plain.sources[0]);
+    expect(themedSource(plain.sources[0], 'dark')).toEqual({
+      ...plain.sources[0],
+      flavor: 'black',
+    });
+    expect(themedSource(rich.sources[0], 'dark')).toEqual({ ...rich.sources[0], flavor: 'dark' });
+    expect(themedSource(rich.sources[1], 'dark')).toBe(rich.sources[1]);
+    const dark: SelfHostedBasemap = { ...light, flavor: 'dark' };
+    expect(themedSource(dark, 'dark')).toBe(dark);
+  });
+
+  it('builds the dark style from the same archive with the dark sprite', () => {
+    const source = themedSource(detailed, 'dark') as SelfHostedBasemap;
+    const urls = selfHostedUrls(source, 'https://example.org/en/');
+    expect(urls.archive).toBe(selfHostedUrls(detailed, 'https://example.org/en/').archive);
+    expect(urls.sprite).toBe('https://example.org/en/basemap/sprites/v4/dark');
+    const style = selfHostedStyle(source, urls);
+    expect(style.layers.some((l) => l.id === 'buildings_3d')).toBe(true);
   });
 });

@@ -18,4 +18,10 @@ The Playwright suite in `src/UI/e2e`. Commands and scripts: [build-and-run](buil
   (never bundled), approved by the owner 2026-12-03; the runtime rule (MIT/Apache-2.0/BSD) is unchanged.
 - One spec: `npm run e2e -- e2e/<spec>.ts` or `npx playwright test -c e2e/playwright.config.ts e2e/<spec>.ts` (without `-c`:
   "Invalid URL", no baseURL). Wave 11 specs: period-player, change-map, per-capita, image-export, embed-map, place-print.
+- `e2e/performance.spec.ts` (wave 12): bytes (raw and gzip), requests and ready time per page against
+  `e2e/performance-budget.json` (bytes +15 %, times ×2 with floors); echarts-gl only on Analytics' 3D tab. After a change
+  that moves a number on purpose: `UPDATE_BUDGET=1 npm run e2e -- e2e/performance.spec.ts`, then commit the JSON.
+- `dark-mode.spec.ts`: axe in dark on every page and the embed, switch persistence, first paint, print light, `theme=`.
+- Hosts (wave 12, `Documentation/Hosting.md`): `E2E_BASE_URL=https://…/` runs the suite against a host (no local server);
+  `static-server.mjs --headers <_headers> --compress` + `tools/host/check-host.sh <url>` try the host rules locally.
 - Report: `npx playwright show-report playwright-report`; failure traces in `test-results/`.

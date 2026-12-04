@@ -56,13 +56,40 @@
         <target>Calculată de Locatrix din valori publicate, nu publicată de sursă: variația procentuală pentru <ph id="0" equiv="indicator"/> (<ph id="1" equiv="key"/>) de la <ph id="2" equiv="from"/> (a) la <ph id="3" equiv="to"/> (b) = <ph id="4" equiv="formula"/>.</target>
       </segment>
     </unit>
-    <unit id="change.values.noteLeftOut">
+    <unit id="change.values.placesOne">
       <notes>
-        <note category="description">Note of a change map (CSV, image), the places without a computed value and why; the counts are numbers of places</note>
+        <note category="description">A count of places, plural form &quot;one&quot; (English and Romanian 1)</note>
       </notes>
       <segment>
-        <source>Left out: <ph id="0" equiv="missing" disp="left.missing"/> places with a value in only one of the two periods, <ph id="1" equiv="base" disp="left.base"/> places with a <ph id="2" equiv="from" disp="fromLabel"/> value of 0 or below, <ph id="3" equiv="gaps" disp="left.gaps"/> places whose value in either period is a coverage gap (not a measured value).</source>
-        <target>Omise: <ph id="0" equiv="missing"/> locuri cu valoare într-o singură perioadă dintre cele două, <ph id="1" equiv="base"/> locuri cu valoarea din <ph id="2" equiv="from"/> egală cu 0 sau mai mică, <ph id="3" equiv="gaps"/> locuri a căror valoare dintr-una dintre perioade este o lipsă de acoperire (nu o valoare măsurată).</target>
+        <source><ph id="0" equiv="count" disp="text"/> place</source>
+        <target><ph id="0" equiv="count"/> loc</target>
+      </segment>
+    </unit>
+    <unit id="change.values.placesFew">
+      <notes>
+        <note category="description">A count of places, plural form &quot;few&quot; (Romanian 0, 2–19, 101–119…; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="text"/> places</source>
+        <target><ph id="0" equiv="count"/> locuri</target>
+      </segment>
+    </unit>
+    <unit id="change.values.placesOther">
+      <notes>
+        <note category="description">A count of places, plural form &quot;other&quot; (English 0, 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="text"/> places</source>
+        <target><ph id="0" equiv="count"/> de locuri</target>
+      </segment>
+    </unit>
+    <unit id="change.values.noteLeftOut">
+      <notes>
+        <note category="description">Note of a change map (CSV, image), the places without a computed value and why; the counts are &quot;1 place&quot;, &quot;3 places&quot;</note>
+      </notes>
+      <segment>
+        <source>Left out: <ph id="0" equiv="missing" disp="left.missing"/> with a value in only one of the two periods, <ph id="1" equiv="base" disp="left.base"/> with a <ph id="2" equiv="from" disp="fromLabel"/> value of 0 or below, <ph id="3" equiv="gaps" disp="left.gaps"/> whose value in either period is a coverage gap (not a measured value).</source>
+        <target>Omise: <ph id="0" equiv="missing"/> cu valoare într-o singură perioadă dintre cele două, <ph id="1" equiv="base"/> cu valoarea din <ph id="2" equiv="from"/> egală cu 0 sau mai mică, <ph id="3" equiv="gaps"/> pentru care valoarea dintr-una dintre perioade este o lipsă de acoperire (nu o valoare măsurată).</target>
       </segment>
     </unit>
     <unit id="change.values.noteReferenceAverage">

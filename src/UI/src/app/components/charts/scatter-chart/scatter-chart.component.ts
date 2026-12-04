@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import type { ECharts, EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective } from 'ngx-echarts';
 import { chartSnapshot, ImageSnapshot, ImageTarget } from '../../../utils/image-credits';
 import { formatAxisNumber, formatValue } from '../../../utils/format';
-import { CATEGORICAL, CHART_INK } from '../../../utils/palette';
+import { categoricalColor, themedColor } from '../../../utils/palette';
+import { COLOR_THEME } from '../../../services/theme.service';
 import type { LinearFit } from '../../../utils/stats';
-import { AXIS_LABEL, chartMotion, TEXT_STYLE, TOOLTIP_BASE, VALUE_AXIS_BASE } from '../chart-theme';
+import { chartChrome, chartMotion, echartsThemeName } from '../chart-theme';
 
 export interface ScatterPoint {
   readonly id: string;
@@ -46,11 +47,14 @@ export interface AxisSpec {
 export class ScatterChartComponent implements ImageTarget {
   /** The ECharts instance once drawn (for the image download). */
   protected readonly chart = signal<ECharts | null>(null);
+  /** The theme drawn (D12): the options and the ECharts theme follow it, so a switch redraws the chart. */
+  private readonly theme = inject(COLOR_THEME);
+  protected readonly echartsTheme = computed(() => echartsThemeName(this.theme()));
 
   /** The chart as a PNG at twice the pixel ratio ("Download image", wave 11). */
   exportImage(): Promise<ImageSnapshot> {
     try {
-      return Promise.resolve(chartSnapshot(this.chart()));
+      return Promise.resolve(chartSnapshot(this.chart(), this.theme()));
     } catch (error) {
       return Promise.reject(error instanceof Error ? error : new Error(String(error)));
     }
@@ -72,6 +76,13 @@ export class ScatterChartComponent implements ImageTarget {
     const x = this.x();
     const y = this.y();
     const points = this.points();
+    const theme = this.theme();
+    const chrome = chartChrome(theme);
+    // The trend line and place labels: secondary ink, so they never compete with the markers.
+    const trendColor = chrome.ink.secondary;
+    // A ring in the opposite ink: light ratings (yellow, light green) need an edge on white, dark ones on #191919.
+    const ring = theme === 'dark' ? 'rgba(239, 239, 239, 0.45)' : 'rgba(25, 25, 25, 0.35)';
+    const unsizedRing = theme === 'dark' ? 'rgba(239, 239, 239, 0.8)' : 'rgba(25, 25, 25, 0.7)';
     const labelled = new Set(this.labelled());
     const trend = this.trend();
     const logX = this.logX();
@@ -88,7 +99,7 @@ export class ScatterChartComponent implements ImageTarget {
               tooltip: { show: false },
               symbol: 'none',
               z: 1,
-              lineStyle: { color: TREND_COLOR, width: 1.5, type: 'dashed' },
+              lineStyle: { color: trendColor, width: 1.5, type: 'dashed' },
               data: [Math.min(...xs), Math.max(...xs)].map((v) => [
                 unplot(v, logX),
                 unplot(trend.intercept + trend.slope * v, logY),
@@ -97,7 +108,7 @@ export class ScatterChartComponent implements ImageTarget {
           ]
         : [];
     return {
-      textStyle: TEXT_STYLE,
+      textStyle: chrome.textStyle,
       ...chartMotion(),
       grid: {
         left: 16,
@@ -108,7 +119,7 @@ export class ScatterChartComponent implements ImageTarget {
         outerBoundsContain: 'axisLabel',
       },
       tooltip: {
-        ...TOOLTIP_BASE,
+        ...chrome.tooltipBase,
         trigger: 'item',
         formatter: (p: {
           data: { name: string; value: [number, number]; note?: string; details?: string[] };
@@ -119,29 +130,29 @@ export class ScatterChartComponent implements ImageTarget {
           (p.data.note ? `<br>${escapeHtml(p.data.note)}` : ''),
       },
       xAxis: {
-        ...VALUE_AXIS_BASE,
+        ...chrome.valueAxisBase,
         ...(logX ? LOG_AXIS : {}),
         scale: true,
         name: x.label,
         nameLocation: 'middle',
         nameGap: 28,
-        axisLabel: { ...AXIS_LABEL, formatter: formatAxisNumber },
+        axisLabel: { ...chrome.axisLabel, formatter: formatAxisNumber },
       },
       yAxis: {
-        ...VALUE_AXIS_BASE,
+        ...chrome.valueAxisBase,
         ...(logY ? LOG_AXIS : {}),
         scale: true,
         name: y.label,
         nameLocation: 'end',
-        axisLabel: { ...AXIS_LABEL, formatter: formatAxisNumber },
+        axisLabel: { ...chrome.axisLabel, formatter: formatAxisNumber },
       },
       series: [
         {
           type: 'scatter',
           symbolSize: 10,
           itemStyle: {
-            color: CATEGORICAL[0],
-            borderColor: '#ffffff',
+            color: categoricalColor(0, theme),
+            borderColor: chrome.ink.surface,
             borderWidth: 2,
             opacity: 0.9,
           },
@@ -160,8 +171,12 @@ export class ScatterChartComponent implements ImageTarget {
             ...(p.color || p.unsized
               ? {
                   itemStyle: {
-                    ...(p.color ? { color: p.color, ...RATED_RING } : {}),
-                    ...(p.unsized ? UNSIZED_RING : {}),
+                    ...(p.color
+                      ? { color: themedColor(p.color, theme), borderColor: ring, borderWidth: 1 }
+                      : {}),
+                    ...(p.unsized
+                      ? { borderColor: unsizedRing, borderWidth: 1.5, borderType: 'dashed' }
+                      : {}),
                   },
                 }
               : {}),
@@ -171,7 +186,7 @@ export class ScatterChartComponent implements ImageTarget {
                     show: true,
                     position: 'right',
                     formatter: '{b}',
-                    color: TREND_COLOR,
+                    color: trendColor,
                     fontSize: 11,
                   },
                 }
@@ -186,19 +201,6 @@ export class ScatterChartComponent implements ImageTarget {
 
 /** A log axis (base 10): ECharts takes the data values and spaces them by their logarithm. */
 const LOG_AXIS = { type: 'log', logBase: 10 };
-
-/** A dot drawn at the default size because the place has no sizing value: a dashed dark ring says so. */
-const UNSIZED_RING = {
-  borderColor: 'rgba(25, 25, 25, 0.7)',
-  borderWidth: 1.5,
-  borderType: 'dashed',
-};
-
-/** A rated point's ring: light ratings (yellow, light green) need an edge to stand out on white. */
-const RATED_RING = { borderColor: 'rgba(25, 25, 25, 0.35)', borderWidth: 1 };
-
-/** The trend line and place labels: secondary ink, so they never compete with the markers. */
-const TREND_COLOR = CHART_INK.secondary;
 
 function escapeHtml(text: string): string {
   return text.replace(

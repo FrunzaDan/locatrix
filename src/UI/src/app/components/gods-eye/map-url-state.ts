@@ -72,3 +72,58 @@ export function formatMeasureRefs(refs: ReadonlyMap<string, string>): string | n
   const parts = [...refs].map(([overlay, property]) => `${overlay}:${property}`);
   return parts.length > 0 ? parts.join(',') : null;
 }
+
+/** Query values as the router binds them to the page's inputs (absent = undefined). */
+export type LinkValues = Readonly<Record<string, string | null | undefined>>;
+
+/** What a choice that follows the link is computed from: the query values it reads, and what else it depends on. */
+export interface LinkSource<L extends LinkValues, D> {
+  readonly link: L;
+  readonly deps: D;
+}
+
+/** A `linkedSignal` computation over a `LinkSource`. */
+export type LinkComputation<L extends LinkValues, D, T> = (
+  now: LinkSource<L, D>,
+  previous?: { readonly source: LinkSource<L, D>; readonly value: T },
+) => T;
+
+/**
+ * The query values a page last navigated to (`remember`, called just before `router.navigate`). The router hands each
+ * write back through the inputs a little later, so a quick second change (N then P on the map, the player's frames,
+ * a slider drag) could otherwise be undone by the late echo of the first. A link value that changes to exactly what
+ * the page wrote last is that echo (`isEcho`); any other change came from outside (a link, back and forward).
+ */
+export class UrlWrites {
+  private readonly written = new Map<string, string | null>();
+
+  remember(params: LinkValues): void {
+    for (const [key, value] of Object.entries(params)) {
+      this.written.set(key, value ?? null);
+    }
+  }
+
+  /** Whether the link changed from `before` to `now` only by the echo of this page's own last write. */
+  isEcho(before: LinkValues, now: LinkValues): boolean {
+    const changed = Object.keys(now).filter((key) => (before[key] ?? null) !== (now[key] ?? null));
+    return (
+      changed.length > 0 &&
+      changed.every((key) => this.written.has(key) && this.written.get(key) === (now[key] ?? null))
+    );
+  }
+
+  /**
+   * A choice that follows the link: `resolve` from the start, whenever the link changes from outside and whenever
+   * what else it depends on changes; the echo of the page's own write keeps the choice made since (`keep`, which may
+   * check it against the current dependencies; by default the previous value as it is).
+   */
+  follow<L extends LinkValues, D, T>(
+    resolve: (link: L, deps: D, previous: T | undefined) => T,
+    keep: (previous: T, deps: D) => T = (previous) => previous,
+  ): LinkComputation<L, D, T> {
+    return (now, previous) =>
+      previous && this.isEcho(previous.source.link, now.link)
+        ? keep(previous.value, now.deps)
+        : resolve(now.link, now.deps, previous?.value);
+  }
+}

@@ -17,7 +17,7 @@
     <mat-label i18n="Label of the dataset category picker@@places.explore.category"
       >Category</mat-label
     >
-    <mat-select [value]="category()" (valueChange)="setCategory($event)">
+    <mat-select [value]="categoryShown()" (valueChange)="setCategory($event)">
       <mat-option
         [value]="null"
         i18n="Category picker option that shows every category@@places.explore.allCategories"
@@ -267,8 +267,8 @@
   i18n-aria-label="Accessible name of the tables under the map@@places.explore.tableView"
 >
   <mat-tab-group
-    [selectedIndex]="tab() === 'uat' ? 1 : 0"
-    (selectedIndexChange)="tab.set($event === 1 ? 'uat' : 'ranking')"
+    [selectedIndex]="tabShown() === 'uat' ? 1 : 0"
+    (selectedIndexChange)="tabShown.set($event === 1 ? 'uat' : 'ranking')"
     animationDuration="0ms"
     mat-stretch-tabs="false"
   >

@@ -1,7 +1,7 @@
 :host {
   display: block;
   height: 100vh;
-  background: var(--lx-surface, #fff);
+  background: var(--lx-surface);
 }
 
 .embed {
@@ -36,7 +36,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: rgba(255, 255, 255, 0.6);
+  background: var(--lx-veil);
   pointer-events: none;
 }
 
@@ -46,13 +46,13 @@
   font-size: 12px;
   line-height: 1.4;
   color: var(--lx-text-secondary);
-  border-top: 1px solid var(--lx-border, #dadce0);
+  border-top: 1px solid var(--lx-border);
 
   p {
     margin: 0 0 2px;
   }
   .notice {
-    color: var(--lx-text, inherit);
+    color: var(--lx-text);
   }
   .sources {
     display: flex;

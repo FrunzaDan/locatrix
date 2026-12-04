@@ -104,7 +104,7 @@ import {
   threeWaySentences,
 } from './correlation-texts';
 import { ImageExportComponent } from '../image-export/image-export.component';
-import { ImageFooter } from '../../utils/image-credits';
+import { ImageFooter, TitleAxis, titleLabels } from '../../utils/image-credits';
 
 /** A scatter needs at least this many places: levels with fewer are not offered. */
 const MIN_PLACES = 3;
@@ -1615,8 +1615,6 @@ export class CorrelationPanelComponent {
       return null;
     }
     const noun = this.levelNoun();
-    const x = this.xAxis().label;
-    const y = this.yAxis().label;
     const axes: { key: AxisKey; option: IndicatorOption | undefined; values: AxisValues }[] = [
       { key: 'x', option: this.xOption(), values: this.xValues() },
       { key: 'y', option: this.yOption(), values: this.yValues() },
@@ -1627,11 +1625,34 @@ export class CorrelationPanelComponent {
     const changed = axes.flatMap(({ key, option, values }) =>
       option && values.change ? [this.computedCsvNote(key, option, values.change)] : [],
     );
-    const z = this.zAxis().label;
+    const titleAxis = (
+      axis: AxisSpec,
+      option: IndicatorOption | undefined,
+      period: string | undefined,
+      change: unknown,
+    ): TitleAxis => ({
+      label: axis.label,
+      name: option?.indicator.name ?? '',
+      period: change || period === undefined ? null : formatPeriod(period),
+    });
+    const titled = titleLabels([
+      titleAxis(this.xAxis(), this.xOption(), this.xPeriod(), this.xChange()),
+      titleAxis(this.yAxis(), this.yOption(), this.yPeriod(), this.yChange()),
+      ...(this.is3d()
+        ? [titleAxis(this.zAxis(), this.zOption(), this.zPeriod(), this.zChange())]
+        : []),
+    ]);
+    const [x, y, z] = titled.labels;
+    const shared = titled.period;
     return {
-      title: this.is3d()
-        ? $localize`:Title in the footer of a downloaded 3D correlation chart; three indicators with their periods, then the level such as county@@exports.image.correlation3dTitle:${x}:x: against ${y}:y: and ${z}:z:, by ${noun}:level:`
-        : $localize`:Title in the footer of a downloaded correlation chart; two indicators with their periods, then the level such as county@@exports.image.correlationTitle:${x}:x: against ${y}:y:, by ${noun}:level:`,
+      title:
+        shared !== null
+          ? this.is3d()
+            ? $localize`:Title in the footer of a downloaded 3D correlation chart whose three indicators share one period, said once; then the level such as county@@exports.image.correlation3dTitleShared:${x}:x: against ${y}:y: and ${z}:z: (${shared}:period:), by ${noun}:level:`
+            : $localize`:Title in the footer of a downloaded correlation chart whose two indicators share one period, said once; then the level such as county@@exports.image.correlationTitleShared:${x}:x: against ${y}:y: (${shared}:period:), by ${noun}:level:`
+          : this.is3d()
+            ? $localize`:Title in the footer of a downloaded 3D correlation chart; three indicators with their periods, then the level such as county@@exports.image.correlation3dTitle:${x}:x: against ${y}:y: and ${z}:z:, by ${noun}:level:`
+            : $localize`:Title in the footer of a downloaded correlation chart; two indicators with their periods, then the level such as county@@exports.image.correlationTitle:${x}:x: against ${y}:y:, by ${noun}:level:`,
       computed: changed.length > 0,
       notes: changed,
       attributions: [

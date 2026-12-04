@@ -15,7 +15,7 @@
     <ul>
       @for (c of g.classes; track $index) {
         <li>
-          <span class="swatch" [style.background]="c.color"></span>
+          <span class="swatch" [style.background]="ink(c.color)"></span>
           @if (c.from === c.to) {
             <span>{{ format()(c.from) }}</span>
           } @else {
@@ -27,12 +27,12 @@
   }
   <ul>
     <li>
-      <span class="swatch" [style.background]="scale().noDataColor"></span>
+      <span class="swatch" [style.background]="ink(scale().noDataColor)"></span>
       <span i18n="Legend entry of the places without a value@@maps.mapLegend.noData">No data</span>
     </li>
     @if (gapLabel(); as label) {
       <li class="gap">
-        <span class="swatch hatched" [style.background-color]="scale().noDataColor"></span>
+        <span class="swatch hatched" [style.background-color]="ink(scale().noDataColor)"></span>
         <span>{{ label }}</span>
       </li>
     }
@@ -41,17 +41,17 @@
   <ul>
     @for (c of scale().classes; track $index) {
       <li>
-        <span class="swatch" [style.background]="c.color"></span>
+        <span class="swatch" [style.background]="ink(c.color)"></span>
         <span>{{ format()(c.from) }} – {{ format()(c.to) }}</span>
       </li>
     }
     <li>
-      <span class="swatch" [style.background]="scale().noDataColor"></span>
+      <span class="swatch" [style.background]="ink(scale().noDataColor)"></span>
       <span i18n="Legend entry of the places without a value@@maps.mapLegend.noData">No data</span>
     </li>
     @if (gapLabel(); as label) {
       <li class="gap">
-        <span class="swatch hatched" [style.background-color]="scale().noDataColor"></span>
+        <span class="swatch hatched" [style.background-color]="ink(scale().noDataColor)"></span>
         <span>{{ label }}</span>
       </li>
     }

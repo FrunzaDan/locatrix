@@ -204,6 +204,121 @@ public class StepKeepTests
     private static BuildInputs Sidecar(MemoryArtifactStore store) =>
         JsonSerializer.Deserialize<BuildInputs>(store.Files[BuildInputs.FileName], Web)!;
 
+    // ---- "Valid until" of a kept step, and the changelog's "removed" ----
+
+    private static readonly DateTimeOffset Day = new(2027, 1, 1, 12, 0, 0, TimeSpan.Zero);
+
+    [Theory]
+    [InlineData(400, null)]
+    [InlineData(30, IssueSeverity.Warning)]
+    [InlineData(-3, IssueSeverity.Error)]
+    public async Task A_kept_step_gets_its_validity_issue_from_the_clock_and_its_files_stay_the_same(int daysLeft, string? severity)
+    {
+        var (store, raw, people, ratio) = Setup();
+        var flood = new NamedBuilder("flood", Validity(daysLeft));
+        var ct = TestContext.Current.CancellationToken;
+        var farClock = new FixedClock(Day.AddDays(-1000));
+        Assert.Equal(0, await Runner(raw, store, [people, flood], [ratio], farClock).RunAsync(new PipelineOptions(null), ct));
+        var first = new Dictionary<string, byte[]>(store.Files);
+        Assert.DoesNotContain(Report(store).Steps.First(s => s.Id == "flood").Issues, i => i.Code.StartsWith("source.exp", StringComparison.Ordinal));
+
+        var exit = await Runner(raw, store, [people, flood], [ratio], new FixedClock(Day)).RunAsync(new PipelineOptions(null), ct);
+
+        Assert.Equal(1, flood.Builds);
+        var step = Report(store).Steps.First(s => s.Id == "flood");
+        Assert.NotNull(step.KeptSince);
+        var found = step.Issues.Where(i => i.Code is ValidityCheck.Expired or ValidityCheck.Expiring).ToList();
+        Assert.Equal(severity is null ? 0 : 1, found.Count);
+        Assert.Equal(severity is null ? 0 : (severity == IssueSeverity.Error ? 1 : 0), exit);
+        if (severity is not null)
+        {
+            Assert.Equal(severity, found[0].Severity);
+            Assert.Contains(Validity(daysLeft).Until.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), found[0].Message);
+        }
+
+        Assert.Equal(first.Keys.Order(StringComparer.Ordinal), store.Files.Keys.Order(StringComparer.Ordinal));
+        Assert.All(first.Where(f => f.Key != "build-report.json"), f => Assert.Equal(f.Value, store.Files[f.Key]));
+
+        // The issue is replaced, not repeated, by the next build; a later date clears nothing it should not.
+        await Runner(raw, store, [people, flood], [ratio], new FixedClock(Day)).RunAsync(new PipelineOptions(null), ct);
+        Assert.Equal(found.Count, Report(store).Steps.First(s => s.Id == "flood").Issues.Count(i => i.Code is ValidityCheck.Expired or ValidityCheck.Expiring));
+    }
+
+    [Fact]
+    public async Task A_step_carried_over_by_only_is_checked_too()
+    {
+        var (store, raw, people, ratio) = Setup();
+        var flood = new NamedBuilder("flood", Validity(-1));
+        var ct = TestContext.Current.CancellationToken;
+        await Runner(raw, store, [people, flood], [ratio], new FixedClock(Day.AddDays(-1000))).RunAsync(new PipelineOptions(null), ct);
+
+        await Runner(raw, store, [people, flood], [ratio], new FixedClock(Day)).RunAsync(PipelineOptions.FromArgs(["build", "--only", "people"]), ct);
+
+        Assert.Equal(1, flood.Builds);
+        Assert.Contains(Report(store).Steps.First(s => s.Id == "flood").Issues, i => i.Code == ValidityCheck.Expired);
+    }
+
+    [Fact]
+    public async Task A_builder_that_is_gone_is_removed_once_in_the_changelog_and_stays_in_the_catalog()
+    {
+        var (store, raw, people, ratio) = Setup();
+        var extra = new NamedBuilder("extra", null);
+        var ct = TestContext.Current.CancellationToken;
+        await Runner(raw, store, [people, extra], [ratio], new FixedClock(Day)).RunAsync(new PipelineOptions(null), ct);
+        Assert.DoesNotContain(Changelog(store).Entries, e => e.Change == ChangelogChanges.Removed);
+
+        await Runner(raw, store, [people], [ratio], new FixedClock(Day.AddDays(1))).RunAsync(new PipelineOptions(null), ct);
+
+        var removed = Changelog(store).Entries.Where(e => e.Change == ChangelogChanges.Removed).ToList();
+        var entry = Assert.Single(removed);
+        Assert.Equal(("extra", ChangelogKinds.Dataset, "2027-01-02"), (entry.Id, entry.Kind, entry.Date));
+        Assert.Contains(JsonSerializer.Deserialize<PublishedCatalog>(store.Files["catalog.json"], Web)!.Datasets, d => d.Id == "extra");
+
+        var bytes = store.Files["changelog.json"];
+        await Runner(raw, store, [people], [ratio], new FixedClock(Day.AddDays(2))).RunAsync(new PipelineOptions(null), ct);
+        Assert.Equal(bytes, store.Files["changelog.json"]);
+    }
+
+    private static ChangelogArtifact Changelog(MemoryArtifactStore store) =>
+        JsonSerializer.Deserialize<ChangelogArtifact>(store.Files["changelog.json"], Web)!;
+
+    private static SourceValidity Validity(int daysAfterDay) => new(DateOnly.FromDateTime(Day.UtcDateTime).AddDays(daysAfterDay), "The test source");
+
+    private static PipelineRunner Runner(
+        IRawStore raw, MemoryArtifactStore store, IReadOnlyList<IDatasetBuilder> builders, IReadOnlyList<IDerivedDatasetBuilder> derived, TimeProvider clock)
+    {
+        ICountryPack[] packs = [new Pack()];
+        return new(raw, new ArtifactPublisher(store, packs), packs, builders, derived, [], new NoRemoteFiles(), new PlaceFilesBuilder(store),
+            NullLogger<PipelineRunner>.Instance, clock);
+    }
+
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+
+    /// <summary>A dataset of its own id that can state how long its source is valid.</summary>
+    private sealed class NamedBuilder(string id, SourceValidity? validity) : IDatasetBuilder, IValidityChecked
+    {
+        public int Builds { get; private set; }
+
+        public string DatasetId => id;
+
+        public IReadOnlyCollection<string> IndicatorIds => [id];
+
+        public Task<SourceValidity?> ValidUntilAsync(IRawStore raw, GeographyReference geography, CancellationToken ct) => Task.FromResult(validity);
+
+        public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
+        {
+            Builds++;
+            await context.Raw.GetAsync("xf-stats", $"https://example.org/{id}.csv", ct);
+            var observations = context.Geography.AtLevel(GeoLevels.Nuts3).Select(e => new Observation(id, e.Id, "2025", 1)).ToList();
+            var draft = new DatasetDraft(id, id, "Test.", Categories.Demographics, [], ["eurostat"], "annual", "annual",
+                [new IndicatorDefinition(id, id, "Test.", "persons", Aggregation.Sum, 0, [])], ["test://" + id], DateTimeOffset.UnixEpoch, null, []);
+            return new DatasetBuildOutput(draft, observations);
+        }
+    }
+
     private static (MemoryArtifactStore, CachingRawStore, PeopleBuilder, ShareBuilder) Setup() =>
         (new MemoryArtifactStore(), new CachingRawStore(), new PeopleBuilder(), new ShareBuilder());
 

@@ -20,6 +20,33 @@ import { ADMIN_ITEMS, NAV_ITEMS } from '../../constants/nav-items.constants';
 import { LANGUAGE_STORAGE_KEY, LANGUAGES } from '../../constants/languages.constants';
 import { languageUrl } from '../../utils/language-url';
 import { GlobalSearchComponent } from '../global-search/global-search.component';
+import { ThemeChoice, ThemeService } from '../../services/theme.service';
+import { IconName } from '../../constants/icons.constants';
+
+/** The theme switch's options (D12): follow the system, or always light or dark. */
+interface ThemeOption {
+  readonly choice: ThemeChoice;
+  readonly icon: IconName;
+  readonly label: string;
+}
+
+const THEME_OPTIONS: readonly ThemeOption[] = [
+  {
+    choice: 'system',
+    icon: 'contrast',
+    label: $localize`:Theme switch option, a toggle button, light or dark as the device is set@@theme.shell.system:Theme as on this device`,
+  },
+  {
+    choice: 'light',
+    icon: 'light_mode',
+    label: $localize`:Theme switch option, a toggle button@@theme.shell.light:Light theme`,
+  },
+  {
+    choice: 'dark',
+    icon: 'dark_mode',
+    label: $localize`:Theme switch option, a toggle button@@theme.shell.dark:Dark theme`,
+  },
+];
 
 const NARROW_QUERY = '(max-width: 960px)';
 
@@ -45,6 +72,9 @@ export class ShellComponent {
   protected readonly navItems = NAV_ITEMS;
   protected readonly adminItems = ADMIN_ITEMS;
   protected readonly navOpen = signal(false);
+  private readonly themes = inject(ThemeService);
+  protected readonly themeOptions = THEME_OPTIONS;
+  protected readonly themeChoice = this.themes.choice;
   /** Below 960 px the sidebar slides in; while it is out of view it is inert, so Tab never reaches hidden links. */
   protected readonly narrow = signal(false);
 
@@ -89,6 +119,10 @@ export class ShellComponent {
     const main = document.getElementById('main-content');
     main?.focus();
     main?.scrollIntoView();
+  }
+
+  protected chooseTheme(choice: ThemeChoice): void {
+    this.themes.choose(choice);
   }
 
   protected toggleNav(): void {

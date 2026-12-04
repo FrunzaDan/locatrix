@@ -42,7 +42,8 @@ import {
   stepPlace,
 } from '../../utils/map-places';
 import { mapKeyAction, mapKeysDescription, mapKeysFor } from '../../utils/map-keys';
-import { CHART_INK } from '../../utils/palette';
+import { chartInk, ColorTheme, MAP_INK, mapInk, themedColor } from '../../utils/palette';
+import { COLOR_THEME } from '../../services/theme.service';
 import { IconComponent } from '../icon/icon.component';
 import { MapLegendComponent } from '../map-legend/map-legend.component';
 
@@ -207,12 +208,23 @@ interface MapSpot {
 /** How long a download waits for the map to finish loading before it draws what is there. */
 const EXPORT_IDLE_TIMEOUT_MS = 8000;
 
-/** Style used when no basemap is configured or the basemap cannot be loaded (ADR-0006). */
-const FALLBACK_STYLE: StyleSpecification = {
-  version: 8,
-  sources: {},
-  layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#f4f6f8' } }],
-};
+/** The background layer of the boundaries-only style (its own id: a basemap style has a `background` of its own). */
+const FALLBACK_BACKGROUND = 'lx-background';
+
+/** Style used when no basemap is configured or the basemap cannot be loaded (ADR-0006), in the theme's background. */
+function fallbackStyle(theme: ColorTheme): StyleSpecification {
+  return {
+    version: 8,
+    sources: {},
+    layers: [
+      {
+        id: FALLBACK_BACKGROUND,
+        type: 'background',
+        paint: { 'background-color': mapInk(theme).background },
+      },
+    ],
+  };
+}
 
 /**
  * Choropleth map (MapLibre GL). Geometry is uploaded once; recolouring uses feature-state, so changing the
@@ -255,7 +267,8 @@ export class ChoroplethMapComponent implements ImageTarget {
   readonly initialView = input<MapView | null>(null);
   readonly fillOpacity = input(0.88);
   readonly showOutlines = input(true);
-  readonly outlineColor = input('#ffffff');
+  /** Drawn in the theme's counterpart ({@link themedColor}): the white default is the dark surface in dark mode. */
+  readonly outlineColor = input(MAP_INK.separator);
   readonly outlineWidth = input(1);
   /**
    * Draws each place's outline in its own fill colour at full strength, just inside its border (so neighbours never
@@ -312,6 +325,12 @@ export class ChoroplethMapComponent implements ImageTarget {
   private readonly helpDialog = viewChild<ElementRef<HTMLElement>>('helpDialog');
   private readonly keysControl = viewChild<ElementRef<HTMLElement>>('keysControl');
   private readonly injector = inject(Injector);
+  /**
+   * The theme drawn (D12): every colour goes on the map through {@link themedColor}, so scales built in light colours
+   * show their dark counterparts; a switch re-colours the layers in place, keeping the view.
+   */
+  private readonly theme = inject(COLOR_THEME);
+  private drawnTheme?: ColorTheme;
   /** Set while the map has focus from the keyboard: shows the focus frame, the centre mark and the keys. */
   protected readonly keyboardActive = signal(false);
   /** The last thing the map said to screen readers (a polite live region). */
@@ -373,7 +392,7 @@ export class ChoroplethMapComponent implements ImageTarget {
         registerWorker();
         map = new MapLibreMap({
           container: this.container().nativeElement,
-          style: this.currentStyle ?? FALLBACK_STYLE,
+          style: this.currentStyle ?? fallbackStyle(this.theme()),
           ...(view
             ? {
                 center: [view.center[0], view.center[1]],
@@ -439,7 +458,7 @@ export class ChoroplethMapComponent implements ImageTarget {
         // Basemap unreachable (no SLA, see risk R-06): fall back to boundaries-only rendering.
         if (!this.styleReady && !this.usedFallback) {
           this.usedFallback = true;
-          map.setStyle(FALLBACK_STYLE);
+          map.setStyle(fallbackStyle(this.theme()));
         }
       });
       map.on('style.load', () => {
@@ -509,7 +528,17 @@ export class ChoroplethMapComponent implements ImageTarget {
         this.currentStyle = style;
         this.styleReady = false;
         this.usedFallback = false;
-        map.setStyle(style ?? FALLBACK_STYLE, { diff: false });
+        map.setStyle(style ?? fallbackStyle(untracked(this.theme)), { diff: false });
+      }
+    });
+
+    // Theme switch: the layers take the new theme's colours in place (no style reload, so the view stays). A basemap
+    // with a dark flavor arrives as a new basemapStyle and reloads through the effect above.
+    effect(() => {
+      const theme = this.theme();
+      const map = this.map;
+      if (map && this.styleReady && theme !== this.drawnTheme) {
+        untracked(() => this.applyTheme(map));
       }
     });
   }
@@ -577,6 +606,43 @@ export class ChoroplethMapComponent implements ImageTarget {
     };
   }
 
+  /** A colour as drawn in the current theme. */
+  private ink(color: string): string {
+    return themedColor(color, this.theme());
+  }
+
+  /** Re-colours what is drawn for the current theme: background, hatching, outlines, overlay and feature layers. */
+  private applyTheme(map: MapLibreMap): void {
+    const theme = this.theme();
+    this.drawnTheme = theme;
+    if (map.getLayer(FALLBACK_BACKGROUND)) {
+      map.setPaintProperty(FALLBACK_BACKGROUND, 'background-color', mapInk(theme).background);
+    }
+    if (map.hasImage(HATCH_IMAGE)) {
+      map.updateImage(HATCH_IMAGE, hatchImage(theme));
+    }
+    const primary = chartInk(theme).primary;
+    for (const layer of [SELECTED_LAYER, HOVER_LAYER, OVERLAY_SELECTED_LAYER]) {
+      if (map.getLayer(layer)) {
+        map.setPaintProperty(layer, 'line-color', primary);
+      }
+    }
+    if (map.getLayer(FILL_LAYER)) {
+      map.setPaintProperty(FILL_LAYER, 'fill-color', [
+        'coalesce',
+        ['feature-state', 'color'],
+        chartInk(theme).noData,
+      ]);
+    }
+    const overlay = this.uploadedOverlay;
+    if (overlay && map.getLayer(OVERLAY_LAYER)) {
+      map.setPaintProperty(OVERLAY_LAYER, 'line-color', this.ink(overlay.color));
+    }
+    // Feature layers are re-added in their new colours; sync() also re-colours the fill and its outlines.
+    this.uploadedLayers = [];
+    this.sync();
+  }
+
   private styleUrl(): BasemapStyle {
     return this.basemapStyle() ?? null;
   }
@@ -609,7 +675,7 @@ export class ChoroplethMapComponent implements ImageTarget {
     const sourceLayer = this.fillTiles?.layer;
     for (const id of placeIds(boundaries)) {
       // A coverage gap gets the no-data fill under its hatching, never a class colour (ADR-0027).
-      const color = gaps?.has(id) ? scale.noDataColor : scale.colorFor(values.get(id));
+      const color = this.ink(gaps?.has(id) ? scale.noDataColor : scale.colorFor(values.get(id)));
       map.setFeatureState(
         { source: SOURCE_ID, sourceLayer, id },
         { color, value: values.get(id) ?? null },
@@ -648,7 +714,7 @@ export class ChoroplethMapComponent implements ImageTarget {
             id: OVERLAY_LAYER,
             type: 'line',
             ...from,
-            paint: { 'line-color': overlay.color, 'line-width': overlay.width },
+            paint: { 'line-color': this.ink(overlay.color), 'line-width': overlay.width },
           },
           firstSymbol,
         );
@@ -657,7 +723,7 @@ export class ChoroplethMapComponent implements ImageTarget {
           type: 'line',
           ...from,
           filter: ['==', ['get', 'id'], ''],
-          paint: { 'line-color': CHART_INK.primary, 'line-width': 2.5 },
+          paint: { 'line-color': chartInk(this.theme()).primary, 'line-width': 2.5 },
         });
       }
       this.uploadedOverlay = overlay;
@@ -706,7 +772,8 @@ export class ChoroplethMapComponent implements ImageTarget {
     // A tiled layer names its vector layer in every map layer that draws it.
     const tiles = tileSource(layer);
     const from = tiles ? { source, 'source-layer': tiles.layer } : { source };
-    const color = colorExpression(layer);
+    const color = themedExpression(colorExpression(layer), this.theme());
+    const primary = chartInk(this.theme()).primary;
     const [main, outline, highlight] = layerIds(layer);
     if (layer.kind === 'polygon') {
       map.addLayer(
@@ -742,7 +809,7 @@ export class ChoroplethMapComponent implements ImageTarget {
           type: 'line',
           ...from,
           filter: ['==', ['get', 'id'], ''],
-          paint: { 'line-color': CHART_INK.primary, 'line-width': 2 },
+          paint: { 'line-color': primary, 'line-width': 2 },
         },
         before,
       );
@@ -772,7 +839,8 @@ export class ChoroplethMapComponent implements ImageTarget {
           'circle-color': color,
           'circle-radius': radius,
           'circle-opacity': 0.85,
-          'circle-stroke-color': '#ffffff',
+          // A ring in the surface colour keeps overlapping points apart.
+          'circle-stroke-color': this.ink(MAP_INK.separator),
           'circle-stroke-width': 1,
         },
       },
@@ -788,7 +856,7 @@ export class ChoroplethMapComponent implements ImageTarget {
         paint: {
           'circle-color': 'rgba(0,0,0,0)',
           'circle-radius': radius,
-          'circle-stroke-color': CHART_INK.primary,
+          'circle-stroke-color': primary,
           'circle-stroke-width': 2.5,
         },
       },
@@ -827,7 +895,7 @@ export class ChoroplethMapComponent implements ImageTarget {
         type: 'fill',
         ...from,
         paint: {
-          'fill-color': ['coalesce', ['feature-state', 'color'], CHART_INK.noData],
+          'fill-color': ['coalesce', ['feature-state', 'color'], chartInk(this.theme()).noData],
           'fill-opacity': this.fillOpacityPaint(),
           'fill-opacity-transition': { duration: 300, delay: 0 },
         },
@@ -835,7 +903,7 @@ export class ChoroplethMapComponent implements ImageTarget {
       firstSymbol,
     );
     if (!map.hasImage(HATCH_IMAGE)) {
-      map.addImage(HATCH_IMAGE, hatchImage());
+      map.addImage(HATCH_IMAGE, hatchImage(this.theme()));
     }
     map.addLayer(
       {
@@ -862,7 +930,11 @@ export class ChoroplethMapComponent implements ImageTarget {
         type: 'line',
         ...from,
         filter: ['==', ['get', 'id'], ''],
-        paint: { 'line-color': CHART_INK.primary, 'line-width': 1.5, 'line-opacity': 0.6 },
+        paint: {
+          'line-color': chartInk(this.theme()).primary,
+          'line-width': 1.5,
+          'line-opacity': 0.6,
+        },
       },
       firstSymbol,
     );
@@ -871,8 +943,9 @@ export class ChoroplethMapComponent implements ImageTarget {
       type: 'line',
       ...from,
       filter: ['==', ['get', 'id'], ''],
-      paint: { 'line-color': CHART_INK.primary, 'line-width': 2.5 },
+      paint: { 'line-color': chartInk(this.theme()).primary, 'line-width': 2.5 },
     });
+    this.drawnTheme = this.theme();
   }
 
   /** Fill opacity, a little stronger on the place under the pointer (feature-state `hover`); none without a fill. */
@@ -912,13 +985,13 @@ export class ChoroplethMapComponent implements ImageTarget {
   private outlinePaint() {
     const width = this.outlineWidth();
     if (!this.tintOutlines()) {
-      return { 'line-color': this.outlineColor(), 'line-width': width, 'line-offset': 0 };
+      return { 'line-color': this.ink(this.outlineColor()), 'line-width': width, 'line-offset': 0 };
     }
     return {
       'line-color': [
         'coalesce',
         ['feature-state', 'color'],
-        this.outlineColor(),
+        this.ink(this.outlineColor()),
       ] as ExpressionSpecification,
       'line-width': width,
       'line-offset': width / 2,
@@ -1053,6 +1126,9 @@ export class ChoroplethMapComponent implements ImageTarget {
     });
   }
 
+  /** The last place N or P asked for, and the place shown when it asked (see `handleKey`). */
+  private stepRequested: { readonly from: string | null; readonly to: string } | null = null;
+
   /** One key on the focused map; true when it was used here (MapLibre handles the camera keys itself). */
   private handleKey(
     event: Pick<KeyboardEvent, 'key' | 'altKey' | 'ctrlKey' | 'metaKey'>,
@@ -1066,13 +1142,17 @@ export class ChoroplethMapComponent implements ImageTarget {
         return false;
       case 'next':
       case 'previous': {
-        const current = this.selectedId();
+        // A second key before the page has passed the first request back steps from that request, not from the
+        // place before it (the input catches up one change detection later).
+        const shown = this.selectedId();
+        const current = this.stepRequested?.from === shown ? this.stepRequested.to : shown;
         const next = stepPlace(this.keyboardOrder(), current, action === 'next' ? 1 : -1);
         if (!next) {
           this.announcement.set(
             $localize`:Said by a screen reader when N or P is pressed and no place has a value@@maps.choroplethMap.noPlaces:There are no places on this map yet.`,
           );
         } else if (next !== current) {
+          this.stepRequested = { from: shown, to: next };
           this.placeRequested.emit(next);
         }
         return true;
@@ -1265,10 +1345,17 @@ export function valueTooltipLines(
 }
 
 /**
- * The hatching of coverage-gap places (ADR-0027): dark grey 45° lines on transparent, 8 × 8 px, tiling seamlessly,
- * so the no-data fill shows between them. Texture, not a colour: it stays apart from every class colour.
+ * The hatching of coverage-gap places (ADR-0027): grey 45° lines on transparent, 8 × 8 px, tiling seamlessly, so the
+ * no-data fill shows between them (dark grey in light, light grey in dark: {@link mapInk}). Texture, not a colour: it
+ * stays apart from every class colour.
  */
-export function hatchImage(): { width: number; height: number; data: Uint8Array } {
+export function hatchImage(theme: ColorTheme = 'light'): {
+  width: number;
+  height: number;
+  data: Uint8Array;
+} {
+  const ink = mapInk(theme).hatch;
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(ink.slice(i, i + 2), 16));
   const size = 8;
   const data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
@@ -1276,7 +1363,7 @@ export function hatchImage(): { width: number; height: number; data: Uint8Array 
       // One-pixel-wide anti-diagonal, wrapping around the tile edges.
       if ((x + y) % size === 0 || (x + y + 1) % size === 0) {
         const i = (y * size + x) * 4;
-        data.set([0x66, 0x66, 0x66, (x + y) % size === 0 ? 0xff : 0x80], i);
+        data.set([r, g, b, (x + y) % size === 0 ? 0xff : 0x80], i);
       }
     }
   }
@@ -1341,6 +1428,16 @@ function featureSource(layer: MapFeatureLayer): SourceSpecification {
 function layerIds(layer: MapFeatureLayer): readonly [string, string, string] {
   const base = FEATURE_LAYER_PREFIX + layer.id;
   return [`${base}-main`, `${base}-outline`, `${base}-highlight`];
+}
+
+/** An expression with every palette colour in it drawn in `theme` ({@link themedColor}); other strings untouched. */
+export function themedExpression<T>(expression: T, theme: ColorTheme): T {
+  if (typeof expression === 'string') {
+    return themedColor(expression, theme) as T;
+  }
+  return Array.isArray(expression)
+    ? (expression.map((part: unknown) => themedExpression(part, theme)) as T)
+    : expression;
 }
 
 function colorExpression(layer: MapFeatureLayer): string | ExpressionSpecification {

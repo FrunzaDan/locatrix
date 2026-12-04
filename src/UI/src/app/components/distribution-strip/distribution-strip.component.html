@@ -1,9 +1,9 @@
 @if (layout(); as l) {
   <div class="plot" aria-hidden="true">
     <svg [attr.viewBox]="'0 0 ' + width + ' 30'" preserveAspectRatio="none" focusable="false">
-      <path class="baseline" [attr.d]="baseline()" [attr.stroke]="ink.axis" />
+      <path class="baseline" [attr.d]="baseline()" [attr.stroke]="ink().axis" />
       @if (breaks()) {
-        <path class="break" [attr.d]="breaks()" [attr.stroke]="ink.secondary" />
+        <path class="break" [attr.d]="breaks()" [attr.stroke]="ink().secondary" />
       }
       @for (t of ticks(); track t.color) {
         <path class="tick" [attr.d]="t.d" [attr.stroke]="t.color" />
@@ -12,11 +12,15 @@
         <path
           class="reference"
           [attr.d]="'M' + referenceX() + ' 3V30'"
-          [attr.stroke]="ink.primary"
+          [attr.stroke]="ink().primary"
         />
       }
       @if (selected(); as s) {
-        <path class="selected" [attr.d]="'M' + s.x * width + ' 6V30'" [attr.stroke]="ink.primary" />
+        <path
+          class="selected"
+          [attr.d]="'M' + s.x * width + ' 6V30'"
+          [attr.stroke]="ink().primary"
+        />
       }
     </svg>
     @if (selected(); as s) {

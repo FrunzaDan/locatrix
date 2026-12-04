@@ -29,6 +29,33 @@
         <target><ph id="0" equiv="x"/> în raport cu <ph id="1" equiv="y"/>, pe <ph id="2" equiv="level"/></target>
       </segment>
     </unit>
+    <unit id="exports.image.correlation3dTitleShared">
+      <notes>
+        <note category="description">Title in the footer of a downloaded 3D correlation chart whose three indicators share one period, said once; then the level such as county</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="x" disp="x"/> against <ph id="1" equiv="y" disp="y"/> and <ph id="2" equiv="z" disp="z"/> (<ph id="3" equiv="period" disp="shared"/>), by <ph id="4" equiv="level" disp="noun"/></source>
+        <target><ph id="0" equiv="x"/> în raport cu <ph id="1" equiv="y"/> și <ph id="2" equiv="z"/> (<ph id="3" equiv="period"/>), pe <ph id="4" equiv="level"/></target>
+      </segment>
+    </unit>
+    <unit id="exports.image.correlationTitleShared">
+      <notes>
+        <note category="description">Title in the footer of a downloaded correlation chart whose two indicators share one period, said once; then the level such as county</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="x" disp="x"/> against <ph id="1" equiv="y" disp="y"/> (<ph id="2" equiv="period" disp="shared"/>), by <ph id="3" equiv="level" disp="noun"/></source>
+        <target><ph id="0" equiv="x"/> în raport cu <ph id="1" equiv="y"/> (<ph id="2" equiv="period"/>), pe <ph id="3" equiv="level"/></target>
+      </segment>
+    </unit>
+    <unit id="exports.image.reduced">
+      <notes>
+        <note category="description">Line of an image's footer when a tall image was made smaller to stay within a height limit; PERCENT is its size compared with the full one, MAX the most pixels high</note>
+      </notes>
+      <segment>
+        <source>This image was reduced to <ph id="0" equiv="percent" disp="percent"/> % of its full size so that it is at most <ph id="1" equiv="max" disp="max"/> pixels high; nothing was cut.</source>
+        <target>Această imagine a fost redusă la <ph id="0" equiv="percent"/> % din dimensiunea ei completă, ca să aibă cel mult <ph id="1" equiv="max"/> de pixeli în înălțime; nu s-a tăiat nimic.</target>
+      </segment>
+    </unit>
     <unit id="exports.image.label">
       <notes>
         <note category="description">Accessible name of the button that downloads a PNG of a map or chart</note>

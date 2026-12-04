@@ -102,7 +102,8 @@ import { StatusTagComponent } from '../status-tag/status-tag.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
 import { ColorScale, indicatorScale, quantileScale } from '../../utils/color-scale';
 import { mergeGaps, splitCoverageGaps, withCoverageGaps } from '../../utils/coverage-gaps';
-import { BIVARIATE, CHART_INK, SEQUENTIAL_ORANGE } from '../../utils/palette';
+import { BIVARIATE, CHART_INK, SEQUENTIAL_ORANGE, themedColor } from '../../utils/palette';
+import { COLOR_THEME } from '../../services/theme.service';
 import {
   formatNumber,
   formatPercent,
@@ -137,11 +138,13 @@ import {
   formatFeatureRef,
   formatMeasureRefs,
   formatView,
+  LinkValues,
   NO_LAYER,
   parseFeatureRef,
   parseMeasureRefs,
   parseOpacity,
   parseView,
+  UrlWrites,
 } from './map-url-state';
 import { LinkNoticeComponent } from '../link-notice/link-notice.component';
 import { OverlayFeatureCardComponent } from '../overlay-feature-card/overlay-feature-card.component';
@@ -272,6 +275,12 @@ export class GodsEyeComponent {
   private readonly appName = inject(APP_CONFIG).appName;
   private readonly countryContent = inject(APP_CONFIG).countryContent;
 
+  /**
+   * The query values this page last wrote: every choice below that follows the link ignores the router's late echo
+   * of its own write, so a quicker second change is not undone (N then P, the player's frames, a slider drag).
+   */
+  private readonly writes = new UrlWrites();
+
   /** Query params (router input binding), see map-url-state.ts. */
   readonly layer = input<string>();
   readonly period = input<string>();
@@ -301,7 +310,10 @@ export class GodsEyeComponent {
 
   protected readonly panelOpen = signal(!this.narrow);
   /** The table view of the map (WCAG 1.1.1): it takes the layer panel's place while open. */
-  protected readonly tableOpen = linkedSignal(() => this.table() === '1');
+  protected readonly tableOpen = linkedSignal({
+    source: () => ({ link: { table: this.table() }, deps: null }),
+    computation: this.writes.follow(({ table }) => table === '1'),
+  });
   private readonly injector = inject(Injector);
   private readonly tableHeading = viewChild<ElementRef<HTMLElement>>('tableHeading');
   private readonly tableButton = viewChild('tableButton', { read: ElementRef });
@@ -421,13 +433,16 @@ export class GodsEyeComponent {
   });
 
   /** Indicator on the map, or null for the basemap only. Defaults to the first published indicator. */
-  protected readonly layerKey = linkedSignal<string | null>(() => {
-    const requested = this.layer();
-    if (requested === NO_LAYER) {
-      return null;
-    }
-    const keys = this.layerOptions().map((o) => o.key);
-    return requested && keys.includes(requested) ? requested : (keys[0] ?? null);
+  protected readonly layerKey = linkedSignal({
+    source: () => ({ link: { layer: this.layer() }, deps: this.layerOptions().map((o) => o.key) }),
+    computation: this.writes.follow<{ layer: string | undefined }, string[], string | null>(
+      ({ layer: requested }, keys) => {
+        if (requested === NO_LAYER) {
+          return null;
+        }
+        return requested && keys.includes(requested) ? requested : (keys[0] ?? null);
+      },
+    ),
   });
   protected readonly layerSelectValue = computed(() => this.layerKey() ?? NO_LAYER);
 
@@ -435,8 +450,18 @@ export class GodsEyeComponent {
     this.catalog.indicatorOption(parseIndicatorKey(this.layerKey() ?? '')),
   );
 
+  /**
+   * The level held while the period player plays (plan 04g, question 6): the map still zooms, but the level filled
+   * stays, so zooming does not end the play. Pausing or stopping releases it, and so does choosing a place of another
+   * level (`releaseHold`): the level then follows the zoom again, and a level change ends the play.
+   */
+  private readonly heldLevel = signal<GeoLevel | null>(null);
+  /** Level the current layer should be drawn at: the held one while a play runs, else `zoomFillLevel`. */
+  private readonly wantedFillLevel = computed<GeoLevel | null>(
+    () => this.heldLevel() ?? this.zoomFillLevel(),
+  );
   /** Level the current layer should be drawn at, given the zoom and the levels its dataset is published at. */
-  private readonly wantedFillLevel = computed<GeoLevel | null>(() => {
+  private readonly zoomFillLevel = computed<GeoLevel | null>(() => {
     const coarse = this.coarseLevel();
     const fine = this.fineLevel();
     const dataset = this.option()?.dataset;
@@ -613,21 +638,24 @@ export class GodsEyeComponent {
     this.periods().map((p) => ({ label: formatPeriod(p), value: p })),
   );
 
-  /** The URL's period if the layer has it, else the previous choice if still valid, else the latest. */
-  protected readonly selectedPeriod = linkedSignal<
-    { periods: string[]; requested: string | undefined },
-    string | undefined
-  >({
-    source: () => ({ periods: this.periods(), requested: this.period() }),
-    computation: ({ periods, requested }, previous) => {
-      if (requested && periods.includes(requested)) {
-        return requested;
-      }
-      if (previous?.value && periods.includes(previous.value)) {
-        return previous.value;
-      }
-      return periods[0];
-    },
+  /**
+   * The URL's period if the layer has it, else the previous choice if still valid, else the latest. The echo of the
+   * page's own write keeps the period chosen since (the player's next frame), if the layer still has it.
+   */
+  protected readonly selectedPeriod = linkedSignal({
+    source: () => ({ link: { period: this.period() }, deps: this.periods() }),
+    computation: this.writes.follow<{ period: string | undefined }, string[], string | undefined>(
+      ({ period: requested }, periods, previous) => {
+        if (requested && periods.includes(requested)) {
+          return requested;
+        }
+        if (previous && periods.includes(previous)) {
+          return previous;
+        }
+        return periods[0];
+      },
+      (previous, periods) => (previous && periods.includes(previous) ? previous : periods[0]),
+    ),
   });
 
   // ── The value view (wave 11): which values of the layer the map, legend, table and downloads show ──
@@ -655,9 +683,21 @@ export class GodsEyeComponent {
    * The view chosen (`nextValueView`): the one the link names while the view still follows it, once offered (the
    * options wait for the periods); else the one chosen before when still offered, else the published values.
    */
-  protected readonly valueView = linkedSignal<ValueViewSource, ValueView>({
-    source: () => ({ asked: this.askedView(), options: this.viewOptions() }),
-    computation: nextValueView,
+  protected readonly valueView = linkedSignal<
+    { readonly link: LinkValues; readonly view: ValueViewSource },
+    ValueView
+  >({
+    source: () => ({
+      link: { values: this.values(), from: this.from(), pop: this.pop() },
+      view: { asked: this.askedView(), options: this.viewOptions() },
+    }),
+    computation: (now, previous) => {
+      const before = previous && { source: previous.source.view, value: previous.value };
+      // The echo of the page's own write: as if the link had not changed, so the view chosen since is kept.
+      return previous && this.writes.isEcho(previous.source.link, now.link)
+        ? nextValueView({ asked: previous.source.view.asked, options: now.view.options }, before)
+        : nextValueView(now.view, before);
+    },
   });
   /** Why the control is disabled: a bivariate map compares the values as published. */
   protected readonly viewDisabled = computed(() =>
@@ -759,6 +799,29 @@ export class GodsEyeComponent {
   protected readonly playBusy = computed(
     () => this.index.isLoading() || this.viewExtra.isLoading(),
   );
+  /** Under the player while it holds the level and the zoom asks for another one: why the map did not switch. */
+  protected readonly levelHeldNote = computed<string | null>(() => {
+    const held = this.heldLevel();
+    const zoomed = this.zoomFillLevel();
+    return held && zoomed && zoomed !== held
+      ? $localize`:Under the period player of God's Eye while a play holds the level the zoom would change (lower-case level names)@@time.godsEye.levelHeld:The map stays by ${this.levelNoun(held)}:held: while it plays; pause or stop to see it by ${this.levelNoun(zoomed)}:zoomed:.`
+      : null;
+  });
+
+  /** The player started (true) or paused or stopped (false): holds the level filled now, or releases it. */
+  protected onPlaying(playing: boolean): void {
+    this.heldLevel.set(playing ? this.fillLevel() : null);
+  }
+
+  /** A place of another level than the one held was chosen: the level follows the zoom again (a manual change). */
+  private releaseHold(id: string | null): void {
+    const held = this.heldLevel();
+    const level = this.geography.entity(id)?.level;
+    if (held && level && level !== held) {
+      this.heldLevel.set(null);
+    }
+  }
+
   /** A map of two indicators colours thirds of both, which a play cannot hold still: steps only. */
   protected readonly playDisabled = computed(() =>
     this.compareOption()
@@ -888,10 +951,15 @@ export class GodsEyeComponent {
     return [...groups.values()];
   });
 
-  protected readonly compareKey = linkedSignal<string | null>(() => {
-    const requested = this.compare();
-    const keys = this.compareGroups().flatMap((g) => g.items.map((i) => i.value));
-    return requested && keys.includes(requested) ? requested : null;
+  protected readonly compareKey = linkedSignal({
+    source: () => ({
+      link: { compare: this.compare() },
+      deps: this.compareGroups().flatMap((g) => g.items.map((i) => i.value)),
+    }),
+    computation: this.writes.follow<{ compare: string | undefined }, string[], string | null>(
+      ({ compare: requested }, keys) => (requested && keys.includes(requested) ? requested : null),
+      (previous, keys) => (previous && keys.includes(previous) ? previous : null),
+    ),
   });
   protected readonly compareOption = computed(() =>
     this.layerKey()
@@ -1043,7 +1111,7 @@ export class GodsEyeComponent {
   protected readonly levelHint = computed<string | null>(() => {
     const fine = this.fineLevel();
     const dataset = this.option()?.dataset;
-    if (!fine) {
+    if (!fine || this.heldLevel()) {
       return null;
     }
     const fineName = lowerFirst(this.levelName(fine));
@@ -1062,13 +1130,22 @@ export class GodsEyeComponent {
   });
 
   // ── Overlays and basemap ─────────────────────────────────────────────────
-  protected readonly showBorders = linkedSignal(() => this.borders() !== '0');
-  protected readonly fillOpacity = linkedSignal(() => parseOpacity(this.opacity()));
-  protected readonly basemapId = linkedSignal<string | null>(() => {
-    const requested = this.basemap();
-    return this.basemaps.some((b) => b.id === requested)
-      ? (requested ?? null)
-      : (this.basemaps[0]?.id ?? null);
+  protected readonly showBorders = linkedSignal({
+    source: () => ({ link: { borders: this.borders() }, deps: null }),
+    computation: this.writes.follow(({ borders }) => borders !== '0'),
+  });
+  protected readonly fillOpacity = linkedSignal({
+    source: () => ({ link: { opacity: this.opacity() }, deps: null }),
+    computation: this.writes.follow(({ opacity }) => parseOpacity(opacity)),
+  });
+  protected readonly basemapId = linkedSignal({
+    source: () => ({ link: { basemap: this.basemap() }, deps: null }),
+    computation: this.writes.follow<{ basemap: string | undefined }, null, string | null>(
+      ({ basemap: requested }) =>
+        this.basemaps.some((b) => b.id === requested)
+          ? (requested ?? null)
+          : (this.basemaps[0]?.id ?? null),
+    ),
   });
   protected readonly basemapOption = computed(() =>
     this.basemaps.find((b) => b.id === this.basemapId()),
@@ -1087,21 +1164,42 @@ export class GodsEyeComponent {
   protected readonly bbox = computed(() => this.catalog.country()?.bbox ?? null);
 
   // ── Map overlays (stations, events, areas; ADR-0013) ─────────────────────
-  protected readonly activeOverlayIds = linkedSignal<readonly string[]>(() => {
-    const known = new Set(this.catalog.overlays().map((o) => o.id));
-    const requested = (this.overlays() ?? '').split(',').filter((id) => known.has(id));
-    return [...new Set(requested)];
+  protected readonly activeOverlayIds = linkedSignal({
+    source: () => ({
+      link: { overlays: this.overlays() },
+      deps: new Set(this.catalog.overlays().map((o) => o.id)),
+    }),
+    computation: this.writes.follow<
+      { overlays: string | undefined },
+      ReadonlySet<string>,
+      readonly string[]
+    >(
+      ({ overlays }, known) => [
+        ...new Set((overlays ?? '').split(',').filter((id) => known.has(id))),
+      ],
+      (previous, known) => previous.filter((id) => known.has(id)),
+    ),
   });
   /** Overlay files by id, fetched the first time an overlay is switched on. */
   private readonly overlayFiles = signal<ReadonlyMap<string, OverlayState>>(new Map());
   /** Overlay id → numeric property it is coloured by (only declared measures). */
-  protected readonly overlayMeasures = linkedSignal<ReadonlyMap<string, string>>(() => {
-    const declared = new Map(this.catalog.overlays().map((o) => [o.id, o.style.measures ?? []]));
-    return new Map(
-      [...parseMeasureRefs(this.measures())].filter(([overlay, property]) =>
-        declared.get(overlay)?.includes(property),
-      ),
-    );
+  protected readonly overlayMeasures = linkedSignal({
+    source: () => ({
+      link: { measures: this.measures() },
+      deps: new Map(this.catalog.overlays().map((o) => [o.id, o.style.measures ?? []])),
+    }),
+    computation: this.writes.follow<
+      { measures: string | undefined },
+      ReadonlyMap<string, readonly string[]>,
+      ReadonlyMap<string, string>
+    >(
+      ({ measures }, declared) =>
+        new Map(
+          [...parseMeasureRefs(measures)].filter(([overlay, property]) =>
+            declared.get(overlay)?.includes(property),
+          ),
+        ),
+    ),
   });
 
   protected readonly overlayEntries = computed<OverlayEntry[]>(() => {
@@ -1189,9 +1287,19 @@ export class GodsEyeComponent {
       ),
   );
 
-  protected readonly selectedFeature = linkedSignal<MapFeatureRef | null>(() => {
-    const ref = parseFeatureRef(this.feature());
-    return ref && this.activeOverlayIds().includes(ref.layerId) ? ref : null;
+  protected readonly selectedFeature = linkedSignal({
+    source: () => ({ link: { feature: this.feature() }, deps: this.activeOverlayIds() }),
+    computation: this.writes.follow<
+      { feature: string | undefined },
+      readonly string[],
+      MapFeatureRef | null
+    >(
+      ({ feature }, active) => {
+        const ref = parseFeatureRef(feature);
+        return ref && active.includes(ref.layerId) ? ref : null;
+      },
+      (previous, active) => (previous && active.includes(previous.layerId) ? previous : null),
+    ),
   });
   protected readonly selectedFeatureCard = computed(() => {
     const ref = this.selectedFeature();
@@ -1419,9 +1527,20 @@ export class GodsEyeComponent {
   });
 
   // ── Selected place and its dossier ────────────────────────────────────────
-  protected readonly selectedId = linkedSignal<string | null>(() => {
-    const entity = this.geography.entity(this.geography.currentId(this.place()));
-    return entity && this.boundaryLevels().includes(entity.level) ? entity.id : null;
+  /** The link's place (a former id gives its current place, ADR-0023) at a level with boundaries, then the user's. */
+  protected readonly selectedId = linkedSignal({
+    source: () => ({
+      link: { place: this.place() },
+      deps: {
+        entity: this.geography.entity(this.geography.currentId(this.place())),
+        levels: this.boundaryLevels(),
+      },
+    }),
+    computation: this.writes.follow<
+      { place: string | undefined },
+      { entity: GeoEntity | undefined; levels: GeoLevel[] },
+      string | null
+    >((_, { entity, levels }) => (entity && levels.includes(entity.level) ? entity.id : null)),
   });
   protected readonly selectedEntity = computed(() => this.geography.entity(this.selectedId()));
 
@@ -1840,6 +1959,7 @@ export class GodsEyeComponent {
   }
 
   protected selectPlace(id: string): void {
+    this.releaseHold(id);
     this.selectedFeature.set(null);
     this.selectedId.update((current) => (current === id ? null : id));
   }
@@ -1871,6 +1991,11 @@ export class GodsEyeComponent {
   }
 
   protected readonly otherColor = OTHER_COLOR;
+  /** The theme drawn (D12): legend swatches and icons show the colours the map draws. */
+  private readonly colorTheme = inject(COLOR_THEME);
+  protected ink(color: string | null): string | null {
+    return color === null ? null : themedColor(color, this.colorTheme());
+  }
 
   /** The "colour by" choice that shows the overlay's own colours. */
   protected categoryName(entry: OverlayEntry): string {
@@ -1935,6 +2060,7 @@ export class GodsEyeComponent {
 
   /** Selects a place (from the search or the dossier) and moves the camera to it. */
   protected goToPlace(id: string): void {
+    this.releaseHold(id);
     this.selectedFeature.set(null);
     this.selectedId.set(id);
     this.fitTo(id);
@@ -2131,6 +2257,7 @@ export class GodsEyeComponent {
       ([key, value]) => (current.get(key) ?? null) !== (value ?? null),
     );
     if (changed) {
+      this.writes.remember(params);
       void this.router.navigate([], {
         relativeTo: this.route,
         queryParams: params,

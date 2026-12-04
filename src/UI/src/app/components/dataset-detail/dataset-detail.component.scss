@@ -124,7 +124,7 @@ dd {
   flex-wrap: wrap;
 }
 .error {
-  color: #b42318;
+  color: var(--lx-danger);
   font-size: 13px;
   margin: 0;
 }

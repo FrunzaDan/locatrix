@@ -35,7 +35,7 @@ h2 {
   align-items: center;
   margin: 0;
   font-size: 13px;
-  color: #9b1c1c;
+  color: var(--lx-danger);
 }
 section {
   border-top: 1px solid var(--lx-border);
@@ -63,7 +63,7 @@ li {
   border-radius: 8px;
 }
 li.active {
-  background: #eef2ff;
+  background: var(--lx-accent-soft);
 }
 .row-main {
   display: flex;

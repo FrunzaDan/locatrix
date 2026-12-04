@@ -1,4 +1,6 @@
 using System.Globalization;
+using Locatrix.BusinessLogic.Abstractions;
+using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Overlays.FloodZones;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Sources;
@@ -13,7 +15,7 @@ namespace Locatrix.BusinessLogic.Overlays;
 /// most detailed); the GeoJSON file holds only a generalised outline per depth class. The other hazards of the file are reported
 /// and left out.
 /// </summary>
-public sealed class FloodZonesOverlayBuilder(FloodZoneAnalysis analysis) : IOverlayBuilder, IRareStep
+public sealed class FloodZonesOverlayBuilder(FloodZoneAnalysis analysis, FloodValidity validity) : IOverlayBuilder, IRareStep, IValidityChecked
 {
     public const string OverlayIdValue = FloodTileProperties.Layer;
 
@@ -21,6 +23,9 @@ public sealed class FloodZonesOverlayBuilder(FloodZoneAnalysis analysis) : IOver
     public const int OutlineZoom = FloodTileProperties.OutlineZoom;
 
     public string OverlayId => OverlayIdValue;
+
+    public Task<SourceValidity?> ValidUntilAsync(IRawStore raw, GeographyReference geography, CancellationToken ct) =>
+        validity.ValidUntilAsync(raw, geography, ct);
 
     public async Task<OverlayBuildOutput> BuildAsync(OverlayContext context, CancellationToken ct)
     {
@@ -146,11 +151,7 @@ public static class FloodZonesReport
 
         var from = stats.ValidFrom.Count == 1 ? Date(stats.ValidFrom.Min) : $"{Date(stats.ValidFrom.Min)}–{Date(stats.ValidFrom.Max)}";
         var until = Date(stats.ValidTo.Max);
-        if (stats.ValidTo.Max < DateTime.UtcNow.Date)
-        {
-            issues.Warning("source.expired", $"The flood areas were valid until {until}; IGSU has not published a newer edition.");
-        }
-
+        // Whether the date is near or past is checked by the pipeline on every build, kept steps included (ValidityCheck).
         var year = stats.ValidFrom.Min.Year == stats.ValidFrom.Max.Year
             ? stats.ValidFrom.Min.Year.ToString(CultureInfo.InvariantCulture)
             : $"{stats.ValidFrom.Min.Year}–{stats.ValidFrom.Max.Year}";

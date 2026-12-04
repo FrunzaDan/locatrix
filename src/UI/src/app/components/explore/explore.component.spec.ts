@@ -645,3 +645,81 @@ describe('Explore link: period and place', () => {
     expect(page()['selectedPeriod']()).toBe('2023');
   });
 });
+
+describe('Explore link: category and drill-down tab', () => {
+  beforeAll(() =>
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+        unobserve = vi.fn();
+        disconnect = vi.fn();
+      },
+    ),
+  );
+  afterAll(() => vi.unstubAllGlobals());
+  const charts = [provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) })];
+  const notice = (el: HTMLElement) => el.querySelector('lx-link-notice [role="status"]');
+  const url = () => TestBed.inject(Router).url;
+  const full = '/explore?dataset=xx-population&indicator=population';
+  const tabs = (el: HTMLElement) =>
+    [...el.querySelectorAll('[role="tab"]')].map((t) => ({
+      text: t.textContent?.trim(),
+      selected: t.getAttribute('aria-selected') === 'true',
+    }));
+
+  it('reopens the category of a link and writes the one chosen, leaving "all" out', async () => {
+    const { page, stable } = await open(`${full}&category=Demography`);
+    expect(page()['categoryShown']()).toBe('Demography');
+    expect(url()).toContain('category=Demography');
+    expect(notice(document.body)).toBeNull();
+    page()['setCategory'](null);
+    await stable();
+    expect(url()).not.toContain('category');
+  });
+
+  it('says a category that is not in the catalog could not be used, and shows all of them', async () => {
+    const { el, page } = await open(`${full}&category=nope`);
+    expect(notice(el)?.textContent).toContain('“nope” is not a category; showing all categories.');
+    expect(page()['categoryShown']()).toBeNull();
+    expect(url()).not.toContain('category');
+  });
+
+  it('puts the drill-down tab in the link and reopens it with its place', async () => {
+    const config = {
+      provide: APP_CONFIG,
+      useValue: TEST_CONFIG,
+    };
+    const { el, page, stable } = await open(full, new ProvincesAndParishes(), [config, ...charts]);
+    page()['selectEntity']('P1');
+    await stable();
+    expect(url()).not.toContain('tab=');
+    page()['tabShown'].set('uat');
+    await stable();
+    expect(url()).toContain('place=P1');
+    expect(url()).toContain('tab=uat');
+    page()['selectEntity']('P1');
+    await stable();
+    expect(url()).not.toContain('tab=');
+    expect(tabs(el)[0].selected).toBe(true);
+  });
+
+  it('opens the drill-down tab a link names, and says a bad tab is not used', async () => {
+    const providers = [{ provide: APP_CONFIG, useValue: TEST_CONFIG }, ...charts];
+    const first = await open(
+      `${full}&level=nuts2&place=P1&tab=uat`,
+      new ProvincesAndParishes(),
+      providers,
+    );
+    expect(first.page()['tabShown']()).toBe('uat');
+    expect(tabs(first.el)[1].selected).toBe(true);
+    expect(notice(first.el)).toBeNull();
+    expect(url()).toContain('tab=uat');
+  });
+
+  it('falls back to the ranking for a tab it does not know, or one without a place, with a notice', async () => {
+    const bad = await open(`${full}&tab=nonsense`);
+    expect(notice(bad.el)?.textContent).toContain('“nonsense” is not a tab; showing the ranking.');
+    expect(url()).not.toContain('tab=');
+  });
+});

@@ -30,3 +30,6 @@ The MapLibre choropleth map, its levels, basemap, tiled boundaries, overlays and
   The card drops a property `group` with no value for the feature (`cardProperties`; ADR-0013 amendment).
 - Own licence (ADR-0018): `mapAttribution()` (`utils/attribution.ts`) adds the linked "© OpenStreetMap contributors" and
   licence to the map attribution for a dataset/overlay with `licence`; overlays offer "Download the data (GeoJSON)".
+- Dark mode (ADR-0040): the self-hosted basemap switches flavor (`DARK_FLAVOR`: white → black, light → dark; same
+  archive); the public fallback style stays light. Map colours go through `themedColor`; a switch re-colours in place
+  (`applyTheme`, view kept). N/P step from the last requested place until the page passes it back (`stepRequested`).

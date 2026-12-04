@@ -123,6 +123,9 @@ async function open(
   router: Router;
   stable: () => Promise<void>;
   map: () => ChoroplethMapComponent;
+  /** One change detection (it runs the effect that writes the URL), without waiting for the router. */
+  detect: () => void;
+  page: () => GodsEyeComponent;
 }> {
   TestBed.configureTestingModule({
     providers: [
@@ -149,6 +152,8 @@ async function open(
     map: () =>
       harness.fixture.debugElement.query(By.directive(ChoroplethMapComponent))
         .componentInstance as ChoroplethMapComponent,
+    detect: () => harness.detectChanges(),
+    page: () => harness.routeDebugElement!.componentInstance as GodsEyeComponent,
   };
 }
 
@@ -902,6 +907,110 @@ describe("God's Eye bivariate mode", () => {
       'Population has no values by municipality; the map shows the first indicator only.',
     );
     expect(el.querySelector('.layers lx-bivariate-legend')).toBeNull();
+  });
+});
+
+describe("God's Eye URL echo and the level held while playing", () => {
+  const legend = (el: HTMLElement) => el.querySelector('.layers lx-map-legend')?.textContent ?? '';
+  const held = (el: HTMLElement) => el.querySelector('.level-held')?.textContent?.trim() ?? null;
+  /** The player says a play started or stopped, as `playingChange` does. */
+  const playing = (page: GodsEyeComponent, on: boolean) =>
+    (page as unknown as { onPlaying(on: boolean): void }).onPlaying(on);
+  const zoomTo = (map: ChoroplethMapComponent, zoom: number) =>
+    map.viewChanged.emit({ center: [0.5, 0.5], zoom, pitch: 0, bearing: 0 });
+
+  /** Records each navigation the page starts, so a test can let the router hand one back late. */
+  function navigations(router: Router): Promise<boolean>[] {
+    const started: Promise<boolean>[] = [];
+    const navigate = router.navigate.bind(router);
+    vi.spyOn(router, 'navigate').mockImplementation((...args) => {
+      const done = navigate(...args);
+      started.push(done);
+      return done;
+    });
+    return started;
+  }
+
+  it('keeps a place chosen while the router hands back the one chosen just before (N then P)', async () => {
+    const { el, router, map, detect, stable } = await open('/gods-eye');
+    const started = navigations(router);
+    map().placeRequested.emit('XX1');
+    detect(); // writes place=XX1
+    expect(started.length).toBe(1);
+    map().placeRequested.emit('XX2'); // quicker than the router
+    await started[0]; // the echo of place=XX1
+    await stable();
+    await stable();
+    expect(router.parseUrl(router.url).queryParamMap.get('place')).toBe('XX2');
+    expect(el.querySelector('[aria-label="Place details"] h2')?.textContent).toContain('South');
+  });
+
+  it('keeps the period shown next while the router hands back the one before', async () => {
+    const { router, map, detect, stable, page } = await open(
+      '/gods-eye?period=2022',
+      new PerYearDataSource(),
+    );
+    const started = navigations(router);
+    const period = (page() as unknown as { selectedPeriod: { set(p: string): void } })
+      .selectedPeriod;
+    period.set('2023'); // the player's frame
+    detect(); // writes period=2023
+    expect(started.length).toBe(1);
+    period.set('2024'); // the next frame, quicker than the router
+    await started[0]; // the echo of period=2023
+    await stable();
+    await stable();
+    expect(router.parseUrl(router.url).queryParamMap.get('period')).toBe('2024');
+    expect(map().values().get('XX2')).toBe(200);
+  });
+
+  it('follows a link from outside the page, which is no echo', async () => {
+    const { el, router, map, stable } = await open('/gods-eye?place=XX1');
+    map().placeRequested.emit('XX2');
+    await stable();
+    await router.navigateByUrl('/gods-eye?place=XX1');
+    await stable();
+    expect(el.querySelector('[aria-label="Place details"] h2')?.textContent).toContain('North');
+  });
+
+  it('holds the level while a play runs, says so when zoomed past it, and lets it go on pause', async () => {
+    const { el, map, stable, page } = await open(
+      '/gods-eye?view=0.5,0.5,6',
+      new TwoLevelDataSource(),
+    );
+    expect(legend(el)).toContain('by region');
+    playing(page(), true);
+    zoomTo(map(), 9);
+    await stable();
+    expect(legend(el)).toContain('by region');
+    expect(held(el)).toBe(
+      'The map stays by region while it plays; pause or stop to see it by municipality.',
+    );
+    expect(el.querySelector('.layers')?.textContent).not.toContain('Zoom in');
+
+    playing(page(), false);
+    await stable();
+    await stable();
+    expect(legend(el)).toContain('by municipality');
+    expect(held(el)).toBeNull();
+  });
+
+  it('lets the level go when a place of another level is chosen (a manual level change)', async () => {
+    const { el, map, stable, page } = await open(
+      '/gods-eye?view=0.5,0.5,6',
+      new TwoLevelDataSource(),
+    );
+    playing(page(), true);
+    zoomTo(map(), 9);
+    await stable();
+    map().entitySelected.emit('XX1'); // a place of the level held: still held
+    await stable();
+    expect(legend(el)).toContain('by region');
+    map().placeRequested.emit('XX_11');
+    await stable();
+    await stable();
+    expect(legend(el)).toContain('by municipality');
+    expect(held(el)).toBeNull();
   });
 });
 

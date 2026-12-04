@@ -12,8 +12,8 @@
   flex-direction: column;
   gap: 8px;
   padding: 18px 14px;
-  background: #0f172a;
-  color: #cbd5e1;
+  background: var(--lx-nav-bg);
+  color: var(--lx-nav-text);
   z-index: 20;
 }
 
@@ -22,7 +22,7 @@
   align-items: center;
   gap: 10px;
   padding: 6px 10px 18px;
-  color: #fff;
+  color: var(--lx-nav-strong);
   text-decoration: none;
   font-weight: 700;
   font-size: 18px;
@@ -34,7 +34,7 @@
     width: 34px;
     height: 34px;
     border-radius: 10px;
-    background: linear-gradient(135deg, #6366f1, #3b82f6);
+    background: linear-gradient(135deg, var(--lx-brand-from), var(--lx-brand-to));
   }
 }
 
@@ -50,7 +50,7 @@ nav {
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #94a3b8;
+    color: var(--lx-nav-muted);
   }
 
   a {
@@ -59,7 +59,7 @@ nav {
     gap: 12px;
     padding: 9px 12px;
     border-radius: 8px;
-    color: #cbd5e1;
+    color: var(--lx-nav-text);
     text-decoration: none;
     font-size: 14px;
     font-weight: 500;
@@ -72,15 +72,15 @@ nav {
       justify-content: center;
     }
     &:hover {
-      background: rgba(255, 255, 255, 0.06);
-      color: #fff;
+      background: var(--lx-nav-hover);
+      color: var(--lx-nav-strong);
     }
     &.active {
-      background: rgba(99, 102, 241, 0.22);
-      color: #fff;
+      background: var(--lx-nav-active);
+      color: var(--lx-nav-strong);
     }
     &:focus-visible {
-      outline: 2px solid #818cf8;
+      outline: 2px solid var(--lx-nav-focus);
       outline-offset: 2px;
     }
   }
@@ -88,12 +88,12 @@ nav {
 
 .footer {
   padding: 12px 10px 4px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--lx-nav-rule);
   font-size: 12px;
   display: grid;
   gap: 4px;
   .muted {
-    color: #94a3b8;
+    color: var(--lx-nav-muted);
   }
 }
 
@@ -112,7 +112,7 @@ nav {
   gap: 10px;
   height: 56px;
   padding: 0 24px;
-  background: rgba(248, 250, 252, 0.85);
+  background: var(--lx-topbar);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--lx-border);
 
@@ -154,6 +154,40 @@ nav {
   }
 }
 
+/* The theme switch (D12): three toggle buttons in one pill; the pressed one is filled. */
+.theme-switch {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--lx-border);
+  background: var(--lx-surface);
+}
+.theme-option {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lx-text-secondary);
+  cursor: pointer;
+  &:hover {
+    color: var(--lx-text);
+  }
+  &[aria-pressed='true'] {
+    background: var(--lx-accent-soft);
+    color: var(--lx-accent);
+    box-shadow: inset 0 0 0 1px var(--lx-accent);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--lx-accent);
+    outline-offset: 1px;
+  }
+}
+
 /* Narrow screens: the country is also in the sidebar footer; the catalog link keeps its name for screen readers. */
 @media (max-width: 600px) {
   .topbar {
@@ -182,8 +216,8 @@ nav {
   margin: 16px 24px 0;
   padding: 12px 16px;
   border-radius: var(--lx-radius);
-  background: #fef2f2;
-  color: #991b1b;
+  background: var(--lx-danger-soft);
+  color: var(--lx-danger-text);
   display: flex;
   gap: 10px;
   align-items: center;
@@ -221,7 +255,7 @@ nav {
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.4);
+    background: light-dark(rgba(15, 23, 42, 0.4), rgba(0, 0, 0, 0.6));
     z-index: 15;
   }
 
@@ -234,7 +268,7 @@ nav {
 }
 
 .footer .disclaimer {
-  color: #94a3b8;
+  color: var(--lx-nav-muted);
   font-size: 11px;
 }
 
@@ -269,7 +303,7 @@ nav {
   outline-offset: 2px;
 }
 .brand:focus-visible {
-  outline-color: #818cf8;
+  outline-color: var(--lx-nav-focus);
   border-radius: 8px;
 }
 

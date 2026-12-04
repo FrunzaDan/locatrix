@@ -1,4 +1,4 @@
-import { layoutCard, readCard, visibleText } from './card-image';
+import { fitColumns, layoutCard, readCard, visibleText, widestWord } from './card-image';
 import { MeasureText } from './image-credits';
 
 const measure: MeasureText = (text) => text.length * 7;
@@ -83,5 +83,34 @@ describe('layoutCard', () => {
     expect(layoutCard(model, 300, measure).height).toBeGreaterThan(
       layoutCard(model, 900, measure).height,
     );
+  });
+
+  it('never breaks a header word in the middle, even in a narrow box', () => {
+    const model = readCard(card());
+    for (const width of [300, 360, 420]) {
+      const texts = layoutCard(model, width, measure).items.flatMap((i) =>
+        i.kind === 'text' ? [i.text] : [],
+      );
+      for (const word of ['Indicator', 'Latest', 'value', 'Trend', 'Residents', 'Demography']) {
+        expect(texts.some((t) => t.split(' ').includes(word))).toBe(true);
+      }
+    }
+  });
+});
+
+describe('fitColumns', () => {
+  it('raises a narrow column to its minimum and takes it back from the wide ones', () => {
+    const widths = fitColumns([40, 160, 200], [80, 20, 20], 400);
+    expect(widths[0]).toBe(80);
+    expect(widths.reduce((a, b) => a + b, 0)).toBeCloseTo(400);
+    expect(widths[1]).toBeLessThan(160);
+  });
+
+  it('keeps the minimums when they do not fit', () => {
+    expect(fitColumns([10, 10], [100, 100], 150)).toEqual([100, 100]);
+  });
+
+  it('measures the widest word', () => {
+    expect(widestWord('a bbb cc', (t) => t.length)).toBe(3);
   });
 });

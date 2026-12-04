@@ -2,6 +2,7 @@
   echarts
   class="chart"
   [options]="options()"
+  [theme]="echartsTheme()"
   (chartInit)="chart.set($event)"
   [style.height.px]="height()"
 ></div>

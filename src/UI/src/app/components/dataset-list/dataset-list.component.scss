@@ -36,7 +36,7 @@
 .card:hover,
 .card:focus-visible {
   border-color: var(--lx-accent);
-  box-shadow: 0 4px 16px rgba(79, 70, 229, 0.08);
+  box-shadow: 0 4px 16px light-dark(rgba(79, 70, 229, 0.08), rgba(0, 0, 0, 0.4));
 }
 .top {
   display: flex;

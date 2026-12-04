@@ -3,7 +3,9 @@ import { BasemapOption } from '../app/constants/app-config.constants';
 /**
  * The two basemaps of the app (ADR-0019): the self-hosted archive under `baseUrl` (written by
  * `Locatrix.Cli basemap`), falling back to OpenFreeMap's public styles, then to boundaries only.
- * Moving the basemap to another host is a change of `baseUrl`.
+ * Moving the basemap to another host is a change of `baseUrl`. The flavors here are the light theme's; in dark mode
+ * (D12) each self-hosted source draws its dark counterpart (`DARK_FLAVOR` in utils/basemap-style.ts: `white` → `black`,
+ * `light` → `dark`) from the same archive; the OpenFreeMap fallbacks stay light.
  */
 export function basemapsAt(baseUrl: string): readonly BasemapOption[] {
   return [

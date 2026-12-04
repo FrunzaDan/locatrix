@@ -1,5 +1,6 @@
+import type { Page } from '@playwright/test';
 import { audit } from './axe';
-import { expect, mapReady, param, published, test } from './fixtures';
+import { expect, formatted, mapReady, param, published, test } from './fixtures';
 
 // Per inhabitant and per km² on Explore (wave 11, ADR-0030 amendment): computed in the browser from published values.
 // Expected numbers come from the published rows, never from literals.
@@ -87,4 +88,73 @@ test('passes the accessibility audit while showing per inhabitant', async ({ pag
   await mapReady(page);
   await expect(page.locator('body')).toContainText('(computed)');
   await audit(page);
+});
+
+test.describe('Explore drill-down table', () => {
+  // The population dataset must hold the municipalities too: one choice divides the county map and the drill-down.
+  const UAT_POPULATION = 'ro-population-uat/population_domicile';
+
+  test('shows a municipality per inhabitant in the drill-down table, equal to value ÷ population × scale', async ({
+    page,
+  }) => {
+    const uat = published.entity('lau', 'Municipiul Cluj-Napoca');
+    const value = published.value(DATASET, INDICATOR, uat.id, '2025-2026');
+    const population = published.value('ro-population-uat', 'population_domicile', uat.id, '2025');
+    await page.goto(
+      `explore?dataset=${DATASET}&indicator=${INDICATOR}&values=capita&pop=${UAT_POPULATION}` +
+        `&level=nuts3&place=${uat.parentId}&tab=uat`,
+    );
+    await mapReady(page);
+    await expect(page.getByRole('tab', { selected: true })).toContainText('Municipalities in');
+    const table = page.locator('lx-geo-value-table').last();
+    await expect(table).toContainText('(computed)');
+    await table.getByPlaceholder('Filter by name').fill(uat.name);
+    const row = table.locator('tr', { hasText: uat.name }).first();
+    await expect(row).toBeVisible();
+    const text = (await page.locator('body').innerText()).match(/per ([\d,]+ )?inhabitants?/);
+    const scale = text?.[1] ? Number(text[1].replace(/,/g, '')) : 1;
+    const expected = (value / population) * scale;
+    const numbers = ((await row.innerText()).replace(/,/g, '').match(/\d+(\.\d+)?/g) ?? []).map(
+      Number,
+    );
+    expect(
+      numbers.some(
+        (n) =>
+          Math.abs(n - expected) <= 0.0051 + (expected >= 100 ? 0.5 : expected >= 10 ? 0.05 : 0),
+      ),
+    ).toBe(true);
+  });
+});
+
+test.describe("God's Eye", () => {
+  const panel = (page: Page) => page.locator('.layers');
+  const dossier = (page: Page) => page.getByRole('complementary', { name: 'Place details' });
+
+  test('shows per inhabitant from the values select, marked computed, with its inputs in the place details', async ({
+    page,
+  }) => {
+    const { value } = inputs();
+    await page.goto(`gods-eye?layer=${DATASET}/${INDICATOR}&place=${county().id}`);
+    await mapReady(page);
+    await panel(page).getByRole('combobox', { name: 'Values' }).click();
+    await page.getByRole('option', { name: 'Per inhabitant' }).click();
+    await expect.poll(() => param(page, 'values')).toBe('capita');
+    // The population the select offers first, as the link names it, in the same year (2025-2026 → 2025).
+    await expect.poll(() => param(page, 'pop')).not.toBeNull();
+    const [popDataset, popIndicator] = param(page, 'pop')!.split('/');
+    const population = published.value(popDataset, popIndicator, county().id, '2025');
+
+    // The legend says what is shown, and that it is computed.
+    const legend = panel(page).locator('lx-map-legend');
+    await expect(legend).toContainText('(computed)');
+    await expect(legend).toContainText('population 2025');
+
+    // The place details name both published inputs of the value on the map.
+    const note = dossier(page).locator('li.active');
+    await expect(note).toContainText('(computed)');
+    await expect(note).toContainText(
+      `computed from ${formatted(value, 0)} units and ${formatted(population, 0)}`,
+    );
+    await expect(note).toContainText('2025)');
+  });
 });

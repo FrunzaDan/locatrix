@@ -2,7 +2,7 @@ import { TEST_CONFIG, testDataset } from '../testing/fake-data-source';
 import { indicatorScale } from './color-scale';
 import { ObservationIndex } from './observation-index';
 import { ObservationRow, ObservationsArtifact } from '../interfaces/observations';
-import { changeNeeds, changeOption, changeValues, oneFlag } from './value-view-change';
+import { changeNeeds, changeOption, changeValues, oneFlag, placeCount } from './value-view-change';
 import { ViewContext, ViewedValues, ViewInputs, viewOptions, viewValues } from './value-view';
 import { resolveValueView } from './value-view-url';
 
@@ -123,9 +123,18 @@ describe('change view', () => {
     expect(v.notes[0]).toContain(`${dataset.id}/population`);
     expect(v.notes[0]).toContain('from 2020 (a) to 2024 (b)');
     expect(v.notes[1]).toBe(
-      'Left out: 1 places with a value in only one of the two periods, 1 places with a 2020 value of 0 or ' +
-        'below, 1 places whose value in either period is a coverage gap (not a measured value).',
+      'Left out: 1 place with a value in only one of the two periods, 1 place with a 2020 value of 0 or ' +
+        'below, 1 place whose value in either period is a coverage gap (not a measured value).',
     );
+  });
+
+  it('writes counts of places in the plural form', () => {
+    expect([0, 1, 2, 1200].map(placeCount)).toEqual([
+      '0 places',
+      '1 place',
+      '2 places',
+      '1,200 places',
+    ]);
   });
 
   it('gives both ends’ flags with their periods as one flag', () => {

@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { APP_CONFIG } from '../../constants/app-config.constants';
 import { parseIndicatorKey } from '../../interfaces/catalog';
@@ -43,6 +51,7 @@ import {
 import { DataDisclaimerComponent } from '../data-disclaimer/data-disclaimer.component';
 import { SourceAttributionComponent } from '../source-attribution/source-attribution.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
+import { embedTheme, ThemeService } from '../../services/theme.service';
 
 const NO_EXTRA: ReadonlyMap<string, ObservationIndex> = new Map();
 
@@ -51,7 +60,7 @@ const NO_EXTRA: ReadonlyMap<string, ObservationIndex> = new Map();
  * "view on Locatrix" link to Explore with the same query. Explore's query parameters (`dataset`, `indicator`, `level`,
  * `period`, `place`) and the value view's (`values`, `from`, `pop`, so a computed view embeds marked). Rendered outside
  * the shell (`App`): no navigation, no tracking, no cookies. A parameter that cannot be used falls back as Explore's
- * does and is said in one line.
+ * does and is said in one line. `theme=light|dark` picks its theme (D12; default: the system's).
  */
 @Component({
   selector: 'lx-embed-map',
@@ -82,6 +91,14 @@ export class EmbedMapComponent {
   readonly values = input<string>();
   readonly from = input<string>();
   readonly pop = input<string>();
+  /** `theme=light|dark` (D12): the embed's theme; without it, the system's (never the reader's stored choice). */
+  readonly theme = input<string>();
+
+  constructor() {
+    const themes = inject(ThemeService);
+    effect(() => themes.overrideWith(embedTheme(this.theme())));
+    inject(DestroyRef).onDestroy(() => themes.overrideWith(null));
+  }
 
   private readonly mapLevels = computed(() => mapLevels(this.catalog.boundaryLevels()));
   private readonly mappable = computed(() => {

@@ -102,3 +102,11 @@ operations page, `FreshnessStore`, `utils/whats-new.ts`) reads id, kind, status,
   `build.unchanged` notes); the sidecar 2,682,102 bytes, byte-identical after a no-change build.
 − The two files belong together: a report committed without its sidecar costs one rebuild of every step.
 − `npm run build` copies it into `dist/` with the rest of the data (2.7 MB the app never fetches).
+
+## Amendment (2026-12-04, wave 12 S): source validity on kept steps
+
+A step whose builder implements `IValidityChecked` (the IGSU flood overlay and dataset) has its validity checked after
+the steps on every build, kept or carried over by `--only` too: `ValidityCheck` reads the "valid until" date from the
+cached flood analysis (no download, no recompute) and the run's `TimeProvider`, and replaces the step's `source.expiring`
+(warning, from 60 days before) or `source.expired` (error, after the date) issue. The step stays kept; an unchanged day
+leaves the report's bytes alone. A `--changed` run that builds nothing does not check (it loads no geography).

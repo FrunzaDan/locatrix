@@ -137,7 +137,7 @@ Every per-UAT count also gets its per-capita ratio as a spec file. That is cheap
 | ✅ D9 About and methodology page (`/about`); wave 10 | S | How values are made, colour rules, flags, privacy suppression, licence per source (all from the catalog) |
 | D10 Dashboard rework | M | **Done (wave 11, 2026-12-04).** Category tiles, coverage, newest and changed datasets, biggest movers (computed, marked) |
 | D11 Nearby | S–M | From a clicked place, the overlay points within a radius, worked out in the browser on the loaded GeoJSON |
-| D12 Dark mode | M | Palette re-validated in both themes (dataviz script); basemap dark style |
+| D12 Dark mode | M | **Done (wave 12, 2026-12-04; ADR-0040).** System + a System/Light/Dark switch; dark palette ≥ 3:1, drawn through `themedColor`; basemap dark flavors; print light |
 | D13 More directions | S per indicator | Cited references (EU 2030 targets, WHO guidelines) so more indicators can say better or worse. Never without a citation |
 
 ## Workstream E: release readiness (owner-led parts marked)
@@ -145,15 +145,20 @@ Every per-UAT count also gets its per-capita ratio as a spec file. That is cheap
 - **Host** (owner): must answer Range requests with 206, serve `/en/` and `/ro/` plus the root page, gzip/brotli,
   long cache lifetimes for versioned files, basemap next to the app. Framing (decided 2026-12-04): `/en/embed/*` and
   `/ro/embed/*` may be framed by any site (`Content-Security-Policy: frame-ancestors *`, no `X-Frame-Options`); every
-  other page sends `frame-ancestors 'self'`. Then one e2e run against it.
+  other page sends `frame-ancestors 'self'`. Then one e2e run against it. **Prepared (wave 12):** `tools/host/check-host.sh`
+  checks every rule; nginx, Caddy and `_headers` samples in `Documentation/Hosting.md` (only `_headers` run, locally);
+  `E2E_BASE_URL` runs the suite against a host.
 - **Generated data out of git** (owner, O7): publish each build's `public/data` as a versioned bundle (release
   asset or object storage). The app reads it from `APP_CONFIG.dataBaseUrl`; git keeps the code and a small fixture.
-  Ends the 314 MB repo growth.
+  Ends the repo growth. **Tooling ready (wave 12, ADR-0039 proposed):** `tools/data/pack.sh` / `fetch.sh` /
+  `refresh.sh`; the owner chose to keep the data in git for now (2026-12-04).
 - Native-speaker review of the Romanian, including "de" after 20+.
-- Performance: a Lighthouse-style budget in e2e; the echarts-gl chunk; time series after D2.
+- Performance: **budget in e2e done (wave 12):** `e2e/performance.spec.ts` per page; echarts-gl only on the 3D tab.
+  Next: the full `catalog.json` (1.8 MB, 271 kB gzip) loads on every page — split it (index + per-dataset detail).
 - Scheduled refresh (owner's CI): weekly basemap, `build --changed` (B6).
-- IGSU flood package: check before its expiry date (2027-02-24, per the handoff). If it disappears, the cached
-  raw file rebuilds the data and the dataset shows as stale.
+- IGSU flood package: valid until 2027-02-24. Since wave 12 every build checks it, kept steps too: a warning from 60
+  days before (2026-12-26), an error after. If it disappears, the cached raw file rebuilds the data and the dataset
+  shows as stale.
 
 ## Workstream F: M2 backend (when triggered)
 
@@ -170,8 +175,27 @@ kind and category, PostgreSQL schemas per module.
 | 10 ✅ | D2 place files, D1 place pages + search, D3, D9; also D8 and small A items; done 2026-12-04 (plan 04d) | The largest UX gain; fixes the heavy dossier (174 MB → 167 KB for a UAT) |
 | 11a ✅ | Faster development (plan 04e, done 2026-12-04; ADR-0038): flood-analysis cache, incremental place files, wave tooling in the repo, docs diet, quick checks | Measured: full build 18 min (11 of it flood), +75 s per `--only`, 19-min lock waits, usage-limit stops |
 | 11 | D5 time, D4 per-capita, D7 exports, D10 dashboard, report sidecar (plan 04f; **done** 2026-12-04, tenth session) | Builds on D2; B4 not needed (the catalog's `aggregation`) |
-| 12 | Workstream E: host, data out of git, review, performance, D12 dark mode | Owner choices can start any time; nothing above waits on them |
-| research | C6 NetCDF climate, C6 CORINE, C7 ONRC (DPIA), C7 turnout, budgets 2015–2023 | Each needs a decision or an ADR first |
+| 12 | Workstream E prep + D12 (plan 04g; **done** 2026-12-04): data bundle tooling, host checker and samples, e2e budgets, dark mode, validity check, God's Eye/Explore leftovers | Owner choices (host, moving the data) can start any time |
+| 13 | No new data: correlation templates, derived indicators, `uat` on 4 overlays, official-vs-OSM checks as findings, God's Eye G0 scenes, catalog `kind` + difference view; catalog split (performance) | Research 07 (`Documentation/Research/07-candidate-sources/README.md` → "Suggested waves") |
+| 14 | Cheap new data: TEMPO matrices, ANCPI cadastre per UAT, teachers, EV chargers, places of worship, Wikidata monuments, ANAR rivers, FIRMS fires + earthquakes per UAT, rail stations | Builders/licences exist or are verified (Research 07) |
+| 15 | New kinds: RO-ADAPT projections, public money (procurement, EU projects, Saligny), APIA land, elections/turnout, new categories | Each needs its ADR (Research 07 "ADRs") and owner answers |
+| 16 | Live: USGS earthquakes browser-direct (G1), webcam discovery design, proxy decision (M2) | Owner: commercial or not, live at all |
+| research | C6 NetCDF climate, C6 CORINE, C7 ONRC (DPIA), C7 turnout, budgets 2015–2023; the owner's candidate list (`Documentation/Research/07-…`: schools via plusedu.ro / ministry files, Ministry of Health units, roads, air quality, …) | Each needs a decision or an ADR first; check every link still works first |
+
+## Re-plan (2026-12-04, after Research 07)
+
+Fourteen research agents mapped the owner's candidate sources, more Romanian data, live data, correlations, and design
+for God's Eye and the rest of the app (`Documentation/Research/07-candidate-sources/`, README first). Workstreams C
+and D continue in waves 13–16 above; new for planning:
+- **Workstream G (new data from Research 07):** the ranked list in its README ("What the research found" §1–2). Each
+  source still needs its licence quote checked by the wave agent, per CLAUDE.md.
+- **Workstream H (live data, owner-gated):** see Research 07 §3. Only USGS earthquakes work in the browser without a
+  proxy; everything else waits for M2 or the owner's "commercial / live" answers.
+- **Workstream I (integration design):** God's Eye scenes, layer kinds, History and Now (`gods-eye-design.md`);
+  categories, the difference view, place-page sections, two-source checks (`app-design.md`). Ten ADRs are listed in the
+  README; write each before its wave.
+- **Politics and integrity:** aggregates per place only, MPs' official records per county (`spending-politics.md`,
+  `parliament.md`); the owner decides what is shown (README "Owner decisions").
 
 ## Owner decisions
 
@@ -183,10 +207,11 @@ kind and category, PostgreSQL schemas per module.
 | O4 | Basemap/OSM leftovers (2026-12-02) | Clip margin, stops as tiles, ODbL line in Analytics CSVs, operator names |
 | O5 ✅ | Dataset spec files (new ADR) — **decided 2026-12-04: yes** | JSON specs for TEMPO, ratio, Eurostat, county-series kinds / keep C# factories |
 | O6 ✅ | Browser-computed per-capita and "places like this one" — **decided 2026-12-04: allowed, marked as computed (ADR-0030 amendment)** | Allowed and marked as computed (as % change) / pipeline only |
-| O7 ✅ | Generated data in git — **decided 2026-12-04: bundle outside git (release wave)** | Versioned bundle outside git / keep committing |
+| O7 ✅ | Generated data in git — **decided 2026-12-04: bundle outside git; wave 12: keep in git for now** (tooling and ADR-0039 ready) | Versioned bundle outside git / keep committing |
 | O8 | Production host | Any static host with Range/206; basemap beside it |
 | O9 | New sources | ONRC aggregates after a DPIA; election turnout only; NetCDF and CORINE tooling ADRs |
 | O11 ✅ | Wave 11 follow-ups — **decided 2026-12-04** | `build-inputs.json` ships in `dist/`; per inhabitant uses the level's population year and, for a place without it, the place's latest earlier one; the played legend says its average covers every year played; category tiles link to the dataset list (`?category=`); monthly and quarterly movers compare with a year earlier; only `/embed/*` may be framed |
+| O12 ✅ | Commercial use — **decided 2026-12-04: non-commercial for now** (may change; the owner will say) | Non-commercial-only sources allowed with their terms recorded (OpenSky, adsb.fi, Open-Meteo API); cdep.ro is public data (owner), reusable with credit, commercially too; no personal details of MPs |
 | O10 | M2 trigger 3 | Reword to "a source that cannot be reduced to aggregates at build time" / keep |
 
 ## Risks and technical unknowns

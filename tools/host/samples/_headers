@@ -1,0 +1,39 @@
+# Locatrix headers for Netlify / Cloudflare Pages (put this file in the root of the published folder, next to the root
+# index.html). Rules apply in order and a header set twice is joined, so the embed rule first drops the 'self' policy.
+# Compression is automatic on both hosts (br/gzip for text, never for .pmtiles). Range/206 is native.
+
+# Every page: framed only by the same site. Nothing is sent for X-Frame-Options (CSP is the one rule).
+/*
+  Content-Security-Policy: frame-ancestors 'self'
+  Cache-Control: no-cache
+
+# The embeddable map may be framed by any site (decided 2026-12-04).
+/en/embed/*
+  ! Content-Security-Policy
+  Content-Security-Policy: frame-ancestors *
+/ro/embed/*
+  ! Content-Security-Policy
+  Content-Security-Policy: frame-ancestors *
+
+# Hashed build files: the name changes with the content, so they can be cached for a year.
+/en/*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/ro/*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/en/*.css
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/ro/*.css
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# Data keeps its file names between builds (the version is inside the file), so it is revalidated, not immutable.
+# The /* rule already sends no-cache; browsers then use the ETag the host adds (a 304 costs no body).
+
+# Optional, when the basemap is served from another origin (then also add CORS; see Documentation/Hosting.md):
+# /basemap/*
+#   Access-Control-Allow-Origin: *
+#   Access-Control-Allow-Headers: Range
+#   Access-Control-Expose-Headers: Content-Range, Accept-Ranges

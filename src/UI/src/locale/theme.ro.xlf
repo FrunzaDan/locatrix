@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "theme" area (ADR-0026, ai_docs/i18n.md): ids start with "theme.". The light/dark switch in the shell and dark mode (wave 12, agent K). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="theme.shell.switch">
+      <notes>
+        <note category="description">Accessible name of the three buttons that choose light, dark or the device&apos;s
+        theme</note>
+      </notes>
+      <segment>
+        <source>Colour theme</source>
+        <target>Tema de culori</target>
+      </segment>
+    </unit>
+    <unit id="theme.shell.system">
+      <notes>
+        <note category="description">Theme switch option, a toggle button, light or dark as the device is set</note>
+      </notes>
+      <segment>
+        <source>Theme as on this device</source>
+        <target>Tema dispozitivului</target>
+      </segment>
+    </unit>
+    <unit id="theme.shell.light">
+      <notes>
+        <note category="description">Theme switch option, a toggle button</note>
+      </notes>
+      <segment>
+        <source>Light theme</source>
+        <target>Temă luminoasă</target>
+      </segment>
+    </unit>
+    <unit id="theme.shell.dark">
+      <notes>
+        <note category="description">Theme switch option, a toggle button</note>
+      </notes>
+      <segment>
+        <source>Dark theme</source>
+        <target>Temă întunecată</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

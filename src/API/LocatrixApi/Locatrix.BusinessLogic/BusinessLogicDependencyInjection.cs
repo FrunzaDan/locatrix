@@ -36,6 +36,8 @@ public static class BusinessLogicDependencyInjection
         });
         services.AddSingleton<Places.PlaceFilesBuilder>();
         services.AddSingleton<Overlays.FloodZones.FloodZoneAnalysis>();
+        services.AddSingleton<Overlays.FloodValidity>();
+        services.AddSingleton(TimeProvider.System);
 
         // Datasets of a known kind (TEMPO locality matrix, Eurostat regional table, ratio) are spec files, one builder per
         // file (ADR-0031): Countries/<CC>/Specs/<category>/<dataset-id>.json. Loading them checks every file, so a bad

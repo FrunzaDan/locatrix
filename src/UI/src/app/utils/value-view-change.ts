@@ -2,6 +2,7 @@ import { percentChange, percentChanges, PERCENT_CHANGE_FORMULA } from './compute
 import { splitCoverageGaps } from './coverage-gaps';
 import { changeFlags, ValueFlag, valueFlag } from './flags';
 import { formatNumber, formatPeriod, formatValue } from './format';
+import { pluralCategory } from './locale';
 import { ObservationIndex } from './observation-index';
 import type {
   CsvInputColumn,
@@ -105,14 +106,14 @@ export function changeValues(view: ChangeView, inputs: ViewInputs): ViewedValues
     },
   ];
   const left = {
-    missing: formatNumber(changes.missing),
-    base: formatNumber(changes.nonPositiveBase),
-    gaps: formatNumber(gaps.size),
+    missing: placeCount(changes.missing),
+    base: placeCount(changes.nonPositiveBase),
+    gaps: placeCount(gaps.size),
   };
   const key = `${dataset.id}/${indicator.id}`;
   const notes = [
     $localize`:Note of a change map (CSV, image); key is dataset/indicator; formula is (b − a) / a × 100@@change.values.noteFormula:Computed by Locatrix from published values, not published by the source: % change of ${indicator.name}:indicator: (${key}:key:) from ${fromLabel}:from: (a) to ${toLabel}:to: (b) = ${PERCENT_CHANGE_FORMULA}:formula:.`,
-    $localize`:Note of a change map (CSV, image), the places without a computed value and why; the counts are numbers of places@@change.values.noteLeftOut:Left out: ${left.missing}:missing: places with a value in only one of the two periods, ${left.base}:base: places with a ${fromLabel}:from: value of 0 or below, ${left.gaps}:gaps: places whose value in either period is a coverage gap (not a measured value).`,
+    $localize`:Note of a change map (CSV, image), the places without a computed value and why; the counts are "1 place", "3 places"@@change.values.noteLeftOut:Left out: ${left.missing}:missing: with a value in only one of the two periods, ${left.base}:base: with a ${fromLabel}:from: value of 0 or below, ${left.gaps}:gaps: whose value in either period is a coverage gap (not a measured value).`,
     countryValue === undefined
       ? $localize`:Note of a change map (CSV, image), when the country has no % change to compare with@@change.values.noteReferenceAverage:Colours compare each place with the average % change of the places shown.`
       : $localize`:Note of a change map (CSV, image); change is the country’s % change, e.g. 3.2 %@@change.values.noteReference:Colours compare each place with the country’s % change, computed the same way from its published values: ${formatValue(countryValue, 'percent', CHANGE_DECIMALS)}:change:.`,
@@ -143,6 +144,22 @@ export function changeValues(view: ChangeView, inputs: ViewInputs): ViewedValues
     csvColumns,
     notes,
   };
+}
+
+/**
+ * A count of places in the plural form of the language ("1 place", "3 places"; Romanian one / few / other, the last
+ * with "de": 20 de locuri).
+ */
+export function placeCount(n: number): string {
+  const text = formatNumber(n);
+  switch (pluralCategory(n)) {
+    case 'one':
+      return $localize`:A count of places, plural form "one" (English and Romanian 1)@@change.values.placesOne:${text}:count: place`;
+    case 'few':
+      return $localize`:A count of places, plural form "few" (Romanian 0, 2–19, 101–119…; unused in English)@@change.values.placesFew:${text}:count: places`;
+    default:
+      return $localize`:A count of places, plural form "other" (English 0, 2+; Romanian 20+, which takes "de")@@change.values.placesOther:${text}:count: places`;
+  }
 }
 
 /** The first index that is the dataset's and holds `period`. */

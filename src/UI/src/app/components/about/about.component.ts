@@ -33,7 +33,9 @@ import {
   NO_DATA,
   RATING,
   RATING_NEUTRAL,
+  themedColor,
 } from '../../utils/palette';
+import { COLOR_THEME } from '../../services/theme.service';
 import { IconComponent } from '../icon/icon.component';
 import { DataDisclaimerComponent } from '../data-disclaimer/data-disclaimer.component';
 import { NewTabLinkComponent } from '../new-tab-link/new-tab-link.component';
@@ -73,6 +75,11 @@ const LOCAL_PRIVACY_TERMS = $localize`:Words, separated by a vertical bar, that 
 })
 export class AboutComponent {
   protected readonly catalog = inject(CatalogStore);
+  /** The theme drawn (D12): the swatches show the colours the map draws. */
+  private readonly theme = inject(COLOR_THEME);
+  protected ink(color: string): string {
+    return themedColor(color, this.theme());
+  }
   protected readonly appName = inject(APP_CONFIG).appName;
 
   protected readonly title = $localize`:Title of the about and methodology page; APP is the app's name@@about.page.title:About ${this.appName}:app:`;

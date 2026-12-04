@@ -513,22 +513,24 @@ public sealed class ArtifactPublisher(IArtifactStore store, IEnumerable<ICountry
     /// step kept or rebuilt to the same files, ADR-0038) keeps the file's bytes, its time included: <c>generatedAt</c> says
     /// when the catalog's content last changed.
     /// </summary>
+    /// <param name="retired">Catalog entries whose builder no longer exists: they stay, and the changelog reports each as removed once.</param>
     /// <returns>Whether the catalog file was written.</returns>
-    public bool PublishCatalog(PublishedCatalog catalog)
+    public bool PublishCatalog(PublishedCatalog catalog, IReadOnlySet<(string Kind, string Id)>? retired = null)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         var stored = store.Read("catalog.json");
         var previous = stored is null ? null : JsonSerializer.Deserialize<PublishedCatalog>(stored, Indented);
+        // The changelog compares with the catalog still on disk, so it goes first (ADR-0034, 2026-12-04 amendment).
+        var changelog = PublishedChangelog.UpdateFile(store.Read(PublishedChangelog.FileName), previous, catalog, retired);
+        if (changelog is not null)
+        {
+            Write(PublishedChangelog.FileName, changelog);
+        }
+
         if (stored is not null && previous is not null && store.Exists(PublishedChangelog.FileName)
             && JsonSerializer.SerializeToUtf8Bytes(catalog with { GeneratedAt = previous.GeneratedAt }, Indented).AsSpan().SequenceEqual(stored))
         {
             return false;
-        }
-
-        // The changelog compares with the catalog still on disk, so it goes first (ADR-0034, 2026-12-04 amendment).
-        if (PublishedChangelog.UpdateFile(store.Read(PublishedChangelog.FileName), previous, catalog) is { } changelog)
-        {
-            Write(PublishedChangelog.FileName, changelog);
         }
 
         Write("catalog.json", JsonSerializer.SerializeToUtf8Bytes(catalog, Indented));

@@ -8,11 +8,13 @@ import {
   FooterStyle,
   footerLines,
   ImageFooter,
+  fitScale,
   ImageTarget,
   isImageTarget,
   layoutFooter,
 } from '../../utils/image-credits';
-import { CHART_INK, FONT_FAMILY } from '../../utils/palette';
+import { ChartInk, chartInk, FONT_FAMILY, themedColor } from '../../utils/palette';
+import { COLOR_THEME } from '../../services/theme.service';
 import { IconComponent } from '../icon/icon.component';
 
 /** Pixel ratio of a drawn place card (maps and charts bring their own). */
@@ -60,6 +62,8 @@ export class ImageExportComponent {
   readonly compact = input(false);
 
   private readonly snackBar = inject(MatSnackBar);
+  /** The theme drawn (D12): the picture's surface, inks and legend swatches follow the page's theme. */
+  private readonly theme = inject(COLOR_THEME);
 
   protected readonly busy = signal(false);
   /** What the live region says; a trailing no-break space alternates so the same message is said again. */
@@ -136,40 +140,49 @@ export class ImageExportComponent {
       height: layout.height,
       scale: CARD_PIXEL_RATIO,
       attribution: '',
-      paint: (ctx) => paintCard(ctx, layout, width),
+      paint: (ctx) => paintCard(ctx, layout, width, chartInk(this.theme())),
     };
   }
 
-  /** The body and the footer under it on a white canvas, as PNG data. */
+  /** The body and the footer under it on the theme's surface (white in light), as PNG data. */
   private async compose(body: ImageBody, footer: ImageFooter): Promise<Blob> {
-    const layout = layoutFooter(footer, body.width, measurer(), body.attribution);
+    const theme = this.theme();
+    const ink = chartInk(theme);
+    const measure = measurer();
+    let layout = layoutFooter(footer, body.width, measure, body.attribution);
+    // A tall image (a place card) is drawn smaller, whole, to stay within the height limit; the footer says so.
+    let scale = fitScale(body.height + layout.height, body.scale);
+    if (scale < body.scale) {
+      layout = layoutFooter(footer, body.width, measure, body.attribution, scale / body.scale);
+      scale = fitScale(body.height + layout.height, body.scale);
+    }
     const canvas = document.createElement('canvas');
-    canvas.width = Math.round(body.width * body.scale);
-    canvas.height = Math.round((body.height + layout.height) * body.scale);
+    canvas.width = Math.round(body.width * scale);
+    canvas.height = Math.round((body.height + layout.height) * scale);
     const ctx = canvas.getContext('2d');
     if (!ctx) {
       throw new Error('The browser cannot draw a canvas.');
     }
-    ctx.scale(body.scale, body.scale);
-    ctx.fillStyle = CHART_INK.surface;
+    ctx.scale(scale, scale);
+    ctx.fillStyle = ink.surface;
     ctx.fillRect(0, 0, body.width, body.height + layout.height);
     body.paint(ctx);
     ctx.translate(0, body.height);
-    ctx.fillStyle = CHART_INK.surface;
+    ctx.fillStyle = ink.surface;
     ctx.fillRect(0, 0, body.width, layout.height);
-    ctx.fillStyle = CHART_INK.grid;
+    ctx.fillStyle = ink.grid;
     ctx.fillRect(0, 0, body.width, 1);
     ctx.textBaseline = 'top';
     for (const item of layout.items) {
       if (item.kind === 'swatch') {
-        ctx.fillStyle = item.color;
+        ctx.fillStyle = themedColor(item.color, theme);
         ctx.fillRect(item.x, item.y, item.size, item.size);
-        ctx.strokeStyle = CHART_INK.axis;
+        ctx.strokeStyle = ink.axis;
         ctx.lineWidth = 0.5;
         ctx.strokeRect(item.x, item.y, item.size, item.size);
       } else {
         ctx.font = fontOf(item.style, item.style === 'title');
-        ctx.fillStyle = item.style === 'small' ? CHART_INK.secondary : CHART_INK.primary;
+        ctx.fillStyle = item.style === 'small' ? ink.secondary : ink.primary;
         ctx.textAlign = 'left';
         ctx.fillText(item.text, item.x, item.y + 2);
       }
@@ -199,16 +212,21 @@ function measurer(): (text: string, style: FooterStyle) => number {
   };
 }
 
-function paintCard(ctx: CanvasRenderingContext2D, layout: CardLayout, width: number): void {
+function paintCard(
+  ctx: CanvasRenderingContext2D,
+  layout: CardLayout,
+  width: number,
+  ink: ChartInk,
+): void {
   ctx.textBaseline = 'top';
   for (const item of layout.items) {
     if (item.kind === 'text') {
       ctx.font = fontOf(item.style, item.bold);
-      ctx.fillStyle = item.style === 'small' ? CHART_INK.secondary : CHART_INK.primary;
+      ctx.fillStyle = item.style === 'small' ? ink.secondary : ink.primary;
       ctx.textAlign = item.align;
       ctx.fillText(item.text, item.x, item.y);
     } else if (item.kind === 'rule') {
-      ctx.fillStyle = CHART_INK.grid;
+      ctx.fillStyle = ink.grid;
       ctx.fillRect(item.x, item.y, Math.min(item.width, width), 1);
     } else {
       paintSpark(ctx, item.x, item.y, item.spark);

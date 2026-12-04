@@ -35,7 +35,8 @@ import { APP_CONFIG } from '../../constants/app-config.constants';
 import { GeoLevel } from '../../interfaces/geography';
 import { creditLines, credits, datasetCredit, dataDisclaimer } from '../../utils/download-credits';
 import { formatPeriod, formatValue } from '../../utils/format';
-import { CATEGORICAL } from '../../utils/palette';
+import { CATEGORICAL, themedColor } from '../../utils/palette';
+import { COLOR_THEME } from '../../services/theme.service';
 import { groupIndicators } from '../../utils/indicator-groups';
 import { valueOf } from '../../utils/resource-value';
 import { fold } from '../../utils/text';
@@ -354,6 +355,13 @@ export class ComparePanelComponent {
 
   protected removeLabel(name: string): string {
     return $localize`:Accessible name of the button that removes a place from the time comparison@@data.comparePanel.remove:Remove ${name}:place:`;
+  }
+
+  /** The theme drawn (D12): swatches show the colours the chart draws. */
+  private readonly theme = inject(COLOR_THEME);
+
+  protected ink(color: string): string {
+    return themedColor(color, this.theme());
   }
 
   protected colorOf(id: string): string {

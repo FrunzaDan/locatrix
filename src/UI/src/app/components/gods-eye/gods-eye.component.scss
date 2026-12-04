@@ -11,7 +11,7 @@
   border: 1px solid var(--lx-border);
   border-radius: var(--lx-radius);
   overflow: hidden;
-  background: #f4f6f8;
+  background: var(--lx-map-bg);
 }
 
 .map {
@@ -26,10 +26,10 @@
   z-index: 2;
   overflow: auto;
   padding: 14px 16px;
-  background: rgba(255, 255, 255, 0.97);
+  background: var(--lx-panel-solid);
   border-radius: 12px;
   box-shadow:
-    0 1px 3px rgba(11, 11, 11, 0.12),
+    0 1px 3px var(--lx-shadow),
     0 4px 16px rgba(11, 11, 11, 0.08);
 }
 
@@ -145,7 +145,7 @@
     gap: 6px;
     align-items: center;
     margin: 0;
-    color: #9b1c1c;
+    color: var(--lx-danger);
   }
   .overlay-legend {
     list-style: none;
@@ -172,8 +172,8 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    border: 1px solid #ffffff;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+    border: 1px solid var(--lx-surface);
+    box-shadow: 0 0 0 1px light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.25));
   }
   .swatch.missing {
     width: 6px;
@@ -202,8 +202,8 @@
   max-width: 320px;
   padding: 8px 10px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 1px 3px rgba(11, 11, 11, 0.12);
+  background: var(--lx-panel);
+  box-shadow: 0 1px 3px var(--lx-shadow);
 }
 
 .open-panel {

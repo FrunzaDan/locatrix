@@ -182,6 +182,15 @@
         <target>O hartă cu doi indicatori nu poate fi redată; parcurgeți perioadele pas cu pas.</target>
       </segment>
     </unit>
+    <unit id="time.godsEye.levelHeld">
+      <notes>
+        <note category="description">Under the period player of God&apos;s Eye while a play holds the level the zoom would change (lower-case level names)</note>
+      </notes>
+      <segment>
+        <source>The map stays by <ph id="0" equiv="held" disp="this.levelNoun(held)"/> while it plays; pause or stop to see it by <ph id="1" equiv="zoomed" disp="this.levelNoun(zoomed)"/>.</source>
+        <target>Harta rămâne la nivel de <ph id="0" equiv="held"/> cât timp este redată; puneți pauză sau opriți redarea pentru a o vedea la nivel de <ph id="1" equiv="zoomed"/>.</target>
+      </segment>
+    </unit>
     <unit id="time.periodRange.fixedScale">
       <notes>
         <note category="description">Added to the map legend&apos;s title while the period player holds one colour scale over the periods it plays; range is e.g. 2015–2024</note>

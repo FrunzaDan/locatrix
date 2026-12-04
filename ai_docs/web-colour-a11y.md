@@ -29,6 +29,10 @@ How values are coloured (better or worse against a reference), source flags and 
   Table paginators: per-component `TablePaginatorIntl` (`utils/paginator-intl.ts`, in each table's `providers`) names
   them after the `caption` input ("Municipalities in Cluj, pages", "…: next page", "Municipalities 1–15 of 81"); the
   table's own polite live region says page and filter changes (the range label's live region is turned off).
+- Dark mode (ADR-0040): `palette.ts` has `RATING_DARK`, `SEQUENTIAL_*_DARK`, `CATEGORICAL_DARK`, `NATURE_GREENS_DARK`,
+  `NO_DATA_DARK`, `CHART_INK_DARK`, `MAP_INK_DARK` (each ≥ 3:1 on #191919; bivariate and yellows shared). Scales stay in
+  light colours; whatever draws passes them through `themedColor(color, theme)` (templates: a component `ink()`).
+  New drawing code reads `COLOR_THEME` and uses `chartInk`/`mapInk`. Dark ramps are lifted, not reversed.
 
 ## Gotchas / conventions
 

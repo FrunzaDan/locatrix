@@ -4,6 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { LANGUAGE_STORAGE_KEY } from '../../constants/languages.constants';
 import { provideFakeData } from '../../testing/fake-data-source';
 import { ShellComponent } from './shell.component';
+import { THEME_ATTRIBUTE, THEME_STORAGE_KEY } from '../../services/theme.service';
 
 @Component({ template: '<h1>Datasets page</h1>' })
 class StubPageComponent {}
@@ -65,6 +66,30 @@ describe('ShellComponent', () => {
     link.click();
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('ro');
     localStorage.removeItem(LANGUAGE_STORAGE_KEY);
+    el.remove();
+  });
+
+  it('offers a System / Light / Dark switch that says the current choice and remembers a new one', async () => {
+    localStorage.removeItem(THEME_STORAGE_KEY);
+    const el = await render();
+    const group = el.querySelector<HTMLElement>('.theme-switch')!;
+    expect(group.getAttribute('role')).toBe('group');
+    expect(group.getAttribute('aria-label')).toBe('Colour theme');
+    const buttons = [...group.querySelectorAll<HTMLButtonElement>('button')];
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Theme as on this device',
+      'Light theme',
+      'Dark theme',
+    ]);
+    expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
+
+    buttons[2].click();
+    TestBed.tick();
+    expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'true']);
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
+    expect(document.documentElement.getAttribute(THEME_ATTRIBUTE)).toBe('dark');
+    localStorage.removeItem(THEME_STORAGE_KEY);
+    document.documentElement.removeAttribute(THEME_ATTRIBUTE);
     el.remove();
   });
 });

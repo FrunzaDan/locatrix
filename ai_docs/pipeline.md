@@ -21,6 +21,8 @@ every dataset, boundary level and overlay. Layered like the sibling repos (ADR-0
   (basemap, `--changed` probes), `Artifacts/ArtifactFileStore`, `Configuration/*Options`.
 - `Pipeline/` (ADR-0034): `StepSelection` (dependents from `InputDatasetIds`), `BoundaryInputs` (skip unchanged
   boundaries), `SourceVersions` + `SourceFreshness` (`build --changed`), `PipelineOptions` (`--force`, `MayKeep`).
+- Validity (wave 12): builders implementing `IValidityChecked` (flood overlay and share) get `source.expiring` (warning,
+  60 days before) or `source.expired` (error) replaced on every build, kept steps too (`ValidityCheck`, `TimeProvider`).
 - Kept steps (ADR-0038): `StepFingerprint` decides keep vs run from code hash, geography, spec hash, input dataset
   versions, other inputs and source file SHAs (`KeepDecision` + reason). `StepCode`: per-file code hashes compiled in
   (`CodeHashes.g.cs`, an MSBuild target in the BusinessLogic csproj), grouped as shared, builders (Datasets + Overlays),

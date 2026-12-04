@@ -72,6 +72,8 @@ export class PeriodPlayerComponent {
   readonly periodChange = output<string>();
   /** The colour scale over the range played; null when the page's own classes apply again. */
   readonly scaleChange = output<PlayScale | null>();
+  /** True while a play runs (loading its years or playing), false once it is paused or stopped. */
+  readonly playingChange = output<boolean>();
 
   protected readonly id = `lx-period-player-${nextId++}`;
   protected readonly playLabel = $localize`:Period player button that plays the periods one after the other@@time.player.play:Play through the periods`;
@@ -166,6 +168,15 @@ export class PeriodPlayerComponent {
       this.loading?.unsubscribe();
     });
 
+    // The page may hold what a play depends on while it runs (God's Eye holds its level).
+    let wasPlaying = false;
+    effect(() => {
+      const playing = this.playing();
+      if (playing !== wasPlaying) {
+        wasPlaying = playing;
+        untracked(() => this.playingChange.emit(playing));
+      }
+    });
     // A period chosen outside the player (the select, a link) ends the play and its fixed scale.
     effect(() => {
       const period = this.period();

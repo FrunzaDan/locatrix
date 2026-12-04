@@ -1,4 +1,4 @@
-import { exploreQuery, pickPeriod, queryChanged } from './explore-url-state';
+import { exploreQuery, parseTab, pickPeriod, queryChanged, tabQuery } from './explore-url-state';
 
 describe('explore URL state', () => {
   it('writes every part of the view, and nothing for a missing part', () => {
@@ -9,6 +9,8 @@ describe('explore URL state', () => {
         level: 'nuts3',
         period: '2024',
         place: null,
+        category: 'economy',
+        tab: 'uat',
       }),
     ).toEqual({
       dataset: 'xx-population',
@@ -16,10 +18,29 @@ describe('explore URL state', () => {
       level: 'nuts3',
       period: '2024',
       place: null,
+      category: 'economy',
+      tab: 'uat',
     });
     expect(
       exploreQuery({ dataset: '', indicator: null, level: null, period: '', place: '' }),
-    ).toEqual({ dataset: null, indicator: null, level: null, period: null, place: null });
+    ).toEqual({
+      dataset: null,
+      indicator: null,
+      level: null,
+      period: null,
+      place: null,
+      category: null,
+      tab: null,
+    });
+  });
+
+  it('leaves the default tab out of the link and rejects a value that is no tab', () => {
+    expect(tabQuery('ranking')).toBeNull();
+    expect(tabQuery('uat')).toBe('uat');
+    expect(parseTab(undefined)).toEqual({ tab: 'ranking', ok: true });
+    expect(parseTab('uat')).toEqual({ tab: 'uat', ok: true });
+    expect(parseTab('ranking')).toEqual({ tab: 'ranking', ok: true });
+    expect(parseTab('nonsense')).toEqual({ tab: 'ranking', ok: false });
   });
 
   it('tells whether the URL needs rewriting', () => {

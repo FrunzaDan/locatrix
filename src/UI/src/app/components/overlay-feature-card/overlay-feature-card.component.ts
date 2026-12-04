@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { OverlayFeature, OverlayInfo, SourceInfo } from '../../interfaces/catalog';
 import { IconComponent } from '../icon/icon.component';
@@ -7,6 +7,8 @@ import { SourceAttributionComponent } from '../source-attribution/source-attribu
 import { StatusTagComponent } from '../status-tag/status-tag.component';
 import { cardProperties, overlayValueText } from '../../utils/overlay-format';
 import { BAND_STYLE, bandOf } from '../../utils/value-bands';
+import { themedColor } from '../../utils/palette';
+import { COLOR_THEME } from '../../services/theme.service';
 
 /** The text of a link property's link. */
 const OPEN = $localize`:Text of a link in a map feature's details card (opens the source's page)@@maps.overlayFeatureCard.open:Open`;
@@ -26,6 +28,13 @@ const OPEN = $localize`:Text of a link in a map feature's details card (opens th
   styleUrl: './overlay-feature-card.component.scss',
 })
 export class OverlayFeatureCardComponent {
+  /** The theme drawn (D12): band icons in the colour the map draws. */
+  private readonly theme = inject(COLOR_THEME);
+
+  protected ink(color: string): string {
+    return themedColor(color, this.theme());
+  }
+
   readonly overlay = input.required<OverlayInfo>();
   readonly feature = input.required<OverlayFeature>();
   readonly sources = input.required<readonly SourceInfo[]>();

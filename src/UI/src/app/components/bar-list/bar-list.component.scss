@@ -41,7 +41,7 @@ li {
 .track {
   grid-column: 2 / 4;
   height: 6px;
-  background: #f0f2f5;
+  background: var(--lx-track);
   border-radius: 4px;
   overflow: hidden;
 }

@@ -49,6 +49,20 @@ public sealed class ChangelogTests
     }
 
     [Fact]
+    public void A_retired_entry_that_stays_in_the_catalog_is_removed_once()
+    {
+        var catalog = Catalog([Dataset("a", "20261101-aaaaaaaa", 10), Dataset("old", "20261101-dddddddd", 3)], [Overlay("o", "20261101-cccccccc", 5)]);
+        var retired = new HashSet<(string, string)> { (ChangelogKinds.Dataset, "old") };
+        var existing = new ChangelogArtifact(1, PublishedChangelog.Seed(catalog));
+
+        var first = PublishedChangelog.Update(existing, catalog, catalog, retired)!;
+
+        var removal = Assert.Single(first.Entries, e => e.Change == ChangelogChanges.Removed);
+        Assert.Equal(("old", "20261101-dddddddd", 3), (removal.Id, removal.Version, removal.ObservationCount));
+        Assert.Null(PublishedChangelog.Update(first, catalog, catalog, retired));
+    }
+
+    [Fact]
     public void A_stale_or_unchanged_step_keeps_its_version_and_adds_nothing()
     {
         var before = Catalog([Dataset("a", "20261101-aaaaaaaa", 10)], [Overlay("o", "20261101-cccccccc", 5)]);

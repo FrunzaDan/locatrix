@@ -2,9 +2,17 @@ import { TestBed } from '@angular/core/testing';
 import { BoundaryCollection } from '../../interfaces/geography';
 import { quantileScale, referenceScale } from '../../utils/color-scale';
 import {
+  RATING,
+  RATING_DARK,
+  SEQUENTIAL_ORANGE,
+  SEQUENTIAL_ORANGE_DARK,
+} from '../../utils/palette';
+import {
   boundarySource,
   ChoroplethMapComponent,
+  hatchImage,
   isTiled,
+  themedExpression,
   layerSource,
   valueTooltipLines,
 } from './choropleth-map.component';
@@ -143,7 +151,22 @@ describe('map keyboard and screen reader use', () => {
     await select('XX3');
     press('n');
     expect(requested).toEqual(['XX2', 'XX1', 'XX3', 'XX2']); // West has no value: last, then wrap
+    await select('XX2');
     press('p');
+    expect(requested.at(-1)).toBe('XX3');
+  });
+
+  it('steps a quick second key from the place the first asked for, before the page passes it back', async () => {
+    const { map, requested, select } = await render();
+    const press = (k: string) => map['handleKey'](key(k));
+    await select('XX1');
+    press('n'); // XX1 → XX3, not yet shown
+    press('p'); // from XX3 (asked for), not from XX1 (still shown): back to XX1
+    expect(requested).toEqual(['XX3', 'XX1']);
+    press('p'); // the request is still pending: from XX1 → XX2
+    expect(requested.at(-1)).toBe('XX2');
+    await select('XX2');
+    press('n'); // caught up: from the place shown
     expect(requested.at(-1)).toBe('XX1');
   });
 
@@ -192,5 +215,34 @@ describe('map keyboard and screen reader use', () => {
     fixture.componentRef.setInput('placeName', (id: string) => `Place ${id}`);
     await select('XX2');
     expect(said()).toBe('Selected Place XX2: 200 people; highest of 2.');
+  });
+});
+
+describe('map colours in dark mode (D12)', () => {
+  it('draws every palette colour of a layer expression in its dark counterpart, and nothing else', () => {
+    const expression = [
+      'case',
+      ['==', ['typeof', ['get', 'level']], 'number'],
+      ['step', ['get', 'level'], SEQUENTIAL_ORANGE[0], 10, RATING[3]],
+      '#123456',
+    ];
+    expect(themedExpression(expression, 'light')).toEqual(expression);
+    expect(themedExpression(expression, 'dark')).toEqual([
+      'case',
+      ['==', ['typeof', ['get', 'level']], 'number'],
+      ['step', ['get', 'level'], SEQUENTIAL_ORANGE_DARK[0], 10, RATING_DARK[3]],
+      '#123456',
+    ]);
+    expect(themedExpression(RATING[0], 'dark')).toBe(RATING_DARK[0]);
+    expect(themedExpression(0.5, 'dark')).toBe(0.5);
+  });
+
+  it('hatches coverage gaps in a light grey on the dark map', () => {
+    const light = hatchImage();
+    const dark = hatchImage('dark');
+    const firstInk = (data: Uint8Array) => [...data.slice(0, 3)];
+    expect(firstInk(light.data)).toEqual([0x66, 0x66, 0x66]);
+    expect(firstInk(dark.data)).toEqual([0xbd, 0xbd, 0xbd]);
+    expect(dark.width).toBe(8);
   });
 });

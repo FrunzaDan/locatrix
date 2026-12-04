@@ -120,6 +120,32 @@ export function readCard(card: HTMLElement): CardModel {
 }
 
 const SPARK_COLUMN = 110;
+/** Space a cell keeps free of its column's width (`line` wraps in the width minus this). */
+const CELL_PADDING = 10;
+
+/** Width of the widest word of a text. */
+export function widestWord(text: string, measure: (text: string) => number): number {
+  return Math.max(0, ...text.split(/\s+/).map((w) => measure(w)));
+}
+
+/**
+ * Raises each column to its minimum and takes the surplus back from the columns that are above theirs, in proportion,
+ * so the columns still add up to `total`. When the minimums alone exceed `total` they are kept (the words come first).
+ */
+export function fitColumns(
+  widths: readonly number[],
+  mins: readonly number[],
+  total: number,
+): number[] {
+  const raised = widths.map((w, c) => Math.max(w, mins[c]));
+  const excess = raised.reduce((a, b) => a + b, 0) - total;
+  const spare = raised.reduce((a, w, c) => a + (w - mins[c]), 0);
+  if (excess <= 0 || spare <= 0) {
+    return raised;
+  }
+  const keep = Math.max(0, 1 - excess / spare);
+  return raised.map((w, c) => mins[c] + (w - mins[c]) * keep);
+}
 
 /**
  * Lays the card out in a `width`-pixel box: heading, then each table with its caption, header row and rows. The
@@ -161,7 +187,21 @@ export function layoutCard(model: CardModel, width: number, measure: MeasureText
     );
     const total = wants.reduce((a, b) => a + b, 0) || 1;
     const room = Math.max(0, inner - fixed);
-    const widths = wants.map((w, c) => (sparkColumns[c] ? SPARK_COLUMN : (w / total) * room));
+    // A column is never narrower than its widest word (headers are drawn bold: 10 % margin), so no word breaks in
+    // the middle; the others give way. Only when the words alone exceed the card does a word still break.
+    const mins = table.headers.map((h, c) =>
+      sparkColumns[c]
+        ? SPARK_COLUMN
+        : Math.max(
+            widestWord(h, (t) => measure(t, 'small')) * 1.1,
+            ...table.rows.map((r) => widestWord(r[c]?.text ?? '', (t) => measure(t, 'body'))),
+          ) + CELL_PADDING,
+    );
+    const widths = fitColumns(
+      wants.map((w, c) => (sparkColumns[c] ? SPARK_COLUMN : (w / total) * room)),
+      mins,
+      inner,
+    );
     const lefts = widths.map((_, c) => pad + widths.slice(0, c).reduce((a, b) => a + b, 0));
 
     const line = (
@@ -171,7 +211,7 @@ export function layoutCard(model: CardModel, width: number, measure: MeasureText
       sparks?: readonly (CardSpark | undefined)[],
     ) => {
       const wrapped = cells.map((text, c) =>
-        text ? wrap(text, Math.max(20, widths[c] - 10), style) : [],
+        text ? wrap(text, Math.max(20, widths[c] - CELL_PADDING), style) : [],
       );
       const rows = Math.max(1, ...wrapped.map((w) => w.length));
       const rowHeight = Math.max(rows * m[style].line, sparks?.some((s) => s) ? 28 : 0);

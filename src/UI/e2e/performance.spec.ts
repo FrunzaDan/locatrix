@@ -1,0 +1,261 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import type { Page } from '@playwright/test';
+import { expect, mapReady, published, test } from './fixtures';
+
+// Performance budgets (roadmap E, plan 2026-12-04g question 4): per page, on a fresh context (no cache), the bytes
+// by kind (raw and gzip: the e2e server does not compress, a static host does), the request count, DOMContentLoaded
+// and the time until the page is ready. A page over its budget fails. Budgets are in performance-budget.json:
+// bytes and counts are today's measurement + 15 %, times are measured x 2 (they vary with machine load).
+// Update after a change that legitimately moves a number: UPDATE_BUDGET=1 npm run e2e -- e2e/performance.spec.ts
+// (rewrites the JSON from the new measurement; commit the diff). Needs `npm run build` first.
+
+const BUDGET_FILE = join(__dirname, 'performance-budget.json');
+const UPDATE = process.env['UPDATE_BUDGET'] === '1';
+const BYTE_MARGIN = 1.15;
+const TIME_FACTOR = 2;
+// Software WebGL map pages measured 1.7-10 s (machine load average 28 while seven agents ran): a floor keeps the budget a collapse alarm, not a coin flip.
+const READY_FLOOR_MS = 15_000;
+const DCL_FLOOR_MS = 3000;
+
+/** Text bodies the server would compress; others (fonts, images, tiles) are already compressed. */
+const TEXT_TYPE = /json|javascript|css|html|svg|xml|text\//;
+/** A string only the echarts-gl chunk contains (the library's own name; checked against the build) (ADR-0028): the chunk holding it is "the echarts-gl chunk". */
+const GL_MARKER = 'echarts-gl';
+
+type Kind = 'js' | 'css' | 'data' | 'other';
+
+interface Measurement {
+  jsRaw: number;
+  jsGzip: number;
+  cssRaw: number;
+  cssGzip: number;
+  dataRaw: number;
+  dataGzip: number;
+  otherRaw: number;
+  requests: number;
+  domContentLoadedMs: number;
+  readyMs: number;
+}
+
+interface PageBudget {
+  comment: string;
+  budget: Measurement;
+}
+
+interface BudgetFile {
+  comment: string;
+  pages: Record<string, PageBudget>;
+}
+
+interface Result {
+  measurement: Measurement;
+  /** URLs of the largest responses, for the report. */
+  biggest: { file: string; raw: number; gzip: number }[];
+  glFetched: boolean;
+}
+
+const results = new Map<string, Result>();
+
+function kindOf(url: string, contentType: string): Kind {
+  const path = new URL(url).pathname;
+  if (path.includes('/data/')) return 'data';
+  if (/javascript/.test(contentType) || path.endsWith('.js')) return 'js';
+  if (/css/.test(contentType) || path.endsWith('.css')) return 'css';
+  return 'other';
+}
+
+/** Loads the address on a fresh context (this test's page: no cache, no earlier visit), measures, and waits for `ready`. */
+async function measure(
+  page: Page,
+  address: string,
+  ready: (page: Page) => Promise<void>,
+): Promise<Result> {
+  const pending: Promise<{
+    url: string;
+    kind: Kind;
+    raw: number;
+    gzip: number;
+    gl: boolean;
+  } | null>[] = [];
+  page.on('response', (response) => {
+    pending.push(
+      (async () => {
+        if (response.status() >= 300 && response.status() < 400) return null;
+        try {
+          const body = await response.body();
+          const type = response.headers()['content-type'] ?? '';
+          const text = TEXT_TYPE.test(type);
+          const kind = kindOf(response.url(), type);
+          return {
+            url: response.url(),
+            kind,
+            raw: body.length,
+            gzip: text ? gzipSync(body).length : body.length,
+            gl: kind === 'js' && body.includes(GL_MARKER),
+          };
+        } catch {
+          return null; // a request cancelled by the page (a basemap probe, an aborted fetch)
+        }
+      })(),
+    );
+  });
+
+  const started = Date.now();
+  await page.goto(address);
+  await ready(page);
+  const readyMs = Date.now() - started;
+  await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined);
+  const domContentLoadedMs = await page.evaluate(() => {
+    const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+    return Math.round(entry.domContentLoadedEventEnd);
+  });
+
+  const responses = (await Promise.all(pending)).filter((r) => r !== null);
+  const sum = (kind: Kind, field: 'raw' | 'gzip') =>
+    responses.filter((r) => r.kind === kind).reduce((total, r) => total + r[field], 0);
+  const measurement: Measurement = {
+    jsRaw: sum('js', 'raw'),
+    jsGzip: sum('js', 'gzip'),
+    cssRaw: sum('css', 'raw'),
+    cssGzip: sum('css', 'gzip'),
+    dataRaw: sum('data', 'raw'),
+    dataGzip: sum('data', 'gzip'),
+    otherRaw: sum('other', 'raw'),
+    requests: responses.length,
+    domContentLoadedMs,
+    readyMs,
+  };
+  const biggest = [...responses]
+    .sort((a, b) => b.gzip - a.gzip)
+    .slice(0, 3)
+    .map((r) => ({ file: new URL(r.url).pathname, raw: r.raw, gzip: r.gzip }));
+  return { measurement, biggest, glFetched: responses.some((r) => r.gl) };
+}
+
+function loadBudget(): BudgetFile {
+  return JSON.parse(readFileSync(BUDGET_FILE, 'utf8')) as BudgetFile;
+}
+
+/** The first UAT that has a published place file (catalog `places`), so no id is hard-coded. */
+/** The finest level is the last one in the catalog. */
+function firstUatWithPlaceFile(): string {
+  const files = published.catalog().countries[0] as { places?: { path: string } };
+  const level = published.catalog().countries[0].levels.at(-1)!.id;
+  const dir = join(
+    __dirname,
+    '..',
+    'dist',
+    'locatrix-web',
+    'browser',
+    'data',
+    files.places?.path ?? '',
+    level,
+  );
+  const uat = published
+    .entities()
+    .find((e) => e.level === level && existsSync(join(dir, `${e.id}.json`)));
+  if (!uat) throw new Error('No UAT with a place file in the published data');
+  return uat.id;
+}
+
+const mainContent = async (page: Page) => {
+  await expect(page.locator('main h1, h1').first()).toBeVisible();
+};
+
+interface PageCase {
+  name: string;
+  address: () => string;
+  ready: (page: Page) => Promise<void>;
+  /** Only the Analytics 3D tab may fetch the echarts-gl chunk. */
+  expectGl?: boolean;
+}
+
+const CASES: PageCase[] = [
+  { name: 'dashboard', address: () => 'dashboard', ready: mainContent },
+  { name: 'explore', address: () => 'explore', ready: mapReady },
+  { name: 'gods-eye', address: () => 'gods-eye', ready: mapReady },
+  { name: 'place-uat', address: () => `places/${firstUatWithPlaceFile()}`, ready: mainContent },
+  {
+    name: 'analytics-compare',
+    address: () => 'analytics?tab=compare',
+    ready: async (page) => {
+      await expect(page.locator('mat-tab-group')).toBeVisible();
+    },
+  },
+  {
+    name: 'analytics-3d',
+    address: () => 'analytics?tab=correlation3d',
+    ready: async (page) => {
+      await expect(page.locator('lx-scatter3d-chart canvas').first()).toBeVisible();
+    },
+    expectGl: true,
+  },
+  { name: 'datasets', address: () => 'datasets', ready: mainContent },
+  { name: 'about', address: () => 'about', ready: mainContent },
+  {
+    name: 'embed-map',
+    address: () => 'embed/map?dataset=ro-school-network&indicator=education_units&level=nuts3',
+    ready: mapReady,
+  },
+];
+
+test.describe('performance budget', () => {
+  // One worker runs them in order, so the last test can write the budget file from every measurement.
+  test.describe.configure({ mode: 'serial' });
+
+  for (const c of CASES) {
+    test(`${c.name} stays within its budget`, async ({ page }) => {
+      const result = await measure(page, c.address(), c.ready);
+      results.set(c.name, result);
+      console.log(
+        `PERF ${c.name} ${JSON.stringify(result.measurement)} biggest=${JSON.stringify(result.biggest)} gl=${result.glFetched}`,
+      );
+
+      // The echarts-gl chunk (1.8 MB) loads on the 3D tab and nowhere else (ADR-0028).
+      expect(result.glFetched, `echarts-gl chunk fetched on ${c.name}`).toBe(!!c.expectGl);
+
+      if (UPDATE) return;
+      const budget = loadBudget().pages[c.name];
+      expect(budget, `no budget for ${c.name} in performance-budget.json`).toBeTruthy();
+      for (const [key, limit] of Object.entries(budget.budget) as [keyof Measurement, number][]) {
+        expect(result.measurement[key], `${c.name}: ${key}`).toBeLessThanOrEqual(limit);
+      }
+    });
+  }
+
+  test('writes the budget file when UPDATE_BUDGET=1', async () => {
+    test.skip(!UPDATE, 'set UPDATE_BUDGET=1 to rewrite performance-budget.json');
+    expect(results.size).toBe(CASES.length);
+    const date = new Date().toISOString().slice(0, 10);
+    const file: BudgetFile = {
+      comment:
+        `Measured ${date} by e2e/performance.spec.ts on a fresh Chromium context against the production build (no cache, ` +
+        `uncompressed e2e server, gzip computed with node zlib). Bytes and request counts: measurement + 15 %. ` +
+        `Times: measurement x 2 with a 15 s floor for ready and 3 s for DOMContentLoaded (they vary with machine load; they catch a collapse, not a 10 % change). ` +
+        `Regenerate: UPDATE_BUDGET=1 npm run e2e -- e2e/performance.spec.ts`,
+      pages: {},
+    };
+    for (const c of CASES) {
+      const m = results.get(c.name)!.measurement;
+      const up = (n: number) => Math.ceil(n * BYTE_MARGIN);
+      file.pages[c.name] = {
+        comment: `Measured ${date}: ${m.requests} requests, JS ${m.jsRaw} B (${m.jsGzip} gzip), data ${m.dataRaw} B (${m.dataGzip} gzip), DOMContentLoaded ${m.domContentLoadedMs} ms, ready ${m.readyMs} ms.`,
+        budget: {
+          jsRaw: up(m.jsRaw),
+          jsGzip: up(m.jsGzip),
+          cssRaw: up(m.cssRaw),
+          cssGzip: up(m.cssGzip),
+          dataRaw: up(m.dataRaw),
+          dataGzip: up(m.dataGzip),
+          otherRaw: up(m.otherRaw),
+          requests: up(m.requests),
+          domContentLoadedMs: Math.max(DCL_FLOOR_MS, m.domContentLoadedMs * TIME_FACTOR),
+          readyMs: Math.max(READY_FLOOR_MS, m.readyMs * TIME_FACTOR),
+        },
+      };
+    }
+    writeFileSync(BUDGET_FILE, JSON.stringify(file, null, 2) + '\n');
+  });
+});

@@ -41,10 +41,11 @@ PostgreSQL + PostGIS arrive in M2 behind `Locatrix.DataAccess`.
   step without its entry (or another hash) runs once. Commit both files together.
 - `changelog.json` (ADR-0034 amendment, `Publishing/PublishedChangelog`): entries `{date, kind, id, change:
   added|changed|removed, version, previousVersion?, counts}`, newest first, appended when the catalog is written (version
-  changed, id added or gone; stale/unchanged adds nothing). Missing → seeded from the versions' dates (`seeded: true`).
+  changed, id added; a builder gone is `removed` once and its entry stays in the catalog; stale/unchanged adds nothing). Missing → seeded from the versions' dates (`seeded: true`).
 - `data/raw/<source>/<sha>.bin|.json`: download cache (`RawStore`; the `.json` keeps the server's `Last-Modified`), git-ignored;
   `--refresh` ignores it. `data/raw/_computed/flood-analysis/<key>.bin`: the flood analysis (ADR-0038); `--refresh` clears it.
-- Places: [place-files](place-files.md). Models, schemas and generated TS: [artifact-contract](artifact-contract.md).
+- Bundle (ADR-0039, **proposed**; data stays in git): `tools/data/pack.sh` → one reproducible `tar.gz` (204 MB, 4,108
+  files) + pointer `data-bundle.json` (SHA-256, size, URL); `fetch.sh` verifies and swaps it in. Places: [place-files](place-files.md). Models, schemas and generated TS: [artifact-contract](artifact-contract.md).
 
 ## How it works
 

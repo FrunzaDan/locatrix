@@ -67,7 +67,14 @@ import { bandRankWords } from '../../utils/distribution';
 import { GeoValueRow, GeoValueTableComponent } from '../geo-value-table/geo-value-table.component';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
 import { settledFor, valueOf } from '../../utils/resource-value';
-import { exploreQuery, pickPeriod, queryChanged } from '../../utils/explore-url-state';
+import {
+  ExploreTab,
+  exploreQuery,
+  parseTab,
+  pickPeriod,
+  queryChanged,
+  tabQuery,
+} from '../../utils/explore-url-state';
 import { sameYearsRequest, yearsRequest } from '../../utils/dataset-outline';
 import { mapAttribution } from '../../utils/attribution';
 import {
@@ -163,6 +170,9 @@ export class ExploreComponent {
   readonly level = input<string>();
   readonly period = input<string>();
   readonly place = input<string>();
+  /** The category filter (`category=<id>`) and the drill-down tab (`tab=uat`); named by their query keys. */
+  readonly category = input<string>();
+  readonly tab = input<string>();
   /** The value view (`utils/value-view-url.ts`): `values=published|change|capita|km2`, `from`, `pop`. */
   readonly values = input<string>();
   readonly from = input<string>();
@@ -179,12 +189,24 @@ export class ExploreComponent {
   /** Levels an indicator needs to be listed: the coarse one or one above it. */
   private readonly listedLevels = computed(() => overviewLevels(this.mapLevels()));
 
-  protected readonly category = signal<string | null>(null);
   protected readonly categories = this.catalog.categories;
+  /** The category the user chose, else the link's (an echo of this page's own write is not taken for the link's). */
+  private readonly categoryChoice = linkedSignal<string | undefined, string | null>({
+    source: () => this.category(),
+    computation: (now, previous) =>
+      !previous || this.fromOutside('category', previous.source, now)
+        ? (now ?? null)
+        : previous.value,
+  });
+  /** The category filter shown: the chosen one when the catalog has it, else none (all categories). */
+  protected readonly categoryShown = computed(() => {
+    const chosen = this.categoryChoice();
+    return chosen && this.categories().includes(chosen) ? chosen : null;
+  });
 
   /** Indicators that can be mapped at the map level, grouped by dataset for the picker. */
   protected readonly indicatorGroups = computed(() => {
-    const category = this.category();
+    const category = this.categoryShown();
     const options = this.catalog
       .indicatorOptions()
       .filter((o) => !category || o.dataset.category === category);
@@ -256,9 +278,9 @@ export class ExploreComponent {
   }
 
   /**
-   * Compares the link's parameters (`dataset`, `indicator`, `level`, `period`, `place`) with what the page shows. Runs
-   * once, when its data has loaded and before the URL is rewritten, so each fallback is said in words. The indicator
-   * is judged against the whole catalog (the category filter starts empty).
+   * Compares the link's parameters (`dataset`, `indicator`, `level`, `period`, `place`, `category`, `tab`) with what
+   * the page shows. Runs once, when its data has loaded and before the URL is rewritten, so each fallback is said in words. The indicator
+   * is judged against the catalog's indicators of the category shown.
    */
   private checkLink(): string[] {
     const coarse = this.coarseLevel();
@@ -269,9 +291,17 @@ export class ExploreComponent {
     const notices: string[] = [];
     const dataset = this.dataset();
     const indicator = this.indicator();
-    const mappable = groupIndicators(options, this.listedLevels()).flatMap((g) =>
-      g.items.map((i) => i.value),
-    );
+    const category = this.category();
+    if (category && !this.categories().includes(category)) {
+      notices.push(
+        $localize`:Link notice; the category from the link is not one of the catalog's@@places.explore.noticeBadCategory:“${category}:category:” is not a category; showing all categories.`,
+      );
+    }
+    const inCategory = this.categoryShown();
+    const mappable = groupIndicators(
+      options.filter((o) => !inCategory || o.dataset.category === inCategory),
+      this.listedLevels(),
+    ).flatMap((g) => g.items.map((i) => i.value));
     const fromQuery = dataset && indicator ? `${dataset}/${indicator}` : null;
     const shown = fromQuery && mappable.includes(fromQuery) ? fromQuery : (mappable[0] ?? null);
     const shownName = this.catalog.indicatorOption(parseIndicatorKey(shown ?? ''))?.indicator.name;
@@ -331,6 +361,18 @@ export class ExploreComponent {
           ? $localize`:Link notice; the place from the link is not at the level the map shows; level is a level name in lower case, e.g. county@@places.explore.noticePlaceLevel:${entity.name}:place: is not on the map by ${levelNoun}:level:; no place is selected.`
           : $localize`:Link notice; the place from the link is unknown@@places.explore.noticeBadPlace:“${place}:place:” is not a place on this map.`,
       );
+    }
+    const askedTab = this.tab();
+    if (askedTab) {
+      if (!parseTab(askedTab).ok) {
+        notices.push(
+          $localize`:Link notice; the tab from the link is not one of the tabs under the map@@places.explore.noticeBadTab:“${askedTab}:tab:” is not a tab; showing the ranking.`,
+        );
+      } else if (askedTab === 'uat' && this.tabShown() !== 'uat') {
+        notices.push(
+          $localize`:Link notice; the drill-down tab needs a selected place@@places.explore.noticeTabNeedsPlace:The drill-down tab needs a selected place; showing the ranking.`,
+        );
+      }
     }
     const values = valueViewNotice(
       { values: this.values(), from: this.from(), pop: this.pop() },
@@ -763,10 +805,32 @@ export class ExploreComponent {
     }));
   });
 
-  protected readonly tab = linkedSignal<string | null, string>({
-    source: this.selectedId,
-    // Clearing the selection returns to the county ranking; otherwise the user's tab choice is kept.
-    computation: (id, previous) => (id ? (previous?.value ?? 'ranking') : 'ranking'),
+  protected readonly tabShown = linkedSignal<
+    {
+      readonly id: string | null;
+      readonly linked: string | undefined;
+      readonly drill: boolean;
+    },
+    ExploreTab
+  >({
+    source: () => ({
+      id: this.selectedId(),
+      linked: this.tab(),
+      drill: this.hasUatData(),
+    }),
+    // Clearing the selection returns to the county ranking; otherwise the user's tab choice is kept. The link's tab
+    // (`tab=uat`) is taken when it changes from outside and when a place appears (the link's place resolves later).
+    computation: (now, previous) => {
+      if (!now.id || !now.drill) {
+        return 'ranking';
+      }
+      const fromLink =
+        !previous ||
+        !previous.source.id ||
+        !previous.source.drill ||
+        this.fromOutside('tab', previous.source.linked, now.linked);
+      return fromLink ? parseTab(now.linked).tab : previous.value;
+    },
   });
 
   /** The source's flag on a place's mapped value, in words (map tooltip); null when it has none. */
@@ -1074,11 +1138,15 @@ export class ExploreComponent {
         level: this.mapLevel(),
         period: this.selectedPeriod() ?? null,
         place: this.selectedId(),
+        category: this.categoryShown(),
+        tab: tabQuery(this.tabShown()),
       });
       const values = valueViewQuery(this.valueView());
       // Also when the link changes, so a late echo of an earlier write is corrected to the view shown.
       this.place();
       this.period();
+      this.category();
+      this.tab();
       untracked(() => {
         if (!this.linkChecked) {
           this.linkChecked = true;
@@ -1209,7 +1277,7 @@ export class ExploreComponent {
   protected setCategory(category: string | null): void {
     // The category can change the indicator shown (the first of the category when the current one is not in it); the
     // URL follows once its data has loaded.
-    this.category.set(category);
+    this.categoryChoice.set(category);
   }
 
   /**

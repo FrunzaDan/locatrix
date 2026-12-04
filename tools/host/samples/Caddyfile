@@ -1,0 +1,59 @@
+# Locatrix on Caddy 2 (Caddyfile). NOT RUN here (no caddy on the build machine): check it with
+#   tools/host/check-host.sh https://your-host/ [--basemap <url>]
+# /srv/locatrix = the contents of src/UI/dist/locatrix-web/browser plus basemap/. Caddy serves Range/206 itself.
+# `header` runs before `rewrite`, so the matchers below see the address the visitor asked for.
+example.org {
+	root * /srv/locatrix
+
+	# Compression for text only: .pmtiles has another Content-Type, so Range stays on the raw bytes.
+	# (Caddy's encode has gzip and zstd built in; brotli needs a plugin.)
+	encode {
+		gzip
+		match {
+			header Content-Type text/*
+			header Content-Type application/json*
+			header Content-Type application/geo+json*
+			header Content-Type application/javascript*
+			header Content-Type image/svg+xml*
+		}
+	}
+
+	@embed path /en/embed/* /ro/embed/*
+	@hashed path_regexp ^/(en|ro)/.+\.(js|css)$
+
+	# Framing: any site may frame the embed map; every other page only the same site.
+	header Content-Security-Policy "frame-ancestors 'self'"
+	header @embed Content-Security-Policy "frame-ancestors *"
+
+	# Caching: revalidate everything (index.html, data), except hashed build files.
+	header Cache-Control "no-cache"
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+
+	# If the basemap is served to another origin, also:
+	# @basemap path /basemap/*
+	# header @basemap Access-Control-Allow-Origin "*"
+	# header @basemap Access-Control-Allow-Headers "Range"
+	# header @basemap Access-Control-Expose-Headers "Content-Range, Accept-Ranges"
+
+	redir /en /en/
+	redir /ro /ro/
+
+	# SPA fallback only for addresses without an extension: a missing file stays a 404.
+	@spa_en {
+		path /en/*
+		not path_regexp \.[A-Za-z0-9]+$
+	}
+	rewrite @spa_en /en/index.html
+	@spa_ro {
+		path /ro/*
+		not path_regexp \.[A-Za-z0-9]+$
+	}
+	rewrite @spa_ro /ro/index.html
+	@spa_root {
+		not path /en/* /ro/* /data/* /basemap/*
+		not path_regexp \.[A-Za-z0-9]+$
+	}
+	rewrite @spa_root /index.html
+
+	file_server
+}

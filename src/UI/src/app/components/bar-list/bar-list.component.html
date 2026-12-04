@@ -22,7 +22,7 @@
           class="bar"
           [style.--lx-i]="i"
           [style.width.%]="width(item.value)"
-          [style.background]="item.rating?.color ?? color"
+          [style.background]="barColor(item.rating)"
         ></span>
       </span>
     </li>

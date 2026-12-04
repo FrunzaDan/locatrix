@@ -40,6 +40,15 @@ describe('value flags', () => {
     expect(flagLegend([null, undefined])).toBeNull();
   });
 
+  it('keeps one legend entry per code and period for the flags of a change', () => {
+    const p = valueFlag(dataset, 'p')!;
+    const rows = [
+      changeFlags({ period: '2020', flag: p }, { period: '2024', flag: null }),
+      changeFlags({ period: '2020', flag: null }, { period: '2024', flag: p }),
+    ].flat();
+    expect(flagLegend(rows)).toBe('p = provisional, 2020; p = provisional, 2024');
+  });
+
   it('names the period of each flag on a change, once when both ends share a code', () => {
     const p = valueFlag(dataset, 'p');
     const e = valueFlag(dataset, 'e');

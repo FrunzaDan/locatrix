@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import type { Locator, Page } from '@playwright/test';
-import { expect, mapReady, param, published, test } from './fixtures';
+import { expect, mapReady, param, published, test, zoomOf } from './fixtures';
 
 // Play through time (wave 11, agent H): the period player on Explore and God's Eye. Periods come from the published
 // manifest of a dataset published per year (ADR-0009 amendment), never typed in.
@@ -71,6 +71,68 @@ test('steps through three periods on God’s Eye', async ({ page }) => {
   await expect(panel.locator('lx-map-legend')).toContainText(`, ${from[0]}, by county`);
   await stepThree(page, panel, from);
   await expect(panel.locator('lx-map-legend')).toContainText(`, ${from[3]}, by county`);
+});
+
+test('plays a per km² view on God’s Eye on one fixed colour scale', async ({ page }) => {
+  const from = periods('nuts3').slice(-3);
+  await page.goto(`gods-eye?layer=${DATASET}/${INDICATOR}&values=km2&period=${from[0]}`);
+  await mapReady(page);
+  const panel = page.locator('.layers');
+  const legend = panel.locator('lx-map-legend');
+  await expect(panel.getByRole('combobox', { name: 'Values' })).toContainText('Per km²');
+  await expect(legend).toContainText('per km²');
+  await expect(legend).toContainText('(computed)');
+
+  await panel.getByRole('combobox', { name: 'Speed' }).click();
+  await page.getByRole('option', { name: 'Fast' }).click();
+  await panel.getByRole('button', { name: 'Play through the periods' }).click();
+  // Three frames on one scale: the legend says the colours are fixed, the view stays per km².
+  await expect(panel.locator('lx-period-player .status')).toContainText(`Played to ${from[2]}.`, {
+    timeout: 30_000,
+  });
+  await expect(legend).toContainText(`colours fixed over ${from[0]}–${from[2]}`);
+  await expect(legend).toContainText(`, ${from[2]}, by county`);
+  await expect(legend).toContainText('per km²');
+  await expect.poll(() => param(page, 'period')).toBe(from[2]);
+  expect(param(page, 'values')).toBe('km2');
+});
+
+test('holds the level on God’s Eye while it plays: zooming in keeps counties until the play ends', async ({
+  page,
+}) => {
+  const from = periods('nuts3').slice(-4);
+  await page.goto(`gods-eye?layer=${DATASET}/${INDICATOR}&period=${from[0]}`);
+  await mapReady(page);
+  const panel = page.locator('.layers');
+  const legend = panel.locator('lx-map-legend');
+  const status = panel.locator('lx-period-player .status');
+  await expect(legend).toContainText(', by county');
+
+  await panel.getByRole('combobox', { name: 'Speed' }).click();
+  await page.getByRole('option', { name: 'Slow' }).click();
+  await panel.getByRole('button', { name: 'Play through the periods' }).click();
+  await expect(legend).toContainText('colours fixed over');
+
+  // Zoom in past the municipality level while it plays: the map zooms, the level stays, and the panel says why.
+  const map = page.getByRole('application');
+  await map.focus();
+  await expect
+    .poll(async () => {
+      await page.keyboard.press('Equal');
+      return zoomOf(page);
+    })
+    .toBeGreaterThanOrEqual(8);
+  await expect(panel.locator('.level-held')).toContainText(
+    'The map stays by county while it plays; pause or stop to see it by municipality (UAT).',
+  );
+  await expect(legend).toContainText(', by county');
+  await expect(legend).toContainText('colours fixed over');
+  expect(await status.textContent()).not.toContain('Played to');
+
+  // At the end of the play the level follows the zoom again, and the map reads as before.
+  await expect(legend).toContainText('by municipality (UAT)', { timeout: 30_000 });
+  await expect(panel.locator('.level-held')).toHaveCount(0);
+  await expect(legend).not.toContainText('colours fixed');
 });
 
 test('plays ten years by municipality, loading each yearly file once (bytes reported)', async ({

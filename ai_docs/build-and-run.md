@@ -48,6 +48,8 @@ everything, `build-test.sh` builds and checks/tests everything, `run.sh` starts 
   `fonts/`, `sprites/`, `manifest.json`. Resumes a `.part`; needs ~1.4 GB free; without it the maps fall back.
   Production: `data/basemap/` → `<app root>/basemap/` (Range/206, weekly; ADR-0019 "Production").
 
+- Data bundle and refresh (ADR-0039, proposed): `tools/data/` (`pack.sh`, `fetch.sh`, `refresh.sh --dry-run`; README).
+
 ## Gotchas
 
 - `cat` is aliased to bat and `ls` to eza on this machine: use `command cat` / `command ls` in scripts.

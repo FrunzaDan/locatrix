@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   resource,
   signal,
@@ -10,8 +11,9 @@ import type { ECharts, EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective, provideEchartsCore } from 'ngx-echarts';
 import { ImageSnapshot, ImageTarget } from '../../../utils/image-credits';
 import { formatAxisNumber, formatValue } from '../../../utils/format';
-import { CATEGORICAL, CHART_INK, FONT_FAMILY } from '../../../utils/palette';
-import { TEXT_STYLE, TOOLTIP_BASE } from '../chart-theme';
+import { categoricalColor, FONT_FAMILY, themedColor } from '../../../utils/palette';
+import { COLOR_THEME } from '../../../services/theme.service';
+import { chartChrome } from '../chart-theme';
 import { AxisSpec } from '../scatter-chart/scatter-chart.component';
 
 export interface Scatter3dPoint {
@@ -59,6 +61,8 @@ function hasWebGl(): boolean {
 export class Scatter3dChartComponent implements ImageTarget {
   /** The ECharts instance once drawn (for the image download). */
   protected readonly chart = signal<ECharts | null>(null);
+  /** The theme drawn (D12): the options follow it, so a switch redraws the chart. */
+  private readonly theme = inject(COLOR_THEME);
 
   /** The chart as a PNG at twice the pixel ratio ("Download image", wave 11). */
   exportImage(): Promise<ImageSnapshot> {
@@ -102,23 +106,26 @@ export class Scatter3dChartComponent implements ImageTarget {
     const x = this.x();
     const y = this.y();
     const z = this.z();
+    const theme = this.theme();
+    const chrome = chartChrome(theme);
+    const ink = chrome.ink;
     const axis = (spec: AxisSpec, log: boolean) => ({
       type: log ? 'log' : 'value',
       ...(log ? { logBase: 10 } : {}),
       name: spec.label,
       scale: true,
-      nameTextStyle: { color: CHART_INK.secondary, fontFamily: FONT_FAMILY, fontSize: 11 },
+      nameTextStyle: { color: ink.secondary, fontFamily: FONT_FAMILY, fontSize: 11 },
       axisLabel: {
-        textStyle: { color: CHART_INK.secondary, fontFamily: FONT_FAMILY, fontSize: 10 },
+        textStyle: { color: ink.secondary, fontFamily: FONT_FAMILY, fontSize: 10 },
         formatter: formatAxisNumber,
       },
-      axisLine: { lineStyle: { color: CHART_INK.axis } },
-      splitLine: { lineStyle: { color: CHART_INK.grid } },
+      axisLine: { lineStyle: { color: ink.axis } },
+      splitLine: { lineStyle: { color: ink.grid } },
     });
     return {
-      textStyle: TEXT_STYLE,
+      textStyle: chrome.textStyle,
       tooltip: {
-        ...TOOLTIP_BASE,
+        ...chrome.tooltipBase,
         formatter: (p: {
           data: {
             name: string;
@@ -151,19 +158,19 @@ export class Scatter3dChartComponent implements ImageTarget {
           type: 'scatter3D',
           symbolSize: 7,
           itemStyle: {
-            color: CATEGORICAL[0],
+            color: categoricalColor(0, theme),
             opacity: 0.85,
             borderWidth: 0.5,
-            borderColor: '#ffffff',
+            borderColor: ink.surface,
           },
           // Dots carry rating colours: the hovered one turns ink, never another rating colour.
-          emphasis: { itemStyle: { color: CHART_INK.primary } },
+          emphasis: { itemStyle: { color: ink.primary } },
           data: this.points().map((p) => ({
             name: p.name,
             value: [p.x, p.z, p.y],
             ...(p.note ? { note: p.note } : {}),
             ...(p.details?.length ? { details: p.details } : {}),
-            ...(p.color ? { itemStyle: { color: p.color } } : {}),
+            ...(p.color ? { itemStyle: { color: themedColor(p.color, theme) } } : {}),
           })),
         },
       ],

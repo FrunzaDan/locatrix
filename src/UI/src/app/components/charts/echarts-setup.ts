@@ -14,6 +14,7 @@ import {
 import * as echarts from 'echarts/core';
 import { LabelLayout } from 'echarts/features';
 import { CanvasRenderer } from 'echarts/renderers';
+import { echartsTheme, echartsThemeName } from './chart-theme';
 
 echarts.use([
   LineChart,
@@ -27,5 +28,10 @@ echarts.use([
   LabelLayout,
   CanvasRenderer,
 ]);
+
+// The palette's light and dark chart themes (D12); chart components pick one with `[theme]`.
+for (const theme of ['light', 'dark'] as const) {
+  echarts.registerTheme(echartsThemeName(theme), echartsTheme(theme));
+}
 
 export { echarts };

@@ -4,13 +4,19 @@
 /*
  * Angular Material 3 theme (ADR-0010). The UI accent is indigo, kept distinct from the data palette (blue ramp) so
  * interface chrome never reads as data. Density -2 keeps form fields compact for data-dense pages.
+ *
+ * Light and dark (D12): one theme of type `color-scheme`, so every Material token is a `light-dark()` pair, and so is
+ * every `--lx-*` colour below. Which one is drawn follows the page's `color-scheme`: the system's before the app starts
+ * (`light dark`), then `data-theme` on <html> (ThemeService; index.html sets it from storage before the first paint).
+ * Printing is always light. Contrast (WCAG 2.2 AA) of each pair: text ≥ 4.5:1 and UI parts ≥ 3:1 on its surfaces in
+ * both themes (dark values from the dataviz reference palette: surface #191919, ink #efefef).
  */
 html {
   @include mat.theme(
     (
       color: (
         primary: mat.$violet-palette,
-        theme-type: light,
+        theme-type: color-scheme,
       ),
       typography: (
         plain-family: (
@@ -33,27 +39,91 @@ html {
   );
   @include mat.theme-overrides(
     (
-      primary: #4f46e5,
-      on-primary: #ffffff,
-      surface: #ffffff,
-      background: #f8fafc,
-      outline: #c4c7cf,
-      outline-variant: #e5e7eb,
+      primary: light-dark(#4f46e5, #a5b4fc),
+      on-primary: light-dark(#ffffff, #1e1b4b),
+      surface: light-dark(#ffffff, #191919),
+      background: light-dark(#f8fafc, #111111),
+      outline: light-dark(#c4c7cf, #6b6b6b),
+      outline-variant: light-dark(#e5e7eb, #303030),
     )
   );
+  color-scheme: light dark;
+}
+html[data-theme='light'] {
+  color-scheme: light;
+}
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+/* Paper is white: a printed page is always light, whatever the screen shows. */
+@media print {
+  html,
+  html[data-theme='dark'] {
+    color-scheme: light;
+  }
 }
 
 :root {
-  --lx-bg: #f8fafc;
-  --lx-surface: #ffffff;
-  --lx-border: #e5e7eb;
-  --lx-text: #191919;
-  --lx-text-secondary: #5f6368;
-  --lx-accent: #4f46e5;
+  --lx-bg: light-dark(#f8fafc, #111111);
+  --lx-surface: light-dark(#ffffff, #191919);
+  /* A quieter surface inside a card (code samples, key caps). */
+  --lx-surface-muted: light-dark(#f8f9fa, #202020);
+  /* Panels and legends floating over a map. */
+  --lx-panel: light-dark(rgba(255, 255, 255, 0.94), rgba(32, 32, 32, 0.94));
+  --lx-panel-solid: light-dark(rgba(255, 255, 255, 0.97), rgba(32, 32, 32, 0.97));
+  /* Veil over a map or chart while it loads. */
+  --lx-veil: light-dark(rgba(255, 255, 255, 0.6), rgba(17, 17, 17, 0.6));
+  --lx-border: light-dark(#e5e7eb, #303030);
+  /* Lighter rule between rows of a list. */
+  --lx-divider: light-dark(#f1f3f5, #262626);
+  --lx-text: light-dark(#191919, #efefef);
+  /* 5.8:1 on --lx-bg (light); 6.9:1 on --lx-surface-muted (dark). */
+  --lx-text-secondary: light-dark(#5f6368, #a8a8a8);
+  --lx-accent: light-dark(#4f46e5, #a5b4fc);
+  /* Background of a selected or current row. */
+  --lx-accent-soft: light-dark(#eef2ff, #2f323d);
+  --lx-row-hover: light-dark(rgba(79, 70, 229, 0.04), rgba(165, 180, 252, 0.08));
+  /* The empty part of a bar, a quiet chip. */
+  --lx-track: light-dark(#f0f2f5, #2a2a2a);
+  --lx-chip: light-dark(#eef0f3, #2a2a2a);
+  --lx-chip-text: light-dark(#3c4043, #d0d3d8);
+  /* Errors and failures in text (always with words): 6.6:1 on white, 7.7:1 on #191919. */
+  --lx-danger: light-dark(#b42318, #ff8a80);
+  --lx-danger-soft: light-dark(#fef2f2, #311a19);
+  --lx-danger-text: light-dark(#991b1b, #ffb4ae);
+  /* Map background without a basemap and the hatching of coverage gaps (utils/palette.ts MAP_INK). */
+  --lx-map-bg: light-dark(#f4f6f8, #121212);
+  --lx-hatch: light-dark(#666666, #bdbdbd);
+  --lx-topbar: light-dark(rgba(248, 250, 252, 0.85), rgba(17, 17, 17, 0.85));
+  --lx-shadow: rgba(11, 11, 11, 0.12);
+  /* Status tags (lx-status-tag): a tinted background and a text colour ≥ 7:1 on it in both themes. */
+  --lx-status-good-bg: light-dark(#e3f6ea, #243425);
+  --lx-status-good: light-dark(#195c28, #9fdca2);
+  --lx-status-warning-bg: light-dark(#fdf1d6, #3d2f23);
+  --lx-status-warning: light-dark(#7a4b00, #fdc28a);
+  --lx-status-critical-bg: light-dark(#fde4e4, #402322);
+  --lx-status-critical: light-dark(#840513, #ffa39d);
+  --lx-status-info-bg: light-dark(#e2eefc, #23303e);
+  --lx-status-info: light-dark(#0e3d7e, #a7d0fd);
+  /* The map's centre mark (dark ring, white halo: seen on any fill) and its key hint, the same in both themes. */
+  --lx-mark-ink: #191919;
+  --lx-mark-halo: #ffffff;
+  --lx-hint-bg: rgba(25, 25, 25, 0.88);
+  --lx-hint-text: #ffffff;
+  /* The sidebar is dark in both themes. */
+  --lx-nav-bg: #0f172a;
+  --lx-nav-text: #cbd5e1;
+  --lx-nav-muted: #94a3b8;
+  --lx-nav-strong: #ffffff;
+  --lx-nav-focus: #818cf8;
+  --lx-nav-hover: rgba(255, 255, 255, 0.06);
+  --lx-nav-active: rgba(99, 102, 241, 0.22);
+  --lx-nav-rule: rgba(255, 255, 255, 0.08);
+  --lx-brand-from: #6366f1;
+  --lx-brand-to: #3b82f6;
   --lx-radius: 12px;
   --lx-sidebar-width: 248px;
   --lx-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-  color-scheme: light;
 }
 
 * {
@@ -126,6 +196,8 @@ a {
   border-radius: 8px;
   font-family: var(--lx-font);
   font-size: 12px;
+  background: var(--lx-surface);
+  color: var(--lx-text);
   box-shadow: 0 2px 8px rgba(11, 11, 11, 0.15);
   strong {
     display: block;
@@ -135,8 +207,55 @@ a {
   .lx-popup-secondary {
     margin-top: 6px;
     padding-top: 6px;
-    border-top: 1px solid var(--lx-border, #e7e7e7);
+    border-top: 1px solid var(--lx-border);
     font-weight: 600;
+  }
+}
+
+/*
+ * MapLibre's controls, credits and popups follow the theme on screen (its stylesheet is light only): dark buttons with
+ * inverted icons, credits in the secondary ink (6.4:1 on their dark backing), popups on the surface.
+ */
+@media screen {
+  html[data-theme='dark'] {
+    .maplibregl-ctrl-group {
+      background: var(--lx-surface);
+      box-shadow: 0 0 0 1px var(--lx-border);
+    }
+    .maplibregl-ctrl-group button + button {
+      border-top-color: var(--lx-border);
+    }
+    .maplibregl-ctrl button:not(:disabled):hover {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+    .maplibregl-ctrl button .maplibregl-ctrl-icon,
+    .maplibregl-ctrl-attrib-button {
+      filter: invert(1) hue-rotate(180deg);
+    }
+    .maplibregl-ctrl.maplibregl-ctrl-attrib,
+    .maplibregl-ctrl-attrib.maplibregl-compact {
+      background-color: rgba(25, 25, 25, 0.88);
+      color: var(--lx-text-secondary);
+    }
+    .maplibregl-ctrl-attrib a {
+      color: var(--lx-text);
+    }
+    .maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+    .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+    .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+      border-top-color: var(--lx-surface);
+    }
+    .maplibregl-popup-anchor-top .maplibregl-popup-tip,
+    .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+    .maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+      border-bottom-color: var(--lx-surface);
+    }
+    .maplibregl-popup-anchor-left .maplibregl-popup-tip {
+      border-right-color: var(--lx-surface);
+    }
+    .maplibregl-popup-anchor-right .maplibregl-popup-tip {
+      border-left-color: var(--lx-surface);
+    }
   }
 }
 
@@ -359,7 +478,7 @@ a.lx-card:focus-visible {
   transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
 }
 .mat-mdc-row:hover {
-  background: rgba(79, 70, 229, 0.04);
+  background: var(--lx-row-hover);
 }
 
 /*

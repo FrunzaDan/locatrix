@@ -2,7 +2,9 @@ import { ColorScale } from './color-scale';
 import {
   chartSnapshot,
   FOOTER_METRICS,
+  fitScale,
   footerLines,
+  MAX_IMAGE_HEIGHT,
   ImageFooter,
   isImageTarget,
   layoutFooter,
@@ -85,6 +87,27 @@ describe('footerLines', () => {
   it('skips the legend for a chart and the sources when there are none', () => {
     const lines = footerLines({ ...footer, scale: undefined, attributions: [] }).map((l) => l.text);
     expect(lines).toEqual(['Population, 2024, by county', 'Data as published.']);
+  });
+});
+
+describe('fitScale', () => {
+  it('keeps the scale of an image within the height limit and lowers it for a tall one', () => {
+    expect(fitScale(1000, 2)).toBe(2);
+    expect(fitScale(2048, 2)).toBe(2);
+    const scale = fitScale(6931, 2);
+    expect(scale).toBeLessThan(1);
+    expect(6931 * scale).toBeCloseTo(MAX_IMAGE_HEIGHT);
+  });
+
+  it('says in the footer that the image was reduced, and only then', () => {
+    expect(
+      footerLines(footer)
+        .map((l) => l.text)
+        .join('\n'),
+    ).not.toContain('reduced');
+    const lines = footerLines(footer, '', 0.59).map((l) => l.text);
+    expect(lines.some((t) => t.includes('reduced to 59 % of its full size'))).toBe(true);
+    expect(lines.some((t) => t.includes('4,096 pixels'))).toBe(true);
   });
 });
 

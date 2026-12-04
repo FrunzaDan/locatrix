@@ -28,7 +28,9 @@
         }
         @if (row.band; as band) {
           <span class="band">
-            <lx-icon [name]="band.icon" [size]="14" [style.color]="band.color" />{{ band.label }}
+            <lx-icon [name]="band.icon" [size]="14" [style.color]="ink(band.color)" />{{
+              band.label
+            }}
           </span>
         }
       </dd>

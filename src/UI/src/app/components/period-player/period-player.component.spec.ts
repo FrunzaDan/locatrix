@@ -221,6 +221,24 @@ describe('PeriodPlayerComponent', () => {
     expect(view.scales).toEqual([scale('2022', '2024')]);
   });
 
+  it('says when a play runs, from its loading to a pause, an end or a stop', () => {
+    vi.useFakeTimers();
+    const view = render({ period: '2022' });
+    const playing: boolean[] = [];
+    view.fixture.componentInstance.playingChange.subscribe((p) => playing.push(p));
+    view.click('play');
+    expect(playing).toEqual([true]); // loading the years already counts
+    view.ready(['2022', '2023', '2024']);
+    view.click('play'); // pause
+    view.click('play'); // on again
+    view.tick(NORMAL * 3); // played to the end
+    expect(playing).toEqual([true, false, true, false]);
+    view.click('play');
+    view.fixture.componentRef.setInput('period', '2021'); // chosen elsewhere: stopped
+    view.fixture.detectChanges();
+    expect(playing).toEqual([true, false, true, false, true, false]);
+  });
+
   it('stops at the cap with a notice, and goes on from there with a new range', () => {
     vi.useFakeTimers();
     const view = render({ period: '2021' });

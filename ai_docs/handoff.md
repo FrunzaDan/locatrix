@@ -1,13 +1,26 @@
-# Handoff (2026-12-04, tenth session: wave 11 done)
+# Handoff (2026-12-04, tenth session: waves 11 and 12 done)
 
 ## Opening prompt for the next session
 
-> Read CLAUDE.md, ai_docs/index.md, ai_docs/handoff.md and ai_docs/status.md. Wave 11 is done (plan
-> Documentation/Roadmap/agent-plan-2026-12-04f.md, Progress section). Git is mine, so check `git status` for what I
-> have not committed yet (wave 11 is uncommitted unless I say so). Run `./build-test.sh` to confirm the tree is green,
-> then tell me the open owner decisions from wave 11 with your recommendation for each.
+> Read CLAUDE.md, ai_docs/index.md, ai_docs/handoff.md and ai_docs/status.md, then
+> Documentation/Research/07-candidate-sources/README.md (the research summary; the other files there are the details)
+> and the roadmap's "Re-plan" section and waves 13–16. Git is mine: check `git status` (wave 12 and the research are
+> uncommitted unless I say so) and run `./build-test.sh`. Then plan the implementation as waves of parallel agents
+> (protocol: ai_docs/agent-waves.md; one plan file per wave in Documentation/Roadmap/agent-plan-<date>.md, with owner
+> questions and your recommendation first): start with wave 13, list the ADRs each wave needs, and ask me the open
+> owner decisions from Research 07 before the waves that depend on them.
 
 ## State
+
+- 2026-12-04, tenth session, wave 12 (agent-plan-2026-12-04g.md; Progress has every number): owner answers: data stays
+  in git for now (bundle tooling + ADR-0039 proposed), tests on the fetched bundle later, dark mode system + switch,
+  failing e2e budgets; host prep and "hold the level while playing" taken as recommended. Seven agents (K, N Opus; G,
+  F, V, H, S Sonnet), 4–35 min each; 3 merge conflicts (per-capita spec; image export colours vs layout). Main session
+  after the merge: theme on God's Eye's overlay legend and About's swatches, map N/P steps from the last requested place
+  (`stepRequested`), budgets re-measured (bundle warning 680 kB / error 720 kB). Green: .NET 789, web 737, i18n 1108,
+  e2e 143 + 2 skipped. The owner's candidate sources and the research that followed: `Documentation/Research/07-candidate-sources/`
+  (14 agents, README first). The roadmap was re-planned (waves 13–16, workstreams G, H, I). The owner starts a new
+  session to plan and run the waves.
 
 - 2026-12-04, tenth session, wave 11 (agent-plan-2026-12-04f.md; Progress has every number):
   - baseline green; phase 0 by the main session (value-view seam `utils/value-view*.ts`, `lx-value-view-control`, URL
@@ -75,6 +88,9 @@
 
 ## Owner decisions needed
 
+- Wave 12: dark sequential ramps lifted or reversed (K kept lifted); the plain basemap's dark flavor (`black` or
+  `dark`); should an expired flood package fail every build (today: exit 1) or only warn; when to move the data out of
+  git (ADR-0039 steps); which live data, if any, Locatrix shows (Research 07, group D).
 - Native-speaker review of the Romanian; "de" after 20+ in U's table count and `core.paginator` (owner: later).
 - Ratio flag inheritance in general (L added an opt-in `CarriedFlags`; R described the general case).
 - T's localisation choices (plan 03c): "God's Eye" untranslated, formal Romanian, "flag" = "marcaj"; a native
@@ -86,6 +102,11 @@
 
 ## Owner decisions and preferences (keep)
 
+- 2026-12-04 (tenth session, research): cdep.ro (deputies per county, member records, roll-call votes) may be reused
+  with credit (source named and linked); it is public information, free and reusable commercially too (owner, on legal advice, as for INS). Separately, **Locatrix is non-commercial for now** (owner, 2026-12-04; it may
+  change and the owner will say; until then non-commercial-only sources such as OpenSky, adsb.fi and Open-Meteo's
+  free API are allowed, each with its terms recorded so it can be dropped).
+  Personal details (birth date, addresses, CV) are never published. Wave 13+ waits for the owner's new session.
 - 2026-12-04 (tenth session, after wave 11; "go with your recommendations", roadmap O11, all done): `build-inputs.json`
   ships in `dist/`; per inhabitant "both": the level's population year, and a place without it takes its own latest
   earlier one; the played legend says "average of every year played" for a total; category tiles link to

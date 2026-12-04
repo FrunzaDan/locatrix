@@ -10,14 +10,14 @@
       <polyline
         [attr.points]="line()"
         fill="none"
-        [attr.stroke]="color"
+        [attr.stroke]="color()"
         stroke-width="1.5"
         stroke-linejoin="round"
         stroke-linecap="round"
       />
     }
     @if (last(); as end) {
-      <circle [attr.cx]="end.x" [attr.cy]="end.y" r="2.5" [attr.fill]="color" />
+      <circle [attr.cx]="end.x" [attr.cy]="end.y" r="2.5" [attr.fill]="color()" />
     }
   </svg>
   <span class="lx-visually-hidden">{{ summary() }}</span>

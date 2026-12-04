@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { CATEGORICAL } from '../../utils/palette';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { categoricalColor, themedColor } from '../../utils/palette';
+import { COLOR_THEME } from '../../services/theme.service';
 import { ValueFlag } from '../../utils/flags';
 import { Verdict } from '../../utils/color-scale';
 import { IconName } from '../../constants/icons.constants';
@@ -41,7 +42,13 @@ export interface BarListItem {
 })
 export class BarListComponent {
   readonly items = input.required<readonly BarListItem[]>();
-  protected readonly color = CATEGORICAL[0];
+  /** The theme drawn (D12): bars take the theme's colours ({@link themedColor}). */
+  private readonly theme = inject(COLOR_THEME);
+  protected readonly color = computed(() => categoricalColor(0, this.theme()));
+
+  protected barColor(rating: BarListItem['rating']): string {
+    return rating ? themedColor(rating.color, this.theme()) : this.color();
+  }
   private readonly max = computed(() => Math.max(0, ...this.items().map((i) => i.value)));
 
   protected width(value: number): number {
