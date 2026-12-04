@@ -7,6 +7,7 @@
   color: var(--lx-text-secondary);
   font-size: 14px;
   text-align: center;
+  animation: lx-fade-in var(--lx-motion-medium) var(--lx-ease-out) backwards;
 }
 .error {
   color: #dc3c3d;

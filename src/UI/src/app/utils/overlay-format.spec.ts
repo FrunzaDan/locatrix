@@ -10,7 +10,7 @@ import {
   pointRadius,
   POINT_RADIUS,
 } from './overlay-format';
-import { CATEGORICAL, DIVERGING, SEQUENTIAL_ORANGE } from './palette';
+import { CATEGORICAL, NATURE_GREENS, RATING, SEQUENTIAL_ORANGE } from './palette';
 
 describe('overlay formatting', () => {
   const overlay = testOverlay();
@@ -65,6 +65,27 @@ describe('overlay formatting', () => {
     expect(OTHER_COLOR).toBeTruthy();
   });
 
+  it('draws a nature layer (hue green) in greens, by category or as one colour', () => {
+    const parks = testOverlay({
+      id: 'parks',
+      style: {
+        colorBy: 'kind',
+        hue: 'green',
+        categories: [
+          { value: 'a', label: 'A' },
+          { value: 'b', label: 'B' },
+        ],
+      },
+    });
+    const forest = testOverlay({ id: 'forest', style: { hue: 'green' } });
+
+    expect(overlayColors(parks, [parks]).categories.map((c) => c.color)).toEqual([
+      NATURE_GREENS[0],
+      NATURE_GREENS[1],
+    ]);
+    expect(overlayColors(forest, [forest]).single).toBe(NATURE_GREENS[1]);
+  });
+
   it('draws ranked categories on the worse ramp, darker when more severe, with a warning icon', () => {
     const floods = testOverlay({
       id: 'floods',
@@ -79,7 +100,7 @@ describe('overlay formatting', () => {
 
     const legend = overlayColors(floods, [floods]).categories;
 
-    expect(legend.map((c) => c.color)).toEqual([DIVERGING.worse[0], DIVERGING.worse[2]]);
+    expect(legend.map((c) => c.color)).toEqual([RATING[7], RATING[0]]);
     expect(legend.every((c) => c.icon === 'warning')).toBe(true);
     expect(overlayColors(overlay, [overlay]).categories.every((c) => c.icon === undefined)).toBe(
       true,

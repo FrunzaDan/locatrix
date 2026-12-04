@@ -1,0 +1,137 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-housing-space-ratios",
+  "title": {
+    "en": "Living floor area per inhabitant and per dwelling, and public dwellings share",
+    "ro": "Suprafața locuibilă pe locuitor și pe locuință și ponderea locuințelor publice"
+  },
+  "description": {
+    "en": "Living floor area per inhabitant by domicile and per dwelling, and dwellings in public ownership as a percentage of all dwellings, for every municipality (UAT), county and the country. Computed by Locatrix from published INS datasets.",
+    "ro": "Suprafața locuibilă pe locuitor după domiciliu și pe locuință și locuințele în proprietate publică ca procent din toate locuințele, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din seturi de date INS publicate."
+  },
+  "category": "housing",
+  "tags": [
+    "housing",
+    "dwellings",
+    "living floor area",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "living_floor_area_m2_per_inhabitant",
+      "name": {
+        "en": "Living floor area per inhabitant",
+        "ro": "Suprafața locuibilă pe locuitor"
+      },
+      "description": {
+        "en": "Living floor area of the dwellings existing on 31 December per inhabitant by domicile on the next day (1 January). The population by domicile includes people living abroad, so places with much emigration have more space per inhabitant than per resident.",
+        "ro": "Suprafața locuibilă a locuințelor existente la 31 decembrie pe locuitor după domiciliu din ziua următoare (1 ianuarie). Populația după domiciliu include persoanele care locuiesc în străinătate, așa că localitățile cu emigrație mare au mai mult spațiu pe locuitor decât pe rezident."
+      },
+      "unit": {
+        "en": "m² per inhabitant",
+        "ro": "m² pe locuitor"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "living floor area at the end of year Y (m²) ÷ population by domicile on 1 January of Y+1",
+        "ro": "suprafața locuibilă la sfârșitul anului A (m²) ÷ populația după domiciliu la 1 ianuarie a anului A+1"
+      },
+      "numerator": {
+        "dataset": "ro-living-floor-area-uat",
+        "indicator": "living_floor_area"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "next-year",
+      "fromYear": 1991,
+      "periodRule": {
+        "en": "The stock on 31 December of year Y is divided by the population on 1 January of Y+1, the next day; the ratio is published for year Y. The population by domicile per UAT starts in 1992, so the ratio starts in 1991.",
+        "ro": "Fondul de la 31 decembrie al anului A este împărțit la populația de la 1 ianuarie a anului A+1, ziua următoare; raportul este publicat pentru anul A. Populația după domiciliu pe UAT începe în 1992, deci raportul începe în 1991."
+      },
+      "carriedFlags": [
+        "census_rebased"
+      ]
+    },
+    {
+      "id": "living_floor_area_m2_per_dwelling",
+      "name": {
+        "en": "Living floor area per dwelling",
+        "ro": "Suprafața locuibilă pe locuință"
+      },
+      "description": {
+        "en": "Average living floor area of the dwellings existing on 31 December.",
+        "ro": "Suprafața locuibilă medie a locuințelor existente la 31 decembrie."
+      },
+      "unit": {
+        "en": "m² per dwelling",
+        "ro": "m² pe locuință"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "living floor area (m²) ÷ dwellings",
+        "ro": "suprafața locuibilă (m²) ÷ locuințe"
+      },
+      "numerator": {
+        "dataset": "ro-living-floor-area-uat",
+        "indicator": "living_floor_area"
+      },
+      "denominator": {
+        "dataset": "ro-dwelling-stock",
+        "indicator": "dwellings_stock"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both stocks are on 31 December of the same year Y (from 1990).",
+        "ro": "Ambele fonduri sunt la 31 decembrie al aceluiași an A (din 1990)."
+      },
+      "carriedFlags": [
+        "census_rebased"
+      ]
+    },
+    {
+      "id": "public_dwellings_share",
+      "name": {
+        "en": "Dwellings in public ownership (% of dwellings)",
+        "ro": "Locuințe în proprietate publică (% din locuințe)"
+      },
+      "description": {
+        "en": "Dwellings in public ownership as a percentage of all dwellings existing on 31 December. For 1993–1998 the total also includes other forms of ownership.",
+        "ro": "Locuințele în proprietate publică ca procent din toate locuințele existente la 31 decembrie. Pentru 1993–1998 totalul cuprinde și alte forme de proprietate."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "dwellings in public ownership ÷ all dwellings × 100",
+        "ro": "locuințe în proprietate publică ÷ toate locuințele × 100"
+      },
+      "numerator": {
+        "dataset": "ro-dwelling-stock",
+        "indicator": "dwellings_stock_public"
+      },
+      "denominator": {
+        "dataset": "ro-dwelling-stock",
+        "indicator": "dwellings_stock"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both stocks are on 31 December of the same year Y (ownership from 1993).",
+        "ro": "Ambele fonduri sunt la 31 decembrie al aceluiași an A (proprietatea din 1993)."
+      },
+      "carriedFlags": [
+        "census_rebased"
+      ]
+    }
+  ]
+}

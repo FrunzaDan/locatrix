@@ -20,3 +20,21 @@ export const TOOLTIP_BASE = {
 };
 
 export const TEXT_STYLE = { fontFamily: FONT_FAMILY, color: CHART_INK.primary };
+
+/**
+ * Chart motion: series draw in (lines trace, dots rise one after another) and later changes glide over half a
+ * second. None under reduced motion (styles.scss turns CSS motion off; ECharts needs telling).
+ */
+export function chartMotion(): Record<string, unknown> {
+  const reduce =
+    typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return reduce
+    ? { animation: false }
+    : {
+        animation: true,
+        animationDuration: 700,
+        animationEasing: 'cubicOut',
+        animationDurationUpdate: 450,
+        animationEasingUpdate: 'cubicInOut',
+      };
+}

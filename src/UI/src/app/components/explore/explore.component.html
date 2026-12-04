@@ -1,19 +1,35 @@
-<lx-page-header eyebrow="Map explorer" title="Explore" [subtitle]="subtitle()" />
+<lx-page-header
+  eyebrow="Map explorer"
+  i18n-eyebrow="Small heading above the Explore page title@@places.explore.eyebrow"
+  title="Explore"
+  i18n-title="Title of the Explore page@@places.explore.title"
+  [subtitle]="subtitle()"
+/>
 
-<lx-link-notice class="link-notice" [notices]="visibleNotices()" (dismissed)="dismissNotices()" />
+<lx-link-notice class="link-notice" [notices]="linkNotices()" (dismissed)="dismissNotices()" />
 
-<section class="filters lx-card" aria-label="Filters">
-  <mat-form-field>
-    <mat-label>Category</mat-label>
+<section
+  class="filters lx-card"
+  aria-label="Filters"
+  i18n-aria-label="Accessible name of the Explore filters@@places.explore.filters"
+>
+  <mat-form-field class="category">
+    <mat-label i18n="Label of the dataset category picker@@places.explore.category"
+      >Category</mat-label
+    >
     <mat-select [value]="category()" (valueChange)="setCategory($event)">
-      <mat-option [value]="null">All categories</mat-option>
+      <mat-option
+        [value]="null"
+        i18n="Category picker option that shows every category@@places.explore.allCategories"
+        >All categories</mat-option
+      >
       @for (c of categories(); track c) {
-        <mat-option [value]="c">{{ c }}</mat-option>
+        <mat-option [value]="c">{{ categoryName(c) }}</mat-option>
       }
     </mat-select>
   </mat-form-field>
   <mat-form-field class="indicator">
-    <mat-label>Indicator</mat-label>
+    <mat-label i18n="Label of the indicator picker@@places.explore.indicator">Indicator</mat-label>
     <mat-select [value]="indicatorKey()" (valueChange)="setIndicator($event)">
       @for (g of indicatorGroups(); track g.label) {
         <mat-optgroup [label]="g.label">
@@ -24,9 +40,9 @@
       }
     </mat-select>
   </mat-form-field>
-  <mat-form-field>
-    <mat-label>Period</mat-label>
-    <mat-select [value]="period()" (valueChange)="period.set($event)">
+  <mat-form-field class="period">
+    <mat-label i18n="Label of the period picker@@places.explore.period">Period</mat-label>
+    <mat-select [value]="selectedPeriod()" (valueChange)="selectedPeriod.set($event)">
       @for (p of periodOptions(); track p.value) {
         <mat-option [value]="p.value">{{ p.label }}</mat-option>
       }
@@ -38,6 +54,8 @@
       [value]="mapLevel()"
       (change)="setLevel($event.value)"
       aria-label="Map level"
+      i18n-aria-label="
+        Accessible name of the switch between boundary levels@@places.explore.mapLevel"
       [attr.aria-describedby]="levelHint() ? 'explore-level-hint' : null"
       hideSingleSelectionIndicator
     >
@@ -54,10 +72,25 @@
       (click)="exportGeoJson()"
       [disabled]="!boundaryCollection() || exporting()"
     >
-      <lx-icon name="download" matButtonIcon /> {{ exporting() ? 'Preparing GeoJSON…' : 'GeoJSON' }}
+      <lx-icon name="download" matButtonIcon />
+      @if (exporting()) {
+        <ng-container
+          i18n="
+            Export button while the boundaries are downloaded for the GeoJSON
+            file@@places.explore.preparingGeoJson"
+          >Preparing GeoJSON…</ng-container
+        >
+      } @else {
+        GeoJSON
+      }
     </button>
     @if (exportFailed()) {
-      <span class="export-error" role="alert">The boundaries could not be downloaded.</span>
+      <span
+        class="export-error"
+        role="alert"
+        i18n="Error after the GeoJSON export failed@@places.explore.exportFailed"
+        >The boundaries could not be downloaded.</span
+      >
     }
   </div>
   @if (levelHint(); as hint) {
@@ -66,11 +99,25 @@
 </section>
 
 <div class="layout">
-  <section class="map-card lx-card" aria-label="Map">
+  <section
+    class="map-card lx-card"
+    aria-label="Map"
+    i18n-aria-label="Accessible name of the map card@@places.explore.map"
+  >
     @if (boundaries.error()) {
-      <lx-view-state kind="error" message="Boundaries could not be loaded." />
+      <lx-view-state
+        kind="error"
+        message="Boundaries could not be loaded."
+        i18n-message="
+          Error when the boundaries file failed to load@@places.explore.boundariesFailed"
+      />
     } @else if (outline.error() || index.error()) {
-      <lx-view-state kind="error" message="Observations for this dataset could not be loaded." />
+      <lx-view-state
+        kind="error"
+        message="Observations for this dataset could not be loaded."
+        i18n-message="
+          Error when the dataset's values failed to load@@places.explore.observationsFailed"
+      />
     } @else {
       <lx-choropleth-map
         class="map"
@@ -88,38 +135,42 @@
         [attribution]="boundaryAttribution()"
         [overlay]="overlay()"
         [outlineWidth]="isFine() ? 0.4 : 1"
-        [ariaLabel]="
-          'Choropleth map of ' + (option()?.indicator?.name ?? 'indicator') + ' by ' + levelNoun()
-        "
+        [ariaLabel]="mapLabel()"
         (entitySelected)="selectEntity($event)"
         (placeRequested)="selectFromTable($event)"
         (boundaryTilesFailed)="onBoundaryTilesFailed($event)"
       />
       @if (outline.isLoading() || index.isLoading() || boundaries.isLoading()) {
         <div class="loading-overlay">
-          <lx-view-state
-            kind="loading"
-            [message]="boundaries.isLoading() ? 'Loading boundaries…' : 'Loading observations…'"
-          />
+          <lx-view-state kind="loading" [message]="loadingMessage()" />
         </div>
       }
     }
     @if (option(); as o) {
       <footer class="map-footer">
         <lx-source-attribution [sources]="sources()" />
-        <a [routerLink]="['/datasets', o.dataset.id]">About this dataset</a>
+        <a
+          [routerLink]="['/datasets', o.dataset.id]"
+          i18n="Link from the map to the dataset's page@@places.explore.aboutDataset"
+          >About this dataset</a
+        >
       </footer>
     }
   </section>
 
-  <aside class="side lx-card" aria-label="Details">
+  <aside
+    class="side lx-card"
+    aria-label="Details"
+    i18n-aria-label="Accessible name of the side panel@@places.explore.details"
+  >
     @if (selectedDetail(); as detail) {
       <lx-entity-panel
+        animate.enter="lx-enter-fade"
         [detail]="detail"
         [indicatorName]="option()?.indicator?.name ?? ''"
         [unit]="option()?.indicator?.unit ?? ''"
         [decimals]="option()?.indicator?.decimals ?? 0"
-        [period]="period()"
+        [period]="selectedPeriod()"
         [rankOrder]="rankOrder()"
         (closed)="selectedId.set(null)"
       />
@@ -135,25 +186,61 @@
               <lx-value-flag [flag]="flag" />
             }
           </span>
-          <span class="lx-muted">national value, {{ periodLabel() }}</span>
+          <span
+            class="lx-muted"
+            i18n="
+              Under the country's value, e.g. national value, 2024@@places.explore.nationalValue"
+            >national value,
+            {{
+              periodLabel() // i18n(ph="period")
+            }}</span
+          >
         </div>
       }
       <p class="hint">
-        <lx-icon name="touch_app" /> Select a {{ levelNoun() }} on the map or in the table to see
-        its trend.
+        <lx-icon name="touch_app" />
+        <span
+          i18n="
+            Hint in the side panel; level is a level name such as county@@places.explore.selectHint"
+          >Select a
+          {{
+            levelNoun() // i18n(ph="level")
+          }}
+          on the map or in the table to see its trend.</span
+        >
       </p>
       @if (o.indicator.formula) {
-        <p class="note">Computed by Locatrix: {{ o.indicator.formula }}.</p>
+        <p
+          class="note"
+          i18n="An indicator computed by the app, then its formula@@places.explore.computedFormula"
+        >
+          Computed by Locatrix:
+          {{
+            o.indicator.formula  // i18n(ph="formula")
+          }}.
+        </p>
       } @else if (mapLevel() && o.indicator.derivedLevels.includes(mapLevel()!)) {
-        <p class="note">
-          {{ levelName(mapLevel()) }} values are computed by Locatrix as sums of smaller areas.
+        <p
+          class="note"
+          i18n="
+            Note on values the app adds up; the placeholder is a level name such as
+            County@@places.explore.computedSums"
+        >
+          {{
+            levelName(mapLevel()) // i18n(ph="level")
+          }}
+          values are computed by Locatrix as sums of smaller areas.
         </p>
       }
     }
   </aside>
 </div>
 
-<section class="lx-card tables" aria-label="Table view">
+<section
+  class="lx-card tables"
+  aria-label="Table view"
+  i18n-aria-label="Accessible name of the tables under the map@@places.explore.tableView"
+>
   <mat-tab-group
     [selectedIndex]="tab() === 'uat' ? 1 : 0"
     (selectedIndexChange)="tab.set($event === 1 ? 'uat' : 'ranking')"
@@ -170,6 +257,7 @@
         [reference]="scale().reference"
         [showDetail]="isFine()"
         [entityLabel]="placesNoun()"
+        [entityLabelOne]="levelNoun()"
         [caption]="placesLabel()"
         [exportName]="exportName() + '-' + placesLabel().toLowerCase()"
         [exportContext]="exportContext()"
@@ -180,14 +268,7 @@
       />
     </mat-tab>
     @if (hasUatData()) {
-      <mat-tab
-        [label]="
-          selectedCountyName()
-            ? finePlural() + ' in ' + selectedCountyName()
-            : finePlural() + ' (select a ' + coarseNoun() + ')'
-        "
-        [disabled]="!selectedId()"
-      >
+      <mat-tab [label]="drillLabel()" [disabled]="!selectedId()">
         <ng-template matTabContent>
           <lx-geo-value-table
             [rows]="uatRows()"
@@ -198,7 +279,8 @@
             [selectable]="false"
             [reference]="scale().reference"
             [entityLabel]="fineNoun()"
-            [caption]="finePlural() + ' in ' + selectedCountyName()"
+            [entityLabelOne]="fineNounOne()"
+            [caption]="drillLabel()"
             [exportName]="exportName() + '-' + selectedCountyName()"
             [exportContext]="exportContext()"
             [exportNotes]="municipalityNotes()"

@@ -1,6 +1,13 @@
+using System.Text.Json.Serialization;
+
 namespace Locatrix.Domain.Build;
 
-public sealed record BuildReport(DateTimeOffset GeneratedAt, IReadOnlyList<BuildStepResult> Steps);
+public sealed record BuildReport(DateTimeOffset GeneratedAt, IReadOnlyList<BuildStepResult> Steps)
+{
+    /// <summary>What this run was asked to build and what it added (ADR-0034); absent in reports written before it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public BuildRun? Run { get; init; }
+}
 
 /// <summary>Outcome of one pipeline step (a dataset build, geography, or boundaries).</summary>
 public sealed record BuildStepResult(
@@ -11,9 +18,104 @@ public sealed record BuildStepResult(
     long DurationMs,
     int RowsRead,
     int RowsPublished,
-    IReadOnlyList<BuildIssue> Issues);
+    IReadOnlyList<BuildIssue> Issues)
+{
+    /// <summary>
+    /// The "last modified" of each source this step read, as the files it used say (ADR-0034); what <c>build --changed</c>
+    /// compares with the live sources. Absent for steps that read no source and in reports written before it.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public StepSources? Sources { get; init; }
+
+    /// <summary>Boundary steps: the hash of everything their files are made from, to skip an unchanged rebuild (ADR-0034).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public StepInputs? Inputs { get; init; }
+
+    /// <summary>The last <c>build --changed</c> check of this step: when, what each source said, and whether it ran.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public StepFreshness? Freshness { get; init; }
+}
 
 public sealed record BuildIssue(string Severity, string Code, string Message, string? Context = null);
+
+/// <param name="Mode"><see cref="BuildModes"/>: everything, <c>--only</c>, or <c>--changed</c> (with its rule for unknown sources).</param>
+/// <param name="Requested">The ids asked for (<c>--only</c>) or found changed (<c>--changed</c>); null when everything was built.</param>
+/// <param name="Dependents">Derived datasets rebuilt because they read a rebuilt dataset (directly or through another one).</param>
+/// <param name="NotRebuilt">Derived datasets that read a rebuilt dataset but were left as they were (<c>--no-dependents</c>).</param>
+public sealed record BuildRun(
+    string Mode,
+    IReadOnlyList<string>? Requested,
+    IReadOnlyList<string> Dependents,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? NotRebuilt = null);
+
+public static class BuildModes
+{
+    public const string All = "all";
+    public const string Only = "only";
+    /// <summary><c>--changed</c>: steps whose sources changed or cannot be checked run.</summary>
+    public const string Changed = "changed";
+    /// <summary><c>--changed=strict</c>: only steps with a source known to have changed run.</summary>
+    public const string ChangedStrict = "changed-strict";
+}
+
+/// <param name="Versions">One entry per source the step's files came from, deduplicated.</param>
+/// <param name="Unprobed">Requests no source entry covers and that carry no date (a query, a page): their change cannot be seen.</param>
+/// <param name="UnprobedExamples">Up to five of those URLs.</param>
+public sealed record StepSources(IReadOnlyList<SourceVersion> Versions, int Unprobed, IReadOnlyList<string> UnprobedExamples);
+
+/// <param name="Kind"><see cref="SourceKinds"/>.</param>
+/// <param name="Id">The source's own name for it: CKAN package, Eurostat dataset code, TEMPO matrix code, or the URL.</param>
+/// <param name="Url">What a probe requests (the same metadata request the step made, or the file for a HEAD request).</param>
+/// <param name="LastModified">The source's own date as written (null: the answer had none).</param>
+public sealed record SourceVersion(string Kind, string Id, string Url, string? LastModified);
+
+public static class SourceKinds
+{
+    /// <summary>CKAN <c>package_show</c>: the package's <c>metadata_modified</c> (covers its resource files).</summary>
+    public const string Ckan = "ckan";
+    /// <summary>CKAN <c>package_search</c>: result count and the latest <c>metadata_modified</c> of the results.</summary>
+    public const string CkanSearch = "ckan-search";
+    /// <summary>Eurostat JSON-stat: the dataset's <c>updated</c>.</summary>
+    public const string Eurostat = "eurostat";
+    /// <summary>INS TEMPO matrix metadata: <c>ultimaActualizare</c> (covers that matrix's pivot queries).</summary>
+    public const string Tempo = "tempo";
+    /// <summary>A file whose server sent <c>Last-Modified</c> (Geofabrik's extract); probed with a HEAD request.</summary>
+    public const string Http = "http";
+}
+
+/// <param name="Hash">SHA-256 of the code, the geography and every source file the step read.</param>
+/// <param name="BuiltAt">When the published files were made from these inputs (kept while they are unchanged).</param>
+/// <param name="Files">The source files (as cached), so the next build can check them without downloading.</param>
+public sealed record StepInputs(string Hash, DateTimeOffset BuiltAt, IReadOnlyList<InputFile> Files);
+
+public sealed record InputFile(
+    string Source,
+    string Url,
+    string Sha256,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Body = null);
+
+/// <param name="Changed"><see cref="FreshnessStates"/> for the step as a whole.</param>
+/// <param name="Ran">Whether the step was rebuilt in that run.</param>
+/// <param name="Reason">Why it ran or not, in words.</param>
+public sealed record StepFreshness(DateTimeOffset CheckedAt, string Changed, bool Ran, string Reason, IReadOnlyList<SourceCheck> Sources);
+
+/// <param name="Built">The date the step's last build saw.</param>
+/// <param name="Live">The date the source gives now (null when the probe failed or the answer had none).</param>
+/// <param name="Error">Why the probe gave no date.</param>
+public sealed record SourceCheck(
+    string Kind,
+    string Id,
+    string? Built,
+    string? Live,
+    string Changed,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Error = null);
+
+public static class FreshnessStates
+{
+    public const string Yes = "yes";
+    public const string No = "no";
+    public const string Unknown = "unknown";
+}
 
 public static class IssueSeverity
 {
@@ -38,7 +140,11 @@ public static class IssueCodes
     public const string DuplicateObservation = "duplicate.observation";
     /// <summary>The observations were large enough to be published as one file per year (ADR-0009, 2026-12-03 amendment).</summary>
     public const string ObservationsSplit = "observations.split";
+    /// <summary>An artifact names a source the registry does not have, so its file's credits cannot list it (ADR-0025 amendment).</summary>
+    public const string CreditsSourceUnknown = "credits.source_unknown";
     public const string BuildFailed = "build.failed";
+    /// <summary>A step's inputs were the same as for its published files, which were kept as they are (ADR-0034).</summary>
+    public const string BuildUnchanged = "build.unchanged";
     /// <summary>Values computed from fewer candidates (people) than the privacy threshold were not published (ADR-0020).</summary>
     public const string PrivacyWithheld = "privacy.withheld";
 }

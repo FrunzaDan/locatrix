@@ -1,0 +1,64 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-population-density",
+  "title": {
+    "en": "Population density",
+    "ro": "Densitatea populației"
+  },
+  "description": {
+    "en": "Inhabitants by domicile per km² of area for every municipality (UAT), county and the country, from 2011. Computed by Locatrix from INS's population by domicile and the area of ANCPI's UAT polygons (ro-uat-area).",
+    "ro": "Locuitori după domiciliu pe km² de suprafață pentru fiecare municipiu (UAT), județ și pentru țară, din 2011. Calculat de Locatrix din populația după domiciliu a INS și suprafața poligoanelor UAT ale ANCPI (ro-uat-area)."
+  },
+  "category": "demographics",
+  "tags": [
+    "population",
+    "density",
+    "area",
+    "per km²",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "population_density",
+      "name": {
+        "en": "Population density",
+        "ro": "Densitatea populației"
+      },
+      "description": {
+        "en": "Inhabitants by domicile on 1 January per km² of the place's area, computed by Locatrix from ANCPI's boundary polygons (today's boundaries, equal-area projection). The population by domicile includes people living abroad, so places with much emigration have fewer residents per km² than this.",
+        "ro": "Locuitori după domiciliu la 1 ianuarie pe km² din suprafața unității, calculată de Locatrix din poligoanele de limită ale ANCPI (limitele de azi, proiecție echivalentă). Populația după domiciliu include persoanele care trăiesc în străinătate, așa că localitățile cu multă emigrație au mai puțini rezidenți pe km² decât această valoare."
+      },
+      "unit": {
+        "en": "inhabitants per km²",
+        "ro": "locuitori pe km²"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "population by domicile ÷ area (km²)",
+        "ro": "populația după domiciliu ÷ suprafața (km²)"
+      },
+      "numerator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "denominator": {
+        "dataset": "ro-uat-area",
+        "indicator": "area_km2"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "fromYear": 2011,
+      "periodRule": {
+        "en": "The population on 1 January of each year from 2011 is divided by the area of today's UAT polygons (the one period of ro-uat-area). 2011 is the first year INS's population by domicile lists every UAT of today; earlier years are left out because a municipality that later lost villages to a new one had a larger territory then. Boundary changes between existing UATs are not followed.",
+        "ro": "Populația de la 1 ianuarie a fiecărui an din 2011 este împărțită la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area). 2011 este primul an în care populația după domiciliu a INS cuprinde fiecare UAT de azi; anii anteriori sunt lăsați deoparte, pentru că o localitate care a cedat ulterior sate unei localități noi avea atunci un teritoriu mai mare. Schimbările de limită între UAT existente nu sunt urmărite."
+      },
+      "snapshotDenominator": true
+    }
+  ]
+}

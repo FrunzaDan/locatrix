@@ -1,0 +1,176 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-local-budget-county-council-per-capita",
+  "title": {
+    "en": "County council budgets per inhabitant",
+    "ro": "Bugetele consiliilor județene pe locuitor"
+  },
+  "description": {
+    "en": "Own revenue and expenditure of each county council's own budget per resident (Eurostat) and per inhabitant by domicile (INS), for every county (no national value: Bucharest has no county council). Computed by Locatrix from MDLPA's local budget execution and the two population series.",
+    "ro": "Veniturile proprii și cheltuielile bugetului propriu al fiecărui consiliu județean pe rezident (Eurostat) și pe locuitor după domiciliu (INS), pentru fiecare județ (fără valoare națională: Bucureștiul nu are consiliu județean). Calculat de Locatrix din execuția bugetelor locale publicată de MDLPA și din cele două serii de populație."
+  },
+  "category": "economy",
+  "tags": [
+    "public finance",
+    "local budget",
+    "county council",
+    "per capita",
+    "county"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "council_expenditure_per_resident",
+      "name": {
+        "en": "County council expenditure per resident",
+        "ro": "Cheltuielile consiliului județean pe rezident"
+      },
+      "description": {
+        "en": "The county council's expenditure (its own budget, section A of the Ministry's county sheet) per resident on 1 January (Eurostat). No national value: the councils' total leaves out Bucharest, which has no county council, while the country's population includes it.",
+        "ro": "Cheltuielile consiliului județean (bugetul său propriu, secțiunea A din foaia județului a ministerului) pe rezident la 1 ianuarie (Eurostat). Fără valoare națională: totalul consiliilor nu cuprinde Bucureștiul, care nu are consiliu județean, în timp ce populația țării îl cuprinde."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "county council expenditure (lei) ÷ resident population",
+        "ro": "cheltuielile consiliului județean (lei) ÷ populația rezidentă"
+      },
+      "numerator": {
+        "dataset": "ro-local-budget-county-council",
+        "indicator": "local_budget_expenditure"
+      },
+      "denominator": {
+        "dataset": "ro-population-nuts3",
+        "indicator": "population"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Amounts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2014): the people who usually live in the county, whom the county council serves.",
+        "ro": "Sumele din anul Y sunt împărțite la populația rezidentă la 1 ianuarie a anului Y (Eurostat demo_r_pjanaggr3, din 2014): persoanele care locuiesc de obicei în județ, pe care le deservește consiliul județean."
+      },
+      "excludePlaces": [
+        "RO"
+      ]
+    },
+    {
+      "id": "council_expenditure_per_domicile",
+      "name": {
+        "en": "County council expenditure per inhabitant by domicile",
+        "ro": "Cheltuielile consiliului județean pe locuitor după domiciliu"
+      },
+      "description": {
+        "en": "The county council's expenditure (its own budget, section A of the Ministry's county sheet) per inhabitant by domicile on 1 January (INS POP107D, summed over the county's UATs). No national value: the councils' total leaves out Bucharest, which has no county council, while the country's population includes it.",
+        "ro": "Cheltuielile consiliului județean (bugetul său propriu, secțiunea A din foaia județului a ministerului) pe locuitor după domiciliu la 1 ianuarie (INS POP107D, însumată pe UAT-urile județului). Fără valoare națională: totalul consiliilor nu cuprinde Bucureștiul, care nu are consiliu județean, în timp ce populația țării îl cuprinde."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "county council expenditure (lei) ÷ population by domicile",
+        "ro": "cheltuielile consiliului județean (lei) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-local-budget-county-council",
+        "indicator": "local_budget_expenditure"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Amounts of year Y are divided by the population by domicile on 1 January of Y (INS POP107D, from 1992), as the UAT ratios are; it counts legal residents, including people living abroad.",
+        "ro": "Sumele din anul Y sunt împărțite la populația după domiciliu la 1 ianuarie a anului Y (INS POP107D, din 1992), la fel ca indicatorii pe UAT; aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
+      },
+      "excludePlaces": [
+        "RO"
+      ]
+    },
+    {
+      "id": "council_own_revenue_per_resident",
+      "name": {
+        "en": "County council own revenue per resident",
+        "ro": "Veniturile proprii ale consiliului județean pe rezident"
+      },
+      "description": {
+        "en": "The county council's own revenue (its own budget, section A of the Ministry's county sheet) per resident on 1 January (Eurostat). No national value: the councils' total leaves out Bucharest, which has no county council, while the country's population includes it.",
+        "ro": "Veniturile proprii ale consiliului județean (bugetul său propriu, secțiunea A din foaia județului a ministerului) pe rezident la 1 ianuarie (Eurostat). Fără valoare națională: totalul consiliilor nu cuprinde Bucureștiul, care nu are consiliu județean, în timp ce populația țării îl cuprinde."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "county council own revenue (lei) ÷ resident population",
+        "ro": "veniturile proprii ale consiliului județean (lei) ÷ populația rezidentă"
+      },
+      "numerator": {
+        "dataset": "ro-local-budget-county-council",
+        "indicator": "local_budget_own_revenue"
+      },
+      "denominator": {
+        "dataset": "ro-population-nuts3",
+        "indicator": "population"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Amounts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2014): the people who usually live in the county, whom the county council serves.",
+        "ro": "Sumele din anul Y sunt împărțite la populația rezidentă la 1 ianuarie a anului Y (Eurostat demo_r_pjanaggr3, din 2014): persoanele care locuiesc de obicei în județ, pe care le deservește consiliul județean."
+      },
+      "excludePlaces": [
+        "RO"
+      ]
+    },
+    {
+      "id": "council_own_revenue_per_domicile",
+      "name": {
+        "en": "County council own revenue per inhabitant by domicile",
+        "ro": "Veniturile proprii ale consiliului județean pe locuitor după domiciliu"
+      },
+      "description": {
+        "en": "The county council's own revenue (its own budget, section A of the Ministry's county sheet) per inhabitant by domicile on 1 January (INS POP107D, summed over the county's UATs). No national value: the councils' total leaves out Bucharest, which has no county council, while the country's population includes it.",
+        "ro": "Veniturile proprii ale consiliului județean (bugetul său propriu, secțiunea A din foaia județului a ministerului) pe locuitor după domiciliu la 1 ianuarie (INS POP107D, însumată pe UAT-urile județului). Fără valoare națională: totalul consiliilor nu cuprinde Bucureștiul, care nu are consiliu județean, în timp ce populația țării îl cuprinde."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "county council own revenue (lei) ÷ population by domicile",
+        "ro": "veniturile proprii ale consiliului județean (lei) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-local-budget-county-council",
+        "indicator": "local_budget_own_revenue"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Amounts of year Y are divided by the population by domicile on 1 January of Y (INS POP107D, from 1992), as the UAT ratios are; it counts legal residents, including people living abroad.",
+        "ro": "Sumele din anul Y sunt împărțite la populația după domiciliu la 1 ianuarie a anului Y (INS POP107D, din 1992), la fel ca indicatorii pe UAT; aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
+      },
+      "excludePlaces": [
+        "RO"
+      ]
+    }
+  ]
+}

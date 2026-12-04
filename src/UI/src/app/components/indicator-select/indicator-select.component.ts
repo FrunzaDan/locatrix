@@ -18,6 +18,8 @@ export interface SelectGroup {
 export class IndicatorSelectComponent {
   readonly groups = input.required<readonly SelectGroup[]>();
   readonly value = input<string | null>(null);
-  readonly label = input('Indicator');
+  readonly label = input(
+    $localize`:Default label of an indicator picker@@places.indicatorSelect.label:Indicator`,
+  );
   readonly valueChange = output<string>();
 }

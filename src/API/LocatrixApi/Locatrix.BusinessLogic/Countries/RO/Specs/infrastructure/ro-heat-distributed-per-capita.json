@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-heat-distributed-per-capita",
+  "title": {
+    "en": "Heat distributed per inhabitant",
+    "ro": "Energia termică distribuită pe locuitor"
+  },
+  "description": {
+    "en": "Heat distributed by the local public heating systems per inhabitant by domicile, for every municipality (UAT) INS lists, every county and the country. Computed by Locatrix from published INS datasets.",
+    "ro": "Energia termică distribuită prin sistemele publice locale de încălzire pe locuitor după domiciliu, pentru fiecare localitate (UAT) listată de INS, fiecare județ și pentru țară. Calculat de Locatrix din seturi de date INS publicate."
+  },
+  "category": "infrastructure",
+  "tags": [
+    "infrastructure",
+    "utilities",
+    "district heating",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "heat_distributed_gcal_per_inhabitant",
+      "name": {
+        "en": "Heat distributed per inhabitant",
+        "ro": "Energia termică distribuită pe locuitor"
+      },
+      "description": {
+        "en": "Heat distributed during the year per inhabitant by domicile on 1 January. Every inhabitant counts, connected to the heating network or not, so it also shows how far the network reaches.",
+        "ro": "Energia termică distribuită în cursul anului pe locuitor după domiciliu de la 1 ianuarie. Se numără toți locuitorii, racordați sau nu la rețeaua de termoficare, deci arată și cât de departe ajunge rețeaua."
+      },
+      "unit": {
+        "en": "Gcal per inhabitant",
+        "ro": "Gcal pe locuitor"
+      },
+      "decimals": 3,
+      "formula": {
+        "en": "heat distributed (Gcal) ÷ population by domicile",
+        "ro": "energia termică distribuită (Gcal) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-heat-distributed-uat",
+        "indicator": "heat_distributed"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+      }
+    }
+  ]
+}

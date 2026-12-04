@@ -21,8 +21,20 @@ public interface IDerivedDatasetBuilder
     DatasetBuildOutput Build(IReadOnlyDictionary<string, PublishedDataset> inputs, IssueLog issues);
 }
 
-/// <summary>One indicator of a published dataset.</summary>
-public sealed record InputIndicator(string DatasetId, string IndicatorId);
+/// <summary>
+/// One indicator of a published dataset, or the sum of several indicators of it (<paramref name="Plus"/>): for each
+/// period, the sum is published only for places that have <paramref name="IndicatorId"/> and every <paramref name="Plus"/>
+/// indicator the dataset has in that period (a line a year's table does not list is not part of that year's sum);
+/// places lacking one are reported, never summed from fewer parts.
+/// </summary>
+public sealed record InputIndicator(string DatasetId, string IndicatorId, IReadOnlyList<string>? Plus = null)
+{
+    /// <summary>Every indicator id added up: <see cref="IndicatorId"/> first, then <see cref="Plus"/>.</summary>
+    public IReadOnlyList<string> Parts => [IndicatorId, .. Plus ?? []];
+
+    /// <summary>"a", or "a + b + c" for a sum.</summary>
+    public string Describe() => string.Join(" + ", Parts);
+}
 
 /// <summary>
 /// numerator ÷ denominator × <paramref name="Scale"/>, for each place and numerator period.
@@ -32,6 +44,8 @@ public sealed record InputIndicator(string DatasetId, string IndicatorId);
 /// <paramref name="CarriedFlags"/>: the numerator's flag codes that describe the ratio too, so its value carries them
 /// with the numerator's catalog label (a count of 0 flagged "none mapped in OpenStreetMap" makes a ratio of 0 that means
 /// the same, ADR-0027). Ratios carry no other flag (ADR-0009: inheriting flags in general is an open owner decision).
+/// <paramref name="SnapshotDenominator"/>: the denominator is a snapshot with exactly one period (e.g. today's area of a
+/// place); every numerator period <paramref name="DenominatorPeriod"/> accepts (returns non-null for) is divided by it.
 /// </summary>
 public sealed record RatioDefinition(
     IndicatorDefinition Indicator,
@@ -41,7 +55,8 @@ public sealed record RatioDefinition(
     Func<string, string?> DenominatorPeriod,
     string PeriodRule,
     Func<string, bool>? Places = null,
-    IReadOnlyCollection<string>? CarriedFlags = null);
+    IReadOnlyCollection<string>? CarriedFlags = null,
+    bool SnapshotDenominator = false);
 
 public sealed record RatioDatasetSpec(
     string Id,
@@ -90,7 +105,8 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
         var observations = new List<Observation>();
         foreach (var ratio in spec.Ratios)
         {
-            observations.AddRange(Compute(ratio, Indicator(inputs, ratio.Numerator), Indicator(inputs, ratio.Denominator), issues));
+            observations.AddRange(Compute(
+                ratio, Indicator(inputs, ratio.Numerator, ratio.Indicator.Name, issues), Indicator(inputs, ratio.Denominator, ratio.Indicator.Name, issues), issues));
         }
 
         var used = InputDatasetIds.Select(id => inputs[id].Info).ToList();
@@ -170,6 +186,7 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
         RatioDefinition ratio, IReadOnlyList<Observation> numerator, IReadOnlyList<Observation> denominator, IssueLog issues)
     {
         var denominators = denominator.ToDictionary(o => (o.GeoId, o.Period), o => o.Value);
+        var snapshot = ratio.SnapshotDenominator ? SnapshotPeriod(ratio, denominator) : null;
         var result = new List<Observation>();
         var noPeriod = new SortedSet<string>(StringComparer.Ordinal);
         var missing = new List<string>();
@@ -183,6 +200,8 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
                 noPeriod.Add(n.Period);
                 continue;
             }
+
+            period = snapshot ?? period;
 
             if (!denominators.TryGetValue((n.GeoId, period), out var d))
             {
@@ -209,7 +228,7 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
         if (missing.Count > 0)
         {
             issues.Warning("derived.missing-denominator",
-                $"{name}: {missing.Count} places have no {ratio.Denominator.IndicatorId} value for the matching period, so no ratio is published for them: {Sample(missing)}");
+                $"{name}: {missing.Count} places have no {ratio.Denominator.Describe()} value for the matching period, so no ratio is published for them: {Sample(missing)}");
         }
 
         if (zero.Count > 0)
@@ -221,15 +240,66 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
         return result;
     }
 
-    private static List<Observation> Indicator(IReadOnlyDictionary<string, PublishedDataset> inputs, InputIndicator input)
+    /// <summary>The one period of a snapshot denominator; a denominator with none or several cannot be one.</summary>
+    private static string SnapshotPeriod(RatioDefinition ratio, IReadOnlyList<Observation> denominator)
+    {
+        var periods = denominator.Select(o => o.Period).Distinct(StringComparer.Ordinal).ToList();
+        return periods.Count == 1
+            ? periods[0]
+            : throw new InvalidDataException(
+                $"{ratio.Indicator.Name}: the denominator {ratio.Denominator.Describe()} should be a snapshot with one period; it has {periods.Count}.");
+    }
+
+    private static List<Observation> Indicator(IReadOnlyDictionary<string, PublishedDataset> inputs, InputIndicator input, string ratioName, IssueLog issues)
     {
         var dataset = inputs[input.DatasetId];
-        if (dataset.Info.Indicators.All(i => i.Id != input.IndicatorId))
+        if (input.Parts.FirstOrDefault(p => dataset.Info.Indicators.All(i => i.Id != p)) is { } unknown)
         {
-            throw new InvalidDataException($"Indicator {input.IndicatorId} is not in dataset {input.DatasetId}.");
+            throw new InvalidDataException($"Indicator {unknown} is not in dataset {input.DatasetId}.");
         }
 
-        return dataset.Observations.Where(o => o.IndicatorId == input.IndicatorId).ToList();
+        var parts = input.Parts.ToHashSet(StringComparer.Ordinal);
+        var observations = dataset.Observations.Where(o => parts.Contains(o.IndicatorId)).ToList();
+        return input.Plus is { Count: > 0 } ? Sum(input, observations, ratioName, issues) : observations;
+    }
+
+    /// <summary>
+    /// Adds up the parts of <paramref name="input"/> per place and period (see <see cref="InputIndicator"/>): a period
+    /// without the first part has no sum; a place without one of the parts the period has is reported, not summed. Sums
+    /// carry no flag.
+    /// </summary>
+    public static List<Observation> Sum(InputIndicator input, IReadOnlyList<Observation> observations, string ratioName, IssueLog issues)
+    {
+        var result = new List<Observation>();
+        var incomplete = new List<string>();
+        foreach (var period in observations.GroupBy(o => o.Period, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
+        {
+            var present = period.Select(o => o.IndicatorId).ToHashSet(StringComparer.Ordinal);
+            if (!present.Contains(input.IndicatorId))
+            {
+                continue;
+            }
+
+            foreach (var place in period.GroupBy(o => o.GeoId, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
+            {
+                var values = place.GroupBy(o => o.IndicatorId, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Sum(o => o.Value), StringComparer.Ordinal);
+                if (present.Any(p => !values.ContainsKey(p)))
+                {
+                    incomplete.Add($"{place.Key} ({period.Key}: no {string.Join(", ", present.Where(p => !values.ContainsKey(p)).Order(StringComparer.Ordinal))})");
+                    continue;
+                }
+
+                result.Add(new Observation(input.Describe(), place.Key, period.Key, Math.Round(values.Values.Sum(), 2, MidpointRounding.AwayFromZero)));
+            }
+        }
+
+        if (incomplete.Count > 0)
+        {
+            issues.Warning("derived.missing-part",
+                $"{ratioName}: {incomplete.Count} places lack a part of {input.Describe()} ({input.DatasetId}) that the year has, so no sum and no ratio is published for them: {Sample(incomplete)}");
+        }
+
+        return result;
     }
 
     private static string Sample(List<string> items) =>

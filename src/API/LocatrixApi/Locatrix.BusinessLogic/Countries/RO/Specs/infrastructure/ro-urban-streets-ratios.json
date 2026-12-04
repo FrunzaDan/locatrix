@@ -1,0 +1,140 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-urban-streets-ratios",
+  "title": {
+    "en": "Modernised share of town streets and town streets per 1,000 inhabitants",
+    "ro": "Ponderea străzilor orășenești modernizate și străzile orășenești la 1.000 de locuitori"
+  },
+  "description": {
+    "en": "Modernised town streets as a percentage of all town streets for every municipality and town, county and the country, and town street length per 1,000 inhabitants by domicile for every municipality and town. Computed by Locatrix from published INS datasets.",
+    "ro": "Străzile orășenești modernizate ca procent din toate străzile orășenești pentru fiecare municipiu și oraș, județ și pentru țară, și lungimea străzilor orășenești la 1.000 de locuitori după domiciliu pentru fiecare municipiu și oraș. Calculat de Locatrix din seturi de date INS publicate."
+  },
+  "category": "infrastructure",
+  "tags": [
+    "infrastructure",
+    "streets",
+    "roads",
+    "towns",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "streets_modernised_share",
+      "name": {
+        "en": "Modernised town streets (% of town streets)",
+        "ro": "Străzi orășenești modernizate (% din străzile orășenești)"
+      },
+      "description": {
+        "en": "Length of the town streets surfaced with dressed stone, asphalt or concrete as a percentage of the length of all town streets in the same year (towns only).",
+        "ro": "Lungimea străzilor orășenești cu îmbrăcăminte din piatră fasonată, asfalt sau beton ca procent din lungimea tuturor străzilor orășenești în același an (doar orașele)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "modernised town streets (km) ÷ town streets (km) × 100",
+        "ro": "străzi orășenești modernizate (km) ÷ străzi orășenești (km) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-urban-streets-uat",
+        "indicator": "streets_modernised_km"
+      },
+      "denominator": {
+        "dataset": "ro-urban-streets-uat",
+        "indicator": "streets_km"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both lengths are for the same year Y (from 1990).",
+        "ro": "Ambele lungimi sunt pentru același an A (din 1990)."
+      }
+    },
+    {
+      "id": "streets_km_per_1000",
+      "name": {
+        "en": "Town streets (km) per 1,000 inhabitants",
+        "ro": "Străzi orășenești (km) la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Length of the town streets per 1,000 inhabitants by domicile on 1 January. Only municipalities and towns: the streets are the town's, the inhabitants those of the whole UAT, villages included; counties and the country have no value, because their totals cover towns only.",
+        "ro": "Lungimea străzilor orășenești la 1.000 de locuitori după domiciliu de la 1 ianuarie. Doar municipiile și orașele: străzile sunt ale orașului, locuitorii cei ai întregului UAT, inclusiv satele; județele și țara nu au valoare, deoarece totalurile lor acoperă doar orașele."
+      },
+      "unit": {
+        "en": "km per 1,000 inhabitants",
+        "ro": "km la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "town street length (km) ÷ population by domicile × 1,000",
+        "ro": "lungimea străzilor orășenești (km) ÷ populația după domiciliu × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-urban-streets-uat",
+        "indicator": "streets_km"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "fromYear": 1992,
+      "periodRule": {
+        "en": "Lengths in year Y are divided by the population on 1 January of Y, as for medical staff; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Lungimile din anul A sunt împărțite la populația de la 1 ianuarie a anului A, ca pentru personalul medical; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+      },
+      "excludePlaces": [
+        "RO",
+        "RO111",
+        "RO112",
+        "RO113",
+        "RO114",
+        "RO115",
+        "RO116",
+        "RO121",
+        "RO122",
+        "RO123",
+        "RO124",
+        "RO125",
+        "RO126",
+        "RO211",
+        "RO212",
+        "RO213",
+        "RO214",
+        "RO215",
+        "RO216",
+        "RO221",
+        "RO222",
+        "RO223",
+        "RO224",
+        "RO225",
+        "RO226",
+        "RO311",
+        "RO312",
+        "RO313",
+        "RO314",
+        "RO315",
+        "RO316",
+        "RO317",
+        "RO321",
+        "RO322",
+        "RO411",
+        "RO412",
+        "RO413",
+        "RO414",
+        "RO415",
+        "RO421",
+        "RO422",
+        "RO423",
+        "RO424"
+      ]
+    }
+  ]
+}

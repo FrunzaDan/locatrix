@@ -2,6 +2,7 @@ using Locatrix.BusinessLogic.Datasets;
 using Locatrix.BusinessLogic.Derived;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Sources.Ckan;
+using Locatrix.BusinessLogic.Specs;
 using Locatrix.BusinessLogic.Text;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
@@ -480,7 +481,7 @@ public class CountySeriesDerivedTests
     [Fact]
     public void Electric_car_share_is_higher_is_better_and_the_hybrid_share_has_no_direction()
     {
-        var ratios = DerivedDatasets.VehicleRatios.Ratios.ToDictionary(r => r.Indicator.Id);
+        var ratios = DatasetSpecs.Embedded.RatioSpec("ro-registered-vehicles-ratios").Ratios.ToDictionary(r => r.Indicator.Id);
 
         Assert.Equal(IndicatorDirection.HigherIsBetter, ratios["electric_car_share"].Indicator.Direction);
         Assert.Contains("2023/851", ratios["electric_car_share"].PeriodRule, StringComparison.Ordinal);
@@ -493,10 +494,10 @@ public class CountySeriesDerivedTests
     {
         foreach (var (spec, resident) in new[]
                  {
-                     (DerivedDatasets.VehicleRatios, "passenger_cars_per_1000"),
-                     (DerivedDatasets.HospitalBedsPerCapita, "hospital_beds_per_1000"),
-                     (DerivedDatasets.OutpatientDoctorsPerCapita, "outpatient_doctors_per_10000"),
-                     (DerivedDatasets.FamilyDoctorsPerCapita, "family_doctors_per_10000"),
+                     (DatasetSpecs.Embedded.RatioSpec("ro-registered-vehicles-ratios"), "passenger_cars_per_1000"),
+                     (DatasetSpecs.Embedded.RatioSpec("ro-ms-hospital-beds-per-1000"), "hospital_beds_per_1000"),
+                     (DatasetSpecs.Embedded.RatioSpec("ro-cnas-outpatient-doctors-per-10k"), "outpatient_doctors_per_10000"),
+                     (DatasetSpecs.Embedded.RatioSpec("ro-cnas-family-doctors-per-10k"), "family_doctors_per_10000"),
                  })
         {
             var byId = spec.Ratios.ToDictionary(r => r.Indicator.Id);
@@ -507,7 +508,7 @@ public class CountySeriesDerivedTests
         }
 
         // A 2026 quarter gets the domicile population of 2026; a stock on 31 December 2025 that of 1 January 2026.
-        Assert.Equal("2026", DerivedDatasets.YearOfQuarter("2026-Q2"));
-        Assert.Equal("2026", DerivedDatasets.NextYear("2025"));
+        Assert.Equal("2026", RatioPeriods.YearOfQuarter("2026-Q2"));
+        Assert.Equal("2026", RatioPeriods.NextYear("2025"));
     }
 }

@@ -104,7 +104,7 @@ public sealed partial class TempoUatPopulationBuilder(TempoClient tempo) : IData
             {
                 context.RowsRead++;
                 var sirutaMatch = SirutaPrefix().Match(row[3]);
-                var entity = sirutaMatch.Success ? geography.Matcher.BySiruta(sirutaMatch.Groups[1].Value) : null;
+                var entity = sirutaMatch.Success ? geography.Matcher.ByLocalCode(sirutaMatch.Groups[1].Value) : null;
                 if (entity is null || entity.Level != GeoLevels.Lau)
                 {
                     context.Issues.Warning(IssueCodes.GeoUnmatched, $"Locality '{row[3]}' has no matching UAT in the SIRUTA edition.", countyOption.Label);
@@ -258,7 +258,7 @@ public sealed partial class TempoUatPopulationBuilder(TempoClient tempo) : IData
             .Where(o => o.ParentId == countyOption.Id)
             .Select(o => SirutaPrefix().Match(o.Label))
             .Where(m => m.Success)
-            .Select(m => geography.Matcher.BySiruta(m.Groups[1].Value))
+            .Select(m => geography.Matcher.ByLocalCode(m.Groups[1].Value))
             .Where(e => e?.Level == GeoLevels.Lau)
             .Select(e => e!.ParentId)
             .Distinct(StringComparer.Ordinal)

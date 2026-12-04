@@ -58,7 +58,7 @@ public sealed class ProtectedAreasOverlayBuilder : IOverlayBuilder
                 new OverlayProperty("group", "Group", OverlayPropertyKind.Text),
                 new OverlayProperty("designatedOn", "Legal designation date", OverlayPropertyKind.Date),
             ],
-            new OverlayStyle(ColorBy: "group", Categories: ProtectedAreasSource.Groups),
+            new OverlayStyle(ColorBy: "group", Categories: ProtectedAreasSource.Groups, Hue: OverlayHue.Green),
             [source.SourceUrl],
             source.RetrievedAt,
             source.SourceUpdatedAt,

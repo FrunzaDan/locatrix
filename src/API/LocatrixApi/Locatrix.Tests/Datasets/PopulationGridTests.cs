@@ -129,5 +129,11 @@ public sealed class PopulationGridTests
         Assert.Throws<InvalidDataException>(() => ArtifactPublisher.ValidateStyle(Draft(new OverlayStyle(Ordered: true))));
         Assert.Throws<InvalidDataException>(() => ArtifactPublisher.ValidateStyle(Draft(new OverlayStyle(
             ColorBy: "density", Categories: [new("a", "A", 1), new("b", "B", 2)], Ordered: true))));
+
+        // A hue suits neutral categories only, and must be a known one.
+        ArtifactPublisher.ValidateStyle(Draft(new OverlayStyle(ColorBy: "density", Categories: [new("a", "A")], Hue: OverlayHue.Green)));
+        Assert.Throws<InvalidDataException>(() => ArtifactPublisher.ValidateStyle(Draft(new OverlayStyle(Hue: "purple"))));
+        Assert.Throws<InvalidDataException>(() => ArtifactPublisher.ValidateStyle(Draft(new OverlayStyle(
+            ColorBy: "density", Categories: [new("a", "A")], Ordered: true, Hue: OverlayHue.Green))));
     }
 }

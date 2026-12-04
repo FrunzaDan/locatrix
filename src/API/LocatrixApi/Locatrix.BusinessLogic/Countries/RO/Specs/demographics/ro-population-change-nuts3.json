@@ -1,0 +1,220 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-population-change-nuts3",
+  "title": {
+    "en": "Population change, regions and counties",
+    "ro": "Mișcarea populației, regiuni și județe"
+  },
+  "description": {
+    "en": "Demographic balance and crude rates by development region (NUTS 2) and county (NUTS 3): population on 1 January, live births, deaths, natural change, net migration and total change, from Eurostat.",
+    "ro": "Bilanțul demografic și ratele brute pe regiuni de dezvoltare (NUTS 2) și județe (NUTS 3): populația la 1 ianuarie, născuți vii, decedați, spor natural, migrație netă și creștere totală, din Eurostat."
+  },
+  "category": "demographics",
+  "tags": [
+    "population",
+    "demography",
+    "migration",
+    "nuts2",
+    "nuts3"
+  ],
+  "eurostatCode": "demo_r_gind3",
+  "sinceYear": 2000,
+  "geoLevels": [
+    "country",
+    "nuts2",
+    "nuts3"
+  ],
+  "filters": {
+    "freq": "A"
+  },
+  "indicatorDimension": "indic_de",
+  "indicators": [
+    {
+      "code": "JAN",
+      "id": "population",
+      "name": {
+        "en": "Population on 1 January",
+        "ro": "Populația la 1 ianuarie"
+      },
+      "description": {
+        "en": "Population on 1 January (Eurostat demographic balance).",
+        "ro": "Populația la 1 ianuarie (bilanțul demografic Eurostat)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "code": "LBIRTH",
+      "id": "live_births",
+      "name": {
+        "en": "Live births",
+        "ro": "Născuți vii"
+      },
+      "description": {
+        "en": "Live births during the year.",
+        "ro": "Născuți vii în cursul anului."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "code": "DEATH",
+      "id": "deaths",
+      "name": {
+        "en": "Deaths",
+        "ro": "Decedați"
+      },
+      "description": {
+        "en": "Deaths during the year.",
+        "ro": "Decese în cursul anului."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "code": "NATGROW",
+      "id": "natural_change",
+      "name": {
+        "en": "Natural change",
+        "ro": "Spor natural"
+      },
+      "description": {
+        "en": "Live births minus deaths during the year.",
+        "ro": "Născuți vii minus decedați în cursul anului."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0,
+      "allowNegative": true
+    },
+    {
+      "code": "CNMIGRAT",
+      "id": "net_migration",
+      "name": {
+        "en": "Net migration (incl. statistical adjustment)",
+        "ro": "Migrație netă (inclusiv ajustarea statistică)"
+      },
+      "description": {
+        "en": "Total population change minus natural change: net migration plus statistical adjustment.",
+        "ro": "Creșterea totală a populației minus sporul natural: migrația netă plus ajustarea statistică."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0,
+      "allowNegative": true
+    },
+    {
+      "code": "GROW",
+      "id": "population_change",
+      "name": {
+        "en": "Total population change",
+        "ro": "Creșterea totală a populației"
+      },
+      "description": {
+        "en": "Population on 1 January of the next year minus population on 1 January.",
+        "ro": "Populația la 1 ianuarie a anului următor minus populația la 1 ianuarie."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0,
+      "allowNegative": true
+    },
+    {
+      "code": "GBIRTHRT",
+      "id": "crude_birth_rate",
+      "name": {
+        "en": "Crude birth rate",
+        "ro": "Rata brută a natalității"
+      },
+      "description": {
+        "en": "Live births per 1,000 inhabitants (average population of the year).",
+        "ro": "Născuți vii la 1.000 de locuitori (populația medie a anului)."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "aggregation": "none",
+      "decimals": 1
+    },
+    {
+      "code": "GDEATHRT",
+      "id": "crude_death_rate",
+      "name": {
+        "en": "Crude death rate",
+        "ro": "Rata brută a mortalității"
+      },
+      "description": {
+        "en": "Deaths per 1,000 inhabitants (average population of the year).",
+        "ro": "Decedați la 1.000 de locuitori (populația medie a anului)."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "aggregation": "none",
+      "decimals": 1
+    },
+    {
+      "code": "NATGROWRT",
+      "id": "natural_change_rate",
+      "name": {
+        "en": "Crude rate of natural change",
+        "ro": "Rata sporului natural"
+      },
+      "description": {
+        "en": "Natural change per 1,000 inhabitants (average population of the year).",
+        "ro": "Sporul natural la 1.000 de locuitori (populația medie a anului)."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "allowNegative": true
+    },
+    {
+      "code": "CNMIGRATRT",
+      "id": "net_migration_rate",
+      "name": {
+        "en": "Crude rate of net migration (incl. statistical adjustment)",
+        "ro": "Rata migrației nete (inclusiv ajustarea statistică)"
+      },
+      "description": {
+        "en": "Net migration plus statistical adjustment per 1,000 inhabitants (average population of the year).",
+        "ro": "Migrația netă plus ajustarea statistică la 1.000 de locuitori (populația medie a anului)."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "allowNegative": true
+    },
+    {
+      "code": "GROWRT",
+      "id": "population_change_rate",
+      "name": {
+        "en": "Crude rate of total population change",
+        "ro": "Rata creșterii totale a populației"
+      },
+      "description": {
+        "en": "Total population change per 1,000 inhabitants (average population of the year).",
+        "ro": "Creșterea totală a populației la 1.000 de locuitori (populația medie a anului)."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "allowNegative": true
+    }
+  ]
+}

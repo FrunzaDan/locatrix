@@ -1,5 +1,13 @@
-import { DatasetInfo, Licence, OverlayInfo, SourceInfo } from '../interfaces/catalog';
+import {
+  ArtifactCredits,
+  DatasetInfo,
+  Licence,
+  LicenceRef,
+  OverlayInfo,
+  SourceInfo,
+} from '../interfaces/catalog';
 import { GeoLevel } from '../interfaces/geography';
+import { SOURCE_LANGUAGE, appLanguage } from './locale';
 
 /**
  * What every download must carry (licence duties: CC BY 4.0 3(a), OGL-ROU-1.0 C1, ODbL 4.2/4.3; ADR-0018,
@@ -176,37 +184,15 @@ export function creditLines(c: Credits): string[] {
   return [...parts, ...sources, ...computed, c.disclaimer];
 }
 
-export interface JsonLicence {
-  readonly id: string;
-  readonly name: string;
-  readonly url: string;
-}
+export type JsonLicence = LicenceRef;
 
-/** Top-level members of a JSON or GeoJSON download. */
-export interface JsonCredits {
-  /** Every required attribution, joined with " · ". */
-  readonly attribution: string;
-  /** The own licence of the data in the file, when its parts have one (and only one). */
-  readonly licence?: JsonLicence;
-  readonly sources: readonly {
-    readonly id: string;
-    readonly name: string;
-    readonly publisher: string;
-    readonly url: string;
-    readonly attribution: string;
-    readonly licence: JsonLicence & { readonly commercialUse: string };
-  }[];
-  /** What the file holds; `licence` absent = each source's licence applies. */
-  readonly contents: readonly {
-    readonly type: CreditPart['kind'];
-    readonly id: string;
-    readonly title: string;
-    readonly licence?: JsonLicence;
-    readonly sources: readonly string[];
-    readonly computed?: readonly string[];
-  }[];
-  readonly disclaimer: string;
-}
+/**
+ * Top-level members of a JSON or GeoJSON download: `attribution` (every required attribution, joined with " · "),
+ * `licence` (the own licence of the data in the file, when its parts have one and only one), `sources`, `contents`
+ * (what the file holds; `licence` absent = each source's applies) and `disclaimer`. Published observation files and
+ * overlay GeoJSON carry the same members, in English (ADR-0025, 2026-12-04 amendment).
+ */
+export type JsonCredits = ArtifactCredits;
 
 export function jsonCredits(c: Credits): JsonCredits {
   const own = [
@@ -239,4 +225,36 @@ export function jsonCredits(c: Credits): JsonCredits {
 
 function licenceRef(l: Licence): JsonLicence {
   return { id: l.id, name: l.name, url: l.url };
+}
+
+/**
+ * The language of the credits in published files (ADR-0025, 2026-12-04 amendment): English, the catalog's language
+ * (ADR-0029), since one set of files serves every language build (ADR-0026).
+ */
+export const PUBLISHED_CREDITS_LANGUAGE = SOURCE_LANGUAGE;
+
+/** The credit members a published file carries, or null when it has none (files published before 2026-12-04). */
+export function fileCredits(file: Partial<ArtifactCredits>): ArtifactCredits | null {
+  const { attribution, licence, sources, contents, disclaimer } = file;
+  return typeof attribution === 'string' &&
+    Array.isArray(sources) &&
+    Array.isArray(contents) &&
+    typeof disclaimer === 'string'
+    ? { attribution, ...(licence ? { licence } : {}), sources, contents, disclaimer }
+    : null;
+}
+
+/**
+ * The credits of a JSON download of one published file. The file's own members are reused as published when it has
+ * them, they credit the same artifacts as `own` and the page is in their language (English), so the download does not
+ * build them a second time; otherwise (an older file, or the /ro/ build) the app's credits in the page's language.
+ */
+export function downloadCredits(file: Partial<ArtifactCredits>, own: Credits): JsonCredits {
+  const published = fileCredits(file);
+  const key = (type: string, id: string): string => `${type}/${id}`;
+  const same =
+    published !== null &&
+    published.contents.map((c) => key(c.type, c.id)).join() ===
+      own.parts.map((p) => key(p.kind, p.id)).join();
+  return same && appLanguage() === PUBLISHED_CREDITS_LANGUAGE ? published : jsonCredits(own);
 }

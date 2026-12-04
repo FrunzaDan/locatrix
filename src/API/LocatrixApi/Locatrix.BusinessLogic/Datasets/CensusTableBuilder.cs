@@ -1,0 +1,504 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using Locatrix.BusinessLogic.Geography;
+using Locatrix.BusinessLogic.Pipeline;
+using Locatrix.BusinessLogic.Sources;
+using Locatrix.BusinessLogic.Text;
+using Locatrix.Domain.Build;
+using Locatrix.Domain.Catalog;
+using Locatrix.Domain.Geography;
+using Locatrix.Domain.Observations;
+
+namespace Locatrix.BusinessLogic.Datasets;
+
+/// <summary>How a census table lays out its places.</summary>
+public enum CensusTableLayout
+{
+    /// <summary>
+    /// One label column (table 1.06.2): ROMANIA, then each county's row (its name, no prefix) followed by its
+    /// municipalities, towns and communes, with no empty row between counties; Bucharest is one row at the end.
+    /// </summary>
+    CountyRows,
+
+    /// <summary>
+    /// Three label columns (table 5.29): county (A: "R O M A N I A", "JUDETUL ALBA", "MUNICIPIUL BUCURESTI"), area of
+    /// residence (B: "Urban", "Rural" subtotal rows) and locality (C), each row filling one of them.
+    /// </summary>
+    UrbanRuralColumns,
+}
+
+/// <summary>
+/// One census table published per UAT (<see cref="CensusTableBuilder"/>): its number on the results page, sheet, layout and
+/// columns. <see cref="Indicators"/> are INS's data columns 1 … n in order; <see cref="Identities"/> are the additions INS's
+/// columns must satisfy within every row (0-based column indexes: total = sum of parts), checked where nothing is hidden.
+/// </summary>
+public sealed record CensusTableSpec(
+    string DatasetId,
+    string Table,
+    string? Sheet,
+    CensusTableLayout Layout,
+    IReadOnlyList<string> HeaderWords,
+    string Title,
+    string Description,
+    string Category,
+    IReadOnlyList<string> Tags,
+    IReadOnlyList<IndicatorDefinition> Indicators,
+    IReadOnlyList<(int Total, int[] Parts)> Identities,
+    IReadOnlyList<string> Notes)
+{
+    public int Columns => Indicators.Count;
+}
+
+/// <summary>A row of a census table with the rows it must add up to (its localities, or its urban and rural subtotals).</summary>
+public sealed record CensusSubtotal(string Where, CensusRow Total, IReadOnlyList<CensusRow> Parts);
+
+/// <summary>One parse of a census table: INS's ROMANIA row, one block per county, and the subtotals to check.</summary>
+public sealed record CensusTableData(CensusRow National, IReadOnlyList<CensusBlock> Blocks, IReadOnlyList<CensusSubtotal> Subtotals);
+
+/// <summary>
+/// A table of the final results of the 2021 Population and Housing Census (RPL2021) published per municipality (UAT) on
+/// recensamantromania.ro, one indicator per data column (<see cref="CensusTableSpec"/>): table 5.29, active and inactive
+/// population (<c>ro-census-2021-activity</c>), and table 1.06.2, residents by place of birth (<c>ro-census-2021-birthplace</c>).
+/// Counties are INS's county rows and the country INS's ROMANIA row; Locatrix sums nothing, it checks that every row adds
+/// up. Places are matched by name within their county (<see cref="CensusAgeBuilder.MatchUat"/>). <c>*</c> = confidential
+/// (no value, reported), <c>-</c> = none (0).
+/// </summary>
+public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetBuilder
+{
+    public string DatasetId => spec.DatasetId;
+
+    public CensusTableSpec Spec => spec;
+
+    public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
+    {
+        var sourceId = SourceRegistry.InsCensus.Id;
+        var page = await context.Raw.GetAsync(sourceId, CensusAgeBuilder.ResultsPage, ct);
+        var url = FindTableFile(await File.ReadAllTextAsync(page.Path, ct), spec.Table);
+        var file = await context.Raw.GetAsync(sourceId, url, ct);
+        var rows = url.EndsWith(".xls", StringComparison.OrdinalIgnoreCase)
+            ? SheetOf(XlsReader.ReadSheets(file.ReadAllBytes()), spec).Rows
+            : XlsxReader.ReadFirstSheet(file.ReadAllBytes());
+        context.RowsRead = rows.Count;
+
+        var table = Read(rows, spec, context.Geography);
+        var observations = Match(table, spec, context.Geography, context.Issues);
+
+        var draft = new DatasetDraft(
+            spec.DatasetId, spec.Title, spec.Description, spec.Category, spec.Tags,
+            [sourceId, SourceRegistry.InsSiruta.Id], TemporalResolution.Snapshot, "Every 10 years (census)",
+            spec.Indicators, [CensusAgeBuilder.ResultsPage, url], file.RetrievedAt, null,
+            [
+                .. spec.Notes,
+                "Reference moment: 1 December 2021. The period 2021 is the census year." + (CensusAgeBuilder.UploadMonth(url) is { } month ? $" INS uploaded this file in {month}." : ""),
+                "Every value is INS's: municipalities from their rows, counties from INS's county rows, the country from the ROMANIA row. Locatrix checks that municipalities add up to their county, counties to the country, and the columns of every row to its totals.",
+                "INS hides some small values as confidential (\"*\"); those values are left out, the rest of the row is kept.",
+                "Places are matched by name within their county, because the table gives no SIRUTA codes. Bucharest is a single row (one UAT, sectors not given).",
+            ]);
+
+        return new DatasetBuildOutput(draft, observations);
+    }
+
+    /// <summary>
+    /// The link to a final-results table on the census results page: the file named after the table number, with or
+    /// without "Tabel-"/"Tabel_"/"RPL2021_" before it ("1.06_1.06.1-si-1.06.2.xls", "Tabel_5.29.xlsx"). Exactly one.
+    /// </summary>
+    public static string FindTableFile(string html, string table)
+    {
+        var pattern = new Regex(
+            "href=\"(https://www\\.recensamantromania\\.ro/wp-content/uploads/[^\"]*/(?:RPL2021_)?(?:Tabel[-_.])?" + Regex.Escape(table) + "(?:[-_][^\"/]*)?\\.xlsx?)\"",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+        var links = pattern.Matches(html).Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList();
+        return links.Count == 1
+            ? links[0]
+            : throw new InvalidDataException($"Census results page: expected one link to table {table}, found {links.Count}.");
+    }
+
+    /// <summary>Reads the table's rows into the national row, the county blocks and the subtotals to check.</summary>
+    public static CensusTableData Read(IReadOnlyList<string[]> rows, CensusTableSpec spec, GeographyReference geography)
+    {
+        var start = DataStart(rows, spec);
+        var data = rows.Skip(start).TakeWhile(r => !IsFooter(Cell(r, 0))).Where(r => !r.All(string.IsNullOrWhiteSpace)).ToList();
+        return spec.Layout == CensusTableLayout.CountyRows ? ReadCountyRows(data, spec, geography) : ReadUrbanRural(data, spec);
+    }
+
+    private static CensusTableData ReadCountyRows(List<string[]> rows, CensusTableSpec spec, GeographyReference geography)
+    {
+        if (rows.Count == 0 || Compact(Cell(rows[0], 0)) != "ROMANIA")
+        {
+            throw new InvalidDataException($"Census table {spec.Table}: the first row is not ROMANIA.");
+        }
+
+        var national = ParseRow(rows[0], 1, spec);
+        var blocks = new List<CensusBlock>();
+        CensusRow? county = null;
+        var localities = new List<CensusRow>();
+        for (var i = 1; i < rows.Count; i++)
+        {
+            var row = rows[i];
+            var label = Cell(row, 0);
+            if (IsCountyRow(label, i + 1 < rows.Count ? Cell(rows[i + 1], 0) : null, geography))
+            {
+                if (county is not null)
+                {
+                    blocks.Add(new CensusBlock(county, localities));
+                }
+
+                (county, localities) = (ParseRow(row, 1, spec), []);
+            }
+            else
+            {
+                localities.Add(county is null
+                    ? throw new InvalidDataException($"Census table {spec.Table}: '{label}' comes before any county row.")
+                    : ParseRow(row, 1, spec));
+            }
+        }
+
+        if (county is not null)
+        {
+            blocks.Add(new CensusBlock(county, localities));
+        }
+
+        return new CensusTableData(national, blocks, [.. blocks.Where(b => b.Localities.Count > 0).Select(b => new CensusSubtotal(b.County.Label, b.County, b.Localities))]);
+    }
+
+    /// <summary>
+    /// A county row of a <see cref="CensusTableLayout.CountyRows"/> table: a county's name without an administrative
+    /// prefix ("ALBA") followed by the county's first city or town (INS lists municipalities and towns first, so a commune
+    /// named like a county, such as Călărași in Botoșani, is not taken for one), or the one row of a county that is a
+    /// single UAT ("MUNICIPIUL BUCURESTI").
+    /// </summary>
+    private static bool IsCountyRow(string label, string? next, GeographyReference geography)
+    {
+        if (geography.Matcher.MatchName(GeoLevels.Nuts3, label).Entity is not { } county)
+        {
+            return false;
+        }
+
+        if (geography.AtLevel(GeoLevels.Lau).Count(e => e.ParentId == county.Id) == 1)
+        {
+            return true;
+        }
+
+        var nextKey = NameNormalizer.Key(next);
+        return NameNormalizer.KeyWithoutPrefix(label) == NameNormalizer.Key(label)
+               && (nextKey.StartsWith("MUNICIPIUL ", StringComparison.Ordinal) || nextKey.StartsWith("ORAS ", StringComparison.Ordinal));
+    }
+
+    private static CensusTableData ReadUrbanRural(List<string[]> rows, CensusTableSpec spec)
+    {
+        CensusRow? national = null;
+        var blocks = new List<CensusBlock>();
+        var subtotals = new List<CensusSubtotal>();
+        CensusRow? county = null;
+        var countyParts = new List<CensusRow>(); // its Urban and Rural rows
+        var localities = new List<CensusRow>();
+        CensusRow? area = null;
+        var areaParts = new List<CensusRow>();
+
+        void CloseArea()
+        {
+            if (area is not null && areaParts.Count > 0)
+            {
+                subtotals.Add(new CensusSubtotal($"{county?.Label ?? "ROMANIA"} {area.Label}", area, areaParts));
+            }
+
+            (area, areaParts) = (null, []);
+        }
+
+        void CloseCounty()
+        {
+            CloseArea();
+            if (county is not null)
+            {
+                blocks.Add(new CensusBlock(county, localities));
+                if (countyParts.Count > 0)
+                {
+                    subtotals.Add(new CensusSubtotal($"{county.Label} urban + rural", county, countyParts));
+                }
+            }
+            else if (national is not null && countyParts.Count > 0)
+            {
+                subtotals.Add(new CensusSubtotal("ROMANIA urban + rural", national, countyParts));
+            }
+
+            (county, countyParts, localities) = (null, [], []);
+        }
+
+        foreach (var row in rows)
+        {
+            var (place, areaLabel, locality) = (Cell(row, 0), Cell(row, 1), Cell(row, 2));
+            var filled = new[] { place, areaLabel, locality }.Count(c => c.Length > 0);
+            if (filled != 1)
+            {
+                throw new InvalidDataException($"Census table {spec.Table}: a row fills {filled} of the label columns A–C ('{place}', '{areaLabel}', '{locality}').");
+            }
+
+            if (place.Length > 0)
+            {
+                CloseCounty();
+                var parsed = ParseRow(row, 3, spec);
+                if (national is null)
+                {
+                    national = Compact(place) == "ROMANIA"
+                        ? parsed
+                        : throw new InvalidDataException($"Census table {spec.Table}: the first row is not ROMANIA.");
+                }
+                else
+                {
+                    county = parsed;
+                }
+            }
+            else if (areaLabel.Length > 0)
+            {
+                CloseArea();
+                area = ParseRow(row, 3, spec);
+                countyParts.Add(area);
+            }
+            else if (area is null || county is null)
+            {
+                throw new InvalidDataException($"Census table {spec.Table}: locality '{locality}' comes before a county and an Urban/Rural row.");
+            }
+            else
+            {
+                var parsed = ParseRow(row, 3, spec);
+                areaParts.Add(parsed);
+                localities.Add(parsed);
+            }
+        }
+
+        CloseCounty();
+        return new CensusTableData(national ?? throw new InvalidDataException($"Census table {spec.Table}: no ROMANIA row."), blocks, subtotals);
+    }
+
+    /// <summary>Turns the table into observations, matching counties and UATs and checking every total INS gives.</summary>
+    public static List<Observation> Match(CensusTableData table, CensusTableSpec spec, GeographyReference geography, IssueLog issues)
+    {
+        var observations = new List<Observation>();
+        var matchedUats = new HashSet<string>(StringComparer.Ordinal);
+        var hidden = new Dictionary<string, List<string>>(StringComparer.Ordinal); // indicator → places with a "*"
+        var countySums = new double[spec.Columns];
+        var countyCount = 0;
+
+        void Add(CensusRow row, string geoId, string name)
+        {
+            CheckIdentities(row, name, spec, issues);
+            for (var i = 0; i < spec.Columns; i++)
+            {
+                if (row.Values[i] is { } value)
+                {
+                    observations.Add(new Observation(spec.Indicators[i].Id, geoId, CensusAgeBuilder.Period, value));
+                }
+                else
+                {
+                    (hidden.TryGetValue(spec.Indicators[i].Id, out var list) ? list : hidden[spec.Indicators[i].Id] = []).Add(name);
+                }
+            }
+        }
+
+        foreach (var subtotal in table.Subtotals)
+        {
+            CheckSums(subtotal, spec, issues);
+        }
+
+        foreach (var block in table.Blocks)
+        {
+            if (geography.Matcher.MatchName(GeoLevels.Nuts3, block.County.Label).Entity is not { } county)
+            {
+                issues.Warning(IssueCodes.GeoUnmatched,
+                    $"County '{block.County.Label}' matches no county; its row and {block.Localities.Count} localities are left out.");
+                continue;
+            }
+
+            countyCount++;
+            for (var i = 0; i < spec.Columns; i++)
+            {
+                countySums[i] += block.County.Values[i] ?? double.NaN;
+            }
+
+            Add(block.County, county.Id, county.Name);
+            var uats = geography.AtLevel(GeoLevels.Lau).Where(e => e.ParentId == county.Id).ToList();
+            if (block.Localities.Count == 0 && uats.Count == 1)
+            {
+                // Bucharest: the county is one UAT and INS gives one row for both.
+                issues.Info("geo.single_uat_county", $"{county.Name} is one UAT ({uats[0].Id}); INS's single row is used for both.", county.Id);
+                Add(block.County, uats[0].Id, uats[0].Name);
+                matchedUats.Add(uats[0].Id);
+                continue;
+            }
+
+            foreach (var locality in block.Localities)
+            {
+                var match = MatchLocality(geography, county, locality.Label, issues);
+                if (match.Entity is not { } uat)
+                {
+                    continue;
+                }
+
+                if (!matchedUats.Add(uat.Id))
+                {
+                    issues.Warning(IssueCodes.DuplicateObservation, $"'{locality.Label}' ({county.Name}) is a second row for {uat.Id}; left out.", county.Id);
+                    continue;
+                }
+
+                if (match.Kind != MatchKind.Exact)
+                {
+                    issues.Info(IssueCodes.GeoFuzzyMatch, $"'{locality.Label}' ({county.Name}) matched {uat.Id} ({uat.Name}) by {match.Kind.ToString().ToLowerInvariant()}.", county.Id);
+                }
+
+                Add(locality, uat.Id, $"{uat.Name} ({county.Name})");
+            }
+        }
+
+        var unlisted = geography.AtLevel(GeoLevels.Lau).Where(e => !matchedUats.Contains(e.Id)).Select(e => $"{e.Name} ({e.Id})").ToList();
+        if (unlisted.Count > 0)
+        {
+            issues.Warning(IssueCodes.GeoUnmatched,
+                $"{unlisted.Count} UATs have no row in census table {spec.Table} and no value: {string.Join(", ", unlisted.Take(20))}{(unlisted.Count > 20 ? ", …" : "")}");
+        }
+
+        var counties = geography.AtLevel(GeoLevels.Nuts3).Count();
+        if (countyCount != counties)
+        {
+            issues.Warning(IssueCodes.GeoUnmatched, $"Census table {spec.Table} has {countyCount} matched counties; the geography has {counties}.");
+        }
+
+        for (var i = 0; i < spec.Columns; i++)
+        {
+            if (table.National.Values[i] is { } value && Math.Abs(countySums[i] - value) > 0.5)
+            {
+                issues.Warning(IssueCodes.ValueInvalid,
+                    $"Column {i + 1}: the national value ({Format(value)}) differs from the sum of the county rows ({Format(countySums[i])}).");
+            }
+        }
+
+        Add(table.National, geography.CountryCode, "ROMANIA");
+        foreach (var (indicator, places) in hidden.OrderBy(h => h.Key, StringComparer.Ordinal))
+        {
+            issues.Info("value.confidential",
+                $"{indicator}: {places.Count} places have a confidential value (\"*\") and no value: {string.Join(", ", places.Take(10))}{(places.Count > 10 ? ", …" : "")}");
+        }
+
+        return observations;
+    }
+
+    /// <summary>
+    /// <see cref="CensusAgeBuilder.MatchUat"/>, after one repair: table 1.06.2 drops the letter I after Ț in some names
+    /// (the file stores "CERU-BACAINȚ", "VADU MOȚLOR", "GALAȚI BISTRIȚEI" for Galații Bistriței; checked in its bytes, 2026-12-04). A name that matches
+    /// no UAT is tried with an I after each Ț, and taken only when that gives exactly one UAT of the county (reported).
+    /// </summary>
+    private static GeoMatch MatchLocality(GeographyReference geography, GeoEntity county, string label, IssueLog issues)
+    {
+        if (geography.Matcher.MatchName(GeoLevels.Lau, label, county.Id).Entity is null)
+        {
+            var positions = label.Select((c, i) => (c, i)).Where(x => x.c is 'Ț' or 'Ţ').Select(x => x.i).ToList();
+            var candidates = positions.Select(i => label.Insert(i + 1, "I"))
+                .Append(positions.OrderDescending().Aggregate(label, (text, i) => text.Insert(i + 1, "I")))
+                .Select(name => geography.Matcher.MatchName(GeoLevels.Lau, name, county.Id).Entity)
+                .Where(e => e is not null)
+                .DistinctBy(e => e!.Id)
+                .ToList();
+            if (positions.Count > 0 && candidates.Count == 1 && candidates[0] is { } uat)
+            {
+                issues.Info(IssueCodes.GeoFuzzyMatch,
+                    $"'{label}' ({county.Name}) is {uat.Id} ({uat.Name}) with the letter I restored after Ț; the table drops it in some names.", county.Id);
+                return new GeoMatch(MatchKind.Exact, uat, label);
+            }
+        }
+
+        return CensusAgeBuilder.MatchUat(geography, county, label, issues);
+    }
+
+    /// <summary>Within a row, every total INS gives must equal the sum of its parts (checked when none is hidden).</summary>
+    private static void CheckIdentities(CensusRow row, string name, CensusTableSpec spec, IssueLog issues)
+    {
+        foreach (var (total, parts) in spec.Identities)
+        {
+            if (row.Values[total] is { } t && parts.All(p => row.Values[p] is not null))
+            {
+                var sum = parts.Sum(p => row.Values[p]!.Value);
+                if (Math.Abs(sum - t) > 0.5)
+                {
+                    issues.Warning(IssueCodes.ValueInvalid,
+                        $"{name}: columns {string.Join(" + ", parts.Select(p => p + 1))} ({Format(sum)}) differ from column {total + 1} ({Format(t)}).");
+                }
+            }
+        }
+    }
+
+    /// <summary>A row must equal the sum of its parts, for every column with no hidden value.</summary>
+    private static void CheckSums(CensusSubtotal subtotal, CensusTableSpec spec, IssueLog issues)
+    {
+        for (var i = 0; i < spec.Columns; i++)
+        {
+            if (subtotal.Total.Values[i] is { } value && subtotal.Parts.All(p => p.Values[i] is not null))
+            {
+                var sum = subtotal.Parts.Sum(p => p.Values[i]!.Value);
+                if (Math.Abs(sum - value) > 0.5)
+                {
+                    issues.Warning(IssueCodes.ValueInvalid,
+                        $"{subtotal.Where} column {i + 1}: INS's row ({Format(value)}) differs from the sum of its {subtotal.Parts.Count} parts ({Format(sum)}).");
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// The row after the column-number row ("A" [, "B", "C"], "1" … n), checked against the table number in the title and
+    /// the header words of the columns the indicators come from.
+    /// </summary>
+    private static int DataStart(IReadOnlyList<string[]> rows, CensusTableSpec spec)
+    {
+        var labels = spec.Layout == CensusTableLayout.CountyRows ? new[] { "A" } : ["A", "B", "C"];
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var row = rows[i];
+            if (labels.Select((l, c) => Cell(row, c) == l).All(x => x)
+                && Enumerable.Range(1, spec.Columns).All(c => Cell(row, labels.Length + c - 1) == c.ToString(CultureInfo.InvariantCulture)))
+            {
+                var header = string.Join(" | ", rows.Take(i).SelectMany(r => r).Select(c => NameNormalizer.Key(c).Replace(" ", "", StringComparison.Ordinal)));
+                var missing = spec.HeaderWords.Where(w => !header.Contains(NameNormalizer.Key(w).Replace(" ", "", StringComparison.Ordinal), StringComparison.Ordinal)).ToList();
+                if (missing.Count > 0)
+                {
+                    throw new InvalidDataException($"Census table {spec.Table}: unexpected header (missing: {string.Join(", ", missing)}).");
+                }
+
+                return i + 1;
+            }
+        }
+
+        throw new InvalidDataException($"Census table {spec.Table}: no column-number row ({string.Join(", ", labels)}, 1 … {spec.Columns}).");
+    }
+
+    private static CensusRow ParseRow(string[] row, int firstValue, CensusTableSpec spec)
+    {
+        var values = new double?[spec.Columns];
+        var label = string.Join(" ", Enumerable.Range(0, firstValue).Select(c => Cell(row, c)).Where(c => c.Length > 0));
+        for (var c = 0; c < spec.Columns; c++)
+        {
+            var text = Cell(row, firstValue + c);
+            values[c] = text switch
+            {
+                "*" => null,
+                "-" => 0,
+                _ when double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) && v >= 0 && v == Math.Floor(v) => v,
+                _ => throw new InvalidDataException($"Census table {spec.Table}: '{label}' column {c + 1} holds '{text}', not a count."),
+            };
+        }
+
+        return new CensusRow(label, values);
+    }
+
+    private static Worksheet SheetOf(IReadOnlyList<Worksheet> sheets, CensusTableSpec spec) =>
+        sheets.SingleOrDefault(s => spec.Sheet is not null && NameNormalizer.Key(s.Name).Contains(spec.Sheet, StringComparison.Ordinal))
+        ?? throw new InvalidDataException($"Census table {spec.Table}: no sheet '{spec.Sheet}' (sheets: {string.Join(", ", sheets.Select(s => s.Name))}).");
+
+    /// <summary>"R O M A N I A" → "ROMANIA".</summary>
+    private static string Compact(string label) => NameNormalizer.Key(label).Replace(" ", "", StringComparison.Ordinal);
+
+    private static bool IsFooter(string label) =>
+        NameNormalizer.Key(label).StartsWith("SURSA", StringComparison.Ordinal) || label.TrimStart().StartsWith('*');
+
+    private static string Cell(string[] row, int index) => index < row.Length ? row[index].Trim() : "";
+
+    private static string Format(double? value) => value?.ToString("0.##", CultureInfo.InvariantCulture) ?? "*";
+}

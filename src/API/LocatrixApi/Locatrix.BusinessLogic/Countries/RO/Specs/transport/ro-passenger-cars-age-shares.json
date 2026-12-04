@@ -1,0 +1,121 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-passenger-cars-age-shares",
+  "title": {
+    "en": "Shares of old and of diesel passenger cars",
+    "ro": "Ponderea autoturismelor vechi și a celor diesel"
+  },
+  "description": {
+    "en": "Passenger cars over 20 and over 12 years old, and diesel passenger cars, as a share of all passenger cars on 31 December, for every county and the country. Computed by Locatrix from DRPCIV's yearly summary tables (2012–2023).",
+    "ro": "Autoturismele mai vechi de 20 și de 12 ani și autoturismele diesel, ca pondere în totalul autoturismelor la 31 decembrie, pentru fiecare județ și pentru țară. Calculat de Locatrix din tabelele anuale centralizatoare ale DRPCIV (2012–2023)."
+  },
+  "category": "transport",
+  "tags": [
+    "vehicles",
+    "cars",
+    "vehicle age",
+    "diesel",
+    "county"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Yearly",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "cars_over_20_share",
+      "name": {
+        "en": "Share of passenger cars over 20 years old",
+        "ro": "Ponderea autoturismelor mai vechi de 20 de ani"
+      },
+      "description": {
+        "en": "Passenger cars over 20 years old as a percentage of all passenger cars on 31 December (DRPCIV's summary table).",
+        "ro": "Autoturismele mai vechi de 20 de ani, ca procent din toate autoturismele la 31 decembrie (tabelul centralizator DRPCIV)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "passenger cars over 20 years old ÷ passenger cars × 100",
+        "ro": "autoturisme mai vechi de 20 de ani ÷ autoturisme × 100"
+      },
+      "numerator": {
+        "dataset": "ro-passenger-cars-by-age",
+        "indicator": "cars_age_over_20"
+      },
+      "denominator": {
+        "dataset": "ro-passenger-cars-by-age",
+        "indicator": "cars_summary_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts are from the same year's DRPCIV summary table (31 December).",
+        "ro": "Ambele numărători provin din tabelul centralizator DRPCIV al aceluiași an (31 decembrie)."
+      }
+    },
+    {
+      "id": "cars_over_12_share",
+      "name": {
+        "en": "Share of passenger cars over 12 years old",
+        "ro": "Ponderea autoturismelor mai vechi de 12 ani"
+      },
+      "description": {
+        "en": "Passenger cars over 12 years old as a percentage of all passenger cars on 31 December (DRPCIV's summary table, from 2013).",
+        "ro": "Autoturismele mai vechi de 12 ani, ca procent din toate autoturismele la 31 decembrie (tabelul centralizator DRPCIV, din 2013)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "passenger cars over 12 years old ÷ passenger cars × 100",
+        "ro": "autoturisme mai vechi de 12 ani ÷ autoturisme × 100"
+      },
+      "numerator": {
+        "dataset": "ro-passenger-cars-by-age",
+        "indicator": "cars_age_over_12"
+      },
+      "denominator": {
+        "dataset": "ro-passenger-cars-by-age",
+        "indicator": "cars_summary_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts are from the same year's DRPCIV summary table (31 December).",
+        "ro": "Ambele numărători provin din tabelul centralizator DRPCIV al aceluiași an (31 decembrie)."
+      }
+    },
+    {
+      "id": "cars_diesel_share",
+      "name": {
+        "en": "Share of diesel passenger cars",
+        "ro": "Ponderea autoturismelor diesel"
+      },
+      "description": {
+        "en": "Diesel passenger cars as a percentage of all passenger cars on 31 December (DRPCIV's summary table).",
+        "ro": "Autoturismele diesel, ca procent din toate autoturismele la 31 decembrie (tabelul centralizator DRPCIV)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "diesel passenger cars ÷ passenger cars × 100",
+        "ro": "autoturisme diesel ÷ autoturisme × 100"
+      },
+      "numerator": {
+        "dataset": "ro-passenger-cars-by-age",
+        "indicator": "cars_diesel"
+      },
+      "denominator": {
+        "dataset": "ro-passenger-cars-by-age",
+        "indicator": "cars_summary_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts are from the same year's DRPCIV summary table (31 December).",
+        "ro": "Ambele numărători provin din tabelul centralizator DRPCIV al aceluiași an (31 decembrie)."
+      }
+    }
+  ]
+}

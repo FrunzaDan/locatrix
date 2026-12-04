@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "osm-count",
+  "id": "ro-osm-pharmacies",
+  "title": {
+    "en": "Pharmacies mapped in OpenStreetMap per municipality (UAT)",
+    "ro": "Farmacii cartografiate în OpenStreetMap, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Pharmacies mapped in OpenStreetMap in every municipality (UAT), with county and national totals, counted by Locatrix. A database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
+    "ro": "Farmaciile cartografiate în OpenStreetMap în fiecare localitate (UAT), cu totaluri pe județe și pe țară, numărate de Locatrix. O bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
+  },
+  "category": "health",
+  "tags": [
+    "health",
+    "pharmacies",
+    "openstreetmap",
+    "uat"
+  ],
+  "indicators": [
+    {
+      "id": "pharmacies",
+      "name": {
+        "en": "Pharmacies mapped in OpenStreetMap",
+        "ro": "Farmacii cartografiate în OpenStreetMap"
+      },
+      "description": {
+        "en": "Elements tagged amenity=pharmacy in OpenStreetMap whose point lies in the municipality (UAT). Counts what volunteers have mapped, not an official register.",
+        "ro": "Elementele etichetate amenity=pharmacy în OpenStreetMap al căror punct se află în localitate (UAT). Numără ce au cartografiat voluntarii, nu un registru oficial."
+      },
+      "unit": {
+        "en": "pharmacies",
+        "ro": "farmacii"
+      },
+      "counted": {
+        "one": "pharmacy",
+        "other": "pharmacies"
+      },
+      "match": [
+        { "amenity": ["pharmacy"] }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "en": "A UAT with 0 has no pharmacy mapped in OpenStreetMap, which is not proof that it has none; such values carry the flag 'unmapped' (none mapped in OpenStreetMap) and are left out of map colour classes and ranks.",
+      "ro": "Un UAT cu 0 nu are nicio farmacie cartografiată în OpenStreetMap, ceea ce nu dovedește că nu are niciuna; astfel de valori poartă marcajul „unmapped” (nicio unitate cartografiată în OpenStreetMap) și sunt excluse din clasele de culoare ale hărții și din clasamente."
+    }
+  ]
+}

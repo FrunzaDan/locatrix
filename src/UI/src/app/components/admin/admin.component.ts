@@ -10,6 +10,7 @@ import { PageHeaderComponent } from '../page-header/page-header.component';
 import { StatusTagComponent } from '../status-tag/status-tag.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
 import { formatDate, formatNumber, formatTime } from '../../utils/format';
+import { pluralCategory } from '../../utils/locale';
 import { valueOf } from '../../utils/resource-value';
 
 function toggled(set: ReadonlySet<string>, id: string): ReadonlySet<string> {
@@ -21,6 +22,37 @@ function toggled(set: ReadonlySet<string>, id: string): ReadonlySet<string> {
 }
 
 const SEVERITY_ORDER: Record<IssueSeverity, number> = { error: 0, warning: 1, info: 2 };
+
+/**
+ * "2 errors", "1 warning": a count of a build step's issues of one severity in the plural form of the language
+ * (`pluralCategory`; Romanian one / few / other, the last with "de").
+ */
+function severityCount(severity: string, count: number): string {
+  const n = formatNumber(count);
+  const form = pluralCategory(count);
+  switch (severity) {
+    case 'error':
+      return form === 'one'
+        ? $localize`:Count of a build step's errors, plural form "one"@@datasets.admin.errorsOne:${n}:count: error`
+        : form === 'few'
+          ? $localize`:Count of a build step's errors, plural form "few" (Romanian 2–19; unused in English)@@datasets.admin.errorsFew:${n}:count: errors`
+          : $localize`:Count of a build step's errors, plural form "other" (Romanian 20+, with "de")@@datasets.admin.errorsOther:${n}:count: errors`;
+    case 'warning':
+      return form === 'one'
+        ? $localize`:Count of a build step's warnings, plural form "one"@@datasets.admin.warningsOne:${n}:count: warning`
+        : form === 'few'
+          ? $localize`:Count of a build step's warnings, plural form "few" (Romanian 2–19; unused in English)@@datasets.admin.warningsFew:${n}:count: warnings`
+          : $localize`:Count of a build step's warnings, plural form "other" (Romanian 20+, with "de")@@datasets.admin.warningsOther:${n}:count: warnings`;
+    case 'info':
+      return form === 'one'
+        ? $localize`:Count of a build step's informational messages, plural form "one"@@datasets.admin.infosOne:${n}:count: info`
+        : form === 'few'
+          ? $localize`:Count of a build step's informational messages, plural form "few" (Romanian 2–19; unused in English)@@datasets.admin.infosFew:${n}:count: infos`
+          : $localize`:Count of a build step's informational messages, plural form "other" (Romanian 20+, with "de")@@datasets.admin.infosOther:${n}:count: infos`;
+    default:
+      return `${n} ${severity}`;
+  }
+}
 
 /**
  * Data operations (read-only in Milestone 1): the last pipeline build report and the source/licence register.
@@ -66,7 +98,7 @@ export class AdminComponent {
   protected issueSummary(step: BuildStepResult): string {
     return this.countBy(step.issues.map((i) => i.severity))
       .sort(([a], [b]) => SEVERITY_ORDER[a as IssueSeverity] - SEVERITY_ORDER[b as IssueSeverity])
-      .map(([severity, count]) => `${count} ${severity}${count === 1 ? '' : 's'}`)
+      .map(([severity, count]) => severityCount(severity, count))
       .join(', ');
   }
 
@@ -91,7 +123,7 @@ export class AdminComponent {
   }
 
   protected duration(ms: number): string {
-    return ms < 1000 ? `${ms} ms` : `${formatNumber(ms / 1000, 1)} s`;
+    return ms < 1000 ? `${formatNumber(ms)} ms` : `${formatNumber(ms / 1000, 1)} s`;
   }
 
   protected dateTime(iso: string): string {

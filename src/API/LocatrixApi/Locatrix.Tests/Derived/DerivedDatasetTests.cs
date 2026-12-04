@@ -1,7 +1,9 @@
 using System.Text.Json;
+using Locatrix.BusinessLogic.Datasets;
 using Locatrix.BusinessLogic.Derived;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Publishing;
+using Locatrix.BusinessLogic.Specs;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Observations;
@@ -10,7 +12,7 @@ namespace Locatrix.Tests.Derived;
 
 public class DerivedDatasetTests
 {
-    private static RatioDefinition PerThousand => DerivedDatasets.EducationPerCapita.Ratios[0];
+    private static RatioDefinition PerThousand => DatasetSpecs.Embedded.RatioSpec("ro-education-per-capita").Ratios[0];
 
     private static PublishedDataset Dataset(string id, string status, string[] sources, params Observation[] observations) => new(
         new DatasetInfo(id, id, "", Categories.Education, [], sources, "RO", [], TemporalResolution.Annual, "", [],
@@ -25,14 +27,14 @@ public class DerivedDatasetTests
     [InlineData("2025-2027", null)]
     [InlineData("2026", null)]
     public void Pairs_a_school_year_with_the_population_on_1_january_inside_it(string schoolYear, string? expected) =>
-        Assert.Equal(expected, DerivedDatasets.SchoolYearPopulationPeriod(schoolYear));
+        Assert.Equal(expected, RatioPeriods.SchoolYearPopulationPeriod(schoolYear));
 
     [Theory]
     [InlineData("2024", "2024")]
     [InlineData("2025-2026", null)]
     [InlineData("2024-06", null)]
     public void Pairs_a_yearly_flow_with_the_population_on_1_january_of_the_same_year(string period, string? expected) =>
-        Assert.Equal(expected, DerivedDatasets.SameYear(period));
+        Assert.Equal(expected, RatioPeriods.SameYear(period));
 
     [Theory]
     [InlineData("2015", "2015")]
@@ -40,7 +42,7 @@ public class DerivedDatasetTests
     [InlineData("1991", null)]
     [InlineData("1990", null)]
     public void Pairs_a_year_with_the_population_only_where_ro_population_uat_has_it(string period, string? expected) =>
-        Assert.Equal(expected, DerivedDatasets.PopulationYear(period));
+        Assert.Equal(expected, RatioPeriods.Resolve("same-year", TempoUatPopulationBuilder.FirstYear)(period));
 
     [Theory]
     [InlineData("2024", "2025")]
@@ -48,16 +50,16 @@ public class DerivedDatasetTests
     [InlineData("2025-2026", null)]
     [InlineData("2024-06", null)]
     public void Pairs_a_year_end_stock_with_the_population_on_the_next_1_january(string period, string? expected) =>
-        Assert.Equal(expected, DerivedDatasets.NextYear(period));
+        Assert.Equal(expected, RatioPeriods.NextYear(period));
 
     [Fact]
     public void Every_derived_dataset_has_unique_ids_and_no_direction_on_its_new_wave_2_ratios()
     {
-        var ids = DerivedDatasets.All.Select(b => b.DatasetId).ToList();
+        var ids = DatasetSpecs.Embedded.Ratios.Select(b => b.Id).ToList();
         Assert.Equal(ids.Count, ids.Distinct().Count());
 
         // Where staff work, births, deaths, stock and occupancy have no clear-cut better side (ADR-0015): no colour verdict.
-        foreach (var spec in new[] { DerivedDatasets.DwellingStockPerCapita, DerivedDatasets.VitalRates, DerivedDatasets.MedicalStaffPerCapita, DerivedDatasets.CensusHousing })
+        foreach (var spec in new[] { DatasetSpecs.Embedded.RatioSpec("ro-dwelling-stock-per-capita"), DatasetSpecs.Embedded.RatioSpec("ro-vital-rates-uat"), DatasetSpecs.Embedded.RatioSpec("ro-medical-staff-per-capita"), DatasetSpecs.Embedded.RatioSpec("ro-census-housing-ratios") })
         {
             Assert.All(spec.Ratios, r => Assert.Null(r.Indicator.Direction));
             Assert.All(spec.Ratios, r => Assert.False(string.IsNullOrWhiteSpace(r.Indicator.Formula)));
@@ -69,15 +71,15 @@ public class DerivedDatasetTests
     {
         // Beds and units are counted where they are, and a longer sewer network relative to the water network is not
         // by itself better service (ADR-0015): no colour verdict.
-        foreach (var spec in new[] { DerivedDatasets.HospitalBedsUatPerCapita, DerivedDatasets.HealthUnitsPerCapita, DerivedDatasets.WaterSewerNetworkRatios })
+        foreach (var spec in new[] { DatasetSpecs.Embedded.RatioSpec("ro-hospital-beds-per-capita"), DatasetSpecs.Embedded.RatioSpec("ro-health-units-per-capita"), DatasetSpecs.Embedded.RatioSpec("ro-water-sewer-network-ratios") })
         {
             Assert.All(spec.Ratios, r => Assert.Null(r.Indicator.Direction));
             Assert.All(spec.Ratios, r => Assert.False(string.IsNullOrWhiteSpace(r.Indicator.Formula)));
-            Assert.Contains(DerivedDatasets.All, b => b.DatasetId == spec.Id);
+            Assert.Contains(DatasetSpecs.Embedded.Files, f => f.DatasetId == spec.Id && f.Kind == DatasetSpecKinds.Ratio);
         }
 
-        Assert.Equal(["ro-water-network-uat", "ro-population-uat", "ro-sewer-network-uat"], new RatioDatasetBuilder(DerivedDatasets.WaterSewerNetworkRatios).InputDatasetIds);
-        Assert.Equal(2, DerivedDatasets.HospitalBedsUatPerCapita.Ratios.Count);
+        Assert.Equal(["ro-water-network-uat", "ro-population-uat", "ro-sewer-network-uat"], new RatioDatasetBuilder(DatasetSpecs.Embedded.RatioSpec("ro-water-sewer-network-ratios")).InputDatasetIds);
+        Assert.Equal(2, DatasetSpecs.Embedded.RatioSpec("ro-hospital-beds-per-capita").Ratios.Count);
     }
 
     [Fact]
@@ -109,7 +111,7 @@ public class DerivedDatasetTests
     [Fact]
     public void Publishes_formula_inputs_and_sources_and_warns_about_a_stale_input()
     {
-        var builder = new RatioDatasetBuilder(DerivedDatasets.EducationPerCapita);
+        var builder = new RatioDatasetBuilder(DatasetSpecs.Embedded.RatioSpec("ro-education-per-capita"));
         var issues = new IssueLog();
         var output = builder.Build(new Dictionary<string, PublishedDataset>
         {
@@ -134,7 +136,7 @@ public class DerivedDatasetTests
         // A ratio without CarriedFlags (education per 1,000) keeps no input flag, but says so in the build report.
         var issues = new IssueLog();
         var schools = Dataset("ro-school-network", DatasetStatus.Published, [], new Observation("education_units", "RO", "2025-2026", 17_000, "p"));
-        var output = new RatioDatasetBuilder(DerivedDatasets.EducationPerCapita).Build(new Dictionary<string, PublishedDataset>
+        var output = new RatioDatasetBuilder(DatasetSpecs.Embedded.RatioSpec("ro-education-per-capita")).Build(new Dictionary<string, PublishedDataset>
         {
             ["ro-school-network"] = schools with { Info = schools.Info with { Flags = [new ObservationFlag("p", "provisional", 1)] } },
             ["ro-population-uat"] = Dataset("ro-population-uat", DatasetStatus.Published, [], new Observation("population_domicile", "RO", "2026", 20_000_000)),
@@ -157,7 +159,7 @@ public class DerivedDatasetTests
     [Fact]
     public void Fails_when_an_input_dataset_is_not_published()
     {
-        var builder = new RatioDatasetBuilder(DerivedDatasets.EducationPerCapita);
+        var builder = new RatioDatasetBuilder(DatasetSpecs.Embedded.RatioSpec("ro-education-per-capita"));
         var error = Assert.Throws<InvalidDataException>(() => builder.Build(new Dictionary<string, PublishedDataset>
         {
             ["ro-school-network"] = Dataset("ro-school-network", DatasetStatus.Published, [],

@@ -1,0 +1,28 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "Locatrix's Romanian for the Eurostat regional tables of ADR-0035: the tables' own English titles (quoted, with a Romanian gloss, as for demo_r_pjanaggr3) and the status labels Eurostat combines (break, estimated, provisional, low reliability). The spec texts sit in Countries/RO/Specs.",
+  "texts": {
+    "Fertility indicators by NUTS 3 region": "„Fertility indicators by NUTS 3 region” (indicatori de fertilitate pe regiuni NUTS 3)",
+    "Population change - Demographic balance and crude rates at regional level (NUTS 3)": "„Population change - Demographic balance and crude rates at regional level (NUTS 3)” (mișcarea populației: bilanțul demografic și ratele brute la nivel regional, NUTS 3)",
+    "Population structure indicators by NUTS 3 region": "„Population structure indicators by NUTS 3 region” (indicatori ai structurii populației pe regiuni NUTS 3)",
+    "Gross value added at basic prices by NUTS 3 region": "„Gross value added at basic prices by NUTS 3 region” (valoarea adăugată brută la prețurile de bază pe regiuni NUTS 3)",
+    "Income of households by NUTS 2 region": "„Income of households by NUTS 2 region” (veniturile gospodăriilor pe regiuni NUTS 2)",
+    "At-risk-of-poverty rate by NUTS 2 region": "„At-risk-of-poverty rate by NUTS 2 region” (rata riscului de sărăcie pe regiuni NUTS 2)",
+    "Persons at risk of poverty or social exclusion by NUTS 2 region": "„Persons at risk of poverty or social exclusion by NUTS 2 region” (persoane în risc de sărăcie sau excluziune socială pe regiuni NUTS 2)",
+    "GERD by sector of performance and NUTS 2 region": "„GERD by sector of performance and NUTS 2 region” (cheltuielile totale de cercetare-dezvoltare pe sectoare de execuție și regiuni NUTS 2)",
+    "Early leavers from education and training by NUTS 2 region": "„Early leavers from education and training by NUTS 2 region” (părăsirea timpurie a educației și formării pe regiuni NUTS 2)",
+    "Population in private households by educational attainment level and NUTS 2 region": "„Population in private households by educational attainment level and NUTS 2 region” (populația din gospodăriile private după nivelul de educație și regiuni NUTS 2)",
+    "Infant mortality rates by NUTS 2 region": "„Infant mortality rates by NUTS 2 region” (ratele mortalității infantile pe regiuni NUTS 2)",
+    "Life expectancy by age, sex and NUTS 2 region": "„Life expectancy by age, sex and NUTS 2 region” (speranța de viață pe vârste, sexe și regiuni NUTS 2)",
+    "Employment (thousand persons) by NUTS 3 region": "„Employment (thousand persons) by NUTS 3 region” (populația ocupată, mii de persoane, pe regiuni NUTS 3)",
+    "Employment rates by NUTS 2 region": "„Employment rates by NUTS 2 region” (ratele de ocupare pe regiuni NUTS 2)",
+    "Young persons neither in employment nor in education and training by NUTS 2 region (NEET rates)": "„Young persons neither in employment nor in education and training by NUTS 2 region (NEET rates)” (tineri care nu sunt nici ocupați, nici în educație sau formare, pe regiuni NUTS 2; ratele NEET)",
+    "Unemployment rates by educational attainment level and NUTS 2 region": "„Unemployment rates by educational attainment level and NUTS 2 region” (ratele șomajului după nivelul de educație și regiuni NUTS 2)",
+    "break in time series, estimated": "întrerupere în seria de timp, estimat",
+    "break in time series, estimated, provisional": "întrerupere în seria de timp, estimat, provizoriu",
+    "estimated, provisional": "estimat, provizoriu",
+    "break in time series, low reliability": "întrerupere în seria de timp, fiabilitate scăzută",
+    "low reliability": "fiabilitate scăzută"
+  }
+}

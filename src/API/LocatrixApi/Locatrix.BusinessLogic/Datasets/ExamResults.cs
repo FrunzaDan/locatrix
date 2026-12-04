@@ -394,7 +394,7 @@ public sealed class SchoolDirectory(IReadOnlyDictionary<string, IReadOnlyDiction
         {
             foreach (var (code, siruta) in codes)
             {
-                if (geography.UatForSiruta(siruta) is not { ParentId: { } countyId } || geography.Matcher.ById(countyId) is not { } county)
+                if (geography.MunicipalityOf(siruta) is not { ParentId: { } countyId } || geography.Matcher.ById(countyId) is not { } county)
                 {
                     continue;
                 }
@@ -543,7 +543,7 @@ public static class ExamAggregation
         foreach (var (code, tally) in file.BySchool)
         {
             var found = schools.Locate(code, schoolYear);
-            var uat = found is { } f ? geography.UatForSiruta(f.Siruta) : null;
+            var uat = found is { } f ? geography.MunicipalityOf(f.Siruta) : null;
             if (uat is null)
             {
                 if (countyByPrefix && SchoolDirectory.CountyOfCode(code, geography) is { } county)

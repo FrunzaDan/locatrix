@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, formatted, mapReady, published, test } from './fixtures';
 
 // Explore by county and by municipality (UAT). Expected values come from the published data.
@@ -35,7 +36,8 @@ test('filters municipalities by name and shows one with its rank among all of th
   await page.goto(`explore?${SCHOOLS}&level=lau`);
   await mapReady(page);
   await page.getByLabel('Filter municipalities by name').fill('cluj-nap');
-  await expect(page.getByText(`1 of ${total} municipalities`)).toBeVisible();
+  // Exact: the filter's live region repeats the count with the query ("… match “cluj-nap”").
+  await expect(page.getByText(`1 of ${total} municipalities`, { exact: true })).toBeVisible();
   await page.getByRole('cell', { name: uat.name }).click();
 
   const panel = page.locator('lx-entity-panel');
@@ -102,4 +104,62 @@ test('says in words which values the source flags, in the table, its legend and 
   });
   expect(text).toContain(',flag,flag_meaning,');
   expect(text).toContain(`,${code},${label},`);
+});
+
+const notice = (page: Page) => page.locator('lx-link-notice [role="status"]');
+const param = (page: Page, key: string) => new URL(page.url()).searchParams.get(key);
+
+test('reopens the period and the selected county of a link, and keeps them in the URL', async ({
+  page,
+}) => {
+  const gdp = published.dataset('ro-gdp-nuts3');
+  const indicator = 'gdp_per_inhabitant';
+  const county = published.entity('nuts3', 'Cluj');
+  const periods = published
+    .rows(gdp.id)
+    .filter((r) => r[0] === indicator && r[1] === county.id)
+    .map((r) => r[2])
+    .sort();
+  // The earliest period, so the latest (shown by default) cannot pass for it.
+  const period = periods[0];
+  await page.goto(
+    `explore?dataset=${gdp.id}&indicator=${indicator}&level=nuts3&period=${period}&place=${county.id}`,
+  );
+  await mapReady(page);
+  await expect(page.locator('lx-entity-panel').getByRole('heading', { level: 2 })).toHaveText(
+    county.name,
+  );
+  await expect(page.getByRole('combobox', { name: 'Period' })).toContainText(period);
+  await expect(notice(page)).toHaveCount(0);
+  await expect.poll(() => param(page, 'place')).toBe(county.id);
+  expect(param(page, 'period')).toBe(period);
+});
+
+test('opens a municipality by a former id and rewrites the link to its current id', async ({
+  page,
+}) => {
+  const renamed = published
+    .entities()
+    .map((e) => e as typeof e & { formerIds?: string[] })
+    .find((e) => e.level === 'lau' && e.formerIds?.length);
+  test.skip(!renamed, 'No municipality in the published geography has a former id');
+  const former = renamed!.formerIds![0];
+  await page.goto(`explore?${SCHOOLS}&level=lau&place=${former}`);
+  await mapReady(page);
+  await expect(page.locator('lx-entity-panel').getByRole('heading', { level: 2 })).toHaveText(
+    renamed!.name,
+  );
+  await expect(notice(page)).toHaveCount(0);
+  await expect.poll(() => param(page, 'place')).toBe(renamed!.id);
+});
+
+test('says which period and place of a link could not be used, and drops them from the URL', async ({
+  page,
+}) => {
+  await page.goto(`explore?${SCHOOLS}&period=1800&place=NOWHERE`);
+  await mapReady(page);
+  await expect(notice(page)).toContainText('has no values for “1800”; showing');
+  await expect(notice(page)).toContainText('“NOWHERE” is not a place on this map.');
+  await expect.poll(() => param(page, 'period')).not.toBe('1800');
+  expect(param(page, 'place')).toBeNull();
 });

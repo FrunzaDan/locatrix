@@ -1,5 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { formatNumber } from '../../utils/format';
 import { BIVARIATE } from '../../utils/palette';
+
+const LOW = $localize`:Bivariate legend, the lowest class of a variable (low values)@@maps.bivariateLegend.low:Low`;
+const MIDDLE = $localize`:Bivariate legend, the middle class of a variable@@maps.bivariateLegend.middle:Middle`;
+const HIGH = $localize`:Bivariate legend, the highest class of a variable (high values)@@maps.bivariateLegend.high:High`;
+const ALL = $localize`:Bivariate legend, the only class of a variable whose values are all tied@@maps.bivariateLegend.all:All`;
 
 /**
  * Legend of a 3 × 3 bivariate map: the colour grid with the first variable growing to the right and the second
@@ -24,15 +30,17 @@ export class BivariateLegendComponent {
   protected readonly rows = [2, 1, 0];
   protected readonly cols = [0, 1, 2];
 
+  /** The count of places with both values, grouped the build's way. */
+  protected readonly countText = computed(() => formatNumber(this.count()));
+
   protected readonly ariaLabel = computed(
     () =>
-      `Colour grid: ${this.xLabel()} increases to the right, ${this.yLabel()} increases upwards; dark blue means both are high.`,
+      $localize`:Accessible name of the bivariate colour grid; x and y are indicator names@@maps.bivariateLegend.gridName:Colour grid: ${this.xLabel()}:x: increases to the right, ${this.yLabel()}:y: increases upwards; dark blue means both are high.`,
   );
 
   /** Ties can leave fewer than three classes: label them by what they are. */
   protected classLabel(index: number, classes: number): string {
-    const labels =
-      classes >= 3 ? ['Low', 'Middle', 'High'] : classes === 2 ? ['Low', 'High'] : ['All'];
+    const labels = classes >= 3 ? [LOW, MIDDLE, HIGH] : classes === 2 ? [LOW, HIGH] : [ALL];
     return labels[index] ?? '';
   }
 

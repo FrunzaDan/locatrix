@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Locatrix.BusinessLogic.Abstractions;
+using Locatrix.BusinessLogic.Countries;
 using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Overlays;
 using Locatrix.BusinessLogic.Pipeline;
@@ -21,8 +22,13 @@ public sealed record DatasetResult(string DatasetId, DatasetBuildOutput? Output,
 /// <see cref="IArtifactStore"/> (the web app's public data folder). Never deletes a previously published dataset
 /// because of a failed build: it is kept and marked "stale".
 /// </summary>
-public sealed class ArtifactPublisher(IArtifactStore store)
+/// <param name="countries">The country packs, for the names of their levels in the credits (ADR-0032).</param>
+public sealed class ArtifactPublisher(IArtifactStore store, IEnumerable<ICountryPack>? countries = null)
 {
+    private readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> _levelNames =
+        (countries ?? []).DistinctBy(c => c.Code, StringComparer.Ordinal)
+            .ToDictionary(c => c.Code, CountryPacks.LevelNames, StringComparer.Ordinal);
+
     private static readonly JsonSerializerOptions Indented = new(JsonSerializerDefaults.Web) { WriteIndented = true };
     private static readonly JsonSerializerOptions Compact = new(JsonSerializerDefaults.Web)
     {
@@ -142,18 +148,17 @@ public sealed class ArtifactPublisher(IArtifactStore store)
                 ? new object?[] { o.IndicatorId, o.GeoId, o.Period, o.Value, o.Flag }
                 : new object?[] { o.IndicatorId, o.GeoId, o.Period, o.Value })
             .ToList();
-        var hash = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(rows, Compact)))[..8];
+        // Credits as top-level members (ADR-0025, 2026-12-04 amendment). They are part of the hashed content: a changed
+        // source, licence or note changes the files, so it changes the version; an unchanged rebuild keeps both.
+        var credits = PublishedCredits.ForDataset(draft, Sources, LevelNames(geography.CountryCode), result.Issues);
+        var hash = ContentHash(credits, rows);
         var version = previousEntry?.Version.EndsWith(hash, StringComparison.Ordinal) == true
             ? previousEntry.Version
             : $"{buildTime.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}-{hash}";
 
         var relative = $"datasets/{draft.Id}/observations.json";
         var columns = flagged ? FlaggedColumns : Columns;
-        // A dataset with its own licence (ADR-0018) carries it in the file too; the others keep their bytes.
-        object payload = draft.Licence is { } licence
-            ? new { datasetId = draft.Id, version, licence, columns, rows }
-            : new { datasetId = draft.Id, version, columns, rows };
-        var single = JsonSerializer.SerializeToUtf8Bytes(payload, Compact);
+        var single = ArtifactJson.Write(Compact, [("datasetId", draft.Id), ("version", version)], credits, [("columns", columns), ("rows", rows)]);
         var partsFolder = $"datasets/{draft.Id}/years";
         if (single.Length <= SplitBytes)
         {
@@ -162,13 +167,11 @@ public sealed class ArtifactPublisher(IArtifactStore store)
         }
         else
         {
-            var parts = PublishParts(draft, observations, rows, columns, partsFolder);
+            var parts = PublishParts(draft, credits, observations, rows, columns, partsFolder);
             var coverage = Coverage(observations, geography);
             var earlier = Earlier(observations);
-            object manifest = draft.Licence is { } partLicence
-                ? new { datasetId = draft.Id, version, licence = partLicence, columns, parts, coverage, earlier }
-                : new { datasetId = draft.Id, version, columns, parts, coverage, earlier };
-            Write(relative, JsonSerializer.SerializeToUtf8Bytes(manifest, Compact));
+            Write(relative, ArtifactJson.Write(Compact, [("datasetId", draft.Id), ("version", version)], credits,
+                [("columns", columns), ("parts", parts), ("coverage", coverage), ("earlier", earlier)]));
             result.Issues.Info(IssueCodes.ObservationsSplit,
                 $"{single.Length / (1024 * 1024)} MB of observations published as {parts.Count} yearly files (above {SplitBytes / (1024 * 1024)} MB).");
         }
@@ -198,10 +201,10 @@ public sealed class ArtifactPublisher(IArtifactStore store)
 
     /// <summary>
     /// Writes one observations file per year (every period starts with its four-digit year), without the dataset's
-    /// version, so a year whose rows did not change keeps its bytes. Rows keep their order (indicator, geo, period).
+    /// version, so a year whose rows and credits did not change keeps its bytes. Rows keep their order (indicator, geo, period).
     /// </summary>
     private List<ObservationPart> PublishParts(
-        DatasetDraft draft, List<Observation> observations, List<object?[]> rows, string[] columns, string folder)
+        DatasetDraft draft, ArtifactCredits credits, List<Observation> observations, List<object?[]> rows, string[] columns, string folder)
     {
         var parts = new List<ObservationPart>();
         var byYear = observations
@@ -212,10 +215,8 @@ public sealed class ArtifactPublisher(IArtifactStore store)
         {
             var path = $"{folder}/{year.Key}.json";
             var yearRows = year.Select(x => x.Row).ToList();
-            object part = draft.Licence is { } licence
-                ? new { datasetId = draft.Id, year = year.Key, licence, columns, rows = yearRows }
-                : new { datasetId = draft.Id, year = year.Key, columns, rows = yearRows };
-            var bytes = JsonSerializer.SerializeToUtf8Bytes(part, Compact);
+            // Each part carries the dataset's credits too: a file passed on alone still names its sources.
+            var bytes = ArtifactJson.Write(Compact, [("datasetId", draft.Id), ("year", year.Key)], credits, [("columns", columns), ("rows", yearRows)]);
             Write(path, bytes);
             parts.Add(new ObservationPart(year.Key, path, yearRows.Count, Convert.ToHexStringLower(SHA256.HashData(bytes))[..8]));
         }
@@ -348,7 +349,8 @@ public sealed class ArtifactPublisher(IArtifactStore store)
 
         var draft = output.Overlay;
         ValidateStyle(draft);
-        var bytes = OverlayGeoJson.Write(output);
+        // Credits as RFC 7946 foreign members (ADR-0025, 2026-12-04 amendment); hashed with the rest of the file.
+        var bytes = OverlayGeoJson.Write(output, PublishedCredits.ForOverlay(draft, Sources, issues));
         var archive = draft.Tiles is null ? null : output.Archive ?? OverlayTiling.Archive(output);
         var hash = Convert.ToHexStringLower(SHA256.HashData([.. bytes, .. archive ?? []]))[..8];
         var version = previousEntry?.Version.EndsWith(hash, StringComparison.Ordinal) == true
@@ -473,6 +475,13 @@ public sealed class ArtifactPublisher(IArtifactStore store)
             throw new InvalidDataException($"Overlay {draft.Id}: ordered must be true, on the categories of a colorBy property, without severities.");
         }
 
+        // A hue is for neutral categories or a single colour: never over a severity ranking or ordered classes.
+        if (draft.Style.Hue is { } hue
+            && (!OverlayHue.All.Contains(hue) || draft.Style.Ordered is not null || categories.Any(c => c.Severity is not null)))
+        {
+            throw new InvalidDataException($"Overlay {draft.Id}: hue '{hue}' must be one of {string.Join(", ", OverlayHue.All)}, without ordered classes or severities.");
+        }
+
         Require(draft.Style.ColorBy, "colorBy", null);
         Require(draft.Style.SizeBy, "sizeBy", OverlayPropertyKind.Number);
         foreach (var measure in draft.Style.Measures ?? [])
@@ -487,22 +496,26 @@ public sealed class ArtifactPublisher(IArtifactStore store)
     public void PublishReport(BuildReport report) =>
         Write("build-report.json", JsonSerializer.SerializeToUtf8Bytes(report, Indented));
 
-    public static CountryInfo RomaniaCountryInfo(
-        GeographyReference geography,
-        IReadOnlyDictionary<string, string> boundaries,
-        IReadOnlyDictionary<string, string> boundarySources,
-        double[]? bbox,
-        IReadOnlyDictionary<string, BoundaryTiles>? boundaryTiles = null) => new(
-        geography.CountryCode, "Romania", geography.Edition,
-        [
-            new GeoLevelInfo(GeoLevels.Country, "Country", false),
-            new GeoLevelInfo(GeoLevels.Nuts3, "County", boundaries.ContainsKey(GeoLevels.Nuts3)),
-            new GeoLevelInfo(GeoLevels.Lau, "Municipality (UAT)", boundaries.ContainsKey(GeoLevels.Lau)),
-        ],
-        $"geo/{geography.CountryCode}/entities.json", boundaries, boundarySources, bbox,
-        boundaryTiles is { Count: > 0 } ? boundaryTiles : null);
-
     public static IReadOnlyList<SourceInfo> Sources => SourceRegistry.All;
+
+    /// <summary>
+    /// A country's level id → its name in the catalog ("County"), for the credits' notes on computed levels. Empty for a
+    /// country without a pack: the notes then name the level ids.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> LevelNames(string countryCode) =>
+        _levelNames.GetValueOrDefault(countryCode) ?? new Dictionary<string, string>();
+
+    /// <summary>
+    /// The version's hash: the first 8 hex digits of the SHA-256 of the credits and then the rows, each as compact JSON
+    /// (ADR-0009; credits since the ADR-0025 amendment of 2026-12-04). How the rows are split into files plays no part.
+    /// </summary>
+    public static string ContentHash(ArtifactCredits credits, IReadOnlyList<object?[]> rows)
+    {
+        using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        sha.AppendData(JsonSerializer.SerializeToUtf8Bytes(credits, Compact));
+        sha.AppendData(JsonSerializer.SerializeToUtf8Bytes(rows, Compact));
+        return Convert.ToHexStringLower(sha.GetHashAndReset())[..8];
+    }
 
     private static List<Observation> Deduplicate(IReadOnlyList<Observation> observations, IssueLog issues)
     {

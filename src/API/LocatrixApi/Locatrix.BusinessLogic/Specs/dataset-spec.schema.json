@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://locatrix.local/schemas/dataset-spec.schema.json",
+  "title": "Locatrix dataset spec file (ADR-0031)",
+  "description": "One dataset of a known kind: Countries/<CC>/Specs/<category>/<dataset-id>.json. The pipeline reads it strictly with DatasetSpecLoader (unknown members, missing required members and nulls fail the build before any download); this schema documents the same format for people and editors. SpecSchemaTests keeps the two in step.",
+  "type": "object",
+  "required": ["kind"],
+  "properties": {
+    "kind": { "enum": ["tempo-locality", "eurostat-regional", "ratio", "osm-count"] }
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/tempoLocality" },
+    { "$ref": "#/$defs/eurostatRegional" },
+    { "$ref": "#/$defs/ratio" },
+    { "$ref": "#/$defs/osmCount" }
+  ],
+  "$defs": {
+    "text": {
+      "description": "A text in English and every catalog language, e.g. {\"en\": \"Dwellings\", \"ro\": \"Locuințe\"}. A plain string only when it needs no translation: no letters (\"%\") or a unit the web app words itself (\"persons\", \"percent\").",
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object",
+          "required": ["en"],
+          "propertyNames": { "pattern": "^[a-z]{2}$" },
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        }
+      ]
+    },
+    "datasetId": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+    "code": { "type": "string", "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$" },
+    "year": { "type": "integer", "minimum": 1900, "maximum": 2100 },
+    "category": {
+      "enum": ["demographics", "economy", "labour", "education", "health", "infrastructure", "housing", "environment", "transport", "administration", "tourism"]
+    },
+    "tags": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "uniqueItems": true },
+    "aggregation": { "enum": ["sum", "none"], "description": "sum: additive, may be summed up the levels; none: rates and ratios." },
+    "decimals": { "type": "integer", "minimum": 0, "maximum": 6 },
+    "direction": {
+      "enum": ["higher-is-better", "lower-is-better"],
+      "description": "Only for rates, per-person values and shares with a cited better side (ADR-0015); absent otherwise."
+    },
+    "tempoLocality": {
+      "description": "INS TEMPO matrices laid out by [category,] county and locality (TempoLocalityBuilder).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "title", "description", "category", "tags", "indicators", "notes"],
+      "properties": {
+        "$schema": { "type": "string" },
+        "kind": { "const": "tempo-locality" },
+        "id": { "$ref": "#/$defs/datasetId" },
+        "title": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "category": { "$ref": "#/$defs/category" },
+        "tags": { "$ref": "#/$defs/tags" },
+        "firstYear": { "$ref": "#/$defs/year", "description": "First year published; absent: 2015." },
+        "sumOver": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "description": "Labels of dimensions without a \"Total\" option whose options Locatrix adds up (e.g. \"Forme de proprietate\")."
+        },
+        "seriesBreaks": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Breaks INS states in words or its census rebases show: every value of each year gets that break's flag (catalog seriesBreak: true). Years are unique and after firstYear; one code has one label.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["year", "code", "label"],
+            "properties": {
+              "year": { "$ref": "#/$defs/year" },
+              "code": { "$ref": "#/$defs/code" },
+              "label": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
+        "indicators": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["matrix", "id", "name", "description", "unit", "aggregation", "decimals"],
+            "properties": {
+              "matrix": { "type": "string", "pattern": "^[A-Z]{3}[0-9]{3}[A-Z]?$" },
+              "option": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The category option holding the indicator, as INS labels it; absent when the matrix has no category dimension (then the matrix holds one indicator)."
+              },
+              "id": { "$ref": "#/$defs/code" },
+              "name": { "$ref": "#/$defs/text" },
+              "description": { "$ref": "#/$defs/text" },
+              "unit": { "$ref": "#/$defs/text" },
+              "aggregation": { "$ref": "#/$defs/aggregation" },
+              "decimals": { "$ref": "#/$defs/decimals" },
+              "direction": { "$ref": "#/$defs/direction" }
+            }
+          }
+        },
+        "notes": { "type": "array", "items": { "$ref": "#/$defs/text" } }
+      }
+    },
+    "eurostatRegional": {
+      "description": "An annual Eurostat table at NUTS level, one indicator per code of indicatorDimension (EurostatRegionalBuilder).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "title", "description", "category", "tags", "eurostatCode", "sinceYear", "geoLevels", "filters", "indicatorDimension", "indicators"],
+      "properties": {
+        "$schema": { "type": "string" },
+        "kind": { "const": "eurostat-regional" },
+        "id": { "$ref": "#/$defs/datasetId" },
+        "title": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "category": { "$ref": "#/$defs/category" },
+        "tags": { "$ref": "#/$defs/tags" },
+        "eurostatCode": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "sinceYear": { "$ref": "#/$defs/year" },
+        "geoLevels": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["country", "nuts1", "nuts2", "nuts3", "lau", "locality"] }
+        },
+        "filters": {
+          "type": "object",
+          "description": "Fixed query filters, dimension → code, sent in file order (part of the download's cache key).",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "indicatorDimension": { "type": "string", "minLength": 1 },
+        "indicators": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code", "id", "name", "description", "unit", "aggregation", "decimals"],
+            "properties": {
+              "code": { "type": "string", "minLength": 1 },
+              "id": { "$ref": "#/$defs/code" },
+              "name": { "$ref": "#/$defs/text" },
+              "description": { "$ref": "#/$defs/text" },
+              "unit": { "$ref": "#/$defs/text" },
+              "aggregation": { "$ref": "#/$defs/aggregation" },
+              "decimals": { "$ref": "#/$defs/decimals" },
+              "filters": {
+                "type": "object",
+                "description": "This indicator's codes of further dimensions (e.g. sex, age, unit), dimension → code; every indicator of the file names the same dimensions (ADR-0035).",
+                "additionalProperties": { "type": "string", "minLength": 1 }
+              },
+              "allowNegative": { "type": "boolean", "description": "Values below zero are valid (a change or a balance); otherwise they are reported and left out." },
+              "direction": { "$ref": "#/$defs/direction" }
+            }
+          }
+        }
+      }
+    },
+    "ratioInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataset", "indicator"],
+      "properties": {
+        "dataset": { "$ref": "#/$defs/datasetId" },
+        "indicator": { "$ref": "#/$defs/code" },
+        "plus": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/code" },
+          "description": "Indicators of the same dataset added to 'indicator' (the lines each period lists, all required; ADR-0012 amendment)."
+        }
+      }
+    },
+    "ratio": {
+      "description": "Ratios of published indicators, numerator ÷ denominator × scale (RatioDatasetBuilder, ADR-0012). Never summed up the levels.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "title", "description", "category", "tags", "temporalResolution", "updateFrequency", "ratios"],
+      "properties": {
+        "$schema": { "type": "string" },
+        "kind": { "const": "ratio" },
+        "id": { "$ref": "#/$defs/datasetId" },
+        "title": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "category": { "$ref": "#/$defs/category" },
+        "tags": { "$ref": "#/$defs/tags" },
+        "temporalResolution": { "enum": ["annual", "quarterly", "monthly", "snapshot"] },
+        "updateFrequency": { "$ref": "#/$defs/text" },
+        "ratios": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "description", "unit", "decimals", "formula", "numerator", "denominator", "scale", "period", "periodRule"],
+            "properties": {
+              "id": { "$ref": "#/$defs/code" },
+              "name": { "$ref": "#/$defs/text" },
+              "description": { "$ref": "#/$defs/text" },
+              "unit": { "$ref": "#/$defs/text" },
+              "decimals": { "$ref": "#/$defs/decimals" },
+              "formula": { "$ref": "#/$defs/text" },
+              "direction": { "$ref": "#/$defs/direction" },
+              "numerator": { "$ref": "#/$defs/ratioInput" },
+              "denominator": { "$ref": "#/$defs/ratioInput" },
+              "scale": { "type": "number", "exclusiveMinimum": 0 },
+              "period": {
+                "enum": ["same-year", "next-year", "year-of-quarter", "school-year-ending-in", "school-year-population"],
+                "description": "Which denominator period each numerator period is divided by (RatioPeriods): same-year Y→Y; next-year Y→Y+1 (a 31 December stock over the next 1 January); year-of-quarter 2026-Q2→2026; school-year-ending-in Y→Y−1 (INS's school-year label); school-year-population 2025-2026→2026."
+              },
+              "fromYear": { "$ref": "#/$defs/year", "description": "Numerator periods of earlier years get no value (reported once)." },
+              "periodRule": { "$ref": "#/$defs/text", "description": "The period rule in words, published in the notes." },
+              "excludePlaces": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 },
+                "description": "Geo ids left out because numerator and denominator do not cover the same people there."
+              },
+              "carriedFlags": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 },
+                "description": "Numerator flag codes the ratio carries with their label (ADR-0027); other flags are reported, not carried."
+              },
+              "snapshotDenominator": {
+                "type": "boolean",
+                "description": "The denominator has exactly one period, used for every numerator period the rule accepts."
+              }
+            }
+          }
+        }
+      }
+    },
+    "osmTagConditions": {
+      "description": "Conditions on an element's OpenStreetMap tags; an element meets the list when it meets any condition. A condition maps tag keys to accepted values; every key must be present with one of its values.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "minProperties": 1,
+        "propertyNames": { "pattern": "^[a-z0-9][a-z0-9_:;-]*$" },
+        "additionalProperties": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_:;-]*$" }
+        }
+      }
+    },
+    "osmCounted": {
+      "description": "The build report's English words for one and several counted elements (not published in the catalog).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["one", "other"],
+      "properties": {
+        "one": { "type": "string", "minLength": 1 },
+        "other": { "type": "string", "minLength": 1 }
+      }
+    },
+    "osmCount": {
+      "description": "OpenStreetMap elements with declared tags counted per UAT (OsmCountBuilder, ADR-0036): nodes at their position, areas at an interior point, located in the UAT polygons; a 0 is kept with the flag 'unmapped' (ADR-0027); county and national sums. ODbL.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "title", "description", "category", "tags", "indicators", "notes"],
+      "properties": {
+        "$schema": { "type": "string" },
+        "kind": { "const": "osm-count" },
+        "id": { "$ref": "#/$defs/datasetId" },
+        "title": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "category": { "$ref": "#/$defs/category" },
+        "tags": { "$ref": "#/$defs/tags" },
+        "mergeNested": {
+          "type": "boolean",
+          "description": "An element whose point lies inside a larger area of the same indicator (a hospital's grounds and one of its buildings) is counted once, as that area. Absent: every element counts."
+        },
+        "indicators": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "description", "unit", "counted", "match"],
+            "properties": {
+              "id": { "$ref": "#/$defs/code" },
+              "name": { "$ref": "#/$defs/text" },
+              "description": { "$ref": "#/$defs/text", "description": "Names every key=value of match and except, unless the notes do." },
+              "unit": { "$ref": "#/$defs/text" },
+              "counted": { "$ref": "#/$defs/osmCounted" },
+              "match": { "$ref": "#/$defs/osmTagConditions" },
+              "except": { "$ref": "#/$defs/osmTagConditions", "description": "Conditions that leave a matched element out." }
+            }
+          }
+        },
+        "notes": { "type": "array", "items": { "$ref": "#/$defs/text" } }
+      }
+    }
+  }
+}

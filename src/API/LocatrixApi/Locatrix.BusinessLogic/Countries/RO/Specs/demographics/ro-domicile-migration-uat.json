@@ -1,0 +1,101 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-domicile-migration-uat",
+  "title": {
+    "en": "Changes of domicile and international migration per municipality (UAT)",
+    "ro": "Schimbările de domiciliu și migrația internațională, pe localități (UAT)"
+  },
+  "description": {
+    "en": "People who settled in or left each municipality, town and commune (UAT) with a change of domicile, international migration included, and the permanent emigrants and immigrants among them, with INS's county and national totals.",
+    "ro": "Persoanele care s-au stabilit în fiecare municipiu, oraș și comună (UAT) sau au plecat din ele cu schimbarea domiciliului, inclusiv migrația internațională, și emigranții și imigranții definitivi dintre ele, cu totalurile INS pe județe și pe țară."
+  },
+  "category": "demographics",
+  "tags": [
+    "population",
+    "migration",
+    "domicile",
+    "uat"
+  ],
+  "firstYear": 1990,
+  "indicators": [
+    {
+      "matrix": "POP307A",
+      "id": "domicile_arrivals",
+      "name": {
+        "en": "Arrivals with a change of domicile",
+        "ro": "Stabiliri cu domiciliul"
+      },
+      "description": {
+        "en": "People who came to the locality and proved they have a dwelling there, international migration included. From 1992 moves between Bucharest's sectors count; moves within one locality (from street to street, or between the villages of one commune) do not (INS definition).",
+        "ro": "Persoanele care au sosit în localitate și fac dovada că au asigurată locuința în acea localitate, inclusiv migrația internațională. Din 1992 sunt incluse schimbările de domiciliu dintr-un sector în altul al Municipiului București; schimbările de domiciliu în cadrul aceleiași localități (de pe o stradă pe alta sau dintr-un sat în altul al aceleiași comune) nu sunt incluse (definiția INS)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "POP308A",
+      "id": "domicile_departures",
+      "name": {
+        "en": "Departures with a change of domicile",
+        "ro": "Plecări cu domiciliul"
+      },
+      "description": {
+        "en": "People who left the locality and proved they have a dwelling in another one, international migration included. From 1992 moves between Bucharest's sectors count; moves within one locality (from street to street, or between the villages of one commune) do not (INS definition).",
+        "ro": "Persoanele care pleacă din localitate și fac dovada că au asigurată locuința în altă localitate, inclusiv migrația internațională. Din 1992 sunt incluse schimbările de domiciliu dintr-un sector în altul al Municipiului București; schimbările de domiciliu în cadrul aceleiași localități (de pe o stradă pe alta sau dintr-un sat în altul al aceleiași comune) nu sunt incluse (definiția INS)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "POP309E",
+      "id": "emigrants",
+      "name": {
+        "en": "Permanent emigrants",
+        "ro": "Emigranți definitivi"
+      },
+      "description": {
+        "en": "Romanian citizens who gave up their domicile in Romania and set up their domicile in another country, by the locality they left (INS definition). They are also counted among the departures with a change of domicile.",
+        "ro": "Cetățenii români care renunță la domiciliul din România și își stabilesc domiciliul pe teritoriul altui stat, după localitatea de plecare (definiția INS). Sunt cuprinși și în plecările cu domiciliul."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "POP310E",
+      "id": "immigrants",
+      "name": {
+        "en": "Permanent immigrants",
+        "ro": "Imigranți definitivi"
+      },
+      "description": {
+        "en": "Romanian citizens who set up or re-established their domicile in Romania, by the locality of destination; in 2007–2011 also stateless people and foreign citizens who settled permanently with the authorities' approval (INS definition). They are also counted among the arrivals with a change of domicile.",
+        "ro": "Cetățenii români care își stabilesc sau își restabilesc domiciliul în România, după localitatea de destinație; în 2007–2011 au fost luate în calcul și persoanele fără cetățenie sau de altă cetățenie care și-au stabilit domiciliul permanent în România cu acordul autorităților (definiția INS). Sunt cuprinși și în stabilirile cu domiciliul."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS's statistical surveys of internal migration (survey 550) and international migration (survey 4061).",
+      "ro": "Sursa: cercetările statistice ale INS privind migrația internă (cercetarea 550) și migrația internațională (cercetarea 4061)."
+    },
+    {
+      "en": "Emigrants and immigrants start in 1994: INS cannot rebuild 1990–1993 person by person from the data of the Ministry of Administration and Interior, and until 1994 they were counted only within the departures and arrivals with a change of domicile.",
+      "ro": "Emigranții și imigranții încep în 1994: INS nu poate reconstitui la nivel individual anii 1990–1993 din datele Ministerului Administrației și Internelor, iar până în 1994 aceștia erau cuprinși doar în plecările și stabilirile cu domiciliul."
+    },
+    {
+      "en": "Bucharest is one municipality here, so a move between two of its sectors counts as both an arrival in Bucharest and a departure from it.",
+      "ro": "Bucureștiul este aici o singură localitate, deci o mutare dintr-un sector în altul se numără și ca stabilire în București, și ca plecare din București."
+    },
+    {
+      "en": "INS publishes the balance of domicile changes per county only (matrix POP303B), not per locality.",
+      "ro": "INS publică soldul schimbărilor de domiciliu doar pe județe (matricea POP303B), nu pe localități."
+    }
+  ]
+}

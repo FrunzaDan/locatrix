@@ -3,7 +3,24 @@ export function fold(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
-/** Lower-cases the first letter for use inside a sentence ("Municipality (UAT)" → "municipality (UAT)"). */
+/**
+ * Lower-cases the first letter for use inside a sentence ("Municipality (UAT)" → "municipality (UAT)"), but leaves
+ * a leading acronym alone ("UAT", "NUTS 3" stay as they are), in any language's catalog names.
+ */
 export function lowerFirst(text: string): string {
+  const second = text.charAt(1);
+  if (second !== '' && second !== second.toLowerCase()) {
+    return text;
+  }
   return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
+/** "a", "a and b", "a, b and c". */
+export function listInWords(items: readonly string[]): string {
+  if (items.length < 2) {
+    return items[0] ?? '';
+  }
+  const first = items.slice(0, -1).join(', ');
+  const last = items.at(-1);
+  return $localize`:A list in words, e.g. counties and municipalities; first is one or more items joined by commas@@places.dashboard.listAnd:${first}:first: and ${last}:last:`;
 }

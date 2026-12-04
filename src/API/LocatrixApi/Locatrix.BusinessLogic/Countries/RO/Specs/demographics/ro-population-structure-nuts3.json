@@ -1,0 +1,1018 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-population-structure-nuts3",
+  "title": {
+    "en": "Population structure, regions and counties",
+    "ro": "Structura populației, regiuni și județe"
+  },
+  "description": {
+    "en": "Population structure indicators on 1 January by development region (NUTS 2) and county (NUTS 3): median age, dependency ratios, women per 100 men and the share of each age group, from Eurostat.",
+    "ro": "Indicatori ai structurii populației la 1 ianuarie pe regiuni de dezvoltare (NUTS 2) și județe (NUTS 3): vârsta mediană, rapoarte de dependență, femei la 100 de bărbați și ponderea fiecărei grupe de vârstă, din Eurostat."
+  },
+  "category": "demographics",
+  "tags": [
+    "population",
+    "demography",
+    "age",
+    "nuts2",
+    "nuts3"
+  ],
+  "eurostatCode": "demo_r_pjanind3",
+  "sinceYear": 2014,
+  "geoLevels": [
+    "country",
+    "nuts2",
+    "nuts3"
+  ],
+  "filters": {
+    "freq": "A"
+  },
+  "indicatorDimension": "indic_de",
+  "indicators": [
+    {
+      "code": "DEPRATIO1",
+      "id": "dependency_ratio_1",
+      "name": {
+        "en": "Age dependency ratio (0–14 and 65+ to 15–64)",
+        "ro": "Raportul de dependență demografică (0–14 și 65+ la 15–64)"
+      },
+      "description": {
+        "en": "Population aged 0 to 14 and 65 or over per 100 people aged 15 to 64.",
+        "ro": "Populația de 0–14 ani și de 65 de ani și peste la 100 de persoane de 15–64 de ani."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "OLDDEP1",
+      "id": "old_age_dependency_ratio_1",
+      "name": {
+        "en": "Old-age dependency ratio (65+ to 15–64)",
+        "ro": "Raportul de dependență a vârstnicilor (65+ la 15–64)"
+      },
+      "description": {
+        "en": "Population aged 65 or over per 100 people aged 15 to 64.",
+        "ro": "Populația de 65 de ani și peste la 100 de persoane de 15–64 de ani."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "YOUNGDEP1",
+      "id": "young_age_dependency_ratio_1",
+      "name": {
+        "en": "Young-age dependency ratio (0–14 to 15–64)",
+        "ro": "Raportul de dependență a tinerilor (0–14 la 15–64)"
+      },
+      "description": {
+        "en": "Population aged 0 to 14 per 100 people aged 15 to 64.",
+        "ro": "Populația de 0–14 ani la 100 de persoane de 15–64 de ani."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "DEPRATIO2",
+      "id": "dependency_ratio_2",
+      "name": {
+        "en": "Age dependency ratio (0–19 and 60+ to 20–59)",
+        "ro": "Raportul de dependență demografică (0–19 și 60+ la 20–59)"
+      },
+      "description": {
+        "en": "Population aged 0 to 19 and 60 or over per 100 people aged 20 to 59.",
+        "ro": "Populația de 0–19 ani și de 60 de ani și peste la 100 de persoane de 20–59 de ani."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "OLDDEP2",
+      "id": "old_age_dependency_ratio_2",
+      "name": {
+        "en": "Old-age dependency ratio (60+ to 20–59)",
+        "ro": "Raportul de dependență a vârstnicilor (60+ la 20–59)"
+      },
+      "description": {
+        "en": "Population aged 60 or over per 100 people aged 20 to 59.",
+        "ro": "Populația de 60 de ani și peste la 100 de persoane de 20–59 de ani."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "YOUNGDEP2",
+      "id": "young_age_dependency_ratio_2",
+      "name": {
+        "en": "Young-age dependency ratio (0–19 to 20–59)",
+        "ro": "Raportul de dependență a tinerilor (0–19 la 20–59)"
+      },
+      "description": {
+        "en": "Population aged 0 to 19 per 100 people aged 20 to 59.",
+        "ro": "Populația de 0–19 ani la 100 de persoane de 20–59 de ani."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "DEPRATIO3",
+      "id": "dependency_ratio_3",
+      "name": {
+        "en": "Age dependency ratio (0–19 and 65+ to 20–64)",
+        "ro": "Raportul de dependență demografică (0–19 și 65+ la 20–64)"
+      },
+      "description": {
+        "en": "Population aged 0 to 19 and 65 or over per 100 people aged 20 to 64.",
+        "ro": "Populația de 0–19 ani și de 65 de ani și peste la 100 de persoane de 20–64 de ani."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "OLDDEP3",
+      "id": "old_age_dependency_ratio_3",
+      "name": {
+        "en": "Old-age dependency ratio (65+ to 20–64)",
+        "ro": "Raportul de dependență a vârstnicilor (65+ la 20–64)"
+      },
+      "description": {
+        "en": "Population aged 65 or over per 100 people aged 20 to 64.",
+        "ro": "Populația de 65 de ani și peste la 100 de persoane de 20–64 de ani."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "YOUNGDEP3",
+      "id": "young_age_dependency_ratio_3",
+      "name": {
+        "en": "Young-age dependency ratio (0–19 to 20–64)",
+        "ro": "Raportul de dependență a tinerilor (0–19 la 20–64)"
+      },
+      "description": {
+        "en": "Population aged 0 to 19 per 100 people aged 20 to 64.",
+        "ro": "Populația de 0–19 ani la 100 de persoane de 20–64 de ani."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "DEPRATIO4",
+      "id": "dependency_ratio_4",
+      "name": {
+        "en": "Age dependency ratio (0–24 and 65+ to 25–64)",
+        "ro": "Raportul de dependență demografică (0–24 și 65+ la 25–64)"
+      },
+      "description": {
+        "en": "Population aged 0 to 24 and 65 or over per 100 people aged 25 to 64.",
+        "ro": "Populația de 0–24 de ani și de 65 de ani și peste la 100 de persoane de 25–64 de ani."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "OLDDEP4",
+      "id": "old_age_dependency_ratio_4",
+      "name": {
+        "en": "Old-age dependency ratio (65+ to 25–64)",
+        "ro": "Raportul de dependență a vârstnicilor (65+ la 25–64)"
+      },
+      "description": {
+        "en": "Population aged 65 or over per 100 people aged 25 to 64.",
+        "ro": "Populația de 65 de ani și peste la 100 de persoane de 25–64 de ani."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "YOUNGDEP4",
+      "id": "young_age_dependency_ratio_4",
+      "name": {
+        "en": "Young-age dependency ratio (0–24 to 25–64)",
+        "ro": "Raportul de dependență a tinerilor (0–24 la 25–64)"
+      },
+      "description": {
+        "en": "Population aged 0 to 24 per 100 people aged 25 to 64.",
+        "ro": "Populația de 0–24 de ani la 100 de persoane de 25–64 de ani."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "MEDAGEPOP",
+      "id": "median_age",
+      "name": {
+        "en": "Median age",
+        "ro": "Vârsta mediană"
+      },
+      "description": {
+        "en": "Median age of the population on 1 January.",
+        "ro": "Vârsta mediană a populației la 1 ianuarie."
+      },
+      "unit": {
+        "en": "years",
+        "ro": "ani"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "YR"
+      }
+    },
+    {
+      "code": "MMEDAGEPOP",
+      "id": "median_age_men",
+      "name": {
+        "en": "Median age, men",
+        "ro": "Vârsta mediană, bărbați"
+      },
+      "description": {
+        "en": "Median age, men of the population on 1 January.",
+        "ro": "Vârsta mediană, bărbați a populației la 1 ianuarie."
+      },
+      "unit": {
+        "en": "years",
+        "ro": "ani"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "YR"
+      }
+    },
+    {
+      "code": "FMEDAGEPOP",
+      "id": "median_age_women",
+      "name": {
+        "en": "Median age, women",
+        "ro": "Vârsta mediană, femei"
+      },
+      "description": {
+        "en": "Median age, women of the population on 1 January.",
+        "ro": "Vârsta mediană, femei a populației la 1 ianuarie."
+      },
+      "unit": {
+        "en": "years",
+        "ro": "ani"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "YR"
+      }
+    },
+    {
+      "code": "PC_FM",
+      "id": "women_per_100_men",
+      "name": {
+        "en": "Women per 100 men",
+        "ro": "Femei la 100 de bărbați"
+      },
+      "description": {
+        "en": "Women per 100 men in the population on 1 January.",
+        "ro": "Femei la 100 de bărbați în populația la 1 ianuarie."
+      },
+      "unit": {
+        "en": "women per 100 men",
+        "ro": "femei la 100 de bărbați"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y0_4",
+      "id": "share_aged_0_4",
+      "name": {
+        "en": "Share of population aged 0–4",
+        "ro": "Ponderea populației de 0–4 ani"
+      },
+      "description": {
+        "en": "People aged 0–4 as a share of the population on 1 January.",
+        "ro": "Persoanele de 0–4 ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y5_9",
+      "id": "share_aged_5_9",
+      "name": {
+        "en": "Share of population aged 5–9",
+        "ro": "Ponderea populației de 5–9 ani"
+      },
+      "description": {
+        "en": "People aged 5–9 as a share of the population on 1 January.",
+        "ro": "Persoanele de 5–9 ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y10_14",
+      "id": "share_aged_10_14",
+      "name": {
+        "en": "Share of population aged 10–14",
+        "ro": "Ponderea populației de 10–14 ani"
+      },
+      "description": {
+        "en": "People aged 10–14 as a share of the population on 1 January.",
+        "ro": "Persoanele de 10–14 ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y15_19",
+      "id": "share_aged_15_19",
+      "name": {
+        "en": "Share of population aged 15–19",
+        "ro": "Ponderea populației de 15–19 ani"
+      },
+      "description": {
+        "en": "People aged 15–19 as a share of the population on 1 January.",
+        "ro": "Persoanele de 15–19 ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y20_24",
+      "id": "share_aged_20_24",
+      "name": {
+        "en": "Share of population aged 20–24",
+        "ro": "Ponderea populației de 20–24 de ani"
+      },
+      "description": {
+        "en": "People aged 20–24 as a share of the population on 1 January.",
+        "ro": "Persoanele de 20–24 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y25_29",
+      "id": "share_aged_25_29",
+      "name": {
+        "en": "Share of population aged 25–29",
+        "ro": "Ponderea populației de 25–29 de ani"
+      },
+      "description": {
+        "en": "People aged 25–29 as a share of the population on 1 January.",
+        "ro": "Persoanele de 25–29 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y30_34",
+      "id": "share_aged_30_34",
+      "name": {
+        "en": "Share of population aged 30–34",
+        "ro": "Ponderea populației de 30–34 de ani"
+      },
+      "description": {
+        "en": "People aged 30–34 as a share of the population on 1 January.",
+        "ro": "Persoanele de 30–34 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y35_39",
+      "id": "share_aged_35_39",
+      "name": {
+        "en": "Share of population aged 35–39",
+        "ro": "Ponderea populației de 35–39 de ani"
+      },
+      "description": {
+        "en": "People aged 35–39 as a share of the population on 1 January.",
+        "ro": "Persoanele de 35–39 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y40_44",
+      "id": "share_aged_40_44",
+      "name": {
+        "en": "Share of population aged 40–44",
+        "ro": "Ponderea populației de 40–44 de ani"
+      },
+      "description": {
+        "en": "People aged 40–44 as a share of the population on 1 January.",
+        "ro": "Persoanele de 40–44 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y45_49",
+      "id": "share_aged_45_49",
+      "name": {
+        "en": "Share of population aged 45–49",
+        "ro": "Ponderea populației de 45–49 de ani"
+      },
+      "description": {
+        "en": "People aged 45–49 as a share of the population on 1 January.",
+        "ro": "Persoanele de 45–49 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y50_54",
+      "id": "share_aged_50_54",
+      "name": {
+        "en": "Share of population aged 50–54",
+        "ro": "Ponderea populației de 50–54 de ani"
+      },
+      "description": {
+        "en": "People aged 50–54 as a share of the population on 1 January.",
+        "ro": "Persoanele de 50–54 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y55_59",
+      "id": "share_aged_55_59",
+      "name": {
+        "en": "Share of population aged 55–59",
+        "ro": "Ponderea populației de 55–59 de ani"
+      },
+      "description": {
+        "en": "People aged 55–59 as a share of the population on 1 January.",
+        "ro": "Persoanele de 55–59 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y60_64",
+      "id": "share_aged_60_64",
+      "name": {
+        "en": "Share of population aged 60–64",
+        "ro": "Ponderea populației de 60–64 de ani"
+      },
+      "description": {
+        "en": "People aged 60–64 as a share of the population on 1 January.",
+        "ro": "Persoanele de 60–64 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y65_69",
+      "id": "share_aged_65_69",
+      "name": {
+        "en": "Share of population aged 65–69",
+        "ro": "Ponderea populației de 65–69 de ani"
+      },
+      "description": {
+        "en": "People aged 65–69 as a share of the population on 1 January.",
+        "ro": "Persoanele de 65–69 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y70_74",
+      "id": "share_aged_70_74",
+      "name": {
+        "en": "Share of population aged 70–74",
+        "ro": "Ponderea populației de 70–74 de ani"
+      },
+      "description": {
+        "en": "People aged 70–74 as a share of the population on 1 January.",
+        "ro": "Persoanele de 70–74 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y75_79",
+      "id": "share_aged_75_79",
+      "name": {
+        "en": "Share of population aged 75–79",
+        "ro": "Ponderea populației de 75–79 de ani"
+      },
+      "description": {
+        "en": "People aged 75–79 as a share of the population on 1 January.",
+        "ro": "Persoanele de 75–79 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y80_84",
+      "id": "share_aged_80_84",
+      "name": {
+        "en": "Share of population aged 80–84",
+        "ro": "Ponderea populației de 80–84 de ani"
+      },
+      "description": {
+        "en": "People aged 80–84 as a share of the population on 1 January.",
+        "ro": "Persoanele de 80–84 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y0_14",
+      "id": "share_aged_0_14",
+      "name": {
+        "en": "Share of population aged 0–14",
+        "ro": "Ponderea populației de 0–14 ani"
+      },
+      "description": {
+        "en": "People aged 0–14 as a share of the population on 1 January.",
+        "ro": "Persoanele de 0–14 ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y0_18",
+      "id": "share_aged_0_18",
+      "name": {
+        "en": "Share of population aged 0–18",
+        "ro": "Ponderea populației de 0–18 ani"
+      },
+      "description": {
+        "en": "People aged 0–18 as a share of the population on 1 January.",
+        "ro": "Persoanele de 0–18 ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y0_19",
+      "id": "share_aged_0_19",
+      "name": {
+        "en": "Share of population aged 0–19",
+        "ro": "Ponderea populației de 0–19 ani"
+      },
+      "description": {
+        "en": "People aged 0–19 as a share of the population on 1 January.",
+        "ro": "Persoanele de 0–19 ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y15_24",
+      "id": "share_aged_15_24",
+      "name": {
+        "en": "Share of population aged 15–24",
+        "ro": "Ponderea populației de 15–24 de ani"
+      },
+      "description": {
+        "en": "People aged 15–24 as a share of the population on 1 January.",
+        "ro": "Persoanele de 15–24 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y15_29",
+      "id": "share_aged_15_29",
+      "name": {
+        "en": "Share of population aged 15–29",
+        "ro": "Ponderea populației de 15–29 de ani"
+      },
+      "description": {
+        "en": "People aged 15–29 as a share of the population on 1 January.",
+        "ro": "Persoanele de 15–29 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y15_74",
+      "id": "share_aged_15_74",
+      "name": {
+        "en": "Share of population aged 15–74",
+        "ro": "Ponderea populației de 15–74 de ani"
+      },
+      "description": {
+        "en": "People aged 15–74 as a share of the population on 1 January.",
+        "ro": "Persoanele de 15–74 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y20_39",
+      "id": "share_aged_20_39",
+      "name": {
+        "en": "Share of population aged 20–39",
+        "ro": "Ponderea populației de 20–39 de ani"
+      },
+      "description": {
+        "en": "People aged 20–39 as a share of the population on 1 January.",
+        "ro": "Persoanele de 20–39 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y20_64",
+      "id": "share_aged_20_64",
+      "name": {
+        "en": "Share of population aged 20–64",
+        "ro": "Ponderea populației de 20–64 de ani"
+      },
+      "description": {
+        "en": "People aged 20–64 as a share of the population on 1 January.",
+        "ro": "Persoanele de 20–64 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y25_44",
+      "id": "share_aged_25_44",
+      "name": {
+        "en": "Share of population aged 25–44",
+        "ro": "Ponderea populației de 25–44 de ani"
+      },
+      "description": {
+        "en": "People aged 25–44 as a share of the population on 1 January.",
+        "ro": "Persoanele de 25–44 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y25_49",
+      "id": "share_aged_25_49",
+      "name": {
+        "en": "Share of population aged 25–49",
+        "ro": "Ponderea populației de 25–49 de ani"
+      },
+      "description": {
+        "en": "People aged 25–49 as a share of the population on 1 January.",
+        "ro": "Persoanele de 25–49 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y40_59",
+      "id": "share_aged_40_59",
+      "name": {
+        "en": "Share of population aged 40–59",
+        "ro": "Ponderea populației de 40–59 de ani"
+      },
+      "description": {
+        "en": "People aged 40–59 as a share of the population on 1 January.",
+        "ro": "Persoanele de 40–59 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y45_64",
+      "id": "share_aged_45_64",
+      "name": {
+        "en": "Share of population aged 45–64",
+        "ro": "Ponderea populației de 45–64 de ani"
+      },
+      "description": {
+        "en": "People aged 45–64 as a share of the population on 1 January.",
+        "ro": "Persoanele de 45–64 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y50_64",
+      "id": "share_aged_50_64",
+      "name": {
+        "en": "Share of population aged 50–64",
+        "ro": "Ponderea populației de 50–64 de ani"
+      },
+      "description": {
+        "en": "People aged 50–64 as a share of the population on 1 January.",
+        "ro": "Persoanele de 50–64 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y60_79",
+      "id": "share_aged_60_79",
+      "name": {
+        "en": "Share of population aged 60–79",
+        "ro": "Ponderea populației de 60–79 de ani"
+      },
+      "description": {
+        "en": "People aged 60–79 as a share of the population on 1 January.",
+        "ro": "Persoanele de 60–79 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y65_79",
+      "id": "share_aged_65_79",
+      "name": {
+        "en": "Share of population aged 65–79",
+        "ro": "Ponderea populației de 65–79 de ani"
+      },
+      "description": {
+        "en": "People aged 65–79 as a share of the population on 1 January.",
+        "ro": "Persoanele de 65–79 de ani ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y60_MAX",
+      "id": "share_aged_60_plus",
+      "name": {
+        "en": "Share of population aged 60 and over",
+        "ro": "Ponderea populației de 60 de ani și peste"
+      },
+      "description": {
+        "en": "People aged 60 and over as a share of the population on 1 January.",
+        "ro": "Persoanele de 60 de ani și peste ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y65_MAX",
+      "id": "share_aged_65_plus",
+      "name": {
+        "en": "Share of population aged 65 and over",
+        "ro": "Ponderea populației de 65 de ani și peste"
+      },
+      "description": {
+        "en": "People aged 65 and over as a share of the population on 1 January.",
+        "ro": "Persoanele de 65 de ani și peste ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y75_MAX",
+      "id": "share_aged_75_plus",
+      "name": {
+        "en": "Share of population aged 75 and over",
+        "ro": "Ponderea populației de 75 de ani și peste"
+      },
+      "description": {
+        "en": "People aged 75 and over as a share of the population on 1 January.",
+        "ro": "Persoanele de 75 de ani și peste ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y80_MAX",
+      "id": "share_aged_80_plus",
+      "name": {
+        "en": "Share of population aged 80 and over",
+        "ro": "Ponderea populației de 80 de ani și peste"
+      },
+      "description": {
+        "en": "People aged 80 and over as a share of the population on 1 January.",
+        "ro": "Persoanele de 80 de ani și peste ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y85_MAX",
+      "id": "share_aged_85_plus",
+      "name": {
+        "en": "Share of population aged 85 and over",
+        "ro": "Ponderea populației de 85 de ani și peste"
+      },
+      "description": {
+        "en": "People aged 85 and over as a share of the population on 1 January.",
+        "ro": "Persoanele de 85 de ani și peste ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    },
+    {
+      "code": "PC_Y100_MAX",
+      "id": "share_aged_100_plus",
+      "name": {
+        "en": "Share of population aged 100 and over",
+        "ro": "Ponderea populației de 100 de ani și peste"
+      },
+      "description": {
+        "en": "People aged 100 and over as a share of the population on 1 January.",
+        "ro": "Persoanele de 100 de ani și peste ca pondere în populația la 1 ianuarie."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "PC"
+      }
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import {
   ObservationRow,
   ObservationsArtifact,
   ObservationsManifest,
+  ObservationsYearPart,
 } from '../interfaces/observations';
 import { FakeDataSource, testCatalog, testDataset } from './fake-data-source';
 
@@ -56,13 +57,13 @@ export class PerYearDataSource extends FakeDataSource {
   override observationPart(
     manifest: ObservationsManifest,
     part: ObservationPart,
-  ): Observable<ObservationsArtifact> {
+  ): Observable<ObservationsYearPart> {
     const rows = ROWS[part.year];
     if (!rows) {
       return throwError(() => new Error(`No file for ${part.year}`));
     }
     this.fetchedYears.push(part.year);
-    return of({ datasetId: manifest.datasetId, version: '', columns: manifest.columns, rows });
+    return of({ datasetId: manifest.datasetId, year: part.year, columns: manifest.columns, rows });
   }
 
   override observations(datasetId: string): Observable<ObservationsArtifact> {

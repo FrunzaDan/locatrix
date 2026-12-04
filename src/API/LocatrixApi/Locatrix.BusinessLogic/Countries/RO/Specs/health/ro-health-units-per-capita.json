@@ -1,0 +1,98 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-health-units-per-capita",
+  "title": {
+    "en": "Family-doctor practices and pharmacies per 10,000 inhabitants",
+    "ro": "Cabinete de medicină de familie și farmacii la 10.000 de locuitori"
+  },
+  "description": {
+    "en": "Family-doctor practices and pharmacies divided by the population by domicile, per 10,000 inhabitants, for every municipality (UAT), county and the country. Computed by Locatrix from two published INS datasets. Units are counted where they are, not where their patients live.",
+    "ro": "Cabinetele de medicină de familie și farmaciile împărțite la populația după domiciliu, la 10.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din două seturi de date INS publicate. Unitățile sunt numărate acolo unde se află, nu acolo unde locuiesc pacienții lor."
+  },
+  "category": "health",
+  "tags": [
+    "health",
+    "family doctors",
+    "pharmacies",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "family_doctor_practices_per_10000",
+      "name": {
+        "en": "Family-doctor practices per 10,000 inhabitants",
+        "ro": "Cabinete de medicină de familie la 10.000 de locuitori"
+      },
+      "description": {
+        "en": "Family-doctor practices (public and private) in the place per 10,000 inhabitants by domicile on 1 January. A practice can have one or more doctors.",
+        "ro": "Cabinetele de medicină de familie (publice și private) din loc la 10.000 de locuitori după domiciliu de la 1 ianuarie. Un cabinet poate avea unul sau mai mulți medici."
+      },
+      "unit": {
+        "en": "per 10,000 inhabitants",
+        "ro": "la 10.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "family-doctor practices ÷ population by domicile × 10,000",
+        "ro": "cabinete de medicină de familie ÷ populația după domiciliu × 10.000"
+      },
+      "numerator": {
+        "dataset": "ro-health-units-uat",
+        "indicator": "family_doctor_practices"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 10000,
+      "period": "same-year",
+      "fromYear": 1992,
+      "periodRule": {
+        "en": "Units in year Y are divided by the population on 1 January of Y, as for medical staff; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Unitățile din anul A sunt împărțite la populația de la 1 ianuarie a anului A, ca pentru personalul medical; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+      }
+    },
+    {
+      "id": "pharmacies_per_10000",
+      "name": {
+        "en": "Pharmacies per 10,000 inhabitants",
+        "ro": "Farmacii la 10.000 de locuitori"
+      },
+      "description": {
+        "en": "Pharmacies (public and private; pharmacy points not included) in the place per 10,000 inhabitants by domicile on 1 January.",
+        "ro": "Farmaciile (publice și private; fără punctele farmaceutice) din loc la 10.000 de locuitori după domiciliu de la 1 ianuarie."
+      },
+      "unit": {
+        "en": "per 10,000 inhabitants",
+        "ro": "la 10.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "pharmacies ÷ population by domicile × 10,000",
+        "ro": "farmacii ÷ populația după domiciliu × 10.000"
+      },
+      "numerator": {
+        "dataset": "ro-health-units-uat",
+        "indicator": "pharmacies"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 10000,
+      "period": "same-year",
+      "fromYear": 1992,
+      "periodRule": {
+        "en": "Units in year Y are divided by the population on 1 January of Y, as for medical staff; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Unitățile din anul A sunt împărțite la populația de la 1 ianuarie a anului A, ca pentru personalul medical; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+      }
+    }
+  ]
+}

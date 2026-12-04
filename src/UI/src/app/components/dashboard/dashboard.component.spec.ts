@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Observable, of } from 'rxjs';
+import { map, Observable, of } from 'rxjs';
 import { LocatrixDataSource } from '../../services/data-source.service';
 import { ObservationsArtifact } from '../../interfaces/observations';
+import { GeographyArtifact } from '../../interfaces/geography';
 import {
   FakeDataSource,
   provideFakeData,
@@ -12,7 +13,7 @@ import {
 } from '../../testing/fake-data-source';
 import { DashboardComponent } from './dashboard.component';
 import { APP_CONFIG } from '../../constants/app-config.constants';
-import { ProvincesAndParishes } from '../../testing/other-levels';
+import { AreasProvincesParishes, ProvincesAndParishes } from '../../testing/other-levels';
 
 const { kpis: KPIS, rankings: RANKINGS } = TEST_CONFIG.countryContent.dashboard;
 
@@ -154,6 +155,11 @@ describe('DashboardComponent rankings', () => {
   });
 });
 
+/** The coverage tile's caption; it is the last stat tile, after any featured ones the catalog publishes. */
+function coverageCaption(el: HTMLElement): string | undefined {
+  return [...el.querySelectorAll('lx-kpi-card .caption')].at(-1)?.textContent?.trim();
+}
+
 describe('DashboardComponent levels', () => {
   it('counts and ranks the catalog’s boundary levels by their published and configured names', async () => {
     TestBed.configureTestingModule({
@@ -189,9 +195,7 @@ describe('DashboardComponent levels', () => {
     }
     const el = fixture.nativeElement as HTMLElement;
     // The plural of a level without a configured one falls back to the catalog's name.
-    expect(el.querySelector('lx-kpi-card .caption')?.textContent?.trim()).toBe(
-      '2 provinces · 3 parish (local)',
-    );
+    expect(coverageCaption(el)).toBe('2 provinces · 3 parish (local)');
     expect(el.querySelector('lx-page-header')?.textContent).toContain(
       'explore provinces and parish (local), compare trends',
     );
@@ -238,8 +242,128 @@ describe('DashboardComponent levels', () => {
       fixture.detectChanges();
     }
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('lx-kpi-card .caption')?.textContent?.trim()).toBe(
-      '2 provinces · 3 parishes (local units)',
+    expect(coverageCaption(el)).toBe('2 provinces · 3 parishes (local units)');
+  });
+});
+
+/** Testland with a single region, so its coverage line counts one place. */
+class OneRegion extends FakeDataSource {
+  override geography(countryCode: string): Observable<GeographyArtifact> {
+    return super
+      .geography(countryCode)
+      .pipe(map((g) => ({ ...g, entities: g.entities.filter((e) => e.id !== 'XX2') })));
+  }
+}
+
+/** Provinces and parishes with a single province; its catalog has no count forms. */
+class OneProvince extends ProvincesAndParishes {
+  override geography(countryCode: string): Observable<GeographyArtifact> {
+    return super.geography(countryCode).pipe(
+      map((g) => {
+        const first = g.entities.find((e) => e.level === 'nuts2')!;
+        return {
+          ...g,
+          entities: g.entities.filter((e) => e.level !== 'nuts2' || e.id === first.id),
+        };
+      }),
     );
+  }
+}
+
+describe('DashboardComponent with a level above the drill-down pair (ADR-0035)', () => {
+  it('counts every boundary level and still ranks the pair’s coarse level', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        ...provideFakeData(),
+        { provide: LocatrixDataSource, useValue: new AreasProvincesParishes() },
+        {
+          provide: APP_CONFIG,
+          useValue: {
+            ...TEST_CONFIG,
+            countryContent: {
+              levelPlurals: { nuts2: 'Areas', nuts3: 'Provinces' },
+              dashboard: {
+                kpis: [],
+                rankings: [
+                  {
+                    ref: { datasetId: 'xx-population', indicatorId: 'population' },
+                    title: 'Most people',
+                    mode: 'value',
+                  },
+                  {
+                    ref: { datasetId: 'xx-area-income', indicatorId: 'income' },
+                    title: 'Highest income',
+                    mode: 'value',
+                  },
+                ],
+              },
+            },
+          },
+        },
+        provideRouter([]),
+      ],
+    });
+    const fixture = TestBed.createComponent(DashboardComponent);
+    for (let i = 0; i < 3; i++) {
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+    const el = fixture.nativeElement as HTMLElement;
+    expect(coverageCaption(el)).toBe('2 areas · 3 provinces · 3 parish (local)');
+    const lists = [...el.querySelectorAll('.rankings ol, .rankings ul')].map((list) =>
+      [...list.querySelectorAll('li')].map(
+        (li) => li.textContent?.match(/[A-Z][a-z]+( area)?/)?.[0],
+      ),
+    );
+    // A county-level dataset ranks its provinces, a region-only one its areas.
+    expect(lists).toEqual([
+      ['Lowland', 'Upland', 'Midland'],
+      ['Western area', 'Eastern area'],
+    ]);
+  });
+});
+
+describe('DashboardComponent place counts', () => {
+  afterEach(() => {
+    $localize.locale = undefined;
+  });
+
+  async function coverageOf(source: LocatrixDataSource, coverageLabels = {}): Promise<string> {
+    TestBed.configureTestingModule({
+      providers: [
+        ...provideFakeData(),
+        { provide: LocatrixDataSource, useValue: source },
+        {
+          provide: APP_CONFIG,
+          useValue: {
+            ...TEST_CONFIG,
+            countryContent: {
+              ...TEST_CONFIG.countryContent,
+              dashboard: { kpis: [], rankings: [], coverageLabels },
+            },
+          },
+        },
+        provideRouter([]),
+      ],
+    });
+    const fixture = TestBed.createComponent(DashboardComponent);
+    for (let i = 0; i < 3; i++) {
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+    return coverageCaption(fixture.nativeElement as HTMLElement) ?? '';
+  }
+
+  it('counts one place in the singular with the catalog’s count forms, even under a coverage label', async () => {
+    expect(await coverageOf(new OneRegion(), { nuts3: 'regions (local)' })).toBe('1 region');
+  });
+
+  it('counts with the Romanian forms of the catalog in Romanian', async () => {
+    $localize.locale = 'ro';
+    expect(await coverageOf(new OneRegion())).toBe('1 regiune');
+  });
+
+  it('counts one place by the level’s name when the catalog has no count forms', async () => {
+    expect(await coverageOf(new OneProvince())).toBe('1 province · 3 parish (local)');
   });
 });

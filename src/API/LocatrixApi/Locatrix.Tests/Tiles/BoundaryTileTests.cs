@@ -1,4 +1,6 @@
 using System.Text.Json;
+using Locatrix.BusinessLogic.Countries;
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Publishing;
@@ -170,12 +172,13 @@ public class BoundaryTileTests
             var geography = TestGeography.Create();
             var boundaries = new Dictionary<string, string> { [GeoLevels.Lau] = "geo/RO/boundaries-lau.geojson" };
             var sources = new Dictionary<string, string> { [GeoLevels.Lau] = "ancpi-uat" };
-            var country = ArtifactPublisher.RomaniaCountryInfo(geography, boundaries, sources, null,
-                new Dictionary<string, BoundaryTiles> { [GeoLevels.Lau] = entry });
+            var pack = new RomaniaPack(new CountyBoundaryBuilder(null!), new RegionBoundaryBuilder(new CountyBoundaryBuilder(null!)), new UatBoundaryBuilder(null!));
+            var country = pack.CountryInfo(geography, new CountryBoundaries(boundaries, sources, null,
+                new Dictionary<string, BoundaryTiles> { [GeoLevels.Lau] = entry }), null);
             Assert.Equal(entry, country.BoundaryTiles![GeoLevels.Lau]);
 
             // Optional and additive: without tiles the field is left out, and older catalogs read as null.
-            var plain = ArtifactPublisher.RomaniaCountryInfo(geography, boundaries, sources, null, new Dictionary<string, BoundaryTiles>());
+            var plain = pack.CountryInfo(geography, new CountryBoundaries(boundaries, sources, null, new Dictionary<string, BoundaryTiles>()), null);
             Assert.Null(plain.BoundaryTiles);
             var web = new JsonSerializerOptions(JsonSerializerDefaults.Web);
             Assert.DoesNotContain("boundaryTiles", JsonSerializer.Serialize(plain, web), StringComparison.Ordinal);

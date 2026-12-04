@@ -4,7 +4,10 @@
     type="button"
     class="copy"
     aria-label="Copy link to this view"
+    i18n-aria-label="
+      Accessible name of the button that copies the page's address@@datasets.copyLink.label"
     matTooltip="Copy link"
+    i18n-matTooltip="Tooltip of the icon-only copy-link button@@datasets.copyLink.tooltip"
     (click)="copy()"
   >
     <lx-icon name="link" />
@@ -15,14 +18,25 @@
     type="button"
     class="copy"
     aria-label="Copy link to this view"
+    i18n-aria-label="
+      Accessible name of the button that copies the page's address@@datasets.copyLink.label"
     (click)="copy()"
   >
-    <lx-icon name="link" matButtonIcon /> Copy link
+    <lx-icon name="link" matButtonIcon />
+    <ng-container i18n="Text of the button that copies the page's address@@datasets.copyLink.button"
+      >Copy link</ng-container
+    >
   </button>
 }
 @if (manualLink(); as link) {
   <div class="manual">
-    <label [for]="fieldId">Link to this view</label>
+    <label
+      [for]="fieldId"
+      i18n="
+        Label of the field showing the page's link when it could not be
+        copied@@datasets.copyLink.field"
+      >Link to this view</label
+    >
     <input #field [id]="fieldId" type="text" readonly [value]="link" (focus)="field.select()" />
   </div>
 }

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Locatrix.BusinessLogic.Abstractions;
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Sources.Osm;
@@ -40,8 +41,31 @@ public sealed class OsmPoiSource(UatBoundaryBuilder uats) : IDisposable
     private readonly SemaphoreSlim gate = new(1, 1);
     private (string Key, OsmPoiSnapshot Snapshot)? cached;
 
-    /// <summary>Everything any OSM artifact reads: pharmacies and public-transport stops, platforms and stations.</summary>
-    public static bool Wanted(OsmTags tags) => OsmPharmacies.Matches(tags) || OsmTransportStops.Matches(tags);
+    /// <summary>The tag filters of the <c>osm-count</c> spec files (ADR-0036); the layers built on them use the same filters.</summary>
+    private static readonly Lazy<OsmTagFilter[]> SpecFilters = new(() =>
+        [.. Specs.DatasetSpecs.Embedded.OsmCounts.SelectMany(s => s.Indicators).Select(i => i.Filter)]);
+
+    /// <summary>
+    /// Everything any OSM artifact reads: pharmacies, public-transport stops, platforms and stations, and the elements
+    /// of every <c>osm-count</c> spec (hospitals, schools, fuel stations…).
+    /// </summary>
+    public static bool Wanted(OsmTags tags)
+    {
+        if (OsmPharmacies.Matches(tags) || OsmTransportStops.Matches(tags))
+        {
+            return true;
+        }
+
+        foreach (var filter in SpecFilters.Value)
+        {
+            if (filter.Matches(tags))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     public async Task<OsmPoiSnapshot> LoadAsync(IRawStore raw, GeographyReference geography, CancellationToken ct)
     {

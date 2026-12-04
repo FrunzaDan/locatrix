@@ -1,0 +1,96 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-medical-staff-per-capita",
+  "title": {
+    "en": "Doctors and family doctors per 1,000 inhabitants",
+    "ro": "Medici și medici de familie la 1.000 de locuitori"
+  },
+  "description": {
+    "en": "Doctors and family doctors divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Locatrix from two published INS datasets. Staff are counted where they work, so towns with hospitals have high values and the communes around them low ones.",
+    "ro": "Medicii și medicii de familie împărțiți la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din două seturi de date INS publicate. Personalul este numărat acolo unde lucrează, deci orașele cu spitale au valori mari, iar comunele din jur valori mici."
+  },
+  "category": "health",
+  "tags": [
+    "health",
+    "doctors",
+    "family doctors",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "doctors_per_1000",
+      "name": {
+        "en": "Doctors per 1,000 inhabitants",
+        "ro": "Medici la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Doctors (all specialties, family doctors included) working in the place per 1,000 inhabitants by domicile.",
+        "ro": "Medicii (toate specialitățile, inclusiv medicii de familie) care lucrează în loc, la 1.000 de locuitori după domiciliu."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "doctors ÷ population by domicile × 1,000",
+        "ro": "medici ÷ populația după domiciliu × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-medical-staff-uat",
+        "indicator": "doctors"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Staff in year Y are divided by the population on 1 January of Y.",
+        "ro": "Personalul din anul A este împărțit la populația de la 1 ianuarie a anului A."
+      }
+    },
+    {
+      "id": "family_doctors_per_1000",
+      "name": {
+        "en": "Family doctors per 1,000 inhabitants",
+        "ro": "Medici de familie la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Family doctors working in the place per 1,000 inhabitants by domicile.",
+        "ro": "Medicii de familie care lucrează în loc, la 1.000 de locuitori după domiciliu."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "family doctors ÷ population by domicile × 1,000",
+        "ro": "medici de familie ÷ populația după domiciliu × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-medical-staff-uat",
+        "indicator": "family_doctors"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Staff in year Y are divided by the population on 1 January of Y.",
+        "ro": "Personalul din anul A este împărțit la populația de la 1 ianuarie a anului A."
+      }
+    }
+  ]
+}

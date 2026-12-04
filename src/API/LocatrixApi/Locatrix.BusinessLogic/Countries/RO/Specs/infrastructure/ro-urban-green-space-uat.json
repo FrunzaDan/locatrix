@@ -1,0 +1,82 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-urban-green-space-uat",
+  "title": {
+    "en": "Green space and built-up area of municipalities and towns",
+    "ro": "Spațiile verzi și suprafața intravilană a municipiilor și orașelor"
+  },
+  "description": {
+    "en": "Area of the green spaces and area inside the buildable perimeter (intravilan) of every municipality and town (urban UAT), from 1993, with INS's county and national totals of the towns. Communes are not covered.",
+    "ro": "Suprafața spațiilor verzi și suprafața din perimetrul construibil (intravilan) a fiecărui municipiu și oraș (UAT urban), din 1993, cu totalurile INS ale orașelor pe județe și pe țară. Comunele nu sunt acoperite."
+  },
+  "category": "infrastructure",
+  "tags": [
+    "infrastructure",
+    "environment",
+    "green space",
+    "towns",
+    "uat"
+  ],
+  "firstYear": 1993,
+  "indicators": [
+    {
+      "matrix": "GOS103A",
+      "id": "green_space_ha",
+      "name": {
+        "en": "Green space",
+        "ro": "Spații verzi"
+      },
+      "description": {
+        "en": "Area of the green spaces inside the buildable perimeters: parks, public gardens and squares, plots with trees and flowers, woods, cemeteries and sports grounds. Greenhouses, nurseries, vegetable gardens, farmland and lakes are not included (INS definition).",
+        "ro": "Suprafața spațiilor verzi din perimetrele construibile ale localităților: parcuri, grădini publice sau scuaruri publice, parcele cu pomi și flori, păduri, cimitire, terenurile bazelor și amenajărilor sportive. Nu se includ serele, pepinierele, grădinile de zarzavaturi, terenurile agricole, suprafața lacurilor etc. (definiția INS)."
+      },
+      "unit": {
+        "en": "ha",
+        "ro": "ha"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "GOS102A",
+      "id": "built_up_area_ha",
+      "name": {
+        "en": "Area inside the buildable perimeter (intravilan)",
+        "ro": "Suprafața intravilană"
+      },
+      "description": {
+        "en": "Area inside the buildable perimeter of the municipality or town, including its component localities, under its approved urban plan; the villages that belong to it are not included (INS definition).",
+        "ro": "Suprafața teritoriului inclusă în perimetrul construibil al municipiului sau orașului, inclusiv localitățile componente, conform planului de sistematizare aprobat; nu se include suprafața satelor care aparțin municipiului (orașului) (definiția INS)."
+      },
+      "unit": {
+        "en": "ha",
+        "ro": "ha"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS's statistical survey of town streets (survey 3805).",
+      "ro": "Sursa: cercetarea statistică a INS privind străzile orășenești (cercetarea 3805)."
+    },
+    {
+      "en": "INS has no data for 1990–1992.",
+      "ro": "INS nu dispune de date pentru 1990–1992."
+    },
+    {
+      "en": "These matrices cover municipalities and towns only: communes have no value, and the county and national values are the totals of their towns.",
+      "ro": "Aceste matrice acoperă doar municipiile și orașele: comunele nu au valoare, iar valorile pe județe și pe țară sunt totalurile orașelor lor."
+    },
+    {
+      "en": "A place INS still lists in these matrices that is no town in the SIRUTA edition gets no value, not 0, for the years without a row (Băneasa, Constanța: rows until 2018).",
+      "ro": "O localitate pe care INS o listează încă în aceste matrice, dar care nu este oraș în ediția SIRUTA, nu primește valoare, nu 0, pentru anii fără rând (Băneasa, Constanța: rânduri până în 2018)."
+    },
+    {
+      "en": "Bucharest's green space is the one recorded in its Green Register, drawn up in 2011 under Law 24/2007 on green spaces in built-up areas (INS note).",
+      "ro": "Suprafața spațiilor verzi din Municipiul București este cea din „Registrul verde” realizat în 2011 în baza Legii 24/2007 privind reglementarea și administrarea spațiilor verzi din intravilanul localităților (nota INS)."
+    }
+  ]
+}

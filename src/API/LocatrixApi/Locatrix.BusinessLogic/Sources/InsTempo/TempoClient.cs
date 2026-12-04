@@ -49,7 +49,8 @@ public sealed class TempoClient(IRawStore raw)
         var file = await WithRetries(() => raw.GetAsync(SourceId, $"{BaseUrl}/matrix/{code}", ct), ct);
         try
         {
-            return JsonSerializer.Deserialize<TempoMatrix>(file.ReadAllBytes())
+            using var stream = file.OpenRead();
+            return JsonSerializer.Deserialize<TempoMatrix>(stream)
                    ?? throw new InvalidDataException($"Empty TEMPO metadata for {code}");
         }
         catch (JsonException ex)

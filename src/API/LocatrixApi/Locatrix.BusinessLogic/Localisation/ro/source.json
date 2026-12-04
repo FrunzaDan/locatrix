@@ -1,0 +1,17 @@
+{
+  "language": "ro",
+  "origin": "source",
+  "from": "The sources' own Romanian wording, copied as published: data.gov.ro package titles (CKAN metadata in the download cache), publishers' official names, and the attribution sentence the Open Government Licence Romania 1.0 prescribes.",
+  "about": "Every translation in this file is the source's text, unchanged (spelling and diacritics as published).",
+  "texts": {
+    "Institutul Național de Statistică (INS)": "Institutul Național de Statistică (INS)",
+    "Agenția Națională de Cadastru și Publicitate Imobiliară (ANCPI)": "Agenția Națională de Cadastru și Publicitate Imobiliară (ANCPI)",
+    "Administrația Națională de Meteorologie (ANM)": "Administrația Națională de Meteorologie (ANM)",
+    "Weather: Administrația Națională de Meteorologie (ANM), CC BY 4.0": "Meteorologie: Administrația Națională de Meteorologie (ANM), CC BY 4.0",
+    "SIRUTA register": "Legenda SIRUTA - Registrul unitatilor administrativ-teritoriale ale României",
+    "Protected natural areas (arii naturale protejate)": "Arii naturale protejate România",
+    "Air-quality monitoring network (assessment methods, dataflow D)": "Calitate aer - Metode de evaluare",
+    "Air-quality measurements (validated primary data, dataflow E1a)": "Calitate aer - Date de evaluare primare validate și date de evaluare primare actualizate",
+    "Open Government Licence Romania 1.0 (OGL-ROU-1.0)": "Licența pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)"
+  }
+}

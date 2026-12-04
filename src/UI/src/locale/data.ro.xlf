@@ -2,5 +2,2583 @@
 <!-- Romanian translations of the "data" area (ADR-0026, ai_docs/i18n.md): ids start with "data.". -->
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
   <file id="ngi18n" original="ng.template">
+    <unit id="data.correlationPanel.examplesSummary">
+      <notes>
+        <note category="description">Opens the list of example correlations</note>
+      </notes>
+      <segment>
+        <source>Example questions</source>
+        <target>Exemple de întrebări</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.examplesHint">
+      <notes>
+        <note category="description">Next to Example questions</note>
+      </notes>
+      <segment>
+        <source>Start from a ready-made pair of indicators</source>
+        <target>Porniți de la o pereche de indicatori pregătită</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.exampleLabel">
+      <notes>
+        <note category="description">Before the title of the example being shown</note>
+      </notes>
+      <segment>
+        <source>Example:</source>
+        <target>Exemplu:</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.lookFor">
+      <notes>
+        <note category="description">Heading of the hint on what to look for in an example</note>
+      </notes>
+      <segment>
+        <source>What to look for:</source>
+        <target>Ce să urmăriți:</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.samePupils.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Same pupils, four years later</source>
+        <target>Aceiași elevi, patru ani mai târziu</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.samePupils.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do counties whose pupils scored higher at the 8th-grade National Evaluation in 2020 also have higher baccalaureate pass rates in 2024, when the same year group sits the exam?</source>
+        <target>Au județele ai căror elevi au obținut rezultate mai bune la Evaluarea Națională de la finalul clasei a VIII-a din 2020 și rate de promovare mai mari la bacalaureatul din 2024, când aceeași generație susține examenul?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.samePupils.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the counties line up along a rising line, and which sit well above it (better at the baccalaureate than their 8th-grade results suggest) or well below it. Try other pairs of years four apart, or switch to municipalities.</source>
+        <target>Dacă județele se aliniază pe o linie ascendentă și care se află mult deasupra ei (mai bune la bacalaureat decât sugerează rezultatele din clasa a VIII-a) sau mult sub ea. Încercați și alte perechi de ani aflați la patru ani distanță sau treceți la nivelul UAT.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.samePupils.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>The two exams are four years apart: pupils change school and county, and baccalaureate candidates include earlier graduates who sit it again.</source>
+        <target>Cele două examene sunt la patru ani distanță: elevii își schimbă școala și județul, iar printre candidații la bacalaureat se numără și absolvenți din anii anteriori care îl susțin din nou.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.samePupils.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>The 2020 National Evaluation was held during the pandemic, on a reduced syllabus.</source>
+        <target>Evaluarea Națională din 2020 s-a desfășurat în timpul pandemiei, pe o programă redusă.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.samePupils.caveat3">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>By municipality, both exams are counted where the school is, and most high schools are in towns.</source>
+        <target>La nivel de UAT, ambele examene sunt numărate acolo unde se află școala, iar majoritatea liceelor sunt în orașe.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.cars.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Richer counties, more cars?</source>
+        <target>Județe mai bogate, mai multe mașini?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.cars.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do counties with a higher GDP per inhabitant have more passenger cars per 1,000 residents?</source>
+        <target>Au județele cu un PIB pe locuitor mai mare mai multe autoturisme la 1.000 de locuitori?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.cars.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>How closely car ownership follows economic output, and the counties far from the trend in either direction.</source>
+        <target>Cât de strâns urmează numărul de mașini producția economică și care județe se abat mult de la tendință, în orice direcție.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.cars.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Cars are counted in the county where they are registered, which for company cars is not always where they are driven.</source>
+        <target>Mașinile sunt numărate în județul în care sunt înmatriculate, care, pentru mașinile de firmă, nu este întotdeauna cel în care circulă.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.electric.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Who buys electric cars?</source>
+        <target>Cine cumpără mașini electrice?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.electric.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Is the share of electric cars higher in counties with a higher GDP per inhabitant?</source>
+        <target>Este ponderea mașinilor electrice mai mare în județele cu un PIB pe locuitor mai mare?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.electric.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether electric cars cluster in the richest counties or spread more evenly, and the counties with a higher share than their GDP would suggest. Move the Y period back a year at a time to see how the pattern formed.</source>
+        <target>Dacă mașinile electrice se concentrează în județele cele mai bogate sau sunt răspândite mai uniform și care județe au o pondere mai mare decât ar sugera PIB-ul lor. Mutați perioada axei Y înapoi, câte un an, pentru a vedea cum s-a format tiparul.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.electric.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>The share is of all registered cars, not of new sales, so it changes slowly.</source>
+        <target>Ponderea este din toate autoturismele înmatriculate, nu din vânzările noi, așa că se schimbă încet.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.electric.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>GDP is for the latest year published, one year before the car count.</source>
+        <target>PIB-ul este pentru ultimul an publicat, cu un an înaintea numărului de mașini.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.doctors.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do doctors follow prosperity?</source>
+        <target>Merg medicii după prosperitate?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.doctors.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do counties with a higher GDP per inhabitant have more doctors per 1,000 inhabitants?</source>
+        <target>Au județele cu un PIB pe locuitor mai mare mai mulți medici la 1.000 de locuitori?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.doctors.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the counties with university medical centres stand apart from the rest, and which of the poorer counties have the fewest doctors per inhabitant.</source>
+        <target>Dacă județele cu centre universitare de medicină se detașează de celelalte și care dintre județele mai sărace au cei mai puțini medici pe locuitor.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.doctors.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Doctors are counted where they work, so a county with large regional hospitals also treats patients from its neighbours.</source>
+        <target>Medicii sunt numărați acolo unde lucrează, așa că un județ cu spitale regionale mari tratează și pacienți din județele vecine.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.familyDoctors.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Fewer family doctors, higher incomes?</source>
+        <target>Mai puțini medici de familie, venituri mai mari?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.familyDoctors.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Where there are fewer family doctors per 10,000 residents, is the average family doctor&apos;s income higher?</source>
+        <target>Acolo unde sunt mai puțini medici de familie la 10.000 de locuitori, este venitul mediu al unui medic de familie mai mare?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.familyDoctors.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether incomes fall as the number of doctors per resident rises. Family doctors are paid partly by the number and age of the patients on their list, so fewer doctors can mean longer lists.</source>
+        <target>Dacă veniturile scad pe măsură ce crește numărul de medici pe locuitor. Medicii de familie sunt plătiți în parte după numărul și vârsta pacienților de pe listă, așa că mai puțini medici pot însemna liste mai lungi.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.familyDoctors.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Only doctors paid for the whole quarter are counted.</source>
+        <target>Sunt numărați doar medicii plătiți pentru întregul trimestru.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.familyDoctors.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>The income is gross, as paid by the health insurance house, before the practice&apos;s costs and taxes.</source>
+        <target>Venitul este brut, așa cum este plătit de casa de asigurări de sănătate, înainte de costurile cabinetului și de impozite.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.unemployment.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Prosperity and unemployment</source>
+        <target>Prosperitate și șomaj</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.unemployment.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Is registered unemployment lower in counties with a higher GDP per inhabitant?</source>
+        <target>Este șomajul înregistrat mai mic în județele cu un PIB pe locuitor mai mare?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.unemployment.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>The counties that combine a modest GDP with low unemployment, or the reverse, and how widely unemployment varies among the poorer counties.</source>
+        <target>Județele care combină un PIB modest cu un șomaj scăzut sau invers și cât de mult variază șomajul între județele mai sărace.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.unemployment.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Registered unemployment counts only people registered with the employment agency (ANOFM); it is not the survey-based rate.</source>
+        <target>Șomajul înregistrat numără doar persoanele înregistrate la agenția de ocupare a forței de muncă (ANOFM); nu este rata din anchetă.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.unemployment.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>December values include seasonal unemployment.</source>
+        <target>Valorile din decembrie includ șomajul sezonier.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.ownRevenue.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Which counties pay their own way?</source>
+        <target>Care județe se descurcă pe cont propriu?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.ownRevenue.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do local budgets in richer counties rely more on their own revenue and less on money from the state?</source>
+        <target>Se bazează bugetele locale din județele mai bogate mai mult pe veniturile proprii și mai puțin pe banii de la stat?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.ownRevenue.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>How closely local self-reliance follows the economy, and the counties whose municipalities raise more, or less, of their budget than the county&apos;s GDP suggests.</source>
+        <target>Cât de strâns urmează autonomia financiară locală economia și județele ale căror UAT-uri strâng o parte mai mare, sau mai mică, din buget decât sugerează PIB-ul județului.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.ownRevenue.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>County values cover the county&apos;s municipalities, not the county council. Own revenue includes the shares of personal income tax that municipalities keep.</source>
+        <target>Valorile județene acoperă UAT-urile din județ, nu consiliul județean. Veniturile proprii includ cotele din impozitul pe venit care le rămân UAT-urilor.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.ownRevenue.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>EU-funded projects raise total revenue in the years they are paid, which lowers the share.</source>
+        <target>Proiectele cu finanțare UE cresc veniturile totale în anii în care sunt plătite, ceea ce scade ponderea.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.spending.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do small communes cost more per head?</source>
+        <target>Costă comunele mici mai mult pe locuitor?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.spending.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Is local budget spending per inhabitant higher in municipalities with fewer inhabitants?</source>
+        <target>Sunt cheltuielile bugetului local pe locuitor mai mari în UAT-urile cu mai puțini locuitori?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.spending.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>A few large cities stretch the X axis and squeeze thousands of communes against its left edge: sort the table by population and compare the smallest municipalities with mid-sized towns. A curved pattern like this can be real even when Pearson r is close to zero.</source>
+        <target>Câteva orașe mari întind axa X și înghesuie mii de comune la marginea ei din stânga: sortați tabelul după populație și comparați cele mai mici UAT-uri cu orașele mijlocii. Un tipar curbat ca acesta poate fi real chiar și când r Pearson este aproape de zero.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.spending.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Population by domicile includes people who live abroad, which lowers the values per inhabitant where many have emigrated.</source>
+        <target>Populația după domiciliu include persoanele care trăiesc în străinătate, ceea ce scade valorile pe locuitor acolo unde mulți au emigrat.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.spending.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>One year of spending can be dominated by a single large investment.</source>
+        <target>Cheltuielile dintr-un singur an pot fi dominate de o singură investiție mare.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.ageing.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Are villages older than towns?</source>
+        <target>Sunt satele mai îmbătrânite decât orașele?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.ageing.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Is the share of residents aged 65 and over higher where people live less densely?</source>
+        <target>Este ponderea locuitorilor de 65 de ani și peste mai mare acolo unde oamenii locuiesc mai rar?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.ageing.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Most places sit at the left of the chart and the dense cities far to the right. Look at how widely the share of older residents varies among the sparse places: is ageing a rural trait, or concentrated in some areas? Sort the table by density.</source>
+        <target>Majoritatea localităților stau în stânga graficului, iar orașele dense mult în dreapta. Urmăriți cât de mult variază ponderea vârstnicilor între localitățile rar populate: este îmbătrânirea o trăsătură rurală sau se concentrează în anumite zone? Sortați tabelul după densitate.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.ageing.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Density here is the density where the average resident lives (1 km census grid), not inhabitants divided by the municipality&apos;s area.</source>
+        <target>Densitatea de aici este densitatea în locul unde trăiește locuitorul mediu (grila recensământului de 1 km), nu numărul de locuitori împărțit la suprafața UAT-ului.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.emptyHomes.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Ageing places, empty homes</source>
+        <target>Localități îmbătrânite, locuințe goale</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.emptyHomes.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Where a larger share of residents is 65 or over, are more dwellings standing empty?</source>
+        <target>Acolo unde o pondere mai mare a locuitorilor are 65 de ani sau peste, stau mai multe locuințe neocupate?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.emptyHomes.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the share of occupied dwellings falls as the population ages, and the exceptions: places with many empty dwellings but a young population may be holiday areas.</source>
+        <target>Dacă ponderea locuințelor ocupate scade pe măsură ce populația îmbătrânește și excepțiile: localitățile cu multe locuințe goale, dar cu o populație tânără, pot fi zone de vacanță.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.emptyHomes.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Unoccupied dwellings include holiday homes, dwellings for sale or rent and abandoned ones; these figures do not tell them apart.</source>
+        <target>Locuințele neocupate includ casele de vacanță, locuințele de vânzare sau de închiriat și pe cele abandonate; aceste cifre nu le deosebesc.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.deaths.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>A strong link, for reference</source>
+        <target>O legătură puternică, ca reper</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.deaths.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do municipalities with older populations have higher death rates?</source>
+        <target>Au UAT-urile cu o populație mai îmbătrânită rate de mortalitate mai mari?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.deaths.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>What a strong, expected relationship looks like, as a reference for the other examples. Places far above the line have more deaths than their age profile suggests and are worth a closer look.</source>
+        <target>Cum arată o relație puternică și așteptată, ca reper pentru celelalte exemple. Localitățile aflate mult deasupra liniei au mai multe decese decât sugerează structura lor pe vârste și merită privite mai atent.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.deaths.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Death rates are crude, not age-standardised, and 2021 was a year of high COVID-19 mortality.</source>
+        <target>Ratele de mortalitate sunt brute, nestandardizate după vârstă, iar 2021 a fost un an cu mortalitate ridicată din cauza COVID-19.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.deaths.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Small municipalities have few deaths, so their rates jump from year to year.</source>
+        <target>UAT-urile mici au puține decese, așa că ratele lor sar de la un an la altul.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.exams.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Town and village exam results</source>
+        <target>Rezultatele la examene în orașe și sate</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.exams.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do pupils in densely populated places score higher at the 8th-grade National Evaluation?</source>
+        <target>Obțin elevii din localitățile dens populate rezultate mai bune la Evaluarea Națională de la finalul clasei a VIII-a?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.exams.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether results rise with density, and the villages that score as well as the towns. Most places sit at the left of the chart; sort the table by density.</source>
+        <target>Dacă rezultatele cresc odată cu densitatea și satele care obțin rezultate la fel de bune ca orașele. Majoritatea localităților stau în stânga graficului; sortați tabelul după densitate.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.exams.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Results are counted where the school is, and municipalities with fewer than 10 candidates are withheld.</source>
+        <target>Rezultatele sunt numărate acolo unde se află școala, iar UAT-urile cu mai puțin de 10 candidați nu sunt publicate.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.tourism.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Does tourism fill local budgets?</source>
+        <target>Umple turismul bugetele locale?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.tourism.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do municipalities with more tourist nights per inhabitant raise more of their own revenue per inhabitant?</source>
+        <target>Strâng UAT-urile cu mai multe înnoptări turistice pe locuitor mai multe venituri proprii pe locuitor?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.tourism.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>The resorts far to the right, and whether their own revenue stands out from places with fewer tourist nights. Resorts with few residents reach very high values per inhabitant.</source>
+        <target>Stațiunile aflate mult în dreapta și dacă veniturile lor proprii ies în evidență față de localitățile cu mai puține înnoptări. Stațiunile cu puțini locuitori ating valori foarte mari pe locuitor.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.tourism.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Only municipalities with tourist accommodation of at least 5 bed places have tourist nights.</source>
+        <target>Doar UAT-urile cu unități de cazare turistică de cel puțin 5 locuri au înnoptări.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.tourism.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Own revenue includes the shares of personal income tax that municipalities keep.</source>
+        <target>Veniturile proprii includ cotele din impozitul pe venit care le rămân UAT-urilor.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.flood.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Are new homes going up in flood zones?</source>
+        <target>Se construiesc locuințe noi în zone inundabile?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.flood.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do municipalities with a larger part of their area in the 10-year flood zone complete more or fewer new dwellings per inhabitant?</source>
+        <target>Finalizează UAT-urile cu o parte mai mare din suprafață în zona inundabilă la o inundație cu perioada de revenire de 10 ani mai multe sau mai puține locuințe noi pe locuitor?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.flood.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>The municipalities in the upper right: much of their area floods in a 10-year event and they still build a lot. A weak overall relationship does not rule out such places.</source>
+        <target>UAT-urile din dreapta sus: o mare parte din suprafața lor este inundată la o inundație cu perioada de revenire de 10 ani și totuși construiesc mult. O relație generală slabă nu exclude astfel de localități.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.flood.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>The share is of the whole municipality&apos;s area, not of where the new homes stand.</source>
+        <target>Ponderea este din întreaga suprafață a UAT-ului, nu din locul unde se află locuințele noi.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.flood.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>The flood zones are IGSU&apos;s 2017 map. Many municipalities have no flood zone or completed no dwellings, so many points sit on the axes.</source>
+        <target>Zonele inundabile sunt din harta IGSU din 2017. Multe UAT-uri nu au zone inundabile sau nu au finalizat nicio locuință, așa că multe puncte stau pe axe.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.vat.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Does the state top up where own revenue is low?</source>
+        <target>Completează statul acolo unde veniturile proprii sunt mici?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.vat.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do counties whose local budgets raise less own revenue per inhabitant receive more VAT amounts per inhabitant from the state budget?</source>
+        <target>Primesc mai multe sume defalcate din TVA pe locuitor de la bugetul de stat județele ale căror bugete locale strâng mai puține venituri proprii pe locuitor?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.vat.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the counties fall along a descending line, and how far Spearman&apos;s ρ is from r. Then switch to municipalities: does the same pattern hold for single towns and communes?</source>
+        <target>Dacă județele se așază de-a lungul unei linii descendente și cât de departe este ρ Spearman de r. Apoi treceți la localități: se păstrează același tipar pentru orașe și comune luate separat?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.vat.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>VAT amounts are sums the state budget assigns to local budgets for several purposes, among them balancing local budgets; they are not all meant to make up for low own revenue.</source>
+        <target>Sumele defalcate din TVA sunt alocate de bugetul de stat bugetelor locale în mai multe scopuri, printre care echilibrarea bugetelor locale; nu toate sunt menite să compenseze veniturile proprii mici.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.vat.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>A county&apos;s values add up all its municipalities, so a large city can hide its rural communes.</source>
+        <target>Valorile unui județ adună toate localitățile sale, așa că un oraș mare poate ascunde comunele rurale.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.healthBeds.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Health spending and hospital beds</source>
+        <target>Cheltuielile cu sănătatea și paturile de spital</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.healthBeds.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do counties whose local budgets spend more on health per inhabitant also have more hospital beds per 1,000 inhabitants?</source>
+        <target>Au mai multe paturi de spital la 1.000 de locuitori județele ale căror bugete locale cheltuiesc mai mult pe sănătate pe locuitor?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.healthBeds.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the counties with large hospitals stand out on both axes. Then switch to municipalities and compare the two measures of the link: most places have no hospital at all.</source>
+        <target>Dacă județele cu spitale mari ies în evidență pe ambele axe. Apoi treceți la localități și comparați cele două măsuri ale legăturii: cele mai multe locuri nu au deloc spital.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.healthBeds.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Local budgets pay only part of what hospitals cost; money from other public budgets is not in these figures.</source>
+        <target>Bugetele locale plătesc doar o parte din costurile spitalelor; banii din alte bugete publice nu sunt în aceste cifre.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.healthBeds.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Hospitals serve patients from neighbouring places, so beds per inhabitant are high where the hospital is and zero around it.</source>
+        <target>Spitalele tratează și pacienți din locurile vecine, așa că numărul de paturi pe locuitor este mare acolo unde se află spitalul și zero în jur.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.perPupil.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Does more spending per pupil go with better results?</source>
+        <target>Merg cheltuielile mai mari pe elev cu rezultate mai bune?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.perPupil.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do counties whose local budgets spend more on education per pupil have a larger share of National Evaluation candidates with an average of at least 5?</source>
+        <target>Au o pondere mai mare de candidați la Evaluarea Națională cu media de cel puțin 5 județele ale căror bugete locale cheltuiesc mai mult pe educație pe elev?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.perPupil.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether there is a pattern at all. A weak or missing link is a finding too; try municipalities, and a log scale on X, where spending per pupil varies a lot.</source>
+        <target>Dacă există vreun tipar. O legătură slabă sau absentă este și ea un rezultat; încercați localitățile și o scară logaritmică pe X, unde cheltuielile pe elev variază mult.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.perPupil.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>This is local-budget spending only; other public money for schools is not in these budgets.</source>
+        <target>Sunt doar cheltuielile din bugetele locale; alți bani publici pentru școli nu sunt în aceste bugete.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates.perPupil.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Spending and the exam are from the same year, while results build up over many school years.</source>
+        <target>Cheltuielile și examenul sunt din același an, în timp ce rezultatele se formează de-a lungul multor ani de școală.</target>
+      </segment>
+    </unit>
+    <unit id="data.analytics.tabCorrelation2d">
+      <notes>
+        <note category="description">Analytics tab with the two-indicator scatter</note>
+      </notes>
+      <segment>
+        <source>Correlation (2D)</source>
+        <target>Corelație (2D)</target>
+      </segment>
+    </unit>
+    <unit id="data.analytics.tabCorrelation3d">
+      <notes>
+        <note category="description">Analytics tab with the three-indicator scatter</note>
+      </notes>
+      <segment>
+        <source>Correlation (3D)</source>
+        <target>Corelație (3D)</target>
+      </segment>
+    </unit>
+    <unit id="data.scatter3d.noWebGl">
+      <notes>
+        <note category="description">Shown when the browser cannot draw the 3D chart</note>
+      </notes>
+      <segment>
+        <source> This browser cannot draw 3D charts (WebGL is off or not supported). The table below lists every value. </source>
+        <target>Acest browser nu poate desena grafice 3D (WebGL este oprit sau nu este acceptat). Tabelul de mai jos conține toate valorile.</target>
+      </segment>
+    </unit>
+    <unit id="data.scatter3d.failed">
+      <notes>
+        <note category="description">Shown when the 3D chart code failed to load</note>
+      </notes>
+      <segment>
+        <source> The 3D chart could not be loaded. The table below lists every value. </source>
+        <target>Graficul 3D nu a putut fi încărcat. Tabelul de mai jos conține toate valorile.</target>
+      </segment>
+    </unit>
+    <unit id="data.scatter3d.hint">
+      <notes>
+        <note category="description">How to move the 3D chart</note>
+      </notes>
+      <segment>
+        <source> Drag to turn the chart, scroll to zoom, hover a dot for its place and values. </source>
+        <target>Trageți pentru a roti graficul, derulați pentru zoom, treceți cu mouse-ul peste un punct pentru a vedea locul și valorile.</target>
+      </segment>
+    </unit>
+    <unit id="data.scatter3d.loading">
+      <notes>
+        <note category="description">While the 3D chart loads</note>
+      </notes>
+      <segment>
+        <source> Loading the 3D chart… </source>
+        <target>Se încarcă graficul 3D…</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.examplesHint3d">
+      <notes>
+        <note category="description">Next to Example questions on the 3D tab</note>
+      </notes>
+      <segment>
+        <source>Start from a ready-made set of three indicators</source>
+        <target>Porniți de la un set pregătit de trei indicatori</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.rXY">
+      <notes>
+        <note category="description">Label of r between X and Y on the 3D tab</note>
+      </notes>
+      <segment>
+        <source>Pearson r (X, Y)</source>
+        <target>r Pearson (X, Y)</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.partialLabel">
+      <notes>
+        <note category="description">Label of the partial correlation on the 3D tab</note>
+      </notes>
+      <segment>
+        <source>Partial r (X, Y with Z fixed)</source>
+        <target>r parțial (X, Y cu Z fixat)</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.rSquaredX">
+      <notes>
+        <note category="description">Label of R squared of Y on X</note>
+      </notes>
+      <segment>
+        <source>R² from X</source>
+        <target>R² pe baza lui X</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.rSquaredXZ">
+      <notes>
+        <note category="description">Label of R squared of Y on X and Z</note>
+      </notes>
+      <segment>
+        <source>R² from X and Z</source>
+        <target>R² pe baza lui X și Z</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.spearmanLabel">
+      <notes>
+        <note category="description">Label of the rank correlation coefficient</note>
+      </notes>
+      <segment>
+        <source>Spearman ρ (ranks)</source>
+        <target>ρ Spearman (ranguri)</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.caveat3d">
+      <notes>
+        <note category="description">Caveat on the 3D tab</note>
+      </notes>
+      <segment>
+        <source> Holding one factor fixed does not hold the others fixed: a fourth factor can still drive all three. </source>
+        <target>Fixarea unui factor nu îi fixează și pe ceilalți: un al patrulea factor le poate influența în continuare pe toate trei.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.readingHeading">
+      <notes>
+        <note category="description">Heading of the computed reading of the correlation
+          chart</note>
+      </notes>
+      <segment>
+        <source> Reading this chart </source>
+        <target>Ce arată acest grafic</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.howToRead">
+      <notes>
+        <note category="description">Opens the explanation of the correlation chart</note>
+      </notes>
+      <segment>
+        <source>How to read this chart</source>
+        <target>Cum să citiți acest grafic</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.explainer3d.dots">
+      <notes>
+        <note category="description">Explainer of the 3D correlation chart</note>
+      </notes>
+      <segment>
+        <source> Each dot is a place with three values: X across, Z in depth and Y up. Drag to turn the chart and look at it from the front (X and Y) or from the side (Z and Y). </source>
+        <target>Fiecare punct este un loc cu trei valori: X pe orizontală, Z în adâncime și Y pe verticală. Trageți pentru a roti graficul și priviți-l din față (X și Y) sau din lateral (Z și Y).</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.explainer3d.partial">
+      <notes>
+        <note category="description">Explainer of the 3D correlation chart</note>
+      </notes>
+      <segment>
+        <source> The partial correlation is the association between X and Y among places with the same Z: what is left of r once Z is held fixed. Close to r: Z does not explain the link. Much closer to 0: part of the link goes with Z. </source>
+        <target>Corelația parțială este asocierea dintre X și Y între locurile cu același Z: ce rămâne din r după ce Z este fixat. Aproape de r: Z nu explică legătura. Mult mai aproape de 0: o parte din legătură merge împreună cu Z.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.explainer3d.rSquared">
+      <notes>
+        <note category="description">Explainer of the 3D correlation chart</note>
+      </notes>
+      <segment>
+        <source> R² from X and Z is the share of the differences in Y that X and Z account for together; compare it with X alone to see what Z adds. </source>
+        <target>R² pe baza lui X și Z este partea din diferențele de Y pe care X și Z o explică împreună; comparați-o cu R² pe baza lui X singur pentru a vedea ce adaugă Z.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.explainer.causes">
+      <notes>
+        <note category="description">Explainer of the correlation chart</note>
+      </notes>
+      <segment>
+        <source> A correlation describes places, not the people in them, and does not show what causes what. </source>
+        <target>O corelație descrie locuri, nu oamenii care trăiesc în ele, și nu arată ce cauzează ce.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.explainer.dots">
+      <notes>
+        <note category="description">Explainer of the correlation chart</note>
+      </notes>
+      <segment>
+        <source> Each dot is a place. Its position across is its value on the X axis, its height its value on the Y axis. </source>
+        <target>Fiecare punct este un loc. Poziția pe orizontală este valoarea lui pe axa X, înălțimea este valoarea lui pe axa Y.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.explainer.line">
+      <notes>
+        <note category="description">Explainer of the correlation chart</note>
+      </notes>
+      <segment>
+        <source> The dashed line is the trend: the straight line that comes closest to all the dots. </source>
+        <target>Linia întreruptă este tendința: dreapta care trece cel mai aproape de toate punctele.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.explainer.r">
+      <notes>
+        <note category="description">Explainer of the correlation chart</note>
+      </notes>
+      <segment>
+        <source> Pearson r runs from −1 to 1. Near 1, places with more X tend to have more Y; near −1, places with more X tend to have less Y; near 0, there is no straight-line pattern. </source>
+        <target>r Pearson ia valori între −1 și 1. Aproape de 1, locurile cu mai mult X tind să aibă mai mult Y; aproape de −1, locurile cu mai mult X tind să aibă mai puțin Y; aproape de 0, nu există un tipar în linie dreaptă.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.explainer.rSquared">
+      <notes>
+        <note category="description">Explainer of the correlation chart</note>
+      </notes>
+      <segment>
+        <source> R² is the share of the differences in Y between places that the trend line accounts for. </source>
+        <target>R² este partea din diferențele de Y dintre locuri pe care o explică linia de tendință.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.explainer.rho">
+      <notes>
+        <note category="description">Explainer of the correlation chart</note>
+      </notes>
+      <segment>
+        <source> Spearman ρ compares the order of the places instead of their values. It is not pulled by a few extreme places and also follows a curved rise or fall. When r and ρ differ a lot, look at the extreme places. </source>
+        <target>ρ Spearman compară ordinea locurilor, nu valorile lor. Nu este influențat de câteva locuri extreme și urmărește și o creștere sau o scădere curbată. Când r și ρ diferă mult, priviți locurile extreme.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.explainer.outliers">
+      <notes>
+        <note category="description">Explainer of the correlation chart</note>
+      </notes>
+      <segment>
+        <source> Places far from the line are where something else matters most; their names are written on the chart. </source>
+        <target>Locurile aflate departe de linie sunt cele în care altceva contează cel mai mult; numele lor sunt scrise pe grafic.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading3d.partial">
+      <notes>
+        <note category="description">3D correlation reading on the partial correlation</note>
+      </notes>
+      <segment>
+        <source>With <ph id="0" equiv="zName" disp="zName"/> held fixed, the association between <ph id="1" equiv="xName" disp="xName"/> and <ph id="2" equiv="yName" disp="yName"/> is <ph id="3" equiv="partial" disp="partial"/> (partial correlation), against r = <ph id="4" equiv="r" disp="r"/> when <ph id="5" equiv="zName" disp="zName"/> is ignored.</source>
+        <target>La valori fixe ale indicatorului <ph id="0" equiv="zName"/>, asocierea dintre <ph id="1" equiv="xName"/> și <ph id="2" equiv="yName"/> este <ph id="3" equiv="partial"/> (corelație parțială), față de r = <ph id="4" equiv="r"/> fără a ține seama de <ph id="5" equiv="zName"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading3d.explains">
+      <notes>
+        <note category="description">3D correlation reading; Z accounts for part of the X-Y association</note>
+      </notes>
+      <segment>
+        <source>Part of the link between <ph id="0" equiv="xName" disp="xName"/> and <ph id="1" equiv="yName" disp="yName"/> goes with <ph id="2" equiv="zName" disp="zName"/>, because places that differ in <ph id="3" equiv="zName" disp="zName"/> tend to differ in both.</source>
+        <target>O parte din legătura dintre <ph id="0" equiv="xName"/> și <ph id="1" equiv="yName"/> merge împreună cu <ph id="2" equiv="zName"/>, pentru că locurile care diferă prin <ph id="3" equiv="zName"/> tind să difere prin ambii indicatori.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading3d.hides">
+      <notes>
+        <note category="description">3D correlation reading; Z masks part of the X-Y association</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="zName" disp="zName"/> hides part of the link: among places with similar <ph id="1" equiv="zName" disp="zName"/>, <ph id="2" equiv="xName" disp="xName"/> and <ph id="3" equiv="yName" disp="yName"/> go together more closely.</source>
+        <target><ph id="0" equiv="zName"/> ascunde o parte din legătură: între locurile cu valori asemănătoare pentru <ph id="1" equiv="zName"/>, <ph id="2" equiv="xName"/> și <ph id="3" equiv="yName"/> merg mai strâns împreună.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading3d.reverses">
+      <notes>
+        <note category="description">3D correlation reading; holding Z fixed reverses the X-Y association</note>
+      </notes>
+      <segment>
+        <source>Holding <ph id="0" equiv="zName" disp="zName"/> fixed reverses the direction of the link between <ph id="1" equiv="xName" disp="xName"/> and <ph id="2" equiv="yName" disp="yName"/>.</source>
+        <target>Fixarea indicatorului <ph id="0" equiv="zName"/> inversează sensul legăturii dintre <ph id="1" equiv="xName"/> și <ph id="2" equiv="yName"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading3d.little">
+      <notes>
+        <note category="description">3D correlation reading; Z hardly changes the X-Y association</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="zName" disp="zName"/> changes little in the link between <ph id="1" equiv="xName" disp="xName"/> and <ph id="2" equiv="yName" disp="yName"/>.</source>
+        <target><ph id="0" equiv="zName"/> schimbă puțin legătura dintre <ph id="1" equiv="xName"/> și <ph id="2" equiv="yName"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading3d.rSquared">
+      <notes>
+        <note category="description">3D correlation reading on R squared with two indicators</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="xName" disp="xName"/> and <ph id="1" equiv="zName" disp="zName"/> together account for <ph id="2" equiv="both" disp="both"/> of the differences in <ph id="3" equiv="yName" disp="yName"/> between these places (R²), against <ph id="4" equiv="alone" disp="alone"/> for <ph id="5" equiv="xName" disp="xName"/> alone.</source>
+        <target><ph id="0" equiv="xName"/> și <ph id="1" equiv="zName"/> explică împreună <ph id="2" equiv="both"/> din diferențele de <ph id="3" equiv="yName"/> dintre aceste locuri (R²), față de <ph id="4" equiv="alone"/> doar pentru <ph id="5" equiv="xName"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading.trendUp">
+      <notes>
+        <note category="description">Correlation reading; a place is higher on X by a round step</note>
+      </notes>
+      <segment>
+        <source>Along the trend line, <ph id="0" equiv="xName" disp="xName"/> higher by <ph id="1" equiv="step" disp="step"/> goes with <ph id="2" equiv="yName" disp="yName"/> higher by <ph id="3" equiv="change" disp="change"/> on average.</source>
+        <target>De-a lungul liniei de tendință, o valoare mai mare cu <ph id="1" equiv="step"/> pentru <ph id="0" equiv="xName"/> merge, în medie, cu o valoare mai mare cu <ph id="3" equiv="change"/> pentru <ph id="2" equiv="yName"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading.trendDown">
+      <notes>
+        <note category="description">Correlation reading; a place is higher on X by a round step</note>
+      </notes>
+      <segment>
+        <source>Along the trend line, <ph id="0" equiv="xName" disp="xName"/> higher by <ph id="1" equiv="step" disp="step"/> goes with <ph id="2" equiv="yName" disp="yName"/> lower by <ph id="3" equiv="change" disp="change"/> on average.</source>
+        <target>De-a lungul liniei de tendință, o valoare mai mare cu <ph id="1" equiv="step"/> pentru <ph id="0" equiv="xName"/> merge, în medie, cu o valoare mai mică cu <ph id="3" equiv="change"/> pentru <ph id="2" equiv="yName"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading.flat">
+      <notes>
+        <note category="description">Correlation reading when r is close to 0</note>
+      </notes>
+      <segment>
+        <source>The trend line is almost flat: knowing a place&apos;s <ph id="0" equiv="xName" disp="xName"/> says little about its <ph id="1" equiv="yName" disp="yName"/> on a straight line.</source>
+        <target>Linia de tendință este aproape orizontală: valoarea unui loc pentru <ph id="0" equiv="xName"/> spune puțin, în linie dreaptă, despre valoarea lui pentru <ph id="1" equiv="yName"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading.rSquared">
+      <notes>
+        <note category="description">Correlation reading on R squared</note>
+      </notes>
+      <segment>
+        <source>The trend line accounts for <ph id="0" equiv="share" disp="share"/> of the differences in <ph id="1" equiv="yName" disp="yName"/> between these places (R²); other factors account for the rest.</source>
+        <target>Linia de tendință explică <ph id="0" equiv="share"/> din diferențele de <ph id="1" equiv="yName"/> dintre aceste locuri (R²); restul se datorează altor factori.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading.rankDiffers">
+      <notes>
+        <note category="description">Correlation reading when Spearman and Pearson disagree</note>
+      </notes>
+      <segment>
+        <source>The rank correlation (Spearman ρ = <ph id="0" equiv="rho" disp="rho"/>) tells another story than r (<ph id="1" equiv="r" disp="pearsonR"/>): the pattern is curved, or a few places with extreme values pull r. Look at the places named below and sort the table.</source>
+        <target>Corelația de rang (ρ Spearman = <ph id="0" equiv="rho"/>) spune altceva decât r (<ph id="1" equiv="r"/>): tiparul este curbat sau câteva locuri cu valori extreme trag de r. Priviți locurile numite mai jos și sortați tabelul.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading.influential">
+      <notes>
+        <note category="description">Correlation reading on the place that changes r most</note>
+      </notes>
+      <segment>
+        <source>Without <ph id="0" equiv="place" disp="name"/>, r would be <ph id="1" equiv="r" disp="without"/>.</source>
+        <target>Fără <ph id="0" equiv="place"/>, r ar fi <ph id="1" equiv="r"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading.above">
+      <notes>
+        <note category="description">Correlation reading listing places far above the trend line</note>
+      </notes>
+      <segment>
+        <source>Well above the trend line (more <ph id="0" equiv="yName" disp="yName"/> than their <ph id="1" equiv="xName" disp="xName"/> suggests): <ph id="2" equiv="places" disp="places"/>.</source>
+        <target>Mult deasupra liniei de tendință (valori mai mari pentru <ph id="0" equiv="yName"/> decât sugerează valorile lor pentru <ph id="1" equiv="xName"/>): <ph id="2" equiv="places"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading.below">
+      <notes>
+        <note category="description">Correlation reading listing places far below the trend line</note>
+      </notes>
+      <segment>
+        <source>Well below the trend line (less <ph id="0" equiv="yName" disp="yName"/> than their <ph id="1" equiv="xName" disp="xName"/> suggests): <ph id="2" equiv="places" disp="places"/>.</source>
+        <target>Mult sub linia de tendință (valori mai mici pentru <ph id="0" equiv="yName"/> decât sugerează valorile lor pentru <ph id="1" equiv="xName"/>): <ph id="2" equiv="places"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading.crowded">
+      <notes>
+        <note category="description">Correlation reading when most places sit at the low end of an axis</note>
+      </notes>
+      <segment>
+        <source>Most places (<ph id="0" equiv="share" disp="share"/>) sit in the lowest tenth of the range of <ph id="1" equiv="indicator" disp="axis"/>, because a few large values stretch the axis. Sort the table to see them.</source>
+        <target>Majoritatea locurilor (<ph id="0" equiv="share"/>) se află în cea mai de jos zecime a intervalului pentru <ph id="1" equiv="indicator"/>, pentru că câteva valori mari întind axa. Sortați tabelul pentru a le vedea.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.results.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Earlier results or county wealth?</source>
+        <target>Rezultatele anterioare sau bogăția județului?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.results.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do baccalaureate pass rates follow the same pupils&apos; 8th-grade results, the county&apos;s GDP, or both?</source>
+        <target>Urmează ratele de promovare la bacalaureat rezultatelor acelorași elevi din clasa a VIII-a, PIB-ului județului sau ambelor?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.results.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Compare the partial correlation with r: if it stays close, the 8th-grade results matter whatever the county&apos;s wealth. Turn the chart to see pass rates against GDP from the side.</source>
+        <target>Comparați corelația parțială cu r: dacă rămâne apropiată, rezultatele din clasa a VIII-a contează indiferent de bogăția județului. Rotiți graficul pentru a vedea ratele de promovare în funcție de PIB, din lateral.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.results.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>The two exams are four years apart, and pupils move between schools and counties.</source>
+        <target>Cele două examene sunt la patru ani distanță, iar elevii se mută între școli și județe.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.electric.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Electric cars: wealth or car ownership?</source>
+        <target>Mașini electrice: bogăție sau număr de mașini?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.electric.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Is the electric-car share higher in richer counties because they are richer, or because they have more cars?</source>
+        <target>Este ponderea mașinilor electrice mai mare în județele mai bogate pentru că sunt mai bogate sau pentru că au mai multe mașini?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.electric.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the link between GDP and the electric share shrinks once car ownership is held fixed, and the counties with a high electric share whatever their number of cars.</source>
+        <target>Dacă legătura dintre PIB și ponderea mașinilor electrice scade după ce numărul de mașini este fixat și care județe au o pondere mare a mașinilor electrice indiferent de numărul lor de mașini.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.electric.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Cars are counted in the county where they are registered, which for company cars is not always where they are driven.</source>
+        <target>Mașinile sunt numărate în județul în care sunt înmatriculate, care, pentru mașinile de firmă, nu este întotdeauna cel în care circulă.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.doctors.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Doctors: wealth or cities?</source>
+        <target>Medici: bogăție sau orașe?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.doctors.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do richer counties have more doctors because they are richer, or because more of their people live in dense cities with large hospitals?</source>
+        <target>Au județele mai bogate mai mulți medici pentru că sunt mai bogate sau pentru că mai mulți dintre locuitorii lor trăiesc în orașe dense, cu spitale mari?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.doctors.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>How much of the link between GDP and doctors is left with density held fixed, and the counties with university hospitals that stand out from the rest.</source>
+        <target>Cât din legătura dintre PIB și numărul de medici rămâne cu densitatea fixată și județele cu spitale universitare care se detașează de celelalte.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.doctors.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Doctors are counted where they work, so a county with large regional hospitals also treats patients from its neighbours.</source>
+        <target>Medicii sunt numărați acolo unde lucrează, așa că un județ cu spitale regionale mari tratează și pacienți din județele vecine.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.unemployment.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Unemployment: economy and age</source>
+        <target>Șomajul: economie și vârstă</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.unemployment.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Does the age of a county&apos;s population add to what its GDP says about registered unemployment?</source>
+        <target>Adaugă vârsta populației unui județ ceva la ceea ce spune PIB-ul său despre șomajul înregistrat?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.unemployment.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Compare R² from GDP alone with R² from GDP and the share of residents aged 65 and over: the difference is what age adds.</source>
+        <target>Comparați R² doar din PIB cu R² din PIB și ponderea locuitorilor de 65 de ani și peste: diferența este ceea ce adaugă vârsta.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.exams.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Is the town–village exam gap about money?</source>
+        <target>Ține diferența dintre orașe și sate la examene de bani?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.exams.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do pupils in denser places score higher at the National Evaluation even among municipalities with similar own revenue per inhabitant?</source>
+        <target>Obțin elevii din localitățile mai dense rezultate mai bune la Evaluarea Națională chiar și între UAT-urile cu venituri proprii pe locuitor asemănătoare?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.exams.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>If the partial correlation stays close to r, the local budget does not explain the gap between towns and villages.</source>
+        <target>Dacă corelația parțială rămâne apropiată de r, bugetul local nu explică diferența dintre orașe și sate.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.exams.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Own revenue is for the latest year published; results are counted where the school is, and municipalities with fewer than 10 candidates are withheld.</source>
+        <target>Veniturile proprii sunt pentru ultimul an publicat; rezultatele sunt numărate acolo unde se află școala, iar UAT-urile cu mai puțin de 10 candidați nu sunt publicate.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.emptyHomes.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Empty homes: ageing or holiday homes?</source>
+        <target>Locuințe goale: îmbătrânire sau case de vacanță?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.emptyHomes.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Are more dwellings empty in ageing places because the population is old, or because they are holiday areas?</source>
+        <target>Sunt mai multe locuințe goale în localitățile îmbătrânite pentru că populația este vârstnică sau pentru că sunt zone de vacanță?</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.emptyHomes.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the link between ageing and occupied dwellings changes once tourist nights are held fixed.</source>
+        <target>Dacă legătura dintre îmbătrânire și locuințele ocupate se schimbă după ce înnoptările turistice sunt fixate.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationTemplates3d.emptyHomes.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Only municipalities with tourist accommodation of at least 5 bed places have tourist nights, so this compares fewer places than the two-indicator example.</source>
+        <target>Doar UAT-urile cu unități de cazare turistică de cel puțin 5 locuri au înnoptări, așa că aici se compară mai puține localități decât în exemplul cu doi indicatori.</target>
+      </segment>
+    </unit>
+    <unit id="data.analytics.eyebrow">
+      <notes>
+        <note category="description">Small text above the Analytics page title</note>
+      </notes>
+      <segment>
+        <source>Analytics</source>
+        <target>Analize</target>
+      </segment>
+    </unit>
+    <unit id="data.analytics.title">
+      <notes>
+        <note category="description">Title of the Analytics page</note>
+      </notes>
+      <segment>
+        <source>Compare and correlate</source>
+        <target>Comparații și corelații</target>
+      </segment>
+    </unit>
+    <unit id="data.analytics.subtitle">
+      <notes>
+        <note category="description">Subtitle of the Analytics page</note>
+      </notes>
+      <segment>
+        <source>Compare an indicator over time across places, or test how two or three indicators move together across places. Every view has a table and CSV export.</source>
+        <target>Comparați un indicator în timp între locuri sau verificați cum variază împreună doi sau trei indicatori de la un loc la altul. Fiecare vizualizare are un tabel și export CSV.</target>
+      </segment>
+    </unit>
+    <unit id="data.analytics.tabCompare">
+      <notes>
+        <note category="description">Analytics tab with the time comparison of places</note>
+      </notes>
+      <segment>
+        <source>Compare over time</source>
+        <target>Comparație în timp</target>
+      </segment>
+    </unit>
+    <unit id="data.analytics.unknownTab">
+      <notes>
+        <note category="description">Analytics link notice; the tab of the link does not exist. shown is the tab label shown instead</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="requested" disp="requested"/>” is not a tab of this page; showing <ph id="1" equiv="shown" disp="shown"/>.</source>
+        <target>„<ph id="0" equiv="requested"/>” nu este o filă a acestei pagini; se afișează <ph id="1" equiv="shown"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.comparePanel.placesLabel">
+      <notes>
+        <note category="description">Label of the field listing the places compared</note>
+      </notes>
+      <segment>
+        <source>Places (up to <ph id="0" equiv="INTERPOLATION" disp="{{ max }}"/>)</source>
+        <target>Locuri (cel mult <ph id="0" equiv="INTERPOLATION"/>)</target>
+      </segment>
+    </unit>
+    <unit id="data.comparePanel.placesAria">
+      <notes>
+        <note category="description">Accessible name of the list of places compared</note>
+      </notes>
+      <segment>
+        <source>Places to compare</source>
+        <target>Locuri comparate</target>
+      </segment>
+    </unit>
+    <unit id="data.comparePanel.loadError">
+      <notes>
+        <note category="description">Error in the time comparison</note>
+      </notes>
+      <segment>
+        <source>Observations for this dataset could not be loaded.</source>
+        <target>Observațiile pentru acest set de date nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="data.comparePanel.loading">
+      <notes>
+        <note category="description">Shown while the time comparison loads</note>
+      </notes>
+      <segment>
+        <source>Loading observations…</source>
+        <target>Se încarcă observațiile…</target>
+      </segment>
+    </unit>
+    <unit id="data.comparePanel.empty">
+      <notes>
+        <note category="description">Shown when no place is chosen in the time comparison</note>
+      </notes>
+      <segment>
+        <source>Select one or more places to compare.</source>
+        <target>Selectați unul sau mai multe locuri pentru comparație.</target>
+      </segment>
+    </unit>
+    <unit id="data.comparePanel.tableView">
+      <notes>
+        <note category="description">Heading of the table below the time comparison chart</note>
+      </notes>
+      <segment>
+        <source> Table view </source>
+        <target>Vizualizare ca tabel</target>
+      </segment>
+    </unit>
+    <unit id="data.comparePanel.period">
+      <notes>
+        <note category="description">Column of the periods in the time comparison table</note>
+      </notes>
+      <segment>
+        <source> Period </source>
+        <target>Perioadă</target>
+      </segment>
+    </unit>
+    <unit id="data.comparePanel.flagLegend">
+      <notes>
+        <note category="description">Below the time comparison table; legend is a list such as p =
+        provisional</note>
+      </notes>
+      <segment>
+        <source> Flags set by the source: <ph id="0" equiv="INTERPOLATION" disp="{{ legend }}"/>. </source>
+        <target>Marcajele sursei: <ph id="0" equiv="INTERPOLATION"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.comparePanel.maximumReached">
+      <notes>
+        <note category="description">Placeholder of the place search when the maximum number of places is chosen</note>
+      </notes>
+      <segment>
+        <source>Maximum reached</source>
+        <target>S-a atins numărul maxim</target>
+      </segment>
+    </unit>
+    <unit id="data.comparePanel.typeToAdd">
+      <notes>
+        <note category="description">Placeholder of the place search in the time comparison</note>
+      </notes>
+      <segment>
+        <source>Type to add a place…</source>
+        <target>Tastați pentru a adăuga un loc…</target>
+      </segment>
+    </unit>
+    <unit id="data.comparePanel.indicatorNoun">
+      <notes>
+        <note category="description">Noun in the notice that a link&apos;s indicator is not available</note>
+      </notes>
+      <segment>
+        <source>indicator</source>
+        <target>indicator</target>
+      </segment>
+    </unit>
+    <unit id="data.comparePanel.remove">
+      <notes>
+        <note category="description">Accessible name of the button that removes a place from the time comparison</note>
+      </notes>
+      <segment>
+        <source>Remove <ph id="0" equiv="place" disp="name"/></source>
+        <target>Eliminați <ph id="0" equiv="place"/></target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.period">
+      <notes>
+        <note category="description">Label of an axis&apos;s period</note>
+      </notes>
+      <segment>
+        <source>Period</source>
+        <target>Perioadă</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.places">
+      <notes>
+        <note category="description">Legend of the switch of the level of places correlated</note>
+      </notes>
+      <segment>
+        <source> Places </source>
+        <target>Locuri</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.levelAria">
+      <notes>
+        <note category="description">Accessible name of the switch of the level of places</note>
+      </notes>
+      <segment>
+        <source>Level of places</source>
+        <target>Nivelul locurilor</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.loadError">
+      <notes>
+        <note category="description">Error in the correlation tab</note>
+      </notes>
+      <segment>
+        <source>Observations could not be loaded.</source>
+        <target>Observațiile nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.loading">
+      <notes>
+        <note category="description">Shown while the correlation tab loads</note>
+      </notes>
+      <segment>
+        <source>Loading observations…</source>
+        <target>Se încarcă observațiile…</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.placesN">
+      <notes>
+        <note category="description">Label of the number of places correlated</note>
+      </notes>
+      <segment>
+        <source>Places (n)</source>
+        <target>Locuri (n)</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.pearsonLabel">
+      <notes>
+        <note category="description">Label of the Pearson correlation coefficient</note>
+      </notes>
+      <segment>
+        <source>Pearson r</source>
+        <target>r Pearson</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.association">
+      <notes>
+        <note category="description">Summary of the correlation; strength such as strong positive, places such as 42 places,
+            level such as county</note>
+      </notes>
+      <segment>
+        <source> A <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ strengthLabel() }}"/></pc> linear association across <ph id="2" equiv="INTERPOLATION_1" disp="{{ placeCount(c.n) }}"/>, by <ph id="3" equiv="INTERPOLATION_2" disp="{{ levelNoun() }}"/>. </source>
+        <target>O asociere liniară <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION"/></pc>, calculată pe <ph id="2" equiv="INTERPOLATION_1"/>, la nivel de <ph id="3" equiv="INTERPOLATION_2"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.undefined">
+      <notes>
+        <note category="description">Shown instead of the correlation when it cannot be
+            computed</note>
+      </notes>
+      <segment>
+        <source> Correlation is undefined because one of the indicators does not vary across these places. </source>
+        <target>Corelația nu este definită, deoarece unul dintre indicatori nu variază între aceste locuri.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.caveat2d">
+      <notes>
+        <note category="description">Caveat on the 2D tab</note>
+      </notes>
+      <segment>
+        <source> Correlation is not causation; both indicators may be driven by a third factor. </source>
+        <target>Corelația nu înseamnă cauzalitate; ambii indicatori pot fi influențați de un al treilea factor.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.ecological">
+      <notes>
+        <note category="description">Caveat of the correlation tabs; level such as county</note>
+      </notes>
+      <segment>
+        <source> Relationships between places (by <ph id="0" equiv="INTERPOLATION" disp="{{ levelNoun() }}"/>) do not necessarily hold for individuals or smaller areas (ecological fallacy). </source>
+        <target>Relațiile dintre locuri (la nivel de <ph id="0" equiv="INTERPOLATION"/>) nu sunt neapărat valabile pentru persoane sau pentru zone mai mici (eroare ecologică).</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.bothTotals">
+      <notes>
+        <note category="description">Warning when both correlated indicators are totals</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_LX_ICON" equivEnd="CLOSE_TAG_LX_ICON" type="other" dispStart="&lt;lx-icon name=&quot;warning&quot; [size]=&quot;14&quot; /&gt;" dispEnd="&lt;lx-icon name=&quot;warning&quot; [size]=&quot;14&quot; /&gt;"></pc> Both indicators are totals, so the correlation mostly reflects the size of each place. Prefer rates or per-capita indicators. </source>
+        <target><pc id="0" equivStart="START_TAG_LX_ICON" equivEnd="CLOSE_TAG_LX_ICON" type="other" dispStart="&lt;lx-icon name=&quot;warning&quot; [size]=&quot;14&quot; /&gt;" dispEnd="&lt;lx-icon name=&quot;warning&quot; [size]=&quot;14&quot; /&gt;"></pc> Ambii indicatori sunt totaluri, așa că corelația reflectă mai ales mărimea fiecărui loc. Preferați rate sau indicatori pe locuitor.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.tableView">
+      <notes>
+        <note category="description">Heading of the table below the correlation chart</note>
+      </notes>
+      <segment>
+        <source> Table view </source>
+        <target>Vizualizare ca tabel</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.strength.veryWeak">
+      <notes>
+        <note category="description">r</note>
+        <note category="meaning">Strength of a correlation, </note>
+      </notes>
+      <segment>
+        <source>very weak</source>
+        <target>foarte slabă</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.strength.weak">
+      <notes>
+        <note category="description">r</note>
+        <note category="meaning">Strength of a correlation, </note>
+      </notes>
+      <segment>
+        <source>weak</source>
+        <target>slabă</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.strength.moderate">
+      <notes>
+        <note category="description">r</note>
+        <note category="meaning">Strength of a correlation, </note>
+      </notes>
+      <segment>
+        <source>moderate</source>
+        <target>moderată</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.strength.strong">
+      <notes>
+        <note category="description">r</note>
+        <note category="meaning">Strength of a correlation, </note>
+      </notes>
+      <segment>
+        <source>strong</source>
+        <target>puternică</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.strength.veryStrong">
+      <notes>
+        <note category="description">r</note>
+        <note category="meaning">Strength of a correlation, </note>
+      </notes>
+      <segment>
+        <source>very strong</source>
+        <target>foarte puternică</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.strength.positive">
+      <notes>
+        <note category="description">Strength and direction of a positive correlation, such as strong positive</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="strength" disp="band"/> positive</source>
+        <target>pozitivă <ph id="0" equiv="strength"/></target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.strength.negative">
+      <notes>
+        <note category="description">Strength and direction of a negative correlation, such as strong negative</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="strength" disp="band"/> negative</source>
+        <target>negativă <ph id="0" equiv="strength"/></target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.placesOne">
+      <notes>
+        <note category="description">A count of places correlated, plural form &quot;one&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> place</source>
+        <target><ph id="0" equiv="count"/> loc</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.placesFew">
+      <notes>
+        <note category="description">A count of places correlated, plural form &quot;few&quot; (Romanian 0, 2–19, 101–119…; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> places</source>
+        <target><ph id="0" equiv="count"/> locuri</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.placesOther">
+      <notes>
+        <note category="description">A count of places correlated, plural form &quot;other&quot; (English 0, 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> places</source>
+        <target><ph id="0" equiv="count"/> de locuri</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.or">
+      <notes>
+        <note category="description">Two alternatives inside a sentence, such as county or municipality</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="first" disp="list"/> or <ph id="1" equiv="second" disp="item"/></source>
+        <target><ph id="0" equiv="first"/> sau <ph id="1" equiv="second"/></target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.gapsOne">
+      <notes>
+        <note category="description">Caveat, plural form &quot;one&quot;; labels are quoted flag labels</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> place is left out: a value is flagged <ph id="1" equiv="labels" disp="labels"/>, which is not a measured value.</source>
+        <target><ph id="0" equiv="count"/> loc este omis: o valoare are marcajul <ph id="1" equiv="labels"/>, care nu este o valoare măsurată.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.gapsFew">
+      <notes>
+        <note category="description">Caveat, plural form &quot;few&quot; (Romanian 0, 2–19, 101–119…; unused in English); labels are quoted flag labels</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> places are left out: a value is flagged <ph id="1" equiv="labels" disp="labels"/>, which is not a measured value.</source>
+        <target><ph id="0" equiv="count"/> locuri sunt omise: o valoare are marcajul <ph id="1" equiv="labels"/>, care nu este o valoare măsurată.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.gapsOther">
+      <notes>
+        <note category="description">Caveat, plural form &quot;other&quot; (English 0, 2+; Romanian 20+, which takes &quot;de&quot;); labels are quoted flag labels</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> places are left out: a value is flagged <ph id="1" equiv="labels" disp="labels"/>, which is not a measured value.</source>
+        <target><ph id="0" equiv="count"/> de locuri sunt omise: o valoare are marcajul <ph id="1" equiv="labels"/>, care nu este o valoare măsurată.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.quoted">
+      <notes>
+        <note category="description">A label quoted inside a sentence</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="label" disp="text"/>”</source>
+        <target>„<ph id="0" equiv="label"/>”</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.indicatorForAxis">
+      <notes>
+        <note category="description">Noun in the notice that a link&apos;s indicator is not available; axis is X, Y or Z</note>
+      </notes>
+      <segment>
+        <source>indicator for the <ph id="0" equiv="axis" disp="name"/> axis</source>
+        <target>indicator pentru axa <ph id="0" equiv="axis"/></target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.levelNoun">
+      <notes>
+        <note category="description">Noun in the notice that a link&apos;s level of places is not available</note>
+      </notes>
+      <segment>
+        <source>level of places</source>
+        <target>nivel al locurilor</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.notShared3dShowing">
+      <notes>
+        <note category="description">Notice; the three correlated indicators lack a common level of the link, another level is shown</note>
+      </notes>
+      <segment>
+        <source>The three indicators are not all published by <ph id="0" equiv="levels" disp="levels"/>; showing <ph id="1" equiv="shown" disp="shown"/> instead.</source>
+        <target>Cei trei indicatori nu sunt publicați toți la nivel de <ph id="0" equiv="levels"/>; se afișează în schimb la nivel de <ph id="1" equiv="shown"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.notSharedShowing">
+      <notes>
+        <note category="description">Notice; the two correlated indicators lack a common level of the link, another level is shown</note>
+      </notes>
+      <segment>
+        <source>The two indicators are not both published by <ph id="0" equiv="levels" disp="levels"/>; showing <ph id="1" equiv="shown" disp="shown"/> instead.</source>
+        <target>Cei doi indicatori nu sunt publicați amândoi la nivel de <ph id="0" equiv="levels"/>; se afișează în schimb la nivel de <ph id="1" equiv="shown"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.notShared3d">
+      <notes>
+        <note category="description">Hint next to the greyed-out levels of places on the 3D tab</note>
+      </notes>
+      <segment>
+        <source>The three indicators are not all published by <ph id="0" equiv="levels" disp="levels"/>.</source>
+        <target>Cei trei indicatori nu sunt publicați toți la nivel de <ph id="0" equiv="levels"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.notShared">
+      <notes>
+        <note category="description">Hint next to the greyed-out levels of places</note>
+      </notes>
+      <segment>
+        <source>The two indicators are not both published by <ph id="0" equiv="levels" disp="levels"/>.</source>
+        <target>Cei doi indicatori nu sunt publicați amândoi la nivel de <ph id="0" equiv="levels"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.theIndicator">
+      <notes>
+        <note category="description">Stands for the indicator&apos;s name when it is unknown, at the start of a sentence</note>
+      </notes>
+      <segment>
+        <source>The indicator</source>
+        <target>Indicatorul</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.periodShowing">
+      <notes>
+        <note category="description">Notice; the period of the link has no values, another is shown. level such as county</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="name"/> has no <ph id="1" equiv="level" disp="level"/> values for “<ph id="2" equiv="rejected" disp="rejected"/>”; showing <ph id="3" equiv="shown" disp="period"/> instead.</source>
+        <target><ph id="0" equiv="indicator"/> nu are valori la nivel de <ph id="1" equiv="level"/> pentru „<ph id="2" equiv="rejected"/>”; se afișează în schimb <ph id="3" equiv="shown"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.periodMissing">
+      <notes>
+        <note category="description">Notice; the period of the link has no values. level such as county</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="name"/> has no <ph id="1" equiv="level" disp="level"/> values for “<ph id="2" equiv="rejected" disp="rejected"/>”.</source>
+        <target><ph id="0" equiv="indicator"/> nu are valori la nivel de <ph id="1" equiv="level"/> pentru „<ph id="2" equiv="rejected"/>”.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.noSharedLevel3d">
+      <notes>
+        <note category="description">Empty state of the 3D tab</note>
+      </notes>
+      <segment>
+        <source>The three indicators have no level of places in common.</source>
+        <target>Cei trei indicatori nu au în comun niciun nivel al locurilor.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.noSharedLevel">
+      <notes>
+        <note category="description">Empty state of the 2D tab</note>
+      </notes>
+      <segment>
+        <source>The two indicators have no level of places in common.</source>
+        <target>Cei doi indicatori nu au în comun niciun nivel al locurilor.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.tooFew3d">
+      <notes>
+        <note category="description">Empty state of the 3D tab; level such as county</note>
+      </notes>
+      <segment>
+        <source>Fewer than three places (by <ph id="0" equiv="level" disp="level"/>) have values for all three selections.</source>
+        <target>Mai puțin de trei locuri (la nivel de <ph id="0" equiv="level"/>) au valori pentru toate cele trei selecții.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.tooFew">
+      <notes>
+        <note category="description">Empty state of the 2D tab; level such as county</note>
+      </notes>
+      <segment>
+        <source>Fewer than three places (by <ph id="0" equiv="level" disp="level"/>) have values for both selections.</source>
+        <target>Mai puțin de trei locuri (la nivel de <ph id="0" equiv="level"/>) au valori pentru ambele selecții.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.csv.undefined">
+      <notes>
+        <note category="description">CSV note; a statistic that cannot be computed</note>
+      </notes>
+      <segment>
+        <source>undefined</source>
+        <target>nedefinit</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.csv.pearson">
+      <notes>
+        <note category="description">CSV note with r, the number of places and their level such as county</note>
+      </notes>
+      <segment>
+        <source>Pearson r = <ph id="0" equiv="r" disp="r"/>; n = <ph id="1" equiv="n" disp="n"/>; places: by <ph id="2" equiv="level" disp="noun"/></source>
+        <target>r Pearson = <ph id="0" equiv="r"/>; n = <ph id="1" equiv="n"/>; locuri: la nivel de <ph id="2" equiv="level"/></target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.csv.spearman">
+      <notes>
+        <note category="description">CSV note with Spearman&apos;s rho</note>
+      </notes>
+      <segment>
+        <source>Spearman rho = <ph id="0" equiv="rho" disp="machine(reading.rho)"/></source>
+        <target>rho Spearman = <ph id="0" equiv="rho"/></target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.csv.trend">
+      <notes>
+        <note category="description">CSV note with the equation of the trend line</note>
+      </notes>
+      <segment>
+        <source>Trend line (least squares): Y = <ph id="0" equiv="intercept" disp="reading.fit.intercept.toPrecision(6)"/> + <ph id="1" equiv="slope" disp="reading.fit.slope.toPrecision(6)"/> × X</source>
+        <target>Linia de tendință (metoda celor mai mici pătrate): Y = <ph id="0" equiv="intercept"/> + <ph id="1" equiv="slope"/> × X</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.csv.partial">
+      <notes>
+        <note category="description">CSV note with the partial correlation</note>
+      </notes>
+      <segment>
+        <source>Partial r(X,Y | Z) = <ph id="0" equiv="partial" disp="machine(three.partial)"/></source>
+        <target>r parțial(X,Y | Z) = <ph id="0" equiv="partial"/></target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.csv.rSquared">
+      <notes>
+        <note category="description">CSV note with R squared of Y on X and on X and Z</note>
+      </notes>
+      <segment>
+        <source>R² of Y on X = <ph id="0" equiv="x" disp="three.rSquaredX.toFixed(4)"/>; on X and Z = <ph id="1" equiv="xz" disp="machine(three.rSquaredXZ)"/></source>
+        <target>R² al lui Y în funcție de X = <ph id="0" equiv="x"/>; în funcție de X și Z = <ph id="1" equiv="xz"/></target>
+      </segment>
+    </unit>
+    <unit id="data.analyticsUrlState.unknownPlaceOne">
+      <notes>
+        <note category="description">Analytics link notice; one place id in the link names no place</note>
+      </notes>
+      <segment>
+        <source>Unknown place id left out: <ph id="0" equiv="ids" disp="ids"/>.</source>
+        <target>Identificator de loc necunoscut, omis: <ph id="0" equiv="ids"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.analyticsUrlState.unknownPlaceMany">
+      <notes>
+        <note category="description">Analytics link notice; several place ids in the link name no place</note>
+      </notes>
+      <segment>
+        <source>Unknown place ids left out: <ph id="0" equiv="ids" disp="ids"/>.</source>
+        <target>Identificatori de locuri necunoscuți, omiși: <ph id="0" equiv="ids"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.analyticsUrlState.unavailablePlaces">
+      <notes>
+        <note category="description">Analytics link notice; places of the link without values for the chosen indicator</note>
+      </notes>
+      <segment>
+        <source>No data for this indicator, left out: <ph id="0" equiv="places" disp="names"/>.</source>
+        <target>Fără date pentru acest indicator, omise: <ph id="0" equiv="places"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.analyticsUrlState.overflowOne">
+      <notes>
+        <note category="description">Analytics link notice, plural form &quot;one&quot; of the maximum number of places</note>
+      </notes>
+      <segment>
+        <source>At most <ph id="0" equiv="max" disp="n"/> place can be compared; left out: <ph id="1" equiv="places" disp="places"/>.</source>
+        <target>Se poate compara cel mult <ph id="0" equiv="max"/> loc; omise: <ph id="1" equiv="places"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.analyticsUrlState.overflowFew">
+      <notes>
+        <note category="description">Analytics link notice, plural form &quot;few&quot; of the maximum number of places (Romanian 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source>At most <ph id="0" equiv="max" disp="n"/> places can be compared; left out: <ph id="1" equiv="places" disp="places"/>.</source>
+        <target>Se pot compara cel mult <ph id="0" equiv="max"/> locuri; omise: <ph id="1" equiv="places"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.analyticsUrlState.overflowOther">
+      <notes>
+        <note category="description">Analytics link notice, plural form &quot;other&quot; of the maximum number of places (Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source>At most <ph id="0" equiv="max" disp="n"/> places can be compared; left out: <ph id="1" equiv="places" disp="places"/>.</source>
+        <target>Se pot compara cel mult <ph id="0" equiv="max"/> de locuri; omise: <ph id="1" equiv="places"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.analyticsUrlState.choiceShowing">
+      <notes>
+        <note category="description">Analytics link notice; a value of the link is not one of the options, so another is shown. what is a noun such as indicator</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="rejected" disp="rejected"/>” is not an available <ph id="1" equiv="what" disp="what"/>; showing <ph id="2" equiv="shown" disp="shown"/> instead.</source>
+        <target>„<ph id="0" equiv="rejected"/>” nu este disponibil ca <ph id="1" equiv="what"/>; se afișează în schimb <ph id="2" equiv="shown"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.analyticsUrlState.choice">
+      <notes>
+        <note category="description">Analytics link notice; a value of the link is not one of the options. what is a noun such as indicator</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="rejected" disp="rejected"/>” is not an available <ph id="1" equiv="what" disp="what"/>.</source>
+        <target>„<ph id="0" equiv="rejected"/>” nu este disponibil ca <ph id="1" equiv="what"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.bubbleKey">
+      <notes>
+        <note category="description">Key under the correlation chart; the first placeholder is an indicator, the second the
+              reference (a place, e.g. Romania, or the average)</note>
+      </notes>
+      <segment>
+        <source> Dot colour: <ph id="0" equiv="INDICATOR" disp="{{
+              rating.name // i18n(ph=&quot;indicator&quot;)
+            }}"/> compared with <ph id="1" equiv="REFERENCE" disp="{{
+              rating.reference.label // i18n(ph=&quot;reference&quot;)
+            }}"/> (<ph id="2" equiv="VALUE" disp="{{
+              rating.value  // i18n(ph=&quot;value&quot;)
+            }}"/>). Green is better, yellow about the same, red worse; the darker, the further from it. </source>
+        <target> Culoarea punctelor: <ph id="0" equiv="INDICATOR"/> comparat cu <ph id="1" equiv="REFERENCE"/> (<ph id="2" equiv="VALUE"/>). Verde înseamnă mai bine, galben aproximativ la fel, roșu mai rău; cu cât mai închis, cu atât mai departe de aceasta. </target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.bubbleKeyAbove">
+      <notes>
+        <note category="description">Key under the correlation chart for an indicator with no better side; the first
+              placeholder is the indicator, the second the reference (a place, e.g. Romania, or the
+              average)</note>
+      </notes>
+      <segment>
+        <source> Dot colour: <ph id="0" equiv="INDICATOR" disp="{{
+              rating.name // i18n(ph=&quot;indicator&quot;)
+            }}"/> compared with <ph id="1" equiv="REFERENCE" disp="{{
+              rating.reference.label // i18n(ph=&quot;reference&quot;)
+            }}"/> (<ph id="2" equiv="VALUE" disp="{{
+              rating.value  // i18n(ph=&quot;value&quot;)
+            }}"/>). Green is higher, yellow lower; the deeper the colour, the further from it. </source>
+        <target> Culoarea punctelor: <ph id="0" equiv="INDICATOR"/> comparat cu <ph id="1" equiv="REFERENCE"/> (<ph id="2" equiv="VALUE"/>). Verde înseamnă mai mare, galben mai mic; cu cât culoarea e mai intensă, cu atât mai departe de aceasta. </target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.toPeriod">
+      <notes>
+        <note category="description">Label of the later period of a computed % change</note>
+      </notes>
+      <segment>
+        <source>To</source>
+        <target>Până la</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.modeAria">
+      <notes>
+        <note category="description">Accessible name of the switch between a published value and a computed %
+            change</note>
+      </notes>
+      <segment>
+        <source>What the axis shows</source>
+        <target>Ce arată axa</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.modeValue">
+      <notes>
+        <note category="description">Switch option; the axis shows the published value of one
+              period</note>
+      </notes>
+      <segment>
+        <source>Value</source>
+        <target>Valoare</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.modeChange">
+      <notes>
+        <note category="description">Switch option; the axis shows the % change between two periods, computed by
+              Locatrix</note>
+      </notes>
+      <segment>
+        <source>% change (computed)</source>
+        <target>Variație % (calculată)</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.fromPeriod">
+      <notes>
+        <note category="description">Label of the earlier period of a computed % change</note>
+      </notes>
+      <segment>
+        <source>From</source>
+        <target>De la</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.logScale">
+      <notes>
+        <note category="description">Switch of a log scale on one axis of the correlation
+            chart</note>
+      </notes>
+      <segment>
+        <source>Log scale</source>
+        <target>Scară logaritmică</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.optionsLegend">
+      <notes>
+        <note category="description">Legend of the 2D chart&apos;s extra options</note>
+      </notes>
+      <segment>
+        <source> Options </source>
+        <target>Opțiuni</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.lagLabel">
+      <notes>
+        <note category="description">Label of the lag select; Y&apos;s period is X&apos;s plus k years</note>
+      </notes>
+      <segment>
+        <source>Lag (Y&apos;s period = X&apos;s + k years)</source>
+        <target>Decalaj (perioada lui Y = perioada lui X + k ani)</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.lagOff">
+      <notes>
+        <note category="description">Lag select option; Y keeps its own period</note>
+      </notes>
+      <segment>
+        <source>Off: Y has its own period</source>
+        <target>Fără: Y are propria perioadă</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.sizeLabel">
+      <notes>
+        <note category="description">Switch that sizes the dots by population</note>
+      </notes>
+      <segment>
+        <source>Dot size by population</source>
+        <target>Mărimea punctelor după populație</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.options2dOnly">
+      <notes>
+        <note category="description">Note on the 3D tab about options of the 2D tab</note>
+      </notes>
+      <segment>
+        <source> The lag between periods and the dot size by population are on the Correlation (2D) tab only. </source>
+        <target>Decalajul dintre perioade și mărimea punctelor după populație sunt disponibile doar în fila Corelație (2D).</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.sizeError">
+      <notes>
+        <note category="description">Caveat when the population for the dot size could not be
+              loaded</note>
+      </notes>
+      <segment>
+        <source> The population could not be loaded: the dots keep their default size. </source>
+        <target>Populația nu a putut fi încărcată: punctele își păstrează mărimea implicită.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.sizeKey">
+      <notes>
+        <note category="description">Key of the dot sizes; name such as Population (2024)</note>
+      </notes>
+      <segment>
+        <source>Dot area: <ph id="0" equiv="INDICATOR" disp="{{
+              key.name // i18n(ph=&quot;indicator&quot;)
+            }}"/></source>
+        <target>Aria punctului: <ph id="0" equiv="INDICATOR"/></target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.lagHeading">
+      <notes>
+        <note category="description">Heading of the table of r for each lag</note>
+      </notes>
+      <segment>
+        <source> Correlation by lag </source>
+        <target>Corelația în funcție de decalaj</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.lagIntro">
+      <notes>
+        <note category="description">Under the heading of the lag table</note>
+      </notes>
+      <segment>
+        <source> X keeps its period; Y is taken k years later (or earlier, for a negative k). Pick a row to show it on the chart. A lag shows when two things go together, not that one causes the other. </source>
+        <target>X își păstrează perioada; Y este luat cu k ani mai târziu (sau mai devreme, pentru un k negativ). Alegeți un rând pentru a-l afișa pe grafic. Un decalaj arată când două lucruri merg împreună, nu că unul îl cauzează pe celălalt.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.lagColumn">
+      <notes>
+        <note category="description">Column of the lag table</note>
+      </notes>
+      <segment>
+        <source> Lag </source>
+        <target>Decalaj</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.lagYPeriod">
+      <notes>
+        <note category="description">Column of the lag table</note>
+      </notes>
+      <segment>
+        <source> Y period </source>
+        <target>Perioada lui Y</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.lagPlaces">
+      <notes>
+        <note category="description">Column of the lag table</note>
+      </notes>
+      <segment>
+        <source> Places (n) </source>
+        <target>Locuri (n)</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.explainer.log">
+      <notes>
+        <note category="description">Explainer of the correlation chart</note>
+      </notes>
+      <segment>
+        <source> A log scale spaces values by their ratio: equal steps are equal multiples (10, 100, 1,000). It helps when a few large places squeeze the others; it is offered only when every value on the axis is above 0. </source>
+        <target>O scară logaritmică așază valorile după raportul dintre ele: pași egali înseamnă multipli egali (10, 100, 1.000). Ajută când câteva locuri mari le înghesuie pe celelalte; este disponibilă doar când toate valorile de pe axă sunt peste 0.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.explainer.computed">
+      <notes>
+        <note category="description">Explainer of the correlation chart</note>
+      </notes>
+      <segment>
+        <source> A % change between two periods is computed by Locatrix from the published values of both periods; it is marked &quot;(computed)&quot; wherever it appears, and the download lists both values. </source>
+        <target>O variație procentuală între două perioade este calculată de Locatrix din valorile publicate ale ambelor perioade; este marcată „(calculată)” oriunde apare, iar descărcarea conține ambele valori.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.lagNotAnnual">
+      <notes>
+        <note category="description">Why the lag control is off; the indicators are not both yearly</note>
+      </notes>
+      <segment>
+        <source>A lag needs both indicators published per year.</source>
+        <target>Un decalaj necesită ca ambii indicatori să fie publicați anual.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.lagChange">
+      <notes>
+        <note category="description">Why the lag control is off while an axis shows a computed % change</note>
+      </notes>
+      <segment>
+        <source>A lag is not available while an axis shows a % change.</source>
+        <target>Un decalaj nu este disponibil cât timp o axă arată o variație procentuală.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.lagNone">
+      <notes>
+        <note category="description">Why the lag control is off; Y has no period near X&apos;s; max is a number of years</note>
+      </notes>
+      <segment>
+        <source>Y has no period within <ph id="0" equiv="max" disp="max"/> years of X&apos;s.</source>
+        <target>Y nu are nicio perioadă la cel mult <ph id="0" equiv="max"/> ani de perioada lui X.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.sizeNone">
+      <notes>
+        <note category="description">Why dot size by population is off; level such as county</note>
+      </notes>
+      <segment>
+        <source>No population indicator is published by <ph id="0" equiv="level" disp="level"/>.</source>
+        <target>Niciun indicator de populație nu este publicat la nivel de <ph id="0" equiv="level"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.periodByLag">
+      <notes>
+        <note category="description">Hint under Y&apos;s period while a lag sets it</note>
+      </notes>
+      <segment>
+        <source>Set by the lag.</source>
+        <target>Stabilită de decalaj.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.changeOnePeriod">
+      <notes>
+        <note category="description">Why the % change switch is off; level such as county</note>
+      </notes>
+      <segment>
+        <source>Only one period by <ph id="0" equiv="level" disp="level"/>, so there is no change to compute.</source>
+        <target>O singură perioadă la nivel de <ph id="0" equiv="level"/>, deci nu există nicio variație de calculat.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.unsized">
+      <notes>
+        <note category="description">Under the dot size key; places such as 3 places, name such as Population (2024)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="places" disp="places"/> without a value of <ph id="1" equiv="indicator" disp="name"/>: drawn at the default size, with a dashed ring.</source>
+        <target><ph id="0" equiv="places"/> fără valoare pentru <ph id="1" equiv="indicator"/>: punct de mărime implicită, cu contur punctat.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.logNoun">
+      <notes>
+        <note category="description">Noun in the notice that a link&apos;s log scale setting is not available; axis is X, Y or Z</note>
+      </notes>
+      <segment>
+        <source>log scale setting for the <ph id="0" equiv="axis" disp="AXIS_NAMES[key]"/> axis</source>
+        <target>setare de scară logaritmică pentru axa <ph id="0" equiv="axis"/></target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.lagUnused">
+      <notes>
+        <note category="description">Notice; the lag of the link cannot be used; reason is a sentence</note>
+      </notes>
+      <segment>
+        <source>The link&apos;s lag (“<ph id="0" equiv="lag" disp="lag.rejected"/>”) is not used. <ph id="1" equiv="reason" disp="reason"/></source>
+        <target>Decalajul din link („<ph id="0" equiv="lag"/>”) nu este folosit. <ph id="1" equiv="reason"/></target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.lagNoun">
+      <notes>
+        <note category="description">Noun in the notice that a link&apos;s lag is not available</note>
+      </notes>
+      <segment>
+        <source>lag between the periods of X and Y</source>
+        <target>decalaj între perioadele lui X și Y</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.sizeUnused">
+      <notes>
+        <note category="description">Notice; the link asks for dots sized by population, which is not possible; reason is a sentence</note>
+      </notes>
+      <segment>
+        <source>Dots cannot be sized by population. <ph id="0" equiv="reason" disp="this.sizeReason()"/></source>
+        <target>Punctele nu pot fi dimensionate după populație. <ph id="0" equiv="reason"/></target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.sizeNoun">
+      <notes>
+        <note category="description">Noun in the notice that a link&apos;s dot size setting is not available</note>
+      </notes>
+      <segment>
+        <source>dot size setting</source>
+        <target>setare a mărimii punctelor</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.fromShowing">
+      <notes>
+        <note category="description">Notice; the start period of a % change in the link is not usable, another is shown. level such as county</note>
+      </notes>
+      <segment>
+        <source>The % change of <ph id="0" equiv="indicator" disp="name"/> needs a start period before <ph id="1" equiv="to" disp="to"/> with <ph id="2" equiv="level" disp="level"/> values; “<ph id="3" equiv="rejected" disp="rejected"/>” is not one, showing the change from <ph id="4" equiv="shown" disp="from"/> instead.</source>
+        <target>Variația procentuală pentru <ph id="0" equiv="indicator"/> necesită o perioadă de început anterioară lui <ph id="1" equiv="to"/>, cu valori la nivel de <ph id="2" equiv="level"/>; „<ph id="3" equiv="rejected"/>” nu este una dintre ele, așa că se afișează variația de la <ph id="4" equiv="shown"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.fromMissing">
+      <notes>
+        <note category="description">Notice; the start period of a % change in the link is not usable, the value is shown. level such as county</note>
+      </notes>
+      <segment>
+        <source>The % change of <ph id="0" equiv="indicator" disp="name"/> needs a start period before <ph id="1" equiv="to" disp="to"/> with <ph id="2" equiv="level" disp="level"/> values; “<ph id="3" equiv="rejected" disp="rejected"/>” is not one, showing the value of <ph id="4" equiv="to" disp="to"/> instead.</source>
+        <target>Variația procentuală pentru <ph id="0" equiv="indicator"/> necesită o perioadă de început anterioară lui <ph id="1" equiv="to"/>, cu valori la nivel de <ph id="2" equiv="level"/>; „<ph id="3" equiv="rejected"/>” nu este una dintre ele, așa că se afișează valoarea din <ph id="4" equiv="to"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.csv.log">
+      <notes>
+        <note category="description">CSV note when an axis has a log scale; axes such as X, or X and Y</note>
+      </notes>
+      <segment>
+        <source>Log scale on <ph id="0" equiv="axes" disp="andList(logAxes)"/>: r, R², the trend line and the reading are computed on log10 of those values, as plotted; the columns keep the values.</source>
+        <target>Scară logaritmică pe <ph id="0" equiv="axes"/>: r, R², linia de tendință și interpretarea sunt calculate pe log10 al acestor valori, așa cum sunt reprezentate; coloanele păstrează valorile.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.csv.lag">
+      <notes>
+        <note category="description">CSV note with the lag between the periods of X and Y</note>
+      </notes>
+      <segment>
+        <source>Lag: Y&apos;s period = X&apos;s period <ph id="0" equiv="lag" disp="lagLabel(this.lagShift() ?? 0)"/></source>
+        <target>Decalaj: perioada lui Y = perioada lui X <ph id="0" equiv="lag"/></target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.csv.size">
+      <notes>
+        <note category="description">CSV note on the dot size; name such as Population (2024)</note>
+      </notes>
+      <segment>
+        <source>Dot size: area proportional to <ph id="0" equiv="indicator" disp="size.name"/>; places without a value: <ph id="1" equiv="n" disp="size.unsized"/></source>
+        <target>Mărimea punctelor: aria proporțională cu <ph id="0" equiv="indicator"/>; locuri fără valoare: <ph id="1" equiv="n"/></target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.csv.computed">
+      <notes>
+        <note category="description">CSV note on an axis showing a % change computed by Locatrix (ADR-0030); key is dataset/indicator, formula is (b − a) / a × 100</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="axis" disp="name"/> axis: computed by Locatrix from published values, not published by the source: % change of <ph id="1" equiv="indicator" disp="indicator"/> (<ph id="2" equiv="key" disp="key"/>) from <ph id="3" equiv="from" disp="change.from"/> (a) to <ph id="4" equiv="to" disp="change.to"/> (b) = <ph id="5" equiv="formula" disp="PERCENT_CHANGE_FORMULA"/>; left out: <ph id="6" equiv="missing" disp="missing"/> places with a value in only one period, <ph id="7" equiv="base" disp="base"/> places with a <ph id="8" equiv="from" disp="change.from"/> value of 0 or below</source>
+        <target>Axa <ph id="0" equiv="axis"/>: calculată de Locatrix din valori publicate, nu publicată de sursă: variația procentuală pentru <ph id="1" equiv="indicator"/> (<ph id="2" equiv="key"/>) de la <ph id="3" equiv="from"/> (a) la <ph id="4" equiv="to"/> (b) = <ph id="5" equiv="formula"/>; omise: <ph id="6" equiv="missing"/> locuri cu valoare într-o singură perioadă, <ph id="7" equiv="base"/> locuri cu valoarea din <ph id="8" equiv="from"/> egală cu 0 sau mai mică</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.and">
+      <notes>
+        <note category="description">Joins axis names, such as X and Y</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="first" disp="head"/> and <ph id="1" equiv="last" disp="last"/></source>
+        <target><ph id="0" equiv="first"/> și <ph id="1" equiv="last"/></target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.axisLegendX">
+      <notes>
+        <note category="description">Legend of the first indicator&apos;s controls</note>
+      </notes>
+      <segment>
+        <source>X axis</source>
+        <target>Axa X</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.axisLegendY">
+      <notes>
+        <note category="description">Legend of the second indicator&apos;s controls</note>
+      </notes>
+      <segment>
+        <source>Y axis</source>
+        <target>Axa Y</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.axisLegendZ">
+      <notes>
+        <note category="description">Legend of the third indicator&apos;s controls</note>
+      </notes>
+      <segment>
+        <source>Z axis (third indicator)</source>
+        <target>Axa Z (al treilea indicator)</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.linearAxis">
+      <notes>
+        <note category="description">What is shown instead of a log scale, inside a sentence</note>
+      </notes>
+      <segment>
+        <source>a linear axis</source>
+        <target>o axă liniară</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.linearShown">
+      <notes>
+        <note category="description">After the reason a log scale cannot be used, in a link notice</note>
+      </notes>
+      <segment>
+        <source>Showing a linear axis instead.</source>
+        <target>Se afișează în schimb o axă liniară.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading.doubleUp">
+      <notes>
+        <note category="description">Correlation reading on a log X axis; X twice as large</note>
+      </notes>
+      <segment>
+        <source>Along the trend line, <ph id="0" equiv="xName" disp="xName"/> twice as large goes with <ph id="1" equiv="yName" disp="yName"/> higher by <ph id="2" equiv="change" disp="change"/> on average.</source>
+        <target>De-a lungul liniei de tendință, o valoare de două ori mai mare pentru <ph id="0" equiv="xName"/> merge, în medie, cu o valoare mai mare cu <ph id="2" equiv="change"/> pentru <ph id="1" equiv="yName"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading.doubleDown">
+      <notes>
+        <note category="description">Correlation reading on a log X axis; X twice as large</note>
+      </notes>
+      <segment>
+        <source>Along the trend line, <ph id="0" equiv="xName" disp="xName"/> twice as large goes with <ph id="1" equiv="yName" disp="yName"/> lower by <ph id="2" equiv="change" disp="change"/> on average.</source>
+        <target>De-a lungul liniei de tendință, o valoare de două ori mai mare pentru <ph id="0" equiv="xName"/> merge, în medie, cu o valoare mai mică cu <ph id="2" equiv="change"/> pentru <ph id="1" equiv="yName"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading.doublePercentUp">
+      <notes>
+        <note category="description">Correlation reading on log X and log Y axes; change is a percentage such as 12%</note>
+      </notes>
+      <segment>
+        <source>Along the trend line, <ph id="0" equiv="xName" disp="xName"/> twice as large goes with <ph id="1" equiv="yName" disp="yName"/> <ph id="2" equiv="change" disp="change"/> higher on average.</source>
+        <target>De-a lungul liniei de tendință, o valoare de două ori mai mare pentru <ph id="0" equiv="xName"/> merge, în medie, cu o valoare cu <ph id="2" equiv="change"/> mai mare pentru <ph id="1" equiv="yName"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading.doublePercentDown">
+      <notes>
+        <note category="description">Correlation reading on log X and log Y axes; change is a percentage such as 12%</note>
+      </notes>
+      <segment>
+        <source>Along the trend line, <ph id="0" equiv="xName" disp="xName"/> twice as large goes with <ph id="1" equiv="yName" disp="yName"/> <ph id="2" equiv="change" disp="change"/> lower on average.</source>
+        <target>De-a lungul liniei de tendință, o valoare de două ori mai mare pentru <ph id="0" equiv="xName"/> merge, în medie, cu o valoare cu <ph id="2" equiv="change"/> mai mică pentru <ph id="1" equiv="yName"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading.trendPercentUp">
+      <notes>
+        <note category="description">Correlation reading on a log Y axis; change is a percentage such as 12%</note>
+      </notes>
+      <segment>
+        <source>Along the trend line, <ph id="0" equiv="xName" disp="xName"/> higher by <ph id="1" equiv="step" disp="stepText"/> goes with <ph id="2" equiv="yName" disp="yName"/> <ph id="3" equiv="change" disp="change"/> higher on average.</source>
+        <target>De-a lungul liniei de tendință, o valoare mai mare cu <ph id="1" equiv="step"/> pentru <ph id="0" equiv="xName"/> merge, în medie, cu o valoare cu <ph id="3" equiv="change"/> mai mare pentru <ph id="2" equiv="yName"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading.trendPercentDown">
+      <notes>
+        <note category="description">Correlation reading on a log Y axis; change is a percentage such as 12%</note>
+      </notes>
+      <segment>
+        <source>Along the trend line, <ph id="0" equiv="xName" disp="xName"/> higher by <ph id="1" equiv="step" disp="stepText"/> goes with <ph id="2" equiv="yName" disp="yName"/> <ph id="3" equiv="change" disp="change"/> lower on average.</source>
+        <target>De-a lungul liniei de tendință, o valoare mai mare cu <ph id="1" equiv="step"/> pentru <ph id="0" equiv="xName"/> merge, în medie, cu o valoare cu <ph id="3" equiv="change"/> mai mică pentru <ph id="2" equiv="yName"/>.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.changeLabel">
+      <notes>
+        <note category="description">Axis label and table header of a % change between two periods computed by Locatrix from published values (ADR-0030)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="name"/>, % change <ph id="1" equiv="from" disp="from"/>–<ph id="2" equiv="to" disp="to"/> (computed)</source>
+        <target><ph id="0" equiv="indicator"/>, variație % <ph id="1" equiv="from"/>–<ph id="2" equiv="to"/> (calculată)</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading.computed">
+      <notes>
+        <note category="description">Correlation reading on an axis showing a % change computed by Locatrix (ADR-0030); axis is X, Y or Z; formula is (b − a) / a × 100</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="axis" disp="axis"/> axis: the % change of <ph id="1" equiv="indicator" disp="name"/> from <ph id="2" equiv="from" disp="from"/> to <ph id="3" equiv="to" disp="to"/>, computed by Locatrix from the published values of both periods as <ph id="4" equiv="formula" disp="PERCENT_CHANGE_FORMULA"/> (a = <ph id="5" equiv="from" disp="from"/>, b = <ph id="6" equiv="to" disp="to"/>). It is not a value the source publishes.</source>
+        <target>Axa <ph id="0" equiv="axis"/>: variația procentuală pentru <ph id="1" equiv="indicator"/> de la <ph id="2" equiv="from"/> la <ph id="3" equiv="to"/>, calculată de Locatrix din valorile publicate ale ambelor perioade ca <ph id="4" equiv="formula"/> (a = <ph id="5" equiv="from"/>, b = <ph id="6" equiv="to"/>). Nu este o valoare publicată de sursă.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.changeMissing">
+      <notes>
+        <note category="description">Caveat; places left out of a computed % change because one of the two values is missing; places such as 3 places</note>
+      </notes>
+      <segment>
+        <source>Left out of the % change of <ph id="0" equiv="indicator" disp="name"/>: <ph id="1" equiv="places" disp="places"/> with a value in only one of the two periods.</source>
+        <target>Omise din variația procentuală pentru <ph id="0" equiv="indicator"/>: <ph id="1" equiv="places"/> cu valoare într-o singură perioadă din cele două.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.changeBase">
+      <notes>
+        <note category="description">Caveat; places left out of a computed % change because the earlier value is 0 or below; places such as 3 places</note>
+      </notes>
+      <segment>
+        <source>Left out of the % change of <ph id="0" equiv="indicator" disp="name"/>: <ph id="1" equiv="places" disp="places"/> whose <ph id="2" equiv="from" disp="from"/> value is 0 or below (a % change needs a base above 0).</source>
+        <target>Omise din variația procentuală pentru <ph id="0" equiv="indicator"/>: <ph id="1" equiv="places"/> cu valoarea din <ph id="2" equiv="from"/> egală cu 0 sau mai mică (o variație procentuală necesită o bază peste 0).</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.changeInputs">
+      <notes>
+        <note category="description">Tooltip line under a computed % change; the two published values it comes from</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="name"/>, published: <ph id="1" equiv="a" disp="a"/> in <ph id="2" equiv="from" disp="from"/>, <ph id="3" equiv="b" disp="b"/> in <ph id="4" equiv="to" disp="to"/></source>
+        <target><ph id="0" equiv="indicator"/>, valori publicate: <ph id="1" equiv="a"/> în <ph id="2" equiv="from"/>, <ph id="3" equiv="b"/> în <ph id="4" equiv="to"/></target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.inputFlags">
+      <notes>
+        <note category="description">Tooltip line; the source flags of the values a computed value comes from</note>
+      </notes>
+      <segment>
+        <source>Source flags of the inputs: <ph id="0" equiv="flags" disp="labels"/></source>
+        <target>Marcajele sursei pentru valorile de intrare: <ph id="0" equiv="flags"/></target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.reading.log">
+      <notes>
+        <note category="description">Correlation reading when an axis has a log scale; axes such as X, or X and Y</note>
+      </notes>
+      <segment>
+        <source>On the log scale of <ph id="0" equiv="axes" disp="axes"/>, r, R², the trend line and the places named are computed on the logarithms of the values, as plotted; Spearman ρ is the same on either scale.</source>
+        <target>Pe scara logaritmică (<ph id="0" equiv="axes"/>), r, R², linia de tendință și locurile numite sunt calculate pe logaritmii valorilor, așa cum sunt reprezentate; ρ Spearman este același pe oricare scară.</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.lagOne">
+      <notes>
+        <note category="description">A lag between the periods of X and Y, plural form &quot;one&quot;, such as +1 year</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="k" disp="n"/> year</source>
+        <target><ph id="0" equiv="k"/> an</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.lagFew">
+      <notes>
+        <note category="description">A lag between the periods of X and Y, plural form &quot;few&quot; (Romanian 0, 2–19; unused in English), such as +2 years</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="k" disp="n"/> years</source>
+        <target><ph id="0" equiv="k"/> ani</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.lagOther">
+      <notes>
+        <note category="description">A lag between the periods of X and Y, plural form &quot;other&quot; (English 0, 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="k" disp="n"/> years</source>
+        <target><ph id="0" equiv="k"/> de ani</target>
+      </segment>
+    </unit>
+    <unit id="data.correlationPanel.logBlocked">
+      <notes>
+        <note category="description">Hint next to a disabled log scale switch, and link notice; axis is X, Y or Z, places such as 3 places</note>
+      </notes>
+      <segment>
+        <source>A log scale on the <ph id="0" equiv="axis" disp="axis"/> axis needs every value above 0 (0 or less at <ph id="1" equiv="places" disp="places"/>).</source>
+        <target>O scară logaritmică pe axa <ph id="0" equiv="axis"/> necesită ca toate valorile să fie peste 0 (0 sau mai puțin la <ph id="1" equiv="places"/>).</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

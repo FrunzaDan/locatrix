@@ -6,6 +6,7 @@ import {
   MAX_COMPARED,
   parseCompare,
   parseCorrelation,
+  parseLag,
   parseList,
   parseTab,
   placeNotices,
@@ -18,6 +19,7 @@ describe('Analytics URL state', () => {
   it('reads the tab, and nothing else', () => {
     expect(parseTab('compare')).toBe('compare');
     expect(parseTab('correlation')).toBe('correlation');
+    expect(parseTab('correlation3d')).toBe('correlation3d');
     expect(parseTab('Correlation')).toBeNull();
     expect(parseTab('map')).toBeNull();
     expect(parseTab(undefined)).toBeNull();
@@ -34,7 +36,7 @@ describe('Analytics URL state', () => {
     expect(formatList(null)).toBeNull();
   });
 
-  it('round-trips both tabs through query parameters', () => {
+  it('round-trips every tab through query parameters', () => {
     const compare = { indicator: 'xx-population/population', places: ['XX', 'XX1', 'XX_11'] };
     const correlation = {
       x: 'xx-population/population',
@@ -42,10 +44,20 @@ describe('Analytics URL state', () => {
       y: 'xx-gdp/gdp',
       yPeriod: '2023-Q4',
       level: 'lau',
+      z: 'xx-doctors/doctors',
+      zPeriod: '2022',
+      xFrom: '2014',
+      yFrom: null,
+      zFrom: '2020',
+      lag: -2,
+      logX: true,
+      logY: false,
+      logZ: true,
+      size: true,
     };
-    const params = toQueryParams('correlation', compare, correlation);
+    const params = toQueryParams('correlation3d', compare, correlation);
     expect(params).toEqual({
-      tab: 'correlation',
+      tab: 'correlation3d',
       indicator: 'xx-population/population',
       places: 'XX,XX1,XX_11',
       x: 'xx-population/population',
@@ -53,11 +65,21 @@ describe('Analytics URL state', () => {
       y: 'xx-gdp/gdp',
       yperiod: '2023-Q4',
       level: 'lau',
+      z: 'xx-doctors/doctors',
+      zperiod: '2022',
+      xfrom: '2014',
+      yfrom: null,
+      zfrom: '2020',
+      lag: '-2',
+      logx: '1',
+      logy: null,
+      logz: '1',
+      size: '1',
     });
     const query: AnalyticsQuery = Object.fromEntries(
       Object.entries(params).filter(([, v]) => v !== null),
     );
-    expect(parseTab(query.tab)).toBe('correlation');
+    expect(parseTab(query.tab)).toBe('correlation3d');
     expect(parseCompare(query)).toEqual(compare);
     expect(parseCorrelation(query)).toEqual(correlation);
   });
@@ -66,7 +88,7 @@ describe('Analytics URL state', () => {
     const params = toQueryParams(
       'compare',
       { indicator: null, places: null },
-      { x: null, xPeriod: null, y: null, yPeriod: null, level: null },
+      parseCorrelation({}),
     );
     expect(params).toEqual({
       tab: 'compare',
@@ -77,6 +99,16 @@ describe('Analytics URL state', () => {
       y: null,
       yperiod: null,
       level: null,
+      z: null,
+      zperiod: null,
+      xfrom: null,
+      yfrom: null,
+      zfrom: null,
+      lag: null,
+      logx: null,
+      logy: null,
+      logz: null,
+      size: null,
     });
     expect(parseCompare({})).toEqual({ indicator: null, places: null });
     expect(parseCompare({ indicator: '', places: '' })).toEqual({ indicator: null, places: [] });
@@ -89,8 +121,32 @@ describe('Analytics URL state', () => {
       y: null,
       yPeriod: null,
       level: null,
+      z: null,
+      zPeriod: null,
+      xFrom: null,
+      yFrom: null,
+      zFrom: null,
+      lag: null,
+      logX: false,
+      logY: false,
+      logZ: false,
+      size: false,
     });
     expect(parseCorrelation({ level: '' }).level).toBeNull();
+  });
+
+  it('reads on/off options only as "1", and a lag only as a whole number of years', () => {
+    expect(parseCorrelation({ logx: '1', logy: 'yes', size: 'true' })).toEqual(
+      expect.objectContaining({ logX: true, logY: false, size: false }),
+    );
+    expect(parseLag('3')).toBe(3);
+    expect(parseLag('-2')).toBe(-2);
+    expect(parseLag('+1')).toBe(1);
+    expect(parseLag('0')).toBe(0);
+    expect(parseLag('1.5')).toBeNull();
+    expect(parseLag('two')).toBeNull();
+    expect(parseLag('')).toBeNull();
+    expect(parseLag(undefined)).toBeNull();
   });
 
   it('keeps a valid choice and falls back from an unknown one, saying which', () => {

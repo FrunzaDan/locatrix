@@ -21,10 +21,11 @@ import {
   testDataset,
 } from '../../testing/fake-data-source';
 import { CoverageGapDataSource, FlaggedDataSource } from '../../testing/flagged-data';
+import { map as mapTo } from 'rxjs';
 import { ChoroplethMapComponent, isTiled } from '../choropleth-map/choropleth-map.component';
 import { ExploreComponent } from './explore.component';
 import { APP_CONFIG } from '../../constants/app-config.constants';
-import { ProvincesAndParishes } from '../../testing/other-levels';
+import { AreasProvincesParishes, ProvincesAndParishes } from '../../testing/other-levels';
 
 async function open(
   url: string,
@@ -88,8 +89,10 @@ describe('Explore with coverage gaps (ADR-0027)', () => {
       new CoverageGapDataSource(),
     );
     const scale = map().scale();
-    expect(scale.classes[0].from).toBe(1);
-    expect(scale.classes.length).toBe(3);
+    // Classes span the measured values only (from 1): the flagged zeros are no class. A total is compared with
+    // the average of the places (green above, yellow below).
+    expect(Math.min(...scale.classes.map((c) => c.from))).toBe(1);
+    expect(scale.reference?.sense).toBe('above');
     expect([...(scale.gap?.ids ?? [])].sort()).toEqual(['XX2', 'XX4']);
     expect(map().flagOf()!('XX2')).toBe('none recorded in the volunteer map');
 
@@ -306,15 +309,12 @@ describe('Explore link notices', () => {
     expect(text).toContain('“street” is not a map level; showing Region.');
   });
 
-  it('keeps an opening link as it is, and puts the indicator and level chosen in the URL', async () => {
-    const { el, page, stable } = await open('/explore?dataset=nope&indicator=gone');
-    const router = TestBed.inject(Router);
-    expect(router.url).toBe('/explore?dataset=nope&indicator=gone');
-    expect(notice(el)).not.toBeNull();
-    page()['setIndicator']('xx-population/population');
-    await stable();
-    expect(router.url).toBe('/explore?dataset=xx-population&indicator=population&level=nuts3');
-    expect(notice(el)).toBeNull();
+  it('rewrites a link it could not use to the view shown, keeping its notice until dismissed', async () => {
+    const { el } = await open('/explore?dataset=nope&indicator=gone');
+    expect(TestBed.inject(Router).url).toBe(
+      '/explore?dataset=xx-population&indicator=population&level=nuts3&period=2024',
+    );
+    expect(notice(el)?.textContent).toContain('“nope/gone” is not an indicator');
   });
 
   it('reports a dataset without an indicator', async () => {
@@ -381,7 +381,10 @@ describe('Explore keyboard and table view', () => {
 
   it('says better or worse than the national value in the table, as the map’s colours do', async () => {
     const rated = testDataset({
-      indicators: [{ ...testDataset().indicators[0], direction: 'higher-is-better' }],
+      // A rate (not a total) with a direction: compared with the national value.
+      indicators: [
+        { ...testDataset().indicators[0], direction: 'higher-is-better', aggregation: 'none' },
+      ],
     });
     const { el, map } = await open(
       '/explore?dataset=xx-population&indicator=population',
@@ -471,5 +474,174 @@ describe('Explore level wording', () => {
     );
     expect(tabs(el)).toEqual(['Parishes']);
     expect(el.querySelector('lx-geo-value-table')?.textContent).toContain('3 parishes');
+  });
+});
+
+describe('Explore with a level above the drill-down pair (ADR-0035)', () => {
+  beforeAll(() =>
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+        unobserve = vi.fn();
+        disconnect = vi.fn();
+      },
+    ),
+  );
+  afterAll(() => vi.unstubAllGlobals());
+  const config = {
+    provide: APP_CONFIG,
+    useValue: {
+      ...TEST_CONFIG,
+      countryContent: {
+        ...TEST_CONFIG.countryContent,
+        levelPlurals: { nuts2: 'Areas', nuts3: 'Provinces' },
+      },
+    },
+  };
+  const tabs = (el: HTMLElement) =>
+    [...el.querySelectorAll('[role="tab"]')].map((t) => t.textContent?.trim());
+  const toggles = (el: HTMLElement) =>
+    [...el.querySelectorAll('mat-button-toggle')].map((t) => ({
+      name: t.textContent?.trim(),
+      disabled: t.classList.contains('mat-button-toggle-disabled'),
+    }));
+
+  it('still opens a dataset by the pair’s coarse level and offers the level above only where it has data', async () => {
+    const { el } = await open(
+      '/explore?dataset=xx-population&indicator=population',
+      new AreasProvincesParishes(),
+      [config],
+    );
+    expect(tabs(el)).toEqual(['Provinces', 'Parish (local) (select a province)']);
+    expect(toggles(el)).toEqual([
+      { name: 'Area', disabled: true },
+      { name: 'Province', disabled: false },
+      { name: 'Parish (local)', disabled: false },
+    ]);
+    expect(el.querySelector('lx-page-header')?.textContent).toContain(
+      'map it by province or, where the data exists, by area or by parish (local).',
+    );
+  });
+
+  it('maps a dataset published only by the level above at that level, with no drill-down', async () => {
+    const { el } = await open(
+      '/explore?dataset=xx-area-income&indicator=income',
+      new AreasProvincesParishes(),
+      [config],
+    );
+    expect(tabs(el)).toEqual(['Areas']);
+    const table = el.querySelector('lx-geo-value-table')?.textContent ?? '';
+    expect(table).toContain('Eastern area');
+    expect(table).toContain('Western area');
+    expect(table).not.toMatch(/Upland|Lowland/);
+    expect(toggles(el).map((t) => t.disabled)).toEqual([false, true, true]);
+  });
+});
+
+/** The flagged test data, with North once published under another id (ADR-0023). */
+class RenamedNorth extends FlaggedDataSource {
+  override geography(countryCode: string): Observable<GeographyArtifact> {
+    return super.geography(countryCode).pipe(
+      mapTo((g) => ({
+        ...g,
+        entities: g.entities.map((e) => (e.id === 'XX1' ? { ...e, formerIds: ['XX01'] } : e)),
+      })),
+    );
+  }
+}
+
+describe('Explore link: period and place', () => {
+  beforeAll(() =>
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+        unobserve = vi.fn();
+        disconnect = vi.fn();
+      },
+    ),
+  );
+  afterAll(() => vi.unstubAllGlobals());
+  // The selected place's trend chart is never drawn here.
+  const charts = [provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) })];
+  const notice = (el: HTMLElement) => el.querySelector('lx-link-notice [role="status"]');
+  const url = () => TestBed.inject(Router).url;
+  const full = '/explore?dataset=xx-population&indicator=population&level=nuts3';
+
+  it('writes the whole view into the URL once its data has loaded', async () => {
+    await open('/explore');
+    expect(url()).toBe(`${full}&period=2024`);
+  });
+
+  it('reopens the period and the selected place of a link exactly, without a notice', async () => {
+    const { el, map, page } = await open(
+      `${full}&period=2023&place=XX1`,
+      new FlaggedDataSource(),
+      charts,
+    );
+    expect(page()['selectedPeriod']()).toBe('2023');
+    expect(map().selectedId()).toBe('XX1');
+    expect(map().values().get('XX1')).toBe(90);
+    expect(el.querySelector('lx-entity-panel h2')?.textContent).toContain('North');
+    expect(notice(el)).toBeNull();
+    expect(url()).toBe(`${full}&period=2023&place=XX1`);
+  });
+
+  it('opens a place by a former id and rewrites the link to its current id', async () => {
+    const { el, map } = await open(`${full}&period=2024&place=XX01`, new RenamedNorth(), charts);
+    expect(map().selectedId()).toBe('XX1');
+    expect(notice(el)).toBeNull();
+    expect(url()).toBe(`${full}&period=2024&place=XX1`);
+  });
+
+  it('says which period and place could not be used, and what is shown instead', async () => {
+    const { el, map } = await open(`${full}&period=1999&place=XX9`);
+    const text = notice(el)?.textContent ?? '';
+    expect(text).toContain('Population has no values for “1999”; showing 2024.');
+    expect(text).toContain('“XX9” is not a place on this map.');
+    expect(map().selectedId()).toBeNull();
+    expect(url()).toBe(`${full}&period=2024`);
+  });
+
+  it('names a place of another level than the map shows', async () => {
+    const { el, map } = await open(`${full}&place=XX_11`, new TiledMunicipalities());
+    expect(notice(el)?.textContent).toContain(
+      'Alpha is not on the map by region; no place is selected.',
+    );
+    expect(map().selectedId()).toBeNull();
+  });
+
+  it('opens a place of the fine level on the fine map and frames it', async () => {
+    const source = new TiledMunicipalities();
+    const { map } = await open(
+      '/explore?dataset=xx-population&indicator=population&level=lau&place=XX_21',
+      source,
+      charts,
+    );
+    expect(map().selectedId()).toBe('XX_21');
+    // Framed with its published bounds, as when it is picked in the table.
+    expect(source.requested).toContain('bounds-lau');
+  });
+
+  it('puts the period and the place chosen in the URL, and takes the place out when it is cleared', async () => {
+    const { page, stable } = await open('/explore');
+    page()['selectedPeriod'].set('2023');
+    page()['selectEntity']('XX2');
+    await stable();
+    expect(url()).toBe(`${full}&period=2023&place=XX2`);
+    page()['selectEntity']('XX2');
+    await stable();
+    expect(url()).toBe(`${full}&period=2023`);
+  });
+
+  it('keeps the period shown when another indicator has it, and puts the indicator in the URL', async () => {
+    const { page, stable } = await open(`${full}&period=2023`);
+    page()['setIndicator']('xx-households/population');
+    await stable();
+    expect(url()).toBe(
+      '/explore?dataset=xx-households&indicator=population&level=nuts3&period=2023',
+    );
+    expect(page()['selectedPeriod']()).toBe('2023');
   });
 });

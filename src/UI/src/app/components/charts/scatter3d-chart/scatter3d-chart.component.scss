@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+.chart {
+  width: 100%;
+}
+.note {
+  margin: 0;
+  padding: 16px;
+  border: 1px dashed var(--lx-border);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.hint {
+  margin: 4px 0 0;
+  font-size: 12px;
+}

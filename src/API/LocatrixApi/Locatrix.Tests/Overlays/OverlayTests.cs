@@ -259,10 +259,13 @@ public class OverlayTests
     private static OverlayFeature Quake(string id, object? magnitude) =>
         new(id, $"M {magnitude}", Factory.CreatePoint(new Coordinate(26.123456, 45.654321)), new Dictionary<string, object?> { ["magnitude"] = magnitude });
 
+    private static byte[] Write(OverlayBuildOutput output) =>
+        OverlayGeoJson.Write(output, PublishedCredits.ForOverlay(output.Overlay, ArtifactPublisher.Sources, new IssueLog()));
+
     [Fact]
     public void Writes_overlay_features_as_geojson_with_declared_properties_only()
     {
-        using var doc = JsonDocument.Parse(OverlayGeoJson.Write(Output(Quake("a", 4.5), Quake("b", null))));
+        using var doc = JsonDocument.Parse(Write(Output(Quake("a", 4.5), Quake("b", null))));
         var first = doc.RootElement.GetProperty("features")[0];
 
         Assert.Equal("a", first.GetProperty("id").GetString());
@@ -272,7 +275,7 @@ public class OverlayTests
         Assert.Equal(JsonValueKind.Null, doc.RootElement.GetProperty("features")[1].GetProperty("properties").GetProperty("magnitude").ValueKind);
 
         var undeclared = Output(new OverlayFeature("c", "c", Factory.CreatePoint(new Coordinate(0, 0)), new Dictionary<string, object?> { ["depth"] = 1.0 }));
-        Assert.Throws<InvalidOperationException>(() => OverlayGeoJson.Write(undeclared));
+        Assert.Throws<InvalidOperationException>(() => Write(undeclared));
     }
 
     [Fact]

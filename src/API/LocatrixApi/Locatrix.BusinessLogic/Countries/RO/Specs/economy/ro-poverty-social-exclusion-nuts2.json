@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-poverty-social-exclusion-nuts2",
+  "title": {
+    "en": "People at risk of poverty or social exclusion by development region",
+    "ro": "Persoane în risc de sărăcie sau excluziune socială pe regiuni de dezvoltare"
+  },
+  "description": {
+    "en": "Share of people at risk of poverty, or severely materially and socially deprived, or living in a household with very low work intensity (AROPE, EU 2030 definition), by development region (NUTS 2), from EU-SILC (Eurostat).",
+    "ro": "Ponderea persoanelor în risc de sărăcie, sau în deprivare materială și socială severă, sau care trăiesc într-o gospodărie cu intensitate foarte scăzută a muncii (AROPE, definiția UE 2030), pe regiuni de dezvoltare (NUTS 2), din EU-SILC (Eurostat)."
+  },
+  "category": "economy",
+  "tags": [
+    "poverty",
+    "social exclusion",
+    "eu-silc",
+    "nuts2"
+  ],
+  "eurostatCode": "ilc_peps11n",
+  "sinceYear": 2015,
+  "geoLevels": [
+    "country",
+    "nuts2"
+  ],
+  "filters": {
+    "freq": "A"
+  },
+  "indicatorDimension": "unit",
+  "indicators": [
+    {
+      "code": "PC",
+      "id": "at_risk_of_poverty_or_social_exclusion",
+      "name": {
+        "en": "At risk of poverty or social exclusion",
+        "ro": "În risc de sărăcie sau excluziune socială"
+      },
+      "description": {
+        "en": "People at risk of poverty or social exclusion as a share of the population.",
+        "ro": "Persoanele în risc de sărăcie sau excluziune socială, ca pondere în populație."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better"
+    }
+  ]
+}

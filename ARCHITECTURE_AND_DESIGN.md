@@ -161,7 +161,7 @@ In Milestone 2, layers 1–4 move to object storage + PostgreSQL/PostGIS (schema
 // geo/<CC>/boundaries-<level>.pmtiles   (same format; one feature per place with id and name; ADR-0016 amendment)
 // geo/<CC>/bounds-<level>.json   { "level": "lau", "bounds": { "RO_1017": [w, s, e, n], ... } }
 ```
-The C# records in `Locatrix.Domain` and the TypeScript interfaces in `src/UI/src/app/interfaces/` mirror this contract. Changing it requires bumping `schemaVersion`;
+The C# records in `Locatrix.Domain` define this contract; the JSON Schemas in `schema/` are generated from them and every published file is validated against them, and the TypeScript interfaces in `src/UI/src/app/interfaces/` are checked against the schemas at compile time (ADR-0033). Changing it requires bumping `schemaVersion`;
 adding an optional field that older readers can ignore does not (e.g. `boundarySources`, `formula` (ADR-0012),
 `overlays` (ADR-0013), `tiles` and `boundaryTiles` (ADR-0016), `licence` (ADR-0018; also written into the observations
 file and, with `attribution`, as foreign members of the overlay GeoJSON)).
@@ -175,7 +175,7 @@ src/UI/src/app/
 ├── app.ts / app.html / app.config.ts / app.routes.ts
 ├── components/    one folder per component: <name>.component.{ts,html,scss} (+ .spec.ts); pages are lazy-loaded
 ├── services/      LocatrixDataSource (abstract) → StaticDataSource; signal stores (catalog, geography, observations)
-├── interfaces/    the published artifact contract, mirrored from Locatrix.Domain by hand
+├── interfaces/    the published artifact contract, checked against schema/ (generated/, contract.ts; ADR-0033)
 ├── utils/         pure functions, unit-tested: analytics (stats, insights, place profile, bivariate), formatting, colour, export
 ├── constants/     APP_CONFIG token, navigation, icon paths
 └── testing/       FakeDataSource for specs (fictional country "XX")

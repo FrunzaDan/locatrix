@@ -3,7 +3,9 @@ import {
   ObservationPart,
   ObservationsArtifact,
   ObservationsManifest,
+  ObservationsYearPart,
 } from '../interfaces/observations';
+import { fileCredits } from './download-credits';
 
 /** Whether an observations file is a manifest of yearly parts (ADR-0009, 2026-12-03 amendment). */
 export function isManifest(
@@ -29,12 +31,13 @@ export function partsOf(
 /**
  * Joins yearly parts into one artifact: all the manifest's parts, or some of them (`selected`). A file from another
  * dataset, with other columns, or with a different row count than the manifest lists is an error: mixing files of two
- * builds would show wrong numbers.
+ * builds would show wrong numbers. The joined artifact keeps the manifest's credits (ADR-0025 amendment; every part
+ * carries the same ones), or its bare `licence` in older files.
  */
 export function joinParts(
   manifest: ObservationsManifest,
   selected: readonly ObservationPart[],
-  files: readonly ObservationsArtifact[],
+  files: readonly ObservationsYearPart[],
 ): ObservationsArtifact {
   if (files.length !== selected.length) {
     throw new Error(`${manifest.datasetId}: ${files.length} of ${selected.length} yearly files`);
@@ -54,7 +57,7 @@ export function joinParts(
   return {
     datasetId: manifest.datasetId,
     version: manifest.version,
-    ...(manifest.licence ? { licence: manifest.licence } : {}),
+    ...(fileCredits(manifest) ?? (manifest.licence ? { licence: manifest.licence } : {})),
     columns: manifest.columns,
     rows: files.flatMap((p) => p.rows),
   };

@@ -1,0 +1,154 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-census-2021-activity-rates",
+  "title": {
+    "en": "Census 2021: shares of active, employed, unemployed and pensioners",
+    "ro": "Recensământul 2021: ponderea populației active, ocupate, a șomerilor și a pensionarilor"
+  },
+  "description": {
+    "en": "Active and employed residents and pensioners as a share of the resident population, and the unemployed as a share of the active population, on 1 December 2021, for every municipality (UAT), county and the country. Computed by Locatrix from INS's census table 5.29.",
+    "ro": "Rezidenții activi, ocupați și pensionarii, ca pondere în populația rezidentă, și șomerii, ca pondere în populația activă, la 1 decembrie 2021, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din tabelul 5.29 al recensământului INS."
+  },
+  "category": "labour",
+  "tags": [
+    "labour",
+    "employment",
+    "unemployment",
+    "pensioners",
+    "census",
+    "uat"
+  ],
+  "temporalResolution": "snapshot",
+  "updateFrequency": {
+    "en": "Every 10 years (census)",
+    "ro": "La fiecare 10 ani (recensământ)"
+  },
+  "ratios": [
+    {
+      "id": "active_share",
+      "name": {
+        "en": "Active share of residents",
+        "ro": "Ponderea populației active în populația rezidentă"
+      },
+      "description": {
+        "en": "Economically active residents (employed and unemployed) as a percentage of all residents, children and the elderly included (census, 1 December 2021).",
+        "ro": "Rezidenții activi economic (ocupați și șomeri), ca procent din toți rezidenții, inclusiv copiii și vârstnicii (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "active population ÷ resident population × 100",
+        "ro": "populația activă ÷ populația rezidentă × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-activity",
+        "indicator": "active_population"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-activity",
+        "indicator": "resident_population"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    },
+    {
+      "id": "employed_share",
+      "name": {
+        "en": "Employed share of residents",
+        "ro": "Ponderea populației ocupate în populația rezidentă"
+      },
+      "description": {
+        "en": "Employed residents as a percentage of all residents, children and the elderly included (census, 1 December 2021). Not the employment rate, which counts only ages 15–64.",
+        "ro": "Rezidenții ocupați, ca procent din toți rezidenții, inclusiv copiii și vârstnicii (recensământ, 1 decembrie 2021). Nu este rata de ocupare, care numără doar vârstele de 15–64 de ani."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "employed population ÷ resident population × 100",
+        "ro": "populația ocupată ÷ populația rezidentă × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-activity",
+        "indicator": "employed_population"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-activity",
+        "indicator": "resident_population"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    },
+    {
+      "id": "unemployed_share_of_active",
+      "name": {
+        "en": "Unemployed share of the active population",
+        "ro": "Ponderea șomerilor în populația activă"
+      },
+      "description": {
+        "en": "Unemployed residents as a percentage of the economically active residents (census, 1 December 2021). Not ANOFM's registered unemployment rate.",
+        "ro": "Șomerii rezidenți, ca procent din rezidenții activi economic (recensământ, 1 decembrie 2021). Nu este rata șomajului înregistrat a ANOFM."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "unemployed ÷ active population × 100",
+        "ro": "șomeri ÷ populația activă × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-activity",
+        "indicator": "unemployed"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-activity",
+        "indicator": "active_population"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      },
+      "direction": "lower-is-better"
+    },
+    {
+      "id": "pensioners_share",
+      "name": {
+        "en": "Pensioners' share of residents",
+        "ro": "Ponderea pensionarilor în populația rezidentă"
+      },
+      "description": {
+        "en": "Inactive residents receiving a pension as a percentage of all residents (census, 1 December 2021).",
+        "ro": "Rezidenții inactivi care primesc pensie, ca procent din toți rezidenții (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "pensioners ÷ resident population × 100",
+        "ro": "pensionari ÷ populația rezidentă × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-activity",
+        "indicator": "pensioners"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-activity",
+        "indicator": "resident_population"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    }
+  ]
+}

@@ -155,7 +155,7 @@ public sealed partial class SchoolNetworkBuilder(IRawStore raw) : IDatasetBuilde
         var unmatched = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var unit in educationUnits)
         {
-            var uat = geography.UatForSiruta(unit.Siruta);
+            var uat = geography.MunicipalityOf(unit.Siruta);
             if (uat is null)
             {
                 unmatched[unit.Siruta] = unmatched.GetValueOrDefault(unit.Siruta) + 1;

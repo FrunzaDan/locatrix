@@ -1,10 +1,5 @@
 <div class="toolbar">
-  <span class="lx-muted">
-    @if (query()) {
-      {{ count(matches()) }} of
-    }
-    {{ count(rows().length) }} {{ entityLabel() }}
-  </span>
+  <span class="lx-muted">{{ countText() }}</span>
   <mat-form-field class="filter" subscriptSizing="dynamic">
     <lx-icon name="search" matPrefix />
     <input
@@ -12,20 +7,31 @@
       matInput
       type="search"
       placeholder="Filter by name"
-      [attr.aria-label]="'Filter ' + entityLabel() + ' by name'"
+      i18n-placeholder="Placeholder of a table's name filter@@maps.featureTable.filterPlaceholder"
+      [attr.aria-label]="filterLabel()"
       (input)="query.set(filter.value)"
     />
   </mat-form-field>
 </div>
 <table mat-table [dataSource]="dataSource" class="lx-table">
   <ng-container matColumnDef="name">
-    <th mat-header-cell *matHeaderCellDef>Name</th>
+    <th
+      mat-header-cell
+      *matHeaderCellDef
+      i18n="Column header of the features' names@@maps.featureTable.name"
+    >
+      Name
+    </th>
     <td mat-cell *matCellDef="let row">
       @if (selectable()) {
         <button type="button" class="select" (click)="rowSelected.emit(row.id)">
           {{ row.name }}
           @if (row.id === selectedId()) {
-            <span class="lx-visually-hidden">(selected)</span>
+            <span
+              class="lx-visually-hidden"
+              i18n="Said after the selected row's name@@maps.featureTable.selected"
+              >(selected)</span
+            >
           }
         </button>
       } @else {
@@ -47,7 +53,7 @@
   ></tr>
   <tr class="mat-mdc-row" *matNoDataRow>
     <td class="mat-mdc-cell lx-muted" [attr.colspan]="columnIds().length">
-      No {{ entityLabel() }} match.
+      {{ noMatchText() }}
     </td>
   </tr>
 </table>
@@ -56,7 +62,7 @@
     [pageSize]="pageSize()"
     [hidePageSize]="true"
     [showFirstLastButtons]="true"
-    [attr.aria-label]="tableCaption() + ', pages'"
+    [attr.aria-label]="paginatorLabel()"
     (page)="announcePage($event)"
   />
 }

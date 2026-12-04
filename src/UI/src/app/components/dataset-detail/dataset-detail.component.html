@@ -1,7 +1,16 @@
-<a routerLink="/datasets" class="back"><lx-icon name="arrow_back" /> All datasets</a>
+<a routerLink="/datasets" class="back"
+  ><lx-icon name="arrow_back" />
+  <ng-container i18n="Link back to the dataset catalog@@datasets.datasetDetail.back"
+    >All datasets</ng-container
+  ></a
+>
 
 @if (dataset(); as d) {
-  <lx-page-header [eyebrow]="d.category" [title]="d.title" [subtitle]="d.description">
+  <lx-page-header
+    [eyebrow]="catalog.categoryName(d.category)"
+    [title]="d.title"
+    [subtitle]="d.description"
+  >
     <div class="header-actions">
       @if (firstIndicator(); as ind) {
         <a
@@ -9,7 +18,11 @@
           [routerLink]="['/explore']"
           [queryParams]="{ dataset: d.id, indicator: ind }"
         >
-          <lx-icon name="map" matButtonIcon /> Explore on map
+          <lx-icon name="map" matButtonIcon />
+          <ng-container
+            i18n="Button that opens the dataset on the Explore map@@datasets.datasetDetail.explore"
+            >Explore on map</ng-container
+          >
         </a>
       }
       <button matButton="outlined" type="button" (click)="downloadJson()" [disabled]="jsonBusy()">
@@ -41,14 +54,8 @@
     <div class="excel-note">
       <p>
         <lx-icon name="warning" />
-        <span id="csv-excel-warning">
-          The CSV has {{ number(plan.size.rows) }} rows with its header and notes. Excel opens at
-          most {{ number(plan.size.limit) }} rows and drops the rest without saying so: part of the
-          data and the sources, licences and disclaimer at the end. Pandas and R read the whole
-          file; the JSON has the credits at the top.
-        </span>
-        For Excel, download it in {{ plan.parts.length }} parts; each has the header and all the
-        notes.
+        <span id="csv-excel-warning">{{ excelWarning(plan.size) }}</span>
+        {{ excelParts(plan.parts.length) }}
       </p>
       <div class="excel-parts">
         @for (p of plan.parts; track p.part) {
@@ -57,19 +64,15 @@
             type="button"
             (click)="downloadCsvPart(p)"
             [disabled]="csvBusy()"
-            [attr.aria-label]="
-              'CSV part ' +
-              p.part +
-              ' of ' +
-              p.parts +
-              ', rows ' +
-              number(p.from + 1) +
-              ' to ' +
-              number(p.to)
-            "
+            [attr.aria-label]="partLabel(p)"
           >
             <lx-icon name="download" matButtonIcon />
-            Part {{ p.part }} of {{ p.parts }}
+            <ng-container
+              i18n="
+                Button that downloads one part of a split CSV, e.g. 'Part 1 of
+                2'@@datasets.datasetDetail.part"
+              >Part {{ number(p.part) }} of {{ number(p.parts) }}</ng-container
+            >
           </button>
         }
       </div>
@@ -81,41 +84,81 @@
 
   <div class="layout">
     <section class="lx-card">
-      <h2>Overview</h2>
+      <h2 i18n="Heading of the dataset's metadata card@@datasets.datasetDetail.overview">
+        Overview
+      </h2>
       <dl class="meta">
         <div>
-          <dt>Status</dt>
+          <dt i18n="Dataset metadata: publication status@@datasets.datasetDetail.status">Status</dt>
           <dd><lx-status-tag [status]="d.status" /></dd>
         </div>
         <div>
-          <dt>Coverage</dt>
+          <dt
+            i18n="
+              Dataset metadata: the first and last period with data@@datasets.datasetDetail.coverage"
+          >
+            Coverage
+          </dt>
           <dd>
-            {{ period(d.periods[0]) }} – {{ period(d.periods.at(-1)) }} ({{ d.periods.length }}
-            periods)
+            {{ period(d.periods[0]) }} – {{ period(d.periods.at(-1)) }} (<ng-container
+              i18n="
+                Number of periods (years, quarters…) the dataset
+                covers@@datasets.datasetDetail.periodCount"
+              >{d.periods.length, plural,
+                =1 {1 period}
+                other {{{ number(d.periods.length) }} periods}
+              }</ng-container
+            >)
           </dd>
         </div>
         <div>
-          <dt>Resolution</dt>
+          <dt
+            i18n="
+              Dataset metadata: time resolution (annual,
+              quarterly…)@@datasets.datasetDetail.resolution"
+          >
+            Resolution
+          </dt>
           <dd>{{ d.temporalResolution }}</dd>
         </div>
         <div>
-          <dt>Source update frequency</dt>
+          <dt
+            i18n="
+              Dataset metadata: how often the source publishes new
+              data@@datasets.datasetDetail.updateFrequency"
+          >
+            Source update frequency
+          </dt>
           <dd>{{ d.updateFrequency }}</dd>
         </div>
         <div>
-          <dt>Geographic levels</dt>
+          <dt
+            i18n="
+              Dataset metadata: the geographic levels (County, UAT…)@@datasets.datasetDetail.levels"
+          >
+            Geographic levels
+          </dt>
           <dd>{{ levelNames() }}</dd>
         </div>
         <div>
-          <dt>Entities</dt>
+          <dt i18n="Dataset metadata: how many places have values@@datasets.datasetDetail.entities">
+            Entities
+          </dt>
           <dd class="lx-num">{{ number(d.entityCount) }}</dd>
         </div>
         <div>
-          <dt>Observations</dt>
+          <dt
+            i18n="
+              Dataset metadata: how many values the dataset has@@datasets.datasetDetail.observations"
+          >
+            Observations
+          </dt>
           <dd class="lx-num">{{ number(d.observationCount) }}</dd>
         </div>
         <div>
-          <dt>Version</dt>
+          <dt i18n="Dataset metadata: the published version id@@datasets.datasetDetail.version">
+            Version
+          </dt>
           <dd>
             <code>{{ d.version }}</code>
           </dd>
@@ -131,9 +174,16 @@
     </section>
 
     <section class="lx-card">
-      <h2>Sources and licences</h2>
+      <h2 i18n="Heading of the dataset's sources and licences card@@datasets.datasetDetail.sources">
+        Sources and licences
+      </h2>
       @if (d.licence; as licence) {
-        <p class="own-licence">
+        <p
+          class="own-licence"
+          i18n="
+            A dataset under its own licence; the link is the licence's
+            name@@datasets.datasetDetail.ownLicence"
+        >
           This dataset is licensed under the
           <a lxNewTab [href]="licence.url">{{ licence.name }}</a>, the licence of the source it is
           derived from. The JSON and CSV downloads are the whole dataset; keep the licence and the
@@ -150,7 +200,14 @@
             {{ s.publisher }} ·
             <a lxNewTab [href]="s.licence.url">{{ s.licence.name }}</a>
           </div>
-          <div class="attribution">Required attribution: “{{ s.attribution }}”</div>
+          <div
+            class="attribution"
+            i18n="
+              The attribution text a source's licence requires,
+              quoted@@datasets.datasetDetail.attribution"
+          >
+            Required attribution: “{{ s.attribution }}”
+          </div>
         </div>
       }
       <lx-data-disclaimer class="disclaimer" />
@@ -158,45 +215,109 @@
   </div>
 
   <section class="lx-card">
-    <h2>Indicators</h2>
+    <h2 i18n="Heading of the dataset's indicators table@@datasets.datasetDetail.indicators">
+      Indicators
+    </h2>
     <div class="table-scroll">
       <table mat-table [dataSource]="d.indicators" class="lx-table">
         <ng-container matColumnDef="name">
-          <th mat-header-cell *matHeaderCellDef>Indicator</th>
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            i18n="
+              Indicators table column: name and description@@datasets.datasetDetail.colIndicator"
+          >
+            Indicator
+          </th>
           <td mat-cell *matCellDef="let i">
             <div class="ind-name">{{ i.name }}</div>
             <div class="lx-muted small">{{ i.description }}</div>
             @if (i.formula) {
-              <div class="small">Computed by Locatrix: {{ i.formula }}</div>
+              <div
+                class="small"
+                i18n="
+                  An indicator the app computes, then its formula; Locatrix is the app's
+                  name@@datasets.datasetDetail.computed"
+              >
+                Computed by Locatrix: {{ i.formula }}
+              </div>
             }
           </td>
         </ng-container>
         <ng-container matColumnDef="unit">
-          <th mat-header-cell *matHeaderCellDef>Unit</th>
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            i18n="Indicators table column: the unit of the values@@datasets.datasetDetail.colUnit"
+          >
+            Unit
+          </th>
           <td mat-cell *matCellDef="let i">{{ unit(i.unit) }}</td>
         </ng-container>
         <ng-container matColumnDef="aggregation">
-          <th mat-header-cell *matHeaderCellDef>Aggregation</th>
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            i18n="
+              Indicators table column: whether values of smaller areas add
+              up@@datasets.datasetDetail.colAggregation"
+          >
+            Aggregation
+          </th>
           <td mat-cell *matCellDef="let i">
-            {{ i.aggregation === 'sum' ? 'Additive (sum)' : 'Not additive' }}
+            @if (i.aggregation === 'sum') {
+              <ng-container
+                i18n="
+                  Values of smaller areas add up to the larger
+                  area's@@datasets.datasetDetail.additive"
+                >Additive (sum)</ng-container
+              >
+            } @else {
+              <ng-container
+                i18n="
+                  Values of smaller areas do not add up (rates,
+                  averages…)@@datasets.datasetDetail.notAdditive"
+                >Not additive</ng-container
+              >
+            }
           </td>
         </ng-container>
         <ng-container matColumnDef="derived">
-          <th mat-header-cell *matHeaderCellDef>Derived by Locatrix at</th>
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            i18n="
+              Indicators table column: the levels whose values the app computed; Locatrix is the
+              app's name@@datasets.datasetDetail.colDerived"
+          >
+            Derived by Locatrix at
+          </th>
           <td mat-cell *matCellDef="let i">
-            {{
-              i.formula ? 'All levels' : i.derivedLevels.length ? levelList(i.derivedLevels) : '–'
-            }}
+            @if (i.formula) {
+              <ng-container
+                i18n="
+                  The app computes the indicator at every level@@datasets.datasetDetail.allLevels"
+                >All levels</ng-container
+              >
+            } @else {
+              {{ i.derivedLevels.length ? levelList(i.derivedLevels) : '–' }}
+            }
           </td>
         </ng-container>
         <ng-container matColumnDef="map">
-          <th mat-header-cell *matHeaderCellDef><span class="lx-visually-hidden">Map</span></th>
+          <th mat-header-cell *matHeaderCellDef>
+            <span
+              class="lx-visually-hidden"
+              i18n="Hidden header of the column of links to the map@@datasets.datasetDetail.colMap"
+              >Map</span
+            >
+          </th>
           <td mat-cell *matCellDef="let i" class="right">
             @if (firstIndicator()) {
               <a
                 [routerLink]="['/explore']"
                 [queryParams]="{ dataset: d.id, indicator: i.id }"
-                [attr.aria-label]="'Map ' + i.name"
+                [attr.aria-label]="mapLabel(i.name)"
               >
                 <lx-icon name="map" />
               </a>
@@ -210,29 +331,51 @@
   </section>
 
   <section class="lx-card">
-    <h2>Provenance</h2>
+    <h2 i18n="Heading of where the data came from and when@@datasets.datasetDetail.provenance">
+      Provenance
+    </h2>
     <dl class="meta">
       <div>
-        <dt>Retrieved</dt>
+        <dt i18n="Provenance: when the source was downloaded@@datasets.datasetDetail.retrieved">
+          Retrieved
+        </dt>
         <dd>{{ date(d.provenance.retrievedAt) }}</dd>
       </div>
       <div>
-        <dt>Source last updated</dt>
+        <dt
+          i18n="
+            Provenance: when the source last changed its data@@datasets.datasetDetail.sourceUpdated"
+        >
+          Source last updated
+        </dt>
         <dd>
-          {{
-            d.provenance.sourceUpdatedAt
-              ? date(d.provenance.sourceUpdatedAt)
-              : 'Not published by source'
-          }}
+          @if (d.provenance.sourceUpdatedAt) {
+            {{ date(d.provenance.sourceUpdatedAt) }}
+          } @else {
+            <ng-container
+              i18n="
+                The source does not publish when it last
+                updated@@datasets.datasetDetail.sourceUpdatedUnknown"
+              >Not published by source</ng-container
+            >
+          }
         </dd>
       </div>
       <div>
-        <dt>Geography edition</dt>
+        <dt
+          i18n="
+            Provenance: the edition of the boundaries the data was matched
+            to@@datasets.datasetDetail.geographyEdition"
+        >
+          Geography edition
+        </dt>
         <dd>{{ d.provenance.geographyEdition }}</dd>
       </div>
     </dl>
     @if (d.provenance.notes.length) {
-      <h3>Notes</h3>
+      <h3 i18n="Heading of the source's notes on the dataset@@datasets.datasetDetail.notes">
+        Notes
+      </h3>
       <ul class="notes">
         @for (n of d.provenance.notes; track $index) {
           <li>{{ n }}</li>
@@ -240,24 +383,49 @@
       </ul>
     }
     @if (d.flags?.length) {
-      <h3>Status flags</h3>
-      <p class="lx-muted">
+      <h3 i18n="Heading of the list of the source's value flags@@datasets.datasetDetail.flags">
+        Status flags
+      </h3>
+      <p
+        class="lx-muted"
+        i18n="What the source's value flags are@@datasets.datasetDetail.flagsIntro"
+      >
         The source marks some values with these flags; they are shown next to the values and in the
         CSV.
       </p>
       <ul class="notes flags">
         @for (f of d.flags; track f.code) {
           <li>
-            <code>{{ f.code }}</code> {{ f.label ?? 'not described by the source' }} ·
-            {{ number(f.count) }} values
+            <code>{{ f.code }}</code>
+            @if (f.label !== undefined) {
+              {{ f.label }}
+            } @else {
+              <ng-container
+                i18n="
+                  A flag code the source did not describe@@datasets.datasetDetail.flagUndescribed"
+                >not described by the source</ng-container
+              >
+            }
+            ·
+            <ng-container
+              i18n="How many values carry a flag@@datasets.datasetDetail.flagCount"
+              >{f.count, plural, =1 {1 value} other {{{ number(f.count) }} values}}</ng-container
+            >
             @if (f.seriesBreak) {
-              · drawn as a break in series on trend charts
+              ·
+              <ng-container
+                i18n="
+                  A flag that marks a break in the time series@@datasets.datasetDetail.flagBreak"
+                >drawn as a break in series on trend charts</ng-container
+              >
             }
           </li>
         }
       </ul>
     }
-    <h3>Source URLs</h3>
+    <h3 i18n="Heading of the list of the source's download addresses@@datasets.datasetDetail.urls">
+      Source URLs
+    </h3>
     <ul class="urls">
       @for (u of visibleUrls(); track u) {
         <li>
@@ -267,14 +435,37 @@
     </ul>
     @if (d.provenance.sourceUrls.length > visibleUrls().length) {
       <button matButton type="button" (click)="showAllUrls.set(true)">
-        Show all {{ d.provenance.sourceUrls.length }} URLs
+        <ng-container
+          i18n="
+            Button that lists all the source's addresses (more than
+            five)@@datasets.datasetDetail.showAllUrls"
+          >{d.provenance.sourceUrls.length, plural,
+            =1 {Show 1 URL}
+            other {Show all {{ number(d.provenance.sourceUrls.length) }} URLs}
+          }</ng-container
+        >
       </button>
     }
   </section>
 } @else if (catalog.error()) {
-  <lx-view-state kind="error" message="The dataset catalog could not be loaded." />
+  <lx-view-state
+    kind="error"
+    message="The dataset catalog could not be loaded."
+    i18n-message="
+      Error when the catalog file could not be read@@datasets.datasetDetail.catalogError"
+  />
 } @else if (catalog.isLoading()) {
-  <lx-view-state kind="loading" message="Loading dataset…" />
+  <lx-view-state
+    kind="loading"
+    message="Loading dataset…"
+    i18n-message="Shown while the catalog loads on a dataset's page@@datasets.datasetDetail.loading"
+  />
 } @else {
-  <lx-view-state kind="empty" [message]="'Dataset “' + id() + '” was not found in the catalog.'" />
+  <lx-view-state
+    kind="empty"
+    message="Dataset “{{ id() }}” was not found in the catalog."
+    i18n-message="
+      Shown when the address names a dataset id the catalog does not
+      have@@datasets.datasetDetail.notFound"
+  />
 }

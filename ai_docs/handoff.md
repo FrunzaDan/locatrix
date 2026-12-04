@@ -1,13 +1,44 @@
-# Handoff (2026-12-03, fifth session: waves 4 and 5, parallel agents)
+# Handoff (2026-12-04, seventh session: waves 7, 8 and 9)
 
 ## Opening prompt for the next session
 
-> Read CLAUDE.md, ai_docs/index.md, ai_docs/handoff.md and ai_docs/status.md. Nothing since commit 3aea83a
-> ("layers") is committed; git is mine. Run `./build-test.sh` to confirm the tree is green, then continue
-> with the next task in status.md (Romanian localisation: X, then U / V / W).
+> Read CLAUDE.md, ai_docs/index.md, ai_docs/handoff.md, ai_docs/status.md and Documentation/Roadmap/roadmap.md.
+> Nothing since commit 400c1ae is committed (waves 6–9 included); git is mine. Run `./build-test.sh` to confirm
+> the tree is green. Waves 7–9 are done. Ask me the wave 9 questions in status.md (directions, age by sex, data size),
+> then plan wave 10 (place artifacts, place pages and search; roadmap workstream D) across agents in APFS clones.
 
 ## State
 
+- 2026-12-04, seventh session, wave 9 (agent-plan-2026-12-04c.md): T (TEMPO UAT matrices, dwelling stock from
+  1990), A (age groups, land fund, census tables), E (NUTS 2 regions, Eurostat; ADR-0035), O (OSM counts, distance;
+  ADR-0036), H (ANMCS, CNAS, INSP) merged; 124 datasets, 665 MB; full rebuild clean; `./build-test.sh`: BUILDTEST9.
+  Before merging, copy each agent clone's `data/raw` into the real cache (`rsync -a --ignore-existing`) so the full
+  build does not download again.
+- 2026-12-04, seventh session, wave 8 (agent-plan-2026-12-04b.md): S (spec files, ADR-0031), P (country pack,
+  ADR-0032), J (JSON Schemas + generated TS, ADR-0033), D (dependents, kept boundaries, `--changed`, ADR-0034) merged;
+  Geofabrik https → http redirect handled over https only (`HttpsUpgradeRedirectHandler`); full rebuild
+  byte-identical to before; `./build-test.sh`: green (.NET 604, web 416, i18n 789/789, e2e 80 + 1 skipped).
+- Adding a dataset of a known kind (TEMPO locality, Eurostat regional, ratio) is now one file in
+  `Countries/RO/Specs/<category>/`; see `ai_docs/build-and-run.md` and ADR-0031.
+- 2026-12-04, seventh session: wave 7 (agent-plan-2026-12-04.md) merged — K2 (Explore link), Q2 (credits in
+  published files), C (correlation: % change, log, lag, dot size; ADR-0030), R (7 datasets, dwelling break flag);
+  3 correlation examples added; full pipeline rebuilt (18 min); `./build-test.sh` green (.NET 522, web 416, i18n
+  789/789, e2e 80 + 1 skipped).
+- Merge tooling (session scratchpad, gone after a reboot): `merge-agent.sh <clone> [base]` — rsync -c lists the
+  agent's changes against the base clone (skips public/data, data/, build outputs, src/UI/tmp), takes the agent's file
+  where the real tree equals the base, else `git merge-file` (markers on conflict). Clones `cp -cR` taken together.
+
+## Docs layout (2026-12-03)
+
+- `ai_docs/status.md` is now the current state only. The full log of finished work moved verbatim to
+  `Documentation/Roadmap/history.md`. The roadmap was rewritten with workstreams A–F, a wave sequence, owner
+  decisions O1–O10 and risks R-01 to R-14.
+
+## Earlier sessions
+
+- 2026-12-03, sixth session: wave 6 (agent-plan-2026-12-03d.md) merged — X (ADR-0029 catalog texts), GE, U, V, W1,
+  W2; data rebuilt; missing translations are a build error; `./build-test.sh` green (.NET 497, web 366, e2e 74 + 1
+  skipped). Another session (rating colours, motion) worked in the same tree meanwhile; its files merged cleanly.
 - 2026-12-03, fifth session. All work in the working tree, uncommitted. Plans and progress:
   Documentation/Roadmap/agent-plan-2026-12-03b.md (wave 4: P ids, Q download credits, R flags, S accessibility) and
   agent-plan-2026-12-03c.md (wave 5: T localisation foundation; small UI tasks G, H, J, K, L, M, N).
@@ -23,6 +54,7 @@
 
 ## Owner decisions needed
 
+- Native-speaker review of the Romanian; "de" after 20+ in U's table count and `core.paginator` (owner: later).
 - Ratio flag inheritance in general (L added an opt-in `CarriedFlags`; R described the general case).
 - T's localisation choices (plan 03c): "God's Eye" untranslated, formal Romanian, "flag" = "marcaj"; a native
   speaker's review before release.
@@ -32,6 +64,13 @@
   line in Analytics CSVs, operators).
 
 ## Owner decisions and preferences (keep)
+
+- 2026-12-04 (seventh session): "go with your recommendations": O5 yes (JSON spec files for known dataset kinds,
+  wave 8); O7 yes (generated data out of git as a versioned bundle, release wave; the owner does the git side); wave 7
+  questions keep the agents' defaults; dwelling stock to 1990 and INS's AGR101B "official area" queued for wave 9.
+
+- 2026-12-03 (sixth session): "place" = "loc"/"locuri" (or "locație"), "localitate" for a town or city, "județ"
+  for a county; "de" after 20+ left as each message has it for now; `country-content.ts` keeps its level plurals.
 
 - 2026-12-03 (fifth session): `$localize`, one build per language; malformed ids fixed with former ids kept; ODbL
   line in every download; N / P map keys; `@axe-core/playwright` (MPL-2.0, dev-only) approved; God's Eye table in

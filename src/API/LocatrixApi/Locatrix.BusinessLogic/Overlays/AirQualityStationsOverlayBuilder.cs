@@ -252,7 +252,7 @@ public sealed partial class AirQualityStationsOverlayBuilder : IOverlayBuilder
         var file = await context.Raw.GetAsync("data-gov-ro", resource.Url, ct);
         var problems = new List<string>();
         List<SeriesSummary> series;
-        await using (var stream = File.OpenRead(file.Path))
+        await using (var stream = file.OpenRead())
         {
             series = AirQualityMeasurements.Read(stream,
                 new HashSet<string>(

@@ -8,7 +8,15 @@
 ></div>
 @if (flagLegend(); as legend) {
   <p class="flag-legend lx-muted">
-    <span class="diamond" aria-hidden="true"></span>Flags set by the source: {{ legend }}.
+    <span class="diamond" aria-hidden="true"></span
+    ><span
+      i18n="
+        Under a trend chart, then e.g. p = provisional; e = estimated@@places.lineChart.flagLegend"
+      >Flags set by the source:
+      {{
+        legend  // i18n(ph="legend")
+      }}.</span
+    >&ngsp;
     @for (note of breakNotes(); track note) {
       <span class="break"><span class="dash" aria-hidden="true"></span>{{ note }}.</span>
     }

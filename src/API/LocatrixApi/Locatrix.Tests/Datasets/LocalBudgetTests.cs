@@ -1,7 +1,9 @@
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Datasets;
 using Locatrix.BusinessLogic.Derived;
 using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Pipeline;
+using Locatrix.BusinessLogic.Specs;
 using Locatrix.BusinessLogic.Text;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Geography;
@@ -127,7 +129,8 @@ public class LocalBudgetTests
             new("RO_4525", "RO", GeoLevels.Lau, "Gârda De Sus", "RO121", new GeoCodes(Siruta: "4525", Lau: "RO_4525"), "comună", false),
             new("RO_179132", "RO", GeoLevels.Lau, "Municipiul București", "RO321", new GeoCodes(Siruta: "179132", Lau: "RO_179132"), "municipiu", true),
         ];
-        return new GeographyReference("RO", "TEST", "test://siruta", entities, Sectors.ToDictionary(s => s, _ => "179132"));
+        return new GeographyReference("RO", "TEST", "test://siruta", entities, Sectors.ToDictionary(s => s, _ => "179132"),
+            RomanianGeoAliases.Create());
     }
 
     private static List<string[]> Rows(params string[] blocks) =>
@@ -420,7 +423,7 @@ public class LocalBudgetTests
             new("RO_28610", "RO", GeoLevels.Lau, "Sâniob", "RO111", new GeoCodes(Siruta: "28610", Lau: "RO_28610"), "comună", false),
             new("RO_96003", "RO", GeoLevels.Lau, "Ungheni", "RO213", new GeoCodes(Siruta: "96003", Lau: "RO_96003"), "comună", false),
         ];
-        return new GeographyReference("RO", "TEST", "test://siruta", entities, new Dictionary<string, string>());
+        return new GeographyReference("RO", "TEST", "test://siruta", entities, new Dictionary<string, string>(), RomanianGeoAliases.Create());
     }
 
     [Fact]
@@ -545,7 +548,7 @@ public class LocalBudgetTests
     [Fact]
     public void Own_revenue_per_inhabitant_divides_by_the_population_on_1_january_of_the_same_year()
     {
-        var ratio = DerivedDatasets.LocalBudgetPerCapita.Ratios.Single(r => r.Indicator.Id == "own_revenue_per_capita");
+        var ratio = DatasetSpecs.Embedded.RatioSpec("ro-local-budget-per-capita").Ratios.Single(r => r.Indicator.Id == "own_revenue_per_capita");
         var issues = new IssueLog();
 
         // Alba Iulia 2024: own revenue from the sheet, population by domicile on 1 January 2024 (INS POP107D, published 74,449).
@@ -555,13 +558,13 @@ public class LocalBudgetTests
             issues);
 
         Assert.Equal(2592.6535, Assert.Single(result).Value);
-        Assert.All(DerivedDatasets.LocalBudgetPerCapita.Ratios, r => Assert.Null(r.Indicator.Direction));
+        Assert.All(DatasetSpecs.Embedded.RatioSpec("ro-local-budget-per-capita").Ratios, r => Assert.Null(r.Indicator.Direction));
     }
 
     [Fact]
     public void County_council_ratios_use_both_populations_and_publish_no_national_value()
     {
-        var spec = DerivedDatasets.CountyCouncilBudgetPerCapita;
+        var spec = DatasetSpecs.Embedded.RatioSpec("ro-local-budget-county-council-per-capita");
         Assert.Equal(["ro-population-nuts3", "ro-population-uat"], spec.Ratios.Select(r => r.Denominator.DatasetId).Distinct().Order());
         Assert.All(spec.Ratios, r => Assert.Equal("ro-local-budget-county-council", r.Numerator.DatasetId));
 

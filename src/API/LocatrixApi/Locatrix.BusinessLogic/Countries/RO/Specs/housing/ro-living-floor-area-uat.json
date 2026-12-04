@@ -1,0 +1,141 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-living-floor-area-uat",
+  "title": {
+    "en": "Living floor area per municipality (UAT)",
+    "ro": "Suprafața locuibilă, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Living floor area of the dwellings existing at the end of each year in every municipality, town and commune (UAT), in total and in public or private ownership, from 1990, with INS's county and national totals.",
+    "ro": "Suprafața locuibilă a locuințelor existente la sfârșitul fiecărui an în fiecare municipiu, oraș și comună (UAT), total și în proprietate publică sau privată, din 1990, cu totalurile INS pe județe și pe țară."
+  },
+  "category": "housing",
+  "tags": [
+    "housing",
+    "dwellings",
+    "living floor area",
+    "housing stock",
+    "uat"
+  ],
+  "firstYear": 1990,
+  "seriesBreaks": [
+    {
+      "year": 1991,
+      "code": "census_rebased",
+      "label": {
+        "en": "break in series: INS recalculated the housing stock from a population and housing census",
+        "ro": "serie întreruptă: INS a recalculat fondul de locuințe pe baza unui recensământ al populației și locuințelor"
+      }
+    },
+    {
+      "year": 2001,
+      "code": "census_rebased",
+      "label": {
+        "en": "break in series: INS recalculated the housing stock from a population and housing census",
+        "ro": "serie întreruptă: INS a recalculat fondul de locuințe pe baza unui recensământ al populației și locuințelor"
+      }
+    },
+    {
+      "year": 2011,
+      "code": "census_rebased",
+      "label": {
+        "en": "break in series: INS recalculated the housing stock from a population and housing census",
+        "ro": "serie întreruptă: INS a recalculat fondul de locuințe pe baza unui recensământ al populației și locuințelor"
+      }
+    },
+    {
+      "year": 2021,
+      "code": "census_rebased",
+      "label": {
+        "en": "break in series: INS recalculated the housing stock from a population and housing census",
+        "ro": "serie întreruptă: INS a recalculat fondul de locuințe pe baza unui recensământ al populației și locuințelor"
+      }
+    }
+  ],
+  "indicators": [
+    {
+      "matrix": "LOC103B",
+      "option": "Total",
+      "id": "living_floor_area",
+      "name": {
+        "en": "Living floor area (stock at year end)",
+        "ro": "Suprafața locuibilă (fondul la sfârșitul anului)"
+      },
+      "description": {
+        "en": "Sum of the floor areas used for living of all the dwellings and living spaces in buildings existing on 31 December, all forms of ownership (INS definition).",
+        "ro": "Suma suprafețelor destinate pentru locuit ale tuturor locuințelor sau spațiilor de locuit din clădiri existente la 31 decembrie, toate formele de proprietate (definiția INS)."
+      },
+      "unit": {
+        "en": "m²",
+        "ro": "m²"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "LOC103B",
+      "option": "Proprietate publica",
+      "id": "living_floor_area_public",
+      "name": {
+        "en": "Living floor area in public ownership (stock at year end)",
+        "ro": "Suprafața locuibilă în proprietate publică (fondul la sfârșitul anului)"
+      },
+      "description": {
+        "en": "Living floor area of the dwellings existing on 31 December that are publicly owned (INS: \"public property\").",
+        "ro": "Suprafața locuibilă a locuințelor existente la 31 decembrie aflate în proprietate publică (INS: „proprietate publică”)."
+      },
+      "unit": {
+        "en": "m²",
+        "ro": "m²"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "LOC103B",
+      "option": "Proprietate privata",
+      "id": "living_floor_area_private",
+      "name": {
+        "en": "Living floor area in private ownership (stock at year end)",
+        "ro": "Suprafața locuibilă în proprietate privată (fondul la sfârșitul anului)"
+      },
+      "description": {
+        "en": "Living floor area of the dwellings existing on 31 December that are privately owned (INS: \"private property\").",
+        "ro": "Suprafața locuibilă a locuințelor existente la 31 decembrie aflate în proprietate privată (INS: „proprietate privată”)."
+      },
+      "unit": {
+        "en": "m²",
+        "ro": "m²"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "INS derives the stock from the latest population and housing census, adding new dwellings and conversions and removing demolitions every year.",
+      "ro": "INS calculează fondul pornind de la cel mai recent recensământ al populației și locuințelor, adăugând în fiecare an locuințele noi și transformările și scăzând demolările."
+    },
+    {
+      "en": "INS recalculated the housing stock, rooms and living floor area for 2021, 2022 and 2023 after the final results of the 2021 census.",
+      "ro": "INS a recalculat fondul de locuințe, camerele de locuit și suprafața locuibilă pentru 2021, 2022 și 2023 după rezultatele definitive ale recensământului din 2021."
+    },
+    {
+      "en": "The national living floor area jumps at the end of 1991, 2001, 2011 and 2021, the year ends closest to the censuses of January 1992, March 2002, October 2011 and December 2021 (246.8 to 258.5 million m² from 1990 to 1991, 273.9 to 304.5 from 2000 to 2001, 330.0 to 407.4 from 2010 to 2011 and 438.0 to 503.3 from 2020 to 2021, against yearly changes of 1.3–4.4 million m² otherwise); as for the dwelling stock, INS names only the 2021 recalculation.",
+      "ro": "Suprafața locuibilă națională are salturi la sfârșitul anilor 1991, 2001, 2011 și 2021, cei mai apropiați de recensămintele din ianuarie 1992, martie 2002, octombrie 2011 și decembrie 2021 (de la 246,8 la 258,5 milioane m² din 1990 în 1991, de la 273,9 la 304,5 din 2000 în 2001, de la 330,0 la 407,4 din 2010 în 2011 și de la 438,0 la 503,3 din 2020 în 2021, față de variații anuale de 1,3–4,4 milioane m² în rest); ca pentru fondul de locuințe, INS menționează doar recalcularea din 2021."
+    },
+    {
+      "en": "Every value of 1991, 2001, 2011 and 2021 carries Locatrix's flag 'census_rebased' (break in series: INS recalculated the housing stock from a population and housing census), so charts draw the breaks; INS's tables have no flag for them.",
+      "ro": "Fiecare valoare din 1991, 2001, 2011 și 2021 poartă marcajul Locatrix „census_rebased” (serie întreruptă: INS a recalculat fondul de locuințe pe baza unui recensământ al populației și locuințelor), ca graficele să arate întreruperile; tabelele INS nu au un marcaj pentru ele."
+    },
+    {
+      "en": "For 1990–1994 INS published this series per locality in thousand m² and converted it to m², so the localities of a county may not add up to its total in those years (INS note); where they do not, municipalities without a row get no value.",
+      "ro": "Pentru 1990–1994 INS a publicat această serie pe localități în mii m² și a transformat-o în m², deci localitățile unui județ pot să nu se adune la totalul județului în acei ani (nota INS); unde nu se adună, localitățile fără rând nu primesc valoare."
+    },
+    {
+      "en": "Public and private ownership start in 1994 (INS has no split for 1990–1993); for 1994–1998 INS's total also includes \"other forms of ownership\", so public and private do not add up to it.",
+      "ro": "Proprietatea publică și cea privată încep în 1994 (INS nu are defalcarea pentru 1990–1993); pentru 1994–1998 totalul INS cuprinde și „alte forme de proprietate”, deci publică și privată nu se adună la total."
+    }
+  ]
+}

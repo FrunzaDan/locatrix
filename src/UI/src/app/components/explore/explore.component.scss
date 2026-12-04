@@ -1,15 +1,29 @@
+// A wrapping row: with three or more map levels the toggle and the actions move to a second line instead of
+// overflowing the card.
 .filters {
-  display: grid;
-  grid-template-columns: minmax(160px, 220px) minmax(240px, 1fr) minmax(140px, 180px) auto auto;
+  display: flex;
+  flex-wrap: wrap;
   gap: 16px;
   align-items: center;
   margin-bottom: 16px;
   padding: 16px 20px;
 
-  mat-form-field {
-    width: 100%;
+  .category {
+    flex: 1 1 160px;
+    max-width: 220px;
+  }
+  .indicator {
+    flex: 2 1 240px;
+  }
+  .period {
+    flex: 1 1 140px;
+    max-width: 180px;
+  }
+  .level-toggle {
+    flex: 0 0 auto;
   }
   .actions {
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -24,7 +38,7 @@
   }
   // Why a level is greyed out: a row of its own under the filters.
   .level-hint {
-    grid-column: 1 / -1;
+    flex-basis: 100%;
     margin: -16px 0 0;
     font-size: 12px;
   }
@@ -118,7 +132,12 @@
 
 @media (max-width: 760px) {
   .filters {
-    grid-template-columns: 1fr;
+    .category,
+    .indicator,
+    .period {
+      flex-basis: 100%;
+      max-width: none;
+    }
   }
 }
 

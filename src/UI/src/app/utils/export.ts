@@ -1,6 +1,7 @@
 /** Client-side export helpers (CSV, GeoJSON). */
 
 import { formatNumber } from './format';
+import { pluralCategory } from './locale';
 
 export type CsvValue = string | number | boolean | null | undefined;
 
@@ -43,7 +44,9 @@ export function csvParts(dataRows: number, noteCount: number, limit = EXCEL_MAX_
   }
   const room = limit - 1 - noteCount - 1;
   if (room < 1) {
-    throw new Error(`A CSV part cannot hold its header and ${noteCount} notes in ${limit} rows.`);
+    throw new Error(
+      $localize`:Error when a CSV part has no room for data; NOTES and ROWS are counts@@datasets.export.partTooSmall:A CSV part cannot hold its header and ${formatNumber(noteCount)}:notes: notes in ${rowCount(limit)}:rows:.`,
+    );
   }
   const parts = Math.ceil(dataRows / room);
   return Array.from({ length: parts }, (_, i) => ({
@@ -57,11 +60,23 @@ export function csvParts(dataRows: number, noteCount: number, limit = EXCEL_MAX_
 
 /** The note a split CSV's part carries first, before the credits. */
 export function partNote(p: CsvPart, limit = EXCEL_MAX_ROWS): string {
-  return (
-    `Part ${p.part} of ${p.parts}: data rows ${formatNumber(p.from + 1)}–${formatNumber(p.to)} of ` +
-    `${formatNumber(p.total)}. Excel opens at most ${formatNumber(limit)} rows, so the table is split into parts ` +
-    'that each fit; every part has the header and these notes.'
-  );
+  return $localize`:First note of one part of a split CSV; ROWS is a count of rows, e.g. "1,048,576 rows"@@datasets.export.partNote:Part ${formatNumber(p.part)}:part: of ${formatNumber(p.parts)}:parts:: data rows ${formatNumber(p.from + 1)}:from:–${formatNumber(p.to)}:to: of ${formatNumber(p.total)}:total:. Excel opens at most ${rowCount(limit)}:rows:, so the table is split into parts that each fit; every part has the header and these notes.`;
+}
+
+/**
+ * A count of rows in the plural form of the language ("1 row", "1,048,576 rows"; Romanian one / few / other, the
+ * last with "de": 1.048.576 de rânduri), like `countOfPeople` in `format.ts`.
+ */
+export function rowCount(rows: number): string {
+  const n = formatNumber(rows);
+  switch (pluralCategory(rows)) {
+    case 'one':
+      return $localize`:A count of rows, plural form "one" (English and Romanian 1)@@datasets.export.rowsOne:${n}:count: row`;
+    case 'few':
+      return $localize`:A count of rows, plural form "few" (Romanian 0, 2–19, 101–119…; unused in English)@@datasets.export.rowsFew:${n}:count: rows`;
+    default:
+      return $localize`:A count of rows, plural form "other" (English 0, 2+; Romanian 20+, which takes "de")@@datasets.export.rowsOther:${n}:count: rows`;
+  }
 }
 
 /** `name.csv` → `name-part-1-of-2.csv`. */

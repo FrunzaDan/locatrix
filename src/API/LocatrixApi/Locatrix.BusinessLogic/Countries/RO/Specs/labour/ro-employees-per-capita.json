@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-employees-per-capita",
+  "title": {
+    "en": "Employees per 1,000 inhabitants",
+    "ro": "Salariați la 1.000 de locuitori"
+  },
+  "description": {
+    "en": "Average number of employees, counted where they work, per 1,000 inhabitants by domicile, for every municipality (UAT), county and the country. Computed by Locatrix from published INS datasets.",
+    "ro": "Numărul mediu al salariaților, după localitatea în care lucrează, la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din seturi de date INS publicate."
+  },
+  "category": "labour",
+  "tags": [
+    "labour",
+    "employment",
+    "employees",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "employees_per_1000",
+      "name": {
+        "en": "Employees per 1,000 inhabitants",
+        "ro": "Salariați la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Average number of employees during the year, counted in the locality where they work, per 1,000 inhabitants by domicile on 1 January. Places where many commuters work have more jobs than inhabitants of working age, so values above 1,000 are possible; it is not an employment rate.",
+        "ro": "Numărul mediu al salariaților din cursul anului, după localitatea în care lucrează, la 1.000 de locuitori după domiciliu de la 1 ianuarie. Localitățile în care lucrează mulți navetiști au mai multe locuri de muncă decât locuitori în vârstă de muncă, deci sunt posibile valori peste 1.000; nu este o rată de ocupare."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "average number of employees ÷ population by domicile on 1 January × 1,000",
+        "ro": "numărul mediu al salariaților ÷ populația după domiciliu la 1 ianuarie × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-employees-uat",
+        "indicator": "employees_average"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "fromYear": 1992,
+      "periodRule": {
+        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+      }
+    }
+  ]
+}

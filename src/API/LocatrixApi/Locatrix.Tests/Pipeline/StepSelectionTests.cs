@@ -1,0 +1,92 @@
+using Locatrix.BusinessLogic.Derived;
+using Locatrix.BusinessLogic.Pipeline;
+using Locatrix.BusinessLogic.Specs;
+
+namespace Locatrix.Tests.Pipeline;
+
+public class StepSelectionTests
+{
+    // A ratio of a ratio is registered before its input, as a spec file order could have it.
+    private static readonly IDerivedDatasetBuilder[] Derived =
+    [
+        new Fake("ratio-of-ratio", "per-capita", "area"),
+        new Fake("per-capita", "population", "doctors"),
+        new Fake("density", "population", "area"),
+        new Fake("unrelated", "budgets"),
+    ];
+
+    [Fact]
+    public void Only_adds_the_derived_datasets_that_read_the_ids_transitively_in_build_order()
+    {
+        var selection = StepSelection.Resolve(new HashSet<string>(["doctors"]), withDependents: true, Derived);
+
+        Assert.Equal(["per-capita", "ratio-of-ratio"], selection.Dependents);
+        Assert.Empty(selection.NotRebuilt);
+        Assert.True(selection.Includes("doctors"));
+        Assert.True(selection.Includes("ratio-of-ratio"));
+        Assert.False(selection.Includes("density"));
+        Assert.False(selection.Includes("population"));
+    }
+
+    [Fact]
+    public void No_dependents_builds_only_the_ids_and_lists_what_was_left()
+    {
+        var selection = StepSelection.Resolve(new HashSet<string>(["population"]), withDependents: false, Derived);
+
+        Assert.Empty(selection.Dependents);
+        Assert.Equal(["per-capita", "ratio-of-ratio", "density"], selection.NotRebuilt);
+        Assert.False(selection.Includes("density"));
+    }
+
+    [Fact]
+    public void A_derived_id_brings_its_own_dependents_but_not_its_inputs()
+    {
+        var selection = StepSelection.Resolve(new HashSet<string>(["per-capita"]), withDependents: true, Derived);
+
+        Assert.Equal(["ratio-of-ratio"], selection.Dependents);
+        Assert.False(selection.Includes("population"));
+    }
+
+    [Fact]
+    public void Without_only_everything_is_built_and_nothing_is_a_dependent()
+    {
+        var selection = StepSelection.Resolve(null, withDependents: true, Derived);
+
+        Assert.Same(StepSelection.Everything, selection);
+        Assert.True(selection.Includes("anything"));
+    }
+
+    [Fact]
+    public void Build_order_puts_inputs_first_and_keeps_registration_order_otherwise()
+    {
+        Assert.Equal(["per-capita", "ratio-of-ratio", "density", "unrelated"], StepSelection.InBuildOrder(Derived).Select(b => b.DatasetId));
+    }
+
+    [Fact]
+    public void A_cycle_is_a_definition_error()
+    {
+        var ex = Assert.Throws<InvalidDataException>(() => StepSelection.InBuildOrder([new Fake("a", "b"), new Fake("b", "a")]));
+
+        Assert.Contains("cycle", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_real_derived_datasets_have_a_build_order()
+    {
+        var all = DatasetSpecs.Embedded.Ratios.Select(spec => (IDerivedDatasetBuilder)new RatioDatasetBuilder(spec)).ToList();
+
+        var ordered = StepSelection.InBuildOrder(all);
+
+        Assert.Equal(all.Count, ordered.Count);
+    }
+
+    private sealed class Fake(string id, params string[] inputs) : IDerivedDatasetBuilder
+    {
+        public string DatasetId => id;
+
+        public IReadOnlyList<string> InputDatasetIds => inputs;
+
+        public DatasetBuildOutput Build(IReadOnlyDictionary<string, PublishedDataset> inputs, IssueLog issues) =>
+            throw new NotSupportedException();
+    }
+}

@@ -1,4 +1,4 @@
-import { ObservationsArtifact, ObservationsManifest } from '../interfaces/observations';
+import { ObservationsManifest, ObservationsYearPart } from '../interfaces/observations';
 import { coveragePeriods, isManifest, joinParts, partsOf, yearOf } from './observation-parts';
 
 describe('observation parts', () => {
@@ -23,16 +23,18 @@ describe('observation parts', () => {
     coverage: { revenue: { lau: ['2023', '2024', '2024-06'], country: ['2024'] } },
     earlier: {},
   };
-  const part = (rows: ObservationsArtifact['rows']): ObservationsArtifact => ({
+  const part = (rows: ObservationsYearPart['rows']): ObservationsYearPart => ({
     datasetId: 'budget',
-    version: '',
+    year: rows[0]?.[2].slice(0, 4) ?? '2023',
     columns: ['indicator', 'geo', 'period', 'value'],
     rows,
   });
 
   it('tells a manifest from a whole file', () => {
     expect(isManifest(manifest)).toBe(true);
-    expect(isManifest(part([]))).toBe(false);
+    expect(
+      isManifest({ datasetId: 'budget', version: '', columns: manifest.columns, rows: [] }),
+    ).toBe(false);
   });
 
   it('joins the yearly files in order under the manifest version', () => {
@@ -45,6 +47,33 @@ describe('observation parts', () => {
     ]);
     expect(joined.version).toBe('20261203-abcdef12');
     expect(joined.rows.map((r) => r[2])).toEqual(['2023', '2024', '2024-06']);
+  });
+
+  it('keeps the manifest’s credits (ADR-0025 amendment), or the bare licence of an older file', () => {
+    const credited: ObservationsManifest = {
+      ...manifest,
+      attribution: 'Source: Test office',
+      sources: [],
+      contents: [{ type: 'dataset', id: 'budget', title: 'Budget', sources: [] }],
+      disclaimer: 'Disclaimer.',
+    };
+    const rows = [part([['revenue', 'RO_1017', '2023', 1]]), part([]), part([])];
+    const joined = joinParts(credited, credited.parts.slice(0, 1), rows.slice(0, 1));
+    expect(Object.keys(joined)).toEqual([
+      'datasetId',
+      'version',
+      'attribution',
+      'sources',
+      'contents',
+      'disclaimer',
+      'columns',
+      'rows',
+    ]);
+    expect(joined.contents?.[0].id).toBe('budget');
+    const licence = { id: 'ODbL-1.0', name: 'ODbL', url: 'https://example.org' };
+    expect(
+      joinParts({ ...manifest, licence }, manifest.parts.slice(0, 1), rows.slice(0, 1)).licence,
+    ).toEqual(licence);
   });
 
   it('refuses a yearly file that does not match the manifest', () => {

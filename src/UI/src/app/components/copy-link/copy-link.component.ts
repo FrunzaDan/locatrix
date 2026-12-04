@@ -19,9 +19,8 @@ import { IconComponent } from '../icon/icon.component';
 let nextFieldId = 0;
 
 /** What the live region says after a copy. */
-export const LINK_COPIED = 'Link copied.';
-export const LINK_NOT_COPIED =
-  'The link could not be copied. It is selected in the field below: copy it by hand.';
+export const LINK_COPIED = $localize`:Screen-reader announcement after the page's link was copied@@datasets.copyLink.copiedSaid:Link copied.`;
+export const LINK_NOT_COPIED = $localize`:Screen-reader announcement when the browser refused to copy the link, which is shown in a field@@datasets.copyLink.notCopiedSaid:The link could not be copied. It is selected in the field below: copy it by hand.`;
 
 /**
  * "Copy link": copies the page's current address (`location.href`), whose query parameters hold the whole view, so
@@ -60,15 +59,20 @@ export class CopyLinkComponent {
     if (this.clipboard.copy(link)) {
       this.manualLink.set(null);
       this.say(LINK_COPIED);
-      this.snackBar.open('Link copied', undefined, { duration: 3000, politeness: 'off' });
+      this.snackBar.open(
+        $localize`:Short message after the page's link was copied@@datasets.copyLink.copiedSnack:Link copied`,
+        undefined,
+        { duration: 3000, politeness: 'off' },
+      );
       return;
     }
     this.manualLink.set(link);
     this.say(LINK_NOT_COPIED);
-    this.snackBar.open('The link could not be copied', undefined, {
-      duration: 5000,
-      politeness: 'off',
-    });
+    this.snackBar.open(
+      $localize`:Short message when the browser refused to copy the link@@datasets.copyLink.notCopiedSnack:The link could not be copied`,
+      undefined,
+      { duration: 5000, politeness: 'off' },
+    );
     afterNextRender(
       () => {
         const field = this.field()?.nativeElement;

@@ -1,0 +1,121 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-census-2021-birthplace-shares",
+  "title": {
+    "en": "Census 2021: residents born in the place, in another county and abroad",
+    "ro": "Recensământul 2021: rezidenții născuți în localitate, în alt județ și în străinătate"
+  },
+  "description": {
+    "en": "Residents born in the municipality where they were enumerated, in another county and in another country, as a share of the resident population on 1 December 2021, for every municipality (UAT), county and the country. Computed by Locatrix from INS's census table 1.06.",
+    "ro": "Rezidenții născuți în localitatea în care au fost recenzați, în alt județ și în altă țară, ca pondere în populația rezidentă la 1 decembrie 2021, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din tabelul 1.06 al recensământului INS."
+  },
+  "category": "demographics",
+  "tags": [
+    "population",
+    "migration",
+    "birthplace",
+    "census",
+    "uat"
+  ],
+  "temporalResolution": "snapshot",
+  "updateFrequency": {
+    "en": "Every 10 years (census)",
+    "ro": "La fiecare 10 ani (recensământ)"
+  },
+  "ratios": [
+    {
+      "id": "born_here_share",
+      "name": {
+        "en": "Share born in the place",
+        "ro": "Ponderea celor născuți în localitate"
+      },
+      "description": {
+        "en": "Residents born in the municipality where the census enumerated them, as a percentage of all residents (census, 1 December 2021). For a county or the country: residents enumerated in the municipality where they were born.",
+        "ro": "Rezidenții născuți în localitatea în care au fost recenzați, ca procent din toți rezidenții (recensământ, 1 decembrie 2021). Pentru un județ sau pentru țară: rezidenții recenzați în localitatea în care s-au născut."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "born in the place ÷ resident population × 100",
+        "ro": "născuți în localitate ÷ populația rezidentă × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-birthplace",
+        "indicator": "born_here"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-birthplace",
+        "indicator": "resident_population"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    },
+    {
+      "id": "born_in_other_county_share",
+      "name": {
+        "en": "Share born in another county",
+        "ro": "Ponderea celor născuți în alt județ"
+      },
+      "description": {
+        "en": "Residents born in another county of Romania, as a percentage of all residents (census, 1 December 2021).",
+        "ro": "Rezidenții născuți în alt județ al României, ca procent din toți rezidenții (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "born in another county ÷ resident population × 100",
+        "ro": "născuți în alt județ ÷ populația rezidentă × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-birthplace",
+        "indicator": "born_in_other_county"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-birthplace",
+        "indicator": "resident_population"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    },
+    {
+      "id": "born_abroad_share",
+      "name": {
+        "en": "Share born abroad",
+        "ro": "Ponderea celor născuți în străinătate"
+      },
+      "description": {
+        "en": "Residents born in another country, as a percentage of all residents (census, 1 December 2021).",
+        "ro": "Rezidenții născuți în altă țară, ca procent din toți rezidenții (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "born abroad ÷ resident population × 100",
+        "ro": "născuți în străinătate ÷ populația rezidentă × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-birthplace",
+        "indicator": "born_abroad"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-birthplace",
+        "indicator": "resident_population"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    }
+  ]
+}

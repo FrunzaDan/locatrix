@@ -9,8 +9,21 @@
           <lx-value-flag [flag]="flag" />
         }
       </span>
+      <span class="mark">
+        @if (item.rating; as rating) {
+          @if (rating.icon; as icon) {
+            <lx-icon [name]="icon" [size]="13" [class]="rating.tone" />
+          }
+          <span class="lx-visually-hidden">{{ rating.text }}</span>
+        }
+      </span>
       <span class="track" aria-hidden="true">
-        <span class="bar" [style.width.%]="width(item.value)" [style.background]="color"></span>
+        <span
+          class="bar"
+          [style.--lx-i]="i"
+          [style.width.%]="width(item.value)"
+          [style.background]="item.rating?.color ?? color"
+        ></span>
       </span>
     </li>
   }

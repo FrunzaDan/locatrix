@@ -1,0 +1,59 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-heat-distributed-uat",
+  "title": {
+    "en": "Heat distributed per municipality (UAT)",
+    "ro": "Energia termică distribuită, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Heat distributed by the local public heating systems in every municipality, town and commune (UAT) that INS lists, from 1993, with INS's county and national totals.",
+    "ro": "Energia termică distribuită prin sistemele publice locale de încălzire în fiecare municipiu, oraș și comună (UAT) listat de INS, din 1993, cu totalurile INS pe județe și pe țară."
+  },
+  "category": "infrastructure",
+  "tags": [
+    "infrastructure",
+    "utilities",
+    "district heating",
+    "uat"
+  ],
+  "firstYear": 1993,
+  "indicators": [
+    {
+      "matrix": "GOS109A",
+      "id": "heat_distributed",
+      "name": {
+        "en": "Heat distributed",
+        "ro": "Energia termică distribuită"
+      },
+      "description": {
+        "en": "Heat distributed after being bought from the combined heat and power plants and heating plants in the area, plus the heat distributed by the block or district micro-plants of the local administration units (INS definition).",
+        "ro": "Energia termică distribuită prin cumpărare de la centralele electrice de termoficare și centralele termice din zonă, precum și energia termică distribuită de microcentralele termice de bloc sau de cvartal aparținând unităților administrației locale (definiția INS)."
+      },
+      "unit": {
+        "en": "Gcal",
+        "ro": "Gcal"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS's statistical survey of water supply, sewerage, sanitation and heat distribution (survey 5601).",
+      "ro": "Sursa: cercetarea statistică a INS privind alimentarea cu apă, canalizarea, salubritatea și distribuția energiei termice (cercetarea 5601)."
+    },
+    {
+      "en": "INS has no data for 1990–1992.",
+      "ro": "INS nu dispune de date pentru 1990–1992."
+    },
+    {
+      "en": "INS lists only some municipalities in this matrix; the others have no value here (no row at all, which is not the same as a recorded 0).",
+      "ro": "INS listează în această matrice doar o parte din localități; celelalte nu au valoare aici (niciun rând, ceea ce nu înseamnă un 0 înregistrat)."
+    },
+    {
+      "en": "For 1993 INS also gives a total for \"Mun. Bucuresti -incl. SAI\" (Bucharest with the Ilfov agricultural sector) with no localities; it is not part of INS's national total, so Locatrix publishes Bucharest's own row and reports that one.",
+      "ro": "Pentru 1993 INS dă și un total pentru „Mun. București - incl. SAI” (Bucureștiul împreună cu Sectorul Agricol Ilfov), fără localități; acesta nu intră în totalul național al INS, deci Locatrix publică rândul propriu al Bucureștiului și îl raportează pe acela."
+    }
+  ]
+}

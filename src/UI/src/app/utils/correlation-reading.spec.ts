@@ -1,0 +1,155 @@
+import {
+  niceStep,
+  readCorrelation,
+  ReadingPoint,
+  readThreeWay,
+  threeWayEffect,
+  trendStep,
+} from './correlation-reading';
+import { pearson } from './stats';
+
+function points(pairs: readonly (readonly [number, number])[]): ReadingPoint[] {
+  return pairs.map(([x, y], i) => ({ id: `P${i}`, name: `Place ${i}`, x, y }));
+}
+
+describe('Correlation reading', () => {
+  it('rounds a step to 1, 2 or 5 times a power of ten', () => {
+    expect(niceStep(4200)).toBe(5000);
+    expect(niceStep(1.4)).toBe(1);
+    expect(niceStep(1.6)).toBe(2);
+    expect(niceStep(0.03)).toBe(0.02);
+    expect(niceStep(8)).toBe(10);
+    expect(niceStep(0)).toBe(1);
+  });
+
+  it('is undefined for too few places or no variation', () => {
+    expect(
+      readCorrelation(
+        points([
+          [1, 1],
+          [2, 2],
+        ]),
+      ),
+    ).toBeNull();
+    expect(
+      readCorrelation(
+        points([
+          [1, 1],
+          [1, 2],
+          [1, 3],
+        ]),
+      ),
+    ).toBeNull();
+  });
+
+  it('gives the trend over a round step of X', () => {
+    const reading = readCorrelation(
+      points([
+        [0, 1],
+        [8, 17],
+        [16, 33],
+        [24, 49],
+        [32, 65],
+      ]),
+    )!;
+    expect(reading.r).toBeCloseTo(1, 10);
+    expect(reading.fit.slope).toBeCloseTo(2, 10);
+    // X's standard deviation is about 11: the step is 10, over which Y rises by 20.
+    expect(reading.step.x).toBe(10);
+    expect(reading.step.y).toBeCloseTo(20, 10);
+    expect(reading.above).toEqual([]);
+    expect(reading.below).toEqual([]);
+  });
+
+  it('gives the trend over a doubling of X on a log X axis, and as a % change on a log Y axis', () => {
+    const fit = { slope: 1, intercept: 0 };
+    // Linear: a round step of X and Y's change over it.
+    expect(trendStep(fit, 11)).toEqual({ x: 10, y: 10, doubling: false, yPercent: null });
+    // Log X: X twice as large goes with Y higher by slope × log10 2.
+    const logX = trendStep({ slope: 3, intercept: 0 }, 0.4, { logX: true });
+    expect(logX.doubling).toBe(true);
+    expect(logX.x).toBe(2);
+    expect(logX.y).toBeCloseTo(3 * Math.log10(2), 10);
+    expect(logX.yPercent).toBeNull();
+    // Log–log with slope 1: Y doubles too (+100 %).
+    expect(trendStep(fit, 0.4, { logX: true, logY: true }).yPercent).toBeCloseTo(100, 10);
+    // Log Y only: a step of X multiplies Y by 10^(slope × step).
+    expect(trendStep({ slope: 0.01, intercept: 0 }, 11, { logY: true }).yPercent).toBeCloseTo(
+      (10 ** 0.1 - 1) * 100,
+      10,
+    );
+  });
+
+  it('names the places far from the line, farthest first', () => {
+    const pairs: [number, number][] = Array.from({ length: 30 }, (_, i) => [i, i + (i % 2) * 0.5]);
+    pairs[10] = [10, 25];
+    pairs[20] = [20, 2];
+    const reading = readCorrelation(points(pairs))!;
+    expect(reading.above.map((o) => o.name)).toEqual(['Place 10']);
+    expect(reading.below.map((o) => o.name)).toEqual(['Place 20']);
+    expect(reading.above[0].residual).toBeGreaterThanOrEqual(2);
+    expect(reading.below[0].residual).toBeLessThanOrEqual(-2);
+  });
+
+  it('finds the one place that drives r, and says r and ρ disagree', () => {
+    // A cloud with no pattern, plus one extreme place.
+    const pairs: [number, number][] = [
+      [1, 5],
+      [2, 3],
+      [3, 6],
+      [4, 2],
+      [5, 4],
+      [6, 6],
+      [7, 3],
+      [8, 5],
+      [9, 2],
+      [10, 4],
+      [100, 100],
+    ];
+    const reading = readCorrelation(points(pairs))!;
+    expect(reading.influential?.point.name).toBe('Place 10');
+    const without = pearson(
+      pairs.slice(0, -1).map((p) => p[0]),
+      pairs.slice(0, -1).map((p) => p[1]),
+    )!.r;
+    expect(reading.influential?.rWithout).toBeCloseTo(without, 10);
+    expect(reading.rankDiffers).toBe(true);
+    // Ten places out of eleven sit in the lowest tenth of X's range.
+    expect(reading.crowded).toEqual({ axis: 'x', share: 10 / 11 });
+  });
+
+  it('reports nothing special for an even, moderate cloud', () => {
+    const pairs: [number, number][] = Array.from({ length: 40 }, (_, i) => [i, i + ((i * 7) % 11)]);
+    const reading = readCorrelation(points(pairs))!;
+    expect(reading.influential).toBeNull();
+    expect(reading.rankDiffers).toBe(false);
+    expect(reading.crowded).toBeNull();
+  });
+
+  it('says what holding Z fixed does to the X–Y association', () => {
+    expect(threeWayEffect(0.7, 0.2)).toBe('explains');
+    expect(threeWayEffect(0.2, 0.6)).toBe('hides');
+    expect(threeWayEffect(0.5, -0.3)).toBe('reverses');
+    expect(threeWayEffect(0.5, 0.45)).toBe('little');
+    // A sign below 0.1 is not a direction.
+    expect(threeWayEffect(0.05, -0.05)).toBe('little');
+  });
+
+  it('reads three indicators: X and Y both follow Z, so Z explains their association', () => {
+    // z drives both x and y; their own variations are unrelated (alternating signs).
+    const pts = Array.from({ length: 40 }, (_, i) => ({
+      id: `P${i}`,
+      name: `Place ${i}`,
+      z: i,
+      x: i + (i % 2 ? 3 : -3),
+      y: i + (i % 4 < 2 ? 3 : -3),
+    }));
+    const t = readThreeWay(pts)!;
+    expect(t.n).toBe(40);
+    expect(t.rxy).toBeGreaterThan(0.9);
+    expect(Math.abs(t.partial!)).toBeLessThan(0.2);
+    expect(t.effect).toBe('explains');
+    expect(t.rSquaredXZ!).toBeGreaterThanOrEqual(t.rSquaredX);
+    expect(readThreeWay(pts.slice(0, 2))).toBeNull();
+  });
+});

@@ -2,5 +2,1314 @@
 <!-- Romanian translations of the "places" area (ADR-0026, ai_docs/i18n.md): ids start with "places.". -->
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
   <file id="ngi18n" original="ng.template">
+    <unit id="places.lineChart.flagLegend">
+      <notes>
+        <note category="description">Under a trend chart, then e.g. p = provisional; e = estimated</note>
+      </notes>
+      <segment>
+        <source>Flags set by the source: <ph id="0" equiv="LEGEND" disp="{{
+        legend  // i18n(ph=&quot;legend&quot;)
+      }}"/>.</source>
+        <target>Marcaje puse de sursă: <ph id="0" equiv="LEGEND"/>.</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.eyebrow">
+      <notes>
+        <note category="description">Small heading above the dashboard&apos;s title</note>
+      </notes>
+      <segment>
+        <source>Overview</source>
+        <target>Prezentare generală</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.title">
+      <notes>
+        <note category="description">Title of the dashboard; the placeholder is the country&apos;s name</note>
+      </notes>
+      <segment>
+        <source>Location intelligence for <ph id="0" equiv="COUNTRY" disp="{{
+    country()?.name ?? &apos;…&apos; // i18n(ph=&apos;country&apos;)
+  }}"/></source>
+        <target>Analiză teritorială pentru <ph id="0" equiv="COUNTRY"/></target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.openExplorer">
+      <notes>
+        <note category="description">Button from the dashboard to the Explore page</note>
+      </notes>
+      <segment>
+        <source>Open map explorer</source>
+        <target>Deschideți exploratorul de hărți</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.catalogError">
+      <notes>
+        <note category="description">Error when the catalog failed to load</note>
+      </notes>
+      <segment>
+        <source>The data catalog is unavailable.</source>
+        <target>Catalogul de date nu este disponibil.</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.catalogLoading">
+      <notes>
+        <note category="description">While the catalog loads</note>
+      </notes>
+      <segment>
+        <source>Loading catalog…</source>
+        <target>Se încarcă catalogul…</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.keyFigures">
+      <notes>
+        <note category="description">Accessible name of the row of stat tiles</note>
+      </notes>
+      <segment>
+        <source>Key figures</source>
+        <target>Cifre-cheie</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.kpisLoading">
+      <notes>
+        <note category="description">While the stat tiles&apos; values load</note>
+      </notes>
+      <segment>
+        <source>Computing key figures…</source>
+        <target>Se calculează cifrele-cheie…</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.coverage">
+      <notes>
+        <note category="description">Title of the stat tile with the numbers of datasets, indicators and
+        places</note>
+      </notes>
+      <segment>
+        <source>Data coverage</source>
+        <target>Acoperirea datelor</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.insights">
+      <notes>
+        <note category="description">Accessible name of the ranking cards</note>
+      </notes>
+      <segment>
+        <source>Insights</source>
+        <target>Constatări</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.mapLink">
+      <notes>
+        <note category="description">Link from a ranking card to the map</note>
+      </notes>
+      <segment>
+        <source>Map</source>
+        <target>Hartă</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.freshness">
+      <notes>
+        <note category="description">Heading of the table of datasets and their dates</note>
+      </notes>
+      <segment>
+        <source> Data freshness </source>
+        <target>Actualitatea datelor</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.freshnessIntro">
+      <notes>
+        <note category="description">Under Data freshness</note>
+      </notes>
+      <segment>
+        <source> Every figure on this platform comes from these datasets. Open a dataset for its full provenance. </source>
+        <target>Fiecare cifră de pe această platformă provine din aceste seturi de date. Deschideți un set de date pentru a-i vedea proveniența completă.</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.dataset">
+      <notes>
+        <note category="description">Column heading of the freshness table</note>
+      </notes>
+      <segment>
+        <source> Dataset </source>
+        <target>Set de date</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.latestPeriod">
+      <notes>
+        <note category="description">Column heading, the dataset&apos;s most recent period</note>
+      </notes>
+      <segment>
+        <source> Latest period </source>
+        <target>Ultima perioadă</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.retrieved">
+      <notes>
+        <note category="description">Column heading, the date the data was downloaded from its
+              source</note>
+      </notes>
+      <segment>
+        <source> Retrieved </source>
+        <target>Preluat la</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.status">
+      <notes>
+        <note category="description">Column heading, the dataset&apos;s status</note>
+      </notes>
+      <segment>
+        <source> Status </source>
+        <target>Stare</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.places">
+      <notes>
+        <note category="description">Stands in for the level names in the dashboard subtitle</note>
+      </notes>
+      <segment>
+        <source>places</source>
+        <target>locuri</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.subtitle">
+      <notes>
+        <note category="description">Subtitle of the dashboard; places is e.g. counties and municipalities</note>
+      </notes>
+      <segment>
+        <source>Official statistics harmonised to a single geographic reference: explore <ph id="0" equiv="places" disp="places"/>, compare trends, and combine indicators.</source>
+        <target>Statistici oficiale armonizate la o singură referință geografică: explorați <ph id="0" equiv="places"/>, comparați evoluții și combinați indicatori.</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.mapLinkLabel">
+      <notes>
+        <note category="description">Accessible name of a ranking card&apos;s link to the map; title is the card&apos;s title</note>
+      </notes>
+      <segment>
+        <source>Map: <ph id="0" equiv="title" disp="title"/></source>
+        <target>Hartă: <ph id="0" equiv="title"/></target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.listAnd">
+      <notes>
+        <note category="description">A list in words, e.g. counties and municipalities; first is one or more items joined by commas</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="first" disp="first"/> and <ph id="1" equiv="last" disp="last"/></source>
+        <target><ph id="0" equiv="first"/> și <ph id="1" equiv="last"/></target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.changeSince">
+      <notes>
+        <note category="description">A stat tile&apos;s change since an earlier period, e.g. +3.2 % vs 2015</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="delta" disp="delta"/> vs <ph id="1" equiv="period" disp="period"/></source>
+        <target><ph id="0" equiv="delta"/> față de <ph id="1" equiv="period"/></target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.changeSubtitle">
+      <notes>
+        <note category="description">Subtitle of a ranking by change, e.g. Population, change 2014–2024</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="indicator"/>, change <ph id="1" equiv="from" disp="from"/>–<ph id="2" equiv="to" disp="to"/></source>
+        <target><ph id="0" equiv="indicator"/>, variație <ph id="1" equiv="from"/>–<ph id="2" equiv="to"/></target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.datasetsOne">
+      <notes>
+        <note category="description">Number of datasets, plural form one (1)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> dataset</source>
+        <target><ph id="0" equiv="count"/> set de date</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.datasetsFew">
+      <notes>
+        <note category="description">Number of datasets, plural form few (Romanian 0, 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> datasets</source>
+        <target><ph id="0" equiv="count"/> seturi de date</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.datasetsOther">
+      <notes>
+        <note category="description">Number of datasets, plural form other (English 0, 2+; Romanian 20+)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> datasets</source>
+        <target><ph id="0" equiv="count"/> de seturi de date</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.indicatorsOne">
+      <notes>
+        <note category="description">Number of indicators, plural form one (1)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> indicator</source>
+        <target><ph id="0" equiv="count"/> indicator</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.indicatorsFew">
+      <notes>
+        <note category="description">Number of indicators, plural form few (Romanian 0, 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> indicators</source>
+        <target><ph id="0" equiv="count"/> indicatori</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.indicatorsOther">
+      <notes>
+        <note category="description">Number of indicators, plural form other (English 0, 2+; Romanian 20+)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> indicators</source>
+        <target><ph id="0" equiv="count"/> de indicatori</target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.placesFew">
+      <notes>
+        <note category="description">Number of places of a level, plural form few (Romanian 0, 2–19); noun is the level&apos;s plural</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> <ph id="1" equiv="noun" disp="noun"/></source>
+        <target><ph id="0" equiv="count"/> <ph id="1" equiv="noun"/></target>
+      </segment>
+    </unit>
+    <unit id="places.dashboard.placesOther">
+      <notes>
+        <note category="description">Number of places of a level, plural form other (Romanian 20+, with de), e.g. 42 counties</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> <ph id="1" equiv="noun" disp="noun"/></source>
+        <target><ph id="0" equiv="count"/> de <ph id="1" equiv="noun"/></target>
+      </segment>
+    </unit>
+    <unit id="places.entityPanel.clearSelection">
+      <notes>
+        <note category="description">Closes the selected place&apos;s panel</note>
+      </notes>
+      <segment>
+        <source>Clear selection</source>
+        <target>Anulați selecția</target>
+      </segment>
+    </unit>
+    <unit id="places.entityPanel.trend">
+      <notes>
+        <note category="description">Heading of the selected place&apos;s time-series chart</note>
+      </notes>
+      <segment>
+        <source>Trend</source>
+        <target>Evoluție</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.eyebrow">
+      <notes>
+        <note category="description">Small heading above the Explore page title</note>
+      </notes>
+      <segment>
+        <source>Map explorer</source>
+        <target>Explorator de hărți</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.title">
+      <notes>
+        <note category="description">Title of the Explore page</note>
+      </notes>
+      <segment>
+        <source>Explore</source>
+        <target>Explorare</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.filters">
+      <notes>
+        <note category="description">Accessible name of the Explore filters</note>
+      </notes>
+      <segment>
+        <source>Filters</source>
+        <target>Filtre</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.category">
+      <notes>
+        <note category="description">Label of the dataset category picker</note>
+      </notes>
+      <segment>
+        <source>Category</source>
+        <target>Categorie</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.allCategories">
+      <notes>
+        <note category="description">Category picker option that shows every category</note>
+      </notes>
+      <segment>
+        <source>All categories</source>
+        <target>Toate categoriile</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.indicator">
+      <notes>
+        <note category="description">Label of the indicator picker</note>
+      </notes>
+      <segment>
+        <source>Indicator</source>
+        <target>Indicator</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.period">
+      <notes>
+        <note category="description">Label of the period picker</note>
+      </notes>
+      <segment>
+        <source>Period</source>
+        <target>Perioadă</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.mapLevel">
+      <notes>
+        <note category="description">Accessible name of the switch between boundary levels</note>
+      </notes>
+      <segment>
+        <source>Map level</source>
+        <target>Nivelul hărții</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.preparingGeoJson">
+      <notes>
+        <note category="description">Export button while the boundaries are downloaded for the GeoJSON
+            file</note>
+      </notes>
+      <segment>
+        <source>Preparing GeoJSON…</source>
+        <target>Se pregătește fișierul GeoJSON…</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.exportFailed">
+      <notes>
+        <note category="description">Error after the GeoJSON export failed</note>
+      </notes>
+      <segment>
+        <source>The boundaries could not be downloaded.</source>
+        <target>Limitele nu au putut fi descărcate.</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.map">
+      <notes>
+        <note category="description">Accessible name of the map card</note>
+      </notes>
+      <segment>
+        <source>Map</source>
+        <target>Hartă</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.boundariesFailed">
+      <notes>
+        <note category="description">Error when the boundaries file failed to load</note>
+      </notes>
+      <segment>
+        <source>Boundaries could not be loaded.</source>
+        <target>Limitele nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.observationsFailed">
+      <notes>
+        <note category="description">Error when the dataset&apos;s values failed to load</note>
+      </notes>
+      <segment>
+        <source>Observations for this dataset could not be loaded.</source>
+        <target>Valorile acestui set de date nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.aboutDataset">
+      <notes>
+        <note category="description">Link from the map to the dataset&apos;s page</note>
+      </notes>
+      <segment>
+        <source>About this dataset</source>
+        <target>Despre acest set de date</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.details">
+      <notes>
+        <note category="description">Accessible name of the side panel</note>
+      </notes>
+      <segment>
+        <source>Details</source>
+        <target>Detalii</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.nationalValue">
+      <notes>
+        <note category="description">Under the country&apos;s value, e.g. national value, 2024</note>
+      </notes>
+      <segment>
+        <source>national value, <ph id="0" equiv="PERIOD" disp="{{
+              periodLabel() // i18n(ph=&quot;period&quot;)
+            }}"/></source>
+        <target>valoarea națională, <ph id="0" equiv="PERIOD"/></target>
+      </segment>
+    </unit>
+    <unit id="places.explore.selectHint">
+      <notes>
+        <note category="description">Hint in the side panel; level is a level name such as county</note>
+      </notes>
+      <segment>
+        <source>Select a <ph id="0" equiv="LEVEL" disp="{{
+            levelNoun() // i18n(ph=&quot;level&quot;)
+          }}"/> on the map or in the table to see its trend.</source>
+        <target>Selectați un loc pe hartă sau în tabel (nivel: <ph id="0" equiv="LEVEL"/>) pentru a-i vedea evoluția.</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.computedFormula">
+      <notes>
+        <note category="description">An indicator computed by the app, then its formula</note>
+      </notes>
+      <segment>
+        <source> Computed by Locatrix: <ph id="0" equiv="FORMULA" disp="{{
+            o.indicator.formula  // i18n(ph=&quot;formula&quot;)
+          }}"/>. </source>
+        <target>Calculat de Locatrix: <ph id="0" equiv="FORMULA"/>.</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.computedSums">
+      <notes>
+        <note category="description">Note on values the app adds up; the placeholder is a level name such as
+            County</note>
+      </notes>
+      <segment>
+        <source> <ph id="0" equiv="LEVEL" disp="{{
+            levelName(mapLevel()) // i18n(ph=&quot;level&quot;)
+          }}"/> values are computed by Locatrix as sums of smaller areas. </source>
+        <target>Valorile la nivelul „<ph id="0" equiv="LEVEL"/>” sunt calculate de Locatrix ca sume ale unităților teritoriale mai mici.</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.tableView">
+      <notes>
+        <note category="description">Accessible name of the tables under the map</note>
+      </notes>
+      <segment>
+        <source>Table view</source>
+        <target>Vizualizare tabelară</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.levelHint">
+      <notes>
+        <note category="description">Under the level switch when the finer level is greyed out; level is the coarse level in lower case, e.g. county</note>
+      </notes>
+      <segment>
+        <source>This dataset is published by <ph id="0" equiv="level" disp="level"/> only.</source>
+        <target>Acest set de date este publicat doar la nivel de <ph id="0" equiv="level"/>.</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.noticeBadPeriod">
+      <notes>
+        <note category="description">Link notice; the indicator has no values for the period from the link; shown is the period shown instead, e.g. 2024</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="name"/> has no values for “<ph id="1" equiv="period" disp="period"/>”; showing <ph id="2" equiv="shown" disp="formatPeriod(shownPeriod)"/>.</source>
+        <target><ph id="0" equiv="indicator"/> nu are valori pentru „<ph id="1" equiv="period"/>”; se afișează <ph id="2" equiv="shown"/>.</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.noticeBadPeriodNone">
+      <notes>
+        <note category="description">Link notice; the indicator has no values for the period from the link, nor for any other</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="name"/> has no values for “<ph id="1" equiv="period" disp="period"/>”.</source>
+        <target><ph id="0" equiv="indicator"/> nu are valori pentru „<ph id="1" equiv="period"/>”.</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.noticePlaceLevel">
+      <notes>
+        <note category="description">Link notice; the place from the link is not at the level the map shows; level is a level name in lower case, e.g. county</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="place" disp="entity.name"/> is not on the map by <ph id="1" equiv="level" disp="levelNoun"/>; no place is selected.</source>
+        <target><ph id="0" equiv="place"/> nu apare pe harta la nivel de <ph id="1" equiv="level"/>; nu este selectat niciun loc.</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.noticeBadPlace">
+      <notes>
+        <note category="description">Link notice; the place from the link is unknown</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="place" disp="place"/>” is not a place on this map.</source>
+        <target>„<ph id="0" equiv="place"/>” nu este un loc de pe această hartă.</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.noticeShowing">
+      <notes>
+        <note category="description">Ends a link notice, after a semicolon; name is the indicator shown instead</note>
+      </notes>
+      <segment>
+        <source>; showing <ph id="0" equiv="name" disp="shownName"/></source>
+        <target>; se afișează <ph id="0" equiv="name"/></target>
+      </segment>
+    </unit>
+    <unit id="places.explore.noticeNotMappable">
+      <notes>
+        <note category="description">Link notice; key is the dataset/indicator from the link, instead is the ending &quot;; showing …&quot; or nothing</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="key" disp="fromQuery"/>” is not an indicator that can be mapped here<ph id="1" equiv="instead" disp="instead"/>.</source>
+        <target>„<ph id="0" equiv="key"/>” nu este un indicator care poate fi afișat aici pe hartă<ph id="1" equiv="instead"/>.</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.noticeNoIndicator">
+      <notes>
+        <note category="description">Link notice; instead is the ending &quot;; showing …&quot; or nothing</note>
+      </notes>
+      <segment>
+        <source>The link names the dataset “<ph id="0" equiv="dataset" disp="dataset"/>” but no indicator<ph id="1" equiv="instead" disp="instead"/>.</source>
+        <target>Linkul indică setul de date „<ph id="0" equiv="dataset"/>”, dar niciun indicator<ph id="1" equiv="instead"/>.</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.noticeNoDataset">
+      <notes>
+        <note category="description">Link notice; instead is the ending &quot;; showing …&quot; or nothing</note>
+      </notes>
+      <segment>
+        <source>The link names the indicator “<ph id="0" equiv="indicator" disp="indicator"/>” but no dataset<ph id="1" equiv="instead" disp="instead"/>.</source>
+        <target>Linkul indică indicatorul „<ph id="0" equiv="indicator"/>”, dar niciun set de date<ph id="1" equiv="instead"/>.</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.noticeNotLevel">
+      <notes>
+        <note category="description">Link notice; level is the level from the link, shown is the level name shown instead, e.g. County</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="level" disp="level"/>” is not a map level; showing <ph id="1" equiv="shown" disp="coarseName"/>.</source>
+        <target>„<ph id="0" equiv="level"/>” nu este un nivel al hărții; se afișează nivelul „<ph id="1" equiv="shown"/>”.</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.noticeNoFineValues">
+      <notes>
+        <note category="description">Link notice; level is the fine level in lower case, shown the level name shown instead, e.g. County</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="name"/> has no values by <ph id="1" equiv="level" disp="fineName"/>; showing <ph id="2" equiv="shown" disp="coarseName"/>.</source>
+        <target><ph id="0" equiv="indicator"/> nu are valori la nivel de <ph id="1" equiv="level"/>; se afișează nivelul „<ph id="2" equiv="shown"/>”.</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.byLevel">
+      <notes>
+        <note category="description">Part of the Explore subtitle, e.g. by county; level is a level name in lower case</note>
+      </notes>
+      <segment>
+        <source>by <ph id="0" equiv="level" disp="level"/></source>
+        <target>la nivel de <ph id="0" equiv="level"/></target>
+      </segment>
+    </unit>
+    <unit id="places.explore.listOr">
+      <notes>
+        <note category="description">Alternatives in words, e.g. by development region or by municipality; first is one or more items joined by commas</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="first" disp="first"/> or <ph id="1" equiv="last" disp="last"/></source>
+        <target><ph id="0" equiv="first"/> sau <ph id="1" equiv="last"/></target>
+      </segment>
+    </unit>
+    <unit id="places.explore.byLevels">
+      <notes>
+        <note category="description">Part of the Explore subtitle; coarse and fine are e.g. by county and by municipality</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="coarse" disp="coarse"/> or, where the data exists, <ph id="1" equiv="fine" disp="fine"/></source>
+        <target><ph id="0" equiv="coarse"/> sau, unde există date, <ph id="1" equiv="fine"/></target>
+      </segment>
+    </unit>
+    <unit id="places.explore.byPlace">
+      <notes>
+        <note category="description">Part of the Explore subtitle when the catalog has no boundary level</note>
+      </notes>
+      <segment>
+        <source>by place</source>
+        <target>pentru fiecare loc</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.subtitle">
+      <notes>
+        <note category="description">Subtitle of the Explore page; where is e.g. by county or, where the data exists, by municipality</note>
+      </notes>
+      <segment>
+        <source>Choose an indicator and a period to map it <ph id="0" equiv="where" disp="where"/>. Select a place for its trend.</source>
+        <target>Alegeți un indicator și o perioadă pentru a-l reprezenta pe hartă <ph id="0" equiv="where"/>. Selectați un loc pentru a-i vedea evoluția.</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.mapLabelIndicator">
+      <notes>
+        <note category="description">Stands in for the indicator name in the map&apos;s accessible name</note>
+      </notes>
+      <segment>
+        <source>indicator</source>
+        <target>indicator</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.mapLabel">
+      <notes>
+        <note category="description">Accessible name of the map; level is a level name in lower case</note>
+      </notes>
+      <segment>
+        <source>Choropleth map of <ph id="0" equiv="indicator" disp="name"/> by <ph id="1" equiv="level" disp="level"/></source>
+        <target>Hartă coropletă: <ph id="0" equiv="indicator"/>, la nivel de <ph id="1" equiv="level"/></target>
+      </segment>
+    </unit>
+    <unit id="places.explore.loadingBoundaries">
+      <notes>
+        <note category="description">Over the map while the boundaries load</note>
+      </notes>
+      <segment>
+        <source>Loading boundaries…</source>
+        <target>Se încarcă limitele…</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.loadingObservations">
+      <notes>
+        <note category="description">Over the map while the values load</note>
+      </notes>
+      <segment>
+        <source>Loading observations…</source>
+        <target>Se încarcă valorile…</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.drillIn">
+      <notes>
+        <note category="description">Tab of the fine places inside the selected place, e.g. Municipalities in Cluj</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="places" disp="plural"/> in <ph id="1" equiv="place" disp="county"/></source>
+        <target><ph id="0" equiv="places"/> din <ph id="1" equiv="place"/></target>
+      </segment>
+    </unit>
+    <unit id="places.explore.drillSelect">
+      <notes>
+        <note category="description">Disabled tab of the fine places before a place is selected; level is the coarse level in lower case, e.g. county</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="places" disp="plural"/> (select a <ph id="1" equiv="level" disp="coarse"/>)</source>
+        <target><ph id="0" equiv="places"/> (selectați întâi pe hartă: <ph id="1" equiv="level"/>)</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.urban">
+      <notes>
+        <note category="description">A municipality that is a town (urban), in its type column</note>
+      </notes>
+      <segment>
+        <source>urban</source>
+        <target>urban</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.rural">
+      <notes>
+        <note category="description">A municipality that is a commune (rural), in its type column</note>
+      </notes>
+      <segment>
+        <source>rural</source>
+        <target>rural</target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.filterPlaceholder">
+      <notes>
+        <note category="description">Placeholder of the table&apos;s name filter</note>
+      </notes>
+      <segment>
+        <source>Filter by name</source>
+        <target>Filtrați după nume</target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.name">
+      <notes>
+        <note category="description">Heading of the place name column</note>
+      </notes>
+      <segment>
+        <source> Name </source>
+        <target>Nume</target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.selected">
+      <notes>
+        <note category="description">Read after the selected place&apos;s name</note>
+      </notes>
+      <segment>
+        <source>(selected)</source>
+        <target>(selectat)</target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.type">
+      <notes>
+        <note category="description">Heading of the column with a municipality&apos;s type, e.g. Comună ·
+          rural</note>
+      </notes>
+      <segment>
+        <source> Type </source>
+        <target>Tip</target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.noColourGap">
+      <notes>
+        <note category="description">Colour column of a place drawn hatched (a coverage
+              gap)</note>
+      </notes>
+      <segment>
+        <source>none (hatched: not a measured value)</source>
+        <target>niciuna (hașurat: nu este o valoare măsurată)</target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.noColourMissing">
+      <notes>
+        <note category="description">Colour column of a place without one of the two
+              values</note>
+      </notes>
+      <segment>
+        <source>none (a value is missing)</source>
+        <target>niciuna (lipsește o valoare)</target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.comparedWith">
+      <notes>
+        <note category="description">Heading of the better/worse column; the placeholder is the reference place, e.g.
+          Romania</note>
+      </notes>
+      <segment>
+        <source> Compared with <ph id="0" equiv="REFERENCE" disp="{{
+          reference()?.label // i18n(ph=&quot;reference&quot;)
+        }}"/> </source>
+        <target>Comparat cu <ph id="0" equiv="REFERENCE"/></target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.better">
+      <notes>
+        <note category="description">A value better than the reference, in the table</note>
+      </notes>
+      <segment>
+        <source>Better</source>
+        <target>Mai bine</target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.worse">
+      <notes>
+        <note category="description">A value worse than the reference, in the table</note>
+      </notes>
+      <segment>
+        <source>Worse</source>
+        <target>Mai rău</target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.same">
+      <notes>
+        <note category="description">A value equal to the reference, in the table</note>
+      </notes>
+      <segment>
+        <source>Same</source>
+        <target>La fel</target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.noValues">
+      <notes>
+        <note category="description">Shown in a table without rows</note>
+      </notes>
+      <segment>
+        <source> No values for this selection. </source>
+        <target>Nicio valoare pentru această selecție.</target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.flagLegend">
+      <notes>
+        <note category="description">Under the table, then e.g. p = provisional; e = estimated</note>
+      </notes>
+      <segment>
+        <source> Flags set by the source: <ph id="0" equiv="LEGEND" disp="{{
+      legend  // i18n(ph=&quot;legend&quot;)
+    }}"/>. </source>
+        <target>Marcaje puse de sursă: <ph id="0" equiv="LEGEND"/>.</target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.gapNote">
+      <notes>
+        <note category="description">Under the table; the placeholder is one or more quoted flag labels joined by
+      or</note>
+      </notes>
+      <segment>
+        <source> Values flagged <ph id="0" equiv="FLAGS" disp="{{
+      note // i18n(ph=&quot;flags&quot;)
+    }}"/> are not measurements: they have no rank and are left out of the map&apos;s colour classes. </source>
+        <target>Valorile marcate <ph id="0" equiv="FLAGS"/> nu sunt măsurători: nu au loc în clasament și sunt excluse din clasele de culori ale hărții.</target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.entities">
+      <notes>
+        <note category="description">Default noun for the rows of a places table</note>
+      </notes>
+      <segment>
+        <source>entities</source>
+        <target>entități</target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.value">
+      <notes>
+        <note category="description">Default heading of a places table&apos;s value column</note>
+      </notes>
+      <segment>
+        <source>Value</source>
+        <target>Valoare</target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.quotedFlag">
+      <notes>
+        <note category="description">A flag label in quotes, in the note on coverage gaps</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="label" disp="l"/>”</source>
+        <target>„<ph id="0" equiv="label"/>”</target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.or">
+      <notes>
+        <note category="description">Between quoted flag labels in the note on coverage gaps, with spaces</note>
+      </notes>
+      <segment>
+        <source> or </source>
+        <target> sau </target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.filterLabel">
+      <notes>
+        <note category="description">Accessible name of the name filter; noun is the rows&apos; plural in lower case, e.g. counties</note>
+      </notes>
+      <segment>
+        <source>Filter <ph id="0" equiv="noun" disp="noun"/> by name</source>
+        <target>Filtrați <ph id="0" equiv="noun"/> după nume</target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.pages">
+      <notes>
+        <note category="description">Accessible name of the table&apos;s paginator, e.g. Counties, pages</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="caption" disp="caption"/>, pages</source>
+        <target><ph id="0" equiv="caption"/>, pagini</target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.rankTitle">
+      <notes>
+        <note category="description">Hover text of the rank column; order is best or highest</note>
+      </notes>
+      <segment>
+        <source>Rank 1 = <ph id="0" equiv="order" disp="order"/></source>
+        <target>Locul 1 = <ph id="0" equiv="order"/></target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.matchesOne">
+      <notes>
+        <note category="description">Rows shown while filtering, plural form one of the total, e.g. 1 of 1 county (the noun is the singular when the page gives one)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="found" disp="found"/> of <ph id="1" equiv="all" disp="all"/> <ph id="2" equiv="noun" disp="noun"/></source>
+        <target><ph id="0" equiv="found"/> din <ph id="1" equiv="all"/> <ph id="2" equiv="noun"/></target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.matchesFew">
+      <notes>
+        <note category="description">Rows shown while filtering, plural form few of the total (Romanian 2–19)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="found" disp="found"/> of <ph id="1" equiv="all" disp="all"/> <ph id="2" equiv="noun" disp="noun"/></source>
+        <target><ph id="0" equiv="found"/> din <ph id="1" equiv="all"/> <ph id="2" equiv="noun"/></target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.matchesOther">
+      <notes>
+        <note category="description">Rows shown while filtering, plural form other of the total, e.g. 3 of 42 counties</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="found" disp="found"/> of <ph id="1" equiv="all" disp="all"/> <ph id="2" equiv="noun" disp="noun"/></source>
+        <target><ph id="0" equiv="found"/> din <ph id="1" equiv="all"/> de <ph id="2" equiv="noun"/></target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.countOne">
+      <notes>
+        <note category="description">Number of rows, plural form one, e.g. 1 county (the noun is the singular when the page gives one)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="all"/> <ph id="1" equiv="noun" disp="noun"/></source>
+        <target><ph id="0" equiv="count"/> <ph id="1" equiv="noun"/></target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.countFew">
+      <notes>
+        <note category="description">Number of rows, plural form few (Romanian 2–19)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="all"/> <ph id="1" equiv="noun" disp="noun"/></source>
+        <target><ph id="0" equiv="count"/> <ph id="1" equiv="noun"/></target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.countOther">
+      <notes>
+        <note category="description">Number of rows, plural form other, e.g. 42 counties</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="all"/> <ph id="1" equiv="noun" disp="noun"/></source>
+        <target><ph id="0" equiv="count"/> de <ph id="1" equiv="noun"/></target>
+      </segment>
+    </unit>
+    <unit id="places.indicatorSelect.label">
+      <notes>
+        <note category="description">Default label of an indicator picker</note>
+      </notes>
+      <segment>
+        <source>Indicator</source>
+        <target>Indicator</target>
+      </segment>
+    </unit>
+    <unit id="places.placeDossier.close">
+      <notes>
+        <note category="description">Closes the place&apos;s details panel</note>
+      </notes>
+      <segment>
+        <source>Close details</source>
+        <target>Închideți detaliile</target>
+      </segment>
+    </unit>
+    <unit id="places.placeDossier.zoomTo">
+      <notes>
+        <note category="description">Button that zooms the map to the place</note>
+      </notes>
+      <segment>
+        <source>Zoom to</source>
+        <target>Apropiați harta</target>
+      </segment>
+    </unit>
+    <unit id="places.placeDossier.openParent">
+      <notes>
+        <note category="description">Opens the area a place belongs to, e.g. Open Cluj</note>
+      </notes>
+      <segment>
+        <source> Open <ph id="0" equiv="PLACE" disp="{{
+        parent.name // i18n(ph=&quot;place&quot;)
+      }}"/> </source>
+        <target>Deschideți <ph id="0" equiv="PLACE"/></target>
+      </segment>
+    </unit>
+    <unit id="places.placeDossier.loading">
+      <notes>
+        <note category="description">While the values of every dataset load for a place</note>
+      </notes>
+      <segment>
+        <source>Loading every dataset…</source>
+        <target>Se încarcă toate seturile de date…</target>
+      </segment>
+    </unit>
+    <unit id="places.placeDossier.failed">
+      <notes>
+        <note category="description">A dataset whose values failed to load; the placeholder is its
+        title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="TITLE" disp="{{
+        title // i18n(ph=&quot;title&quot;)
+      }}"/> could not be loaded.</source>
+        <target>Eroare la încărcarea datelor: <ph id="0" equiv="TITLE"/>.</target>
+      </segment>
+    </unit>
+    <unit id="places.placeDossier.noValue">
+      <notes>
+        <note category="description">An indicator without a value for the place</note>
+      </notes>
+      <segment>
+        <source>No published value for this place</source>
+        <target>Nicio valoare publicată pentru acest loc</target>
+      </segment>
+    </unit>
+    <unit id="places.placeDossier.computedFormula">
+      <notes>
+        <note category="description">An indicator computed by the app, then its
+                  formula</note>
+      </notes>
+      <segment>
+        <source>· computed by Locatrix: <ph id="0" equiv="FORMULA" disp="{{
+                  r.indicator.formula // i18n(ph=&quot;formula&quot;)
+                }}"/></source>
+        <target>· calculat de Locatrix: <ph id="0" equiv="FORMULA"/></target>
+      </segment>
+    </unit>
+    <unit id="places.placeDossier.computedSum">
+      <notes>
+        <note category="description">An indicator the app adds up from smaller areas</note>
+      </notes>
+      <segment>
+        <source>· computed by Locatrix as a sum of smaller areas</source>
+        <target>· calculat de Locatrix ca sumă a unităților teritoriale mai mici</target>
+      </segment>
+    </unit>
+    <unit id="places.placeDossier.showOnMap">
+      <notes>
+        <note category="description">Hover text of the button that maps an indicator</note>
+      </notes>
+      <segment>
+        <source>Show on the map</source>
+        <target>Afișați pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="places.placeDossier.flagLegend">
+      <notes>
+        <note category="description">Under a dataset&apos;s values, then e.g. p = provisional; e =
+          estimated</note>
+      </notes>
+      <segment>
+        <source> Flags set by the source: <ph id="0" equiv="LEGEND" disp="{{
+          text  // i18n(ph=&quot;legend&quot;)
+        }}"/>. </source>
+        <target>Marcaje puse de sursă: <ph id="0" equiv="LEGEND"/>.</target>
+      </segment>
+    </unit>
+    <unit id="places.placeDossier.notRanked">
+      <notes>
+        <note category="description">A value without a rank among its peers (e.g. a coverage gap)</note>
+      </notes>
+      <segment>
+        <source>not ranked</source>
+        <target>fără loc în clasament</target>
+      </segment>
+    </unit>
+    <unit id="places.placeDossier.showIndicator">
+      <notes>
+        <note category="description">Accessible name of the button that maps an indicator</note>
+      </notes>
+      <segment>
+        <source>Show <ph id="0" equiv="indicator" disp="name"/> on the map</source>
+        <target>Afișați <ph id="0" equiv="indicator"/> pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="places.insights.rankBest">
+      <notes>
+        <note category="description">What rank 1 means in a ranking with a direction, e.g. Rank (1 = best)</note>
+      </notes>
+      <segment>
+        <source>best</source>
+        <target>cel mai bun</target>
+      </segment>
+    </unit>
+    <unit id="places.insights.rankHighest">
+      <notes>
+        <note category="description">What rank 1 means in a ranking by value, e.g. Rank (1 = highest)</note>
+      </notes>
+      <segment>
+        <source>highest</source>
+        <target>cea mai mare valoare</target>
+      </segment>
+    </unit>
+    <unit id="places.trendChart.forSeries">
+      <notes>
+        <note category="description">Ends the text of a break in a time series, with a leading space; names are series (place) names</note>
+      </notes>
+      <segment>
+        <source> for <ph id="0" equiv="names" disp="names"/></source>
+        <target> pentru <ph id="0" equiv="names"/></target>
+      </segment>
+    </unit>
+    <unit id="places.trendChart.breakLabel">
+      <notes>
+        <note category="description">Break in a time series in a chart&apos;s tooltip; flag is the source&apos;s flag label, series the ending for North, South or nothing</note>
+      </notes>
+      <segment>
+        <source>Break in series (<ph id="0" equiv="flag" disp="label"/>)<ph id="1" equiv="series" disp="series"/></source>
+        <target>Întrerupere a seriei (<ph id="0" equiv="flag"/>)<ph id="1" equiv="series"/></target>
+      </segment>
+    </unit>
+    <unit id="places.trendChart.breakLineNamed">
+      <notes>
+        <note category="description">Short label on the dashed line of a break in a time series, with the series names</note>
+      </notes>
+      <segment>
+        <source>Break in series: <ph id="0" equiv="names" disp="names"/></source>
+        <target>Întrerupere a seriei: <ph id="0" equiv="names"/></target>
+      </segment>
+    </unit>
+    <unit id="places.trendChart.breakLine">
+      <notes>
+        <note category="description">Short label on the dashed line of a break in a time series</note>
+      </notes>
+      <segment>
+        <source>Break in series</source>
+        <target>Întrerupere a seriei</target>
+      </segment>
+    </unit>
+    <unit id="places.trendChart.breakNote">
+      <notes>
+        <note category="description">Break in a time series under a chart; flag is the source&apos;s flag label, series the ending for North, South or nothing</note>
+      </notes>
+      <segment>
+        <source>Break in series (<ph id="0" equiv="flag" disp="label"/>) in <ph id="1" equiv="period" disp="period"/><ph id="2" equiv="series" disp="series"/></source>
+        <target>Întrerupere a seriei (<ph id="0" equiv="flag"/>) în <ph id="1" equiv="period"/><ph id="2" equiv="series"/></target>
+      </segment>
+    </unit>
+    <unit id="places.valueBands.upTo">
+      <notes>
+        <note category="description">Range of the lowest value band, e.g. Up to 20 µg/m³</note>
+      </notes>
+      <segment>
+        <source>Up to <ph id="0" equiv="limit" disp="limit"/></source>
+        <target>Până la <ph id="0" equiv="limit"/></target>
+      </segment>
+    </unit>
+    <unit id="places.valueBands.over">
+      <notes>
+        <note category="description">Range of the highest value band, e.g. Over 40 µg/m³</note>
+      </notes>
+      <segment>
+        <source>Over <ph id="0" equiv="limit" disp="limit"/></source>
+        <target>Peste <ph id="0" equiv="limit"/></target>
+      </segment>
+    </unit>
+    <unit id="places.valueBands.between">
+      <notes>
+        <note category="description">Range of a middle value band, e.g. Over 20, up to 40 µg/m³</note>
+      </notes>
+      <segment>
+        <source>Over <ph id="0" equiv="from" disp="from"/>, up to <ph id="1" equiv="to" disp="to"/></source>
+        <target>Peste <ph id="0" equiv="from"/>, până la <ph id="1" equiv="to"/></target>
+      </segment>
+    </unit>
+    <unit id="places.countryContent.counties">
+      <notes>
+        <note category="description">Plural name of Romania&apos;s counties (NUTS 3), e.g. a table tab</note>
+      </notes>
+      <segment>
+        <source>Counties</source>
+        <target>Județe</target>
+      </segment>
+    </unit>
+    <unit id="places.countryContent.municipalities">
+      <notes>
+        <note category="description">Plural name of Romania&apos;s municipalities (UAT, LAU), e.g. a table tab</note>
+      </notes>
+      <segment>
+        <source>Municipalities</source>
+        <target>UAT-uri</target>
+      </segment>
+    </unit>
+    <unit id="places.countryContent.kpiPopulation">
+      <notes>
+        <note category="description">Title of the dashboard&apos;s population stat tile</note>
+      </notes>
+      <segment>
+        <source>Population</source>
+        <target>Populație</target>
+      </segment>
+    </unit>
+    <unit id="places.countryContent.kpiGdp">
+      <notes>
+        <note category="description">Title of the dashboard&apos;s GDP stat tile</note>
+      </notes>
+      <segment>
+        <source>GDP per inhabitant</source>
+        <target>PIB pe locuitor</target>
+      </segment>
+    </unit>
+    <unit id="places.countryContent.kpiUnemployment">
+      <notes>
+        <note category="description">Title of the dashboard&apos;s unemployment stat tile</note>
+      </notes>
+      <segment>
+        <source>Registered unemployment rate</source>
+        <target>Rata șomajului înregistrat</target>
+      </segment>
+    </unit>
+    <unit id="places.countryContent.rankingGdp">
+      <notes>
+        <note category="description">Title of a dashboard ranking of counties</note>
+      </notes>
+      <segment>
+        <source>Highest GDP per inhabitant</source>
+        <target>Cel mai mare PIB pe locuitor</target>
+      </segment>
+    </unit>
+    <unit id="places.countryContent.rankingUnemployment">
+      <notes>
+        <note category="description">Title of a dashboard ranking of counties</note>
+      </notes>
+      <segment>
+        <source>Highest registered unemployment</source>
+        <target>Cel mai mare șomaj înregistrat</target>
+      </segment>
+    </unit>
+    <unit id="places.countryContent.rankingGrowth">
+      <notes>
+        <note category="description">Title of a dashboard ranking of counties by change</note>
+      </notes>
+      <segment>
+        <source>Fastest population growth</source>
+        <target>Cea mai rapidă creștere a populației</target>
+      </segment>
+    </unit>
+    <unit id="places.countryContent.rankingDecline">
+      <notes>
+        <note category="description">Title of a dashboard ranking of counties by change</note>
+      </notes>
+      <segment>
+        <source>Fastest population decline</source>
+        <target>Cea mai rapidă scădere a populației</target>
+      </segment>
+    </unit>
+    <unit id="places.countryContent.coverageMunicipalities">
+      <notes>
+        <note category="description">After the number of municipalities in the data coverage tile, e.g. 3,181 municipalities (UAT)</note>
+      </notes>
+      <segment>
+        <source>municipalities (UAT)</source>
+        <target>unități administrativ-teritoriale (UAT)</target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.rank">
+      <notes>
+        <note category="description">Heading of the rank column; order is best or highest</note>
+      </notes>
+      <segment>
+        <source> Rank <pc id="0" equivStart="START_TAG_SPAN" equivEnd="CLOSE_TAG_SPAN" type="other" dispStart="&lt;span class=&quot;rank-order&quot;
+          &gt;" dispEnd="&lt;/span
+        &gt;">(1 = <ph id="1" equiv="ORDER" disp="{{
+            rankOrderLabel()  // i18n(ph=&quot;order&quot;)
+          }}"/>)</pc></source>
+        <target>Loc <pc id="0" equivStart="START_TAG_SPAN" equivEnd="CLOSE_TAG_SPAN" type="other" dispStart="&lt;span class=&quot;rank-order&quot;
+          &gt;" dispEnd="&lt;/span
+        &gt;">(1 = <ph id="1" equiv="ORDER"/>)</pc></target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.mapColour">
+      <notes>
+        <note category="description">Heading of a two-indicator map&apos;s colour column; the placeholder says which indicator comes
+          first</note>
+      </notes>
+      <segment>
+        <source> Map colour <pc id="0" equivStart="START_TAG_SPAN" equivEnd="CLOSE_TAG_SPAN" type="other" dispStart="&lt;span class=&quot;colour-heading&quot;&gt;" dispEnd="&lt;/span&gt;"><ph id="1" equiv="ORDER" disp="{{
+          second()?.colourHeading // i18n(ph=&quot;order&quot;)
+        }}"/></pc></source>
+        <target>Culoarea pe hartă <pc id="0" equivStart="START_TAG_SPAN" equivEnd="CLOSE_TAG_SPAN" type="other" dispStart="&lt;span class=&quot;colour-heading&quot;&gt;" dispEnd="&lt;/span&gt;"><ph id="1" equiv="ORDER"/></pc></target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.higher">
+      <notes>
+        <note category="description">A value higher than the reference (an indicator with no better side), in the
+                  table</note>
+      </notes>
+      <segment>
+        <source>Higher</source>
+        <target>Mai mare</target>
+      </segment>
+    </unit>
+    <unit id="places.geoValueTable.lower">
+      <notes>
+        <note category="description">A value lower than the reference (an indicator with no better side), in the
+                  table</note>
+      </notes>
+      <segment>
+        <source>Lower</source>
+        <target>Mai mic</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

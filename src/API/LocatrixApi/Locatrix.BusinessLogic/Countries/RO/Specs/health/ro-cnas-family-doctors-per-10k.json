@@ -1,0 +1,97 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-cnas-family-doctors-per-10k",
+  "title": {
+    "en": "Family doctors (CNAS contract) per 10,000 people",
+    "ro": "Medici de familie (contract CNAS) la 10.000 de persoane"
+  },
+  "description": {
+    "en": "Family doctors under contract with the health insurance houses who were paid for the whole quarter, per 10,000 residents and per 10,000 inhabitants by domicile, for every county and the country. Computed by Locatrix from CNAS's quarterly family doctor tables, Eurostat's resident population and INS's population by domicile.",
+    "ro": "Medicii de familie în contract cu casele de asigurări de sănătate care au fost plătiți pentru întregul trimestru, la 10.000 de rezidenți și la 10.000 de locuitori după domiciliu, pentru fiecare județ și pentru țară. Calculat de Locatrix din tabelele trimestriale CNAS privind medicii de familie, populația rezidentă Eurostat și populația după domiciliu INS."
+  },
+  "category": "health",
+  "tags": [
+    "health",
+    "family doctors",
+    "primary care",
+    "per capita",
+    "county",
+    "quarterly"
+  ],
+  "temporalResolution": "quarterly",
+  "updateFrequency": {
+    "en": "Quarterly",
+    "ro": "Trimestrial"
+  },
+  "ratios": [
+    {
+      "id": "family_doctors_per_10000",
+      "name": {
+        "en": "Family doctors (CNAS contract) per 10,000 residents",
+        "ro": "Medici de familie (contract CNAS) la 10.000 de rezidenți"
+      },
+      "description": {
+        "en": "Family doctors under contract with the health insurance house who were paid for the whole quarter (only they are in CNAS's table), per 10,000 residents. Doctors paid for part of the quarter are not counted. The national value includes the doctors of the national AOPSNAJ house, which no county has.",
+        "ro": "Medicii de familie în contract cu casa de asigurări de sănătate care au fost plătiți pentru întregul trimestru (doar ei sunt în tabelul CNAS), la 10.000 de rezidenți. Medicii plătiți pentru o parte din trimestru nu sunt numărați. Valoarea națională include medicii casei naționale AOPSNAJ, pe care niciun județ nu îi are."
+      },
+      "unit": {
+        "en": "per 10,000 residents",
+        "ro": "la 10.000 de rezidenți"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "family doctors paid for the whole quarter ÷ resident population × 10,000",
+        "ro": "medici de familie plătiți pentru întregul trimestru ÷ populația rezidentă × 10.000"
+      },
+      "numerator": {
+        "dataset": "ro-cnas-family-doctors",
+        "indicator": "family_doctors_full_quarter"
+      },
+      "denominator": {
+        "dataset": "ro-population-nuts3",
+        "indicator": "population"
+      },
+      "scale": 10000,
+      "period": "year-of-quarter",
+      "periodRule": {
+        "en": "Family doctors of a quarter of year Y are divided by the resident population on 1 January of Y (Eurostat); quarters of a year whose population is not published yet get no value. No direction: no cited reference says which side is better.",
+        "ro": "Medicii de familie dintr-un trimestru al anului A sunt împărțiți la populația rezidentă de la 1 ianuarie a anului A (Eurostat); trimestrele unui an a cărui populație nu este încă publicată nu primesc valoare. Fără sens de evaluare: nicio referință citată nu spune ce valori sunt mai bune."
+      }
+    },
+    {
+      "id": "family_doctors_per_10000_domicile",
+      "name": {
+        "en": "Family doctors (CNAS contract) per 10,000 inhabitants by domicile",
+        "ro": "Medici de familie (contract CNAS) la 10.000 de locuitori după domiciliu"
+      },
+      "description": {
+        "en": "Family doctors under contract with the health insurance house who were paid for the whole quarter, per 10,000 inhabitants by domicile (INS, legal address). The population by domicile includes many people living abroad, so this value is lower than the one per 10,000 residents. The national value includes the AOPSNAJ house's doctors.",
+        "ro": "Medicii de familie în contract cu casa de asigurări de sănătate care au fost plătiți pentru întregul trimestru, la 10.000 de locuitori după domiciliu (INS, adresa legală). Populația după domiciliu include multe persoane care locuiesc în străinătate, deci această valoare este mai mică decât cea la 10.000 de rezidenți. Valoarea națională include medicii casei AOPSNAJ."
+      },
+      "unit": {
+        "en": "per 10,000 inhabitants (domicile)",
+        "ro": "la 10.000 de locuitori (după domiciliu)"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "family doctors paid for the whole quarter ÷ population by domicile × 10,000",
+        "ro": "medici de familie plătiți pentru întregul trimestru ÷ populația după domiciliu × 10.000"
+      },
+      "numerator": {
+        "dataset": "ro-cnas-family-doctors",
+        "indicator": "family_doctors_full_quarter"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 10000,
+      "period": "year-of-quarter",
+      "periodRule": {
+        "en": "Per 10,000 inhabitants by domicile: family doctors of a quarter of year Y are divided by the population by domicile on 1 January of Y (INS), which is published for the current year.",
+        "ro": "La 10.000 de locuitori după domiciliu: medicii de familie dintr-un trimestru al anului A sunt împărțiți la populația după domiciliu de la 1 ianuarie a anului A (INS), care este publicată pentru anul curent."
+      }
+    }
+  ]
+}

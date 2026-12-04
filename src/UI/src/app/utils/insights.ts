@@ -34,6 +34,13 @@ export function rankOrder(direction: IndicatorDirection | undefined): 'best' | '
   return direction ? 'best' : 'highest';
 }
 
+/** What rank 1 means, in words for the screen: "best" or "highest" (downloads keep the English word). */
+export function rankOrderLabel(order: 'best' | 'highest'): string {
+  return order === 'best'
+    ? $localize`:What rank 1 means in a ranking with a direction, e.g. Rank (1 = best)@@places.insights.rankBest:best`
+    : $localize`:What rank 1 means in a ranking by value, e.g. Rank (1 = highest)@@places.insights.rankHighest:highest`;
+}
+
 /** The period `lag` steps before `period` in the indicator's period list (e.g. lag 12 on monthly data = a year earlier). */
 export function laggedPeriod(
   index: ObservationIndex,

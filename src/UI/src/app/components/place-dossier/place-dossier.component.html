@@ -3,7 +3,13 @@
     <div class="level">{{ place().levelLabel }}</div>
     <h2>{{ place().name }}</h2>
   </div>
-  <button matIconButton type="button" aria-label="Close details" (click)="closed.emit()">
+  <button
+    matIconButton
+    type="button"
+    aria-label="Close details"
+    i18n-aria-label="Closes the place's details panel@@places.placeDossier.close"
+    (click)="closed.emit()"
+  >
     <lx-icon name="close" />
   </button>
 </header>
@@ -12,7 +18,10 @@
 }
 <div class="actions">
   <button matButton="outlined" type="button" (click)="zoomTo.emit()">
-    <lx-icon name="my_location" matButtonIcon /> Zoom to
+    <lx-icon name="my_location" matButtonIcon />
+    <ng-container i18n="Button that zooms the map to the place@@places.placeDossier.zoomTo"
+      >Zoom to</ng-container
+    >
   </button>
   <button
     matButton="outlined"
@@ -23,17 +32,40 @@
     <lx-icon name="download" matButtonIcon /> CSV
   </button>
   @if (place().parent; as parent) {
-    <button matButton type="button" (click)="openParent.emit(parent.id)">
-      Open {{ parent.name }}
+    <button
+      matButton
+      type="button"
+      (click)="openParent.emit(parent.id)"
+      i18n="Opens the area a place belongs to, e.g. Open Cluj@@places.placeDossier.openParent"
+    >
+      Open
+      {{
+        parent.name // i18n(ph="place")
+      }}
     </button>
   }
 </div>
 
 @if (loading()) {
-  <lx-view-state kind="loading" message="Loading every dataset…" />
+  <lx-view-state
+    kind="loading"
+    message="Loading every dataset…"
+    i18n-message="While the values of every dataset load for a place@@places.placeDossier.loading"
+  />
 }
 @for (title of failed(); track title) {
-  <p class="failed" role="alert"><lx-icon name="warning" /> {{ title }} could not be loaded.</p>
+  <p class="failed" role="alert">
+    <lx-icon name="warning" />
+    <span
+      i18n="
+        A dataset whose values failed to load; the placeholder is its
+        title@@places.placeDossier.failed"
+      >{{
+        title // i18n(ph="title")
+      }}
+      could not be loaded.</span
+    >
+  </p>
 }
 
 @for (g of groups(); track g.dataset.id) {
@@ -66,30 +98,46 @@
               @if (comparison(r); as c) {
                 <span class="verdict">
                   ·
-                  @if (c.verdict !== 'same') {
-                    <lx-icon
-                      [name]="c.verdict === 'better' ? 'thumb_up' : 'thumb_down'"
-                      [size]="13"
-                    />
+                  @if (c.icon; as icon) {
+                    <lx-icon [name]="icon" [size]="13" [class]="c.tone" />
                   }
                   {{ c.text }}
                 </span>
               }
             } @else {
-              No published value for this place
+              <ng-container
+                i18n="An indicator without a value for the place@@places.placeDossier.noValue"
+                >No published value for this place</ng-container
+              >
             }
             @if (r.indicator.formula) {
-              <span class="derived">· computed by Locatrix: {{ r.indicator.formula }}</span>
+              <span
+                class="derived"
+                i18n="
+                  An indicator computed by the app, then its
+                  formula@@places.placeDossier.computedFormula"
+                >· computed by Locatrix:
+                {{
+                  r.indicator.formula // i18n(ph="formula")
+                }}</span
+              >
             } @else if (r.indicator.derivedLevels.includes(place().level)) {
-              <span class="derived">· computed by Locatrix as a sum of smaller areas</span>
+              <span
+                class="derived"
+                i18n="
+                  An indicator the app adds up from smaller areas@@places.placeDossier.computedSum"
+                >· computed by Locatrix as a sum of smaller areas</span
+              >
             }
           </div>
           <button
             matIconButton
             type="button"
             class="map-it"
-            [attr.aria-label]="'Show ' + r.indicator.name + ' on the map'"
+            [attr.aria-label]="showLabel(r)"
             matTooltip="Show on the map"
+            i18n-matTooltip="
+              Hover text of the button that maps an indicator@@places.placeDossier.showOnMap"
             [disabled]="key(g.dataset, r) === activeKey()"
             (click)="mapIndicator.emit(key(g.dataset, r))"
           >
@@ -99,7 +147,17 @@
       }
     </ul>
     @if (legend(g); as text) {
-      <p class="flag-legend lx-muted">Flags set by the source: {{ text }}.</p>
+      <p
+        class="flag-legend lx-muted"
+        i18n="
+          Under a dataset's values, then e.g. p = provisional; e =
+          estimated@@places.placeDossier.flagLegend"
+      >
+        Flags set by the source:
+        {{
+          text  // i18n(ph="legend")
+        }}.
+      </p>
     }
     <lx-source-attribution [sources]="g.sources" />
   </section>

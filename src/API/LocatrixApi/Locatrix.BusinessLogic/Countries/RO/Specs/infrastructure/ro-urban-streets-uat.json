@@ -1,0 +1,74 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-urban-streets-uat",
+  "title": {
+    "en": "Town streets, total and modernised, per municipality and town",
+    "ro": "Străzile orășenești, total și modernizate, pe municipii și orașe"
+  },
+  "description": {
+    "en": "Length of the streets of every municipality and town (urban UAT), and of those modernised, from 1990, with INS's county and national totals of the towns. Communes are not covered.",
+    "ro": "Lungimea străzilor fiecărui municipiu și oraș (UAT urban) și a celor modernizate, din 1990, cu totalurile INS ale orașelor pe județe și pe țară. Comunele nu sunt acoperite."
+  },
+  "category": "infrastructure",
+  "tags": [
+    "infrastructure",
+    "streets",
+    "roads",
+    "towns",
+    "uat"
+  ],
+  "firstYear": 1990,
+  "indicators": [
+    {
+      "matrix": "GOS104A",
+      "id": "streets_km",
+      "name": {
+        "en": "Town streets",
+        "ro": "Străzi orășenești"
+      },
+      "description": {
+        "en": "Total length of the laid-out streets inside the municipality or town that carry traffic between its parts, surfaced or not, including the named roadways of new housing estates (INS definition).",
+        "ro": "Lungimea totală a străzilor amenajate din cuprinsul municipiului sau orașului care asigură circulația între diverse părți ale acestuia, indiferent dacă au sau nu îmbrăcăminte, inclusiv căile carosabile din ansamblurile noi de locuit, dacă au denumire (definiția INS)."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "GOS105A",
+      "id": "streets_modernised_km",
+      "name": {
+        "en": "Modernised town streets",
+        "ro": "Străzi orășenești modernizate"
+      },
+      "description": {
+        "en": "Length of the town streets surfaced with dressed stone, asphalt or concrete; dressed-stone paving includes cube, block and other regular stones (INS definition).",
+        "ro": "Lungimea străzilor orășenești cu îmbrăcăminte din piatră fasonată, asfalt sau beton; porțiunile pavate cu piatră fasonată cuprind îmbrăcămințile din piatră cubică, paralelipipedică sau de alte forme regulate (definiția INS)."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS's statistical survey of town streets (survey 3805).",
+      "ro": "Sursa: cercetarea statistică a INS privind străzile orășenești (cercetarea 3805)."
+    },
+    {
+      "en": "These matrices cover municipalities and towns only: communes have no value, and the county and national values are the totals of their towns.",
+      "ro": "Aceste matrice acoperă doar municipiile și orașele: comunele nu au valoare, iar valorile pe județe și pe țară sunt totalurile orașelor lor."
+    },
+    {
+      "en": "A place INS still lists in these matrices that is no town in the SIRUTA edition gets no value, not 0, for the years without a row (Băneasa, Constanța: rows until 2018).",
+      "ro": "O localitate pe care INS o listează încă în aceste matrice, dar care nu este oraș în ediția SIRUTA, nu primește valoare, nu 0, pentru anii fără rând (Băneasa, Constanța: rânduri până în 2018)."
+    }
+  ]
+}

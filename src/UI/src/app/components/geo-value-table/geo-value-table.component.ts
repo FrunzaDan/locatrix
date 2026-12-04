@@ -21,9 +21,11 @@ import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { IconComponent } from '../icon/icon.component';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
 import { downloadCsv, slug } from '../../utils/export';
-import { ScaleReference, Verdict, verdictOf, verdictText } from '../../utils/color-scale';
+import { comparisonText, ScaleReference, Verdict, verdictOf } from '../../utils/color-scale';
 import { flagLegend, ValueFlag } from '../../utils/flags';
 import { formatNumber, formatValue } from '../../utils/format';
+import { rankOrderLabel } from '../../utils/insights';
+import { pluralCategory } from '../../utils/locale';
 import { fold } from '../../utils/text';
 import {
   filterAnnouncement,
@@ -94,8 +96,12 @@ export class GeoValueTableComponent {
   readonly showDetail = input(false);
   /** Whether clicking a row selects the entity (shown with a pointer cursor). */
   readonly selectable = input(true);
-  readonly entityLabel = input('entities');
+  readonly entityLabel = input(
+    $localize`:Default noun for the rows of a places table@@places.geoValueTable.entities:entities`,
+  );
   /** The table's name, as its tab or heading says ("Municipalities in Cluj"); defaults to `entityLabel`. */
+  /** The rows' noun for a count of one ("county"); the plural `entityLabel` when not given. */
+  readonly entityLabelOne = input('');
   readonly caption = input('');
   readonly exportName = input('export');
   readonly exportContext = input('');
@@ -110,7 +116,9 @@ export class GeoValueTableComponent {
    */
   readonly reference = input<ScaleReference | undefined>(undefined);
   /** Heading of the value column; the indicator's name when a second one is shown. */
-  readonly valueLabel = input('Value');
+  readonly valueLabel = input(
+    $localize`:Default heading of a places table's value column@@places.geoValueTable.value:Value`,
+  );
   /** Set on a bivariate map: adds the second indicator's values and a column saying what each colour means. */
   readonly second = input<SecondValue | null>(null);
 
@@ -142,8 +150,13 @@ export class GeoValueTableComponent {
     return labels.size > 0
       ? [...labels]
           .sort()
-          .map((l) => `“${l}”`)
-          .join(' or ')
+          .map(
+            (l) =>
+              $localize`:A flag label in quotes, in the note on coverage gaps@@places.geoValueTable.quotedFlag:“${l}:label:”`,
+          )
+          .join(
+            $localize`:Between quoted flag labels in the note on coverage gaps, with spaces@@places.geoValueTable.or: or `,
+          )
       : null;
   });
   protected readonly query = signal('');
@@ -154,6 +167,49 @@ export class GeoValueTableComponent {
   protected readonly tableCaption = computed(() => {
     const caption = this.caption() || this.entityLabel();
     return caption.charAt(0).toUpperCase() + caption.slice(1);
+  });
+  /** "Filter counties by name": the filter's accessible name. */
+  protected readonly filterLabel = computed(() => {
+    const noun = this.entityLabel();
+    return $localize`:Accessible name of the name filter; noun is the rows' plural in lower case, e.g. counties@@places.geoValueTable.filterLabel:Filter ${noun}:noun: by name`;
+  });
+  protected readonly paginatorLabel = computed(() => {
+    const caption = this.tableCaption();
+    return $localize`:Accessible name of the table's paginator, e.g. Counties, pages@@places.geoValueTable.pages:${caption}:caption:, pages`;
+  });
+  /** "best" or "highest", in the rank column's heading. */
+  protected readonly rankOrderLabel = computed(() => rankOrderLabel(this.rankOrder()));
+  protected readonly rankTitle = computed(() => {
+    const order = this.rankOrderLabel();
+    return $localize`:Hover text of the rank column; order is best or highest@@places.geoValueTable.rankTitle:Rank 1 = ${order}:order:`;
+  });
+  /**
+   * "42 counties", or while filtering "3 of 42 counties", in the plural form of the total (Romanian "42 de județe").
+   */
+  protected readonly countText = computed(() => {
+    const total = this.rows().length;
+    const all = formatNumber(total);
+    const one = pluralCategory(total) === 'one';
+    const noun = one ? this.entityLabelOne() || this.entityLabel() : this.entityLabel();
+    if (this.query()) {
+      const found = formatNumber(this.matches());
+      switch (pluralCategory(total)) {
+        case 'one':
+          return $localize`:Rows shown while filtering, plural form one of the total, e.g. 1 of 1 county (the noun is the singular when the page gives one)@@places.geoValueTable.matchesOne:${found}:found: of ${all}:all: ${noun}:noun:`;
+        case 'few':
+          return $localize`:Rows shown while filtering, plural form few of the total (Romanian 2–19)@@places.geoValueTable.matchesFew:${found}:found: of ${all}:all: ${noun}:noun:`;
+        default:
+          return $localize`:Rows shown while filtering, plural form other of the total, e.g. 3 of 42 counties@@places.geoValueTable.matchesOther:${found}:found: of ${all}:all: ${noun}:noun:`;
+      }
+    }
+    switch (pluralCategory(total)) {
+      case 'one':
+        return $localize`:Number of rows, plural form one, e.g. 1 county (the noun is the singular when the page gives one)@@places.geoValueTable.countOne:${all}:count: ${noun}:noun:`;
+      case 'few':
+        return $localize`:Number of rows, plural form few (Romanian 2–19)@@places.geoValueTable.countFew:${all}:count: ${noun}:noun:`;
+      default:
+        return $localize`:Number of rows, plural form other, e.g. 42 counties@@places.geoValueTable.countOther:${all}:count: ${noun}:noun:`;
+    }
   });
   /** What the table's polite live region last said (a page or filter change; nothing on first render). */
   protected readonly announcement = signal('');
@@ -221,9 +277,8 @@ export class GeoValueTableComponent {
     );
   }
 
-  protected count(n: number): string {
-    return formatNumber(n);
-  }
+  /** The reference says higher/lower only (no better side): the column shows arrows and those words. */
+  protected readonly above = computed(() => this.reference()?.sense === 'above');
 
   /** Better or worse than the reference; null without a value, or for a coverage gap (not a measurement, ADR-0027). */
   protected verdict(row: GeoValueRow): Verdict | null {
@@ -282,7 +337,7 @@ export class GeoValueTableComponent {
               r.colour?.text ?? null,
             ]
           : []),
-        ...(reference ? [verdict, verdict ? verdictText(verdict, reference.label) : null] : []),
+        ...(reference ? [verdict, verdict ? comparisonText(verdict, reference) : null] : []),
         this.exportContext(),
       ];
     });

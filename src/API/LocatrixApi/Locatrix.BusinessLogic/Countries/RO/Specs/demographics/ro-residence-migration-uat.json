@@ -1,0 +1,77 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-residence-migration-uat",
+  "title": {
+    "en": "Changes of residence per municipality (UAT)",
+    "ro": "Schimbările de reședință, pe localități (UAT)"
+  },
+  "description": {
+    "en": "People with a residence registered in a locality other than their domicile, by the municipality, town or commune (UAT) they arrived in and the one they left, with INS's county and national totals.",
+    "ro": "Persoanele cu reședința înscrisă într-o altă localitate decât cea de domiciliu, după municipiul, orașul sau comuna (UAT) în care au sosit și cea din care au plecat, cu totalurile INS pe județe și pe țară."
+  },
+  "category": "demographics",
+  "tags": [
+    "population",
+    "migration",
+    "residence",
+    "uat"
+  ],
+  "firstYear": 1990,
+  "seriesBreaks": [
+    {
+      "year": 2001,
+      "code": "reference_date_changed",
+      "label": {
+        "en": "break in series: from 2001 INS counts the residences registered on 1 January instead of 1 July",
+        "ro": "serie întreruptă: din 2001 INS numără reședințele înscrise la 1 ianuarie, nu la 1 iulie"
+      }
+    }
+  ],
+  "indicators": [
+    {
+      "matrix": "POP304B",
+      "id": "residence_arrivals",
+      "name": {
+        "en": "Arrivals with a change of residence",
+        "ro": "Stabiliri de reședință"
+      },
+      "description": {
+        "en": "People who came to a locality other than their domicile and had the residence registered in their identity card and the population records on 1 January (1 July before 2001) (INS definition).",
+        "ro": "Persoanele sosite într-o altă localitate decât cea de domiciliu care, la 1 ianuarie (la 1 iulie înainte de 2001), aveau înscrisă în actul de identitate și în fișele de evidență a populației mențiunea de stabilire a reședinței (definiția INS)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "POP305B",
+      "id": "residence_departures",
+      "name": {
+        "en": "Departures with a change of residence",
+        "ro": "Plecări cu reședința"
+      },
+      "description": {
+        "en": "People who left for a residence in a locality other than their domicile, registered in their identity card and the population records on 1 January (1 July before 2001) (INS definition).",
+        "ro": "Persoanele plecate cu reședința într-o altă localitate decât cea de domiciliu care, la 1 ianuarie (la 1 iulie înainte de 2001), aveau înscrisă în actul de identitate și în fișele de evidență a populației mențiunea de stabilire a reședinței (definiția INS)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS's statistical survey of internal migration (survey 550).",
+      "ro": "Sursa: cercetarea statistică a INS privind migrația internă (cercetarea 550)."
+    },
+    {
+      "en": "Every change of residence is counted in the locality left and in the locality reached, so the national arrivals equal the national departures.",
+      "ro": "Fiecare schimbare de reședință se numără în localitatea de plecare și în cea de sosire, deci totalul național al stabilirilor este egal cu cel al plecărilor."
+    },
+    {
+      "en": "Every value of 2001 carries Locatrix's flag 'reference_date_changed' (break in series: from 2001 INS counts the residences registered on 1 January instead of 1 July), so charts draw the break; INS's tables have no flag for it.",
+      "ro": "Fiecare valoare din 2001 poartă marcajul Locatrix „reference_date_changed” (serie întreruptă: din 2001 INS numără reședințele înscrise la 1 ianuarie, nu la 1 iulie), ca graficele să arate întreruperea; tabelele INS nu au un marcaj pentru ea."
+    }
+  ]
+}

@@ -15,7 +15,15 @@ import { APP_CONFIG } from '../../constants/app-config.constants';
 import { creditLines, credits, datasetCredit } from '../../utils/download-credits';
 import { flagLegend } from '../../utils/flags';
 import { formatPeriod, formatRank, formatValue } from '../../utils/format';
-import { Verdict, verdictOf, verdictText } from '../../utils/color-scale';
+import {
+  comparisonText,
+  indicatorReference,
+  Verdict,
+  verdictClass,
+  verdictIcon,
+  verdictOf,
+} from '../../utils/color-scale';
+import { IconName } from '../../constants/icons.constants';
 import { lowerFirst } from '../../utils/text';
 import { rankOrder } from '../../utils/insights';
 
@@ -86,15 +94,45 @@ export class PlaceDossierComponent {
     return formatValue(row.countryValue, row.indicator.unit, row.indicator.decimals);
   }
 
-  /** Better or worse than the national value, for indicators with a direction (ADR-0015). */
-  protected comparison(row: ProfileRow): { verdict: Verdict; text: string } | null {
-    const direction = row.indicator.direction;
+  /**
+   * The value against its reference, as on the map (`indicatorReference`): the national value of a rate, else the
+   * average of the peers; better/worse with a direction (ADR-0015), else higher/lower. The average is given in words
+   * with its value, since the row shows only the national one.
+   */
+  protected comparison(row: ProfileRow): {
+    verdict: Verdict;
+    /** For the CSV: better/worse/same, or higher/lower/same without a direction. */
+    word: string;
+    text: string;
+    icon: IconName | null;
+    tone: string;
+    reference: { label: string; value: number };
+  } | null {
     // A coverage gap ("none mapped", ADR-0027) is not a measurement to compare.
-    if (!direction || row.value === null || row.countryValue === null || row.flag?.coverageGap) {
+    if (row.value === null || row.flag?.coverageGap) {
       return null;
     }
-    const verdict = verdictOf(row.value, row.countryValue, direction);
-    return { verdict, text: lowerFirst(verdictText(verdict, this.place().countryName)) };
+    const reference = indicatorReference(
+      row.average !== null && row.average !== undefined ? [row.average] : [],
+      row.indicator,
+      { value: row.countryValue ?? undefined, label: this.place().countryName },
+    );
+    if (!reference) {
+      return null;
+    }
+    const verdict = verdictOf(row.value, reference.value, reference.direction);
+    const text = lowerFirst(comparisonText(verdict, reference));
+    const above = reference.sense === 'above';
+    return {
+      verdict,
+      word: above && verdict !== 'same' ? (verdict === 'better' ? 'higher' : 'lower') : verdict,
+      reference: { label: reference.heading ?? reference.label, value: reference.value },
+      text: reference.heading
+        ? `${text} (${formatValue(reference.value, row.indicator.unit, row.indicator.decimals)})`
+        : text,
+      icon: verdictIcon(verdict, reference.sense),
+      tone: verdictClass(verdict, reference.sense),
+    };
   }
 
   /** Explains the flags on a dataset's values for this place; null when none has one. */
@@ -108,8 +146,14 @@ export class PlaceDossierComponent {
 
   protected rankLabel(row: ProfileRow): string {
     return row.rank === null
-      ? 'not ranked'
+      ? $localize`:A value without a rank among its peers (e.g. a coverage gap)@@places.placeDossier.notRanked:not ranked`
       : formatRank(row.rank, row.of, rankOrder(row.indicator.direction));
+  }
+
+  /** "Show Population on the map": the map button's accessible name. */
+  protected showLabel(row: ProfileRow): string {
+    const name = row.indicator.name;
+    return $localize`:Accessible name of the button that maps an indicator@@places.placeDossier.showIndicator:Show ${name}:indicator: on the map`;
   }
 
   protected exportCsv(): void {
@@ -129,7 +173,9 @@ export class PlaceDossierComponent {
       'rank_1_is',
       'country_value',
       'country_flag',
-      'compared_with_country',
+      'compared_with',
+      'reference_value',
+      'comparison',
       'attribution',
       'licence',
     ];
@@ -149,7 +195,9 @@ export class PlaceDossierComponent {
         rankOrder(r.indicator.direction),
         r.countryValue,
         r.countryFlag?.code ?? null,
-        this.comparison(r)?.verdict ?? null,
+        this.comparison(r)?.reference.label ?? null,
+        this.comparison(r)?.reference.value ?? null,
+        this.comparison(r)?.word ?? null,
         g.sources.map((s) => `${s.attribution} (${s.licence.name})`).join(' | '),
         // The dataset's own licence (ODbL for OpenStreetMap data, ADR-0018) replaces its sources'.
         g.dataset.licence?.name ?? [...new Set(g.sources.map((s) => s.licence.name))].join(' | '),

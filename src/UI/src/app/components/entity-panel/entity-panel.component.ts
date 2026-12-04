@@ -1,3 +1,4 @@
+import { IconName } from '../../constants/icons.constants';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { IconComponent } from '../icon/icon.component';
@@ -15,7 +16,14 @@ export interface EntityDetail {
   readonly context?: string;
   readonly value: number | undefined;
   /** Better or worse than the national value, for indicators with a direction (ADR-0015). */
-  readonly comparison?: { readonly verdict: Verdict; readonly text: string };
+  readonly comparison?: {
+    readonly verdict: Verdict;
+    readonly text: string;
+    /** Thumbs (better/worse) or arrows (higher/lower), from `verdictIcon`. */
+    readonly icon: IconName | null;
+    /** Colour class of the icon, from `verdictClass` (green, red, or ochre for "lower"). */
+    readonly tone: string;
+  };
   readonly rank: number | undefined;
   readonly of: number;
   /** The source's status flag on the value (ADR-0009 amendment). */

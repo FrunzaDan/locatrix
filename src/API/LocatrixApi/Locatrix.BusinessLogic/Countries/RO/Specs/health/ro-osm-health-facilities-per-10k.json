@@ -1,0 +1,141 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-osm-health-facilities-per-10k",
+  "title": {
+    "en": "Hospitals, clinics and doctors' practices mapped in OpenStreetMap per 10,000 inhabitants",
+    "ro": "Spitale, clinici și cabinete medicale cartografiate în OpenStreetMap la 10.000 de locuitori"
+  },
+  "description": {
+    "en": "Hospitals, clinics and doctors' practices mapped in OpenStreetMap divided by the population by domicile, per 10,000 inhabitants, for every municipality (UAT), county and the country. Computed by Locatrix; a database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
+    "ro": "Spitalele, clinicile și cabinetele medicale cartografiate în OpenStreetMap împărțite la populația după domiciliu, la 10.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix; o bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
+  },
+  "category": "health",
+  "tags": [
+    "health",
+    "hospitals",
+    "clinics",
+    "doctors",
+    "openstreetmap",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "snapshot",
+  "updateFrequency": {
+    "en": "When the OpenStreetMap extract is refreshed",
+    "ro": "La fiecare actualizare a extrasului OpenStreetMap"
+  },
+  "ratios": [
+    {
+      "id": "hospitals_per_10000",
+      "name": {
+        "en": "Hospitals (OpenStreetMap) per 10,000 inhabitants",
+        "ro": "Spitale (OpenStreetMap) la 10.000 de locuitori"
+      },
+      "description": {
+        "en": "Hospitals mapped in OpenStreetMap per 10,000 inhabitants by domicile. Low values can mean hospitals that are not mapped yet.",
+        "ro": "Spitalele cartografiate în OpenStreetMap la 10.000 de locuitori după domiciliu. Valorile mici pot însemna spitale care nu sunt încă cartografiate."
+      },
+      "unit": {
+        "en": "per 10,000 inhabitants",
+        "ro": "la 10.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "hospitals mapped in OpenStreetMap ÷ population by domicile × 10,000",
+        "ro": "spitale cartografiate în OpenStreetMap ÷ populația după domiciliu × 10.000"
+      },
+      "numerator": {
+        "dataset": "ro-osm-health-facilities",
+        "indicator": "hospitals"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 10000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Hospitals mapped in the extract of year Y (its date is in the notes of ro-osm-health-facilities) are divided by the population by domicile on 1 January of Y, the latest population INS publishes per UAT.",
+        "ro": "Spitalele cartografiate în extrasul din anul A (data sa este în notele setului ro-osm-health-facilities) sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A, cea mai recentă populație publicată de INS pe UAT."
+      },
+      "carriedFlags": [
+        "unmapped"
+      ]
+    },
+    {
+      "id": "clinics_per_10000",
+      "name": {
+        "en": "Clinics (OpenStreetMap) per 10,000 inhabitants",
+        "ro": "Clinici (OpenStreetMap) la 10.000 de locuitori"
+      },
+      "description": {
+        "en": "Clinics mapped in OpenStreetMap per 10,000 inhabitants by domicile. Low values can mean clinics that are not mapped yet.",
+        "ro": "Clinicile cartografiate în OpenStreetMap la 10.000 de locuitori după domiciliu. Valorile mici pot însemna clinici care nu sunt încă cartografiate."
+      },
+      "unit": {
+        "en": "per 10,000 inhabitants",
+        "ro": "la 10.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "clinics mapped in OpenStreetMap ÷ population by domicile × 10,000",
+        "ro": "clinici cartografiate în OpenStreetMap ÷ populația după domiciliu × 10.000"
+      },
+      "numerator": {
+        "dataset": "ro-osm-health-facilities",
+        "indicator": "clinics"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 10000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Clinics mapped in the extract of year Y (its date is in the notes of ro-osm-health-facilities) are divided by the population by domicile on 1 January of Y, the latest population INS publishes per UAT.",
+        "ro": "Clinicile cartografiate în extrasul din anul A (data sa este în notele setului ro-osm-health-facilities) sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A, cea mai recentă populație publicată de INS pe UAT."
+      },
+      "carriedFlags": [
+        "unmapped"
+      ]
+    },
+    {
+      "id": "doctors_per_10000",
+      "name": {
+        "en": "Doctors' practices (OpenStreetMap) per 10,000 inhabitants",
+        "ro": "Cabinete medicale (OpenStreetMap) la 10.000 de locuitori"
+      },
+      "description": {
+        "en": "Doctors' practices mapped in OpenStreetMap per 10,000 inhabitants by domicile. Low values can mean practices that are not mapped yet.",
+        "ro": "Cabinetele medicale cartografiate în OpenStreetMap la 10.000 de locuitori după domiciliu. Valorile mici pot însemna cabinete care nu sunt încă cartografiate."
+      },
+      "unit": {
+        "en": "per 10,000 inhabitants",
+        "ro": "la 10.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "doctors' practices mapped in OpenStreetMap ÷ population by domicile × 10,000",
+        "ro": "cabinete medicale cartografiate în OpenStreetMap ÷ populația după domiciliu × 10.000"
+      },
+      "numerator": {
+        "dataset": "ro-osm-health-facilities",
+        "indicator": "doctors"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 10000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Doctors' practices mapped in the extract of year Y (its date is in the notes of ro-osm-health-facilities) are divided by the population by domicile on 1 January of Y, the latest population INS publishes per UAT.",
+        "ro": "Cabinetele medicale cartografiate în extrasul din anul A (data sa este în notele setului ro-osm-health-facilities) sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A, cea mai recentă populație publicată de INS pe UAT."
+      },
+      "carriedFlags": [
+        "unmapped"
+      ]
+    }
+  ]
+}

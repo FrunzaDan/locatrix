@@ -11,6 +11,7 @@ import {
   ObservationPart,
   ObservationsArtifact,
   ObservationsManifest,
+  ObservationsYearPart,
 } from '../interfaces/observations';
 
 /**
@@ -36,7 +37,7 @@ export abstract class LocatrixDataSource {
   observationPart(
     manifest: ObservationsManifest,
     part: ObservationPart,
-  ): Observable<ObservationsArtifact> {
+  ): Observable<ObservationsYearPart> {
     return throwError(() => new Error(`${manifest.datasetId}: no file for ${part.year}`));
   }
   abstract overlay(overlayId: string): Observable<OverlayCollection>;

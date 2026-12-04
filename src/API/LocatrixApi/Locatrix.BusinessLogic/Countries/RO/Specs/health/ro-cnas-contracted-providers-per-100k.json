@@ -1,0 +1,233 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-cnas-contracted-providers-per-100k",
+  "title": {
+    "en": "Family medicine, dental and outpatient specialist providers under health insurance contract per 100,000 people",
+    "ro": "Furnizori de medicină de familie, stomatologie și ambulatoriu de specialitate în contract cu casa de asigurări la 100.000 de persoane"
+  },
+  "description": {
+    "en": "Family medicine practices, dental practices and outpatient specialist clinics under contract with the county health insurance houses on 31 March, per 100,000 residents and per 100,000 inhabitants by domicile, for every county and the country. Computed by Locatrix from CNAS's lists of contracted providers, Eurostat's resident population and INS's population by domicile.",
+    "ro": "Cabinetele de medicină de familie, cabinetele stomatologice și clinicile de specialitate din ambulatoriu în contract cu casele județene de asigurări de sănătate la 31 martie, la 100.000 de rezidenți și la 100.000 de locuitori după domiciliu, pentru fiecare județ și pentru țară. Calculat de Locatrix din listele CNAS ale furnizorilor în contract, populația rezidentă Eurostat și populația după domiciliu INS."
+  },
+  "category": "health",
+  "tags": [
+    "health",
+    "health insurance",
+    "primary care",
+    "dental care",
+    "per capita",
+    "county"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Yearly",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "providers_primary_care_per_100000",
+      "name": {
+        "en": "Family medicine practices under contract per 100,000 residents",
+        "ro": "Cabinete de medicină de familie în contract la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "The family medicine (primary care) practices under contract with the county health insurance house on 31 March, counted once per house by fiscal code, per 100,000 residents on 1 January of the same year.",
+        "ro": "Cabinetele de medicină de familie (asistență medicală primară) în contract cu casa județeană de asigurări de sănătate la 31 martie, numărate o dată pe casă după codul fiscal, la 100.000 de rezidenți de la 1 ianuarie al aceluiași an."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "family medicine (primary care) practices ÷ resident population × 100,000",
+        "ro": "cabinetele de medicină de familie (asistență medicală primară) ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-cnas-contracted-providers",
+        "indicator": "providers_primary_care"
+      },
+      "denominator": {
+        "dataset": "ro-population-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Providers on 31 March of year Y are divided by the resident population on 1 January of Y (Eurostat); years whose population is not published yet get no value.",
+        "ro": "Furnizorii de la 31 martie al anului A sunt împărțiți la populația rezidentă de la 1 ianuarie a anului A (Eurostat); anii a căror populație nu este încă publicată nu primesc valoare."
+      }
+    },
+    {
+      "id": "providers_primary_care_per_100000_domicile",
+      "name": {
+        "en": "Family medicine practices under contract per 100,000 inhabitants by domicile",
+        "ro": "Cabinete de medicină de familie în contract la 100.000 de locuitori după domiciliu"
+      },
+      "description": {
+        "en": "The family medicine (primary care) practices under contract with the county health insurance house on 31 March, counted once per house by fiscal code, per 100,000 inhabitants by domicile (INS, legal address) on 1 January of the same year. The population by domicile includes many people living abroad, so this value is lower than the one per 100,000 residents.",
+        "ro": "Cabinetele de medicină de familie (asistență medicală primară) în contract cu casa județeană de asigurări de sănătate la 31 martie, numărate o dată pe casă după codul fiscal, la 100.000 de locuitori după domiciliu (INS, adresa legală) de la 1 ianuarie al aceluiași an. Populația după domiciliu include multe persoane care locuiesc în străinătate, deci această valoare este mai mică decât cea la 100.000 de rezidenți."
+      },
+      "unit": {
+        "en": "per 100,000 inhabitants (domicile)",
+        "ro": "la 100.000 de locuitori (după domiciliu)"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "family medicine (primary care) practices ÷ population by domicile × 100,000",
+        "ro": "cabinetele de medicină de familie (asistență medicală primară) ÷ populația după domiciliu × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-cnas-contracted-providers",
+        "indicator": "providers_primary_care"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Per 100,000 inhabitants by domicile: providers on 31 March of year Y are divided by the population by domicile on 1 January of Y (INS), which is published for the current year.",
+        "ro": "La 100.000 de locuitori după domiciliu: furnizorii de la 31 martie al anului A sunt împărțiți la populația după domiciliu de la 1 ianuarie a anului A (INS), care este publicată pentru anul curent."
+      }
+    },
+    {
+      "id": "providers_dental_per_100000",
+      "name": {
+        "en": "Dental practices under contract per 100,000 residents",
+        "ro": "Cabinete stomatologice în contract la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "The dental practices under contract with the county health insurance house on 31 March, counted once per house by fiscal code, per 100,000 residents on 1 January of the same year.",
+        "ro": "Cabinetele stomatologice în contract cu casa județeană de asigurări de sănătate la 31 martie, numărate o dată pe casă după codul fiscal, la 100.000 de rezidenți de la 1 ianuarie al aceluiași an."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "dental practices ÷ resident population × 100,000",
+        "ro": "cabinetele stomatologice ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-cnas-contracted-providers",
+        "indicator": "providers_dental"
+      },
+      "denominator": {
+        "dataset": "ro-population-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Providers on 31 March of year Y are divided by the resident population on 1 January of Y (Eurostat); years whose population is not published yet get no value.",
+        "ro": "Furnizorii de la 31 martie al anului A sunt împărțiți la populația rezidentă de la 1 ianuarie a anului A (Eurostat); anii a căror populație nu este încă publicată nu primesc valoare."
+      }
+    },
+    {
+      "id": "providers_dental_per_100000_domicile",
+      "name": {
+        "en": "Dental practices under contract per 100,000 inhabitants by domicile",
+        "ro": "Cabinete stomatologice în contract la 100.000 de locuitori după domiciliu"
+      },
+      "description": {
+        "en": "The dental practices under contract with the county health insurance house on 31 March, counted once per house by fiscal code, per 100,000 inhabitants by domicile (INS, legal address) on 1 January of the same year. The population by domicile includes many people living abroad, so this value is lower than the one per 100,000 residents.",
+        "ro": "Cabinetele stomatologice în contract cu casa județeană de asigurări de sănătate la 31 martie, numărate o dată pe casă după codul fiscal, la 100.000 de locuitori după domiciliu (INS, adresa legală) de la 1 ianuarie al aceluiași an. Populația după domiciliu include multe persoane care locuiesc în străinătate, deci această valoare este mai mică decât cea la 100.000 de rezidenți."
+      },
+      "unit": {
+        "en": "per 100,000 inhabitants (domicile)",
+        "ro": "la 100.000 de locuitori (după domiciliu)"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "dental practices ÷ population by domicile × 100,000",
+        "ro": "cabinetele stomatologice ÷ populația după domiciliu × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-cnas-contracted-providers",
+        "indicator": "providers_dental"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Per 100,000 inhabitants by domicile: providers on 31 March of year Y are divided by the population by domicile on 1 January of Y (INS), which is published for the current year.",
+        "ro": "La 100.000 de locuitori după domiciliu: furnizorii de la 31 martie al anului A sunt împărțiți la populația după domiciliu de la 1 ianuarie a anului A (INS), care este publicată pentru anul curent."
+      }
+    },
+    {
+      "id": "providers_clinical_outpatient_per_100000",
+      "name": {
+        "en": "Outpatient specialist clinics under contract per 100,000 residents",
+        "ro": "Clinici de specialitate din ambulatoriu în contract la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "The providers of outpatient care in clinical specialties under contract with the county health insurance house on 31 March, counted once per house by fiscal code, per 100,000 residents on 1 January of the same year.",
+        "ro": "Furnizorii de asistență ambulatorie în specialitățile clinice în contract cu casa județeană de asigurări de sănătate la 31 martie, numărați o dată pe casă după codul fiscal, la 100.000 de rezidenți de la 1 ianuarie al aceluiași an."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "providers of outpatient care in clinical specialties ÷ resident population × 100,000",
+        "ro": "furnizorii de asistență ambulatorie în specialitățile clinice ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-cnas-contracted-providers",
+        "indicator": "providers_clinical_outpatient"
+      },
+      "denominator": {
+        "dataset": "ro-population-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Providers on 31 March of year Y are divided by the resident population on 1 January of Y (Eurostat); years whose population is not published yet get no value.",
+        "ro": "Furnizorii de la 31 martie al anului A sunt împărțiți la populația rezidentă de la 1 ianuarie a anului A (Eurostat); anii a căror populație nu este încă publicată nu primesc valoare."
+      }
+    },
+    {
+      "id": "providers_clinical_outpatient_per_100000_domicile",
+      "name": {
+        "en": "Outpatient specialist clinics under contract per 100,000 inhabitants by domicile",
+        "ro": "Clinici de specialitate din ambulatoriu în contract la 100.000 de locuitori după domiciliu"
+      },
+      "description": {
+        "en": "The providers of outpatient care in clinical specialties under contract with the county health insurance house on 31 March, counted once per house by fiscal code, per 100,000 inhabitants by domicile (INS, legal address) on 1 January of the same year. The population by domicile includes many people living abroad, so this value is lower than the one per 100,000 residents.",
+        "ro": "Furnizorii de asistență ambulatorie în specialitățile clinice în contract cu casa județeană de asigurări de sănătate la 31 martie, numărați o dată pe casă după codul fiscal, la 100.000 de locuitori după domiciliu (INS, adresa legală) de la 1 ianuarie al aceluiași an. Populația după domiciliu include multe persoane care locuiesc în străinătate, deci această valoare este mai mică decât cea la 100.000 de rezidenți."
+      },
+      "unit": {
+        "en": "per 100,000 inhabitants (domicile)",
+        "ro": "la 100.000 de locuitori (după domiciliu)"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "providers of outpatient care in clinical specialties ÷ population by domicile × 100,000",
+        "ro": "furnizorii de asistență ambulatorie în specialitățile clinice ÷ populația după domiciliu × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-cnas-contracted-providers",
+        "indicator": "providers_clinical_outpatient"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Per 100,000 inhabitants by domicile: providers on 31 March of year Y are divided by the population by domicile on 1 January of Y (INS), which is published for the current year.",
+        "ro": "La 100.000 de locuitori după domiciliu: furnizorii de la 31 martie al anului A sunt împărțiți la populația după domiciliu de la 1 ianuarie a anului A (INS), care este publicată pentru anul curent."
+      }
+    }
+  ]
+}

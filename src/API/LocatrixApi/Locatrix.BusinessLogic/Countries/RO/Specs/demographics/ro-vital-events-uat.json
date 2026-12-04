@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-vital-events-uat",
+  "title": {
+    "en": "Live births and deaths per municipality (UAT)",
+    "ro": "Născuți vii și decedați, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Live births and deaths during the year, by the domicile of the mother or of the deceased, in every municipality, town and commune (UAT), with INS's county and national totals.",
+    "ro": "Născuții vii și decedații din cursul anului, după domiciliul mamei sau al persoanei decedate, în fiecare municipiu, oraș și comună (UAT), cu totalurile INS pe județe și pe țară."
+  },
+  "category": "demographics",
+  "tags": [
+    "population",
+    "births",
+    "deaths",
+    "natural change",
+    "uat"
+  ],
+  "indicators": [
+    {
+      "matrix": "POP201D",
+      "id": "live_births",
+      "name": {
+        "en": "Live births",
+        "ro": "Născuți vii"
+      },
+      "description": {
+        "en": "Children born alive during the year, counted where the mother (or legal representative) has her domicile or usual residence.",
+        "ro": "Copiii născuți vii în cursul anului, numărați acolo unde mama (sau reprezentantul legal) are domiciliul sau reședința obișnuită."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "POP206D",
+      "id": "deaths",
+      "name": {
+        "en": "Deaths",
+        "ro": "Decedați"
+      },
+      "description": {
+        "en": "Deaths during the year, counted at the last domicile or usual residence of the deceased.",
+        "ro": "Decesele din cursul anului, numărate la ultimul domiciliu sau la ultima reședință obișnuită a persoanei decedate."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Since 2012 INS counts births and deaths of people with a domicile or a usual residence in Romania, registered by Romanian civil registry offices.",
+      "ro": "Din 2012, INS numără nașterile și decesele persoanelor cu domiciliul sau reședința obișnuită în România, înregistrate de oficiile de stare civilă românești."
+    },
+    {
+      "en": "INS revises the last year as late registrations arrive (events of year T registered up to April of T+3); 2023 is revised, earlier years are final.",
+      "ro": "INS revizuiește ultimul an pe măsură ce sosesc înregistrările târzii (evenimentele anului T înregistrate până în aprilie al anului T+3); 2023 este revizuit, anii anteriori sunt definitivi."
+    }
+  ]
+}

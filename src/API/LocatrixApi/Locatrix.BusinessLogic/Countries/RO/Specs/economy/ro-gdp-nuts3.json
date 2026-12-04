@@ -1,0 +1,68 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-gdp-nuts3",
+  "title": {
+    "en": "Gross domestic product by county",
+    "ro": "Produsul intern brut pe județe"
+  },
+  "description": {
+    "en": "GDP at current market prices by county (NUTS 3): total (million EUR) and per inhabitant (EUR).",
+    "ro": "PIB în prețurile curente ale pieței, pe județe (NUTS 3): total (milioane EUR) și pe locuitor (EUR)."
+  },
+  "category": "economy",
+  "tags": [
+    "gdp",
+    "economy",
+    "nuts3"
+  ],
+  "eurostatCode": "nama_10r_3gdp",
+  "sinceYear": 2010,
+  "geoLevels": [
+    "country",
+    "nuts3"
+  ],
+  "filters": {
+    "freq": "A"
+  },
+  "indicatorDimension": "unit",
+  "indicators": [
+    {
+      "code": "EUR_HAB",
+      "id": "gdp_per_inhabitant",
+      "name": {
+        "en": "GDP per inhabitant",
+        "ro": "PIB pe locuitor"
+      },
+      "description": {
+        "en": "GDP at current market prices per inhabitant.",
+        "ro": "PIB în prețurile curente ale pieței, pe locuitor."
+      },
+      "unit": {
+        "en": "EUR per inhabitant",
+        "ro": "EUR pe locuitor"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "direction": "higher-is-better"
+    },
+    {
+      "code": "MIO_EUR",
+      "id": "gdp_total",
+      "name": {
+        "en": "GDP",
+        "ro": "PIB"
+      },
+      "description": {
+        "en": "GDP at current market prices.",
+        "ro": "PIB în prețurile curente ale pieței."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 1
+    }
+  ]
+}

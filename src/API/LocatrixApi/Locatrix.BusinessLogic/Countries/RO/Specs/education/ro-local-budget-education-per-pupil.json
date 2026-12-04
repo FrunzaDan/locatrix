@@ -1,0 +1,102 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-local-budget-education-per-pupil",
+  "title": {
+    "en": "Local budget education spending per pupil",
+    "ro": "Cheltuielile bugetelor locale cu învățământul pe elev"
+  },
+  "description": {
+    "en": "Education spending of the budget of every municipality, town and commune (UAT) per child in kindergarten and pupil in pre-university education, with county and national values, in nominal lei, 2000–2014 and 2024. Computed by Locatrix from MDLPA's local budget execution and INS's school population; local-budget spending only.",
+    "ro": "Cheltuielile cu învățământul ale bugetului fiecărui municipiu, oraș și comune (UAT) pe copil din grădiniță și elev din învățământul preuniversitar, cu valori pe județe și pe țară, în lei nominali, 2000–2014 și 2024. Calculat de Locatrix din execuția bugetelor locale a MDLPA și din populația școlară a INS; numai cheltuielile bugetelor locale."
+  },
+  "category": "education",
+  "tags": [
+    "education",
+    "public finance",
+    "local budget",
+    "per pupil",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "education_spend_per_pupil",
+      "name": {
+        "en": "Education spending per pupil (local budget)",
+        "ro": "Cheltuieli cu învățământul pe elev (buget local)"
+      },
+      "description": {
+        "en": "Expenditure of the UAT's own budget on chapter 65.02 \"Învățământ\" (education) during the year, per child enrolled in kindergarten and pupil enrolled in pre-university education (primary to post-secondary) at the start of the school year that ends in that year. Local-budget spending only: what the county council, the state budget or other budgets spend on the same children is not included, and Locatrix has not checked which costs (such as teachers' salaries) the local budgets paid in each year, so compare years with care. University students and children in crèches are not counted. County values cover the UATs of the county, not the county council. 2006–2014 and 2024.",
+        "ro": "Cheltuielile din bugetul propriu al UAT la capitolul 65.02 „Învățământ” în cursul anului, pe copil înscris în grădiniță și elev înscris în învățământul preuniversitar (de la primar la postliceal) la începutul anului școlar care se încheie în acel an. Numai cheltuielile bugetului local: ce cheltuiesc consiliul județean, bugetul de stat sau alte bugete pentru aceiași copii nu este cuprins, iar Locatrix nu a verificat ce costuri (de exemplu salariile profesorilor) au plătit bugetele locale în fiecare an, așa că anii trebuie comparați cu grijă. Studenții și copiii din creșe nu sunt numărați. Valorile județene acoperă UAT-urile din județ, nu consiliul județean. 2006–2014 și 2024."
+      },
+      "unit": {
+        "en": "lei per pupil",
+        "ro": "lei pe elev"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "education expenditure (chapter 65.02, lei) ÷ (children in kindergarten + pupils in pre-university education)",
+        "ro": "cheltuieli cu învățământul (capitolul 65.02, lei) ÷ (copii în grădinițe + elevi în învățământul preuniversitar)"
+      },
+      "numerator": {
+        "dataset": "ro-local-budget-uat-expenditure-chapter",
+        "indicator": "education"
+      },
+      "denominator": {
+        "dataset": "ro-school-population",
+        "indicator": "pupils_preuniversity",
+        "plus": [
+          "children_kindergarten"
+        ]
+      },
+      "scale": 1,
+      "period": "school-year-ending-in",
+      "periodRule": {
+        "en": "Spending of calendar year Y is divided by the children and pupils enrolled at the start of school year Y−1/Y (INS's label Y−1), the school year that runs until August of year Y; the next school year starts only in September.",
+        "ro": "Cheltuielile anului calendaristic A sunt împărțite la copiii și elevii înscriși la începutul anului școlar A−1/A (eticheta INS A−1), anul școlar care durează până în august al anului A; următorul an școlar începe abia în septembrie."
+      }
+    },
+    {
+      "id": "education_spend_per_pupil_2000_2005",
+      "name": {
+        "en": "Education spending per pupil (local budget, 2000–2005 tables)",
+        "ro": "Cheltuieli cu învățământul pe elev (buget local, tabelele din 2000–2005)"
+      },
+      "description": {
+        "en": "Expenditure of the UAT's own budget on chapter 57.02 \"Învățământ\" (education) of the budget classification in force until 2005, per child enrolled in kindergarten and pupil enrolled in pre-university education at the start of the school year that ends in that year. Local-budget spending only; the old and the new chapter may not cover the same costs, so the two indicators are kept apart. Amounts of 2000–2004 converted from old lei (÷ 10,000). County values cover the UATs of the county, not the county council. 2000–2005.",
+        "ro": "Cheltuielile din bugetul propriu al UAT la capitolul 57.02 „Învățământ” din clasificația bugetară în vigoare până în 2005, pe copil înscris în grădiniță și elev înscris în învățământul preuniversitar la începutul anului școlar care se încheie în acel an. Numai cheltuielile bugetului local; capitolul vechi și cel nou pot să nu cuprindă aceleași costuri, așa că cei doi indicatori sunt ținuți separat. Sumele din 2000–2004 sunt convertite din lei vechi (÷ 10.000). Valorile județene acoperă UAT-urile din județ, nu consiliul județean. 2000–2005."
+      },
+      "unit": {
+        "en": "lei per pupil",
+        "ro": "lei pe elev"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "education expenditure (chapter 57.02, old classification, lei) ÷ (children in kindergarten + pupils in pre-university education)",
+        "ro": "cheltuieli cu învățământul (capitolul 57.02, clasificația veche, lei) ÷ (copii în grădinițe + elevi în învățământul preuniversitar)"
+      },
+      "numerator": {
+        "dataset": "ro-local-budget-uat-1999-2005",
+        "indicator": "education_2000_2005"
+      },
+      "denominator": {
+        "dataset": "ro-school-population",
+        "indicator": "pupils_preuniversity",
+        "plus": [
+          "children_kindergarten"
+        ]
+      },
+      "scale": 1,
+      "period": "school-year-ending-in",
+      "periodRule": {
+        "en": "Spending of calendar year Y is divided by the children and pupils enrolled at the start of school year Y−1/Y (INS's label Y−1), the school year that runs until August of year Y; the next school year starts only in September.",
+        "ro": "Cheltuielile anului calendaristic A sunt împărțite la copiii și elevii înscriși la începutul anului școlar A−1/A (eticheta INS A−1), anul școlar care durează până în august al anului A; următorul an școlar începe abia în septembrie."
+      }
+    }
+  ]
+}

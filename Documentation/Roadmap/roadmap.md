@@ -1,74 +1,206 @@
 # Roadmap
 
-## Milestone 1: Static data platform MVP (this scaffold)
-Goal: a working, deployable app on **real** Romanian data, end-to-end pipeline included.
+Rewritten 2026-12-03 after wave 6. What is built: [history.md](history.md). Current state and known issues:
+`ai_docs/status.md`. Per-wave agent plans: `agent-plan-*.md`.
 
-Scope:
-- .NET 10 pipeline (`src/API/LocatrixApi/`) with 4 datasets + 2 reference datasets
-  (see [Documentation/Research/01-data-sources.md §7](../Research/01-data-sources.md)).
-- Angular 22 app: shell + navigation, Dashboard, Explore (county choropleth, indicator/period selection,
-  entity details, ranking table, UAT table for TEMPO data), Datasets catalog + detail, Analytics (compare +
-  correlation), Admin (read-only build report), CSV/GeoJSON export.
-- No runtime API, no database, no auth (ADR-0001).
+Sizes: **S** one agent, a few files; **M** one agent, a full task with tests and a data rebuild; **L** a wave of
+several agents or a new ADR with a migration.
 
-Exit criteria: pipeline runs from a clean checkout; the app builds, lints, and passes tests; every
-displayed number traces back to catalog provenance.
+## Where we are
 
-## Milestone 2: Platform backend (8–12 weeks)
-1. `Locatrix.Api` (ASP.NET Core 10, OpenAPI + Scalar, health checks) + `Locatrix.Infrastructure`
-   (EF Core 10, Npgsql, PostGIS via NetTopologySuite). Docker Compose (postgis + api + web).
-2. Move raw/normalized/reference/mart layers into PostgreSQL (schemas per module) + object storage for raw files.
-3. Ingestion jobs as a hosted service with a job table; Admin UI becomes interactive (trigger, retry, logs).
-4. UAT boundaries from ANCPI (reprojected from EPSG:3844), vector tiles (PMTiles), UAT-level choropleths.
-5. Geography versioning: SIRUTA editions, `GeoChange` events, harmonized time series.
-6. More datasets: Census 2021 by UAT, TEMPO housing/tourism/education/health series, ONRC companies by
-   county/CAEN (aggregates only, with GDPR review).
-7. Auth (OIDC, e.g. Entra ID / Keycloak), organizations, saved views.
-8. Excel export, shareable links, PNG export of map/chart.
+Milestone 1 is done and went well past its scope. The plan was 4 datasets on counties. We now have 59 datasets
+(442 indicators), 8 map overlays and 25 cited sources, at UAT level with tiles. There is a 3D correlation tab,
+English and Romanian builds and WCAG-checked maps. The static, pipeline-first design (ADR-0001) has held: the
+pipeline streams sources of 300+ MB and splits large datasets per year, and no backend has been needed yet.
 
-## Milestone 3: Private data & advanced analytics
-- Dataset upload (CSV/XLSX) with column mapping, geo matching review, tenant isolation.
-- Spatial joins of user points to UATs; catchment/radius analysis.
-- Derived indicators (per-capita, growth rates, z-scores), composite indices.
-- CLMS land-cover indicators (decide on raster tooling, see ADR-0002).
-- Second country onboarding (proves country-agnostic design).
+What limits us now is not features:
+
+1. **Adding data cost C# every time.** Fixed for the known kinds in wave 8 (2026-12-04): a TEMPO, Eurostat regional
+   or ratio dataset is now one JSON spec file (ADR-0031). Bespoke sources (budgets, exams, census .xls, floods, grid)
+   still need a C# builder, and declared checks (B2) and concepts (B4) are still open.
+2. **The site shows data more than it explains it.** Only 14 of 442 indicators say whether higher is better. A
+   place has no page of its own. A dossier loads 44–105 MB to show one place. There is no way to play through
+   time, see where a value sits in the spread, or take away a picture.
+3. **Nothing is released.** There is no host. 314 MB of generated data sits in git. The Romanian has not been
+   reviewed by a native speaker.
+
+## Milestones
+
+| Milestone | Goal | State |
+|---|---|---|
+| **M1** Static data platform | Real Romanian data end to end; every number cited | **Done** (2026-12-03) |
+| **M1.5** Public static release | Modular data, place pages, release readiness (workstreams A–E below) | **Next** |
+| **M2** Platform backend | ASP.NET Core API + PostgreSQL/PostGIS, jobs, geography versioning, auth | When a trigger below is scheduled |
+| **M3** Private data and advanced analytics | Uploads, spatial joins, catchments, composite indices, second country | Later |
+
+**M2 scope, updated:** UAT boundaries, PMTiles, census and TEMPO series, shareable links and Excel-sized exports
+were planned for M2 and are already done in M1. What is left for M2: the API (OpenAPI + Scalar, health checks),
+PostgreSQL/PostGIS schemas per module, ingestion as a hosted service with a job table and an interactive Data
+operations page, geography versioning (SIRUTA editions, `GeoChange` events, harmonised series, R-05), ONRC
+aggregates, auth (OIDC) with organisations and saved views.
+
+**M2 triggers** (`Research/04-backend-assessment.md`): trigger 3 ("a source over ~50 MB") is out of date. The
+static pipeline already reads files of 320 MB (exams), 358 MB (air quality) and 335 MB (OSM). Proposed wording:
+"a source that cannot be reduced to published aggregates at build time". The other triggers still hold: auth,
+uploads, spatial queries at run time, over ~10 MB per view, admin-triggered imports. Owner decision O10.
+
+## Workstream A: finish what is open (S–M) — done 2026-12-04 (wave 7), except the 3 rows marked open
+
+| Item | Size | Notes |
+|---|---|---|
+| ✅ K2: Explore's period and selected place in the URL; ADR-0024 amendment for "Map keys" and `?` | S | Wave B, plan 03d |
+| ✅ Q2: credits (sources, licences, disclaimer) inside published overlay and observation files | M | Wave B; after ADR-0029's `Publishing/` changes |
+| ✅ C: correlation log axes, lag control (r per k years), % change between two periods (browser-computed, marked; ADR first), bubble size by population | M | Wave B; % change approved by the owner |
+| ✅ Correlation at levels without boundaries | S | Status task 4 (old) |
+| ✅ "1 județe" (`catalog.levelCount()`), `formatOverlayDate` through `utils/format.ts` | S | Small UI bugs |
+| ✅ Per-value flag for the dwelling-stock 2020/2021 break (`seriesBreak`, as GDP) | S | Today only in the notes |
+| ✅ Pipeline ratios with examples: education spend per pupil, capital and EU-project shares of budgets, transfers per capita, UAT area and density per km², health spend per capita | M | Done; 3 examples added |
+| Open: God's Eye `feature-table` count ("1 points", "de" after 20+) | S | Waits for O1 |
+| Open: credits in boundary GeoJSON, `*.pmtiles`, `entities.json`; e2e check of the `/en/` JSON download | S | From Q2 |
+| Open: Explore category filter and drill tab in the link | S | From K2; owner says if wanted |
+
+## Workstream B: make the data modular (L) — B1, B3, B5, B6, B7 done 2026-12-04 (wave 8); B2, B4 open
+
+Goal: a new dataset of a known kind is **one file plus a hand check**, with no C# change. Only new kinds of
+source need code.
+
+1. ✅ **Dataset spec files (ADR-0031, done: 10 TEMPO, 2 Eurostat, 25 ratio specs; other kinds stay C# until needed).** The C# spec records that already exist (`TempoLocalitySpec`,
+   `RatioDatasetSpec`/`RatioDefinition`, `LocalBudgetBuilder.Specs`, the Eurostat regional factories, `CountySeries`
+   specs) move into JSON files: `Specs/<country>/<category>/<dataset-id>.json`. Each file has a `kind`
+   (`tempo-locality`, `eurostat-regional`, `ratio`, `ckan-county-series`, `osm-count`, `polygon-share`,
+   `points-per-uat`) that names a generic builder. The Romanian texts sit in the same file, next to the English
+   (the `catalog-texts` step reads them). A JSON Schema validates every spec when the build starts. Builders are
+   registered from the files, so the hand-written DI list goes away for them. Bespoke parsers stay in C#: budgets,
+   exams, air quality, census .xls, floods, grid. JSON rather than YAML, because System.Text.Json is built in and
+   needs no new dependency.
+   *Acceptance:* the existing TEMPO, ratio and Eurostat datasets move to spec files and a full rebuild publishes
+   byte-identical content (same version hashes).
+2. **One ingestion chain with declared checks.** Source adapter → tidy rows `(geoKey, keyKind, period, indicator,
+   value, flag)`, where `keyKind` is SIRUTA, NUTS code, county name, coordinate or polygon → `GeoMatcher` →
+   aggregation to the levels above → checks → `DatasetDraft`. The checks are declared per spec: sums equal the
+   source's total, value ranges, expected coverage, and no repeated period (as in `RejectRepeatedCountyRates`).
+   Today each builder writes its own matching and total checks, and only `CountySeries` shares them. Issue codes
+   would be the same for every dataset.
+3. ✅ **Country pack (ADR-0032, done).** `Countries/RO/` holds the geography loader, aliases, `RomaniaCatalogContent`,
+   `RomaniaCountryInfo`, the specs and the translations, behind an `ICountryPack` interface. The pipeline loops over
+   the packs. This fixes the hard-coded country (known issue) and is the groundwork for a second country (M3).
+4. **Indicator concepts.** Indicators get stable concept keys (`population.domicile`, `population.resident`,
+   `area.km2`) and optional cited reference values (an EU limit, a national target), each with its source. Ratios and
+   the UI then refer to concepts, not `dataset/indicator` pairs. This enables a per-capita toggle (D4) and gives
+   more indicators a cited direction.
+5. ✅ **Artifact schema (ADR-0033, done; `.pmtiles` not covered).** A JSON Schema for the published contract (catalog, observations, manifest, overlay
+   properties). The .NET and web tests both validate the published files against it. TS interfaces are generated
+   from it, so `Locatrix.Domain` and `interfaces/*` stop being kept in sync by hand.
+6. ✅ **Dependency-aware, freshness-aware builds (ADR-0034, done; the UI part is D8).** Specs declare their inputs. `--only x --with-dependents` rebuilds
+   the ratios that use x. Boundaries and their tiles are rebuilt only when the geography hash changes (saves the
+   +8 s on every run). `build --changed` compares each source's own "last modified" (CKAN `metadata_modified`,
+   Eurostat `updated`, the TEMPO matrix date) with the cache and rebuilds only what changed. The catalog records
+   "last checked / last changed" per dataset; the UI shows it (D8).
+7. ✅ **Streaming `RawStore` (ADR-0034, done: it already streamed; now an idle timeout and `RawFile.OpenRead()`).** Downloads go to disk, not memory. Needed for the full IGSU risk-zone zip and for ONRC.
+
+## Workstream C: more data (M per batch) — C1–C5 done 2026-12-04 (wave 9); C6, C7 and old budgets open
+
+Owner rule: take every year and column of public data. Verification state is noted for each item; nothing goes in
+until its licence, columns and geography have been checked and recorded in `Research/01-data-sources.md`.
+
+| Batch | Data | Level | State | Kind |
+|---|---|---|---|---|
+| C1 | **POP107D age groups and sex** per UAT, 1992–2026 (only TOTAL used today) → age shares every year, not only 2021 | UAT | Dimensions `VARSTE`, `SEXE` seen in the builder; licence as TEMPO | `tempo-locality` |
+| C1 | TEMPO utilities: drinking water supplied (GOS108A), gas network (GOS116A), heat distributed (GOS109A), streets (GOS104A/105A), green space (GOS103A) | UAT | Titles from the catalogue; metadata not checked | `tempo-locality` |
+| C1 | TEMPO internal migration by locality, employees by county, other "judete si localitati" matrices | UAT / county | Codes to find | `tempo-locality` |
+| C2 | Census 2021 tables 5.29 (active population) and 1.06 (birthplace) | UAT | Listed in 01 §8; not opened | census builder |
+| C2 | Eurostat NUTS 3: GVA by sector, employment, population change, density, population structure (table codes to verify) | county | Same API as GDP | `eurostat-regional` |
+| C3 | **NUTS 2 level** (8 development regions): boundaries from HDX adm1 (CC BY-IGO, verified in 01 §4) → Eurostat regional tables that exist only at NUTS 2 (life expectancy, educational attainment, poverty risk, R&D; codes to verify) | region | The app is level-agnostic; new level in the catalog | geography + `eurostat-regional` |
+| C4 | OSM: hospitals, clinics, schools, supermarkets, fuel and EV charging (ODbL, ADR-0018) | points + per UAT | PBF reader exists | `osm-count` |
+| C4 | **Distance to the nearest hospital or pharmacy** per UAT: population-weighted straight-line distance from the 1 km grid cells (stated as straight-line, not travel time; ODbL) | UAT | Grid and OSM both built | new derived kind |
+| C5 | ANMCS hospital accreditation (county, category); CNAS contracted providers; INSP beds | county / UAT | ANMCS verified (05 §4); others not opened | `ckan-county-series` |
+| C6 | Climate per UAT from ANM's daily grids (CC BY 4.0, verified): normals, heat days, frost days, precipitation | UAT | Needs a NetCDF reader (ADR) | new source kind |
+| C6 | CORINE land cover shares per UAT (CLMS, commercial use allowed, verified) | UAT | Raster/vector tooling decision (ADR-0002) | `polygon-share` |
+| C7 | ONRC companies by CAEN section per UAT/county, company columns only, never representatives | UAT / county | CC BY 4.0 verified; DPIA (R-08) and owner decision; needs B7 | new source kind |
+| C7 | AEP election **turnout** per UAT (CC BY 4.0) | UAT | Owner decision: turnout only, no party maps | new source kind |
+| — | Local budgets 2015–2023: search the publishers' own sites (no requests to publishers) | UAT | Not on data.gov.ro | budgets |
+
+Every per-UAT count also gets its per-capita ratio as a spec file. That is cheap after B1.
+
+## Workstream D: a more interactive, more informative site (M–L)
+
+| Item | Size | What it gives |
+|---|---|---|
+| **D1 Place pages** `/places/<id>` + **global search** in the shell (places and datasets) | L | A shareable profile per county and UAT: headline values by category, rank and percentile, sparklines, where the place stands out (top/bottom decile vs the country), neighbours, overlays inside (stations, protected and flood share), data gaps listed. Reuses `place-dossier` and `utils/place-profile` |
+| **D2 Place artifacts** `places/<level>/<id>.json` from the pipeline | M | Every indicator's series and ranks for one place in one small file. Replaces the 44–105 MB dossier load and feeds D1 and the time series. Optional contract field, ADR-0009 amendment |
+| D3 Where a value sits | M | A distribution strip in the legend and dossier (this place among all), percentile, rank among places of a similar size (population bands), so a commune isn't ranked against Bucharest |
+| D4 Per-capita / per-km² toggle for counts | M | Computed in the browser from concept keys (B4) and marked as computed. Owner decision O6, as for % change |
+| D5 Time | M | Play through the periods on Explore and God's Eye; a "change between two periods" map, sharing C's % change logic |
+| D6 Map questions | S | Guided views for Explore and God's Eye, like the correlation examples: they ask and point, and never state a result |
+| D7 Take it away | M | PNG of a map or chart (MapLibre canvas, ECharts `getDataURL`) with the credits drawn in; a print-friendly place report; an embed route without the app's chrome |
+| D8 Freshness and "what's new" | S–M | "Last changed / last checked" per dataset (B6); a changelog of version changes taken from the build report |
+| D9 About and methodology page | S | How values are made, colour rules, flags, privacy suppression, licence per source (all from the catalog) |
+| D10 Dashboard rework | M | Category tiles, coverage, newest and changed datasets, biggest movers (computed, marked) |
+| D11 Nearby | S–M | From a clicked place, the overlay points within a radius, worked out in the browser on the loaded GeoJSON |
+| D12 Dark mode | M | Palette re-validated in both themes (dataviz script); basemap dark style |
+| D13 More directions | S per indicator | Cited references (EU 2030 targets, WHO guidelines) so more indicators can say better or worse. Never without a citation |
+
+## Workstream E: release readiness (owner-led parts marked)
+
+- **Host** (owner): must answer Range requests with 206, serve `/en/` and `/ro/` plus the root page, gzip/brotli,
+  long cache lifetimes for versioned files, basemap next to the app. Then one e2e run against it.
+- **Generated data out of git** (owner, O7): publish each build's `public/data` as a versioned bundle (release
+  asset or object storage). The app reads it from `APP_CONFIG.dataBaseUrl`; git keeps the code and a small fixture.
+  Ends the 314 MB repo growth.
+- Native-speaker review of the Romanian, including "de" after 20+.
+- Performance: a Lighthouse-style budget in e2e; the echarts-gl chunk; time series after D2.
+- Scheduled refresh (owner's CI): weekly basemap, `build --changed` (B6).
+- IGSU flood package: check before its expiry date (2027-02-24, per the handoff). If it disappears, the cached
+  raw file rebuilds the data and the dataset shows as stale.
+
+## Workstream F: M2 backend (when triggered)
+
+Unchanged in substance; scope above. The modular-monolith split follows workstream B: one module per source
+kind and category, PostgreSQL schemas per module.
+
+## Recommended sequence
+
+| Wave | Content | Why now |
+|---|---|---|
+| 7 ✅ | Workstream A (wave B of plan 03d + small items), done 2026-12-04 | Already planned; small |
+| 8 ✅ | B1 spec files, B3 country pack, B5 schema, B6 dependents, B7 streaming; done 2026-12-04 | Each later dataset becomes a file. Acceptance: byte-identical rebuild |
+| 9 ✅ | C1–C5 on spec files (age/sex, utilities, NUTS 3 extras, NUTS 2 level, OSM layers + distance, health lists) | Biggest data gain for the least code once B lands |
+| 10 | D2 place artifacts, D1 place pages + search, D3, D9 | The largest UX gain; fixes the heavy dossier |
+| 11 | D5 time, D4 per-capita, D7 exports, D10 dashboard, D8 | Builds on D2 and B4 |
+| 12 | Workstream E: host, data out of git, review, performance, D12 dark mode | Owner choices can start any time; nothing above waits on them |
+| research | C6 NetCDF climate, C6 CORINE, C7 ONRC (DPIA), C7 turnout, budgets 2015–2023 | Each needs a decision or an ADR first |
+
+## Owner decisions
+
+| # | Decision | Options (recommendation first) |
+|---|---|---|
+| O1 | Romanian review | Native speaker before release; decide "de" after 20+ then |
+| O2 | Ratio inherits an input's flag | Opt-in per ratio (`CarriedFlags`, today) / always / never |
+| O3 | OSM sums at county/country level | Flag as "lower bound" and keep "none mapped" out of ranks / leave as is |
+| O4 | Basemap/OSM leftovers (2026-12-02) | Clip margin, stops as tiles, ODbL line in Analytics CSVs, operator names |
+| O5 ✅ | Dataset spec files (new ADR) — **decided 2026-12-04: yes** | JSON specs for TEMPO, ratio, Eurostat, county-series kinds / keep C# factories |
+| O6 | Browser-computed per-capita and "places like this one" | Allowed and marked as computed (as % change) / pipeline only |
+| O7 ✅ | Generated data in git — **decided 2026-12-04: bundle outside git (release wave)** | Versioned bundle outside git / keep committing |
+| O8 | Production host | Any static host with Range/206; basemap beside it |
+| O9 | New sources | ONRC aggregates after a DPIA; election turnout only; NetCDF and CORINE tooling ADRs |
+| O10 | M2 trigger 3 | Reword to "a source that cannot be reduced to aggregates at build time" / keep |
 
 ## Risks and technical unknowns
 
-| Id | Risk | Impact | Mitigation |
+| Id | Risk | Impact | Mitigation / state |
 |---|---|---|---|
-| R-01 | TEMPO API is undocumented and may change | Pipeline breaks for INS data | Shape validation, failing loudly, cached raw files, contact INS for official access |
-| R-02 | data.gov.ro publishers change file layouts (ANOFM headers, encodings) | Silent misparse | Header-keyword detection, range validation, build fails per dataset with issues |
-| R-03 | INS reuse terms for commercial products not formally confirmed | Legal | **Closed 2026-12-03 on the owner's decision** (INS data is public data and may be used). Earlier, mitigated 2026-12-02: commercial use allowed on the owner's decision (public statistics, Law 179/2022, precise attribution). A written INS reply (datestat@insse.ro) is filed if it arrives, no longer waited for ([06-ins-reuse-request.md](../Research/06-ins-reuse-request.md)). INS lists TEMPO-Online on data.gov.ro under CC BY 4.0 (found 2026-12-02); census tables allowed on the owner's decision |
-| R-04 | GISCO boundaries are non-commercial | Legal | Not used in production (ADR-0004) |
-| R-05 | Administrative changes break time series | Wrong comparisons | Geography editions + change events (M2) |
-| R-06 | OpenFreeMap has no SLA | Missing basemap | Map works without basemap; mitigated 2026-12-02: self-hosted Protomaps extract (ADR-0019, 0.9 GB to z15, localhost), OpenFreeMap only a fallback; production: next to the app (owner) |
-| R-07 | Client-side artifacts grow beyond budget | Slow UX | Size budget in pipeline (warn > 5 MB), move to API at trigger. 2026-12-03: observations over 5 MiB published per year (ADR-0009 amendment); views load only the years they show (time series load all); dossiers find their years from the manifest's `earlier` list. `public/data` is 305 MB after the TEMPO wave (~30 MB gzipped JSON + 22 MB tiles), accepted by the owner (health units 81 MB; zeros are source values) |
-| R-08 | ONRC data contains personal data | GDPR | Publish only aggregates; DPIA before ingestion |
-| R-09 | UI library licensing / churn (PrimeNG moved to a key-based commercial licence) | Legal, upgrade cost | Use MIT Angular Material + CDK (ADR-0010); keep library types out of domain/data-access; check licences of every new dependency |
-| R-10 | Stereo 70 → WGS84 transformation accuracy | Misaligned boundaries | Use ANCPI-supplied parameters/TransDatRO for parcel-level data; fine for admin scale |
-| R-11 | Aggregated sources mix licences (USGS ComCat includes ISC-GEM origins under CC BY-SA 3.0) | Legal (share-alike) | Publish only the part under the verified licence (`net = us`); list the rest in the build report |
-
-## Prioritized next tasks (after this scaffold)
-1. **Licence confirmation** with INS (R-03): closed on the owner's decision (2026-12-03: INS data is public data
-   and may be used); if INS's written reply arrives, file it in
-   [06-ins-reuse-request.md](../Research/06-ins-reuse-request.md). (Done: God's Eye phases A–B, the first derived
-   dataset (ADR-0012), Explore at UAT level, the e2e suite.) Wave 3 (2026-12-03,
-   [agent-plan-2026-12-03.md](agent-plan-2026-12-03.md)): floods, exam results, local budgets, TEMPO water/sewer/health,
-   county vehicles and health.
-2. **Add datasets** via new builders: other TEMPO series (`TempoLocalityBuilder` takes any "category, county,
-   locality" matrix) and more census tables (7.12 dwellings). Done 2026-12-02: dwellings completed, tourism, school
-   population, two ratios; Census 2021 age structure by UAT and the 65+/0–14 shares; dwelling stock, births and
-   deaths, medical staff and their ratios; census 7.12 dwellings and housing ratios.
-3. **God's Eye phase D** (street-level points, population grid, risk zones, vector tiles). Owner decisions
-   2026-12-02: POIs from OpenStreetMap (separate ODbL artifact), self-hosted basemap approved, ADR-0017 (risk-zones
-   FileGDB reader) accepted. Air quality is complete for E1a: PM10, PM2.5, NO2, ozone, SO2, CO, benzene,
-   benzo(a)pyrene and metals. UAT boundaries are vector tiles since 2026-12-02 (ADR-0016 amendment). OSM pharmacies and
-   stops (ODbL, ADR-0018) and the self-hosted basemap (ADR-0019) done 2026-12-02; next OSM layers: hospitals, clinics.
-4. **Eurostat flags**: done 2026-12-02 for tables, tooltips, dossier and CSVs (ADR-0009 amendment); left: Analytics
-   compare panel, trend charts, Dashboard.
-5. **Shareable URL state**: Explore, God's Eye and Analytics done (2026-12-02).
-6. **Accessibility pass** (keyboard map interactions, colour-blind-safe palettes validated, table alternatives).
-7. **Romanian localisation (i18n)** of the web app (owner, 2026-12-02): English stays the default; basemap labels then
-   follow the active language (ADR-0019, `labelLanguage`).
-8. Start **Milestone 2** backend once any trigger in `04-backend-assessment.md` is scheduled.
+| R-01 | TEMPO API is undocumented and may change; its pivot can hang or answer empty | INS datasets go stale | Shape checks, retries on 5xx, cached raw files, failing loudly; spec files (B1) make a matrix change one edit |
+| R-02 | data.gov.ro publishers change layouts | Silent misparse | Header-keyword detection, range checks, per-dataset failure; declared checks (B2) |
+| R-03 | INS reuse terms | Legal | **Closed** 2026-12-03 (owner: INS data is public data). A written INS reply is filed in `Research/06` if it arrives |
+| R-04 | GISCO boundaries are non-commercial | Legal | Not used in production (ADR-0004); the GISCO census grid is CC BY 4.0 and is used |
+| R-05 | Administrative changes break time series | Wrong comparisons | Former ids kept (ADR-0023); full geography versioning in M2 |
+| R-06 | Basemap availability | Missing basemap | Self-hosted Protomaps extract (ADR-0019), OpenFreeMap fallback, boundaries-only last |
+| R-07 | Client-side artifacts outgrow the budget | Slow UX | Per-year files, manifests with `coverage`/`earlier`; next: place artifacts (D2); API at the trigger |
+| R-08 | ONRC holds personal data | GDPR | Aggregates only, company columns only, DPIA before ingestion |
+| R-09 | UI library licensing | Legal, upgrade cost | Material + CDK (ADR-0010); licence check for every dependency |
+| R-10 | Stereo 70 → WGS84 accuracy | Misaligned boundaries | Fine at admin scale; ANCPI parameters for parcel data |
+| R-11 | Aggregated sources mix licences (USGS ComCat) | Share-alike | Only `net = us`; the rest listed in the build report |
+| R-12 | Generated data in git (314 MB, binary tiles) | Slow clones, history growth | Data bundle outside git (workstream E, O7) |
+| R-13 | A source package expires or is removed (IGSU floods: 2027-02-24) | Dataset disappears | Raw cache rebuilds it; stale status; check before the date |
+| R-14 | Spec files turn into a home-made language | Hidden logic, hard to test | Only kinds whose builders exist today; bespoke parsers stay C#; strict loader + schema; wave 8 rebuild byte-identical |
+| R-15 | A source redirects https to plain http (Geofabrik since 2026-12) | Download refused, overlay goes stale | `HttpsUpgradeRedirectHandler`: same-host redirects retried over https, never plain http; anything else fails loudly |

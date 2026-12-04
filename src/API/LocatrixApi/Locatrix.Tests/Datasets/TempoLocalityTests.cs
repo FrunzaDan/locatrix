@@ -1,5 +1,8 @@
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Datasets;
+using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Sources.InsTempo;
+using Locatrix.BusinessLogic.Specs;
 using Locatrix.Domain.Build;
 using Locatrix.Tests.Common;
 
@@ -239,7 +242,7 @@ public class TempoLocalityTests
             In spitale  inclusiv in centre de sanatate cu paturi de spital - paturi pentru cazuri de zi, Proprietate privata, Municipiul Bucuresti, TOTAL, Anul 2024, Numar, 441
             In spitale  inclusiv in centre de sanatate cu paturi de spital - paturi pentru cazuri de zi, Proprietate privata, Municipiul Bucuresti, 179132 MUNICIPIUL BUCURESTI, Anul 2024, Numar, 441
             """, 7).Rows;
-        var indicators = TempoLocalityBuilder.HospitalBeds(new TempoClient(null!)).Spec.Indicators
+        var indicators = DatasetSpecs.Embedded.TempoSpec("ro-hospital-beds-uat").Indicators
             .Take(2).ToDictionary(i => i.Option!, i => i.Definition.Id);
 
         var result = TempoLocalityBuilder.ReadCounty(
@@ -277,28 +280,91 @@ public class TempoLocalityTests
     [Fact]
     public void Every_health_unit_and_bed_category_of_the_matrices_is_published()
     {
-        var tempo = new TempoClient(null!);
-        Assert.Equal(36, TempoLocalityBuilder.HealthUnits(tempo).Spec.Indicators.Count);
-        Assert.Equal(17, TempoLocalityBuilder.HospitalBeds(tempo).Spec.Indicators.Count);
-        Assert.Equal(1995, TempoLocalityBuilder.HealthUnits(tempo).Spec.FirstYear);
-        Assert.Null(TempoLocalityBuilder.MedicalStaff(tempo).Spec.FirstYear); // existing specs keep 2015
+        Assert.Equal(36, DatasetSpecs.Embedded.TempoSpec("ro-health-units-uat").Indicators.Count);
+        Assert.Equal(17, DatasetSpecs.Embedded.TempoSpec("ro-hospital-beds-uat").Indicators.Count);
+        Assert.Equal(1995, DatasetSpecs.Embedded.TempoSpec("ro-health-units-uat").FirstYear);
+        Assert.Null(DatasetSpecs.Embedded.TempoSpec("ro-medical-staff-uat").FirstYear); // existing specs keep 2015
+    }
+
+    [Fact]
+    public void School_population_reaches_back_to_1992_and_the_dwelling_stock_flags_its_four_census_breaks()
+    {
+        Assert.Equal(1992, DatasetSpecs.Embedded.TempoSpec("ro-school-population").FirstYear);
+        var dwellings = DatasetSpecs.Embedded.TempoSpec("ro-dwelling-stock");
+        Assert.Equal(1990, dwellings.FirstYear);
+        var breaks = Assert.IsType<IReadOnlyList<TempoSeriesBreak>>(dwellings.SeriesBreaks, exactMatch: false);
+        Assert.Equal([1991, 2001, 2011, 2021], breaks.Select(b => b.Year));
+        Assert.Single(breaks.Select(b => (b.Code, b.Label)).Distinct());
+        Assert.Null(DatasetSpecs.Embedded.TempoSpec("ro-school-population").SeriesBreaks);
+
+        var observations = new List<Locatrix.Domain.Observations.Observation>
+        {
+            new("dwellings_stock", "RO", "2020", 9_156_311),
+            new("dwellings_stock", "RO", "2021", 9_930_134),
+            new("dwellings_stock", "RO_1017", "2021", 33_000),
+            new("dwellings_stock", "RO", "2022", 9_998_666),
+            new("dwellings_stock", "RO", "2011", 8_722_398),
+        };
+        var flagged = breaks.Aggregate(observations, (list, b) => TempoLocalityBuilder.FlagSeriesBreak(list, b));
+
+        var code = breaks[0].Code;
+        Assert.Equal(
+            [("RO", "2020", null), ("RO", "2021", code), ("RO_1017", "2021", code), ("RO", "2022", null), ("RO", "2011", code)],
+            flagged.Select(o => (o.GeoId, o.Period, o.Flag)));
+        Assert.Equal([9_156_311.0, 9_930_134, 33_000, 9_998_666, 8_722_398], flagged.Select(o => o.Value));
+    }
+
+    [Fact]
+    public void In_a_towns_only_matrix_a_listed_uat_that_is_no_town_gets_no_zero()
+    {
+        var test = TestGeography.Create();
+        var geography = new GeographyReference("RO", "TEST", "test://siruta",
+            [.. test.Entities.Select(e => e.Id switch { "RO_1017" => e with { Urban = true }, "RO_1213" => e with { Urban = false }, _ => e })],
+            new Dictionary<string, string>(), RomanianGeoAliases.Create());
+        var rows = TempoTable.Parse("""
+            Judete, Municipii si orase, Ani, UM: Km, Valoare
+            Alba, TOTAL, Anul 2024, Kilometri, 370
+            Alba, 1017 MUNICIPIUL ALBA IULIA, Anul 2024, Kilometri, 370
+            """, 5).Rows;
+
+        var towns = TempoLocalityBuilder.ReadCounty(
+            TempoLocalityBuilder.Canonical(rows, 0, hasCategory: false), Listed, new Dictionary<string, string> { [""] = "streets_km" }, geography, "GOS104A Alba",
+            townsOnly: true);
+        Assert.Equal(0, towns.ZerosWritten);
+        Assert.DoesNotContain(towns.Observations, o => o.GeoId == "RO_1213");
+        Assert.Contains(towns.Problems, p => p is { Code: "value.not_a_town", Warning: false } && p.Message.Contains("RO_1213", StringComparison.Ordinal));
+
+        var any = TempoLocalityBuilder.ReadCounty(
+            TempoLocalityBuilder.Canonical(rows, 0, hasCategory: false), Listed, new Dictionary<string, string> { [""] = "streets_km" }, geography, "GOS104A Alba");
+        Assert.Contains(any.Observations, o => o is { GeoId: "RO_1213", Value: 0 });
+    }
+
+    [Fact]
+    public void Reads_the_towns_only_locality_dimension_and_rejects_an_unknown_one()
+    {
+        static TempoMatrix Matrix(string localityLabel) => new("GOS104A", "27-08-2026",
+        [
+            new(1, "Judete", [new("TOTAL", 112, null), new("Alba", 3064, null)]),
+            new(2, localityLabel, [new("TOTAL", 112, 112), new("1017 MUNICIPIUL ALBA IULIA", 113, 3064)]),
+            new(3, "Ani", [new("Anul 2025", 4000, null)]),
+            new(4, "UM: Km", [new("Kilometri", 9000, null)]),
+        ], new TempoDetails(4, 0, 0));
+
+        Assert.True(TempoLocalityBuilder.Layout.Of("GOS104A", Matrix("Municipii si orase"), false, []).TownsOnly);
+        Assert.False(TempoLocalityBuilder.Layout.Of("GOS104A", Matrix("Localitati "), false, []).TownsOnly);
+        var problem = Assert.Throws<InvalidDataException>(() => TempoLocalityBuilder.Layout.Of("GOS104A", Matrix("Comune"), false, []));
+        Assert.Contains("dimension 2 is 'Comune'", problem.Message, StringComparison.Ordinal);
     }
 
     [Fact]
     public void Each_dataset_has_unique_indicators_taken_from_INS_totals()
     {
-        var tempo = new TempoClient(null!);
-        foreach (var builder in new[]
-                 {
-                     TempoLocalityBuilder.DwellingsCompleted(tempo), TempoLocalityBuilder.Tourism(tempo), TempoLocalityBuilder.SchoolPopulation(tempo),
-                     TempoLocalityBuilder.DwellingStock(tempo), TempoLocalityBuilder.VitalEvents(tempo), TempoLocalityBuilder.MedicalStaff(tempo),
-                     TempoLocalityBuilder.WaterNetwork(tempo), TempoLocalityBuilder.SewerNetwork(tempo), TempoLocalityBuilder.HealthUnits(tempo),
-                     TempoLocalityBuilder.HospitalBeds(tempo),
-                 })
+        Assert.True(DatasetSpecs.Embedded.Tempo.Count >= 22); // exact counts: DatasetSpecLoaderTests counts the files on disk
+        foreach (var spec in DatasetSpecs.Embedded.Tempo)
         {
-            Assert.NotEmpty(builder.Spec.Indicators);
-            Assert.Equal(builder.Spec.Indicators.Count, builder.Spec.Indicators.Select(i => i.Definition.Id).Distinct().Count());
-            Assert.All(builder.Spec.Indicators, i => Assert.Empty(i.Definition.DerivedLevels));
+            Assert.NotEmpty(spec.Indicators);
+            Assert.Equal(spec.Indicators.Count, spec.Indicators.Select(i => i.Definition.Id).Distinct().Count());
+            Assert.All(spec.Indicators, i => Assert.Empty(i.Definition.DerivedLevels));
         }
     }
 }

@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "osm-count",
+  "id": "ro-osm-supermarkets",
+  "title": {
+    "en": "Supermarkets mapped in OpenStreetMap per municipality (UAT)",
+    "ro": "Supermarketuri cartografiate în OpenStreetMap, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Supermarkets mapped in OpenStreetMap in every municipality (UAT), with county and national totals, counted by Locatrix. A database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
+    "ro": "Supermarketurile cartografiate în OpenStreetMap în fiecare localitate (UAT), cu totaluri pe județe și pe țară, numărate de Locatrix. O bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
+  },
+  "category": "economy",
+  "tags": [
+    "economy",
+    "retail",
+    "supermarkets",
+    "openstreetmap",
+    "uat"
+  ],
+  "indicators": [
+    {
+      "id": "supermarkets",
+      "name": {
+        "en": "Supermarkets mapped in OpenStreetMap",
+        "ro": "Supermarketuri cartografiate în OpenStreetMap"
+      },
+      "description": {
+        "en": "Elements tagged shop=supermarket in OpenStreetMap whose point lies in the municipality (UAT): self-service food stores as volunteers tagged them, hypermarkets included. Convenience stores (shop=convenience) are not included. Counts what volunteers have mapped, not an official register.",
+        "ro": "Elementele etichetate shop=supermarket în OpenStreetMap al căror punct se află în localitate (UAT): magazine alimentare cu autoservire, așa cum le-au etichetat voluntarii, inclusiv hipermarketuri. Magazinele de proximitate (shop=convenience) nu sunt incluse. Numără ce au cartografiat voluntarii, nu un registru oficial."
+      },
+      "unit": {
+        "en": "supermarkets",
+        "ro": "supermarketuri"
+      },
+      "counted": {
+        "one": "supermarket",
+        "other": "supermarkets"
+      },
+      "match": [
+        {
+          "shop": [
+            "supermarket"
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "en": "A value of 0 means that none is mapped in OpenStreetMap, which is not proof that there is none; such values carry the flag 'unmapped' (none mapped in OpenStreetMap) and are left out of map colour classes and ranks.",
+      "ro": "O valoare 0 înseamnă că nu este cartografiată nicio unitate în OpenStreetMap, ceea ce nu dovedește că nu există niciuna; astfel de valori poartă marcajul „unmapped” (nicio unitate cartografiată în OpenStreetMap) și sunt excluse din clasele de culoare ale hărții și din clasamente."
+    }
+  ],
+  "mergeNested": true
+}

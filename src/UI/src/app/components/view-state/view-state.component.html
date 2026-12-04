@@ -1,14 +1,38 @@
 @switch (kind()) {
   @case ('loading') {
     <lx-icon name="progress_activity" class="spin" [size]="20" />
-    <span role="status">{{ message() || 'Loading…' }}</span>
+    <span role="status">
+      @if (message()) {
+        {{ message() }}
+      } @else {
+        <ng-container i18n="Default text while data loads@@datasets.viewState.loading"
+          >Loading…</ng-container
+        >
+      }
+    </span>
   }
   @case ('error') {
     <lx-icon name="warning" class="error" [size]="20" />
-    <span role="alert">{{ message() || 'Something went wrong while loading data.' }}</span>
+    <span role="alert">
+      @if (message()) {
+        {{ message() }}
+      } @else {
+        <ng-container i18n="Default text when data could not be loaded@@datasets.viewState.error"
+          >Something went wrong while loading data.</ng-container
+        >
+      }
+    </span>
   }
   @default {
     <lx-icon name="inbox" [size]="20" />
-    <span>{{ message() || 'No data available.' }}</span>
+    <span>
+      @if (message()) {
+        {{ message() }}
+      } @else {
+        <ng-container i18n="Default text when there is nothing to show@@datasets.viewState.empty"
+          >No data available.</ng-container
+        >
+      }
+    </span>
   }
 }

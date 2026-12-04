@@ -22,7 +22,7 @@ import {
   AnalyticsTab,
   ANALYTICS_TABS,
   CompareUrlState,
-  CorrelationUrlState,
+  CorrelationView,
   DEFAULT_TAB,
   isCurrent,
   PanelUrlReport,
@@ -33,12 +33,19 @@ import {
 } from '../../utils/analytics-url-state';
 
 const TAB_LABELS: Record<AnalyticsTab, string> = {
-  compare: 'Compare over time',
-  correlation: 'Correlation',
+  compare: $localize`:Analytics tab with the time comparison of places@@data.analytics.tabCompare:Compare over time`,
+  correlation: $localize`:Analytics tab with the two-indicator scatter@@data.analytics.tabCorrelation2d:Correlation (2D)`,
+  correlation3d: $localize`:Analytics tab with the three-indicator scatter@@data.analytics.tabCorrelation3d:Correlation (3D)`,
 };
 
+/** "“map” is not a tab of this page; showing Compare over time." */
+function tabNotice(requested: string, shown: string): string {
+  return $localize`:Analytics link notice; the tab of the link does not exist. shown is the tab label shown instead@@data.analytics.unknownTab:“${requested}:requested:” is not a tab of this page; showing ${shown}:shown:.`;
+}
+
 /**
- * Analytics workspace: time comparison across places and cross-indicator correlation. All state is in the URL
+ * Analytics workspace: time comparison across places and cross-indicator correlation, of two indicators (2D) or three
+ * (3D, ADR-0028; the two correlation tabs share X, Y and the level). All state is in the URL
  * (utils/analytics-url-state.ts): the page reads the query parameters, each panel resolves its own against the
  * data and reports back, and the page rewrites the URL in place (no new history entry).
  */
@@ -70,6 +77,16 @@ export class AnalyticsComponent {
   readonly y = input<string>();
   readonly yperiod = input<string>();
   readonly level = input<string>();
+  readonly z = input<string>();
+  readonly zperiod = input<string>();
+  readonly xfrom = input<string>();
+  readonly yfrom = input<string>();
+  readonly zfrom = input<string>();
+  readonly lag = input<string>();
+  readonly logx = input<string>();
+  readonly logy = input<string>();
+  readonly logz = input<string>();
+  readonly size = input<string>();
 
   protected readonly activeTab = linkedSignal<AnalyticsTab>(
     () => parseTab(this.tab()) ?? DEFAULT_TAB,
@@ -78,7 +95,8 @@ export class AnalyticsComponent {
 
   /** Latest report of each panel; only the visible panel's is used, and only while it is current. */
   private readonly compareReport = signal<PanelUrlReport<CompareUrlState> | null>(null);
-  private readonly correlationReport = signal<PanelUrlReport<CorrelationUrlState> | null>(null);
+  private readonly correlationReport = signal<PanelUrlReport<CorrelationView> | null>(null);
+  private readonly correlation3dReport = signal<PanelUrlReport<CorrelationView> | null>(null);
 
   /** Parts of the URL that could not be used, kept until dismissed. */
   protected readonly notices = signal<readonly string[]>([]);
@@ -87,11 +105,7 @@ export class AnalyticsComponent {
     effect(() => {
       const requested = this.tab();
       if (requested && !parseTab(requested)) {
-        untracked(() =>
-          this.addNotices([
-            `“${requested}” is not a tab of this page; showing ${TAB_LABELS[this.activeTab()]}.`,
-          ]),
-        );
+        untracked(() => this.addNotices([tabNotice(requested, TAB_LABELS[this.activeTab()])]));
       }
     });
 
@@ -105,16 +119,33 @@ export class AnalyticsComponent {
         y: this.y(),
         yperiod: this.yperiod(),
         level: this.level(),
+        z: this.z(),
+        zperiod: this.zperiod(),
+        xfrom: this.xfrom(),
+        yfrom: this.yfrom(),
+        zfrom: this.zfrom(),
+        lag: this.lag(),
+        logx: this.logx(),
+        logy: this.logy(),
+        logz: this.logz(),
+        size: this.size(),
       };
       // The visible panel's report must be resolved from the current parameters (after a navigation, wait for
       // the panel to resolve the new ones); the hidden panel's parameters pass through until it is shown.
-      const report = tab === 'compare' ? this.compareReport() : this.correlationReport();
+      const report =
+        tab === 'compare'
+          ? this.compareReport()
+          : tab === 'correlation'
+            ? this.correlationReport()
+            : this.correlation3dReport();
       if (!report || !isCurrent(report.query, query)) {
         return;
       }
       const compare = tab === 'compare' ? this.compareReport()!.state : parseCompare(query);
       const correlation =
-        tab === 'correlation' ? this.correlationReport()!.state : parseCorrelation(query);
+        tab === 'compare'
+          ? parseCorrelation(query)
+          : (report as PanelUrlReport<CorrelationView>).state;
       untracked(() => this.writeUrl(toQueryParams(tab, compare, correlation)));
     });
   }
@@ -132,9 +163,14 @@ export class AnalyticsComponent {
     this.compareReport.set(report);
   }
 
-  protected onCorrelation(report: PanelUrlReport<CorrelationUrlState>): void {
+  protected onCorrelation(report: PanelUrlReport<CorrelationView>): void {
     this.addNotices(report.notices);
     this.correlationReport.set(report);
+  }
+
+  protected onCorrelation3d(report: PanelUrlReport<CorrelationView>): void {
+    this.addNotices(report.notices);
+    this.correlation3dReport.set(report);
   }
 
   protected dismissNotices(): void {

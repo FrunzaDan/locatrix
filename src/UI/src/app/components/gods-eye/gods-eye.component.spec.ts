@@ -34,6 +34,7 @@ import {
 } from './map-url-state';
 import { FlaggedDataSource } from '../../testing/flagged-data';
 import { PerYearDataSource } from '../../testing/per-year-data';
+import { AreasProvincesParishes } from '../../testing/other-levels';
 import { GodsEyeComponent } from './gods-eye.component';
 import { ChoroplethMapComponent, isTiled } from '../choropleth-map/choropleth-map.component';
 
@@ -211,6 +212,26 @@ describe("God's Eye page with municipalities", () => {
     const zoomed = await open('/gods-eye?view=0.5,0.5,9', new TwoLevelDataSource());
     expect(panelText(zoomed.el)).not.toContain('Zoom in');
     expect(panelText(zoomed.el)).toContain('by municipality');
+  });
+
+  it('fills a dataset published only above the drill-down pair by that level, and others as before (ADR-0035)', async () => {
+    const requested: GeoLevel[] = [];
+    const areas = new AreasProvincesParishes();
+    areas.boundaries = (_countryCode?: string, level?: GeoLevel) => {
+      requested.push(level!);
+      return of({ type: 'FeatureCollection', features: [] });
+    };
+    const above = await open('/gods-eye?layer=xx-area-income/income&view=0.5,0.5,6', areas);
+    expect(panelText(above.el)).toContain('by area');
+    expect(requested).toContain('nuts2');
+    TestBed.resetTestingModule();
+
+    const pair = await open(
+      '/gods-eye?layer=xx-population/population&view=0.5,0.5,6',
+      new AreasProvincesParishes(),
+    );
+    expect(panelText(pair.el)).toContain('by province');
+    expect(panelText(pair.el)).toContain('Zoom in to see each parish (local).');
   });
 
   it('says when a dataset is only published by county', async () => {
@@ -786,8 +807,8 @@ describe('map URL state', () => {
     expect(parseOpacity('0.5')).toBe(0.5);
     expect(parseOpacity('5')).toBe(1);
     expect(parseOpacity('0')).toBe(0.2);
-    expect(parseOpacity('x')).toBe(0.85);
-    expect(parseOpacity(undefined)).toBe(0.85);
+    expect(parseOpacity('x')).toBe(0.4);
+    expect(parseOpacity(undefined)).toBe(0.4);
   });
 });
 
@@ -887,7 +908,7 @@ describe("God's Eye link notices", () => {
     expect(text).toContain('“nope/gone” is not a layer of this map; showing Population.');
     expect(text).toContain('“NOPE” is not a place on this map.');
     expect(text).toContain('“moon” is not a basemap; showing');
-    expect(text).toContain('“abc” is not an opacity between 0.2 and 1; using 0.85.');
+    expect(text).toContain('“abc” is not an opacity between 0.2 and 1; using 0.4.');
     expect(text).toContain('“a,b” is not a map view');
     expect(text).toContain('“maybe” is not a borders setting (0 or 1); borders are shown.');
   });

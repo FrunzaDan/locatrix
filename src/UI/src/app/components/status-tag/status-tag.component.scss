@@ -11,7 +11,7 @@
 }
 :host(.good) {
   background: #e3f6ea;
-  color: #0b5c2a;
+  color: var(--lx-rating-19);
 }
 :host(.warning) {
   background: #fdf1d6;
@@ -19,7 +19,7 @@
 }
 :host(.critical) {
   background: #fde4e4;
-  color: #9b1c1c;
+  color: var(--lx-rating-1);
 }
 :host(.info) {
   background: #e2eefc;

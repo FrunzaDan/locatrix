@@ -1,3 +1,4 @@
+import { Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
@@ -5,12 +6,14 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { provideEchartsCore } from 'ngx-echarts';
 import { map, Observable, of } from 'rxjs';
 import { LocatrixDataSource } from '../../services/data-source.service';
+import { APP_CONFIG } from '../../constants/app-config.constants';
 import { Catalog } from '../../interfaces/catalog';
 import { GeographyArtifact } from '../../interfaces/geography';
 import { ObservationsArtifact } from '../../interfaces/observations';
 import {
   FakeDataSource,
   provideFakeData,
+  TEST_CONFIG,
   testCatalog,
   testDataset,
 } from '../../testing/fake-data-source';
@@ -168,11 +171,84 @@ class LevelsDataSource extends AnalyticsDataSource {
   }
 }
 
-async function open(url: string, source: LocatrixDataSource = new AnalyticsDataSource()) {
+/**
+ * Testland's population with a zero (Region 1, 2023), a gap (Region 2 has no 2024 value) and a fall (Region 3), so a
+ * computed % change leaves places out and has a negative value.
+ */
+class ChangeDataSource extends AnalyticsDataSource {
+  override observations(datasetId: string): Observable<ObservationsArtifact> {
+    return super.observations(datasetId).pipe(
+      map((artifact) =>
+        datasetId !== 'xx-population'
+          ? artifact
+          : {
+              ...artifact,
+              rows: artifact.rows
+                .filter(([, geo, period]) => !(geo === 'XX2' && period === '2024'))
+                .map((row) =>
+                  row[1] === 'XX1' && row[2] === '2023'
+                    ? ([row[0], row[1], row[2], 0] as const)
+                    : row[1] === 'XX3' && row[2] === '2024'
+                      ? ([row[0], row[1], row[2], 1] as const)
+                      : row,
+                ),
+            },
+      ),
+    );
+  }
+}
+
+/** Testland where GDP is published per quarter: no lag in years between its periods and the population's. */
+class QuarterlyDataSource extends AnalyticsDataSource {
+  override catalog(): Observable<Catalog> {
+    return super.catalog().pipe(
+      map((catalog) => ({
+        ...catalog,
+        datasets: catalog.datasets.map((d) =>
+          d.id === 'xx-gdp' ? { ...d, temporalResolution: 'quarterly' as const } : d,
+        ),
+      })),
+    );
+  }
+}
+
+/** Municipalities without boundaries in the catalog: a scatter needs no map, so they can still be correlated. */
+class NoBoundaryLevelsDataSource extends LevelsDataSource {
+  override catalog(): Observable<Catalog> {
+    return super.catalog().pipe(
+      map((catalog) => ({
+        ...catalog,
+        countries: catalog.countries.map((c) => ({
+          ...c,
+          levels: c.levels.map((l) => (l.id === 'lau' ? { ...l, hasBoundaries: false } : l)),
+        })),
+      })),
+    );
+  }
+}
+
+/** The deployment's population indicator for the dot size (`countryContent.populationIndicators`). */
+const WITH_POPULATION: Provider = {
+  provide: APP_CONFIG,
+  useValue: {
+    ...TEST_CONFIG,
+    countryContent: {
+      ...TEST_CONFIG.countryContent,
+      populationIndicators: [{ datasetId: 'xx-population', indicatorId: 'population' }],
+    },
+  },
+};
+
+async function open(
+  url: string,
+  source: LocatrixDataSource = new AnalyticsDataSource(),
+  extra: Provider[] = [],
+) {
   TestBed.configureTestingModule({
     providers: [
       ...provideFakeData(),
       { provide: LocatrixDataSource, useValue: source },
+      ...extra,
       // Charts never load in tests (jsdom has no canvas); the URL state does not depend on them.
       provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) }),
       provideRouter(
@@ -433,6 +509,134 @@ describe('Analytics page URL state', () => {
     expect(notice()).toBe('');
   });
 
+  it('offers example questions as links that set the view, and shows the example’s notes', async () => {
+    const { param, el, stable, navigate, notice } = await open(
+      '/analytics?tab=correlation',
+      new LevelsDataSource(),
+    );
+    const links = () => [
+      ...el.querySelectorAll<HTMLAnchorElement>('lx-correlation-panel a.example'),
+    ];
+    const lookFor = () => el.querySelector('lx-correlation-panel .look-for');
+    // The example whose dataset is not in the catalog is not offered.
+    expect(links()).toHaveLength(1);
+    expect(links()[0].textContent).toContain('Doctors where people live');
+    expect(links()[0].textContent).toContain('Do towns with more people have more doctors?');
+    expect(links()[0].textContent).toContain('Municipality');
+    expect(lookFor()).toBeNull();
+    const places = param('places');
+
+    links()[0].click();
+    await stable();
+    expect(param('tab')).toBe('correlation');
+    expect(param('x')).toBe('xx-population/population');
+    expect(param('xperiod')).toBe('2023');
+    expect(param('y')).toBe('xx-doctors/doctors');
+    expect(param('yperiod')).toBe('2024');
+    expect(param('level')).toBe('lau');
+    // The compare tab's parameters are kept.
+    expect(param('places')).toBe(places);
+    expect(notice()).toBe('');
+    expect(el.textContent).toContain('across 3 places, by municipality');
+    expect(lookFor()?.textContent).toContain('Doctors where people live');
+    expect(lookFor()?.textContent).toContain('The towns far from the line.');
+    expect(lookFor()?.textContent).toContain('Doctors are counted where they work.');
+    expect(links()[0].getAttribute('aria-current')).toBe('true');
+
+    // Any change to the view leaves the example: its notes go.
+    await navigate(
+      '/analytics?tab=correlation&x=xx-population/population&xperiod=2023&y=xx-doctors/doctors&yperiod=2023&level=lau',
+    );
+    expect(lookFor()).toBeNull();
+    expect(links()[0].getAttribute('aria-current')).toBeNull();
+  });
+
+  it('reads the chart in words, with the rank correlation, from the values shown', async () => {
+    const { el } = await open(
+      '/analytics?tab=correlation&x=xx-population/population&y=xx-doctors/doctors&level=lau',
+      new LevelsDataSource(),
+    );
+    const panel = el.querySelector('lx-correlation-panel')!;
+    expect(panel.textContent).toContain('Spearman ρ (ranks)');
+    const lines = [...panel.querySelectorAll('.reading-lines li')].map((li) =>
+      li.textContent?.trim(),
+    );
+    // Doctors = 3/7 of the population in every town (fake data): a rising trend that accounts for all differences.
+    expect(lines[0]).toMatch(
+      /^Along the trend line, Population higher by .+ goes with Doctors higher by/,
+    );
+    expect(lines[1]).toContain('accounts for 100%');
+    expect(panel.querySelector('details.explainer summary')?.textContent).toContain(
+      'How to read this chart',
+    );
+    const notes = (await csvOf(el, 'lx-correlation-panel')).filter((l) => l.startsWith('#,'));
+    expect(notes.join('\n')).toMatch(/Spearman rho = 1\.0000/);
+    expect(notes.join('\n')).toContain('Trend line (least squares): Y = ');
+  });
+
+  it('correlates three indicators on the 3D tab, keeping X, Y and the level of the 2D tab', async () => {
+    // jsdom draws no WebGL: the chart says so and the table carries the values.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    const { param, el, notice, navigate } = await open(
+      '/analytics?tab=correlation3d&x=xx-population/population&y=xx-doctors/doctors&level=nuts3',
+      new LevelsDataSource(),
+    );
+    vi.restoreAllMocks();
+    expect(el.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toContain(
+      'Correlation (3D)',
+    );
+    // Z defaults to an indicator of a third dataset that shares the level.
+    expect(param('z')).toBe('xx-gdp/gdp');
+    expect(param('zperiod')).toBe('2023');
+    expect(notice()).toBe('');
+    const panel = el.querySelector('lx-correlation-panel')!;
+    expect(panel.textContent).toContain('Z axis (third indicator)');
+    expect(panel.textContent).toContain('Pearson r (X, Y)');
+    expect(panel.textContent).toContain('R² from X');
+    expect(panel.querySelector('lx-scatter3d-chart')?.textContent).toContain(
+      'This browser cannot draw 3D charts',
+    );
+    expect(panel.querySelectorAll('th')).toHaveLength(4);
+    // Only the examples with a third indicator are offered here.
+    const examples = [...panel.querySelectorAll('a.example')].map((a) => a.textContent ?? '');
+    expect(examples).toEqual([expect.stringContaining('Doctors, people and GDP')]);
+    const lines = await csvOf(el, 'lx-correlation-panel');
+    expect(lines[0]).toBe(
+      'geo_id,region,Population (2024) [persons],Doctors (2024) [persons],GDP (2023) [persons]',
+    );
+    expect(lines.join('\n')).toContain('R² of Y on X = ');
+
+    // The 2D tab keeps X, Y and the level, and passes Z through for the way back.
+    await navigate(
+      '/analytics?tab=correlation&x=xx-population/population&xperiod=2023&y=xx-doctors/doctors&yperiod=2024&level=nuts3&z=xx-gdp/gdp&zperiod=2023',
+    );
+    expect(param('x')).toBe('xx-population/population');
+    expect(param('z')).toBe('xx-gdp/gdp');
+    expect(param('zperiod')).toBe('2023');
+    expect(el.querySelector('lx-scatter3d-chart')).toBeNull();
+  });
+
+  it('falls back from an unknown third indicator on the 3D tab, saying so', async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    const { param, notice } = await open(
+      '/analytics?tab=correlation3d&x=xx-population/population&y=xx-doctors/doctors&z=nope/z',
+      new LevelsDataSource(),
+    );
+    vi.restoreAllMocks();
+    expect(param('z')).toBe('xx-gdp/gdp');
+    expect(notice()).toContain('“nope/z” is not an available indicator for the Z axis');
+  });
+
+  it('shows an example’s notes when its link is opened directly', async () => {
+    const { el } = await open(
+      '/analytics?tab=correlation&x=xx-population/population&xperiod=2023&y=xx-doctors/doctors&yperiod=2024&level=lau',
+      new LevelsDataSource(),
+    );
+    expect(el.querySelector('lx-correlation-panel .look-for')?.textContent).toContain(
+      'What to look for',
+    );
+  });
+
   it('switches the level with the toggle; a level the indicators do not share is disabled', async () => {
     const { param, el, stable, pickIndicator } = await open(
       '/analytics?tab=correlation&x=xx-population/population&y=xx-doctors/doctors',
@@ -453,7 +657,9 @@ describe('Analytics page URL state', () => {
     expect(param('level')).toBe('nuts3');
     expect(toggle('Municipality').querySelector('button')!.disabled).toBe(true);
     // Why, in words next to the toggle (not in a hover-only title on the disabled option).
-    const group = el.querySelector<HTMLElement>('lx-correlation-panel mat-button-toggle-group')!;
+    const group = el.querySelector<HTMLElement>(
+      'lx-correlation-panel mat-button-toggle-group.level-toggle',
+    )!;
     expect(group.querySelector('[title]')).toBeNull();
     expect(
       el.querySelector(`#${group.getAttribute('aria-describedby')}`)?.textContent?.trim(),
@@ -510,6 +716,222 @@ describe('Analytics page URL state', () => {
     expect(notes[0]).toBe('#,"Doctors; Doctors (persons)",'); // as wide as the table
     expect(notes.join('\n')).toContain('licence of this data: Open Database License 1.0');
     expect(notes.join('\n')).toContain('attribution: “Source: Test office”');
+  });
+
+  it('plots a % change between two periods, marked as computed everywhere it shows', async () => {
+    const { param, el, notice } = await open(
+      '/analytics?tab=correlation&x=xx-population/population&xfrom=2023&xperiod=2024&y=xx-gdp/gdp&yperiod=2023',
+    );
+    expect(param('xfrom')).toBe('2023');
+    expect(param('xperiod')).toBe('2024');
+    expect(notice()).toBe('');
+    const panel = el.querySelector('lx-correlation-panel')!;
+    expect(panel.querySelector('th')?.parentElement?.textContent).toContain(
+      'Population, % change 2023–2024 (computed)',
+    );
+    const lines = [...panel.querySelectorAll('.reading-lines li')].map(
+      (li) => li.textContent ?? '',
+    );
+    expect(lines[0]).toBe(
+      'X axis: the % change of Population from 2023 to 2024, computed by Locatrix from the published values of both periods as (b − a) / a × 100 (a = 2023, b = 2024). It is not a value the source publishes.',
+    );
+    // Region 1 grew from 20 to 21: +5 %.
+    expect(panel.querySelector('tbody')?.textContent).toContain('5.0 %');
+    const csv = await csvOf(el, 'lx-correlation-panel');
+    expect(csv[0]).toBe(
+      'geo_id,region,"Population, % change 2023–2024 (computed) [percent]",GDP (2023) [EUR],Population (2023) [persons],Population (2024) [persons],x_input_flags',
+    );
+    expect(csv.find((l) => l.startsWith('XX1,'))).toBe('XX1,Region 1,5,10,20,21,');
+    expect(csv.join('\n')).toContain(
+      'X axis: computed by Locatrix from published values, not published by the source: % change of Population (xx-population/population) from 2023 (a) to 2024 (b) = (b − a) / a × 100; left out: 0 places with a value in only one period, 0 places with a 2023 value of 0 or below',
+    );
+  });
+
+  it('says how many places a % change leaves out, and why', async () => {
+    const { el } = await open(
+      '/analytics?tab=correlation&x=xx-population/population&xfrom=2023&xperiod=2024&y=xx-gdp/gdp&yperiod=2023',
+      new ChangeDataSource(),
+    );
+    const caveats = el.querySelector('lx-correlation-panel .caveats')?.textContent ?? '';
+    expect(caveats).toContain(
+      'Left out of the % change of Population: 1 place with a value in only one of the two periods.',
+    );
+    expect(caveats).toContain(
+      'Left out of the % change of Population: 1 place whose 2023 value is 0 or below (a % change needs a base above 0).',
+    );
+    expect(el.textContent).toContain('across 6 places, by region');
+  });
+
+  it('falls back from a start period that is not before the end, saying so', async () => {
+    const { param, notice } = await open(
+      '/analytics?tab=correlation&x=xx-population/population&xfrom=2024&xperiod=2024',
+    );
+    expect(param('xfrom')).toBe('2023');
+    expect(notice()).toContain(
+      'The % change of Population needs a start period before 2024 with region values; “2024” is not one, showing the change from 2023 instead.',
+    );
+  });
+
+  it('switches an axis to a % change and back with its controls', async () => {
+    const { param, el, stable } = await open(
+      '/analytics?tab=correlation&x=xx-population/population&xperiod=2023',
+    );
+    const changeOption = el.querySelectorAll<HTMLElement>(
+      'lx-correlation-panel fieldset.axis mat-button-toggle',
+    )[1];
+    expect(changeOption.textContent).toContain('% change (computed)');
+    changeOption.querySelector('button')!.click();
+    await stable();
+    // The earliest period is the start; the end moves to the latest so the change spans two periods.
+    expect(param('xfrom')).toBe('2023');
+    expect(param('xperiod')).toBe('2024');
+    el.querySelectorAll<HTMLElement>('lx-correlation-panel fieldset.axis mat-button-toggle')[0]
+      .querySelector('button')!
+      .click();
+    await stable();
+    expect(param('xfrom')).toBeNull();
+  });
+
+  it('draws a log axis when every value is above 0, and r is of the logarithms', async () => {
+    const { param, el, notice } = await open(
+      '/analytics?tab=correlation&x=xx-population/population&y=xx-gdp/gdp&logx=1&logy=1',
+    );
+    expect(param('logx')).toBe('1');
+    expect(param('logy')).toBe('1');
+    expect(notice()).toBe('');
+    expect(el.querySelector('lx-correlation-panel .reading-lines')?.textContent).toContain(
+      'On the log scale of X and Y, r, R², the trend line and the places named are computed on the logarithms',
+    );
+    const csv = await csvOf(el, 'lx-correlation-panel');
+    expect(csv.join('\n')).toContain('Log scale on X and Y: r, R², the trend line');
+  });
+
+  it('turns a log axis off where a value is 0 or below, or the setting is unknown, saying why', async () => {
+    const { param, el, notice } = await open(
+      '/analytics?tab=correlation&x=xx-population/population&xfrom=2023&xperiod=2024&y=xx-gdp/gdp&logx=1&logy=yes',
+      new ChangeDataSource(),
+    );
+    expect(param('logx')).toBeNull();
+    expect(param('logy')).toBeNull();
+    expect(notice()).toContain(
+      'A log scale on the X axis needs every value above 0 (0 or less at 1 place). Showing a linear axis instead.',
+    );
+    expect(notice()).toContain(
+      '“yes” is not an available log scale setting for the Y axis; showing a linear axis instead.',
+    );
+    const box = el.querySelectorAll<HTMLElement>(
+      'lx-correlation-panel fieldset.axis mat-checkbox',
+    )[0];
+    expect(box.querySelector('input')!.disabled).toBe(true);
+    expect(el.querySelector('#correlation-log-hint-x')?.textContent).toContain(
+      '(0 or less at 1 place)',
+    );
+  });
+
+  it('shifts Y’s period by a lag and shows r for every feasible lag', async () => {
+    const { param, el, notice } = await open(
+      '/analytics?tab=correlation&x=xx-population/population&xperiod=2024&y=xx-gdp/gdp&lag=-1',
+    );
+    expect(param('lag')).toBe('-1');
+    expect(param('yperiod')).toBe('2023');
+    expect(notice()).toBe('');
+    const rows = [...el.querySelectorAll('lx-correlation-panel .lag-table tbody tr')].map((tr) =>
+      [...tr.querySelectorAll('td')].map((td) => td.textContent?.trim()),
+    );
+    expect(rows.map((r) => r.slice(0, 3))).toEqual([
+      ['−2 years', '2022', '8'],
+      ['−1 year', '2023', '8'],
+    ]);
+    expect(
+      el
+        .querySelector('lx-correlation-panel .lag-table tr.chosen button')
+        ?.getAttribute('aria-pressed'),
+    ).toBe('true');
+    const csv = await csvOf(el, 'lx-correlation-panel');
+    expect(csv.join('\n')).toContain("Lag: Y's period = X's period −1 year");
+    expect(csv.join('\n')).toMatch(/k = -2; 2022; n = 8; r = /);
+  });
+
+  it('falls back from a lag Y has no period for, and refuses one where the periods are not years', async () => {
+    const far = await open(
+      '/analytics?tab=correlation&x=xx-population/population&xperiod=2024&y=xx-gdp/gdp&lag=5',
+    );
+    expect(far.param('lag')).toBe('-1');
+    expect(far.notice()).toContain(
+      '“5” is not an available lag between the periods of X and Y; showing −1 year instead.',
+    );
+    TestBed.resetTestingModule();
+
+    const quarterly = await open(
+      '/analytics?tab=correlation&x=xx-population/population&y=xx-gdp/gdp&lag=1',
+      new QuarterlyDataSource(),
+    );
+    expect(quarterly.param('lag')).toBeNull();
+    expect(quarterly.notice()).toContain(
+      "The link's lag (“1”) is not used. A lag needs both indicators published per year.",
+    );
+  });
+
+  it('sizes dots by the deployment’s population indicator, with a key', async () => {
+    const { param, el, notice } = await open(
+      '/analytics?tab=correlation&x=xx-gdp/gdp&y=xx-population/population&size=1',
+      new AnalyticsDataSource(),
+      [WITH_POPULATION],
+    );
+    expect(param('size')).toBe('1');
+    expect(notice()).toBe('');
+    const key = el.querySelector('lx-correlation-panel .size-key');
+    // X is GDP of 2023: the population of 2023 sizes the dots.
+    expect(key?.textContent).toContain('Dot area: Population (2023)');
+    expect(key?.querySelectorAll('circle').length).toBeGreaterThan(0);
+    const csv = await csvOf(el, 'lx-correlation-panel');
+    expect(csv[0]).toContain('Population (2023) [persons]');
+  });
+
+  it('says why dots cannot be sized when no population indicator is configured', async () => {
+    const { param, notice, el } = await open(
+      '/analytics?tab=correlation&x=xx-gdp/gdp&y=xx-population/population&size=1',
+    );
+    expect(param('size')).toBeNull();
+    expect(notice()).toContain(
+      'Dots cannot be sized by population. No population indicator is published by region.',
+    );
+    expect(el.querySelector('#correlation-size-hint')?.textContent).toContain(
+      'No population indicator is published by region.',
+    );
+  });
+
+  it('correlates a level without boundaries, and never one with fewer than three places', async () => {
+    const { param, el, notice } = await open(
+      '/analytics?tab=correlation&x=xx-population/population&y=xx-doctors/doctors&level=lau',
+      new NoBoundaryLevelsDataSource(),
+    );
+    expect(param('level')).toBe('lau');
+    expect(notice()).toBe('');
+    expect(el.textContent).toContain('across 3 places, by municipality');
+    const toggles = [
+      ...el.querySelectorAll('lx-correlation-panel .level-toggle mat-button-toggle'),
+    ];
+    expect(toggles.map((t) => t.textContent?.trim())).toEqual(['Region', 'Municipality']);
+  });
+
+  it('keeps the 2D-only options in the link on the 3D tab and applies log scales there', async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    const { param, el, notice } = await open(
+      '/analytics?tab=correlation3d&x=xx-population/population&y=xx-doctors/doctors&level=nuts3&logx=1&lag=1&size=1&zfrom=2022',
+      new LevelsDataSource(),
+    );
+    vi.restoreAllMocks();
+    expect(param('lag')).toBe('1');
+    expect(param('size')).toBe('1');
+    expect(param('logx')).toBe('1');
+    expect(param('zfrom')).toBe('2022');
+    expect(notice()).toBe('');
+    const panel = el.querySelector('lx-correlation-panel')!;
+    expect(panel.textContent).toContain('on the Correlation (2D) tab only');
+    expect(panel.querySelector('.reading-lines')?.textContent).toContain(
+      'Z axis: the % change of GDP from 2022 to 2023, computed by Locatrix',
+    );
   });
 
   it('dismisses the message', async () => {

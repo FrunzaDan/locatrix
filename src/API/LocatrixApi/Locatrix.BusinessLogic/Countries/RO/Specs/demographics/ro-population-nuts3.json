@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-population-nuts3",
+  "title": {
+    "en": "Population on 1 January",
+    "ro": "Populația la 1 ianuarie"
+  },
+  "description": {
+    "en": "Resident population on 1 January by county (NUTS 3), all ages, both sexes.",
+    "ro": "Populația rezidentă la 1 ianuarie, pe județe (NUTS 3), toate vârstele, ambele sexe."
+  },
+  "category": "demographics",
+  "tags": [
+    "population",
+    "demography",
+    "nuts3"
+  ],
+  "eurostatCode": "demo_r_pjanaggr3",
+  "sinceYear": 2014,
+  "geoLevels": [
+    "country",
+    "nuts3"
+  ],
+  "filters": {
+    "sex": "T",
+    "age": "TOTAL",
+    "freq": "A"
+  },
+  "indicatorDimension": "unit",
+  "indicators": [
+    {
+      "code": "NR",
+      "id": "population",
+      "name": {
+        "en": "Population",
+        "ro": "Populație"
+      },
+      "description": {
+        "en": "Resident population on 1 January.",
+        "ro": "Populația rezidentă la 1 ianuarie."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ]
+}

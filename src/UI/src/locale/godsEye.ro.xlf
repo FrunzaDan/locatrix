@@ -1,0 +1,817 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "godsEye" area (ADR-0026, ai_docs/i18n.md): ids start with "godsEye.". -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="godsEye.table.heading">
+      <notes>
+        <note category="description">Heading of the table view of the map</note>
+      </notes>
+      <segment>
+        <source> Table of the map </source>
+        <target> Tabelul hărții </target>
+      </segment>
+    </unit>
+    <unit id="godsEye.table.close">
+      <notes>
+        <note category="description">Closes the table view and shows the layer panel</note>
+      </notes>
+      <segment>
+        <source>Close the table</source>
+        <target>Închideți tabelul</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.table.intro">
+      <notes>
+        <note category="description">Table view intro, after the legend title</note>
+      </notes>
+      <segment>
+        <source> <ph id="0" equiv="INTERPOLATION" disp="{{ legendTitle() }}"/>. Select a place to open its details and show it on the map. </source>
+        <target> <ph id="0" equiv="INTERPOLATION"/>. Selectați un loc pentru a-i deschide detaliile și a-l arăta pe hartă. </target>
+      </segment>
+    </unit>
+    <unit id="godsEye.table.bivariateHint">
+      <notes>
+        <note category="description">Bivariate table; “Map colour” is a column heading</note>
+      </notes>
+      <segment>
+        <source> The table lists both indicators; “Map colour” says which third of each a place is in, as the map&apos;s 3 × 3 colours do. Ranks follow <ph id="0" equiv="INTERPOLATION" disp="{{ bivariateLabels().x }}"/>. </source>
+        <target> Tabelul conține ambii indicatori; „Culoarea pe hartă” arată în ce treime a fiecăruia se află un loc, la fel ca cele 3 × 3 culori ale hărții. Clasamentul se face după <ph id="0" equiv="INTERPOLATION"/>. </target>
+      </segment>
+    </unit>
+    <unit id="godsEye.table.noIndicator">
+      <notes>
+        <note category="description">Table view of the map with no indicator chosen</note>
+      </notes>
+      <segment>
+        <source> No indicator is mapped; the table lists the places on the map. </source>
+        <target> Niciun indicator nu este afișat pe hartă; tabelul conține locurile de pe hartă. </target>
+      </segment>
+    </unit>
+    <unit id="godsEye.table.places">
+      <notes>
+        <note category="description">Plural noun for the rows of the table of the map (12 places)</note>
+      </notes>
+      <segment>
+        <source>places</source>
+        <target>locuri</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.table.caption">
+      <notes>
+        <note category="description">Caption of the table of the map</note>
+      </notes>
+      <segment>
+        <source>Places on the map</source>
+        <target>Locurile de pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.table.tiled">
+      <notes>
+        <note category="description">Table view, an overlay drawn from vector tiles</note>
+      </notes>
+      <segment>
+        <source>This layer is drawn from map tiles, so its features cannot be listed here.</source>
+        <target>Acest strat este desenat din dale de hartă, așa că elementele sale nu pot fi listate aici.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.download">
+      <notes>
+        <note category="description">Link that downloads an overlay&apos;s whole file</note>
+      </notes>
+      <segment>
+        <source>Download the data (GeoJSON)</source>
+        <target>Descărcați datele (GeoJSON)</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.layers.intro">
+      <notes>
+        <note category="description">Introduction of the God&apos;s Eye page under its name</note>
+      </notes>
+      <segment>
+        <source> Every published indicator on one map. Select an area to see everything the datasets say about it. </source>
+        <target> Toți indicatorii publicați, pe o singură hartă. Selectați o zonă pentru a vedea tot ce spun seturile de date despre ea. </target>
+      </segment>
+    </unit>
+    <unit id="godsEye.layers.hide">
+      <notes>
+        <note category="description">Closes the layer panel of the map</note>
+      </notes>
+      <segment>
+        <source>Hide the layer panel</source>
+        <target>Ascundeți panoul de straturi</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.layers.search">
+      <notes>
+        <note category="description">Search field of the map</note>
+      </notes>
+      <segment>
+        <source>Find a place</source>
+        <target>Căutați un loc</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.layers.showTable">
+      <notes>
+        <note category="description">Opens the table view of the map</note>
+      </notes>
+      <segment>
+        <source>Show as table</source>
+        <target>Afișați ca tabel</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.layers.colourBy">
+      <notes>
+        <note category="description">Heading of the fill layer choice</note>
+      </notes>
+      <segment>
+        <source>Colour areas by</source>
+        <target>Colorați zonele după</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.layers.indicator">
+      <notes>
+        <note category="description">Label of the indicator choice</note>
+      </notes>
+      <segment>
+        <source>Indicator</source>
+        <target>Indicator</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.layers.none">
+      <notes>
+        <note category="description">Indicator choice that maps nothing</note>
+      </notes>
+      <segment>
+        <source>None (basemap only)</source>
+        <target>Niciunul (doar harta de bază)</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.layers.period">
+      <notes>
+        <note category="description">Label of the period choice</note>
+      </notes>
+      <segment>
+        <source>Period</source>
+        <target>Perioadă</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.layers.compare">
+      <notes>
+        <note category="description">Label of the second indicator choice of a bivariate map</note>
+      </notes>
+      <segment>
+        <source>Compare with (bivariate)</source>
+        <target>Comparați cu (bivariat)</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.layers.compareNone">
+      <notes>
+        <note category="description">No second indicator</note>
+      </notes>
+      <segment>
+        <source>Nothing</source>
+        <target>Nimic</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.layers.compareLoading">
+      <notes>
+        <note category="description">Shown while the second indicator of a bivariate map
+              loads</note>
+      </notes>
+      <segment>
+        <source>Loading the second indicator…</source>
+        <target>Se încarcă al doilea indicator…</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.layers.opacity">
+      <notes>
+        <note category="description">Label of the slider for the opacity of the coloured areas</note>
+      </notes>
+      <segment>
+        <source>Fill opacity</source>
+        <target>Opacitatea umplerii</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.layers.loadingObservations">
+      <notes>
+        <note category="description">Shown while the mapped dataset loads</note>
+      </notes>
+      <segment>
+        <source>Loading observations…</source>
+        <target>Se încarcă observațiile…</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.layers.observationsFailed">
+      <notes>
+        <note category="description">The mapped dataset failed to load</note>
+      </notes>
+      <segment>
+        <source>Observations for this dataset could not be loaded.</source>
+        <target>Observațiile pentru acest set de date nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlays.heading">
+      <notes>
+        <note category="description">Heading of the overlay switches</note>
+      </notes>
+      <segment>
+        <source>Overlays</source>
+        <target>Straturi suprapuse</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlays.borders">
+      <notes>
+        <note category="description">Switch for the outlines of the boundary levels</note>
+      </notes>
+      <segment>
+        <source> Borders </source>
+        <target> Limite </target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.licence">
+      <notes>
+        <note category="description">Before an overlay licence name</note>
+      </notes>
+      <segment>
+        <source>licence</source>
+        <target>licență</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.downloadFailed">
+      <notes>
+        <note category="description">The overlay&apos;s download failed</note>
+      </notes>
+      <segment>
+        <source>The data could not be downloaded.</source>
+        <target>Datele nu au putut fi descărcate.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.failed">
+      <notes>
+        <note category="description">An overlay&apos;s file or tiles failed to load</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ o.info.title }}"/> could not be loaded.</source>
+        <target>Nu s-a putut încărca <ph id="0" equiv="INTERPOLATION"/>.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.colourBy">
+      <notes>
+        <note category="description">Label of an overlay colour choice</note>
+      </notes>
+      <segment>
+        <source>Colour by</source>
+        <target>Colorați după</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.noValue">
+      <notes>
+        <note category="description">Legend entry for features without a value</note>
+      </notes>
+      <segment>
+        <source>No value (<ph id="0" equiv="INTERPOLATION" disp="{{ formatCount(o.measureMissing) }}"/>)</source>
+        <target>Fără valoare (<ph id="0" equiv="INTERPOLATION"/>)</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.ratedNote">
+      <notes>
+        <note category="description">Note under the legend of rated bands (stations)</note>
+      </notes>
+      <segment>
+        <source> Worse values are drawn larger. Open a station for the limits and their sources. </source>
+        <target> Valorile mai rele sunt desenate mai mari. Deschideți o stație pentru limite și sursele lor. </target>
+      </segment>
+    </unit>
+    <unit id="godsEye.basemap.heading">
+      <notes>
+        <note category="description">Heading of the basemap choice</note>
+      </notes>
+      <segment>
+        <source>Basemap</source>
+        <target>Hartă de bază</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.basemap.label">
+      <notes>
+        <note category="description">Accessible name of the basemap choice</note>
+      </notes>
+      <segment>
+        <source>Basemap</source>
+        <target>Hartă de bază</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.page.layers">
+      <notes>
+        <note category="description">Opens the layer panel over the map</note>
+      </notes>
+      <segment>
+        <source>Layers</source>
+        <target>Straturi</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.page.table">
+      <notes>
+        <note category="description">Opens the table view of the map</note>
+      </notes>
+      <segment>
+        <source>Table</source>
+        <target>Tabel</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.map.boundariesFailed">
+      <notes>
+        <note category="description">The boundaries of the map failed to load</note>
+      </notes>
+      <segment>
+        <source>Boundaries could not be loaded.</source>
+        <target>Limitele nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.page.featureDetails">
+      <notes>
+        <note category="description">Accessible name of the panel with a map feature&apos;s details</note>
+      </notes>
+      <segment>
+        <source>Map feature details</source>
+        <target>Detaliile elementului de pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.page.placeDetails">
+      <notes>
+        <note category="description">Accessible name of the panel with a place&apos;s details</note>
+      </notes>
+      <segment>
+        <source>Place details</source>
+        <target>Detaliile locului</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.link.quoted">
+      <notes>
+        <note category="description">A value from the page&apos;s link, quoted in a notice</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="text" disp="text"/>”</source>
+        <target>„<ph id="0" equiv="text"/>”</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.table.value">
+      <notes>
+        <note category="description">Heading of the value column in the table of the map</note>
+      </notes>
+      <segment>
+        <source>Value</source>
+        <target>Valoare</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.table.points">
+      <notes>
+        <note category="description">Plural noun for the rows of an overlay of points in its table</note>
+      </notes>
+      <segment>
+        <source>points</source>
+        <target>puncte</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.table.areas">
+      <notes>
+        <note category="description">Plural noun for the rows of an overlay of areas in its table</note>
+      </notes>
+      <segment>
+        <source>areas</source>
+        <target>zone</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.stale">
+      <notes>
+        <note category="description">Overlay status explained, the latest build of the layer failed</note>
+      </notes>
+      <segment>
+        <source>The latest build failed; the previous version is shown.</source>
+        <target>Ultima generare a eșuat; se afișează versiunea anterioară.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.partial">
+      <notes>
+        <note category="description">Overlay status explained, some source records were left out</note>
+      </notes>
+      <segment>
+        <source>Some source records could not be used; see the build report.</source>
+        <target>Unele înregistrări ale sursei nu au putut fi folosite; vedeți raportul de generare.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.layers.loadingBoundaries">
+      <notes>
+        <note category="description">Shown while the finer boundaries load (lower-case level name)</note>
+      </notes>
+      <segment>
+        <source>Loading <ph id="0" equiv="level" disp="this.levelNoun(level)"/> boundaries…</source>
+        <target>Se încarcă limitele la nivel de <ph id="0" equiv="level"/>…</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.about">
+      <notes>
+        <note category="description">Accessible name of the info button next to an overlay</note>
+      </notes>
+      <segment>
+        <source>About <ph id="0" equiv="overlay" disp="title"/></source>
+        <target>Despre <ph id="0" equiv="overlay"/></target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.legend">
+      <notes>
+        <note category="description">Accessible name of an overlay&apos;s legend list</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name" disp="name"/> legend</source>
+        <target>Legenda: <ph id="0" equiv="name"/></target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.loading">
+      <notes>
+        <note category="description">Shown while an overlay&apos;s file loads</note>
+      </notes>
+      <segment>
+        <source>Loading <ph id="0" equiv="overlay" disp="title"/>…</source>
+        <target>Se încarcă <ph id="0" equiv="overlay"/>…</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.quantileNoteOne">
+      <notes>
+        <note category="description">Note under an overlay legend in quantiles, plural form &quot;one&quot; (1)</note>
+      </notes>
+      <segment>
+        <source>Each colour holds about the same number of the <ph id="0" equiv="count" disp="count"/> values.</source>
+        <target>Fiecare culoare cuprinde aproximativ același număr din <ph id="0" equiv="count"/> valoare.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.quantileNoteFew">
+      <notes>
+        <note category="description">Note under an overlay legend in quantiles, plural form &quot;few&quot; (Romanian 0, 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source>Each colour holds about the same number of the <ph id="0" equiv="count" disp="count"/> values.</source>
+        <target>Fiecare culoare cuprinde aproximativ același număr din cele <ph id="0" equiv="count"/> valori.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.quantileNoteOther">
+      <notes>
+        <note category="description">Note under an overlay legend in quantiles, plural form &quot;other&quot; (English 0, 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source>Each colour holds about the same number of the <ph id="0" equiv="count" disp="count"/> values.</source>
+        <target>Fiecare culoare cuprinde aproximativ același număr din cele <ph id="0" equiv="count"/> de valori.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.pointsOne">
+      <notes>
+        <note category="description">Overlay size, plural form &quot;one&quot; (English and Romanian 1)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> point</source>
+        <target><ph id="0" equiv="count"/> punct</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.areasOne">
+      <notes>
+        <note category="description">Overlay size, plural form &quot;one&quot; (English and Romanian 1)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> area</source>
+        <target><ph id="0" equiv="count"/> zonă</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.pointsFew">
+      <notes>
+        <note category="description">Overlay size, plural form &quot;few&quot; (Romanian 0, 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> points</source>
+        <target><ph id="0" equiv="count"/> puncte</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.areasFew">
+      <notes>
+        <note category="description">Overlay size, plural form &quot;few&quot; (Romanian 0, 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> areas</source>
+        <target><ph id="0" equiv="count"/> zone</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.pointsOther">
+      <notes>
+        <note category="description">Overlay size, plural form &quot;other&quot; (English 0, 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> points</source>
+        <target><ph id="0" equiv="count"/> de puncte</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.areasOther">
+      <notes>
+        <note category="description">Overlay size, plural form &quot;other&quot; (English 0, 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> areas</source>
+        <target><ph id="0" equiv="count"/> de zone</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.layers.datasetByLevel">
+      <notes>
+        <note category="description">Group of indicators in the layer list, for a dataset also published at the finer level (e.g. municipalities)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="dataset" disp="o.dataset.title"/> · by <ph id="1" equiv="level" disp="this.levelName(fine)"/></source>
+        <target><ph id="0" equiv="dataset"/> · la nivel de <ph id="1" equiv="level"/></target>
+      </segment>
+    </unit>
+    <unit id="godsEye.map.label">
+      <notes>
+        <note category="description">Accessible name of the map with an indicator (lower-case level name)</note>
+      </notes>
+      <segment>
+        <source>Map of <ph id="0" equiv="indicator" disp="o.indicator.name"/> by <ph id="1" equiv="level" disp="this.levelNoun(this.fillLevel())"/></source>
+        <target>Harta indicatorului <ph id="0" equiv="indicator"/> la nivel de <ph id="1" equiv="level"/></target>
+      </segment>
+    </unit>
+    <unit id="godsEye.map.labelCountry">
+      <notes>
+        <note category="description">Accessible name of the map without an indicator</note>
+      </notes>
+      <segment>
+        <source>Map of <ph id="0" equiv="country" disp="this.countryName()"/></source>
+        <target>Harta: <ph id="0" equiv="country"/></target>
+      </segment>
+    </unit>
+    <unit id="godsEye.legend.title">
+      <notes>
+        <note category="description">Title of the map legend and of the table, e.g. &quot;Population, 2024, by county&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="o.indicator.name"/>, <ph id="1" equiv="period" disp="formatPeriod(this.selectedPeriod())"/>, by <ph id="2" equiv="level" disp="lowerFirst(this.fillLevelName())"/></source>
+        <target><ph id="0" equiv="indicator"/>, <ph id="1" equiv="period"/>, la nivel de <ph id="2" equiv="level"/></target>
+      </segment>
+    </unit>
+    <unit id="godsEye.compare.failed">
+      <notes>
+        <note category="description">The second indicator of a bivariate map failed to load</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="option.indicator.name"/> could not be loaded.</source>
+        <target>Nu s-a putut încărca <ph id="0" equiv="indicator"/>.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.compare.noValues">
+      <notes>
+        <note category="description">The second indicator of a bivariate map has no values at the level shown (lower-case level name)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="option.indicator.name"/> has no values by <ph id="1" equiv="level" disp="this.levelNoun(level)"/>; the map shows the first indicator only.</source>
+        <target>Pentru <ph id="0" equiv="indicator"/> nu există valori la nivel de <ph id="1" equiv="level"/>; harta arată doar primul indicator.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.map.noData">
+      <notes>
+        <note category="description">Hover text of a place without a value on a bivariate map</note>
+      </notes>
+      <segment>
+        <source>No data</source>
+        <target>Fără date</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.layers.fineFailed">
+      <notes>
+        <note category="description">The finer boundaries failed to load; the map stays at the coarser level (first level capitalised, second lower-case)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="fineLevel" disp="this.levelName(fine)"/> boundaries could not be loaded; showing <ph id="1" equiv="shownLevel" disp="lowerFirst(this.fillLevelName())"/>.</source>
+        <target>Limitele la nivel de <ph id="0" equiv="fineLevel"/> nu au putut fi încărcate; se afișează harta la nivel de <ph id="1" equiv="shownLevel"/>.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.layers.onlyLevel">
+      <notes>
+        <note category="description">Zoomed in, but the mapped dataset has no finer level (lower-case level name)</note>
+      </notes>
+      <segment>
+        <source>This dataset is published by <ph id="0" equiv="level" disp="lowerFirst(this.fillLevelName())"/> only.</source>
+        <target>Acest set de date este publicat doar la nivel de <ph id="0" equiv="level"/>.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.layers.zoomIn">
+      <notes>
+        <note category="description">Hint under the indicator choice (lower-case level name, e.g. municipality)</note>
+      </notes>
+      <segment>
+        <source>Zoom in to see each <ph id="0" equiv="level" disp="fineName"/>.</source>
+        <target>Măriți harta pentru a vedea fiecare <ph id="0" equiv="level"/>.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.table.thirds">
+      <notes>
+        <note category="description">Under the table&apos;s &quot;Map colour&quot; heading on a bivariate map, the two indicators in the order of &quot;high / low&quot;</note>
+      </notes>
+      <segment>
+        <source>(thirds: <ph id="0" equiv="first" disp="this.option()?.indicator.name ?? &apos;&apos;"/> / <ph id="1" equiv="second" disp="second.indicator.name"/>)</source>
+        <target>(treimi: <ph id="0" equiv="first"/> / <ph id="1" equiv="second"/>)</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.dossier.allFailed">
+      <notes>
+        <note category="description">Subject of &quot;… could not be loaded&quot; in the place details when no dataset could be read</note>
+      </notes>
+      <segment>
+        <source>The datasets</source>
+        <target>Seturile de date</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.link.noLayer">
+      <notes>
+        <note category="description">What the map shows instead of an unknown layer from the link</note>
+      </notes>
+      <segment>
+        <source>no layer</source>
+        <target>niciun strat</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.link.badLayer">
+      <notes>
+        <note category="description">Link notice; the layer from the link is unknown</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="layer" disp="quoted(layer)"/> is not a layer of this map; showing <ph id="1" equiv="shown" disp="shown"/>.</source>
+        <target><ph id="0" equiv="layer"/> nu este un strat al acestei hărți; se afișează <ph id="1" equiv="shown"/>.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.link.badPeriod">
+      <notes>
+        <note category="description">Link notice; the layer has no values for the period from the link</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="option.indicator.name"/> has no values for <ph id="1" equiv="period" disp="quoted(period)"/>; showing <ph id="2" equiv="shown" disp="formatPeriod(shownPeriod)"/>.</source>
+        <target>Pentru <ph id="0" equiv="indicator"/> nu există valori în <ph id="1" equiv="period"/>; se afișează <ph id="2" equiv="shown"/>.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.link.badPeriodNone">
+      <notes>
+        <note category="description">Link notice; the layer has no values for the period from the link, nor for any other</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="option.indicator.name"/> has no values for <ph id="1" equiv="period" disp="quoted(period)"/>.</source>
+        <target>Pentru <ph id="0" equiv="indicator"/> nu există valori în <ph id="1" equiv="period"/>.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.link.badCompare">
+      <notes>
+        <note category="description">Link notice; the second indicator from the link cannot be compared</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="compare" disp="quoted(compare)"/> cannot be compared with this layer; showing the layer alone.</source>
+        <target><ph id="0" equiv="compare"/> nu poate fi comparat cu acest strat; se afișează doar stratul.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.link.badPlace">
+      <notes>
+        <note category="description">Link notice; the place from the link is unknown</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="place" disp="quoted(place)"/> is not a place on this map.</source>
+        <target><ph id="0" equiv="place"/> nu este un loc de pe această hartă.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.link.noBasemap">
+      <notes>
+        <note category="description">What the map shows instead of an unknown basemap from the link, when there is none</note>
+      </notes>
+      <segment>
+        <source>none</source>
+        <target>niciuna</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.link.badBasemap">
+      <notes>
+        <note category="description">Link notice; the basemap from the link is unknown</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="basemap" disp="quoted(basemap)"/> is not a basemap; showing <ph id="1" equiv="shown" disp="shown"/>.</source>
+        <target><ph id="0" equiv="basemap"/> nu este o hartă de bază; se afișează <ph id="1" equiv="shown"/>.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.link.badBorders">
+      <notes>
+        <note category="description">Link notice; the borders parameter of the link is not 0 or 1</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="borders" disp="quoted(borders)"/> is not a borders setting (0 or 1); borders are shown.</source>
+        <target><ph id="0" equiv="borders"/> nu este o setare pentru limite (0 sau 1); limitele sunt afișate.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.link.badTable">
+      <notes>
+        <note category="description">Link notice; the table parameter of the link is not 1</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="table" disp="quoted(table)"/> is not a table setting (1); showing the map.</source>
+        <target><ph id="0" equiv="table"/> nu este o setare pentru tabel (1); se afișează harta.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.link.badOpacity">
+      <notes>
+        <note category="description">Link notice; the opacity parameter of the link (numbers as written in a link) is out of range</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="opacity" disp="quoted(opacity)"/> is not an opacity between 0.2 and 1; using <ph id="1" equiv="used" disp="this.fillOpacity()"/>.</source>
+        <target><ph id="0" equiv="opacity"/> nu este o opacitate între 0.2 și 1; se folosește <ph id="1" equiv="used"/>.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.link.badView">
+      <notes>
+        <note category="description">Link notice; the view parameter of the link is not &quot;longitude,latitude,zoom&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="view" disp="quoted(view)"/> is not a map view (longitude,latitude,zoom); showing the whole map.</source>
+        <target><ph id="0" equiv="view"/> nu este o vedere a hărții (longitudine,latitudine,zoom); se afișează toată harta.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.link.badOverlay">
+      <notes>
+        <note category="description">Link notice; an overlay from the link is unknown</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="overlay" disp="quoted(id)"/> is not an overlay of this map; left out.</source>
+        <target><ph id="0" equiv="overlay"/> nu este un strat suprapus al acestei hărți; a fost omis.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.link.badMeasure">
+      <notes>
+        <note category="description">Link notice; an overlay measure from the link is unknown</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="measure" disp="quoted(`${overlay}:${property}`)"/> is not a measure of an overlay shown; left out.</source>
+        <target><ph id="0" equiv="measure"/> nu este o mărime a unui strat suprapus afișat; a fost omisă.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.link.badFeature">
+      <notes>
+        <note category="description">Link notice; the selected feature from the link is unknown</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="feature" disp="quoted(feature)"/> is not a feature of an overlay shown on this map.</source>
+        <target><ph id="0" equiv="feature"/> nu este un element al unui strat suprapus afișat pe această hartă.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.category">
+      <notes>
+        <note category="description">Overlay &quot;Colour by&quot; choice, its categories (when the property has no name)</note>
+      </notes>
+      <segment>
+        <source>Category</source>
+        <target>Categorie</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.oneColour">
+      <notes>
+        <note category="description">Overlay &quot;Colour by&quot; choice, its single colour</note>
+      </notes>
+      <segment>
+        <source>One colour</source>
+        <target>O singură culoare</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.layers.unknownLevel">
+      <notes>
+        <note category="description">Name of a boundary level the catalog does not name</note>
+      </notes>
+      <segment>
+        <source>Area</source>
+        <target>Zonă</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.dossier.urban">
+      <notes>
+        <note category="description">Place details, a municipality classed as urban</note>
+      </notes>
+      <segment>
+        <source>urban</source>
+        <target>urban</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.dossier.rural">
+      <notes>
+        <note category="description">Place details, a municipality classed as rural</note>
+      </notes>
+      <segment>
+        <source>rural</source>
+        <target>rural</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.dossier.otherKind">
+      <notes>
+        <note category="description">Place details, count of sub-units without a kind (&quot;3 other&quot;)</note>
+      </notes>
+      <segment>
+        <source>other</source>
+        <target>altele</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

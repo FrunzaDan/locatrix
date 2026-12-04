@@ -92,5 +92,5 @@ public sealed class FloodZoneShareBuilder(FloodZoneAnalysis analysis) : IDataset
         return new DatasetBuildOutput(draft, observations);
     }
 
-    private const string UatBoundaryUrl = Geography.UatBoundaryBuilder.ServiceUrl;
+    private const string UatBoundaryUrl = Countries.RO.UatBoundaryBuilder.ServiceUrl;
 }

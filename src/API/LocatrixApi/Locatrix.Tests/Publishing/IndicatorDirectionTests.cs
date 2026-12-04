@@ -1,6 +1,7 @@
 using Locatrix.BusinessLogic.Derived;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Publishing;
+using Locatrix.BusinessLogic.Specs;
 using Locatrix.Domain.Catalog;
 
 namespace Locatrix.Tests.Publishing;
@@ -35,12 +36,12 @@ public class IndicatorDirectionTests
     [Fact]
     public void Every_derived_ratio_with_a_direction_is_valid()
     {
-        foreach (var spec in new[] { DerivedDatasets.EducationPerCapita, DerivedDatasets.DwellingsPerCapita, DerivedDatasets.TourismIntensity })
+        foreach (var spec in new[] { DatasetSpecs.Embedded.RatioSpec("ro-education-per-capita"), DatasetSpecs.Embedded.RatioSpec("ro-dwellings-per-capita"), DatasetSpecs.Embedded.RatioSpec("ro-tourism-intensity") })
         {
             ArtifactPublisher.ValidateIndicators(Draft(spec.Ratios[0].Indicator));
         }
 
-        Assert.Equal(IndicatorDirection.HigherIsBetter, DerivedDatasets.DwellingsPerCapita.Ratios[0].Indicator.Direction);
-        Assert.Null(DerivedDatasets.TourismIntensity.Ratios[0].Indicator.Direction);
+        Assert.Equal(IndicatorDirection.HigherIsBetter, DatasetSpecs.Embedded.RatioSpec("ro-dwellings-per-capita").Ratios[0].Indicator.Direction);
+        Assert.Null(DatasetSpecs.Embedded.RatioSpec("ro-tourism-intensity").Ratios[0].Indicator.Direction);
     }
 }

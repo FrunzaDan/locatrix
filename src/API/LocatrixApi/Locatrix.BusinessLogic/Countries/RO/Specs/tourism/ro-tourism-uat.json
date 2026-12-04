@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-tourism-uat",
+  "title": {
+    "en": "Tourist arrivals and overnight stays per municipality (UAT)",
+    "ro": "Sosiri ale turiștilor și înnoptări, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Tourists (Romanian and foreign) arriving at, and nights spent in, tourist accommodation in every municipality that has some, with INS's county and national totals.",
+    "ro": "Sosirile turiștilor (români și străini) și înnoptările lor în structurile de primire turistică din fiecare localitate care are astfel de structuri, cu totalurile INS pe județe și pe țară."
+  },
+  "category": "tourism",
+  "tags": [
+    "tourism",
+    "arrivals",
+    "overnight stays",
+    "accommodation",
+    "uat"
+  ],
+  "indicators": [
+    {
+      "matrix": "TUR104E",
+      "option": "Total",
+      "id": "tourist_arrivals",
+      "name": {
+        "en": "Tourist arrivals",
+        "ro": "Sosiri ale turiștilor"
+      },
+      "description": {
+        "en": "Tourists (Romanian and foreign) arriving at tourist accommodation with at least 5 bed places, all types of accommodation.",
+        "ro": "Turiștii (români și străini) sosiți în structurile de primire turistică cu cel puțin 5 locuri de cazare, toate tipurile de structuri."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "TUR105E",
+      "option": "Total",
+      "id": "tourist_nights",
+      "name": {
+        "en": "Overnight stays",
+        "ro": "Înnoptări"
+      },
+      "description": {
+        "en": "Nights spent by tourists in tourist accommodation with at least 5 bed places, all types of accommodation.",
+        "ro": "Nopțile petrecute de turiști în structurile de primire turistică cu cel puțin 5 locuri de cazare, toate tipurile de structuri."
+      },
+      "unit": {
+        "en": "nights",
+        "ro": "înnoptări"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "INS counts as tourists all people (Romanian and foreign) travelling outside the locality where they live, for less than 12 months, who stay at least one night in tourist accommodation, for a main purpose other than paid work there.",
+      "ro": "INS consideră turiști toate persoanele (române și străine) care călătoresc în afara localității în care locuiesc, pentru mai puțin de 12 luni, și care petrec cel puțin o noapte într-o structură de primire turistică, cu un scop principal altul decât o activitate remunerată acolo."
+    },
+    {
+      "en": "INS surveys tourist accommodation with at least 5 bed places. Only municipalities that have had such accommodation are listed by INS; the others have no value here.",
+      "ro": "INS cercetează structurile de primire turistică cu cel puțin 5 locuri de cazare. Doar localitățile care au avut astfel de structuri sunt listate de INS; celelalte nu au valoare aici."
+    },
+    {
+      "en": "INS notes that its territorial offices may revise locality values for the last year surveyed without changing county totals, and that 2021 and 2022 were revised to include rooms and apartments for rent.",
+      "ro": "INS precizează că direcțiile sale teritoriale pot revizui valorile localităților pentru ultimul an cercetat fără a modifica totalurile județene și că anii 2021 și 2022 au fost revizuiți pentru a include camerele și apartamentele de închiriat."
+    }
+  ]
+}

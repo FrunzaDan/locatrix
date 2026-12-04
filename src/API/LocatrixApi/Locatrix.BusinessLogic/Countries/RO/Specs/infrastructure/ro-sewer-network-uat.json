@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-sewer-network-uat",
+  "title": {
+    "en": "Public sewer network per municipality (UAT)",
+    "ro": "Rețeaua publică de canalizare, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Length of the public sewer network in every municipality, town and commune (UAT) that INS lists, from 1990, with INS's county and national totals.",
+    "ro": "Lungimea rețelei publice de canalizare în fiecare municipiu, oraș și comună (UAT) listat de INS, din 1990, cu totalurile INS pe județe și pe țară."
+  },
+  "category": "infrastructure",
+  "tags": [
+    "infrastructure",
+    "utilities",
+    "sewerage",
+    "networks",
+    "uat"
+  ],
+  "firstYear": 1990,
+  "indicators": [
+    {
+      "matrix": "GOS110A",
+      "id": "sewer_network_km",
+      "name": {
+        "en": "Public sewer network",
+        "ro": "Rețeaua publică de canalizare"
+      },
+      "description": {
+        "en": "Total simple length of the sewers that collect and carry waste water and rain water, from the buildings' connection chambers to the discharge point into a natural receiver: service sewers and main and secondary collectors; pipes laid side by side on one street all count. Connections to buildings are not included (INS definition).",
+        "ro": "Lungimea totală simplă a canalelor care colectează și transportă apele uzate și pluviale, de la căminele de racord ale clădirilor până la punctul de evacuare într-un receptor natural: canale de serviciu și colectoare principale și secundare; conductele așezate una lângă alta pe aceeași stradă se numără toate. Racordurile la clădiri nu sunt incluse (definiția INS)."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "sum",
+      "decimals": 1
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS's statistical survey of water supply, sewerage, sanitation and heat distribution (survey 5601).",
+      "ro": "Sursa: cercetarea statistică a INS privind alimentarea cu apă, canalizarea, salubritatea și distribuția energiei termice (cercetarea 5601)."
+    },
+    {
+      "en": "INS lists only some municipalities in this matrix; the others have no value here (no row at all, which is not the same as a recorded 0).",
+      "ro": "INS listează în această matrice doar o parte din localități; celelalte nu au valoare aici (niciun rând, ceea ce nu înseamnă un 0 înregistrat)."
+    }
+  ]
+}

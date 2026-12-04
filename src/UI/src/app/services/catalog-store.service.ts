@@ -3,6 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import {
   BoundaryTiles,
   CountryInfo,
+  FeaturedIndicators,
   DatasetInfo,
   IndicatorDefinition,
   IndicatorRef,
@@ -11,8 +12,20 @@ import {
 } from '../interfaces/catalog';
 import { GeoLevel } from '../interfaces/geography';
 import { APP_CONFIG } from '../constants/app-config.constants';
+import { DashboardContent } from '../constants/country-content.constants';
+import { IconName } from '../constants/icons.constants';
 import { LocatrixDataSource } from './data-source.service';
+import { formatNumber } from '../utils/format';
+import { appLanguage, pluralCategory, SOURCE_LANGUAGE } from '../utils/locale';
 import { valueOf } from '../utils/resource-value';
+import { lowerFirst } from '../utils/text';
+
+/** Icon of a featured value by its dataset's category; a generic chart icon for the others. */
+const CATEGORY_ICONS: Readonly<Record<string, IconName>> = {
+  demographics: 'group',
+  economy: 'euro',
+  labour: 'work',
+};
 
 /** An indicator together with its dataset, for pickers and labels. */
 export interface IndicatorOption {
@@ -66,14 +79,77 @@ export class CatalogStore {
   }
 
   /**
-   * A level's plural display name ("Counties"), from the deployment's `countryContent` since the catalog publishes
-   * only the singular; the catalog name when none is configured.
+   * A level's plural display name ("Counties"): the deployment's `countryContent` when it sets one, otherwise the
+   * catalog's plural (ADR-0029), otherwise the catalog name.
    */
   levelPlural(level: GeoLevel | null | undefined): string {
-    return (level && this.config.countryContent.levelPlurals[level]) || this.levelName(level);
+    return (
+      (level && this.config.countryContent.levelPlurals[level]) ||
+      this.country()?.levels.find((l) => l.id === level)?.plural ||
+      this.levelName(level)
+    );
+  }
+
+  /**
+   * A count of a level's places in the build's language ("1 county", "42 counties"; ro "1 județ", "3 județe", "42 de
+   * județe"), from the catalog's count forms (ADR-0029). Without them: the number and the level's name for one ("1
+   * region"), its plural otherwise, lower-cased in a sentence.
+   */
+  levelCount(level: GeoLevel | null | undefined, count: number): string {
+    const counts = this.country()?.levels.find((l) => l.id === level)?.counts;
+    const own = counts?.[appLanguage()];
+    const forms = own ?? counts?.[SOURCE_LANGUAGE];
+    // The plural category is the build language's; English forms only have "one" and "other".
+    const form =
+      forms &&
+      ((own ? forms[pluralCategory(count)] : undefined) ?? (count === 1 ? forms.one : forms.other));
+    const n = formatNumber(count);
+    const noun = pluralCategory(count) === 'one' ? this.levelName(level) : this.levelPlural(level);
+    return form ? form.replace('{n}', n) : `${n} ${lowerFirst(noun)}`;
   }
 
   readonly categories = computed(() => [...new Set(this.datasets().map((d) => d.category))].sort());
+
+  /** A category's display name from the catalog ("Demographics"); the id when the catalog does not name it. */
+  categoryName(id: string): string {
+    return this.catalog()?.categories?.find((c) => c.id === id)?.name ?? id;
+  }
+
+  /** The active country's headline indicators as the catalog publishes them (ADR-0029); undefined in older catalogs. */
+  readonly featured = computed<FeaturedIndicators | undefined>(() => this.country()?.featured);
+
+  /**
+   * What the dashboard features: the catalog's headline indicators, with an icon by category and the deployment's
+   * coverage labels; the deployment's `countryContent.dashboard` for a catalog that does not publish them.
+   */
+  readonly dashboard = computed<DashboardContent>(() => {
+    const configured = this.config.countryContent.dashboard;
+    const featured = this.featured();
+    if (!featured) {
+      return configured;
+    }
+    const icon = (datasetId: string, indicatorId: string): IconName =>
+      configured.kpis.find(
+        (k) => k.ref.datasetId === datasetId && k.ref.indicatorId === indicatorId,
+      )?.icon ??
+      CATEGORY_ICONS[this.dataset(datasetId)?.category ?? ''] ??
+      'show_chart';
+    return {
+      kpis: featured.kpis.map(({ datasetId, indicatorId, label, lag }) => ({
+        ref: { datasetId, indicatorId },
+        label,
+        icon: icon(datasetId, indicatorId),
+        lag,
+      })),
+      rankings: featured.rankings.map(({ datasetId, indicatorId, title, mode, lag }) => ({
+        ref: { datasetId, indicatorId },
+        title,
+        mode,
+        ...(lag === undefined ? {} : { lag }),
+      })),
+      ...(configured.coverageLabels ? { coverageLabels: configured.coverageLabels } : {}),
+    };
+  });
 
   readonly indicatorOptions = computed<IndicatorOption[]>(() =>
     this.datasets().flatMap((dataset) =>

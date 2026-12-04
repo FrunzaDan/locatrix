@@ -31,6 +31,13 @@ li {
   font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
+/* The better/worse thumb sits under the rank, beside the bar: it costs the label no width. */
+.mark {
+  display: flex;
+  align-items: center;
+  height: 6px;
+  overflow: visible;
+}
 .track {
   grid-column: 2 / 4;
   height: 6px;
@@ -42,4 +49,11 @@ li {
   display: block;
   height: 100%;
   border-radius: 0 4px 4px 0;
+  /* Grows from the left on first show, one bar after another; later changes slide to the new length and colour. */
+  transform-origin: left center;
+  animation: lx-grow-x var(--lx-motion-slow) var(--lx-ease-out) backwards;
+  animation-delay: calc(150ms + var(--lx-i, 0) * 60ms);
+  transition:
+    width var(--lx-motion-slow) var(--lx-ease-out),
+    background-color var(--lx-motion-medium) var(--lx-ease-out);
 }

@@ -6,7 +6,7 @@ import { MapFeatureRef, MapView } from '../choropleth-map/choropleth-map.compone
  * `&overlays=<overlay id>,…&feature=<overlay id>/<feature id>`.
  */
 export const NO_LAYER = 'none';
-export const DEFAULT_OPACITY = 0.85;
+export const DEFAULT_OPACITY = 0.4;
 
 /** "24.97,45.94,6.2,0,0" → view; invalid or out-of-range input → null. */
 export function parseView(text: string | null | undefined): MapView | null {

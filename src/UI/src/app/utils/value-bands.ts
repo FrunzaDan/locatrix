@@ -34,9 +34,17 @@ export function bandRangeText(property: OverlayProperty, index: number): string 
   const upTo = bands[index]?.upTo ?? null;
   const above = index > 0 ? (bands[index - 1].upTo ?? null) : null;
   if (above === null) {
-    return upTo === null ? '' : `Up to ${formatValue(upTo, unit, digits(upTo))}`;
+    if (upTo === null) {
+      return '';
+    }
+    const limit = formatValue(upTo, unit, digits(upTo));
+    return $localize`:Range of the lowest value band, e.g. Up to 20 µg/m³@@places.valueBands.upTo:Up to ${limit}:limit:`;
   }
-  return upTo === null
-    ? `Over ${formatValue(above, unit, digits(above))}`
-    : `Over ${formatNumber(above, digits(above))}, up to ${formatValue(upTo, unit, digits(upTo))}`;
+  if (upTo === null) {
+    const limit = formatValue(above, unit, digits(above));
+    return $localize`:Range of the highest value band, e.g. Over 40 µg/m³@@places.valueBands.over:Over ${limit}:limit:`;
+  }
+  const from = formatNumber(above, digits(above));
+  const to = formatValue(upTo, unit, digits(upTo));
+  return $localize`:Range of a middle value band, e.g. Over 20, up to 40 µg/m³@@places.valueBands.between:Over ${from}:from:, up to ${to}:to:`;
 }

@@ -38,11 +38,15 @@ else
   (cd "$ROOT_DIR" && dotnet test --solution "$SLN" --no-build --configuration Debug)
 fi
 
-echo "==> [4/6] Checking formatting and linting of the Angular app"
+echo "==> [4/6] Checking formatting, linting and translations of the Angular app"
 (
   cd "$UI_DIR"
   npm run format:check
   npm run lint
+  # The artifact types generated from schema/ are current and the hand-written interfaces mirror them (ADR-0033).
+  npm run schema:check
+  # Every message translated, none stale or in the wrong area file (ADR-0026).
+  npm run i18n:missing -- --strict
 )
 
 echo "==> [5/6] Running Angular tests"

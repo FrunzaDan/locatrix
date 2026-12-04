@@ -1,0 +1,104 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-residence-migration-rates",
+  "title": {
+    "en": "Changes of residence per 1,000 inhabitants",
+    "ro": "Schimbările de reședință la 1.000 de locuitori"
+  },
+  "description": {
+    "en": "Arrivals and departures with a change of residence per 1,000 inhabitants by domicile, for every municipality (UAT), county and the country. Computed by Locatrix from published INS datasets.",
+    "ro": "Stabilirile și plecările cu reședința la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din seturi de date INS publicate."
+  },
+  "category": "demographics",
+  "tags": [
+    "population",
+    "migration",
+    "residence",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "residence_arrivals_per_1000",
+      "name": {
+        "en": "Arrivals with a change of residence per 1,000 inhabitants",
+        "ro": "Stabiliri de reședință la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Arrivals with a change of residence during the year per 1,000 inhabitants by domicile on 1 January.",
+        "ro": "Stabilirile de reședință în cursul anului la 1.000 de locuitori după domiciliu de la 1 ianuarie."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "arrivals with a change of residence ÷ population by domicile on 1 January × 1,000",
+        "ro": "stabiliri de reședință ÷ populația după domiciliu la 1 ianuarie × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-residence-migration-uat",
+        "indicator": "residence_arrivals"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "fromYear": 1992,
+      "periodRule": {
+        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+      },
+      "carriedFlags": [
+        "reference_date_changed"
+      ]
+    },
+    {
+      "id": "residence_departures_per_1000",
+      "name": {
+        "en": "Departures with a change of residence per 1,000 inhabitants",
+        "ro": "Plecări cu reședința la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Departures with a change of residence during the year per 1,000 inhabitants by domicile on 1 January.",
+        "ro": "Plecările cu reședința în cursul anului la 1.000 de locuitori după domiciliu de la 1 ianuarie."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "departures with a change of residence ÷ population by domicile on 1 January × 1,000",
+        "ro": "plecări cu reședința ÷ populația după domiciliu la 1 ianuarie × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-residence-migration-uat",
+        "indicator": "residence_departures"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "fromYear": 1992,
+      "periodRule": {
+        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+      },
+      "carriedFlags": [
+        "reference_date_changed"
+      ]
+    }
+  ]
+}

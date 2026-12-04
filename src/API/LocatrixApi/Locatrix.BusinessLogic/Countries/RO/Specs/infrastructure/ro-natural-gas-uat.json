@@ -1,0 +1,94 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-natural-gas-uat",
+  "title": {
+    "en": "Natural gas distribution network and gas supplied per municipality (UAT)",
+    "ro": "Rețeaua de distribuție a gazelor naturale și gazele distribuite, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Length of the gas distribution pipes (from 1990) and the natural gas supplied to consumers, total and for household use (from 2000), in every municipality, town and commune (UAT) that INS lists, with INS's county and national totals.",
+    "ro": "Lungimea conductelor de distribuție a gazelor (din 1990) și gazele naturale distribuite consumatorilor, total și pentru uz casnic (din 2000), în fiecare municipiu, oraș și comună (UAT) listat de INS, cu totalurile INS pe județe și pe țară."
+  },
+  "category": "infrastructure",
+  "tags": [
+    "infrastructure",
+    "utilities",
+    "natural gas",
+    "networks",
+    "uat"
+  ],
+  "firstYear": 1990,
+  "indicators": [
+    {
+      "matrix": "GOS116A",
+      "id": "gas_network_km",
+      "name": {
+        "en": "Gas distribution network",
+        "ro": "Rețeaua de distribuție a gazelor"
+      },
+      "description": {
+        "en": "Total length of the pipes that distribute gas to the consumers of a locality, from the network or directly from the transmission mains, from the pressure-regulating and hand-over stations to the consumers' connection points, at any operating pressure. House connections and transmission mains are not included (INS definition).",
+        "ro": "Lungimea totală a conductelor, din rețea și direct din conductele magistrale de transport, prin care se distribuie gaze la consumatorii dintr-o localitate, de la stațiile de reglare a presiunii și predare a gazelor până la punctele de branșare a consumatorilor, indiferent de presiunea de regim. Nu se includ branșamentele și conductele magistrale de transport (definiția INS)."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "sum",
+      "decimals": 1
+    },
+    {
+      "matrix": "GOS118A",
+      "option": "Total",
+      "id": "gas_supplied",
+      "name": {
+        "en": "Natural gas supplied",
+        "ro": "Gaze naturale distribuite"
+      },
+      "description": {
+        "en": "Total volume of natural gas delivered to consumers through the distribution networks, including the gas used by the distributor itself (INS definition).",
+        "ro": "Volumul total de gaze naturale livrate consumatorilor prin rețelele de distribuție, inclusiv gazele consumate de unitatea distribuitoare (definiția INS)."
+      },
+      "unit": {
+        "en": "thousand m³",
+        "ro": "mii m³"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "GOS118A",
+      "option": "din care: pentru uz casnic",
+      "id": "gas_supplied_household",
+      "name": {
+        "en": "Natural gas supplied for household use",
+        "ro": "Gaze naturale distribuite pentru uz casnic"
+      },
+      "description": {
+        "en": "The part of the natural gas supplied that goes to household use (INS: \"of which: for household use\").",
+        "ro": "Partea din gazele naturale distribuite care este destinată uzului casnic (INS: „din care: pentru uz casnic”)."
+      },
+      "unit": {
+        "en": "thousand m³",
+        "ro": "mii m³"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS's statistical survey of natural gas distribution (survey 3804).",
+      "ro": "Sursa: cercetarea statistică a INS privind distribuirea gazelor naturale (cercetarea 3804)."
+    },
+    {
+      "en": "INS has no sources for the gas supplied in 1990–1999, so that series starts in 2000; the network length starts in 1990.",
+      "ro": "INS nu dispune de surse pentru gazele distribuite în 1990–1999, deci această serie începe în 2000; lungimea rețelei începe în 1990."
+    },
+    {
+      "en": "INS lists only some municipalities in these matrices; the others have no value here (no row at all, which is not the same as a recorded 0).",
+      "ro": "INS listează în aceste matrice doar o parte din localități; celelalte nu au valoare aici (niciun rând, ceea ce nu înseamnă un 0 înregistrat)."
+    }
+  ]
+}

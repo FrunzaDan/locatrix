@@ -19,7 +19,7 @@ export function licensingSources(licence: Licence, sources: readonly SourceInfo[
 }
 
 /** What a link that opens a new tab says to screen readers (WCAG 3.2.5); `lx-new-tab-link` uses it too. */
-export const NEW_TAB_NOTE = '(opens in a new tab)';
+export const NEW_TAB_NOTE = $localize`:Screen-reader text after a link that opens a new tab@@datasets.attribution.newTab:(opens in a new tab)`;
 
 /**
  * A link that opens a new tab, as HTML (for MapLibre's attribution, which keeps only plain HTML: no SVG, no

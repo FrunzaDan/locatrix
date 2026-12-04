@@ -1,0 +1,509 @@
+using System.Reflection;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Locatrix.BusinessLogic.Datasets;
+using Locatrix.BusinessLogic.Derived;
+using Locatrix.BusinessLogic.Localisation;
+using Locatrix.BusinessLogic.Sources.Osm;
+using Locatrix.Domain.Catalog;
+using Locatrix.Domain.Geography;
+
+namespace Locatrix.BusinessLogic.Specs;
+
+/// <summary>One spec file as loaded: where it is, its country (from the folder), kind and dataset id.</summary>
+public sealed record DatasetSpecFileInfo(string Path, string CountryCode, string Kind, string DatasetId);
+
+/// <summary>Every dataset spec file, validated and turned into the generic builders' specs (ADR-0031).</summary>
+public sealed class DatasetSpecs
+{
+    private static readonly Lazy<DatasetSpecs> LazyEmbedded = new(() =>
+        DatasetSpecLoader.Load(DatasetSpecLoader.EmbeddedFiles(), TextTranslations.EmbeddedLanguages));
+
+    internal DatasetSpecs(
+        IReadOnlyList<DatasetSpecFileInfo> files, IReadOnlyList<TempoLocalitySpec> tempo, IReadOnlyList<EurostatDatasetSpec> eurostat,
+        IReadOnlyList<RatioDatasetSpec> ratios, IReadOnlyList<InlineTranslation> translations, IReadOnlyList<OsmCountSpec> osmCounts)
+    {
+        Files = files;
+        Tempo = tempo;
+        Eurostat = eurostat;
+        Ratios = ratios;
+        Translations = translations;
+        OsmCounts = osmCounts;
+    }
+
+    /// <summary>The spec files built into the pipeline (<c>Countries/&lt;CC&gt;/Specs/**/*.json</c>, embedded).</summary>
+    public static DatasetSpecs Embedded => LazyEmbedded.Value;
+
+    public IReadOnlyList<DatasetSpecFileInfo> Files { get; }
+
+    public IReadOnlyList<TempoLocalitySpec> Tempo { get; }
+
+    public IReadOnlyList<EurostatDatasetSpec> Eurostat { get; }
+
+    public IReadOnlyList<RatioDatasetSpec> Ratios { get; }
+
+    /// <summary>OpenStreetMap counts per UAT (ADR-0036).</summary>
+    public IReadOnlyList<OsmCountSpec> OsmCounts { get; }
+
+    /// <summary>The specs' texts in the other languages, for the <c>catalog-texts</c> step (ADR-0029).</summary>
+    public IReadOnlyList<InlineTranslation> Translations { get; }
+
+    public TempoLocalitySpec TempoSpec(string datasetId) => Tempo.Single(s => s.DatasetId == datasetId);
+
+    public EurostatDatasetSpec EurostatSpec(string datasetId) => Eurostat.Single(s => s.DatasetId == datasetId);
+
+    public RatioDatasetSpec RatioSpec(string datasetId) => Ratios.Single(s => s.Id == datasetId);
+
+    public OsmCountSpec OsmCountSpec(string datasetId) => OsmCounts.Single(s => s.DatasetId == datasetId);
+}
+
+/// <summary>
+/// Reads and checks the dataset spec files (ADR-0031). Each file is deserialised strictly into the record of its
+/// <c>kind</c> (no unknown member, every required member present, no null where none is allowed), then checked: ids,
+/// category, levels, codes, period rules, and a text in every catalog language. Any problem throws a
+/// <see cref="InvalidDataException"/> whose message starts with "Dataset spec &lt;file&gt;:".
+/// </summary>
+public static partial class DatasetSpecLoader
+{
+    private const string ResourcePrefix = "Locatrix.BusinessLogic.";
+
+    private static readonly JsonSerializerOptions Strict = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNameCaseInsensitive = false,
+        UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow,
+        RespectNullableAnnotations = true,
+        RespectRequiredConstructorParameters = true,
+        AllowDuplicateProperties = false,
+        ReadCommentHandling = JsonCommentHandling.Disallow,
+        AllowTrailingCommas = false,
+    };
+
+    private static readonly IReadOnlySet<string> KnownCategories = ConstantsOf(typeof(Categories));
+    private static readonly IReadOnlySet<string> KnownLevels = ConstantsOf(typeof(GeoLevels));
+    private static readonly IReadOnlySet<string> KnownResolutions = ConstantsOf(typeof(TemporalResolution));
+    private static readonly IReadOnlySet<string> KnownAggregations = ConstantsOf(typeof(Aggregation));
+    private static readonly IReadOnlySet<string> KnownDirections = ConstantsOf(typeof(IndicatorDirection));
+
+    /// <summary>The embedded spec files: (path from the project folder, e.g. "Countries/RO/Specs/housing/x.json", JSON).</summary>
+    public static IReadOnlyList<(string Path, string Json)> EmbeddedFiles()
+    {
+        var assembly = typeof(DatasetSpecLoader).Assembly;
+        return
+        [
+            .. assembly.GetManifestResourceNames()
+                .Where(n => n.StartsWith(ResourcePrefix, StringComparison.Ordinal) && n.EndsWith(".json", StringComparison.Ordinal))
+                .Select(n => (Path: n[ResourcePrefix.Length..].Replace('\\', '/'), Name: n))
+                .Where(f => f.Path.StartsWith("Countries/", StringComparison.Ordinal))
+                .OrderBy(f => f.Path, StringComparer.Ordinal)
+                .Select(f => (f.Path, Read(assembly, f.Name))),
+        ];
+    }
+
+    private static string Read(Assembly assembly, string name)
+    {
+        using var stream = assembly.GetManifestResourceStream(name) ?? throw new InvalidOperationException($"Embedded spec {name} is missing.");
+        using var reader = new StreamReader(stream, Encoding.UTF8);
+        return reader.ReadToEnd();
+    }
+
+    /// <summary>
+    /// Loads spec files given as (path, JSON); the path must be <c>Countries/&lt;CC&gt;/Specs/&lt;category&gt;/&lt;id&gt;.json</c>.
+    /// <paramref name="languages"/> are the catalog's other languages: every translatable text needs each of them.
+    /// </summary>
+    public static DatasetSpecs Load(IEnumerable<(string Path, string Json)> files, IReadOnlyCollection<string> languages)
+    {
+        ArgumentNullException.ThrowIfNull(files);
+        ArgumentNullException.ThrowIfNull(languages);
+        var infos = new List<DatasetSpecFileInfo>();
+        var tempo = new List<TempoLocalitySpec>();
+        var eurostat = new List<EurostatDatasetSpec>();
+        var ratios = new List<RatioDatasetSpec>();
+        var osmCounts = new List<OsmCountSpec>();
+        var translations = new List<InlineTranslation>();
+        var seenIds = new Dictionary<string, string>(StringComparer.Ordinal);
+        var seenTexts = new Dictionary<(string Language, string English), (string Text, string File)>();
+
+        foreach (var (path, json) in files)
+        {
+            var check = new Checker(path, languages);
+            var (countryCode, category, fileId) = check.Location();
+            var kind = check.KindOf(json);
+            string id;
+            string specCategory;
+            switch (kind)
+            {
+                case DatasetSpecKinds.TempoLocality:
+                    var t = check.Deserialize<TempoLocalitySpecFile>(json);
+                    tempo.Add(check.Tempo(t));
+                    (id, specCategory) = (t.Id, t.Category);
+                    break;
+                case DatasetSpecKinds.EurostatRegional:
+                    var e = check.Deserialize<EurostatRegionalSpecFile>(json);
+                    eurostat.Add(check.Eurostat(e));
+                    (id, specCategory) = (e.Id, e.Category);
+                    break;
+                case DatasetSpecKinds.OsmCount:
+                    var o = check.Deserialize<OsmCountSpecFile>(json);
+                    osmCounts.Add(check.OsmCount(o));
+                    (id, specCategory) = (o.Id, o.Category);
+                    break;
+                default:
+                    var r = check.Deserialize<RatioSpecFile>(json);
+                    ratios.Add(check.Ratio(r));
+                    (id, specCategory) = (r.Id, r.Category);
+                    break;
+            }
+
+            check.That(id == fileId, $"id '{id}' must be the file name ('{fileId}').");
+            check.That(id.StartsWith(countryCode.ToLowerInvariant() + "-", StringComparison.Ordinal),
+                $"id '{id}' must start with the country code of its folder ('{countryCode.ToLowerInvariant()}-').");
+            check.That(specCategory == category, $"category '{specCategory}' must be the name of its folder ('{category}').");
+            if (seenIds.TryGetValue(id, out var other))
+            {
+                check.Fail($"dataset id '{id}' is also used by {other}.");
+            }
+
+            seenIds[id] = path;
+            foreach (var translation in check.Translations)
+            {
+                if (seenTexts.TryGetValue((translation.Language, translation.English), out var earlier))
+                {
+                    check.That(earlier.Text == translation.Translation,
+                        $"\"{Short(translation.English)}\" has another '{translation.Language}' text in {earlier.File} (\"{Short(earlier.Text)}\"); one English text has one translation.");
+                    continue;
+                }
+
+                seenTexts[(translation.Language, translation.English)] = (translation.Translation, path);
+                translations.Add(translation);
+            }
+
+            infos.Add(new DatasetSpecFileInfo(path, countryCode, kind, id));
+        }
+
+        return new DatasetSpecs(infos, tempo, eurostat, ratios, translations, osmCounts);
+    }
+
+    /// <summary>A spec file that cannot be used: the build stops before any download, naming the file and the problem.</summary>
+    public static InvalidDataException Problem(string file, string problem) => new($"Dataset spec {file}: {problem}");
+
+    private static string Short(string text) => text.Length <= 80 ? text : text[..80] + "…";
+
+    private static HashSet<string> ConstantsOf(Type type) =>
+    [
+        .. type.GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Where(f => f.IsLiteral && f.FieldType == typeof(string))
+            .Select(f => (string)f.GetRawConstantValue()!),
+    ];
+
+    [GeneratedRegex("^Countries/(?<cc>[A-Z]{2})/Specs/(?<category>[a-z][a-z0-9-]*)/(?<id>[^/]+)\\.json$")]
+    private static partial Regex PathRegex();
+
+    [GeneratedRegex("^[a-z][a-z0-9]*(-[a-z0-9]+)*$")]
+    private static partial Regex DatasetIdRegex();
+
+    [GeneratedRegex("^[a-z][a-z0-9]*(_[a-z0-9]+)*$")]
+    private static partial Regex CodeRegex();
+
+    [GeneratedRegex("^[A-Z]{3}[0-9]{3}[A-Z]?$")]
+    private static partial Regex TempoMatrixRegex();
+
+    [GeneratedRegex("^[a-z0-9_]+$")]
+    private static partial Regex EurostatCodeRegex();
+
+    [GeneratedRegex("^[a-z]{2}$")]
+    private static partial Regex LanguageRegex();
+
+    /// <summary>An OSM tag key or value as the spec files use them: lower case, digits and <c>_ : ; -</c>.</summary>
+    [GeneratedRegex("^[a-z0-9][a-z0-9_:;-]*$")]
+    private static partial Regex OsmTagRegex();
+
+    /// <summary>The checks of one file; every failure names it.</summary>
+    private sealed class Checker(string path, IReadOnlyCollection<string> languages)
+    {
+        public List<InlineTranslation> Translations { get; } = [];
+
+        public void Fail(string problem) => throw Problem(path, problem);
+
+        public void That(bool condition, string problem)
+        {
+            if (!condition)
+            {
+                Fail(problem);
+            }
+        }
+
+        public (string CountryCode, string Category, string Id) Location()
+        {
+            var match = PathRegex().Match(path);
+            That(match.Success, "a spec file must be at Countries/<CC>/Specs/<category>/<dataset-id>.json.");
+            return (match.Groups["cc"].Value, match.Groups["category"].Value, match.Groups["id"].Value);
+        }
+
+        public string KindOf(string json)
+        {
+            try
+            {
+                using var document = JsonDocument.Parse(json);
+                That(document.RootElement.ValueKind == JsonValueKind.Object, "the file must hold one JSON object.");
+                That(document.RootElement.TryGetProperty("kind", out var kind) && kind.ValueKind == JsonValueKind.String,
+                    $"'kind' is missing; it names the builder: {string.Join(", ", DatasetSpecKinds.All)}.");
+                var name = kind.GetString()!;
+                That(DatasetSpecKinds.All.Contains(name), $"unknown kind '{name}'; known kinds: {string.Join(", ", DatasetSpecKinds.All)}.");
+                return name;
+            }
+            catch (JsonException ex)
+            {
+                Fail($"not valid JSON ({ex.Message})");
+                throw;
+            }
+        }
+
+        public T Deserialize<T>(string json)
+        {
+            try
+            {
+                return JsonSerializer.Deserialize<T>(json, Strict) ?? throw Problem(path, "the file is empty.");
+            }
+            catch (JsonException ex)
+            {
+                Fail(ex.Message);
+                throw;
+            }
+        }
+
+        public TempoLocalitySpec Tempo(TempoLocalitySpecFile spec)
+        {
+            Common(spec.Id, spec.Category, spec.Tags);
+            That(spec.Indicators.Count > 0, "'indicators' is empty.");
+            Unique(spec.Indicators.Select(i => i.Id), "indicator id");
+            foreach (var matrix in spec.Indicators.GroupBy(i => i.Matrix, StringComparer.Ordinal))
+            {
+                That(TempoMatrixRegex().IsMatch(matrix.Key), $"'{matrix.Key}' is not a TEMPO matrix code (such as LOC104B).");
+                var withOption = matrix.Count(i => i.Option is not null);
+                That(withOption == 0 ? matrix.Count() == 1 : withOption == matrix.Count(),
+                    $"matrix {matrix.Key}: either every indicator names its 'option' (the category), or the matrix has no category and holds one indicator.");
+                Unique(matrix.Where(i => i.Option is not null).Select(i => i.Option!), $"option of matrix {matrix.Key}");
+            }
+
+            That(spec.FirstYear is null or >= 1900 and <= 2100, $"'firstYear' {spec.FirstYear} is not a plausible year.");
+            That(spec.SumOver is null || (spec.SumOver.Count > 0 && spec.SumOver.All(s => !string.IsNullOrWhiteSpace(s))), "'sumOver' needs dimension labels.");
+            That(spec.SeriesBreaks is null || spec.SeriesBreaks.Count > 0, "'seriesBreaks' is empty.");
+            Unique((spec.SeriesBreaks ?? []).Select(b => b.Year.ToString(System.Globalization.CultureInfo.InvariantCulture)), "'seriesBreaks' year");
+            var breakLabels = new Dictionary<string, LocalisedText>(StringComparer.Ordinal);
+            foreach (var seriesBreak in spec.SeriesBreaks ?? [])
+            {
+                That(seriesBreak.Year > (spec.FirstYear ?? TempoLocalityBuilder.FromYear) && seriesBreak.Year <= 2100,
+                    $"'seriesBreaks' year {seriesBreak.Year} must fall after the first year published.");
+                That(CodeRegex().IsMatch(seriesBreak.Code), $"'seriesBreaks' code '{seriesBreak.Code}' must be lower_snake_case.");
+                That(!breakLabels.TryGetValue(seriesBreak.Code, out var label) || label.ByLanguage.OrderBy(kv => kv.Key, StringComparer.Ordinal).SequenceEqual(seriesBreak.Label.ByLanguage.OrderBy(kv => kv.Key, StringComparer.Ordinal)),
+                    $"'seriesBreaks' code '{seriesBreak.Code}' has two labels; one flag code has one label.");
+                breakLabels[seriesBreak.Code] = seriesBreak.Label;
+            }
+
+            return new TempoLocalitySpec(
+                spec.Id, Text(spec.Title, "title"), Text(spec.Description, "description"), spec.Category, spec.Tags,
+                [
+                    .. spec.Indicators.Select(i => new TempoIndicator(i.Matrix, i.Option,
+                        Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction))),
+                ],
+                [.. spec.Notes.Select((n, index) => Text(n, $"notes[{index}]"))],
+                spec.SumOver,
+                spec.FirstYear,
+                spec.SeriesBreaks?.Select(b => new TempoSeriesBreak(b.Year, b.Code, Text(b.Label, $"seriesBreaks {b.Year} label"))).ToList());
+        }
+
+        public EurostatDatasetSpec Eurostat(EurostatRegionalSpecFile spec)
+        {
+            Common(spec.Id, spec.Category, spec.Tags);
+            That(EurostatCodeRegex().IsMatch(spec.EurostatCode), $"'{spec.EurostatCode}' is not a Eurostat dataset code (such as demo_r_pjanaggr3).");
+            That(spec.SinceYear is >= 1900 and <= 2100, $"'sinceYear' {spec.SinceYear} is not a plausible year.");
+            That(spec.GeoLevels.Count > 0, "'geoLevels' is empty.");
+            foreach (var level in spec.GeoLevels)
+            {
+                That(KnownLevels.Contains(level), $"unknown geography level '{level}'; known: {string.Join(", ", KnownLevels.Order(StringComparer.Ordinal))}.");
+            }
+
+            That(!string.IsNullOrWhiteSpace(spec.IndicatorDimension) && spec.IndicatorDimension is not ("geo" or "time"),
+                "'indicatorDimension' must name the dimension that holds the indicators (not geo or time).");
+            foreach (var (dimension, code) in spec.Filters)
+            {
+                That(dimension is not ("geo" or "time") && dimension != spec.IndicatorDimension && !string.IsNullOrWhiteSpace(code),
+                    $"filter '{dimension}' must fix another dimension than geo, time and the indicators' to a code.");
+            }
+
+            That(spec.Indicators.Count > 0, "'indicators' is empty.");
+            Unique(spec.Indicators.Select(i => i.Id), "indicator id");
+            That(spec.Indicators.All(i => !string.IsNullOrWhiteSpace(i.Code)), "an indicator has no 'code'.");
+            // Further breakdowns (ADR-0035): every indicator fixes the same other dimensions, so each cell has one indicator.
+            var breakdowns = spec.Indicators[0].Filters?.Keys.Order(StringComparer.Ordinal).ToList() ?? [];
+            foreach (var i in spec.Indicators)
+            {
+                var own = i.Filters ?? new Dictionary<string, string>();
+                That(own.Keys.Order(StringComparer.Ordinal).SequenceEqual(breakdowns, StringComparer.Ordinal),
+                    $"indicator {i.Id}: 'filters' must name the same dimensions as the first indicator's ({(breakdowns.Count == 0 ? "none" : string.Join(", ", breakdowns))}).");
+                foreach (var (dimension, code) in own)
+                {
+                    That(dimension is not ("geo" or "time") && dimension != spec.IndicatorDimension && !spec.Filters.ContainsKey(dimension)
+                         && !string.IsNullOrWhiteSpace(code),
+                        $"indicator {i.Id}: filter '{dimension}' must fix a dimension other than geo, time, the indicators' and the file's filters to a code.");
+                }
+            }
+
+            Unique(spec.Indicators.Select(i => EurostatIndicator.KeyOf(i.Code, i.Filters)), "indicator code and filters");
+            var indicators = spec.Indicators
+                .Select(i => new EurostatIndicator(i.Code, i.Filters ?? new Dictionary<string, string>(),
+                    Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction), i.AllowNegative))
+                .ToList();
+
+            return new EurostatDatasetSpec(
+                spec.Id, spec.EurostatCode, Text(spec.Title, "title"), Text(spec.Description, "description"), spec.Category, spec.Tags,
+                new Dictionary<string, string>(spec.Filters, StringComparer.Ordinal), spec.IndicatorDimension, indicators, spec.SinceYear,
+                spec.GeoLevels);
+        }
+
+        public RatioDatasetSpec Ratio(RatioSpecFile spec)
+        {
+            Common(spec.Id, spec.Category, spec.Tags);
+            That(KnownResolutions.Contains(spec.TemporalResolution),
+                $"unknown temporalResolution '{spec.TemporalResolution}'; known: {string.Join(", ", KnownResolutions.Order(StringComparer.Ordinal))}.");
+            That(spec.Ratios.Count > 0, "'ratios' is empty.");
+            Unique(spec.Ratios.Select(r => r.Id), "ratio id");
+            var ratios = new List<RatioDefinition>();
+            foreach (var r in spec.Ratios)
+            {
+                That(double.IsFinite(r.Scale) && r.Scale > 0, $"ratio {r.Id}: 'scale' must be a positive number.");
+                That(RatioPeriods.ByName.ContainsKey(r.Period),
+                    $"ratio {r.Id}: unknown period rule '{r.Period}'; known: {string.Join(", ", RatioPeriods.ByName.Keys)}.");
+                That(r.FromYear is null or >= 1900 and <= 2100, $"ratio {r.Id}: 'fromYear' {r.FromYear} is not a plausible year.");
+                Input(r.Id, "numerator", r.Numerator);
+                Input(r.Id, "denominator", r.Denominator);
+                That(r.ExcludePlaces is null || (r.ExcludePlaces.Count > 0 && r.ExcludePlaces.All(p => !string.IsNullOrWhiteSpace(p))),
+                    $"ratio {r.Id}: 'excludePlaces' needs geo ids.");
+                That(r.CarriedFlags is null || (r.CarriedFlags.Count > 0 && r.CarriedFlags.All(f => !string.IsNullOrWhiteSpace(f))),
+                    $"ratio {r.Id}: 'carriedFlags' needs flag codes.");
+                var exclude = r.ExcludePlaces?.ToHashSet(StringComparer.Ordinal);
+                ratios.Add(new RatioDefinition(
+                    Indicator(r.Id, r.Name, r.Description, r.Unit, Aggregation.None, r.Decimals, r.Formula, r.Direction),
+                    new InputIndicator(r.Numerator.Dataset, r.Numerator.Indicator, r.Numerator.Plus),
+                    new InputIndicator(r.Denominator.Dataset, r.Denominator.Indicator, r.Denominator.Plus),
+                    r.Scale,
+                    RatioPeriods.Resolve(r.Period, r.FromYear),
+                    Text(r.PeriodRule, $"ratio {r.Id} periodRule"),
+                    exclude is null ? null : geo => !exclude.Contains(geo),
+                    r.CarriedFlags,
+                    r.SnapshotDenominator));
+            }
+
+            return new RatioDatasetSpec(
+                spec.Id, Text(spec.Title, "title"), Text(spec.Description, "description"), spec.Category, spec.Tags,
+                spec.TemporalResolution, Text(spec.UpdateFrequency, "updateFrequency"), ratios);
+        }
+
+        public OsmCountSpec OsmCount(OsmCountSpecFile spec)
+        {
+            Common(spec.Id, spec.Category, spec.Tags);
+            That(spec.Indicators.Count > 0, "'indicators' is empty.");
+            Unique(spec.Indicators.Select(i => i.Id), "indicator id");
+            var notes = spec.Notes.Select((n, index) => Text(n, $"notes[{index}]")).ToList();
+            var indicators = new List<OsmCountIndicator>();
+            foreach (var i in spec.Indicators)
+            {
+                That(!string.IsNullOrWhiteSpace(i.Counted.One) && !string.IsNullOrWhiteSpace(i.Counted.Other),
+                    $"indicator {i.Id}: 'counted' needs the English words for one and several elements.");
+                That(i.Match.Count > 0, $"indicator {i.Id}: 'match' needs at least one condition.");
+                That(i.Except is null || i.Except.Count > 0, $"indicator {i.Id}: 'except' needs at least one condition.");
+                foreach (var condition in i.Match.Concat(i.Except ?? []))
+                {
+                    That(condition.Count > 0, $"indicator {i.Id}: a condition names no tag.");
+                    foreach (var (key, values) in condition)
+                    {
+                        That(OsmTagRegex().IsMatch(key), $"indicator {i.Id}: '{key}' is not an OSM tag key.");
+                        That(values.Count > 0 && values.All(v => OsmTagRegex().IsMatch(v)), $"indicator {i.Id}: tag '{key}' needs OSM values.");
+                        Unique(values, $"value of tag '{key}' in indicator {i.Id}");
+                    }
+                }
+
+                var definition = Indicator(i.Id, i.Name, i.Description, i.Unit, Aggregation.Sum, 0, null, null);
+                var filter = new OsmTagFilter(i.Match, i.Except);
+                foreach (var pair in filter.Pairs)
+                {
+                    That(definition.Description.Contains(pair, StringComparison.Ordinal) || notes.Any(n => n.Contains(pair, StringComparison.Ordinal)),
+                        $"indicator {i.Id}: the tag {pair} must be named in its description or in the notes.");
+                }
+
+                indicators.Add(new OsmCountIndicator(definition with { DerivedLevels = OsmCountBuilder.DerivedLevels }, i.Counted.One, i.Counted.Other, filter));
+            }
+
+            return new OsmCountSpec(
+                spec.Id, Text(spec.Title, "title"), Text(spec.Description, "description"), spec.Category, spec.Tags, indicators, notes, spec.MergeNested);
+        }
+
+        private void Input(string ratio, string role, RatioInputSpecFile input)
+        {
+            That(DatasetIdRegex().IsMatch(input.Dataset), $"ratio {ratio}: {role} dataset '{input.Dataset}' is not a dataset id.");
+            That(CodeRegex().IsMatch(input.Indicator), $"ratio {ratio}: {role} indicator '{input.Indicator}' must be lower_snake_case.");
+            if (input.Plus is { } plus)
+            {
+                That(plus.Count > 0 && plus.All(p => CodeRegex().IsMatch(p)), $"ratio {ratio}: {role} 'plus' needs lower_snake_case indicator ids.");
+                Unique([input.Indicator, .. plus], $"{role} part of ratio {ratio}");
+            }
+        }
+
+        private void Common(string id, string category, IReadOnlyList<string> tags)
+        {
+            That(DatasetIdRegex().IsMatch(id), $"id '{id}' must be lower-case words joined by '-'.");
+            That(KnownCategories.Contains(category),
+                $"unknown category '{category}'; known: {string.Join(", ", KnownCategories.Order(StringComparer.Ordinal))}.");
+            That(tags.Count > 0 && tags.All(t => !string.IsNullOrWhiteSpace(t)), "'tags' needs at least one tag.");
+            Unique(tags, "tag");
+        }
+
+        private IndicatorDefinition Indicator(
+            string id, LocalisedText name, LocalisedText description, LocalisedText unit, string aggregation, int decimals, LocalisedText? formula, string? direction)
+        {
+            That(CodeRegex().IsMatch(id), $"indicator id '{id}' must be lower_snake_case.");
+            That(KnownAggregations.Contains(aggregation), $"indicator {id}: unknown aggregation '{aggregation}'; known: {string.Join(", ", KnownAggregations)}.");
+            That(decimals is >= 0 and <= 6, $"indicator {id}: 'decimals' must be 0–6.");
+            That(direction is null || KnownDirections.Contains(direction),
+                $"indicator {id}: unknown direction '{direction}'; known: {string.Join(", ", KnownDirections)} (or none).");
+            return new IndicatorDefinition(
+                id, Text(name, $"indicator {id} name"), Text(description, $"indicator {id} description"), Text(unit, $"indicator {id} unit"),
+                aggregation, decimals, [], formula is null ? null : Text(formula, $"indicator {id} formula"), direction);
+        }
+
+        /// <summary>The English of a text, after checking its languages; the translations are collected for the catalog.</summary>
+        private string Text(LocalisedText text, string where)
+        {
+            var english = text.En;
+            That(!string.IsNullOrWhiteSpace(english), $"{where} has no English ('en') text.");
+            foreach (var (language, value) in text.ByLanguage)
+            {
+                That(LanguageRegex().IsMatch(language) && (language == LocalisedText.English || languages.Contains(language)),
+                    $"{where}: '{language}' is not a catalog language ({string.Join(", ", [LocalisedText.English, .. languages])}).");
+                That(!string.IsNullOrWhiteSpace(value), $"{where}: the '{language}' text is empty.");
+            }
+
+            if (CatalogLocaliser.IsTranslatable(english) && !CatalogLocaliser.AppFormattedUnits.Contains(english))
+            {
+                foreach (var language in languages)
+                {
+                    That(text.ByLanguage.ContainsKey(language), $"{where} needs its '{language}' text next to the English (\"{Short(english)}\").");
+                    Translations.Add(new InlineTranslation(language, english, text.ByLanguage[language], $"{path} ({where})"));
+                }
+            }
+
+            return english;
+        }
+
+        private void Unique(IEnumerable<string> values, string what)
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var value in values)
+            {
+                That(seen.Add(value), $"{what} '{value}' is listed twice.");
+            }
+        }
+    }
+}

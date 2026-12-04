@@ -38,22 +38,33 @@ export function placedBreaks(
 
 /** " for North, South", or "" when no series is named. */
 function forSeries(b: PlacedBreak): string {
-  return b.series.length > 0 ? ` for ${b.series.join(', ')}` : '';
+  const names = b.series.join(', ');
+  return b.series.length > 0
+    ? $localize`:Ends the text of a break in a time series, with a leading space; names are series (place) names@@places.trendChart.forSeries: for ${names}:names:`
+    : '';
 }
 
 /** "Break in series (break in time series) for North, South": the break in words, naming the series it applies to. */
 export function breakLabel(b: PlacedBreak): string {
-  return `Break in series (${b.flag.label})${forSeries(b)}`;
+  const label = b.flag.label;
+  const series = forSeries(b);
+  return $localize`:Break in a time series in a chart's tooltip; flag is the source's flag label, series the ending for North, South or nothing@@places.trendChart.breakLabel:Break in series (${label}:flag:)${series}:series:`;
 }
 
 /** "Break in series: North, South": the short label drawn on the dashed line. */
 export function breakLineLabel(b: PlacedBreak): string {
-  return `Break in series${b.series.length > 0 ? `: ${b.series.join(', ')}` : ''}`;
+  const names = b.series.join(', ');
+  return b.series.length > 0
+    ? $localize`:Short label on the dashed line of a break in a time series, with the series names@@places.trendChart.breakLineNamed:Break in series: ${names}:names:`
+    : $localize`:Short label on the dashed line of a break in a time series@@places.trendChart.breakLine:Break in series`;
 }
 
 /** "Break in series (break in time series) in 2023 for North": the break in the text under the chart. */
 export function breakNote(b: PlacedBreak): string {
-  return `Break in series (${b.flag.label}) in ${formatPeriod(b.period)}${forSeries(b)}`;
+  const label = b.flag.label;
+  const period = formatPeriod(b.period);
+  const series = forSeries(b);
+  return $localize`:Break in a time series under a chart; flag is the source's flag label, series the ending for North, South or nothing@@places.trendChart.breakNote:Break in series (${label}:flag:) in ${period}:period:${series}:series:`;
 }
 
 /**

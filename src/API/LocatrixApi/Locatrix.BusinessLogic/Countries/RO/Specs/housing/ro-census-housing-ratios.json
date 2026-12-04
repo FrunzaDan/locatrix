@@ -1,0 +1,128 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-census-housing-ratios",
+  "title": {
+    "en": "Census 2021: dwellings, occupancy and living space per resident",
+    "ro": "Recensământul 2021: locuințe, grad de ocupare și suprafață locuibilă pe rezident"
+  },
+  "description": {
+    "en": "Conventional dwellings per 1,000 residents, the share of dwellings occupied and the living floor area per resident on 1 December 2021, for every municipality (UAT), county and the country. Computed by Locatrix from INS's 2021 census figures.",
+    "ro": "Locuințele convenționale la 1.000 de rezidenți, ponderea locuințelor ocupate și suprafața camerelor de locuit pe rezident la 1 decembrie 2021, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din cifrele INS ale recensământului din 2021."
+  },
+  "category": "housing",
+  "tags": [
+    "housing",
+    "dwellings",
+    "census",
+    "living space",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "snapshot",
+  "updateFrequency": {
+    "en": "Every 10 years (census)",
+    "ro": "La fiecare 10 ani (recensământ)"
+  },
+  "ratios": [
+    {
+      "id": "dwellings_per_1000_residents",
+      "name": {
+        "en": "Dwellings per 1,000 residents",
+        "ro": "Locuințe la 1.000 de rezidenți"
+      },
+      "description": {
+        "en": "Conventional dwellings (occupied or not) per 1,000 usually resident people (census, 1 December 2021).",
+        "ro": "Locuințe convenționale (ocupate sau nu) la 1.000 de persoane rezidente (recensământ, 1 decembrie 2021)."
+      },
+      "unit": {
+        "en": "per 1,000 residents",
+        "ro": "la 1.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "conventional dwellings ÷ resident population × 1,000",
+        "ro": "locuințe convenționale ÷ populația rezidentă × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-dwellings",
+        "indicator": "conventional_dwellings"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-uat",
+        "indicator": "resident_population"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    },
+    {
+      "id": "occupied_dwellings_share",
+      "name": {
+        "en": "Share of dwellings occupied",
+        "ro": "Ponderea locuințelor ocupate"
+      },
+      "description": {
+        "en": "Occupied conventional dwellings as a percentage of all conventional dwellings (census, 1 December 2021). Unoccupied dwellings include holiday homes, dwellings for sale or rent and abandoned ones.",
+        "ro": "Locuințele convenționale ocupate, ca procent din toate locuințele convenționale (recensământ, 1 decembrie 2021). Locuințele neocupate includ casele de vacanță, locuințele de vânzare sau de închiriat și pe cele abandonate."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "occupied conventional dwellings ÷ conventional dwellings × 100",
+        "ro": "locuințe convenționale ocupate ÷ locuințe convenționale × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-dwellings",
+        "indicator": "occupied_dwellings"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-dwellings",
+        "indicator": "conventional_dwellings"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    },
+    {
+      "id": "living_area_per_resident",
+      "name": {
+        "en": "Living floor area per resident",
+        "ro": "Suprafața camerelor de locuit pe rezident"
+      },
+      "description": {
+        "en": "Floor area of the rooms used for living, in all conventional dwellings (occupied or not), per usually resident person (census, 1 December 2021).",
+        "ro": "Suprafața camerelor folosite pentru locuit, în toate locuințele convenționale (ocupate sau nu), pe persoană rezidentă (recensământ, 1 decembrie 2021)."
+      },
+      "unit": {
+        "en": "m² per resident",
+        "ro": "m² pe rezident"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "living floor area ÷ resident population",
+        "ro": "suprafața camerelor de locuit ÷ populația rezidentă"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-dwellings",
+        "indicator": "living_floor_area"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-uat",
+        "indicator": "resident_population"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-dwelling-stock",
+  "title": {
+    "en": "Dwelling stock per municipality (UAT)",
+    "ro": "Fondul de locuințe, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Dwellings existing at the end of each year in every municipality, town and commune (UAT), in total and in public or private ownership, from 1990, with INS's county and national totals.",
+    "ro": "Locuințele existente la sfârșitul fiecărui an în fiecare municipiu, oraș și comună (UAT), total și în proprietate publică sau privată, din 1990, cu totalurile INS pe județe și pe țară."
+  },
+  "category": "housing",
+  "tags": [
+    "housing",
+    "dwellings",
+    "housing stock",
+    "uat"
+  ],
+  "firstYear": 1990,
+  "seriesBreaks": [
+    {
+      "year": 1991,
+      "code": "census_rebased",
+      "label": {
+        "en": "break in series: INS recalculated the housing stock from a population and housing census",
+        "ro": "serie întreruptă: INS a recalculat fondul de locuințe pe baza unui recensământ al populației și locuințelor"
+      }
+    },
+    {
+      "year": 2001,
+      "code": "census_rebased",
+      "label": {
+        "en": "break in series: INS recalculated the housing stock from a population and housing census",
+        "ro": "serie întreruptă: INS a recalculat fondul de locuințe pe baza unui recensământ al populației și locuințelor"
+      }
+    },
+    {
+      "year": 2011,
+      "code": "census_rebased",
+      "label": {
+        "en": "break in series: INS recalculated the housing stock from a population and housing census",
+        "ro": "serie întreruptă: INS a recalculat fondul de locuințe pe baza unui recensământ al populației și locuințelor"
+      }
+    },
+    {
+      "year": 2021,
+      "code": "census_rebased",
+      "label": {
+        "en": "break in series: INS recalculated the housing stock from a population and housing census",
+        "ro": "serie întreruptă: INS a recalculat fondul de locuințe pe baza unui recensământ al populației și locuințelor"
+      }
+    }
+  ],
+  "indicators": [
+    {
+      "matrix": "LOC101B",
+      "option": "Total",
+      "id": "dwellings_stock",
+      "name": {
+        "en": "Dwellings (stock at year end)",
+        "ro": "Locuințe (fondul la sfârșitul anului)"
+      },
+      "description": {
+        "en": "Dwellings existing on 31 December, all forms of ownership. A dwelling is one or more rooms with their annexes, functionally independent, with a separate entrance, built or converted for one household.",
+        "ro": "Locuințele existente la 31 decembrie, toate formele de proprietate. O locuință este formată din una sau mai multe camere cu dependințele lor, independentă funcțional, cu intrare separată, construită sau transformată pentru o gospodărie."
+      },
+      "unit": {
+        "en": "dwellings",
+        "ro": "locuințe"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "LOC101B",
+      "option": "Proprietate publica",
+      "id": "dwellings_stock_public",
+      "name": {
+        "en": "Dwellings in public ownership (stock at year end)",
+        "ro": "Locuințe în proprietate publică (fondul la sfârșitul anului)"
+      },
+      "description": {
+        "en": "Dwellings existing on 31 December that are publicly owned (INS: \"public property\").",
+        "ro": "Locuințele existente la 31 decembrie aflate în proprietate publică (INS: „proprietate publică”)."
+      },
+      "unit": {
+        "en": "dwellings",
+        "ro": "locuințe"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "LOC101B",
+      "option": "Proprietate privata",
+      "id": "dwellings_stock_private",
+      "name": {
+        "en": "Dwellings in private ownership (stock at year end)",
+        "ro": "Locuințe în proprietate privată (fondul la sfârșitul anului)"
+      },
+      "description": {
+        "en": "Dwellings existing on 31 December that are privately owned (INS: \"private property\").",
+        "ro": "Locuințele existente la 31 decembrie aflate în proprietate privată (INS: „proprietate privată”)."
+      },
+      "unit": {
+        "en": "dwellings",
+        "ro": "locuințe"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "INS derives the stock from the latest population and housing census, adding new dwellings and conversions and removing demolitions every year.",
+      "ro": "INS calculează fondul pornind de la cel mai recent recensământ al populației și locuințelor, adăugând în fiecare an locuințele noi și transformările și scăzând demolările."
+    },
+    {
+      "en": "INS recalculated the stock for 2021, 2022 and 2023 after the final results of the 2021 census; earlier years still rest on the 2011 census, so the series has a break between 2020 and 2021 (national stock 9,156,311 at the end of 2020 and 9,930,134 at the end of 2021).",
+      "ro": "INS a recalculat fondul pentru 2021, 2022 și 2023 după rezultatele definitive ale recensământului din 2021; anii anteriori se bazează încă pe recensământul din 2011, deci seria are o întrerupere între 2020 și 2021 (fondul național: 9.156.311 la sfârșitul lui 2020 și 9.930.134 la sfârșitul lui 2021)."
+    },
+    {
+      "en": "The stock also jumps at the end of 1991, 2001 and 2011, the year ends closest to the censuses of January 1992, March 2002 and October 2011 (national stock 8,006,349 in 1990 and 7,659,003 in 1991, 7,907,520 in 2000 and 8,107,114 in 2001, 8,427,941 in 2010 and 8,722,398 in 2011, against yearly changes of 20,000–70,000 otherwise). INS's notes name only the 2021 recalculation, so these three breaks are Locatrix's reading of INS's figures and its census-based method.",
+      "ro": "Fondul are salturi și la sfârșitul anilor 1991, 2001 și 2011, cei mai apropiați de recensămintele din ianuarie 1992, martie 2002 și octombrie 2011 (fondul național: 8.006.349 în 1990 și 7.659.003 în 1991, 7.907.520 în 2000 și 8.107.114 în 2001, 8.427.941 în 2010 și 8.722.398 în 2011, față de variații anuale de 20.000–70.000 în rest). Notele INS menționează doar recalcularea din 2021, deci aceste trei întreruperi sunt citirea Locatrix a cifrelor INS și a metodei sale bazate pe recensământ."
+    },
+    {
+      "en": "Every value of 1991, 2001, 2011 and 2021 carries Locatrix's flag 'census_rebased' (break in series: INS recalculated the housing stock from a population and housing census), so charts draw the breaks; INS's tables have no flag for them.",
+      "ro": "Fiecare valoare din 1991, 2001, 2011 și 2021 poartă marcajul Locatrix „census_rebased” (serie întreruptă: INS a recalculat fondul de locuințe pe baza unui recensământ al populației și locuințelor), ca graficele să arate întreruperile; tabelele INS nu au un marcaj pentru ele."
+    },
+    {
+      "en": "Public and private ownership start in 1993 (INS has no split for 1990–1992); for 1993–1998 INS's total also includes \"other forms of ownership\", so public and private do not add up to it.",
+      "ro": "Proprietatea publică și cea privată încep în 1993 (INS nu are defalcarea pentru 1990–1992); pentru 1993–1998 totalul INS cuprinde și „alte forme de proprietate”, deci publică și privată nu se adună la total."
+    }
+  ]
+}

@@ -17,7 +17,9 @@ public enum OsmShape
 }
 
 /// <summary>One element of interest, reduced to a point. <paramref name="Tags"/> are all the element's tags.</summary>
-public sealed record OsmPoi(OsmElementType Type, long Id, Point Location, OsmShape Shape, IReadOnlyDictionary<string, string> Tags)
+/// <param name="Area">The area itself (longitude/latitude) when <paramref name="Shape"/> is <see cref="OsmShape.Area"/>: to tell
+/// whether another element lies inside it (ADR-0036).</param>
+public sealed record OsmPoi(OsmElementType Type, long Id, Point Location, OsmShape Shape, IReadOnlyDictionary<string, string> Tags, Geometry? Area = null)
 {
     /// <summary>"node/123", "way/456", "relation/789", as in openstreetmap.org URLs.</summary>
     public string Key => $"{Type.ToString().ToLowerInvariant()}/{Id}";
@@ -74,7 +76,9 @@ public static class OsmPoiExtract
         {
             if (WayGeometry(way.Refs, positions) is { } geometry)
             {
-                pois.Add(new OsmPoi(OsmElementType.Way, id, InteriorPoint(geometry), geometry is Polygon ? OsmShape.Area : OsmShape.Line, way.Tags));
+                pois.Add(geometry is Polygon
+                    ? new OsmPoi(OsmElementType.Way, id, InteriorPoint(geometry), OsmShape.Area, way.Tags, geometry)
+                    : new OsmPoi(OsmElementType.Way, id, InteriorPoint(geometry), OsmShape.Line, way.Tags));
             }
             else
             {
@@ -106,7 +110,7 @@ public static class OsmPoiExtract
                 continue;
             }
 
-            pois.Add(new OsmPoi(OsmElementType.Relation, id, InteriorPoint(area), OsmShape.Area, relation.Tags));
+            pois.Add(new OsmPoi(OsmElementType.Relation, id, InteriorPoint(area), OsmShape.Area, relation.Tags, area));
         }
 
         pois.Sort((a, b) => a.Type != b.Type ? a.Type.CompareTo(b.Type) : a.Id.CompareTo(b.Id));

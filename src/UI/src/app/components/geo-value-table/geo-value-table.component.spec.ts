@@ -245,6 +245,15 @@ describe('GeoValueTableComponent', () => {
     expect(lastSelected).toEqual(['XX1']); // once: the row's own click handler does not repeat it
   });
 
+  it('counts one row with the singular noun the page gives, and more rows with the plural', async () => {
+    const count = (el: HTMLElement) => el.querySelector('.lx-muted')!.textContent!.trim();
+    const nouns = { entityLabel: 'counties', entityLabelOne: 'county' };
+    expect(count(await render(rows.slice(0, 1), nouns))).toBe('1 county');
+    expect(count(await render(rows, nouns))).toBe('3 counties');
+    // Without a singular, the plural stays (no guessed English singular).
+    expect(count(await render(rows.slice(0, 1), { entityLabel: 'counties' }))).toBe('1 counties');
+  });
+
   it('shows plain names when rows cannot be selected', async () => {
     const el = await render(rows, { selectable: false });
     expect(el.querySelector('td button.select')).toBeNull();

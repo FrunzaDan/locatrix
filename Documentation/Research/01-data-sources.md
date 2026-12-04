@@ -29,11 +29,13 @@ marked *Assumption* or *Unverified* were not confirmed and must be checked befor
 | **Eurostat GISCO** NUTS/LAU boundaries | File distribution API | GeoJSON, TopoJSON, SHP, GPKG, Parquet, PBF | NUTS ids, LAU ids | Yes | **Non-commercial only** (EuroGeographics) | Low | Dev/reference only |
 | **geoBoundaries** ROU | REST | GeoJSON | Names only | Yes | CC BY 4.0 (ADM1/ADM2) | Medium (no codes) | No |
 | **Copernicus Land (CLMS)** | Portal / download | Raster & vector | Coordinates | n/a | Free incl. commercial, attribution | High | No (later) |
-| **OpenStreetMap** (Geofabrik daily Romania extract, §6) | File download (`romania-latest.osm.pbf`, 334,556,644 bytes on 2026-12-02) | PBF (own reader, ADR-0018) | Coordinates, tags | n/a (build time) | ODbL 1.0 (share-alike for derived DBs; separate artifacts, ADR-0018) | Medium (3-pass read, ~25 s) | **Yes** (pharmacies, transport stops, pharmacies per 10,000) |
+| **OpenStreetMap** (Geofabrik daily Romania extract, §6) | File download (`romania-latest.osm.pbf`, 334,556,644 bytes on 2026-12-02) | PBF (own reader, ADR-0018) | Coordinates, tags | n/a (build time) | ODbL 1.0 (share-alike for derived DBs; separate artifacts, ADR-0018) | Medium (3-pass read, ~25 s) | **Yes** (pharmacies, transport stops, hospitals, clinics, doctors, schools, kindergartens, supermarkets, fuel and EV charging per UAT and per 10,000; distance to the nearest hospital and pharmacy, ADR-0036) |
 | **OpenFreeMap** basemap | Vector tile style URLs | MapLibre style JSON | n/a | Yes (`*`) | Free, attribution required, "as is" | Low | **Yes** (basemap) |
 | **DRPCIV registered vehicle fleet** (data.gov.ro `parc-auto-romania`, §3.6) | Yearly CSV pair per CKAN package resource (fleet; fleet with fuel); yearly Excel workbook 2012–2023 | CSV, ~22 MB each, ',' or ';', UTF-8 or Latin-1; XLS/XLSX up to 160 MB | County *names* (no diacritics, "DIMBOVITA", "VILCEA") | n/a (build time) | OGL-ROU-1.0 (`uk-ogl`, verified 2026-12-03); commercial use allowed, C1 attribution sentence | Medium (size, layout variants) | **Yes** (vehicles, cars per county 2012–2025, electric/hybrid 2015–2025; cars by age and fuel 2012–2023) |
-| **Ministry of Health hospitals and beds** (data.gov.ro `spitale-unitati-paturi`, §3.7) | .xls table per year (2014, 2024), unit lists (2015, 2018), one file per county (2016), yearbook tables 103–110 | XLS (BIFF8) | County names, abbreviated ("Caraş-S.", "Caraş-Sev.", "M.Bucureşti") | n/a (build time) | CC BY 4.0 (2024) and OGL-ROU-1.0 (older packages), verified 2026-12-03 | Low | **Yes** (hospitals, beds per county 2014/2015/2016/2018/2024; health units 1970–2014) |
+| **Ministry of Health hospitals and beds** (data.gov.ro `spitale-unitati-paturi`, §3.7) | .xls table per year (2014, 2024), unit lists (2015, 2018), one file per county (2016), yearbook tables 103–110 | XLS (BIFF8) | County names, abbreviated ("Caraş-S.", "Caraş-Sev.", "M.Bucureşti") | n/a (build time) | CC BY 4.0 (2024) and OGL-ROU-1.0 (older packages), verified 2026-12-03 | Low | **Yes** (hospitals, beds per county 2014/2015/2016/2018/2020–2022 (INSP, §3.12)/2024; health units 1970–2014) |
 | **CNAS outpatient specialist doctors per CAS** (data.gov.ro `date-statistice-cnas`, §3.8) | Quarterly .xlsx tables (doctors per CAS; family doctors' income by list size; outpatient doctors' income by specialty) | XLSX, ~20 KB | CAS names (= counties, "BISTRITA", "CARAS") + the national AOPSNAJ house | n/a (build time) | CC BY 4.0 (verified 2026-12-03) | Low | **Yes** (outpatient doctors 2021-Q1 – 2026-Q2; family doctors and their mean income 2021-Q1 – 2026-Q2; outpatient specialists' mean income 2023-Q2 – 2026-Q2) |
+| **ANMCS hospital accreditation** (data.gov.ro `acreditarea-unitatilor-sanitare[-YYYY]`, §3.10) | One CKAN package per December list (2018, 2020–2025) | XLSX (CSV text encoding broken), 60–180 KB | County *names* (many spellings); free-text addresses | n/a (build time) | CC BY 4.0 (2020–2025), OGL-ROU-1.0 (2018), verified 2026-12-04 | Low | **Yes** (hospitals by category per county 2018, 2020–2025) |
+| **CNAS contracted providers** (data.gov.ro `lista-furnizori`, `denumire-furnizori-de-servicii-medicale-pe-specialitati-si-judete`, §3.11) | One .xls per type of contract and date | XLS (BIFF8), one .xlsx; up to 2 MB | House code `CAS-XX` (+ name); 2022 lists also a locality | n/a (build time) | CC BY 4.0 (verified 2026-12-04) | Low | **Yes** (12 provider types per county on 31.03.2024/2025/2026) |
 
 ## 1. Eurostat — statistics API
 
@@ -49,10 +51,37 @@ marked *Assumption* or *Unverified* were not confirmed and must be checked befor
   - `nama_10r_3gdp`: GDP at current market prices by NUTS 3 (unit `EUR_HAB` verified, 2018–2024 returned).
 - NUTS 2 only (not county level): `lfst_r_lfu3rt` unemployment rate (verified, updated 2026-10-30).
 - **CORS**: `Access-Control-Allow-Origin: *` (verified). The browser could call it directly.
+- **Regional tables built (ADR-0035, codes checked live 2026-12-04, every year from the start shown, `freq=A`)**, all as
+  `eurostat-regional` specs in `Countries/RO/Specs/`:
+
+  | Dataset | Table | Levels | Years | Indicators (breakdowns) |
+  |---|---|---|---|---|
+  | `ro-gva-nuts3` | `nama_10r_3gva` | NUTS 3, 2, 0 | 2000–2024 | 30 (15 NACE × CP_MEUR, CP_MNAC) |
+  | `ro-employment-nuts3` | `nama_10r_3empers` | NUTS 3, 2, 0 | 2000–2024 | 45 (15 NACE × EMP, SAL, SELF; thousands) |
+  | `ro-population-change-nuts3` | `demo_r_gind3` | NUTS 3, 2, 0 | 2000–2026 | 11 (1 January, births, deaths, changes, rates; changes may be negative) |
+  | `ro-population-structure-nuts3` | `demo_r_pjanind3` | NUTS 3, 2, 0 | 2014–2025 | 54 (shares, median age, dependency ratios) |
+  | `ro-fertility-nuts3` | `demo_r_find3` | NUTS 3, 2, 0 | 2013–2024 | 3 |
+  | `ro-life-expectancy-nuts2` | `demo_r_mlifexp` | NUTS 2, 0 | 1990–2024 | 6 (sex × at birth, at 65) |
+  | `ro-infant-mortality-nuts2` | `demo_r_minfind` | NUTS 2, 0 | 1990–2024 | 1 |
+  | `ro-educational-attainment-nuts2` | `edat_lfse_04` | NUTS 2, 0 | 2000–2025 | 72 (6 ISCED groups × 4 ages × 3 sexes) |
+  | `ro-early-leavers-nuts2` | `edat_lfse_16` | NUTS 2, 0 | 2000–2025 | 3 |
+  | `ro-neet-nuts2` | `edat_lfse_22` | NUTS 2, 0 | 2000–2025 | 12 |
+  | `ro-unemployment-lfs-nuts2` | `lfst_r_lfu3rt` | NUTS 2, 0 | 1999–2025 | 39 |
+  | `ro-employment-rate-nuts2` | `lfst_r_lfe2emprt` | NUTS 2, 0 | 1999–2025 | 36 |
+  | `ro-poverty-risk-nuts2` | `ilc_li41` | NUTS 2, 0 | 2007–2025 | 1 |
+  | `ro-poverty-social-exclusion-nuts2` | `ilc_peps11n` | NUTS 2, 0 | 2015–2025 | 1 |
+  | `ro-rd-expenditure-nuts2` | `rd_e_gerdreg` | NUTS 2, 0 | 1991–2024 | 25 (5 sectors × 5 units) |
+  | `ro-household-income-nuts2` | `nama_10r_2hhinc` | NUTS 2, 0 | 2000–2023 | 32 |
+
+  Density by NUTS 3 (`demo_r_d3dens`) was not added: `ro-population-density` covers every county and UAT. Status codes
+  that combine a break with another flag (`be`, `bu`) count as series breaks. Values checked independently on
+  2026-12-04 (curl, own JSON-stat reader): life expectancy 2023 RO11 76.5, RO32 77.6; GVA 2022 RO111 5,893.31 and RO321
+  67,667.05 million EUR; poverty risk 2023 RO11 14.7 %, RO32 2.1 %; population 1 January 2024 RO32 2,305,447 =
+  RO321 + RO322, RO11 2,539,784 = its six counties; all equal to the published values.
 - **Licence**: Eurostat copyright notice (https://ec.europa.eu/eurostat/help/copyright-notice):
   *"Reuse of statistical data, metadata, publications … for commercial or non-commercial purposes is
   authorised provided the source is acknowledged."* Exception: data belonging to sources other than
-  Eurostat. Attribution: "Source: Eurostat" + dataset code.
+  Eurostat. Attribution: "Source: Eurostat" + dataset code. Re-read 2026-12-04 (Commission Decision of 12 December 2011).
 - Update frequency: per dataset (regional demographic data annually; the API exposes `updated`).
 - Docs: https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-introduction
 
@@ -132,8 +161,74 @@ marked *Assumption* or *Unverified* were not confirmed and must be checked befor
   and national TOTAL rows are published; all complete sums equal INS's totals. Checked: Alba Iulia 1992 = 72,432,
   Cluj-Napoca 1992/2005/2026 = 311,674 / 313,904 / 324,860, Ciugud 2,652 / 2,654 / 3,448, Alba county 419,698 /
   397,650 / 360,199, Romania 23,143,860 / 22,648,514 / 21,646,220.
-- Not built, checked: `LOC103B` living floor area of the stock; `GOS108A` drinking water supplied (thousand m³, total
-  and households, 2000–2025, 2,763 localities) is a close per-locality alternative to the network lengths.
+- **SCL103D extended to 1992** (2026-12-04, owner's "take all public data"; the matrix starts in 1992, its notes: "Datele
+  sunt disponibile incepand cu anul 1992"; INS labels school year Y/Y+1 as Y: "anul 2019 (anul universitar 2019/2020)";
+  "invatamantul preuniversitar" leaves out crèches and kindergartens). 34 years, 320,388 values; every county total equals
+  the sum of its localities. `70049 CERNELE` has values 1992–1995 but is a village of Craiova today: left out, reported.
+  Checked against direct pivot queries: Alba Iulia kindergarten / pre-university 1999 = 2,069 / 15,333, 2004 = 2,164 /
+  12,994, 2013 = 2,431 / 11,021; Ciugud 1999 = 95 / 200, 2013 = 55 / 98.
+- **LOC101B series breaks per value** (2026-12-04; from 1990 since wave 9, with public and private ownership): TEMPO has
+  no status codes, so every value of 1991, 2001, 2011 and 2021 of `ro-dwelling-stock` and `ro-living-floor-area-uat`
+  carries Locatrix's flag `census_rebased` ("break in series: INS recalculated the housing stock from a population and
+  housing census", `seriesBreak: true`; `TempoLocalitySpec.SeriesBreaks`); the ratios carry it (`CarriedFlags`). INS
+  names only the 2021 recalculation; the others are read from the data: national stock 8,006,349 → 7,659,003 (1990→1991),
+  7,907,520 → 8,107,114 (2000→2001), 8,427,941 → 8,722,398 (2010→2011), 9,156,311 → 9,930,134 (2020→2021), against
+  +20,000–70,000 a year otherwise: the year ends nearest the censuses of January 1992, March 2002, October 2011 and
+  December 2021. The old 2015 start was only the spec's default `firstYear`. 235 UATs first appear 1995–2010 (created
+  later; no 0 before their first row; their area is in the parent UAT until then).
+- **AGR101B** land fund by use, per county and locality (verified 2026-12-04, built as `ro-uat-land-fund`, spec file): hectares,
+  1990–2014 (`intrerupere.lastPeriod` = 2014), last updated 08-07-2015; INS's notes: the series stays at 2014 until ANCPI
+  finishes the national cadastre; in 1992 country/county areas were remeasured (OCOTA + Military Topographic Directorate),
+  but the national total is 23,839,071 ha in every year 1990–2014 (238,390.71 km²), so no break is flagged. 13 categories
+  (Total, agricultural and its 5 uses, non-agricultural and its 5 uses; non-agricultural from 2010) × "Forme de
+  proprietate" (Total; private from 2010, not published: the `tempo-locality` kind fixes extra dimensions at Total). Licence
+  as TEMPO. 3,183 localities; `70049 CERNELE` has 1990–1995 values (village of Craiova today: left out, reported).
+  Against `ro-uat-area` (2014): country +0.0013 %, counties median 0.08 % (max 0.86 %), UATs median |diff| 0.46 %,
+  828 of 3,181 UATs > 2 %, 397 > 5 % (not the 2 % median noted for wave 7). Checked live (AGR101B pivot): Alba Iulia
+  10,365 ha (1990–2014), Ciugud 4,391, Ceru-Băcăinți 4,398 (1990) / 4,900 (2000–2014), Cluj-Napoca 17,952 / 17,953 (2014),
+  Alba 624,157; agricultural, arable, forest and built-up land equal too.
+- **POP107D by age group and sex** (verified 2026-12-04, built as `ro-population-age-uat` + ratio `ro-population-age-structure`):
+  104 age options (Total, 18 five-year groups 0–4 … 80–84 and 85+, single years 0–84) × Total/Masculin/Feminin, 1992–2026.
+  The pivot leaves zeros out (Tulcea, 6 years: 17,442 cells asked, 16,388 rows; every gap was a zero or a UAT not yet
+  created). Published: the 18 groups (both sexes) and men and women (20 indicators, 2,196,400 values, 77.5 MB in 35 yearly
+  files); 506 cells written as 0 (place's groups add up to its own total). Every geo-year's groups and men + women equal
+  `ro-population-uat` (109,820 of 109,820). Not published: single years; the 36 groups by sex (about 150 MB more; owner
+  decision). Checked live for Alba Iulia, Ciugud, Ceru-Băcăinți, Cluj-Napoca, Alba and Romania in 1992/2005/2021/2026
+  (600 values, all equal); e.g. Romania 2026: 0–14 = 2,983,558, 15–64 = 14,586,073, 65+ = 4,076,589, men 10,554,731,
+  women 11,091,489 (old-age dependency 27.95, women per 100 men 105.09).
+- **Wave 9 UAT matrices (verified 2026-12-04, built; licence as TEMPO, commercial use allowed, attribution "INS,
+  TEMPO-Online")**, every year and column TEMPO has, one `tempo-locality` spec each, plus a per-capita `ratio` spec:
+  | Matrix | Title (INS) | Years | Localities | Unit | Dataset |
+  |---|---|---|---|---|---|
+  | `GOS108A` | Cantitatea de apa potabila distribuita consumatorilor (Total; din care: uz casnic) | 2000–2025 | 2,763 | thousand m³ | `ro-drinking-water-supplied-uat` |
+  | `GOS107A` | Capacitatea instalatiilor de producere a apei potabile | 2000–2025 | 2,550 | m³/day | same |
+  | `GOS116A` | Lungimea totala a conductelor de distributie a gazelor | 1990–2025 | 1,072 | km | `ro-natural-gas-uat` |
+  | `GOS118A` | Gaze naturale distribuite, dupa destinatie (Total; uz casnic) | 2000–2025 | 1,088 | thousand m³ | same |
+  | `GOS109A` | Energia termica distribuita | 1993–2025 | 382 | Gcal | `ro-heat-distributed-uat` |
+  | `GOS104A` / `GOS105A` | Lungimea strazilor orasenesti (total / modernizate) | 1990–2025 | 320 towns | km | `ro-urban-streets-uat` |
+  | `GOS103A` / `GOS102A` | Suprafata spatiilor verzi / Suprafata intravilana | 1993–2025 | 320 towns | ha | `ro-urban-green-space-uat` |
+  | `POP307A` / `POP308A` | Stabiliri / Plecari cu domiciliul (incl. migratia internationala) | 1990–2025 | 3,183 | persons | `ro-domicile-migration-uat` |
+  | `POP309E` / `POP310E` | Emigranti / Imigranti definitivi | 1994–2025 | 3,182 / 3,181 | persons | same |
+  | `POP304B` / `POP305B` | Stabiliri / Plecari de resedinta | 1990–2025 | 3,183 | persons | `ro-residence-migration-uat` |
+  | `POP210D` / `POP212B` | Casatorii / Divorturi | 1990–2025 | 3,183 / 3,182 | number | `ro-marriages-divorces-uat` |
+  | `POP208C` | Decedati sub 1 an | 1990–2025 | 3,157 | persons | `ro-infant-deaths-uat` |
+  | `FOM104D` | Numarul mediu al salariatilor | 1991–2024 (1990 county only) | 3,182 | persons | `ro-employees-uat` |
+  | `LOC103B` | Suprafata locuibila existenta (Total, publica, privata) | 1990–2025 | 3,182 | m² | `ro-living-floor-area-uat` |
+
+  All updated 2026 (02-06 to 11-11). Findings: GOS102A–GOS105A name the locality dimension "Municipii si orase" (towns
+  only); `61069 BANEASA` (Constanța) is listed there with rows until 2018 but is a commune in SIRUTA, so it gets no value
+  (not 0) after 2018. GOS109A lists a 1993-only county "Mun. Bucuresti -incl. SAI" with no localities and not in the
+  national total (reported, not published). GOS107A capacity follows where the plants stand (Cluj-Napoca 0 from 2014,
+  Alba Iulia from 2004), so no per-inhabitant capacity is published. GOS108A falls from 995 to 744 million m³ between
+  2014 and 2015 with no reason given. POP307A/308A include international migration: arrivals − departures equals
+  immigrants − emigrants nationally (2022: 6,401 both). TEMPO has no per-locality migration balance (POP303B: county
+  only), so none is published. POP304B/305B: residence counted on 1 January from 2001 (1 July before), flagged
+  `reference_date_changed`. LOC101B/LOC103B 2019–2020 public/private rows of Botoșani, Ilfov, Maramureș, Vaslui, Brăila,
+  Satu Mare do not add up (negative locality values, e.g. Iana −1 in 2019): reported, those zeros not written. LOC103B
+  1990–1994 national totals differ slightly from the county sums (INS's thousand m² conversion; reported).
+  `70049 CERNELE` and `167589 GORANU` have pre-1996 rows but are not UATs today (reported, as before). Not built:
+  `GOS111A` (wastewater plants, stopped 2004), `GOS112B` (public transport vehicles: Bucharest includes Ilfov in
+  1990–1996 and 2000–2016), `LOC108B` (permits: two units in one dimension), `SOM101E` (monthly).
 
 ### 2.1 Census 2021 (RPL2021) final results (verified 2026-12-02, built)
 - Page: https://www.recensamantromania.ro/rezultate-rpl-2021/rezultate-definitive/ — about 180 linked tables, XLS/XLSX,
@@ -158,6 +253,22 @@ marked *Assumption* or *Unverified* were not confirmed and must be checked befor
   (www.insse.ro), Population and Housing Census 2021 (RPL2021), final results".
 - Built: `ro-census-2021-uat` (resident population, 0–14, 15–64, 65+ from table 1.03) and the ratio
   `ro-census-age-shares` (shares aged 65+ and 0–14). The .xls is read with ExcelDataReader (NuGet, MIT, no dependencies).
+- Table 5.29 (verified 2026-12-04, built as `ro-census-2021-activity` + ratio `ro-census-2021-activity-rates`;
+  `Tabel_5.29.xlsx`, uploaded 2024-08, 388,394 bytes): "Populația rezidentă activă și inactivă pe județe, medii de rezidență
+  și localități"; label columns A county, B Urban/Rural, C locality; 12 columns (resident; active = employed + unemployed;
+  inactive = pupils/students, pensioners, homemakers, supported by persons / by the state or private organisations / from
+  other sources, other). `*` confidential (332 values), no SIRUTA. Every row, urban/rural row and county adds up; all
+  3,181 UATs matched (Rimetea, Petreu, Rișca via `Renamed`). Licence as table 1.03.
+- Table 1.06 (verified 2026-12-04, built as `ro-census-2021-birthplace` + ratio `ro-census-2021-birthplace-shares`;
+  `1.06_1.06.1-si-1.06.2.xls`, uploaded 2023-06, 516,096 bytes): sheet 1.6.2 per UAT (both sexes only; 1.6.1 has sexes by
+  county): resident; born in the place; elsewhere in the county (urban, rural); another county (urban, rural); abroad (EU,
+  outside the EU). No empty row between counties: a county row is a county name followed by a city or town (the commune
+  Călărași in Botoșani is not one). **Source defect**: 65 names lack the letter I after Ț in the file's bytes
+  ("CERU-BACAINȚ", "GALAȚI BISTRIȚEI", "MUNICIPIUL GALAȚ"); matched with the I restored only when exactly one UAT of the
+  county fits, reported. Bucharest's in-county columns are `-`. All rows add up; 173 confidential values.
+- Checked independently (own .xlsx parser / sheet dump, 2026-12-04): Alba Iulia, Ciugud, Cluj-Napoca, Alba, Cluj and
+  Romania, all 12 + 11 columns equal the published values (e.g. Romania active 8,185,019, unemployed 495,848, born abroad
+  386,491; Cluj-Napoca born in the place 140,188 of 286,598).
 - Table 7.12 (verified 2026-12-02, built as `ro-census-2021-dwellings` + ratio `ro-census-housing-ratios`): one sheet,
   10 columns (buildings, of which with conventional dwellings; conventional dwellings, of which occupied; rooms = living
   + professional-only rooms; area (m²) = living + professional-only). Layout: ROMÂNIA, then each county row followed by
@@ -229,7 +340,7 @@ marked *Assumption* or *Unverified* were not confirmed and must be checked befor
 - Too large for browser processing; needs streaming ingestion + database → **Milestone 2+**.
 
 ### 3.4 Other data.gov.ro datasets checked
-- Health: `acreditarea-unitatilor-sanitare-2025` (CSV/JSON/XLSX), `unitati-cu-paturi` (INSP).
+- Health: `acreditarea-unitatilor-sanitare-2025` (CSV/JSON/XLSX; built, §3.10), `unitati-cu-paturi` (INSP; §3.12, not built).
 - Tourism: INS monthly accommodation statistics (CSV, 2019–2021 packages found).
 - Hydrography: Apele Române SHP (2026).
 - Census 2021 (RPL2021): **not found** by search on data.gov.ro (re-checked 2026-12-02); it is published on
@@ -305,9 +416,21 @@ marked *Assumption* or *Unverified* were not confirmed and must be checked befor
   + 2024) and `-1999-2005` (every line of the old tables); the same five for county councils (`ro-local-budget-county-
   council…`, row A). Own revenue without the income-tax shares = own revenue − Σ 04.02.xx lines (2006+), − 31.02.01 − 31.02.03 −
   32.02 (2004–2005: the "din care" lines within own revenue; in 2004 = current + capital revenue, 00.02 + 30.00), computed
-  by Locatrix; none for 1999–2003 (own revenue there excludes the shares). Ratios `ro-local-budget-per-capita` (per inhabitant by domicile, POP107D, 2015+ so 2024 only; own-revenue
+  by Locatrix; none for 1999–2003 (own revenue there excludes the shares). Ratios `ro-local-budget-per-capita` (per inhabitant by domicile, POP107D, 1992+ so every budget year; own-revenue
   share) and `ro-local-budget-county-council-per-capita` (per resident, Eurostat 2014+, and per domicile; no national
   value). No direction (ADR-0015).
+
+- **Wave 7 ratios** (2026-12-04, `Derived/DerivedDatasets.cs`, no direction: no cited reference): `ro-local-budget-education-per-pupil`
+  (chapter 65.02 "Învățământ" 2006–2014 + 2024, and 57.02 of the old classification 2000–2005, ÷ kindergarten children +
+  pre-university pupils of school year Y−1/Y, SCL103D); `ro-local-budget-health-per-capita` (chapter 66.02 ÷ POP107D);
+  `ro-local-budget-transfers-per-capita` (Σ chapter 11.02 VAT lines; subsidies 42.02 + 43.02 where listed; both; ÷ POP107D);
+  `ro-local-budget-spending-shares` (capital, EU titles 56 + 58, PNRR titles 60 + 61 ÷ total expenditure); and the
+  county-council versions in `ro-local-budget-county-council-ratios` (shares with a national value = Σ 41 councils;
+  health and transfers per resident and per domicile, no national value). A sum of lines uses the lines the year's table
+  lists; a place lacking one of them gets no value (`derived.missing-part`: 2008 Vrancea, 2014 Harghita council lines).
+  What local budgets pay for education was **not verified** (e.g. teachers' salaries): national spending per pupil is
+  62 lei in 2000, 1,596 lei in 2005, 4,037 lei in 2014 and 4,053 lei in 2024 (nominal), so the scope changed over time;
+  the descriptions say "local-budget spending only" and "compare years with care".
 
 ### 3.6 DRPCIV — registered vehicle fleet (verified 2026-12-03, built)
 - Package `parc-auto-romania`, organisation `directia-permise-inmatriculari` (Direcția Regim Permise de Conducere și
@@ -539,6 +662,54 @@ marked *Assumption* or *Unverified* were not confirmed and must be checked befor
 - **Privacy**: published as totals only, values from fewer than 10 candidates withheld, with secondary suppression,
   which also covers a county's candidates placed in no UAT (ADR-0020).
 
+### 3.10 ANMCS — hospital accreditation (verified 2026-12-04, built)
+- Publisher: Autoritatea Națională de Management al Calității în Sănătate (ANMCS), organisation
+  `autoritatea-nationala-de-managament-al-calitatii-in-sanatate`, 7 packages: `acreditarea-unitatilor-sanitare` (December
+  2018, **OGL-ROU-1.0** `uk-ogl`, source `anmcs-accreditation-ogl`, C1 sentence) and `acreditarea-unitatilor-sanitare-2020`
+  … `-2025` (**CC BY 4.0**, source `anmcs-accreditation`). No 2019 list. Each package: XLSX, CSV (broken text encoding),
+  XML, JSON (2018 and 2023 JSON invalid). The builder finds the packages by organisation search and reads each licence.
+- 2018–2022 ("USP ciclul II"): every hospital of the multi-year plan (667 / 733 / 762 / 676 rows), ANMCS code, county,
+  competence class, type, ownership, free-text address, e-mail, site, cycle I and cycle II status ("Categoria II Acreditat
+  cu recomandări" … "Categoria VI Neacreditat", "În proces de evaluare", "Evaluat și în curs de acreditare", 2018 a bare
+  "V" 22 times, "Retras" / "Desființat" 3 rows in 2018 and 2020). 2022 numbering skips 420 and 676.
+- 2023–2025: hospitals with a category (399 / 563 / 593 rows) under competence-class headings; county names in many
+  spellings ("Caraş - Severin", "CARȘ-SEVERIN", "SATU-MARE"); categories as "II - ACREDITAT CU RECOMANDĂRI",
+  "a III-a acreditat cu rezerve", "A V-A"; two hospital names repeat within a county (2023 Cardio Med, Mureș, III and V;
+  2024 Centrul Medical Sfânta Maria, Timiș, V and VI), counted as listed and reported. No category I anywhere.
+- Personal data: none read (e-mails and sites are institutional; never read). UAT level not built: a heuristic match of
+  the address to a UAT of the county found a unique UAT for only 41–65 % of 2018–2022 rows, and 2023–2025 have no address.
+- Dataset `ro-anmcs-hospital-accreditation` (county + national sums) and ratio `ro-anmcs-accredited-share`
+  (categories II–IV ÷ II–VI, higher is better, from 2020: 2018 has only 24 categorised hospitals; RO 2025 91.7 %).
+
+### 3.11 CNAS — providers under contract with the health insurance houses (verified 2026-12-04, built)
+- Publisher: Casa Națională de Asigurări de Sănătate (CNAS), packages `lista-furnizori` (31.03.2024 and 31.03.2026) and
+  `denumire-furnizori-de-servicii-medicale-pe-specialitati-si-judete` (31.03.2025, plus 20 undated lists published
+  2022-05-13 and 2023-03-30, not used: no date), both **CC BY 4.0** (source `cnas-providers`).
+- One .xls per type of contract (SPITAL, CLIN/ambulatoriu clinic, PARA, STOM, FARM, MF, DISPO, INGRIJIRI, AMB, RECA,
+  SANATORII, PNS; 2026 sanatoria as .xlsx; 2024 pharmacies twice, identical): contract number, fiscal code, [type,] name,
+  [contract kind,] `CAS-XX` house code [and name]. 42 county houses; the national AOPSNAJ house is not in the lists.
+- Counted: distinct fiscal codes per house and type (pharmacies have one row per contract kind FRM/FPS; family medicine
+  one per contract kind). Names (doctors' names for individual practices) are never read.
+- The 2024 list named "Recuperare sanatorii" (552 providers) holds outpatient rehabilitation providers: 542 of them are in
+  the 2025 RECA list; the 2024 sanatoria are a separate 14-row list. No sanatoria list for 2025.
+- Dataset `ro-cnas-contracted-providers` (12 types, county + national sums, 2024–2026) and ratios
+  `ro-cnas-contracted-providers-per-100k` (family medicine, dental, outpatient clinics; per 100,000 residents and by domicile).
+
+### 3.12 INSP — hospital units and beds (checked 2026-12-04; hospital table built)
+- Package `unitati-cu-paturi` (Institutul Național de Sănătate Publică, **CC BY 4.0**): county tables for 31.XII.2020 (CSV)
+  and 2020–2022 (XLSX): the Ministry of Health's hospital table (same layout and scope as §3.7: units, beds, per 1,000,
+  by owner; 2020 national 331 hospitals, 116,671 beds), beds by specialty, children's and TB beds, sanatoria,
+  polyclinics, dispensaries, health centres, pharmacies, medico-social units, and a national series 1950–2022.
+- Built (owner rule "take all public data", 2026-12-04): the hospital table of "Spitale (unitati-paturi) 2020-2022"
+  (three 13-column year blocks under "AN 2020/2021/2022") adds 2020, 2021 and 2022 to `ro-ms-hospital-beds-county`
+  (source `insp-hospitals`, CC BY 4.0). Same definition and coverage as the ministry's files: every year's owner columns
+  (Ministry of Health, local administration, Romanian Academy) add up to the totals in all 43 rows, so no series break.
+  No overlap with the ministry's years (2014–2016, 2018, 2024). The 2020 CSV equals the XLSX's 2020 block in all 43 rows
+  (not read). Checked by an independent script (2021): Alba 9 / 2,049, Caraș-Severin 5 / 1,743, national 330 / 116,598;
+  beds per 1,000 residents 2021 RO 6.07 and Alba 6.38 = the table's "la %o" column.
+- Not built: the other tables (unit counts overlap INS TEMPO SAN101B, `ro-health-units-uat`; beds by specialty).
+  CNSISP publishes no separate open download.
+
 ## 4. Administrative boundaries
 
 | Source | Levels | Identifiers | Licence | Notes |
@@ -550,6 +721,22 @@ marked *Assumption* or *Unverified* were not confirmed and must be checked befor
 | GISCO NUTS 2024 | NUTS 0–3 | NUTS_ID | **Non-commercial** ("the data will not be used for commercial purposes"; © EuroGeographics) | 1:1M–1:60M, many formats |
 | GISCO LAU 2011–2024 | LAU | LAU_ID | **Non-commercial** | LAU 2024 01M GeoJSON = 150 MB (EU-wide) |
 | geoBoundaries ROU ADM2 | 3,235 units | names only | CC BY 4.0 | 195 MB; no SIRUTA → ambiguous joins |
+
+**Development regions** (`boundaries-nuts2`, ADR-0035, 2026-12-04): not the HDX adm1 layer but the union of each region's
+simplified HDX counties (region = the county's NUTS code without its last digit, NUTS 2024 = GISCO `NUTS_AT_2024.csv`;
+RO11 6 counties, RO12 6, RO21 6, RO22 6, RO31 7, RO32 2, RO41 5, RO42 4), so region and county edges coincide. Source
+problem found: the HDX rings of Argeș, Vâlcea, Cluj and Alba touch themselves (self-intersection at a point); Nord-Vest,
+Centru and Sud-Muntenia are therefore joined with `GeometryFixer` and an overlay union, reported as info. Every region's
+area equals the sum of its counties' (checked with an independent shoelace script, 2026-12-04).
+
+**UAT area** (`ro-uat-area`, 2026-12-04): the full-resolution ANCPI polygons projected to EPSG:3035 (`Geography/Laea3035`)
+and measured; period = the layer's `editingInfo.dataLastEditDate` (2026-11-18). Sum of the 3,181 UATs = 238,393.88 km²,
+**+3.17 km² (+0.001 %)** from INS's land fund total for 2014 (TEMPO AGR101B, 23,839,071 ha). Counties: median |difference|
+0.06 %, extremes Ilfov −0.86 %, Gorj −0.52 %, Giurgiu +0.55 %, Bucharest +0.47 %. UATs differ more (Alba, 78 UATs: median
+2.0 %, Scărișoara −41 %, Arieșeni +36 %): INS's per-locality land fund is a statistical record frozen at 2014, not a survey of
+the boundary. An independent recomputation (GRS 1980 authalic sphere, raw GeoJSON pages, no shared code) matched every UAT
+within 0.012 % (median 0.00005 %; the largest differences are polygons repaired by `GeometryFixer`). Density
+(`ro-population-density`) = POP107D ÷ this area, from 2011, the first year POP107D lists every UAT of today.
 
 Conclusion: **ANCPI-derived boundaries** (HDX for counties; the ANCPI feature service for municipalities,
 ADR-0011) are the only verified option compatible with commercial SaaS use. GISCO stays a
@@ -571,6 +758,21 @@ development/QA reference. See ADR-0004.
 - Built (2026-12-02, ADR-0018): overlays `osm-pharmacies` and `osm-transport-stops`, datasets `ro-osm-pharmacies` and
   `ro-osm-pharmacies-per-10k`, all ODbL, from Geofabrik's Romania PBF (data to 2026-12-01T20:58:13Z, read from the
   file header). Geofabrik's public extracts omit user names and ids. Details and counts: 05-gods-eye.md §9.1.
+- Built (2026-12-04, ADR-0036): `osm-count` spec files, all ODbL, one read of the same PBF. Tags (wiki.openstreetmap.org
+  Key:amenity, Key:healthcare, Key:shop pages; counts of elements in the 2026-12-01 extract):
+  - `ro-osm-pharmacies`: `amenity=pharmacy` (moved from C#, unchanged, every element counted).
+  - `ro-osm-health-facilities`: hospitals `amenity=hospital` or `healthcare=hospital`; clinics `amenity=clinic` or
+    `healthcare=clinic`, not a hospital; doctors' practices `amenity=doctors` or `healthcare=doctor`, not a hospital or
+    clinic (dentists, `amenity=dentist`, left out).
+  - `ro-osm-schools`: `amenity=school`, `amenity=kindergarten`.
+  - `ro-osm-supermarkets`: `shop=supermarket` (not `shop=convenience`).
+  - `ro-osm-fuel-charging`: `amenity=fuel`; `amenity=charging_station` except `motorcar=no` (bicycles only) and
+    `access=private|no`.
+  - Except pharmacies, an element inside a larger area of the same indicator is counted once, as that area (hospital
+    grounds and buildings: 91 of 962 elements; schools 364 of 4,708).
+  - Ratios `-per-10k` over `ro-population-uat`; layers `osm-hospitals`, `osm-schools`, `osm-fuel-charging`.
+  - `ro-osm-health-distance`: straight-line distance (not travel time) from the 2021 census grid's inhabited 1 km cells
+    (GISCO, CC BY 4.0) to the nearest hospital and pharmacy; ODbL as a whole.
 - Basemap: **OpenFreeMap** (https://openfreemap.org, ToS https://openfreemap.org/tos/) — no key, CORS `*`
   (verified), attribution mandatory (MapLibre shows it automatically), provided "as is" with no SLA →
   acceptable for MVP, plan self-hosted PMTiles for production (risk R-06).
@@ -592,16 +794,14 @@ coverage of different integration challenges:
 | 5 | Education units per UAT | Ministry of Education school network via data.gov.ro | UAT, summed to county | Per school year | First count dataset joined by locality SIRUTA |
 
 ## 8. Candidate datasets for later milestones
-- Census 2021 by UAT, more tables (§2.1): active population (5.29), birthplace (1.06). Age groups and dwellings (7.12)
-  are built.
-- TEMPO: drinking water supplied (GOS108A), gas network (GOS116A), heat distributed (GOS109A), urban streets
-  (GOS104A/GOS105A), green space (GOS103A), all "pe judete si localitati" by their catalogue titles (2026-12-03;
-  metadata not checked). (Dwellings completed and stock, births and deaths,
+- Census 2021 by UAT, more tables (§2.1): employment (5.30), ethnicity, mother tongue, religion (2.02–2.04). Age groups,
+  dwellings (7.12), activity (5.29) and birthplace (1.06) are built.
+- TEMPO (built in wave 9, §2): water supplied, gas, heat, streets, green space, migration, marriages, infant deaths,
+  employees, living floor area. Still open: GOS112B, LOC108B (see §2). (Dwellings completed and stock, births and deaths,
   medical staff, tourism, school population, water and sewer networks, health units and hospital beds are built, §2.)
 - ONRC companies by CAEN and county (requires DB pipeline).
-- Health units (ANMCS), hospital beds (INSP).
+- Hospital beds by specialty (INSP `unitati-cu-paturi`, §3.12) and the INSP 2020–2022 hospital table for `ro-ms-hospital-beds-county`.
 - CLMS CORINE land cover shares per UAT.
-- OSM POI densities per UAT (licence review).
 - More candidates, verified 2026-12-02, and how to put them all on one zoomable map: [05-gods-eye.md](05-gods-eye.md).
   Notably the ANCPI UAT boundaries are now on an ArcGIS FeatureServer with SIRUTA codes and GeoJSON output.
 
@@ -616,6 +816,9 @@ coverage of different integration challenges:
 - http://statistici.insse.ro:8077/tempo-ins/matrix/POP107D (verified)
 - http://statistici.insse.ro:8077/tempo-ins/matrix/LOC101B, …/POP201D, …/POP206D, …/SAN104B (verified 2026-12-02)
 - http://statistici.insse.ro:8077/tempo-ins/matrix/GOS106B, …/GOS110A, …/SAN101B, …/SAN102C, …/GOS108A (verified 2026-12-03)
+- http://statistici.insse.ro:8077/tempo-ins/matrix/GOS102A, …/GOS103A, …/GOS104A, …/GOS105A, …/GOS107A, …/GOS109A, …/GOS116A,
+  …/GOS118A, …/POP304B, …/POP305B, …/POP307A, …/POP308A, …/POP309E, …/POP310E, …/POP210D, …/POP212B, …/POP208C, …/FOM104D,
+  …/LOC103B (verified 2026-12-04); `…/matrix/matrices?lang=ro` for the list of "judete si localitati" matrices
 - https://insse.ro/cms/files/Rapoarte%20de%20calitate/utilitati-publice/Utilitati-publice-de-interes-local.pdf (GOS quality report linked from the TEMPO metadata; answered 403 to a script on 2026-12-03, not read)
 - https://insse.ro/cms/files/Rapoarte%20de%20calitate/sanatate/Activitatea-retelei-sanitare-si-de-ocrotire-a-sanatatii.pdf (SAN quality report linked from the TEMPO metadata; answered 403 to a script on 2026-12-03, not read)
 - https://www.recensamantromania.ro/wp-content/uploads/2026/02/RPL2021_Tabel-7.12.xlsx (verified 2026-12-02, 253,259 bytes)
@@ -624,6 +827,9 @@ coverage of different integration challenges:
 - https://insse.ro/cms/en/content/re-use-ess-statistics
 - https://www.recensamantromania.ro/rezultate-rpl-2021/rezultate-definitive/ (verified 2026-12-02)
 - https://www.recensamantromania.ro/wp-content/uploads/2023/05/Tabel-1.03_1.3.1-si-1.03.2.xls (verified)
+- https://www.recensamantromania.ro/wp-content/uploads/2024/08/Tabel_5.29.xlsx (verified 2026-12-04, 388,394 bytes)
+- https://www.recensamantromania.ro/wp-content/uploads/2023/06/1.06_1.06.1-si-1.06.2.xls (verified 2026-12-04, 516,096 bytes)
+- http://statistici.insse.ro:8077/tempo-ins/matrix/AGR101B (verified 2026-12-04)
 - https://www.recensamantromania.ro/wp-content/uploads/2023/05/Tabel-1.22.xlsx (verified; used to check the name matching)
 - http://statistici.insse.ro:8077/tempo-ins/matrix/matrices?lang=ro (no census matrix, checked 2026-12-02)
 - https://senat.ro/legis/PDF/2022/22L684FS.pdf (bill renaming Abrămuț commune to Petreu; final enactment not checked)
@@ -644,6 +850,9 @@ coverage of different integration challenges:
 - https://data.gov.ro/api/3/action/package_show?id=spitale-unitati-paturi (CC-BY-4.0; 2026-12-03)
 - https://data.gov.ro/api/3/action/package_show?id=indicatori-sintetici-unitati-paturi-personal (CC-BY-4.0, national only; 2026-12-03)
 - https://data.gov.ro/api/3/action/package_show?id=date-statistice-cnas (CC-BY-4.0; 2026-12-03)
+- https://data.gov.ro/api/3/action/package_search?fq=organization:autoritatea-nationala-de-managament-al-calitatii-in-sanatate (ANMCS, 7 packages, licences; 2026-12-04)
+- https://data.gov.ro/api/3/action/package_show?id=lista-furnizori and …?id=denumire-furnizori-de-servicii-medicale-pe-specialitati-si-judete (CC-BY-4.0; 2026-12-04)
+- https://data.gov.ro/api/3/action/package_show?id=unitati-cu-paturi (INSP, CC-BY-4.0; 2026-12-04)
 - https://data.gov.ro/api/3/action/package_show?id=rezultate_evaluare_2026 and …?id=rezultate_bacalaureat_2026 (CC BY 4.0, checked 2026-12-03)
 - https://edu.ro/press_rel_48_26_rezultate_finale_bacalaureat_26_prima_sesiune (Bac 2026 final results, pass-rate definition)
 - https://edu.ro/press_rel_74_2025_rezultate_prima_sesiune_bacalaureat_DC (Bac 2025 final results)

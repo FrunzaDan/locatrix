@@ -7,6 +7,8 @@ import {
   credits,
   dataDisclaimer,
   datasetCredit,
+  downloadCredits,
+  fileCredits,
   jsonCredits,
   overlayCredit,
 } from './download-credits';
@@ -206,6 +208,39 @@ describe('download credits', () => {
         'copy; sources: OpenStreetMap; Test statistics."',
     );
     expect(lines.at(-1)).toBe(`#,"${dataDisclaimer('TestApp')}"`);
+  });
+});
+
+describe('credits in published files (ADR-0025, 2026-12-04 amendment)', () => {
+  afterEach(() => {
+    $localize.locale = undefined;
+  });
+
+  const own = credits(
+    [datasetCredit(pharmacies, [osm, office], { appName: 'TestApp', levelName })],
+    'TestApp',
+  );
+  /** What the pipeline writes into the dataset's observations file (English). */
+  const published = { ...jsonCredits(own), disclaimer: 'As published by the pipeline.' };
+
+  it('reads the credit members of a published file, and none from an older file', () => {
+    const file = { datasetId: pharmacies.id, version: 'v', ...published, columns: [], rows: [] };
+    expect(fileCredits(file)).toEqual(published);
+    expect(fileCredits({ licence: odbl })).toBeNull();
+    expect(fileCredits({ ...published, sources: undefined })).toBeNull();
+  });
+
+  it('reuses the file’s credits in a JSON download in English instead of building them again', () => {
+    expect(downloadCredits(published, own)).toEqual(published);
+    expect(downloadCredits(published, own).disclaimer).toBe('As published by the pipeline.');
+  });
+
+  it('writes the app’s own credits for an older file, another artifact or another language', () => {
+    expect(downloadCredits({ licence: odbl }, own)).toEqual(jsonCredits(own));
+    const other = credits([overlayCredit(testOverlay(), [office])], 'TestApp');
+    expect(downloadCredits(published, other)).toEqual(jsonCredits(other));
+    $localize.locale = 'ro';
+    expect(downloadCredits(published, own)).toEqual(jsonCredits(own));
   });
 });
 

@@ -1,0 +1,8 @@
+/* Type-checks the artifact contract (src/app/interfaces/contract.ts, ADR-0033) on its own: `npm run schema:check`. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "files": ["src/app/interfaces/contract.ts"]
+}

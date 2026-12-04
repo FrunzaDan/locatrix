@@ -96,13 +96,15 @@ import {
 import { featureBounds } from '../../utils/geometry';
 import { BAND_STYLE, bandOf, bandRangeText } from '../../utils/value-bands';
 import { fold, lowerFirst } from '../../utils/text';
+import { defaultMapLevel, mapLevels } from '../../utils/map-levels';
+import { pluralCategory } from '../../utils/locale';
 import { mapAttribution } from '../../utils/attribution';
 import { downloadText } from '../../utils/export';
 import {
   creditLines,
   credits,
   datasetCredit,
-  jsonCredits,
+  downloadCredits,
   overlayCredit,
 } from '../../utils/download-credits';
 import {
@@ -133,6 +135,10 @@ const DARK_LINE = '#3c4043';
 const TOOLTIP_PROPERTIES = 3;
 
 type OverlayState = OverlayCollection | 'loading' | 'failed';
+
+/** A value from the opening link, quoted in a notice. */
+const quoted = (text: string): string =>
+  $localize`:A value from the page's link, quoted in a notice@@godsEye.link.quoted:“${text}:text:”`;
 
 /** One overlay as the layer panel shows it. */
 interface OverlayEntry {
@@ -187,7 +193,9 @@ interface LayerGroup {
  *
  * With two boundary levels (counties and municipalities), the map fills the coarse level when zoomed out and the
  * fine level from {@link DETAIL_ZOOM}, if the layer's dataset is published at that level; the other level is drawn
- * as outlines on top. A level published as vector tiles (ADR-0016 amendment) is read tile by tile as the map needs
+ * as outlines on top. A level above the pair (development regions, `utils/map-levels.ts`, ADR-0035) is filled for a
+ * dataset published at neither of the pair, or while one of its places is selected and the map is zoomed out; the
+ * coarse level's outlines are drawn on top. A level published as vector tiles (ADR-0016 amendment) is read tile by tile as the map needs
  * it; otherwise the fine GeoJSON is downloaded once it is needed.
  */
 @Component({
@@ -264,6 +272,69 @@ export class GodsEyeComponent {
   private readonly tableButton = viewChild('tableButton', { read: ElementRef });
   protected readonly percent = (value: number): string => formatPercent(value);
 
+  // ── Texts the template builds from data ───────────────────────────────────
+  /** The value column's heading of the table of a single-indicator map. */
+  protected readonly valueLabel = $localize`:Heading of the value column in the table of the map@@godsEye.table.value:Value`;
+  /** Plural nouns for the feature table of an overlay ("12 points", "Filter points by name"). */
+  protected readonly pointsLabel = $localize`:Plural noun for the rows of an overlay of points in its table@@godsEye.table.points:points`;
+  protected readonly areasLabel = $localize`:Plural noun for the rows of an overlay of areas in its table@@godsEye.table.areas:areas`;
+  /** What a status other than "published" means, next to the overlay's status tag. */
+  protected readonly staleText = $localize`:Overlay status explained, the latest build of the layer failed@@godsEye.overlay.stale:The latest build failed; the previous version is shown.`;
+  protected readonly partialText = $localize`:Overlay status explained, some source records were left out@@godsEye.overlay.partial:Some source records could not be used; see the build report.`;
+
+  /** "Loading municipality boundaries…", while the finer level's GeoJSON downloads. */
+  protected loadingBoundaries(level: GeoLevel | null): string {
+    return $localize`:Shown while the finer boundaries load (lower-case level name)@@godsEye.layers.loadingBoundaries:Loading ${this.levelNoun(level)}:level: boundaries…`;
+  }
+
+  /** Accessible name of the button that shows an overlay's description. */
+  protected aboutLabel(title: string): string {
+    return $localize`:Accessible name of the info button next to an overlay@@godsEye.overlay.about:About ${title}:overlay:`;
+  }
+
+  /** Accessible name of an overlay's legend (by its measure or its title). */
+  protected legendLabel(name: string | undefined): string {
+    return $localize`:Accessible name of an overlay's legend list@@godsEye.overlay.legend:${name}:name: legend`;
+  }
+
+  protected loadingOverlay(title: string): string {
+    return $localize`:Shown while an overlay's file loads@@godsEye.overlay.loading:Loading ${title}:overlay:…`;
+  }
+
+  /** The note under a quantile legend, in the plural form of the language for its count of values. */
+  protected quantileNote(n: number): string {
+    const count = formatNumber(n);
+    switch (pluralCategory(n)) {
+      case 'one':
+        return $localize`:Note under an overlay legend in quantiles, plural form "one" (1)@@godsEye.overlay.quantileNoteOne:Each colour holds about the same number of the ${count}:count: values.`;
+      case 'few':
+        return $localize`:Note under an overlay legend in quantiles, plural form "few" (Romanian 0, 2–19; unused in English)@@godsEye.overlay.quantileNoteFew:Each colour holds about the same number of the ${count}:count: values.`;
+      default:
+        return $localize`:Note under an overlay legend in quantiles, plural form "other" (English 0, 2+; Romanian 20+, which takes "de")@@godsEye.overlay.quantileNoteOther:Each colour holds about the same number of the ${count}:count: values.`;
+    }
+  }
+
+  /** "2 points", "120 areas": an overlay's feature count in the plural form of the language. */
+  protected featureCount(info: OverlayInfo): string {
+    const n = info.featureCount;
+    const count = formatNumber(n);
+    const points = info.geometry === 'point';
+    switch (pluralCategory(n)) {
+      case 'one':
+        return points
+          ? $localize`:Overlay size, plural form "one" (English and Romanian 1)@@godsEye.overlay.pointsOne:${count}:count: point`
+          : $localize`:Overlay size, plural form "one" (English and Romanian 1)@@godsEye.overlay.areasOne:${count}:count: area`;
+      case 'few':
+        return points
+          ? $localize`:Overlay size, plural form "few" (Romanian 0, 2–19; unused in English)@@godsEye.overlay.pointsFew:${count}:count: points`
+          : $localize`:Overlay size, plural form "few" (Romanian 0, 2–19; unused in English)@@godsEye.overlay.areasFew:${count}:count: areas`;
+      default:
+        return points
+          ? $localize`:Overlay size, plural form "other" (English 0, 2+; Romanian 20+, which takes "de")@@godsEye.overlay.pointsOther:${count}:count: points`
+          : $localize`:Overlay size, plural form "other" (English 0, 2+; Romanian 20+, which takes "de")@@godsEye.overlay.areasOther:${count}:count: areas`;
+    }
+  }
+
   // ── Boundary levels and zoom ─────────────────────────────────────────────
   private readonly boundaryLevels = computed<GeoLevel[]>(
     () =>
@@ -272,12 +343,14 @@ export class GodsEyeComponent {
         ?.levels.filter((l) => l.hasBoundaries)
         .map((l) => l.id) ?? [],
   );
+  /** The drill-down pair and the levels above it (development regions). */
+  private readonly mapLevels = computed(() => mapLevels(this.boundaryLevels()));
   /** Level filled when zoomed out (counties). */
-  protected readonly coarseLevel = computed<GeoLevel | null>(
-    () => this.boundaryLevels()[0] ?? null,
-  );
+  protected readonly coarseLevel = computed<GeoLevel | null>(() => this.mapLevels().coarse);
   /** Level filled when zoomed in (municipalities), if the catalog publishes its boundaries. */
-  protected readonly fineLevel = computed<GeoLevel | null>(() => this.boundaryLevels()[1] ?? null);
+  protected readonly fineLevel = computed<GeoLevel | null>(() => this.mapLevels().fine);
+  /** Levels above the coarse one, filled only as described on the class. */
+  private readonly extraLevels = computed(() => this.mapLevels().extra);
 
   protected readonly initialView = computed(() => parseView(this.view()));
   private readonly currentView = signal<MapView | null>(null);
@@ -301,9 +374,11 @@ export class GodsEyeComponent {
     const fine = this.fineLevel();
     const groups = new Map<string, { label: string; items: { label: string; value: string }[] }>();
     for (const o of this.layerOptions()) {
-      const finer =
-        fine && o.dataset.geoLevels.includes(fine) ? ` · by ${this.levelName(fine)}` : '';
-      const group = groups.get(o.dataset.id) ?? { label: o.dataset.title + finer, items: [] };
+      const label =
+        fine && o.dataset.geoLevels.includes(fine)
+          ? $localize`:Group of indicators in the layer list, for a dataset also published at the finer level (e.g. municipalities)@@godsEye.layers.datasetByLevel:${o.dataset.title}:dataset: · by ${this.levelName(fine)}:level:`
+          : o.dataset.title;
+      const group = groups.get(o.dataset.id) ?? { label, items: [] };
       group.items.push({ label: o.indicator.name, value: o.key });
       groups.set(o.dataset.id, group);
     }
@@ -330,12 +405,36 @@ export class GodsEyeComponent {
     const coarse = this.coarseLevel();
     const fine = this.fineLevel();
     const dataset = this.option()?.dataset;
+    // A selected place of a level above the pair, zoomed out: its level, if the layer has values there.
+    const selected = this.selectedEntity()?.level;
+    if (
+      selected &&
+      this.extraLevels().includes(selected) &&
+      !this.detailed() &&
+      (!dataset || dataset.geoLevels.includes(selected))
+    ) {
+      return selected;
+    }
     if (!dataset) {
       return this.detailed() ? fine : coarse;
     }
     const hasFine = !!fine && dataset.geoLevels.includes(fine);
     const hasCoarse = !!coarse && dataset.geoLevels.includes(coarse);
+    if (!hasCoarse && !hasFine) {
+      return defaultMapLevel(this.mapLevels(), dataset.geoLevels);
+    }
     return (this.detailed() && hasFine) || !hasCoarse ? fine : coarse;
+  });
+  /** The level above the pair whose GeoJSON is needed: the one filled, or the one of the selected place. */
+  private readonly extraWanted = computed<GeoLevel | undefined>(() => {
+    const extra = this.extraLevels();
+    const filled = this.wantedFillLevel();
+    const selected = this.selectedEntity()?.level;
+    return [filled, selected].find((l): l is GeoLevel => !!l && extra.includes(l));
+  });
+  private readonly extraBoundaries = rxResource({
+    params: () => this.extraWanted(),
+    stream: ({ params }) => this.geography.boundaries(params),
   });
 
   /** Set once the fine boundaries are needed; they are large, so they are not fetched before that. */
@@ -384,14 +483,27 @@ export class GodsEyeComponent {
   /** Level actually filled: the wanted one, or the coarse one while the fine boundaries load (or failed). */
   protected readonly fillLevel = computed<GeoLevel | null>(() => {
     const wanted = this.wantedFillLevel();
-    return wanted && wanted === this.fineLevel() && !this.fineCollection()
-      ? this.coarseLevel()
-      : wanted;
+    const coarse = this.coarseLevel();
+    if (wanted && wanted === this.fineLevel() && !this.fineCollection()) {
+      return coarse;
+    }
+    if (wanted && this.extraLevels().includes(wanted) && !valueOf(this.extraBoundaries)) {
+      // While the regions load: the counties, when the layer has values there (or there is no layer).
+      const dataset = this.option()?.dataset;
+      return !dataset || (!!coarse && dataset.geoLevels.includes(coarse)) ? coarse : wanted;
+    }
+    return wanted;
   });
-  protected readonly fillCollection = computed<MapBoundaries | undefined>(() =>
-    this.fillLevel() === this.coarseLevel()
-      ? valueOf(this.coarseBoundaries)
-      : this.fineCollection(),
+  protected readonly fillCollection = computed<MapBoundaries | undefined>(() => {
+    const level = this.fillLevel();
+    if (level === this.coarseLevel()) {
+      return valueOf(this.coarseBoundaries);
+    }
+    return level === this.fineLevel() ? this.fineCollection() : this.extraCollection();
+  });
+  /** The extra level's GeoJSON, once loaded and only while it is the one filled. */
+  private readonly extraCollection = computed<MapBoundaries | undefined>(() =>
+    this.extraWanted() === this.fillLevel() ? valueOf(this.extraBoundaries) : undefined,
   );
   private readonly fillIsFine = computed(
     () => !!this.fineLevel() && this.fillLevel() === this.fineLevel(),
@@ -404,6 +516,15 @@ export class GodsEyeComponent {
     }
     const coarse = valueOf(this.coarseBoundaries);
     const fine = this.fineCollection();
+    if (this.extraCollection() && coarse) {
+      // County outlines inside a region fill.
+      return {
+        boundaries: coarse,
+        color: this.layerKey() ? '#ffffff' : DARK_LINE,
+        width: 0.6,
+        attribution: this.attributionFor(this.coarseLevel()),
+      };
+    }
     if (this.fillIsFine() && coarse) {
       return {
         boundaries: coarse,
@@ -504,7 +625,7 @@ export class GodsEyeComponent {
   /** Classes from measured values only; coverage gaps are drawn hatched with their own legend entry (ADR-0027). */
   protected readonly scale = computed(() =>
     withCoverageGaps(
-      indicatorScale([...this.measured().measured.values()], this.option()?.indicator.direction, {
+      indicatorScale([...this.measured().measured.values()], this.option()?.indicator, {
         value: this.nationalValue(),
         label: this.geography.country()?.name ?? this.geography.countryCode,
       }),
@@ -521,10 +642,17 @@ export class GodsEyeComponent {
     flagLookup(valueOf(this.index), this.option(), this.selectedPeriod()),
   );
   protected readonly fillLevelName = computed(() => this.levelName(this.fillLevel()));
+  /** What the map is, for screen readers. */
+  protected readonly mapAriaLabel = computed(() => {
+    const o = this.option();
+    return o
+      ? $localize`:Accessible name of the map with an indicator (lower-case level name)@@godsEye.map.label:Map of ${o.indicator.name}:indicator: by ${this.levelNoun(this.fillLevel())}:level:`
+      : $localize`:Accessible name of the map without an indicator@@godsEye.map.labelCountry:Map of ${this.countryName()}:country:`;
+  });
   protected readonly legendTitle = computed(() => {
     const o = this.option();
     return o
-      ? `${o.indicator.name}, ${formatPeriod(this.selectedPeriod())}, by ${lowerFirst(this.fillLevelName())}`
+      ? $localize`:Title of the map legend and of the table, e.g. "Population, 2024, by county"@@godsEye.legend.title:${o.indicator.name}:indicator:, ${formatPeriod(this.selectedPeriod())}:period:, by ${lowerFirst(this.fillLevelName())}:level:`
       : '';
   });
 
@@ -621,10 +749,10 @@ export class GodsEyeComponent {
       return null;
     }
     if (this.compareOutline.error() || this.compareIndex.error()) {
-      return `${option.indicator.name} could not be loaded.`;
+      return $localize`:The second indicator of a bivariate map failed to load@@godsEye.compare.failed:${option.indicator.name}:indicator: could not be loaded.`;
     }
     return this.compareValues().size === 0
-      ? `${option.indicator.name} has no values by ${this.levelNoun(level)}; the map shows the first indicator only.`
+      ? $localize`:The second indicator of a bivariate map has no values at the level shown (lower-case level name)@@godsEye.compare.noValues:${option.indicator.name}:indicator: has no values by ${this.levelNoun(level)}:level:; the map shows the first indicator only.`
       : null;
   });
 
@@ -684,7 +812,11 @@ export class GodsEyeComponent {
     );
     // The value with the source's flag in words, as in the single-indicator tooltip.
     const text = (v: number | undefined, f: (n: number) => string, flag: string | null) =>
-      v === undefined ? 'No data' : flag ? `${f(v)} (${flag})` : f(v);
+      v === undefined
+        ? $localize`:Hover text of a place without a value on a bivariate map@@godsEye.map.noData:No data`
+        : flag
+          ? `${f(v)} (${flag})`
+          : f(v);
     return (id: string) => [
       `${labels.x}: ${text(x.get(id), fx, flagX(id))}`,
       `${labels.y}: ${text(y.get(id), fy, flagY(id))}`,
@@ -701,14 +833,14 @@ export class GodsEyeComponent {
     const fineName = lowerFirst(this.levelName(fine));
     if (this.wantedFillLevel() === fine && !this.fineCollection()) {
       return this.fineFailed()
-        ? `${this.levelName(fine)} boundaries could not be loaded; showing ${lowerFirst(this.fillLevelName())}.`
+        ? $localize`:The finer boundaries failed to load; the map stays at the coarser level (first level capitalised, second lower-case)@@godsEye.layers.fineFailed:${this.levelName(fine)}:fineLevel: boundaries could not be loaded; showing ${lowerFirst(this.fillLevelName())}:shownLevel:.`
         : null;
     }
     if (dataset && !dataset.geoLevels.includes(fine) && this.detailed()) {
-      return `This dataset is published by ${lowerFirst(this.fillLevelName())} only.`;
+      return $localize`:Zoomed in, but the mapped dataset has no finer level (lower-case level name)@@godsEye.layers.onlyLevel:This dataset is published by ${lowerFirst(this.fillLevelName())}:level: only.`;
     }
     if (!this.detailed() && (!dataset || dataset.geoLevels.includes(fine))) {
-      return `Zoom in to see each ${fineName}.`;
+      return $localize`:Hint under the indicator choice (lower-case level name, e.g. municipality)@@godsEye.layers.zoomIn:Zoom in to see each ${fineName}:level:.`;
     }
     return null;
   });
@@ -727,9 +859,14 @@ export class GodsEyeComponent {
   );
   protected readonly basemapStyle = inject(BasemapService).styleOf(() => this.basemapOption());
   protected readonly mapOpacity = computed(() => (this.layerKey() ? this.fillOpacity() : 0));
-  /** White borders separate coloured areas; with no fill they need ink to be visible on the basemap. */
+  /**
+   * With a layer, each place's outline takes its own colour at full strength (`tintOutlines`) over the faint fill;
+   * with no fill the borders need ink to be visible on the basemap.
+   */
   protected readonly outlineColor = computed(() => (this.layerKey() ? '#ffffff' : DARK_LINE));
-  protected readonly outlineWidth = computed(() => (this.fillIsFine() ? 0.5 : 1));
+  protected readonly outlineWidth = computed(() =>
+    this.layerKey() ? (this.fillIsFine() ? 1 : 2) : this.fillIsFine() ? 0.5 : 1,
+  );
 
   protected readonly bbox = computed(() => this.catalog.country()?.bbox ?? null);
 
@@ -956,7 +1093,7 @@ export class GodsEyeComponent {
     return this.bivariate() && second
       ? {
           label: this.bivariateLabels().y,
-          colourHeading: `(thirds: ${this.option()?.indicator.name ?? ''} / ${second.indicator.name})`,
+          colourHeading: $localize`:Under the table's "Map colour" heading on a bivariate map, the two indicators in the order of "high / low"@@godsEye.table.thirds:(thirds: ${this.option()?.indicator.name ?? ''}:first: / ${second.indicator.name}:second:)`,
           unit: second.indicator.unit,
           decimals: second.indicator.decimals,
         }
@@ -1170,7 +1307,9 @@ export class GodsEyeComponent {
     const loaded = valueOf(this.profileIndexes) ?? [];
     const failedIds = new Set(loaded.filter(([, index]) => !index).map(([id]) => id));
     if (this.profileIndexes.error()) {
-      return ['The datasets'];
+      return [
+        $localize`:Subject of "… could not be loaded" in the place details when no dataset could be read@@godsEye.dossier.allFailed:The datasets`,
+      ];
     }
     return this.profileDatasets()
       .filter((d) => failedIds.has(d.id))
@@ -1191,76 +1330,93 @@ export class GodsEyeComponent {
    */
   private checkLink(): string[] {
     const notices: string[] = [];
-    const quoted = (text: string) => `“${text}”`;
     const layer = this.layer();
     const option = this.option();
     if (layer && layer !== NO_LAYER && this.layerKey() !== layer) {
+      const shown =
+        option?.indicator.name ??
+        $localize`:What the map shows instead of an unknown layer from the link@@godsEye.link.noLayer:no layer`;
       notices.push(
-        `${quoted(layer)} is not a layer of this map; showing ${option?.indicator.name ?? 'no layer'}.`,
+        $localize`:Link notice; the layer from the link is unknown@@godsEye.link.badLayer:${quoted(layer)}:layer: is not a layer of this map; showing ${shown}:shown:.`,
       );
     }
     const period = this.period();
     const shownPeriod = this.selectedPeriod();
     if (period && option && (!layer || this.layerKey() === layer) && period !== shownPeriod) {
       notices.push(
-        `${option.indicator.name} has no values for ${quoted(period)}` +
-          (shownPeriod ? `; showing ${formatPeriod(shownPeriod)}.` : '.'),
+        shownPeriod
+          ? $localize`:Link notice; the layer has no values for the period from the link@@godsEye.link.badPeriod:${option.indicator.name}:indicator: has no values for ${quoted(period)}:period:; showing ${formatPeriod(shownPeriod)}:shown:.`
+          : $localize`:Link notice; the layer has no values for the period from the link, nor for any other@@godsEye.link.badPeriodNone:${option.indicator.name}:indicator: has no values for ${quoted(period)}:period:.`,
       );
     }
     const compare = this.compare();
     if (compare && compare !== NO_LAYER && this.compareKey() !== compare) {
       notices.push(
-        `${quoted(compare)} cannot be compared with this layer; showing the layer alone.`,
+        $localize`:Link notice; the second indicator from the link cannot be compared@@godsEye.link.badCompare:${quoted(compare)}:compare: cannot be compared with this layer; showing the layer alone.`,
       );
     }
     const place = this.place();
     // A former id (ADR-0023) opens its place; the URL is rewritten to the current id.
     if (place && this.selectedId() !== this.geography.currentId(place)) {
-      notices.push(`${quoted(place)} is not a place on this map.`);
+      notices.push(
+        $localize`:Link notice; the place from the link is unknown@@godsEye.link.badPlace:${quoted(place)}:place: is not a place on this map.`,
+      );
     }
     const basemap = this.basemap();
     if (basemap && this.basemapId() !== basemap) {
+      const shown =
+        this.basemapOption()?.label ??
+        $localize`:What the map shows instead of an unknown basemap from the link, when there is none@@godsEye.link.noBasemap:none`;
       notices.push(
-        `${quoted(basemap)} is not a basemap; showing ${this.basemapOption()?.label ?? 'none'}.`,
+        $localize`:Link notice; the basemap from the link is unknown@@godsEye.link.badBasemap:${quoted(basemap)}:basemap: is not a basemap; showing ${shown}:shown:.`,
       );
     }
     const borders = this.borders();
     if (borders && borders !== '0' && borders !== '1') {
-      notices.push(`${quoted(borders)} is not a borders setting (0 or 1); borders are shown.`);
+      notices.push(
+        $localize`:Link notice; the borders parameter of the link is not 0 or 1@@godsEye.link.badBorders:${quoted(borders)}:borders: is not a borders setting (0 or 1); borders are shown.`,
+      );
     }
     const table = this.table();
     if (table && table !== '1') {
-      notices.push(`${quoted(table)} is not a table setting (1); showing the map.`);
+      notices.push(
+        $localize`:Link notice; the table parameter of the link is not 1@@godsEye.link.badTable:${quoted(table)}:table: is not a table setting (1); showing the map.`,
+      );
     }
     const opacity = this.opacity();
     if (opacity && Number(opacity) !== this.fillOpacity()) {
+      // The numbers are the link's own syntax (0.2, 0.85), so they stay machine-formatted.
       notices.push(
-        `${quoted(opacity)} is not an opacity between 0.2 and 1; using ${this.fillOpacity()}.`,
+        $localize`:Link notice; the opacity parameter of the link (numbers as written in a link) is out of range@@godsEye.link.badOpacity:${quoted(opacity)}:opacity: is not an opacity between 0.2 and 1; using ${this.fillOpacity()}:used:.`,
       );
     }
     const view = this.view();
     if (view && !parseView(view)) {
       notices.push(
-        `${quoted(view)} is not a map view (longitude,latitude,zoom); showing the whole map.`,
+        $localize`:Link notice; the view parameter of the link is not "longitude,latitude,zoom"@@godsEye.link.badView:${quoted(view)}:view: is not a map view (longitude,latitude,zoom); showing the whole map.`,
       );
     }
     const active = new Set(this.activeOverlayIds());
     for (const id of new Set((this.overlays() ?? '').split(',').filter((o) => o))) {
       if (!active.has(id)) {
-        notices.push(`${quoted(id)} is not an overlay of this map; left out.`);
+        notices.push(
+          $localize`:Link notice; an overlay from the link is unknown@@godsEye.link.badOverlay:${quoted(id)}:overlay: is not an overlay of this map; left out.`,
+        );
       }
     }
     const measures = this.overlayMeasures();
     for (const [overlay, property] of parseMeasureRefs(this.measures())) {
       if (!active.has(overlay) || measures.get(overlay) !== property) {
         notices.push(
-          `${quoted(`${overlay}:${property}`)} is not a measure of an overlay shown; left out.`,
+          $localize`:Link notice; an overlay measure from the link is unknown@@godsEye.link.badMeasure:${quoted(`${overlay}:${property}`)}:measure: is not a measure of an overlay shown; left out.`,
         );
       }
     }
     const feature = this.feature();
     if (feature && !this.selectedFeature()) {
-      notices.push(`${quoted(feature)} is not a feature of an overlay shown on this map.`);
+      notices.push(
+        $localize`:Link notice; the selected feature from the link is unknown@@godsEye.link.badFeature:${quoted(feature)}:feature: is not a feature of an overlay shown on this map.`,
+      );
     }
     return notices;
   }
@@ -1413,8 +1569,9 @@ export class GodsEyeComponent {
   protected categoryName(entry: OverlayEntry): string {
     const colorBy = entry.info.style.colorBy;
     return entry.categories.length > 0
-      ? (entry.info.properties.find((p) => p.id === colorBy)?.name ?? 'Category')
-      : 'One colour';
+      ? (entry.info.properties.find((p) => p.id === colorBy)?.name ??
+          $localize`:Overlay "Colour by" choice, its categories (when the property has no name)@@godsEye.overlay.category:Category`)
+      : $localize`:Overlay "Colour by" choice, its single colour@@godsEye.overlay.oneColour:One colour`;
   }
 
   /** Legend text of one class of a measure: "11.8 – 18.2 µg/m³". */
@@ -1439,7 +1596,8 @@ export class GodsEyeComponent {
 
   /**
    * Downloads the whole layer with its sources, licences and disclaimer as top-level members (RFC 7946 foreign
-   * members, utils/download-credits). The link's own URL (the published file) stays for "save link as".
+   * members): the file's own (ADR-0025, 2026-12-04 amendment) or the app's in the page's language (`downloadCredits`).
+   * The link's own URL (the published file, with its English credits) stays for "save link as".
    */
   protected downloadOverlay(event: Event, info: OverlayInfo): void {
     event.preventDefault();
@@ -1455,7 +1613,7 @@ export class GodsEyeComponent {
           );
           const file = {
             type: 'FeatureCollection',
-            ...jsonCredits(credited),
+            ...downloadCredits(collection, credited),
             features: collection.features,
           };
           downloadText(`${info.id}.geojson`, JSON.stringify(file), 'application/geo+json');
@@ -1507,6 +1665,10 @@ export class GodsEyeComponent {
     if (county) {
       return featureBounds(county);
     }
+    const region = valueOf(this.extraBoundaries)?.features.find((f) => f.id === id);
+    if (region) {
+      return featureBounds(region);
+    }
     const fine = this.fineCollection();
     if (!fine) {
       return null;
@@ -1532,7 +1694,10 @@ export class GodsEyeComponent {
   }
 
   protected levelName(level: GeoLevel | null | undefined): string {
-    return this.catalog.country()?.levels.find((l) => l.id === level)?.name ?? 'Area';
+    return (
+      this.catalog.country()?.levels.find((l) => l.id === level)?.name ??
+      $localize`:Name of a boundary level the catalog does not name@@godsEye.layers.unknownLevel:Area`
+    );
   }
 
   /** A tiled overlay whose tiles could not be read: shown as failed in the panel, like a failed file. */
@@ -1604,6 +1769,7 @@ export class GodsEyeComponent {
     };
   }
 
+  /** The level drawn as outlines over a fill of `level`. */
   private otherLevel(level: GeoLevel | null): GeoLevel | null {
     return level === this.coarseLevel() ? this.fineLevel() : this.coarseLevel();
   }
@@ -1624,7 +1790,12 @@ export class GodsEyeComponent {
     const facts: string[] = [];
     if (parent) {
       const kind = entity.kind ? entity.kind[0].toUpperCase() + entity.kind.slice(1) : null;
-      const area = entity.urban === undefined ? null : entity.urban ? 'urban' : 'rural';
+      const area =
+        entity.urban === undefined
+          ? null
+          : entity.urban
+            ? $localize`:Place details, a municipality classed as urban@@godsEye.dossier.urban:urban`
+            : $localize`:Place details, a municipality classed as rural@@godsEye.dossier.rural:rural`;
       facts.push(
         [kind, area, `${this.levelName(parent.level)} ${parent.name}`].filter(Boolean).join(' · '),
       );
@@ -1633,7 +1804,9 @@ export class GodsEyeComponent {
     if (children.length > 0) {
       const byKind = new Map<string, number>();
       for (const child of children) {
-        const kind = child.kind ?? 'other';
+        const kind =
+          child.kind ??
+          $localize`:Place details, count of sub-units without a kind ("3 other")@@godsEye.dossier.otherKind:other`;
         byKind.set(kind, (byKind.get(kind) ?? 0) + 1);
       }
       const kinds = [...byKind.entries()]

@@ -1,8 +1,16 @@
 <div class="map" #container></div>
 @if (unavailable()) {
   <div class="unavailable" role="alert">
-    <strong>The map cannot be displayed in this browser.</strong>
-    <span>{{ unavailable() }} The table below shows the same values.</span>
+    <strong i18n="Shown instead of the map when it cannot start@@maps.choroplethMap.unavailable"
+      >The map cannot be displayed in this browser.</strong
+    >
+    <span
+      >{{ unavailable() }}
+      <ng-container
+        i18n="Where the values are when the map cannot start@@maps.choroplethMap.tableInstead"
+        >The table below shows the same values.</ng-container
+      ></span
+    >
   </div>
 } @else {
   <p class="lx-visually-hidden" [id]="instructionsId">{{ keysDescription() }}</p>
@@ -26,7 +34,11 @@
       [attr.aria-controls]="helpOpen() ? helpId : null"
       (click)="toggleHelp($event.currentTarget)"
     >
-      <lx-icon name="keyboard" [size]="18" /> Keyboard
+      <lx-icon name="keyboard" [size]="18" />
+      <ng-container
+        i18n="Map control button that opens the list of keyboard keys@@maps.choroplethMap.keyboard"
+        >Keyboard</ng-container
+      >
     </button>
   </div>
   @if (helpOpen()) {
@@ -40,17 +52,25 @@
       (keydown.escape)="$event.stopPropagation(); closeHelp()"
     >
       <header>
-        <h2 [id]="helpId + '-title'">Map keys</h2>
+        <h2
+          [id]="helpId + '-title'"
+          i18n="Heading of the list of keyboard keys of a map@@maps.choroplethMap.keysHeading"
+        >
+          Map keys
+        </h2>
         <button
           matIconButton
           type="button"
           aria-label="Close the list of keys"
+          i18n-aria-label="Close button of the list of map keys@@maps.choroplethMap.closeKeys"
           (click)="closeHelp()"
         >
           <lx-icon name="close" />
         </button>
       </header>
-      <p>Tab to the map first; these keys work while it has focus.</p>
+      <p i18n="Intro of the list of map keys@@maps.choroplethMap.keysIntro">
+        Tab to the map first; these keys work while it has focus.
+      </p>
       <ul>
         @for (b of keyList(); track b.does) {
           <li>

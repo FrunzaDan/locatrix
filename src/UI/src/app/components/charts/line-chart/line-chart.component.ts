@@ -11,7 +11,7 @@ import {
   placedBreaks,
   trendTooltip,
 } from '../../../utils/trend-chart';
-import { AXIS_LABEL, TEXT_STYLE, TOOLTIP_BASE, VALUE_AXIS_BASE } from '../chart-theme';
+import { AXIS_LABEL, chartMotion, TEXT_STYLE, TOOLTIP_BASE, VALUE_AXIS_BASE } from '../chart-theme';
 
 export interface LineSeries {
   readonly id: string;
@@ -113,7 +113,7 @@ export class LineChartComponent {
 
     return {
       textStyle: TEXT_STYLE,
-      animationDuration: 300,
+      ...chartMotion(),
       grid: {
         left: 8,
         right: endLabels ? 96 : 16,

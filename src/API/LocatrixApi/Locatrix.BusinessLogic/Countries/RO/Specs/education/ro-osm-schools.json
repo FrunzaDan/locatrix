@@ -1,0 +1,86 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "osm-count",
+  "id": "ro-osm-schools",
+  "title": {
+    "en": "Schools and kindergartens mapped in OpenStreetMap per municipality (UAT)",
+    "ro": "Școli și grădinițe cartografiate în OpenStreetMap, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Schools and kindergartens mapped in OpenStreetMap in every municipality (UAT), with county and national totals, counted by Locatrix. A database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
+    "ro": "Școlile și grădinițele cartografiate în OpenStreetMap în fiecare localitate (UAT), cu totaluri pe județe și pe țară, numărate de Locatrix. O bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
+  },
+  "category": "education",
+  "tags": [
+    "education",
+    "schools",
+    "kindergartens",
+    "openstreetmap",
+    "uat"
+  ],
+  "indicators": [
+    {
+      "id": "schools",
+      "name": {
+        "en": "Schools mapped in OpenStreetMap",
+        "ro": "Școli cartografiate în OpenStreetMap"
+      },
+      "description": {
+        "en": "Elements tagged amenity=school in OpenStreetMap whose point lies in the municipality (UAT): primary, lower and upper secondary schools as volunteers mapped them, often one per building or site. Counts what volunteers have mapped, not an official register.",
+        "ro": "Elementele etichetate amenity=school în OpenStreetMap al căror punct se află în localitate (UAT): școli primare, gimnaziale și licee, așa cum le-au cartografiat voluntarii, adesea câte una pe clădire sau amplasament. Numără ce au cartografiat voluntarii, nu un registru oficial."
+      },
+      "unit": {
+        "en": "schools",
+        "ro": "școli"
+      },
+      "counted": {
+        "one": "school",
+        "other": "schools"
+      },
+      "match": [
+        {
+          "amenity": [
+            "school"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kindergartens",
+      "name": {
+        "en": "Kindergartens mapped in OpenStreetMap",
+        "ro": "Grădinițe cartografiate în OpenStreetMap"
+      },
+      "description": {
+        "en": "Elements tagged amenity=kindergarten in OpenStreetMap whose point lies in the municipality (UAT). Counts what volunteers have mapped, not an official register.",
+        "ro": "Elementele etichetate amenity=kindergarten în OpenStreetMap al căror punct se află în localitate (UAT). Numără ce au cartografiat voluntarii, nu un registru oficial."
+      },
+      "unit": {
+        "en": "kindergartens",
+        "ro": "grădinițe"
+      },
+      "counted": {
+        "one": "kindergarten",
+        "other": "kindergartens"
+      },
+      "match": [
+        {
+          "amenity": [
+            "kindergarten"
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "en": "A value of 0 means that none is mapped in OpenStreetMap, which is not proof that there is none; such values carry the flag 'unmapped' (none mapped in OpenStreetMap) and are left out of map colour classes and ranks.",
+      "ro": "O valoare 0 înseamnă că nu este cartografiată nicio unitate în OpenStreetMap, ceea ce nu dovedește că nu există niciuna; astfel de valori poartă marcajul „unmapped” (nicio unitate cartografiată în OpenStreetMap) și sunt excluse din clasele de culoare ale hărții și din clasamente."
+    },
+    {
+      "en": "These are not the official school network: the Ministry of Education's units and their sites per UAT are in ro-school-network. OpenStreetMap often maps a school's separate buildings or sites as separate elements.",
+      "ro": "Aceasta nu este rețeaua școlară oficială: unitățile Ministerului Educației și structurile lor pe UAT sunt în ro-school-network. OpenStreetMap cartografiază adesea clădirile sau amplasamentele separate ale unei școli ca elemente separate."
+    }
+  ],
+  "mergeNested": true
+}

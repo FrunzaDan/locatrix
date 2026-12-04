@@ -14,6 +14,7 @@ import { StatusTagComponent } from '../status-tag/status-tag.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
 import {
   CsvPart,
+  CsvSize,
   CsvValue,
   csvParts,
   csvSize,
@@ -21,15 +22,17 @@ import {
   downloadText,
   partFilename,
   partNote,
+  rowCount,
 } from '../../utils/export';
 import { EXCEL_ROW_LIMIT } from '../../constants/export.constants';
 import { ObservationIndex } from '../../utils/observation-index';
 import { APP_CONFIG } from '../../constants/app-config.constants';
 import { GeoLevel } from '../../interfaces/geography';
-import { creditLines, credits, datasetCredit, jsonCredits } from '../../utils/download-credits';
+import { creditLines, credits, datasetCredit, downloadCredits } from '../../utils/download-credits';
 import { DataDisclaimerComponent } from '../data-disclaimer/data-disclaimer.component';
 import { valueFlag } from '../../utils/flags';
 import { formatDate, formatNumber, formatPeriod, unitLabel } from '../../utils/format';
+import { pluralCategory } from '../../utils/locale';
 
 const CSV_HEADER = [
   'indicator',
@@ -131,7 +134,8 @@ export class DatasetDetailComponent {
   /**
    * The observations as one JSON file, as published or, for a dataset published per year, joined from its yearly
    * files (ADR-0009, 2026-12-03 amendment), so a download never gives only the list of parts. Its sources, licences
-   * and disclaimer are added as top-level members, before the rows.
+   * and disclaimer are top-level members before the rows: the file's own (ADR-0025, 2026-12-04 amendment), or the
+   * app's in the page's language (`downloadCredits`).
    */
   protected async downloadJson(): Promise<void> {
     const d = this.dataset();
@@ -143,11 +147,20 @@ export class DatasetDetailComponent {
     this.csvError.set(null);
     try {
       const index = await firstValueFrom(this.observations.index(d.id));
-      const { columns, rows, ...head } = index.artifact;
-      const file = { ...head, title: d.title, ...jsonCredits(credited), columns, rows };
+      const { datasetId, version, columns, rows } = index.artifact;
+      const file = {
+        datasetId,
+        version,
+        title: d.title,
+        ...downloadCredits(index.artifact, credited),
+        columns,
+        rows,
+      };
       downloadText(`${d.id}-${d.version}.json`, JSON.stringify(file), 'application/json');
     } catch {
-      this.csvError.set('The observations could not be loaded, so the JSON was not created.');
+      this.csvError.set(
+        $localize`:Error when the JSON download failed to load the data@@datasets.datasetDetail.jsonError:The observations could not be loaded, so the JSON was not created.`,
+      );
     } finally {
       this.jsonBusy.set(false);
     }
@@ -171,8 +184,7 @@ export class DatasetDetailComponent {
       if (!p || p.parts !== planned.parts) {
         // The catalog's count planned other parts than the loaded rows give: say so instead of a wrong file.
         throw new Error(
-          `The dataset has ${formatNumber(rows)} rows, not the ${formatNumber(planned.total)} the catalog lists, so the parts no longer match. ` +
-            'Download the whole CSV or the JSON instead.',
+          $localize`:Error when the loaded rows differ from the catalog's count; LOADED is a count of rows, e.g. "1,048,700 rows"@@datasets.datasetDetail.partsMismatch:The dataset has ${rowCount(rows)}:loaded:, not the ${formatNumber(planned.total)}:listed: the catalog lists, so the parts no longer match. Download the whole CSV or the JSON instead.`,
         );
       }
       downloadCsv(
@@ -199,14 +211,20 @@ export class DatasetDetailComponent {
     try {
       index = await firstValueFrom(this.observations.index(d.id));
     } catch {
-      this.csvError.set('The observations could not be loaded, so the CSV was not created.');
+      this.csvError.set(
+        $localize`:Error when the CSV download failed to load the data@@datasets.datasetDetail.csvLoadError:The observations could not be loaded, so the CSV was not created.`,
+      );
       this.csvBusy.set(false);
       return;
     }
     try {
       write(index, creditLines(credited));
     } catch (e) {
-      this.csvError.set(e instanceof Error ? e.message : 'The CSV could not be created.');
+      this.csvError.set(
+        e instanceof Error
+          ? e.message
+          : $localize`:Error when the CSV could not be written@@datasets.datasetDetail.csvError:The CSV could not be created.`,
+      );
     } finally {
       this.csvBusy.set(false);
     }
@@ -238,6 +256,34 @@ export class DatasetDetailComponent {
         flag?.described ? flag.label : '',
       ];
     });
+  }
+
+  /** The warning next to the CSV button when Excel cannot open the whole file (`excelPlan`). */
+  protected excelWarning(size: CsvSize): string {
+    return $localize`:Warning next to the CSV button; ROWS and LIMIT are counts of rows, e.g. "1,048,576 rows"@@datasets.datasetDetail.excelWarning:The CSV has ${rowCount(size.rows)}:rows: with its header and notes. Excel opens at most ${rowCount(size.limit)}:limit: and drops the rest without saying so: part of the data and the sources, licences and disclaimer at the end. Pandas and R read the whole file; the JSON has the credits at the top.`;
+  }
+
+  /** What the part buttons offer: "For Excel, download it in 2 parts…" (plural forms of the language). */
+  protected excelParts(parts: number): string {
+    const n = formatNumber(parts);
+    switch (pluralCategory(parts)) {
+      case 'one':
+        return $localize`:Before the buttons of a split CSV, plural form "one" (unused in practice)@@datasets.datasetDetail.excelPartsOne:For Excel, download it in ${n}:count: part; it has the header and all the notes.`;
+      case 'few':
+        return $localize`:Before the buttons of a split CSV, plural form "few" (Romanian 2–19; unused in English)@@datasets.datasetDetail.excelPartsFew:For Excel, download it in ${n}:count: parts; each has the header and all the notes.`;
+      default:
+        return $localize`:Before the buttons of a split CSV, plural form "other" (English 2+; Romanian 20+, with "de")@@datasets.datasetDetail.excelPartsOther:For Excel, download it in ${n}:count: parts; each has the header and all the notes.`;
+    }
+  }
+
+  /** Accessible name of a part's button: "CSV part 1 of 2, rows 1 to 1,048,000". */
+  protected partLabel(p: CsvPart): string {
+    return $localize`:Accessible name of the button that downloads one part of a split CSV@@datasets.datasetDetail.partLabel:CSV part ${formatNumber(p.part)}:part: of ${formatNumber(p.parts)}:parts:, rows ${formatNumber(p.from + 1)}:from: to ${formatNumber(p.to)}:to:`;
+  }
+
+  /** Accessible name of an indicator's map link: "Map Population". */
+  protected mapLabel(indicator: string): string {
+    return $localize`:Accessible name of the link that shows an indicator on the Explore map@@datasets.datasetDetail.mapLabel:Map ${indicator}:indicator:`;
   }
 
   protected levelList(levels: readonly string[]): string {

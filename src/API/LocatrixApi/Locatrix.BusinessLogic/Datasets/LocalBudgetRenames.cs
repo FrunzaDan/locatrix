@@ -57,7 +57,7 @@ public static class LocalBudgetRenames
     {
         foreach (var (key, rename) in ByKey)
         {
-            if (key == name && geography.UatForSiruta(rename.Siruta) is { } uat && uat.ParentId == county.Id)
+            if (key == name && geography.MunicipalityOf(rename.Siruta) is { } uat && uat.ParentId == county.Id)
             {
                 return (uat, rename);
             }

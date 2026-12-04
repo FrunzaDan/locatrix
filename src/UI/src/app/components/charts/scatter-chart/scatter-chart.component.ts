@@ -2,14 +2,25 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import type { EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective } from 'ngx-echarts';
 import { formatAxisNumber, formatValue } from '../../../utils/format';
-import { CATEGORICAL } from '../../../utils/palette';
-import { AXIS_LABEL, TEXT_STYLE, TOOLTIP_BASE, VALUE_AXIS_BASE } from '../chart-theme';
+import { CATEGORICAL, CHART_INK } from '../../../utils/palette';
+import type { LinearFit } from '../../../utils/stats';
+import { AXIS_LABEL, chartMotion, TEXT_STYLE, TOOLTIP_BASE, VALUE_AXIS_BASE } from '../chart-theme';
 
 export interface ScatterPoint {
   readonly id: string;
   readonly name: string;
   readonly x: number;
   readonly y: number;
+  /** Rating colour of the point (better/worse, utils/palette.ts); absent: the single neutral series colour. */
+  readonly color?: string;
+  /** What the colour says, in words, added to the tooltip ("Unemployment rate: better than Romania"). */
+  readonly note?: string;
+  /** More lines for the tooltip (a computed value's inputs and flags, the population that sizes the dot). */
+  readonly details?: readonly string[];
+  /** Dot diameter in px when dots are sized by a value; absent: the default size. */
+  readonly size?: number;
+  /** Sized dots only: the place has no sizing value, so it is drawn at the default size with a dashed ring. */
+  readonly unsized?: boolean;
 }
 
 export interface AxisSpec {
@@ -18,7 +29,12 @@ export interface AxisSpec {
   readonly decimals: number;
 }
 
-/** Single-series scatter (one hue), 10px markers with a white ring, per-point tooltip with both values. */
+/**
+ * Single-series scatter (one hue, or each point in its rating colour with the words in its tooltip), 10px markers with a
+ * white ring (or each its own size), per-point tooltip with both values. Optionally a dashed trend line across the X
+ * range, the names of some places written next to their markers, and log axes (`logX`/`logY`: the trend is then given
+ * in the plotted values, log10 of the data on a log axis, and drawn straight in the plot).
+ */
 @Component({
   selector: 'lx-scatter-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,13 +47,45 @@ export class ScatterChartComponent {
   readonly x = input.required<AxisSpec>();
   readonly y = input.required<AxisSpec>();
   readonly height = input(360);
+  /** Least-squares line to draw (null: none). */
+  readonly trend = input<LinearFit | null>(null);
+  /** Ids of the points whose name is written on the chart (e.g. the places far from the trend). */
+  readonly labelled = input<readonly string[]>([]);
+  /** Log scale (base 10) on an axis; every value on it must be above 0 (the panel checks). */
+  readonly logX = input(false);
+  readonly logY = input(false);
 
   protected readonly options = computed<EChartsCoreOption>(() => {
     const x = this.x();
     const y = this.y();
+    const points = this.points();
+    const labelled = new Set(this.labelled());
+    const trend = this.trend();
+    const logX = this.logX();
+    const logY = this.logY();
+    // The trend is a straight line in the plotted values: its ends are taken there and drawn back in data values.
+    const xs = points.map((p) => (logX ? Math.log10(p.x) : p.x));
+    const unplot = (v: number, log: boolean) => (log ? 10 ** v : v);
+    const trendSeries =
+      trend && points.length > 1
+        ? [
+            {
+              type: 'line',
+              silent: true,
+              tooltip: { show: false },
+              symbol: 'none',
+              z: 1,
+              lineStyle: { color: TREND_COLOR, width: 1.5, type: 'dashed' },
+              data: [Math.min(...xs), Math.max(...xs)].map((v) => [
+                unplot(v, logX),
+                unplot(trend.intercept + trend.slope * v, logY),
+              ]),
+            },
+          ]
+        : [];
     return {
       textStyle: TEXT_STYLE,
-      animationDuration: 300,
+      ...chartMotion(),
       grid: {
         left: 16,
         right: 24,
@@ -49,12 +97,17 @@ export class ScatterChartComponent {
       tooltip: {
         ...TOOLTIP_BASE,
         trigger: 'item',
-        formatter: (p: { data: { name: string; value: [number, number] } }) =>
+        formatter: (p: {
+          data: { name: string; value: [number, number]; note?: string; details?: string[] };
+        }) =>
           `<strong>${escapeHtml(p.data.name)}</strong><br>${escapeHtml(x.label)}: ${formatValue(p.data.value[0], x.unit, x.decimals)}` +
-          `<br>${escapeHtml(y.label)}: ${formatValue(p.data.value[1], y.unit, y.decimals)}`,
+          `<br>${escapeHtml(y.label)}: ${formatValue(p.data.value[1], y.unit, y.decimals)}` +
+          (p.data.details ?? []).map((d) => `<br>${escapeHtml(d)}`).join('') +
+          (p.data.note ? `<br>${escapeHtml(p.data.note)}` : ''),
       },
       xAxis: {
         ...VALUE_AXIS_BASE,
+        ...(logX ? LOG_AXIS : {}),
         scale: true,
         name: x.label,
         nameLocation: 'middle',
@@ -63,6 +116,7 @@ export class ScatterChartComponent {
       },
       yAxis: {
         ...VALUE_AXIS_BASE,
+        ...(logY ? LOG_AXIS : {}),
         scale: true,
         name: y.label,
         nameLocation: 'end',
@@ -78,13 +132,60 @@ export class ScatterChartComponent {
             borderWidth: 2,
             opacity: 0.9,
           },
-          emphasis: { scale: 1.4 },
-          data: this.points().map((p) => ({ name: p.name, value: [p.x, p.y] })),
+          // Hovering a dot enlarges it and fades the others, so the place stands out; dots rise one after another.
+          emphasis: { scale: 1.6, focus: 'self' },
+          blur: { itemStyle: { opacity: 0.3 } },
+          animationDelay: (i: number) => Math.min(i, 80) * 8,
+          z: 2,
+          labelLayout: { hideOverlap: true },
+          data: points.map((p) => ({
+            name: p.name,
+            value: [p.x, p.y],
+            ...(p.note ? { note: p.note } : {}),
+            ...(p.details?.length ? { details: p.details } : {}),
+            ...(p.size !== undefined ? { symbolSize: p.size } : {}),
+            ...(p.color || p.unsized
+              ? {
+                  itemStyle: {
+                    ...(p.color ? { color: p.color, ...RATED_RING } : {}),
+                    ...(p.unsized ? UNSIZED_RING : {}),
+                  },
+                }
+              : {}),
+            ...(labelled.has(p.id)
+              ? {
+                  label: {
+                    show: true,
+                    position: 'right',
+                    formatter: '{b}',
+                    color: TREND_COLOR,
+                    fontSize: 11,
+                  },
+                }
+              : {}),
+          })),
         },
+        ...trendSeries,
       ],
     };
   });
 }
+
+/** A log axis (base 10): ECharts takes the data values and spaces them by their logarithm. */
+const LOG_AXIS = { type: 'log', logBase: 10 };
+
+/** A dot drawn at the default size because the place has no sizing value: a dashed dark ring says so. */
+const UNSIZED_RING = {
+  borderColor: 'rgba(25, 25, 25, 0.7)',
+  borderWidth: 1.5,
+  borderType: 'dashed',
+};
+
+/** A rated point's ring: light ratings (yellow, light green) need an edge to stand out on white. */
+const RATED_RING = { borderColor: 'rgba(25, 25, 25, 0.35)', borderWidth: 1 };
+
+/** The trend line and place labels: secondary ink, so they never compete with the markers. */
+const TREND_COLOR = CHART_INK.secondary;
 
 function escapeHtml(text: string): string {
   return text.replace(

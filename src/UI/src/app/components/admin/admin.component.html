@@ -1,43 +1,97 @@
 <lx-page-header
   eyebrow="Data operations"
+  i18n-eyebrow="Small heading above the title of the data operations page@@datasets.admin.eyebrow"
   title="Pipeline and sources"
+  i18n-title="Title of the data operations page@@datasets.admin.title"
   subtitle="Result of the last data pipeline build and the licence of every source. Read-only: imports run from the command line in Milestone 1."
+  i18n-subtitle="Subtitle of the data operations page@@datasets.admin.subtitle"
 />
 
 <section class="lx-card">
   <div class="section-head">
-    <h2>Last build</h2>
+    <h2 i18n="Heading of the pipeline build report@@datasets.admin.lastBuild">Last build</h2>
     @if (reportValue(); as r) {
-      <span class="lx-muted">Generated {{ dateTime(r.generatedAt) }}</span>
+      <span
+        class="lx-muted"
+        i18n="
+          When the build report was written, e.g. 'Generated 03 Dec 2026
+          14:05'@@datasets.admin.generated"
+        >Generated {{ dateTime(r.generatedAt) }}</span
+      >
     }
   </div>
   @if (report.error()) {
     <lx-view-state
       kind="error"
       message="build-report.json could not be loaded. Run the pipeline to generate it."
+      i18n-message="
+        Error when the build report file is missing; keep the file name@@datasets.admin.reportError"
     />
   } @else if (report.isLoading()) {
-    <lx-view-state kind="loading" message="Loading build report…" />
+    <lx-view-state
+      kind="loading"
+      message="Loading build report…"
+      i18n-message="Shown while the build report loads@@datasets.admin.reportLoading"
+    />
   } @else {
     <div class="summary">
       @for (s of statusCounts(); track s.status) {
-        <span class="count"><lx-status-tag [status]="s.status" /> × {{ s.count }}</span>
+        <span class="count"><lx-status-tag [status]="s.status" /> × {{ number(s.count) }}</span>
       }
       @for (s of severityCounts(); track s.severity) {
-        <span class="count"><lx-status-tag [status]="s.severity" /> × {{ s.count }}</span>
+        <span class="count"><lx-status-tag [status]="s.severity" /> × {{ number(s.count) }}</span>
       }
     </div>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th scope="col">Step</th>
-            <th scope="col">Kind</th>
-            <th scope="col">Status</th>
-            <th scope="col" class="num">Rows read</th>
-            <th scope="col" class="num">Rows published</th>
-            <th scope="col" class="num">Duration</th>
-            <th scope="col">Issues</th>
+            <th
+              scope="col"
+              i18n="Build report column: the pipeline step's id@@datasets.admin.colStep"
+            >
+              Step
+            </th>
+            <th
+              scope="col"
+              i18n="
+                Build report column: what kind of step it is (dataset,
+                overlay…)@@datasets.admin.colKind"
+            >
+              Kind
+            </th>
+            <th scope="col" i18n="Build report column: the step's result@@datasets.admin.colStatus">
+              Status
+            </th>
+            <th
+              scope="col"
+              class="num"
+              i18n="Build report column: rows read from the source@@datasets.admin.colRowsRead"
+            >
+              Rows read
+            </th>
+            <th
+              scope="col"
+              class="num"
+              i18n="
+                Build report column: rows written to the published
+                files@@datasets.admin.colRowsPublished"
+            >
+              Rows published
+            </th>
+            <th
+              scope="col"
+              class="num"
+              i18n="Build report column: how long the step took@@datasets.admin.colDuration"
+            >
+              Duration
+            </th>
+            <th
+              scope="col"
+              i18n="Build report column: problems the step reported@@datasets.admin.colIssues"
+            >
+              Issues
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -66,7 +120,11 @@
                     {{ issueSummary(step) }}
                   </button>
                 } @else {
-                  <span class="lx-muted">None</span>
+                  <span
+                    class="lx-muted"
+                    i18n="A build step reported no issues@@datasets.admin.noIssues"
+                    >None</span
+                  >
                 }
               </td>
             </tr>
@@ -87,8 +145,27 @@
                   </ul>
                   @if (infoCount(step) > 0) {
                     <button matButton type="button" class="more" (click)="toggleInfo(step.id)">
-                      {{ showInfo().has(step.id) ? 'Hide' : 'Show' }} {{ infoCount(step) }} info
-                      message{{ infoCount(step) === 1 ? '' : 's' }}
+                      @if (showInfo().has(step.id)) {
+                        <ng-container
+                          i18n="
+                            Button that hides a build step's informational
+                            messages@@datasets.admin.hideInfo"
+                          >{infoCount(step), plural,
+                            =1 {Hide 1 info message}
+                            other {Hide {{ number(infoCount(step)) }} info messages}
+                          }</ng-container
+                        >
+                      } @else {
+                        <ng-container
+                          i18n="
+                            Button that shows a build step's informational
+                            messages@@datasets.admin.showInfo"
+                          >{infoCount(step), plural,
+                            =1 {Show 1 info message}
+                            other {Show {{ number(infoCount(step)) }} info messages}
+                          }</ng-container
+                        >
+                      }
                     </button>
                   }
                 </td>
@@ -102,16 +179,44 @@
 </section>
 
 <section class="lx-card">
-  <h2>Sources and licences</h2>
+  <h2 i18n="Heading of the table of sources and their licences@@datasets.admin.sources">
+    Sources and licences
+  </h2>
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
-          <th scope="col">Source</th>
-          <th scope="col">Publisher</th>
-          <th scope="col">Licence</th>
-          <th scope="col">Commercial use</th>
-          <th scope="col">Required attribution</th>
+          <th scope="col" i18n="Sources table column: the source's name@@datasets.admin.colSource">
+            Source
+          </th>
+          <th
+            scope="col"
+            i18n="Sources table column: who publishes the source@@datasets.admin.colPublisher"
+          >
+            Publisher
+          </th>
+          <th
+            scope="col"
+            i18n="Sources table column: the source's licence@@datasets.admin.colLicence"
+          >
+            Licence
+          </th>
+          <th
+            scope="col"
+            i18n="
+              Sources table column: whether the licence allows commercial
+              use@@datasets.admin.colCommercialUse"
+          >
+            Commercial use
+          </th>
+          <th
+            scope="col"
+            i18n="
+              Sources table column: the attribution text the licence
+              requires@@datasets.admin.colAttribution"
+          >
+            Required attribution
+          </th>
         </tr>
       </thead>
       <tbody>

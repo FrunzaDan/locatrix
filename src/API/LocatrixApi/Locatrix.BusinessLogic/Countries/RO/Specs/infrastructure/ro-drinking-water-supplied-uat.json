@@ -1,0 +1,101 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-drinking-water-supplied-uat",
+  "title": {
+    "en": "Drinking water supplied and production capacity per municipality (UAT)",
+    "ro": "Apa potabilă distribuită și capacitatea de producție, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Drinking water supplied to consumers (total and for household use) and the capacity of the drinking-water production plants in every municipality, town and commune (UAT) that INS lists, from 2000, with INS's county and national totals.",
+    "ro": "Apa potabilă distribuită consumatorilor (total și pentru uz casnic) și capacitatea instalațiilor de producere a apei potabile în fiecare municipiu, oraș și comună (UAT) listat de INS, din 2000, cu totalurile INS pe județe și pe țară."
+  },
+  "category": "infrastructure",
+  "tags": [
+    "infrastructure",
+    "utilities",
+    "water supply",
+    "uat"
+  ],
+  "firstYear": 2000,
+  "indicators": [
+    {
+      "matrix": "GOS108A",
+      "option": "Total",
+      "id": "water_supplied",
+      "name": {
+        "en": "Drinking water supplied",
+        "ro": "Apa potabilă distribuită"
+      },
+      "description": {
+        "en": "Drinking water actually delivered to all consumers, households and businesses, for productive and other needs (household use, public baths, social, cultural and administrative buildings, hotels, street washing, green spaces, etc.), through the distribution networks or directly from the supply mains; measured by the consumers' water meters or, where there are none, from flat-rate consumption norms (INS definition).",
+        "ro": "Apa potabilă livrată efectiv tuturor consumatorilor, populației și agenților economici, pentru nevoi productive și neproductive (casnice, băi publice, clădiri social-culturale și administrative, hoteluri, stropitul străzilor, spații verzi etc.), prin rețelele de distribuție sau direct prin conductele de aducțiune; se determină cu apometrele instalate la consumatori, iar în lipsa acestora pe baza normelor de consum paușal (definiția INS)."
+      },
+      "unit": {
+        "en": "thousand m³",
+        "ro": "mii m³"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "GOS108A",
+      "option": "din care: pentru uz casnic",
+      "id": "water_supplied_household",
+      "name": {
+        "en": "Drinking water supplied for household use",
+        "ro": "Apa potabilă distribuită pentru uz casnic"
+      },
+      "description": {
+        "en": "The part of the drinking water supplied that goes to household use (INS: \"of which: for household use\").",
+        "ro": "Partea din apa potabilă distribuită care este destinată uzului casnic (INS: „din care: pentru uz casnic”)."
+      },
+      "unit": {
+        "en": "thousand m³",
+        "ro": "mii m³"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "GOS107A",
+      "id": "water_production_capacity",
+      "name": {
+        "en": "Capacity of the drinking-water production plants",
+        "ro": "Capacitatea instalațiilor de producere a apei potabile"
+      },
+      "description": {
+        "en": "Largest quantity of drinking water the supply plants can deliver per day, from each intake and treatment plant's technical documentation, including upgrades that raised it; where the intake and treatment capacities differ, the smaller one counts. Only plants that serve the public supply systems, not those of businesses for their own industrial needs (INS definition).",
+        "ro": "Cantitatea maximă de apă potabilă pe care o pot debita instalațiile de alimentare într-o zi, după documentația tehnică a fiecărei instalații de captare și tratare, inclusiv modernizările care au mărit-o; când capacitatea de captare diferă de cea de tratare, se ia cea mai mică. Doar instalațiile care deservesc sistemele centralizate de alimentare, nu cele ale unităților pentru nevoile industriale proprii (definiția INS)."
+      },
+      "unit": {
+        "en": "m³ per day",
+        "ro": "m³ pe zi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS's statistical survey of water supply, sewerage, sanitation and heat distribution (survey 5601).",
+      "ro": "Sursa: cercetarea statistică a INS privind alimentarea cu apă, canalizarea, salubritatea și distribuția energiei termice (cercetarea 5601)."
+    },
+    {
+      "en": "INS has no sources to complete these series for 1990–1999, so they start in 2000.",
+      "ro": "INS nu dispune de surse pentru completarea acestor serii pentru anii 1990–1999, deci ele încep în 2000."
+    },
+    {
+      "en": "INS lists only some municipalities in these matrices; the others have no value here (no row at all, which is not the same as a recorded 0).",
+      "ro": "INS listează în aceste matrice doar o parte din localități; celelalte nu au valoare aici (niciun rând, ceea ce nu înseamnă un 0 înregistrat)."
+    },
+    {
+      "en": "INS determines the capacity for each intake and treatment plant, and the values follow where the plants stand: a town supplied by a plant in another municipality has 0 (Cluj-Napoca from 2014, Alba Iulia from 2004). Locatrix publishes no capacity per inhabitant for that reason.",
+      "ro": "INS determină capacitatea pentru fiecare instalație de captare și tratare, iar valorile urmează amplasarea instalațiilor: un oraș alimentat de o instalație din altă localitate are 0 (Cluj-Napoca din 2014, Alba Iulia din 2004). Din acest motiv Locatrix nu publică o capacitate pe locuitor."
+    },
+    {
+      "en": "The national volume of drinking water supplied falls by a quarter from 2014 to 2015 (from 995 to 744 million m³); INS's notes give no reason, so compare years on either side of 2015 with care.",
+      "ro": "Volumul național de apă potabilă distribuită scade cu un sfert de la 2014 la 2015 (de la 995 la 744 milioane m³); notele INS nu dau un motiv, deci comparați cu grijă anii de o parte și de alta a lui 2015."
+    }
+  ]
+}

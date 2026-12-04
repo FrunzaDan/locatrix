@@ -1,0 +1,363 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-hospital-beds-uat",
+  "title": {
+    "en": "Hospital and other health-unit beds per municipality (UAT)",
+    "ro": "Paturi în spitale și în alte unități sanitare, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Beds in hospitals (continuous admission and day cases) and in the other health units with beds INS counts, in every municipality and town (UAT) that has such a unit, public and private sector, from 1990, with INS's county and national totals.",
+    "ro": "Paturile din spitale (spitalizare continuă și de zi) și din celelalte unități sanitare cu paturi numărate de INS, în fiecare municipiu și oraș (UAT) care are o astfel de unitate, din sectorul public și privat, din 1990, cu totalurile INS pe județe și pe țară."
+  },
+  "category": "health",
+  "tags": [
+    "health",
+    "hospitals",
+    "hospital beds",
+    "uat"
+  ],
+  "firstYear": 1990,
+  "sumOver": [
+    "Forme de proprietate"
+  ],
+  "indicators": [
+    {
+      "matrix": "SAN102C",
+      "option": "In spitale, inclusiv in centre de sanatate cu paturi de spital - paturi pentru internare continua",
+      "id": "hospital_beds",
+      "name": {
+        "en": "Hospital beds (continuous admission)",
+        "ro": "Paturi de spital (spitalizare continuă)"
+      },
+      "description": {
+        "en": "Beds with an operating decision in hospitals (health centres with hospital beds included) for continuous admission: diagnosis, treatment, maternity and newborn care. Beds for accompanying persons are not included.",
+        "ro": "Paturile cu decizie de funcționare din spitale (inclusiv centrele de sănătate cu paturi de spital) pentru spitalizare continuă: diagnostic, tratament, maternitate și îngrijirea nou-născuților. Paturile pentru însoțitori nu sunt incluse."
+      },
+      "unit": {
+        "en": "beds",
+        "ro": "paturi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN102C",
+      "option": "In spitale, inclusiv in centre de sanatate cu paturi de spital - paturi pentru cazuri de zi",
+      "id": "hospital_day_beds",
+      "name": {
+        "en": "Hospital beds for day cases",
+        "ro": "Paturi de spital pentru spitalizare de zi"
+      },
+      "description": {
+        "en": "Beds with an operating decision in hospitals (health centres with hospital beds included) for day cases.",
+        "ro": "Paturile cu decizie de funcționare din spitale (inclusiv centrele de sănătate cu paturi de spital) pentru spitalizare de zi."
+      },
+      "unit": {
+        "en": "beds",
+        "ro": "paturi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN102C",
+      "option": "In unitati medico-sociale -  paturi pentru internare continua",
+      "id": "medico_social_beds",
+      "name": {
+        "en": "Medico-social unit beds (continuous admission)",
+        "ro": "Paturi în unități medico-sociale (internare continuă)"
+      },
+      "description": {
+        "en": "Beds for continuous admission in medico-social units.",
+        "ro": "Paturile pentru internare continuă din unitățile medico-sociale."
+      },
+      "unit": {
+        "en": "beds",
+        "ro": "paturi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN102C",
+      "option": "In unitati medico-sociale - paturi pentru cazuri de zi",
+      "id": "medico_social_day_beds",
+      "name": {
+        "en": "Medico-social unit beds for day cases",
+        "ro": "Paturi de zi în unități medico-sociale"
+      },
+      "description": {
+        "en": "Beds for day cases in medico-social units.",
+        "ro": "Paturile pentru internare de zi din unitățile medico-sociale."
+      },
+      "unit": {
+        "en": "beds",
+        "ro": "paturi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN102C",
+      "option": "In centre de diagnostic si tratament cu paturi de spital - paturi pentru cazuri  de zi",
+      "id": "diagnosis_treatment_centre_day_beds",
+      "name": {
+        "en": "Diagnosis and treatment centre beds for day cases",
+        "ro": "Paturi de zi în centre de diagnostic și tratament"
+      },
+      "description": {
+        "en": "Day-case beds in diagnosis and treatment centres with hospital beds; from 2022 counted among the units with day admission only.",
+        "ro": "Paturile de zi din centrele de diagnostic și tratament cu paturi de spital; din 2022 numărate printre unitățile numai cu internare de zi."
+      },
+      "unit": {
+        "en": "beds",
+        "ro": "paturi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN102C",
+      "option": "In centre medicale de specialitate cu paturi de spital - paturi pentru cazuri de zi",
+      "id": "specialist_medical_centre_day_beds",
+      "name": {
+        "en": "Specialist medical centre beds for day cases",
+        "ro": "Paturi de zi în centre medicale de specialitate"
+      },
+      "description": {
+        "en": "Day-case beds in specialist medical centres with hospital beds; from 2022 counted among the units with day admission only.",
+        "ro": "Paturile de zi din centrele medicale de specialitate cu paturi de spital; din 2022 numărate printre unitățile numai cu internare de zi."
+      },
+      "unit": {
+        "en": "beds",
+        "ro": "paturi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN102C",
+      "option": "In sanatorii TBC - paturi pentru internare continua",
+      "id": "tb_sanatorium_beds",
+      "name": {
+        "en": "Tuberculosis sanatorium beds",
+        "ro": "Paturi în sanatorii TBC"
+      },
+      "description": {
+        "en": "Beds for continuous admission in tuberculosis sanatoriums.",
+        "ro": "Paturile pentru internare continuă din sanatoriile pentru tuberculoză."
+      },
+      "unit": {
+        "en": "beds",
+        "ro": "paturi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN102C",
+      "option": "In sanatorii balneare - paturi pentru internare continua",
+      "id": "spa_sanatorium_beds",
+      "name": {
+        "en": "Spa sanatorium beds",
+        "ro": "Paturi în sanatorii balneare"
+      },
+      "description": {
+        "en": "Beds for continuous admission in spa sanatoriums (from 2007 including neurosis and neuropsychiatric sanatoriums).",
+        "ro": "Paturile pentru internare continuă din sanatoriile balneare (din 2007 inclusiv sanatoriile de nevroze și neuropsihiatrice)."
+      },
+      "unit": {
+        "en": "beds",
+        "ro": "paturi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN102C",
+      "option": "In preventorii - paturi pentru internare continua",
+      "id": "preventorium_beds",
+      "name": {
+        "en": "Preventorium beds",
+        "ro": "Paturi în preventorii"
+      },
+      "description": {
+        "en": "Beds for continuous admission in preventoriums.",
+        "ro": "Paturile pentru internare continuă din preventorii."
+      },
+      "unit": {
+        "en": "beds",
+        "ro": "paturi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN102C",
+      "option": "In centre de sanatate multifunctionale - paturi pentru cazuri de zi",
+      "id": "multifunctional_health_centre_day_beds",
+      "name": {
+        "en": "Multifunctional health centre beds for day cases",
+        "ro": "Paturi de zi în centre de sănătate multifuncționale"
+      },
+      "description": {
+        "en": "Day-case beds in multifunctional health centres.",
+        "ro": "Paturile de zi din centrele de sănătate multifuncționale."
+      },
+      "unit": {
+        "en": "beds",
+        "ro": "paturi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN102C",
+      "option": "Centre de dializa - paturi aferente posturilor de dializa pentru cazuri de zi",
+      "id": "dialysis_centre_day_beds",
+      "name": {
+        "en": "Dialysis centre beds for day cases",
+        "ro": "Paturi de zi în centre de dializă"
+      },
+      "description": {
+        "en": "Beds of the dialysis places in dialysis centres, for day cases (2018–2021 the outpatient places are included).",
+        "ro": "Paturile posturilor de dializă din centrele de dializă, pentru internare de zi (în 2018–2021 sunt incluse și posturile pentru servicii ambulatorii)."
+      },
+      "unit": {
+        "en": "beds",
+        "ro": "paturi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN102C",
+      "option": "Puncte de lucru ale centrelor de dializa paturi aferente posturilor de dializa pentru cazuri de zi",
+      "id": "dialysis_branch_day_beds",
+      "name": {
+        "en": "Dialysis branch beds for day cases",
+        "ro": "Paturi de zi în punctele de lucru de dializă"
+      },
+      "description": {
+        "en": "Beds of the dialysis places in branches of dialysis centres, for day cases (2018–2021 the outpatient places are included).",
+        "ro": "Paturile posturilor de dializă din punctele de lucru ale centrelor de dializă, pentru internare de zi (în 2018–2021 sunt incluse și posturile pentru servicii ambulatorii)."
+      },
+      "unit": {
+        "en": "beds",
+        "ro": "paturi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN102C",
+      "option": "Centre de dializa - paturi aferente posturilor de dializa pentru servicii ambulatorii",
+      "id": "dialysis_centre_outpatient_beds",
+      "name": {
+        "en": "Dialysis centre beds for outpatient services",
+        "ro": "Paturi în centre de dializă pentru servicii ambulatorii"
+      },
+      "description": {
+        "en": "Beds of the dialysis places in dialysis centres, for outpatient services (shown separately from 2022).",
+        "ro": "Paturile posturilor de dializă din centrele de dializă, pentru servicii ambulatorii (prezentate separat din 2022)."
+      },
+      "unit": {
+        "en": "beds",
+        "ro": "paturi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN102C",
+      "option": "Puncte de lucru ale centrelor de dializa - paturi aferente posturilor de dializa pentru servicii ambulatorii",
+      "id": "dialysis_branch_outpatient_beds",
+      "name": {
+        "en": "Dialysis branch beds for outpatient services",
+        "ro": "Paturi în punctele de lucru de dializă pentru servicii ambulatorii"
+      },
+      "description": {
+        "en": "Beds of the dialysis places in branches of dialysis centres, for outpatient services (shown separately from 2022).",
+        "ro": "Paturile posturilor de dializă din punctele de lucru ale centrelor de dializă, pentru servicii ambulatorii (prezentate separat din 2022)."
+      },
+      "unit": {
+        "en": "beds",
+        "ro": "paturi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN102C",
+      "option": "In crese",
+      "id": "creche_beds",
+      "name": {
+        "en": "Crèche beds",
+        "ro": "Paturi în creșe"
+      },
+      "description": {
+        "en": "Beds in crèches. INS stopped surveying crèches in its health survey in 2014.",
+        "ro": "Paturile din creșe. INS a încetat să cerceteze creșele în ancheta sa privind sănătatea în 2014."
+      },
+      "unit": {
+        "en": "beds",
+        "ro": "paturi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN102C",
+      "option": "In case de nastere",
+      "id": "maternity_home_beds",
+      "name": {
+        "en": "Maternity home beds",
+        "ro": "Paturi în case de naștere"
+      },
+      "description": {
+        "en": "Beds in maternity homes (case de naștere).",
+        "ro": "Paturile din casele de naștere."
+      },
+      "unit": {
+        "en": "beds",
+        "ro": "paturi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN102C",
+      "option": "In unitati sanitare (inclusiv unitati asimilate spitalelor) numai cu internare de zi",
+      "id": "day_admission_unit_beds",
+      "name": {
+        "en": "Beds in units with day admission only",
+        "ro": "Paturi în unități numai cu internare de zi"
+      },
+      "description": {
+        "en": "Beds in health units, including units assimilated to hospitals, with day admission only.",
+        "ro": "Paturile din unitățile sanitare, inclusiv cele asimilate spitalelor, numai cu internare de zi."
+      },
+      "unit": {
+        "en": "beds",
+        "ro": "paturi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "INS counts beds where the unit is, so towns with hospitals serve their surroundings; most communes have no unit with beds and are not listed by INS.",
+      "ro": "INS numără paturile acolo unde se află unitatea, deci orașele cu spitale deservesc și împrejurimile; majoritatea comunelor nu au unități cu paturi și nu sunt listate de INS."
+    },
+    {
+      "en": "SAN102C gives each category by form of ownership (public, private) with no total; Locatrix adds the two forms up. INS's county and national rows are added up the same way. INS gives no total over all categories, and Locatrix does not add categories up.",
+      "ro": "SAN102C dă fiecare categorie pe forme de proprietate (publică, privată), fără total; Locatrix adună cele două forme. Rândurile INS pentru județe și pentru țară sunt adunate la fel. INS nu dă un total pentru toate categoriile, iar Locatrix nu adună categoriile."
+    },
+    {
+      "en": "Beds in units for people with disabilities and in residential units for the elderly are not included (INS methodology). From 2022 day-only units with hospital beds are counted in their own category, so those series break between 2021 and 2022.",
+      "ro": "Paturile din unitățile pentru persoane cu dizabilități și din unitățile rezidențiale pentru vârstnici nu sunt incluse (metodologia INS). Din 2022, unitățile doar de zi cu paturi de spital sunt numărate în propria categorie, deci acele serii au o întrerupere între 2021 și 2022."
+    }
+  ]
+}

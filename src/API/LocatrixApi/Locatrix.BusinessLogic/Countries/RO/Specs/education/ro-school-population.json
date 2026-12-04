@@ -1,0 +1,90 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-school-population",
+  "title": {
+    "en": "School population per municipality (UAT)",
+    "ro": "Populația școlară, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Children, pupils and students enrolled at the start of the school year in every municipality, town and commune (UAT), with INS's county and national totals.",
+    "ro": "Copiii, elevii și studenții înscriși la începutul anului școlar în fiecare municipiu, oraș și comună (UAT), cu totalurile INS pe județe și pe țară."
+  },
+  "category": "education",
+  "tags": [
+    "education",
+    "pupils",
+    "students",
+    "school population",
+    "uat"
+  ],
+  "firstYear": 1992,
+  "indicators": [
+    {
+      "matrix": "SCL103D",
+      "option": "Total",
+      "id": "school_population",
+      "name": {
+        "en": "School population (all levels)",
+        "ro": "Populația școlară (toate nivelurile)"
+      },
+      "description": {
+        "en": "Children in crèches and kindergartens, pupils and university students enrolled, all levels and forms of education. University students are counted where their faculty is.",
+        "ro": "Copiii din creșe și grădinițe, elevii și studenții înscriși, toate nivelurile și formele de învățământ. Studenții sunt numărați acolo unde se află facultatea lor."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL103D",
+      "option": "Copii inscrisi in gradinite",
+      "id": "children_kindergarten",
+      "name": {
+        "en": "Children in kindergarten",
+        "ro": "Copii în grădinițe"
+      },
+      "description": {
+        "en": "Children enrolled in kindergartens (pre-primary education, ISCED 02).",
+        "ro": "Copiii înscriși în grădinițe (învățământ preșcolar, ISCED 02)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL103D",
+      "option": "Elevi inscrisi in invatamantul preuniversitar",
+      "id": "pupils_preuniversity",
+      "name": {
+        "en": "Pupils in pre-university education",
+        "ro": "Elevi în învățământul preuniversitar"
+      },
+      "description": {
+        "en": "Pupils enrolled in primary, lower secondary, upper secondary (high school), vocational, post-secondary and foremen education; crèches and kindergartens are not included.",
+        "ro": "Elevii înscriși în învățământul primar, gimnazial, liceal, profesional, postliceal și de maiștri; creșele și grădinițele nu sunt incluse."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "INS surveys every education unit at the start of each school (academic) year. Periods are INS's year labels (\"Anul 2025\" → 2025).",
+      "ro": "INS cercetează fiecare unitate de învățământ la începutul fiecărui an școlar (universitar). Perioadele sunt etichetele de an ale INS („Anul 2025” → 2025)."
+    },
+    {
+      "en": "University students are counted in the locality of their faculty, so university towns have a high total; use \"Pupils in pre-university education\" to compare places.",
+      "ro": "Studenții sunt numărați în localitatea facultății lor, deci centrele universitare au un total mare; pentru a compara locuri, folosiți „Elevi în învățământul preuniversitar”."
+    },
+    {
+      "en": "Crèches are included in the total from the 2014/2015 school year.",
+      "ro": "Creșele sunt incluse în total începând cu anul școlar 2014/2015."
+    },
+    {
+      "en": "INS: pre-university education does not include crèches and kindergartens; until 2012 localities have figures only for primary and lower secondary education together (special education included).",
+      "ro": "INS: învățământul preuniversitar nu include creșele și grădinițele; până în 2012 localitățile au cifre numai pentru învățământul primar și gimnazial împreună (inclusiv învățământul special)."
+    }
+  ]
+}

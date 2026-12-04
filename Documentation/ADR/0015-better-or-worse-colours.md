@@ -50,3 +50,38 @@ Option 3.
   Regulation (EU) 2019/631), a 100 % CO2 reduction target (0 g CO2/km) for new passenger cars from 2035
   (https://eur-lex.europa.eu/eli/reg/2023/851/oj). Left neutral: the hybrid share (hybrids still burn fuel; DRPCIV's
   hybrid codes mix plug-in and non-plug-in) and passenger cars per 1,000 people.
++ Amended 2026-12-03 (owner decision): the colours are now the app-wide rating scale (`RATING` in `palette.ts`):
+  21 nuances, dark red (worst) → red → light red → orange → yellow (neutral) → light green → green → dark green
+  (best), interpolated in OKLab between those anchors; grey means no data or unknown. `referenceScale` takes up to
+  four quantile steps per side (green better, red worse, yellow equal to the national value) instead of three blue /
+  red steps; the same scale colours value bands (green/orange/red), flood severity (red side), correlation dots and
+  dashboard bars of a directed indicator. Indicators without a direction keep the neutral blue quantiles (owner's
+  choice: red/green only where a better side is defensible). Red and green are close for red-green colour-blind
+  readers; the scale keeps lightness rising from both ends towards the yellow, and words + thumb icons still carry
+  the meaning everywhere (legend groups, tooltips, table column, chart key).
++ Amended 2026-12-03 (owner decision, later the same day): every indicator's map is coloured against a reference, not
+  only those with a direction. A rate is compared with its national value; a total (whose national value is the sum
+  of all places) or a rate without a national value, with the mean of the places shown ("the average"). Indicators
+  with a direction keep better = green / worse = red. Indicators without one are coloured green above the reference
+  and yellow below it (yellow shades deepening to ochre at the minimum, a pale lime when equal), never red: a lower
+  value is not a worse one. Their words say "Higher / Lower than …" with arrows, never "better / worse". Red stays
+  only where a direction or a cited limit says worse (directed indicators, air-quality bands, flood depth).
++ Amended 2026-12-04 (wave 9; set by agents E, H and A and listed here by the main session; **owner review pending**).
+  The 141 new directions follow this ADR's rule: each has an accepted better side or a cited target.
+  - Eurostat, NUTS 2:
+    - employment rate, all ages and sexes, higher (EU 2030 target: at least 78 % of people aged 20–64 in work;
+      European Pillar of Social Rights Action Plan, COM(2021) 102);
+    - LFS unemployment rate, lower (as `ro-registered-unemployment`);
+    - NEET rate, lower (same plan: 9 % of people aged 15–29 by 2030);
+    - at risk of poverty, and at risk of poverty or social exclusion, lower (same plan: 15 million fewer people);
+    - early leavers, lower (European Education Area: under 9 % by 2030; Council Resolution 2021/C 66/01);
+    - educational attainment: ISCED 0–2 lower, ISCED 3–8 and 5–8 higher (same resolution: tertiary attainment at
+      least 45 % for ages 25–34);
+    - R&D expenditure, per inhabitant and as % of GDP, higher (the EU's 3 % of GDP target, reaffirmed in COM(2020) 628);
+    - life expectancy, higher; infant mortality, lower (SDG 3.2);
+    - household income per inhabitant, higher (as GDP per inhabitant).
+  - Census 2021: `unemployed_share_of_active`, lower.
+  - ANMCS: `hospitals_accredited_share`, higher. Accreditation is the legal quality standard for hospitals (Law
+    95/2006, title VII).
+  - No direction, owner decision pending: the OSM straight-line distances to the nearest hospital or pharmacy
+    (ADR-0036), and the per-capita counts of wave 9.

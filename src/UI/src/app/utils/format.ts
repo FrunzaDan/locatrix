@@ -116,6 +116,33 @@ export function formatDate(iso: string | null | undefined): string {
     : date.toLocaleDateString(formatLocale(), { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
+/**
+ * A date as a source publishes it, read in UTC so a calendar date never shifts with the time zone: "2008-01-01" →
+ * "1 Jan 2008" (ro "1 ian. 2008"); a time stamp adds its UTC time: "1977-03-04T19:21:54Z" → "4 Mar 1977, 19:21 UTC".
+ * Text that is not a date is returned as it is.
+ */
+export function formatUtcDate(text: string): string {
+  const date = new Date(text);
+  if (Number.isNaN(date.getTime())) {
+    return text;
+  }
+  const day = date.toLocaleDateString(formatLocale(), {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+  if (!text.includes('T')) {
+    return day;
+  }
+  const time = date.toLocaleTimeString(formatLocale(), {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'UTC',
+  });
+  return `${day}, ${time} UTC`;
+}
+
 /** Hours and minutes of a time stamp: "14:05". */
 export function formatTime(iso: string): string {
   const date = new Date(iso);

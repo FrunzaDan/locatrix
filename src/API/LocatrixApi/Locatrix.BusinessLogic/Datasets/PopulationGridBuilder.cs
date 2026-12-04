@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Sources;
@@ -151,6 +152,34 @@ public sealed class PopulationGridBuilder(UatBoundaryBuilder uats) : IDatasetBui
     public static GridAttribution Attribute(IReadOnlyDictionary<string, Geometry> uatsProjected, IReadOnlyList<GridCell> cells)
     {
         var inhabited = cells.Where(c => c.Population > 0).ToDictionary(c => (c.Easting, c.Northing));
+        var pieces = Pieces(uatsProjected, inhabited);
+        var byCell = pieces.GroupBy(p => p.Cell).ToDictionary(g => g.Key, g => g.Sum(p => p.Area));
+        var result = uatsProjected.ToDictionary(p => p.Key, p => new UatGrid { AreaKm2 = p.Value.Area / 1e6 }, StringComparer.Ordinal);
+        foreach (var (uat, cell, area) in pieces.OrderBy(p => p.Uat, StringComparer.Ordinal).ThenBy(p => p.Cell.Northing).ThenBy(p => p.Cell.Easting))
+        {
+            var sums = result[uat];
+            var residents = cell.Population * area / byCell[cell];
+            sums.InhabitedKm2 += area / 1e6;
+            sums.Residents += residents;
+            sums.DensityWeighted += residents * cell.Population;
+            sums.At300 += cell.Population >= UrbanClusterDensity ? residents : 0;
+            sums.At1500 += cell.Population >= UrbanCentreDensity ? residents : 0;
+        }
+
+        var split = pieces.GroupBy(p => p.Cell).Count(g => g.Count() > 1);
+        var outside = inhabited.Values.Where(c => !byCell.ContainsKey(c)).OrderBy(c => c.Northing).ThenBy(c => c.Easting).ToList();
+        return new GridAttribution(
+            result, split, outside.Count, outside.Sum(c => (long)c.Population),
+            [.. outside.Take(10).Select(c => $"N{c.Northing}E{c.Easting} ({c.Population})")]);
+    }
+
+    /// <summary>
+    /// The pieces of the inhabited cells (keyed by south-west corner) inside each UAT polygon (EPSG:3035 metres), with
+    /// their area in m²; a cell inside one UAT is one piece. Also read by the distance builder (ADR-0036).
+    /// </summary>
+    public static ConcurrentBag<(string Uat, GridCell Cell, double Area)> Pieces(
+        IReadOnlyDictionary<string, Geometry> uatsProjected, IReadOnlyDictionary<(long Easting, long Northing), GridCell> inhabited)
+    {
         var pieces = new ConcurrentBag<(string Uat, GridCell Cell, double Area)>();
         Parallel.ForEach(uatsProjected, pair =>
         {
@@ -185,25 +214,7 @@ public sealed class PopulationGridBuilder(UatBoundaryBuilder uats) : IDatasetBui
                 }
             }
         });
-
-        var byCell = pieces.GroupBy(p => p.Cell).ToDictionary(g => g.Key, g => g.Sum(p => p.Area));
-        var result = uatsProjected.ToDictionary(p => p.Key, p => new UatGrid { AreaKm2 = p.Value.Area / 1e6 }, StringComparer.Ordinal);
-        foreach (var (uat, cell, area) in pieces.OrderBy(p => p.Uat, StringComparer.Ordinal).ThenBy(p => p.Cell.Northing).ThenBy(p => p.Cell.Easting))
-        {
-            var sums = result[uat];
-            var residents = cell.Population * area / byCell[cell];
-            sums.InhabitedKm2 += area / 1e6;
-            sums.Residents += residents;
-            sums.DensityWeighted += residents * cell.Population;
-            sums.At300 += cell.Population >= UrbanClusterDensity ? residents : 0;
-            sums.At1500 += cell.Population >= UrbanCentreDensity ? residents : 0;
-        }
-
-        var split = pieces.GroupBy(p => p.Cell).Count(g => g.Count() > 1);
-        var outside = inhabited.Values.Where(c => !byCell.ContainsKey(c)).OrderBy(c => c.Northing).ThenBy(c => c.Easting).ToList();
-        return new GridAttribution(
-            result, split, outside.Count, outside.Sum(c => (long)c.Population),
-            [.. outside.Take(10).Select(c => $"N{c.Northing}E{c.Easting} ({c.Population})")]);
+        return pieces;
     }
 
     /// <summary>

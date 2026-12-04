@@ -3,8 +3,9 @@ import { GeoLevel } from '../interfaces/geography';
 import { IconName } from './icons.constants';
 
 /**
- * Per-deployment content about the default country that the catalog does not publish (yet): plural level names
- * and the dashboard's featured indicators. Set in `environments/`, never in components. Level ids, their order and
+ * Per-deployment content about the default country that the catalog does not publish (yet): plural level names,
+ * the dashboard's featured indicators and the correlation tab's example questions. Set in `environments/`, never in
+ * components. Level ids, their order and
  * their singular names always come from the catalog (`CountryInfo.levels`).
  */
 export interface CountryContent {
@@ -15,6 +16,47 @@ export interface CountryContent {
   readonly levelPlurals: Readonly<Partial<Record<GeoLevel, string>>>;
   /** Featured indicators on the dashboard; a tile whose dataset is not in the catalog is not shown. */
   readonly dashboard: DashboardContent;
+  /**
+   * Example questions offered on the correlation tabs (2D, or 3D for those with a third indicator). Each is only a starting view (two published indicators, their
+   * periods and a level); one whose indicator, period or level is not in the catalog is not shown.
+   */
+  readonly correlationTemplates: readonly CorrelationTemplate[];
+  /**
+   * Published population indicators the correlation chart may size its dots by, in order of preference; the first
+   * whose dataset has the level shown is used. Absent or none published: the option is not offered.
+   */
+  readonly populationIndicators?: readonly IndicatorRef[];
+}
+
+/**
+ * A ready-made correlation: picking it sets both axes, their periods and the level, exactly like a shared link. The
+ * texts ask a question and say what to look at; they never state a result or a number (values come from the data).
+ */
+export interface CorrelationTemplate {
+  /** Stable kebab-case id (used for keys and test names, never shown). */
+  readonly id: string;
+  /** Short title of the card ("Same pupils, four years later"). */
+  readonly title: string;
+  /** The question the scatter answers, one sentence. */
+  readonly question: string;
+  readonly x: CorrelationTemplateAxis;
+  readonly y: CorrelationTemplateAxis;
+  /**
+   * Third indicator, for the 3D tab (ADR-0028): usually the factor that might explain, or hide, the X–Y association.
+   * A template without it is offered on the 2D tab.
+   */
+  readonly z?: CorrelationTemplateAxis;
+  /** Level whose places are correlated (a catalog level with boundaries that both datasets publish). */
+  readonly level: GeoLevel;
+  /** What to look for in the chart: patterns, outliers, what would support or contradict the idea. */
+  readonly lookFor: string;
+  /** Caveats specific to this pair (the panel adds the general ones). */
+  readonly caveats?: readonly string[];
+}
+
+export interface CorrelationTemplateAxis {
+  readonly ref: IndicatorRef;
+  readonly period: string;
 }
 
 /**

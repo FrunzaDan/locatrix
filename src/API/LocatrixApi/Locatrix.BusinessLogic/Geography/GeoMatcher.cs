@@ -26,7 +26,7 @@ public sealed record GeoMatch(MatchKind Kind, GeoEntity? Entity, string Input)
 public sealed class GeoMatcher
 {
     private readonly Dictionary<string, GeoEntity> _byId;
-    private readonly Dictionary<string, GeoEntity> _bySiruta;
+    private readonly Dictionary<string, GeoEntity> _byLocalCode;
     private readonly Dictionary<(string Level, string Key), List<GeoEntity>> _byName = [];
     private readonly IReadOnlyDictionary<(string Level, string Key), string> _aliases;
 
@@ -34,7 +34,7 @@ public sealed class GeoMatcher
     {
         var list = entities.ToList();
         _byId = list.ToDictionary(e => e.Id, StringComparer.Ordinal);
-        _bySiruta = list.Where(e => e.Codes.Siruta is not null && e.Level != GeoLevels.Nuts3)
+        _byLocalCode = list.Where(e => e.Codes.Siruta is not null && e.Level != GeoLevels.Nuts3)
             .ToDictionary(e => e.Codes.Siruta!, StringComparer.Ordinal);
         foreach (var e in list)
         {
@@ -54,8 +54,11 @@ public sealed class GeoMatcher
 
     public GeoEntity? ById(string id) => _byId.GetValueOrDefault(id);
 
-    /// <summary>Finds a UAT/locality by its SIRUTA code.</summary>
-    public GeoEntity? BySiruta(string siruta) => _bySiruta.GetValueOrDefault(siruta);
+    /// <summary>
+    /// Finds a municipality or locality by its national local code (<see cref="GeoCodes.Siruta"/> in the contract, named
+    /// after Romania's register, the first country; ADR-0032).
+    /// </summary>
+    public GeoEntity? ByLocalCode(string localCode) => _byLocalCode.GetValueOrDefault(localCode);
 
     public GeoMatch MatchName(string level, string rawName, string? parentId = null)
     {
@@ -119,34 +122,4 @@ public sealed class GeoMatcher
 
         return parentId is null ? bucket : bucket.Where(e => e.ParentId == parentId).ToList();
     }
-}
-
-/// <summary>Known irregular spellings in Romanian sources. Keys are normalized (<see cref="NameNormalizer.KeyWithoutPrefix"/>).</summary>
-public static class RomanianGeoAliases
-{
-    public static IReadOnlyDictionary<(string Level, string Key), string> Create() =>
-        new Dictionary<(string, string), string>
-        {
-            // ANOFM: "MUN. BUC." → Bucharest
-            [(GeoLevels.Nuts3, "BUC")] = "BUCURESTI",
-            [(GeoLevels.Nuts3, "BUCURESTI SECTOARE")] = "BUCURESTI",
-            // ANOFM 2018–2022: "SATU M." → Satu Mare
-            [(GeoLevels.Nuts3, "SATU M")] = "SATU MARE",
-            // DRPCIV vehicle fleet 2015–2025: spellings from before the 1993 "â" reform.
-            [(GeoLevels.Nuts3, "DIMBOVITA")] = "DAMBOVITA",
-            [(GeoLevels.Nuts3, "VILCEA")] = "VALCEA",
-            // CNAS health insurance houses: "BISTRITA", "CARAS".
-            [(GeoLevels.Nuts3, "BISTRITA")] = "BISTRITA NASAUD",
-            [(GeoLevels.Nuts3, "CARAS")] = "CARAS SEVERIN",
-            // Ministry of Health hospital table: "Bistriţa-N.", "Caraş-S.", "M.Bucureşti".
-            [(GeoLevels.Nuts3, "BISTRITA N")] = "BISTRITA NASAUD",
-            [(GeoLevels.Nuts3, "CARAS S")] = "CARAS SEVERIN",
-            [(GeoLevels.Nuts3, "M BUCURESTI")] = "BUCURESTI",
-            // DRPCIV's 2022 fleet workbook titles Bihor's sheet with its registration code.
-            [(GeoLevels.Nuts3, "BH")] = "BIHOR",
-            // Ministry of Health's lists of units with beds (2015, 2018) misspell Teleorman.
-            [(GeoLevels.Nuts3, "TELEROMAN")] = "TELEORMAN",
-            // Ministry of Health yearbook tables 103–110: "Caraş-Sev.".
-            [(GeoLevels.Nuts3, "CARAS SEV")] = "CARAS SEVERIN",
-        };
 }

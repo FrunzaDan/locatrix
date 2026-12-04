@@ -1,10 +1,9 @@
 import { OverlayInfo, OverlayProperty, OverlayValue } from '../interfaces/catalog';
-import { CATEGORICAL, CHART_INK, DIVERGING, SEQUENTIAL_ORANGE } from './palette';
-import { formatValue } from './format';
-import { formatLocale } from './locale';
+import { CATEGORICAL, CHART_INK, NATURE_GREENS, ratingArm, SEQUENTIAL_ORANGE } from './palette';
+import { formatUtcDate, formatValue } from './format';
 
 /** Text for a missing overlay value; the overlay's notes say why values can be missing. */
-export const NOT_AVAILABLE = 'Not available';
+export const NOT_AVAILABLE = $localize`:A map feature's property without a value@@maps.overlayFormat.notAvailable:Not available`;
 
 /**
  * One overlay property as text: numbers with their unit, dates in words (UTC, so a calendar date never shifts),
@@ -54,27 +53,9 @@ export function cardProperties(
   return overlay.properties.filter((p) => p.group === undefined || filled.has(p.group));
 }
 
-/** "2008-01-01" → "1 Jan 2008"; "1977-03-04T19:21:54Z" → "4 Mar 1977, 19:21 UTC". */
+/** "2008-01-01" → "1 Jan 2008"; "1977-03-04T19:21:54Z" → "4 Mar 1977, 19:21 UTC" (`formatUtcDate`). */
 export function formatOverlayDate(text: string): string {
-  const date = new Date(text);
-  if (Number.isNaN(date.getTime())) {
-    return text;
-  }
-  const day = date.toLocaleDateString(formatLocale(), {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
-  if (!text.includes('T')) {
-    return day;
-  }
-  const time = date.toLocaleTimeString(formatLocale(), {
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone: 'UTC',
-  });
-  return `${day}, ${time} UTC`;
+  return formatUtcDate(text);
 }
 
 /** Point radius range in pixels for overlays sized by a value. */
@@ -100,10 +81,14 @@ export interface OverlayLegendEntry {
 /** Colour used for features whose category is missing or not listed. */
 export const OTHER_COLOR = CHART_INK.secondary;
 
+/** Severity 1…3 of ranked categories on the red side of the rating scale: light red, red, dark red. */
+const SEVERITY = ratingArm('worse', 3);
+
 /**
  * Colours of an overlay. Categories take the categorical slots in their published order (colour follows the
- * category, never its rank). Overlays without categories take one colour each from the end of the palette, in
- * catalog order, so two such layers on at once never share a colour.
+ * category, never its rank); a layer with `hue: "green"` (nature) takes greens instead. Overlays without categories
+ * take one colour each from the end of the palette, in catalog order, so two such layers on at once never share a
+ * colour (a green one takes its first green).
  */
 export function overlayColors(
   overlay: OverlayInfo,
@@ -116,8 +101,7 @@ export function overlayColors(
       single: null,
       categories: categories.map((c) => ({
         label: c.label,
-        color:
-          DIVERGING.worse[Math.min(Math.max((c.severity ?? 1) - 1, 0), DIVERGING.worse.length - 1)],
+        color: SEVERITY[Math.min(Math.max((c.severity ?? 1) - 1, 0), SEVERITY.length - 1)],
         icon: 'warning',
       })),
     };
@@ -133,14 +117,18 @@ export function overlayColors(
       })),
     };
   }
+  const slots: readonly string[] = overlay.style.hue === 'green' ? NATURE_GREENS : CATEGORICAL;
   if (categories.length > 0) {
     return {
       single: null,
       categories: categories.map((c, i) => ({
         label: c.label,
-        color: CATEGORICAL[i] ?? OTHER_COLOR,
+        color: slots[i] ?? OTHER_COLOR,
       })),
     };
+  }
+  if (overlay.style.hue === 'green') {
+    return { single: NATURE_GREENS[1], categories: [] };
   }
   const plain = overlays.filter((o) => !o.style.colorBy || !o.style.categories?.length);
   const slot = CATEGORICAL.length - 1 - plain.findIndex((o) => o.id === overlay.id);

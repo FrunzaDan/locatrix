@@ -140,6 +140,21 @@ a {
   }
 }
 
+/*
+ * Better / worse marks (thumb icons next to "Better than …"): the rating scale's green and red, set as custom
+ * properties from utils/palette.ts at start-up. The words always say it too; the colour only repeats it.
+ */
+.lx-verdict-better {
+  color: var(--lx-better);
+}
+.lx-verdict-worse {
+  color: var(--lx-worse);
+}
+/* "Lower than" for an indicator without a better side: ochre, never red. */
+.lx-verdict-lower {
+  color: var(--lx-lower);
+}
+
 .lx-visually-hidden {
   position: absolute;
   width: 1px;
@@ -202,16 +217,192 @@ a {
 }
 
 /*
- * Reduced motion (WCAG 2.3.3): no transitions or looping animations. MapLibre makes its own camera moves (fly-to,
- * keyboard pans) instant under the same preference.
+ * Motion: one set of durations and easings for the whole app. Motion only suggests where something came from or that
+ * it reacts (a panel slides in from its side, a dropdown unfolds from its field, a card lifts under the pointer); it
+ * never carries meaning, and it never animates a number through values that are not the data. All of it is switched
+ * off under reduced motion (the block below).
+ */
+:root {
+  --lx-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --lx-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --lx-ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --lx-motion-fast: 140ms;
+  --lx-motion-medium: 240ms;
+  --lx-motion-slow: 420ms;
+  /* Delay between items of a staggered list (`.lx-stagger` with `--lx-i` on each item). */
+  --lx-stagger-step: 45ms;
+}
+
+@keyframes lx-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lx-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes lx-fade-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes lx-slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+}
+@keyframes lx-slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+@keyframes lx-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes lx-unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scaleY(0.92);
+  }
+}
+@keyframes lx-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Enter animations: `animate.enter="lx-enter-…"` on an element shown by @if, or the class on content that loads once. */
+.lx-enter-fade {
+  animation: lx-fade-in var(--lx-motion-medium) var(--lx-ease-out) backwards;
+}
+.lx-enter-up {
+  animation: lx-fade-up var(--lx-motion-slow) var(--lx-ease-out) backwards;
+}
+.lx-enter-down {
+  animation: lx-fade-down var(--lx-motion-medium) var(--lx-ease-out) backwards;
+}
+.lx-enter-left {
+  animation: lx-slide-from-left var(--lx-motion-slow) var(--lx-ease-out) backwards;
+}
+.lx-enter-right {
+  animation: lx-slide-from-right var(--lx-motion-slow) var(--lx-ease-out) backwards;
+}
+.lx-enter-pop {
+  animation: lx-pop var(--lx-motion-medium) var(--lx-ease-spring) backwards;
+}
+/* Children rise one after another; each sets `--lx-i` (its index). */
+.lx-stagger > * {
+  animation: lx-fade-up var(--lx-motion-slow) var(--lx-ease-out) backwards;
+  animation-delay: calc(min(var(--lx-i, 0), 12) * var(--lx-stagger-step));
+}
+
+/* Cards answer the pointer with a soft shadow; cards that are links also lift, so they read as clickable. */
+.lx-card,
+lx-kpi-card {
+  transition:
+    box-shadow var(--lx-motion-medium) var(--lx-ease-out),
+    transform var(--lx-motion-medium) var(--lx-ease-out),
+    border-color var(--lx-motion-medium) var(--lx-ease-out);
+}
+.lx-card:hover,
+lx-kpi-card:hover {
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+}
+a.lx-card:hover,
+a.lx-card:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(79, 70, 229, 0.12);
+}
+
+/* Buttons give way a little when pressed; icon buttons also when hovered. */
+.mat-mdc-button-base {
+  transition: transform var(--lx-motion-fast) var(--lx-ease-out);
+}
+.mat-mdc-button-base:not(:disabled):active {
+  transform: scale(0.97);
+}
+.mat-mdc-icon-button:not(:disabled):hover lx-icon {
+  transform: scale(1.1);
+}
+.mat-mdc-icon-button lx-icon {
+  transition: transform var(--lx-motion-fast) var(--lx-ease-spring);
+}
+
+/* Dropdowns (select, autocomplete) unfold from their field, a little slower and softer than Material's default. */
+.mat-mdc-select-panel.mat-select-panel-animations-enabled:not(.mat-select-panel-exit),
+.mat-mdc-autocomplete-panel.mat-autocomplete-panel-animations-enabled {
+  transform-origin: top center;
+  animation: lx-unfold var(--lx-motion-medium) var(--lx-ease-out);
+}
+.mat-mdc-select-panel-above
+  .mat-mdc-select-panel.mat-select-panel-animations-enabled:not(.mat-select-panel-exit) {
+  transform-origin: bottom center;
+}
+.mat-mdc-select-arrow {
+  transition: transform var(--lx-motion-medium) var(--lx-ease-in-out) !important;
+}
+.mat-mdc-option {
+  transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
+}
+
+/* Table rows light up under the pointer. */
+.mat-mdc-row {
+  transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
+}
+.mat-mdc-row:hover {
+  background: rgba(79, 70, 229, 0.04);
+}
+
+/*
+ * Page changes (router `withViewTransitions`): the page's content fades and rises into place; the shell stays put.
+ * Changes that only rewrite the query (map moves, filters) skip the transition (app.config.ts).
+ */
+main#main-content {
+  view-transition-name: lx-page;
+}
+::view-transition-old(lx-page) {
+  animation: lx-page-out var(--lx-motion-fast) var(--lx-ease-in-out) both;
+}
+::view-transition-new(lx-page) {
+  animation: lx-fade-up var(--lx-motion-slow) var(--lx-ease-out) both;
+}
+@keyframes lx-page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/*
+ * Reduced motion (WCAG 2.3.3): no transitions or looping animations, no page transitions, no chart animations
+ * (`chartMotion()`). MapLibre makes its own camera moves (fly-to, keyboard pans) instant under the same preference.
  */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  a.lx-card:hover,
+  a.lx-card:focus-visible,
+  .mat-mdc-button-base:not(:disabled):active {
+    transform: none;
   }
 }

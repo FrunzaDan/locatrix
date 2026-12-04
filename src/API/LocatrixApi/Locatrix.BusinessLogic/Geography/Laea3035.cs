@@ -4,7 +4,7 @@ namespace Locatrix.BusinessLogic.Geography;
 
 /// <summary>
 /// ETRS89-extended / LAEA Europe (EPSG:3035), the equal-area projection of the European statistical grids: longitude and
-/// latitude (ETRS89, within a metre of WGS 84 in Romania) to easting and northing in metres and back. Ellipsoidal formulas
+/// latitude (ETRS89, within a metre of WGS 84 in Europe) to easting and northing in metres and back. Ellipsoidal formulas
 /// of IOGP Guidance Note 7-2 (Lambert Azimuthal Equal Area, EPSG method 9820) on GRS 1980.
 /// </summary>
 public static class Laea3035

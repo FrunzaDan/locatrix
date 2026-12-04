@@ -1,0 +1,96 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-vital-rates-uat",
+  "title": {
+    "en": "Live births and deaths per 1,000 inhabitants",
+    "ro": "Născuți vii și decedați la 1.000 de locuitori"
+  },
+  "description": {
+    "en": "Live births and deaths during the year divided by the population by domicile on 1 January, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Locatrix from two published INS datasets; INS's own crude rates use the population on 1 July and differ slightly.",
+    "ro": "Născuții vii și decedații din cursul anului împărțiți la populația după domiciliu de la 1 ianuarie, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din două seturi de date INS publicate; ratele brute proprii ale INS folosesc populația de la 1 iulie și diferă ușor."
+  },
+  "category": "demographics",
+  "tags": [
+    "population",
+    "births",
+    "deaths",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "live_births_per_1000",
+      "name": {
+        "en": "Live births per 1,000 inhabitants",
+        "ro": "Născuți vii la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Live births during the year per 1,000 inhabitants by domicile on 1 January.",
+        "ro": "Născuții vii din cursul anului la 1.000 de locuitori după domiciliu de la 1 ianuarie."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "live births ÷ population by domicile on 1 January × 1,000",
+        "ro": "născuți vii ÷ populația după domiciliu la 1 ianuarie × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-vital-events-uat",
+        "indicator": "live_births"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Births in year Y are divided by the population on 1 January of Y.",
+        "ro": "Nașterile din anul A sunt împărțite la populația de la 1 ianuarie a anului A."
+      }
+    },
+    {
+      "id": "deaths_per_1000",
+      "name": {
+        "en": "Deaths per 1,000 inhabitants",
+        "ro": "Decedați la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Deaths during the year per 1,000 inhabitants by domicile on 1 January. It reflects the age structure as much as health: older places have more deaths.",
+        "ro": "Decesele din cursul anului la 1.000 de locuitori după domiciliu de la 1 ianuarie. Reflectă structura pe vârste la fel de mult ca starea de sănătate: localitățile cu populație mai în vârstă au mai multe decese."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "deaths ÷ population by domicile on 1 January × 1,000",
+        "ro": "decedați ÷ populația după domiciliu la 1 ianuarie × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-vital-events-uat",
+        "indicator": "deaths"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Deaths in year Y are divided by the population on 1 January of Y.",
+        "ro": "Decesele din anul A sunt împărțite la populația de la 1 ianuarie a anului A."
+      }
+    }
+  ]
+}

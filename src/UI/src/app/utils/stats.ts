@@ -83,3 +83,112 @@ export function percentChange(from: number | undefined, to: number | undefined):
   }
   return ((to - from) / Math.abs(from)) * 100;
 }
+
+/** Ranks from 1 (smallest), ties sharing the mean of their ranks (as Spearman's ρ needs). */
+export function ranks(values: readonly number[]): number[] {
+  const order = values.map((v, i) => [v, i] as const).sort((a, b) => a[0] - b[0]);
+  const result = new Array<number>(values.length);
+  for (let i = 0; i < order.length;) {
+    let j = i;
+    while (j + 1 < order.length && order[j + 1][0] === order[i][0]) {
+      j++;
+    }
+    const rank = (i + j) / 2 + 1;
+    for (let k = i; k <= j; k++) {
+      result[order[k][1]] = rank;
+    }
+    i = j + 1;
+  }
+  return result;
+}
+
+/**
+ * Spearman's rank correlation ρ: Pearson's r of the ranks. Follows any steady rise or fall (also a curved one) and is
+ * not pulled by a few extreme values; null when fewer than 3 pairs or no variation.
+ */
+export function spearman(xs: readonly number[], ys: readonly number[]): number | null {
+  if (xs.length !== ys.length) {
+    throw new Error('spearman: inputs must have the same length');
+  }
+  return pearson(ranks(xs), ranks(ys))?.r ?? null;
+}
+
+export interface LinearFit {
+  /** Change of y for one unit more of x. */
+  readonly slope: number;
+  readonly intercept: number;
+}
+
+/** Least-squares line y = intercept + slope · x; null when fewer than 2 pairs or x does not vary. */
+export function linearFit(xs: readonly number[], ys: readonly number[]): LinearFit | null {
+  if (xs.length !== ys.length) {
+    throw new Error('linearFit: inputs must have the same length');
+  }
+  if (xs.length < 2) {
+    return null;
+  }
+  const mx = mean(xs);
+  const my = mean(ys);
+  let sxy = 0;
+  let sxx = 0;
+  for (let i = 0; i < xs.length; i++) {
+    sxy += (xs[i] - mx) * (ys[i] - my);
+    sxx += (xs[i] - mx) ** 2;
+  }
+  if (sxx === 0) {
+    return null;
+  }
+  const slope = sxy / sxx;
+  return { slope, intercept: my - slope * mx };
+}
+
+/**
+ * Pearson's r without each point in turn (from running sums, so linear in n): `result[i]` is r of all pairs but the
+ * i-th, NaN where it is undefined (fewer than 3 pairs left or no variation).
+ */
+export function leaveOneOutR(xs: readonly number[], ys: readonly number[]): number[] {
+  const n = xs.length;
+  let sx = 0;
+  let sy = 0;
+  let sxx = 0;
+  let syy = 0;
+  let sxy = 0;
+  for (let i = 0; i < n; i++) {
+    sx += xs[i];
+    sy += ys[i];
+    sxx += xs[i] * xs[i];
+    syy += ys[i] * ys[i];
+    sxy += xs[i] * ys[i];
+  }
+  const m = n - 1;
+  return xs.map((x, i) => {
+    if (m < 3) {
+      return NaN;
+    }
+    const y = ys[i];
+    const ax = sx - x;
+    const ay = sy - y;
+    const cxy = sxy - x * y - (ax * ay) / m;
+    const cxx = sxx - x * x - (ax * ax) / m;
+    const cyy = syy - y * y - (ay * ay) / m;
+    return cxx > 0 && cyy > 0 ? cxy / Math.sqrt(cxx * cyy) : NaN;
+  });
+}
+
+/**
+ * Partial correlation of x and y with z held fixed: what is left of their association once the part both share with z
+ * is removed. From the three pairwise correlations; null when z fully determines x or y.
+ */
+export function partialCorrelation(rxy: number, rxz: number, ryz: number): number | null {
+  const d = (1 - rxz * rxz) * (1 - ryz * ryz);
+  return d > 0 ? (rxy - rxz * ryz) / Math.sqrt(d) : null;
+}
+
+/**
+ * Share of the variation of y that a least-squares plane on x and z accounts for (R² of y ~ x + z), from the three
+ * pairwise correlations; null when x and z are perfectly correlated.
+ */
+export function rSquaredTwoPredictors(rxy: number, rxz: number, ryz: number): number | null {
+  const d = 1 - rxz * rxz;
+  return d > 0 ? (rxy * rxy + ryz * ryz - 2 * rxy * ryz * rxz) / d : null;
+}

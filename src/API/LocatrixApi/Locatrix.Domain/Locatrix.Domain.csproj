@@ -1,3 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+    <PropertyGroup>
+        <!-- The doc comments become the descriptions of the artifact JSON Schemas (ADR-0033, `locatrix schema`).
+             CS1591;CS1573: not every member needs one. -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+    </PropertyGroup>
+
 </Project>

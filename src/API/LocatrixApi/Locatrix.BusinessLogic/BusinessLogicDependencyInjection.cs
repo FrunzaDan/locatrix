@@ -1,3 +1,5 @@
+using Locatrix.BusinessLogic.Countries;
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Datasets;
 using Locatrix.BusinessLogic.Derived;
 using Locatrix.BusinessLogic.Geography;
@@ -5,6 +7,7 @@ using Locatrix.BusinessLogic.Overlays;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Publishing;
 using Locatrix.BusinessLogic.Sources.InsTempo;
+using Locatrix.BusinessLogic.Specs;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Locatrix.BusinessLogic;
@@ -17,30 +20,52 @@ public static class BusinessLogicDependencyInjection
     public static IServiceCollection AddBusinessLogic(this IServiceCollection services)
     {
         services.AddSingleton<TempoClient>();
-        services.AddSingleton<BoundaryBuilder>();
+        // Country packs (ADR-0032): the geography, boundaries and catalog content of each country; register new countries here.
+        services.AddSingleton<CountyBoundaryBuilder>();
+        services.AddSingleton<RegionBoundaryBuilder>();
         services.AddSingleton<UatBoundaryBuilder>();
+        services.AddSingleton<ICountryPack, RomaniaPack>();
         services.AddSingleton<ArtifactPublisher>();
         services.AddSingleton<PipelineRunner>();
         services.AddSingleton<Overlays.FloodZones.FloodZoneAnalysis>();
 
-        // Dataset builders: register new datasets here.
-        services.AddSingleton<IDatasetBuilder>(_ => EurostatRegionalBuilder.Population());
-        services.AddSingleton<IDatasetBuilder>(_ => EurostatRegionalBuilder.Gdp());
+        // Datasets of a known kind (TEMPO locality matrix, Eurostat regional table, ratio) are spec files, one builder per
+        // file (ADR-0031): Countries/<CC>/Specs/<category>/<dataset-id>.json. Loading them checks every file, so a bad
+        // spec stops the build here, before any download.
+        var specs = DatasetSpecs.Embedded;
+        foreach (var spec in specs.Eurostat)
+        {
+            services.AddSingleton<IDatasetBuilder>(_ => new EurostatRegionalBuilder(spec));
+        }
+
+        foreach (var spec in specs.Tempo)
+        {
+            services.AddSingleton<IDatasetBuilder>(sp => new TempoLocalityBuilder(sp.GetRequiredService<TempoClient>(), spec));
+        }
+
+        // Other dataset builders: register new bespoke datasets here.
         services.AddSingleton<IDatasetBuilder, AnofmUnemploymentBuilder>();
         services.AddSingleton<IDatasetBuilder, TempoUatPopulationBuilder>();
-        services.AddSingleton<IDatasetBuilder>(sp => TempoLocalityBuilder.DwellingsCompleted(sp.GetRequiredService<TempoClient>()));
-        services.AddSingleton<IDatasetBuilder>(sp => TempoLocalityBuilder.Tourism(sp.GetRequiredService<TempoClient>()));
-        services.AddSingleton<IDatasetBuilder>(sp => TempoLocalityBuilder.SchoolPopulation(sp.GetRequiredService<TempoClient>()));
+        services.AddSingleton<IDatasetBuilder>(sp => TempoUatPopulationAgeBuilder.AgeGroupsBothSexes(sp.GetRequiredService<TempoClient>()));
         services.AddSingleton<IDatasetBuilder, SchoolNetworkBuilder>();
         services.AddSingleton<IDatasetBuilder, ProtectedAreaShareBuilder>();
         services.AddSingleton<IDatasetBuilder, PopulationGridBuilder>();
+        services.AddSingleton<IDatasetBuilder, UatAreaBuilder>();
         services.AddSingleton<IDatasetBuilder, CensusAgeBuilder>();
-        services.AddSingleton<IDatasetBuilder>(sp => TempoLocalityBuilder.DwellingStock(sp.GetRequiredService<TempoClient>()));
-        services.AddSingleton<IDatasetBuilder>(sp => TempoLocalityBuilder.VitalEvents(sp.GetRequiredService<TempoClient>()));
-        services.AddSingleton<IDatasetBuilder>(sp => TempoLocalityBuilder.MedicalStaff(sp.GetRequiredService<TempoClient>()));
         services.AddSingleton<IDatasetBuilder, CensusDwellingsBuilder>();
+        foreach (var table in CensusTables.All)
+        {
+            services.AddSingleton<IDatasetBuilder>(new CensusTableBuilder(table));
+        }
+
         services.AddSingleton<OsmPoiSource>();
-        services.AddSingleton<IDatasetBuilder, OsmPharmacyCountBuilder>();
+        // OpenStreetMap counts per UAT are spec files of kind osm-count (ADR-0036), one builder per file.
+        foreach (var spec in specs.OsmCounts)
+        {
+            services.AddSingleton<IDatasetBuilder>(sp => new OsmCountBuilder(sp.GetRequiredService<OsmPoiSource>(), spec));
+        }
+
+        services.AddSingleton<IDatasetBuilder, OsmHealthDistanceBuilder>();
         services.AddSingleton<IDatasetBuilder, FloodZoneShareBuilder>();
         services.AddSingleton<LocalBudgetSource>();
         foreach (var spec in LocalBudgetBuilder.Specs)
@@ -57,13 +82,11 @@ public static class BusinessLogicDependencyInjection
         services.AddSingleton<IDatasetBuilder, HealthUnitsHistoryBuilder>();
         services.AddSingleton<IDatasetBuilder, CnasFamilyDoctorsBuilder>();
         services.AddSingleton<IDatasetBuilder, CnasOutpatientIncomeBuilder>();
-        services.AddSingleton<IDatasetBuilder>(sp => TempoLocalityBuilder.WaterNetwork(sp.GetRequiredService<TempoClient>()));
-        services.AddSingleton<IDatasetBuilder>(sp => TempoLocalityBuilder.SewerNetwork(sp.GetRequiredService<TempoClient>()));
-        services.AddSingleton<IDatasetBuilder>(sp => TempoLocalityBuilder.HealthUnits(sp.GetRequiredService<TempoClient>()));
-        services.AddSingleton<IDatasetBuilder>(sp => TempoLocalityBuilder.HospitalBeds(sp.GetRequiredService<TempoClient>()));
-        foreach (var derived in DerivedDatasets.All)
+        services.AddSingleton<IDatasetBuilder, AnmcsAccreditationBuilder>();
+        services.AddSingleton<IDatasetBuilder, CnasContractedProvidersBuilder>();
+        foreach (var spec in specs.Ratios)
         {
-            services.AddSingleton(derived);
+            services.AddSingleton<IDerivedDatasetBuilder>(new RatioDatasetBuilder(spec));
         }
 
         // Map overlays (ADR-0013): register new overlays here.
@@ -73,6 +96,11 @@ public static class BusinessLogicDependencyInjection
         services.AddSingleton<IOverlayBuilder, EarthquakesOverlayBuilder>();
         services.AddSingleton<IOverlayBuilder, OsmPharmacies>();
         services.AddSingleton<IOverlayBuilder, OsmTransportStops>();
+        foreach (var layer in OsmFacilities.Layers)
+        {
+            services.AddSingleton<IOverlayBuilder>(sp => new OsmFacilities(sp.GetRequiredService<OsmPoiSource>(), layer));
+        }
+
         services.AddSingleton<IOverlayBuilder, FloodZonesOverlayBuilder>();
         services.AddSingleton<IOverlayBuilder, PopulationGridOverlayBuilder>();
 

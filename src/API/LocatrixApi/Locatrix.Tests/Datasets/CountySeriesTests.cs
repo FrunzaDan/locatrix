@@ -1,9 +1,11 @@
 using System.Text;
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Datasets;
 using Locatrix.BusinessLogic.Derived;
 using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Sources.Ckan;
+using Locatrix.BusinessLogic.Specs;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Geography;
 using Locatrix.Domain.Observations;
@@ -234,7 +236,7 @@ public class CnasOutpatientDoctorsTests
     [InlineData("2026", null)]
     [InlineData("2026-06", null)]
     public void Divides_a_quarter_by_the_population_of_its_year(string period, string? expected) =>
-        Assert.Equal(expected, DerivedDatasets.YearOfQuarter(period));
+        Assert.Equal(expected, RatioPeriods.YearOfQuarter(period));
 }
 
 public class CountyAliasTests

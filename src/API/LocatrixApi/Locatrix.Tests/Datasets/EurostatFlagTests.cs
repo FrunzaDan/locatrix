@@ -5,6 +5,7 @@ using Locatrix.BusinessLogic.Datasets;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Publishing;
 using Locatrix.BusinessLogic.Sources.Eurostat;
+using Locatrix.BusinessLogic.Specs;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Observations;
@@ -72,7 +73,7 @@ public sealed class EurostatFlagTests : IDisposable
         var issues = new IssueLog();
         var context = new BuildContext(new SampleRawStore(GdpSample, _rawDirectory), TestGeography.Create(), issues);
 
-        var output = await EurostatRegionalBuilder.Gdp().BuildAsync(context, TestContext.Current.CancellationToken);
+        var output = await new EurostatRegionalBuilder(DatasetSpecs.Embedded.EurostatSpec("ro-gdp-nuts3")).BuildAsync(context, TestContext.Current.CancellationToken);
 
         Assert.Equal(24, output.Observations.Count);
         Assert.Contains(new Observation("gdp_per_inhabitant", "RO121", "2012", 7000, "b"), output.Observations);
@@ -90,7 +91,7 @@ public sealed class EurostatFlagTests : IDisposable
     {
         var issues = new IssueLog();
         var context = new BuildContext(new SampleRawStore(GdpSample, _rawDirectory), TestGeography.Create(), issues);
-        var output = await EurostatRegionalBuilder.Gdp().BuildAsync(context, TestContext.Current.CancellationToken);
+        var output = await new EurostatRegionalBuilder(DatasetSpecs.Embedded.EurostatSpec("ro-gdp-nuts3")).BuildAsync(context, TestContext.Current.CancellationToken);
         var store = new MemoryArtifactStore();
 
         var entry = new ArtifactPublisher(store).PublishDataset(new DatasetResult("ro-gdp-nuts3", output, issues), TestGeography.Create(), null, DateTimeOffset.UnixEpoch)!;

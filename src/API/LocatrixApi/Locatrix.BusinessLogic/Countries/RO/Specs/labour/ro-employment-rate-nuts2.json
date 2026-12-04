@@ -1,0 +1,702 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-employment-rate-nuts2",
+  "title": {
+    "en": "Employment rate (labour force survey) by development region",
+    "ro": "Rata de ocupare (ancheta forței de muncă) pe regiuni de dezvoltare"
+  },
+  "description": {
+    "en": "Employment rates from the EU labour force survey by age group and sex, by development region (NUTS 2), from Eurostat.",
+    "ro": "Ratele de ocupare din ancheta forței de muncă a UE pe grupe de vârstă și sexe, pe regiuni de dezvoltare (NUTS 2), din Eurostat."
+  },
+  "category": "labour",
+  "tags": [
+    "employment",
+    "labour",
+    "lfs",
+    "nuts2"
+  ],
+  "eurostatCode": "lfst_r_lfe2emprt",
+  "sinceYear": 1999,
+  "geoLevels": [
+    "country",
+    "nuts2"
+  ],
+  "filters": {
+    "freq": "A",
+    "unit": "PC"
+  },
+  "indicatorDimension": "sex",
+  "indicators": [
+    {
+      "code": "T",
+      "id": "employment_rate_y20_64",
+      "name": {
+        "en": "Employment rate (LFS), 20–64 years",
+        "ro": "Rata de ocupare (AMIGO), 20–64 de ani"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 20–64 years, EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 20–64 de ani, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y20-64"
+      }
+    },
+    {
+      "code": "M",
+      "id": "employment_rate_y20_64_men",
+      "name": {
+        "en": "Employment rate (LFS), 20–64 years, men",
+        "ro": "Rata de ocupare (AMIGO), 20–64 de ani, bărbați"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 20–64 years (men), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 20–64 de ani (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y20-64"
+      }
+    },
+    {
+      "code": "F",
+      "id": "employment_rate_y20_64_women",
+      "name": {
+        "en": "Employment rate (LFS), 20–64 years, women",
+        "ro": "Rata de ocupare (AMIGO), 20–64 de ani, femei"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 20–64 years (women), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 20–64 de ani (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y20-64"
+      }
+    },
+    {
+      "code": "T",
+      "id": "employment_rate_y15_64",
+      "name": {
+        "en": "Employment rate (LFS), 15–64 years",
+        "ro": "Rata de ocupare (AMIGO), 15–64 de ani"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 15–64 years, EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 15–64 de ani, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y15-64"
+      }
+    },
+    {
+      "code": "M",
+      "id": "employment_rate_y15_64_men",
+      "name": {
+        "en": "Employment rate (LFS), 15–64 years, men",
+        "ro": "Rata de ocupare (AMIGO), 15–64 de ani, bărbați"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 15–64 years (men), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 15–64 de ani (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y15-64"
+      }
+    },
+    {
+      "code": "F",
+      "id": "employment_rate_y15_64_women",
+      "name": {
+        "en": "Employment rate (LFS), 15–64 years, women",
+        "ro": "Rata de ocupare (AMIGO), 15–64 de ani, femei"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 15–64 years (women), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 15–64 de ani (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y15-64"
+      }
+    },
+    {
+      "code": "T",
+      "id": "employment_rate_y15_74",
+      "name": {
+        "en": "Employment rate (LFS), 15–74 years",
+        "ro": "Rata de ocupare (AMIGO), 15–74 de ani"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 15–74 years, EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 15–74 de ani, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "age": "Y15-74"
+      }
+    },
+    {
+      "code": "M",
+      "id": "employment_rate_y15_74_men",
+      "name": {
+        "en": "Employment rate (LFS), 15–74 years, men",
+        "ro": "Rata de ocupare (AMIGO), 15–74 de ani, bărbați"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 15–74 years (men), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 15–74 de ani (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "age": "Y15-74"
+      }
+    },
+    {
+      "code": "F",
+      "id": "employment_rate_y15_74_women",
+      "name": {
+        "en": "Employment rate (LFS), 15–74 years, women",
+        "ro": "Rata de ocupare (AMIGO), 15–74 de ani, femei"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 15–74 years (women), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 15–74 de ani (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "age": "Y15-74"
+      }
+    },
+    {
+      "code": "T",
+      "id": "employment_rate_y15_24",
+      "name": {
+        "en": "Employment rate (LFS), 15–24 years",
+        "ro": "Rata de ocupare (AMIGO), 15–24 de ani"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 15–24 years, EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 15–24 de ani, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "age": "Y15-24"
+      }
+    },
+    {
+      "code": "M",
+      "id": "employment_rate_y15_24_men",
+      "name": {
+        "en": "Employment rate (LFS), 15–24 years, men",
+        "ro": "Rata de ocupare (AMIGO), 15–24 de ani, bărbați"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 15–24 years (men), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 15–24 de ani (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "age": "Y15-24"
+      }
+    },
+    {
+      "code": "F",
+      "id": "employment_rate_y15_24_women",
+      "name": {
+        "en": "Employment rate (LFS), 15–24 years, women",
+        "ro": "Rata de ocupare (AMIGO), 15–24 de ani, femei"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 15–24 years (women), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 15–24 de ani (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "age": "Y15-24"
+      }
+    },
+    {
+      "code": "T",
+      "id": "employment_rate_y25_34",
+      "name": {
+        "en": "Employment rate (LFS), 25–34 years",
+        "ro": "Rata de ocupare (AMIGO), 25–34 de ani"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 25–34 years, EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 25–34 de ani, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y25-34"
+      }
+    },
+    {
+      "code": "M",
+      "id": "employment_rate_y25_34_men",
+      "name": {
+        "en": "Employment rate (LFS), 25–34 years, men",
+        "ro": "Rata de ocupare (AMIGO), 25–34 de ani, bărbați"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 25–34 years (men), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 25–34 de ani (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y25-34"
+      }
+    },
+    {
+      "code": "F",
+      "id": "employment_rate_y25_34_women",
+      "name": {
+        "en": "Employment rate (LFS), 25–34 years, women",
+        "ro": "Rata de ocupare (AMIGO), 25–34 de ani, femei"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 25–34 years (women), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 25–34 de ani (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y25-34"
+      }
+    },
+    {
+      "code": "T",
+      "id": "employment_rate_y35_44",
+      "name": {
+        "en": "Employment rate (LFS), 35–44 years",
+        "ro": "Rata de ocupare (AMIGO), 35–44 de ani"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 35–44 years, EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 35–44 de ani, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y35-44"
+      }
+    },
+    {
+      "code": "M",
+      "id": "employment_rate_y35_44_men",
+      "name": {
+        "en": "Employment rate (LFS), 35–44 years, men",
+        "ro": "Rata de ocupare (AMIGO), 35–44 de ani, bărbați"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 35–44 years (men), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 35–44 de ani (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y35-44"
+      }
+    },
+    {
+      "code": "F",
+      "id": "employment_rate_y35_44_women",
+      "name": {
+        "en": "Employment rate (LFS), 35–44 years, women",
+        "ro": "Rata de ocupare (AMIGO), 35–44 de ani, femei"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 35–44 years (women), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 35–44 de ani (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y35-44"
+      }
+    },
+    {
+      "code": "T",
+      "id": "employment_rate_y45_54",
+      "name": {
+        "en": "Employment rate (LFS), 45–54 years",
+        "ro": "Rata de ocupare (AMIGO), 45–54 de ani"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 45–54 years, EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 45–54 de ani, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y45-54"
+      }
+    },
+    {
+      "code": "M",
+      "id": "employment_rate_y45_54_men",
+      "name": {
+        "en": "Employment rate (LFS), 45–54 years, men",
+        "ro": "Rata de ocupare (AMIGO), 45–54 de ani, bărbați"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 45–54 years (men), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 45–54 de ani (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y45-54"
+      }
+    },
+    {
+      "code": "F",
+      "id": "employment_rate_y45_54_women",
+      "name": {
+        "en": "Employment rate (LFS), 45–54 years, women",
+        "ro": "Rata de ocupare (AMIGO), 45–54 de ani, femei"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 45–54 years (women), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 45–54 de ani (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y45-54"
+      }
+    },
+    {
+      "code": "T",
+      "id": "employment_rate_y55_64",
+      "name": {
+        "en": "Employment rate (LFS), 55–64 years",
+        "ro": "Rata de ocupare (AMIGO), 55–64 de ani"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 55–64 years, EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 55–64 de ani, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y55-64"
+      }
+    },
+    {
+      "code": "M",
+      "id": "employment_rate_y55_64_men",
+      "name": {
+        "en": "Employment rate (LFS), 55–64 years, men",
+        "ro": "Rata de ocupare (AMIGO), 55–64 de ani, bărbați"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 55–64 years (men), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 55–64 de ani (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y55-64"
+      }
+    },
+    {
+      "code": "F",
+      "id": "employment_rate_y55_64_women",
+      "name": {
+        "en": "Employment rate (LFS), 55–64 years, women",
+        "ro": "Rata de ocupare (AMIGO), 55–64 de ani, femei"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 55–64 years (women), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 55–64 de ani (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y55-64"
+      }
+    },
+    {
+      "code": "T",
+      "id": "employment_rate_y25_64",
+      "name": {
+        "en": "Employment rate (LFS), 25–64 years",
+        "ro": "Rata de ocupare (AMIGO), 25–64 de ani"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 25–64 years, EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 25–64 de ani, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y25-64"
+      }
+    },
+    {
+      "code": "M",
+      "id": "employment_rate_y25_64_men",
+      "name": {
+        "en": "Employment rate (LFS), 25–64 years, men",
+        "ro": "Rata de ocupare (AMIGO), 25–64 de ani, bărbați"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 25–64 years (men), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 25–64 de ani (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y25-64"
+      }
+    },
+    {
+      "code": "F",
+      "id": "employment_rate_y25_64_women",
+      "name": {
+        "en": "Employment rate (LFS), 25–64 years, women",
+        "ro": "Rata de ocupare (AMIGO), 25–64 de ani, femei"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 25–64 years (women), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 25–64 de ani (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y25-64"
+      }
+    },
+    {
+      "code": "T",
+      "id": "employment_rate_yge15",
+      "name": {
+        "en": "Employment rate (LFS), 15 years and over",
+        "ro": "Rata de ocupare (AMIGO), 15 ani și peste"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 15 years and over, EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 15 ani și peste, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "age": "Y_GE15"
+      }
+    },
+    {
+      "code": "M",
+      "id": "employment_rate_yge15_men",
+      "name": {
+        "en": "Employment rate (LFS), 15 years and over, men",
+        "ro": "Rata de ocupare (AMIGO), 15 ani și peste, bărbați"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 15 years and over (men), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 15 ani și peste (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "age": "Y_GE15"
+      }
+    },
+    {
+      "code": "F",
+      "id": "employment_rate_yge15_women",
+      "name": {
+        "en": "Employment rate (LFS), 15 years and over, women",
+        "ro": "Rata de ocupare (AMIGO), 15 ani și peste, femei"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 15 years and over (women), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 15 ani și peste (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "age": "Y_GE15"
+      }
+    },
+    {
+      "code": "T",
+      "id": "employment_rate_yge25",
+      "name": {
+        "en": "Employment rate (LFS), 25 years and over",
+        "ro": "Rata de ocupare (AMIGO), 25 de ani și peste"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 25 years and over, EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 25 de ani și peste, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "age": "Y_GE25"
+      }
+    },
+    {
+      "code": "M",
+      "id": "employment_rate_yge25_men",
+      "name": {
+        "en": "Employment rate (LFS), 25 years and over, men",
+        "ro": "Rata de ocupare (AMIGO), 25 de ani și peste, bărbați"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 25 years and over (men), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 25 de ani și peste (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "age": "Y_GE25"
+      }
+    },
+    {
+      "code": "F",
+      "id": "employment_rate_yge25_women",
+      "name": {
+        "en": "Employment rate (LFS), 25 years and over, women",
+        "ro": "Rata de ocupare (AMIGO), 25 de ani și peste, femei"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 25 years and over (women), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 25 de ani și peste (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "age": "Y_GE25"
+      }
+    },
+    {
+      "code": "T",
+      "id": "employment_rate_yge65",
+      "name": {
+        "en": "Employment rate (LFS), 65 years and over",
+        "ro": "Rata de ocupare (AMIGO), 65 de ani și peste"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 65 years and over, EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 65 de ani și peste, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "age": "Y_GE65"
+      }
+    },
+    {
+      "code": "M",
+      "id": "employment_rate_yge65_men",
+      "name": {
+        "en": "Employment rate (LFS), 65 years and over, men",
+        "ro": "Rata de ocupare (AMIGO), 65 de ani și peste, bărbați"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 65 years and over (men), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 65 de ani și peste (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "age": "Y_GE65"
+      }
+    },
+    {
+      "code": "F",
+      "id": "employment_rate_yge65_women",
+      "name": {
+        "en": "Employment rate (LFS), 65 years and over, women",
+        "ro": "Rata de ocupare (AMIGO), 65 de ani și peste, femei"
+      },
+      "description": {
+        "en": "Employed persons as a share of the population aged 65 years and over (women), EU labour force survey.",
+        "ro": "Persoanele ocupate ca pondere în populația de 65 de ani și peste (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "age": "Y_GE65"
+      }
+    }
+  ]
+}

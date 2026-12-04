@@ -31,7 +31,7 @@ import { Protocol } from 'pmtiles';
 import { IndicatorDirection, OverlayCollection, OverlayValue } from '../../interfaces/catalog';
 import { BoundaryCollection } from '../../interfaces/geography';
 import { BasemapStyle } from '../../utils/basemap-style';
-import { ColorScale, ScaleReference, verdictOf, verdictText } from '../../utils/color-scale';
+import { ColorScale, comparisonText, ScaleReference, verdictOf } from '../../utils/color-scale';
 import { MISSING_POINT_RADIUS, POINT_RADIUS } from '../../utils/overlay-format';
 import {
   placeRank,
@@ -49,6 +49,10 @@ const SOURCE_ID = 'lx-boundaries';
 const FILL_LAYER = 'lx-fill';
 const LINE_LAYER = 'lx-line';
 const SELECTED_LAYER = 'lx-selected';
+/** Outline of the place under the pointer. */
+const HOVER_LAYER = 'lx-hover';
+/** Length of a camera flight to a place (ms); instant under reduced motion (MapLibre checks the preference). */
+const FLY_DURATION = 1400;
 /** Hatching over the places whose value is a coverage gap ("none mapped", ADR-0027). */
 const GAP_LAYER = 'lx-gap';
 const HATCH_IMAGE = 'lx-hatch';
@@ -56,6 +60,19 @@ const OVERLAY_SOURCE = 'lx-overlay';
 const OVERLAY_LAYER = 'lx-overlay-line';
 const OVERLAY_SELECTED_LAYER = 'lx-overlay-selected';
 const FEATURE_LAYER_PREFIX = 'lx-features-';
+/** Said when the keyboard asks for the place at the centre and there is none. */
+const NO_PLACE_AT_CENTRE = $localize`:Said by a screen reader when no place is under the centre mark of the map@@maps.choroplethMap.noPlaceAtCentre:No place at the centre of the map.`;
+/**
+ * MapLibre's own control texts (zoom buttons, compass, attribution) in the build's language; the rest of its
+ * defaults are for controls this map does not show.
+ */
+const MAPLIBRE_LOCALE = {
+  'NavigationControl.ZoomIn': $localize`:Tooltip of the map's zoom-in button@@maps.choroplethMap.zoomIn:Zoom in`,
+  'NavigationControl.ZoomOut': $localize`:Tooltip of the map's zoom-out button@@maps.choroplethMap.zoomOut:Zoom out`,
+  'NavigationControl.ResetBearing': $localize`:Tooltip of the map's compass button@@maps.choroplethMap.resetBearing:Drag to rotate map, click to reset north`,
+  'AttributionControl.ToggleAttribution': $localize`:Tooltip of the button that shows or hides the map's credits@@maps.choroplethMap.toggleAttribution:Toggle attribution`,
+  'AttributionControl.MapFeedback': $localize`:Link in the map's credits to report a problem with the map@@maps.choroplethMap.mapFeedback:Map feedback`,
+};
 /** Fill opacity of a solid feature layer: the basemap's roads and labels still show through. */
 const SOLID_OPACITY = 0.75;
 
@@ -225,7 +242,9 @@ export class ChoroplethMapComponent {
   readonly bbox = input<readonly [number, number, number, number] | null>(null);
   readonly legendTitle = input('');
   readonly attribution = input('');
-  readonly ariaLabel = input('Map');
+  readonly ariaLabel = input(
+    $localize`:Default accessible name of a map@@maps.choroplethMap.defaultName:Map`,
+  );
   readonly format = input<(value: number) => string>((v) => String(v));
   /** Basemap (`BasemapService.styleOf`): a style or its URL; `null` = boundaries only, as is `undefined` (not known yet). */
   readonly basemapStyle = input<BasemapStyle | undefined>(undefined);
@@ -234,6 +253,11 @@ export class ChoroplethMapComponent {
   readonly showOutlines = input(true);
   readonly outlineColor = input('#ffffff');
   readonly outlineWidth = input(1);
+  /**
+   * Draws each place's outline in its own fill colour at full strength, just inside its border (so neighbours never
+   * paint over each other): the colour stays readable under a faint fill. `outlineColor` remains for places with none.
+   */
+  readonly tintOutlines = input(false);
   /** Optional second set of boundaries drawn as outlines above the fill; the selection is highlighted in both. */
   readonly overlay = input<MapOverlay | null>(null);
   /** Allows rotating and tilting (needed for 3D buildings). */
@@ -318,6 +342,8 @@ export class ChoroplethMapComponent {
   private uploaded?: MapBoundaries;
   /** The vector layer of the fill source when it is tiled (feature-state needs it). */
   private fillTiles: MapTileSource | null = null;
+  /** The place under the pointer (feature-state `hover` and the hover outline); null when none. */
+  private hoveredId: string | null = null;
   private uploadedAttribution?: string;
   private uploadedOverlay?: MapOverlay | null;
   private uploadedLayers: readonly MapFeatureLayer[] = [];
@@ -349,6 +375,7 @@ export class ChoroplethMapComponent {
                 fitBoundsOptions: { padding: 24 },
               }),
           attributionControl: { compact: true },
+          locale: MAPLIBRE_LOCALE,
           dragRotate: rotatable,
           pitchWithRotate: rotatable,
         });
@@ -356,8 +383,8 @@ export class ChoroplethMapComponent {
         const webgl = error instanceof Error && /webgl/i.test(error.message);
         this.unavailable.set(
           webgl
-            ? 'It requires WebGL2, which is unavailable or disabled.'
-            : 'The map renderer failed to start.',
+            ? $localize`:Why the map cannot start, followed by where the values are instead@@maps.choroplethMap.noWebgl:It requires WebGL2, which is unavailable or disabled.`
+            : $localize`:Why the map cannot start, followed by where the values are instead@@maps.choroplethMap.rendererFailed:The map renderer failed to start.`,
         );
         console.error('Choropleth map could not be created', error);
         return;
@@ -432,6 +459,7 @@ export class ChoroplethMapComponent {
       this.showOutlines();
       this.outlineColor();
       this.outlineWidth();
+      this.tintOutlines();
       this.overlay();
       this.attribution();
       this.featureLayers();
@@ -454,7 +482,11 @@ export class ChoroplethMapComponent {
           return;
         }
         this.spokenSelection = id;
-        this.announcement.set(id ? `Selected ${this.placeText(id)}` : 'Selection cleared.');
+        this.announcement.set(
+          id
+            ? $localize`:Said by a screen reader when a place is selected; the place is its name, value and rank@@maps.choroplethMap.selected:Selected ${this.placeText(id)}:place:`
+            : $localize`:Said by a screen reader when the map's selection is cleared@@maps.choroplethMap.selectionCleared:Selection cleared.`,
+        );
       });
     });
 
@@ -480,7 +512,13 @@ export class ChoroplethMapComponent {
     if (!this.map) {
       return false;
     }
-    this.map.fitBounds(bounds as unknown as LngLatBoundsLike, { padding, maxZoom });
+    // A curved flight (zoom out, travel, zoom in) rather than a jump, so the reader sees where the place is.
+    this.map.fitBounds(bounds as unknown as LngLatBoundsLike, {
+      padding,
+      maxZoom,
+      duration: FLY_DURATION,
+      essential: false,
+    });
     return true;
   }
 
@@ -524,9 +562,11 @@ export class ChoroplethMapComponent {
     }
     map.setFilter(GAP_LAYER, ['in', ['get', 'id'], ['literal', gaps ? [...gaps] : []]]);
     map.setFilter(SELECTED_LAYER, ['==', ['get', 'id'], this.selectedId() ?? '']);
-    map.setPaintProperty(FILL_LAYER, 'fill-opacity', this.fillOpacity());
-    map.setPaintProperty(LINE_LAYER, 'line-color', this.outlineColor());
-    map.setPaintProperty(LINE_LAYER, 'line-width', this.outlineWidth());
+    map.setPaintProperty(FILL_LAYER, 'fill-opacity', this.fillOpacityPaint());
+    const outline = this.outlinePaint();
+    map.setPaintProperty(LINE_LAYER, 'line-color', outline['line-color']);
+    map.setPaintProperty(LINE_LAYER, 'line-width', outline['line-width']);
+    map.setPaintProperty(LINE_LAYER, 'line-offset', outline['line-offset']);
     map.setLayoutProperty(LINE_LAYER, 'visibility', this.showOutlines() ? 'visible' : 'none');
   }
 
@@ -702,7 +742,8 @@ export class ChoroplethMapComponent {
   }
 
   private addLayers(map: MapLibreMap, boundaries: MapBoundaries): void {
-    for (const layer of [SELECTED_LAYER, LINE_LAYER, GAP_LAYER, FILL_LAYER]) {
+    this.hoveredId = null;
+    for (const layer of [SELECTED_LAYER, HOVER_LAYER, LINE_LAYER, GAP_LAYER, FILL_LAYER]) {
       if (map.getLayer(layer)) {
         map.removeLayer(layer);
       }
@@ -732,7 +773,8 @@ export class ChoroplethMapComponent {
         ...from,
         paint: {
           'fill-color': ['coalesce', ['feature-state', 'color'], CHART_INK.noData],
-          'fill-opacity': this.fillOpacity(),
+          'fill-opacity': this.fillOpacityPaint(),
+          'fill-opacity-transition': { duration: 300, delay: 0 },
         },
       },
       firstSymbol,
@@ -755,7 +797,17 @@ export class ChoroplethMapComponent {
         id: LINE_LAYER,
         type: 'line',
         ...from,
-        paint: { 'line-color': this.outlineColor(), 'line-width': this.outlineWidth() },
+        paint: this.outlinePaint(),
+      },
+      firstSymbol,
+    );
+    map.addLayer(
+      {
+        id: HOVER_LAYER,
+        type: 'line',
+        ...from,
+        filter: ['==', ['get', 'id'], ''],
+        paint: { 'line-color': CHART_INK.primary, 'line-width': 1.5, 'line-opacity': 0.6 },
       },
       firstSymbol,
     );
@@ -766,6 +818,56 @@ export class ChoroplethMapComponent {
       filter: ['==', ['get', 'id'], ''],
       paint: { 'line-color': CHART_INK.primary, 'line-width': 2.5 },
     });
+  }
+
+  /** Fill opacity, a little stronger on the place under the pointer (feature-state `hover`); none without a fill. */
+  private fillOpacityPaint(): ExpressionSpecification | number {
+    const opacity = this.fillOpacity();
+    if (opacity <= 0) {
+      return 0;
+    }
+    return [
+      'case',
+      ['boolean', ['feature-state', 'hover'], false],
+      Math.min(opacity + 0.2, 1),
+      opacity,
+    ] as ExpressionSpecification;
+  }
+
+  /** Marks the place under the pointer: feature-state for the fill, a filter for the outline. */
+  private setHovered(map: MapLibreMap, id: string | null): void {
+    if (id === this.hoveredId || !map.getLayer(HOVER_LAYER)) {
+      return;
+    }
+    const sourceLayer = this.fillTiles?.layer;
+    if (this.hoveredId !== null) {
+      map.setFeatureState({ source: SOURCE_ID, sourceLayer, id: this.hoveredId }, { hover: false });
+    }
+    if (id !== null) {
+      map.setFeatureState({ source: SOURCE_ID, sourceLayer, id }, { hover: true });
+    }
+    map.setFilter(HOVER_LAYER, ['==', ['get', 'id'], id ?? '']);
+    this.hoveredId = id;
+  }
+
+  /**
+   * Paint of the places' outlines. Tinted: the place's colour (feature-state), offset inward by half the width; ring
+   * winding is normalised by the tilers (exterior rings clockwise on screen), so a positive offset lies inside.
+   */
+  private outlinePaint() {
+    const width = this.outlineWidth();
+    if (!this.tintOutlines()) {
+      return { 'line-color': this.outlineColor(), 'line-width': width, 'line-offset': 0 };
+    }
+    return {
+      'line-color': [
+        'coalesce',
+        ['feature-state', 'color'],
+        this.outlineColor(),
+      ] as ExpressionSpecification,
+      'line-width': width,
+      'line-offset': width / 2,
+    };
   }
 
   private registerInteractions(map: MapLibreMap): void {
@@ -780,6 +882,10 @@ export class ChoroplethMapComponent {
     map.on('mousemove', (e) => {
       const spot = this.spotAt(map, e.point);
       map.getCanvas().style.cursor = spot ? 'pointer' : '';
+      const place = map.getLayer(FILL_LAYER)
+        ? map.queryRenderedFeatures(e.point, { layers: [FILL_LAYER] })[0]?.properties?.['id']
+        : undefined;
+      this.setHovered(map, typeof place === 'string' ? place : null);
       if (spot) {
         popup.setLngLat(e.lngLat).setDOMContent(spot.element).addTo(map);
       } else {
@@ -788,6 +894,7 @@ export class ChoroplethMapComponent {
     });
     map.on('mouseout', () => {
       map.getCanvas().style.cursor = '';
+      this.setHovered(map, null);
       popup.remove();
     });
     map.on('click', (e) => {
@@ -816,7 +923,10 @@ export class ChoroplethMapComponent {
   private registerKeyboard(map: MapLibreMap, popup: Popup): void {
     const canvas = map.getCanvas();
     canvas.setAttribute('role', 'application');
-    canvas.setAttribute('aria-roledescription', 'map');
+    canvas.setAttribute(
+      'aria-roledescription',
+      $localize`:What a screen reader calls the map element (its role)@@maps.choroplethMap.roleDescription:map`,
+    );
     canvas.setAttribute('aria-label', this.ariaLabel());
     canvas.setAttribute('aria-describedby', this.instructionsId);
     let centre: string | null = null;
@@ -831,7 +941,9 @@ export class ChoroplethMapComponent {
       const key = spot?.key ?? '';
       if (speak && key !== centre) {
         this.announcement.set(
-          spot ? `Centre of the map: ${spot.text}` : 'No place at the centre of the map.',
+          spot
+            ? $localize`:Said by a screen reader, what is under the centre mark of the map@@maps.choroplethMap.centre:Centre of the map: ${spot.text}:place:`
+            : NO_PLACE_AT_CENTRE,
         );
       }
       centre = key;
@@ -893,7 +1005,9 @@ export class ChoroplethMapComponent {
         const current = this.selectedId();
         const next = stepPlace(this.keyboardOrder(), current, action === 'next' ? 1 : -1);
         if (!next) {
-          this.announcement.set('There are no places on this map yet.');
+          this.announcement.set(
+            $localize`:Said by a screen reader when N or P is pressed and no place has a value@@maps.choroplethMap.noPlaces:There are no places on this map yet.`,
+          );
         } else if (next !== current) {
           this.placeRequested.emit(next);
         }
@@ -948,7 +1062,7 @@ export class ChoroplethMapComponent {
       const name = String(hit.properties['name'] ?? '');
       this.featureSelected.emit({ layerId: hit.layer.id, featureId: String(hit.properties['id']) });
       this.announcement.set(
-        `Selected ${placeSummary(name, hit.layer.describe(hit.properties), null)}`,
+        $localize`:Said by a screen reader when a place is selected; the place is its name, value and rank@@maps.choroplethMap.selected:Selected ${placeSummary(name, hit.layer.describe(hit.properties), null)}:place:`,
       );
       return;
     }
@@ -958,7 +1072,7 @@ export class ChoroplethMapComponent {
     if (typeof id === 'string') {
       this.entitySelected.emit(id);
     } else {
-      this.announcement.set('No place at the centre of the map.');
+      this.announcement.set(NO_PLACE_AT_CENTRE);
     }
   }
 
@@ -1075,13 +1189,13 @@ export function valueTooltipLines(
   reference: ScaleReference | undefined,
 ): string[] {
   if (value === null || value === undefined) {
-    return ['No data'];
+    return [$localize`:Tooltip line of a place without a value@@maps.choroplethMap.noData:No data`];
   }
   const text = flag ? `${format(value)} (${flag})` : format(value);
   return reference
     ? [
         text,
-        `${verdictText(verdictOf(value, reference.value, reference.direction), reference.label)} (${format(reference.value)})`,
+        `${comparisonText(verdictOf(value, reference.value, reference.direction), reference)} (${format(reference.value)})`,
       ]
     : [text];
 }

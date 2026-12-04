@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-infant-deaths-uat",
+  "title": {
+    "en": "Deaths under 1 year per municipality (UAT)",
+    "ro": "Decedați sub 1 an, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Children who died before their first birthday, by the domicile of the mother, in every municipality, town and commune (UAT), from 1990, with INS's county and national totals.",
+    "ro": "Copiii decedați înainte de a împlini 1 an, după domiciliul mamei, în fiecare municipiu, oraș și comună (UAT), din 1990, cu totalurile INS pe județe și pe țară."
+  },
+  "category": "demographics",
+  "tags": [
+    "population",
+    "deaths",
+    "infant mortality",
+    "uat"
+  ],
+  "firstYear": 1990,
+  "indicators": [
+    {
+      "matrix": "POP208C",
+      "id": "infant_deaths",
+      "name": {
+        "en": "Deaths under 1 year",
+        "ro": "Decedați sub 1 an"
+      },
+      "description": {
+        "en": "Children who died before reaching the age of 1, by the domicile of the mother (or legal representative). Until 2011 those whose mother had her domicile in Romania; from 2012 also those whose mother had her usual residence in Romania (INS definition).",
+        "ro": "Persoanele decedate până la împlinirea vârstei de 1 an, după domiciliul mamei (sau al reprezentantului legal). Până în 2011 cei ale căror mame aveau domiciliul în România; din 2012 și cei ale căror mame aveau reședința obișnuită în România (definiția INS)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS's statistical survey of mortality (survey 5162).",
+      "ro": "Sursa: cercetarea statistică a INS privind mortalitatea (cercetarea 5162)."
+    },
+    {
+      "en": "INS revises a year once, adding the deaths that happened in it but were registered late, up to the first four months of the third year after; 2023 is the latest revised year, and earlier years will not change (INS note).",
+      "ro": "INS revizuiește o dată fiecare an, adăugând decesele petrecute în acel an dar înregistrate târziu, până în primele patru luni ale celui de-al treilea an următor; 2023 este ultimul an revizuit, iar anii anteriori nu se mai modifică (nota INS)."
+    }
+  ]
+}

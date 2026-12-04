@@ -1,0 +1,131 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-water-sewer-network-ratios",
+  "title": {
+    "en": "Water and sewer networks per 1,000 inhabitants and sewer relative to water",
+    "ro": "Rețelele de apă și de canalizare la 1.000 de locuitori și canalizarea raportată la apă"
+  },
+  "description": {
+    "en": "Drinking-water and public sewer network lengths per 1,000 inhabitants by domicile, and the sewer network length as a percentage of the water network length, for every municipality (UAT) INS lists, every county and the country. Computed by Locatrix from published INS datasets.",
+    "ro": "Lungimile rețelelor de apă potabilă și de canalizare publică la 1.000 de locuitori după domiciliu și lungimea rețelei de canalizare ca procent din lungimea rețelei de apă, pentru fiecare localitate (UAT) listată de INS, fiecare județ și pentru țară. Calculat de Locatrix din seturi de date INS publicate."
+  },
+  "category": "infrastructure",
+  "tags": [
+    "infrastructure",
+    "utilities",
+    "sewerage",
+    "water supply",
+    "networks",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "water_network_km_per_1000",
+      "name": {
+        "en": "Water network (km) per 1,000 inhabitants",
+        "ro": "Rețeaua de apă (km) la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Simple length of the drinking-water distribution network per 1,000 inhabitants by domicile on 1 January. Spread-out places need longer networks for the same service.",
+        "ro": "Lungimea simplă a rețelei de distribuție a apei potabile la 1.000 de locuitori după domiciliu de la 1 ianuarie. Localitățile risipite au nevoie de rețele mai lungi pentru același serviciu."
+      },
+      "unit": {
+        "en": "km per 1,000 inhabitants",
+        "ro": "km la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "water network length (km) ÷ population by domicile × 1,000",
+        "ro": "lungimea rețelei de apă (km) ÷ populația după domiciliu × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-water-network-uat",
+        "indicator": "water_network_km"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "fromYear": 1992,
+      "periodRule": {
+        "en": "Lengths in year Y are divided by the population on 1 January of Y, as for medical staff; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Lungimile din anul A sunt împărțite la populația de la 1 ianuarie a anului A, ca pentru personalul medical; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+      }
+    },
+    {
+      "id": "sewer_network_km_per_1000",
+      "name": {
+        "en": "Sewer network (km) per 1,000 inhabitants",
+        "ro": "Rețeaua de canalizare (km) la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Simple length of the public sewer network per 1,000 inhabitants by domicile on 1 January. Spread-out places need longer networks for the same service.",
+        "ro": "Lungimea simplă a rețelei publice de canalizare la 1.000 de locuitori după domiciliu de la 1 ianuarie. Localitățile risipite au nevoie de rețele mai lungi pentru același serviciu."
+      },
+      "unit": {
+        "en": "km per 1,000 inhabitants",
+        "ro": "km la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "sewer network length (km) ÷ population by domicile × 1,000",
+        "ro": "lungimea rețelei de canalizare (km) ÷ populația după domiciliu × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-sewer-network-uat",
+        "indicator": "sewer_network_km"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "fromYear": 1992,
+      "periodRule": {
+        "en": "Lengths in year Y are divided by the population on 1 January of Y, as for medical staff; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Lungimile din anul A sunt împărțite la populația de la 1 ianuarie a anului A, ca pentru personalul medical; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+      }
+    },
+    {
+      "id": "sewer_to_water_network_pct",
+      "name": {
+        "en": "Sewer network as % of the water network",
+        "ro": "Rețeaua de canalizare ca % din rețeaua de apă"
+      },
+      "description": {
+        "en": "Simple length of the public sewer network as a percentage of the simple length of the drinking-water distribution network in the same year. A rough sign of how far sewerage follows the water network; rain-water sewers count too, so values can exceed 100 %. Municipalities INS does not list in the sewer matrix have no value.",
+        "ro": "Lungimea simplă a rețelei publice de canalizare ca procent din lungimea simplă a rețelei de distribuție a apei potabile în același an. Un indiciu aproximativ al măsurii în care canalizarea urmează rețeaua de apă; se numără și canalele pluviale, așa că valorile pot depăși 100 %. Localitățile pe care INS nu le listează în matricea de canalizare nu au valoare."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "sewer network length ÷ drinking-water network length × 100",
+        "ro": "lungimea rețelei de canalizare ÷ lungimea rețelei de apă potabilă × 100"
+      },
+      "numerator": {
+        "dataset": "ro-sewer-network-uat",
+        "indicator": "sewer_network_km"
+      },
+      "denominator": {
+        "dataset": "ro-water-network-uat",
+        "indicator": "water_network_km"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both lengths are for the same year Y (from 1990).",
+        "ro": "Ambele lungimi sunt pentru același an A (din 1990)."
+      }
+    }
+  ]
+}

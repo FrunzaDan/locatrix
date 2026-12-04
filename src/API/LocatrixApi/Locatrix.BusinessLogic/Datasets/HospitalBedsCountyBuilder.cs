@@ -33,7 +33,11 @@ public sealed partial class HospitalBedsCountyBuilder : IDatasetBuilder
         ("nitati-sanitare-si-paturi-in-unitati-sanitare", SourceRegistry.CkanOglRou10, SourceRegistry.MsHospitalsOgl),
         ("lista-unitatilor-cu-paturi-publice", SourceRegistry.CkanOglRou10, SourceRegistry.MsHospitalsOgl),
         (Package2016, SourceRegistry.CkanOglRou10, SourceRegistry.MsHospitalsOgl),
+        (InspPackage, SourceRegistry.CkanCcBy40, SourceRegistry.InspHospitals),
     ];
+
+    /// <summary>INSP's package: the same table for 2020, 2021 and 2022 side by side in one workbook ("Spitale (unitati-paturi) 2020-2022").</summary>
+    public const string InspPackage = "unitati-cu-paturi";
 
     /// <summary>One file per county on 31 December 2016 (title and all 42 resource names say 2016; the notes say 2015).</summary>
     public const string Package2016 = "unitati-sanitare-si-paturi-in-unitati-sanitare-31-decembrie-2016";
@@ -74,6 +78,25 @@ public sealed partial class HospitalBedsCountyBuilder : IDatasetBuilder
                     HospitalFile.UnitList or HospitalFile.CountyFile => ListPeriodOf(resource.Name ?? "") ?? ListPeriodOf(Uri.UnescapeDataString(resource.Url)),
                     _ => null,
                 };
+                if (period is null && kind == HospitalFile.Table && YearRangeRegex().IsMatch(resource.Name ?? ""))
+                {
+                    var multi = await context.Raw.GetAsync(source.Id, resource.Url, ct);
+                    urls.Add(resource.Url);
+                    retrievedAt = multi.RetrievedAt > retrievedAt ? multi.RetrievedAt : retrievedAt;
+                    foreach (var (year, rows) in YearBlocks(XlsReader.ReadSheets(multi.ReadAllBytes())[0].Rows))
+                    {
+                        if (!periods.Add(year))
+                        {
+                            context.Issues.Warning(IssueCodes.DuplicateObservation, $"More than one hospital file for {year}; the {year} columns of '{resource.Name}' ({name}) skipped.", year);
+                            continue;
+                        }
+
+                        observations.AddRange(ParseTable(rows, year, context));
+                    }
+
+                    continue;
+                }
+
                 if (period is null)
                 {
                     skipped.Add(resource.Name ?? resource.Url);
@@ -124,16 +147,16 @@ public sealed partial class HospitalBedsCountyBuilder : IDatasetBuilder
         var draft = new DatasetDraft(
             DatasetId,
             "Hospitals and hospital beds by county (Ministry of Health)",
-            "Hospitals and hospital beds on 31 December by county, from the Ministry of Health's yearly table on data.gov.ro. It covers hospitals under the Ministry of Health, local administrations and the Romanian Academy.",
+            "Hospitals and hospital beds on 31 December by county, from the Ministry of Health's yearly table on data.gov.ro (published by the ministry, and for 2020–2022 by the National Institute of Public Health, INSP). It covers hospitals under the Ministry of Health, local administrations and the Romanian Academy.",
             Categories.Health, ["health", "hospitals", "hospital beds", "county"],
-            [SourceRegistry.MsHospitals.Id, SourceRegistry.MsHospitalsOgl.Id], TemporalResolution.Annual, "Yearly (irregular: the years the ministry published)",
+            [SourceRegistry.MsHospitals.Id, SourceRegistry.MsHospitalsOgl.Id, SourceRegistry.InspHospitals.Id], TemporalResolution.Annual, "Yearly (irregular: the years published)",
             [Hospitals, Beds],
             urls, retrievedAt, updated,
             [
                 "The table's owner columns (Ministry of Health, local administration, Romanian Academy) add up to its totals: private hospitals and hospitals of other ministries are not in it.",
-                "Years: 2014 and 2024 from the yearly table \"SPITALE (UNITĂŢI- PATURI) la 31.XII.YYYY\"; 2015 and 2018 from the ministry's \"Lista unităților cu paturi\" (same scope), whose county subtotal rows are read. No file for 2017 or 2019–2023 was found on data.gov.ro (checked 2026-12-03).",
+                "Years: 2014 and 2024 from the Ministry of Health's yearly table \"SPITALE (UNITĂŢI- PATURI) la 31.XII.YYYY\"; 2015 and 2018 from the ministry's \"Lista unităților cu paturi\" (same scope), whose county subtotal rows are read; 2020, 2021 and 2022 from the same table published by INSP (\"Spitale (unitati-paturi) 2020-2022\", same columns and scope: its owner columns add up to its totals every year). No file for 2017, 2019 or 2023 was found on data.gov.ro (checked 2026-12-04).",
                 "2016: beds only, from the 42 files \"Situatia unităţilor sanitare şi paturi in unitati sanitare - 31 decembrie 2016 - <county>\" (one per county; the package's notes say 31 December 2015, its title and every resource name 2016, and the values differ from the 2015 list). Each file's last \"TOTAL JUDEŢ\" row is read: where there are two, the first (\"din care\") also counts hospitals of other ministries (railway, defence), which the other years leave out. The files list hospitals without saying which ones the total covers, so there is no hospital count for 2016, and the national value is the sum of the counties.",
-                "2024 is CC BY 4.0 (package spitale-unitati-paturi); 2014, 2015, 2016 and 2018 are OGL-ROU-1.0.",
+                "2024 is CC BY 4.0 (Ministry of Health, package spitale-unitati-paturi); 2020–2022 are CC BY 4.0 (INSP, package unitati-cu-paturi); 2014, 2015, 2016 and 2018 are OGL-ROU-1.0 (Ministry of Health).",
                 "INS's TEMPO series of health units and beds (SAN101B, SAN102C, published per municipality as separate datasets) count units by ownership, private ones included, so their totals differ from this table.",
                 "The national value is the table's \"Total Ţară\" row; it is checked against the sum of the counties.",
             ]);
@@ -413,6 +436,35 @@ public sealed partial class HospitalBedsCountyBuilder : IDatasetBuilder
         CheckCoverage(result, seen, period, context);
         return result;
     }
+
+    /// <summary>
+    /// The year blocks of INSP's workbook: a row with "AN 2020", "AN 2021", "AN 2022" above each block of 13 columns
+    /// (units total/urban/rural, beds total/per 1,000/urban/rural, units and beds per owner); each block is returned with the
+    /// two leading columns (number, county) as a table <see cref="ParseTable"/> reads. Public for tests.
+    /// </summary>
+    public static List<(string Year, IReadOnlyList<string[]> Rows)> YearBlocks(IReadOnlyList<string[]> rows)
+    {
+        var yearRow = rows.Take(10).FirstOrDefault(r => r.Any(c => YearBlockRegex().IsMatch(c.Trim())))
+            ?? throw new InvalidDataException("Hospital table 2020-2022: no row with \"AN YYYY\" above the year columns.");
+        var starts = Enumerable.Range(0, yearRow.Length).Where(c => YearBlockRegex().IsMatch(yearRow[c].Trim())).ToList();
+        var blocks = new List<(string, IReadOnlyList<string[]>)>();
+        for (var i = 0; i < starts.Count; i++)
+        {
+            var start = starts[i];
+            // The last block runs to the widest row (the year row may end at its "AN YYYY" cell).
+            var end = i + 1 < starts.Count ? starts[i + 1] : rows.Max(r => r.Length);
+            var sliced = rows.Select(r => r.Take(2).Concat(Enumerable.Range(start, Math.Max(0, end - start)).Select(c => c < r.Length ? r[c] : "")).ToArray()).ToList();
+            blocks.Add((YearBlockRegex().Match(yearRow[start].Trim()).Groups["year"].Value, sliced));
+        }
+
+        return blocks;
+    }
+
+    [GeneratedRegex(@"^AN\s+(?<year>(19|20)\d{2})$", RegexOptions.IgnoreCase)]
+    private static partial Regex YearBlockRegex();
+
+    [GeneratedRegex(@"(19|20)\d{2}\s*-\s*(19|20)\d{2}")]
+    private static partial Regex YearRangeRegex();
 
     [GeneratedRegex(@"31\.XII\.(?<year>(19|20)\d{2})", RegexOptions.IgnoreCase)]
     private static partial Regex YearEndRegex();

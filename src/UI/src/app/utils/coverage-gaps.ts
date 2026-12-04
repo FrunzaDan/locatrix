@@ -67,7 +67,19 @@ export function splitCoverageGaps(
 /** `scale` with the gap places attached (drawn hatched, own legend entry); unchanged when there are none. */
 export function withCoverageGaps(scale: ColorScale, split: MeasuredValues): ColorScale {
   return split.gaps.size > 0
-    ? { ...scale, gap: { ids: split.gaps, label: split.labels.join(' or ') } }
+    ? {
+        ...scale,
+        gap: {
+          ids: split.gaps,
+          label: split.labels.reduce(
+            (first, second) =>
+              first
+                ? $localize`:Joins two coverage-gap flag labels in a map legend entry@@maps.coverageGaps.or:${first}:first: or ${second}:second:`
+                : second,
+            '',
+          ),
+        },
+      }
     : scale;
 }
 

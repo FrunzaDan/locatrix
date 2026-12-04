@@ -1,0 +1,104 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-osm-fuel-charging-per-10k",
+  "title": {
+    "en": "Fuel stations and EV charging stations mapped in OpenStreetMap per 10,000 inhabitants",
+    "ro": "Stații de carburant și stații de încărcare pentru vehicule electrice cartografiate în OpenStreetMap la 10.000 de locuitori"
+  },
+  "description": {
+    "en": "Fuel stations and charging stations for electric vehicles mapped in OpenStreetMap divided by the population by domicile, per 10,000 inhabitants, for every municipality (UAT), county and the country. Computed by Locatrix; a database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
+    "ro": "Stațiile de carburant și stațiile de încărcare pentru vehicule electrice cartografiate în OpenStreetMap împărțite la populația după domiciliu, la 10.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix; o bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
+  },
+  "category": "transport",
+  "tags": [
+    "transport",
+    "fuel",
+    "electric vehicles",
+    "charging",
+    "openstreetmap",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "snapshot",
+  "updateFrequency": {
+    "en": "When the OpenStreetMap extract is refreshed",
+    "ro": "La fiecare actualizare a extrasului OpenStreetMap"
+  },
+  "ratios": [
+    {
+      "id": "fuel_stations_per_10000",
+      "name": {
+        "en": "Fuel stations (OpenStreetMap) per 10,000 inhabitants",
+        "ro": "Stații de carburant (OpenStreetMap) la 10.000 de locuitori"
+      },
+      "description": {
+        "en": "Fuel stations mapped in OpenStreetMap per 10,000 inhabitants by domicile. Low values can mean stations that are not mapped yet.",
+        "ro": "Stațiile de carburant cartografiate în OpenStreetMap la 10.000 de locuitori după domiciliu. Valorile mici pot însemna stații care nu sunt încă cartografiate."
+      },
+      "unit": {
+        "en": "per 10,000 inhabitants",
+        "ro": "la 10.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "fuel stations mapped in OpenStreetMap ÷ population by domicile × 10,000",
+        "ro": "stații de carburant cartografiate în OpenStreetMap ÷ populația după domiciliu × 10.000"
+      },
+      "numerator": {
+        "dataset": "ro-osm-fuel-charging",
+        "indicator": "fuel_stations"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 10000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Fuel stations mapped in the extract of year Y (its date is in the notes of ro-osm-fuel-charging) are divided by the population by domicile on 1 January of Y, the latest population INS publishes per UAT.",
+        "ro": "Stațiile de carburant cartografiate în extrasul din anul A (data sa este în notele setului ro-osm-fuel-charging) sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A, cea mai recentă populație publicată de INS pe UAT."
+      },
+      "carriedFlags": [
+        "unmapped"
+      ]
+    },
+    {
+      "id": "ev_charging_stations_per_10000",
+      "name": {
+        "en": "EV charging stations (OpenStreetMap) per 10,000 inhabitants",
+        "ro": "Stații de încărcare pentru vehicule electrice (OpenStreetMap) la 10.000 de locuitori"
+      },
+      "description": {
+        "en": "Charging stations for electric vehicles mapped in OpenStreetMap per 10,000 inhabitants by domicile. Low values can mean stations that are not mapped yet.",
+        "ro": "Stațiile de încărcare pentru vehicule electrice cartografiate în OpenStreetMap la 10.000 de locuitori după domiciliu. Valorile mici pot însemna stații care nu sunt încă cartografiate."
+      },
+      "unit": {
+        "en": "per 10,000 inhabitants",
+        "ro": "la 10.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "EV charging stations mapped in OpenStreetMap ÷ population by domicile × 10,000",
+        "ro": "stații de încărcare cartografiate în OpenStreetMap ÷ populația după domiciliu × 10.000"
+      },
+      "numerator": {
+        "dataset": "ro-osm-fuel-charging",
+        "indicator": "ev_charging_stations"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 10000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "EV charging stations mapped in the extract of year Y (its date is in the notes of ro-osm-fuel-charging) are divided by the population by domicile on 1 January of Y, the latest population INS publishes per UAT.",
+        "ro": "Stațiile de încărcare pentru vehicule electrice cartografiate în extrasul din anul A (data sa este în notele setului ro-osm-fuel-charging) sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A, cea mai recentă populație publicată de INS pe UAT."
+      },
+      "carriedFlags": [
+        "unmapped"
+      ]
+    }
+  ]
+}

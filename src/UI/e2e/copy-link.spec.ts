@@ -35,8 +35,8 @@ test('Explore: after choosing an indicator and a level, the copied link reopens 
   await page.getByRole('option', { name: indicator.name, exact: true }).first().click();
   await expect.poll(() => param(page, 'indicator')).toBe(indicator.id);
   expect(param(page, 'dataset')).toBe(schools.id);
-  // The finer of the map's levels (the second toggle), when this dataset has it.
-  const fine = page.getByRole('radiogroup', { name: 'Map level' }).getByRole('radio').nth(1);
+  // The finest of the map's levels (the last toggle), when this dataset has it.
+  const fine = page.getByRole('radiogroup', { name: 'Map level' }).getByRole('radio').last();
   if ((await fine.count()) > 0 && (await fine.isEnabled())) {
     const coarse = param(page, 'level');
     await fine.click();
@@ -53,7 +53,7 @@ test('Explore: after choosing an indicator and a level, the copied link reopens 
   await expect(again.getByRole('combobox', { name: 'Indicator' })).toContainText(indicator.name);
   if ((await fine.count()) > 0) {
     await expect(
-      again.getByRole('radiogroup', { name: 'Map level' }).getByRole('radio').nth(1),
+      again.getByRole('radiogroup', { name: 'Map level' }).getByRole('radio').last(),
     ).toBeChecked({ checked: await fine.isChecked() });
   }
   await expect(again.locator('lx-link-notice [role="status"]')).toHaveCount(0);

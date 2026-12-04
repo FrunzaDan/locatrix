@@ -52,7 +52,9 @@ export class FeatureTableComponent {
   readonly columns = input.required<readonly string[]>();
   readonly rows = input.required<readonly FeatureTableRow[]>();
   /** What the rows are, in a sentence: "weather stations". */
-  readonly entityLabel = input('features');
+  readonly entityLabel = input(
+    $localize`:Default noun for the rows of a table of map features@@maps.featureTable.features:features`,
+  );
   /** The table's name, as its heading says ("Weather stations"); defaults to `entityLabel`. */
   readonly caption = input('');
   readonly selectable = input(true);
@@ -71,6 +73,31 @@ export class FeatureTableComponent {
     const caption = this.caption() || this.entityLabel();
     return caption.charAt(0).toUpperCase() + caption.slice(1);
   });
+  /** Rows in the table, or left by the name filter: "160 points", "12 of 160 points". */
+  protected readonly countText = computed(() => {
+    const all = formatNumber(this.rows().length);
+    const noun = this.entityLabel();
+    if (!this.query()) {
+      return `${all} ${noun}`;
+    }
+    const shown = formatNumber(this.matches());
+    return $localize`:Rows left by a table's name filter, e.g. '12 of 160 points'@@maps.featureTable.matchCount:${shown}:shown: of ${all}:all: ${noun}:noun:`;
+  });
+  /** The empty table's line when the name filter leaves no rows: "No points match." */
+  protected readonly noMatchText = computed(
+    () =>
+      $localize`:Shown when a table's name filter leaves no rows, e.g. 'No points match.'@@maps.featureTable.noMatch:No ${this.entityLabel()}:noun: match.`,
+  );
+  /** The name filter's accessible name: "Filter points by name". */
+  protected readonly filterLabel = computed(
+    () =>
+      $localize`:Accessible name of a table's name filter, e.g. 'Filter points by name'@@maps.featureTable.filterLabel:Filter ${this.entityLabel()}:noun: by name`,
+  );
+  /** The paginator's accessible name: "Weather stations, pages". */
+  protected readonly paginatorLabel = computed(
+    () =>
+      $localize`:Accessible name of a table's paginator, e.g. 'Weather stations, pages'@@maps.featureTable.pages:${this.tableCaption()}:caption:, pages`,
+  );
   /** What the table's polite live region last said (a page or filter change; nothing on first render). */
   protected readonly announcement = signal('');
   private readonly intl = inject(TablePaginatorIntl);
@@ -117,9 +144,5 @@ export class FeatureTableComponent {
     this.announcement.set(
       filterAnnouncement(this.entityLabel(), query, this.matches(), this.rows().length),
     );
-  }
-
-  protected count(n: number): string {
-    return formatNumber(n);
   }
 }

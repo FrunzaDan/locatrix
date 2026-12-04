@@ -10,4 +10,10 @@ public sealed class RawStoreOptions
 
     /// <summary>Politeness delay between network requests to the same run.</summary>
     public TimeSpan RequestDelay { get; set; } = TimeSpan.FromMilliseconds(250);
+
+    /// <summary>
+    /// A download that sends no data for this long fails as <c>SourceUnavailableException</c> (the HTTP timeout only covers
+    /// the wait for the headers). Null: the HTTP client's timeout.
+    /// </summary>
+    public TimeSpan? ReadIdleTimeout { get; set; }
 }

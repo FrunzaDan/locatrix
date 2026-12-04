@@ -1,13 +1,24 @@
 <lx-page-header
   eyebrow="Catalog"
+  i18n-eyebrow="
+    Small heading above the title of the dataset catalog page@@datasets.datasetList.eyebrow"
   title="Datasets"
+  i18n-title="Title of the dataset catalog page@@datasets.datasetList.title"
   subtitle="Every dataset published by the Locatrix data pipeline, with its source, licence, coverage and freshness."
+  i18n-subtitle="
+    Subtitle of the dataset catalog page; Locatrix is the app's name@@datasets.datasetList.subtitle"
 />
 <lx-data-disclaimer class="disclaimer" />
 
-<section class="filters" aria-label="Filters">
+<section
+  class="filters"
+  aria-label="Filters"
+  i18n-aria-label="Accessible name of the search and category filters@@datasets.datasetList.filters"
+>
   <mat-form-field class="search">
-    <mat-label>Search datasets, indicators, tags</mat-label>
+    <mat-label i18n="Label of the catalog search field@@datasets.datasetList.search"
+      >Search datasets, indicators, tags</mat-label
+    >
     <lx-icon name="search" matPrefix class="prefix" />
     <input
       matInput
@@ -17,56 +28,107 @@
     />
   </mat-form-field>
   <mat-form-field>
-    <mat-label>Category</mat-label>
+    <mat-label i18n="Label of the category filter@@datasets.datasetList.category"
+      >Category</mat-label
+    >
     <mat-select [value]="category()" (valueChange)="category.set($event)">
-      <mat-option [value]="null">All categories</mat-option>
+      <mat-option
+        [value]="null"
+        i18n="Category filter option that shows every category@@datasets.datasetList.allCategories"
+        >All categories</mat-option
+      >
       @for (c of catalog.categories(); track c) {
-        <mat-option [value]="c">{{ c }}</mat-option>
+        <mat-option [value]="c">{{ catalog.categoryName(c) }}</mat-option>
       }
     </mat-select>
   </mat-form-field>
-  <span class="lx-muted count" role="status"
-    >{{ filtered().length }} of {{ catalog.datasets().length }} datasets</span
+  <span
+    class="lx-muted count"
+    role="status"
+    i18n="
+      How many datasets match the filters, out of all, e.g. '3 of 12
+      datasets'@@datasets.datasetList.count"
+    >{catalog.datasets().length, plural,
+      =1 {{{ number(filtered().length) }} of 1 dataset}
+      other {{{ number(filtered().length) }} of {{ number(catalog.datasets().length) }} datasets}
+    }</span
   >
 </section>
 
 @if (catalog.error()) {
-  <lx-view-state kind="error" message="The dataset catalog could not be loaded." />
+  <lx-view-state
+    kind="error"
+    message="The dataset catalog could not be loaded."
+    i18n-message="Error when the catalog file could not be read@@datasets.datasetList.catalogError"
+  />
 } @else if (catalog.isLoading()) {
-  <lx-view-state kind="loading" message="Loading catalog…" />
+  <lx-view-state
+    kind="loading"
+    message="Loading catalog…"
+    i18n-message="Shown while the catalog loads@@datasets.datasetList.catalogLoading"
+  />
 } @else if (filtered().length === 0) {
-  <lx-view-state kind="empty" message="No datasets match your search." />
+  <lx-view-state
+    kind="empty"
+    message="No datasets match your search."
+    i18n-message="
+      Shown when no dataset matches the search and category@@datasets.datasetList.noMatch"
+  />
 } @else {
-  <div class="grid">
-    @for (d of filtered(); track d.id) {
-      <a class="card lx-card" [routerLink]="['/datasets', d.id]">
+  <div class="grid lx-stagger">
+    @for (d of filtered(); track d.id; let i = $index) {
+      <a class="card lx-card" [style.--lx-i]="i" [routerLink]="['/datasets', d.id]">
         <div class="top">
-          <span class="category">{{ d.category }}</span>
+          <span class="category">{{ catalog.categoryName(d.category) }}</span>
           <lx-status-tag [status]="d.status" />
         </div>
         <h2>{{ d.title }}</h2>
         <p class="lx-muted description">{{ d.description }}</p>
         <dl>
           <div>
-            <dt>Coverage</dt>
+            <dt
+              i18n="
+                Dataset card: the first and last period with data@@datasets.datasetList.coverage"
+            >
+              Coverage
+            </dt>
             <dd>{{ periodRange(d.periods) }}</dd>
           </div>
           <div>
-            <dt>Levels</dt>
+            <dt
+              i18n="Dataset card: the geographic levels (County, UAT…)@@datasets.datasetList.levels"
+            >
+              Levels
+            </dt>
             <dd>{{ levelNames(d.geoLevels) }}</dd>
           </div>
           <div>
-            <dt>Indicators</dt>
-            <dd>{{ d.indicators.length }}</dd>
+            <dt
+              i18n="
+                Dataset card: how many indicators the dataset has@@datasets.datasetList.indicators"
+            >
+              Indicators
+            </dt>
+            <dd>{{ number(d.indicators.length) }}</dd>
           </div>
           <div>
-            <dt>Observations</dt>
+            <dt
+              i18n="
+                Dataset card: how many values the dataset has@@datasets.datasetList.observations"
+            >
+              Observations
+            </dt>
             <dd class="lx-num">{{ number(d.observationCount) }}</dd>
           </div>
         </dl>
         <div class="footer lx-muted">
           <span>{{ sourceNames(d.sourceIds) }}</span>
-          <span>Retrieved {{ date(d.provenance.retrievedAt) }}</span>
+          <span
+            i18n="
+              Dataset card: when the source was downloaded, e.g. 'Retrieved 03 Dec
+              2026'@@datasets.datasetList.retrieved"
+            >Retrieved {{ date(d.provenance.retrievedAt) }}</span
+          >
         </div>
       </a>
     }

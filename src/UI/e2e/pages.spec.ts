@@ -79,8 +79,14 @@ test('datasets can be searched and every published dataset is listed', async ({ 
   await expect(page.locator('.card')).toHaveCount(listed.length);
   await page.getByLabel('Search datasets, indicators, tags').fill('unemployment');
   await expect(page.locator('.card')).toHaveCount(
-    listed.filter((d) => /unemployment/i.test(d.title + d.indicators.map((i) => i.name).join(' ')))
-      .length,
+    // The fields the page searches: title, description, category, tags and indicator names.
+    listed.filter((d) =>
+      /unemployment/i.test(
+        [d.title, d.description, d.category, ...d.tags, ...d.indicators.map((i) => i.name)].join(
+          ' ',
+        ),
+      ),
+    ).length,
   );
 });
 
@@ -103,8 +109,8 @@ test('analytics compares places and computes a correlation', async ({ page }) =>
   const input = page.getByPlaceholder('Type to add a place…');
   await input.fill('timis');
   await page.getByRole('option', { name: 'Timiș' }).first().click();
-  await page.getByRole('tab', { name: /Correlation/ }).click();
-  await expect(page.getByText('Pearson r')).toBeVisible();
+  await page.getByRole('tab', { name: /Correlation \(2D\)/ }).click();
+  await expect(page.getByText('Pearson r', { exact: true })).toBeVisible();
   await expect(page.locator('lx-scatter-chart canvas')).toBeVisible();
 });
 

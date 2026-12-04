@@ -3,7 +3,13 @@
     <div class="level">{{ overlay().title }} · {{ overlay().period }}</div>
     <h2>{{ feature().properties.name }}</h2>
   </div>
-  <button matIconButton type="button" aria-label="Close details" (click)="closed.emit()">
+  <button
+    matIconButton
+    type="button"
+    aria-label="Close details"
+    i18n-aria-label="Close button of a map feature's details card@@maps.overlayFeatureCard.close"
+    (click)="closed.emit()"
+  >
     <lx-icon name="close" />
   </button>
 </header>
@@ -29,7 +35,12 @@
     </div>
   }
 </dl>
-<section aria-label="About this layer">
+<section
+  aria-label="About this layer"
+  i18n-aria-label="
+    Accessible name of the description, notes and sources of a map
+    layer@@maps.overlayFeatureCard.aboutLayer"
+>
   <p class="lx-muted">{{ overlay().description }}</p>
   @if (overlay().provenance.notes.length > 0) {
     <ul class="lx-muted">

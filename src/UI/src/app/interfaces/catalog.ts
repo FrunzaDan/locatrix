@@ -1,13 +1,34 @@
 /**
- * Published artifact contract, schema version 1 (ARCHITECTURE_AND_DESIGN.md §6).
- * Mirrors src/API/LocatrixApi/Locatrix.Domain/Catalog/CatalogModels.cs.
+ * Published artifact contract, schema version 1 (ARCHITECTURE_AND_DESIGN.md §6): the app's view of
+ * src/API/LocatrixApi/Locatrix.Domain/Catalog/*.cs. Checked at compile time against the types generated from the
+ * artifact JSON Schemas (`contract.ts`, ADR-0033); the value lists come from there.
  */
+import type {
+  Aggregation,
+  BandRating,
+  CommercialUse,
+  DatasetStatus,
+  IndicatorDirection,
+  OverlayGeometry,
+  OverlayHue,
+  OverlayPropertyKind,
+  RankingMode,
+  TemporalResolution,
+} from './generated/artifacts';
 import { GeoLevel } from './geography';
 
-export type CommercialUse = 'allowed' | 'not-allowed' | 'unconfirmed';
-export type DatasetStatus = 'published' | 'partial' | 'stale' | 'failed';
-export type TemporalResolution = 'annual' | 'quarterly' | 'monthly' | 'snapshot';
-export type Aggregation = 'sum' | 'none';
+export type {
+  Aggregation,
+  BandRating,
+  CommercialUse,
+  DatasetStatus,
+  IndicatorDirection,
+  OverlayGeometry,
+  OverlayHue,
+  OverlayPropertyKind,
+  RankingMode,
+  TemporalResolution,
+};
 
 export interface Catalog {
   readonly schemaVersion: number;
@@ -17,6 +38,19 @@ export interface Catalog {
   readonly datasets: readonly DatasetInfo[];
   /** Map overlays (ADR-0013); absent in catalogs built before they existed. */
   readonly overlays?: readonly OverlayInfo[];
+  /** Display names of the dataset and overlay category ids (ADR-0029); absent in older catalogs. */
+  readonly categories?: readonly CategoryInfo[];
+  /**
+   * The catalog's texts in other languages (ADR-0029): language → English text → translation. Only translations that
+   * differ from the English are listed; any other text is shown in English. `utils/catalog-text.ts` applies them when
+   * the catalog is loaded, so components only ever see texts in the build's language.
+   */
+  readonly texts?: Readonly<Record<string, Readonly<Record<string, string>>>>;
+}
+
+export interface CategoryInfo {
+  readonly id: string;
+  readonly name: string;
 }
 
 export interface CountryInfo {
@@ -36,6 +70,27 @@ export interface CountryInfo {
    * catalogs built before the field existed, are drawn from the GeoJSON in `boundaries`.
    */
   readonly boundaryTiles?: Readonly<Partial<Record<GeoLevel, BoundaryTiles>>>;
+  /** The dashboard's headline indicators (ADR-0029); absent in older catalogs. */
+  readonly featured?: FeaturedIndicators;
+}
+
+/** Headline indicators chosen by the pipeline; each one's dataset and indicator are in the catalog. */
+export interface FeaturedIndicators {
+  readonly kpis: readonly FeaturedKpi[];
+  readonly rankings: readonly FeaturedRanking[];
+}
+
+/** A national value with its change over `lag` periods. */
+export interface FeaturedKpi extends IndicatorRef {
+  readonly label: string;
+  readonly lag: number;
+}
+
+/** Places of the coarsest level with boundaries ranked by value, or by change over `lag` periods. */
+export interface FeaturedRanking extends IndicatorRef {
+  readonly title: string;
+  readonly mode: RankingMode;
+  readonly lag?: number;
 }
 
 /**
@@ -54,6 +109,15 @@ export interface GeoLevelInfo {
   readonly id: GeoLevel;
   readonly name: string;
   readonly hasBoundaries: boolean;
+  /** Plural display name ("Counties"); absent in older catalogs. */
+  readonly plural?: string;
+  /**
+   * How to count places of the level, per language and plural category ("{n} county" / "{n} counties"; Romanian
+   * one / few / other: "{n} județ", "{n} județe", "{n} de județe"). `{n}` is the formatted number.
+   */
+  readonly counts?: Readonly<
+    Record<string, Readonly<Partial<Record<Intl.LDMLPluralRule, string>>>>
+  >;
 }
 
 export interface Licence {
@@ -61,6 +125,50 @@ export interface Licence {
   readonly name: string;
   readonly url: string;
   readonly commercialUse: CommercialUse;
+}
+
+/** A licence named in credits: id, name and the address of its text. */
+export interface LicenceRef {
+  readonly id: string;
+  readonly name: string;
+  readonly url: string;
+}
+
+/**
+ * Credits as top-level members of a JSON or GeoJSON file (ADR-0025): what the app's JSON downloads write and, since its
+ * 2026-12-04 amendment, what every published observations file (single file, manifest, yearly part) and overlay GeoJSON
+ * carries, in English (mirrors `Locatrix.Domain/Catalog/ArtifactCredits.cs`). Optional in published files: older files
+ * have none.
+ */
+export interface ArtifactCredits {
+  /** Every required attribution, each once, joined with " · ". */
+  readonly attribution: string;
+  /** The own licence of the data in the file, when its parts have one (and only one); else each source's applies. */
+  readonly licence?: LicenceRef;
+  readonly sources: readonly CreditSource[];
+  /** What the file holds; `licence` absent = each source's licence applies. */
+  readonly contents: readonly CreditContent[];
+  readonly disclaimer: string;
+}
+
+export interface CreditSource {
+  readonly id: string;
+  readonly name: string;
+  readonly publisher: string;
+  readonly url: string;
+  readonly attribution: string;
+  readonly licence: LicenceRef & { readonly commercialUse: CommercialUse };
+}
+
+export interface CreditContent {
+  readonly type: 'dataset' | 'overlay' | 'boundaries';
+  readonly id: string;
+  readonly title: string;
+  readonly licence?: LicenceRef;
+  /** Ids of its sources (details in `ArtifactCredits.sources`). */
+  readonly sources: readonly string[];
+  /** Plain-words notes on the values the app or pipeline computed; absent when none. */
+  readonly computed?: readonly string[];
 }
 
 export interface SourceInfo {
@@ -86,8 +194,6 @@ export interface IndicatorDefinition {
   /** Which side of the national value is better; absent when neither is (ADR-0015). Rates and shares only. */
   readonly direction?: IndicatorDirection;
 }
-
-export type IndicatorDirection = 'higher-is-better' | 'lower-is-better';
 
 export interface Provenance {
   readonly sourceUrls: readonly string[];
@@ -144,9 +250,6 @@ export interface ObservationFlag {
   readonly coverageGap?: boolean;
 }
 
-export type OverlayGeometry = 'point' | 'polygon';
-export type OverlayPropertyKind = 'text' | 'number' | 'date' | 'url';
-
 /** A map layer of points or polygons that are not values of a place (stations, earthquakes, protected areas). */
 export interface OverlayInfo {
   readonly id: string;
@@ -192,8 +295,6 @@ export interface OverlayProperty {
   readonly group?: string;
 }
 
-export type BandRating = 'good' | 'fair' | 'poor';
-
 /** Values up to and including `upTo` (above the previous band's bound); the last band has no `upTo`. */
 export interface ValueBand {
   readonly upTo?: number;
@@ -223,6 +324,11 @@ export interface OverlayStyle {
    * on one neutral hue, as a solid layer without outlines (ADR-0022).
    */
   readonly ordered?: boolean;
+  /**
+   * A hue the layer's subject calls for: "green" for nature (protected areas), drawn in greens instead of the
+   * categorical slots. Absent: categorical colours.
+   */
+  readonly hue?: OverlayHue;
 }
 
 export type OverlayValue = string | number | null;
@@ -239,7 +345,8 @@ export interface OverlayFeature {
   };
 }
 
-export interface OverlayCollection {
+/** An overlay's GeoJSON; published files carry their credits as RFC 7946 foreign members (ADR-0025 amendment). */
+export interface OverlayCollection extends Partial<ArtifactCredits> {
   readonly type: 'FeatureCollection';
   readonly features: readonly OverlayFeature[];
 }

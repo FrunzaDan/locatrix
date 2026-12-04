@@ -3,9 +3,7 @@
   "version": 1,
   "cli": {
     "packageManager": "npm",
-    "schematicCollections": [
-      "angular-eslint"
-    ],
+    "schematicCollections": ["angular-eslint"],
     "analytics": false
   },
   "newProjectRoot": "projects",
@@ -31,7 +29,9 @@
             "translation": [
               "src/locale/core.ro.xlf",
               "src/locale/maps.ro.xlf",
+              "src/locale/godsEye.ro.xlf",
               "src/locale/places.ro.xlf",
+              "src/locale/datasets.ro.xlf",
               "src/locale/data.ro.xlf"
             ]
           }
@@ -42,15 +42,17 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
+            "allowedCommonJsDependencies": [
+              "echarts-gl/dist/echarts-gl.min.js",
+              "echarts/dist/echarts.js"
+            ],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
               {
                 "glob": "**/*",
                 "input": "public",
-                "ignore": [
-                  "data/**"
-                ]
+                "ignore": ["data/**"]
               },
               {
                 "glob": "maplibre-gl-worker.mjs",
@@ -58,14 +60,9 @@
                 "output": "vendor/maplibre"
               }
             ],
-            "styles": [
-              "node_modules/maplibre-gl/dist/maplibre-gl.css",
-              "src/styles.scss"
-            ],
-            "polyfills": [
-              "@angular/localize/init"
-            ],
-            "i18nMissingTranslation": "warning",
+            "styles": ["node_modules/maplibre-gl/dist/maplibre-gl.css", "src/styles.scss"],
+            "polyfills": ["@angular/localize/init"],
+            "i18nMissingTranslation": "error",
             "i18nDuplicateTranslation": "error"
           },
           "configurations": {
@@ -109,9 +106,7 @@
               ]
             },
             "ro": {
-              "localize": [
-                "ro"
-              ],
+              "localize": ["ro"],
               "baseHref": "/ro/"
             }
           },
@@ -152,11 +147,7 @@
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": [
-              "src/**/*.ts",
-              "src/**/*.html",
-              "e2e/**/*.ts"
-            ]
+            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html", "e2e/**/*.ts"]
           }
         }
       }

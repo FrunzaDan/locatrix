@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using Locatrix.BusinessLogic.Abstractions;
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Datasets;
 using Locatrix.BusinessLogic.Derived;
 using Locatrix.BusinessLogic.Geography;
@@ -9,6 +10,7 @@ using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Publishing;
 using Locatrix.BusinessLogic.Sources;
 using Locatrix.BusinessLogic.Sources.Osm;
+using Locatrix.BusinessLogic.Specs;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Observations;
 using Locatrix.Tests.Common;
@@ -106,7 +108,7 @@ public sealed class OsmLayerTests : IDisposable
         Assert.Contains(issues.Issues, i => i.Code == "osm.outside" && i.Message.Contains("way/31602290", StringComparison.Ordinal));
         Assert.DoesNotContain(output.Overlay.Properties, p => p.Id is "phone" or "website" or "email");
 
-        var geojson = Encoding.UTF8.GetString(OverlayGeoJson.Write(output));
+        var geojson = Encoding.UTF8.GetString(OverlayGeoJson.Write(output, PublishedCredits.ForOverlay(output.Overlay, SourceRegistry.All, issues)));
         using var doc = JsonDocument.Parse(geojson);
         Assert.Equal("ODbL-1.0", doc.RootElement.GetProperty("licence").GetProperty("id").GetString());
         Assert.Equal("© OpenStreetMap contributors", doc.RootElement.GetProperty("attribution").GetString());
@@ -133,7 +135,7 @@ public sealed class OsmLayerTests : IDisposable
     public async Task Counts_pharmacies_per_uat_and_the_ratio_inherits_the_odbl_licence()
     {
         var geography = TestGeography.Create();
-        var output = await new OsmPharmacyCountBuilder(Source()).BuildAsync(new BuildContext(raw, geography, new IssueLog()), CancellationToken.None);
+        var output = await new OsmCountBuilder(Source(), DatasetSpecs.Embedded.OsmCountSpec("ro-osm-pharmacies")).BuildAsync(new BuildContext(raw, geography, new IssueLog()), CancellationToken.None);
 
         Assert.Equal(SourceRegistry.OpenStreetMap.Licence, output.Dataset.Licence);
         var values = output.Observations.ToDictionary(o => o.GeoId, o => o.Value);
@@ -157,7 +159,7 @@ public sealed class OsmLayerTests : IDisposable
             [new IndicatorDefinition(indicator, indicator, "", "", Aggregation.Sum, 0, [])], 0, 0, DatasetStatus.Published, "v", "",
             new Provenance([], DateTimeOffset.UnixEpoch, null, "test", []), flags, licence);
         var ratioIssues = new IssueLog();
-        var ratio = new RatioDatasetBuilder(DerivedDatasets.OsmPharmaciesPerCapita).Build(new Dictionary<string, PublishedDataset>
+        var ratio = new RatioDatasetBuilder(DatasetSpecs.Embedded.RatioSpec("ro-osm-pharmacies-per-10k")).Build(new Dictionary<string, PublishedDataset>
         {
             ["ro-osm-pharmacies"] = new(Info("ro-osm-pharmacies", "pharmacies", output.Dataset.Licence, catalogFlags), output.Observations),
             // Alba Iulia (RO_1017): POP107D, 1 January 2026, as published; the sample extract has no pharmacy there.
@@ -179,9 +181,9 @@ public sealed class OsmLayerTests : IDisposable
             [Info("a", "x", SourceRegistry.OpenStreetMap.Licence), Info("b", "x", SourceRegistry.Eurostat.Licence)]));
     }
 
-    private OsmPoiSource Source()
+    private OsmPoiSource Source(byte[]? extract = null)
     {
-        raw.Add(OsmPoiSource.ExtractUrl, Real());
+        raw.Add(OsmPoiSource.ExtractUrl, extract ?? Real());
         raw.Add("returnCountOnly=true", """{"count":3}"""u8.ToArray());
         // Square UAT polygons: Bucharest around the real Bucharest points, the two Alba towns elsewhere.
         static string Square(string code, double x, double y, double size)
@@ -193,6 +195,68 @@ public sealed class OsmLayerTests : IDisposable
         raw.Add("f=geojson", Encoding.UTF8.GetBytes(
             $$"""{"type":"FeatureCollection","features":[{{Square("179132", 25.9, 44.3, 0.4)}},{{Square("1017", 23.5, 46.0, 0.1)}},{{Square("1213", 23.6, 46.2, 0.1)}}]}"""));
         return new OsmPoiSource(new UatBoundaryBuilder(raw));
+    }
+
+    [Fact]
+    public async Task Counts_and_layers_take_the_declared_tags_and_count_nested_elements_once()
+    {
+        // Bucharest's test square is 25.9–26.3 E, 44.3–44.7 N. A hospital's grounds (way 100) hold one of its buildings
+        // (way 101) and a node tagged the same way: one hospital.
+        Node[] corners =
+        [
+            new(1, 44.450, 26.100), new(2, 44.450, 26.104), new(3, 44.454, 26.104), new(4, 44.454, 26.100),
+            new(5, 44.451, 26.101), new(6, 44.451, 26.102), new(7, 44.452, 26.102), new(8, 44.452, 26.101),
+        ];
+        Node[] tagged =
+        [
+            new(10, 44.4515, 26.1015, ("healthcare", "hospital")),
+            new(11, 44.60, 26.20, ("amenity", "hospital"), ("healthcare", "clinic"), ("name", "Spitalul Y")),
+            new(12, 44.61, 26.21, ("amenity", "clinic")),
+            new(13, 44.62, 26.22, ("amenity", "school"), ("name", "Școala 1")),
+            new(14, 44.63, 26.23, ("amenity", "kindergarten")),
+            new(15, 44.64, 26.24, ("amenity", "charging_station"), ("operator", "Ion Popescu")),
+            new(16, 44.65, 26.25, ("amenity", "charging_station"), ("access", "private")),
+            new(17, 44.66, 26.26, ("amenity", "fuel"), ("brand", "Petrom"), ("phone", "+40 21 000 0000")),
+        ];
+        Way[] ways =
+        [
+            new(100, [1, 2, 3, 4, 1], ("amenity", "hospital"), ("name", "Spitalul X"), ("emergency", "yes"), ("phone", "+40 21 111 1111")),
+            new(101, [5, 6, 7, 8, 5], ("amenity", "hospital"), ("building", "yes")),
+        ];
+        var source = Source(OsmPbfSample.File(true, [], [.. corners, .. tagged], ways, []));
+        var geography = TestGeography.Create();
+
+        var issues = new IssueLog();
+        var health = await new OsmCountBuilder(source, DatasetSpecs.Embedded.OsmCountSpec("ro-osm-health-facilities"))
+            .BuildAsync(new BuildContext(raw, geography, issues), CancellationToken.None);
+        var values = health.Observations.Where(o => o.GeoId == "RO_179132").ToDictionary(o => o.IndicatorId, o => (o.Value, o.Flag));
+        Assert.Equal((2, null), values["hospitals"]);
+        Assert.Equal((1, null), values["clinics"]);
+        Assert.Equal((0, OsmLayers.NoneMappedFlag), values["doctors"]);
+        Assert.Contains(issues.Issues, i => i.Code == "osm.nested" && i.Message.StartsWith("2 hospitals", StringComparison.Ordinal));
+        Assert.Single(issues.Issues, i => i.Code == "geo.boundaries");
+        Assert.Equal(OsmLayers.Licence, health.Dataset.Licence);
+        Assert.Contains(OsmLayers.MergedNestedNote, health.Dataset.Notes);
+
+        var fuel = await new OsmCountBuilder(source, DatasetSpecs.Embedded.OsmCountSpec("ro-osm-fuel-charging"))
+            .BuildAsync(new BuildContext(raw, geography, new IssueLog()), CancellationToken.None);
+        Assert.Equal([1.0, 1.0], fuel.Observations.Where(o => o.GeoId == "RO_179132").Select(o => o.Value));
+
+        var hospitals = await new OsmFacilities(source, OsmFacilities.Layers.Single(l => l.OverlayId == "osm-hospitals")).BuildAsync(Context(out _), CancellationToken.None);
+        Assert.Equal(["node/11", "way/100"], hospitals.Features.Select(f => f.Id).Order(StringComparer.Ordinal));
+        var grounds = hospitals.Features.Single(f => f.Id == "way/100");
+        Assert.Equal(("Spitalul X", "yes", "RO_179132"), (grounds.Name, grounds.Properties["emergency"], grounds.Properties["uat"]));
+        Assert.DoesNotContain(hospitals.Overlay.Properties, p => p.Id is "phone" or "kind");
+        Assert.Null(hospitals.Overlay.Style.ColorBy);
+
+        var stations = await new OsmFacilities(source, OsmFacilities.Layers.Single(l => l.OverlayId == "osm-fuel-charging")).BuildAsync(Context(out var layerIssues), CancellationToken.None);
+        Assert.Equal([("node/15", "charging"), ("node/17", "fuel")], stations.Features.Select(f => (f.Id, (string)f.Properties["kind"]!)).Order());
+        Assert.Null(stations.Features.Single(f => f.Id == "node/15").Properties["operator"]); // a person's name, once: withheld
+        Assert.Equal("Petrom", stations.Features.Single(f => f.Id == "node/17").Name);
+        Assert.Equal("kind", stations.Overlay.Style.ColorBy);
+        Assert.Contains(layerIssues.Issues, i => i.Code == "osm.operator-withheld");
+        var geojson = Encoding.UTF8.GetString(OverlayGeoJson.Write(stations, PublishedCredits.ForOverlay(stations.Overlay, SourceRegistry.All, layerIssues)));
+        Assert.DoesNotContain("+40 21", geojson, StringComparison.Ordinal);
     }
 
     private OverlayContext Context(out IssueLog issues)

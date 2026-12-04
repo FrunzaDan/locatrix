@@ -1,0 +1,228 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-population-age-structure",
+  "title": {
+    "en": "Age structure: shares of children, working age and 65+, old-age dependency, women per 100 men",
+    "ro": "Structura pe vârste: ponderea copiilor, a populației în vârstă de muncă și a celor de 65+ ani, raportul de dependență a vârstnicilor, femei la 100 de bărbați"
+  },
+  "description": {
+    "en": "Shares of the population aged 0–14, 15–64 and 65 and over, the old-age dependency ratio and the number of women per 100 men, on 1 January of every year from 1992, for every municipality (UAT), county and the country. Computed by Locatrix from INS's population by domicile by age group and sex (TEMPO POP107D).",
+    "ro": "Ponderea populației de 0–14, 15–64 și 65 de ani și peste, raportul de dependență a vârstnicilor și numărul de femei la 100 de bărbați, la 1 ianuarie a fiecărui an din 1992, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din populația după domiciliu pe grupe de vârstă și sexe a INS (TEMPO POP107D)."
+  },
+  "category": "demographics",
+  "tags": [
+    "population",
+    "age",
+    "ageing",
+    "dependency ratio",
+    "sex ratio",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "share_0_14",
+      "name": {
+        "en": "Share aged 0–14",
+        "ro": "Ponderea persoanelor de 0–14 ani"
+      },
+      "description": {
+        "en": "People aged 0–14 as a percentage of the population by domicile on 1 January.",
+        "ro": "Persoanele de 0–14 ani, ca procent din populația după domiciliu de la 1 ianuarie."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "population aged 0–14 ÷ population by domicile × 100",
+        "ro": "populația de 0–14 ani ÷ populația după domiciliu × 100"
+      },
+      "numerator": {
+        "dataset": "ro-population-age-uat",
+        "indicator": "age_0_4",
+        "plus": [
+          "age_5_9",
+          "age_10_14"
+        ]
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The age groups of 1 January of year Y are divided by the population by domicile on 1 January of Y (the same INS matrix).",
+        "ro": "Grupele de vârstă de la 1 ianuarie a anului A sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A (aceeași matrice INS)."
+      }
+    },
+    {
+      "id": "share_15_64",
+      "name": {
+        "en": "Share aged 15–64",
+        "ro": "Ponderea persoanelor de 15–64 ani"
+      },
+      "description": {
+        "en": "People aged 15–64 as a percentage of the population by domicile on 1 January.",
+        "ro": "Persoanele de 15–64 ani, ca procent din populația după domiciliu de la 1 ianuarie."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "population aged 15–64 ÷ population by domicile × 100",
+        "ro": "populația de 15–64 ani ÷ populația după domiciliu × 100"
+      },
+      "numerator": {
+        "dataset": "ro-population-age-uat",
+        "indicator": "age_15_19",
+        "plus": [
+          "age_20_24",
+          "age_25_29",
+          "age_30_34",
+          "age_35_39",
+          "age_40_44",
+          "age_45_49",
+          "age_50_54",
+          "age_55_59",
+          "age_60_64"
+        ]
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The age groups of 1 January of year Y are divided by the population by domicile on 1 January of Y (the same INS matrix).",
+        "ro": "Grupele de vârstă de la 1 ianuarie a anului A sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A (aceeași matrice INS)."
+      }
+    },
+    {
+      "id": "share_65_plus",
+      "name": {
+        "en": "Share aged 65 and over",
+        "ro": "Ponderea persoanelor de 65 de ani și peste"
+      },
+      "description": {
+        "en": "People aged 65 and over as a percentage of the population by domicile on 1 January.",
+        "ro": "Persoanele de 65 de ani și peste, ca procent din populația după domiciliu de la 1 ianuarie."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "population aged 65 and over ÷ population by domicile × 100",
+        "ro": "populația de 65 de ani și peste ÷ populația după domiciliu × 100"
+      },
+      "numerator": {
+        "dataset": "ro-population-age-uat",
+        "indicator": "age_65_69",
+        "plus": [
+          "age_70_74",
+          "age_75_79",
+          "age_80_84",
+          "age_85_plus"
+        ]
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The age groups of 1 January of year Y are divided by the population by domicile on 1 January of Y (the same INS matrix).",
+        "ro": "Grupele de vârstă de la 1 ianuarie a anului A sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A (aceeași matrice INS)."
+      }
+    },
+    {
+      "id": "old_age_dependency_ratio",
+      "name": {
+        "en": "Old-age dependency ratio",
+        "ro": "Raportul de dependență a vârstnicilor"
+      },
+      "description": {
+        "en": "People aged 65 and over per 100 people aged 15–64 (by domicile, 1 January), the definition Eurostat uses. Higher means fewer people of working age for each older person; it describes the age structure, not who actually works.",
+        "ro": "Persoanele de 65 de ani și peste la 100 de persoane de 15–64 ani (după domiciliu, 1 ianuarie), definiția folosită de Eurostat. O valoare mai mare înseamnă mai puține persoane în vârstă de muncă pentru fiecare persoană vârstnică; descrie structura pe vârste, nu cine lucrează efectiv."
+      },
+      "unit": {
+        "en": "per 100 people aged 15–64",
+        "ro": "la 100 de persoane de 15–64 ani"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "population aged 65 and over ÷ population aged 15–64 × 100",
+        "ro": "populația de 65 de ani și peste ÷ populația de 15–64 ani × 100"
+      },
+      "numerator": {
+        "dataset": "ro-population-age-uat",
+        "indicator": "age_65_69",
+        "plus": [
+          "age_70_74",
+          "age_75_79",
+          "age_80_84",
+          "age_85_plus"
+        ]
+      },
+      "denominator": {
+        "dataset": "ro-population-age-uat",
+        "indicator": "age_15_19",
+        "plus": [
+          "age_20_24",
+          "age_25_29",
+          "age_30_34",
+          "age_35_39",
+          "age_40_44",
+          "age_45_49",
+          "age_50_54",
+          "age_55_59",
+          "age_60_64"
+        ]
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both age groups are from 1 January of the same year (the same INS matrix).",
+        "ro": "Ambele grupe de vârstă sunt de la 1 ianuarie a aceluiași an (aceeași matrice INS)."
+      }
+    },
+    {
+      "id": "women_per_100_men",
+      "name": {
+        "en": "Women per 100 men",
+        "ro": "Femei la 100 de bărbați"
+      },
+      "description": {
+        "en": "Women per 100 men by domicile on 1 January, all ages.",
+        "ro": "Femei la 100 de bărbați după domiciliu, la 1 ianuarie, toate vârstele."
+      },
+      "unit": {
+        "en": "women per 100 men",
+        "ro": "femei la 100 de bărbați"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "women ÷ men × 100",
+        "ro": "femei ÷ bărbați × 100"
+      },
+      "numerator": {
+        "dataset": "ro-population-age-uat",
+        "indicator": "population_female"
+      },
+      "denominator": {
+        "dataset": "ro-population-age-uat",
+        "indicator": "population_male"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Women and men on 1 January of the same year (the same INS matrix).",
+        "ro": "Femeile și bărbații de la 1 ianuarie a aceluiași an (aceeași matrice INS)."
+      }
+    }
+  ]
+}

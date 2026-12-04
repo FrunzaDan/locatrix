@@ -1,0 +1,168 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-domicile-migration-rates",
+  "title": {
+    "en": "Changes of domicile and international migration per 1,000 inhabitants",
+    "ro": "Schimbările de domiciliu și migrația internațională la 1.000 de locuitori"
+  },
+  "description": {
+    "en": "Arrivals and departures with a change of domicile, permanent emigrants and immigrants per 1,000 inhabitants by domicile, for every municipality (UAT), county and the country. Computed by Locatrix from published INS datasets.",
+    "ro": "Stabilirile și plecările cu domiciliul, emigranții și imigranții definitivi la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din seturi de date INS publicate."
+  },
+  "category": "demographics",
+  "tags": [
+    "population",
+    "migration",
+    "domicile",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "domicile_arrivals_per_1000",
+      "name": {
+        "en": "Arrivals with a change of domicile per 1,000 inhabitants",
+        "ro": "Stabiliri cu domiciliul la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Arrivals with a change of domicile, international migration included, during the year per 1,000 inhabitants by domicile on 1 January.",
+        "ro": "Stabilirile cu domiciliul, inclusiv migrația internațională, în cursul anului la 1.000 de locuitori după domiciliu de la 1 ianuarie."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "arrivals with a change of domicile ÷ population by domicile on 1 January × 1,000",
+        "ro": "stabiliri cu domiciliul ÷ populația după domiciliu la 1 ianuarie × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-domicile-migration-uat",
+        "indicator": "domicile_arrivals"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "fromYear": 1992,
+      "periodRule": {
+        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+      }
+    },
+    {
+      "id": "domicile_departures_per_1000",
+      "name": {
+        "en": "Departures with a change of domicile per 1,000 inhabitants",
+        "ro": "Plecări cu domiciliul la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Departures with a change of domicile, international migration included, during the year per 1,000 inhabitants by domicile on 1 January.",
+        "ro": "Plecările cu domiciliul, inclusiv migrația internațională, în cursul anului la 1.000 de locuitori după domiciliu de la 1 ianuarie."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "departures with a change of domicile ÷ population by domicile on 1 January × 1,000",
+        "ro": "plecări cu domiciliul ÷ populația după domiciliu la 1 ianuarie × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-domicile-migration-uat",
+        "indicator": "domicile_departures"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "fromYear": 1992,
+      "periodRule": {
+        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+      }
+    },
+    {
+      "id": "emigrants_per_1000",
+      "name": {
+        "en": "Permanent emigrants per 1,000 inhabitants",
+        "ro": "Emigranți definitivi la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Permanent emigrants during the year per 1,000 inhabitants by domicile on 1 January.",
+        "ro": "Emigranții definitivi în cursul anului la 1.000 de locuitori după domiciliu de la 1 ianuarie."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "permanent emigrants ÷ population by domicile on 1 January × 1,000",
+        "ro": "emigranți definitivi ÷ populația după domiciliu la 1 ianuarie × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-domicile-migration-uat",
+        "indicator": "emigrants"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "fromYear": 1992,
+      "periodRule": {
+        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+      }
+    },
+    {
+      "id": "immigrants_per_1000",
+      "name": {
+        "en": "Permanent immigrants per 1,000 inhabitants",
+        "ro": "Imigranți definitivi la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Permanent immigrants during the year per 1,000 inhabitants by domicile on 1 January.",
+        "ro": "Imigranții definitivi în cursul anului la 1.000 de locuitori după domiciliu de la 1 ianuarie."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "permanent immigrants ÷ population by domicile on 1 January × 1,000",
+        "ro": "imigranți definitivi ÷ populația după domiciliu la 1 ianuarie × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-domicile-migration-uat",
+        "indicator": "immigrants"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "fromYear": 1992,
+      "periodRule": {
+        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+      }
+    }
+  ]
+}

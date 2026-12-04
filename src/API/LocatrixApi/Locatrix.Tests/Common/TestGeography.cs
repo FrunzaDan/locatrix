@@ -1,3 +1,4 @@
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Geography;
 using Locatrix.Domain.Geography;
 
@@ -29,6 +30,6 @@ internal static class TestGeography
             ["179150"] = "179132",
         };
 
-        return new GeographyReference("RO", "TEST", "test://siruta", entities, localityParents);
+        return new GeographyReference("RO", "TEST", "test://siruta", entities, localityParents, RomanianGeoAliases.Create());
     }
 }

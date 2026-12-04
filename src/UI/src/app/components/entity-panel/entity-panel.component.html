@@ -6,7 +6,13 @@
       <div class="context lx-muted">{{ detail().context }}</div>
     }
   </div>
-  <button matIconButton type="button" (click)="closed.emit()" aria-label="Clear selection">
+  <button
+    matIconButton
+    type="button"
+    (click)="closed.emit()"
+    aria-label="Clear selection"
+    i18n-aria-label="Closes the selected place's panel@@places.entityPanel.clearSelection"
+  >
     <lx-icon name="close" />
   </button>
 </header>
@@ -18,8 +24,8 @@
 </div>
 @if (detail().comparison; as c) {
   <div class="comparison">
-    @if (c.verdict !== 'same') {
-      <lx-icon [name]="c.verdict === 'better' ? 'thumb_up' : 'thumb_down'" [size]="16" />
+    @if (c.icon; as icon) {
+      <lx-icon [name]="icon" [size]="16" [class]="c.tone" />
     }
     {{ c.text }}
   </div>
@@ -31,7 +37,7 @@
   }
 </div>
 @if (detail().series.length > 0 && detail().series[0].points.length > 1) {
-  <h3>Trend</h3>
+  <h3 i18n="Heading of the selected place's time-series chart@@places.entityPanel.trend">Trend</h3>
   <lx-line-chart
     [series]="detail().series"
     [unit]="unit()"

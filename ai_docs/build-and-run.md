@@ -27,10 +27,21 @@ everything, `build-test.sh` builds and checks/tests everything, `run.sh` starts 
   `npm run serve:dist` (that layout on 4213 like a host), `npm run extract-i18n`, `npm run i18n:missing` ([i18n](i18n.md)).
 - .NET (from the repo root): `dotnet build src/API/LocatrixApi/Locatrix.slnx`, `dotnet format …`,
   `dotnet test --solution src/API/LocatrixApi/Locatrix.slnx` (run from the root so global.json applies).
-- Pipeline: `dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build [--refresh] [--only <id>[,<id>…]] [--out <dir>] [--raw <dir>]`.
+- Pipeline: `dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build [--refresh] [--only <id>[,<id>…]] [--no-dependents]
+  [--changed[=strict]] [--dry-run] [--out <dir>] [--raw <dir>]` (ADR-0034). `--only` also rebuilds the derived datasets that
+  read the ids, transitively (logged, report `run.dependents`; `--no-dependents` skips them); a boundary step id
+  (`boundaries-lau`) forces that level, which is otherwise kept when code, geography and its cached source files are
+  unchanged. `--changed` probes each step's recorded sources (CKAN, Eurostat, TEMPO, Last-Modified) and builds what changed
+  or cannot be checked (`=strict`: only what changed); `--dry-run` only prints the check/selection.
   Several ids in one run share caches (both flood artifacts: one analysis); an unknown id stops with exit 2. The CLI caps
   the GC heap at 3 GiB (`RuntimeHostConfigurationOption` in `Locatrix.Cli.csproj`; override with `DOTNET_GCHeapHardLimit`).
   Defaults: out `src/UI/public/data`, raw `data/raw`. With a warm cache, `ro-protected-area-share` alone took ~1 min (2026-12-02).
+- Contract (ADR-0033): after changing a `Locatrix.Domain` record or its doc comment, run
+  `dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- schema` (rewrites `schema/*.schema.json`; `--check` only compares)
+  and `npm run schema:types` in `src/UI` (regenerates `interfaces/generated/artifacts.ts`); `npm run schema:check` (in
+  `build-test.sh`) fails on a stale TS file or a hand-written interface that no longer matches.
+- Dataset specs (ADR-0031): `Locatrix.BusinessLogic/Countries/<CC>/Specs/<category>/<id>.json`, embedded; a bad file stops
+  the CLI with exit 2 before any download.
 - Basemap (ADR-0019): `dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- basemap [--maxzoom 15] [--bbox w,s,e,n]
   [--no-clip] [--build yyyymmdd] [--dry-run]` → `data/basemap/` (git-ignored): `basemap.pmtiles` (896 MB, ~1 min),
   `fonts/`, `sprites/`, `manifest.json`. Resumes a `.part`; needs ~1.4 GB free. Without it the maps fall back.

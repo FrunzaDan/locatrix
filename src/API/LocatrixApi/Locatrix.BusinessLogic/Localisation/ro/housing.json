@@ -1,0 +1,26 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "Locatrix's Romanian for the dwelling and water/sewer network datasets. INS terms quoted in the English (camere de locuit, locuințe convenționale…) are INS's own and reused here. The Romanian of the datasets defined by spec files (TEMPO locality matrices, Eurostat regional tables, ratios) sits next to the English in those files (Countries/<CC>/Specs, ADR-0031).",
+  "texts": {
+    "Census 2021: buildings, dwellings and living space per municipality (UAT)": "Recensământul 2021: clădiri, locuințe și suprafață locuibilă, pe localități (UAT)",
+    "Buildings with dwellings, conventional dwellings (all and occupied), living rooms and their floor area on 1 December 2021 for every municipality, town and commune (UAT), with INS's county and national figures. From the final results of the 2021 Population and Housing Census.": "Clădirile cu locuințe, locuințele convenționale (toate și cele ocupate), camerele de locuit și suprafața lor la 1 decembrie 2021 pentru fiecare municipiu, oraș și comună (UAT), cu cifrele INS pe județe și pe țară. Din rezultatele definitive ale Recensământului Populației și Locuințelor din 2021.",
+    "INS, Recensământul populației și locuințelor din anul 2021 (RPL2021), date definitive: table 7.12, \"Clădiri, locuințe, camere de locuit și suprafața camerelor de locuit\" (revised).": "INS, Recensământul populației și locuințelor din anul 2021 (RPL2021), date definitive: tabelul 7.12, „Clădiri, locuințe, camere de locuit și suprafața camerelor de locuit” (revizuit).",
+    "Every value is INS's: municipalities from their rows, counties from INS's county rows, the country from the ROMANIA row. Locatrix checks that municipalities add up to their county and counties to the country.": "Toate valorile sunt ale INS: localitățile din rândurile lor, județele din rândurile de județ ale INS, țara din rândul ROMANIA. Locatrix verifică faptul că localitățile însumează valoarea județului, iar județele pe cea a țării.",
+    "Conventional dwellings include unoccupied ones (holiday homes, dwellings for sale or rent, abandoned dwellings); the occupied ones are given separately.": "Locuințele convenționale le includ și pe cele neocupate (case de vacanță, locuințe de vânzare sau de închiriat, locuințe abandonate); cele ocupate sunt date separat.",
+    "The living floor area is that of all conventional dwellings, occupied or not.": "Suprafața camerelor de locuit este cea a tuturor locuințelor convenționale, ocupate sau nu.",
+    "Places are matched by name within their county, because the table gives no SIRUTA codes. Bucharest is one UAT: INS's sector rows are checked against the city row, not published.": "Localitățile sunt identificate după nume în cadrul județului, deoarece tabelul nu dă coduri SIRUTA. Bucureștiul este un singur UAT: rândurile INS pentru sectoare sunt verificate cu rândul orașului, fără a fi publicate.",
+    "Buildings with conventional dwellings (census 2021)": "Clădiri cu locuințe convenționale (recensământul 2021)",
+    "Buildings that contain at least one conventional dwelling, on 1 December 2021 (INS: clădiri cu locuințe convenționale).": "Clădirile care conțin cel puțin o locuință convențională, la 1 decembrie 2021 (INS: clădiri cu locuințe convenționale).",
+    "Conventional dwellings (census 2021)": "Locuințe convenționale (recensământul 2021)",
+    "Conventional dwellings on 1 December 2021, occupied or not (INS: locuințe convenționale).": "Locuințele convenționale la 1 decembrie 2021, ocupate sau nu (INS: locuințe convenționale).",
+    "Occupied conventional dwellings (census 2021)": "Locuințe convenționale ocupate (recensământul 2021)",
+    "Conventional dwellings occupied on 1 December 2021 (INS: locuințe convenționale ocupate).": "Locuințele convenționale ocupate la 1 decembrie 2021 (INS: locuințe convenționale ocupate).",
+    "Living rooms (census 2021)": "Camere de locuit (recensământul 2021)",
+    "Rooms used for living on 1 December 2021 (INS: camere de locuit); rooms used only for professional, commercial or similar purposes are not included.": "Camerele folosite pentru locuit la 1 decembrie 2021 (INS: camere de locuit); camerele folosite numai în scopuri profesionale, comerciale sau similare nu sunt incluse.",
+    "Living floor area (census 2021)": "Suprafața camerelor de locuit (recensământul 2021)",
+    "Floor area of the rooms used for living on 1 December 2021, in square metres (INS: suprafața camerelor de locuit); rooms used only for professional, commercial or similar purposes are not included.": "Suprafața camerelor folosite pentru locuit la 1 decembrie 2021, în metri pătrați (INS: suprafața camerelor de locuit); camerele folosite numai în scopuri profesionale, comerciale sau similare nu sunt incluse."
+  },
+  "patterns": {
+  }
+}

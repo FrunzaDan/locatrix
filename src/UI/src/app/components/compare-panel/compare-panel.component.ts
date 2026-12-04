@@ -75,6 +75,8 @@ export class ComparePanelComponent {
   private readonly observations = inject(ObservationStore);
   private readonly config = inject(APP_CONFIG);
   protected readonly max = MAX_COMPARED;
+  protected readonly maximumReached = $localize`:Placeholder of the place search when the maximum number of places is chosen@@data.comparePanel.maximumReached:Maximum reached`;
+  protected readonly typeToAdd = $localize`:Placeholder of the place search in the time comparison@@data.comparePanel.typeToAdd:Type to add a place…`;
 
   /** Indicator key from the URL (`<dataset>/<indicator>`). */
   readonly indicator = input<string>();
@@ -215,7 +217,11 @@ export class ComparePanelComponent {
     const indicator = this.indicatorChoice();
     if (indicator.rejected && indicator.rejected !== last?.indicator) {
       notices.push(
-        choiceNotice('indicator', indicator.rejected, this.indicatorLabel(indicator.value)),
+        choiceNotice(
+          $localize`:Noun in the notice that a link's indicator is not available@@data.comparePanel.indicatorNoun:indicator`,
+          indicator.rejected,
+          this.indicatorLabel(indicator.value),
+        ),
       );
     }
     if (!last || this.places() !== formatList(last.places)) {
@@ -231,6 +237,10 @@ export class ComparePanelComponent {
 
   protected entityName(id: string): string {
     return this.labels().get(id) ?? this.geography.name(id);
+  }
+
+  protected removeLabel(name: string): string {
+    return $localize`:Accessible name of the button that removes a place from the time comparison@@data.comparePanel.remove:Remove ${name}:place:`;
   }
 
   protected colorOf(id: string): string {

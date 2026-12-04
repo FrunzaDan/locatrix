@@ -250,6 +250,49 @@ public static class SourceRegistry
         new Licence(OglRou10Id, "Open Government Licence Romania 1.0 (OGL-ROU-1.0)", "https://data.gov.ro/pages/licence", CommercialUse.Allowed),
         "Local budgets 1999–2014: MDRAP (now MDLPA), via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)");
 
+    /// <summary>
+    /// ANMCS's yearly lists of hospitals and their accreditation status (packages <c>acreditarea-unitatilor-sanitare-YYYY</c>,
+    /// organisation <c>autoritatea-nationala-de-managament-al-calitatii-in-sanatate</c>), CC BY 4.0 for 2020–2025 (verified
+    /// 2026-12-04; the builder reads each package's licence from CKAN). The 2018 list is <see cref="AnmcsAccreditationOgl"/>.
+    /// </summary>
+    public static readonly SourceInfo AnmcsAccreditation = new(
+        "anmcs-accreditation", "Hospital accreditation (ANMCS)",
+        "Autoritatea Națională de Management al Calității în Sănătate (ANMCS) via data.gov.ro",
+        "https://data.gov.ro/organization/autoritatea-nationala-de-managament-al-calitatii-in-sanatate",
+        CcBy40, "Source: ANMCS (Autoritatea Națională de Management al Calității în Sănătate), hospital accreditation, via data.gov.ro (CC BY 4.0)");
+
+    /// <summary>
+    /// ANMCS's December 2018 list (package <c>acreditarea-unitatilor-sanitare</c>), under OGL-ROU-1.0 (CKAN <c>uk-ogl</c>,
+    /// verified 2026-12-04). Attribution sentence of section C1 of the licence, as for <see cref="DrpcivVehicles"/>.
+    /// </summary>
+    public static readonly SourceInfo AnmcsAccreditationOgl = new(
+        "anmcs-accreditation-ogl", "Hospital accreditation (ANMCS), 2018 list",
+        "Autoritatea Națională de Management al Calității în Sănătate (ANMCS) via data.gov.ro",
+        "https://data.gov.ro/dataset/acreditarea-unitatilor-sanitare",
+        new Licence(OglRou10Id, "Open Government Licence Romania 1.0 (OGL-ROU-1.0)", "https://data.gov.ro/pages/licence", CommercialUse.Allowed),
+        "Source: ANMCS (Autoritatea Națională de Management al Calității în Sănătate), hospital accreditation, via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)");
+
+    /// <summary>
+    /// CNAS's lists of the providers under contract with the health insurance houses on 31 March (packages
+    /// <c>lista-furnizori</c> and <c>denumire-furnizori-de-servicii-medicale-pe-specialitati-si-judete</c>), CC BY 4.0
+    /// (verified 2026-12-04; re-checked on every build). Only counts are published, never names.
+    /// </summary>
+    public static readonly SourceInfo CnasProviders = new(
+        "cnas-providers", "Providers under contract with the health insurance houses (CNAS)",
+        "Casa Națională de Asigurări de Sănătate (CNAS) via data.gov.ro", "https://data.gov.ro/dataset/lista-furnizori",
+        CcBy40, "Source: CNAS (Casa Națională de Asigurări de Sănătate), lists of contracted providers, via data.gov.ro (CC BY 4.0)");
+
+    /// <summary>
+    /// INSP's county tables on data.gov.ro (package <c>unitati-cu-paturi</c>, organisation
+    /// <c>institutul-national-de-sanatate-publica</c>), CC BY 4.0 (verified 2026-12-04; re-checked on every build): the Ministry
+    /// of Health's hospital table "Spitale (unitati-paturi)" for 31 December 2020, 2021 and 2022, compiled by INSP's statistics
+    /// centre (CNSISP).
+    /// </summary>
+    public static readonly SourceInfo InspHospitals = new(
+        "insp-hospitals", "Hospitals (units and beds) by county, 2020–2022 (INSP)",
+        "Institutul Național de Sănătate Publică (INSP) via data.gov.ro", "https://data.gov.ro/dataset/unitati-cu-paturi",
+        CcBy40, "Source: INSP (Institutul Național de Sănătate Publică), hospitals and beds, via data.gov.ro (CC BY 4.0)");
+
     public static IReadOnlyList<SourceInfo> All =>
-        [Eurostat, InsTempo, InsCensus, InsSiruta, Anofm, AnofmOgl, HdxAncpi, AncpiUat, SchoolNetwork, ProtectedAreas, GiscoCensusGrid, AnmClimate, AnpmAirQuality, AnpmAirQualityMeasurements, UsgsComcat, OpenStreetMap, IgsuRiskZones, MdlpaLocalBudgets, DrpcivVehicles, MsHospitals, CnasDoctors, ExamResults, MsHospitalsOgl, ExamResultsOgl, MdlpaLocalBudgetsOgl];
+        [Eurostat, InsTempo, InsCensus, InsSiruta, Anofm, AnofmOgl, HdxAncpi, AncpiUat, SchoolNetwork, ProtectedAreas, GiscoCensusGrid, AnmClimate, AnpmAirQuality, AnpmAirQualityMeasurements, UsgsComcat, OpenStreetMap, IgsuRiskZones, MdlpaLocalBudgets, DrpcivVehicles, MsHospitals, CnasDoctors, ExamResults, MsHospitalsOgl, ExamResultsOgl, MdlpaLocalBudgetsOgl, AnmcsAccreditation, AnmcsAccreditationOgl, CnasProviders, InspHospitals];
 }

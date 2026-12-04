@@ -1,0 +1,979 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-employment-nuts3",
+  "title": {
+    "en": "Employment by sector, regions and counties",
+    "ro": "Ocuparea pe sectoare, regiuni și județe"
+  },
+  "description": {
+    "en": "Employed persons, employees and self-employed by NACE Rev. 2 sector, in thousand persons, by development region (NUTS 2) and county (NUTS 3), from Eurostat regional accounts (ESA 2010, by place of work).",
+    "ro": "Persoane ocupate, salariați și lucrători independenți pe sectoare CAEN Rev. 2, în mii persoane, pe regiuni de dezvoltare (NUTS 2) și județe (NUTS 3), din conturile regionale Eurostat (SEC 2010, la locul de muncă)."
+  },
+  "category": "labour",
+  "tags": [
+    "employment",
+    "labour",
+    "nuts2",
+    "nuts3"
+  ],
+  "eurostatCode": "nama_10r_3empers",
+  "sinceYear": 2000,
+  "geoLevels": [
+    "country",
+    "nuts2",
+    "nuts3"
+  ],
+  "filters": {
+    "freq": "A",
+    "unit": "THS"
+  },
+  "indicatorDimension": "nace_r2",
+  "indicators": [
+    {
+      "code": "TOTAL",
+      "id": "employed_total",
+      "name": {
+        "en": "Employed persons: all activities",
+        "ro": "Persoane ocupate: toate activitățile"
+      },
+      "description": {
+        "en": "Employed persons in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 TOTAL: all activities.",
+        "ro": "Persoane ocupate în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 TOTAL: toate activitățile."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "EMP"
+      }
+    },
+    {
+      "code": "A",
+      "id": "employed_a",
+      "name": {
+        "en": "Employed persons: agriculture, forestry and fishing",
+        "ro": "Persoane ocupate: agricultură, silvicultură și pescuit"
+      },
+      "description": {
+        "en": "Employed persons in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 A: agriculture, forestry and fishing.",
+        "ro": "Persoane ocupate în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 A: agricultură, silvicultură și pescuit."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "EMP"
+      }
+    },
+    {
+      "code": "B-E",
+      "id": "employed_b_e",
+      "name": {
+        "en": "Employed persons: industry (except construction)",
+        "ro": "Persoane ocupate: industrie (fără construcții)"
+      },
+      "description": {
+        "en": "Employed persons in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 B-E: industry (except construction).",
+        "ro": "Persoane ocupate în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 B-E: industrie (fără construcții)."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "EMP"
+      }
+    },
+    {
+      "code": "C",
+      "id": "employed_c",
+      "name": {
+        "en": "Employed persons: manufacturing",
+        "ro": "Persoane ocupate: industrie prelucrătoare"
+      },
+      "description": {
+        "en": "Employed persons in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 C: manufacturing.",
+        "ro": "Persoane ocupate în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 C: industrie prelucrătoare."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "EMP"
+      }
+    },
+    {
+      "code": "F",
+      "id": "employed_f",
+      "name": {
+        "en": "Employed persons: construction",
+        "ro": "Persoane ocupate: construcții"
+      },
+      "description": {
+        "en": "Employed persons in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 F: construction.",
+        "ro": "Persoane ocupate în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 F: construcții."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "EMP"
+      }
+    },
+    {
+      "code": "G-J",
+      "id": "employed_g_j",
+      "name": {
+        "en": "Employed persons: trade, transport, accommodation and food, information and communication",
+        "ro": "Persoane ocupate: comerț, transport, hoteluri și restaurante, informații și comunicații"
+      },
+      "description": {
+        "en": "Employed persons in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 G-J: trade, transport, accommodation and food, information and communication.",
+        "ro": "Persoane ocupate în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 G-J: comerț, transport, hoteluri și restaurante, informații și comunicații."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "EMP"
+      }
+    },
+    {
+      "code": "G-I",
+      "id": "employed_g_i",
+      "name": {
+        "en": "Employed persons: trade, transport, accommodation and food services",
+        "ro": "Persoane ocupate: comerț, transport, hoteluri și restaurante"
+      },
+      "description": {
+        "en": "Employed persons in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 G-I: trade, transport, accommodation and food services.",
+        "ro": "Persoane ocupate în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 G-I: comerț, transport, hoteluri și restaurante."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "EMP"
+      }
+    },
+    {
+      "code": "J",
+      "id": "employed_j",
+      "name": {
+        "en": "Employed persons: information and communication",
+        "ro": "Persoane ocupate: informații și comunicații"
+      },
+      "description": {
+        "en": "Employed persons in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 J: information and communication.",
+        "ro": "Persoane ocupate în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 J: informații și comunicații."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "EMP"
+      }
+    },
+    {
+      "code": "K-N",
+      "id": "employed_k_n",
+      "name": {
+        "en": "Employed persons: finance, insurance, real estate, professional, scientific, technical and support services",
+        "ro": "Persoane ocupate: activități financiare, de asigurări, imobiliare, profesionale, științifice, tehnice și servicii suport"
+      },
+      "description": {
+        "en": "Employed persons in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 K-N: finance, insurance, real estate, professional, scientific, technical and support services.",
+        "ro": "Persoane ocupate în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 K-N: activități financiare, de asigurări, imobiliare, profesionale, științifice, tehnice și servicii suport."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "EMP"
+      }
+    },
+    {
+      "code": "K",
+      "id": "employed_k",
+      "name": {
+        "en": "Employed persons: financial and insurance activities",
+        "ro": "Persoane ocupate: activități financiare și de asigurări"
+      },
+      "description": {
+        "en": "Employed persons in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 K: financial and insurance activities.",
+        "ro": "Persoane ocupate în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 K: activități financiare și de asigurări."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "EMP"
+      }
+    },
+    {
+      "code": "L",
+      "id": "employed_l",
+      "name": {
+        "en": "Employed persons: real estate activities",
+        "ro": "Persoane ocupate: tranzacții imobiliare"
+      },
+      "description": {
+        "en": "Employed persons in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 L: real estate activities.",
+        "ro": "Persoane ocupate în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 L: tranzacții imobiliare."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "EMP"
+      }
+    },
+    {
+      "code": "M_N",
+      "id": "employed_m_n",
+      "name": {
+        "en": "Employed persons: professional, scientific, technical, administrative and support services",
+        "ro": "Persoane ocupate: activități profesionale, științifice, tehnice, administrative și servicii suport"
+      },
+      "description": {
+        "en": "Employed persons in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 M_N: professional, scientific, technical, administrative and support services.",
+        "ro": "Persoane ocupate în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 M_N: activități profesionale, științifice, tehnice, administrative și servicii suport."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "EMP"
+      }
+    },
+    {
+      "code": "O-U",
+      "id": "employed_o_u",
+      "name": {
+        "en": "Employed persons: public administration, defence, education, health, arts and other services",
+        "ro": "Persoane ocupate: administrație publică, apărare, învățământ, sănătate, artă și alte servicii"
+      },
+      "description": {
+        "en": "Employed persons in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 O-U: public administration, defence, education, health, arts and other services.",
+        "ro": "Persoane ocupate în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 O-U: administrație publică, apărare, învățământ, sănătate, artă și alte servicii."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "EMP"
+      }
+    },
+    {
+      "code": "O-Q",
+      "id": "employed_o_q",
+      "name": {
+        "en": "Employed persons: public administration, defence, education, health and social work",
+        "ro": "Persoane ocupate: administrație publică și apărare, învățământ, sănătate și asistență socială"
+      },
+      "description": {
+        "en": "Employed persons in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 O-Q: public administration, defence, education, health and social work.",
+        "ro": "Persoane ocupate în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 O-Q: administrație publică și apărare, învățământ, sănătate și asistență socială."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "EMP"
+      }
+    },
+    {
+      "code": "R-U",
+      "id": "employed_r_u",
+      "name": {
+        "en": "Employed persons: arts, entertainment, recreation and other services",
+        "ro": "Persoane ocupate: artă, spectacole, recreere și alte servicii"
+      },
+      "description": {
+        "en": "Employed persons in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 R-U: arts, entertainment, recreation and other services.",
+        "ro": "Persoane ocupate în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 R-U: artă, spectacole, recreere și alte servicii."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "EMP"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "employees_total",
+      "name": {
+        "en": "Employees: all activities",
+        "ro": "Salariați: toate activitățile"
+      },
+      "description": {
+        "en": "Employees in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 TOTAL: all activities.",
+        "ro": "Salariați în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 TOTAL: toate activitățile."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SAL"
+      }
+    },
+    {
+      "code": "A",
+      "id": "employees_a",
+      "name": {
+        "en": "Employees: agriculture, forestry and fishing",
+        "ro": "Salariați: agricultură, silvicultură și pescuit"
+      },
+      "description": {
+        "en": "Employees in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 A: agriculture, forestry and fishing.",
+        "ro": "Salariați în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 A: agricultură, silvicultură și pescuit."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SAL"
+      }
+    },
+    {
+      "code": "B-E",
+      "id": "employees_b_e",
+      "name": {
+        "en": "Employees: industry (except construction)",
+        "ro": "Salariați: industrie (fără construcții)"
+      },
+      "description": {
+        "en": "Employees in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 B-E: industry (except construction).",
+        "ro": "Salariați în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 B-E: industrie (fără construcții)."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SAL"
+      }
+    },
+    {
+      "code": "C",
+      "id": "employees_c",
+      "name": {
+        "en": "Employees: manufacturing",
+        "ro": "Salariați: industrie prelucrătoare"
+      },
+      "description": {
+        "en": "Employees in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 C: manufacturing.",
+        "ro": "Salariați în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 C: industrie prelucrătoare."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SAL"
+      }
+    },
+    {
+      "code": "F",
+      "id": "employees_f",
+      "name": {
+        "en": "Employees: construction",
+        "ro": "Salariați: construcții"
+      },
+      "description": {
+        "en": "Employees in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 F: construction.",
+        "ro": "Salariați în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 F: construcții."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SAL"
+      }
+    },
+    {
+      "code": "G-J",
+      "id": "employees_g_j",
+      "name": {
+        "en": "Employees: trade, transport, accommodation and food, information and communication",
+        "ro": "Salariați: comerț, transport, hoteluri și restaurante, informații și comunicații"
+      },
+      "description": {
+        "en": "Employees in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 G-J: trade, transport, accommodation and food, information and communication.",
+        "ro": "Salariați în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 G-J: comerț, transport, hoteluri și restaurante, informații și comunicații."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SAL"
+      }
+    },
+    {
+      "code": "G-I",
+      "id": "employees_g_i",
+      "name": {
+        "en": "Employees: trade, transport, accommodation and food services",
+        "ro": "Salariați: comerț, transport, hoteluri și restaurante"
+      },
+      "description": {
+        "en": "Employees in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 G-I: trade, transport, accommodation and food services.",
+        "ro": "Salariați în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 G-I: comerț, transport, hoteluri și restaurante."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SAL"
+      }
+    },
+    {
+      "code": "J",
+      "id": "employees_j",
+      "name": {
+        "en": "Employees: information and communication",
+        "ro": "Salariați: informații și comunicații"
+      },
+      "description": {
+        "en": "Employees in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 J: information and communication.",
+        "ro": "Salariați în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 J: informații și comunicații."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SAL"
+      }
+    },
+    {
+      "code": "K-N",
+      "id": "employees_k_n",
+      "name": {
+        "en": "Employees: finance, insurance, real estate, professional, scientific, technical and support services",
+        "ro": "Salariați: activități financiare, de asigurări, imobiliare, profesionale, științifice, tehnice și servicii suport"
+      },
+      "description": {
+        "en": "Employees in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 K-N: finance, insurance, real estate, professional, scientific, technical and support services.",
+        "ro": "Salariați în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 K-N: activități financiare, de asigurări, imobiliare, profesionale, științifice, tehnice și servicii suport."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SAL"
+      }
+    },
+    {
+      "code": "K",
+      "id": "employees_k",
+      "name": {
+        "en": "Employees: financial and insurance activities",
+        "ro": "Salariați: activități financiare și de asigurări"
+      },
+      "description": {
+        "en": "Employees in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 K: financial and insurance activities.",
+        "ro": "Salariați în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 K: activități financiare și de asigurări."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SAL"
+      }
+    },
+    {
+      "code": "L",
+      "id": "employees_l",
+      "name": {
+        "en": "Employees: real estate activities",
+        "ro": "Salariați: tranzacții imobiliare"
+      },
+      "description": {
+        "en": "Employees in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 L: real estate activities.",
+        "ro": "Salariați în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 L: tranzacții imobiliare."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SAL"
+      }
+    },
+    {
+      "code": "M_N",
+      "id": "employees_m_n",
+      "name": {
+        "en": "Employees: professional, scientific, technical, administrative and support services",
+        "ro": "Salariați: activități profesionale, științifice, tehnice, administrative și servicii suport"
+      },
+      "description": {
+        "en": "Employees in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 M_N: professional, scientific, technical, administrative and support services.",
+        "ro": "Salariați în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 M_N: activități profesionale, științifice, tehnice, administrative și servicii suport."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SAL"
+      }
+    },
+    {
+      "code": "O-U",
+      "id": "employees_o_u",
+      "name": {
+        "en": "Employees: public administration, defence, education, health, arts and other services",
+        "ro": "Salariați: administrație publică, apărare, învățământ, sănătate, artă și alte servicii"
+      },
+      "description": {
+        "en": "Employees in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 O-U: public administration, defence, education, health, arts and other services.",
+        "ro": "Salariați în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 O-U: administrație publică, apărare, învățământ, sănătate, artă și alte servicii."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SAL"
+      }
+    },
+    {
+      "code": "O-Q",
+      "id": "employees_o_q",
+      "name": {
+        "en": "Employees: public administration, defence, education, health and social work",
+        "ro": "Salariați: administrație publică și apărare, învățământ, sănătate și asistență socială"
+      },
+      "description": {
+        "en": "Employees in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 O-Q: public administration, defence, education, health and social work.",
+        "ro": "Salariați în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 O-Q: administrație publică și apărare, învățământ, sănătate și asistență socială."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SAL"
+      }
+    },
+    {
+      "code": "R-U",
+      "id": "employees_r_u",
+      "name": {
+        "en": "Employees: arts, entertainment, recreation and other services",
+        "ro": "Salariați: artă, spectacole, recreere și alte servicii"
+      },
+      "description": {
+        "en": "Employees in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 R-U: arts, entertainment, recreation and other services.",
+        "ro": "Salariați în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 R-U: artă, spectacole, recreere și alte servicii."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SAL"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "self_employed_total",
+      "name": {
+        "en": "Self-employed: all activities",
+        "ro": "Lucrători independenți: toate activitățile"
+      },
+      "description": {
+        "en": "Self-employed in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 TOTAL: all activities.",
+        "ro": "Lucrători independenți în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 TOTAL: toate activitățile."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SELF"
+      }
+    },
+    {
+      "code": "A",
+      "id": "self_employed_a",
+      "name": {
+        "en": "Self-employed: agriculture, forestry and fishing",
+        "ro": "Lucrători independenți: agricultură, silvicultură și pescuit"
+      },
+      "description": {
+        "en": "Self-employed in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 A: agriculture, forestry and fishing.",
+        "ro": "Lucrători independenți în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 A: agricultură, silvicultură și pescuit."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SELF"
+      }
+    },
+    {
+      "code": "B-E",
+      "id": "self_employed_b_e",
+      "name": {
+        "en": "Self-employed: industry (except construction)",
+        "ro": "Lucrători independenți: industrie (fără construcții)"
+      },
+      "description": {
+        "en": "Self-employed in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 B-E: industry (except construction).",
+        "ro": "Lucrători independenți în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 B-E: industrie (fără construcții)."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SELF"
+      }
+    },
+    {
+      "code": "C",
+      "id": "self_employed_c",
+      "name": {
+        "en": "Self-employed: manufacturing",
+        "ro": "Lucrători independenți: industrie prelucrătoare"
+      },
+      "description": {
+        "en": "Self-employed in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 C: manufacturing.",
+        "ro": "Lucrători independenți în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 C: industrie prelucrătoare."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SELF"
+      }
+    },
+    {
+      "code": "F",
+      "id": "self_employed_f",
+      "name": {
+        "en": "Self-employed: construction",
+        "ro": "Lucrători independenți: construcții"
+      },
+      "description": {
+        "en": "Self-employed in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 F: construction.",
+        "ro": "Lucrători independenți în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 F: construcții."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SELF"
+      }
+    },
+    {
+      "code": "G-J",
+      "id": "self_employed_g_j",
+      "name": {
+        "en": "Self-employed: trade, transport, accommodation and food, information and communication",
+        "ro": "Lucrători independenți: comerț, transport, hoteluri și restaurante, informații și comunicații"
+      },
+      "description": {
+        "en": "Self-employed in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 G-J: trade, transport, accommodation and food, information and communication.",
+        "ro": "Lucrători independenți în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 G-J: comerț, transport, hoteluri și restaurante, informații și comunicații."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SELF"
+      }
+    },
+    {
+      "code": "G-I",
+      "id": "self_employed_g_i",
+      "name": {
+        "en": "Self-employed: trade, transport, accommodation and food services",
+        "ro": "Lucrători independenți: comerț, transport, hoteluri și restaurante"
+      },
+      "description": {
+        "en": "Self-employed in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 G-I: trade, transport, accommodation and food services.",
+        "ro": "Lucrători independenți în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 G-I: comerț, transport, hoteluri și restaurante."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SELF"
+      }
+    },
+    {
+      "code": "J",
+      "id": "self_employed_j",
+      "name": {
+        "en": "Self-employed: information and communication",
+        "ro": "Lucrători independenți: informații și comunicații"
+      },
+      "description": {
+        "en": "Self-employed in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 J: information and communication.",
+        "ro": "Lucrători independenți în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 J: informații și comunicații."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SELF"
+      }
+    },
+    {
+      "code": "K-N",
+      "id": "self_employed_k_n",
+      "name": {
+        "en": "Self-employed: finance, insurance, real estate, professional, scientific, technical and support services",
+        "ro": "Lucrători independenți: activități financiare, de asigurări, imobiliare, profesionale, științifice, tehnice și servicii suport"
+      },
+      "description": {
+        "en": "Self-employed in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 K-N: finance, insurance, real estate, professional, scientific, technical and support services.",
+        "ro": "Lucrători independenți în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 K-N: activități financiare, de asigurări, imobiliare, profesionale, științifice, tehnice și servicii suport."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SELF"
+      }
+    },
+    {
+      "code": "K",
+      "id": "self_employed_k",
+      "name": {
+        "en": "Self-employed: financial and insurance activities",
+        "ro": "Lucrători independenți: activități financiare și de asigurări"
+      },
+      "description": {
+        "en": "Self-employed in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 K: financial and insurance activities.",
+        "ro": "Lucrători independenți în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 K: activități financiare și de asigurări."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SELF"
+      }
+    },
+    {
+      "code": "L",
+      "id": "self_employed_l",
+      "name": {
+        "en": "Self-employed: real estate activities",
+        "ro": "Lucrători independenți: tranzacții imobiliare"
+      },
+      "description": {
+        "en": "Self-employed in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 L: real estate activities.",
+        "ro": "Lucrători independenți în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 L: tranzacții imobiliare."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SELF"
+      }
+    },
+    {
+      "code": "M_N",
+      "id": "self_employed_m_n",
+      "name": {
+        "en": "Self-employed: professional, scientific, technical, administrative and support services",
+        "ro": "Lucrători independenți: activități profesionale, științifice, tehnice, administrative și servicii suport"
+      },
+      "description": {
+        "en": "Self-employed in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 M_N: professional, scientific, technical, administrative and support services.",
+        "ro": "Lucrători independenți în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 M_N: activități profesionale, științifice, tehnice, administrative și servicii suport."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SELF"
+      }
+    },
+    {
+      "code": "O-U",
+      "id": "self_employed_o_u",
+      "name": {
+        "en": "Self-employed: public administration, defence, education, health, arts and other services",
+        "ro": "Lucrători independenți: administrație publică, apărare, învățământ, sănătate, artă și alte servicii"
+      },
+      "description": {
+        "en": "Self-employed in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 O-U: public administration, defence, education, health, arts and other services.",
+        "ro": "Lucrători independenți în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 O-U: administrație publică, apărare, învățământ, sănătate, artă și alte servicii."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SELF"
+      }
+    },
+    {
+      "code": "O-Q",
+      "id": "self_employed_o_q",
+      "name": {
+        "en": "Self-employed: public administration, defence, education, health and social work",
+        "ro": "Lucrători independenți: administrație publică și apărare, învățământ, sănătate și asistență socială"
+      },
+      "description": {
+        "en": "Self-employed in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 O-Q: public administration, defence, education, health and social work.",
+        "ro": "Lucrători independenți în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 O-Q: administrație publică și apărare, învățământ, sănătate și asistență socială."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SELF"
+      }
+    },
+    {
+      "code": "R-U",
+      "id": "self_employed_r_u",
+      "name": {
+        "en": "Self-employed: arts, entertainment, recreation and other services",
+        "ro": "Lucrători independenți: artă, spectacole, recreere și alte servicii"
+      },
+      "description": {
+        "en": "Self-employed in regional accounts (ESA 2010, by place of work), thousand persons; NACE Rev. 2 R-U: arts, entertainment, recreation and other services.",
+        "ro": "Lucrători independenți în conturile regionale (SEC 2010, la locul de muncă), mii persoane; CAEN Rev. 2 R-U: artă, spectacole, recreere și alte servicii."
+      },
+      "unit": {
+        "en": "thousand persons",
+        "ro": "mii persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "wstatus": "SELF"
+      }
+    }
+  ]
+}

@@ -23,7 +23,10 @@ import {
   ObservationPart,
   ObservationsArtifact,
   ObservationsManifest,
+  ObservationsYearPart,
 } from '../interfaces/observations';
+import { localiseCatalog } from '../utils/catalog-text';
+import { appLanguage } from '../utils/locale';
 import { isManifest, joinParts } from '../utils/observation-parts';
 import { LocatrixDataSource } from './data-source.service';
 
@@ -35,14 +38,22 @@ export class StaticDataSource extends LocatrixDataSource {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = inject(APP_CONFIG).dataBaseUrl.replace(/\/$/, '');
   private readonly cache = new Map<string, Observable<unknown>>();
+  /** The catalog in the build's language, once per downloaded catalog. */
+  private readonly localised = new WeakMap<Catalog, Catalog>();
 
+  /** The catalog with its texts in the build's language (ADR-0029); English where it has no translation. */
   catalog(): Observable<Catalog> {
     return this.get<Catalog>('catalog.json').pipe(
       map((catalog) => {
         if (catalog.schemaVersion !== SUPPORTED_SCHEMA_VERSION) {
           throw new Error(`Unsupported catalog schema version ${catalog.schemaVersion}`);
         }
-        return catalog;
+        let localised = this.localised.get(catalog);
+        if (!localised) {
+          localised = localiseCatalog(catalog, appLanguage());
+          this.localised.set(catalog, localised);
+        }
+        return localised;
       }),
     );
   }
@@ -107,8 +118,8 @@ export class StaticDataSource extends LocatrixDataSource {
   override observationPart(
     _manifest: ObservationsManifest,
     part: ObservationPart,
-  ): Observable<ObservationsArtifact> {
-    return this.get<ObservationsArtifact>(`${part.path}?v=${part.hash}`);
+  ): Observable<ObservationsYearPart> {
+    return this.get<ObservationsYearPart>(`${part.path}?v=${part.hash}`);
   }
 
   overlay(overlayId: string): Observable<OverlayCollection> {

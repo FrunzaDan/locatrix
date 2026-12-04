@@ -1,0 +1,813 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-unemployment-lfs-nuts2",
+  "title": {
+    "en": "Unemployment rate (labour force survey) by development region",
+    "ro": "Rata șomajului (ancheta forței de muncă) pe regiuni de dezvoltare"
+  },
+  "description": {
+    "en": "Unemployment rates from the EU labour force survey (ILO definition) by age group, sex and education, by development region (NUTS 2), from Eurostat. Not the registered unemployment of ANOFM.",
+    "ro": "Ratele șomajului din ancheta forței de muncă a UE (definiția BIM) pe grupe de vârstă, sexe și niveluri de educație, pe regiuni de dezvoltare (NUTS 2), din Eurostat. Nu este șomajul înregistrat la ANOFM."
+  },
+  "category": "labour",
+  "tags": [
+    "unemployment",
+    "labour",
+    "lfs",
+    "nuts2"
+  ],
+  "eurostatCode": "lfst_r_lfu3rt",
+  "sinceYear": 1999,
+  "geoLevels": [
+    "country",
+    "nuts2"
+  ],
+  "filters": {
+    "freq": "A",
+    "unit": "PC"
+  },
+  "indicatorDimension": "isced11",
+  "indicators": [
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y15_74",
+      "name": {
+        "en": "Unemployment rate (LFS), 15–74 years",
+        "ro": "Rata șomajului (AMIGO), 15–74 de ani"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 15–74 years, EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "T",
+        "age": "Y15-74"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y15_74_men",
+      "name": {
+        "en": "Unemployment rate (LFS), 15–74 years, men",
+        "ro": "Rata șomajului (AMIGO), 15–74 de ani, bărbați"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 15–74 years (men), EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "M",
+        "age": "Y15-74"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y15_74_women",
+      "name": {
+        "en": "Unemployment rate (LFS), 15–74 years, women",
+        "ro": "Rata șomajului (AMIGO), 15–74 de ani, femei"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 15–74 years (women), EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "F",
+        "age": "Y15-74"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y15_24",
+      "name": {
+        "en": "Unemployment rate (LFS), 15–24 years",
+        "ro": "Rata șomajului (AMIGO), 15–24 de ani"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 15–24 years, EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 15–24 de ani, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "T",
+        "age": "Y15-24"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y15_24_men",
+      "name": {
+        "en": "Unemployment rate (LFS), 15–24 years, men",
+        "ro": "Rata șomajului (AMIGO), 15–24 de ani, bărbați"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 15–24 years (men), EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 15–24 de ani (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "M",
+        "age": "Y15-24"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y15_24_women",
+      "name": {
+        "en": "Unemployment rate (LFS), 15–24 years, women",
+        "ro": "Rata șomajului (AMIGO), 15–24 de ani, femei"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 15–24 years (women), EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 15–24 de ani (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "F",
+        "age": "Y15-24"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y15_29",
+      "name": {
+        "en": "Unemployment rate (LFS), 15–29 years",
+        "ro": "Rata șomajului (AMIGO), 15–29 de ani"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 15–29 years, EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 15–29 de ani, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "T",
+        "age": "Y15-29"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y15_29_men",
+      "name": {
+        "en": "Unemployment rate (LFS), 15–29 years, men",
+        "ro": "Rata șomajului (AMIGO), 15–29 de ani, bărbați"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 15–29 years (men), EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 15–29 de ani (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "M",
+        "age": "Y15-29"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y15_29_women",
+      "name": {
+        "en": "Unemployment rate (LFS), 15–29 years, women",
+        "ro": "Rata șomajului (AMIGO), 15–29 de ani, femei"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 15–29 years (women), EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 15–29 de ani (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "F",
+        "age": "Y15-29"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y20_64",
+      "name": {
+        "en": "Unemployment rate (LFS), 20–64 years",
+        "ro": "Rata șomajului (AMIGO), 20–64 de ani"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 20–64 years, EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 20–64 de ani, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "T",
+        "age": "Y20-64"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y20_64_men",
+      "name": {
+        "en": "Unemployment rate (LFS), 20–64 years, men",
+        "ro": "Rata șomajului (AMIGO), 20–64 de ani, bărbați"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 20–64 years (men), EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 20–64 de ani (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "M",
+        "age": "Y20-64"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y20_64_women",
+      "name": {
+        "en": "Unemployment rate (LFS), 20–64 years, women",
+        "ro": "Rata șomajului (AMIGO), 20–64 de ani, femei"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 20–64 years (women), EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 20–64 de ani (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "F",
+        "age": "Y20-64"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y25_34",
+      "name": {
+        "en": "Unemployment rate (LFS), 25–34 years",
+        "ro": "Rata șomajului (AMIGO), 25–34 de ani"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 25–34 years, EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 25–34 de ani, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "T",
+        "age": "Y25-34"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y25_34_men",
+      "name": {
+        "en": "Unemployment rate (LFS), 25–34 years, men",
+        "ro": "Rata șomajului (AMIGO), 25–34 de ani, bărbați"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 25–34 years (men), EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 25–34 de ani (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "M",
+        "age": "Y25-34"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y25_34_women",
+      "name": {
+        "en": "Unemployment rate (LFS), 25–34 years, women",
+        "ro": "Rata șomajului (AMIGO), 25–34 de ani, femei"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 25–34 years (women), EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 25–34 de ani (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "F",
+        "age": "Y25-34"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y35_44",
+      "name": {
+        "en": "Unemployment rate (LFS), 35–44 years",
+        "ro": "Rata șomajului (AMIGO), 35–44 de ani"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 35–44 years, EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 35–44 de ani, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "T",
+        "age": "Y35-44"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y35_44_men",
+      "name": {
+        "en": "Unemployment rate (LFS), 35–44 years, men",
+        "ro": "Rata șomajului (AMIGO), 35–44 de ani, bărbați"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 35–44 years (men), EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 35–44 de ani (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "M",
+        "age": "Y35-44"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y35_44_women",
+      "name": {
+        "en": "Unemployment rate (LFS), 35–44 years, women",
+        "ro": "Rata șomajului (AMIGO), 35–44 de ani, femei"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 35–44 years (women), EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 35–44 de ani (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "F",
+        "age": "Y35-44"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y45_54",
+      "name": {
+        "en": "Unemployment rate (LFS), 45–54 years",
+        "ro": "Rata șomajului (AMIGO), 45–54 de ani"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 45–54 years, EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 45–54 de ani, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "T",
+        "age": "Y45-54"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y45_54_men",
+      "name": {
+        "en": "Unemployment rate (LFS), 45–54 years, men",
+        "ro": "Rata șomajului (AMIGO), 45–54 de ani, bărbați"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 45–54 years (men), EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 45–54 de ani (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "M",
+        "age": "Y45-54"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y45_54_women",
+      "name": {
+        "en": "Unemployment rate (LFS), 45–54 years, women",
+        "ro": "Rata șomajului (AMIGO), 45–54 de ani, femei"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 45–54 years (women), EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 45–54 de ani (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "F",
+        "age": "Y45-54"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y55_64",
+      "name": {
+        "en": "Unemployment rate (LFS), 55–64 years",
+        "ro": "Rata șomajului (AMIGO), 55–64 de ani"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 55–64 years, EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 55–64 de ani, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "T",
+        "age": "Y55-64"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y55_64_men",
+      "name": {
+        "en": "Unemployment rate (LFS), 55–64 years, men",
+        "ro": "Rata șomajului (AMIGO), 55–64 de ani, bărbați"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 55–64 years (men), EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 55–64 de ani (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "M",
+        "age": "Y55-64"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_y55_64_women",
+      "name": {
+        "en": "Unemployment rate (LFS), 55–64 years, women",
+        "ro": "Rata șomajului (AMIGO), 55–64 de ani, femei"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 55–64 years (women), EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 55–64 de ani (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "F",
+        "age": "Y55-64"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_yge15",
+      "name": {
+        "en": "Unemployment rate (LFS), 15 years and over",
+        "ro": "Rata șomajului (AMIGO), 15 ani și peste"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 15 years and over, EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 15 ani și peste, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "T",
+        "age": "Y_GE15"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_yge15_men",
+      "name": {
+        "en": "Unemployment rate (LFS), 15 years and over, men",
+        "ro": "Rata șomajului (AMIGO), 15 ani și peste, bărbați"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 15 years and over (men), EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 15 ani și peste (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "M",
+        "age": "Y_GE15"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_yge15_women",
+      "name": {
+        "en": "Unemployment rate (LFS), 15 years and over, women",
+        "ro": "Rata șomajului (AMIGO), 15 ani și peste, femei"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 15 years and over (women), EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 15 ani și peste (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "F",
+        "age": "Y_GE15"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_yge25",
+      "name": {
+        "en": "Unemployment rate (LFS), 25 years and over",
+        "ro": "Rata șomajului (AMIGO), 25 de ani și peste"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 25 years and over, EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 25 de ani și peste, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "T",
+        "age": "Y_GE25"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_yge25_men",
+      "name": {
+        "en": "Unemployment rate (LFS), 25 years and over, men",
+        "ro": "Rata șomajului (AMIGO), 25 de ani și peste, bărbați"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 25 years and over (men), EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 25 de ani și peste (bărbați), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "M",
+        "age": "Y_GE25"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "unemployment_rate_yge25_women",
+      "name": {
+        "en": "Unemployment rate (LFS), 25 years and over, women",
+        "ro": "Rata șomajului (AMIGO), 25 de ani și peste, femei"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 25 years and over (women), EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 25 de ani și peste (femei), ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "F",
+        "age": "Y_GE25"
+      }
+    },
+    {
+      "code": "ED0-2",
+      "id": "unemployment_rate_y15_74_ed0_2",
+      "name": {
+        "en": "Unemployment rate (LFS), 15–74 years, at most lower secondary education",
+        "ro": "Rata șomajului (AMIGO), 15–74 de ani, cel mult învățământ gimnazial"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 15–74 years, at most lower secondary education, EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani, cel mult învățământ gimnazial, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "T",
+        "age": "Y15-74"
+      }
+    },
+    {
+      "code": "ED0-2",
+      "id": "unemployment_rate_y15_74_ed0_2_men",
+      "name": {
+        "en": "Unemployment rate (LFS), 15–74 years, men, at most lower secondary education",
+        "ro": "Rata șomajului (AMIGO), 15–74 de ani, bărbați, cel mult învățământ gimnazial"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 15–74 years (men), at most lower secondary education, EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani (bărbați), cel mult învățământ gimnazial, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "M",
+        "age": "Y15-74"
+      }
+    },
+    {
+      "code": "ED0-2",
+      "id": "unemployment_rate_y15_74_ed0_2_women",
+      "name": {
+        "en": "Unemployment rate (LFS), 15–74 years, women, at most lower secondary education",
+        "ro": "Rata șomajului (AMIGO), 15–74 de ani, femei, cel mult învățământ gimnazial"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 15–74 years (women), at most lower secondary education, EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani (femei), cel mult învățământ gimnazial, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "F",
+        "age": "Y15-74"
+      }
+    },
+    {
+      "code": "ED3_4",
+      "id": "unemployment_rate_y15_74_ed3_4",
+      "name": {
+        "en": "Unemployment rate (LFS), 15–74 years, upper secondary or post-secondary education",
+        "ro": "Rata șomajului (AMIGO), 15–74 de ani, învățământ liceal sau postliceal"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 15–74 years, upper secondary or post-secondary education, EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani, învățământ liceal sau postliceal, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "T",
+        "age": "Y15-74"
+      }
+    },
+    {
+      "code": "ED3_4",
+      "id": "unemployment_rate_y15_74_ed3_4_men",
+      "name": {
+        "en": "Unemployment rate (LFS), 15–74 years, men, upper secondary or post-secondary education",
+        "ro": "Rata șomajului (AMIGO), 15–74 de ani, bărbați, învățământ liceal sau postliceal"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 15–74 years (men), upper secondary or post-secondary education, EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani (bărbați), învățământ liceal sau postliceal, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "M",
+        "age": "Y15-74"
+      }
+    },
+    {
+      "code": "ED3_4",
+      "id": "unemployment_rate_y15_74_ed3_4_women",
+      "name": {
+        "en": "Unemployment rate (LFS), 15–74 years, women, upper secondary or post-secondary education",
+        "ro": "Rata șomajului (AMIGO), 15–74 de ani, femei, învățământ liceal sau postliceal"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 15–74 years (women), upper secondary or post-secondary education, EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani (femei), învățământ liceal sau postliceal, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "F",
+        "age": "Y15-74"
+      }
+    },
+    {
+      "code": "ED5-8",
+      "id": "unemployment_rate_y15_74_ed5_8",
+      "name": {
+        "en": "Unemployment rate (LFS), 15–74 years, tertiary education",
+        "ro": "Rata șomajului (AMIGO), 15–74 de ani, învățământ terțiar"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 15–74 years, tertiary education, EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani, învățământ terțiar, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "T",
+        "age": "Y15-74"
+      }
+    },
+    {
+      "code": "ED5-8",
+      "id": "unemployment_rate_y15_74_ed5_8_men",
+      "name": {
+        "en": "Unemployment rate (LFS), 15–74 years, men, tertiary education",
+        "ro": "Rata șomajului (AMIGO), 15–74 de ani, bărbați, învățământ terțiar"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 15–74 years (men), tertiary education, EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani (bărbați), învățământ terțiar, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "M",
+        "age": "Y15-74"
+      }
+    },
+    {
+      "code": "ED5-8",
+      "id": "unemployment_rate_y15_74_ed5_8_women",
+      "name": {
+        "en": "Unemployment rate (LFS), 15–74 years, women, tertiary education",
+        "ro": "Rata șomajului (AMIGO), 15–74 de ani, femei, învățământ terțiar"
+      },
+      "description": {
+        "en": "Unemployed as a share of the labour force aged 15–74 years (women), tertiary education, EU labour force survey.",
+        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani (femei), învățământ terțiar, ancheta forței de muncă a UE."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "sex": "F",
+        "age": "Y15-74"
+      }
+    }
+  ]
+}

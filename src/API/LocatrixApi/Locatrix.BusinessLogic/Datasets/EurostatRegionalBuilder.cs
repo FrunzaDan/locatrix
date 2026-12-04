@@ -9,7 +9,8 @@ using Locatrix.Domain.Observations;
 
 namespace Locatrix.BusinessLogic.Datasets;
 
-/// <summary>Configuration for one Eurostat regional (NUTS) dataset.</summary>
+/// <summary>Configuration for one Eurostat regional (NUTS) dataset, read from its spec file (ADR-0031).</summary>
+/// <param name="Indicators">In file order; each is a code of <paramref name="IndicatorDimension"/> plus its own filters.</param>
 public sealed record EurostatDatasetSpec(
     string DatasetId,
     string EurostatCode,
@@ -19,14 +20,29 @@ public sealed record EurostatDatasetSpec(
     IReadOnlyList<string> Tags,
     IReadOnlyDictionary<string, string> FixedFilters,
     string IndicatorDimension,
-    IReadOnlyDictionary<string, IndicatorDefinition> IndicatorsByCode,
+    IReadOnlyList<EurostatIndicator> Indicators,
     int SinceYear,
     IReadOnlyList<string> GeoLevels);
 
 /// <summary>
-/// Generic builder for annual Eurostat datasets at NUTS level. Geo codes are requested explicitly from the
-/// geography reference (country + NUTS 3), so no country is hard-coded here. Each value keeps the status flag Eurostat
-/// gives it (JSON-stat <c>status</c>), with Eurostat's label from <c>extension.status.label</c> (ADR-0009 amendment).
+/// One published indicator of a Eurostat table: a code of the spec's indicator dimension and, for tables with more than
+/// one breakdown, its codes of the other dimensions (ADR-0035).
+/// </summary>
+/// <param name="AllowNegative">Values below zero are valid (a change or a balance); otherwise they are reported and left out.</param>
+public sealed record EurostatIndicator(
+    string Code, IReadOnlyDictionary<string, string> Filters, IndicatorDefinition Definition, bool AllowNegative = false)
+{
+    /// <summary>The cell key of an indicator: its code, then its filters ordered by dimension ("F|age=Y65|sex=F").</summary>
+    public static string KeyOf(string code, IReadOnlyDictionary<string, string>? filters) =>
+        string.Join('|', [code, .. (filters ?? new Dictionary<string, string>()).OrderBy(f => f.Key, StringComparer.Ordinal).Select(f => $"{f.Key}={f.Value}")]);
+}
+
+/// <summary>
+/// Generic builder for annual Eurostat datasets at NUTS level (the <c>eurostat-regional</c> spec files, ADR-0031). Geo codes
+/// are requested explicitly from the geography reference (the spec's levels: country, NUTS 2, NUTS 3), so no country is
+/// hard-coded here. Each value keeps the status flag Eurostat gives it (JSON-stat <c>status</c>), with Eurostat's label
+/// from <c>extension.status.label</c> (ADR-0009 amendment). A dimension the spec does not fix that comes back with more
+/// than one code fails the build: its values would otherwise be published under one indicator.
 /// </summary>
 public sealed class EurostatRegionalBuilder(EurostatDatasetSpec spec) : IDatasetBuilder
 {
@@ -48,9 +64,18 @@ public sealed class EurostatRegionalBuilder(EurostatDatasetSpec spec) : IDataset
             url.Append('&').Append(dim).Append('=').Append(value);
         }
 
-        foreach (var code in spec.IndicatorsByCode.Keys)
+        foreach (var code in spec.Indicators.Select(i => i.Code).Distinct(StringComparer.Ordinal))
         {
             url.Append('&').Append(spec.IndicatorDimension).Append('=').Append(code);
+        }
+
+        var breakdowns = spec.Indicators.SelectMany(i => i.Filters.Keys).Distinct(StringComparer.Ordinal).ToList();
+        foreach (var dim in breakdowns)
+        {
+            foreach (var code in spec.Indicators.Select(i => i.Filters[dim]).Distinct(StringComparer.Ordinal))
+            {
+                url.Append('&').Append(dim).Append('=').Append(code);
+            }
         }
 
         foreach (var geo in geoCodes)
@@ -61,7 +86,9 @@ public sealed class EurostatRegionalBuilder(EurostatDatasetSpec spec) : IDataset
         var file = await context.Raw.GetAsync(SourceRegistry.Eurostat.Id, url.ToString(), ct);
         var data = JsonStatReader.Read(file.ReadAllBytes());
         context.RowsRead = data.Cells.Count;
+        CheckDimensions(data, breakdowns);
 
+        var indicators = spec.Indicators.ToDictionary(i => EurostatIndicator.KeyOf(i.Code, i.Filters), StringComparer.Ordinal);
         var observations = new List<Observation>(data.Cells.Count);
         foreach (var cell in data.Cells)
         {
@@ -73,7 +100,8 @@ public sealed class EurostatRegionalBuilder(EurostatDatasetSpec spec) : IDataset
                 continue;
             }
 
-            if (!spec.IndicatorsByCode.TryGetValue(cell.Categories[spec.IndicatorDimension], out var indicator))
+            var key = EurostatIndicator.KeyOf(cell.Categories[spec.IndicatorDimension], breakdowns.ToDictionary(d => d, d => cell.Categories[d], StringComparer.Ordinal));
+            if (!indicators.TryGetValue(key, out var indicator))
             {
                 continue;
             }
@@ -84,63 +112,65 @@ public sealed class EurostatRegionalBuilder(EurostatDatasetSpec spec) : IDataset
                 continue;
             }
 
-            if (cell.Value < 0)
+            if (cell.Value < 0 && !indicator.AllowNegative)
             {
                 context.Issues.Warning(IssueCodes.ValueOutOfRange, $"Negative value {cell.Value} for {geoCode} {year}.", spec.EurostatCode);
                 continue;
             }
 
-            observations.Add(new Observation(indicator.Id, entity.Id, Periods.Annual(year), cell.Value, cell.Status));
+            observations.Add(new Observation(indicator.Definition.Id, entity.Id, Periods.Annual(year), cell.Value, cell.Status));
         }
 
-        var expectedCounties = geography.AtLevel(Domain.Geography.GeoLevels.Nuts3).Count();
-        var coveredCounties = observations.Select(o => o.GeoId).Distinct().Count(id => geography.Matcher.ById(id)?.Level == Domain.Geography.GeoLevels.Nuts3);
-        if (coveredCounties < expectedCounties)
+        foreach (var level in spec.GeoLevels.Where(l => l != Domain.Geography.GeoLevels.Country))
         {
-            context.Issues.Warning(IssueCodes.SourceMissingPeriod, $"Only {coveredCounties} of {expectedCounties} counties have data.", spec.EurostatCode);
+            var expected = geography.AtLevel(level).Count();
+            var covered = observations.Select(o => o.GeoId).Distinct().Count(id => geography.Matcher.ById(id)?.Level == level);
+            if (covered < expected)
+            {
+                context.Issues.Warning(IssueCodes.SourceMissingPeriod, $"Only {covered} of {expected} {LevelWord(level)} have data.", spec.EurostatCode);
+            }
         }
 
         var draft = new DatasetDraft(
             spec.DatasetId, spec.Title, spec.Description, spec.Category, spec.Tags,
             [SourceRegistry.Eurostat.Id], TemporalResolution.Annual, "Annual (Eurostat regional statistics)",
-            [.. spec.IndicatorsByCode.Values], [url.ToString()], file.RetrievedAt, data.Updated,
+            [.. spec.Indicators.Select(i => i.Definition)], [url.ToString()], file.RetrievedAt, data.Updated,
             [
-                $"Eurostat dataset {spec.EurostatCode}: {data.Label}",
+                $"Eurostat dataset {spec.EurostatCode}: {data.Label.Trim()}", // demo_r_gind3's label ends in a space
                 "Values keep Eurostat's status flags (such as provisional or estimated), shown in Eurostat's own words; " +
                 "flag codes: https://ec.europa.eu/eurostat/web/main/data/database",
             ],
             data.StatusLabels,
-            SeriesBreakFlags: [EurostatFlags.SeriesBreak]);
+            SeriesBreakFlags: EurostatFlags.SeriesBreaks(data.StatusLabels.Keys));
 
         return new DatasetBuildOutput(draft, observations);
     }
 
-    public static EurostatRegionalBuilder Population() => new(new EurostatDatasetSpec(
-        "ro-population-nuts3", "demo_r_pjanaggr3",
-        "Population on 1 January",
-        "Resident population on 1 January by county (NUTS 3), all ages, both sexes.",
-        Categories.Demographics, ["population", "demography", "nuts3"],
-        new Dictionary<string, string> { ["sex"] = "T", ["age"] = "TOTAL", ["freq"] = "A" },
-        "unit",
-        new Dictionary<string, IndicatorDefinition>
+    /// <summary>
+    /// Every dimension other than geo and time must be the indicators', one of their filters, or come back with one code:
+    /// a table that gained a breakdown would otherwise publish several values as one.
+    /// </summary>
+    private void CheckDimensions(JsonStatDataset data, IReadOnlyList<string> breakdowns)
+    {
+        var open = data.Cells
+            .SelectMany(c => c.Categories)
+            .Where(c => c.Key is not ("geo" or "time") && c.Key != spec.IndicatorDimension && !breakdowns.Contains(c.Key))
+            .GroupBy(c => c.Key, StringComparer.Ordinal)
+            .Select(g => (Dimension: g.Key, Codes: g.Select(c => c.Value).Distinct(StringComparer.Ordinal).ToList()))
+            .Where(d => d.Codes.Count > 1)
+            .ToList();
+        if (open.Count > 0)
         {
-            ["NR"] = new("population", "Population", "Resident population on 1 January.", "persons", Aggregation.Sum, 0, []),
-        },
-        SinceYear: 2014,
-        GeoLevels: [Domain.Geography.GeoLevels.Country, Domain.Geography.GeoLevels.Nuts3]));
+            throw new InvalidDataException(
+                $"Eurostat {spec.EurostatCode}: the spec fixes no code for {string.Join("; ", open.Select(d => $"'{d.Dimension}' ({string.Join(", ", d.Codes.Take(10))})"))}; "
+                + "add it to the spec's filters.");
+        }
+    }
 
-    public static EurostatRegionalBuilder Gdp() => new(new EurostatDatasetSpec(
-        "ro-gdp-nuts3", "nama_10r_3gdp",
-        "Gross domestic product by county",
-        "GDP at current market prices by county (NUTS 3): total (million EUR) and per inhabitant (EUR).",
-        Categories.Economy, ["gdp", "economy", "nuts3"],
-        new Dictionary<string, string> { ["freq"] = "A" },
-        "unit",
-        new Dictionary<string, IndicatorDefinition>
-        {
-            ["EUR_HAB"] = new("gdp_per_inhabitant", "GDP per inhabitant", "GDP at current market prices per inhabitant.", "EUR per inhabitant", Aggregation.None, 0, [], Direction: IndicatorDirection.HigherIsBetter),
-            ["MIO_EUR"] = new("gdp_total", "GDP", "GDP at current market prices.", "million EUR", Aggregation.Sum, 1, []),
-        },
-        SinceYear: 2010,
-        GeoLevels: [Domain.Geography.GeoLevels.Country, Domain.Geography.GeoLevels.Nuts3]));
+    private static string LevelWord(string level) => level switch
+    {
+        Domain.Geography.GeoLevels.Nuts3 => "counties",
+        Domain.Geography.GeoLevels.Nuts2 => "development regions",
+        _ => $"places at level {level}",
+    };
 }

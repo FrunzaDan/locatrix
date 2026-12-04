@@ -3,20 +3,29 @@ using Locatrix.BusinessLogic;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.DataAccess;
 using Locatrix.DataAccess.Configuration;
+using Locatrix.DataAccess.Remote;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 // Locatrix data pipeline.
 // Composition root: BusinessLogic (pipeline and builders) plus DataAccess (download cache, publish folder).
-//   dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build [--refresh] [--only <id>[,<id>...]] [--out <dir>] [--raw <dir>]
+//   dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build [--refresh] [--only <id>[,<id>...]] [--no-dependents]
+//       [--changed[=strict]] [--dry-run] [--out <dir>] [--raw <dir>]   (ADR-0034)
 //   dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- basemap [--maxzoom 15] [--bbox w,s,e,n] [--dry-run] (BasemapCommand.cs)
+//   dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- schema [--check]   (ADR-0033, Schema/SchemaCommand.cs)
 
 Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
 if (args.Length > 0 && args[0] == "basemap")
 {
     return await Locatrix.Cli.BasemapCommand.RunAsync(args[1..], FindRepoRoot(Directory.GetCurrentDirectory()));
+}
+
+// locatrix schema [--check]: the published artifacts' JSON Schemas in <repo>/schema (ADR-0033, Schema/SchemaCommand.cs).
+if (args.Length > 0 && args[0] == "schema")
+{
+    return Locatrix.Cli.Schema.SchemaCommand.Run(args[1..], FindRepoRoot(Directory.GetCurrentDirectory()));
 }
 
 if (args.Length == 0 || args[0] is "-h" or "--help" || args[0] != "build")
@@ -26,11 +35,21 @@ if (args.Length == 0 || args[0] is "-h" or "--help" || args[0] != "build")
 
         Usage: locatrix build [options]
                locatrix basemap [options]   (self-hosted basemap; see "basemap --help")
+               locatrix schema [--check]    (artifact JSON Schemas in <repo>/schema; --check only compares)
 
           --refresh          Ignore the raw download cache and fetch every source again
-          --only <ids>       Build only these datasets and overlays (comma-separated, or --only repeated),
-                             plus the derived datasets that use them; everything else keeps its
-                             published version. Unknown ids stop the build (exit code 2)
+          --only <ids>       Build only these datasets, overlays or boundary steps (comma-separated, or
+                             --only repeated), plus the derived datasets that read them, directly or
+                             through another one; everything else keeps its published version.
+                             Unknown ids stop the build (exit code 2). A boundary step id
+                             (boundaries-lau) rebuilds that level even when its inputs are unchanged
+          --no-dependents    With --only: do not rebuild the derived datasets that read the ids
+                             (--with-dependents, the default, does)
+          --changed          Ask every dataset's and overlay's sources for their own "last modified"
+                             (CKAN, Eurostat, INS TEMPO, HTTP Last-Modified) and build only the ones
+                             that changed since their last build, or that cannot be checked
+          --changed=strict   The same, but a step that cannot be checked is not built
+          --dry-run          Say what would be built (with --changed: what each source says); write nothing
           --out <dir>        Output directory   (default: <repo>/src/UI/public/data)
           --raw <dir>        Raw cache directory (default: <repo>/data/raw)
         """);
@@ -56,13 +75,29 @@ builder.Logging.AddSimpleConsole(o =>
 });
 builder.Logging.AddFilter("System.Net.Http", LogLevel.Warning);
 
-builder.Services
-    .AddBusinessLogic()
-    .AddDataAccess(
-        new RawStoreOptions { Directory = rawDir, Refresh = args.Contains("--refresh") },
-        new ArtifactStoreOptions { Directory = outDir });
+// Registration loads the dataset spec files (ADR-0031); a malformed one, or a definition error found when the pipeline is
+// put together, is the user's to fix: say what is wrong and stop like an unknown --only id (exit 2), with no stack trace.
+IHost host;
+PipelineRunner runner;
+try
+{
+    builder.Services
+        .AddBusinessLogic()
+        .AddDataAccess(
+            new RawStoreOptions { Directory = rawDir, Refresh = args.Contains("--refresh") },
+            new ArtifactStoreOptions { Directory = outDir })
+        .AddRemoteFiles(); // the source probes of --changed
 
-using var host = builder.Build();
+    host = builder.Build();
+    runner = host.Services.GetRequiredService<PipelineRunner>();
+}
+catch (InvalidDataException ex)
+{
+    await Console.Error.WriteLineAsync($"Locatrix: {ex.Message}");
+    return 2;
+}
+
+using var hostScope = host;
 var logger = host.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Locatrix");
 logger.LogInformation("Output: {Out}  Raw cache: {Raw}", outDir, rawDir);
 
@@ -73,7 +108,6 @@ Console.CancelKeyPress += (_, e) =>
     cts.Cancel();
 };
 
-var runner = host.Services.GetRequiredService<PipelineRunner>();
 return await runner.RunAsync(PipelineOptions.FromArgs(args), cts.Token);
 
 static string FindRepoRoot(string start)

@@ -462,7 +462,7 @@ public sealed partial class LocalBudgetSource : IDisposable
         var name = LocalBudgetBuilder.CleanName(row.Name);
         if (row.Siruta.Length > 0)
         {
-            if (geography.UatForSiruta(row.Siruta) is { } byCode && byCode.ParentId == county.Id)
+            if (geography.MunicipalityOf(row.Siruta) is { } byCode && byCode.ParentId == county.Id)
             {
                 var byName = geography.Matcher.MatchName(GeoLevels.Lau, name, county.Id);
                 if (byName.Entity is { } other && other.Id != byCode.Id)

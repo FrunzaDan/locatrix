@@ -15,10 +15,18 @@ like the sibling repos' UIs (ADR-0014). It reads only the published artifacts.
   load only the years shown (`yearsRequest` + `sameYearsRequest` in a `computed` so a one-file dataset never reloads),
   `forPlace()` the dossier's latest years in one go (`placeYears` from the manifest's `earlier`), `index()` all years (time series only). `ObservationIndex.holds(period)`
   tells "not loaded" from "no value". `utils/dataset-outline`, `utils/observation-parts`; specs use `PerYearDataSource`.
-- `interfaces/`: artifact contract (mirrors `Locatrix.Domain`). `constants/`: `APP_CONFIG`, nav items, icon paths.
+- `interfaces/`: artifact contract; `generated/artifacts.ts` comes from `schema/` (`npm run schema:types`, never edited)
+  and `contract.ts` checks the hand-written interfaces against it at compile time; value unions are re-exported from it
+  (ADR-0033). `constants/`: `APP_CONFIG`, nav items, icon paths.
 - Levels and their words: `CatalogStore.boundaryLevels()` (coarse first), `levelName()` (catalog), `levelPlural()`
-  (`APP_CONFIG.countryContent.levelPlurals`, else the name). Dashboard features: `countryContent.dashboard`. Romania's
+  (`APP_CONFIG.countryContent.levelPlurals`, else the name), counts via `levelCount()` (catalog `counts`, ADR-0029;
+  "1 county", not "1 counties"). Dashboard features: `countryContent.dashboard`; correlation examples: `countryContent.correlationTemplates`. Romania's
   values: `environments/country-content.ts`. Never `'nuts3'`/`'lau'`, "county" or "municipality" in components.
+- Level roles (`utils/map-levels.ts`, ADR-0035): the two finest boundary levels are the drill-down pair (`coarse`,
+  `fine`); coarser ones are `extra` (development regions), listed and mapped where a dataset has values, never drilled.
+  `defaultMapLevel()`: the pair's coarse level if the dataset has it, else its first extra level, else the fine one.
+  Explore (toggle per level, disabled without data), God's Eye (fill, county outlines over a region fill), dashboard
+  rankings and the correlation default use it. Test fixture: `testing/other-levels.ts` `AreasProvincesParishes`.
 - `utils/`: pure, unit-tested: analytics (`ObservationIndex`, stats, insights, `placeProfile`, bivariate), format, palette, export, `valueOf()`.
 - `testing/FakeDataSource`: fictional country "XX" for specs.
 - Rules: components → services/utils/interfaces/constants; utils → interfaces; interfaces → nothing. Pages never
@@ -33,25 +41,48 @@ like the sibling repos' UIs (ADR-0014). It reads only the published artifacts.
   `mat-table` + `MatSort`/`MatPaginator` wired in effects. Theme and tokens: `src/styles.scss`.
 - "Copy link" (`lx-copy-link`, CDK `Clipboard` + snackbar): copies `location.href` (the view is all in the query) on
   Explore, God's Eye (panel, table, collapsed buttons), Analytics and a dataset; confirms by snackbar (silent) and its
-  own live region; if the copy is refused, shows the link selected in a read-only field. Explore writes `dataset`,
-  `indicator`, `level` (shown level) after a choice, never on opening; its period and place are not in the link yet.
+  own live region; if the copy is refused, shows the link selected in a read-only field.
+- Explore URL (`utils/explore-url-state.ts`): `?dataset=&indicator=&level=` (shown level) `&period=&place=`; rewritten
+  in place (merge, `replaceUrl`) once `ready()` (catalog, places, the indicator's outline and values), also on opening.
 - Icons: inline SVG paths in `constants/icons.constants.ts` (Material Symbols, Apache-2.0, viewBox `0 -960 960 960`).
 - Map (`lx-choropleth-map`, MapLibre 6): worker from `vendor/maplibre/` (`setWorkerUrl`), feature-state recolouring,
   a notice without WebGL2. Levels from `levels[].hasBoundaries`; never hard-code `'nuts3'`/`'lau'`.
-- God's Eye (`components/gods-eye`): coarse level filled below `DETAIL_ZOOM` (8), fine above (fetched on first
+- God's Eye (`components/gods-eye`): fill opacity 40 % by default (`DEFAULT_OPACITY`, slider 20–100 %, `?opacity=`) and
+  each place's outline in its own colour at full strength (`tintOutlines`: feature-state colour, `line-offset` inward);
+  coarse level filled below `DETAIL_ZOOM` (8), fine above (fetched on first
   need); search via `fold()` (`utils/text.ts`); all state in query params (`map-url-state.ts`), rewritten only
   once data loaded; basemaps from `APP_CONFIG.basemaps`; boundary attribution from `boundarySources`.
 - Basemap (ADR-0019): `APP_CONFIG.basemaps[].sources` in order (`pmtiles` self-hosted folder `baseUrl`, then a `style`
   URL); `BasemapService.styleOf()` checks each once and the page passes `[basemapStyle]` (null = boundaries only) to the
   map. Style from `@protomaps/basemaps` in `utils/basemap-style.ts` (3D buildings, credits). Host change = `baseUrl`.
-- Analytics URL (`utils/analytics-url-state.ts`): `?tab=compare|correlation&indicator=<ds>/<ind>&places=<id>,…` (≤ 6;
-  `places=` = none) `&x=&xperiod=&y=&yperiod=&level=`. Correlation levels: catalog levels with boundaries that both
-  indicators have (coarsest by default, toggle for the others; never a hard-coded `'nuts3'`). The page owns the URL (`replaceUrl`); each panel resolves its params and
+- Analytics URL (`utils/analytics-url-state.ts`): `?tab=compare|correlation|correlation3d&indicator=<ds>/<ind>&places=<id>,…` (≤ 6;
+  `places=` = none) `&x=&xperiod=&y=&yperiod=&level=` (+ `&z=&zperiod=` on the 3D tab; the 2D tab passes them through),
+  options `xfrom`/`yfrom`/`zfrom` (start of a % change), `logx`/`logy`/`logz=1`, 2D-only `lag=<k>` and `size=1` (each tab
+  passes the other's through; `CorrelationView` = `CorrelationUrlState` + `CorrelationOptions`). Correlation levels: every
+  catalog level with ≥ 3 places that both indicators have, boundaries or not (coarsest by default, toggle for the others;
+  never a hard-coded `'nuts3'`). The page owns the URL (`replaceUrl`); each panel resolves its params and
   reports `{state, notices, query}` (a report for older params is ignored). Bad values fall back with a dismissible notice.
+- Correlation examples (`environments/correlation-templates.ts`, `utils/correlation-templates.ts`): links (`routerLink`,
+  `queryParamsHandling: merge`, `replaceUrl`) that set `x/xperiod/y/yperiod/level`; hidden when the catalog lacks a dataset,
+  indicator, period or level. The "What to look for" box shows while the resolved view equals an example (also from a
+  shared link). Texts ask and point, never state a result or a number; `e2e/correlation-templates.spec.ts` opens each.
+  A template with `z` is shown only on the 3D tab, one without only on the 2D tab.
+- Correlation (2D) / (3D) (ADR-0028): one `lx-correlation-panel` in `mode="2d"|"3d"`. "Reading this chart" sentences
+  come from `utils/correlation-reading.ts` (`readCorrelation`: trend step, R², ρ vs r, influential place, outliers
+  named on the chart, crowded axis; `readThreeWay`: partial r, R² with Z, `threeWayEffect`). 3D chart
+  `charts/scatter3d-chart` uses echarts-gl via `charts/echarts-gl-setup.ts` (dist bundle on the CommonJS
+  `echarts/dist/echarts.js`, its own `provideEchartsCore`, lazy chunk, `types/echarts-gl.d.ts`); no WebGL → message.
+  Options (texts in `correlation-panel/correlation-texts.ts`, rules in `utils/correlation-options.ts`): an axis shows a
+  % change between two periods computed in the browser (ADR-0030, `utils/computed-values.ts`): "(computed)" in label,
+  table, reading and CSV (inputs as columns, formula, flags of both ends), places with a missing end or a base ≤ 0
+  left out and counted. Log axis only when every plotted value > 0 (else disabled with the count); r, R², trend and
+  reading are then of log10 (said in the reading), ρ unchanged. Lag (2D, both datasets annual, no % change): Y = X + k
+  years, |k| ≤ `MAX_LAG` (10), table of r/ρ/n per k. Dot size (2D): area ∝ population (`countryContent.populationIndicators`,
+  first published at the level; year ≤ X's), key, unsized places dashed and counted. Examples clear `from`/`lag`.
 - Bad-link notice (`lx-link-notice`, "Parts of this link could not be used.") on Analytics, Explore and God's Eye: each
-  page says in words which parameter it could not use and what it shows instead. Explore derives it from its params;
-  God's Eye judges the opening link once (`checkLink()`), when `ready()`, before it rewrites the URL.
-- Place ids from a link (God's Eye `place`, Analytics `places`) go through `GeographyStore.currentId()`: an entity's
+  page says in words which parameter it could not use and what it shows instead. Explore and God's Eye judge the
+  opening link once (`checkLink()`), when `ready()`, before they rewrite the URL; the notice stays until dismissed.
+- Place ids from a link (God's Eye and Explore `place`, Analytics `places`) go through `GeographyStore.currentId()`: an entity's
   `formerIds` (ADR-0023) open the place silently and the URL is rewritten to the current id.
 - Tiled overlays (`info.tiles`, ADR-0016): drawn from `pmtiles://` (protocol registered with the worker), GeoJSON never
   fetched; `MapFeatureLayer.data` is a collection or `{url, layer}`; tile errors → `featureLayerFailed` → "could not be loaded".
@@ -102,8 +133,22 @@ like the sibling repos' UIs (ADR-0014). It reads only the published artifacts.
 
 ## Gotchas / conventions
 
-- Colour: categorical slots in fixed order (≤ 6), colour follows the entity, icon + label for status; every chart
-  has a table view and CSV export with attribution. Fills use `indicatorScale()`: an indicator with a catalog
-  `direction` diverges around the national value (`referenceScale`, `DIVERGING` blue = better / red = worse, legend
-  groups + thumbs, tooltip/panel/dossier text; ADR-0015), others neutral blue quantiles. Owner's preference.
+- Colour (`utils/palette.ts`, the only place with hex values): the rating scale `RATING`, 21 nuances dark red (worst) →
+  yellow (10, neutral) → dark green (best), via `ratingColor(t)` / `ratingArm(side, n)`; grey `NO_DATA` = no data.
+  Every map is coloured against a reference (`indicatorReference`, owner 2026-12-03): a rate (`aggregation: none`) vs
+  its national value, a total (or a rate without one) vs the mean of the places shown (`AVERAGE_LABEL`). With a
+  `direction`: better green / worse red (ADR-0015, `sense: 'better'`, thumbs). Without (`sense: 'above'`): higher =
+  greens, lower = `BELOW_YELLOWS` (`aboveArm`), equal = `ABOVE_SAME`, arrows, words "Higher/Lower than …", never red.
+  Words via `comparisonText`, icon `verdictIcon`, icon colour `verdictClass` (`.lx-verdict-better|worse|lower`). The
+  same rule colours legends, tooltips, the table column, the dossier (CSV `compared_with`, `reference_value`,
+  `comparison`), dashboard bars (changes vs the average change) and correlation dots (an axis with a direction,
+  else Y). Red only where a direction or a cited limit says worse (value bands `STATUS`, flood severity). Categorical
+  slots (≤ 6) still follow an entity; `hue: "green"` overlays take `NATURE_GREENS`. CSS: `paletteTokens()`.
+- Motion (styles.scss "Motion"): tokens `--lx-motion-fast|medium|slow`, `--lx-ease-out|in-out|spring`; enter classes
+  `lx-enter-fade|up|down|left|right|pop` (via `animate.enter="…"` on @if content, or as a class), `.lx-stagger` + `--lx-i`
+  per child; fill `backwards` so hover styles still apply after. Page changes: router `withViewTransitions`, skipped
+  when the leaf route is the same (query-only changes, e.g. God's Eye map moves). Charts: `chartMotion()` (none under
+  reduced motion). Map: `fitBox` flies (`FLY_DURATION`, `essential: false`), hover = feature-state `hover` (+0.2 fill
+  opacity) and `lx-hover` outline. Motion never carries meaning; never animate numbers through values that are not
+  the data (no count-ups). Everything is off under `prefers-reduced-motion` (global block, incl. view transitions).
 - Restart `ng serve` after editing `angular.json`.

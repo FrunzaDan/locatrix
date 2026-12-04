@@ -92,3 +92,12 @@ first year of each county's series).
 - A flag's code may be Locatrix's own when the source has none; the notes and the label say what it means.
 - Derived datasets carry a flag only when the ratio names it (`RatioDefinition.CarriedFlags`); other input flags are
   reported as `derived.flags-not-carried` (info). Inheriting flags in general is still an open owner decision.
+
+## Note (2026-12-04): credits as optional top-level members (ADR-0025 amendment)
+- Observations files (single file, manifest, yearly part) and overlay GeoJSON may carry `attribution`, `licence?`,
+  `sources`, `contents` and `disclaimer` between their leading members (`datasetId`, `version` or `year`; GeoJSON
+  `type`) and the data. Optional: older files have only an own licence's `licence` (ADR-0018) or nothing, and readers
+  ignore members they do not know. No `schemaVersion` bump. The own `licence` is now `{id, name, url}` (the source
+  entries keep `commercialUse`).
+- The dataset `version` hash covers the credits and the rows (a credit change is a content change); splitting into
+  yearly files still changes no version, and a yearly file keeps its bytes while its rows and the credits do not change.

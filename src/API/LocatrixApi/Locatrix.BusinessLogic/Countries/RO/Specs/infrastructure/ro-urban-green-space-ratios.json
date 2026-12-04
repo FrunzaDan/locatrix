@@ -1,0 +1,139 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-urban-green-space-ratios",
+  "title": {
+    "en": "Green space per inhabitant and as a share of the built-up area",
+    "ro": "Spațiile verzi pe locuitor și ca pondere din suprafața intravilană"
+  },
+  "description": {
+    "en": "Green space per inhabitant by domicile for every municipality and town, and green space as a percentage of the area inside the buildable perimeter (intravilan) for every municipality and town, county and the country. Computed by Locatrix from published INS datasets.",
+    "ro": "Spațiile verzi pe locuitor după domiciliu pentru fiecare municipiu și oraș, și spațiile verzi ca procent din suprafața din perimetrul construibil (intravilan) pentru fiecare municipiu și oraș, județ și pentru țară. Calculat de Locatrix din seturi de date INS publicate."
+  },
+  "category": "infrastructure",
+  "tags": [
+    "infrastructure",
+    "environment",
+    "green space",
+    "towns",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "green_space_m2_per_inhabitant",
+      "name": {
+        "en": "Green space per inhabitant",
+        "ro": "Spații verzi pe locuitor"
+      },
+      "description": {
+        "en": "Area of the green spaces inside the town's buildable perimeters per inhabitant by domicile on 1 January. Only municipalities and towns: the green spaces are the town's, the inhabitants those of the whole UAT, villages included; counties and the country have no value, because their totals cover towns only.",
+        "ro": "Suprafața spațiilor verzi din perimetrele construibile ale orașului pe locuitor după domiciliu de la 1 ianuarie. Doar municipiile și orașele: spațiile verzi sunt ale orașului, locuitorii cei ai întregului UAT, inclusiv satele; județele și țara nu au valoare, deoarece totalurile lor acoperă doar orașele."
+      },
+      "unit": {
+        "en": "m² per inhabitant",
+        "ro": "m² pe locuitor"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "green space (ha) × 10,000 ÷ population by domicile",
+        "ro": "spații verzi (ha) × 10.000 ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-urban-green-space-uat",
+        "indicator": "green_space_ha"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 10000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+      },
+      "excludePlaces": [
+        "RO",
+        "RO111",
+        "RO112",
+        "RO113",
+        "RO114",
+        "RO115",
+        "RO116",
+        "RO121",
+        "RO122",
+        "RO123",
+        "RO124",
+        "RO125",
+        "RO126",
+        "RO211",
+        "RO212",
+        "RO213",
+        "RO214",
+        "RO215",
+        "RO216",
+        "RO221",
+        "RO222",
+        "RO223",
+        "RO224",
+        "RO225",
+        "RO226",
+        "RO311",
+        "RO312",
+        "RO313",
+        "RO314",
+        "RO315",
+        "RO316",
+        "RO317",
+        "RO321",
+        "RO322",
+        "RO411",
+        "RO412",
+        "RO413",
+        "RO414",
+        "RO415",
+        "RO421",
+        "RO422",
+        "RO423",
+        "RO424"
+      ]
+    },
+    {
+      "id": "green_space_share_of_built_up_area",
+      "name": {
+        "en": "Green space (% of the area inside the buildable perimeter)",
+        "ro": "Spații verzi (% din suprafața intravilană)"
+      },
+      "description": {
+        "en": "Area of the green spaces as a percentage of the area inside the buildable perimeter (intravilan) in the same year (towns only).",
+        "ro": "Suprafața spațiilor verzi ca procent din suprafața din perimetrul construibil (intravilan) în același an (doar orașele)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "green space (ha) ÷ area inside the buildable perimeter (ha) × 100",
+        "ro": "spații verzi (ha) ÷ suprafața intravilană (ha) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-urban-green-space-uat",
+        "indicator": "green_space_ha"
+      },
+      "denominator": {
+        "dataset": "ro-urban-green-space-uat",
+        "indicator": "built_up_area_ha"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both areas are for the same year Y (from 1993).",
+        "ro": "Ambele suprafețe sunt pentru același an A (din 1993)."
+      }
+    }
+  ]
+}

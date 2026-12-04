@@ -1,5 +1,10 @@
-/** Mirrors src/API/LocatrixApi/Locatrix.Domain/Geography/GeoModels.cs. */
-export type GeoLevel = 'country' | 'nuts1' | 'nuts2' | 'nuts3' | 'lau' | 'locality';
+/**
+ * The app's view of src/API/LocatrixApi/Locatrix.Domain/Geography/GeoModels.cs and the boundary files, checked against
+ * the artifact JSON Schemas in `contract.ts` (ADR-0033). The level ids come from `GeoLevels` through the schema.
+ */
+import type { GeoLevel } from './generated/artifacts';
+
+export type { GeoLevel };
 
 export interface GeoCodes {
   readonly siruta?: string;

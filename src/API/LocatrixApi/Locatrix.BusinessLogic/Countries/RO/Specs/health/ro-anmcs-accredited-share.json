@@ -1,0 +1,65 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-anmcs-accredited-share",
+  "title": {
+    "en": "Share of hospitals accredited (ANMCS categories II–IV)",
+    "ro": "Ponderea spitalelor acreditate (categoriile II–IV ANMCS)"
+  },
+  "description": {
+    "en": "Hospitals accredited in the second accreditation cycle (categories II, III and IV) as a percentage of the hospitals with an accreditation category, for every county and the country, in December of each year. Computed by Locatrix from ANMCS's accreditation lists.",
+    "ro": "Spitalele acreditate în al doilea ciclu de acreditare (categoriile II, III și IV) ca procent din spitalele încadrate într-o categorie de acreditare, pentru fiecare județ și pentru țară, în decembrie al fiecărui an. Calculat de Locatrix din listele de acreditare ale ANMCS."
+  },
+  "category": "health",
+  "tags": [
+    "health",
+    "hospitals",
+    "accreditation",
+    "quality",
+    "county"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Yearly",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "hospitals_accredited_share",
+      "name": {
+        "en": "Share of hospitals accredited",
+        "ro": "Ponderea spitalelor acreditate"
+      },
+      "description": {
+        "en": "Hospitals accredited with recommendations, with reservations or with reduced confidence (categories II–IV) as a percentage of all hospitals with a category (II–VI: the others have a decision to extend the process, V, or are not accredited, VI). Hospitals still being evaluated have no category and are not counted.",
+        "ro": "Spitalele acreditate cu recomandări, cu rezerve sau cu încredere redusă (categoriile II–IV) ca procent din toate spitalele încadrate într-o categorie (II–VI: celelalte au o decizie de prelungire a procesului, V, sau sunt neacreditate, VI). Spitalele aflate încă în evaluare nu au categorie și nu sunt numărate."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "hospitals in categories II, III and IV ÷ hospitals with a category × 100",
+        "ro": "spitale în categoriile II, III și IV ÷ spitale încadrate într-o categorie × 100"
+      },
+      "numerator": {
+        "dataset": "ro-anmcs-hospital-accreditation",
+        "indicator": "hospitals_category_ii",
+        "plus": [
+          "hospitals_category_iii",
+          "hospitals_category_iv"
+        ]
+      },
+      "denominator": {
+        "dataset": "ro-anmcs-hospital-accreditation",
+        "indicator": "hospitals_with_category"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "fromYear": 2020,
+      "periodRule": {
+        "en": "Both counts are from the same December list. From 2020: the 2018 list places only 24 hospitals in a category (22 of them in V, extended process), so its share would not be comparable.",
+        "ro": "Ambele numere provin din aceeași listă din decembrie. Din 2020: lista din 2018 încadrează doar 24 de spitale într-o categorie (22 dintre ele în V, proces prelungit), deci ponderea ei nu ar fi comparabilă."
+      },
+      "direction": "higher-is-better"
+    }
+  ]
+}

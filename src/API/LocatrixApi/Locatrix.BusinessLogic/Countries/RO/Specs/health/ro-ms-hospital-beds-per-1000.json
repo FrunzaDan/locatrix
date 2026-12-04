@@ -1,0 +1,96 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-ms-hospital-beds-per-1000",
+  "title": {
+    "en": "Hospital beds per 1,000 people (Ministry of Health table)",
+    "ro": "Paturi de spital la 1.000 de persoane (tabelul Ministerului Sănătății)"
+  },
+  "description": {
+    "en": "Beds in the hospitals of the Ministry of Health's table per 1,000 residents and per 1,000 inhabitants by domicile, for every county and the country. Computed by Locatrix from the ministry's table, Eurostat's resident population and INS's population by domicile.",
+    "ro": "Paturile din spitalele din tabelul Ministerului Sănătății la 1.000 de rezidenți și la 1.000 de locuitori după domiciliu, pentru fiecare județ și pentru țară. Calculat de Locatrix din tabelul ministerului, populația rezidentă Eurostat și populația după domiciliu INS."
+  },
+  "category": "health",
+  "tags": [
+    "health",
+    "hospitals",
+    "hospital beds",
+    "per capita",
+    "county"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Yearly",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "hospital_beds_per_1000",
+      "name": {
+        "en": "Hospital beds per 1,000 residents",
+        "ro": "Paturi de spital la 1.000 de rezidenți"
+      },
+      "description": {
+        "en": "Beds on 31 December in hospitals under the Ministry of Health, local administrations and the Romanian Academy, per 1,000 residents on 1 January of the same year. Private hospitals are not in the source table.",
+        "ro": "Paturile de la 31 decembrie din spitalele din subordinea Ministerului Sănătății, a administrațiilor locale și a Academiei Române, la 1.000 de rezidenți de la 1 ianuarie al aceluiași an. Spitalele private nu sunt în tabelul-sursă."
+      },
+      "unit": {
+        "en": "per 1,000 residents",
+        "ro": "la 1.000 de rezidenți"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "hospital beds ÷ resident population × 1,000",
+        "ro": "paturi de spital ÷ populația rezidentă × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-ms-hospital-beds-county",
+        "indicator": "hospital_beds"
+      },
+      "denominator": {
+        "dataset": "ro-population-nuts3",
+        "indicator": "population"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Beds on 31 December of year Y are divided by the resident population on 1 January of Y (Eurostat): the population the Ministry of Health's own table uses for its beds per 1,000 inhabitants (19,067,576 for 2024).",
+        "ro": "Paturile de la 31 decembrie al anului A sunt împărțite la populația rezidentă de la 1 ianuarie a anului A (Eurostat): populația pe care tabelul propriu al Ministerului Sănătății o folosește pentru paturile sale la 1.000 de locuitori (19.067.576 pentru 2024)."
+      }
+    },
+    {
+      "id": "hospital_beds_per_1000_domicile",
+      "name": {
+        "en": "Hospital beds per 1,000 inhabitants by domicile",
+        "ro": "Paturi de spital la 1.000 de locuitori după domiciliu"
+      },
+      "description": {
+        "en": "Beds on 31 December in hospitals under the Ministry of Health, local administrations and the Romanian Academy, per 1,000 inhabitants by domicile (INS, legal address) on the next 1 January. The population by domicile includes many people living abroad, so this value is lower than the one per 1,000 residents.",
+        "ro": "Paturile de la 31 decembrie din spitalele din subordinea Ministerului Sănătății, a administrațiilor locale și a Academiei Române, la 1.000 de locuitori după domiciliu (INS, adresa legală) de la 1 ianuarie următor. Populația după domiciliu include multe persoane care locuiesc în străinătate, deci această valoare este mai mică decât cea la 1.000 de rezidenți."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants (domicile)",
+        "ro": "la 1.000 de locuitori (după domiciliu)"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "hospital beds ÷ population by domicile × 1,000",
+        "ro": "paturi de spital ÷ populația după domiciliu × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-ms-hospital-beds-county",
+        "indicator": "hospital_beds"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "next-year",
+      "periodRule": {
+        "en": "Per 1,000 inhabitants by domicile: beds on 31 December of year Y are divided by the population by domicile on 1 January of Y+1 (INS), the next day.",
+        "ro": "La 1.000 de locuitori după domiciliu: paturile de la 31 decembrie al anului A sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A+1 (INS), ziua următoare."
+      }
+    }
+  ]
+}

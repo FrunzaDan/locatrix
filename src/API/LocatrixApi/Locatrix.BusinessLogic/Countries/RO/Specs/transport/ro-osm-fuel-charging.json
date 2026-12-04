@@ -1,0 +1,100 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "osm-count",
+  "id": "ro-osm-fuel-charging",
+  "title": {
+    "en": "Fuel stations and EV charging stations mapped in OpenStreetMap per municipality (UAT)",
+    "ro": "Stații de carburant și stații de încărcare pentru vehicule electrice cartografiate în OpenStreetMap, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Fuel stations and charging stations for electric vehicles mapped in OpenStreetMap in every municipality (UAT), with county and national totals, counted by Locatrix. A database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
+    "ro": "Stațiile de carburant și stațiile de încărcare pentru vehicule electrice cartografiate în OpenStreetMap în fiecare localitate (UAT), cu totaluri pe județe și pe țară, numărate de Locatrix. O bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
+  },
+  "category": "transport",
+  "tags": [
+    "transport",
+    "fuel",
+    "electric vehicles",
+    "charging",
+    "openstreetmap",
+    "uat"
+  ],
+  "indicators": [
+    {
+      "id": "fuel_stations",
+      "name": {
+        "en": "Fuel stations mapped in OpenStreetMap",
+        "ro": "Stații de carburant cartografiate în OpenStreetMap"
+      },
+      "description": {
+        "en": "Elements tagged amenity=fuel in OpenStreetMap whose point lies in the municipality (UAT): filling stations as volunteers mapped them. Counts what volunteers have mapped, not an official register.",
+        "ro": "Elementele etichetate amenity=fuel în OpenStreetMap al căror punct se află în localitate (UAT): stații de alimentare, așa cum le-au cartografiat voluntarii. Numără ce au cartografiat voluntarii, nu un registru oficial."
+      },
+      "unit": {
+        "en": "fuel stations",
+        "ro": "stații de carburant"
+      },
+      "counted": {
+        "one": "fuel station",
+        "other": "fuel stations"
+      },
+      "match": [
+        {
+          "amenity": [
+            "fuel"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ev_charging_stations",
+      "name": {
+        "en": "EV charging stations mapped in OpenStreetMap",
+        "ro": "Stații de încărcare pentru vehicule electrice cartografiate în OpenStreetMap"
+      },
+      "description": {
+        "en": "Elements tagged amenity=charging_station in OpenStreetMap whose point lies in the municipality (UAT), except those only for bicycles (motorcar=no) or not open to the public (access=private or access=no). Counts what volunteers have mapped, not an official register.",
+        "ro": "Elementele etichetate amenity=charging_station în OpenStreetMap al căror punct se află în localitate (UAT), cu excepția celor doar pentru biciclete (motorcar=no) sau neaccesibile publicului (access=private sau access=no). Numără ce au cartografiat voluntarii, nu un registru oficial."
+      },
+      "unit": {
+        "en": "charging stations",
+        "ro": "stații de încărcare"
+      },
+      "counted": {
+        "one": "charging station",
+        "other": "charging stations"
+      },
+      "match": [
+        {
+          "amenity": [
+            "charging_station"
+          ]
+        }
+      ],
+      "except": [
+        {
+          "motorcar": [
+            "no"
+          ]
+        },
+        {
+          "access": [
+            "private",
+            "no"
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "en": "A value of 0 means that none is mapped in OpenStreetMap, which is not proof that there is none; such values carry the flag 'unmapped' (none mapped in OpenStreetMap) and are left out of map colour classes and ranks.",
+      "ro": "O valoare 0 înseamnă că nu este cartografiată nicio unitate în OpenStreetMap, ceea ce nu dovedește că nu există niciuna; astfel de valori poartă marcajul „unmapped” (nicio unitate cartografiată în OpenStreetMap) și sunt excluse din clasele de culoare ale hărții și din clasamente."
+    },
+    {
+      "en": "OpenStreetMap maps a charging station either as one element (with its number of charging points) or as one element per charging point, so the count is of mapped elements, not of charging points.",
+      "ro": "OpenStreetMap cartografiază o stație de încărcare fie ca un singur element (cu numărul de puncte de încărcare), fie ca un element pentru fiecare punct de încărcare, deci se numără elementele cartografiate, nu punctele de încărcare."
+    }
+  ],
+  "mergeNested": true
+}

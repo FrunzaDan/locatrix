@@ -21,7 +21,7 @@ public sealed class HttpRemoteFiles(HttpClient http, ILogger<HttpRemoteFiles> lo
         var length = response.Content.Headers.ContentLength
             ?? throw new InvalidDataException($"No Content-Length for {url}.");
         var ranges = response.Headers.AcceptRanges.Contains("bytes");
-        return new RemoteFileInfo(length, response.Headers.ETag?.Tag, ranges);
+        return new RemoteFileInfo(length, response.Headers.ETag?.Tag, ranges, LastModifiedOf(response));
     }, ct);
 
     public Task<byte[]> GetAsync(string url, CancellationToken ct) => WithRetries(url, async () =>
@@ -69,6 +69,10 @@ public sealed class HttpRemoteFiles(HttpClient http, ILogger<HttpRemoteFiles> lo
         }, ct);
     }
 
+    /// <summary>The <c>Last-Modified</c> header in its HTTP form (RFC 9110), as the raw cache keeps it.</summary>
+    internal static string? LastModifiedOf(HttpResponseMessage response) =>
+        response.Content.Headers.LastModified?.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+
     private static void Ensure(HttpResponseMessage response, string url)
     {
         if (!response.IsSuccessStatusCode)
@@ -105,14 +109,17 @@ public sealed class HttpRemoteFiles(HttpClient http, ILogger<HttpRemoteFiles> lo
 
 public static class RemoteFilesDependencyInjection
 {
-    /// <summary><see cref="IRemoteFiles"/> over HTTP (the basemap command; the pipeline uses the raw cache instead).</summary>
+    /// <summary>
+    /// <see cref="IRemoteFiles"/> over HTTP: the basemap command, and the source probes of <c>build --changed</c> (small
+    /// metadata answers and HEAD requests; the pipeline's downloads go through the raw cache).
+    /// </summary>
     public static IServiceCollection AddRemoteFiles(this IServiceCollection services)
     {
         services.AddHttpClient<IRemoteFiles, HttpRemoteFiles>(http =>
         {
             http.Timeout = TimeSpan.FromMinutes(5);
             http.DefaultRequestHeaders.UserAgent.ParseAdd("Locatrix-DataPipeline/0.1");
-        });
+        }).AddHttpMessageHandler(() => new HttpsUpgradeRedirectHandler());
         return services;
     }
 }

@@ -43,6 +43,39 @@ export const TEST_CONFIG: AppConfig = {
         },
       ],
     },
+    correlationTemplates: [
+      {
+        id: 'doctors-and-people',
+        title: 'Doctors where people live',
+        question: 'Do towns with more people have more doctors?',
+        x: { ref: { datasetId: 'xx-population', indicatorId: 'population' }, period: '2023' },
+        y: { ref: { datasetId: 'xx-doctors', indicatorId: 'doctors' }, period: '2024' },
+        level: 'lau',
+        lookFor: 'The towns far from the line.',
+        caveats: ['Doctors are counted where they work.'],
+      },
+      // Three indicators: offered on the 3D tab only.
+      {
+        id: 'doctors-people-and-gdp',
+        title: 'Doctors, people and GDP',
+        question: 'Does GDP explain why populous regions have more doctors?',
+        x: { ref: { datasetId: 'xx-population', indicatorId: 'population' }, period: '2023' },
+        y: { ref: { datasetId: 'xx-doctors', indicatorId: 'doctors' }, period: '2024' },
+        z: { ref: { datasetId: 'xx-gdp', indicatorId: 'gdp' }, period: '2023' },
+        level: 'nuts3',
+        lookFor: 'The partial correlation.',
+      },
+      // Its dataset is not in any test catalog: never shown.
+      {
+        id: 'unpublished',
+        title: 'Rain and roads',
+        question: 'Does rain wear the roads?',
+        x: { ref: { datasetId: 'xx-rain', indicatorId: 'rain' }, period: '2024' },
+        y: { ref: { datasetId: 'xx-population', indicatorId: 'population' }, period: '2024' },
+        level: 'nuts3',
+        lookFor: 'Nothing.',
+      },
+    ],
   },
 };
 
@@ -97,14 +130,44 @@ export function testCatalog(datasets: DatasetInfo[] = [testDataset()]): Catalog 
         geographyEdition: 'test',
         levels: [
           { id: 'country', name: 'Country', hasBoundaries: false },
-          { id: 'nuts3', name: 'Region', hasBoundaries: true },
+          {
+            id: 'nuts3',
+            name: 'Region',
+            hasBoundaries: true,
+            plural: 'Regions',
+            counts: {
+              en: { one: '{n} region', other: '{n} regions' },
+              ro: { one: '{n} regiune', few: '{n} regiuni', other: '{n} de regiuni' },
+            },
+          },
         ],
         entitiesPath: 'geo/XX/entities.json',
         boundaries: { nuts3: 'geo/XX/boundaries-nuts3.geojson' },
         boundarySources: { nuts3: 'src' },
         bbox: [0, 0, 1, 1],
+        featured: {
+          kpis: [
+            { datasetId: 'xx-population', indicatorId: 'population', label: 'Population', lag: 10 },
+          ],
+          rankings: [
+            {
+              datasetId: 'xx-income',
+              indicatorId: 'income',
+              title: 'Highest income',
+              mode: 'value',
+            },
+            {
+              datasetId: 'xx-population',
+              indicatorId: 'population',
+              title: 'Fastest population growth',
+              mode: 'growth',
+              lag: 10,
+            },
+          ],
+        },
       },
     ],
+    categories: [{ id: 'environment', name: 'Environment' }],
     sources: [
       {
         id: 'src',

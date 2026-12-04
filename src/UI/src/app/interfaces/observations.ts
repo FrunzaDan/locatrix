@@ -1,15 +1,16 @@
+import { ArtifactCredits } from './catalog';
 import { GeoLevel } from './geography';
 
 /**
  * Visualization-ready observations artifact (datasets/<id>/observations.json). A fifth column, `flag`, is present
  * only when some value carries a source status flag (ADR-0009, 2026-12-02 amendment); its meaning is in the
- * dataset's catalog `flags`. Older artifacts have four columns.
+ * dataset's catalog `flags`. Older artifacts have four columns. Credits (sources, attributions, own licence such as
+ * ODbL (ADR-0018), computed-value notes, disclaimer) are top-level members since the ADR-0025 amendment of 2026-12-04;
+ * older files have only `licence`, or nothing.
  */
-export interface ObservationsArtifact {
+export interface ObservationsArtifact extends Partial<ArtifactCredits> {
   readonly datasetId: string;
   readonly version: string;
-  /** The dataset's own licence, when it has one (ADR-0018). */
-  readonly licence?: { readonly id: string; readonly name: string; readonly url: string };
   readonly columns:
     | readonly ['indicator', 'geo', 'period', 'value']
     | readonly ['indicator', 'geo', 'period', 'value', 'flag'];
@@ -20,10 +21,9 @@ export interface ObservationsArtifact {
  * A dataset published in parts (ADR-0009, 2026-12-03 amendment): its observations file lists one file per year instead
  * of holding the rows. Each part is an observations artifact of that year's rows, without the dataset's version.
  */
-export interface ObservationsManifest {
+export interface ObservationsManifest extends Partial<ArtifactCredits> {
   readonly datasetId: string;
   readonly version: string;
-  readonly licence?: ObservationsArtifact['licence'];
   readonly columns: ObservationsArtifact['columns'];
   readonly parts: readonly ObservationPart[];
   /** Indicator id → level → sorted periods with at least one value, so a view loads only the years it shows. */
@@ -35,6 +35,18 @@ export interface ObservationsManifest {
    * Every other place with a row has its last one in the indicator's last year. Indicators with none are left out.
    */
   readonly earlier: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>;
+}
+
+/**
+ * One year's file of a dataset published per year (`datasets/<id>/years/<yyyy>.json`): that year's rows, without the
+ * dataset's version, so a year whose rows did not change keeps its bytes (ADR-0009, 2026-12-03 amendment).
+ */
+export interface ObservationsYearPart extends Partial<ArtifactCredits> {
+  readonly datasetId: string;
+  /** Every period in the file starts with this four-digit year. */
+  readonly year: string;
+  readonly columns: ObservationsArtifact['columns'];
+  readonly rows: readonly ObservationRow[];
 }
 
 export interface ObservationPart {

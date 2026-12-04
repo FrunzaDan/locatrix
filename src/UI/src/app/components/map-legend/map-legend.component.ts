@@ -1,5 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { ColorClass, ColorScale, Verdict, verdictText } from '../../utils/color-scale';
+import {
+  ColorClass,
+  ColorScale,
+  comparisonText,
+  Verdict,
+  verdictClass,
+  verdictIcon,
+} from '../../utils/color-scale';
 import { IconComponent } from '../icon/icon.component';
 import { upperFirst } from '../../utils/coverage-gaps';
 import { IconName } from '../../constants/icons.constants';
@@ -8,6 +15,7 @@ interface LegendGroup {
   readonly verdict: Verdict;
   readonly label: string;
   readonly icon: IconName | null;
+  readonly tone: string;
   readonly classes: readonly ColorClass[];
 }
 
@@ -41,16 +49,12 @@ export class MapLegendComponent {
     if (!reference) {
       return [];
     }
-    const icons: Record<Verdict, IconName | null> = {
-      better: 'thumb_up',
-      worse: 'thumb_down',
-      same: null,
-    };
     return (['better', 'same', 'worse'] as const)
       .map((verdict) => ({
         verdict,
-        label: verdictText(verdict, reference.label),
-        icon: icons[verdict],
+        label: comparisonText(verdict, reference),
+        icon: verdictIcon(verdict, reference.sense) as IconName | null,
+        tone: verdictClass(verdict, reference.sense),
         classes: scale.classes.filter((c) => c.verdict === verdict),
       }))
       .filter((g) => g.classes.length > 0);

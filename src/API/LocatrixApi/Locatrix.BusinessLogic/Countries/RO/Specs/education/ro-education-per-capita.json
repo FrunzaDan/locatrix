@@ -1,0 +1,61 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-education-per-capita",
+  "title": {
+    "en": "Education units per 1,000 inhabitants",
+    "ro": "Unități de învățământ la 1.000 de locuitori"
+  },
+  "description": {
+    "en": "Education units in the school network divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Locatrix from two published datasets.",
+    "ro": "Unitățile de învățământ din rețeaua școlară împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din două seturi de date publicate."
+  },
+  "category": "education",
+  "tags": [
+    "education",
+    "schools",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "snapshot",
+  "updateFrequency": {
+    "en": "Yearly (per school year)",
+    "ro": "Anual (pe an școlar)"
+  },
+  "ratios": [
+    {
+      "id": "education_units_per_1000",
+      "name": {
+        "en": "Education units per 1,000 inhabitants",
+        "ro": "Unități de învățământ la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Education units (schools, kindergartens, high schools and attached structures) per 1,000 inhabitants by domicile.",
+        "ro": "Unitățile de învățământ (școli, grădinițe, licee și structuri arondate) la 1.000 de locuitori după domiciliu."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "education units ÷ population by domicile × 1,000",
+        "ro": "unități de învățământ ÷ populația după domiciliu × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-school-network",
+        "indicator": "education_units"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "school-year-population",
+      "periodRule": {
+        "en": "School year Y–Y+1 is divided by the population on 1 January of Y+1, the date that falls inside the school year.",
+        "ro": "Anul școlar A–A+1 este împărțit la populația de la 1 ianuarie a anului A+1, dată care cade în interiorul anului școlar."
+      }
+    }
+  ]
+}

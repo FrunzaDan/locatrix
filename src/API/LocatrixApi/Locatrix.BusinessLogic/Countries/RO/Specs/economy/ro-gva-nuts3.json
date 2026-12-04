@@ -1,0 +1,663 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-gva-nuts3",
+  "title": {
+    "en": "Gross value added by sector, regions and counties",
+    "ro": "Valoarea adăugată brută pe sectoare, regiuni și județe"
+  },
+  "description": {
+    "en": "Gross value added at basic prices by NACE Rev. 2 sector, current prices, in million EUR and million lei, by development region (NUTS 2) and county (NUTS 3), from Eurostat regional accounts (ESA 2010).",
+    "ro": "Valoarea adăugată brută în prețuri de bază pe sectoare CAEN Rev. 2, prețuri curente, în milioane EUR și milioane lei, pe regiuni de dezvoltare (NUTS 2) și județe (NUTS 3), din conturile regionale Eurostat (SEC 2010)."
+  },
+  "category": "economy",
+  "tags": [
+    "gva",
+    "economy",
+    "nuts2",
+    "nuts3"
+  ],
+  "eurostatCode": "nama_10r_3gva",
+  "sinceYear": 2000,
+  "geoLevels": [
+    "country",
+    "nuts2",
+    "nuts3"
+  ],
+  "filters": {
+    "freq": "A"
+  },
+  "indicatorDimension": "nace_r2",
+  "indicators": [
+    {
+      "code": "TOTAL",
+      "id": "gva_eur_total",
+      "name": {
+        "en": "Gross value added: all activities (EUR)",
+        "ro": "Valoarea adăugată brută: toate activitățile (EUR)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 TOTAL: all activities.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 TOTAL: toate activitățile."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MEUR"
+      }
+    },
+    {
+      "code": "A",
+      "id": "gva_eur_a",
+      "name": {
+        "en": "Gross value added: agriculture, forestry and fishing (EUR)",
+        "ro": "Valoarea adăugată brută: agricultură, silvicultură și pescuit (EUR)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 A: agriculture, forestry and fishing.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 A: agricultură, silvicultură și pescuit."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MEUR"
+      }
+    },
+    {
+      "code": "B-E",
+      "id": "gva_eur_b_e",
+      "name": {
+        "en": "Gross value added: industry (except construction) (EUR)",
+        "ro": "Valoarea adăugată brută: industrie (fără construcții) (EUR)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 B-E: industry (except construction).",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 B-E: industrie (fără construcții)."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MEUR"
+      }
+    },
+    {
+      "code": "C",
+      "id": "gva_eur_c",
+      "name": {
+        "en": "Gross value added: manufacturing (EUR)",
+        "ro": "Valoarea adăugată brută: industrie prelucrătoare (EUR)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 C: manufacturing.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 C: industrie prelucrătoare."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MEUR"
+      }
+    },
+    {
+      "code": "F",
+      "id": "gva_eur_f",
+      "name": {
+        "en": "Gross value added: construction (EUR)",
+        "ro": "Valoarea adăugată brută: construcții (EUR)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 F: construction.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 F: construcții."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MEUR"
+      }
+    },
+    {
+      "code": "G-J",
+      "id": "gva_eur_g_j",
+      "name": {
+        "en": "Gross value added: trade, transport, accommodation and food, information and communication (EUR)",
+        "ro": "Valoarea adăugată brută: comerț, transport, hoteluri și restaurante, informații și comunicații (EUR)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 G-J: trade, transport, accommodation and food, information and communication.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 G-J: comerț, transport, hoteluri și restaurante, informații și comunicații."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MEUR"
+      }
+    },
+    {
+      "code": "G-I",
+      "id": "gva_eur_g_i",
+      "name": {
+        "en": "Gross value added: trade, transport, accommodation and food services (EUR)",
+        "ro": "Valoarea adăugată brută: comerț, transport, hoteluri și restaurante (EUR)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 G-I: trade, transport, accommodation and food services.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 G-I: comerț, transport, hoteluri și restaurante."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MEUR"
+      }
+    },
+    {
+      "code": "J",
+      "id": "gva_eur_j",
+      "name": {
+        "en": "Gross value added: information and communication (EUR)",
+        "ro": "Valoarea adăugată brută: informații și comunicații (EUR)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 J: information and communication.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 J: informații și comunicații."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MEUR"
+      }
+    },
+    {
+      "code": "K-N",
+      "id": "gva_eur_k_n",
+      "name": {
+        "en": "Gross value added: finance, insurance, real estate, professional, scientific, technical and support services (EUR)",
+        "ro": "Valoarea adăugată brută: activități financiare, de asigurări, imobiliare, profesionale, științifice, tehnice și servicii suport (EUR)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 K-N: finance, insurance, real estate, professional, scientific, technical and support services.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 K-N: activități financiare, de asigurări, imobiliare, profesionale, științifice, tehnice și servicii suport."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MEUR"
+      }
+    },
+    {
+      "code": "K",
+      "id": "gva_eur_k",
+      "name": {
+        "en": "Gross value added: financial and insurance activities (EUR)",
+        "ro": "Valoarea adăugată brută: activități financiare și de asigurări (EUR)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 K: financial and insurance activities.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 K: activități financiare și de asigurări."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MEUR"
+      }
+    },
+    {
+      "code": "L",
+      "id": "gva_eur_l",
+      "name": {
+        "en": "Gross value added: real estate activities (EUR)",
+        "ro": "Valoarea adăugată brută: tranzacții imobiliare (EUR)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 L: real estate activities.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 L: tranzacții imobiliare."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MEUR"
+      }
+    },
+    {
+      "code": "M_N",
+      "id": "gva_eur_m_n",
+      "name": {
+        "en": "Gross value added: professional, scientific, technical, administrative and support services (EUR)",
+        "ro": "Valoarea adăugată brută: activități profesionale, științifice, tehnice, administrative și servicii suport (EUR)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 M_N: professional, scientific, technical, administrative and support services.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 M_N: activități profesionale, științifice, tehnice, administrative și servicii suport."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MEUR"
+      }
+    },
+    {
+      "code": "O-U",
+      "id": "gva_eur_o_u",
+      "name": {
+        "en": "Gross value added: public administration, defence, education, health, arts and other services (EUR)",
+        "ro": "Valoarea adăugată brută: administrație publică, apărare, învățământ, sănătate, artă și alte servicii (EUR)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 O-U: public administration, defence, education, health, arts and other services.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 O-U: administrație publică, apărare, învățământ, sănătate, artă și alte servicii."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MEUR"
+      }
+    },
+    {
+      "code": "O-Q",
+      "id": "gva_eur_o_q",
+      "name": {
+        "en": "Gross value added: public administration, defence, education, health and social work (EUR)",
+        "ro": "Valoarea adăugată brută: administrație publică și apărare, învățământ, sănătate și asistență socială (EUR)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 O-Q: public administration, defence, education, health and social work.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 O-Q: administrație publică și apărare, învățământ, sănătate și asistență socială."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MEUR"
+      }
+    },
+    {
+      "code": "R-U",
+      "id": "gva_eur_r_u",
+      "name": {
+        "en": "Gross value added: arts, entertainment, recreation and other services (EUR)",
+        "ro": "Valoarea adăugată brută: artă, spectacole, recreere și alte servicii (EUR)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 R-U: arts, entertainment, recreation and other services.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 R-U: artă, spectacole, recreere și alte servicii."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MEUR"
+      }
+    },
+    {
+      "code": "TOTAL",
+      "id": "gva_lei_total",
+      "name": {
+        "en": "Gross value added: all activities (lei)",
+        "ro": "Valoarea adăugată brută: toate activitățile (lei)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 TOTAL: all activities.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 TOTAL: toate activitățile."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MNAC"
+      }
+    },
+    {
+      "code": "A",
+      "id": "gva_lei_a",
+      "name": {
+        "en": "Gross value added: agriculture, forestry and fishing (lei)",
+        "ro": "Valoarea adăugată brută: agricultură, silvicultură și pescuit (lei)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 A: agriculture, forestry and fishing.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 A: agricultură, silvicultură și pescuit."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MNAC"
+      }
+    },
+    {
+      "code": "B-E",
+      "id": "gva_lei_b_e",
+      "name": {
+        "en": "Gross value added: industry (except construction) (lei)",
+        "ro": "Valoarea adăugată brută: industrie (fără construcții) (lei)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 B-E: industry (except construction).",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 B-E: industrie (fără construcții)."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MNAC"
+      }
+    },
+    {
+      "code": "C",
+      "id": "gva_lei_c",
+      "name": {
+        "en": "Gross value added: manufacturing (lei)",
+        "ro": "Valoarea adăugată brută: industrie prelucrătoare (lei)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 C: manufacturing.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 C: industrie prelucrătoare."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MNAC"
+      }
+    },
+    {
+      "code": "F",
+      "id": "gva_lei_f",
+      "name": {
+        "en": "Gross value added: construction (lei)",
+        "ro": "Valoarea adăugată brută: construcții (lei)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 F: construction.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 F: construcții."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MNAC"
+      }
+    },
+    {
+      "code": "G-J",
+      "id": "gva_lei_g_j",
+      "name": {
+        "en": "Gross value added: trade, transport, accommodation and food, information and communication (lei)",
+        "ro": "Valoarea adăugată brută: comerț, transport, hoteluri și restaurante, informații și comunicații (lei)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 G-J: trade, transport, accommodation and food, information and communication.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 G-J: comerț, transport, hoteluri și restaurante, informații și comunicații."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MNAC"
+      }
+    },
+    {
+      "code": "G-I",
+      "id": "gva_lei_g_i",
+      "name": {
+        "en": "Gross value added: trade, transport, accommodation and food services (lei)",
+        "ro": "Valoarea adăugată brută: comerț, transport, hoteluri și restaurante (lei)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 G-I: trade, transport, accommodation and food services.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 G-I: comerț, transport, hoteluri și restaurante."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MNAC"
+      }
+    },
+    {
+      "code": "J",
+      "id": "gva_lei_j",
+      "name": {
+        "en": "Gross value added: information and communication (lei)",
+        "ro": "Valoarea adăugată brută: informații și comunicații (lei)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 J: information and communication.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 J: informații și comunicații."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MNAC"
+      }
+    },
+    {
+      "code": "K-N",
+      "id": "gva_lei_k_n",
+      "name": {
+        "en": "Gross value added: finance, insurance, real estate, professional, scientific, technical and support services (lei)",
+        "ro": "Valoarea adăugată brută: activități financiare, de asigurări, imobiliare, profesionale, științifice, tehnice și servicii suport (lei)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 K-N: finance, insurance, real estate, professional, scientific, technical and support services.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 K-N: activități financiare, de asigurări, imobiliare, profesionale, științifice, tehnice și servicii suport."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MNAC"
+      }
+    },
+    {
+      "code": "K",
+      "id": "gva_lei_k",
+      "name": {
+        "en": "Gross value added: financial and insurance activities (lei)",
+        "ro": "Valoarea adăugată brută: activități financiare și de asigurări (lei)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 K: financial and insurance activities.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 K: activități financiare și de asigurări."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MNAC"
+      }
+    },
+    {
+      "code": "L",
+      "id": "gva_lei_l",
+      "name": {
+        "en": "Gross value added: real estate activities (lei)",
+        "ro": "Valoarea adăugată brută: tranzacții imobiliare (lei)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 L: real estate activities.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 L: tranzacții imobiliare."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MNAC"
+      }
+    },
+    {
+      "code": "M_N",
+      "id": "gva_lei_m_n",
+      "name": {
+        "en": "Gross value added: professional, scientific, technical, administrative and support services (lei)",
+        "ro": "Valoarea adăugată brută: activități profesionale, științifice, tehnice, administrative și servicii suport (lei)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 M_N: professional, scientific, technical, administrative and support services.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 M_N: activități profesionale, științifice, tehnice, administrative și servicii suport."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MNAC"
+      }
+    },
+    {
+      "code": "O-U",
+      "id": "gva_lei_o_u",
+      "name": {
+        "en": "Gross value added: public administration, defence, education, health, arts and other services (lei)",
+        "ro": "Valoarea adăugată brută: administrație publică, apărare, învățământ, sănătate, artă și alte servicii (lei)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 O-U: public administration, defence, education, health, arts and other services.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 O-U: administrație publică, apărare, învățământ, sănătate, artă și alte servicii."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MNAC"
+      }
+    },
+    {
+      "code": "O-Q",
+      "id": "gva_lei_o_q",
+      "name": {
+        "en": "Gross value added: public administration, defence, education, health and social work (lei)",
+        "ro": "Valoarea adăugată brută: administrație publică și apărare, învățământ, sănătate și asistență socială (lei)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 O-Q: public administration, defence, education, health and social work.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 O-Q: administrație publică și apărare, învățământ, sănătate și asistență socială."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MNAC"
+      }
+    },
+    {
+      "code": "R-U",
+      "id": "gva_lei_r_u",
+      "name": {
+        "en": "Gross value added: arts, entertainment, recreation and other services (lei)",
+        "ro": "Valoarea adăugată brută: artă, spectacole, recreere și alte servicii (lei)"
+      },
+      "description": {
+        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 R-U: arts, entertainment, recreation and other services.",
+        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 R-U: artă, spectacole, recreere și alte servicii."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "CP_MNAC"
+      }
+    }
+  ]
+}

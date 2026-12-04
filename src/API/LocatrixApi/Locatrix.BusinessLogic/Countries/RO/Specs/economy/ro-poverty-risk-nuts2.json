@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-poverty-risk-nuts2",
+  "title": {
+    "en": "At-risk-of-poverty rate by development region",
+    "ro": "Rata riscului de sărăcie pe regiuni de dezvoltare"
+  },
+  "description": {
+    "en": "Share of people whose equivalised disposable income is below 60 % of the national median, by development region (NUTS 2), from the EU survey on income and living conditions (EU-SILC, Eurostat).",
+    "ro": "Ponderea persoanelor al căror venit disponibil echivalent este sub 60 % din mediana națională, pe regiuni de dezvoltare (NUTS 2), din ancheta UE privind veniturile și condițiile de viață (EU-SILC, Eurostat)."
+  },
+  "category": "economy",
+  "tags": [
+    "poverty",
+    "income",
+    "eu-silc",
+    "nuts2"
+  ],
+  "eurostatCode": "ilc_li41",
+  "sinceYear": 2003,
+  "geoLevels": [
+    "country",
+    "nuts2"
+  ],
+  "filters": {
+    "freq": "A"
+  },
+  "indicatorDimension": "unit",
+  "indicators": [
+    {
+      "code": "PC",
+      "id": "at_risk_of_poverty_rate",
+      "name": {
+        "en": "At-risk-of-poverty rate",
+        "ro": "Rata riscului de sărăcie"
+      },
+      "description": {
+        "en": "People with an equivalised disposable income below 60 % of the national median, as a share of the population.",
+        "ro": "Persoanele cu un venit disponibil echivalent sub 60 % din mediana națională, ca pondere în populație."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better"
+    }
+  ]
+}

@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { CATEGORICAL } from '../../utils/palette';
 import { ValueFlag } from '../../utils/flags';
+import { Verdict } from '../../utils/color-scale';
+import { IconName } from '../../constants/icons.constants';
+import { IconComponent } from '../icon/icon.component';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
 
 export interface BarListItem {
@@ -10,16 +13,29 @@ export interface BarListItem {
   readonly display: string;
   /** The source's flags on the value (or on either end of a change), shown in words after it. */
   readonly flags?: readonly ValueFlag[];
+  /**
+   * Against a reference (rating colour of the bar, utils/palette.ts), with the words ("Better than Romania", "Higher
+   * than the average"): an icon shows it and screen readers read the words. Absent: the single neutral bar colour.
+   */
+  readonly rating?: {
+    readonly color: string;
+    readonly verdict: Verdict;
+    readonly text: string;
+    /** Thumbs (better/worse) or arrows (higher/lower); none for "same". */
+    readonly icon: IconName | null;
+    /** Colour class of the icon (`verdictClass`). */
+    readonly tone: string;
+  };
 }
 
 /**
- * Ranked horizontal bars (single series → single hue). Every value is printed as text, so the bar length is
- * a secondary cue and nothing is readable only by colour or hover.
+ * Ranked horizontal bars (single series → single hue, or each bar in its rating colour when items carry a rating).
+ * Every value is printed as text, so the bar length is a secondary cue and nothing is readable only by colour or hover.
  */
 @Component({
   selector: 'lx-bar-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ValueFlagComponent],
+  imports: [IconComponent, ValueFlagComponent],
   templateUrl: './bar-list.component.html',
   styleUrl: './bar-list.component.scss',
 })

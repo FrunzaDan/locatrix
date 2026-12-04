@@ -2,11 +2,13 @@
   <div class="title">{{ title() }}</div>
 }
 @if (scale().reference; as reference) {
-  <div class="reference">{{ reference.label }}: {{ format()(reference.value) }}</div>
+  <div class="reference">
+    {{ reference.heading ?? reference.label }}: {{ format()(reference.value) }}
+  </div>
   @for (g of groups(); track g.verdict) {
     <div class="group">
       @if (g.icon) {
-        <lx-icon [name]="g.icon" [size]="14" />
+        <lx-icon [name]="g.icon" [size]="14" [class]="g.tone" />
       }
       {{ g.label }}
     </div>
@@ -26,7 +28,7 @@
   <ul>
     <li>
       <span class="swatch" [style.background]="scale().noDataColor"></span>
-      <span>No data</span>
+      <span i18n="Legend entry of the places without a value@@maps.mapLegend.noData">No data</span>
     </li>
     @if (gapLabel(); as label) {
       <li class="gap">
@@ -45,7 +47,7 @@
     }
     <li>
       <span class="swatch" [style.background]="scale().noDataColor"></span>
-      <span>No data</span>
+      <span i18n="Legend entry of the places without a value@@maps.mapLegend.noData">No data</span>
     </li>
     @if (gapLabel(); as label) {
       <li class="gap">

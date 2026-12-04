@@ -1,21 +1,42 @@
 <lx-page-header
   eyebrow="Overview"
-  title="Location intelligence for {{ country()?.name ?? '…' }}"
+  i18n-eyebrow="Small heading above the dashboard's title@@places.dashboard.eyebrow"
+  title="Location intelligence for {{
+    country()?.name ?? '…' // i18n(ph='country')
+  }}"
+  i18n-title="Title of the dashboard; the placeholder is the country's name@@places.dashboard.title"
   [subtitle]="subtitle()"
 >
   <a matButton="filled" routerLink="/explore"
-    ><lx-icon name="map" matButtonIcon /> Open map explorer</a
+    ><lx-icon name="map" matButtonIcon />
+    <ng-container
+      i18n="Button from the dashboard to the Explore page@@places.dashboard.openExplorer"
+      >Open map explorer</ng-container
+    ></a
   >
 </lx-page-header>
 
 @if (catalogError()) {
-  <lx-view-state kind="error" message="The data catalog is unavailable." />
+  <lx-view-state
+    kind="error"
+    message="The data catalog is unavailable."
+    i18n-message="Error when the catalog failed to load@@places.dashboard.catalogError"
+  />
 } @else if (catalogLoading()) {
-  <lx-view-state kind="loading" message="Loading catalog…" />
+  <lx-view-state
+    kind="loading"
+    message="Loading catalog…"
+    i18n-message="While the catalog loads@@places.dashboard.catalogLoading"
+  />
 } @else {
-  <section class="kpis" aria-label="Key figures">
-    @for (k of kpis(); track k.label) {
+  <section
+    class="kpis lx-stagger"
+    aria-label="Key figures"
+    i18n-aria-label="Accessible name of the row of stat tiles@@places.dashboard.keyFigures"
+  >
+    @for (k of kpis(); track k.label; let i = $index) {
       <lx-kpi-card
+        [style.--lx-i]="i"
         [label]="k.label"
         [icon]="k.icon"
         [value]="k.value"
@@ -25,21 +46,33 @@
       />
     } @empty {
       @if (loadingData()) {
-        <lx-view-state kind="loading" message="Computing key figures…" />
+        <lx-view-state
+          kind="loading"
+          message="Computing key figures…"
+          i18n-message="While the stat tiles' values load@@places.dashboard.kpisLoading"
+        />
       }
     }
     <lx-kpi-card
       label="Data coverage"
+      i18n-label="
+        Title of the stat tile with the numbers of datasets, indicators and
+        places@@places.dashboard.coverage"
       icon="database"
-      [value]="coverage().datasets + ' datasets'"
-      [delta]="coverage().indicators + ' indicators'"
+      [style.--lx-i]="kpis().length"
+      [value]="coverage().datasets"
+      [delta]="coverage().indicators"
       [caption]="coverage().places"
     />
   </section>
 
-  <section class="rankings" aria-label="Insights">
-    @for (r of rankings(); track r.title) {
-      <article class="lx-card">
+  <section
+    class="rankings lx-stagger"
+    aria-label="Insights"
+    i18n-aria-label="Accessible name of the ranking cards@@places.dashboard.insights"
+  >
+    @for (r of rankings(); track r.title; let i = $index) {
+      <article class="lx-card" [style.--lx-i]="i + 2">
         <header class="card-head">
           <div>
             <h2>{{ r.title }}</h2>
@@ -48,10 +81,13 @@
           <a
             class="more"
             routerLink="/explore"
-            [attr.aria-label]="'Map: ' + r.title"
+            [attr.aria-label]="mapLinkLabel(r.title)"
             [queryParams]="{ dataset: r.link.dataset, indicator: r.link.indicator }"
           >
-            Map <lx-icon name="arrow_forward" />
+            <ng-container i18n="Link from a ranking card to the map@@places.dashboard.mapLink"
+              >Map</ng-container
+            >
+            <lx-icon name="arrow_forward" />
           </a>
         </header>
         <lx-bar-list [items]="r.items" />
@@ -60,18 +96,36 @@
   </section>
 
   <section class="lx-card freshness">
-    <h2>Data freshness</h2>
-    <p class="lx-card-subtitle">
+    <h2 i18n="Heading of the table of datasets and their dates@@places.dashboard.freshness">
+      Data freshness
+    </h2>
+    <p class="lx-card-subtitle" i18n="Under Data freshness@@places.dashboard.freshnessIntro">
       Every figure on this platform comes from these datasets. Open a dataset for its full
       provenance.
     </p>
     <table>
       <thead>
         <tr>
-          <th scope="col">Dataset</th>
-          <th scope="col">Latest period</th>
-          <th scope="col">Retrieved</th>
-          <th scope="col">Status</th>
+          <th scope="col" i18n="Column heading of the freshness table@@places.dashboard.dataset">
+            Dataset
+          </th>
+          <th
+            scope="col"
+            i18n="Column heading, the dataset's most recent period@@places.dashboard.latestPeriod"
+          >
+            Latest period
+          </th>
+          <th
+            scope="col"
+            i18n="
+              Column heading, the date the data was downloaded from its
+              source@@places.dashboard.retrieved"
+          >
+            Retrieved
+          </th>
+          <th scope="col" i18n="Column heading, the dataset's status@@places.dashboard.status">
+            Status
+          </th>
         </tr>
       </thead>
       <tbody>

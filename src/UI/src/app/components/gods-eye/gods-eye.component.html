@@ -4,28 +4,53 @@
     <h1 class="lx-visually-hidden">God's Eye</h1>
   }
   @if (tableOpen()) {
-    <section class="panel table-panel" aria-labelledby="gods-eye-table-title">
+    <section
+      class="panel table-panel"
+      animate.enter="lx-enter-left"
+      aria-labelledby="gods-eye-table-title"
+    >
       <header>
-        <h2 id="gods-eye-table-title" tabindex="-1" #tableHeading>Table of the map</h2>
+        <h2
+          id="gods-eye-table-title"
+          tabindex="-1"
+          #tableHeading
+          i18n="Heading of the table view of the map@@godsEye.table.heading"
+        >
+          Table of the map
+        </h2>
         <div class="header-actions">
           <lx-copy-link />
-          <button matIconButton type="button" aria-label="Close the table" (click)="closeTable()">
+          <button
+            matIconButton
+            type="button"
+            aria-label="Close the table"
+            i18n-aria-label="Closes the table view and shows the layer panel@@godsEye.table.close"
+            (click)="closeTable()"
+          >
             <lx-icon name="close" />
           </button>
         </div>
       </header>
       @if (option()) {
-        <p class="lx-muted">
+        <p class="lx-muted" i18n="Table view intro, after the legend title@@godsEye.table.intro">
           {{ legendTitle() }}. Select a place to open its details and show it on the map.
         </p>
         @if (bivariate()) {
-          <p class="hint lx-muted">
+          <p
+            class="hint lx-muted"
+            i18n="Bivariate table; “Map colour” is a column heading@@godsEye.table.bivariateHint"
+          >
             The table lists both indicators; “Map colour” says which third of each a place is in, as
             the map's 3 × 3 colours do. Ranks follow {{ bivariateLabels().x }}.
           </p>
         }
       } @else {
-        <p class="lx-muted">No indicator is mapped; the table lists the places on the map.</p>
+        <p
+          class="lx-muted"
+          i18n="Table view of the map with no indicator chosen@@godsEye.table.noIndicator"
+        >
+          No indicator is mapped; the table lists the places on the map.
+        </p>
       }
       <lx-geo-value-table
         [rows]="tableRows()"
@@ -35,14 +60,17 @@
         [selectedId]="selectedId()"
         [showDetail]="fillLevel() === fineLevel()"
         entityLabel="places"
+        i18n-entityLabel="
+          Plural noun for the rows of the table of the map (12 places)@@godsEye.table.places"
         caption="Places on the map"
+        i18n-caption="Caption of the table of the map@@godsEye.table.caption"
         [exportName]="(option()?.indicator?.id ?? 'places') + '-' + (selectedPeriod() ?? '')"
         [exportContext]="tableExportContext()"
         [exportNotes]="tableNotes()"
         [pageSize]="10"
         [filterable]="true"
         [reference]="bivariate() ? undefined : scale().reference"
-        [valueLabel]="bivariate() ? bivariateLabels().x : 'Value'"
+        [valueLabel]="bivariate() ? bivariateLabels().x : valueLabel"
         [second]="tableSecond()"
         (rowSelected)="goToPlace($event)"
       />
@@ -50,8 +78,14 @@
         <h3>{{ t.info.title }}</h3>
         @if (t.tiled) {
           <p class="lx-muted">
-            This layer is drawn from map tiles, so its features cannot be listed here.
-            <a [href]="overlayDownloadUrl(t.info)" [attr.download]="t.info.id + '.geojson'"
+            <ng-container i18n="Table view, an overlay drawn from vector tiles@@godsEye.table.tiled"
+              >This layer is drawn from map tiles, so its features cannot be listed
+              here.</ng-container
+            >
+            <a
+              [href]="overlayDownloadUrl(t.info)"
+              [attr.download]="t.info.id + '.geojson'"
+              i18n="Link that downloads an overlay's whole file@@godsEye.overlay.download"
               >Download the data (GeoJSON)</a
             >
           </p>
@@ -59,7 +93,7 @@
           <lx-feature-table
             [columns]="t.columns"
             [rows]="t.rows"
-            [entityLabel]="t.info.geometry === 'point' ? 'points' : 'areas'"
+            [entityLabel]="t.info.geometry === 'point' ? pointsLabel : areasLabel"
             [caption]="t.info.title"
             [selectable]="t.info.geometry === 'point'"
             [selectedId]="
@@ -71,11 +105,14 @@
       }
     </section>
   } @else if (panelOpen()) {
-    <section class="panel layers" aria-labelledby="gods-eye-title">
+    <section class="panel layers" animate.enter="lx-enter-left" aria-labelledby="gods-eye-title">
       <header>
         <div>
           <h1 id="gods-eye-title">God's Eye</h1>
-          <p class="lx-muted">
+          <p
+            class="lx-muted"
+            i18n="Introduction of the God's Eye page under its name@@godsEye.layers.intro"
+          >
             Every published indicator on one map. Select an area to see everything the datasets say
             about it.
           </p>
@@ -84,6 +121,7 @@
           matIconButton
           type="button"
           aria-label="Hide the layer panel"
+          i18n-aria-label="Closes the layer panel of the map@@godsEye.layers.hide"
           (click)="panelOpen.set(false)"
         >
           <lx-icon name="close" />
@@ -97,7 +135,7 @@
       />
 
       <mat-form-field subscriptSizing="dynamic" class="search">
-        <mat-label>Find a place</mat-label>
+        <mat-label i18n="Search field of the map@@godsEye.layers.search">Find a place</mat-label>
         <lx-icon name="search" matPrefix />
         <input
           #search
@@ -123,16 +161,23 @@
           #tableButton
           (click)="openTable()"
         >
-          <lx-icon name="table_rows" matButtonIcon /> Show as table
+          <lx-icon name="table_rows" matButtonIcon />
+          <ng-container i18n="Opens the table view of the map@@godsEye.layers.showTable"
+            >Show as table</ng-container
+          >
         </button>
         <lx-copy-link />
       </div>
 
-      <h2>Colour areas by</h2>
+      <h2 i18n="Heading of the fill layer choice@@godsEye.layers.colourBy">Colour areas by</h2>
       <mat-form-field>
-        <mat-label>Indicator</mat-label>
+        <mat-label i18n="Label of the indicator choice@@godsEye.layers.indicator"
+          >Indicator</mat-label
+        >
         <mat-select [value]="layerSelectValue()" (valueChange)="setLayer($event)">
-          <mat-option value="none">None (basemap only)</mat-option>
+          <mat-option value="none" i18n="Indicator choice that maps nothing@@godsEye.layers.none"
+            >None (basemap only)</mat-option
+          >
           @for (g of indicatorGroups(); track g.label) {
             <mat-optgroup [label]="g.label">
               @for (i of g.items; track i.value) {
@@ -146,14 +191,11 @@
         <p class="hint lx-muted">{{ hint }}</p>
       }
       @if (fineLoading()) {
-        <lx-view-state
-          kind="loading"
-          [message]="'Loading ' + levelNoun(fineLevel()) + ' boundaries…'"
-        />
+        <lx-view-state kind="loading" [message]="loadingBoundaries(fineLevel())" />
       }
       @if (option()) {
         <mat-form-field>
-          <mat-label>Period</mat-label>
+          <mat-label i18n="Label of the period choice@@godsEye.layers.period">Period</mat-label>
           <mat-select [value]="selectedPeriod()" (valueChange)="selectedPeriod.set($event)">
             @for (p of periodOptions(); track p.value) {
               <mat-option [value]="p.value">{{ p.label }}</mat-option>
@@ -161,9 +203,14 @@
           </mat-select>
         </mat-form-field>
         <mat-form-field>
-          <mat-label>Compare with (bivariate)</mat-label>
+          <mat-label
+            i18n="Label of the second indicator choice of a bivariate map@@godsEye.layers.compare"
+            >Compare with (bivariate)</mat-label
+          >
           <mat-select [value]="compareKey() ?? 'none'" (valueChange)="setCompare($event)">
-            <mat-option value="none">Nothing</mat-option>
+            <mat-option value="none" i18n="No second indicator@@godsEye.layers.compareNone"
+              >Nothing</mat-option
+            >
             @for (g of compareGroups(); track g.label) {
               <mat-optgroup [label]="g.label">
                 @for (i of g.items; track i.value) {
@@ -177,7 +224,13 @@
           <p class="hint lx-muted">{{ hint }}</p>
         }
         @if (compareIndex.isLoading()) {
-          <lx-view-state kind="loading" message="Loading the second indicator…" />
+          <lx-view-state
+            kind="loading"
+            message="Loading the second indicator…"
+            i18n-message="
+              Shown while the second indicator of a bivariate map
+              loads@@godsEye.layers.compareLoading"
+          />
         }
         @if (bivariate(); as b) {
           <lx-bivariate-legend
@@ -198,7 +251,12 @@
             [format]="formatFn()"
           />
         }
-        <label class="slider-label" for="gods-eye-opacity">Fill opacity</label>
+        <label
+          class="slider-label"
+          for="gods-eye-opacity"
+          i18n="Label of the slider for the opacity of the coloured areas@@godsEye.layers.opacity"
+          >Fill opacity</label
+        >
         <mat-slider min="0.2" max="1" step="0.05" discrete [displayWith]="percent">
           <input
             id="gods-eye-opacity"
@@ -208,17 +266,26 @@
           />
         </mat-slider>
         @if (outline.isLoading() || index.isLoading()) {
-          <lx-view-state kind="loading" message="Loading observations…" />
+          <lx-view-state
+            kind="loading"
+            message="Loading observations…"
+            i18n-message="Shown while the mapped dataset loads@@godsEye.layers.loadingObservations"
+          />
         } @else if (outline.error() || index.error()) {
           <lx-view-state
             kind="error"
             message="Observations for this dataset could not be loaded."
+            i18n-message="The mapped dataset failed to load@@godsEye.layers.observationsFailed"
           />
         }
       }
 
-      <h2>Overlays</h2>
-      <mat-slide-toggle [checked]="showBorders()" (change)="showBorders.set($event.checked)">
+      <h2 i18n="Heading of the overlay switches@@godsEye.overlays.heading">Overlays</h2>
+      <mat-slide-toggle
+        [checked]="showBorders()"
+        (change)="showBorders.set($event.checked)"
+        i18n="Switch for the outlines of the boundary levels@@godsEye.overlays.borders"
+      >
         Borders
       </mat-slide-toggle>
       @for (o of overlayEntries(); track o.info.id) {
@@ -236,7 +303,7 @@
               matIconButton
               type="button"
               class="overlay-about"
-              [attr.aria-label]="'About ' + o.info.title"
+              [attr.aria-label]="aboutLabel(o.info.title)"
               [matTooltip]="o.info.description"
               #about="matTooltip"
               (click)="about.toggle()"
@@ -248,10 +315,9 @@
             o.info.description
           }}</span>
           @if (o.active) {
-            <div class="overlay-detail">
+            <div class="overlay-detail" animate.enter="lx-enter-down">
               <div class="overlay-meta lx-muted">
-                {{ o.info.period }} · {{ formatCount(o.info.featureCount) }}
-                {{ o.info.geometry === 'point' ? 'points' : 'areas' }}
+                {{ o.info.period }} · {{ featureCount(o.info) }}
                 @if (o.info.status !== 'published') {
                   <lx-status-tag [status]="o.info.status" />
                 }
@@ -259,11 +325,7 @@
               @if (o.info.status !== 'published') {
                 <!-- What the status means, in words next to it (it was in a hover-only title). -->
                 <p class="overlay-status lx-muted">
-                  {{
-                    o.info.status === 'stale'
-                      ? 'The latest build failed; the previous version is shown.'
-                      : 'Some source records could not be used; see the build report.'
-                  }}
+                  {{ o.info.status === 'stale' ? staleText : partialText }}
                 </p>
               }
               <div class="overlay-download lx-muted">
@@ -271,28 +333,41 @@
                   [href]="overlayDownloadUrl(o.info)"
                   [attr.download]="o.info.id + '.geojson'"
                   (click)="downloadOverlay($event, o.info)"
+                  i18n="Link that downloads an overlay's whole file@@godsEye.overlay.download"
                   >Download the data (GeoJSON)</a
                 >
                 @if (o.info.licence; as licence) {
-                  · licence
+                  ·
+                  <ng-container i18n="Before an overlay licence name@@godsEye.overlay.licence"
+                    >licence</ng-container
+                  >
                   <a lxNewTab [href]="licence.url">{{ licence.name }}</a>
                 }
                 @if (overlayDownloadFailed() === o.info.id) {
-                  <span class="overlay-download-failed" role="alert"
+                  <span
+                    class="overlay-download-failed"
+                    role="alert"
+                    i18n="The overlay's download failed@@godsEye.overlay.downloadFailed"
                     >The data could not be downloaded.</span
                   >
                 }
               </div>
               @if (o.state === 'loading') {
-                <lx-view-state kind="loading" [message]="'Loading ' + o.info.title + '…'" />
+                <lx-view-state kind="loading" [message]="loadingOverlay(o.info.title)" />
               } @else if (o.state === 'failed') {
                 <p class="overlay-failed" role="alert">
-                  <lx-icon name="warning" /> {{ o.info.title }} could not be loaded.
+                  <lx-icon name="warning" />
+                  <ng-container
+                    i18n="An overlay's file or tiles failed to load@@godsEye.overlay.failed"
+                    >{{ o.info.title }} could not be loaded.</ng-container
+                  >
                 </p>
               }
               @if (o.measures.length > 0) {
                 <mat-form-field subscriptSizing="dynamic" class="overlay-color-by">
-                  <mat-label>Colour by</mat-label>
+                  <mat-label i18n="Label of an overlay colour choice@@godsEye.overlay.colourBy"
+                    >Colour by</mat-label
+                  >
                   <mat-select
                     [value]="o.measure?.id ?? ''"
                     (valueChange)="setOverlayMeasure(o.info.id, $event)"
@@ -305,7 +380,7 @@
                 </mat-form-field>
               }
               @if (o.measureBands; as bands) {
-                <ul class="overlay-legend rated" [attr.aria-label]="o.measure?.name + ' legend'">
+                <ul class="overlay-legend rated" [attr.aria-label]="legendLabel(o.measure?.name)">
                   @for (b of bands; track b.label) {
                     <li>
                       <lx-icon [name]="b.icon" [size]="16" [style.color]="b.color" />
@@ -318,15 +393,21 @@
                   @if (o.measureMissing > 0) {
                     <li>
                       <span class="swatch missing" [style.background]="otherColor"></span>
-                      No value ({{ formatCount(o.measureMissing) }})
+                      <ng-container
+                        i18n="Legend entry for features without a value@@godsEye.overlay.noValue"
+                        >No value ({{ formatCount(o.measureMissing) }})</ng-container
+                      >
                     </li>
                   }
                 </ul>
-                <p class="overlay-note lx-muted">
+                <p
+                  class="overlay-note lx-muted"
+                  i18n="Note under the legend of rated bands (stations)@@godsEye.overlay.ratedNote"
+                >
                   Worse values are drawn larger. Open a station for the limits and their sources.
                 </p>
               } @else if (o.measureScale; as scale) {
-                <ul class="overlay-legend" [attr.aria-label]="o.measure?.name + ' legend'">
+                <ul class="overlay-legend" [attr.aria-label]="legendLabel(o.measure?.name)">
                   @for (c of scale.classes; track $index) {
                     <li>
                       <span class="swatch" [style.background]="c.color"></span>
@@ -336,18 +417,18 @@
                   @if (o.measureMissing > 0) {
                     <li>
                       <span class="swatch missing" [style.background]="otherColor"></span>
-                      No value ({{ formatCount(o.measureMissing) }})
+                      <ng-container
+                        i18n="Legend entry for features without a value@@godsEye.overlay.noValue"
+                        >No value ({{ formatCount(o.measureMissing) }})</ng-container
+                      >
                     </li>
                   }
                 </ul>
                 @if (scale.classes.length > 1) {
-                  <p class="overlay-note lx-muted">
-                    Each colour holds about the same number of the
-                    {{ formatCount(o.measureCount) }} values.
-                  </p>
+                  <p class="overlay-note lx-muted">{{ quantileNote(o.measureCount) }}</p>
                 }
               } @else if (o.categories.length > 0) {
-                <ul class="overlay-legend" [attr.aria-label]="o.info.title + ' legend'">
+                <ul class="overlay-legend" [attr.aria-label]="legendLabel(o.info.title)">
                   @for (c of o.categories; track c.label) {
                     <li>
                       <span
@@ -363,7 +444,7 @@
                   }
                 </ul>
               } @else if (o.sizes.length > 0) {
-                <ul class="overlay-legend sizes" [attr.aria-label]="o.info.title + ' legend'">
+                <ul class="overlay-legend sizes" [attr.aria-label]="legendLabel(o.info.title)">
                   @for (size of o.sizes; track size.label) {
                     <li>
                       <span
@@ -377,7 +458,7 @@
                   }
                 </ul>
               } @else if (o.color) {
-                <ul class="overlay-legend" [attr.aria-label]="o.info.title + ' legend'">
+                <ul class="overlay-legend" [attr.aria-label]="legendLabel(o.info.title)">
                   <li>
                     <span class="swatch dot" [style.background]="o.color"></span>
                     {{ o.info.title }}
@@ -390,11 +471,12 @@
       }
 
       @if (basemaps.length > 1) {
-        <h2>Basemap</h2>
+        <h2 i18n="Heading of the basemap choice@@godsEye.basemap.heading">Basemap</h2>
         <mat-button-toggle-group
           [value]="basemapId()"
           (change)="basemapId.set($event.value)"
           aria-label="Basemap"
+          i18n-aria-label="Accessible name of the basemap choice@@godsEye.basemap.label"
           hideSingleSelectionIndicator
         >
           @for (b of basemaps; track b.id) {
@@ -425,19 +507,29 @@
         [formatY]="bivariateLegend().formatY"
       />
     }
-    <div class="open-panel">
+    <div class="open-panel" animate.enter="lx-enter-pop">
       <button matButton="filled" type="button" (click)="panelOpen.set(true)">
-        <lx-icon name="layers" matButtonIcon /> Layers
+        <lx-icon name="layers" matButtonIcon />
+        <ng-container i18n="Opens the layer panel over the map@@godsEye.page.layers"
+          >Layers</ng-container
+        >
       </button>
       <button matButton="filled" type="button" #tableButton (click)="openTable()">
-        <lx-icon name="table_rows" matButtonIcon /> Table
+        <lx-icon name="table_rows" matButtonIcon />
+        <ng-container i18n="Opens the table view of the map@@godsEye.page.table"
+          >Table</ng-container
+        >
       </button>
       <lx-copy-link appearance="filled" />
     </div>
   }
 
   @if (boundaryError()) {
-    <lx-view-state kind="error" message="Boundaries could not be loaded." />
+    <lx-view-state
+      kind="error"
+      message="Boundaries could not be loaded."
+      i18n-message="The boundaries of the map failed to load@@godsEye.map.boundariesFailed"
+    />
   } @else {
     <lx-choropleth-map
       class="map"
@@ -456,6 +548,7 @@
       [showOutlines]="showBorders()"
       [outlineColor]="outlineColor()"
       [outlineWidth]="outlineWidth()"
+      [tintOutlines]="!!layerKey()"
       [overlay]="overlay()"
       [rotatable]="true"
       [showLegend]="!panelOpen() && !tableOpen()"
@@ -464,11 +557,7 @@
       [attribution]="fillAttribution()"
       [featureLayers]="featureLayers()"
       [selectedFeature]="selectedFeature()"
-      [ariaLabel]="
-        option()
-          ? 'Map of ' + option()!.indicator.name + ' by ' + levelNoun(fillLevel())
-          : 'Map of ' + countryName()
-      "
+      [ariaLabel]="mapAriaLabel()"
       (entitySelected)="selectPlace($event)"
       (placeRequested)="goToPlace($event)"
       (featureSelected)="selectFeature($event)"
@@ -479,7 +568,13 @@
   }
 
   @if (selectedFeatureCard(); as card) {
-    <aside class="panel dossier" aria-label="Map feature details">
+    <aside
+      class="panel dossier"
+      animate.enter="lx-enter-right"
+      aria-label="Map feature details"
+      i18n-aria-label="
+        Accessible name of the panel with a map feature's details@@godsEye.page.featureDetails"
+    >
       <lx-overlay-feature-card
         [overlay]="card.overlay"
         [feature]="card.feature"
@@ -488,7 +583,13 @@
       />
     </aside>
   } @else if (dossierPlace(); as place) {
-    <aside class="panel dossier" aria-label="Place details">
+    <aside
+      class="panel dossier"
+      animate.enter="lx-enter-right"
+      aria-label="Place details"
+      i18n-aria-label="
+        Accessible name of the panel with a place's details@@godsEye.page.placeDetails"
+    >
       <lx-place-dossier
         [place]="place"
         [groups]="dossierGroups()"

@@ -1,0 +1,98 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-marriage-divorce-rates",
+  "title": {
+    "en": "Marriages and divorces per 1,000 inhabitants",
+    "ro": "Căsătorii și divorțuri la 1.000 de locuitori"
+  },
+  "description": {
+    "en": "Marriages and divorces during the year per 1,000 inhabitants by domicile, for every municipality (UAT), county and the country. Computed by Locatrix from published INS datasets; INS's own rates use the population on 1 July and differ slightly.",
+    "ro": "Căsătoriile și divorțurile din cursul anului la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din seturi de date INS publicate; ratele proprii ale INS folosesc populația de la 1 iulie și diferă ușor."
+  },
+  "category": "demographics",
+  "tags": [
+    "population",
+    "marriages",
+    "divorces",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "marriages_per_1000",
+      "name": {
+        "en": "Marriages per 1,000 inhabitants",
+        "ro": "Căsătorii la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Marriages, counted where they were registered, during the year per 1,000 inhabitants by domicile on 1 January.",
+        "ro": "Căsătoriile, după locul înregistrării, în cursul anului la 1.000 de locuitori după domiciliu de la 1 ianuarie."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "marriages ÷ population by domicile on 1 January × 1,000",
+        "ro": "căsătorii ÷ populația după domiciliu la 1 ianuarie × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-marriages-divorces-uat",
+        "indicator": "marriages"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "fromYear": 1992,
+      "periodRule": {
+        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+      }
+    },
+    {
+      "id": "divorces_per_1000",
+      "name": {
+        "en": "Divorces per 1,000 inhabitants",
+        "ro": "Divorțuri la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Divorces, counted at the spouses' last common domicile, during the year per 1,000 inhabitants by domicile on 1 January.",
+        "ro": "Divorțurile, după ultimul domiciliu comun al soților, în cursul anului la 1.000 de locuitori după domiciliu de la 1 ianuarie."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "divorces ÷ population by domicile on 1 January × 1,000",
+        "ro": "divorțuri ÷ populația după domiciliu la 1 ianuarie × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-marriages-divorces-uat",
+        "indicator": "divorces"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "fromYear": 1992,
+      "periodRule": {
+        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+      }
+    }
+  ]
+}

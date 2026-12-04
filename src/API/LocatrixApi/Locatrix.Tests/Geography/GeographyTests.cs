@@ -1,4 +1,5 @@
 using System.Text;
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.Domain.Build;
@@ -52,7 +53,7 @@ public class GeoMatcherTests
     }
 
     [Fact]
-    public void Finds_uat_by_siruta_code() => Assert.Equal("RO_1017", _matcher.BySiruta("1017")!.Id);
+    public void Finds_uat_by_siruta_code() => Assert.Equal("RO_1017", _matcher.ByLocalCode("1017")!.Id);
 }
 
 public class SirutaRegisterTests

@@ -1,0 +1,97 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-fertility-nuts3",
+  "title": {
+    "en": "Fertility, regions and counties",
+    "ro": "Fertilitatea, regiuni și județe"
+  },
+  "description": {
+    "en": "Total fertility rate and the mean and median age of women at childbirth by development region (NUTS 2) and county (NUTS 3), from Eurostat.",
+    "ro": "Rata fertilității totale și vârsta medie și mediană a femeilor la naștere pe regiuni de dezvoltare (NUTS 2) și județe (NUTS 3), din Eurostat."
+  },
+  "category": "demographics",
+  "tags": [
+    "fertility",
+    "births",
+    "demography",
+    "nuts2",
+    "nuts3"
+  ],
+  "eurostatCode": "demo_r_find3",
+  "sinceYear": 2013,
+  "geoLevels": [
+    "country",
+    "nuts2",
+    "nuts3"
+  ],
+  "filters": {
+    "freq": "A"
+  },
+  "indicatorDimension": "indic_de",
+  "indicators": [
+    {
+      "code": "TOTFERRT",
+      "id": "total_fertility_rate",
+      "name": {
+        "en": "Total fertility rate",
+        "ro": "Rata fertilității totale"
+      },
+      "description": {
+        "en": "Mean number of children a woman would have over her life at the age-specific fertility rates of the year.",
+        "ro": "Numărul mediu de copii pe care i-ar avea o femeie de-a lungul vieții la ratele de fertilitate pe vârste ale anului."
+      },
+      "unit": {
+        "en": "children per woman",
+        "ro": "copii la o femeie"
+      },
+      "aggregation": "none",
+      "decimals": 2,
+      "filters": {
+        "unit": "NR"
+      }
+    },
+    {
+      "code": "AGEMOTH",
+      "id": "mean_age_at_childbirth",
+      "name": {
+        "en": "Mean age of women at childbirth",
+        "ro": "Vârsta medie a femeilor la naștere"
+      },
+      "description": {
+        "en": "Mean age of women when their children are born.",
+        "ro": "Vârsta medie a femeilor la nașterea copiilor."
+      },
+      "unit": {
+        "en": "years",
+        "ro": "ani"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "YR"
+      }
+    },
+    {
+      "code": "MEDAGEMOTH",
+      "id": "median_age_at_childbirth",
+      "name": {
+        "en": "Median age of women at childbirth",
+        "ro": "Vârsta mediană a femeilor la naștere"
+      },
+      "description": {
+        "en": "Median age of women when their children are born.",
+        "ro": "Vârsta mediană a femeilor la nașterea copiilor."
+      },
+      "unit": {
+        "en": "years",
+        "ro": "ani"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "filters": {
+        "unit": "YR"
+      }
+    }
+  ]
+}

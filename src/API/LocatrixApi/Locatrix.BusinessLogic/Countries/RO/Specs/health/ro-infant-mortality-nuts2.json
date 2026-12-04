@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-infant-mortality-nuts2",
+  "title": {
+    "en": "Infant mortality by development region",
+    "ro": "Mortalitatea infantilă pe regiuni de dezvoltare"
+  },
+  "description": {
+    "en": "Deaths of children under one year per 1,000 live births, by development region (NUTS 2), from Eurostat.",
+    "ro": "Decese ale copiilor sub un an la 1.000 de născuți vii, pe regiuni de dezvoltare (NUTS 2), din Eurostat."
+  },
+  "category": "health",
+  "tags": [
+    "infant mortality",
+    "mortality",
+    "health",
+    "nuts2"
+  ],
+  "eurostatCode": "demo_r_minfind",
+  "sinceYear": 1990,
+  "geoLevels": [
+    "country",
+    "nuts2"
+  ],
+  "filters": {
+    "freq": "A"
+  },
+  "indicatorDimension": "unit",
+  "indicators": [
+    {
+      "code": "RT",
+      "id": "infant_mortality_rate",
+      "name": {
+        "en": "Infant mortality rate",
+        "ro": "Rata mortalității infantile"
+      },
+      "description": {
+        "en": "Deaths of children under one year per 1,000 live births of the year.",
+        "ro": "Decese ale copiilor sub un an la 1.000 de născuți vii ai anului."
+      },
+      "unit": {
+        "en": "deaths per 1,000 live births",
+        "ro": "decese la 1.000 de născuți vii"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better"
+    }
+  ]
+}

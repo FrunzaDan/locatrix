@@ -1,0 +1,165 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-life-expectancy-nuts2",
+  "title": {
+    "en": "Life expectancy by development region",
+    "ro": "Speranța de viață pe regiuni de dezvoltare"
+  },
+  "description": {
+    "en": "Life expectancy at birth and at 65, for women, men and both, by development region (NUTS 2); Eurostat publishes it for regions, not counties.",
+    "ro": "Speranța de viață la naștere și la 65 de ani, pentru femei, bărbați și total, pe regiuni de dezvoltare (NUTS 2); Eurostat o publică pe regiuni, nu pe județe."
+  },
+  "category": "health",
+  "tags": [
+    "life expectancy",
+    "mortality",
+    "health",
+    "nuts2"
+  ],
+  "eurostatCode": "demo_r_mlifexp",
+  "sinceYear": 1990,
+  "geoLevels": [
+    "country",
+    "nuts2"
+  ],
+  "filters": {
+    "freq": "A",
+    "unit": "YR"
+  },
+  "indicatorDimension": "sex",
+  "indicators": [
+    {
+      "code": "T",
+      "id": "life_expectancy_birth",
+      "name": {
+        "en": "Life expectancy at birth",
+        "ro": "Speranța de viață la naștere"
+      },
+      "description": {
+        "en": "Mean number of years still to be lived at birth, at the mortality rates of the year.",
+        "ro": "Numărul mediu de ani de trăit la naștere, la ratele de mortalitate ale anului."
+      },
+      "unit": {
+        "en": "years",
+        "ro": "ani"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y_LT1"
+      }
+    },
+    {
+      "code": "M",
+      "id": "life_expectancy_birth_men",
+      "name": {
+        "en": "Life expectancy at birth, men",
+        "ro": "Speranța de viață la naștere, bărbați"
+      },
+      "description": {
+        "en": "Mean number of years still to be lived at birth by men, at the mortality rates of the year.",
+        "ro": "Numărul mediu de ani de trăit la naștere pentru bărbați, la ratele de mortalitate ale anului."
+      },
+      "unit": {
+        "en": "years",
+        "ro": "ani"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y_LT1"
+      }
+    },
+    {
+      "code": "F",
+      "id": "life_expectancy_birth_women",
+      "name": {
+        "en": "Life expectancy at birth, women",
+        "ro": "Speranța de viață la naștere, femei"
+      },
+      "description": {
+        "en": "Mean number of years still to be lived at birth by women, at the mortality rates of the year.",
+        "ro": "Numărul mediu de ani de trăit la naștere pentru femei, la ratele de mortalitate ale anului."
+      },
+      "unit": {
+        "en": "years",
+        "ro": "ani"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y_LT1"
+      }
+    },
+    {
+      "code": "T",
+      "id": "life_expectancy_65",
+      "name": {
+        "en": "Life expectancy at 65",
+        "ro": "Speranța de viață la 65 de ani"
+      },
+      "description": {
+        "en": "Mean number of years still to be lived at 65, at the mortality rates of the year.",
+        "ro": "Numărul mediu de ani de trăit la 65 de ani, la ratele de mortalitate ale anului."
+      },
+      "unit": {
+        "en": "years",
+        "ro": "ani"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y65"
+      }
+    },
+    {
+      "code": "M",
+      "id": "life_expectancy_65_men",
+      "name": {
+        "en": "Life expectancy at 65, men",
+        "ro": "Speranța de viață la 65 de ani, bărbați"
+      },
+      "description": {
+        "en": "Mean number of years still to be lived at 65 by men, at the mortality rates of the year.",
+        "ro": "Numărul mediu de ani de trăit la 65 de ani pentru bărbați, la ratele de mortalitate ale anului."
+      },
+      "unit": {
+        "en": "years",
+        "ro": "ani"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y65"
+      }
+    },
+    {
+      "code": "F",
+      "id": "life_expectancy_65_women",
+      "name": {
+        "en": "Life expectancy at 65, women",
+        "ro": "Speranța de viață la 65 de ani, femei"
+      },
+      "description": {
+        "en": "Mean number of years still to be lived at 65 by women, at the mortality rates of the year.",
+        "ro": "Numărul mediu de ani de trăit la 65 de ani pentru femei, la ratele de mortalitate ale anului."
+      },
+      "unit": {
+        "en": "years",
+        "ro": "ani"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "higher-is-better",
+      "filters": {
+        "age": "Y65"
+      }
+    }
+  ]
+}

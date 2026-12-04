@@ -1,0 +1,147 @@
+import { ChangeDetectionStrategy, Component, computed, input, resource } from '@angular/core';
+import type { EChartsCoreOption } from 'echarts/core';
+import { NgxEchartsDirective, provideEchartsCore } from 'ngx-echarts';
+import { formatAxisNumber, formatValue } from '../../../utils/format';
+import { CATEGORICAL, CHART_INK, FONT_FAMILY } from '../../../utils/palette';
+import { TEXT_STYLE, TOOLTIP_BASE } from '../chart-theme';
+import { AxisSpec } from '../scatter-chart/scatter-chart.component';
+
+export interface Scatter3dPoint {
+  readonly id: string;
+  readonly name: string;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  /** Rating colour of the point (better/worse, utils/palette.ts); absent: the single neutral series colour. */
+  readonly color?: string;
+  /** What the colour says, in words, added to the tooltip. */
+  readonly note?: string;
+  /** More lines for the tooltip (a computed value's inputs and flags). */
+  readonly details?: readonly string[];
+}
+
+/** Whether the browser can draw WebGL (checked once; false in test DOMs and locked-down browsers). */
+function hasWebGl(): boolean {
+  try {
+    const canvas = document.createElement('canvas');
+    return !!(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A rotatable 3D scatter (echarts-gl, ADR-0028): X across, Z in depth, Y up, one hue, per-point tooltip with all three
+ * values. The WebGL code is loaded only when this chart is shown; without WebGL it says so and the page's table is the
+ * way to read the values. Drag to rotate, scroll to zoom.
+ */
+@Component({
+  selector: 'lx-scatter3d-chart',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgxEchartsDirective],
+  // The instance echarts-gl registers on (see echarts-gl-setup.ts), not the app's tree-shaken one.
+  providers: [
+    provideEchartsCore({
+      echarts: () => import('../echarts-gl-setup').then((m) => m.echarts3d),
+    }),
+  ],
+  templateUrl: './scatter3d-chart.component.html',
+  styleUrl: './scatter3d-chart.component.scss',
+})
+export class Scatter3dChartComponent {
+  readonly points = input.required<readonly Scatter3dPoint[]>();
+  readonly x = input.required<AxisSpec>();
+  readonly y = input.required<AxisSpec>();
+  readonly z = input.required<AxisSpec>();
+  readonly height = input(420);
+  /** Log scale (base 10) on an axis; every value on it must be above 0 (the panel checks). */
+  readonly logX = input(false);
+  readonly logY = input(false);
+  readonly logZ = input(false);
+
+  protected readonly webGl = hasWebGl();
+  /** Registers the 3D series on the shared ECharts instance before the chart is first drawn. */
+  protected readonly gl = resource({
+    params: () => this.webGl || undefined,
+    loader: () => import('../echarts-gl-setup').then((m) => !!m.echartsGlModule && !!m.echarts3d),
+  });
+
+  protected readonly options = computed<EChartsCoreOption>(() => {
+    const x = this.x();
+    const y = this.y();
+    const z = this.z();
+    const axis = (spec: AxisSpec, log: boolean) => ({
+      type: log ? 'log' : 'value',
+      ...(log ? { logBase: 10 } : {}),
+      name: spec.label,
+      scale: true,
+      nameTextStyle: { color: CHART_INK.secondary, fontFamily: FONT_FAMILY, fontSize: 11 },
+      axisLabel: {
+        textStyle: { color: CHART_INK.secondary, fontFamily: FONT_FAMILY, fontSize: 10 },
+        formatter: formatAxisNumber,
+      },
+      axisLine: { lineStyle: { color: CHART_INK.axis } },
+      splitLine: { lineStyle: { color: CHART_INK.grid } },
+    });
+    return {
+      textStyle: TEXT_STYLE,
+      tooltip: {
+        ...TOOLTIP_BASE,
+        formatter: (p: {
+          data: {
+            name: string;
+            value: [number, number, number];
+            note?: string;
+            details?: string[];
+          };
+        }) =>
+          `<strong>${escapeHtml(p.data.name)}</strong>` +
+          `<br>${escapeHtml(x.label)}: ${formatValue(p.data.value[0], x.unit, x.decimals)}` +
+          `<br>${escapeHtml(y.label)}: ${formatValue(p.data.value[2], y.unit, y.decimals)}` +
+          `<br>${escapeHtml(z.label)}: ${formatValue(p.data.value[1], z.unit, z.decimals)}` +
+          (p.data.details ?? []).map((d) => `<br>${escapeHtml(d)}`).join('') +
+          (p.data.note ? `<br>${escapeHtml(p.data.note)}` : ''),
+      },
+      // echarts-gl: x across, y in depth, z up. Our Y (the outcome) goes up, our Z in depth.
+      xAxis3D: axis(x, this.logX()),
+      yAxis3D: axis(z, this.logZ()),
+      zAxis3D: axis(y, this.logY()),
+      grid3D: {
+        boxWidth: 100,
+        boxDepth: 100,
+        boxHeight: 80,
+        viewControl: { distance: 200, alpha: 18, beta: 35, autoRotate: false },
+        light: { main: { intensity: 1.1 }, ambient: { intensity: 0.4 } },
+        axisPointer: { show: false },
+      },
+      series: [
+        {
+          type: 'scatter3D',
+          symbolSize: 7,
+          itemStyle: {
+            color: CATEGORICAL[0],
+            opacity: 0.85,
+            borderWidth: 0.5,
+            borderColor: '#ffffff',
+          },
+          // Dots carry rating colours: the hovered one turns ink, never another rating colour.
+          emphasis: { itemStyle: { color: CHART_INK.primary } },
+          data: this.points().map((p) => ({
+            name: p.name,
+            value: [p.x, p.z, p.y],
+            ...(p.note ? { note: p.note } : {}),
+            ...(p.details?.length ? { details: p.details } : {}),
+            ...(p.color ? { itemStyle: { color: p.color } } : {}),
+          })),
+        },
+      ],
+    };
+  });
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c,
+  );
+}

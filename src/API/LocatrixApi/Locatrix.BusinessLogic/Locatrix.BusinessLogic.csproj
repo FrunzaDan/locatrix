@@ -10,6 +10,13 @@
     </ItemGroup>
 
     <ItemGroup>
+        <!-- Catalog translations (ADR-0029): Localisation/<language>/*.json, read by TextTranslations.Embedded. -->
+        <EmbeddedResource Include="Localisation\**\*.json" LogicalName="Locatrix.BusinessLogic.Localisation.%(RecursiveDir)%(Filename)%(Extension)" />
+        <!-- Dataset spec files (ADR-0031): Countries/<CC>/Specs/<category>/<dataset-id>.json, read by DatasetSpecs.Embedded. -->
+        <EmbeddedResource Include="Countries\*\Specs\**\*.json" LogicalName="Locatrix.BusinessLogic.%(Identity)" />
+    </ItemGroup>
+
+    <ItemGroup>
         <ProjectReference Include="..\Locatrix.Domain\Locatrix.Domain.csproj" />
     </ItemGroup>
 

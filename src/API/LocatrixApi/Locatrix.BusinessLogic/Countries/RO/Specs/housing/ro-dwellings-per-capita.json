@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-dwellings-per-capita",
+  "title": {
+    "en": "Dwellings completed per 1,000 inhabitants",
+    "ro": "Locuințe terminate la 1.000 de locuitori"
+  },
+  "description": {
+    "en": "New dwellings completed during the year divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Locatrix from two published INS datasets.",
+    "ro": "Locuințele noi terminate în cursul anului împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din două seturi de date INS publicate."
+  },
+  "category": "housing",
+  "tags": [
+    "housing",
+    "dwellings",
+    "construction",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "dwellings_completed_per_1000",
+      "name": {
+        "en": "Dwellings completed per 1,000 inhabitants",
+        "ro": "Locuințe terminate la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "New dwellings completed during the year per 1,000 inhabitants by domicile.",
+        "ro": "Locuințele noi terminate în cursul anului la 1.000 de locuitori după domiciliu."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "dwellings completed ÷ population by domicile × 1,000",
+        "ro": "locuințe terminate ÷ populația după domiciliu × 1.000"
+      },
+      "direction": "higher-is-better",
+      "numerator": {
+        "dataset": "ro-dwellings-completed",
+        "indicator": "dwellings_completed"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Dwellings completed in year Y are divided by the population on 1 January of Y.",
+        "ro": "Locuințele terminate în anul A sunt împărțite la populația de la 1 ianuarie a anului A."
+      }
+    }
+  ]
+}

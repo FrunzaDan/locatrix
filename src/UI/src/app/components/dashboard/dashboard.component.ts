@@ -11,6 +11,7 @@ import { ObservationIndex } from '../../utils/observation-index';
 import { BarListComponent, BarListItem } from '../bar-list/bar-list.component';
 import { IconComponent } from '../icon/icon.component';
 import { IconName } from '../../constants/icons.constants';
+import { GeoLevel } from '../../interfaces/geography';
 import { KpiCardComponent } from '../kpi-card/kpi-card.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { StatusTagComponent } from '../status-tag/status-tag.component';
@@ -23,11 +24,24 @@ import {
   formatPeriod,
   formatValue,
 } from '../../utils/format';
-import { APP_CONFIG } from '../../constants/app-config.constants';
-import { lowerFirst } from '../../utils/text';
+import { pluralCategory } from '../../utils/locale';
+import { listInWords, lowerFirst } from '../../utils/text';
+import { defaultMapLevel, mapLevels } from '../../utils/map-levels';
 import { valueOf } from '../../utils/resource-value';
 import { changeFlags, valueFlag, ValueFlag, withFlag } from '../../utils/flags';
 import { coverageGapCodes } from '../../utils/coverage-gaps';
+import {
+  AVERAGE_HEADING,
+  AVERAGE_LABEL,
+  comparisonText,
+  indicatorReference,
+  mean,
+  referenceScale,
+  ScaleReference,
+  verdictClass,
+  verdictIcon,
+  verdictOf,
+} from '../../utils/color-scale';
 
 interface KpiView {
   readonly label: string;
@@ -66,8 +80,11 @@ export class DashboardComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
   private readonly observations = inject(ObservationStore);
-  /** Featured indicators of this deployment (`APP_CONFIG.countryContent`), never named here. */
-  private readonly featured = inject(APP_CONFIG).countryContent.dashboard;
+  /**
+   * Featured indicators: the catalog's headline indicators (ADR-0029), else this deployment's
+   * `APP_CONFIG.countryContent`; never named here.
+   */
+  private readonly featured = computed(() => this.catalog.dashboard());
 
   protected readonly datasets = this.catalog.datasets;
   protected readonly country = this.catalog.country;
@@ -78,7 +95,9 @@ export class DashboardComponent {
 
   private readonly featuredDatasetIds = computed(() =>
     [
-      ...new Set([...this.featured.kpis, ...this.featured.rankings].map((s) => s.ref.datasetId)),
+      ...new Set(
+        [...this.featured().kpis, ...this.featured().rankings].map((s) => s.ref.datasetId),
+      ),
     ].filter((id) => !!this.catalog.dataset(id)),
   );
 
@@ -93,22 +112,43 @@ export class DashboardComponent {
 
   protected readonly loadingData = this.indexes.isLoading;
 
-  /** Places the rankings compare: the coarsest level whose boundaries the catalog publishes. */
-  private readonly rankedIds = computed(() => {
-    const level = this.catalog.boundaryLevels()[0];
+  /**
+   * Places a ranking compares: those of the level its dataset is mapped at by default, the counties for a county
+   * dataset even where the catalog also has coarser levels (ADR-0035).
+   */
+  private rankedIds(datasetId: string): ReadonlySet<string> {
+    const levels = mapLevels(this.catalog.boundaryLevels());
+    const level = defaultMapLevel(levels, this.catalog.dataset(datasetId)?.geoLevels);
     return new Set(level ? this.geography.atLevel(level).map((e) => e.id) : []);
-  });
+  }
 
   /** "counties and municipalities": the published boundary levels, coarse first, for the page subtitle. */
   private readonly levelPlurals = computed(() =>
     this.catalog.boundaryLevels().map((l) => lowerFirst(this.catalog.levelPlural(l))),
   );
-  protected readonly subtitle = computed(
-    () =>
-      `Official statistics harmonised to a single geographic reference: explore ${
-        listInWords(this.levelPlurals()) || 'places'
-      }, compare trends, and combine indicators.`,
-  );
+  protected readonly subtitle = computed(() => {
+    const places =
+      listInWords(this.levelPlurals()) ||
+      $localize`:Stands in for the level names in the dashboard subtitle@@places.dashboard.places:places`;
+    return $localize`:Subtitle of the dashboard; places is e.g. counties and municipalities@@places.dashboard.subtitle:Official statistics harmonised to a single geographic reference: explore ${places}:places:, compare trends, and combine indicators.`;
+  });
+
+  /**
+   * "42 counties", "1 county" (ro "42 de județe", "1 județ"): a level's places counted with the catalog's count forms
+   * (ADR-0029). A configured coverage label ("municipalities (UAT)") is a plural noun, so it is used for every count
+   * but one.
+   */
+  private placeCount(level: GeoLevel, count: number): string {
+    const label = this.featured().coverageLabels?.[level];
+    return label && pluralCategory(count) !== 'one'
+      ? labelledCount(count, label)
+      : this.catalog.levelCount(level, count);
+  }
+
+  /** "Map: Highest GDP per inhabitant": a ranking card's link to the map. */
+  protected mapLinkLabel(title: string): string {
+    return $localize`:Accessible name of a ranking card's link to the map; title is the card's title@@places.dashboard.mapLinkLabel:Map: ${title}:title:`;
+  }
 
   protected readonly kpis = computed<KpiView[]>(() => {
     const indexes = valueOf(this.indexes);
@@ -116,7 +156,7 @@ export class DashboardComponent {
     if (!indexes) {
       return [];
     }
-    return this.featured.kpis.flatMap((spec) => {
+    return this.featured().kpis.flatMap((spec) => {
       const option = this.catalog.indicatorOption(spec.ref);
       const index = indexes.get(spec.ref.datasetId);
       const h =
@@ -132,11 +172,7 @@ export class DashboardComponent {
           ? `${formatNumber(h.value, 1)} %`
           : unit === 'persons'
             ? formatCompact(h.value)
-            : formatValue(
-                h.value,
-                unit === 'EUR per inhabitant' ? 'EUR' : unit,
-                option.indicator.decimals,
-              );
+            : formatValue(h.value, /^EUR\b/.test(unit) ? 'EUR' : unit, option.indicator.decimals);
       const sources = this.catalog
         .sources(option.dataset.sourceIds)
         .map((s) => s.name)
@@ -156,7 +192,7 @@ export class DashboardComponent {
             h.delta === undefined
               ? ''
               : withFlag(
-                  `${formatDelta(h.delta, h.deltaKind)} vs ${formatPeriod(h.comparePeriod)}`,
+                  changeSince(formatDelta(h.delta, h.deltaKind), formatPeriod(h.comparePeriod)),
                   flagAt(h.comparePeriod),
                 ),
           caption: `${this.country()?.name ?? countryId} · ${formatPeriod(h.period)} · ${sources}`,
@@ -168,17 +204,12 @@ export class DashboardComponent {
   protected readonly coverage = computed(() => {
     const datasets = this.datasets();
     return {
-      datasets: datasets.length,
-      indicators: datasets.reduce((n, d) => n + d.indicators.length, 0),
+      datasets: datasetCount(datasets.length),
+      indicators: indicatorCount(datasets.reduce((n, d) => n + d.indicators.length, 0)),
       /** "42 counties · 3,181 municipalities (UAT)": places per published boundary level, coarse first. */
       places: this.catalog
         .boundaryLevels()
-        .map(
-          (l) =>
-            `${formatNumber(this.geography.atLevel(l).length)} ${
-              this.featured.coverageLabels?.[l] ?? lowerFirst(this.catalog.levelPlural(l))
-            }`,
-        )
+        .map((l) => this.placeCount(l, this.geography.atLevel(l).length))
         .join(' · '),
     };
   });
@@ -188,8 +219,8 @@ export class DashboardComponent {
     if (!indexes) {
       return [];
     }
-    const places = this.rankedIds();
-    return this.featured.rankings.flatMap((spec) => {
+    return this.featured().rankings.flatMap((spec) => {
+      const places = this.rankedIds(spec.ref.datasetId);
       const option = this.catalog.indicatorOption(spec.ref);
       const index = indexes.get(spec.ref.datasetId);
       const period = index?.latestPeriod(spec.ref.indicatorId, places);
@@ -201,14 +232,27 @@ export class DashboardComponent {
         valueFlag(option.dataset, index.flag(spec.ref.indicatorId, geoId, at));
       if (spec.mode === 'value') {
         // Coverage gaps ("none mapped", ADR-0027) are not measured values: never listed as a real low or high.
-        const ranked = rankAt(
+        const all = rankAt(
           index,
           spec.ref.indicatorId,
           period,
           places,
           undefined,
           coverageGapCodes(option.dataset),
-        ).slice(0, 5);
+        );
+        const ranked = all.slice(0, 5);
+        // Bars take the map's colours: against the national value of a rate, else the average of every place.
+        const rate = rating(
+          all.map((r) => r.value),
+          indicatorReference(
+            all.map((r) => r.value),
+            option.indicator,
+            {
+              value: index.value(spec.ref.indicatorId, this.geography.countryCode, period),
+              label: this.country()?.name ?? this.geography.countryCode,
+            },
+          ),
+        );
         return [
           {
             title: spec.title,
@@ -220,6 +264,7 @@ export class DashboardComponent {
               value: r.value,
               display: formatValue(r.value, option.indicator.unit, option.indicator.decimals),
               flags: [flagOf(r.geoId, period)].filter((f): f is ValueFlag => f !== null),
+              ...(rate ? { rating: rate(r.value) } : {}),
             })),
           },
         ];
@@ -230,10 +275,26 @@ export class DashboardComponent {
       }
       const ranked = rankChange(index, spec.ref.indicatorId, from, period, places);
       const selected = spec.mode === 'growth' ? ranked.slice(0, 5) : ranked.slice(-5).reverse();
+      // A change is coloured against the average change of every place (green above, yellow below without a
+      // direction; with one, better/worse: a rising unemployment rate is worse).
+      const changes = ranked.map((r) => r.value);
+      const average = mean(changes);
+      const rateChange = rating(
+        changes,
+        average === undefined
+          ? undefined
+          : {
+              value: average,
+              label: AVERAGE_LABEL,
+              heading: AVERAGE_HEADING,
+              direction: option.indicator.direction ?? 'higher-is-better',
+              sense: option.indicator.direction ? 'better' : 'above',
+            },
+      );
       return [
         {
           title: spec.title,
-          subtitle: `${option.indicator.name}, change ${formatPeriod(from)}–${formatPeriod(period)}`,
+          subtitle: changeSubtitle(option.indicator.name, formatPeriod(from), formatPeriod(period)),
           link,
           items: selected.map((r) => ({
             id: r.geoId,
@@ -244,6 +305,7 @@ export class DashboardComponent {
               { period: formatPeriod(from), flag: flagOf(r.geoId, from) },
               { period: formatPeriod(period), flag: flagOf(r.geoId, period) },
             ),
+            ...(rateChange ? { rating: rateChange(r.value) } : {}),
           })),
         },
       ];
@@ -261,9 +323,81 @@ export class DashboardComponent {
   );
 }
 
-/** "a", "a and b", "a, b and c". */
-function listInWords(items: readonly string[]): string {
-  return items.length < 2
-    ? (items[0] ?? '')
-    : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+/**
+ * Rates a list's values like the map does: colour from the reference scale over every value, the comparison in words,
+ * its icon and icon colour. Undefined without a reference.
+ */
+function rating(
+  values: readonly number[],
+  reference: ScaleReference | undefined,
+):
+  | ((value: number) => {
+      color: string;
+      verdict: ReturnType<typeof verdictOf>;
+      text: string;
+      icon: IconName | null;
+      tone: string;
+    })
+  | undefined {
+  if (!reference || values.length === 0) {
+    return undefined;
+  }
+  const scale = referenceScale(values, reference);
+  return (value) => {
+    const verdict = verdictOf(value, reference.value, reference.direction);
+    return {
+      color: scale.colorFor(value),
+      verdict,
+      text: comparisonText(verdict, reference),
+      icon: verdictIcon(verdict, reference.sense),
+      tone: verdictClass(verdict, reference.sense),
+    };
+  };
+}
+
+/** A stat tile's change: "+3.2 % vs 2015". */
+function changeSince(delta: string, period: string): string {
+  return $localize`:A stat tile's change since an earlier period, e.g. +3.2 % vs 2015@@places.dashboard.changeSince:${delta}:delta: vs ${period}:period:`;
+}
+
+/** A growth ranking's subtitle: "Population, change 2014–2024". */
+function changeSubtitle(indicator: string, from: string, to: string): string {
+  return $localize`:Subtitle of a ranking by change, e.g. Population, change 2014–2024@@places.dashboard.changeSubtitle:${indicator}:indicator:, change ${from}:from:–${to}:to:`;
+}
+
+/** "12 datasets", in the plural form of the language. */
+function datasetCount(value: number): string {
+  const n = formatNumber(value);
+  switch (pluralCategory(value)) {
+    case 'one':
+      return $localize`:Number of datasets, plural form one (1)@@places.dashboard.datasetsOne:${n}:count: dataset`;
+    case 'few':
+      return $localize`:Number of datasets, plural form few (Romanian 0, 2–19; unused in English)@@places.dashboard.datasetsFew:${n}:count: datasets`;
+    default:
+      return $localize`:Number of datasets, plural form other (English 0, 2+; Romanian 20+)@@places.dashboard.datasetsOther:${n}:count: datasets`;
+  }
+}
+
+/** "48 indicators", in the plural form of the language. */
+function indicatorCount(value: number): string {
+  const n = formatNumber(value);
+  switch (pluralCategory(value)) {
+    case 'one':
+      return $localize`:Number of indicators, plural form one (1)@@places.dashboard.indicatorsOne:${n}:count: indicator`;
+    case 'few':
+      return $localize`:Number of indicators, plural form few (Romanian 0, 2–19; unused in English)@@places.dashboard.indicatorsFew:${n}:count: indicators`;
+    default:
+      return $localize`:Number of indicators, plural form other (English 0, 2+; Romanian 20+)@@places.dashboard.indicatorsOther:${n}:count: indicators`;
+  }
+}
+
+/** "3,181 municipalities (UAT)": a number of places (never 1) and a configured plural label, in the language's form. */
+function labelledCount(value: number, noun: string): string {
+  const n = formatNumber(value);
+  switch (pluralCategory(value)) {
+    case 'few':
+      return $localize`:Number of places of a level, plural form few (Romanian 0, 2–19); noun is the level's plural@@places.dashboard.placesFew:${n}:count: ${noun}:noun:`;
+    default:
+      return $localize`:Number of places of a level, plural form other (Romanian 20+, with de), e.g. 42 counties@@places.dashboard.placesOther:${n}:count: ${noun}:noun:`;
+  }
 }

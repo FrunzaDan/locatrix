@@ -1,15 +1,27 @@
 @if (notices().length > 0) {
-  <div class="link-notice" role="status">
+  <div class="link-notice" role="status" animate.enter="lx-enter-down">
     <lx-icon name="info" [size]="20" class="link-notice-icon" />
     <div class="link-notice-text">
-      <strong>Parts of this link could not be used.</strong>
+      <strong
+        i18n="
+          Heading of the notice listing the parts of a shared link that were
+          ignored@@datasets.linkNotice.heading"
+        >Parts of this link could not be used.</strong
+      >
       <ul>
         @for (n of notices(); track n) {
           <li>{{ n }}</li>
         }
       </ul>
     </div>
-    <button matIconButton type="button" aria-label="Dismiss" (click)="dismissed.emit()">
+    <button
+      matIconButton
+      type="button"
+      aria-label="Dismiss"
+      i18n-aria-label="
+        Accessible name of the button that closes the link notice@@datasets.linkNotice.dismiss"
+      (click)="dismissed.emit()"
+    >
       <lx-icon name="close" [size]="20" />
     </button>
   </div>

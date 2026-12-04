@@ -3,7 +3,10 @@ using System.Globalization;
 namespace Locatrix.Domain.Observations;
 
 /// <summary>A single value of an indicator for a geographic entity and period.</summary>
-/// <param name="Period">ISO-like period: "2024" (annual), "2024-Q2" (quarterly), "2024-06" (monthly).</param>
+/// <param name="Period">
+/// ISO-like period, starting with its four-digit year: "2024" (annual or a snapshot), "2024-Q2" (quarterly), "2024-06"
+/// (monthly), "2025-2026" (a school year).
+/// </param>
 /// <param name="Flag">
 /// The status code the source attached to this value (Eurostat "p", "e", "b"…), exactly as published; null when it has
 /// none. Its meaning is in the dataset's catalog <c>flags</c> (ADR-0009, 2026-12-02 amendment).

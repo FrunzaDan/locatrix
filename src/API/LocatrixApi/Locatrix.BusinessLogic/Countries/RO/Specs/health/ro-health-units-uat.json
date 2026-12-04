@@ -1,0 +1,730 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-health-units-uat",
+  "title": {
+    "en": "Health units per municipality (UAT)",
+    "ro": "Unități sanitare, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Health units of every category INS counts (hospitals, family-doctor and dental practices, pharmacies, policlinics, laboratories and more) in every municipality, town and commune (UAT), public and private sector, from 1995, with INS's county and national totals.",
+    "ro": "Unitățile sanitare din fiecare categorie numărată de INS (spitale, cabinete de medicină de familie și stomatologice, farmacii, policlinici, laboratoare și altele) în fiecare municipiu, oraș și comună (UAT), din sectorul public și privat, din 1995, cu totalurile INS pe județe și pe țară."
+  },
+  "category": "health",
+  "tags": [
+    "health",
+    "hospitals",
+    "family doctors",
+    "pharmacies",
+    "health units",
+    "uat"
+  ],
+  "firstYear": 1995,
+  "sumOver": [
+    "Forme de proprietate"
+  ],
+  "indicators": [
+    {
+      "matrix": "SAN101B",
+      "option": "Spitale",
+      "id": "hospitals",
+      "name": {
+        "en": "Hospitals",
+        "ro": "Spitale"
+      },
+      "description": {
+        "en": "Hospitals: health units with beds, with legal personality, that treat inpatients and outpatients. From 2022 INS also counts health centres with hospital beds as hospitals.",
+        "ro": "Spitale: unități sanitare cu paturi, cu personalitate juridică, care tratează pacienți internați și ambulatorii. Din 2022, INS numără ca spitale și centrele de sănătate cu paturi de spital."
+      },
+      "unit": {
+        "en": "hospitals",
+        "ro": "spitale"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Unitati sanitare (inclusiv unitati asimilate spitalelor) numai cu internare de zi",
+      "id": "day_admission_units",
+      "name": {
+        "en": "Units with day admission only",
+        "ro": "Unități numai cu internare de zi"
+      },
+      "description": {
+        "en": "Health units, including units assimilated to hospitals, with day admission only. From 2022 they include diagnosis and treatment centres, specialist medical centres and health centres that have only day beds.",
+        "ro": "Unități sanitare, inclusiv cele asimilate spitalelor, numai cu internare de zi. Din 2022 includ centrele de diagnostic și tratament, centrele medicale de specialitate și centrele de sănătate care au doar paturi de zi."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Ambulatorii de specialitate",
+      "id": "specialist_outpatient_units",
+      "name": {
+        "en": "Specialist outpatient units",
+        "ro": "Ambulatorii de specialitate"
+      },
+      "description": {
+        "en": "Specialist outpatient units (ambulatorii de specialitate), with or without legal personality.",
+        "ro": "Ambulatoriile de specialitate, cu sau fără personalitate juridică."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Ambulatorii integrate spitalului",
+      "id": "hospital_outpatient_units",
+      "name": {
+        "en": "Hospital-integrated outpatient units",
+        "ro": "Ambulatorii integrate spitalului"
+      },
+      "description": {
+        "en": "Outpatient units that are part of a hospital (ambulatorii integrate spitalului).",
+        "ro": "Ambulatoriile care fac parte dintr-un spital (ambulatorii integrate spitalului)."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Policlinici",
+      "id": "policlinics",
+      "name": {
+        "en": "Policlinics",
+        "ro": "Policlinici"
+      },
+      "description": {
+        "en": "Policlinics: specialist outpatient care, public or private.",
+        "ro": "Policlinici: asistență ambulatorie de specialitate, publică sau privată."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Dispensare medicale",
+      "id": "medical_dispensaries",
+      "name": {
+        "en": "Medical dispensaries",
+        "ro": "Dispensare medicale"
+      },
+      "description": {
+        "en": "Medical dispensaries (general and specialist outpatient care).",
+        "ro": "Dispensarele medicale (asistență ambulatorie generală și de specialitate)."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Centre de sanatate",
+      "id": "health_centres",
+      "name": {
+        "en": "Health centres",
+        "ro": "Centre de sănătate"
+      },
+      "description": {
+        "en": "Health centres. Until 2021 including those with hospital beds; from 2022 outpatient health centres only.",
+        "ro": "Centre de sănătate. Până în 2021 inclusiv cele cu paturi de spital; din 2022 doar centrele de sănătate ambulatorii."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Centre de sanatate mintala",
+      "id": "mental_health_centres",
+      "name": {
+        "en": "Mental health centres",
+        "ro": "Centre de sănătate mintală"
+      },
+      "description": {
+        "en": "Mental health centres.",
+        "ro": "Centre de sănătate mintală."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Centre de sanatate multifunctionale",
+      "id": "multifunctional_health_centres",
+      "name": {
+        "en": "Multifunctional health centres",
+        "ro": "Centre de sănătate multifuncționale"
+      },
+      "description": {
+        "en": "Multifunctional health centres.",
+        "ro": "Centre de sănătate multifuncționale."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Sanatorii TBC",
+      "id": "tb_sanatoriums",
+      "name": {
+        "en": "Tuberculosis sanatoriums",
+        "ro": "Sanatorii TBC"
+      },
+      "description": {
+        "en": "Tuberculosis sanatoriums.",
+        "ro": "Sanatorii pentru tuberculoză."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Sanatorii balneare",
+      "id": "spa_sanatoriums",
+      "name": {
+        "en": "Spa sanatoriums",
+        "ro": "Sanatorii balneare"
+      },
+      "description": {
+        "en": "Spa (balneary) sanatoriums; from 2007 including neurosis and neuropsychiatric sanatoriums.",
+        "ro": "Sanatorii balneare; din 2007 inclusiv sanatoriile de nevroze și neuropsihiatrice."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Preventorii",
+      "id": "preventoriums",
+      "name": {
+        "en": "Preventoriums",
+        "ro": "Preventorii"
+      },
+      "description": {
+        "en": "Preventoriums: units with beds that prevent and fight tuberculosis in children and young people.",
+        "ro": "Preventorii: unități cu paturi care previn și combat tuberculoza la copii și tineri."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Unitati medico-sociale",
+      "id": "medico_social_units",
+      "name": {
+        "en": "Medico-social units",
+        "ro": "Unități medico-sociale"
+      },
+      "description": {
+        "en": "Medico-social units: public units with beds, run by local authorities, giving care, medical and social services.",
+        "ro": "Unități medico-sociale: unități publice cu paturi, administrate de autoritățile locale, care oferă îngrijire și servicii medicale și sociale."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Centre de diagnostic si tratament",
+      "id": "diagnosis_treatment_centres",
+      "name": {
+        "en": "Diagnosis and treatment centres",
+        "ro": "Centre de diagnostic și tratament"
+      },
+      "description": {
+        "en": "Diagnosis and treatment centres (specialist outpatient care).",
+        "ro": "Centre de diagnostic și tratament (asistență ambulatorie de specialitate)."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Centre medicale de specialitate",
+      "id": "specialist_medical_centres",
+      "name": {
+        "en": "Specialist medical centres",
+        "ro": "Centre medicale de specialitate"
+      },
+      "description": {
+        "en": "Specialist medical centres (outpatient care, contracted with health insurance).",
+        "ro": "Centre medicale de specialitate (asistență ambulatorie, în contract cu asigurările de sănătate)."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Centre de diagnostic si tratament cu paturi de spital",
+      "id": "diagnosis_treatment_centres_with_beds",
+      "name": {
+        "en": "Diagnosis and treatment centres with hospital beds",
+        "ro": "Centre de diagnostic și tratament cu paturi de spital"
+      },
+      "description": {
+        "en": "Diagnosis and treatment centres with hospital beds; from 2022 counted among the units with day admission only.",
+        "ro": "Centre de diagnostic și tratament cu paturi de spital; din 2022 numărate printre unitățile numai cu internare de zi."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Centre medicale de specialitate cu paturi de spital",
+      "id": "specialist_medical_centres_with_beds",
+      "name": {
+        "en": "Specialist medical centres with hospital beds",
+        "ro": "Centre medicale de specialitate cu paturi de spital"
+      },
+      "description": {
+        "en": "Specialist medical centres with hospital beds; from 2022 counted among the units with day admission only.",
+        "ro": "Centre medicale de specialitate cu paturi de spital; din 2022 numărate printre unitățile numai cu internare de zi."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Centre de dializa",
+      "id": "dialysis_centres",
+      "name": {
+        "en": "Dialysis centres",
+        "ro": "Centre de dializă"
+      },
+      "description": {
+        "en": "Dialysis centres.",
+        "ro": "Centre de dializă."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Puncte de lucru ale centrelor de dializa",
+      "id": "dialysis_centre_branches",
+      "name": {
+        "en": "Dialysis centre branches",
+        "ro": "Puncte de lucru ale centrelor de dializă"
+      },
+      "description": {
+        "en": "Branches (puncte de lucru) of dialysis centres.",
+        "ro": "Punctele de lucru ale centrelor de dializă."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Cabinete medicale de medicina generala",
+      "id": "general_medicine_practices",
+      "name": {
+        "en": "General-medicine practices",
+        "ro": "Cabinete de medicină generală"
+      },
+      "description": {
+        "en": "General-medicine practices, each led by a general practitioner. Practices inside other units are not included.",
+        "ro": "Cabinete de medicină generală, fiecare condus de un medic de medicină generală. Cabinetele din alte unități nu sunt incluse."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Cabinete medicale scolare",
+      "id": "school_medical_practices",
+      "name": {
+        "en": "School medical practices",
+        "ro": "Cabinete medicale școlare"
+      },
+      "description": {
+        "en": "Medical practices in schools.",
+        "ro": "Cabinetele medicale din școli."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Cabinete medicale studentesti",
+      "id": "student_medical_practices",
+      "name": {
+        "en": "Student medical practices",
+        "ro": "Cabinete medicale studențești"
+      },
+      "description": {
+        "en": "Medical practices in universities.",
+        "ro": "Cabinetele medicale din universități."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Cabinete medicale de familie",
+      "id": "family_doctor_practices",
+      "name": {
+        "en": "Family-doctor practices",
+        "ro": "Cabinete de medicină de familie"
+      },
+      "description": {
+        "en": "Family-doctor practices (cabinete medicale de familie), each led by a family doctor. Practices inside other units (policlinics, civil medical societies, diagnosis and treatment centres) are not included.",
+        "ro": "Cabinetele medicale de familie, fiecare condus de un medic de familie. Cabinetele din alte unități (policlinici, societăți civile medicale, centre de diagnostic și tratament) nu sunt incluse."
+      },
+      "unit": {
+        "en": "practices",
+        "ro": "cabinete"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Societate medicala civila",
+      "id": "civil_medical_societies",
+      "name": {
+        "en": "Civil medical societies",
+        "ro": "Societăți civile medicale"
+      },
+      "description": {
+        "en": "Civil medical societies: practices set up by two or more doctors in association.",
+        "ro": "Societăți civile medicale: cabinete înființate de doi sau mai mulți medici asociați."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Cabinete stomatologice",
+      "id": "dental_practices",
+      "name": {
+        "en": "Dental practices",
+        "ro": "Cabinete stomatologice"
+      },
+      "description": {
+        "en": "Dental practices (cabinete stomatologice). Practices inside other units (policlinics, civil medical societies) are not included.",
+        "ro": "Cabinetele stomatologice. Cabinetele din alte unități (policlinici, societăți civile medicale) nu sunt incluse."
+      },
+      "unit": {
+        "en": "practices",
+        "ro": "cabinete"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Societate stomatologica civila medicala",
+      "id": "civil_dental_societies",
+      "name": {
+        "en": "Civil dental societies",
+        "ro": "Societăți civile stomatologice"
+      },
+      "description": {
+        "en": "Civil dental societies (dentists in association).",
+        "ro": "Societăți civile stomatologice (medici stomatologi asociați)."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Cabinete medicale de specialitate",
+      "id": "specialist_practices",
+      "name": {
+        "en": "Specialist medical practices",
+        "ro": "Cabinete medicale de specialitate"
+      },
+      "description": {
+        "en": "Specialist medical practices. Practices inside other units are not included.",
+        "ro": "Cabinete medicale de specialitate. Cabinetele din alte unități nu sunt incluse."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Societate civila medicala de specialitate",
+      "id": "civil_specialist_societies",
+      "name": {
+        "en": "Civil specialist medical societies",
+        "ro": "Societăți civile medicale de specialitate"
+      },
+      "description": {
+        "en": "Civil specialist medical societies (specialists in association).",
+        "ro": "Societăți civile medicale de specialitate (medici specialiști asociați)."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Farmacii",
+      "id": "pharmacies",
+      "name": {
+        "en": "Pharmacies",
+        "ro": "Farmacii"
+      },
+      "description": {
+        "en": "Pharmacies: companies that sell medicines and other medical supplies at retail (INS definition). Pharmacy points are counted separately.",
+        "ro": "Farmacii: societăți care vând cu amănuntul medicamente și alte produse medicale (definiția INS). Punctele farmaceutice sunt numărate separat."
+      },
+      "unit": {
+        "en": "pharmacies",
+        "ro": "farmacii"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Puncte farmaceutice",
+      "id": "pharmacy_points",
+      "name": {
+        "en": "Pharmacy points",
+        "ro": "Puncte farmaceutice"
+      },
+      "description": {
+        "en": "Pharmacy points (puncte farmaceutice): outlets that sell medicines at retail to the population, counted separately from pharmacies.",
+        "ro": "Puncte farmaceutice: unități care vând populației medicamente cu amănuntul, numărate separat de farmacii."
+      },
+      "unit": {
+        "en": "pharmacy points",
+        "ro": "puncte farmaceutice"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Depozite farmaceutice",
+      "id": "pharmaceutical_warehouses",
+      "name": {
+        "en": "Pharmaceutical warehouses",
+        "ro": "Depozite farmaceutice"
+      },
+      "description": {
+        "en": "Pharmaceutical warehouses (depozite farmaceutice).",
+        "ro": "Depozite farmaceutice."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Crese",
+      "id": "creches",
+      "name": {
+        "en": "Crèches",
+        "ro": "Creșe"
+      },
+      "description": {
+        "en": "Crèches (care for children up to 4 years). INS stopped surveying crèches in its health survey in 2014.",
+        "ro": "Creșe (îngrijirea copiilor de până la 4 ani). INS a încetat să cerceteze creșele în ancheta sa privind sănătatea în 2014."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Laboratoare medicale",
+      "id": "medical_laboratories",
+      "name": {
+        "en": "Medical laboratories",
+        "ro": "Laboratoare medicale"
+      },
+      "description": {
+        "en": "Medical laboratories; private only until 2005, public ones included from 2006.",
+        "ro": "Laboratoare medicale; până în 2005 doar cele private, din 2006 inclusiv cele publice."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Laboratoare de tehnica dentara",
+      "id": "dental_laboratories",
+      "name": {
+        "en": "Dental laboratories",
+        "ro": "Laboratoare de tehnică dentară"
+      },
+      "description": {
+        "en": "Dental technology laboratories; private only until 2005, public ones included from 2006.",
+        "ro": "Laboratoare de tehnică dentară; până în 2005 doar cele private, din 2006 inclusiv cele publice."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Centre de transfuzie",
+      "id": "blood_transfusion_centres",
+      "name": {
+        "en": "Blood transfusion centres",
+        "ro": "Centre de transfuzie sanguină"
+      },
+      "description": {
+        "en": "Blood transfusion centres (not the transfusion units inside hospitals).",
+        "ro": "Centre de transfuzie sanguină (nu unitățile de transfuzie din spitale)."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN101B",
+      "option": "Alte tipuri de cabinete medicale",
+      "id": "other_medical_practices",
+      "name": {
+        "en": "Other medical practices",
+        "ro": "Alte cabinete medicale"
+      },
+      "description": {
+        "en": "Other types of medical practices.",
+        "ro": "Alte tipuri de cabinete medicale."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "INS counts health units where they are, so values show where care is offered, not where patients live.",
+      "ro": "INS numără unitățile sanitare acolo unde se află, deci valorile arată unde se oferă îngrijire, nu unde locuiesc pacienții."
+    },
+    {
+      "en": "SAN101B gives each category by form of ownership (public, mixed, private) with no total; Locatrix adds the three forms up. INS's county and national rows are added up the same way. INS gives no total over all categories, and Locatrix does not add categories up.",
+      "ro": "SAN101B dă fiecare categorie pe forme de proprietate (publică, mixtă, privată), fără total; Locatrix adună cele trei forme. Rândurile INS pentru județe și pentru țară sunt adunate la fel. INS nu dă un total pentru toate categoriile, iar Locatrix nu adună categoriile."
+    },
+    {
+      "en": "Until 2021 health centres with hospital beds were counted as health centres; from 2022 they are counted as hospitals, and centres with only day beds as units with day admission only: these series break between 2021 and 2022.",
+      "ro": "Până în 2021, centrele de sănătate cu paturi de spital erau numărate drept centre de sănătate; din 2022 sunt numărate drept spitale, iar centrele cu paturi doar de zi drept unități numai cu internare de zi: aceste serii au o întrerupere între 2021 și 2022."
+    },
+    {
+      "en": "INS has no locality data before 1995 (1990–1994 only by county, in SAN101A).",
+      "ro": "INS nu are date pe localități înainte de 1995 (1990–1994 doar pe județe, în SAN101A)."
+    }
+  ]
+}

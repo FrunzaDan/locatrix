@@ -1,7 +1,8 @@
 namespace Locatrix.BusinessLogic.Abstractions;
 
 /// <summary>What a HEAD request says about a remote file.</summary>
-public sealed record RemoteFileInfo(long Length, string? ETag, bool AcceptsRanges);
+/// <param name="LastModified">The <c>Last-Modified</c> header as sent (null: none); <c>build --changed</c> compares it.</param>
+public sealed record RemoteFileInfo(long Length, string? ETag, bool AcceptsRanges, string? LastModified = null);
 
 /// <summary>
 /// Uncached HTTP reads of large remote files by byte range, and of small whole files (the basemap extract and its

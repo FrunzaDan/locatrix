@@ -8,6 +8,9 @@ import { StatusTagComponent } from '../status-tag/status-tag.component';
 import { cardProperties, overlayValueText } from '../../utils/overlay-format';
 import { BAND_STYLE, bandOf } from '../../utils/value-bands';
 
+/** The text of a link property's link. */
+const OPEN = $localize`:Text of a link in a map feature's details card (opens the source's page)@@maps.overlayFeatureCard.open:Open`;
+
 /** Everything an overlay publishes about one feature (a station, an earthquake), with its sources and notes. */
 @Component({
   selector: 'lx-overlay-feature-card',
@@ -38,7 +41,7 @@ export class OverlayFeatureCardComponent {
       return {
         id: p.id,
         name: p.name,
-        text: isUrl ? 'Open' : overlayValueText(overlay, p, value),
+        text: isUrl ? OPEN : overlayValueText(overlay, p, value),
         url: isUrl ? (value as string) : null,
         missing,
         band:

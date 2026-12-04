@@ -44,7 +44,7 @@ sources (Eurostat, INS TEMPO, data.gov.ro CKAN, HDX, ANCPI, ANM, ANPM, USGS)
 - [angular-frontend](angular-frontend.md) — folders and dependency rules, stores, UI kit, map, God's Eye, overlays, charts, colour.
 - [build-and-run](build-and-run.md) — `build.sh`, `build-test.sh`, `run.sh`, npm/dotnet commands, the e2e suite, shell gotchas.
 - [i18n](i18n.md) — languages: one `$localize` build per language (/en/, /ro/), marking conventions and area ids, translation files per agent, locale formats, `i18n:missing`.
-- [status](status.md) — what is done, known issues, next tasks.
+- [status](status.md) — current state, known issues, open decisions, next tasks (finished work: `Documentation/Roadmap/history.md`; plan: `Documentation/Roadmap/roadmap.md`).
 - [handoff](handoff.md) — where the last session stopped, owner decisions, an opening prompt for the next one.
 - [learning_approach](learning_approach.md) — how these notes are written and grown.
 
@@ -62,7 +62,7 @@ sources (Eurostat, INS TEMPO, data.gov.ro CKAN, HDX, ANCPI, ANM, ANPM, USGS)
   source's capabilities and cite URLs in `Documentation/Research`.
 - Fail loudly: problems go to `IssueLog` → build report → Data operations page. A failed dataset stays stale.
 - No hard-coded country in the app (`APP_CONFIG.defaultCountry`, the catalog). Country-specific logic lives
-  in the pipeline (`RomanianGeographyLoader`, `RomanianGeoAliases`).
+  in the pipeline's country packs (`Countries/<CC>/`, `ICountryPack`, ADR-0032); generic pipeline code names no country.
 - Backend: .NET 10 (ASP.NET Core, EF Core, PostgreSQL + PostGIS from M2), a modular monolith. No secrets in
   git; configuration from the environment.
 - Licences: check every new npm/NuGet package (`npm view <pkg> license`); runtime UI deps must be MIT,

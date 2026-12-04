@@ -651,5 +651,41 @@
         <target>Măriți harta dincolo de nivelul străzilor și înclinați-o (glisare cu butonul drept sau Ctrl+glisare) pentru a vedea clădirile 3D.</target>
       </segment>
     </unit>
+    <unit id="core.colorScale.average">
+      <notes>
+        <note category="description">The mean of the places on a map, used in sentences such as &quot;Higher than the average&quot;</note>
+      </notes>
+      <segment>
+        <source>the average</source>
+        <target>media</target>
+      </segment>
+    </unit>
+    <unit id="core.colorScale.averageHeading">
+      <notes>
+        <note category="description">Legend line before the mean of the places on a map, followed by the mean of those places</note>
+      </notes>
+      <segment>
+        <source>Average of the places shown</source>
+        <target>Media locurilor afișate</target>
+      </segment>
+    </unit>
+    <unit id="core.colorScale.higher">
+      <notes>
+        <note category="description">A value higher than a reference (a place&apos;s value or the average), e.g. &quot;Higher than Romania&quot; or &quot;Higher than the average&quot;</note>
+      </notes>
+      <segment>
+        <source>Higher than <ph id="0" equiv="reference" disp="referenceLabel"/></source>
+        <target>Mai mare decât <ph id="0" equiv="reference"/></target>
+      </segment>
+    </unit>
+    <unit id="core.colorScale.lower">
+      <notes>
+        <note category="description">A value lower than a reference (a place&apos;s value or the average), e.g. &quot;Lower than Romania&quot; or &quot;Lower than the average&quot;</note>
+      </notes>
+      <segment>
+        <source>Lower than <ph id="0" equiv="reference" disp="referenceLabel"/></source>
+        <target>Mai mic decât <ph id="0" equiv="reference"/></target>
+      </segment>
+    </unit>
   </file>
 </xliff>

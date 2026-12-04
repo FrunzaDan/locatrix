@@ -1,5 +1,11 @@
 @if (compact()) {
-  <p>Not affiliated with or endorsed by the data publishers. Data provided as is.</p>
+  <p
+    i18n="
+      One-line disclaimer in the navigation footer: the app is independent of the data
+      publishers@@datasets.dataDisclaimer.compact"
+  >
+    Not affiliated with or endorsed by the data publishers. Data provided as is.
+  </p>
 } @else {
   <p>{{ text }}</p>
 }

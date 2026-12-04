@@ -2,7 +2,7 @@ using System.Text.Json;
 using Locatrix.BusinessLogic.Abstractions;
 using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Pipeline;
-using Locatrix.BusinessLogic.Sources;
+using Locatrix.BusinessLogic.Publishing;
 using Locatrix.Domain.Catalog;
 using NetTopologySuite.Geometries;
 
@@ -79,26 +79,26 @@ public interface IOverlayBuilder
 /// <summary>Writes overlay features as a compact RFC 7946 FeatureCollection.</summary>
 public static class OverlayGeoJson
 {
-    public static byte[] Write(OverlayBuildOutput output)
+    private static readonly JsonSerializerOptions CreditOptions = new(JsonSerializerDefaults.Web)
     {
+        DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
+    };
+
+    /// <summary>
+    /// The layer as GeoJSON with its <paramref name="credits"/> (sources, attributions, licences, disclaimer) as RFC 7946
+    /// foreign members before the features (ADR-0025, 2026-12-04 amendment; the own licence of an OSM layer, ADR-0018).
+    /// </summary>
+    public static byte[] Write(OverlayBuildOutput output, ArtifactCredits credits)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(credits);
         var declared = output.Overlay.Properties.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
         using var buffer = new MemoryStream();
         using (var w = new Utf8JsonWriter(buffer))
         {
             w.WriteStartObject();
             w.WriteString("type", "FeatureCollection");
-            if (output.Overlay.Licence is { } licence)
-            {
-                // RFC 7946 foreign members: the licence travels with the file (ODbL 4.2, ADR-0018).
-                w.WriteStartObject("licence");
-                w.WriteString("id", licence.Id);
-                w.WriteString("name", licence.Name);
-                w.WriteString("url", licence.Url);
-                w.WriteEndObject();
-                w.WriteString("attribution", string.Join(" · ", output.Overlay.SourceIds
-                    .Select(id => SourceRegistry.All.FirstOrDefault(s => s.Id == id)?.Attribution ?? id)));
-            }
-
+            PublishedCredits.WriteMembers(w, credits, CreditOptions);
             w.WriteStartArray("features");
             foreach (var f in output.Features)
             {

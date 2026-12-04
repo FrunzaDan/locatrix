@@ -44,7 +44,8 @@ public sealed class CkanClient(IRawStore raw, string sourceId, string baseUrl)
 
     private static T Unwrap<T>(RawFile file)
     {
-        var envelope = JsonSerializer.Deserialize<Envelope<T>>(file.ReadAllBytes())
+        using var stream = file.OpenRead();
+        var envelope = JsonSerializer.Deserialize<Envelope<T>>(stream)
             ?? throw new InvalidDataException($"Empty CKAN response: {file.Url}");
         if (!envelope.Success || envelope.Result is null)
         {

@@ -32,7 +32,7 @@ datasets have their own licence (ODbL for OSM-derived ones, ratios inherit it); 
 - Excel stops at 1,048,576 rows (decided in the 2026-12-03 amendment below). The JSON download keeps the credits at
   the top.
 - Published files themselves (overlays, observations) carry credits only where the pipeline already writes them (OSM
-  layers); writing them into every artifact would be a pipeline change (open).
+  layers); writing them into every artifact would be a pipeline change (open; done in the 2026-12-04 amendment below).
 - Flags: dataset CSVs carry `flag`/`flag_meaning`; the compare CSV adds a flag column per place when the source flags
   a compared value. Explore's table CSVs add `verdict` (better/worse/same) and `verdict_meaning` ("Better than
   Romania") when the indicator has a direction, as the table and the map's colours say (ADR-0015; owner, 2026-12-03).
@@ -57,3 +57,41 @@ bounded by the geography or the catalog: Explore/God's Eye table and correlation
 - Why: (c) is the only option where an Excel user gets all the data and the credits; (a) alone still loses data;
   (b) leaves the data cut and can be separated from the file. One click per part avoids the browser's
   multiple-downloads prompt.
+
+## Amendment (2026-12-04): credits in the published files
+
+A published file fetched directly (a script, "save link as", a copy passed on) left its sources behind: only ODbL
+artifacts carried `licence`/`attribution` (ADR-0018). Wave 7, agent Q2.
+
+- **What**: every observations file (single file, the manifest of a per-year dataset and every `years/<yyyy>.json`
+  part) and every overlay `features.geojson` carries the JSON download's members (Decision, 2b) at the top level, before
+  the data: `attribution`, `licence` (only with an own licence, as `{id, name, url}`), `sources[]` (`{id, name,
+  publisher, url, attribution, licence: {id, name, url, commercialUse}}`), `contents[]` (one entry: `{type: "dataset" |
+  "overlay", id, title, licence?, sources: [ids], computed?}`) and `disclaimer`. Order: `datasetId, version | year`,
+  the credits, then `columns, rows` (or `columns, parts, coverage, earlier`); GeoJSON: `type`, the credits, `features`
+  (RFC 7946 §6.1 foreign members). Tile archives (`*.pmtiles`) and boundary files are unchanged (open).
+- **How**: `Publishing/PublishedCredits` builds them from the catalog's sources (`SourceRegistry`) and the draft exactly
+  as `datasetCredit`/`overlayCredit` → `jsonCredits` do: each source once in the artifact's order, attributions joined
+  with " · ", computed notes per indicator (formula; sums or values from smaller areas at the derived levels, by the
+  catalog's level names), the disclaimer. Contract records in `Locatrix.Domain/Catalog/ArtifactCredits.cs` and
+  `interfaces/catalog.ts` (`ArtifactCredits`). A source id missing from the registry is a warning
+  (`credits.source_unknown`), never a silent gap. `PublishedCreditsTests` checks the wording against the app's English
+  texts in `utils/download-credits.ts`, so a rewording on one side fails a test.
+- **Versions**: credits are part of the hashed content. The version's hash is SHA-256 over the credits and then the rows
+  (`ArtifactPublisher.ContentHash`); an overlay's was already over its GeoJSON bytes. A changed source, attribution,
+  licence, title, note or disclaimer changes the files, so it changes the version (and each yearly part's `hash`, which
+  the app puts in the part's `?v=`). Credits hold no dates, so a rebuild without changes writes the same bytes and keeps every version (checked
+  with two `--only` runs). Every version changes once, on the first build with credits.
+- **Language** (options: files in English with the app localising, or both languages in every file): **English only**.
+  One set of files serves `/en/` and `/ro/` (ADR-0026) and English is the catalog's language and the key of
+  `catalog.texts` (ADR-0029). Both languages were rejected: they double the credits in every file and part and would
+  keep the Romanian notes and disclaimer in two places (the app's `datasets.ro.xlf`/`core.ro.xlf` and the pipeline's
+  `Localisation/ro`). The downloads stay language-aware: the dataset JSON download and God's Eye's layer download reuse
+  the file's members as published when the page is in English and the file credits the same artifact
+  (`downloadCredits`), and write the app's own credits in the page's language otherwise (`/ro/`, or an older file
+  without credits), replacing the file's members rather than adding a second set. CSVs are unchanged (built from the
+  catalog as before). The pipeline's app name is `Locatrix` (production `APP_CONFIG.appName`).
+- **Size**: about 0.7–3.5 KB per file (the sources' licence texts), e.g. `ro-population-nuts3` 21.5 → 22.2 KB, a
+  yearly part of `ro-medical-staff-uat` 614 → 615 KB, `osm-pharmacies` +0.8 KB.
+- Readers ignore the members: the pipeline's `ParseObservations` reads `columns`/`rows` only; the app's `joinParts`
+  keeps the manifest's credits on the joined artifact. No `schemaVersion` bump (ADR-0009 note).

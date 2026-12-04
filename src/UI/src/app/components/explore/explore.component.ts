@@ -2,15 +2,17 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { take } from 'rxjs';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -38,19 +40,27 @@ import { CopyLinkComponent } from '../copy-link/copy-link.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { SourceAttributionComponent } from '../source-attribution/source-attribution.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
-import { indicatorScale, verdictOf, verdictText } from '../../utils/color-scale';
+import {
+  comparisonText,
+  indicatorScale,
+  verdictClass,
+  verdictIcon,
+  verdictOf,
+} from '../../utils/color-scale';
 import { coverageGapCodes, splitCoverageGaps, withCoverageGaps } from '../../utils/coverage-gaps';
 import { downloadText, slug } from '../../utils/export';
 import { flaggedSeries, flagLookup, valueFlag } from '../../utils/flags';
 import { formatPeriod, formatValue } from '../../utils/format';
 import { featureBounds } from '../../utils/geometry';
-import { lowerFirst } from '../../utils/text';
+import { listInWords, lowerFirst } from '../../utils/text';
+import { defaultMapLevel, mapLevels, overviewLevels } from '../../utils/map-levels';
 import { CATEGORICAL, CHART_INK } from '../../utils/palette';
 import { LineSeries } from '../charts/line-chart/line-chart.component';
 import { EntityDetail, EntityPanelComponent } from '../entity-panel/entity-panel.component';
 import { GeoValueRow, GeoValueTableComponent } from '../geo-value-table/geo-value-table.component';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
-import { valueOf } from '../../utils/resource-value';
+import { settledFor, valueOf } from '../../utils/resource-value';
+import { exploreQuery, pickPeriod, queryChanged } from '../../utils/explore-url-state';
 import { sameYearsRequest, yearsRequest } from '../../utils/dataset-outline';
 import { mapAttribution } from '../../utils/attribution';
 import {
@@ -63,9 +73,12 @@ import {
 
 /**
  * Map Explorer: pick an indicator and period, map it by the coarse boundary level or, where the dataset and the
- * boundaries exist, by the fine one; inspect an entity's trend and drill into the fine places of a coarse one.
+ * boundaries exist, by the fine one or a level above the coarse one (`utils/map-levels.ts`, ADR-0035); inspect an
+ * entity's trend and drill into the fine places of a coarse one.
  * Boundary levels and their names come from the catalog (plurals from `APP_CONFIG.countryContent`), never from
- * here. Query params `dataset` + `indicator` (+ `level`) preselect the view (deep links).
+ * here. The view is in the query (`utils/explore-url-state.ts`): `dataset`, `indicator`, `level`, `period`, `place`;
+ * once the data has loaded the page judges the opening link (a notice for each part it could not use) and rewrites the
+ * URL in place to what it shows, so "Copy link" reopens exactly this view.
  */
 @Component({
   selector: 'lx-explore-page',
@@ -94,6 +107,7 @@ import {
 export class ExploreComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly geography = inject(GeographyStore);
   private readonly observations = inject(ObservationStore);
   private readonly dataSource = inject(LocatrixDataSource);
@@ -106,13 +120,19 @@ export class ExploreComponent {
   readonly dataset = input<string>();
   readonly indicator = input<string>();
   readonly level = input<string>();
+  readonly period = input<string>();
+  readonly place = input<string>();
 
   private readonly map = viewChild(ChoroplethMapComponent);
 
   /** Levels with published boundaries, coarse first. */
   private readonly boundaryLevels = this.catalog.boundaryLevels;
-  private readonly coarseLevel = computed<GeoLevel | null>(() => this.boundaryLevels()[0] ?? null);
-  private readonly fineLevel = computed<GeoLevel | null>(() => this.boundaryLevels()[1] ?? null);
+  /** The drill-down pair (county, municipality) and the levels above it (development regions); ADR-0035. */
+  private readonly mapLevels = computed(() => mapLevels(this.boundaryLevels()));
+  private readonly coarseLevel = computed<GeoLevel | null>(() => this.mapLevels().coarse);
+  private readonly fineLevel = computed<GeoLevel | null>(() => this.mapLevels().fine);
+  /** Levels an indicator needs to be listed: the coarse one or one above it. */
+  private readonly listedLevels = computed(() => overviewLevels(this.mapLevels()));
 
   protected readonly category = signal<string | null>(null);
   protected readonly categories = this.catalog.categories;
@@ -123,8 +143,8 @@ export class ExploreComponent {
     const options = this.catalog
       .indicatorOptions()
       .filter((o) => !category || o.dataset.category === category);
-    const coarse = this.coarseLevel();
-    return coarse ? groupIndicators(options, coarse) : [];
+    const levels = this.listedLevels();
+    return levels.length > 0 ? groupIndicators(options, levels) : [];
   });
 
   protected readonly indicatorKey = linkedSignal<string | null>(() => {
@@ -152,34 +172,50 @@ export class ExploreComponent {
     const requested = this.level();
     return this.boundaryLevels().find((l) => l === requested) ?? this.coarseLevel();
   });
-  protected readonly mapLevel = computed<GeoLevel | null>(() =>
-    this.requestedLevel() === this.fineLevel() && this.fineAvailable()
-      ? this.fineLevel()
-      : this.coarseLevel(),
-  );
+  /** The requested level when the dataset has it; else the dataset's default (the coarse level when it has it). */
+  protected readonly mapLevel = computed<GeoLevel | null>(() => {
+    const requested = this.requestedLevel();
+    const levels = this.option()?.dataset.geoLevels;
+    return requested && (levels ?? [this.coarseLevel()]).includes(requested)
+      ? requested
+      : defaultMapLevel(this.mapLevels(), levels);
+  });
   protected readonly isFine = computed(
     () => !!this.fineLevel() && this.mapLevel() === this.fineLevel(),
   );
-  protected readonly levelOptions = computed(() =>
-    this.boundaryLevels().map((id) => ({
+  protected readonly levelOptions = computed(() => {
+    const levels = this.option()?.dataset.geoLevels;
+    return this.boundaryLevels().map((id) => ({
       id,
       label: this.levelName(id),
-      disabled: id === this.fineLevel() && !this.fineAvailable(),
-    })),
-  );
+      disabled: !(levels ?? [this.coarseLevel()]).includes(id),
+    }));
+  });
   /** Why a level is greyed out, in words under the filters (a disabled option shows no tooltip and takes no focus). */
   protected readonly levelHint = computed(() => {
     const options = this.levelOptions();
-    return options.some((l) => l.disabled)
-      ? `This dataset is published by ${this.levelName(options[0].id).toLowerCase()} only.`
+    const level = listInWords(
+      options.filter((l) => !l.disabled).map((l) => this.levelName(l.id).toLowerCase()),
+    );
+    return options.some((l) => l.disabled) && level
+      ? $localize`:Under the level switch when the finer level is greyed out; level is the coarse level in lower case, e.g. county@@places.explore.levelHint:This dataset is published by ${level}:level: only.`
       : null;
   });
 
+  /** Parts of the opening link that could not be used, judged once its data has loaded; cleared when dismissed. */
+  protected readonly linkNotices = signal<readonly string[]>([]);
+  private linkChecked = false;
+
+  protected dismissNotices(): void {
+    this.linkNotices.set([]);
+  }
+
   /**
-   * Parts of the link (`dataset`, `indicator`, `level`) that could not be used, with what is shown instead. Judged
-   * against the whole catalog (not the category filter) once it is loaded; cleared when dismissed.
+   * Compares the link's parameters (`dataset`, `indicator`, `level`, `period`, `place`) with what the page shows. Runs
+   * once, when its data has loaded and before the URL is rewritten, so each fallback is said in words. The indicator
+   * is judged against the whole catalog (the category filter starts empty).
    */
-  protected readonly linkNotices = computed<readonly string[]>(() => {
+  private checkLink(): string[] {
     const coarse = this.coarseLevel();
     const options = this.catalog.indicatorOptions();
     if (!coarse || options.length === 0) {
@@ -188,44 +224,70 @@ export class ExploreComponent {
     const notices: string[] = [];
     const dataset = this.dataset();
     const indicator = this.indicator();
-    const mappable = groupIndicators(options, coarse).flatMap((g) => g.items.map((i) => i.value));
+    const mappable = groupIndicators(options, this.listedLevels()).flatMap((g) =>
+      g.items.map((i) => i.value),
+    );
     const fromQuery = dataset && indicator ? `${dataset}/${indicator}` : null;
     const shown = fromQuery && mappable.includes(fromQuery) ? fromQuery : (mappable[0] ?? null);
     const shownName = this.catalog.indicatorOption(parseIndicatorKey(shown ?? ''))?.indicator.name;
-    const instead = shownName ? `; showing ${shownName}` : '';
+    const instead = shownName
+      ? $localize`:Ends a link notice, after a semicolon; name is the indicator shown instead@@places.explore.noticeShowing:; showing ${shownName}:name:`
+      : '';
     if (fromQuery && fromQuery !== shown) {
-      notices.push(`“${fromQuery}” is not an indicator that can be mapped here${instead}.`);
+      notices.push(
+        $localize`:Link notice; key is the dataset/indicator from the link, instead is the ending "; showing …" or nothing@@places.explore.noticeNotMappable:“${fromQuery}:key:” is not an indicator that can be mapped here${instead}:instead:.`,
+      );
     } else if (!fromQuery && (dataset || indicator)) {
       notices.push(
         dataset
-          ? `The link names the dataset “${dataset}” but no indicator${instead}.`
-          : `The link names the indicator “${indicator}” but no dataset${instead}.`,
+          ? $localize`:Link notice; instead is the ending "; showing …" or nothing@@places.explore.noticeNoIndicator:The link names the dataset “${dataset}:dataset:” but no indicator${instead}:instead:.`
+          : $localize`:Link notice; instead is the ending "; showing …" or nothing@@places.explore.noticeNoDataset:The link names the indicator “${indicator}:indicator:” but no dataset${instead}:instead:.`,
       );
     }
     const level = this.level();
-    const fine = this.fineLevel();
     if (level && !this.boundaryLevels().some((l) => l === level)) {
-      notices.push(`“${level}” is not a map level; showing ${this.levelName(coarse)}.`);
-    } else if (level && level === fine && shown) {
+      const coarseName = this.levelName(coarse);
+      notices.push(
+        $localize`:Link notice; level is the level from the link, shown is the level name shown instead, e.g. County@@places.explore.noticeNotLevel:“${level}:level:” is not a map level; showing ${coarseName}:shown:.`,
+      );
+    } else if (level && shown) {
+      // A level the shown dataset is not published at (municipalities, or regions above the counties).
       const option = this.catalog.indicatorOption(parseIndicatorKey(shown));
-      if (option && !option.dataset.geoLevels.includes(fine)) {
+      if (option && !option.dataset.geoLevels.includes(level as GeoLevel)) {
+        const name = option.indicator.name;
+        const fineName = lowerFirst(this.levelName(level as GeoLevel));
+        const coarseName = this.levelName(
+          defaultMapLevel(this.mapLevels(), option.dataset.geoLevels),
+        );
         notices.push(
-          `${option.indicator.name} has no values by ${lowerFirst(this.levelName(fine))}; showing ${this.levelName(coarse)}.`,
+          $localize`:Link notice; level is the fine level in lower case, shown the level name shown instead, e.g. County@@places.explore.noticeNoFineValues:${name}:indicator: has no values by ${fineName}:level:; showing ${coarseName}:shown:.`,
         );
       }
     }
+    // The period of another indicator than the link's is not judged: the indicator's notice says enough.
+    const period = this.period();
+    const option = this.option();
+    const shownPeriod = this.selectedPeriod();
+    if (period && option && (!fromQuery || fromQuery === shown) && period !== shownPeriod) {
+      const name = option.indicator.name;
+      notices.push(
+        shownPeriod
+          ? $localize`:Link notice; the indicator has no values for the period from the link; shown is the period shown instead, e.g. 2024@@places.explore.noticeBadPeriod:${name}:indicator: has no values for “${period}:period:”; showing ${formatPeriod(shownPeriod)}:shown:.`
+          : $localize`:Link notice; the indicator has no values for the period from the link, nor for any other@@places.explore.noticeBadPeriodNone:${name}:indicator: has no values for “${period}:period:”.`,
+      );
+    }
+    // A former id (ADR-0023) selects its place silently; the URL is then rewritten to the current id.
+    const place = this.place();
+    if (place && this.selectedId() !== this.geography.currentId(place)) {
+      const entity = this.geography.entity(this.geography.currentId(place));
+      const levelNoun = this.levelNoun();
+      notices.push(
+        entity
+          ? $localize`:Link notice; the place from the link is not at the level the map shows; level is a level name in lower case, e.g. county@@places.explore.noticePlaceLevel:${entity.name}:place: is not on the map by ${levelNoun}:level:; no place is selected.`
+          : $localize`:Link notice; the place from the link is unknown@@places.explore.noticeBadPlace:“${place}:place:” is not a place on this map.`,
+      );
+    }
     return notices;
-  });
-  private readonly noticesDismissed = linkedSignal({
-    source: this.linkNotices,
-    computation: () => false,
-  });
-  protected readonly visibleNotices = computed(() =>
-    this.noticesDismissed() ? [] : this.linkNotices(),
-  );
-
-  protected dismissNotices(): void {
-    this.noticesDismissed.set(true);
   }
 
   /** Levels whose tiles could not be read: drawn from their GeoJSON instead. */
@@ -271,7 +333,7 @@ export class ExploreComponent {
   });
   /** The observations of the shown period's year (all of a one-file dataset; ADR-0009 amendment). */
   private readonly indexRequest = computed(
-    () => yearsRequest(valueOf(this.outline), this.option()?.dataset.id, [this.period()]),
+    () => yearsRequest(valueOf(this.outline), this.option()?.dataset.id, [this.selectedPeriod()]),
     { equal: sameYearsRequest },
   );
   protected readonly index = rxResource({
@@ -312,23 +374,60 @@ export class ExploreComponent {
     this.periods().map((p) => ({ label: formatPeriod(p), value: p })),
   );
 
-  /** Keeps the chosen period when switching indicators if it exists there, otherwise jumps to the latest. */
-  protected readonly period = linkedSignal<string[], string | undefined>({
-    source: this.periods,
-    computation: (periods, previous) =>
-      previous && periods.includes(previous.value ?? '') ? previous.value : periods[0],
+  /**
+   * The period mapped: the link's (`period`) when the indicator has it, else the one chosen before (kept when switching
+   * indicators if it exists there), else the latest.
+   */
+  protected readonly selectedPeriod = linkedSignal<
+    { readonly periods: string[]; readonly linked: string | undefined },
+    string | undefined
+  >({
+    source: () => ({ periods: this.periods(), linked: this.period() }),
+    computation: (now, previous) =>
+      pickPeriod(
+        now.periods,
+        now.linked,
+        previous?.value,
+        !previous || previous.source.linked !== now.linked,
+      ),
   });
 
-  /** Selected place; cleared when the map level changes. */
-  protected readonly selectedId = linkedSignal<GeoLevel | null, string | null>({
-    source: this.mapLevel,
-    computation: () => null,
+  /** The place the link names (`place`; a former id gives its current place, ADR-0023), if the map shows its level. */
+  private readonly linkedPlace = computed(() => {
+    const entity = this.geography.entity(this.geography.currentId(this.place()));
+    return entity && entity.level === this.mapLevel() ? entity.id : null;
+  });
+
+  /** Selected place: the link's, then the user's choice; cleared when the map level changes. */
+  protected readonly selectedId = linkedSignal<
+    { readonly level: GeoLevel | null; readonly linked: string | null },
+    string | null
+  >({
+    source: () => ({ level: this.mapLevel(), linked: this.linkedPlace() }),
+    computation: (now, previous) =>
+      !previous || now.linked !== previous.source.linked
+        ? now.linked
+        : now.level !== previous.source.level
+          ? null
+          : previous.value,
+  });
+
+  /** A place from the link to bring into view once the map level's boundaries are there. */
+  private readonly pendingFit = signal<string | null>(null);
+
+  /** Everything the opening link names has loaded (or failed), so the URL may be judged and rewritten. */
+  private readonly ready = computed(() => {
+    if (!this.catalog.catalog() || this.geography.entities().length === 0) {
+      return false;
+    }
+    const option = this.option();
+    return !option || settledFor(option.dataset.id, this.outline, this.index);
   });
 
   protected readonly values = computed<ReadonlyMap<string, number>>(() => {
     const index = valueOf(this.index);
     const option = this.option();
-    const period = this.period();
+    const period = this.selectedPeriod();
     return index && option && period && index.datasetId === option.dataset.id && index.holds(period)
       ? index.valuesAt(option.indicator.id, period, this.placeIds())
       : new Map();
@@ -341,17 +440,18 @@ export class ExploreComponent {
       valueOf(this.index),
       this.option()?.dataset,
       this.option()?.indicator.id,
-      this.period(),
+      this.selectedPeriod(),
     ),
   );
 
   /**
-   * Better/worse around the national value for indicators with a direction (ADR-0015), else neutral quantiles; classes
-   * from measured values only, coverage gaps drawn hatched (ADR-0027).
+   * Green above / red below the reference (the national value of a rate, else the average of the places shown);
+   * better/worse when the indicator has a direction (ADR-0015). Classes from measured values only, coverage gaps
+   * drawn hatched (ADR-0027).
    */
   protected readonly scale = computed(() =>
     withCoverageGaps(
-      indicatorScale([...this.measured().measured.values()], this.option()?.indicator.direction, {
+      indicatorScale([...this.measured().measured.values()], this.option()?.indicator, {
         value: this.nationalValue(),
         label: this.countryName(),
       }),
@@ -367,7 +467,7 @@ export class ExploreComponent {
   protected readonly rankingRows = computed<GeoValueRow[]>(() => {
     const index = valueOf(this.index);
     const option = this.option();
-    const period = this.period();
+    const period = this.selectedPeriod();
     if (!index || !option || !period) {
       return [];
     }
@@ -392,12 +492,14 @@ export class ExploreComponent {
   });
 
   /** Municipality values inside the selected county (county map), when the dataset has them. */
-  protected readonly hasUatData = computed(() => this.fineAvailable() && !this.isFine());
+  protected readonly hasUatData = computed(
+    () => this.fineAvailable() && this.mapLevel() === this.coarseLevel(),
+  );
   protected readonly uatRows = computed<GeoValueRow[]>(() => {
     const countyId = this.selectedId();
     const index = valueOf(this.index);
     const option = this.option();
-    const period = this.period();
+    const period = this.selectedPeriod();
     const fine = this.fineLevel();
     if (!countyId || !index || !option || !period || !this.hasUatData() || !fine) {
       return [];
@@ -430,13 +532,13 @@ export class ExploreComponent {
 
   /** The source's flag on a place's mapped value, in words (map tooltip); null when it has none. */
   protected readonly flagOf = computed(() =>
-    flagLookup(valueOf(this.index), this.option(), this.period()),
+    flagLookup(valueOf(this.index), this.option(), this.selectedPeriod()),
   );
   /** The flag of the national value shown in the side panel. */
   protected readonly nationalFlag = computed(() => {
     const index = valueOf(this.index);
     const option = this.option();
-    const period = this.period();
+    const period = this.selectedPeriod();
     return index && option && period
       ? valueFlag(
           option.dataset,
@@ -448,7 +550,7 @@ export class ExploreComponent {
   protected readonly nationalValue = computed(() => {
     const index = valueOf(this.index);
     const option = this.option();
-    const period = this.period();
+    const period = this.selectedPeriod();
     return index && option && period
       ? index.value(option.indicator.id, this.geography.countryCode, period)
       : undefined;
@@ -490,16 +592,11 @@ export class ExploreComponent {
     }
     const row = this.rankingRows().find((r) => r.id === entity.id);
     const value = this.values().get(entity.id);
-    const nationalValue = this.nationalValue();
-    const direction = option.indicator.direction;
+    const reference = this.scale().reference;
     const gap = this.measured().gaps.has(entity.id);
-    const comparison =
-      direction &&
-      value !== undefined &&
-      nationalValue !== undefined &&
-      entity.id !== country?.id &&
-      !gap
-        ? { verdict: verdictOf(value, nationalValue, direction), national: nationalValue }
+    const verdict =
+      reference && value !== undefined && entity.id !== country?.id && !gap
+        ? verdictOf(value, reference.value, reference.direction)
         : undefined;
     return {
       id: entity.id,
@@ -507,15 +604,23 @@ export class ExploreComponent {
       levelLabel: this.levelName(entity.level),
       context: entity.level === this.fineLevel() ? this.placeDetail(entity.id) : undefined,
       value,
-      comparison: comparison && {
-        verdict: comparison.verdict,
-        text: `${verdictText(comparison.verdict, this.countryName())} (${this.formatFn()(comparison.national)})`,
-      },
+      comparison:
+        reference && verdict
+          ? {
+              verdict,
+              icon: verdictIcon(verdict, reference.sense),
+              tone: verdictClass(verdict, reference.sense),
+              text: `${comparisonText(verdict, reference)} (${this.formatFn()(reference.value)})`,
+            }
+          : undefined,
       rank: row?.rank ?? undefined,
       of: this.measured().measured.size,
       flag:
-        this.period() !== undefined
-          ? valueFlag(option.dataset, index.flag(option.indicator.id, entity.id, this.period()!))
+        this.selectedPeriod() !== undefined
+          ? valueFlag(
+              option.dataset,
+              index.flag(option.indicator.id, entity.id, this.selectedPeriod()!),
+            )
           : null,
       series,
     };
@@ -524,7 +629,7 @@ export class ExploreComponent {
   protected readonly countryName = computed(
     () => this.geography.country()?.name ?? this.geography.countryCode,
   );
-  protected readonly periodLabel = computed(() => formatPeriod(this.period()));
+  protected readonly periodLabel = computed(() => formatPeriod(this.selectedPeriod()));
   /** What rank 1 means for the mapped indicator (ADR-0015). */
   protected readonly rankOrder = computed(() => rankOrder(this.option()?.indicator.direction));
   protected readonly legendTitle = computed(() => {
@@ -539,16 +644,49 @@ export class ExploreComponent {
   /** The same inside a sentence ("municipalities"): the tables' counts and filter labels. */
   protected readonly placesNoun = computed(() => lowerFirst(this.placesLabel()));
   protected readonly fineNoun = computed(() => lowerFirst(this.finePlural()));
+  protected readonly fineNounOne = computed(() => lowerFirst(this.levelName(this.fineLevel())));
   protected readonly coarseNoun = computed(() => lowerFirst(this.levelName(this.coarseLevel())));
   /** "by county or, where the data exists, by municipality (UAT)", from the catalog's boundary levels. */
   protected readonly subtitle = computed(() => {
-    const [coarse, fine] = this.boundaryLevels().map((l) => `by ${lowerFirst(this.levelName(l))}`);
+    const by = (l: GeoLevel) => {
+      const level = lowerFirst(this.levelName(l));
+      return $localize`:Part of the Explore subtitle, e.g. by county; level is a level name in lower case@@places.explore.byLevel:by ${level}:level:`;
+    };
+    // The coarse level first, then the others where the data exists (regions above it, municipalities below).
+    const { coarse: main, fine: below, extra } = this.mapLevels();
+    const coarse = main ? by(main) : undefined;
+    const fine = orInWords([...extra, ...(below ? [below] : [])].map(by));
     const where = coarse
       ? fine
-        ? `${coarse} or, where the data exists, ${fine}`
+        ? $localize`:Part of the Explore subtitle; coarse and fine are e.g. by county and by municipality@@places.explore.byLevels:${coarse}:coarse: or, where the data exists, ${fine}:fine:`
         : coarse
-      : 'by place';
-    return `Choose an indicator and a period to map it ${where}. Select a place for its trend.`;
+      : $localize`:Part of the Explore subtitle when the catalog has no boundary level@@places.explore.byPlace:by place`;
+    return $localize`:Subtitle of the Explore page; where is e.g. by county or, where the data exists, by municipality@@places.explore.subtitle:Choose an indicator and a period to map it ${where}:where:. Select a place for its trend.`;
+  });
+  /** What the map says to screen readers: "Choropleth map of Population by county". */
+  protected readonly mapLabel = computed(() => {
+    const name =
+      this.option()?.indicator?.name ??
+      $localize`:Stands in for the indicator name in the map's accessible name@@places.explore.mapLabelIndicator:indicator`;
+    const level = this.levelNoun();
+    return $localize`:Accessible name of the map; level is a level name in lower case@@places.explore.mapLabel:Choropleth map of ${name}:indicator: by ${level}:level:`;
+  });
+  protected readonly loadingMessage = computed(() =>
+    this.boundaries.isLoading()
+      ? $localize`:Over the map while the boundaries load@@places.explore.loadingBoundaries:Loading boundaries…`
+      : $localize`:Over the map while the values load@@places.explore.loadingObservations:Loading observations…`,
+  );
+  /**
+   * The drill-down tab and table: "Municipalities in Cluj", or before a county is chosen "Municipalities (select a
+   * county)".
+   */
+  protected readonly drillLabel = computed(() => {
+    const plural = this.finePlural();
+    const county = this.selectedCountyName();
+    const coarse = this.coarseNoun();
+    return county
+      ? $localize`:Tab of the fine places inside the selected place, e.g. Municipalities in Cluj@@places.explore.drillIn:${plural}:places: in ${county}:place:`
+      : $localize`:Disabled tab of the fine places before a place is selected; level is the coarse level in lower case, e.g. county@@places.explore.drillSelect:${plural}:places: (select a ${coarse}:level:)`;
   });
 
   protected readonly selectedCountyName = computed(
@@ -564,7 +702,7 @@ export class ExploreComponent {
   protected readonly exportContext = computed(() => {
     const o = this.option();
     return o
-      ? `${o.dataset.title}; ${o.indicator.name}; ${formatPeriod(this.period())}; ${this.sources()
+      ? `${o.dataset.title}; ${o.indicator.name}; ${formatPeriod(this.selectedPeriod())}; ${this.sources()
           .map((s) => s.attribution)
           .join(' | ')}`
       : '';
@@ -579,7 +717,7 @@ export class ExploreComponent {
     creditLines(credits([this.valueCredit(this.fineLevel())], this.appName)),
   );
   protected readonly exportName = computed(
-    () => `${this.option()?.indicator.id ?? 'indicator'}-${this.period() ?? ''}`,
+    () => `${this.option()?.indicator.id ?? 'indicator'}-${this.selectedPeriod() ?? ''}`,
   );
 
   /** A place's name, for what the map says to screen readers. */
@@ -590,12 +728,59 @@ export class ExploreComponent {
     this.selectedId.update((current) => (current === id ? null : id));
   }
 
+  constructor() {
+    // Once the data has loaded: judge the opening link (once), then keep the URL equal to the view shown.
+    effect(() => {
+      if (!this.ready()) {
+        return;
+      }
+      const option = this.option();
+      const params = exploreQuery({
+        dataset: option?.dataset.id ?? null,
+        indicator: option?.indicator.id ?? null,
+        level: this.mapLevel(),
+        period: this.selectedPeriod() ?? null,
+        place: this.selectedId(),
+      });
+      untracked(() => {
+        if (!this.linkChecked) {
+          this.linkChecked = true;
+          this.linkNotices.set(this.checkLink());
+          const place = this.selectedId();
+          if (place && this.isFine()) {
+            this.pendingFit.set(place);
+          }
+        }
+        this.writeUrl(params);
+      });
+    });
+
+    // Bring a small place from the link into view once the level's boundaries (or tiles) are there.
+    effect(() => {
+      const id = this.pendingFit();
+      if (!id || (!this.tiles() && !valueOf(this.boundaries))) {
+        return;
+      }
+      untracked(() => {
+        this.pendingFit.set(null);
+        if (this.selectedId() === id && this.isFine()) {
+          this.frame(id);
+        }
+      });
+    });
+  }
+
   /** From the table: select the place and, for small areas, bring it into view. */
   protected selectFromTable(id: string): void {
     this.selectEntity(id);
     if (!this.isFine() || this.selectedId() !== id) {
       return;
     }
+    this.frame(id);
+  }
+
+  /** Frames a place of the fine level on the map. */
+  private frame(id: string): void {
     const level = this.mapLevel();
     if (this.tiles() && level) {
       // Tiled levels publish each place's extent; their polygons are never downloaded whole.
@@ -630,27 +815,23 @@ export class ExploreComponent {
 
   protected setLevel(level: GeoLevel): void {
     this.requestedLevel.set(level);
-    this.writeUrl();
   }
 
   protected setIndicator(key: string): void {
     this.indicatorKey.set(key);
-    this.writeUrl();
   }
 
   /**
-   * Puts the indicator and the level shown in the query (`dataset`, `indicator`, `level`; replaceUrl), so "Copy link"
-   * and the address bar reopen this view without a notice. Only after a choice: an opening link stays as it was, so
-   * its notices stay. (The period and the selected place are not in Explore's link.)
+   * Puts the view in the query in place (replaceUrl; other parameters are kept), so "Copy link" and the address bar
+   * reopen it without a notice. Called only once the data has loaded, so a link is never cut short while loading.
    */
-  private writeUrl(): void {
-    const option = this.option();
+  private writeUrl(params: Readonly<Record<string, string | null>>): void {
+    if (!queryChanged((key) => this.route.snapshot.queryParamMap.get(key), params)) {
+      return;
+    }
     void this.router.navigate([], {
-      queryParams: {
-        dataset: option?.dataset.id ?? null,
-        indicator: option?.indicator.id ?? null,
-        level: this.mapLevel(),
-      },
+      relativeTo: this.route,
+      queryParams: params,
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
@@ -671,14 +852,24 @@ export class ExploreComponent {
       return '';
     }
     const parent = withParent ? this.geography.entity(e.parentId)?.name : undefined;
-    const area = e.urban === undefined ? undefined : e.urban ? 'urban' : 'rural';
+    const area =
+      e.urban === undefined
+        ? undefined
+        : e.urban
+          ? $localize`:A municipality that is a town (urban), in its type column@@places.explore.urban:urban`
+          : $localize`:A municipality that is a commune (rural), in its type column@@places.explore.rural:rural`;
     return [e.kind, area, parent].filter(Boolean).join(' · ');
   }
 
+  /** A category's display name in the build's language, from the catalog. */
+  protected categoryName(id: string): string {
+    return this.catalog.categoryName(id);
+  }
+
   protected setCategory(category: string | null): void {
+    // The category can change the indicator shown (the first of the category when the current one is not in it); the
+    // URL follows once its data has loaded.
     this.category.set(category);
-    // The category can change the indicator shown (the first of the category when the current one is not in it).
-    this.writeUrl();
   }
 
   /**
@@ -746,7 +937,7 @@ export class ExploreComponent {
         dataset: option.dataset.id,
         indicator: option.indicator.id,
         unit: option.indicator.unit,
-        period: this.period(),
+        period: this.selectedPeriod(),
       },
       // The values' and the boundaries' sources and licences; a dataset under its own licence keeps it with every
       // copy (ODbL 4.2, ADR-0018).
@@ -764,4 +955,14 @@ export class ExploreComponent {
       'application/geo+json',
     );
   }
+}
+
+/** "a", "a or b", "a, b or c". */
+function orInWords(items: readonly string[]): string {
+  if (items.length < 2) {
+    return items[0] ?? '';
+  }
+  const first = items.slice(0, -1).join(', ');
+  const last = items.at(-1);
+  return $localize`:Alternatives in words, e.g. by development region or by municipality; first is one or more items joined by commas@@places.explore.listOr:${first}:first: or ${last}:last:`;
 }

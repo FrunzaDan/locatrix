@@ -1,11 +1,13 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Sources;
 using Locatrix.BusinessLogic.Sources.Osm;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Observations;
+using NetTopologySuite.Index.Strtree;
 
 namespace Locatrix.BusinessLogic.Overlays;
 
@@ -82,12 +84,17 @@ public static partial class OsmLayers
     /// Reports what the extract could not place, what lies outside the UATs (the extract reaches into neighbouring
     /// countries) and the UAT polygons' own problems; returns the points inside a UAT.
     /// </summary>
-    public static List<LocatedPoi> InsideCountry(IReadOnlyList<LocatedPoi> pois, IReadOnlyList<OsmUnplaced> unplaced, OsmPoiSnapshot snapshot, IssueLog issues, string what)
+    /// <param name="reportBoundaries">Say where the points were located (once per step: false for a step's further layers).</param>
+    public static List<LocatedPoi> InsideCountry(
+        IReadOnlyList<LocatedPoi> pois, IReadOnlyList<OsmUnplaced> unplaced, OsmPoiSnapshot snapshot, IssueLog issues, string what, bool reportBoundaries = true)
     {
         var uatProblems = snapshot.UatIssues.Count(i => i.Severity != Domain.Build.IssueSeverity.Info);
-        issues.Info("geo.boundaries",
-            $"Points located in the full-resolution UAT polygons{(uatProblems > 0 ? $" ({uatProblems} problems with them are reported under boundaries-lau)" : "")}.",
-            UatBoundaryBuilder.ServiceUrl);
+        if (reportBoundaries)
+        {
+            issues.Info("geo.boundaries",
+                $"Points located in the full-resolution UAT polygons{(uatProblems > 0 ? $" ({uatProblems} problems with them are reported under boundaries-lau)" : "")}.",
+                UatBoundaryBuilder.ServiceUrl);
+        }
 
         if (unplaced.Count > 0)
         {
@@ -106,6 +113,49 @@ public static partial class OsmLayers
         }
 
         return pois.Where(p => p.Uat is not null).ToList();
+    }
+
+    /// <summary>The note of a count or layer that merges nested elements (<see cref="MergeNested"/>).</summary>
+    public const string MergedNestedNote =
+        "An element whose point lies inside a larger area tagged the same way (a hospital's grounds and one of its buildings, a school yard and the school building) is counted once, as that area.";
+
+    /// <summary>
+    /// Leaves out every element whose point lies inside a larger area of the same set (an area of OSM's areas, ADR-0036):
+    /// the same place mapped twice, as grounds and as a building or a point. The largest area of a chain is kept; of two
+    /// equal areas, the one with the lower OSM key. Input order is kept.
+    /// </summary>
+    /// <returns>The kept elements and the number left out.</returns>
+    public static (List<LocatedPoi> Kept, int Merged) MergeNested(IReadOnlyList<LocatedPoi> pois)
+    {
+        var areas = new STRtree<(LocatedPoi Poi, double Size)>();
+        var any = false;
+        foreach (var p in pois.Where(p => p.Poi.Area is not null))
+        {
+            areas.Insert(p.Poi.Area!.EnvelopeInternal, (p, p.Poi.Area.Area));
+            any = true;
+        }
+
+        if (!any)
+        {
+            return ([.. pois], 0);
+        }
+
+        areas.Build();
+        var kept = new List<LocatedPoi>(pois.Count);
+        foreach (var p in pois)
+        {
+            var size = p.Poi.Area?.Area ?? 0;
+            var inside = areas.Query(p.Poi.Location.EnvelopeInternal).Any(a =>
+                !ReferenceEquals(a.Poi, p)
+                && (a.Size > size || (a.Size == size && string.CompareOrdinal(a.Poi.Poi.Key, p.Poi.Key) < 0))
+                && a.Poi.Poi.Area!.Covers(p.Poi.Location));
+            if (!inside)
+            {
+                kept.Add(p);
+            }
+        }
+
+        return (kept, pois.Count - kept.Count);
     }
 
     /// <summary>The notes every OSM artifact carries: where the data comes from, its date and its licence.</summary>

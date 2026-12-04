@@ -1,0 +1,120 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-medical-staff-uat",
+  "title": {
+    "en": "Medical staff per municipality (UAT)",
+    "ro": "Personal medico-sanitar, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Doctors, family doctors, dentists, pharmacists and mid-level medical staff working in every municipality, town and commune (UAT), public and private sector, with INS's county and national totals.",
+    "ro": "Medicii, medicii de familie, medicii stomatologi, farmaciștii și personalul sanitar mediu care lucrează în fiecare municipiu, oraș și comună (UAT), în sectorul public și privat, cu totalurile INS pe județe și pe țară."
+  },
+  "category": "health",
+  "tags": [
+    "health",
+    "doctors",
+    "medical staff",
+    "pharmacists",
+    "uat"
+  ],
+  "sumOver": [
+    "Forme de proprietate"
+  ],
+  "indicators": [
+    {
+      "matrix": "SAN104B",
+      "option": "Medici",
+      "id": "doctors",
+      "name": {
+        "en": "Doctors",
+        "ro": "Medici"
+      },
+      "description": {
+        "en": "Physicians of all specialties, family doctors included, counted once, at the health unit of their main job (INS annual survey of the health network).",
+        "ro": "Medicii din toate specialitățile, inclusiv medicii de familie, numărați o singură dată, la unitatea sanitară a locului de muncă principal (cercetarea anuală INS privind rețeaua sanitară)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN104B",
+      "option": "din total medici: medici de familie",
+      "id": "family_doctors",
+      "name": {
+        "en": "Family doctors",
+        "ro": "Medici de familie"
+      },
+      "description": {
+        "en": "Family doctors, a subset of the doctors (INS: \"din total medici: medici de familie\").",
+        "ro": "Medicii de familie, o parte a medicilor (INS: „din total medici: medici de familie”)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN104B",
+      "option": "Stomatologi",
+      "id": "dentists",
+      "name": {
+        "en": "Dentists",
+        "ro": "Medici stomatologi"
+      },
+      "description": {
+        "en": "Dentists (medici stomatologi), counted at the health unit of their main job.",
+        "ro": "Medicii stomatologi, numărați la unitatea sanitară a locului de muncă principal."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN104B",
+      "option": "Farmacisti",
+      "id": "pharmacists",
+      "name": {
+        "en": "Pharmacists",
+        "ro": "Farmaciști"
+      },
+      "description": {
+        "en": "Pharmacists, counted at the health unit of their main job (INS counts pharmacies among health units).",
+        "ro": "Farmaciștii, numărați la unitatea sanitară a locului de muncă principal (INS numără farmaciile printre unitățile sanitare)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SAN104B",
+      "option": "Personal sanitar mediu",
+      "id": "mid_level_medical_staff",
+      "name": {
+        "en": "Mid-level medical staff",
+        "ro": "Personal sanitar mediu"
+      },
+      "description": {
+        "en": "INS's personal sanitar mediu: nurses, pharmacy assistants, medical technicians, midwives, laboratory staff and similar staff with secondary medical training.",
+        "ro": "Personalul sanitar mediu al INS: asistenți medicali, asistenți de farmacie, tehnicieni medicali, moașe, laboranți și alt personal similar cu pregătire medicală medie."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "INS counts medical staff once, at the health unit of their main job, so values show where staff work, not where patients live: towns with hospitals serve their surroundings.",
+      "ro": "INS numără personalul medical o singură dată, la unitatea sanitară a locului de muncă principal, deci valorile arată unde lucrează personalul, nu unde locuiesc pacienții: orașele cu spitale deservesc și împrejurimile."
+    },
+    {
+      "en": "SAN104B gives each category by form of ownership (public, mixed, private) with no total; Locatrix adds the three forms up. INS's county and national rows are added up the same way.",
+      "ro": "SAN104B dă fiecare categorie pe forme de proprietate (publică, mixtă, privată), fără total; Locatrix adună cele trei forme. Rândurile INS pentru județe și pentru țară sunt adunate la fel."
+    },
+    {
+      "en": "From 1993 INS includes the medical staff of other ministries with their own health network (transport, justice, defence) and of units for people with disabilities and residential units for the elderly.",
+      "ro": "Din 1993, INS include personalul medical al altor ministere cu rețea sanitară proprie (transporturi, justiție, apărare) și al unităților pentru persoane cu dizabilități și al unităților rezidențiale pentru vârstnici."
+    }
+  ]
+}

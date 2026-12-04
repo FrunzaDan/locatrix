@@ -3,17 +3,42 @@ using System.Text.Json.Serialization;
 namespace Locatrix.Domain.Catalog;
 
 /// <summary>Root of the published catalog artifact (catalog.json). Schema documented in ARCHITECTURE_AND_DESIGN.md.</summary>
+/// <param name="Categories">Display names of the dataset and overlay categories (ADR-0029); absent in older catalogs.</param>
+/// <param name="Texts">
+/// The catalog's texts in other languages (ADR-0029): language code → English text as written in this catalog → that
+/// text in the language. Every text field (names, descriptions, units, notes, flag and category labels…) is looked up
+/// by its English value; a text without an entry is shown in English and reported in the build report. Absent when no
+/// language has translations. English is the catalog itself.
+/// </param>
 public sealed record PublishedCatalog(
     int SchemaVersion,
     DateTimeOffset GeneratedAt,
     IReadOnlyList<CountryInfo> Countries,
     IReadOnlyList<SourceInfo> Sources,
     IReadOnlyList<DatasetInfo> Datasets,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OverlayInfo>? Overlays = null)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OverlayInfo>? Overlays = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<CategoryInfo>? Categories = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? Texts = null)
 {
+    /// <summary>
+    /// Unchanged by ADR-0029: <see cref="Categories"/>, <see cref="Texts"/>, a level's plural and count forms and a
+    /// country's featured indicators are optional members that older readers ignore.
+    /// </summary>
     public const int CurrentSchemaVersion = 1;
 }
 
+/// <summary>A dataset or overlay category (the <c>category</c> of a dataset or overlay) with its display name ("Demographics").</summary>
+public sealed record CategoryInfo(string Id, string Name);
+
+/// <summary>A country of the catalog: its geography edition, levels and the files of its geography.</summary>
+/// <param name="Boundaries">Level id → path of the level's boundary GeoJSON.</param>
+/// <param name="BoundarySources">Level id → id of the source (in <see cref="PublishedCatalog.Sources"/>) the boundaries come from.</param>
+/// <param name="Bbox">The country's bounding box, [west, south, east, north] in degrees; null when unknown.</param>
+/// <param name="BoundaryTiles">
+/// Level id → vector tiles of that level's boundaries (ADR-0016, 2026-12-02 amendment). Optional: a level without
+/// an entry, and catalogs written before the field existed, are drawn from the GeoJSON in <see cref="Boundaries"/>.
+/// </param>
+/// <param name="Featured">The country's headline indicators for a dashboard (ADR-0029); absent in older catalogs.</param>
 public sealed record CountryInfo(
     string Code,
     string Name,
@@ -21,14 +46,10 @@ public sealed record CountryInfo(
     IReadOnlyList<GeoLevelInfo> Levels,
     string EntitiesPath,
     IReadOnlyDictionary<string, string> Boundaries,
-    /// <summary>Level id → id of the source (in <see cref="PublishedCatalog.Sources"/>) the boundaries come from.</summary>
     IReadOnlyDictionary<string, string> BoundarySources,
     double[]? Bbox,
-    /// <summary>
-    /// Level id → vector tiles of that level's boundaries (ADR-0016, 2026-12-02 amendment). Optional: a level without
-    /// an entry, and catalogs written before the field existed, are drawn from the GeoJSON in <see cref="Boundaries"/>.
-    /// </summary>
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, BoundaryTiles>? BoundaryTiles = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, BoundaryTiles>? BoundaryTiles = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FeaturedIndicators? Featured = null);
 
 /// <summary>
 /// A PMTiles archive of one boundary level (ADR-0016, 2026-12-02 amendment), drawn instead of the level's GeoJSON. Its
@@ -41,7 +62,47 @@ public sealed record CountryInfo(
 /// </param>
 public sealed record BoundaryTiles(string Path, string Layer, int MinZoom, int MaxZoom, string BoundsPath);
 
-public sealed record GeoLevelInfo(string Id, string Name, bool HasBoundaries);
+/// <param name="Name">The level's name in the singular ("County").</param>
+/// <param name="Plural">Its plural for headings and lists ("Counties"); absent in older catalogs (ADR-0029).</param>
+/// <param name="Counts">
+/// How a number of places of the level is written, per language code, by plural category of that language (CLDR:
+/// <c>one</c>, <c>few</c>, <c>other</c>…), with <c>{n}</c> for the formatted number: English
+/// <c>{"one":"{n} county","other":"{n} counties"}</c>, Romanian <c>{"one":"{n} județ","few":"{n} județe","other":"{n} de județe"}</c>.
+/// Per language rather than through <see cref="PublishedCatalog.Texts"/> because languages have different categories.
+/// </param>
+public sealed record GeoLevelInfo(
+    string Id,
+    string Name,
+    bool HasBoundaries,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Plural = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? Counts = null);
+
+/// <summary>
+/// A country's headline indicators (ADR-0029, status task 4): what a dashboard features, chosen with the country's
+/// pipeline configuration rather than in the web app. Labels and titles are catalog texts (translated through
+/// <see cref="PublishedCatalog.Texts"/>); every value shown is still computed from the published observations.
+/// </summary>
+public sealed record FeaturedIndicators(IReadOnlyList<FeaturedKpi> Kpis, IReadOnlyList<FeaturedRanking> Rankings);
+
+/// <param name="Lag">Compare with the value this many periods earlier (10 years, 12 months…).</param>
+public sealed record FeaturedKpi(string DatasetId, string IndicatorId, string Label, int Lag);
+
+/// <param name="Mode">One of <see cref="RankingMode"/> values.</param>
+/// <param name="Lag">For growth and decline: the number of periods between the compared values.</param>
+public sealed record FeaturedRanking(
+    string DatasetId,
+    string IndicatorId,
+    string Title,
+    string Mode,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Lag = null);
+
+public static class RankingMode
+{
+    /// <summary>The highest values of the latest period.</summary>
+    public const string Value = "value";
+    public const string Growth = "growth";
+    public const string Decline = "decline";
+}
 
 public sealed record SourceInfo(
     string Id,
@@ -216,6 +277,8 @@ public static class BandRating
 /// <paramref name="Measures"/> lists numeric properties the reader may colour features by instead of the categories.
 /// <paramref name="Ordered"/>: the categories are classes from least to most (population density), neither better nor
 /// worse: drawn light → dark on one neutral hue, as a solid layer without outlines (a grid, ADR-0022). Null otherwise.
+/// <paramref name="Hue"/>: a hue the layer's subject calls for, one of <see cref="OverlayHue"/> ("green" for nature):
+/// the web app draws its categories in shades of that hue instead of the categorical colours. Null otherwise.
 /// </summary>
 public sealed record OverlayStyle(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ColorBy = null,
@@ -223,7 +286,17 @@ public sealed record OverlayStyle(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? SizeBy = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double[]? SizeDomain = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Measures = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Ordered = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Ordered = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Hue = null);
+
+/// <summary>Hues an overlay may ask for (<see cref="OverlayStyle.Hue"/>).</summary>
+public static class OverlayHue
+{
+    /// <summary>Nature: protected areas, forests.</summary>
+    public const string Green = "green";
+
+    public static readonly IReadOnlyList<string> All = [Green];
+}
 
 /// <param name="Severity">
 /// For categories a cited source ranks from less to more severe (IGSU's flood depth classes): 1 (least) to 3 (most). The

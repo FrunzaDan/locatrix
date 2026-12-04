@@ -1,0 +1,51 @@
+import { exploreQuery, pickPeriod, queryChanged } from './explore-url-state';
+
+describe('explore URL state', () => {
+  it('writes every part of the view, and nothing for a missing part', () => {
+    expect(
+      exploreQuery({
+        dataset: 'xx-population',
+        indicator: 'population',
+        level: 'nuts3',
+        period: '2024',
+        place: null,
+      }),
+    ).toEqual({
+      dataset: 'xx-population',
+      indicator: 'population',
+      level: 'nuts3',
+      period: '2024',
+      place: null,
+    });
+    expect(
+      exploreQuery({ dataset: '', indicator: null, level: null, period: '', place: '' }),
+    ).toEqual({ dataset: null, indicator: null, level: null, period: null, place: null });
+  });
+
+  it('tells whether the URL needs rewriting', () => {
+    const query = new Map([
+      ['dataset', 'a'],
+      ['period', '2024'],
+    ]);
+    const get = (key: string) => query.get(key) ?? null;
+    expect(queryChanged(get, { dataset: 'a', period: '2024', place: null })).toBe(false);
+    expect(queryChanged(get, { dataset: 'a', period: '2023' })).toBe(true);
+    expect(queryChanged(get, { place: 'XX1' })).toBe(true);
+  });
+
+  it('maps the period the link names, else keeps the one shown, else the latest', () => {
+    const periods = ['2024', '2023', '2022'];
+    // Opening a link: nothing shown yet.
+    expect(pickPeriod(periods, '2023', undefined, true)).toBe('2023');
+    expect(pickPeriod(periods, undefined, undefined, true)).toBe('2024');
+    // A period the link does not have falls back to the latest.
+    expect(pickPeriod(periods, '1999', undefined, true)).toBe('2024');
+    // The link changed (a choice written to the URL, or a new link): it wins over what was shown.
+    expect(pickPeriod(periods, '2022', '2024', true)).toBe('2022');
+    // Another indicator with the same link: the period shown is kept where it exists, else the link's.
+    expect(pickPeriod(periods, '2023', '2022', false)).toBe('2022');
+    expect(pickPeriod(periods, '2023', '2010', false)).toBe('2023');
+    expect(pickPeriod(periods, '2010', '2009', false)).toBe('2024');
+    expect(pickPeriod([], '2023', '2023', false)).toBeUndefined();
+  });
+});

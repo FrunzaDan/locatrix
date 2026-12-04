@@ -33,3 +33,20 @@ Option 1, in the shared `lx-choropleth-map` (no new dependency):
 + Every place, value and station the map shows can be reached and selected without a mouse.
 − `role="application"` makes screen readers pass all keys to the map while it has focus; the description names them.
 − In bivariate mode the God's Eye table lists the first indicator only, and N / P go by name (values are cells).
+
+## Amendment (2026-12-04): the "Map keys" help and `?`
+Keys named only in `aria-describedby` reach screen reader users, not sighted keyboard users, and the hint on the focused
+map has room for a few. So every map now lists all its keys on demand, from one list:
+- `MAP_KEYS` (`utils/map-keys.ts`) holds each binding once: the keys, their labels, what they do (help line), a
+  sentence (description), an optional short hint, and `rotatableOnly` (turn and tilt: God's Eye only). The key
+  handler (`mapKeyAction`), the canvas description (`mapKeysDescription`), the hint and the help all read it, so they
+  cannot drift apart; a new key is one entry there.
+- A "Keyboard" button under the zoom buttons (a MapLibre control, `aria-expanded`) and `?` on the focused map open
+  "Map keys": a non-modal dialog (`role="dialog"`, named by its heading, focus moved into it) listing each key as
+  `<kbd>` with what it does. Escape or its close button closes it and returns focus to what opened it (the button or
+  the map canvas). `?` is a single character key, so like N / P it acts only while the map has focus (WCAG 2.1.4).
+- The canvas description ends with "Question mark lists all the keys." `e2e/map-keys-help.spec.ts` checks both ways in
+  and out, and runs axe on the open dialog.
+
+The Explore link (`dataset`, `indicator`, `level`, `period`, `place`) is not a keyboard concern and is not decided
+here: a place selected from the keyboard (Enter, N / P) goes into it like any other selection (angular-frontend note).

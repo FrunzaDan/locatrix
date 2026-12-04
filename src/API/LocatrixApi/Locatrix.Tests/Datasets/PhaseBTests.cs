@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text;
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Datasets;
 using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Pipeline;
@@ -21,13 +22,13 @@ public class LocalityToUatTests
     [InlineData("1222", "RO_1213")] // the town locality of Aiud
     [InlineData("179141", "RO_179132")] // Bucharest sector 1
     public void Maps_a_siruta_code_to_its_uat(string siruta, string expected) =>
-        Assert.Equal(expected, _geography.UatForSiruta(siruta)?.Id);
+        Assert.Equal(expected, _geography.MunicipalityOf(siruta)?.Id);
 
     [Fact]
     public void Returns_null_for_unknown_codes_and_for_county_codes()
     {
-        Assert.Null(_geography.UatForSiruta("999999"));
-        Assert.Null(_geography.UatForSiruta("10")); // county Alba
+        Assert.Null(_geography.MunicipalityOf("999999"));
+        Assert.Null(_geography.MunicipalityOf("10")); // county Alba
     }
 }
 

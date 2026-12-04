@@ -14,7 +14,9 @@
     "lint": "ng lint",
     "e2e": "playwright test -c e2e/playwright.config.ts",
     "extract-i18n": "ng extract-i18n",
-    "i18n:missing": "ng extract-i18n && node scripts/i18n-missing.mjs"
+    "i18n:missing": "ng extract-i18n && node scripts/i18n-missing.mjs",
+    "schema:types": "node scripts/generate-interfaces.mjs",
+    "schema:check": "node scripts/generate-interfaces.mjs --check && tsc -p tsconfig.schema.json"
   },
   "private": true,
   "packageManager": "npm@12.2.3",
@@ -30,6 +32,7 @@
     "@angular/router": "^22.3.0",
     "@protomaps/basemaps": "^5.7.2",
     "echarts": "^6.1.0",
+    "echarts-gl": "^2.1.0",
     "maplibre-gl": "^6.20.0",
     "ngx-echarts": "^22.0.0",
     "pmtiles": "^4.5.0",

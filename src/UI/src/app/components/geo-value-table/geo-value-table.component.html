@@ -1,10 +1,5 @@
 <div class="toolbar">
-  <span class="lx-muted">
-    @if (query()) {
-      {{ matches() }} of
-    }
-    {{ count(rows().length) }} {{ entityLabel() }}
-  </span>
+  <span class="lx-muted">{{ countText() }}</span>
   @if (filterable()) {
     <mat-form-field class="filter" subscriptSizing="dynamic">
       <lx-icon name="search" matPrefix />
@@ -13,7 +8,9 @@
         matInput
         type="search"
         placeholder="Filter by name"
-        [attr.aria-label]="'Filter ' + entityLabel() + ' by name'"
+        i18n-placeholder="
+          Placeholder of the table's name filter@@places.geoValueTable.filterPlaceholder"
+        [attr.aria-label]="filterLabel()"
         (input)="query.set(filter.value)"
       />
     </mat-form-field>
@@ -37,14 +34,28 @@
         *matHeaderCellDef
         mat-sort-header
         class="rank"
-        [attr.title]="'Rank 1 = ' + rankOrder()"
+        [attr.title]="rankTitle()"
+        i18n="Heading of the rank column; order is best or highest@@places.geoValueTable.rank"
       >
-        Rank <span class="rank-order">(1 = {{ rankOrder() }})</span>
+        Rank
+        <span class="rank-order"
+          >(1 =
+          {{
+            rankOrderLabel()  // i18n(ph="order")
+          }})</span
+        >
       </th>
       <td mat-cell *matCellDef="let row" class="lx-num">{{ row.rank ?? '–' }}</td>
     </ng-container>
     <ng-container matColumnDef="name">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        mat-sort-header
+        i18n="Heading of the place name column@@places.geoValueTable.name"
+      >
+        Name
+      </th>
       <td mat-cell *matCellDef="let row">
         @if (selectable()) {
           <!-- The row is clickable; this button makes the same choice reachable from the keyboard. -->
@@ -55,7 +66,11 @@
           >
             {{ row.name }}
             @if (row.id === selectedId()) {
-              <span class="lx-visually-hidden">(selected)</span>
+              <span
+                class="lx-visually-hidden"
+                i18n="Read after the selected place's name@@places.geoValueTable.selected"
+                >(selected)</span
+              >
             }
           </button>
         } @else {
@@ -64,7 +79,16 @@
       </td>
     </ng-container>
     <ng-container matColumnDef="detail">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>Type</th>
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        mat-sort-header
+        i18n="
+          Heading of the column with a municipality's type, e.g. Comună ·
+          rural@@places.geoValueTable.type"
+      >
+        Type
+      </th>
       <td mat-cell *matCellDef="let row" class="lx-muted">{{ row.detail }}</td>
     </ng-container>
     <ng-container matColumnDef="value">
@@ -90,8 +114,17 @@
       </td>
     </ng-container>
     <ng-container matColumnDef="colour">
-      <th mat-header-cell *matHeaderCellDef>
-        Map colour <span class="colour-heading">{{ second()?.colourHeading }}</span>
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        i18n="
+          Heading of a two-indicator map's colour column; the placeholder says which indicator comes
+          first@@places.geoValueTable.mapColour"
+      >
+        Map colour
+        <span class="colour-heading">{{
+          second()?.colourHeading // i18n(ph="order")
+        }}</span>
       </th>
       <td mat-cell *matCellDef="let row" class="colour">
         @if (row.colour; as c) {
@@ -99,24 +132,78 @@
           <span [attr.title]="c.text">{{ c.short }}</span>
           <span class="lx-visually-hidden">({{ c.text }})</span>
         } @else if (row.flag?.coverageGap || row.flag2?.coverageGap) {
-          <span class="lx-muted">none (hatched: not a measured value)</span>
+          <span
+            class="lx-muted"
+            i18n="
+              Colour column of a place drawn hatched (a coverage
+              gap)@@places.geoValueTable.noColourGap"
+            >none (hatched: not a measured value)</span
+          >
         } @else {
-          <span class="lx-muted">none (a value is missing)</span>
+          <span
+            class="lx-muted"
+            i18n="
+              Colour column of a place without one of the two
+              values@@places.geoValueTable.noColourMissing"
+            >none (a value is missing)</span
+          >
         }
       </td>
     </ng-container>
     <ng-container matColumnDef="verdict">
-      <th mat-header-cell *matHeaderCellDef>Compared with {{ reference()?.label }}</th>
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        i18n="
+          Heading of the better/worse column; the placeholder is the reference place, e.g.
+          Romania@@places.geoValueTable.comparedWith"
+      >
+        Compared with
+        {{
+          reference()?.label // i18n(ph="reference")
+        }}
+      </th>
       <td mat-cell *matCellDef="let row" class="verdict">
         @switch (verdict(row)) {
           @case ('better') {
-            <lx-icon name="thumb_up" [size]="14" /> Better
+            @if (above()) {
+              <lx-icon name="arrow_upward" [size]="14" class="lx-verdict-better" />
+              <ng-container
+                i18n="
+                  A value higher than the reference (an indicator with no better side), in the
+                  table@@places.geoValueTable.higher"
+                >Higher</ng-container
+              >
+            } @else {
+              <lx-icon name="thumb_up" [size]="14" class="lx-verdict-better" />
+              <ng-container
+                i18n="A value better than the reference, in the table@@places.geoValueTable.better"
+                >Better</ng-container
+              >
+            }
           }
           @case ('worse') {
-            <lx-icon name="thumb_down" [size]="14" /> Worse
+            @if (above()) {
+              <lx-icon name="arrow_downward" [size]="14" class="lx-verdict-lower" />
+              <ng-container
+                i18n="
+                  A value lower than the reference (an indicator with no better side), in the
+                  table@@places.geoValueTable.lower"
+                >Lower</ng-container
+              >
+            } @else {
+              <lx-icon name="thumb_down" [size]="14" class="lx-verdict-worse" />
+              <ng-container
+                i18n="A value worse than the reference, in the table@@places.geoValueTable.worse"
+                >Worse</ng-container
+              >
+            }
           }
           @case ('same') {
-            Same
+            <ng-container
+              i18n="A value equal to the reference, in the table@@places.geoValueTable.same"
+              >Same</ng-container
+            >
           }
         }
       </td>
@@ -130,19 +217,40 @@
       (click)="selectable() && rowSelected.emit(row.id)"
     ></tr>
     <tr class="mat-mdc-row" *matNoDataRow>
-      <td class="mat-mdc-cell lx-muted" [attr.colspan]="columns().length">
+      <td
+        class="mat-mdc-cell lx-muted"
+        [attr.colspan]="columns().length"
+        i18n="Shown in a table without rows@@places.geoValueTable.noValues"
+      >
         No values for this selection.
       </td>
     </tr>
   </table>
 </div>
 @if (flagLegend(); as legend) {
-  <p class="flag-legend lx-muted">Flags set by the source: {{ legend }}.</p>
+  <p
+    class="flag-legend lx-muted"
+    i18n="
+      Under the table, then e.g. p = provisional; e = estimated@@places.geoValueTable.flagLegend"
+  >
+    Flags set by the source:
+    {{
+      legend  // i18n(ph="legend")
+    }}.
+  </p>
 }
 @if (gapNote(); as note) {
-  <p class="flag-legend gap-note lx-muted">
-    Values flagged {{ note }} are not measurements: they have no rank and are left out of the map's
-    colour classes.
+  <p
+    class="flag-legend gap-note lx-muted"
+    i18n="
+      Under the table; the placeholder is one or more quoted flag labels joined by
+      or@@places.geoValueTable.gapNote"
+  >
+    Values flagged
+    {{
+      note // i18n(ph="flags")
+    }}
+    are not measurements: they have no rank and are left out of the map's colour classes.
   </p>
 }
 @if (rows().length > pageSize()) {
@@ -150,7 +258,7 @@
     [pageSize]="pageSize()"
     [hidePageSize]="true"
     [showFirstLastButtons]="true"
-    [attr.aria-label]="tableCaption() + ', pages'"
+    [attr.aria-label]="paginatorLabel()"
     (page)="announcePage($event)"
   />
 }

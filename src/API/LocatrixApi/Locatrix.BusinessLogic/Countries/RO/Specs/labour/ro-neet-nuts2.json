@@ -1,0 +1,264 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-neet-nuts2",
+  "title": {
+    "en": "Young people neither in employment nor in education or training (NEET) by development region",
+    "ro": "Tineri care nu au un loc de muncă și nu urmează studii sau cursuri de formare (NEET), pe regiuni de dezvoltare"
+  },
+  "description": {
+    "en": "NEET rates by age group and sex, by development region (NUTS 2), from the EU labour force survey (Eurostat).",
+    "ro": "Ratele NEET pe grupe de vârstă și sexe, pe regiuni de dezvoltare (NUTS 2), din ancheta forței de muncă a UE (Eurostat)."
+  },
+  "category": "labour",
+  "tags": [
+    "neet",
+    "youth",
+    "labour",
+    "education",
+    "nuts2"
+  ],
+  "eurostatCode": "edat_lfse_22",
+  "sinceYear": 2000,
+  "geoLevels": [
+    "country",
+    "nuts2"
+  ],
+  "filters": {
+    "freq": "A",
+    "unit": "PC",
+    "training": "NO_FE_NO_NFE",
+    "wstatus": "NEMP"
+  },
+  "indicatorDimension": "sex",
+  "indicators": [
+    {
+      "code": "T",
+      "id": "neet_rate_y15_24",
+      "name": {
+        "en": "NEET rate, 15–24 years",
+        "ro": "Rata NEET, 15–24 de ani"
+      },
+      "description": {
+        "en": "Share of young people aged 15–24 years neither in employment nor in education or training.",
+        "ro": "Ponderea tinerilor de 15–24 de ani care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "age": "Y15-24"
+      }
+    },
+    {
+      "code": "M",
+      "id": "neet_rate_y15_24_men",
+      "name": {
+        "en": "NEET rate, 15–24 years, men",
+        "ro": "Rata NEET, 15–24 de ani, bărbați"
+      },
+      "description": {
+        "en": "Share of young people aged 15–24 years (men) neither in employment nor in education or training.",
+        "ro": "Ponderea tinerilor de 15–24 de ani (bărbați) care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "age": "Y15-24"
+      }
+    },
+    {
+      "code": "F",
+      "id": "neet_rate_y15_24_women",
+      "name": {
+        "en": "NEET rate, 15–24 years, women",
+        "ro": "Rata NEET, 15–24 de ani, femei"
+      },
+      "description": {
+        "en": "Share of young people aged 15–24 years (women) neither in employment nor in education or training.",
+        "ro": "Ponderea tinerilor de 15–24 de ani (femei) care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "age": "Y15-24"
+      }
+    },
+    {
+      "code": "T",
+      "id": "neet_rate_y15_29",
+      "name": {
+        "en": "NEET rate, 15–29 years",
+        "ro": "Rata NEET, 15–29 de ani"
+      },
+      "description": {
+        "en": "Share of young people aged 15–29 years neither in employment nor in education or training.",
+        "ro": "Ponderea tinerilor de 15–29 de ani care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "age": "Y15-29"
+      }
+    },
+    {
+      "code": "M",
+      "id": "neet_rate_y15_29_men",
+      "name": {
+        "en": "NEET rate, 15–29 years, men",
+        "ro": "Rata NEET, 15–29 de ani, bărbați"
+      },
+      "description": {
+        "en": "Share of young people aged 15–29 years (men) neither in employment nor in education or training.",
+        "ro": "Ponderea tinerilor de 15–29 de ani (bărbați) care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "age": "Y15-29"
+      }
+    },
+    {
+      "code": "F",
+      "id": "neet_rate_y15_29_women",
+      "name": {
+        "en": "NEET rate, 15–29 years, women",
+        "ro": "Rata NEET, 15–29 de ani, femei"
+      },
+      "description": {
+        "en": "Share of young people aged 15–29 years (women) neither in employment nor in education or training.",
+        "ro": "Ponderea tinerilor de 15–29 de ani (femei) care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "age": "Y15-29"
+      }
+    },
+    {
+      "code": "T",
+      "id": "neet_rate_y18_24",
+      "name": {
+        "en": "NEET rate, 18–24 years",
+        "ro": "Rata NEET, 18–24 de ani"
+      },
+      "description": {
+        "en": "Share of young people aged 18–24 years neither in employment nor in education or training.",
+        "ro": "Ponderea tinerilor de 18–24 de ani care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "age": "Y18-24"
+      }
+    },
+    {
+      "code": "M",
+      "id": "neet_rate_y18_24_men",
+      "name": {
+        "en": "NEET rate, 18–24 years, men",
+        "ro": "Rata NEET, 18–24 de ani, bărbați"
+      },
+      "description": {
+        "en": "Share of young people aged 18–24 years (men) neither in employment nor in education or training.",
+        "ro": "Ponderea tinerilor de 18–24 de ani (bărbați) care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "age": "Y18-24"
+      }
+    },
+    {
+      "code": "F",
+      "id": "neet_rate_y18_24_women",
+      "name": {
+        "en": "NEET rate, 18–24 years, women",
+        "ro": "Rata NEET, 18–24 de ani, femei"
+      },
+      "description": {
+        "en": "Share of young people aged 18–24 years (women) neither in employment nor in education or training.",
+        "ro": "Ponderea tinerilor de 18–24 de ani (femei) care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "age": "Y18-24"
+      }
+    },
+    {
+      "code": "T",
+      "id": "neet_rate_y18_29",
+      "name": {
+        "en": "NEET rate, 18–29 years",
+        "ro": "Rata NEET, 18–29 de ani"
+      },
+      "description": {
+        "en": "Share of young people aged 18–29 years neither in employment nor in education or training.",
+        "ro": "Ponderea tinerilor de 18–29 de ani care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "age": "Y18-29"
+      }
+    },
+    {
+      "code": "M",
+      "id": "neet_rate_y18_29_men",
+      "name": {
+        "en": "NEET rate, 18–29 years, men",
+        "ro": "Rata NEET, 18–29 de ani, bărbați"
+      },
+      "description": {
+        "en": "Share of young people aged 18–29 years (men) neither in employment nor in education or training.",
+        "ro": "Ponderea tinerilor de 18–29 de ani (bărbați) care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "age": "Y18-29"
+      }
+    },
+    {
+      "code": "F",
+      "id": "neet_rate_y18_29_women",
+      "name": {
+        "en": "NEET rate, 18–29 years, women",
+        "ro": "Rata NEET, 18–29 de ani, femei"
+      },
+      "description": {
+        "en": "Share of young people aged 18–29 years (women) neither in employment nor in education or training.",
+        "ro": "Ponderea tinerilor de 18–29 de ani (femei) care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better",
+      "filters": {
+        "age": "Y18-29"
+      }
+    }
+  ]
+}

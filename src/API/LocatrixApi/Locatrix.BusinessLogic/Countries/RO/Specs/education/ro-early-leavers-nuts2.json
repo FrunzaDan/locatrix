@@ -1,0 +1,81 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-early-leavers-nuts2",
+  "title": {
+    "en": "Early leavers from education and training by development region",
+    "ro": "Părăsirea timpurie a educației și formării pe regiuni de dezvoltare"
+  },
+  "description": {
+    "en": "Share of people aged 18–24 with at most lower secondary education who are not in education or training, by sex and development region (NUTS 2), from the EU labour force survey (Eurostat).",
+    "ro": "Ponderea persoanelor de 18–24 de ani cu cel mult învățământ gimnazial care nu urmează nicio formă de educație sau formare, pe sexe și regiuni de dezvoltare (NUTS 2), din ancheta forței de muncă a UE (Eurostat)."
+  },
+  "category": "education",
+  "tags": [
+    "education",
+    "early leavers",
+    "nuts2"
+  ],
+  "eurostatCode": "edat_lfse_16",
+  "sinceYear": 2000,
+  "geoLevels": [
+    "country",
+    "nuts2"
+  ],
+  "filters": {
+    "freq": "A",
+    "unit": "PC",
+    "age": "Y18-24"
+  },
+  "indicatorDimension": "sex",
+  "indicators": [
+    {
+      "code": "T",
+      "id": "early_leavers",
+      "name": {
+        "en": "Early leavers from education and training",
+        "ro": "Părăsirea timpurie a educației și formării"
+      },
+      "description": {
+        "en": "Share of people aged 18–24 with at most lower secondary education who are not in education or training.",
+        "ro": "Ponderea persoanelor de 18–24 de ani cu cel mult învățământ gimnazial care nu urmează nicio formă de educație sau formare."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better"
+    },
+    {
+      "code": "M",
+      "id": "early_leavers_men",
+      "name": {
+        "en": "Early leavers from education and training, men",
+        "ro": "Părăsirea timpurie a educației și formării, bărbați"
+      },
+      "description": {
+        "en": "Share of people aged 18–24 (men) with at most lower secondary education who are not in education or training.",
+        "ro": "Ponderea persoanelor de 18–24 de ani (bărbați) cu cel mult învățământ gimnazial care nu urmează nicio formă de educație sau formare."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better"
+    },
+    {
+      "code": "F",
+      "id": "early_leavers_women",
+      "name": {
+        "en": "Early leavers from education and training, women",
+        "ro": "Părăsirea timpurie a educației și formării, femei"
+      },
+      "description": {
+        "en": "Share of people aged 18–24 (women) with at most lower secondary education who are not in education or training.",
+        "ro": "Ponderea persoanelor de 18–24 de ani (femei) cu cel mult învățământ gimnazial care nu urmează nicio formă de educație sau formare."
+      },
+      "unit": "%",
+      "aggregation": "none",
+      "decimals": 1,
+      "direction": "lower-is-better"
+    }
+  ]
+}

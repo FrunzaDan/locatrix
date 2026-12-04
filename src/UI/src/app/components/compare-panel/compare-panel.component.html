@@ -5,13 +5,19 @@
     (valueChange)="indicatorKey.set($event)"
   />
   <mat-form-field class="entities">
-    <mat-label>Places (up to {{ max }})</mat-label>
-    <mat-chip-grid #chips aria-label="Places to compare">
+    <mat-label i18n="Label of the field listing the places compared@@data.comparePanel.placesLabel"
+      >Places (up to {{ max }})</mat-label
+    >
+    <mat-chip-grid
+      #chips
+      aria-label="Places to compare"
+      i18n-aria-label="Accessible name of the list of places compared@@data.comparePanel.placesAria"
+    >
       @for (id of selection(); track id) {
         <mat-chip-row (removed)="remove(id)">
           <span class="swatch" [style.background]="colorOf(id)" aria-hidden="true"></span
           >{{ entityName(id) }}
-          <button matChipRemove type="button" [attr.aria-label]="'Remove ' + entityName(id)">
+          <button matChipRemove type="button" [attr.aria-label]="removeLabel(entityName(id))">
             <lx-icon name="cancel" [size]="18" />
           </button>
         </mat-chip-row>
@@ -23,7 +29,7 @@
       [matChipInputFor]="chips"
       [matAutocomplete]="auto"
       [disabled]="selection().length >= max"
-      [placeholder]="selection().length >= max ? 'Maximum reached' : 'Type to add a place…'"
+      [placeholder]="selection().length >= max ? maximumReached : typeToAdd"
       (input)="query.set(search.value)"
     />
     <mat-autocomplete
@@ -38,11 +44,23 @@
 </div>
 
 @if (index.error()) {
-  <lx-view-state kind="error" message="Observations for this dataset could not be loaded." />
+  <lx-view-state
+    kind="error"
+    message="Observations for this dataset could not be loaded."
+    i18n-message="Error in the time comparison@@data.comparePanel.loadError"
+  />
 } @else if (index.isLoading()) {
-  <lx-view-state kind="loading" message="Loading observations…" />
+  <lx-view-state
+    kind="loading"
+    message="Loading observations…"
+    i18n-message="Shown while the time comparison loads@@data.comparePanel.loading"
+  />
 } @else if (series().length === 0) {
-  <lx-view-state kind="empty" message="Select one or more places to compare." />
+  <lx-view-state
+    kind="empty"
+    message="Select one or more places to compare."
+    i18n-message="Shown when no place is chosen in the time comparison@@data.comparePanel.empty"
+  />
 } @else {
   <lx-line-chart
     [series]="series()"
@@ -52,7 +70,9 @@
   />
 
   <div class="table-head">
-    <h3>Table view</h3>
+    <h3 i18n="Heading of the table below the time comparison chart@@data.comparePanel.tableView">
+      Table view
+    </h3>
     <button matButton="outlined" type="button" (click)="exportCsv()">
       <lx-icon name="download" matButtonIcon /> CSV
     </button>
@@ -61,7 +81,12 @@
     <table>
       <thead>
         <tr>
-          <th scope="col">Period</th>
+          <th
+            scope="col"
+            i18n="Column of the periods in the time comparison table@@data.comparePanel.period"
+          >
+            Period
+          </th>
           @for (s of series(); track s.id) {
             <th scope="col" class="num">
               <span class="swatch" [style.background]="s.color" aria-hidden="true"></span
@@ -88,7 +113,14 @@
     </table>
   </div>
   @if (flagLegend(); as legend) {
-    <p class="flag-legend lx-muted">Flags set by the source: {{ legend }}.</p>
+    <p
+      class="flag-legend lx-muted"
+      i18n="
+        Below the time comparison table; legend is a list such as p =
+        provisional@@data.comparePanel.flagLegend"
+    >
+      Flags set by the source: {{ legend }}.
+    </p>
   }
 }
 <lx-source-attribution class="attribution" [sources]="sources()" />

@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-infant-mortality-uat",
+  "title": {
+    "en": "Deaths under 1 year per 1,000 live births",
+    "ro": "Decedați sub 1 an la 1.000 de născuți vii"
+  },
+  "description": {
+    "en": "Deaths under 1 year per 1,000 live births of the same year, for every municipality (UAT), county and the country. Computed by Locatrix from published INS datasets.",
+    "ro": "Decedații sub 1 an la 1.000 de născuți vii din același an, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din seturi de date INS publicate."
+  },
+  "category": "demographics",
+  "tags": [
+    "population",
+    "deaths",
+    "infant mortality",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "infant_deaths_per_1000_live_births",
+      "name": {
+        "en": "Deaths under 1 year per 1,000 live births",
+        "ro": "Decedați sub 1 an la 1.000 de născuți vii"
+      },
+      "description": {
+        "en": "Children who died before their first birthday during the year per 1,000 live births of the same year, both by the domicile of the mother. In places with few births one death changes the rate a lot (one death among 30 births is 33 per 1,000).",
+        "ro": "Copiii decedați înainte de a împlini 1 an în cursul anului la 1.000 de născuți vii din același an, ambii după domiciliul mamei. În localitățile cu puține nașteri un singur deces schimbă mult rata (un deces la 30 de nașteri înseamnă 33 la 1.000)."
+      },
+      "unit": {
+        "en": "per 1,000 live births",
+        "ro": "la 1.000 de născuți vii"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "deaths under 1 year ÷ live births × 1,000",
+        "ro": "decedați sub 1 an ÷ născuți vii × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-infant-deaths-uat",
+        "indicator": "infant_deaths"
+      },
+      "denominator": {
+        "dataset": "ro-vital-events-uat",
+        "indicator": "live_births"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "fromYear": 2015,
+      "periodRule": {
+        "en": "Deaths under 1 year in year Y are divided by the live births of Y; the live births per UAT are published from 2015, so earlier years have no ratio.",
+        "ro": "Decedații sub 1 an din anul A sunt împărțiți la născuții vii din anul A; născuții vii pe UAT sunt publicați din 2015, deci anii anteriori nu au raport."
+      }
+    }
+  ]
+}

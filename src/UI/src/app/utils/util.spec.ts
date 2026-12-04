@@ -1,13 +1,32 @@
 import {
+  aboveText,
+  AVERAGE_LABEL,
+  comparisonText,
   indicatorScale,
   quantileScale,
+  verdictClass,
+  verdictIcon,
   referenceScale,
   verdictOf,
   verdictText,
 } from './color-scale';
 import { toCsv, slug } from './export';
 import { formatDelta, formatPeriod, formatRank, formatValue } from './format';
-import { CHART_INK, DIVERGING, SEQUENTIAL_BLUE, SEQUENTIAL_ORANGE } from './palette';
+import {
+  ABOVE_SAME,
+  aboveArm,
+  BELOW_YELLOWS,
+  CHART_INK,
+  NO_DATA,
+  paletteTokens,
+  RATING,
+  RATING_NEUTRAL,
+  RATING_SAME,
+  ratingArm,
+  ratingColor,
+  SEQUENTIAL_BLUE,
+  SEQUENTIAL_ORANGE,
+} from './palette';
 import { fold, lowerFirst } from './text';
 import { bandOf, bandRangeText } from './value-bands';
 import { OverlayProperty } from '../interfaces/catalog';
@@ -66,6 +85,36 @@ describe('quantileScale', () => {
   });
 });
 
+describe('rating scale', () => {
+  it('has 21 nuances from dark red through neutral yellow to dark green, and grey for no data', () => {
+    expect(RATING.length).toBe(21);
+    expect(RATING_NEUTRAL).toBe(10);
+    expect(ratingColor(-1)).toBe(RATING[0]);
+    expect(ratingColor(0)).toBe(RATING_SAME);
+    expect(ratingColor(1)).toBe(RATING[20]);
+    expect(ratingColor(5)).toBe(RATING[20]);
+    expect(ratingColor(Number.NaN)).toBe(NO_DATA);
+    expect(RATING).not.toContain(NO_DATA);
+    expect(new Set(RATING).size).toBe(RATING.length);
+  });
+
+  it('spreads a few classes over one side, nearest the yellow first and the darkest last', () => {
+    expect(ratingArm('better', 1)).toEqual([RATING[20]]);
+    expect(ratingArm('worse', 1)).toEqual([RATING[0]]);
+    expect(ratingArm('better', 4)).toEqual([RATING[13], RATING[15], RATING[18], RATING[20]]);
+    expect(ratingArm('worse', 3)).toEqual([RATING[7], RATING[3], RATING[0]]);
+    expect(ratingArm('better', 50)).toHaveLength(10);
+  });
+
+  it('exposes the palette to stylesheets as custom properties', () => {
+    const tokens = paletteTokens();
+    expect(tokens['--lx-rating-0']).toBe(RATING[0]);
+    expect(tokens['--lx-rating-20']).toBe(RATING[20]);
+    expect(tokens['--lx-no-data']).toBe(NO_DATA);
+    expect(tokens['--lx-same']).toBe(RATING_SAME);
+  });
+});
+
 describe('referenceScale (better or worse than the national value)', () => {
   // Unemployment-like rates around a national value of 3: lower is better.
   const rates = [1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6];
@@ -79,12 +128,14 @@ describe('referenceScale (better or worse than the national value)', () => {
     expect(verdictText('worse', 'Country')).toBe('Worse than Country');
   });
 
-  it('colours the better side blue and the worse side red, darker further from the reference', () => {
-    expect(DIVERGING.better).toContain(scale.colorFor(2.5));
-    expect(DIVERGING.worse).toContain(scale.colorFor(3.5));
-    expect(scale.colorFor(1)).toBe(DIVERGING.better[DIVERGING.better.length - 1]);
-    expect(scale.colorFor(6)).toBe(DIVERGING.worse[DIVERGING.worse.length - 1]);
-    expect(scale.colorFor(3)).toBe(DIVERGING.same);
+  it('colours the better side green and the worse side red, darker further from the reference', () => {
+    const greens = RATING.slice(RATING_NEUTRAL + 1) as readonly string[];
+    const reds = RATING.slice(0, RATING_NEUTRAL) as readonly string[];
+    expect(greens).toContain(scale.colorFor(2.5));
+    expect(reds).toContain(scale.colorFor(3.5));
+    expect(scale.colorFor(1)).toBe(RATING[RATING.length - 1]);
+    expect(scale.colorFor(6)).toBe(RATING[0]);
+    expect(scale.colorFor(3)).toBe(RATING_SAME);
     expect(scale.colorFor(undefined)).toBe(CHART_INK.noData);
   });
 
@@ -105,16 +156,56 @@ describe('referenceScale (better or worse than the national value)', () => {
     expect(scale.classes.at(-1)?.to).toBe(6);
   });
 
-  it('falls back to neutral quantiles without a direction or a reference value', () => {
+  it('compares a rate with the national value and a total with the average of the places', () => {
+    const rate = indicatorScale(
+      rates,
+      { direction: 'lower-is-better', aggregation: 'none' },
+      { value: 3, label: 'Country' },
+    ).reference;
+    expect(rate).toMatchObject({ value: 3, label: 'Country', sense: 'better' });
+
+    // The national value of a total is the sum of all places: the mean of the places is the reference instead.
+    const total = indicatorScale(
+      [10, 20, 60],
+      { aggregation: 'sum' },
+      { value: 90, label: 'Country' },
+    ).reference;
+    expect(total).toMatchObject({ value: 30, label: AVERAGE_LABEL, sense: 'above' });
+
+    // A rate without a national value falls back to the average too.
     expect(
-      indicatorScale(rates, undefined, { value: 3, label: 'Country' }).reference,
+      indicatorScale(rates, { aggregation: 'none' }, { value: undefined, label: 'Country' })
+        .reference?.value,
+    ).toBeCloseTo(rates.reduce((a, b) => a + b, 0) / rates.length);
+    expect(
+      indicatorScale([], { aggregation: 'none' }, { value: 3, label: 'Country' }).reference,
     ).toBeUndefined();
-    expect(
-      indicatorScale(rates, 'lower-is-better', { value: undefined, label: 'Country' }).reference,
-    ).toBeUndefined();
-    expect(
-      indicatorScale(rates, 'lower-is-better', { value: 3, label: 'Country' }).reference?.value,
-    ).toBe(3);
+  });
+
+  it('colours a reference without a better side green above and yellow below, never red', () => {
+    const scale = indicatorScale(
+      [10, 20, 30, 40, 50],
+      { aggregation: 'sum' },
+      { value: undefined, label: 'Country' },
+    );
+    expect(scale.colorFor(30)).toBe(ABOVE_SAME);
+    expect(RATING.slice(RATING_NEUTRAL + 1)).toContain(scale.colorFor(50));
+    expect(BELOW_YELLOWS).toContain(scale.colorFor(10));
+    expect(scale.colorFor(10)).toBe(BELOW_YELLOWS[BELOW_YELLOWS.length - 1]);
+    for (const c of scale.classes) {
+      expect(RATING.slice(0, RATING_NEUTRAL)).not.toContain(c.color);
+    }
+    expect(aboveText('better', 'the average')).toBe('Higher than the average');
+    expect(comparisonText('worse', scale.reference!)).toBe('Lower than the average');
+    expect(verdictIcon('worse', 'above')).toBe('arrow_downward');
+    expect(verdictClass('worse', 'above')).toBe('lx-verdict-lower');
+    expect(verdictClass('worse', 'better')).toBe('lx-verdict-worse');
+    expect(aboveArm('lower', 4)).toEqual([
+      BELOW_YELLOWS[2],
+      BELOW_YELLOWS[4],
+      BELOW_YELLOWS[7],
+      BELOW_YELLOWS[9],
+    ]);
   });
 });
 
@@ -155,6 +246,13 @@ describe('lowerFirst', () => {
   it('lower-cases only the first letter, keeping acronyms', () => {
     expect(lowerFirst('Municipality (UAT)')).toBe('municipality (UAT)');
     expect(lowerFirst('')).toBe('');
+  });
+
+  it('leaves a leading acronym as it is', () => {
+    expect(lowerFirst('UAT')).toBe('UAT');
+    expect(lowerFirst('NUTS 3 region')).toBe('NUTS 3 region');
+    expect(lowerFirst('Județ')).toBe('județ');
+    expect(lowerFirst('A')).toBe('a');
   });
 });
 

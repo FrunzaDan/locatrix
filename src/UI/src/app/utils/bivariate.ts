@@ -36,12 +36,21 @@ export function bivariateClasses(
   return { cells, xRanges: ranges(xs, xBreaks), yRanges: ranges(ys, yBreaks), count: ids.length };
 }
 
-const THIRDS = ['low third', 'middle third', 'high third'];
+const THIRDS = [
+  $localize`:A place's class of one variable on a bivariate map (its lowest third of values)@@maps.bivariate.lowThird:low third`,
+  $localize`:A place's class of one variable on a bivariate map (its middle third of values)@@maps.bivariate.middleThird:middle third`,
+  $localize`:A place's class of one variable on a bivariate map (its highest third of values)@@maps.bivariate.highThird:high third`,
+];
+/** The same classes in one word each, for the short form. */
+const THIRDS_SHORT = [
+  $localize`:One-word class of a variable on a bivariate map, as in 'high / low'@@maps.bivariate.low:low`,
+  $localize`:One-word class of a variable on a bivariate map, as in 'high / middle'@@maps.bivariate.middle:middle`,
+  $localize`:One-word class of a variable on a bivariate map, as in 'high / low'@@maps.bivariate.high:high`,
+];
 
 /** A bivariate cell in two words, first indicator first: "high / low". */
 export function bivariateCellShort(cell: number): string {
-  const word = (i: number) => THIRDS[i].split(' ')[0];
-  return `${word(cell % BIVARIATE_CLASSES)} / ${word(Math.floor(cell / BIVARIATE_CLASSES))}`;
+  return `${THIRDS_SHORT[cell % BIVARIATE_CLASSES]} / ${THIRDS_SHORT[Math.floor(cell / BIVARIATE_CLASSES)]}`;
 }
 
 /** What a bivariate cell's colour says, in words: "Population: high third; GDP: low third". */

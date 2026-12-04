@@ -1,0 +1,740 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-household-income-nuts2",
+  "title": {
+    "en": "Household income by development region",
+    "ro": "Veniturile gospodăriilor pe regiuni de dezvoltare"
+  },
+  "description": {
+    "en": "Income of private households from Eurostat regional accounts (ESA 2010): disposable and primary income, per inhabitant (EUR and PPS) and in total, with the incomes received and paid, by development region (NUTS 2).",
+    "ro": "Veniturile gospodăriilor populației din conturile regionale Eurostat (SEC 2010): venitul disponibil și cel primar, pe locuitor (EUR și SPC) și în total, cu veniturile primite și plătite, pe regiuni de dezvoltare (NUTS 2)."
+  },
+  "category": "economy",
+  "tags": [
+    "income",
+    "households",
+    "economy",
+    "nuts2"
+  ],
+  "eurostatCode": "nama_10r_2hhinc",
+  "sinceYear": 2000,
+  "geoLevels": [
+    "country",
+    "nuts2"
+  ],
+  "filters": {
+    "freq": "A"
+  },
+  "indicatorDimension": "na_item",
+  "indicators": [
+    {
+      "code": "B6N",
+      "id": "household_disposable_income_eur",
+      "name": {
+        "en": "Households: disposable income, net (million EUR)",
+        "ro": "Gospodării: venitul disponibil net (milioane EUR)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), disposable income, net, ESA 2010 code B6N, million EUR.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), venitul disponibil net, cod SEC 2010 B6N, milioane EUR."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_EUR",
+        "direct": "BAL"
+      }
+    },
+    {
+      "code": "B5N",
+      "id": "household_primary_income_eur",
+      "name": {
+        "en": "Households: balance of primary incomes, net (million EUR)",
+        "ro": "Gospodării: soldul veniturilor primare, net (milioane EUR)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), balance of primary incomes, net, ESA 2010 code B5N, million EUR.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), soldul veniturilor primare, net, cod SEC 2010 B5N, milioane EUR."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_EUR",
+        "direct": "BAL"
+      }
+    },
+    {
+      "code": "B2A3N",
+      "id": "household_operating_surplus_mixed_income_eur",
+      "name": {
+        "en": "Households: operating surplus and mixed income, net (million EUR)",
+        "ro": "Gospodării: excedentul de exploatare și venitul mixt, net (milioane EUR)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), operating surplus and mixed income, net, ESA 2010 code B2A3N, million EUR.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), excedentul de exploatare și venitul mixt, net, cod SEC 2010 B2A3N, milioane EUR."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_EUR",
+        "direct": "BAL"
+      }
+    },
+    {
+      "code": "D1",
+      "id": "household_compensation_received_eur",
+      "name": {
+        "en": "Households: compensation of employees received (million EUR)",
+        "ro": "Gospodării: remunerarea salariaților primită (milioane EUR)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), compensation of employees received, ESA 2010 code D1, million EUR.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), remunerarea salariaților primită, cod SEC 2010 D1, milioane EUR."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_EUR",
+        "direct": "RECV"
+      }
+    },
+    {
+      "code": "D4",
+      "id": "household_property_income_received_eur",
+      "name": {
+        "en": "Households: property income received (million EUR)",
+        "ro": "Gospodării: venituri din proprietate primite (milioane EUR)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), property income received, ESA 2010 code D4, million EUR.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), venituri din proprietate primite, cod SEC 2010 D4, milioane EUR."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_EUR",
+        "direct": "RECV"
+      }
+    },
+    {
+      "code": "D4",
+      "id": "household_property_income_paid_eur",
+      "name": {
+        "en": "Households: property income paid (million EUR)",
+        "ro": "Gospodării: venituri din proprietate plătite (milioane EUR)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), property income paid, ESA 2010 code D4, million EUR.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), venituri din proprietate plătite, cod SEC 2010 D4, milioane EUR."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_EUR",
+        "direct": "PAID"
+      }
+    },
+    {
+      "code": "D5",
+      "id": "household_income_taxes_paid_eur",
+      "name": {
+        "en": "Households: current taxes on income, wealth, etc. paid (million EUR)",
+        "ro": "Gospodării: impozite curente pe venit, avere etc. plătite (milioane EUR)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), current taxes on income, wealth, etc. paid, ESA 2010 code D5, million EUR.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), impozite curente pe venit, avere etc. plătite, cod SEC 2010 D5, milioane EUR."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_EUR",
+        "direct": "PAID"
+      }
+    },
+    {
+      "code": "D61",
+      "id": "household_social_contributions_paid_eur",
+      "name": {
+        "en": "Households: net social contributions paid (million EUR)",
+        "ro": "Gospodării: contribuții sociale nete plătite (milioane EUR)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), net social contributions paid, ESA 2010 code D61, million EUR.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), contribuții sociale nete plătite, cod SEC 2010 D61, milioane EUR."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_EUR",
+        "direct": "PAID"
+      }
+    },
+    {
+      "code": "D61",
+      "id": "household_social_contributions_received_eur",
+      "name": {
+        "en": "Households: net social contributions received (million EUR)",
+        "ro": "Gospodării: contribuții sociale nete primite (milioane EUR)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), net social contributions received, ESA 2010 code D61, million EUR.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), contribuții sociale nete primite, cod SEC 2010 D61, milioane EUR."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_EUR",
+        "direct": "RECV"
+      }
+    },
+    {
+      "code": "D62",
+      "id": "household_social_benefits_received_eur",
+      "name": {
+        "en": "Households: social benefits other than social transfers in kind received (million EUR)",
+        "ro": "Gospodării: prestații sociale, altele decât transferurile sociale în natură, primite (milioane EUR)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), social benefits other than social transfers in kind received, ESA 2010 code D62, million EUR.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), prestații sociale, altele decât transferurile sociale în natură, primite, cod SEC 2010 D62, milioane EUR."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_EUR",
+        "direct": "RECV"
+      }
+    },
+    {
+      "code": "D62",
+      "id": "household_social_benefits_paid_eur",
+      "name": {
+        "en": "Households: social benefits other than social transfers in kind paid (million EUR)",
+        "ro": "Gospodării: prestații sociale, altele decât transferurile sociale în natură, plătite (milioane EUR)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), social benefits other than social transfers in kind paid, ESA 2010 code D62, million EUR.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), prestații sociale, altele decât transferurile sociale în natură, plătite, cod SEC 2010 D62, milioane EUR."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_EUR",
+        "direct": "PAID"
+      }
+    },
+    {
+      "code": "D7",
+      "id": "household_other_transfers_received_eur",
+      "name": {
+        "en": "Households: other current transfers received (million EUR)",
+        "ro": "Gospodării: alte transferuri curente primite (milioane EUR)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), other current transfers received, ESA 2010 code D7, million EUR.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), alte transferuri curente primite, cod SEC 2010 D7, milioane EUR."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_EUR",
+        "direct": "RECV"
+      }
+    },
+    {
+      "code": "D7",
+      "id": "household_other_transfers_paid_eur",
+      "name": {
+        "en": "Households: other current transfers paid (million EUR)",
+        "ro": "Gospodării: alte transferuri curente plătite (milioane EUR)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), other current transfers paid, ESA 2010 code D7, million EUR.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), alte transferuri curente plătite, cod SEC 2010 D7, milioane EUR."
+      },
+      "unit": {
+        "en": "million EUR",
+        "ro": "milioane EUR"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_EUR",
+        "direct": "PAID"
+      }
+    },
+    {
+      "code": "B6N",
+      "id": "household_disposable_income_lei",
+      "name": {
+        "en": "Households: disposable income, net (million lei)",
+        "ro": "Gospodării: venitul disponibil net (milioane lei)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), disposable income, net, ESA 2010 code B6N, million lei.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), venitul disponibil net, cod SEC 2010 B6N, milioane lei."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_NAC",
+        "direct": "BAL"
+      }
+    },
+    {
+      "code": "B5N",
+      "id": "household_primary_income_lei",
+      "name": {
+        "en": "Households: balance of primary incomes, net (million lei)",
+        "ro": "Gospodării: soldul veniturilor primare, net (milioane lei)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), balance of primary incomes, net, ESA 2010 code B5N, million lei.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), soldul veniturilor primare, net, cod SEC 2010 B5N, milioane lei."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_NAC",
+        "direct": "BAL"
+      }
+    },
+    {
+      "code": "B2A3N",
+      "id": "household_operating_surplus_mixed_income_lei",
+      "name": {
+        "en": "Households: operating surplus and mixed income, net (million lei)",
+        "ro": "Gospodării: excedentul de exploatare și venitul mixt, net (milioane lei)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), operating surplus and mixed income, net, ESA 2010 code B2A3N, million lei.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), excedentul de exploatare și venitul mixt, net, cod SEC 2010 B2A3N, milioane lei."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_NAC",
+        "direct": "BAL"
+      }
+    },
+    {
+      "code": "D1",
+      "id": "household_compensation_received_lei",
+      "name": {
+        "en": "Households: compensation of employees received (million lei)",
+        "ro": "Gospodării: remunerarea salariaților primită (milioane lei)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), compensation of employees received, ESA 2010 code D1, million lei.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), remunerarea salariaților primită, cod SEC 2010 D1, milioane lei."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_NAC",
+        "direct": "RECV"
+      }
+    },
+    {
+      "code": "D4",
+      "id": "household_property_income_received_lei",
+      "name": {
+        "en": "Households: property income received (million lei)",
+        "ro": "Gospodării: venituri din proprietate primite (milioane lei)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), property income received, ESA 2010 code D4, million lei.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), venituri din proprietate primite, cod SEC 2010 D4, milioane lei."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_NAC",
+        "direct": "RECV"
+      }
+    },
+    {
+      "code": "D4",
+      "id": "household_property_income_paid_lei",
+      "name": {
+        "en": "Households: property income paid (million lei)",
+        "ro": "Gospodării: venituri din proprietate plătite (milioane lei)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), property income paid, ESA 2010 code D4, million lei.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), venituri din proprietate plătite, cod SEC 2010 D4, milioane lei."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_NAC",
+        "direct": "PAID"
+      }
+    },
+    {
+      "code": "D5",
+      "id": "household_income_taxes_paid_lei",
+      "name": {
+        "en": "Households: current taxes on income, wealth, etc. paid (million lei)",
+        "ro": "Gospodării: impozite curente pe venit, avere etc. plătite (milioane lei)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), current taxes on income, wealth, etc. paid, ESA 2010 code D5, million lei.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), impozite curente pe venit, avere etc. plătite, cod SEC 2010 D5, milioane lei."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_NAC",
+        "direct": "PAID"
+      }
+    },
+    {
+      "code": "D61",
+      "id": "household_social_contributions_paid_lei",
+      "name": {
+        "en": "Households: net social contributions paid (million lei)",
+        "ro": "Gospodării: contribuții sociale nete plătite (milioane lei)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), net social contributions paid, ESA 2010 code D61, million lei.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), contribuții sociale nete plătite, cod SEC 2010 D61, milioane lei."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_NAC",
+        "direct": "PAID"
+      }
+    },
+    {
+      "code": "D61",
+      "id": "household_social_contributions_received_lei",
+      "name": {
+        "en": "Households: net social contributions received (million lei)",
+        "ro": "Gospodării: contribuții sociale nete primite (milioane lei)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), net social contributions received, ESA 2010 code D61, million lei.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), contribuții sociale nete primite, cod SEC 2010 D61, milioane lei."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_NAC",
+        "direct": "RECV"
+      }
+    },
+    {
+      "code": "D62",
+      "id": "household_social_benefits_received_lei",
+      "name": {
+        "en": "Households: social benefits other than social transfers in kind received (million lei)",
+        "ro": "Gospodării: prestații sociale, altele decât transferurile sociale în natură, primite (milioane lei)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), social benefits other than social transfers in kind received, ESA 2010 code D62, million lei.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), prestații sociale, altele decât transferurile sociale în natură, primite, cod SEC 2010 D62, milioane lei."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_NAC",
+        "direct": "RECV"
+      }
+    },
+    {
+      "code": "D62",
+      "id": "household_social_benefits_paid_lei",
+      "name": {
+        "en": "Households: social benefits other than social transfers in kind paid (million lei)",
+        "ro": "Gospodării: prestații sociale, altele decât transferurile sociale în natură, plătite (milioane lei)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), social benefits other than social transfers in kind paid, ESA 2010 code D62, million lei.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), prestații sociale, altele decât transferurile sociale în natură, plătite, cod SEC 2010 D62, milioane lei."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_NAC",
+        "direct": "PAID"
+      }
+    },
+    {
+      "code": "D7",
+      "id": "household_other_transfers_received_lei",
+      "name": {
+        "en": "Households: other current transfers received (million lei)",
+        "ro": "Gospodării: alte transferuri curente primite (milioane lei)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), other current transfers received, ESA 2010 code D7, million lei.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), alte transferuri curente primite, cod SEC 2010 D7, milioane lei."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_NAC",
+        "direct": "RECV"
+      }
+    },
+    {
+      "code": "D7",
+      "id": "household_other_transfers_paid_lei",
+      "name": {
+        "en": "Households: other current transfers paid (million lei)",
+        "ro": "Gospodării: alte transferuri curente plătite (milioane lei)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), other current transfers paid, ESA 2010 code D7, million lei.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), alte transferuri curente plătite, cod SEC 2010 D7, milioane lei."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_NAC",
+        "direct": "PAID"
+      }
+    },
+    {
+      "code": "B6N",
+      "id": "household_disposable_income_pps",
+      "name": {
+        "en": "Households: disposable income, net (million PPS)",
+        "ro": "Gospodării: venitul disponibil net (milioane SPC)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), disposable income, net, ESA 2010 code B6N, million PPS.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), venitul disponibil net, cod SEC 2010 B6N, milioane SPC."
+      },
+      "unit": {
+        "en": "million PPS",
+        "ro": "milioane SPC"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_PPS_EU27_2020",
+        "direct": "BAL"
+      }
+    },
+    {
+      "code": "B5N",
+      "id": "household_primary_income_pps",
+      "name": {
+        "en": "Households: balance of primary incomes, net (million PPS)",
+        "ro": "Gospodării: soldul veniturilor primare, net (milioane SPC)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), balance of primary incomes, net, ESA 2010 code B5N, million PPS.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), soldul veniturilor primare, net, cod SEC 2010 B5N, milioane SPC."
+      },
+      "unit": {
+        "en": "million PPS",
+        "ro": "milioane SPC"
+      },
+      "aggregation": "sum",
+      "decimals": 2,
+      "filters": {
+        "unit": "MIO_PPS_EU27_2020",
+        "direct": "BAL"
+      }
+    },
+    {
+      "code": "B6N",
+      "id": "household_disposable_income_eur_per_inhabitant",
+      "name": {
+        "en": "Households: disposable income, net (EUR per inhabitant)",
+        "ro": "Gospodării: venitul disponibil net (EUR pe locuitor)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), disposable income, net, ESA 2010 code B6N, EUR per inhabitant.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), venitul disponibil net, cod SEC 2010 B6N, EUR pe locuitor."
+      },
+      "unit": {
+        "en": "EUR per inhabitant",
+        "ro": "EUR pe locuitor"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "direction": "higher-is-better",
+      "filters": {
+        "unit": "EUR_HAB",
+        "direct": "BAL"
+      }
+    },
+    {
+      "code": "B5N",
+      "id": "household_primary_income_eur_per_inhabitant",
+      "name": {
+        "en": "Households: balance of primary incomes, net (EUR per inhabitant)",
+        "ro": "Gospodării: soldul veniturilor primare, net (EUR pe locuitor)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), balance of primary incomes, net, ESA 2010 code B5N, EUR per inhabitant.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), soldul veniturilor primare, net, cod SEC 2010 B5N, EUR pe locuitor."
+      },
+      "unit": {
+        "en": "EUR per inhabitant",
+        "ro": "EUR pe locuitor"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "direction": "higher-is-better",
+      "filters": {
+        "unit": "EUR_HAB",
+        "direct": "BAL"
+      }
+    },
+    {
+      "code": "B6N",
+      "id": "household_disposable_income_pps_per_inhabitant",
+      "name": {
+        "en": "Households: disposable income, net (PPS per inhabitant)",
+        "ro": "Gospodării: venitul disponibil net (SPC pe locuitor)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), disposable income, net, ESA 2010 code B6N, PPS per inhabitant.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), venitul disponibil net, cod SEC 2010 B6N, SPC pe locuitor."
+      },
+      "unit": {
+        "en": "PPS per inhabitant",
+        "ro": "SPC pe locuitor"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "direction": "higher-is-better",
+      "filters": {
+        "unit": "PPS_EU27_2020_HAB",
+        "direct": "BAL"
+      }
+    },
+    {
+      "code": "B5N",
+      "id": "household_primary_income_pps_per_inhabitant",
+      "name": {
+        "en": "Households: balance of primary incomes, net (PPS per inhabitant)",
+        "ro": "Gospodării: soldul veniturilor primare, net (SPC pe locuitor)"
+      },
+      "description": {
+        "en": "Private households (incl. non-profit institutions serving households), balance of primary incomes, net, ESA 2010 code B5N, PPS per inhabitant.",
+        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), soldul veniturilor primare, net, cod SEC 2010 B5N, SPC pe locuitor."
+      },
+      "unit": {
+        "en": "PPS per inhabitant",
+        "ro": "SPC pe locuitor"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "direction": "higher-is-better",
+      "filters": {
+        "unit": "PPS_EU27_2020_HAB",
+        "direct": "BAL"
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+@if (!webGl) {
+  <p
+    class="note lx-muted"
+    i18n="Shown when the browser cannot draw the 3D chart@@data.scatter3d.noWebGl"
+  >
+    This browser cannot draw 3D charts (WebGL is off or not supported). The table below lists every
+    value.
+  </p>
+} @else if (gl.error()) {
+  <p
+    class="note lx-muted"
+    i18n="Shown when the 3D chart code failed to load@@data.scatter3d.failed"
+  >
+    The 3D chart could not be loaded. The table below lists every value.
+  </p>
+} @else if (gl.value()) {
+  <div echarts class="chart" [options]="options()" [style.height.px]="height()"></div>
+  <p class="hint lx-muted" i18n="How to move the 3D chart@@data.scatter3d.hint">
+    Drag to turn the chart, scroll to zoom, hover a dot for its place and values.
+  </p>
+} @else {
+  <p
+    class="note lx-muted"
+    [style.height.px]="height()"
+    i18n="While the 3D chart loads@@data.scatter3d.loading"
+  >
+    Loading the 3D chart…
+  </p>
+}

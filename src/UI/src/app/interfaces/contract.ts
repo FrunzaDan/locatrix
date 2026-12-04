@@ -1,0 +1,115 @@
+/**
+ * Compile-time check that the hand-written artifact interfaces mirror the published contract (ADR-0033): the types
+ * generated from the JSON Schemas in schema/, which are generated from Locatrix.Domain and validated against every
+ * published file by the .NET tests.
+ *
+ * For each pair, every file the schema allows fits the app's type (the generated type is assignable to it), and both
+ * name the same members. The app's type may be more lenient (a member optional because older files lack it, a wider
+ * string), never narrower or different. A failing line names its pair: bring the hand-written interface in line, or
+ * change the C# record and regenerate (`dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- schema`, then
+ * `npm run schema:types`). `npm run schema:check` (run by build-test.sh) type-checks this file; so does the app build.
+ */
+import type * as Published from './generated/artifacts';
+import type { BuildIssue, BuildReport, BuildStepResult } from './build-report';
+import type {
+  ArtifactCredits,
+  BoundaryTiles,
+  Catalog,
+  CategoryInfo,
+  CountryInfo,
+  CreditContent,
+  CreditSource,
+  DatasetInfo,
+  FeaturedIndicators,
+  FeaturedKpi,
+  FeaturedRanking,
+  GeoLevelInfo,
+  IndicatorDefinition,
+  Licence,
+  LicenceRef,
+  ObservationFlag,
+  OverlayCollection,
+  OverlayFeature,
+  OverlayInfo,
+  OverlayProperty,
+  OverlayStyle,
+  OverlayTiles,
+  Provenance,
+  SourceInfo,
+  ValueBand,
+} from './catalog';
+import type {
+  BoundaryCollection,
+  BoundaryFeature,
+  Bounds,
+  BoundsArtifact,
+  GeoCodes,
+  GeoEntity,
+  GeographyArtifact,
+} from './geography';
+import type {
+  ObservationPart,
+  ObservationRow,
+  ObservationsArtifact,
+  ObservationsManifest,
+  ObservationsYearPart,
+} from './observations';
+
+/** Every value of `Published` is a value of `App`. */
+type Fits<Published, App> = [Published] extends [App] ? true : false;
+type SameMembers<A, B> = [Exclude<keyof A, keyof B> | Exclude<keyof B, keyof A>] extends [never]
+  ? true
+  : false;
+type Mirrors<App, Published> =
+  Fits<Published, App> extends true ? SameMembers<App, Published> : false;
+type Expect<T extends true> = T;
+
+export type ContractChecks = [
+  // catalog.json
+  Expect<Mirrors<Catalog, Published.PublishedCatalog>>,
+  Expect<Mirrors<CategoryInfo, Published.CategoryInfo>>,
+  Expect<Mirrors<CountryInfo, Published.CountryInfo>>,
+  Expect<Mirrors<GeoLevelInfo, Published.GeoLevelInfo>>,
+  Expect<Mirrors<BoundaryTiles, Published.BoundaryTiles>>,
+  Expect<Mirrors<FeaturedIndicators, Published.FeaturedIndicators>>,
+  Expect<Mirrors<FeaturedKpi, Published.FeaturedKpi>>,
+  Expect<Mirrors<FeaturedRanking, Published.FeaturedRanking>>,
+  Expect<Mirrors<SourceInfo, Published.SourceInfo>>,
+  Expect<Mirrors<Licence, Published.Licence>>,
+  Expect<Mirrors<DatasetInfo, Published.DatasetInfo>>,
+  Expect<Mirrors<IndicatorDefinition, Published.IndicatorDefinition>>,
+  Expect<Mirrors<ObservationFlag, Published.ObservationFlag>>,
+  Expect<Mirrors<Provenance, Published.Provenance>>,
+  Expect<Mirrors<OverlayInfo, Published.OverlayInfo>>,
+  Expect<Mirrors<OverlayTiles, Published.OverlayTiles>>,
+  Expect<Mirrors<OverlayProperty, Published.OverlayProperty>>,
+  Expect<Mirrors<ValueBand, Published.ValueBand>>,
+  Expect<Mirrors<OverlayStyle, Published.OverlayStyle>>,
+  Expect<Mirrors<NonNullable<OverlayStyle['categories']>[number], Published.OverlayCategory>>,
+  // Credits (observation files and overlay GeoJSON)
+  Expect<Mirrors<ArtifactCredits, Published.ArtifactCredits>>,
+  Expect<Mirrors<LicenceRef, Published.LicenceRef>>,
+  Expect<Mirrors<CreditSource, Published.CreditSource>>,
+  Expect<Mirrors<CreditContent, Published.CreditContent>>,
+  // geo/<CC>/entities.json, boundaries-<level>.geojson, bounds-<level>.json
+  Expect<Mirrors<GeographyArtifact, Published.GeographyArtifact>>,
+  Expect<Mirrors<GeoEntity, Published.GeoEntity>>,
+  Expect<Mirrors<GeoCodes, Published.GeoCodes>>,
+  Expect<Mirrors<BoundaryCollection, Published.BoundaryFeatureCollection>>,
+  Expect<Mirrors<BoundaryFeature, Published.BoundaryFeature>>,
+  Expect<Mirrors<BoundsArtifact, Published.BoundsFile>>,
+  Expect<Fits<Published.Bbox, Bounds>>,
+  // datasets/<id>/observations.json (one file or a manifest) and years/<yyyy>.json
+  Expect<Mirrors<ObservationsArtifact, Published.ObservationsFile>>,
+  Expect<Mirrors<ObservationsManifest, Published.ObservationsManifest>>,
+  Expect<Mirrors<ObservationsYearPart, Published.ObservationsYearPart>>,
+  Expect<Mirrors<ObservationPart, Published.ObservationPart>>,
+  Expect<Fits<Published.ObservationRow, ObservationRow>>,
+  // overlays/<id>/features.geojson
+  Expect<Mirrors<OverlayCollection, Published.OverlayFeatureCollection>>,
+  Expect<Mirrors<OverlayFeature, Published.OverlayFeature>>,
+  // build-report.json
+  Expect<Mirrors<BuildReport, Published.BuildReport>>,
+  Expect<Mirrors<BuildStepResult, Published.BuildStepResult>>,
+  Expect<Mirrors<BuildIssue, Published.BuildIssue>>,
+];

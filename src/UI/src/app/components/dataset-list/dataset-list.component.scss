@@ -29,8 +29,9 @@
   color: inherit;
   text-decoration: none;
   transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
+    border-color var(--lx-motion-medium) var(--lx-ease-out),
+    box-shadow var(--lx-motion-medium) var(--lx-ease-out),
+    transform var(--lx-motion-medium) var(--lx-ease-out);
 }
 .card:hover,
 .card:focus-visible {

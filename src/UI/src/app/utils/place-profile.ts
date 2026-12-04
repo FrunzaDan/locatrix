@@ -1,3 +1,4 @@
+import { mean } from './color-scale';
 import { DatasetInfo, IndicatorDefinition } from '../interfaces/catalog';
 import { coverageGapCodes } from './coverage-gaps';
 import { valueFlag, ValueFlag } from './flags';
@@ -16,6 +17,8 @@ export interface ProfileRow {
   readonly of: number;
   /** Country value in the same period, when published. */
   readonly countryValue: number | null;
+  /** Mean of the peers' values in that period (coverage gaps left out): the reference of a total. */
+  readonly average?: number | null;
   /** The source's status flags on `value` and `countryValue` (ADR-0009 amendment); null when none. */
   readonly flag: ValueFlag | null;
   readonly countryFlag: ValueFlag | null;
@@ -97,6 +100,7 @@ function profileRow(
     rank: position >= 0 ? position + 1 : null,
     of: ranked.length,
     countryValue: index.value(indicator.id, input.countryId, period) ?? null,
+    average: mean(ranked.map((r) => r.value)) ?? null,
     flag: valueFlag(dataset, index.flag(indicator.id, input.placeId, period)),
     countryFlag: valueFlag(dataset, index.flag(indicator.id, input.countryId, period)),
   };

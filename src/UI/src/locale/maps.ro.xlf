@@ -2,5 +2,636 @@
 <!-- Romanian translations of the "maps" area (ADR-0026, ai_docs/i18n.md): ids start with "maps.". -->
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
   <file id="ngi18n" original="ng.template">
+    <unit id="maps.bivariateLegend.thirds">
+      <notes>
+        <note category="description">Under the bivariate legend, with the count of places that have both values</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {Each variable is split into thirds over the 1 place that has both values.} other {Each variable is split into thirds over the <ph id="0" equiv="INTERPOLATION"/> places that have both values.}}</source>
+        <target>{VAR_PLURAL, plural, =1 {Fiecare variabilă este împărțită în treimi pe baza singurului loc care are ambele valori.} few {Fiecare variabilă este împărțită în treimi pe baza celor <ph id="0" equiv="INTERPOLATION"/> locuri care au ambele valori.} other {Fiecare variabilă este împărțită în treimi pe baza celor <ph id="0" equiv="INTERPOLATION"/> de locuri care au ambele valori.}}</target>
+      </segment>
+    </unit>
+    <unit id="maps.bivariateLegend.low">
+      <notes>
+        <note category="description">Bivariate legend, the lowest class of a variable (low values)</note>
+      </notes>
+      <segment>
+        <source>Low</source>
+        <target>Scăzut</target>
+      </segment>
+    </unit>
+    <unit id="maps.bivariateLegend.middle">
+      <notes>
+        <note category="description">Bivariate legend, the middle class of a variable</note>
+      </notes>
+      <segment>
+        <source>Middle</source>
+        <target>Mediu</target>
+      </segment>
+    </unit>
+    <unit id="maps.bivariateLegend.high">
+      <notes>
+        <note category="description">Bivariate legend, the highest class of a variable (high values)</note>
+      </notes>
+      <segment>
+        <source>High</source>
+        <target>Ridicat</target>
+      </segment>
+    </unit>
+    <unit id="maps.bivariateLegend.all">
+      <notes>
+        <note category="description">Bivariate legend, the only class of a variable whose values are all tied</note>
+      </notes>
+      <segment>
+        <source>All</source>
+        <target>Toate</target>
+      </segment>
+    </unit>
+    <unit id="maps.bivariateLegend.gridName">
+      <notes>
+        <note category="description">Accessible name of the bivariate colour grid; x and y are indicator names</note>
+      </notes>
+      <segment>
+        <source>Colour grid: <ph id="0" equiv="x" disp="this.xLabel()"/> increases to the right, <ph id="1" equiv="y" disp="this.yLabel()"/> increases upwards; dark blue means both are high.</source>
+        <target>Grilă de culori: <ph id="0" equiv="x"/> crește spre dreapta, <ph id="1" equiv="y"/> crește în sus; albastrul închis înseamnă că ambele sunt mari.</target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.unavailable">
+      <notes>
+        <note category="description">Shown instead of the map when it cannot start</note>
+      </notes>
+      <segment>
+        <source>The map cannot be displayed in this browser.</source>
+        <target>Harta nu poate fi afișată în acest browser.</target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.tableInstead">
+      <notes>
+        <note category="description">Where the values are when the map cannot start</note>
+      </notes>
+      <segment>
+        <source>The table below shows the same values.</source>
+        <target>Tabelul de mai jos arată aceleași valori.</target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.keyboard">
+      <notes>
+        <note category="description">Map control button that opens the list of keyboard keys</note>
+      </notes>
+      <segment>
+        <source>Keyboard</source>
+        <target>Tastatură</target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.keysHeading">
+      <notes>
+        <note category="description">Heading of the list of keyboard keys of a map</note>
+      </notes>
+      <segment>
+        <source> Map keys </source>
+        <target>Tastele hărții</target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.closeKeys">
+      <notes>
+        <note category="description">Close button of the list of map keys</note>
+      </notes>
+      <segment>
+        <source>Close the list of keys</source>
+        <target>Închideți lista de taste</target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.keysIntro">
+      <notes>
+        <note category="description">Intro of the list of map keys</note>
+      </notes>
+      <segment>
+        <source> Tab to the map first; these keys work while it has focus. </source>
+        <target>Mai întâi ajungeți la hartă cu tasta Tab; aceste taste funcționează cât timp harta are focusul.</target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.noPlaceAtCentre">
+      <notes>
+        <note category="description">Said by a screen reader when no place is under the centre mark of the map</note>
+      </notes>
+      <segment>
+        <source>No place at the centre of the map.</source>
+        <target>Niciun loc în centrul hărții.</target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.zoomIn">
+      <notes>
+        <note category="description">Tooltip of the map&apos;s zoom-in button</note>
+      </notes>
+      <segment>
+        <source>Zoom in</source>
+        <target>Mărire</target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.zoomOut">
+      <notes>
+        <note category="description">Tooltip of the map&apos;s zoom-out button</note>
+      </notes>
+      <segment>
+        <source>Zoom out</source>
+        <target>Micșorare</target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.resetBearing">
+      <notes>
+        <note category="description">Tooltip of the map&apos;s compass button</note>
+      </notes>
+      <segment>
+        <source>Drag to rotate map, click to reset north</source>
+        <target>Trageți pentru a roti harta, faceți clic pentru a o readuce cu nordul în sus</target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.toggleAttribution">
+      <notes>
+        <note category="description">Tooltip of the button that shows or hides the map&apos;s credits</note>
+      </notes>
+      <segment>
+        <source>Toggle attribution</source>
+        <target>Afișați sau ascundeți atribuirea</target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.mapFeedback">
+      <notes>
+        <note category="description">Link in the map&apos;s credits to report a problem with the map</note>
+      </notes>
+      <segment>
+        <source>Map feedback</source>
+        <target>Semnalați o problemă a hărții</target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.defaultName">
+      <notes>
+        <note category="description">Default accessible name of a map</note>
+      </notes>
+      <segment>
+        <source>Map</source>
+        <target>Hartă</target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.noWebgl">
+      <notes>
+        <note category="description">Why the map cannot start, followed by where the values are instead</note>
+      </notes>
+      <segment>
+        <source>It requires WebGL2, which is unavailable or disabled.</source>
+        <target>Are nevoie de WebGL2, care nu este disponibil sau este dezactivat.</target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.rendererFailed">
+      <notes>
+        <note category="description">Why the map cannot start, followed by where the values are instead</note>
+      </notes>
+      <segment>
+        <source>The map renderer failed to start.</source>
+        <target>Motorul de afișare a hărții nu a pornit.</target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.selected">
+      <notes>
+        <note category="description">Said by a screen reader when a place is selected; the place is its name, value and rank</note>
+      </notes>
+      <segment>
+        <source>Selected <ph id="0" equiv="place" disp="this.placeText(id)"/></source>
+        <target>S-a selectat <ph id="0" equiv="place"/></target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.selectionCleared">
+      <notes>
+        <note category="description">Said by a screen reader when the map&apos;s selection is cleared</note>
+      </notes>
+      <segment>
+        <source>Selection cleared.</source>
+        <target>Selecția a fost anulată.</target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.roleDescription">
+      <notes>
+        <note category="description">What a screen reader calls the map element (its role)</note>
+      </notes>
+      <segment>
+        <source>map</source>
+        <target>hartă</target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.centre">
+      <notes>
+        <note category="description">Said by a screen reader, what is under the centre mark of the map</note>
+      </notes>
+      <segment>
+        <source>Centre of the map: <ph id="0" equiv="place" disp="spot.text"/></source>
+        <target>Centrul hărții: <ph id="0" equiv="place"/></target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.noPlaces">
+      <notes>
+        <note category="description">Said by a screen reader when N or P is pressed and no place has a value</note>
+      </notes>
+      <segment>
+        <source>There are no places on this map yet.</source>
+        <target>Încă nu există locuri pe această hartă.</target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.noData">
+      <notes>
+        <note category="description">Tooltip line of a place without a value</note>
+      </notes>
+      <segment>
+        <source>No data</source>
+        <target>Fără date</target>
+      </segment>
+    </unit>
+    <unit id="maps.featureTable.filterPlaceholder">
+      <notes>
+        <note category="description">Placeholder of a table&apos;s name filter</note>
+      </notes>
+      <segment>
+        <source>Filter by name</source>
+        <target>Filtrați după nume</target>
+      </segment>
+    </unit>
+    <unit id="maps.featureTable.name">
+      <notes>
+        <note category="description">Column header of the features&apos; names</note>
+      </notes>
+      <segment>
+        <source> Name </source>
+        <target>Nume</target>
+      </segment>
+    </unit>
+    <unit id="maps.featureTable.selected">
+      <notes>
+        <note category="description">Said after the selected row&apos;s name</note>
+      </notes>
+      <segment>
+        <source>(selected)</source>
+        <target>(selectat)</target>
+      </segment>
+    </unit>
+    <unit id="maps.featureTable.features">
+      <notes>
+        <note category="description">Default noun for the rows of a table of map features</note>
+      </notes>
+      <segment>
+        <source>features</source>
+        <target>elemente</target>
+      </segment>
+    </unit>
+    <unit id="maps.featureTable.matchCount">
+      <notes>
+        <note category="description">Rows left by a table&apos;s name filter, e.g. &apos;12 of 160 points&apos;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="shown" disp="shown"/> of <ph id="1" equiv="all" disp="all"/> <ph id="2" equiv="noun" disp="noun"/></source>
+        <target><ph id="0" equiv="shown"/> din <ph id="1" equiv="all"/> <ph id="2" equiv="noun"/></target>
+      </segment>
+    </unit>
+    <unit id="maps.featureTable.noMatch">
+      <notes>
+        <note category="description">Shown when a table&apos;s name filter leaves no rows, e.g. &apos;No points match.&apos;</note>
+      </notes>
+      <segment>
+        <source>No <ph id="0" equiv="noun" disp="this.entityLabel()"/> match.</source>
+        <target>Nicio potrivire printre <ph id="0" equiv="noun"/>.</target>
+      </segment>
+    </unit>
+    <unit id="maps.featureTable.filterLabel">
+      <notes>
+        <note category="description">Accessible name of a table&apos;s name filter, e.g. &apos;Filter points by name&apos;</note>
+      </notes>
+      <segment>
+        <source>Filter <ph id="0" equiv="noun" disp="this.entityLabel()"/> by name</source>
+        <target>Filtrați <ph id="0" equiv="noun"/> după nume</target>
+      </segment>
+    </unit>
+    <unit id="maps.featureTable.pages">
+      <notes>
+        <note category="description">Accessible name of a table&apos;s paginator, e.g. &apos;Weather stations, pages&apos;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="caption" disp="this.tableCaption()"/>, pages</source>
+        <target><ph id="0" equiv="caption"/>, pagini</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapLegend.noData">
+      <notes>
+        <note category="description">Legend entry of the places without a value</note>
+      </notes>
+      <segment>
+        <source>No data</source>
+        <target>Fără date</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayFeatureCard.close">
+      <notes>
+        <note category="description">Close button of a map feature&apos;s details card</note>
+      </notes>
+      <segment>
+        <source>Close details</source>
+        <target>Închideți detaliile</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayFeatureCard.aboutLayer">
+      <notes>
+        <note category="description">Accessible name of the description, notes and sources of a map
+    layer</note>
+      </notes>
+      <segment>
+        <source>About this layer</source>
+        <target>Despre acest strat</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayFeatureCard.open">
+      <notes>
+        <note category="description">Text of a link in a map feature&apos;s details card (opens the source&apos;s page)</note>
+      </notes>
+      <segment>
+        <source>Open</source>
+        <target>Deschideți</target>
+      </segment>
+    </unit>
+    <unit id="maps.bivariate.lowThird">
+      <notes>
+        <note category="description">A place&apos;s class of one variable on a bivariate map (its lowest third of values)</note>
+      </notes>
+      <segment>
+        <source>low third</source>
+        <target>treimea inferioară</target>
+      </segment>
+    </unit>
+    <unit id="maps.bivariate.middleThird">
+      <notes>
+        <note category="description">A place&apos;s class of one variable on a bivariate map (its middle third of values)</note>
+      </notes>
+      <segment>
+        <source>middle third</source>
+        <target>treimea de mijloc</target>
+      </segment>
+    </unit>
+    <unit id="maps.bivariate.highThird">
+      <notes>
+        <note category="description">A place&apos;s class of one variable on a bivariate map (its highest third of values)</note>
+      </notes>
+      <segment>
+        <source>high third</source>
+        <target>treimea superioară</target>
+      </segment>
+    </unit>
+    <unit id="maps.bivariate.low">
+      <notes>
+        <note category="description">One-word class of a variable on a bivariate map, as in &apos;high / low&apos;</note>
+      </notes>
+      <segment>
+        <source>low</source>
+        <target>scăzut</target>
+      </segment>
+    </unit>
+    <unit id="maps.bivariate.middle">
+      <notes>
+        <note category="description">One-word class of a variable on a bivariate map, as in &apos;high / middle&apos;</note>
+      </notes>
+      <segment>
+        <source>middle</source>
+        <target>mediu</target>
+      </segment>
+    </unit>
+    <unit id="maps.bivariate.high">
+      <notes>
+        <note category="description">One-word class of a variable on a bivariate map, as in &apos;high / low&apos;</note>
+      </notes>
+      <segment>
+        <source>high</source>
+        <target>ridicat</target>
+      </segment>
+    </unit>
+    <unit id="maps.coverageGaps.or">
+      <notes>
+        <note category="description">Joins two coverage-gap flag labels in a map legend entry</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="first" disp="first"/> or <ph id="1" equiv="second" disp="second"/></source>
+        <target><ph id="0" equiv="first"/> sau <ph id="1" equiv="second"/></target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.moveDoes">
+      <notes>
+        <note category="description">One line of the map&apos;s list of keys, what the key does</note>
+      </notes>
+      <segment>
+        <source>Move the map</source>
+        <target>Mutați harta</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.moveSentence">
+      <notes>
+        <note category="description">A sentence of the map&apos;s screen reader description of its keys (capitalised by the app)</note>
+      </notes>
+      <segment>
+        <source>Arrow keys move the map</source>
+        <target>tastele săgeți mută harta</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.moveHint">
+      <notes>
+        <note category="description">Short hint shown on the focused map after the key (arrow keys)</note>
+      </notes>
+      <segment>
+        <source>move</source>
+        <target>mutare</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.zoomDoes">
+      <notes>
+        <note category="description">One line of the map&apos;s list of keys, what the key does</note>
+      </notes>
+      <segment>
+        <source>Zoom in or out</source>
+        <target>Măriți sau micșorați</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.zoomSentence">
+      <notes>
+        <note category="description">A sentence of the map&apos;s screen reader description of its keys (capitalised by the app)</note>
+      </notes>
+      <segment>
+        <source>plus and minus zoom</source>
+        <target>plus și minus măresc sau micșorează harta</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.zoomHint">
+      <notes>
+        <note category="description">Short hint shown on the focused map after the key (+ and −)</note>
+      </notes>
+      <segment>
+        <source>zoom</source>
+        <target>zoom</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.turnDoes">
+      <notes>
+        <note category="description">One line of the map&apos;s list of keys, what the key does</note>
+      </notes>
+      <segment>
+        <source>Turn or tilt the map</source>
+        <target>Rotiți sau înclinați harta</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.turnSentence">
+      <notes>
+        <note category="description">A sentence of the map&apos;s screen reader description of its keys (capitalised by the app)</note>
+      </notes>
+      <segment>
+        <source>Shift with the arrow keys turns or tilts the map</source>
+        <target>Shift împreună cu tastele săgeți rotește sau înclină harta</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.spaceKey">
+      <notes>
+        <note category="description">Name of the space bar key, shown on a key cap in the map&apos;s list of keys</note>
+      </notes>
+      <segment>
+        <source>Space</source>
+        <target>Spațiu</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.selectDoes">
+      <notes>
+        <note category="description">One line of the map&apos;s list of keys, what the key does</note>
+      </notes>
+      <segment>
+        <source>Select the place or point at the centre of the map</source>
+        <target>Selectați locul sau punctul din centrul hărții</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.selectSentence">
+      <notes>
+        <note category="description">A sentence of the map&apos;s screen reader description of its keys (capitalised by the app)</note>
+      </notes>
+      <segment>
+        <source>Enter selects the place at the centre of the map</source>
+        <target>Enter selectează locul din centrul hărții</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.selectHint">
+      <notes>
+        <note category="description">Short hint shown on the focused map after the key (Enter)</note>
+      </notes>
+      <segment>
+        <source>select the centre</source>
+        <target>selectare centru</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.nextDoes">
+      <notes>
+        <note category="description">One line of the map&apos;s list of keys, what the key does</note>
+      </notes>
+      <segment>
+        <source>Go to the next place in rank order</source>
+        <target>Treceți la locul următor în ordinea clasamentului</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.nextSentence">
+      <notes>
+        <note category="description">A sentence of the map&apos;s screen reader description of its keys (capitalised by the app)</note>
+      </notes>
+      <segment>
+        <source>N goes to the next place in rank order</source>
+        <target>N trece la locul următor în ordinea clasamentului</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.nextHint">
+      <notes>
+        <note category="description">Short hint shown on the focused map after the key (N)</note>
+      </notes>
+      <segment>
+        <source>next place</source>
+        <target>locul următor</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.previousDoes">
+      <notes>
+        <note category="description">One line of the map&apos;s list of keys, what the key does</note>
+      </notes>
+      <segment>
+        <source>Go to the previous place in rank order</source>
+        <target>Treceți la locul anterior în ordinea clasamentului</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.previousSentence">
+      <notes>
+        <note category="description">A sentence of the map&apos;s screen reader description of its keys (capitalised by the app)</note>
+      </notes>
+      <segment>
+        <source>P goes to the previous place</source>
+        <target>P trece la locul anterior</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.previousHint">
+      <notes>
+        <note category="description">Short hint shown on the focused map after the key (P)</note>
+      </notes>
+      <segment>
+        <source>previous place</source>
+        <target>locul anterior</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.closeDoes">
+      <notes>
+        <note category="description">One line of the map&apos;s list of keys, what the key does</note>
+      </notes>
+      <segment>
+        <source>Hide the tooltip, or close this list</source>
+        <target>Ascundeți caseta informativă sau închideți această listă</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.closeSentence">
+      <notes>
+        <note category="description">A sentence of the map&apos;s screen reader description of its keys (capitalised by the app)</note>
+      </notes>
+      <segment>
+        <source>Escape hides the tooltip</source>
+        <target>Escape ascunde caseta informativă</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.helpDoes">
+      <notes>
+        <note category="description">One line of the map&apos;s list of keys, what the key does</note>
+      </notes>
+      <segment>
+        <source>Show this list of keys</source>
+        <target>Afișați această listă de taste</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.helpSentence">
+      <notes>
+        <note category="description">A sentence of the map&apos;s screen reader description of its keys (capitalised by the app)</note>
+      </notes>
+      <segment>
+        <source>question mark lists all the keys</source>
+        <target>semnul întrebării afișează toate tastele</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapKeys.helpHint">
+      <notes>
+        <note category="description">Short hint shown on the focused map after the key (?)</note>
+      </notes>
+      <segment>
+        <source>all keys</source>
+        <target>toate tastele</target>
+      </segment>
+    </unit>
+    <unit id="maps.overlayFormat.notAvailable">
+      <notes>
+        <note category="description">A map feature&apos;s property without a value</note>
+      </notes>
+      <segment>
+        <source>Not available</source>
+        <target>Indisponibil</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

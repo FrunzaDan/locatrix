@@ -98,6 +98,151 @@ public sealed class RawStoreTests : IDisposable
         Assert.Contains("No answer within", ex.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Records_each_request_in_the_open_scope_with_the_servers_last_modified()
+    {
+        var handler = new Handler(() => new ByteArrayContent([1, 2, 3]) { Headers = { LastModified = new DateTimeOffset(2026, 12, 4, 2, 3, 51, TimeSpan.Zero) } });
+        using var http = new HttpClient(handler);
+        using var store = new RawStore(http, new RawStoreOptions { Directory = _dir, RequestDelay = TimeSpan.Zero }, NullLogger<RawStore>.Instance);
+        var ct = TestContext.Current.CancellationToken;
+
+        await store.GetAsync("test", "https://example.org/outside", ct);
+        IReadOnlyList<RawRequest> recorded;
+        using (var scope = RawRequestLog.Begin())
+        {
+            await store.GetAsync("test", "https://example.org/a.pbf", ct);
+            await store.PostJsonAsync("test", "https://example.org/pivot", "{\"q\":1}", ct);
+            recorded = scope.Log.Requests;
+        }
+
+        Assert.Null(RawRequestLog.Current);
+        Assert.Equal(["https://example.org/a.pbf", "https://example.org/pivot"], recorded.Select(r => r.Url));
+        Assert.Equal("{\"q\":1}", recorded[1].Body);
+        Assert.Equal("Fri, 04 Dec 2026 02:03:51 GMT", recorded[0].File.LastModified);
+
+        // The header is kept in the cache's metadata, so a cached file still carries it.
+        var cached = await store.TryGetCachedAsync("test", "https://example.org/a.pbf", null, ct);
+        Assert.NotNull(cached);
+        Assert.True(cached.FromCache);
+        Assert.Equal(recorded[0].File.Sha256, cached.Sha256);
+        Assert.Equal("Fri, 04 Dec 2026 02:03:51 GMT", cached.LastModified);
+        Assert.Null(await store.TryGetCachedAsync("test", "https://example.org/never", null, ct));
+        Assert.Equal(3, handler.Calls);
+    }
+
+    [Fact]
+    public async Task A_refreshing_scope_fetches_a_request_again_but_once_per_run()
+    {
+        var handler = new Handler(() => new ByteArrayContent([1, 2, 3]));
+        using var http = new HttpClient(handler);
+        using var store = new RawStore(http, new RawStoreOptions { Directory = _dir, RequestDelay = TimeSpan.Zero }, NullLogger<RawStore>.Instance);
+        var ct = TestContext.Current.CancellationToken;
+        await store.GetAsync("test", "https://example.org/package", ct); // cached by an earlier run (same process here, so first refresh is the test)
+
+        using (RawRequestLog.Begin(refresh: true))
+        {
+            Assert.True((await store.GetAsync("test", "https://example.org/package", ct)).FromCache); // downloaded in this process already
+            Assert.False((await store.GetAsync("test", "https://example.org/other", ct)).FromCache);
+            Assert.True((await store.GetAsync("test", "https://example.org/other", ct)).FromCache);
+        }
+
+        Assert.Equal(2, handler.Calls);
+    }
+
+    [Fact]
+    public async Task A_refreshing_scope_ignores_a_cache_from_an_earlier_run()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        Directory.CreateDirectory(_dir);
+        using (var http0 = new HttpClient(new Handler(() => new ByteArrayContent([9]))))
+        using (var earlier = new RawStore(http0, new RawStoreOptions { Directory = _dir, RequestDelay = TimeSpan.Zero }, NullLogger<RawStore>.Instance))
+        {
+            await earlier.GetAsync("test", "https://example.org/earlier", ct);
+        }
+
+        // An earlier run's file: its download is not in this process's memo once the cache files are copied elsewhere.
+        var copy = Path.Combine(_dir, "copy");
+        CopyDirectory(Path.Combine(_dir, "test"), Path.Combine(copy, "test"));
+        var handler = new Handler(() => new ByteArrayContent([1, 2]));
+        using var http = new HttpClient(handler);
+        using var store = new RawStore(http, new RawStoreOptions { Directory = copy, RequestDelay = TimeSpan.Zero }, NullLogger<RawStore>.Instance);
+
+        Assert.True((await store.GetAsync("test", "https://example.org/earlier", ct)).FromCache);
+        using (RawRequestLog.Begin(refresh: true))
+        {
+            var fresh = await store.GetAsync("test", "https://example.org/earlier", ct);
+            Assert.False(fresh.FromCache);
+            Assert.Equal([1, 2], await File.ReadAllBytesAsync(fresh.Path, ct));
+        }
+
+        Assert.Equal(1, handler.Calls);
+    }
+
+    [Fact]
+    public async Task A_body_that_stops_sending_is_the_source_failing()
+    {
+        var handler = new Handler(() => new StreamContent(new StallingStream()));
+        using var http = new HttpClient(handler);
+        using var store = new RawStore(http,
+            new RawStoreOptions { Directory = _dir, RequestDelay = TimeSpan.Zero, ReadIdleTimeout = TimeSpan.FromMilliseconds(100) },
+            NullLogger<RawStore>.Instance);
+
+        var ex = await Assert.ThrowsAsync<SourceUnavailableException>(() => store.GetAsync("test", "https://example.org/stall", TestContext.Current.CancellationToken));
+
+        Assert.Contains("No data for", ex.Message, StringComparison.Ordinal);
+        Assert.Empty(Directory.GetFiles(Path.Combine(_dir, "test")));
+    }
+
+    private static void CopyDirectory(string from, string to)
+    {
+        Directory.CreateDirectory(to);
+        foreach (var file in Directory.GetFiles(from))
+        {
+            File.Copy(file, Path.Combine(to, Path.GetFileName(file)));
+        }
+    }
+
+    /// <summary>Sends a few bytes, then nothing until cancelled.</summary>
+    private sealed class StallingStream : Stream
+    {
+        private bool _sent;
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            if (!_sent)
+            {
+                _sent = true;
+                buffer.Span[0] = 1;
+                return 1;
+            }
+
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            return 0;
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        public override void Flush()
+        {
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
     private sealed class HangingHandler : HttpMessageHandler
     {
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)

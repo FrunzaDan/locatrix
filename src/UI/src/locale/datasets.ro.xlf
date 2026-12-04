@@ -1,0 +1,1186 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "datasets" area (ADR-0026, ai_docs/i18n.md): ids start with "datasets.". Dataset
+     catalog and detail pages, data operations, status tags, copy link, link notice, view states, downloads (agent W1). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="datasets.admin.eyebrow">
+      <notes>
+        <note category="description">Small heading above the title of the data operations page</note>
+      </notes>
+      <segment>
+        <source>Data operations</source>
+        <target>Operațiuni cu date</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.title">
+      <notes>
+        <note category="description">Title of the data operations page</note>
+      </notes>
+      <segment>
+        <source>Pipeline and sources</source>
+        <target>Procesul de generare a datelor și sursele</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.subtitle">
+      <notes>
+        <note category="description">Subtitle of the data operations page</note>
+      </notes>
+      <segment>
+        <source>Result of the last data pipeline build and the licence of every source. Read-only: imports run from the command line in Milestone 1.</source>
+        <target>Rezultatul ultimei rulări a procesului de generare a datelor și licența fiecărei surse. Doar pentru citire: importurile se rulează din linia de comandă în Etapa 1.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.lastBuild">
+      <notes>
+        <note category="description">Heading of the pipeline build report</note>
+      </notes>
+      <segment>
+        <source>Last build</source>
+        <target>Ultima rulare</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.generated">
+      <notes>
+        <note category="description">When the build report was written, e.g. &apos;Generated 03 Dec 2026 14:05&apos;</note>
+      </notes>
+      <segment>
+        <source>Generated <ph id="0" equiv="INTERPOLATION" disp="{{ dateTime(r.generatedAt) }}"/></source>
+        <target>Generat la <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.reportError">
+      <notes>
+        <note category="description">Error when the build report file is missing; keep the file name</note>
+      </notes>
+      <segment>
+        <source>build-report.json could not be loaded. Run the pipeline to generate it.</source>
+        <target>build-report.json nu a putut fi încărcat. Rulați procesul de generare a datelor pentru a-l crea.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.reportLoading">
+      <notes>
+        <note category="description">Shown while the build report loads</note>
+      </notes>
+      <segment>
+        <source>Loading build report…</source>
+        <target>Se încarcă raportul de rulare…</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.colStep">
+      <notes>
+        <note category="description">Build report column: the pipeline step&apos;s id</note>
+      </notes>
+      <segment>
+        <source> Step </source>
+        <target>Pas</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.colKind">
+      <notes>
+        <note category="description">Build report column: what kind of step it is (dataset, overlay…)</note>
+      </notes>
+      <segment>
+        <source> Kind </source>
+        <target>Tip</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.colStatus">
+      <notes>
+        <note category="description">Build report column: the step&apos;s result</note>
+      </notes>
+      <segment>
+        <source> Status </source>
+        <target>Stare</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.colRowsRead">
+      <notes>
+        <note category="description">Build report column: rows read from the source</note>
+      </notes>
+      <segment>
+        <source> Rows read </source>
+        <target>Rânduri citite</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.colRowsPublished">
+      <notes>
+        <note category="description">Build report column: rows written to the published files</note>
+      </notes>
+      <segment>
+        <source> Rows published </source>
+        <target>Rânduri publicate</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.colDuration">
+      <notes>
+        <note category="description">Build report column: how long the step took</note>
+      </notes>
+      <segment>
+        <source> Duration </source>
+        <target>Durată</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.colIssues">
+      <notes>
+        <note category="description">Build report column: problems the step reported</note>
+      </notes>
+      <segment>
+        <source> Issues </source>
+        <target>Probleme</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.noIssues">
+      <notes>
+        <note category="description">A build step reported no issues</note>
+      </notes>
+      <segment>
+        <source>None</source>
+        <target>Niciuna</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.hideInfo">
+      <notes>
+        <note category="description">Button that hides a build step&apos;s informational messages</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {Hide 1 info message} other {Hide <ph id="0" equiv="INTERPOLATION"/> info messages}}</source>
+        <target>{VAR_PLURAL, plural, =1 {Ascundeți 1 mesaj informativ} few {Ascundeți <ph id="0" equiv="INTERPOLATION"/> mesaje informative} other {Ascundeți <ph id="0" equiv="INTERPOLATION"/> de mesaje informative}}</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.showInfo">
+      <notes>
+        <note category="description">Button that shows a build step&apos;s informational messages</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {Show 1 info message} other {Show <ph id="0" equiv="INTERPOLATION"/> info messages}}</source>
+        <target>{VAR_PLURAL, plural, =1 {Afișați 1 mesaj informativ} few {Afișați <ph id="0" equiv="INTERPOLATION"/> mesaje informative} other {Afișați <ph id="0" equiv="INTERPOLATION"/> de mesaje informative}}</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.sources">
+      <notes>
+        <note category="description">Heading of the table of sources and their licences</note>
+      </notes>
+      <segment>
+        <source> Sources and licences </source>
+        <target>Surse și licențe</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.colSource">
+      <notes>
+        <note category="description">Sources table column: the source&apos;s name</note>
+      </notes>
+      <segment>
+        <source> Source </source>
+        <target>Sursă</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.colPublisher">
+      <notes>
+        <note category="description">Sources table column: who publishes the source</note>
+      </notes>
+      <segment>
+        <source> Publisher </source>
+        <target>Publicat de</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.colLicence">
+      <notes>
+        <note category="description">Sources table column: the source&apos;s licence</note>
+      </notes>
+      <segment>
+        <source> Licence </source>
+        <target>Licență</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.colCommercialUse">
+      <notes>
+        <note category="description">Sources table column: whether the licence allows commercial use</note>
+      </notes>
+      <segment>
+        <source> Commercial use </source>
+        <target>Utilizare comercială</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.colAttribution">
+      <notes>
+        <note category="description">Sources table column: the attribution text the licence requires</note>
+      </notes>
+      <segment>
+        <source> Required attribution </source>
+        <target>Atribuire obligatorie</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.errorsOne">
+      <notes>
+        <note category="description">Count of a build step&apos;s errors, plural form &quot;one&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> error</source>
+        <target><ph id="0" equiv="count"/> eroare</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.errorsFew">
+      <notes>
+        <note category="description">Count of a build step&apos;s errors, plural form &quot;few&quot; (Romanian 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> errors</source>
+        <target><ph id="0" equiv="count"/> erori</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.errorsOther">
+      <notes>
+        <note category="description">Count of a build step&apos;s errors, plural form &quot;other&quot; (Romanian 20+, with &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> errors</source>
+        <target><ph id="0" equiv="count"/> de erori</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.warningsOne">
+      <notes>
+        <note category="description">Count of a build step&apos;s warnings, plural form &quot;one&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> warning</source>
+        <target><ph id="0" equiv="count"/> avertisment</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.warningsFew">
+      <notes>
+        <note category="description">Count of a build step&apos;s warnings, plural form &quot;few&quot; (Romanian 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> warnings</source>
+        <target><ph id="0" equiv="count"/> avertismente</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.warningsOther">
+      <notes>
+        <note category="description">Count of a build step&apos;s warnings, plural form &quot;other&quot; (Romanian 20+, with &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> warnings</source>
+        <target><ph id="0" equiv="count"/> de avertismente</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.infosOne">
+      <notes>
+        <note category="description">Count of a build step&apos;s informational messages, plural form &quot;one&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> info</source>
+        <target><ph id="0" equiv="count"/> informare</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.infosFew">
+      <notes>
+        <note category="description">Count of a build step&apos;s informational messages, plural form &quot;few&quot; (Romanian 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> infos</source>
+        <target><ph id="0" equiv="count"/> informări</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.infosOther">
+      <notes>
+        <note category="description">Count of a build step&apos;s informational messages, plural form &quot;other&quot; (Romanian 20+, with &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> infos</source>
+        <target><ph id="0" equiv="count"/> de informări</target>
+      </segment>
+    </unit>
+    <unit id="datasets.copyLink.label">
+      <notes>
+        <note category="description">Accessible name of the button that copies the page&apos;s address</note>
+      </notes>
+      <segment>
+        <source>Copy link to this view</source>
+        <target>Copiați linkul către această vizualizare</target>
+      </segment>
+    </unit>
+    <unit id="datasets.copyLink.tooltip">
+      <notes>
+        <note category="description">Tooltip of the icon-only copy-link button</note>
+      </notes>
+      <segment>
+        <source>Copy link</source>
+        <target>Copiați linkul</target>
+      </segment>
+    </unit>
+    <unit id="datasets.copyLink.button">
+      <notes>
+        <note category="description">Text of the button that copies the page&apos;s address</note>
+      </notes>
+      <segment>
+        <source>Copy link</source>
+        <target>Copiați linkul</target>
+      </segment>
+    </unit>
+    <unit id="datasets.copyLink.field">
+      <notes>
+        <note category="description">Label of the field showing the page&apos;s link when it could not be copied</note>
+      </notes>
+      <segment>
+        <source>Link to this view</source>
+        <target>Linkul către această vizualizare</target>
+      </segment>
+    </unit>
+    <unit id="datasets.copyLink.copiedSaid">
+      <notes>
+        <note category="description">Screen-reader announcement after the page&apos;s link was copied</note>
+      </notes>
+      <segment>
+        <source>Link copied.</source>
+        <target>Linkul a fost copiat.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.copyLink.notCopiedSaid">
+      <notes>
+        <note category="description">Screen-reader announcement when the browser refused to copy the link, which is shown in a field</note>
+      </notes>
+      <segment>
+        <source>The link could not be copied. It is selected in the field below: copy it by hand.</source>
+        <target>Linkul nu a putut fi copiat. Este selectat în câmpul de mai jos: copiați-l manual.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.copyLink.copiedSnack">
+      <notes>
+        <note category="description">Short message after the page&apos;s link was copied</note>
+      </notes>
+      <segment>
+        <source>Link copied</source>
+        <target>Linkul a fost copiat</target>
+      </segment>
+    </unit>
+    <unit id="datasets.copyLink.notCopiedSnack">
+      <notes>
+        <note category="description">Short message when the browser refused to copy the link</note>
+      </notes>
+      <segment>
+        <source>The link could not be copied</source>
+        <target>Linkul nu a putut fi copiat</target>
+      </segment>
+    </unit>
+    <unit id="datasets.dataDisclaimer.compact">
+      <notes>
+        <note category="description">One-line disclaimer in the navigation footer: the app is independent of the data publishers</note>
+      </notes>
+      <segment>
+        <source> Not affiliated with or endorsed by the data publishers. Data provided as is. </source>
+        <target>Nu este afiliat cu instituțiile care publică datele și nu este aprobat de acestea. Date furnizate ca atare.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.back">
+      <notes>
+        <note category="description">Link back to the dataset catalog</note>
+      </notes>
+      <segment>
+        <source>All datasets</source>
+        <target>Toate seturile de date</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.explore">
+      <notes>
+        <note category="description">Button that opens the dataset on the Explore map</note>
+      </notes>
+      <segment>
+        <source>Explore on map</source>
+        <target>Explorați pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.part">
+      <notes>
+        <note category="description">Button that downloads one part of a split CSV, e.g. &apos;Part 1 of 2&apos;</note>
+      </notes>
+      <segment>
+        <source>Part <ph id="0" equiv="INTERPOLATION" disp="{{ number(p.part) }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ number(p.parts) }}"/></source>
+        <target>Partea <ph id="0" equiv="INTERPOLATION"/> din <ph id="1" equiv="INTERPOLATION_1"/></target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.overview">
+      <notes>
+        <note category="description">Heading of the dataset&apos;s metadata card</note>
+      </notes>
+      <segment>
+        <source> Overview </source>
+        <target>Prezentare generală</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.status">
+      <notes>
+        <note category="description">Dataset metadata: publication status</note>
+      </notes>
+      <segment>
+        <source>Status</source>
+        <target>Stare</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.coverage">
+      <notes>
+        <note category="description">Dataset metadata: the first and last period with data</note>
+      </notes>
+      <segment>
+        <source> Coverage </source>
+        <target>Acoperire</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.periodCount">
+      <notes>
+        <note category="description">Number of periods (years, quarters…) the dataset covers</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 period} other {<ph id="0" equiv="INTERPOLATION"/> periods}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 perioadă} few {<ph id="0" equiv="INTERPOLATION"/> perioade} other {<ph id="0" equiv="INTERPOLATION"/> de perioade}}</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.resolution">
+      <notes>
+        <note category="description">Dataset metadata: time resolution (annual, quarterly…)</note>
+      </notes>
+      <segment>
+        <source> Resolution </source>
+        <target>Rezoluție temporală</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.updateFrequency">
+      <notes>
+        <note category="description">Dataset metadata: how often the source publishes new data</note>
+      </notes>
+      <segment>
+        <source> Source update frequency </source>
+        <target>Frecvența actualizării la sursă</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.levels">
+      <notes>
+        <note category="description">Dataset metadata: the geographic levels (County, UAT…)</note>
+      </notes>
+      <segment>
+        <source> Geographic levels </source>
+        <target>Niveluri geografice</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.entities">
+      <notes>
+        <note category="description">Dataset metadata: how many places have values</note>
+      </notes>
+      <segment>
+        <source> Entities </source>
+        <target>Entități</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.observations">
+      <notes>
+        <note category="description">Dataset metadata: how many values the dataset has</note>
+      </notes>
+      <segment>
+        <source> Observations </source>
+        <target>Observații</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.version">
+      <notes>
+        <note category="description">Dataset metadata: the published version id</note>
+      </notes>
+      <segment>
+        <source> Version </source>
+        <target>Versiune</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.sources">
+      <notes>
+        <note category="description">Heading of the dataset&apos;s sources and licences card</note>
+      </notes>
+      <segment>
+        <source> Sources and licences </source>
+        <target>Surse și licențe</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.ownLicence">
+      <notes>
+        <note category="description">A dataset under its own licence; the link is the licence&apos;s name</note>
+      </notes>
+      <segment>
+        <source> This dataset is licensed under the <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a lxNewTab [href]=&quot;licence.url&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ licence.name }}"/></pc>, the licence of the source it is derived from. The JSON and CSV downloads are the whole dataset; keep the licence and the attributions below with any copy. </source>
+        <target>Acest set de date este publicat sub licența <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link"><ph id="1" equiv="INTERPOLATION"/></pc>, licența sursei din care provine. Descărcările JSON și CSV conțin întregul set de date; păstrați licența și atribuirile de mai jos în orice copie.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.attribution">
+      <notes>
+        <note category="description">The attribution text a source&apos;s licence requires, quoted</note>
+      </notes>
+      <segment>
+        <source> Required attribution: “<ph id="0" equiv="INTERPOLATION" disp="{{ s.attribution }}"/>” </source>
+        <target>Atribuire obligatorie: „<ph id="0" equiv="INTERPOLATION"/>”</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.indicators">
+      <notes>
+        <note category="description">Heading of the dataset&apos;s indicators table</note>
+      </notes>
+      <segment>
+        <source> Indicators </source>
+        <target>Indicatori</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.colIndicator">
+      <notes>
+        <note category="description">Indicators table column: name and description</note>
+      </notes>
+      <segment>
+        <source> Indicator </source>
+        <target>Indicator</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.computed">
+      <notes>
+        <note category="description">An indicator the app computes, then its formula; Locatrix is the app&apos;s name</note>
+      </notes>
+      <segment>
+        <source> Computed by Locatrix: <ph id="0" equiv="INTERPOLATION" disp="{{ i.formula }}"/> </source>
+        <target>Calculat de Locatrix: <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.colUnit">
+      <notes>
+        <note category="description">Indicators table column: the unit of the values</note>
+      </notes>
+      <segment>
+        <source> Unit </source>
+        <target>Unitate de măsură</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.colAggregation">
+      <notes>
+        <note category="description">Indicators table column: whether values of smaller areas add up</note>
+      </notes>
+      <segment>
+        <source> Aggregation </source>
+        <target>Agregare</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.additive">
+      <notes>
+        <note category="description">Values of smaller areas add up to the larger area&apos;s</note>
+      </notes>
+      <segment>
+        <source>Additive (sum)</source>
+        <target>Aditiv (sumă)</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.notAdditive">
+      <notes>
+        <note category="description">Values of smaller areas do not add up (rates, averages…)</note>
+      </notes>
+      <segment>
+        <source>Not additive</source>
+        <target>Neaditiv</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.colDerived">
+      <notes>
+        <note category="description">Indicators table column: the levels whose values the app computed; Locatrix is the app&apos;s name</note>
+      </notes>
+      <segment>
+        <source> Derived by Locatrix at </source>
+        <target>Calculat de Locatrix la nivelurile</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.allLevels">
+      <notes>
+        <note category="description">The app computes the indicator at every level</note>
+      </notes>
+      <segment>
+        <source>All levels</source>
+        <target>Toate nivelurile</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.colMap">
+      <notes>
+        <note category="description">Hidden header of the column of links to the map</note>
+      </notes>
+      <segment>
+        <source>Map</source>
+        <target>Hartă</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.provenance">
+      <notes>
+        <note category="description">Heading of where the data came from and when</note>
+      </notes>
+      <segment>
+        <source> Provenance </source>
+        <target>Proveniență</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.retrieved">
+      <notes>
+        <note category="description">Provenance: when the source was downloaded</note>
+      </notes>
+      <segment>
+        <source> Retrieved </source>
+        <target>Preluat la</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.sourceUpdated">
+      <notes>
+        <note category="description">Provenance: when the source last changed its data</note>
+      </notes>
+      <segment>
+        <source> Source last updated </source>
+        <target>Ultima actualizare la sursă</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.sourceUpdatedUnknown">
+      <notes>
+        <note category="description">The source does not publish when it last updated</note>
+      </notes>
+      <segment>
+        <source>Not published by source</source>
+        <target>Nepublicată de sursă</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.geographyEdition">
+      <notes>
+        <note category="description">Provenance: the edition of the boundaries the data was matched to</note>
+      </notes>
+      <segment>
+        <source> Geography edition </source>
+        <target>Ediția datelor geografice</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.notes">
+      <notes>
+        <note category="description">Heading of the source&apos;s notes on the dataset</note>
+      </notes>
+      <segment>
+        <source> Notes </source>
+        <target>Note</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.flags">
+      <notes>
+        <note category="description">Heading of the list of the source&apos;s value flags</note>
+      </notes>
+      <segment>
+        <source> Status flags </source>
+        <target>Marcaje de stare</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.flagsIntro">
+      <notes>
+        <note category="description">What the source&apos;s value flags are</note>
+      </notes>
+      <segment>
+        <source> The source marks some values with these flags; they are shown next to the values and in the CSV. </source>
+        <target>Sursa marchează unele valori cu aceste marcaje; ele sunt afișate lângă valori și în CSV.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.flagUndescribed">
+      <notes>
+        <note category="description">A flag code the source did not describe</note>
+      </notes>
+      <segment>
+        <source>not described by the source</source>
+        <target>nedescris de sursă</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.flagCount">
+      <notes>
+        <note category="description">How many values carry a flag</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 value} other {<ph id="0" equiv="INTERPOLATION"/> values}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 valoare} few {<ph id="0" equiv="INTERPOLATION"/> valori} other {<ph id="0" equiv="INTERPOLATION"/> de valori}}</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.flagBreak">
+      <notes>
+        <note category="description">A flag that marks a break in the time series</note>
+      </notes>
+      <segment>
+        <source>drawn as a break in series on trend charts</source>
+        <target>afișat ca întrerupere a seriei pe graficele de evoluție</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.urls">
+      <notes>
+        <note category="description">Heading of the list of the source&apos;s download addresses</note>
+      </notes>
+      <segment>
+        <source> Source URLs </source>
+        <target>URL-urile sursei</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.showAllUrls">
+      <notes>
+        <note category="description">Button that lists all the source&apos;s addresses (more than five)</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {Show 1 URL} other {Show all <ph id="0" equiv="INTERPOLATION"/> URLs}}</source>
+        <target>{VAR_PLURAL, plural, =1 {Afișați 1 URL} few {Afișați toate cele <ph id="0" equiv="INTERPOLATION"/> URL-uri} other {Afișați toate cele <ph id="0" equiv="INTERPOLATION"/> de URL-uri}}</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.catalogError">
+      <notes>
+        <note category="description">Error when the catalog file could not be read</note>
+      </notes>
+      <segment>
+        <source>The dataset catalog could not be loaded.</source>
+        <target>Catalogul seturilor de date nu a putut fi încărcat.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.loading">
+      <notes>
+        <note category="description">Shown while the catalog loads on a dataset&apos;s page</note>
+      </notes>
+      <segment>
+        <source>Loading dataset…</source>
+        <target>Se încarcă setul de date…</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.notFound">
+      <notes>
+        <note category="description">Shown when the address names a dataset id the catalog does not have</note>
+      </notes>
+      <segment>
+        <source>Dataset “<ph id="0" equiv="INTERPOLATION" disp="{{ id() }}"/>” was not found in the catalog.</source>
+        <target>Setul de date „<ph id="0" equiv="INTERPOLATION"/>” nu a fost găsit în catalog.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.jsonError">
+      <notes>
+        <note category="description">Error when the JSON download failed to load the data</note>
+      </notes>
+      <segment>
+        <source>The observations could not be loaded, so the JSON was not created.</source>
+        <target>Observațiile nu au putut fi încărcate, așa că fișierul JSON nu a fost creat.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.partsMismatch">
+      <notes>
+        <note category="description">Error when the loaded rows differ from the catalog&apos;s count; LOADED is a count of rows, e.g. &quot;1,048,700 rows&quot;</note>
+      </notes>
+      <segment>
+        <source>The dataset has <ph id="0" equiv="loaded" disp="rowCount(rows)"/>, not the <ph id="1" equiv="listed" disp="formatNumber(planned.total)"/> the catalog lists, so the parts no longer match. Download the whole CSV or the JSON instead.</source>
+        <target>Setul de date are <ph id="0" equiv="loaded"/>, nu <ph id="1" equiv="listed"/>, cât indică catalogul, așa că părțile nu mai corespund. Descărcați în schimb întregul CSV sau fișierul JSON.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.csvLoadError">
+      <notes>
+        <note category="description">Error when the CSV download failed to load the data</note>
+      </notes>
+      <segment>
+        <source>The observations could not be loaded, so the CSV was not created.</source>
+        <target>Observațiile nu au putut fi încărcate, așa că fișierul CSV nu a fost creat.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.csvError">
+      <notes>
+        <note category="description">Error when the CSV could not be written</note>
+      </notes>
+      <segment>
+        <source>The CSV could not be created.</source>
+        <target>Fișierul CSV nu a putut fi creat.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.excelWarning">
+      <notes>
+        <note category="description">Warning next to the CSV button; ROWS and LIMIT are counts of rows, e.g. &quot;1,048,576 rows&quot;</note>
+      </notes>
+      <segment>
+        <source>The CSV has <ph id="0" equiv="rows" disp="rowCount(size.rows)"/> with its header and notes. Excel opens at most <ph id="1" equiv="limit" disp="rowCount(size.limit)"/> and drops the rest without saying so: part of the data and the sources, licences and disclaimer at the end. Pandas and R read the whole file; the JSON has the credits at the top.</source>
+        <target>Fișierul CSV are <ph id="0" equiv="rows"/> cu tot cu antetul și notele. Excel deschide cel mult <ph id="1" equiv="limit"/> și le omite pe celelalte fără să anunțe: o parte din date, precum și sursele, licențele și declinarea responsabilității de la final. Pandas și R citesc întregul fișier; fișierul JSON are mențiunile despre surse la început.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.excelPartsOne">
+      <notes>
+        <note category="description">Before the buttons of a split CSV, plural form &quot;one&quot; (unused in practice)</note>
+      </notes>
+      <segment>
+        <source>For Excel, download it in <ph id="0" equiv="count" disp="n"/> part; it has the header and all the notes.</source>
+        <target>Pentru Excel, descărcați-l în <ph id="0" equiv="count"/> parte; aceasta are antetul și toate notele.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.excelPartsFew">
+      <notes>
+        <note category="description">Before the buttons of a split CSV, plural form &quot;few&quot; (Romanian 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source>For Excel, download it in <ph id="0" equiv="count" disp="n"/> parts; each has the header and all the notes.</source>
+        <target>Pentru Excel, descărcați-l în <ph id="0" equiv="count"/> părți; fiecare are antetul și toate notele.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.excelPartsOther">
+      <notes>
+        <note category="description">Before the buttons of a split CSV, plural form &quot;other&quot; (English 2+; Romanian 20+, with &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source>For Excel, download it in <ph id="0" equiv="count" disp="n"/> parts; each has the header and all the notes.</source>
+        <target>Pentru Excel, descărcați-l în <ph id="0" equiv="count"/> de părți; fiecare are antetul și toate notele.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.partLabel">
+      <notes>
+        <note category="description">Accessible name of the button that downloads one part of a split CSV</note>
+      </notes>
+      <segment>
+        <source>CSV part <ph id="0" equiv="part" disp="formatNumber(p.part)"/> of <ph id="1" equiv="parts" disp="formatNumber(p.parts)"/>, rows <ph id="2" equiv="from" disp="formatNumber(p.from + 1)"/> to <ph id="3" equiv="to" disp="formatNumber(p.to)"/></source>
+        <target>Partea <ph id="0" equiv="part"/> din <ph id="1" equiv="parts"/> a fișierului CSV, rândurile <ph id="2" equiv="from"/>–<ph id="3" equiv="to"/></target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.mapLabel">
+      <notes>
+        <note category="description">Accessible name of the link that shows an indicator on the Explore map</note>
+      </notes>
+      <segment>
+        <source>Map <ph id="0" equiv="indicator" disp="indicator"/></source>
+        <target>Afișați pe hartă: <ph id="0" equiv="indicator"/></target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetList.eyebrow">
+      <notes>
+        <note category="description">Small heading above the title of the dataset catalog page</note>
+      </notes>
+      <segment>
+        <source>Catalog</source>
+        <target>Catalog</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetList.title">
+      <notes>
+        <note category="description">Title of the dataset catalog page</note>
+      </notes>
+      <segment>
+        <source>Datasets</source>
+        <target>Seturi de date</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetList.subtitle">
+      <notes>
+        <note category="description">Subtitle of the dataset catalog page; Locatrix is the app&apos;s name</note>
+      </notes>
+      <segment>
+        <source>Every dataset published by the Locatrix data pipeline, with its source, licence, coverage and freshness.</source>
+        <target>Toate seturile de date publicate de procesul de generare a datelor Locatrix, cu sursa, licența, acoperirea și actualitatea lor.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetList.filters">
+      <notes>
+        <note category="description">Accessible name of the search and category filters</note>
+      </notes>
+      <segment>
+        <source>Filters</source>
+        <target>Filtre</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetList.search">
+      <notes>
+        <note category="description">Label of the catalog search field</note>
+      </notes>
+      <segment>
+        <source>Search datasets, indicators, tags</source>
+        <target>Căutați seturi de date, indicatori, etichete</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetList.category">
+      <notes>
+        <note category="description">Label of the category filter</note>
+      </notes>
+      <segment>
+        <source>Category</source>
+        <target>Categorie</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetList.allCategories">
+      <notes>
+        <note category="description">Category filter option that shows every category</note>
+      </notes>
+      <segment>
+        <source>All categories</source>
+        <target>Toate categoriile</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetList.count">
+      <notes>
+        <note category="description">How many datasets match the filters, out of all, e.g. &apos;3 of 12 datasets&apos;</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {<ph id="0" equiv="INTERPOLATION"/> of 1 dataset} other {<ph id="1" equiv="INTERPOLATION"/> of <ph id="2" equiv="INTERPOLATION_1"/> datasets}}</source>
+        <target>{VAR_PLURAL, plural, =1 {<ph id="0" equiv="INTERPOLATION"/> din 1 set de date} few {<ph id="1" equiv="INTERPOLATION"/> din <ph id="2" equiv="INTERPOLATION_1"/> seturi de date} other {<ph id="3" equiv="INTERPOLATION"/> din <ph id="4" equiv="INTERPOLATION_1"/> de seturi de date}}</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetList.catalogError">
+      <notes>
+        <note category="description">Error when the catalog file could not be read</note>
+      </notes>
+      <segment>
+        <source>The dataset catalog could not be loaded.</source>
+        <target>Catalogul seturilor de date nu a putut fi încărcat.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetList.catalogLoading">
+      <notes>
+        <note category="description">Shown while the catalog loads</note>
+      </notes>
+      <segment>
+        <source>Loading catalog…</source>
+        <target>Se încarcă catalogul…</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetList.noMatch">
+      <notes>
+        <note category="description">Shown when no dataset matches the search and category</note>
+      </notes>
+      <segment>
+        <source>No datasets match your search.</source>
+        <target>Niciun set de date nu corespunde căutării.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetList.coverage">
+      <notes>
+        <note category="description">Dataset card: the first and last period with data</note>
+      </notes>
+      <segment>
+        <source> Coverage </source>
+        <target>Acoperire</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetList.levels">
+      <notes>
+        <note category="description">Dataset card: the geographic levels (County, UAT…)</note>
+      </notes>
+      <segment>
+        <source> Levels </source>
+        <target>Niveluri</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetList.indicators">
+      <notes>
+        <note category="description">Dataset card: how many indicators the dataset has</note>
+      </notes>
+      <segment>
+        <source> Indicators </source>
+        <target>Indicatori</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetList.observations">
+      <notes>
+        <note category="description">Dataset card: how many values the dataset has</note>
+      </notes>
+      <segment>
+        <source> Observations </source>
+        <target>Observații</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetList.retrieved">
+      <notes>
+        <note category="description">Dataset card: when the source was downloaded, e.g. &apos;Retrieved 03 Dec 2026&apos;</note>
+      </notes>
+      <segment>
+        <source>Retrieved <ph id="0" equiv="INTERPOLATION" disp="{{ date(d.provenance.retrievedAt) }}"/></source>
+        <target>Preluat la <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="datasets.linkNotice.heading">
+      <notes>
+        <note category="description">Heading of the notice listing the parts of a shared link that were ignored</note>
+      </notes>
+      <segment>
+        <source>Parts of this link could not be used.</source>
+        <target>Unele părți ale acestui link nu au putut fi folosite.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.linkNotice.dismiss">
+      <notes>
+        <note category="description">Accessible name of the button that closes the link notice</note>
+      </notes>
+      <segment>
+        <source>Dismiss</source>
+        <target>Închideți</target>
+      </segment>
+    </unit>
+    <unit id="datasets.statusTag.published">
+      <notes>
+        <note category="description">Status of a dataset or build step that was published</note>
+      </notes>
+      <segment>
+        <source>Published</source>
+        <target>Publicat</target>
+      </segment>
+    </unit>
+    <unit id="datasets.statusTag.partial">
+      <notes>
+        <note category="description">Status of a dataset or build step published with some parts missing</note>
+      </notes>
+      <segment>
+        <source>Partial</source>
+        <target>Parțial</target>
+      </segment>
+    </unit>
+    <unit id="datasets.statusTag.stale">
+      <notes>
+        <note category="description">Status of a dataset whose latest build failed, so an older version stays published</note>
+      </notes>
+      <segment>
+        <source>Stale</source>
+        <target>Neactualizat</target>
+      </segment>
+    </unit>
+    <unit id="datasets.statusTag.failed">
+      <notes>
+        <note category="description">Status of a dataset or build step that failed</note>
+      </notes>
+      <segment>
+        <source>Failed</source>
+        <target>Eșuat</target>
+      </segment>
+    </unit>
+    <unit id="datasets.statusTag.commercialAllowed">
+      <notes>
+        <note category="description">A source&apos;s licence allows commercial use</note>
+      </notes>
+      <segment>
+        <source>Commercial use allowed</source>
+        <target>Utilizare comercială permisă</target>
+      </segment>
+    </unit>
+    <unit id="datasets.statusTag.commercialNotAllowed">
+      <notes>
+        <note category="description">A source&apos;s licence forbids commercial use</note>
+      </notes>
+      <segment>
+        <source>Non-commercial only</source>
+        <target>Doar utilizare necomercială</target>
+      </segment>
+    </unit>
+    <unit id="datasets.statusTag.commercialUnconfirmed">
+      <notes>
+        <note category="description">A source&apos;s commercial-use terms are not confirmed</note>
+      </notes>
+      <segment>
+        <source>Commercial terms unconfirmed</source>
+        <target>Condiții comerciale neconfirmate</target>
+      </segment>
+    </unit>
+    <unit id="datasets.statusTag.info">
+      <notes>
+        <note category="description">Severity of an informational build-report message</note>
+      </notes>
+      <segment>
+        <source>Info</source>
+        <target>Informare</target>
+      </segment>
+    </unit>
+    <unit id="datasets.statusTag.warning">
+      <notes>
+        <note category="description">Severity of a build-report warning</note>
+      </notes>
+      <segment>
+        <source>Warning</source>
+        <target>Avertisment</target>
+      </segment>
+    </unit>
+    <unit id="datasets.statusTag.error">
+      <notes>
+        <note category="description">Severity of a build-report error</note>
+      </notes>
+      <segment>
+        <source>Error</source>
+        <target>Eroare</target>
+      </segment>
+    </unit>
+    <unit id="datasets.valueFlag.prefix">
+      <notes>
+        <note category="description">Screen-reader text before a value&apos;s source flag, e.g. &apos;Source flag: provisional&apos;</note>
+      </notes>
+      <segment>
+        <source>Source flag: </source>
+        <target>Marcajul sursei: </target>
+      </segment>
+    </unit>
+    <unit id="datasets.viewState.loading">
+      <notes>
+        <note category="description">Default text while data loads</note>
+      </notes>
+      <segment>
+        <source>Loading…</source>
+        <target>Se încarcă…</target>
+      </segment>
+    </unit>
+    <unit id="datasets.viewState.error">
+      <notes>
+        <note category="description">Default text when data could not be loaded</note>
+      </notes>
+      <segment>
+        <source>Something went wrong while loading data.</source>
+        <target>A apărut o eroare la încărcarea datelor.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.viewState.empty">
+      <notes>
+        <note category="description">Default text when there is nothing to show</note>
+      </notes>
+      <segment>
+        <source>No data available.</source>
+        <target>Nu există date disponibile.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.attribution.newTab">
+      <notes>
+        <note category="description">Screen-reader text after a link that opens a new tab</note>
+      </notes>
+      <segment>
+        <source>(opens in a new tab)</source>
+        <target>(se deschide într-o filă nouă)</target>
+      </segment>
+    </unit>
+    <unit id="datasets.export.partTooSmall">
+      <notes>
+        <note category="description">Error when a CSV part has no room for data; NOTES and ROWS are counts</note>
+      </notes>
+      <segment>
+        <source>A CSV part cannot hold its header and <ph id="0" equiv="notes" disp="formatNumber(noteCount)"/> notes in <ph id="1" equiv="rows" disp="rowCount(limit)"/>.</source>
+        <target>O parte a fișierului CSV nu poate cuprinde antetul și notele (<ph id="0" equiv="notes"/>) în <ph id="1" equiv="rows"/>.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.export.partNote">
+      <notes>
+        <note category="description">First note of one part of a split CSV; ROWS is a count of rows, e.g. &quot;1,048,576 rows&quot;</note>
+      </notes>
+      <segment>
+        <source>Part <ph id="0" equiv="part" disp="formatNumber(p.part)"/> of <ph id="1" equiv="parts" disp="formatNumber(p.parts)"/>: data rows <ph id="2" equiv="from" disp="formatNumber(p.from + 1)"/>–<ph id="3" equiv="to" disp="formatNumber(p.to)"/> of <ph id="4" equiv="total" disp="formatNumber(p.total)"/>. Excel opens at most <ph id="5" equiv="rows" disp="rowCount(limit)"/>, so the table is split into parts that each fit; every part has the header and these notes.</source>
+        <target>Partea <ph id="0" equiv="part"/> din <ph id="1" equiv="parts"/>: rândurile de date <ph id="2" equiv="from"/>–<ph id="3" equiv="to"/> din <ph id="4" equiv="total"/>. Excel deschide cel mult <ph id="5" equiv="rows"/>, așa că tabelul este împărțit în părți care încap fiecare; fiecare parte are antetul și aceste note.</target>
+      </segment>
+    </unit>
+    <unit id="datasets.export.rowsOne">
+      <notes>
+        <note category="description">A count of rows, plural form &quot;one&quot; (English and Romanian 1)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> row</source>
+        <target><ph id="0" equiv="count"/> rând</target>
+      </segment>
+    </unit>
+    <unit id="datasets.export.rowsFew">
+      <notes>
+        <note category="description">A count of rows, plural form &quot;few&quot; (Romanian 0, 2–19, 101–119…; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> rows</source>
+        <target><ph id="0" equiv="count"/> rânduri</target>
+      </segment>
+    </unit>
+    <unit id="datasets.export.rowsOther">
+      <notes>
+        <note category="description">A count of rows, plural form &quot;other&quot; (English 0, 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> rows</source>
+        <target><ph id="0" equiv="count"/> de rânduri</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

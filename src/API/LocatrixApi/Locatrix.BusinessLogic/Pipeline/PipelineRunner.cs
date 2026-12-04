@@ -1,58 +1,30 @@
 using System.Diagnostics;
 using Locatrix.BusinessLogic.Abstractions;
+using Locatrix.BusinessLogic.Countries;
 using Locatrix.BusinessLogic.Derived;
 using Locatrix.BusinessLogic.Geography;
+using Locatrix.BusinessLogic.Localisation;
 using Locatrix.BusinessLogic.Overlays;
 using Locatrix.BusinessLogic.Publishing;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
-using Locatrix.Domain.Geography;
 using Microsoft.Extensions.Logging;
 
 namespace Locatrix.BusinessLogic.Pipeline;
 
-/// <param name="OnlyIds">
-/// Build only these datasets and overlays (and the derived datasets that use any of them); null builds everything. Building
-/// several ids in one run shares per-process caches, such as the flood analysis behind both flood artifacts (ADR-0017).
-/// </param>
-public sealed record PipelineOptions(IReadOnlySet<string>? OnlyIds)
-{
-    /// <summary>Whether a dataset or overlay id is part of this run.</summary>
-    public bool Includes(string id) => OnlyIds is null || OnlyIds.Contains(id);
-
-    /// <summary>Reads <c>--only a,b --only c</c> from the command line: {a, b, c}; without <c>--only</c>, everything.</summary>
-    public static PipelineOptions FromArgs(IReadOnlyList<string> args)
-    {
-        ArgumentNullException.ThrowIfNull(args);
-        HashSet<string>? ids = null;
-        for (var i = 0; i < args.Count; i++)
-        {
-            if (args[i] == "--only")
-            {
-                ids ??= new HashSet<string>(StringComparer.Ordinal);
-                if (i + 1 < args.Count)
-                {
-                    ids.UnionWith(args[i + 1].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
-                }
-            }
-        }
-
-        return new PipelineOptions(ids);
-    }
-}
-
 /// <summary>
-/// Runs a full build: geography reference → boundaries → dataset builders → derived datasets → overlays → publish. Each step
-/// is isolated; a failing dataset is reported and does not stop the others.
+/// Runs a full build: geography reference → boundaries (both per country pack, ADR-0032) → dataset builders → derived
+/// datasets → overlays → publish. Each step is isolated; a failing dataset is reported and does not stop the others.
 /// </summary>
+/// <param name="countries">The country packs, in registration order; the first is the default country of builders.</param>
 public sealed class PipelineRunner(
     IRawStore raw,
     ArtifactPublisher publisher,
-    BoundaryBuilder boundaryBuilder,
-    UatBoundaryBuilder uatBoundaryBuilder,
+    IEnumerable<ICountryPack> countries,
     IEnumerable<IDatasetBuilder> builders,
     IEnumerable<IDerivedDatasetBuilder> derivedBuilders,
     IEnumerable<IOverlayBuilder> overlayBuilders,
+    IRemoteFiles remote,
     ILogger<PipelineRunner> logger)
 {
     /// <returns>0 when every step succeeded, 1 when at least one step failed.</returns>
@@ -65,103 +37,115 @@ public sealed class PipelineRunner(
         if (options.OnlyIds is { } only)
         {
             var known = builders.Select(b => b.DatasetId).Concat(derivedBuilders.Select(b => b.DatasetId))
-                .Concat(overlayBuilders.Select(b => b.OverlayId)).ToHashSet(StringComparer.Ordinal);
+                .Concat(overlayBuilders.Select(b => b.OverlayId)).Concat(BoundaryStepIds()).ToHashSet(StringComparer.Ordinal);
             var unknown = only.Where(id => !known.Contains(id)).Order(StringComparer.Ordinal).ToList();
             if (only.Count == 0 || unknown.Count > 0)
             {
-                logger.LogError("--only needs known dataset or overlay ids; unknown: {Ids}", unknown.Count == 0 ? "(none given)" : string.Join(", ", unknown));
+                logger.LogError("--only needs known dataset, overlay or boundary step ids; unknown: {Ids}", unknown.Count == 0 ? "(none given)" : string.Join(", ", unknown));
                 return 2;
             }
         }
 
         var previous = publisher.ReadPreviousCatalog();
+        var previousReport = publisher.ReadPreviousReport();
 
-        // 1. Geography reference: everything depends on it.
-        var geoIssues = new IssueLog();
-        var geoTimer = Stopwatch.StartNew();
-        GeographyReference geography;
+        // Which steps run (ADR-0034): --changed asks every candidate's sources first; dependents follow the inputs.
+        FreshnessPlan? freshness = null;
+        var requested = options.OnlyIds;
+        if (options.Changed != ChangedMode.Off)
+        {
+            var candidates = builders.Select(b => b.DatasetId).Concat(overlayBuilders.Select(b => b.OverlayId)).Where(options.Includes);
+            freshness = await new SourceFreshness(remote).CheckAsync(candidates, previousReport, options.Changed, buildTime, ct);
+            requested = freshness.ToRun;
+        }
+
+        StepSelection selection;
         try
         {
-            geography = await RomanianGeographyLoader.LoadAsync(raw, geoIssues, ct);
-            publisher.PublishGeography(geography);
-            steps.Add(Step("geography", "geography", geoIssues, buildTime, geoTimer, geography.Entities.Count, geography.Entities.Count));
+            selection = StepSelection.Resolve(requested, options.WithDependents, derivedBuilders);
         }
-        catch (Exception ex) when (!ct.IsCancellationRequested)
+        catch (InvalidDataException ex)
         {
-            geoIssues.Error(IssueCodes.BuildFailed, ex.Message);
-            steps.Add(Step("geography", "geography", geoIssues, buildTime, geoTimer, 0, 0));
-            publisher.PublishReport(new BuildReport(buildTime, steps));
-            logger.LogError(ex, "Geography reference failed; build aborted.");
-            return 1;
+            logger.LogError("{Error}", ex.Message);
+            return 2;
         }
 
-        // 2. Boundaries, one step per level. A level that fails keeps its previously published file.
-        var boundaries = new Dictionary<string, string>(StringComparer.Ordinal);
-        var boundarySources = new Dictionary<string, string>(StringComparer.Ordinal);
-        var boundaryTiles = new Dictionary<string, BoundaryTiles>(StringComparer.Ordinal);
-        var previousCountry = previous?.Countries.FirstOrDefault(c => c.Code == geography.CountryCode);
-        var bbox = previousCountry?.Bbox;
-
-        async Task BuildBoundaries(string level, Func<IssueLog, Task<BoundaryArtifact>> build)
+        LogSelection(options, selection, freshness);
+        if (options.DryRun)
         {
-            var stepId = $"boundaries-{level}";
-            var issues = new IssueLog();
-            var timer = Stopwatch.StartNew();
+            return 0;
+        }
+
+        var run = new BuildRun(
+            options.Changed switch { ChangedMode.UnknownRuns => BuildModes.Changed, ChangedMode.Strict => BuildModes.ChangedStrict, _ => requested is null ? BuildModes.All : BuildModes.Only },
+            requested?.Order(StringComparer.Ordinal).ToList(), selection.Dependents, selection.NotRebuilt.Count == 0 ? null : selection.NotRebuilt);
+        if (freshness is not null && requested is { Count: 0 } && previousReport is not null)
+        {
+            // Nothing changed: the published files and the catalog stay as they are; only the report records the check.
+            publisher.PublishReport(new BuildReport(buildTime, previousReport.Steps.Select(s => WithFreshness(s, freshness)).ToList()) { Run = run });
+            logger.LogInformation("No source changed: nothing was built.");
+            return 0;
+        }
+
+        // 1. Geography reference of each country: everything depends on it. One country failing stops the build.
+        var packs = countries.ToList();
+        if (packs.Count == 0)
+        {
+            logger.LogError("No country pack is registered.");
+            return 2;
+        }
+
+        string StepId(ICountryPack pack, string id) => StepIdOf(packs.Count, pack, id);
+
+        var geographies = new Dictionary<string, GeographyReference>(StringComparer.Ordinal);
+        foreach (var pack in packs)
+        {
+            var geoIssues = new IssueLog();
+            var geoTimer = Stopwatch.StartNew();
             try
             {
-                var artifact = await build(issues);
-                if (!issues.HasErrors)
+                var loaded = await pack.LoadGeographyAsync(raw, geoIssues, ct);
+                if (loaded.CountryCode != pack.Code)
                 {
-                    boundaries[level] = publisher.PublishBoundaries(geography.CountryCode, artifact);
-                    boundarySources[level] = artifact.SourceId;
-                    if (artifact.Tiles is { } tiles)
-                    {
-                        boundaryTiles[level] = publisher.PublishBoundaryTiles(geography.CountryCode, level, tiles, issues);
-                    }
-                    if (level == GeoLevels.Nuts3)
-                    {
-                        bbox = artifact.Bbox;
-                    }
+                    throw new InvalidDataException($"The {pack.Name} pack loaded a geography for '{loaded.CountryCode}', not '{pack.Code}'.");
                 }
 
-                steps.Add(Step(stepId, "boundaries", issues, buildTime, timer, artifact.FeatureCount, issues.HasErrors ? 0 : artifact.FeatureCount));
+                publisher.PublishGeography(loaded);
+                geographies[pack.Code] = loaded;
+                steps.Add(Step(StepId(pack, "geography"), "geography", geoIssues, buildTime, geoTimer, loaded.Entities.Count, loaded.Entities.Count));
             }
             catch (Exception ex) when (!ct.IsCancellationRequested)
             {
-                issues.Error(IssueCodes.BuildFailed, ex.Message);
-                steps.Add(Step(stepId, "boundaries", issues, buildTime, timer, 0, 0));
-                logger.LogError(ex, "Boundary build {StepId} failed.", stepId);
-            }
-
-            var file = $"geo/{geography.CountryCode}/boundaries-{level}.geojson";
-            if (!boundaries.ContainsKey(level) && publisher.Exists(file))
-            {
-                boundaries[level] = file;
-                // Catalogs written before BoundarySources existed deserialize it as null.
-                if (previousCountry?.BoundarySources is { } previousSources && previousSources.TryGetValue(level, out var previousSource))
-                {
-                    boundarySources[level] = previousSource;
-                }
-
-                // Its tiles too, when the previous build published them (ADR-0016 amendment).
-                if (previousCountry?.BoundaryTiles?.GetValueOrDefault(level) is { } previousTiles
-                    && publisher.Exists(previousTiles.Path) && publisher.Exists(previousTiles.BoundsPath))
-                {
-                    boundaryTiles[level] = previousTiles;
-                }
+                geoIssues.Error(IssueCodes.BuildFailed, ex.Message);
+                steps.Add(Step(StepId(pack, "geography"), "geography", geoIssues, buildTime, geoTimer, 0, 0));
+                publisher.PublishReport(new BuildReport(buildTime, steps));
+                logger.LogError(ex, "Geography reference of {Country} failed; build aborted.", pack.Code);
+                return 1;
             }
         }
 
-        await BuildBoundaries(GeoLevels.Nuts3, issues => boundaryBuilder.BuildCountiesAsync(geography, issues, ct));
-        await BuildBoundaries(GeoLevels.Lau, issues => uatBoundaryBuilder.BuildAsync(geography, issues, ct));
+        // Builders run against the first pack's geography unless they name their country (ICountrySpecific).
+        var geography = geographies[packs[0].Code];
+        GeographyReference GeographyOf(object builder) =>
+            builder is ICountrySpecific specific
+                ? geographies.GetValueOrDefault(specific.CountryCode)
+                  ?? throw new InvalidDataException($"No country pack is registered for '{specific.CountryCode}'.")
+                : geography;
+
+        // 2. Boundaries, one step per country and level. A level that fails keeps its previously published file.
+        var countryBoundaries = new Dictionary<string, CountryBoundaries>(StringComparer.Ordinal);
+        foreach (var pack in packs)
+        {
+            countryBoundaries[pack.Code] = await BuildBoundariesAsync(pack, geographies[pack.Code], previous, previousReport, options, buildTime, steps, StepId, ct);
+        }
 
         // 3. Datasets.
         var datasets = new List<DatasetInfo>();
         var builtIds = new HashSet<string>(StringComparer.Ordinal);
 
-        void Publish(string datasetId, DatasetBuildOutput? output, IssueLog issues, Stopwatch timer, int rowsRead)
+        void Publish(string datasetId, DatasetBuildOutput? output, IssueLog issues, Stopwatch timer, int rowsRead, GeographyReference datasetGeography)
         {
-            var entry = publisher.PublishDataset(new DatasetResult(datasetId, output, issues), geography, previous, buildTime);
+            var entry = publisher.PublishDataset(new DatasetResult(datasetId, output, issues), datasetGeography, previous, buildTime);
             if (entry is not null)
             {
                 datasets.Add(entry);
@@ -172,14 +156,15 @@ public sealed class PipelineRunner(
                 rowsRead, entry?.Status is DatasetStatus.Published or DatasetStatus.Partial ? entry.ObservationCount : 0, issues.Issues));
         }
 
-        foreach (var builder in builders.Where(b => options.Includes(b.DatasetId)))
+        foreach (var builder in builders.Where(b => selection.Includes(b.DatasetId)))
         {
             builtIds.Add(builder.DatasetId);
             var issues = new IssueLog();
-            var context = new BuildContext(raw, geography, issues);
+            var context = new BuildContext(raw, GeographyOf(builder), issues);
             var timer = Stopwatch.StartNew();
             DatasetBuildOutput? output = null;
             logger.LogInformation("Building dataset {DatasetId}", builder.DatasetId);
+            using var requests = RawRequestLog.Begin(refresh: freshness is not null);
             try
             {
                 output = await builder.BuildAsync(context, ct);
@@ -190,15 +175,15 @@ public sealed class PipelineRunner(
                 logger.LogError(ex, "Dataset {DatasetId} failed.", builder.DatasetId);
             }
 
-            Publish(builder.DatasetId, output, issues, timer, context.RowsRead);
+            Publish(builder.DatasetId, output, issues, timer, context.RowsRead, context.Geography);
+            steps[^1] = WithSources(steps[^1], requests.Log, freshness);
         }
 
         // 4. Derived datasets, computed from what is published now (this build's version, else the previous one).
         DatasetInfo? Published(string id) =>
             datasets.FirstOrDefault(d => d.Id == id) ?? (builtIds.Contains(id) ? null : previous?.Datasets.FirstOrDefault(d => d.Id == id));
 
-        foreach (var builder in derivedBuilders.Where(b =>
-                     options.Includes(b.DatasetId) || b.InputDatasetIds.Any(options.Includes)))
+        foreach (var builder in StepSelection.InBuildOrder(derivedBuilders).Where(b => selection.Includes(b.DatasetId)))
         {
             builtIds.Add(builder.DatasetId);
             var issues = new IssueLog();
@@ -227,29 +212,31 @@ public sealed class PipelineRunner(
                 logger.LogError(ex, "Derived dataset {DatasetId} failed.", builder.DatasetId);
             }
 
-            Publish(builder.DatasetId, output, issues, timer, rowsRead);
+            Publish(builder.DatasetId, output, issues, timer, rowsRead, GeographyOf(builder));
         }
 
         // 5. Overlays (ADR-0013): map layers of stations, events and areas.
         var overlays = new List<OverlayInfo>();
-        foreach (var builder in overlayBuilders.Where(b => options.Includes(b.OverlayId)))
+        foreach (var builder in overlayBuilders.Where(b => selection.Includes(b.OverlayId)))
         {
             builtIds.Add(builder.OverlayId);
+            using var requests = RawRequestLog.Begin(refresh: freshness is not null);
             var issues = new IssueLog();
-            var context = new OverlayContext(raw, geography, issues, bbox, buildTime);
+            var overlayGeography = GeographyOf(builder);
+            var context = new OverlayContext(raw, overlayGeography, issues, countryBoundaries[overlayGeography.CountryCode].Bbox, buildTime);
             var timer = Stopwatch.StartNew();
             OverlayInfo? entry = null;
             logger.LogInformation("Building overlay {OverlayId}", builder.OverlayId);
             try
             {
                 var output = await builder.BuildAsync(context, ct);
-                entry = publisher.PublishOverlay(builder.OverlayId, output, issues, geography, previous, buildTime);
+                entry = publisher.PublishOverlay(builder.OverlayId, output, issues, overlayGeography, previous, buildTime);
             }
             catch (Exception ex) when (!ct.IsCancellationRequested)
             {
                 issues.Error(IssueCodes.BuildFailed, ex.Message);
                 logger.LogError(ex, "Overlay {OverlayId} failed.", builder.OverlayId);
-                entry = publisher.PublishOverlay(builder.OverlayId, null, issues, geography, previous, buildTime);
+                entry = publisher.PublishOverlay(builder.OverlayId, null, issues, overlayGeography, previous, buildTime);
             }
 
             if (entry is not null)
@@ -257,8 +244,8 @@ public sealed class PipelineRunner(
                 overlays.Add(entry);
             }
 
-            steps.Add(new BuildStepResult(builder.OverlayId, "overlay", entry?.Status ?? DatasetStatus.Failed, buildTime, timer.ElapsedMilliseconds,
-                context.RowsRead, entry?.Status is DatasetStatus.Published or DatasetStatus.Partial ? entry.FeatureCount : 0, issues.Issues));
+            steps.Add(WithSources(new BuildStepResult(builder.OverlayId, "overlay", entry?.Status ?? DatasetStatus.Failed, buildTime, timer.ElapsedMilliseconds,
+                context.RowsRead, entry?.Status is DatasetStatus.Published or DatasetStatus.Partial ? entry.FeatureCount : 0, issues.Issues), requests.Log, freshness));
         }
 
         // Datasets and overlays not rebuilt in this run (--only) keep their previous catalog entry and build-report step.
@@ -268,18 +255,39 @@ public sealed class PipelineRunner(
             overlays.AddRange(previous.Overlays?.Where(o => !builtIds.Contains(o.Id)) ?? []);
             var keptIds = datasets.Select(d => d.Id).Concat(overlays.Select(o => o.Id))
                 .Where(id => !builtIds.Contains(id)).ToHashSet(StringComparer.Ordinal);
-            steps.AddRange(publisher.ReadPreviousReport()?.Steps.Where(s => keptIds.Contains(s.Id)) ?? []);
+            steps.AddRange(previousReport?.Steps.Where(s => keptIds.Contains(s.Id)).Select(s => WithFreshness(s, freshness)) ?? []);
         }
 
+        // 6. Catalog texts (ADR-0029): the featured indicators, category names and every text in the other languages,
+        // over the whole catalog (entries kept from the previous build included). Its own report step.
+        var textIssues = new IssueLog();
+        var textTimer = Stopwatch.StartNew();
         var catalog = new PublishedCatalog(
             PublishedCatalog.CurrentSchemaVersion, buildTime,
-            [ArtifactPublisher.RomaniaCountryInfo(geography, boundaries, boundarySources, bbox, boundaryTiles)],
+            packs.Select(pack => pack.CountryInfo(geographies[pack.Code], countryBoundaries[pack.Code],
+                CountryPacks.PublishedFeatured(pack.Featured, datasets, textIssues))).ToList(),
             ArtifactPublisher.Sources,
             datasets.OrderBy(d => d.Category, StringComparer.Ordinal).ThenBy(d => d.Id, StringComparer.Ordinal).ToList(),
-            overlays.Count == 0 ? null : overlays.OrderBy(o => o.Category, StringComparer.Ordinal).ThenBy(o => o.Id, StringComparer.Ordinal).ToList());
+            overlays.Count == 0 ? null : overlays.OrderBy(o => o.Category, StringComparer.Ordinal).ThenBy(o => o.Id, StringComparer.Ordinal).ToList(),
+            CountryPacks.Categories(packs));
+        try
+        {
+            catalog = CatalogLocaliser.Localise(catalog, TextTranslations.Embedded, textIssues);
+        }
+        catch (Exception ex) when (ex is InvalidDataException or System.Text.Json.JsonException)
+        {
+            // A broken translation file fails this step only: the catalog is published in English.
+            textIssues.Error(IssueCodes.BuildFailed, ex.Message);
+            logger.LogError(ex, "Catalog translations could not be read.");
+        }
+
+        var textCount = CatalogLocaliser.Texts(catalog).Count();
+        steps.Add(new BuildStepResult("catalog-texts", "texts",
+            textIssues.HasErrors ? DatasetStatus.Failed : textIssues.HasWarnings ? DatasetStatus.Partial : DatasetStatus.Published,
+            buildTime, textTimer.ElapsedMilliseconds, textCount, textIssues.HasErrors ? 0 : textCount, textIssues.Issues));
 
         publisher.PublishCatalog(catalog);
-        publisher.PublishReport(new BuildReport(buildTime, steps));
+        publisher.PublishReport(new BuildReport(buildTime, steps) { Run = run });
 
         var failed = steps.Where(s => s.Status is DatasetStatus.Failed or DatasetStatus.Stale || s.Issues.Any(i => i.Severity == IssueSeverity.Error)).ToList();
         foreach (var s in steps)
@@ -289,6 +297,137 @@ public sealed class PipelineRunner(
         }
 
         return failed.Count == 0 ? 0 : 1;
+    }
+
+    /// <summary>
+    /// Builds and publishes a country's boundary levels, one report step each. A level that fails keeps its previously
+    /// published file, source and tiles; the country's bbox is the framing level's, else the previous catalog's.
+    /// </summary>
+    private async Task<CountryBoundaries> BuildBoundariesAsync(
+        ICountryPack pack, GeographyReference geography, PublishedCatalog? previous, BuildReport? previousReport, PipelineOptions options,
+        DateTimeOffset buildTime, List<BuildStepResult> steps, Func<ICountryPack, string, string> stepIdOf, CancellationToken ct)
+    {
+        var boundaries = new Dictionary<string, string>(StringComparer.Ordinal);
+        var boundarySources = new Dictionary<string, string>(StringComparer.Ordinal);
+        var boundaryTiles = new Dictionary<string, BoundaryTiles>(StringComparer.Ordinal);
+        var previousCountry = previous?.Countries.FirstOrDefault(c => c.Code == geography.CountryCode);
+        var bbox = previousCountry?.Bbox;
+
+        foreach (var source in pack.Boundaries)
+        {
+            var level = source.Level;
+            var stepId = stepIdOf(pack, $"boundaries-{level}");
+            var issues = new IssueLog();
+            var timer = Stopwatch.StartNew();
+
+            // Unchanged code, geography and source files: keep the published files (ADR-0034); the fallback below lists them.
+            if (await BoundaryInputs.UnchangedAsync(previousReport?.Steps.FirstOrDefault(s => s.Id == stepId), options.OnlyIds?.Contains(stepId) == true,
+                    geography, level, previousCountry, raw, publisher.Exists, buildTime, ct) is { } unchanged)
+            {
+                steps.Add(unchanged);
+                logger.LogInformation("Boundaries {StepId} unchanged: published files kept", stepId);
+            }
+            else
+            {
+                try
+                {
+                    using var requests = RawRequestLog.Begin();
+                    var artifact = await source.BuildAsync(geography, issues, ct);
+                    var inputs = BoundaryInputs.Record(geography, requests.Log.Requests, buildTime);
+                    if (!issues.HasErrors)
+                    {
+                        boundaries[level] = publisher.PublishBoundaries(geography.CountryCode, artifact);
+                        boundarySources[level] = artifact.SourceId;
+                        if (artifact.Tiles is { } tiles)
+                        {
+                            boundaryTiles[level] = publisher.PublishBoundaryTiles(geography.CountryCode, level, tiles, issues);
+                        }
+                        if (source.FramesCountry)
+                        {
+                            bbox = artifact.Bbox;
+                        }
+                    }
+
+                    var step = Step(stepId, "boundaries", issues, buildTime, timer, artifact.FeatureCount, issues.HasErrors ? 0 : artifact.FeatureCount);
+                    steps.Add(issues.HasErrors ? step : step with { Inputs = inputs });
+                }
+                catch (Exception ex) when (!ct.IsCancellationRequested)
+                {
+                    issues.Error(IssueCodes.BuildFailed, ex.Message);
+                    steps.Add(Step(stepId, "boundaries", issues, buildTime, timer, 0, 0));
+                    logger.LogError(ex, "Boundary build {StepId} failed.", stepId);
+                }
+            }
+
+            var file = $"geo/{geography.CountryCode}/boundaries-{level}.geojson";
+            if (!boundaries.ContainsKey(level) && publisher.Exists(file))
+            {
+                boundaries[level] = file;
+                // Catalogs written before BoundarySources existed deserialize it as null.
+                if (previousCountry?.BoundarySources is { } previousSources && previousSources.TryGetValue(level, out var previousSource))
+                {
+                    boundarySources[level] = previousSource;
+                }
+
+                // Its tiles too, when the previous build published them (ADR-0016 amendment).
+                if (previousCountry?.BoundaryTiles?.GetValueOrDefault(level) is { } previousTiles
+                    && publisher.Exists(previousTiles.Path) && publisher.Exists(previousTiles.BoundsPath))
+                {
+                    boundaryTiles[level] = previousTiles;
+                }
+            }
+        }
+
+        return new CountryBoundaries(boundaries, boundarySources, bbox, boundaryTiles);
+    }
+
+    /// <summary>Boundary step ids <c>--only</c> accepts, to force a rebuild of that level (ADR-0034), named as the runner names them.</summary>
+    private IEnumerable<string> BoundaryStepIds()
+    {
+        var packs = countries.ToList();
+        return packs.SelectMany(pack => pack.Boundaries.Select(source => StepIdOf(packs.Count, pack, $"boundaries-{source.Level}")));
+    }
+
+    /// <summary>One pack keeps the plain step ids ("geography", "boundaries-lau"); with several, each is prefixed with its code.</summary>
+    private static string StepIdOf(int packCount, ICountryPack pack, string id) => packCount == 1 ? id : $"{pack.Code.ToLowerInvariant()}-{id}";
+
+    /// <summary>A built step with the sources its requests read and, under <c>--changed</c>, its check.</summary>
+    private static BuildStepResult WithSources(BuildStepResult step, RawRequestLog requests, FreshnessPlan? freshness) =>
+        step with { Sources = SourceVersions.From(requests.Requests), Freshness = freshness?.For(step.Id) ?? step.Freshness };
+
+    /// <summary>A step kept from the previous report, with this run's check when there was one.</summary>
+    private static BuildStepResult WithFreshness(BuildStepResult step, FreshnessPlan? freshness) =>
+        freshness?.For(step.Id) is { } checkedNow ? step with { Freshness = checkedNow } : step;
+
+    private void LogSelection(PipelineOptions options, StepSelection selection, FreshnessPlan? freshness)
+    {
+        foreach (var (id, f) in freshness?.Steps ?? new Dictionary<string, StepFreshness>())
+        {
+            logger.LogInformation("{Id,-34} changed {Changed,-7} {Run,-4} {Reason}", id, f.Changed, f.Ran ? "run" : "skip", f.Reason);
+            foreach (var c in f.Sources)
+            {
+                logger.LogInformation("    {Kind,-11} {Source,-40} built {Built}  live {Live}  {Changed}{Error}",
+                    c.Kind, c.Id.Length > 40 ? c.Id[..37] + "..." : c.Id, c.Built ?? "-", c.Live ?? "-", c.Changed, c.Error is null ? "" : $" ({c.Error})");
+            }
+        }
+
+        if (selection.Requested is { } requested)
+        {
+            logger.LogInformation("Building {Count} requested step(s){DryRun}: {Ids}", requested.Count, options.DryRun ? " (dry run: nothing is built)" : "",
+                requested.Count == 0 ? "(none)" : string.Join(", ", requested.Order(StringComparer.Ordinal)));
+        }
+
+        if (selection.Dependents.Count > 0)
+        {
+            logger.LogInformation("Also rebuilding {Count} dependent derived dataset(s) (--no-dependents skips them): {Ids}",
+                selection.Dependents.Count, string.Join(", ", selection.Dependents));
+        }
+
+        if (selection.NotRebuilt.Count > 0)
+        {
+            logger.LogWarning("--no-dependents: {Count} derived dataset(s) that read a rebuilt dataset keep their published version: {Ids}",
+                selection.NotRebuilt.Count, string.Join(", ", selection.NotRebuilt));
+        }
     }
 
     private static BuildStepResult Step(string id, string kind, IssueLog issues, DateTimeOffset start, Stopwatch timer, int read, int published) =>
