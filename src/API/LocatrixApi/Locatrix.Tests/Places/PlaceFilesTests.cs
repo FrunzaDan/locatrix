@@ -13,7 +13,10 @@ using NetTopologySuite.Geometries;
 
 namespace Locatrix.Tests.Places;
 
-/// <summary>The place files (ADR-0037): ranks as the web app ranks, bands, neighbours, unchanged files and removals.</summary>
+/// <summary>
+/// The place files (ADR-0037): ranks as the web app ranks, bands, neighbours, unchanged files and removals; an incremental
+/// run equals a full one byte for byte (ADR-0037, incremental amendment).
+/// </summary>
 public class PlaceFilesTests
 {
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
@@ -144,7 +147,8 @@ public class PlaceFilesTests
         var root = document.RootElement;
         Assert.Equal(["id", "name", "level", "countryCode", "parentId", "version", "attribution", "licence", "sources", "contents", "disclaimer", "peers", "neighbours", "datasets", "missing"],
             root.EnumerateObject().Select(p => p.Name));
-        Assert.Equal(["xx-population", "xx-pharmacies", "xx-waits"], root.GetProperty("contents").EnumerateArray().Select(c => c.GetProperty("id").GetString()));
+        // Catalog order (category, then id), whatever order the run lists the datasets in.
+        Assert.Equal(["xx-pharmacies", "xx-population", "xx-waits"], root.GetProperty("contents").EnumerateArray().Select(c => c.GetProperty("id").GetString()));
         Assert.Equal("ODbL-1.0", root.GetProperty("licence").GetProperty("id").GetString()); // the one own licence of its datasets
         Assert.Equal(PublishedCredits.Disclaimer, root.GetProperty("disclaimer").GetString());
         Assert.DoesNotContain("\"rank\":null", text, StringComparison.Ordinal);
@@ -154,7 +158,7 @@ public class PlaceFilesTests
         Assert.Equal(["XX2"], county.Neighbours);
         Assert.Empty(world.Place("lau", "XX_1").Neighbours); // no UAT boundaries published
         Assert.Contains("People: County values computed by Locatrix as sums of smaller areas", county.Contents.Single().Computed!);
-        Assert.Null(world.Place("lau", "XX_1").Contents[0].Computed);
+        Assert.Null(world.Place("lau", "XX_1").Contents.Single(c => c.Id == "xx-population").Computed);
     }
 
     [Fact]
@@ -193,6 +197,236 @@ public class PlaceFilesTests
         Assert.Null(result);
         Assert.Contains(issues.Issues, i => i.Code == "places.read_failed");
         Assert.DoesNotContain(world.Store.Files.Keys, k => k.StartsWith("places/", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Unchanged_inputs_copy_every_entry_and_write_nothing()
+    {
+        var world = World.Create();
+        world.Build(Day1);
+
+        var mode = IncrementalEqualsFull(world);
+
+        Assert.True(mode.Incremental, mode.Reason);
+        Assert.Empty(mode.Recomputed);
+        Assert.Equal(3, mode.Copied);
+        var again = world.Copy();
+        again.Store.Writes.Clear();
+        Assert.Equal(0, again.Run(Day2, new HashSet<string>()).Result.Written);
+        Assert.Empty(again.Store.Writes); // not even the state
+    }
+
+    [Fact]
+    public void A_changed_dataset_is_recomputed_and_the_others_copied()
+    {
+        var world = World.Create();
+        world.Build(Day1);
+        world.Publish(World.Waits(bump: 10));
+
+        var mode = IncrementalEqualsFull(world, "xx-waits");
+
+        Assert.True(mode.Incremental, mode.Reason);
+        Assert.Equal(["xx-waits"], mode.Recomputed);
+        Assert.Equal(2, mode.Copied);
+    }
+
+    [Fact]
+    public void A_dataset_whose_version_changed_outside_the_run_is_recomputed()
+    {
+        // --no-dependents rebuilt xx-waits earlier; this run rebuilds nothing, the files still hold the old version.
+        var world = World.Create();
+        world.Build(Day1);
+        world.Publish(World.Waits(bump: 10));
+
+        var mode = IncrementalEqualsFull(world);
+
+        Assert.Equal(["xx-waits"], mode.Recomputed);
+    }
+
+    [Fact]
+    public void A_changed_direction_with_the_same_version_is_recomputed()
+    {
+        var world = World.Create();
+        world.Build(Day1);
+        var at = world.Datasets.FindIndex(d => d.Id == "xx-waits");
+        var waits = world.Datasets[at];
+        world.Datasets[at] = waits with { Indicators = [waits.Indicators[0] with { Direction = IndicatorDirection.HigherIsBetter }] };
+
+        var mode = IncrementalEqualsFull(world);
+
+        Assert.Equal(["xx-waits"], mode.Recomputed);
+    }
+
+    [Fact]
+    public void An_added_dataset_is_recomputed()
+    {
+        var world = World.Create();
+        world.Build(Day1);
+        world.Publish(World.Doctors());
+
+        Assert.Equal(["xx-doctors"], IncrementalEqualsFull(world, "xx-doctors").Recomputed);
+        Assert.Equal(["xx-doctors"], IncrementalEqualsFull(world).Recomputed); // not in the files, even if not rebuilt now
+    }
+
+    [Fact]
+    public void A_removed_dataset_is_dropped()
+    {
+        var world = World.Create();
+        world.Build(Day1);
+        world.Datasets.RemoveAll(d => d.Id == "xx-waits");
+
+        var mode = IncrementalEqualsFull(world);
+
+        Assert.True(mode.Incremental, mode.Reason);
+        Assert.Equal((0, 2, 1), (mode.Recomputed.Count, mode.Copied, mode.Dropped));
+        Assert.DoesNotContain(world.Copy().Run(Day2, new HashSet<string>()).Result.Mode.Recomputed, id => id == "xx-waits");
+    }
+
+    [Fact]
+    public void A_changed_population_dataset_rebuilds_everything_for_the_bands()
+    {
+        var world = World.Create();
+        world.Build(Day1);
+        world.Publish(World.Population(bump: 1));
+
+        var mode = IncrementalEqualsFull(world, "xx-population");
+
+        Assert.False(mode.Incremental);
+        Assert.Equal("a population band input changed", mode.Reason);
+        Assert.Equal(3, mode.Recomputed.Count);
+    }
+
+    [Fact]
+    public void A_rebuilt_population_dataset_with_the_same_version_keeps_the_bands()
+    {
+        var world = World.Create();
+        world.Build(Day1);
+        world.Publish(World.Population(bump: 0));
+
+        var mode = IncrementalEqualsFull(world, "xx-population");
+
+        Assert.True(mode.Incremental, mode.Reason);
+        Assert.Equal(["xx-population"], mode.Recomputed);
+    }
+
+    [Fact]
+    public void Changed_boundaries_recompute_the_neighbours_only()
+    {
+        var world = World.Create();
+        world.Build(Day1);
+        var factory = new GeometryFactory();
+        world.Store.Files["geo/XX/boundaries-nuts3.geojson"] = BoundaryGeoJson.Write(
+            [(world.Geography.Matcher.ById("XX1")!, factory.ToGeometry(new Envelope(0, 1, 0, 1))),
+             (world.Geography.Matcher.ById("XX2")!, factory.ToGeometry(new Envelope(3, 4, 0, 1)))]);
+        world.Publish(World.Waits(bump: 10));
+
+        var mode = IncrementalEqualsFull(world, "xx-waits");
+
+        Assert.True(mode.Incremental, mode.Reason);
+        world.Run(Day2, new HashSet<string> { "xx-waits" });
+        Assert.Empty(world.Place("nuts3", "XX1").Neighbours);
+    }
+
+    [Theory]
+    [InlineData("geography", "the geography changed")]
+    [InlineData("format", "the place-file format changed")]
+    [InlineData("no state", "no state of the published place files")]
+    [InlineData("edited file", "the published place files changed since they were written")]
+    [InlineData("extra file", "the published place files are not the geography's places")]
+    [InlineData("damaged file", "places/XX/lau/XX_7.json cannot be read or does not match its state")]
+    [InlineData("every dataset rebuilt", "no dataset left to copy")]
+    public void Anything_that_changes_every_entry_rebuilds_everything(string change, string reason)
+    {
+        var world = World.Create();
+        world.Build(Day1);
+        var state = PlaceFilesState.Read(world.Store.Files["places/XX/.state.json"])!;
+        string[] rebuilt = [];
+        switch (change)
+        {
+            case "geography":
+                world.Store.Files["places/XX/.state.json"] = (state with { Geography = "0" }).ToBytes();
+                break;
+            case "format":
+                world.Store.Files["places/XX/.state.json"] = (state with { Format = "0" }).ToBytes();
+                break;
+            case "no state":
+                world.Store.Files.Remove("places/XX/.state.json");
+                break;
+            case "edited file":
+                // Another version of a file (an older checkout): same shape, different version.
+                var file = System.Text.Encoding.UTF8.GetString(world.Store.Files["places/XX/lau/XX_7.json"]);
+                var at = file.IndexOf("\"version\":\"20261204-", StringComparison.Ordinal) + 18; // the file's own, first
+                world.Store.Files["places/XX/lau/XX_7.json"] = System.Text.Encoding.UTF8.GetBytes($"{file[..at]}3{file[(at + 1)..]}");
+                break;
+            case "extra file":
+                world.Store.Files["places/XX/lau/XX_999.json"] = world.Store.Files["places/XX/lau/XX_7.json"];
+                break;
+            case "damaged file":
+                world.Store.Files["places/XX/lau/XX_7.json"] = [1, 2, 3];
+                break;
+            default:
+                rebuilt = ["xx-population", "xx-pharmacies", "xx-waits"];
+                break;
+        }
+
+        var mode = IncrementalEqualsFull(world, rebuilt);
+
+        Assert.False(mode.Incremental);
+        Assert.Equal(reason, mode.Reason);
+    }
+
+    [Fact]
+    public void The_places_code_hash_is_part_of_the_format_so_a_code_change_rebuilds_everything() =>
+        Assert.NotEqual(PlaceFilesState.FormatOf("code-a"), PlaceFilesState.FormatOf("code-b"));
+
+    [Fact]
+    public void Datasets_are_written_in_catalog_order_whatever_order_the_run_lists_them_in()
+    {
+        var world = World.Create();
+        world.Build(Day1);
+        var reversed = world.Copy();
+        reversed.Datasets.Reverse();
+
+        Assert.Equal(0, reversed.Run(Day1, null).Result.Written);
+    }
+
+    [Fact]
+    public void A_place_file_entry_is_read_back_as_its_exact_bytes()
+    {
+        var world = World.Create();
+        world.Build(Day1);
+        var bytes = world.Store.Files["places/XX/lau/XX_2.json"];
+
+        var file = PreviousPlaceFile.Read(bytes, new HashSet<string> { "xx-pharmacies" })!;
+
+        var entry = Assert.Single(file.Entries).Value;
+        Assert.Equal(["per_10k"], entry.IndicatorIds);
+        Assert.Equal(world.Datasets.Single(d => d.Id == "xx-pharmacies").Version, entry.Version);
+        var text = System.Text.Encoding.UTF8.GetString(bytes);
+        Assert.Contains(System.Text.Encoding.UTF8.GetString(entry.Bytes), text, StringComparison.Ordinal);
+        Assert.StartsWith("{\"id\":\"xx-pharmacies\"", System.Text.Encoding.UTF8.GetString(entry.Bytes), StringComparison.Ordinal);
+        Assert.Equal(world.Place("lau", "XX_2").Peers.Band, file.Band);
+        Assert.Null(PreviousPlaceFile.Read("{\"id\":\"X\"}"u8.ToArray(), new HashSet<string>()));
+    }
+
+    /// <summary>
+    /// Runs the place step incrementally (<paramref name="rebuilt"/> rebuilt in the run) on one copy of the world and in
+    /// full on another: the place files and the state must be equal byte for byte, and so must the counts and the issues.
+    /// </summary>
+    private static PlaceFilesMode IncrementalEqualsFull(World world, params string[] rebuilt)
+    {
+        var incremental = world.Copy();
+        var full = world.Copy();
+        var (a, aIssues) = incremental.Run(Day2, rebuilt.ToHashSet(StringComparer.Ordinal));
+        var (b, bIssues) = full.Run(Day2, null);
+
+        var expected = full.PlaceFiles();
+        var actual = incremental.PlaceFiles();
+        Assert.Equal(expected.Keys, actual.Keys);
+        Assert.All(expected, f => Assert.True(f.Value.AsSpan().SequenceEqual(actual[f.Key]), $"{f.Key} differs"));
+        Assert.Equal((b.Written, b.Unchanged, b.Removed, b.TotalBytes, b.Largest), (a.Written, a.Unchanged, a.Removed, a.TotalBytes, a.Largest));
+        Assert.Equal(bIssues.Issues.Where(i => i.Code != "places.mode"), aIssues.Issues.Where(i => i.Code != "places.mode"));
+        return a.Mode;
     }
 
     [Fact]
@@ -236,18 +470,38 @@ public class PlaceFilesTests
             }
         }
 
-        public PlaceFilesInput Input(DateTimeOffset buildTime) => new(
+        public PlaceFilesInput Input(DateTimeOffset buildTime, IReadOnlySet<string>? rebuilt = null) => new(
             Geography, Datasets, new Dictionary<string, string> { [GeoLevels.Nuts3] = "geo/XX/boundaries-nuts3.geojson" },
             [new IndicatorRef("xx-missing", "people"), new IndicatorRef("xx-population", "people")], ArtifactPublisher.Sources,
-            new Dictionary<string, string> { [GeoLevels.Nuts3] = "County", [GeoLevels.Country] = "Country" }, buildTime);
+            new Dictionary<string, string> { [GeoLevels.Nuts3] = "County", [GeoLevels.Country] = "Country" }, buildTime, rebuilt);
 
-        public PlaceFilesResult? Build(DateTimeOffset buildTime)
+        public PlaceFilesResult? Build(DateTimeOffset buildTime) => Run(buildTime, null).Result;
+
+        /// <param name="rebuilt">The datasets the run rebuilt (incremental); null: a full run.</param>
+        public (PlaceFilesResult Result, IssueLog Issues) Run(DateTimeOffset buildTime, IReadOnlySet<string>? rebuilt)
         {
             var issues = new IssueLog();
-            var result = new PlaceFilesBuilder(Store).Build(Input(buildTime), issues, TestContext.Current.CancellationToken);
+            var result = new PlaceFilesBuilder(Store).Build(Input(buildTime, rebuilt), issues, TestContext.Current.CancellationToken);
             Assert.False(issues.HasErrors, string.Join("; ", issues.Issues.Select(i => i.Message)));
-            return result;
+            return (result!, issues);
         }
+
+        /// <summary>Another world with the same files and catalog (files are replaced on write, never changed in place).</summary>
+        public World Copy()
+        {
+            var copy = new World();
+            foreach (var (path, bytes) in Store.Files)
+            {
+                copy.Store.Files[path] = bytes;
+            }
+
+            copy.Datasets.AddRange(Datasets);
+            return copy;
+        }
+
+        /// <summary>Every place file and the state, by path.</summary>
+        public SortedDictionary<string, byte[]> PlaceFiles() =>
+            new(Store.Files.Where(f => f.Key.StartsWith("places/", StringComparison.Ordinal)).ToDictionary(), StringComparer.Ordinal);
 
         public PlaceArtifact Place(string level, string id) =>
             JsonSerializer.Deserialize<PlaceArtifact>(Store.Files[$"places/XX/{level}/{id}.json"], Web)!;
@@ -287,10 +541,19 @@ public class PlaceFilesTests
                     : new Observation("per_10k", $"XX_{i}", "2024", i)),
             ]);
 
-        /// <summary>Lower is better: U5 and U6 tie for the best value; U60 has none.</summary>
-        private static DatasetBuildOutput Waits() => new(
+        /// <summary>Lower is better: U5 and U6 tie for the best value; U60 has none. <paramref name="bump"/> moves U7 to the top.</summary>
+        public static DatasetBuildOutput Waits(int bump = 0) => new(
             Draft("xx-waits", new IndicatorDefinition("days", "Waiting days", "", "days", Aggregation.None, 0, [], Direction: IndicatorDirection.LowerIsBetter)),
-            [.. Enumerable.Range(1, 59).Select(i => new Observation("days", $"XX_{i}", "2024", i is 5 or 6 ? 1 : 10 + i))]);
+            [.. Enumerable.Range(1, 59).Select(i => new Observation("days", $"XX_{i}", "2024", i is 5 or 6 ? 1 : i == 7 ? 10 + i - bump : 10 + i))]);
+
+        /// <summary>A dataset published after the first run: doctors in half the UATs and both counties.</summary>
+        public static DatasetBuildOutput Doctors() => new(
+            Draft("xx-doctors", new IndicatorDefinition("doctors", "Doctors", "", "persons", Aggregation.Sum, 0, [])),
+            [
+                .. Enumerable.Range(1, 30).Select(i => new Observation("doctors", $"XX_{i * 2}", "2025", i % 7)),
+                new Observation("doctors", "XX1", "2025", 40),
+                new Observation("doctors", "XX2", "2025", 60),
+            ]);
     }
 
     private sealed class MemoryStore : IArtifactStore

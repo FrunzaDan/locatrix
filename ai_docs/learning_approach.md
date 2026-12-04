@@ -3,7 +3,7 @@
 ## How this knowledge base grows
 
 - One short `.md` file per concept/feature in `ai_docs/`, linked from `index.md` (Documented Concepts).
-- Each concept note stays under ~40 lines: dense, AI-readable, no prose padding.
+- Each concept note stays under ~60 lines (split a note that grows past it): dense, AI-readable, no prose padding.
 - Long-form material (decisions with sources) goes to `Documentation/` (ADR/, Research/, Roadmap/) and
   `ARCHITECTURE_AND_DESIGN.md`, not here.
 

@@ -1,0 +1,19 @@
+# End-to-end suite (Playwright)
+
+## What it is
+
+The Playwright suite in `src/UI/e2e`. Commands and scripts: [build-and-run](build-and-run.md).
+
+## How it works
+
+- `npm run build && npm run e2e`: serves `dist/` on 4400 (`E2E_PORT`), Chromium with SwiftShader (MapLibre needs
+  WebGL2). First time: `npx playwright install chromium`. External hosts blocked (no basemap); `E2E_NETWORK=1` allows them.
+- `baseURL` is `/en/`: specs open `page.goto('explore?…')` (no leading slash); `i18n.spec.ts` covers `/ro/`, the switch,
+  the root page and old links (axe via the shared `e2e/axe.ts`).
+- Expected values are read from the built data, never typed in; a console error fails the test.
+- `e2e/static-server.mjs` behaves like the host ADR-0026 asks for (language folders with their own SPA fallback, one
+  `data/`, root page for the rest, 404 for missing files) and answers `Range` with 206 (PMTiles, ADR-0016); keep it so.
+- `e2e/a11y-axe.spec.ts`: axe-core WCAG 2.0–2.2 A/AA rules on every page (maps, God's Eye table, Analytics with and
+  without places); a violation fails with its rule and selectors. `@axe-core/playwright` 4.14.1 is MPL-2.0, dev-only
+  (never bundled), approved by the owner 2026-12-03; the runtime rule (MIT/Apache-2.0/BSD) is unchanged.
+- Report: `npx playwright show-report playwright-report`; failure traces in `test-results/`.

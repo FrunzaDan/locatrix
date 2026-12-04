@@ -7,6 +7,7 @@ using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Sources.FileGdb;
 using Locatrix.BusinessLogic.Tiles;
+using Locatrix.Domain.Build;
 using Microsoft.Extensions.Logging;
 using NetTopologySuite.Geometries;
 using NetTopologySuite.Geometries.Implementation;
@@ -55,12 +56,36 @@ public static class FloodGround
 /// <summary>
 /// Reads IGSU's flood areas from the cached zip in a few streaming passes (ADR-0017) and computes, in one go, the vector
 /// tiles of the flood overlay and the flood areas of every UAT. A pass decodes only the areas of one band of partition
-/// cells, so memory stays bounded however large the layer is (1.78 M polygons, 114 M points). The result is cached per
-/// source file, so the overlay and the dataset built in the same run share it.
+/// cells, so memory stays bounded however large the layer is (1.78 M polygons, 114 M points). The result is kept in memory
+/// for the run, so the overlay and the dataset built in the same run share it, and on disk (<see cref="IComputeCache"/>,
+/// ADR-0038) for later builds, keyed by <see cref="CacheKey"/>: the zip's SHA-256, the analysis code, the tile spec and the
+/// geography; the UAT polygon files it read are checked against the raw cache before a stored result is used.
 /// </summary>
-public sealed class FloodZoneAnalysis(UatBoundaryBuilder uatBoundaries, ILogger<FloodZoneAnalysis> logger) : IDisposable
+public sealed class FloodZoneAnalysis(UatBoundaryBuilder uatBoundaries, ILogger<FloodZoneAnalysis> logger, IComputeCache? cache = null) : IDisposable
 {
     private const int MeasureThreads = 4;
+
+    /// <summary>The disk cache's area (one entry: the analysis of the current zip).</summary>
+    public const string CacheArea = "flood-analysis";
+
+    /// <summary>
+    /// The code the analysis runs (and the files it reads through), relative to the solution folder: a change in any of
+    /// them computes the analysis again; a change elsewhere (the overlay's notes, the share dataset) reuses the cache.
+    /// </summary>
+    public static readonly IReadOnlyList<string> CodePaths =
+    [
+        "Directory.Packages.props",
+        "Locatrix.BusinessLogic/Locatrix.BusinessLogic.csproj",
+        "Locatrix.BusinessLogic/Overlays/FloodZones/",
+        "Locatrix.BusinessLogic/Abstractions/",
+        "Locatrix.BusinessLogic/Countries/",
+        "Locatrix.BusinessLogic/Geography/",
+        "Locatrix.BusinessLogic/Pipeline/BuildContext.cs",
+        "Locatrix.BusinessLogic/Sources/",
+        "Locatrix.BusinessLogic/Text/",
+        "Locatrix.BusinessLogic/Tiles/",
+        "Locatrix.Domain/Geography/",
+    ];
 
     /// <summary>
     /// Zoom 9 is the most detailed level: one tile unit is about 13 m on the ground in Romania, and the archive stays
@@ -69,24 +94,57 @@ public sealed class FloodZoneAnalysis(UatBoundaryBuilder uatBoundaries, ILogger<
     /// </summary>
     public static readonly FloodTileSpec DefaultSpec = new(PartitionZoom: 8, MaxZoom: 9, BandPoints: 8_000_000);
 
+    private static readonly string CodeHash = StepCode.Hash(CodePaths);
+
     private readonly SemaphoreSlim _gate = new(1, 1);
-    private (string Key, FloodZoneResult Result)? _cached;
+    private (string Key, FloodZoneResult Result, IReadOnlyList<RawRequest> Requests)? _cached;
 
     public FloodTileSpec Spec { get; init; } = DefaultSpec;
 
-    /// <summary>The analysis of the current source file, computed on first use. UAT problems go to <paramref name="issues"/>.</summary>
+    /// <summary>The disk cache key: SHA-256 of the analysis code, the tile spec, the zip and the geography (hex, 64 characters).</summary>
+    public static string CacheKey(string codeHash, FloodTileSpec spec, string zipSha256, string geographyHash)
+    {
+        ArgumentNullException.ThrowIfNull(spec);
+        var text = $"flood-analysis 1\ncode {codeHash}\nspec {spec.PartitionZoom} {spec.MaxZoom} {spec.BandPoints}\nzip {zipSha256}\ngeography {geographyHash}\n";
+        return Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)));
+    }
+
+    /// <summary>This analysis's disk cache key for a zip and a geography (with this build's analysis code and <see cref="Spec"/>).</summary>
+    public string CacheKeyOf(string zipSha256, GeographyReference geography) =>
+        CacheKey(CodeHash, Spec, zipSha256, BoundaryInputs.GeographyHash(geography));
+
+    /// <summary>
+    /// The analysis of the current source file: from this run's memory, else from the disk cache, else computed. UAT
+    /// problems and where the result came from go to <paramref name="issues"/>. The requests behind a reused result are
+    /// added to the step's request log as shared ones, so its fingerprint covers them (ADR-0038).
+    /// </summary>
     public async Task<(FloodZonesFile File, FloodZoneResult Result)> GetAsync(
         IRawStore raw, GeographyReference geography, IssueLog issues, CancellationToken ct)
     {
+        ArgumentNullException.ThrowIfNull(raw);
+        ArgumentNullException.ThrowIfNull(issues);
         var file = await FloodZonesSource.LoadAsync(raw, ct);
+        var key = CacheKeyOf(file.Sha256, geography);
         await _gate.WaitAsync(ct);
         try
         {
-            if (_cached is { } cached && cached.Key == file.Sha256)
+            if (_cached is { } cached && cached.Key == key)
             {
+                RawRequestLog.Current?.AddShared(cached.Requests);
                 return (file, cached.Result);
             }
 
+            if (await ReadStoredAsync(raw, key, ct) is { } stored)
+            {
+                issues.Info(IssueCodes.CacheReused,
+                    $"Flood analysis read from the disk cache: computed {stored.Stored.ComputedAt.UtcDateTime:yyyy-MM-dd HH:mm} UTC in {stored.Stored.Result.Elapsed.TotalSeconds:F0} s from the same zip, " +
+                    $"UAT polygons ({stored.Requests.Count} files), geography, tile spec and analysis code (key {key[..12]}); --refresh computes it again (ADR-0038).");
+                RawRequestLog.Current?.AddShared(stored.Requests);
+                _cached = (key, stored.Stored.Result, stored.Requests);
+                return (file, stored.Stored.Result);
+            }
+
+            var mark = RawRequestLog.Current?.Count ?? 0;
             var uatIssues = new IssueLog();
             var polygons = await uatBoundaries.LoadAsync(geography, uatIssues, ct);
             if (uatIssues.HasErrors)
@@ -95,14 +153,61 @@ public sealed class FloodZoneAnalysis(UatBoundaryBuilder uatBoundaries, ILogger<
             }
 
             issues.Info("geo.boundaries", $"{polygons.Count} UAT polygons at full resolution (their own problems are reported under boundaries-lau).", UatBoundaryBuilder.ServiceUrl);
+            var computedAt = DateTimeOffset.UtcNow;
             var result = await Task.Run(() => Run(file.Path, polygons, Spec, ct, message => logger.LogInformation("Flood zones: {Message}", message)), ct);
-            _cached = (file.Sha256, result);
+            var requests = RawRequestLog.Current?.Since(mark) ?? [];
+            _cached = (key, result, requests);
+            if (cache is not null)
+            {
+                var inputs = requests.Select(r => new InputFile(r.SourceId, r.Url, r.File.Sha256, r.Body)).DistinctBy(f => (f.Source, f.Url, f.Body)).ToList();
+                cache.Write(CacheArea, key, stream => FloodResultFile.Write(stream, result, computedAt, inputs));
+                issues.Info(IssueCodes.CacheReused, $"Flood analysis written to the disk cache (key {key[..12]}) for the next builds (ADR-0038).");
+            }
+
             return (file, result);
         }
         finally
         {
             _gate.Release();
         }
+    }
+
+    /// <summary>The stored analysis of <paramref name="key"/> when its UAT polygon files are still the cached ones; else null.</summary>
+    private async Task<(StoredFloodResult Stored, IReadOnlyList<RawRequest> Requests)?> ReadStoredAsync(IRawStore raw, string key, CancellationToken ct)
+    {
+        if (cache?.OpenRead(CacheArea, key) is not { } stream)
+        {
+            return null;
+        }
+
+        StoredFloodResult stored;
+        try
+        {
+            using (stream)
+            {
+                stored = FloodResultFile.Read(stream);
+            }
+        }
+        catch (InvalidDataException ex)
+        {
+            logger.LogWarning("Flood analysis disk cache not used: {Reason}", ex.Message);
+            return null;
+        }
+
+        var requests = new List<RawRequest>();
+        foreach (var input in stored.Inputs)
+        {
+            var cached = await raw.TryGetCachedAsync(input.Source, input.Url, input.Body, ct);
+            if (cached is null || cached.Sha256 != input.Sha256)
+            {
+                logger.LogInformation("Flood analysis disk cache not used: {Url} is no longer the cached file it was computed from.", input.Url);
+                return null;
+            }
+
+            requests.Add(new RawRequest(input.Source, input.Url, input.Body, cached));
+        }
+
+        return (stored, requests);
     }
 
     public void Dispose() => _gate.Dispose();
@@ -157,8 +262,8 @@ public sealed class FloodZoneAnalysis(UatBoundaryBuilder uatBoundaries, ILogger<
 
         Progress($"pass 1: {stats.AreasByDepth.Sum():N0} flood areas, {low.Count:N0} kept for zooms 0–{spec.PartitionZoom - 1} with {low.Sum(l => (long)l.World.NumPoints):N0} points, {cellPoints.Count} cells");
         var tiles = new ConcurrentDictionary<(int Z, int X, int Y), byte[]>();
-        var layer = FloodZonesOverlayBuilder.OverlayIdValue;
-        var properties = FloodZonesOverlayBuilder.TileProperties(stats);
+        var layer = FloodTileProperties.Layer;
+        var properties = FloodTileProperties.For(stats);
 
         // Zooms below the partition, from the simplified areas.
         Parallel.For(0, spec.PartitionZoom, new ParallelOptions { CancellationToken = ct }, z =>
@@ -297,7 +402,7 @@ public sealed class FloodZoneAnalysis(UatBoundaryBuilder uatBoundaries, ILogger<
     /// <summary>One generalised multipolygon per depth class (longitude/latitude), for the downloadable GeoJSON.</summary>
     private static Dictionary<byte, Geometry> Outlines(List<(byte Depth, Polygon World)> low, GeometryFactory factory)
     {
-        var tolerance = FloodTiler.Unit(FloodZonesOverlayBuilder.OutlineZoom);
+        var tolerance = FloodTiler.Unit(FloodTileProperties.OutlineZoom);
         var result = new Dictionary<byte, Geometry>();
         foreach (var group in low.GroupBy(l => l.Depth).OrderBy(g => g.Key))
         {

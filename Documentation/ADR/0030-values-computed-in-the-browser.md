@@ -46,3 +46,34 @@ Option 3, with these rules for every value computed in the browser:
 + Every computed value is traceable: inputs, formula and periods are in the view and in the CSV.
 − The computation is not in the build report; problems (a base of 0, a missing value) are reported in the view instead.
 − Logic computed in the browser must be kept in step if the API (Milestone 2) computes the same values.
+
+## Amendment (2026-12-04, owner: wave 11 plan 04f, questions 1–3): per-capita, per km², change maps, playing through time
+
+Accepted by the owner ("yes, your recommendations"). It adds three kinds of computed value to the list above, under the
+same rules (published inputs only, fixed formula, marked, flags carried, credits of the inputs, places left out
+counted):
+
+- **Change map:** the % change of the shown indicator from a chosen earlier period `a` to the shown period `b`, for
+  every place on the map. Same formula as above. Colours compare it with the same computation on the country's
+  published values:
+  - with a direction (ADR-0015), better is green and worse is red;
+  - without one, green above and yellow below;
+  - grey means no value.
+- **Per capita:** value ÷ population × k.
+  - Only for indicators with `aggregation: sum`, and never for a population or area indicator itself.
+  - Population: the level's first published population indicator
+    (`APP_CONFIG.countryContent.populationIndicators`; domicile for UATs). The reader may pick another one when the
+    level has two.
+  - Year: the population of the same year as the value. When that year is missing, the latest earlier year, named in
+    the label ("per 1,000 inhabitants, population 2024 (computed)").
+  - k is 1,000 or 10,000, whichever gives a median of at least 1, and k is named in the label.
+  - A place with a missing or zero population is left out and counted.
+- **Per km²:** value ÷ area (the level's area indicator, `ro-uat-area/area_km2` and its derived levels). Only
+  `aggregation: sum`, never an area indicator itself. Levels without an area indicator do not offer it.
+- **Playing through time** is not a computation: it shows published values period after period. Its colour scale is
+  fixed over the whole range played, and the legend says so ("one scale for <first>–<last>"), so a colour means the
+  same value in every year.
+
+Every one of these is marked "(computed)" in the legend title, table header, tooltip, dossier, CSV (input columns,
+formula, periods, counts left out), PNG footer, print and embed views. The pure functions live in
+`utils/value-view-change.ts` and `utils/value-view-per-capita.ts`, behind `utils/value-view.ts` (plan 04f, phase 0).

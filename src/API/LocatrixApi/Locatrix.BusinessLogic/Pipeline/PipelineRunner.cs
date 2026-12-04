@@ -41,7 +41,9 @@ public sealed class PipelineRunner(
     /// <returns>0 when every step succeeded, 1 when at least one step failed.</returns>
     public async Task<int> RunAsync(PipelineOptions options, CancellationToken ct)
     {
+        ArgumentNullException.ThrowIfNull(options);
         var buildTime = DateTimeOffset.UtcNow;
+        var wallClock = Stopwatch.StartNew();
         var steps = new List<BuildStepResult>();
 
         // An --only id that names nothing is a typo: fail before any work instead of publishing an empty run.
@@ -67,7 +69,9 @@ public sealed class PipelineRunner(
         if (options.Changed != ChangedMode.Off)
         {
             var candidates = builders.Select(b => b.DatasetId).Concat(overlayBuilders.Select(b => b.OverlayId)).Where(options.Includes);
-            freshness = await new SourceFreshness(remote).CheckAsync(candidates, previousReport, options.Changed, buildTime, ct);
+            var rare = builders.Where(b => b is IRareStep).Select(b => b.DatasetId)
+                .Concat(overlayBuilders.Where(b => b is IRareStep).Select(b => b.OverlayId)).ToHashSet(StringComparer.Ordinal);
+            freshness = await new SourceFreshness(remote).CheckAsync(candidates, previousReport, options.Changed, buildTime, ct, rare);
             requested = freshness.ToRun;
         }
 
@@ -138,6 +142,28 @@ public sealed class PipelineRunner(
 
         // Builders run against the first pack's geography unless they name their country (ICountrySpecific).
         var geography = geographies[packs[0].Code];
+        var geographyHashes = geographies.ToDictionary(g => g.Key, g => StepFingerprint.GeographyHash(g.Value), StringComparer.Ordinal);
+
+        // Step fingerprints (ADR-0038): a selected step whose inputs are unchanged keeps its published files and report
+        // entry, unless --force or it was asked for by name. Returns the reason it runs otherwise.
+        async Task<(bool Kept, string Reason)> KeepAsync(string id, FingerprintParts parts, IReadOnlyList<string> publishedFiles)
+        {
+            if (!options.MayKeep(selection, id))
+            {
+                return (false, options.Force ? "--force" : "asked for");
+            }
+
+            var decision = await StepFingerprint.DecideAsync(
+                previousReport?.Steps.FirstOrDefault(s => s.Id == id), parts, raw, publishedFiles, publisher.Exists, buildTime, ct);
+            if (decision.Kept is not { } kept)
+            {
+                return (false, decision.Reason);
+            }
+
+            steps.Add(WithFreshness(kept, freshness));
+            logger.LogInformation("{Id} {Reason}", id, decision.Reason);
+            return (true, decision.Reason);
+        }
         GeographyReference GeographyOf(object builder) =>
             builder is ICountrySpecific specific
                 ? geographies.GetValueOrDefault(specific.CountryCode)
@@ -171,11 +197,23 @@ public sealed class PipelineRunner(
         foreach (var builder in builders.Where(b => selection.Includes(b.DatasetId)))
         {
             builtIds.Add(builder.DatasetId);
+            var parts = new FingerprintParts(StepCode.DatasetHash, geographyHashes[GeographyOf(builder).CountryCode])
+            {
+                Spec = StepFingerprint.SpecHash(builder.DatasetId),
+            };
+            var previousEntry = previous?.Datasets.FirstOrDefault(d => d.Id == builder.DatasetId);
+            var (kept, reason) = await KeepAsync(builder.DatasetId, parts, previousEntry is null ? [] : [previousEntry.ObservationsPath]);
+            if (kept)
+            {
+                datasets.Add(previousEntry!);
+                continue;
+            }
+
             var issues = new IssueLog();
             var context = new BuildContext(raw, GeographyOf(builder), issues);
             var timer = Stopwatch.StartNew();
             DatasetBuildOutput? output = null;
-            logger.LogInformation("Building dataset {DatasetId}", builder.DatasetId);
+            logger.LogInformation("Building dataset {DatasetId} ({Reason})", builder.DatasetId, reason);
             using var requests = RawRequestLog.Begin(refresh: freshness is not null);
             try
             {
@@ -190,7 +228,7 @@ public sealed class PipelineRunner(
             }
 
             Publish(builder.DatasetId, output, issues, timer, context.RowsRead, context.Geography);
-            steps[^1] = WithSources(steps[^1], requests.Log, freshness);
+            steps[^1] = WithInputs(WithSources(steps[^1], requests.Log, freshness), parts, requests.Log, buildTime);
         }
 
         // 4. Derived datasets, computed from what is published now (this build's version, else the previous one).
@@ -199,12 +237,26 @@ public sealed class PipelineRunner(
 
         foreach (var builder in StepSelection.InBuildOrder(derivedBuilders).Where(b => selection.Includes(b.DatasetId)))
         {
+            var parts = new FingerprintParts(StepCode.DerivedHash, geographyHashes[GeographyOf(builder).CountryCode])
+            {
+                Spec = StepFingerprint.SpecHash(builder.DatasetId),
+                Datasets = builder.InputDatasetIds.Distinct(StringComparer.Ordinal)
+                    .ToDictionary(id => id, id => Published(id)?.Version ?? "-", StringComparer.Ordinal),
+            };
+            var previousEntry = previous?.Datasets.FirstOrDefault(d => d.Id == builder.DatasetId);
+            var (kept, reason) = await KeepAsync(builder.DatasetId, parts, previousEntry is null ? [] : [previousEntry.ObservationsPath]);
             builtIds.Add(builder.DatasetId);
+            if (kept)
+            {
+                datasets.Add(previousEntry!);
+                continue;
+            }
+
             var issues = new IssueLog();
             var timer = Stopwatch.StartNew();
             DatasetBuildOutput? output = null;
             var rowsRead = 0;
-            logger.LogInformation("Building derived dataset {DatasetId}", builder.DatasetId);
+            logger.LogInformation("Building derived dataset {DatasetId} ({Reason})", builder.DatasetId, reason);
             try
             {
                 var inputs = new Dictionary<string, PublishedDataset>(StringComparer.Ordinal);
@@ -229,6 +281,7 @@ public sealed class PipelineRunner(
             }
 
             Publish(builder.DatasetId, output, issues, timer, rowsRead, GeographyOf(builder));
+            steps[^1] = WithInputs(steps[^1], parts, null, buildTime);
         }
 
         // 5. Overlays (ADR-0013): map layers of stations, events and areas.
@@ -236,13 +289,32 @@ public sealed class PipelineRunner(
         foreach (var builder in overlayBuilders.Where(b => selection.Includes(b.OverlayId)))
         {
             builtIds.Add(builder.OverlayId);
+            var overlayGeography = GeographyOf(builder);
+            var bbox = countryBoundaries[overlayGeography.CountryCode].Bbox;
+            var parts = new FingerprintParts(StepCode.OverlayHash, geographyHashes[overlayGeography.CountryCode])
+            {
+                // What an overlay reads besides its sources: the country's frame and the build's year (weather stations).
+                Other = new Dictionary<string, string>(StringComparer.Ordinal)
+                {
+                    ["bbox"] = bbox is null ? "-" : string.Join(",", bbox.Select(v => v.ToString("R", System.Globalization.CultureInfo.InvariantCulture))),
+                    ["year"] = buildTime.Year.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                },
+            };
+            var previousEntry = previous?.Overlays?.FirstOrDefault(o => o.Id == builder.OverlayId);
+            var (kept, reason) = await KeepAsync(builder.OverlayId, parts,
+                previousEntry is null ? [] : [previousEntry.Path, .. previousEntry.Tiles is { } t ? new[] { t.Path } : []]);
+            if (kept)
+            {
+                overlays.Add(previousEntry!);
+                continue;
+            }
+
             using var requests = RawRequestLog.Begin(refresh: freshness is not null);
             var issues = new IssueLog();
-            var overlayGeography = GeographyOf(builder);
-            var context = new OverlayContext(raw, overlayGeography, issues, countryBoundaries[overlayGeography.CountryCode].Bbox, buildTime);
+            var context = new OverlayContext(raw, overlayGeography, issues, bbox, buildTime);
             var timer = Stopwatch.StartNew();
             OverlayInfo? entry = null;
-            logger.LogInformation("Building overlay {OverlayId}", builder.OverlayId);
+            logger.LogInformation("Building overlay {OverlayId} ({Reason})", builder.OverlayId, reason);
             try
             {
                 var output = await builder.BuildAsync(context, ct);
@@ -260,8 +332,9 @@ public sealed class PipelineRunner(
                 overlays.Add(entry);
             }
 
-            steps.Add(WithSources(new BuildStepResult(builder.OverlayId, "overlay", entry?.Status ?? DatasetStatus.Failed, buildTime, timer.ElapsedMilliseconds,
-                context.RowsRead, entry?.Status is DatasetStatus.Published or DatasetStatus.Partial ? entry.FeatureCount : 0, issues.Issues), requests.Log, freshness));
+            steps.Add(WithInputs(WithSources(new BuildStepResult(builder.OverlayId, "overlay", entry?.Status ?? DatasetStatus.Failed, buildTime, timer.ElapsedMilliseconds,
+                context.RowsRead, entry?.Status is DatasetStatus.Published or DatasetStatus.Partial ? entry.FeatureCount : 0, issues.Issues), requests.Log, freshness),
+                parts, requests.Log, buildTime));
         }
 
         // Datasets and overlays not rebuilt in this run (--only) keep their previous catalog entry and build-report step.
@@ -276,6 +349,7 @@ public sealed class PipelineRunner(
 
         // 6. Place files (ADR-0037): one per place, from every published dataset; a dependent of every dataset and boundary
         // level. When the step does not run or fails, the catalog keeps the previous files' entry and the report its step.
+        // Incremental unless --only names the step: only the datasets built in this run (and changed ones) are recomputed.
         var placeFilesOf = new Dictionary<string, Domain.Places.PlaceFiles?>(StringComparer.Ordinal);
         foreach (var pack in packs)
         {
@@ -292,15 +366,27 @@ public sealed class PipelineRunner(
                 continue;
             }
 
+            // ADR-0038: the same dataset versions, boundary levels, geography and code keep the place files.
+            var placeParts = PlaceFingerprint(geographyHashes[pack.Code], datasets, countryBoundaries[pack.Code],
+                level => steps.LastOrDefault(s => s.Id == StepId(pack, $"boundaries-{level}"))?.Inputs?.Hash, buildTime);
+            var (placesKept, placesReason) = await KeepAsync(stepId, placeParts,
+                previousPlaces is null ? [] : [$"{previousPlaces.Path}/{Domain.Geography.GeoLevels.Country}/{pack.Code}.json"]);
+            if (placesKept)
+            {
+                continue;
+            }
+
             var issues = new IssueLog();
             var timer = Stopwatch.StartNew();
-            logger.LogInformation("Writing place files of {Country}", pack.Code);
+            logger.LogInformation("Writing place files of {Country} ({Reason})", pack.Code, placesReason);
             PlaceFilesResult? result = null;
             try
             {
                 result = placeFiles.Build(new PlaceFilesInput(
                     geographies[pack.Code], datasets, countryBoundaries[pack.Code].Files, pack.PopulationIndicators,
-                    ArtifactPublisher.Sources, publisher.LevelNames(pack.Code), buildTime), issues, ct);
+                    ArtifactPublisher.Sources, publisher.LevelNames(pack.Code), buildTime,
+                    Rebuilt: options.Force || options.OnlyIds?.Contains(stepId) == true ? null : builtIds,
+                    Code: StepCode.PlacesHash), issues, ct);
             }
             catch (Exception ex) when (!ct.IsCancellationRequested)
             {
@@ -322,10 +408,10 @@ public sealed class PipelineRunner(
                 }
             }
 
-            steps.Add(new BuildStepResult(stepId, PlacesStep,
+            steps.Add(WithInputs(new BuildStepResult(stepId, PlacesStep,
                 issues.HasErrors ? DatasetStatus.Failed : issues.HasWarnings ? DatasetStatus.Partial : DatasetStatus.Published,
                 buildTime, timer.ElapsedMilliseconds, result?.ValuesRead ?? 0, issues.HasErrors ? 0 : (result?.Written ?? 0) + (result?.Unchanged ?? 0),
-                issues.Issues));
+                issues.Issues), placeParts, null, buildTime));
         }
 
         // 7. Catalog texts (ADR-0029): the featured indicators, category names and every text in the other languages,
@@ -363,9 +449,10 @@ public sealed class PipelineRunner(
         foreach (var s in steps)
         {
             logger.LogInformation("{Id,-28} {Status,-10} rows read {Read,7}  published {Published,7}  issues {Issues}",
-                s.Id, s.Status, s.RowsRead, s.RowsPublished, s.Issues.Count);
+                s.Id, s.KeptSince is null ? s.Status : "kept", s.RowsRead, s.RowsPublished, s.Issues.Count);
         }
 
+        LogTimings(steps, buildTime, wallClock.Elapsed);
         return failed.Count == 0 ? 0 : 1;
     }
 
@@ -391,7 +478,7 @@ public sealed class PipelineRunner(
             var timer = Stopwatch.StartNew();
 
             // Unchanged code, geography and source files: keep the published files (ADR-0034); the fallback below lists them.
-            if (await BoundaryInputs.UnchangedAsync(previousReport?.Steps.FirstOrDefault(s => s.Id == stepId), options.OnlyIds?.Contains(stepId) == true,
+            if (await BoundaryInputs.UnchangedAsync(previousReport?.Steps.FirstOrDefault(s => s.Id == stepId), options.Force || options.OnlyIds?.Contains(stepId) == true,
                     geography, level, previousCountry, raw, publisher.Exists, buildTime, ct) is { } unchanged)
             {
                 steps.Add(unchanged);
@@ -533,6 +620,49 @@ public sealed class PipelineRunner(
                 selection.NotRebuilt.Count, string.Join(", ", selection.NotRebuilt));
         }
     }
+
+    /// <summary>
+    /// A step that ran, with its fingerprint (ADR-0038) when it published: the requests are its own and those of a shared
+    /// computation it reused. A failed or stale step records none, so the next build runs it again; nor does a step that
+    /// went on without a file a request failed to get (<see cref="RawRequestLog.Unresolved"/>).
+    /// </summary>
+    private static BuildStepResult WithInputs(BuildStepResult step, FingerprintParts parts, RawRequestLog? requests, DateTimeOffset buildTime) =>
+        step.Status is DatasetStatus.Published or DatasetStatus.Partial && (requests?.Unresolved.Count ?? 0) == 0
+            ? step with { Inputs = StepFingerprint.Record(parts, [.. requests?.Requests ?? [], .. requests?.Shared ?? []], buildTime), KeptSince = null }
+            : step;
+
+    /// <summary>
+    /// What the place files read besides the code and the geography: every catalog dataset's version and status, and each
+    /// boundary level's file with its step's fingerprint (a level whose step has none is "unknown", which rebuilds).
+    /// </summary>
+    private static FingerprintParts PlaceFingerprint(
+        string geographyHash, IReadOnlyList<DatasetInfo> datasets, CountryBoundaries boundaries, Func<string, string?> boundaryHash,
+        DateTimeOffset buildTime) =>
+        new(StepCode.PlacesHash, geographyHash)
+        {
+            Datasets = datasets.ToDictionary(d => d.Id, d => $"{d.Version} {d.Status}", StringComparer.Ordinal),
+            Other = boundaries.Files.ToDictionary(
+                f => $"boundaries-{f.Key}", f => $"{f.Value} {boundaryHash(f.Key) ?? $"unknown {buildTime:O}"}", StringComparer.Ordinal),
+        };
+
+    /// <summary>
+    /// The CLI's last lines: how many steps ran, were kept by their fingerprint and were not selected (<c>--only</c>), the
+    /// wall time, and the slowest steps with their status (from the report's steps).
+    /// </summary>
+    private void LogTimings(List<BuildStepResult> steps, DateTimeOffset buildTime, TimeSpan wall)
+    {
+        var thisRun = steps.Where(s => s.StartedAt == buildTime).ToList();
+        var kept = thisRun.Count(s => s.KeptSince is not null);
+        logger.LogInformation("{Ran} step(s) ran, {Kept} kept unchanged (ADR-0038), {NotSelected} not selected; {Seconds:F1} s in all. Slowest steps:",
+            thisRun.Count - kept, kept, steps.Count - thisRun.Count, wall.TotalSeconds);
+        foreach (var s in steps.OrderByDescending(s => s.DurationMs).ThenBy(s => s.Id, StringComparer.Ordinal).Take(SlowestSteps))
+        {
+            logger.LogInformation("  {Id,-36} {Status,-10} {Seconds,8:F1} s", s.Id, s.KeptSince is null ? s.Status : "kept", s.DurationMs / 1000.0);
+        }
+    }
+
+    /// <summary>How many steps the timing table lists.</summary>
+    private const int SlowestSteps = 15;
 
     private static BuildStepResult Step(string id, string kind, IssueLog issues, DateTimeOffset start, Stopwatch timer, int read, int published) =>
         new(id, kind, issues.HasErrors ? DatasetStatus.Failed : DatasetStatus.Published, start, timer.ElapsedMilliseconds, read, published, issues.Issues);

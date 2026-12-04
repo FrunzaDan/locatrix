@@ -31,8 +31,10 @@ export interface BuildStepResult {
   readonly issues: readonly BuildIssue[];
   /** The sources this step read, each with its own date as built (ADR-0034). */
   readonly sources?: StepSources;
-  /** Boundaries only: the hashed inputs that decide whether the level is rebuilt (ADR-0034). */
+  /** The step's fingerprint: what its files are made from, hashed; an unchanged one keeps the files (ADR-0034, ADR-0038). */
   readonly inputs?: StepInputs;
+  /** Set when the step was kept, not run, because its fingerprint was unchanged: when its files were built (ADR-0038). */
+  readonly keptSince?: string;
   /** The last `build --changed` check of this step (ADR-0034). */
   readonly freshness?: StepFreshness;
 }

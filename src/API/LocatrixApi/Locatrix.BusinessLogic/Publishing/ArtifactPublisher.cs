@@ -502,15 +502,31 @@ public sealed class ArtifactPublisher(IArtifactStore store, IEnumerable<ICountry
         }
     }
 
-    public void PublishCatalog(PublishedCatalog catalog)
+    /// <summary>
+    /// Writes the catalog and its changelog entries. A catalog equal to the one on disk apart from <c>generatedAt</c> (every
+    /// step kept or rebuilt to the same files, ADR-0038) keeps the file's bytes, its time included: <c>generatedAt</c> says
+    /// when the catalog's content last changed.
+    /// </summary>
+    /// <returns>Whether the catalog file was written.</returns>
+    public bool PublishCatalog(PublishedCatalog catalog)
     {
+        ArgumentNullException.ThrowIfNull(catalog);
+        var stored = store.Read("catalog.json");
+        var previous = stored is null ? null : JsonSerializer.Deserialize<PublishedCatalog>(stored, Indented);
+        if (stored is not null && previous is not null && store.Exists(PublishedChangelog.FileName)
+            && JsonSerializer.SerializeToUtf8Bytes(catalog with { GeneratedAt = previous.GeneratedAt }, Indented).AsSpan().SequenceEqual(stored))
+        {
+            return false;
+        }
+
         // The changelog compares with the catalog still on disk, so it goes first (ADR-0034, 2026-12-04 amendment).
-        if (PublishedChangelog.UpdateFile(store.Read(PublishedChangelog.FileName), ReadPreviousCatalog(), catalog) is { } changelog)
+        if (PublishedChangelog.UpdateFile(store.Read(PublishedChangelog.FileName), previous, catalog) is { } changelog)
         {
             Write(PublishedChangelog.FileName, changelog);
         }
 
         Write("catalog.json", JsonSerializer.SerializeToUtf8Bytes(catalog, Indented));
+        return true;
     }
 
     public void PublishReport(BuildReport report) =>

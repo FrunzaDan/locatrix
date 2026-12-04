@@ -35,6 +35,9 @@ public interface IRawStore
 /// <summary>One request a step made through <see cref="IRawStore"/>, with the file it got.</summary>
 public sealed record RawRequest(string SourceId, string Url, string? Body, RawFile File);
 
+/// <summary>A request through <see cref="IRawStore"/> that got no file: its HTTP status, or 0 for a timeout or a network error.</summary>
+public sealed record RawFailure(string SourceId, string Url, string? Body, int StatusCode);
+
 /// <summary>
 /// The requests made while a scope is open (one pipeline step), so the pipeline can record which sources a step read
 /// without the builders knowing (ADR-0034). Flows with the async calls of the step, including singletons it calls.
@@ -44,6 +47,8 @@ public sealed class RawRequestLog
 {
     private static readonly AsyncLocal<RawRequestLog?> CurrentLog = new();
     private readonly List<RawRequest> _requests = [];
+    private readonly List<RawRequest> _shared = [];
+    private readonly List<RawFailure> _failures = [];
     private readonly Lock _lock = new();
 
     private RawRequestLog(bool refresh) => Refresh = refresh;
@@ -73,12 +78,95 @@ public sealed class RawRequestLog
         return new Scope(log, previous);
     }
 
+    /// <summary>
+    /// Requests an earlier step made for a result this step reused from an in-process cache (the flood analysis, the
+    /// OpenStreetMap extract): part of the step's fingerprint (ADR-0038), not of its <c>sources</c> (ADR-0034).
+    /// </summary>
+    public IReadOnlyList<RawRequest> Shared
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return [.. _shared];
+            }
+        }
+    }
+
+    /// <summary>
+    /// Requests that got no file (an HTTP error, a timeout, an empty answer), even if the step went on without them. A
+    /// step with a failure that no later request of the same URL and body made good records no fingerprint, so the next
+    /// build tries again (ADR-0038); a 404 or 410 is the source's answer that there is no such file, and does not count.
+    /// </summary>
+    public IReadOnlyList<RawFailure> Failures
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return [.. _failures];
+            }
+        }
+    }
+
+    /// <summary>The failures no later request made good, apart from "not found" (see <see cref="Failures"/>).</summary>
+    public IReadOnlyList<RawFailure> Unresolved
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return [.. _failures.Where(f => f.StatusCode is not (404 or 410) && !_requests.Any(r => r.Url == f.Url && r.Body == f.Body))];
+            }
+        }
+    }
+
+    public void AddFailure(RawFailure failure)
+    {
+        ArgumentNullException.ThrowIfNull(failure);
+        lock (_lock)
+        {
+            _failures.Add(failure);
+        }
+    }
+
+    /// <summary>The requests this scope has made so far, so a shared computation can tell which ones were its own.</summary>
+    public int Count
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _requests.Count;
+            }
+        }
+    }
+
     public void Add(RawRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
         lock (_lock)
         {
             _requests.Add(request);
+        }
+    }
+
+    /// <summary>The requests made since <see cref="Count"/> was <paramref name="mark"/>.</summary>
+    public IReadOnlyList<RawRequest> Since(int mark)
+    {
+        lock (_lock)
+        {
+            return [.. _requests.Skip(mark)];
+        }
+    }
+
+    /// <summary>Records requests of a reused computation (see <see cref="Shared"/>).</summary>
+    public void AddShared(IEnumerable<RawRequest> requests)
+    {
+        ArgumentNullException.ThrowIfNull(requests);
+        lock (_lock)
+        {
+            _shared.AddRange(requests);
         }
     }
 

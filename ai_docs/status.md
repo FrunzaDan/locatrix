@@ -1,4 +1,4 @@
-# Status (updated 2026-12-04, after wave 10)
+# Status (updated 2026-12-04, after wave 11a)
 
 Current state only. What was built and how each piece was checked: `Documentation/Roadmap/history.md` and the
 per-wave plans (`agent-plan-*.md`; wave 10 = `04d`). Where it goes next: `Documentation/Roadmap/roadmap.md`.
@@ -27,6 +27,14 @@ per-wave plans (`agent-plan-*.md`; wave 10 = `04d`). Where it goes next: `Docume
 
 ## Last verified
 
+- 2026-12-04, wave 11a (plan 04e):
+  - full pipeline build on the real tree: exit 0, **6 min 36 s**, 141 steps ran, the flood analysis read from the disk
+    cache. It changed only `build-report.json` and the place files: 3,224 rewritten once in the new dataset order,
+    plus the new `places/RO/.state.json`;
+  - a second plain `build`: **2.8 s**, 139 steps kept, published files byte-identical apart from `build-report.json`;
+  - `build --only ro-tourism-intensity`: 2.0 s;
+  - `./build-test.sh`: 4 min 04 s (3 min 49 s before the wave, under different load). .NET 771/771, web 71 files
+    (559 tests), i18n 977/977, e2e 100 passed, 1 skipped.
 - 2026-12-04, wave 10:
   - full pipeline build: exit 0, 19 min, 141 steps (85 published, 56 partial, 0 failed). No dataset version changed;
     the geography credits, 3 overlay PMTiles, the changelog and the place files did;
@@ -41,10 +49,13 @@ per-wave plans (`agent-plan-*.md`; wave 10 = `04d`). Where it goes next: `Docume
     place files (~88 MB compressed in history). This is fixed by O7's data bundle (release wave).
   - `ro-health-units-uat` is 81 MB (accepted). The catalog (1.77 MB) is now the largest download on a place page.
   - The 3D tab's echarts-gl chunk is ~1.8 MB, ~450 kB compressed (ADR-0028).
-- Build speed (plan `agent-plan-2026-12-04e.md`, wave 11a):
-  - a full pipeline build takes ~20 min. 714 of its 1,088 s are the flood analysis of an unchanged 2026 IGSU file,
-    and a plain `build` recomputes every step even when nothing changed;
-  - every `--only <dataset>` adds ~75 s for the place files.
+- Build speed (after wave 11a, ADR-0038):
+  - a change in `Datasets/` or `Overlays/` reruns every source step once (~6 min with the flood cache);
+  - any BusinessLogic change rebuilds the boundaries (MVID) and the place files (~30 s);
+  - `--refresh` recomputes the flood analysis (~12 min);
+  - `build-report.json` is 5.7 MB (was 2.9 MB) because of the per-step source file lists;
+  - the flood "valid until" warning is not re-evaluated while the flood steps are kept;
+  - a population dataset version change rebuilds every place file (~15–70 s).
 - Hosting: no production host chosen; it must answer Range requests with 206 (PMTiles, basemap).
 - Pipeline:
   - The TEMPO API is undocumented (R-01); its pivot can hang or answer an empty 200.
@@ -84,7 +95,15 @@ Listed with options in roadmap.md §Owner decisions (O1–O10):
 - whether a ratio inherits a flagged input's flag;
 - an OSM "lower bound" flag on sums;
 - the basemap/OSM questions from 2026-12-02;
-- browser-computed per-capita, the production host, new sources, and M2 trigger 3.
+- the production host, new sources, and M2 trigger 3;
+Decided 2026-12-04 (ninth session, after wave 11a, "go with your recommendations"):
+- wave 11 (plan 04f), the first option of each question: O6 yes (per capita and per km² computed in the browser, an
+  ADR-0030 amendment); the level's first population, same year else the latest earlier, named; one fixed colour scale
+  while playing; Dashboard movers at county level, computed and marked; `/embed/map` (maps only, no tracking); a
+  credits footer drawn into PNGs;
+- `places/RO/.state.json` is committed with the place files;
+- the build report's per-step source file lists move to a sidecar file (wave 11, agent R);
+- code groups stay per folder for now (correctness first); revisit if the ~6-min reruns hurt.
 
 Decided 2026-12-04 (eighth session):
 - all 141 wave 9 directions kept, and the OSM distances are lower-is-better;
@@ -98,12 +117,8 @@ Decided 2026-12-04 (eighth session):
 
 ## Next tasks
 
-1. **Wave 11a, faster development** (`agent-plan-2026-12-04e.md`, decided):
-   - K: skip unchanged steps on a plain `build` (input fingerprints) and a flood-analysis disk cache;
-   - N: incremental place files;
-   - T: wave tooling in `tools/agents/`;
-   - D: docs diet;
-   - C: `check.sh`, test traits and e2e workers.
-2. Wave 11: D5 time, D4 per-capita (O6), D7 exports, D10 dashboard.
-3. Data: C6/C7 need an ADR or owner decision; INSP's other tables; `tempo-locality` options for a non-Total extra
+1. Wave 11 (`agent-plan-2026-12-04f.md`, planned): R report sidecar, H play, W change map, P per-capita, E PNG, Q print +
+   embed, B dashboard. Decided; next session: phase 0 (value-view seam, player, image-export and embed slots,
+   translation areas), then the wave.
+2. Data: C6/C7 need an ADR or owner decision; INSP's other tables; `tempo-locality` options for a non-Total extra
    dimension and two-dimensional categories.

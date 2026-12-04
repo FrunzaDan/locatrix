@@ -23,4 +23,4 @@ task needs.
 ## When documenting a new concept or changing how things work
 
 Follow the protocol in `ai_docs/learning_approach.md`: update the matching ai_docs note (keep each concept
-note under ~40 lines) and, for architectural decisions, add an ADR in `Documentation/ADR/`.
+note at most ~60 lines) and, for architectural decisions, add an ADR in `Documentation/ADR/`.

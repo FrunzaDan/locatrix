@@ -119,6 +119,6 @@ public static class BoundaryInputs
         issues.Add(new BuildIssue(IssueSeverity.Info, IssueCodes.BuildUnchanged,
             $"Unchanged since {inputs.BuiltAt.UtcDateTime:yyyy-MM-dd HH:mm} UTC (same code, geography and {inputs.Files.Count} source file(s)): " +
             $"the published files are kept. --only {previous.Id} or --refresh rebuilds them."));
-        return previous with { StartedAt = buildTime, DurationMs = 0, Issues = issues };
+        return previous with { StartedAt = buildTime, DurationMs = 0, Issues = issues, KeptSince = inputs.BuiltAt };
     }
 }

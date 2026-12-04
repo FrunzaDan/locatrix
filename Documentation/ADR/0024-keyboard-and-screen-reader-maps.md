@@ -49,4 +49,4 @@ map has room for a few. So every map now lists all its keys on demand, from one 
   and out, and runs axe on the open dialog.
 
 The Explore link (`dataset`, `indicator`, `level`, `period`, `place`) is not a keyboard concern and is not decided
-here: a place selected from the keyboard (Enter, N / P) goes into it like any other selection (angular-frontend note).
+here: a place selected from the keyboard (Enter, N / P) goes into it like any other selection (web-colour-a11y note).

@@ -132,8 +132,16 @@ export interface BuildStepResult {
    * compares with the live sources. Absent for steps that read no source and in reports written before it.
    */
   readonly sources?: StepSources;
-  /** Boundary steps: the hash of everything their files are made from, to skip an unchanged rebuild (ADR-0034). */
+  /**
+   * The fingerprint of everything the step's files are made from (boundaries since ADR-0034, every step since
+   * ADR-0038): a plain `build` keeps the published files of a step whose fingerprint is unchanged.
+   */
   readonly inputs?: StepInputs;
+  /**
+   * Set when the step did not run in this build because its fingerprint was unchanged (ADR-0038): its published files
+   * and catalog entry are the ones built at this time, kept as they were. Absent when the step ran.
+   */
+  readonly keptSince?: string;
   /** The last `build --changed` check of this step: when, what each source said, and whether it ran. */
   readonly freshness?: StepFreshness;
 }
@@ -929,12 +937,29 @@ export interface StepFreshness {
 }
 
 export interface StepInputs {
-  /** SHA-256 of the code, the geography and every source file the step read. */
+  /**
+   * SHA-256 of everything below: the code, the geography, every source file the step read and, since ADR-0038, its
+   * spec file, the versions of the datasets it read and its other inputs. Equal hashes mean the step would write the
+   * same files.
+   */
   readonly hash: string;
   /** When the published files were made from these inputs (kept while they are unchanged). */
   readonly builtAt: string;
   /** The source files (as cached), so the next build can check them without downloading. */
   readonly files: readonly InputFile[];
+  /** SHA-256 of the step's code group: its source files as compiled, and the .NET runtime (ADR-0038). */
+  readonly code?: string;
+  /** SHA-256 of the geography reference the step matched against (edition, source, every entity). */
+  readonly geography?: string;
+  /** SHA-256 of the step's dataset spec file (ADR-0031), for datasets defined by one. */
+  readonly spec?: string;
+  /** The published datasets the step read, id → version (derived datasets, place files). */
+  readonly datasets?: Readonly<Record<string, string>>;
+  /**
+   * Anything else the files depend on, name → value (an overlay's country frame and build year, a level's
+   * boundaries).
+   */
+  readonly other?: Readonly<Record<string, string>>;
 }
 
 export interface StepSources {

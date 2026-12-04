@@ -980,6 +980,13 @@ export class ChoroplethMapComponent {
         showCentre(moved);
       }
     });
+    // Boundaries and tiles can finish rendering after focus or after a move; whatever is under the centre mark then is
+    // said once when it differs from what was last said (an unchanged centre stays quiet).
+    map.on('idle', () => {
+      if (this.keyboardActive() && document.activeElement === canvas) {
+        showCentre(true);
+      }
+    });
     canvas.addEventListener('keydown', (event) => {
       if (
         !event.altKey &&

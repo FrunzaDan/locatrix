@@ -111,6 +111,15 @@
         <target>Rânduri publicate</target>
       </segment>
     </unit>
+    <unit id="datasets.admin.kept">
+      <notes>
+        <note category="description">Duration cell of a build step that did not run because nothing it depends on changed; its published files date from then, e.g. &apos;Kept, unchanged since 04 Dec 2026&apos;</note>
+      </notes>
+      <segment>
+        <source>Kept, unchanged since <ph id="0" equiv="INTERPOLATION" disp="{{ date(since) }}"/></source>
+        <target>Păstrat, neschimbat din <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
     <unit id="datasets.admin.colDuration">
       <notes>
         <note category="description">Build report column: how long the step took</note>

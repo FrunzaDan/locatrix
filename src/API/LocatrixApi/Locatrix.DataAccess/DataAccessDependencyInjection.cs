@@ -8,7 +8,7 @@ namespace Locatrix.DataAccess;
 
 public static class DataAccessDependencyInjection
 {
-    /// <summary>The file-system and HTTP implementations of BusinessLogic's <c>Abstractions</c>.</summary>
+    /// <summary>The file-system and HTTP implementations of BusinessLogic's <c>Abstractions</c> (raw cache, computed results, publish folder).</summary>
     public static IServiceCollection AddDataAccess(this IServiceCollection services, RawStoreOptions raw, ArtifactStoreOptions artifacts)
     {
         services.AddSingleton(raw);
@@ -19,6 +19,7 @@ public static class DataAccessDependencyInjection
             http.DefaultRequestHeaders.UserAgent.ParseAdd("Locatrix-DataPipeline/0.1");
         }).AddHttpMessageHandler(() => new Remote.HttpsUpgradeRedirectHandler());
         services.AddSingleton<IArtifactStore, ArtifactFileStore>();
+        services.AddSingleton<IComputeCache, DiskComputeCache>();
         return services;
     }
 }

@@ -34,8 +34,10 @@ public sealed class SourceFreshness(IRemoteFiles remote)
 {
     private readonly Dictionary<(string Kind, string Url), (string? Live, string? Error)> _probed = [];
 
+    /// <param name="rareIds">Steps marked <see cref="IRareStep"/>: decided by their probed sources alone.</param>
     public async Task<FreshnessPlan> CheckAsync(
-        IEnumerable<string> candidateIds, BuildReport? previous, ChangedMode mode, DateTimeOffset checkedAt, CancellationToken ct)
+        IEnumerable<string> candidateIds, BuildReport? previous, ChangedMode mode, DateTimeOffset checkedAt, CancellationToken ct,
+        IReadOnlySet<string>? rareIds = null)
     {
         ArgumentNullException.ThrowIfNull(candidateIds);
         var steps = new Dictionary<string, StepFreshness>(StringComparer.Ordinal);
@@ -49,7 +51,7 @@ public sealed class SourceFreshness(IRemoteFiles remote)
                 checks.Add(Compare(version, live, error));
             }
 
-            steps[id] = Decide(step, checks, mode, checkedAt);
+            steps[id] = Decide(step, checks, mode, checkedAt, rareIds?.Contains(id) == true);
         }
 
         return new FreshnessPlan(steps);
@@ -58,9 +60,11 @@ public sealed class SourceFreshness(IRemoteFiles remote)
     /// <summary>
     /// The rule for one step. Never built, failed or stale last time: it runs (a retry). No sources recorded: unknown.
     /// Otherwise "yes" if any source changed, "unknown" if any source or request cannot be dated, else "no". "Yes" runs,
-    /// "no" does not, "unknown" runs unless the mode is strict.
+    /// "no" does not, "unknown" runs unless the mode is strict. A <paramref name="rare"/> step (<see cref="IRareStep"/>) with
+    /// at least one probed source ignores its requests without a date: its probed sources decide.
     /// </summary>
-    public static StepFreshness Decide(BuildStepResult? previous, IReadOnlyList<SourceCheck> checks, ChangedMode mode, DateTimeOffset checkedAt)
+    public static StepFreshness Decide(
+        BuildStepResult? previous, IReadOnlyList<SourceCheck> checks, ChangedMode mode, DateTimeOffset checkedAt, bool rare = false)
     {
         ArgumentNullException.ThrowIfNull(checks);
         var strict = mode == ChangedMode.Strict;
@@ -88,7 +92,8 @@ public sealed class SourceFreshness(IRemoteFiles remote)
         }
 
         var unknown = checks.Where(c => c.Changed == FreshnessStates.Unknown).Select(c => c.Id).ToList();
-        if (sources.Unprobed > 0)
+        var rareProbed = rare && sources.Versions.Count > 0;
+        if (sources.Unprobed > 0 && !rareProbed)
         {
             unknown.Add($"{sources.Unprobed} request(s) without a date, e.g. {string.Join(", ", sources.UnprobedExamples.Take(2))}");
         }
@@ -100,7 +105,10 @@ public sealed class SourceFreshness(IRemoteFiles remote)
         }
 
         return new StepFreshness(checkedAt, FreshnessStates.No, false,
-            checks.Count == 0 ? "No source to check." : "No source changed since its last build.", checks);
+            checks.Count == 0 ? "No source to check."
+            : rareProbed && sources.Unprobed > 0
+                ? $"No source changed since its last build (a rarely changing step: its {sources.Unprobed} request(s) without a date are checked by its fingerprint on a plain build)."
+                : "No source changed since its last build.", checks);
     }
 
     public static SourceCheck Compare(SourceVersion version, string? live, string? error)

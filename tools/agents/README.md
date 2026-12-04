@@ -1,16 +1,24 @@
 # Agent wave tools
 
-Local development scripts for running a wave of parallel agents in APFS clones (no CI; the owner handles git).
-The protocol and the plans: `Documentation/Roadmap/agent-plan-*.md`. Wave 11a (agent T) turns these into
-`wave-clone.sh`, `run-locked.sh pipeline|e2e`, `wave-status.sh` and a smarter merge.
+Local development scripts for running a wave of parallel agents in APFS clones (dev tools, not CI; the owner handles
+git). The protocol: [ai_docs/agent-waves.md](../../ai_docs/agent-waves.md). Plans: `Documentation/Roadmap/agent-plan-*.md`.
+All scripts are zsh for macOS.
 
-- `run-pipeline-locked.sh <clone> <cli args…>`: one pipeline at a time on the machine (8 GB RAM; a pipeline peaks
-  at ~3 GB).
-- `run-ui-locked.sh <clone> <command…>`: one heavy web command (`npm run build`, e2e) at a time; run it in
-  `<clone>/src/UI`, with your own `E2E_PORT`.
-- `merge-agent.sh <agent clone> [base clone]`: three-way merge of an agent's changes into this repo (published data
-  and build outputs skipped). Conflicts get markers and are listed. Afterwards regenerate `schema/` and the TS types
-  if any record changed.
-
-Locks live in `$LOCATRIX_LOCK_DIR` (default `$TMPDIR/locatrix-locks`). Clone with `cp -cR <repo> <dir>/<name>`,
-taking the base clone at the same moment.
+- `wave-clone.sh <wave-dir> <agent…>`: `<wave-dir>/base` and one clone per agent, from this repo at one moment
+  (`cp -cR`, instant, `data/raw` and `node_modules` included). Prints free disk (refuses below 20 GB,
+  `MIN_FREE_GB`), refuses to overwrite a clone, prints each clone and its `E2E_PORT` (K 4411, N 4412, D 4413,
+  C 4414, T 4415).
+- `run-locked.sh pipeline <clone> <cli args…>`: `dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- <args…>`
+  in the clone, holding `pipeline.lock` (a pipeline peaks at ~3 GB; 8 GB machine).
+- `run-locked.sh e2e <clone> <command…>`: `<command…>` in `<clone>/src/UI` holding `e2e.lock`; for `npm run build`
+  and `npm run e2e`, with your own `E2E_PORT`. The web unit suite and `dotnet build/test` need no lock.
+  Locks are `mkdir` dirs in `$LOCATRIX_LOCK_DIR` (default `$TMPDIR/locatrix-locks`) with `pid` and `who`; a dead pid
+  is a stale lock and is removed; the wait is printed every minute; the exit code is the command's.
+  `run-pipeline-locked.sh` and `run-ui-locked.sh` are thin wrappers (older plans).
+- `merge-agent.sh <agent clone> [base clone]`: three-way merge into this repo (env `REAL` = another target tree,
+  `NO_REGEN=1` = do not regenerate). Skips published data, `data/raw` and build outputs, and never merges the
+  generated `schema/*.json` and `generated/artifacts.ts`; when one of those or a `Locatrix.Domain` file changed
+  (and there are no conflicts) it runs `Locatrix.Cli -- schema` and `npm run schema:types`. Ends with counts
+  (taken / merged / new / deleted / generated-skipped / conflicts) and the conflict list; exit 1 on conflicts.
+- `wave-status.sh <wave-dir>`: per clone, the files changed against `base` (same excludes), and who holds which lock
+  now, with its age.

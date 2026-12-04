@@ -53,5 +53,7 @@ public class PipelineOptionsTests
         Assert.Equal(ChangedMode.UnknownRuns, changed.Changed);
         Assert.True(changed.DryRun);
         Assert.Equal(ChangedMode.Strict, strict.Changed);
+        Assert.False(plain.Force);
+        Assert.True(PipelineOptions.FromArgs(["build", "--force"]).Force);
     }
 }

@@ -16,6 +16,9 @@ export default defineConfig({
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 1 : 0,
   timeout: 60_000,
+  // Measured 2026-12-04 on 8 cores, 100 tests: 1 worker 243 s, 2 workers 158-188 s, 3 workers 190 s, 4 workers 149-157 s, all
+  // green on every run. Pinned so it does not change with the core count.
+  workers: 4,
   expect: { timeout: 15_000 },
   reporter: [['list'], ['html', { outputFolder: '../playwright-report', open: 'never' }]],
   use: {

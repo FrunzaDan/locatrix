@@ -65,3 +65,35 @@ Option 2: `places/<CC>/<level>/<id>.json` for every place at every level (the co
   The step warns above 1 GiB only. Not taken (they need a contract change): per-level facts and notes in one file per level
   (−95 MB), a column layout per dataset (most of the ~90 MB of repeated keys).
 - The web app's own rank (position in a sorted list) can differ from the file's on tied values; the file's is the rule.
+
+## Amendment (2026-12-04, wave 11a N): incremental place files
+Every `build --only <dataset>` rebuilt all 3,232 files from all ~13.5 M values (the step: 17–70 s, depending on the
+machine's load) to change one dataset's entries.
+- **Incremental by default.** The runner passes the datasets it rebuilt (`PlaceFilesInput.Rebuilt`); `--only places`
+  (the step named) passes none and is a full rebuild. A dataset's entries are **copied** from the published files when
+  it was not rebuilt and its key equals the one it was written with; otherwise (rebuilt, version changed outside the run
+  e.g. after `--no-dependents`, new to the files) they are **recomputed** from its observations. A dataset gone from the
+  catalog is dropped. Credits, `missing`, `peers.count` and the header are always worked out again from the catalog and
+  the geography, so the output is byte-identical to a full run.
+- **Key** (`PlaceFilesState.KeyOf`): the dataset's version plus its indicators' ids, directions and decimals and its
+  coverage-gap flags, which rank and round the latest values but are not in the version.
+- **State** `places/<CC>/.state.json` (a dot file: not an artifact, skipped by the schema check; committed with the
+  files): the format (a hand-bumped `FormatVersion` + the place records' member names and types + the band rules), a
+  hash of the geography, of each boundary file, of the bands' inputs (each population indicator's dataset key), each
+  dataset's key and the warnings of reading it, the neighbour and band issues (repeated when copied, so the build report
+  lists the same problems), and a hash of every file's path and version. Written last and only when changed.
+- **Full rebuild** when: requested; no or unreadable state; the format, the geography or a band input changed (a
+  population dataset's version, the pack's list); every dataset is to be recomputed; the files on disk are not the
+  geography's places, one cannot be read, or their versions are not those the state describes (another checkout, a
+  failed write). Changed boundaries recompute the neighbours only. The build report's `places.mode` line says which
+  mode and why, the datasets recomputed and copied, files read and the step's time.
+- **Order.** Datasets are written in catalog order (category, then id) whatever order the run lists them in; before,
+  a full `build` wrote builder order and `--only places` catalog order, so the two rewrote every file.
+- Files are composed in parallel 256 at a time and written in order; each is serialized once (the version is spliced
+  in after the header) and an unchanged one is not put together at all.
+- **Measured** (2026-12-04, real data, 124 datasets, machine load 11–24): `--only ro-tourism-intensity` (a ratio, 17,504
+  values) 2.2–3.6 s for the step (one run under heavy load 18.6 s), against 17–70 s for `--only places`; files read
+  0.9–1.8 s. A real version change rewrote 1,592 files; each incremental result was byte-identical to a following full
+  `--only places` (3,233 files with the state, 0 differing), and to the previous code's full output.
+- A change to how an entry is computed that keeps the records' shape (a rank rule, a rounding) needs a
+  `FormatVersion` bump, or the next incremental run copies old entries.

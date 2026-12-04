@@ -39,7 +39,7 @@ public sealed class OsmPoiSource(UatBoundaryBuilder uats) : IDisposable
     public const string RawSource = "geofabrik";
 
     private readonly SemaphoreSlim gate = new(1, 1);
-    private (string Key, OsmPoiSnapshot Snapshot)? cached;
+    private (string Key, OsmPoiSnapshot Snapshot, IReadOnlyList<RawRequest> Requests)? cached;
 
     /// <summary>The tag filters of the <c>osm-count</c> spec files (ADR-0036); the layers built on them use the same filters.</summary>
     private static readonly Lazy<OsmTagFilter[]> SpecFilters = new(() =>
@@ -76,9 +76,12 @@ public sealed class OsmPoiSource(UatBoundaryBuilder uats) : IDisposable
         {
             if (cached is { } hit && hit.Key == key)
             {
+                // The UAT polygon requests were made by the step that filled the cache: this step's fingerprint needs them too (ADR-0038).
+                RawRequestLog.Current?.AddShared(hit.Requests);
                 return hit.Snapshot;
             }
 
+            var mark = RawRequestLog.Current?.Count ?? 0;
             var result = OsmPoiExtract.Extract(() => new BufferedStream(File.OpenRead(file.Path), 1 << 20), Wanted);
             var uatIssues = new IssueLog();
             var polygons = await uats.LoadAsync(geography, uatIssues, ct);
@@ -90,7 +93,7 @@ public sealed class OsmPoiSource(UatBoundaryBuilder uats) : IDisposable
             var locator = new UatLocator(polygons, geography);
             var located = result.Pois.Select(p => new LocatedPoi(p, locator.Find(p.Location))).ToList();
             var snapshot = new OsmPoiSnapshot(file, result.Header, located, result.Unplaced, uatIssues.Issues);
-            cached = (key, snapshot);
+            cached = (key, snapshot, RawRequestLog.Current?.Since(mark) ?? []);
             return snapshot;
         }
         finally

@@ -57,7 +57,18 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
 
     private async Task<RawFile> FetchAsync(string sourceId, string url, string? body, CancellationToken ct)
     {
-        var file = await FetchFileAsync(sourceId, url, body, ct);
+        RawFile file;
+        try
+        {
+            file = await FetchFileAsync(sourceId, url, body, ct);
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested && ex is SourceUnavailableException or HttpRequestException or IOException)
+        {
+            // A step may go on without the file; its fingerprint must not say it read everything (ADR-0038).
+            RawRequestLog.Current?.AddFailure(new RawFailure(sourceId, url, body, (ex as SourceUnavailableException)?.StatusCode ?? 0));
+            throw;
+        }
+
         RawRequestLog.Current?.Add(new RawRequest(sourceId, url, body, file));
         return file;
     }

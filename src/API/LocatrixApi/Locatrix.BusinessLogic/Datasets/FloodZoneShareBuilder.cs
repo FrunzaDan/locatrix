@@ -13,7 +13,7 @@ namespace Locatrix.BusinessLogic.Datasets;
 /// computed by Locatrix at full resolution from the same pass over the file as the flood overlay (ADR-0017). County and
 /// national values divide summed areas, as for the protected-area share.
 /// </summary>
-public sealed class FloodZoneShareBuilder(FloodZoneAnalysis analysis) : IDatasetBuilder
+public sealed class FloodZoneShareBuilder(FloodZoneAnalysis analysis) : IDatasetBuilder, IRareStep
 {
     private static readonly IReadOnlyList<string> Derived = [GeoLevels.Nuts3, GeoLevels.Country];
 

@@ -129,7 +129,7 @@ Every per-UAT count also gets its per-capita ratio as a spec file. That is cheap
 | ✅ **D1 Place pages** `/places/<id>` + **global search** in the shell (places and datasets); wave 10 | L | A shareable profile per county and UAT: headline values by category, rank and percentile, sparklines, where the place stands out (top/bottom decile vs the country), neighbours, overlays inside (stations, protected and flood share), data gaps listed. Reuses `place-dossier` and `utils/place-profile` |
 | ✅ **D2 Place artifacts** `places/<CC>/<level>/<id>.json` from the pipeline (ADR-0037; 449 MB, committed); wave 10 | M | Every indicator's series and ranks for one place in one small file. Replaces the 44–105 MB dossier load and feeds D1 and the time series. Optional contract field, ADR-0009 amendment |
 | ✅ D3 Where a value sits (strip in the legend and Explore panel; band rank from the place files); wave 10 | M | A distribution strip in the legend and dossier (this place among all), percentile, rank among places of a similar size (population bands), so a commune isn't ranked against Bucharest |
-| D4 Per-capita / per-km² toggle for counts | M | Computed in the browser from concept keys (B4) and marked as computed. Owner decision O6, as for % change |
+| D4 Per-capita / per-km² toggle for counts | M | Computed in the browser for `aggregation: sum` indicators and marked as computed (O6 decided; ADR-0030 amendment; B4 not needed first). Wave 11, plan 04f |
 | D5 Time | M | Play through the periods on Explore and God's Eye; a "change between two periods" map, sharing C's % change logic |
 | D6 Map questions | S | Guided views for Explore and God's Eye, like the correlation examples: they ask and point, and never state a result |
 | D7 Take it away | M | PNG of a map or chart (MapLibre canvas, ECharts `getDataURL`) with the credits drawn in; a print-friendly place report; an embed route without the app's chrome |
@@ -166,8 +166,8 @@ kind and category, PostgreSQL schemas per module.
 | 8 ✅ | B1 spec files, B3 country pack, B5 schema, B6 dependents, B7 streaming; done 2026-12-04 | Each later dataset becomes a file. Acceptance: byte-identical rebuild |
 | 9 ✅ | C1–C5 on spec files (age/sex, utilities, NUTS 3 extras, NUTS 2 level, OSM layers + distance, health lists) | Biggest data gain for the least code once B lands |
 | 10 ✅ | D2 place files, D1 place pages + search, D3, D9; also D8 and small A items; done 2026-12-04 (plan 04d) | The largest UX gain; fixes the heavy dossier (174 MB → 167 KB for a UAT) |
-| 11a | Faster development (plan 04e): flood-analysis cache, incremental place files, wave tooling in the repo, docs diet, quick checks | Measured: full build 18 min (11 of it flood), +75 s per `--only`, 19-min lock waits, usage-limit stops |
-| 11 | D5 time, D4 per-capita, D7 exports, D10 dashboard | Builds on D2 and B4 |
+| 11a ✅ | Faster development (plan 04e, done 2026-12-04; ADR-0038): flood-analysis cache, incremental place files, wave tooling in the repo, docs diet, quick checks | Measured: full build 18 min (11 of it flood), +75 s per `--only`, 19-min lock waits, usage-limit stops |
+| 11 | D5 time, D4 per-capita, D7 exports, D10 dashboard, report sidecar (plan 04f, decided; runs next session) | Builds on D2; B4 not needed (the catalog's `aggregation`) |
 | 12 | Workstream E: host, data out of git, review, performance, D12 dark mode | Owner choices can start any time; nothing above waits on them |
 | research | C6 NetCDF climate, C6 CORINE, C7 ONRC (DPIA), C7 turnout, budgets 2015–2023 | Each needs a decision or an ADR first |
 
@@ -180,7 +180,7 @@ kind and category, PostgreSQL schemas per module.
 | O3 | OSM sums at county/country level | Flag as "lower bound" and keep "none mapped" out of ranks / leave as is |
 | O4 | Basemap/OSM leftovers (2026-12-02) | Clip margin, stops as tiles, ODbL line in Analytics CSVs, operator names |
 | O5 ✅ | Dataset spec files (new ADR) — **decided 2026-12-04: yes** | JSON specs for TEMPO, ratio, Eurostat, county-series kinds / keep C# factories |
-| O6 | Browser-computed per-capita and "places like this one" | Allowed and marked as computed (as % change) / pipeline only |
+| O6 ✅ | Browser-computed per-capita and "places like this one" — **decided 2026-12-04: allowed, marked as computed (ADR-0030 amendment)** | Allowed and marked as computed (as % change) / pipeline only |
 | O7 ✅ | Generated data in git — **decided 2026-12-04: bundle outside git (release wave)** | Versioned bundle outside git / keep committing |
 | O8 | Production host | Any static host with Range/206; basemap beside it |
 | O9 | New sources | ONRC aggregates after a DPIA; election turnout only; NetCDF and CORINE tooling ADRs |

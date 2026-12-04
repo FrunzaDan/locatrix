@@ -13,12 +13,12 @@ namespace Locatrix.BusinessLogic.Overlays;
 /// most detailed); the GeoJSON file holds only a generalised outline per depth class. The other hazards of the file are reported
 /// and left out.
 /// </summary>
-public sealed class FloodZonesOverlayBuilder(FloodZoneAnalysis analysis) : IOverlayBuilder
+public sealed class FloodZonesOverlayBuilder(FloodZoneAnalysis analysis) : IOverlayBuilder, IRareStep
 {
-    public const string OverlayIdValue = "ro-flood-zones";
+    public const string OverlayIdValue = FloodTileProperties.Layer;
 
-    /// <summary>The GeoJSON outlines are simplified by one tile unit of this zoom (about 210 m on the ground in Romania).</summary>
-    public const int OutlineZoom = 5;
+    /// <summary>The GeoJSON outlines are simplified by one tile unit of this zoom (<see cref="FloodTileProperties.OutlineZoom"/>).</summary>
+    public const int OutlineZoom = FloodTileProperties.OutlineZoom;
 
     public string OverlayId => OverlayIdValue;
 
@@ -77,33 +77,8 @@ public sealed class FloodZonesOverlayBuilder(FloodZoneAnalysis analysis) : IOver
         return new OverlayBuildOutput(draft, features, OverlayTiling.Archive(draft, result.Tiles, result.Bounds), facts.Areas);
     }
 
-    /// <summary>The properties of each depth class's tile feature (MVT has no null: every value is set).</summary>
-    public static Func<byte, IReadOnlyList<KeyValuePair<string, object>>> TileProperties(FloodScanStats stats)
-    {
-        var validUntil = stats.ValidTo.Count > 0 ? stats.ValidTo.Max.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null;
-        var returnPeriod = stats.ReturnPeriods.Count == 1 ? stats.ReturnPeriods.Keys.Single() : double.NaN;
-        var cache = FloodZonesSource.Depths.ToDictionary(d => d.Code, d =>
-        {
-            var list = new List<KeyValuePair<string, object>>
-            {
-                new("id", $"flood-{d.Value}"),
-                new("name", $"{d.Label} (10-year flood)"),
-                new("depth", d.Value),
-            };
-            if (double.IsFinite(returnPeriod))
-            {
-                list.Add(new("returnPeriod", returnPeriod));
-            }
-
-            if (validUntil is not null)
-            {
-                list.Add(new("validUntil", validUntil));
-            }
-
-            return (IReadOnlyList<KeyValuePair<string, object>>)list;
-        });
-        return depth => cache[depth];
-    }
+    /// <summary>The properties of each depth class's tile feature (<see cref="FloodTileProperties.For"/>).</summary>
+    public static Func<byte, IReadOnlyList<KeyValuePair<string, object>>> TileProperties(FloodScanStats stats) => FloodTileProperties.For(stats);
 }
 
 /// <summary>Dates and counts of the flood layer, as the file states them, for titles and notes.</summary>

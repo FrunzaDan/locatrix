@@ -9,24 +9,14 @@ Static-first (ADR-0001): no HTTP API or database until Milestone 2.
 
 ## Key files / paths
 
-| Layer | Folder | Tech |
-|---|---|---|
-| UI | `src/UI/` | Angular 22 (standalone, zoneless, signals), Angular Material, MapLibre, ECharts, SCSS |
-| API (pipeline) | `src/API/LocatrixApi/` | .NET 10 console pipeline, 4 projects + tests, laid out like the sibling repos (ADR-0014) |
-| Data | `src/UI/public/data/` (published, committed), `data/raw/` (download cache, git-ignored) | JSON / GeoJSON files |
+UI `src/UI/` (Angular 22, Material, MapLibre, ECharts, SCSS); pipeline `src/API/LocatrixApi/` (.NET 10 console, 4 projects
++ tests, like the sibling repos, ADR-0014); data `src/UI/public/data/` (published, committed) and `data/raw/` (download cache, git-ignored).
 
 ```
-src/
-  API/LocatrixApi/
-    Locatrix.Domain/         # artifact contract: Catalog/, Geography/, Observations/, Build/ (IssueCodes)
-    Locatrix.BusinessLogic/  # Abstractions/, Sources/, Text/, Geography/, Datasets/, Derived/, Overlays/, Tiles/, Pipeline/, Publishing/
-    Locatrix.DataAccess/     # Raw/RawStore (HTTP + cache), Artifacts/ArtifactFileStore (publish folder), Configuration/
-    Locatrix.Cli/            # Program.cs: composition root and the `build` command
-    Locatrix.Tests/          # xUnit v3, one folder per area; Architecture/ checks the layering
-  UI/src/app/                # components/, services/, interfaces/, utils/, constants/, testing/
-Documentation/               # Project_Overview, Domain_Model, ADR/, Research/, Roadmap/
-tools/agents/                # wave scripts: locks, merge of agent clones (dev only, no CI)
-build.sh, build-test.sh, run.sh, global.json; .vscode/
+src/API/LocatrixApi/  Locatrix.Domain (artifact contract), .BusinessLogic (Sources/, Datasets/, Overlays/, Tiles/, Pipeline/, Publishing/),
+                      .DataAccess (RawStore, ArtifactFileStore), .Cli (Program.cs, `build`), .Tests (xUnit v3, Architecture/ checks layers)
+src/UI/src/app/       components/, services/, interfaces/, utils/, constants/, testing/
+Documentation/ (Project_Overview, Domain_Model, ADR/, Research/, Roadmap/); tools/agents/ (wave scripts, no CI); build.sh, build-test.sh, run.sh, global.json
 ```
 
 ## How it works
@@ -40,14 +30,28 @@ sources (Eurostat, INS TEMPO, data.gov.ro CKAN, HDX, ANCPI, ANM, ANPM, USGS)
 
 ## Documented Concepts
 
-- [api](api.md) — the .NET projects and layers, adding a dataset/ratio/overlay, geography matching, source validation.
+Read only the notes the task needs. Pipeline (.NET):
+- [pipeline](pipeline.md) — the .NET projects and layers, key files, the run and its steps.
+- [pipeline-specs](pipeline-specs.md) — adding a dataset, ratio or overlay; spec files; Romanian texts.
+- [pipeline-sources](pipeline-sources.md) — source defects: downloads, FileGDB, population grid, Eurostat, USGS, ANPM, ANOFM, OSM, census tables.
+- [pipeline-sources-ins](pipeline-sources-ins.md) — TEMPO matrices, UAT area, local budgets, population. [pipeline-sources-county](pipeline-sources-county.md) — county series, health lists, exams.
+- [geography](geography.md) — matching, ids, country packs, levels, boundary tiles.
+- [place-files](place-files.md) — the per-place files: builder, contract, rebuild.
 - [database](database.md) — the published artifacts (the app's only data store), versions and statuses, the raw cache.
-- [angular-frontend](angular-frontend.md) — folders and dependency rules, stores, UI kit, map, God's Eye, overlays, charts, colour.
-- [build-and-run](build-and-run.md) — `build.sh`, `build-test.sh`, `run.sh`, npm/dotnet commands, the e2e suite, shell gotchas.
+- [artifact-contract](artifact-contract.md) — C# records to JSON Schemas to generated TS, and the checks.
+Web (Angular):
+- [web-structure](web-structure.md) — folders, dependency rules, stores and data source, levels, freshness, UI kit, charts, languages.
+- [web-map](web-map.md) — the map, level roles, basemap, tiled boundaries and overlays, attribution.
+- [gods-eye](gods-eye.md) — the God's Eye page: fills, outlines, search, URL state, dossier.
+- [web-analytics](web-analytics.md) — Explore and Analytics URLs, compare, correlation 2D/3D, copy link, downloads, About.
+- [web-colour-a11y](web-colour-a11y.md) — rating colours, flags, coverage gaps, accessibility, motion.
+- [place-page-search](place-page-search.md) — place page, place files in the web app, global search, rank words, old ids.
 - [i18n](i18n.md) — languages: one `$localize` build per language (/en/, /ro/), marking conventions and area ids, translation files per agent, locale formats, `i18n:missing`.
+Working on the repo:
+- [build-and-run](build-and-run.md) — `build.sh`, `build-test.sh`, `run.sh`, npm/dotnet commands, pipeline CLI, basemap, shell gotchas. [e2e-tests](e2e-tests.md) — the Playwright suite.
+- [agent-waves](agent-waves.md) — parallel agents in APFS clones: phase 0, `tools/agents/` scripts, locks, rules, report format, merge steps.
 - [status](status.md) — current state, known issues, open decisions, next tasks (finished work: `Documentation/Roadmap/history.md`; plan: `Documentation/Roadmap/roadmap.md`).
-- [handoff](handoff.md) — where the last session stopped, owner decisions, an opening prompt for the next one.
-- [learning_approach](learning_approach.md) — how these notes are written and grown.
+- [handoff](handoff.md) — where the last session stopped, owner decisions, an opening prompt. [learning_approach](learning_approach.md) — how notes are written.
 
 ## Glossary
 
@@ -73,5 +77,4 @@ sources (Eurostat, INS TEMPO, data.gov.ro CKAN, HDX, ANCPI, ANM, ANPM, USGS)
   Apache-2.0 or BSD. Data sources need a licence, a commercial-use status and an attribution string.
 - C#: nullable, warnings are errors, `latest-recommended` analyzers, records for models, central package
   versions. TS: strict, no `any` (`$any` only in templates for DOM events), pure functions in `utils/`.
-- Tests: parsers and analytics get unit tests from real sample data; UI specs use `FakeDataSource`.
-- The owner handles git and CI: don't commit unless asked; read files before overwriting or deleting them.
+- Tests: parsers and analytics get unit tests from real sample data; UI specs use `FakeDataSource`. The owner handles git and CI: don't commit unless asked; read files before overwriting or deleting them.

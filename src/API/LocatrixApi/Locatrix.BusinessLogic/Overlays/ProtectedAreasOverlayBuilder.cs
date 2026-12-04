@@ -1,3 +1,4 @@
+using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Sources;
 using Locatrix.Domain.Catalog;
 using NetTopologySuite.Geometries;
@@ -10,7 +11,7 @@ namespace Locatrix.BusinessLogic.Overlays;
 /// Protected natural areas as a polygon overlay: Natura 2000 sites, national designations (parks, reserves, natural
 /// monuments) and Ramsar/UNESCO sites. Each site is simplified on its own (sites overlap; they are not a coverage).
 /// </summary>
-public sealed class ProtectedAreasOverlayBuilder : IOverlayBuilder
+public sealed class ProtectedAreasOverlayBuilder : IOverlayBuilder, IRareStep
 {
     public string OverlayId => "ro-protected-areas";
 

@@ -104,7 +104,20 @@
               <td><lx-status-tag [status]="step.status" /></td>
               <td class="num lx-num">{{ number(step.rowsRead) }}</td>
               <td class="num lx-num">{{ number(step.rowsPublished) }}</td>
-              <td class="num lx-num">{{ duration(step.durationMs) }}</td>
+              <td class="num lx-num">
+                @if (step.keptSince; as since) {
+                  <span
+                    class="lx-muted"
+                    i18n="
+                      Duration cell of a build step that did not run because nothing it depends on
+                      changed; its published files date from then, e.g. 'Kept, unchanged since 04
+                      Dec 2026'@@datasets.admin.kept"
+                    >Kept, unchanged since {{ date(since) }}</span
+                  >
+                } @else {
+                  {{ duration(step.durationMs) }}
+                }
+              </td>
               <td>
                 @if (step.issues.length) {
                   <button

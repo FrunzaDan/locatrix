@@ -261,3 +261,38 @@ an independent script.
   `ro-ms-hospital-beds-county`.
 - Main session: spec-count tests count the files on disk; ADR-0015 amendment listing the 141 new directions.
 
+
+## Handoff notes moved from ai_docs/handoff.md (2026-12-04, docs diet, wave 11a)
+
+Older sessions' narrative, moved verbatim when handoff.md was cut down to the current session.
+
+### Docs layout (2026-12-03)
+
+- `ai_docs/status.md` is now the current state only. The full log of finished work moved verbatim to
+  `Documentation/Roadmap/history.md`. The roadmap was rewritten with workstreams A–F, a wave sequence, owner
+  decisions O1–O10 and risks R-01 to R-14.
+
+### Earlier sessions
+
+- 2026-12-04, seventh session: waves 7 (plan 04: Explore link, credits in files, correlation options; ADR-0030),
+  8 (plan 04b: spec files, country pack, JSON Schemas, dependents/`--changed`; ADR-0031–0034) and 9 (plan 04c: TEMPO UAT
+  matrices, age groups, NUTS 2 regions, OSM counts and distance, health lists; ADR-0035, 0036). Before merging, copy
+  each agent clone's `data/raw` into the real cache (`rsync -a --ignore-existing`) so the full build does not
+  download again.
+
+- 2026-12-03, sixth session: wave 6 (agent-plan-2026-12-03d.md) merged — X (ADR-0029 catalog texts), GE, U, V, W1,
+  W2; data rebuilt; missing translations are a build error; `./build-test.sh` green (.NET 497, web 366, e2e 74 + 1
+  skipped). Another session (rating colours, motion) worked in the same tree meanwhile; its files merged cleanly.
+- 2026-12-03, fifth session. All work in the working tree, uncommitted. Plans and progress:
+  Documentation/Roadmap/agent-plan-2026-12-03b.md (wave 4: P ids, Q download credits, R flags, S accessibility) and
+  agent-plan-2026-12-03c.md (wave 5: T localisation foundation; small UI tasks G, H, J, K, L, M, N).
+- Wave 4 merged, full pipeline rebuilt (UAT ids `RO_<SIRUTA>`, former ids kept), `./build-test.sh` green (.NET 468,
+  web 246, e2e 54 + 1 skipped; 14 load timeouts passed on re-run).
+- Wave 5 merged: T (ADR-0026, `/en/` + `/ro/`, 72 texts translated), G (new-tab links, no title-only meaning), H (break
+  line follows the legend), J (levels from the catalog, `APP_CONFIG.countryContent`), K (copy link, map keys help),
+  L (ADR-0027 coverage gaps; OSM pharmacies rebuilt), M (Excel parts, ADR-0025 amendment), N (named paginators).
+  Web 325 after the merges; the full `./build-test.sh` run is recorded in the plan's progress.
+- Merge tooling (session scratchpad, gone after a reboot): `merge-agent.sh <clone>` (BASE=<base clone>), diff3 per
+  file, skips `public/data`. Each agent's base clone must be taken at the moment its clone is taken.
+- Machine load: eight agents at once pushed the load average to ~90 and made e2e time out; run e2e when they finish.
+

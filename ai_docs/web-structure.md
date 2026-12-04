@@ -1,0 +1,46 @@
+# Web structure (Angular)
+
+## What it is
+
+The Angular 22 SPA in `src/UI/` (standalone, zoneless, OnPush, strict templates, `lx-` prefix, SCSS), laid out
+like the sibling repos' UIs (ADR-0014). It reads only the published artifacts.
+
+## Key files / paths (`src/UI/src/app/`)
+
+- `components/<name>/<name>.component.{ts,html,scss}`: pages (dashboard, explore, gods-eye, dataset-list,
+  dataset-detail, analytics, admin; lazy routes in `app.routes.ts`), their panels, shared UI (choropleth-map,
+  charts/*, kpi-card, icon, view-state, …) and `shell`.
+- `services/`: `LocatrixDataSource` (abstract) → `StaticDataSource`; signal stores `CatalogStore`, `GeographyStore`, `ObservationStore`. Datasets published per year
+  (ADR-0009 amendments): `outline()` lists periods per level from the manifest's `coverage`, `years()`/`request()`
+  load only the years shown (`yearsRequest` + `sameYearsRequest` in a `computed` so a one-file dataset never reloads),
+  `forPlace()` the dossier's latest years in one go (`placeYears` from the manifest's `earlier`), `index()` all years (time series only). `ObservationIndex.holds(period)`
+  tells "not loaded" from "no value". `utils/dataset-outline`, `utils/observation-parts`; specs use `PerYearDataSource`.
+- `interfaces/`: artifact contract; `generated/artifacts.ts` comes from `schema/` (`npm run schema:types`, never edited)
+  and `contract.ts` checks the hand-written interfaces against it at compile time; value unions are re-exported from it
+  (ADR-0033). `constants/`: `APP_CONFIG`, nav items, icon paths.
+- Levels and their words: `CatalogStore.boundaryLevels()` (coarse first), `levelName()` (catalog), `levelPlural()`
+  (`APP_CONFIG.countryContent.levelPlurals`, else the name), counts via `levelCount()` (catalog `counts`, ADR-0029;
+  "1 county", not "1 counties"). Dashboard features: `countryContent.dashboard`; correlation examples: `countryContent.correlationTemplates`. Romania's
+  values: `environments/country-content.ts`. Never `'nuts3'`/`'lau'`, "county" or "municipality" in components.
+- Freshness (ADR-0034 amendment): `FreshnessStore` (changelog and build report, fetched on `loadChangelog()`/`loadChecks()`),
+  `utils/whats-new.ts` (`versionDate`, `lastChecks`, `recentChanges`). Dataset list/page: "Last changed" (version date,
+  `formatUtcDate`) and "Last checked" (only with a `freshness` check); dashboard "Recently changed" (changelog, else version dates).
+- `utils/`: pure, unit-tested: analytics (`ObservationIndex`, stats, insights, `placeProfile`, bivariate), format, palette, export, `valueOf()`.
+- `testing/FakeDataSource`: fictional country "XX" for specs.
+- Rules: components → services/utils/interfaces/constants; utils → interfaces; interfaces → nothing. Pages never
+  import each other; shared components take inputs and inject no services.
+
+
+## How it works
+
+- State: signals + `rxResource`/`linkedSignal` (ADR-0008). Query params bind to inputs (`withComponentInputBinding`).
+- **Read resources with `valueOf(resource)`**: `resource.value()` throws in the error state; show `resource.error()`.
+- UI kit: Angular Material + CDK (ADR-0010); never PrimeNG/PrimeIcons/PrimeUIX (commercial key). Buttons
+  `matButton="filled|outlined"`/`matIconButton` + `<lx-icon matButtonIcon />`; `mat-select` with `[value]`/`(valueChange)`;
+  `mat-table` + `MatSort`/`MatPaginator` wired in effects. Theme and tokens: `src/styles.scss`.
+- Icons: inline SVG paths in `constants/icons.constants.ts` (Material Symbols, Apache-2.0, viewBox `0 -960 960 960`).
+- Charts: ngx-echarts, tree-shaken in `components/charts/echarts-setup.ts`; ECharts 6 uses `outerBoundsMode`.
+- Languages (ADR-0026, [i18n](i18n.md)): one build per language (`/en/`, `/ro/`), texts marked with `i18n`/`$localize`
+  and custom area ids, translations in `src/locale/<area>.ro.xlf`; numbers/dates only via `utils/format.ts`
+  (`formatLocale()`); the shell's switch keeps route and query; data read from `../data`, shared by the builds.
+- Restart `ng serve` after editing `angular.json`.

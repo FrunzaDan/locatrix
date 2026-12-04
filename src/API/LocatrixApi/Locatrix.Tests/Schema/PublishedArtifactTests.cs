@@ -38,7 +38,9 @@ public partial class PublishedArtifactTests
         _ => throw new InvalidDataException($"{relative}: no artifact schema covers this file; add one to ArtifactSchemas (ADR-0033)."),
     };
 
+    // Reads every published file (about 1.1 GB): ./check.sh leaves it out (--filter-not-trait), ./build-test.sh runs it.
     [Fact]
+    [Trait("Category", "PublishedData")]
     public void Every_published_file_matches_its_schema()
     {
         var files = PublishedFiles();

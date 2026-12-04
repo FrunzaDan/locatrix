@@ -1,0 +1,75 @@
+# ADR-0038: Step fingerprints (unchanged steps are kept) and the flood analysis on disk
+
+**Status:** Accepted (2026-12-04, wave 11a agent K; owner decisions 3 and 4 of the wave plan). Amends ADR-0034 (the
+boundary rule becomes every step's rule; `--changed` gets a rule for rarely changing steps) and ADR-0017 (the flood
+analysis is cached on disk).
+
+## Context
+- A full `build` took 18–20 min although almost nothing changes between two runs: the flood analysis alone 12.5 min
+  (966 MB zip, 1.78 M polygons), the protected areas 2 × 65 s, then ~125 datasets, 11 overlays and the place files.
+- ADR-0034 already kept a boundary level whose code, geography and source files were unchanged. The owner (2026-12-04):
+  **steps run only when something they depend on changed**: source files, spec, input datasets or code; flood zones
+  and protected areas change rarely and should not run on every build; the flood analysis is cached under `data/raw`.
+
+## Options
+1. Rely on `--changed` (source dates). Rejected alone: it cannot see a code, spec or geography change, and "unknown"
+   sources (ArcGIS, census pages, TEMPO queries) run anyway.
+2. **A fingerprint per step**, recomputed before the step runs, from what it is made of. Chosen.
+3. Code granularity: one hash of all code (any change rebuilds all, ~20 min); a hash per builder file (a helper used by
+   a builder but in another file would be missed: a stale skip); **a hash per code group of folders** (chosen: a change
+   rebuilds its group once; the groups are chosen so that no step reads code outside its group and the shared part).
+4. The flood cache key: a version number bumped by hand (a forgotten bump publishes stale tiles) or **the hash of the
+   analysis's own code files** (chosen: automatic; edits to the overlay's notes or the share dataset reuse the cache).
+
+## Decision
+- **Fingerprint** (`Pipeline/StepFingerprint`, report `inputs`): SHA-256 of a format tag, `code` (the step's code group),
+  `geography` (as for boundaries), `spec` (its spec file's SHA-256, ADR-0031), `datasets` (id → version of the published
+  datasets it reads: a derived dataset's inputs; for the place files every catalog dataset's version and status),
+  `other` (overlays: the country bbox and the build year; place files: each boundary level's file and step hash) and
+  `files` (every raw request: source, URL, body, SHA-256 — the step's own and, new, the requests of an in-process
+  result it reused: the flood analysis and the OpenStreetMap extract record them for the steps that share them).
+  Recorded when a step publishes (`published`/`partial`) and none of its requests failed without a later success (a 404
+  or 410 is the source's answer and does not count); a failed or stale step records none.
+- **Code hashes** at compile time: the `LocatrixCodeHashes` MSBuild target hashes every `.cs` file of BusinessLogic,
+  Domain and DataAccess, the project files and `Directory.*.props` into `CodeHashes.g.cs` (`Pipeline/StepCode`), plus the
+  .NET runtime version at run time. Groups: **shared** (Domain, DataAccess, package versions, and the BusinessLogic
+  folders Abstractions, Countries, Geography, Pipeline, Publishing, Sources, Specs, Text, Tiles, the DI file) in every
+  group; **builders** = Datasets + Overlays (datasets read overlay sources, overlays use dataset helpers) for source
+  datasets and overlays; **derived** = Derived; **places** = Places. Spec and translation JSON are not code (specs are
+  per step; the catalog texts run on every build). Boundaries keep their ADR-0034 code version (the assembly MVID).
+- **Keep** (plain `build`): a selected step is kept when its previous report entry published, has a fingerprint, the
+  previous catalog's files exist, every recorded file is in the raw cache with the same SHA-256 (the cache's recorded
+  hash: no download, no re-hashing) and the recomputed hash is equal. A kept step's catalog entry and report entry are
+  copied, with `keptSince` (when its files were built) and a `build.unchanged` info; the log says why each step runs
+  (`code changed`, `source file changed: …`, `input datasets changed: …`, …). `--force` runs everything (boundaries too);
+  `--only` ids always run, their dependents are kept when their inputs' versions did not change; `--changed` runs what
+  its probes found (fresh downloads) and the dependents follow the same rule; `--refresh` makes every file "not cached".
+- **Catalog**: equal to the file on disk apart from `generatedAt` → the file keeps its bytes (time included); the
+  changelog gets no entry for a kept step. `generatedAt` now says when the catalog's content last changed.
+- **Rare steps** (`IRareStep`: `ro-flood-zones`, `ro-flood-zone-share`, `ro-protected-areas`, `ro-protected-area-share`):
+  kept by the same rule; under `--changed` they are decided by their probed CKAN package alone (their UAT polygon
+  queries, which nothing can date, do not make them "unknown"), so a weekly `--changed` downloads the zip again only
+  for a new release.
+- **Flood analysis on disk** (`IComputeCache`, DataAccess `DiskComputeCache`: `data/raw/_computed/<area>/<key>.bin`,
+  written to a temporary file and moved; one entry per area; `--refresh` deletes the area on first use). Key: SHA-256
+  of the analysis code (`FloodZoneAnalysis.CodePaths`: FloodZones, Sources, Geography, Countries, Text, Tiles,
+  Abstractions, `IssueLog`, Domain/Geography, package versions; the tile properties moved into `FloodZones`), the tile
+  spec, the zip's SHA-256 and the geography; the UAT polygon files it read are checked against the raw cache before
+  use. Format `FloodResultFile`: every member of the result exactly (doubles as bits, dictionaries in order, outlines
+  as WKB). Reuse is reported as `cache.reused` (info) in both flood steps.
+- **Timing table**: the CLI's last lines give ran/kept/not-selected counts, the wall time and the 15 slowest steps.
+- **Web**: the Data operations page shows "Kept, unchanged since <date>" in the duration column of a kept step.
+
+## Consequences
++ A no-change full build keeps every step: 139 of 141 kept (geography and catalog texts always run), 3.4 s wall
+  instead of about 22 min, with the published files byte-identical apart from the build report (wave 11a).
++ A code change rebuilds only its group; the flood analysis is recomputed only when its own code, the zip, the
+  geography or the UAT polygons change.
+− The report grows from 2.9 to 5.7 MB: every step lists its source files (TEMPO steps hundreds of queries with bodies).
+− A change in a shared folder (Pipeline, Publishing, Domain…) rebuilds every step once (with the flood analysis from
+  disk); a change in Datasets or Overlays rebuilds every source dataset and overlay once.
+− A file changed on disk behind the raw cache's back (its `.json` still giving the old SHA-256) is not seen; `--refresh`
+  or `--force` rebuilds. A source that changes behind a cached URL is still only seen by `--changed` or `--refresh`.
+− The boundary steps still use the assembly version (ADR-0034), so any BusinessLogic change rebuilds them and the place
+  files once (about 30 s).
+− The flood source's "valid until" warning is not re-evaluated while the flood steps are kept.

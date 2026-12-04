@@ -144,6 +144,28 @@ public sealed class SourceFreshnessTests : IDisposable
     }
 
     [Fact]
+    public void A_rare_step_is_decided_by_its_probed_package_alone()
+    {
+        // The flood share: its CKAN package (which covers the zip) and nine UAT polygon queries nothing can date (ADR-0038).
+        var now = DateTimeOffset.UnixEpoch;
+        var version = new SourceVersion(SourceKinds.Ckan, "data.gov.ro:zone-de-risc-natural", CkanShowUrl, "2026-11-27T10:35:17.595864");
+        var step = Built(version) with { Sources = new StepSources([version], 9, ["https://services-eu1.arcgis.com/query?f=json"]) };
+        var same = SourceFreshness.Compare(version, version.LastModified, null);
+        var newer = SourceFreshness.Compare(version, "2027-03-01T08:00:00.000000", null);
+
+        var ordinary = SourceFreshness.Decide(step, [same], ChangedMode.UnknownRuns, now);
+        var rare = SourceFreshness.Decide(step, [same], ChangedMode.UnknownRuns, now, rare: true);
+        var release = SourceFreshness.Decide(step, [newer], ChangedMode.UnknownRuns, now, rare: true);
+        var failedProbe = SourceFreshness.Decide(step, [SourceFreshness.Compare(version, null, "HTTP 503")], ChangedMode.UnknownRuns, now, rare: true);
+
+        Assert.Equal((FreshnessStates.Unknown, true), (ordinary.Changed, ordinary.Ran));
+        Assert.Equal((FreshnessStates.No, false), (rare.Changed, rare.Ran));
+        Assert.Contains("rarely changing", rare.Reason, StringComparison.Ordinal);
+        Assert.Equal((FreshnessStates.Yes, true), (release.Changed, release.Ran));
+        Assert.Equal((FreshnessStates.Unknown, true), (failedProbe.Changed, failedProbe.Ran));
+    }
+
+    [Fact]
     public async Task The_check_probes_each_source_once_with_the_same_request()
     {
         var remote = new FakeRemote(new Dictionary<string, string>

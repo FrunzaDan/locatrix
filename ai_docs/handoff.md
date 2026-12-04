@@ -1,14 +1,31 @@
-# Handoff (2026-12-04, eighth session: wave 10, and wave 11a planned)
+# Handoff (2026-12-04, ninth session: wave 11a done)
 
 ## Opening prompt for the next session
 
-> Read CLAUDE.md, ai_docs/index.md, ai_docs/handoff.md, ai_docs/status.md, Documentation/Roadmap/roadmap.md and
-> Documentation/Roadmap/agent-plan-2026-12-04e.md. Wave 10 is done (plan 04d); git is mine, so check `git status`
-> for what I have not committed yet. Run `./build-test.sh` to confirm the tree is green. Then run wave 11a (faster
-> development, plan 04e; my decisions are in it): agents K and N on Opus, T, D and C on Sonnet, each in an APFS clone
-> with the scripts in `tools/agents/`. Merge T first so the others use its locks.
+> Read CLAUDE.md, ai_docs/index.md, ai_docs/handoff.md, ai_docs/status.md, ai_docs/agent-waves.md and
+> Documentation/Roadmap/agent-plan-2026-12-04f.md. Wave 11a is done (plan 04e) and wave 11 is decided (plan 04f; my
+> answers: the first option of each question; ADR-0030 is amended). Git is mine, so check `git status` for what I have
+> not committed yet. Run `./build-test.sh` to confirm the tree is green. Then do phase 0 as the plan specifies it (the
+> value-view seam, the control and URL, the player, image-export and embed slots, the translation areas), run
+> `./build-test.sh` again, and run wave 11: R, H and W on Opus, P, E, Q and B on Sonnet, each in an APFS clone with
+> `tools/agents/`, merged in the plan's order.
 
 ## State
+
+- 2026-12-04, ninth session, wave 11a (agent-plan-2026-12-04e.md; Progress section there has every number):
+  - The tree was green before the wave except `a11y-keyboard.spec.ts:63`, which turned out to be an app bug (the map's
+    centre announcement never re-checked after late rendering; C fixed it with `map.on('idle')`).
+  - T ran first and alone, then K, N (Opus), D and C (Sonnet) in clones made by T's `wave-clone.sh`. 3 doc conflicts,
+    all `database.md`/D's split; `PipelineRunner` (K + N) merged cleanly.
+  - Main-session joins: `--force` rebuilds the place files fully; K's places code hash is part of N's place-file format;
+    `merge-agent.sh` refuses to merge a clone into itself; `CLAUDE.md` note limit ~60 lines.
+  - Result:
+    - a no-change `build` takes 2.8 s instead of ~20 min;
+    - a first full build with the flood cache takes 6.5 min;
+    - `--only <dataset>` place files take ~3 s;
+    - `check.sh` checks changed files in ~30 s;
+    - notes are split so an agent reads ~19 KB instead of ~31 KB.
+  - `data/raw/_computed/flood-analysis/` holds the 27 MB flood cache (git-ignored; `--refresh` clears it).
 
 - 2026-12-04, eighth session, wave 10 (agent-plan-2026-12-04d.md):
   - The owner's answers at the start: all 141 wave 9 directions kept; the OSM distances lower-is-better; age by sex
@@ -38,42 +55,13 @@
   - Place files: 449–455 MB. The owner first chose to keep them out of git, then (same day) to **commit** them. The
     `.gitignore` line is gone; `build.sh` step 4/5 and `run.sh` rebuild them only if the folder is missing.
   - Measured: a UAT dossier/place page reads a 167 KB place file instead of 174 MB of datasets.
-- Last runs: see status.md "Last verified".
+- Last runs: see status.md "Last verified". Older sessions: `Documentation/Roadmap/history.md` ("Handoff notes moved").
 - Wave 11a planned and decided (plan 04e): skip unchanged steps on a plain `build` plus a flood cache (K),
   incremental place files (N), wave tooling (T), docs diet (D), quick checks (C).
+- Docs diet (wave 11a, agent D): `api.md` and `angular-frontend.md` split into focused notes (pipeline*, geography, place-files, web-*, gods-eye, place-page-search); every note ≤ 60 lines; `index.md` says what each covers.
 - Wave tooling: `tools/agents/` (`merge-agent.sh`, `run-pipeline-locked.sh`, `run-ui-locked.sh`; locks in
   `$LOCATRIX_LOCK_DIR`, default `$TMPDIR/locatrix-locks`), copied from the session scratchpad so a reboot no longer
   loses them. The full web suite takes 4 s and needs no lock; e2e and `npm run build` do.
-
-## Docs layout (2026-12-03)
-
-- `ai_docs/status.md` is now the current state only. The full log of finished work moved verbatim to
-  `Documentation/Roadmap/history.md`. The roadmap was rewritten with workstreams A–F, a wave sequence, owner
-  decisions O1–O10 and risks R-01 to R-14.
-
-## Earlier sessions
-
-- 2026-12-04, seventh session: waves 7 (plan 04: Explore link, credits in files, correlation options; ADR-0030),
-  8 (plan 04b: spec files, country pack, JSON Schemas, dependents/`--changed`; ADR-0031–0034) and 9 (plan 04c: TEMPO UAT
-  matrices, age groups, NUTS 2 regions, OSM counts and distance, health lists; ADR-0035, 0036). Before merging, copy
-  each agent clone's `data/raw` into the real cache (`rsync -a --ignore-existing`) so the full build does not
-  download again.
-
-- 2026-12-03, sixth session: wave 6 (agent-plan-2026-12-03d.md) merged — X (ADR-0029 catalog texts), GE, U, V, W1,
-  W2; data rebuilt; missing translations are a build error; `./build-test.sh` green (.NET 497, web 366, e2e 74 + 1
-  skipped). Another session (rating colours, motion) worked in the same tree meanwhile; its files merged cleanly.
-- 2026-12-03, fifth session. All work in the working tree, uncommitted. Plans and progress:
-  Documentation/Roadmap/agent-plan-2026-12-03b.md (wave 4: P ids, Q download credits, R flags, S accessibility) and
-  agent-plan-2026-12-03c.md (wave 5: T localisation foundation; small UI tasks G, H, J, K, L, M, N).
-- Wave 4 merged, full pipeline rebuilt (UAT ids `RO_<SIRUTA>`, former ids kept), `./build-test.sh` green (.NET 468,
-  web 246, e2e 54 + 1 skipped; 14 load timeouts passed on re-run).
-- Wave 5 merged: T (ADR-0026, `/en/` + `/ro/`, 72 texts translated), G (new-tab links, no title-only meaning), H (break
-  line follows the legend), J (levels from the catalog, `APP_CONFIG.countryContent`), K (copy link, map keys help),
-  L (ADR-0027 coverage gaps; OSM pharmacies rebuilt), M (Excel parts, ADR-0025 amendment), N (named paginators).
-  Web 325 after the merges; the full `./build-test.sh` run is recorded in the plan's progress.
-- Merge tooling (session scratchpad, gone after a reboot): `merge-agent.sh <clone>` (BASE=<base clone>), diff3 per
-  file, skips `public/data`. Each agent's base clone must be taken at the moment its clone is taken.
-- Machine load: eight agents at once pushed the load average to ~90 and made e2e time out; run e2e when they finish.
 
 ## Owner decisions needed
 

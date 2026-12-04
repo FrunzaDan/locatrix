@@ -81,7 +81,11 @@ test('shows a derived indicator with its formula and the published value', async
   await page.goto(
     `gods-eye?layer=ro-education-per-capita/${ratio.id}&period=${period}&place=${geoId}`,
   );
-  await expect(dossier(page)).toContainText(`highest of ${formatted(published.count('lau'), 0)}`);
+  // The rank "highest of N" needs the ratio's values for every municipality (a large yearly file, parsed and ranked)
+  // besides the place file, so under load it takes 6-12 s alone; the rest of the test then reads the same page.
+  await expect(dossier(page)).toContainText(`highest of ${formatted(published.count('lau'), 0)}`, {
+    timeout: 40_000,
+  });
   const row = dossier(page).locator('li.active');
   await expect(row).toContainText(formatted(value, ratio.decimals));
   await expect(row).toContainText(`computed by Locatrix: ${ratio.formula}`);

@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 // Locatrix data pipeline.
 // Composition root: BusinessLogic (pipeline and builders) plus DataAccess (download cache, publish folder).
 //   dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build [--refresh] [--only <id>[,<id>...]] [--no-dependents]
-//       [--changed[=strict]] [--dry-run] [--out <dir>] [--raw <dir>]   (ADR-0034)
+//       [--changed[=strict]] [--force] [--dry-run] [--out <dir>] [--raw <dir>]   (ADR-0034, ADR-0038)
 //   dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- basemap [--maxzoom 15] [--bbox w,s,e,n] [--dry-run] (BasemapCommand.cs)
 //   dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- schema [--check]   (ADR-0033, Schema/SchemaCommand.cs)
 
@@ -37,12 +37,18 @@ if (args.Length == 0 || args[0] is "-h" or "--help" || args[0] != "build")
                locatrix basemap [options]   (self-hosted basemap; see "basemap --help")
                locatrix schema [--check]    (artifact JSON Schemas in <repo>/schema; --check only compares)
 
-          --refresh          Ignore the raw download cache and fetch every source again
+          (no option)        Build everything, but keep the published files of every step whose code,
+                             spec, geography, input datasets and cached source files are unchanged
+                             since its last build ("kept"; ADR-0038)
+          --force            Run every step, even an unchanged one
+          --refresh          Ignore the raw download cache and fetch every source again (and compute
+                             the flood analysis again)
           --only <ids>       Build only these datasets, overlays or boundary steps (comma-separated, or
                              --only repeated), plus the derived datasets that read them, directly or
                              through another one; everything else keeps its published version.
-                             Unknown ids stop the build (exit code 2). A boundary step id
-                             (boundaries-lau) rebuilds that level even when its inputs are unchanged
+                             Unknown ids stop the build (exit code 2). The ids named always run,
+                             a boundary step id (boundaries-lau) too; the dependents run when their
+                             inputs changed
           --no-dependents    With --only: do not rebuild the derived datasets that read the ids
                              (--with-dependents, the default, does)
           --changed          Ask every dataset's and overlay's sources for their own "last modified"

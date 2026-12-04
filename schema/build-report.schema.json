@@ -131,8 +131,13 @@
           "$ref": "#/$defs/StepSources"
         },
         "inputs": {
-          "description": "Boundary steps: the hash of everything their files are made from, to skip an unchanged rebuild (ADR-0034).",
+          "description": "The fingerprint of everything the step's files are made from (boundaries since ADR-0034, every step since ADR-0038): a plain `build` keeps the published files of a step whose fingerprint is unchanged.",
           "$ref": "#/$defs/StepInputs"
+        },
+        "keptSince": {
+          "description": "Set when the step did not run in this build because its fingerprint was unchanged (ADR-0038): its published files and catalog entry are the ones built at this time, kept as they were. Absent when the step ran.",
+          "type": "string",
+          "format": "date-time"
         },
         "freshness": {
           "description": "The last `build --changed` check of this step: when, what each source said, and whether it ran.",
@@ -300,7 +305,7 @@
       "type": "object",
       "properties": {
         "hash": {
-          "description": "SHA-256 of the code, the geography and every source file the step read.",
+          "description": "SHA-256 of everything below: the code, the geography, every source file the step read and, since ADR-0038, its spec file, the versions of the datasets it read and its other inputs. Equal hashes mean the step would write the same files.",
           "type": "string"
         },
         "builtAt": {
@@ -313,6 +318,32 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/InputFile"
+          }
+        },
+        "code": {
+          "description": "SHA-256 of the step's code group: its source files as compiled, and the .NET runtime (ADR-0038).",
+          "type": "string"
+        },
+        "geography": {
+          "description": "SHA-256 of the geography reference the step matched against (edition, source, every entity).",
+          "type": "string"
+        },
+        "spec": {
+          "description": "SHA-256 of the step's dataset spec file (ADR-0031), for datasets defined by one.",
+          "type": "string"
+        },
+        "datasets": {
+          "description": "The published datasets the step read, id → version (derived datasets, place files).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "other": {
+          "description": "Anything else the files depend on, name → value (an overlay's country frame and build year, a level's boundaries).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
           }
         }
       },

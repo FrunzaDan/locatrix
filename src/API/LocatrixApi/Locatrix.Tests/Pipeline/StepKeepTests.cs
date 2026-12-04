@@ -1,0 +1,301 @@
+using System.Text.Json;
+using Locatrix.BusinessLogic.Abstractions;
+using Locatrix.BusinessLogic.Countries;
+using Locatrix.BusinessLogic.Derived;
+using Locatrix.BusinessLogic.Geography;
+using Locatrix.BusinessLogic.Pipeline;
+using Locatrix.BusinessLogic.Places;
+using Locatrix.BusinessLogic.Publishing;
+using Locatrix.Domain.Build;
+using Locatrix.Domain.Catalog;
+using Locatrix.Domain.Geography;
+using Locatrix.Domain.Observations;
+using Microsoft.Extensions.Logging.Abstractions;
+using NetTopologySuite.Geometries;
+
+namespace Locatrix.Tests.Pipeline;
+
+/// <summary>
+/// ADR-0038 end to end, in memory: a plain build keeps every unchanged step and writes the same files; <c>--force</c>,
+/// <c>--only</c> and a changed source file run what they should, and dependents follow their inputs' versions.
+/// </summary>
+public class StepKeepTests
+{
+    private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
+
+    [Fact]
+    public async Task A_second_plain_build_keeps_every_step_and_every_file()
+    {
+        var (store, raw, people, ratio) = Setup();
+        var ct = TestContext.Current.CancellationToken;
+        Assert.Equal(0, await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct));
+        var first = new Dictionary<string, byte[]>(store.Files);
+        var firstReport = Report(store);
+        Assert.All(firstReport.Steps.Where(s => s.Kind is "dataset" or "places"), s => Assert.NotNull(s.Inputs?.Code));
+
+        Assert.Equal(0, await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct));
+
+        Assert.Equal((1, 1), (people.Builds, ratio.Builds));
+        var report = Report(store);
+        Assert.Equal(firstReport.Steps.Select(s => s.Id), report.Steps.Select(s => s.Id));
+        Assert.All(report.Steps.Where(s => s.Kind is not ("geography" or "texts")), s => Assert.NotNull(s.KeptSince));
+        Assert.Equal(firstReport.Steps.First(s => s.Id == "people").StartedAt, report.Steps.First(s => s.Id == "people").KeptSince);
+        Assert.Contains(report.Steps.First(s => s.Id == "places").Issues, i => i.Code == IssueCodes.BuildUnchanged);
+
+        // Every published file has the same bytes, the catalog (its time included) and the changelog too; only the report differs.
+        Assert.Equal(first.Keys.Order(StringComparer.Ordinal), store.Files.Keys.Order(StringComparer.Ordinal));
+        Assert.All(first.Where(f => f.Key != "build-report.json"), f => Assert.Equal(f.Value, store.Files[f.Key]));
+    }
+
+    [Fact]
+    public async Task Force_runs_every_step()
+    {
+        var (store, raw, people, ratio) = Setup();
+        var ct = TestContext.Current.CancellationToken;
+        await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct);
+
+        await Runner(raw, store, people, ratio).RunAsync(PipelineOptions.FromArgs(["build", "--force"]), ct);
+
+        Assert.Equal((2, 2), (people.Builds, ratio.Builds));
+        Assert.All(Report(store).Steps, s => Assert.Null(s.KeptSince));
+    }
+
+    [Fact]
+    public async Task Only_runs_the_ids_named_and_their_dependents_follow_the_versions()
+    {
+        var (store, raw, people, ratio) = Setup();
+        var ct = TestContext.Current.CancellationToken;
+        await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct);
+
+        // The same content: people runs (asked for), keeps its version, so the ratio and the place files are kept.
+        await Runner(raw, store, people, ratio).RunAsync(PipelineOptions.FromArgs(["build", "--only", "people"]), ct);
+        Assert.Equal((2, 1), (people.Builds, ratio.Builds));
+        var report = Report(store);
+        Assert.Null(report.Steps.First(s => s.Id == "people").KeptSince);
+        Assert.NotNull(report.Steps.First(s => s.Id == "people-share").KeptSince);
+        Assert.NotNull(report.Steps.First(s => s.Id == "places").KeptSince);
+
+        // A new value: a new version, so the ratio and the place files run as dependents.
+        people.Value = 12;
+        await Runner(raw, store, people, ratio).RunAsync(PipelineOptions.FromArgs(["build", "--only", "people"]), ct);
+        Assert.Equal((3, 2), (people.Builds, ratio.Builds));
+        report = Report(store);
+        Assert.Null(report.Steps.First(s => s.Id == "people-share").KeptSince);
+        Assert.Null(report.Steps.First(s => s.Id == "places").KeptSince);
+    }
+
+    [Fact]
+    public async Task A_changed_or_missing_source_file_runs_the_step()
+    {
+        var (store, raw, people, ratio) = Setup();
+        var ct = TestContext.Current.CancellationToken;
+        await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct);
+
+        raw.Sha = "changed";
+        await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct);
+        Assert.Equal(2, people.Builds);
+        Assert.Equal(1, ratio.Builds); // same values, same version: the ratio is kept
+
+        raw.Cached = false; // not in the cache (or --refresh): it runs, and downloads
+        await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct);
+        Assert.Equal(3, people.Builds);
+    }
+
+    [Fact]
+    public async Task A_deleted_published_file_runs_the_step()
+    {
+        var (store, raw, people, ratio) = Setup();
+        var ct = TestContext.Current.CancellationToken;
+        await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct);
+
+        store.Files.Remove("datasets/people/observations.json");
+        await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct);
+
+        Assert.Equal(2, people.Builds);
+        Assert.True(store.Files.ContainsKey("datasets/people/observations.json"));
+    }
+
+    [Fact]
+    public async Task A_step_that_went_on_without_a_file_records_no_fingerprint_and_runs_again()
+    {
+        var (store, raw, people, ratio) = Setup();
+        var ct = TestContext.Current.CancellationToken;
+        people.FailingRequest = true;
+        await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct);
+        Assert.Null(Report(store).Steps.First(s => s.Id == "people").Inputs);
+
+        people.FailingRequest = false;
+        await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct);
+        Assert.Equal(2, people.Builds);
+        Assert.NotNull(Report(store).Steps.First(s => s.Id == "people").Inputs);
+    }
+
+    private static (MemoryArtifactStore, CachingRawStore, PeopleBuilder, ShareBuilder) Setup() =>
+        (new MemoryArtifactStore(), new CachingRawStore(), new PeopleBuilder(), new ShareBuilder());
+
+    private static BuildReport Report(MemoryArtifactStore store) =>
+        JsonSerializer.Deserialize<BuildReport>(store.Files["build-report.json"], Web)!;
+
+    private static PipelineRunner Runner(IRawStore raw, MemoryArtifactStore store, PeopleBuilder people, ShareBuilder ratio)
+    {
+        ICountryPack[] packs = [new Pack()];
+        return new(raw, new ArtifactPublisher(store, packs), packs, [people], [ratio], [], new NoRemoteFiles(), new PlaceFilesBuilder(store),
+            NullLogger<PipelineRunner>.Instance);
+    }
+
+    /// <summary>Two provinces, one boundary level made of two squares.</summary>
+    private sealed class Pack : ICountryPack
+    {
+        public string Code => "XF";
+
+        public string Name => "Fictland";
+
+        public string SpecsFolder => "Countries/XF/Specs";
+
+        public string TranslationsFolder => "Localisation";
+
+        public IReadOnlyList<IBoundarySource> Boundaries => [new Squares()];
+
+        public FeaturedIndicators Featured { get; } = new([], []);
+
+        public IReadOnlyList<CategoryInfo> Categories => [new(Domain.Catalog.Categories.Demographics, "People")];
+
+        public Task<GeographyReference> LoadGeographyAsync(IRawStore raw, IssueLog issues, CancellationToken ct)
+        {
+            GeoEntity[] entities =
+            [
+                new("XF", "XF", GeoLevels.Country, "Fictland", null, new GeoCodes()),
+                new("XF1", "XF", GeoLevels.Nuts3, "North", "XF", new GeoCodes()),
+                new("XF2", "XF", GeoLevels.Nuts3, "South", "XF", new GeoCodes()),
+            ];
+            return Task.FromResult(new GeographyReference("XF", "Fictland register 2026", "test://XF", entities));
+        }
+
+        public IReadOnlyList<GeoLevelInfo> Levels(IReadOnlyDictionary<string, string> boundaries) =>
+            [new(GeoLevels.Country, "Country", false), new(GeoLevels.Nuts3, "Province", boundaries.ContainsKey(GeoLevels.Nuts3))];
+
+        public CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries, FeaturedIndicators? featured) =>
+            CountryPacks.StandardCountryInfo(this, geography, boundaries, featured);
+    }
+
+    private sealed class Squares : IBoundarySource
+    {
+        private static readonly GeometryFactory Factory = new();
+
+        public string Level => GeoLevels.Nuts3;
+
+        public bool FramesCountry => true;
+
+        public Task<BoundaryArtifact> BuildAsync(GeographyReference geography, IssueLog issues, CancellationToken ct)
+        {
+            var places = geography.AtLevel(GeoLevels.Nuts3).Select((e, i) => (e, (Geometry)Factory.ToGeometry(new Envelope(i, i + 1, 0, 1)))).ToList();
+            return Task.FromResult(new BoundaryArtifact(GeoLevels.Nuts3, BoundaryGeoJson.Write(places), BoundaryGeoJson.Bbox(new Envelope(0, 2, 0, 1)),
+                places.Count, "test://XF/boundaries", "xf-survey", BoundaryTiling.Build(GeoLevels.Nuts3, "Provinces", places, 0, 2, 2, "Source: XF survey")));
+        }
+    }
+
+    /// <summary>Reads one source file, then publishes one value per province.</summary>
+    private sealed class PeopleBuilder : IDatasetBuilder
+    {
+        public int Builds { get; private set; }
+
+        public double Value { get; set; } = 10;
+
+        /// <summary>Also asks for a file the source does not deliver (HTTP 503), and goes on without it.</summary>
+        public bool FailingRequest { get; set; }
+
+        public string DatasetId => "people";
+
+        public IReadOnlyCollection<string> IndicatorIds => ["people"];
+
+        public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
+        {
+            Builds++;
+            await context.Raw.GetAsync("xf-stats", "https://example.org/people.csv", ct);
+            if (FailingRequest)
+            {
+                RawRequestLog.Current?.AddFailure(new RawFailure("xf-stats", "https://example.org/extra.csv", null, 503));
+                context.Issues.Warning(IssueCodes.SourceHttpError, "extra.csv: HTTP 503; published without it.");
+            }
+
+            var observations = context.Geography.AtLevel(GeoLevels.Nuts3).Select(e => new Observation("people", e.Id, "2025", Value)).ToList();
+            var draft = new DatasetDraft("people", "People", "Residents.", Categories.Demographics, [], ["eurostat"], "annual", "annual",
+                [new IndicatorDefinition("people", "People", "Residents.", "persons", Aggregation.Sum, 0, [])],
+                ["test://people"], DateTimeOffset.UnixEpoch, null, []);
+            return new DatasetBuildOutput(draft, observations);
+        }
+    }
+
+    /// <summary>A derived dataset of people: each province's share of 100.</summary>
+    private sealed class ShareBuilder : IDerivedDatasetBuilder
+    {
+        public int Builds { get; private set; }
+
+        public string DatasetId => "people-share";
+
+        public IReadOnlyCollection<string> IndicatorIds => ["share"];
+
+        public IReadOnlyList<string> InputDatasetIds => ["people"];
+
+        public DatasetBuildOutput Build(IReadOnlyDictionary<string, PublishedDataset> inputs, IssueLog issues)
+        {
+            Builds++;
+            var observations = inputs["people"].Observations.Select(o => new Observation("share", o.GeoId, o.Period, o.Value / 100)).ToList();
+            var draft = new DatasetDraft("people-share", "Share", "People per 100.", Categories.Demographics, [], ["eurostat"], "annual", "annual",
+                [new IndicatorDefinition("share", "Share", "People per 100.", "ratio", Aggregation.None, 2, [])],
+                ["test://people"], DateTimeOffset.UnixEpoch, null, []);
+            return new DatasetBuildOutput(draft, observations);
+        }
+    }
+
+    /// <summary>One cached source file whose hash a test can change, or drop from the cache.</summary>
+    private sealed class CachingRawStore : IRawStore
+    {
+        private readonly string _path = Path.GetTempFileName();
+
+        public string Sha { get; set; } = "original";
+
+        public bool Cached { get; set; } = true;
+
+        public Task<RawFile> GetAsync(string sourceId, string url, CancellationToken ct)
+        {
+            var file = new RawFile(url, _path, Sha, DateTimeOffset.UnixEpoch, Cached);
+            RawRequestLog.Current?.Add(new RawRequest(sourceId, url, null, file));
+            Cached = true;
+            return Task.FromResult(file);
+        }
+
+        public Task<RawFile> PostJsonAsync(string sourceId, string url, string jsonBody, CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<RawFile?> TryGetCachedAsync(string sourceId, string url, string? jsonBody, CancellationToken ct) =>
+            Task.FromResult(Cached ? new RawFile(url, _path, Sha, DateTimeOffset.UnixEpoch, true) : null);
+    }
+
+    private sealed class MemoryArtifactStore : IArtifactStore
+    {
+        public Dictionary<string, byte[]> Files { get; } = new(StringComparer.Ordinal);
+
+        public bool Exists(string relativePath) => Files.ContainsKey(Normalise(relativePath));
+
+        public byte[]? Read(string relativePath) => Files.GetValueOrDefault(Normalise(relativePath));
+
+        public void Write(string relativePath, byte[] bytes) => Files[Normalise(relativePath)] = bytes;
+
+        public IReadOnlyList<string> List(string relativeDirectory) =>
+            Files.Keys.Where(k => k.StartsWith(Normalise(relativeDirectory) + "/", StringComparison.Ordinal)).ToList();
+
+        public void Delete(string relativePath) => Files.Remove(Normalise(relativePath));
+
+        private static string Normalise(string path) => path.Replace('\\', '/');
+    }
+
+    private sealed class NoRemoteFiles : IRemoteFiles
+    {
+        public Task<RemoteFileInfo> HeadAsync(string url, CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<byte[]> GetAsync(string url, CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<byte[]> ReadRangeAsync(string url, long offset, int length, string? expectedETag, CancellationToken ct) =>
+            throw new NotSupportedException();
+    }
+}

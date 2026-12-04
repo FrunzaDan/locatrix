@@ -126,6 +126,10 @@ export class AdminComponent {
     return ms < 1000 ? `${formatNumber(ms)} ms` : `${formatNumber(ms / 1000, 1)} s`;
   }
 
+  protected date(iso: string): string {
+    return formatDate(iso);
+  }
+
   protected dateTime(iso: string): string {
     return `${formatDate(iso)} ${formatTime(iso)}`;
   }

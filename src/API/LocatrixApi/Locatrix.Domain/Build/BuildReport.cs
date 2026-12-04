@@ -27,9 +27,19 @@ public sealed record BuildStepResult(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public StepSources? Sources { get; init; }
 
-    /// <summary>Boundary steps: the hash of everything their files are made from, to skip an unchanged rebuild (ADR-0034).</summary>
+    /// <summary>
+    /// The fingerprint of everything the step's files are made from (boundaries since ADR-0034, every step since ADR-0038):
+    /// a plain <c>build</c> keeps the published files of a step whose fingerprint is unchanged.
+    /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public StepInputs? Inputs { get; init; }
+
+    /// <summary>
+    /// Set when the step did not run in this build because its fingerprint was unchanged (ADR-0038): its published files
+    /// and catalog entry are the ones built at this time, kept as they were. Absent when the step ran.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? KeptSince { get; init; }
 
     /// <summary>The last <c>build --changed</c> check of this step: when, what each source said, and whether it ran.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -83,10 +93,34 @@ public static class SourceKinds
     public const string Http = "http";
 }
 
-/// <param name="Hash">SHA-256 of the code, the geography and every source file the step read.</param>
+/// <param name="Hash">
+/// SHA-256 of everything below: the code, the geography, every source file the step read and, since ADR-0038, its spec
+/// file, the versions of the datasets it read and its other inputs. Equal hashes mean the step would write the same files.
+/// </param>
 /// <param name="BuiltAt">When the published files were made from these inputs (kept while they are unchanged).</param>
 /// <param name="Files">The source files (as cached), so the next build can check them without downloading.</param>
-public sealed record StepInputs(string Hash, DateTimeOffset BuiltAt, IReadOnlyList<InputFile> Files);
+public sealed record StepInputs(string Hash, DateTimeOffset BuiltAt, IReadOnlyList<InputFile> Files)
+{
+    /// <summary>SHA-256 of the step's code group: its source files as compiled, and the .NET runtime (ADR-0038).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Code { get; init; }
+
+    /// <summary>SHA-256 of the geography reference the step matched against (edition, source, every entity).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Geography { get; init; }
+
+    /// <summary>SHA-256 of the step's dataset spec file (ADR-0031), for datasets defined by one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Spec { get; init; }
+
+    /// <summary>The published datasets the step read, id → version (derived datasets, place files).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, string>? Datasets { get; init; }
+
+    /// <summary>Anything else the files depend on, name → value (an overlay's country frame and build year, a level's boundaries).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, string>? Other { get; init; }
+}
 
 public sealed record InputFile(
     string Source,
@@ -145,6 +179,8 @@ public static class IssueCodes
     public const string BuildFailed = "build.failed";
     /// <summary>A step's inputs were the same as for its published files, which were kept as they are (ADR-0034).</summary>
     public const string BuildUnchanged = "build.unchanged";
+    /// <summary>A step reused a result computed by an earlier build from the same inputs (the flood analysis, ADR-0038).</summary>
+    public const string CacheReused = "cache.reused";
     /// <summary>Values computed from fewer candidates (people) than the privacy threshold were not published (ADR-0020).</summary>
     public const string PrivacyWithheld = "privacy.withheld";
 }

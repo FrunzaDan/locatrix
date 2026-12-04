@@ -21,7 +21,7 @@ namespace Locatrix.BusinessLogic.Datasets;
 /// overlaying the ministry's protected-area polygons on ANCPI's UAT polygons (both full resolution). Overlapping
 /// sites are merged first, so an area is counted once. County and national values divide summed areas.
 /// </summary>
-public sealed class ProtectedAreaShareBuilder(UatBoundaryBuilder uats) : IDatasetBuilder
+public sealed class ProtectedAreaShareBuilder(UatBoundaryBuilder uats) : IDatasetBuilder, IRareStep
 {
     private static readonly IReadOnlyList<string> Derived = [GeoLevels.Nuts3, GeoLevels.Country];
 
