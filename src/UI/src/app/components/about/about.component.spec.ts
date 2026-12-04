@@ -102,7 +102,16 @@ describe('AboutComponent', () => {
     expect(text(what.querySelector('[data-fact="sources"]'))).toBe('2');
     const levels = [...el.querySelectorAll('h1, h2, h3, h4')].map((h) => Number(h.tagName[1]));
     levels.forEach((level, i) => expect(level - (levels[i - 1] ?? 0)).toBeLessThanOrEqual(1));
-    expect(el.querySelectorAll('section h2').length).toBe(8);
+    expect(el.querySelectorAll('section h2').length).toBe(9);
+  });
+
+  it('gives a snippet that frames the embedded map from the current base href', async () => {
+    const el = await render();
+    const embed = section(el, 'about-embed');
+    const code = text(embed.querySelector('pre'));
+    expect(code).toContain(`src="${new URL('embed/map', document.baseURI).href}"`);
+    expect(code).toContain('title="Map from Locatrix"');
+    expect(embed.querySelector('button')).not.toBeNull();
   });
 
   it('lists computed levels with the catalog level names, and the formulas of computed indicators', async () => {

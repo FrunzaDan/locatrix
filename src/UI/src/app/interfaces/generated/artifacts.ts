@@ -4,7 +4,7 @@
  * the repository root, then `npm run schema:types`. interfaces/contract.ts checks the hand-written interfaces against
  * these types.
  *
- * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildReport (build-report.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), GeographyArtifact (entities.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json).
+ * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildReport (build-report.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), GeographyArtifact (entities.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json).
  */
 
 /**
@@ -90,6 +90,19 @@ export interface BoundsFile {
   readonly level: GeoLevel;
   /** Place id → its bounding box, rounded outwards. */
   readonly bounds: Readonly<Record<string, Bbox>>;
+}
+
+/**
+ * The build report's sidecar, `build-inputs.json` (ADR-0038, 2026-12-04 amendment): every step's source files, which
+ * the step fingerprints check against the raw cache. Published with the data and committed next to
+ * `build-report.json`, but not read by the web app. Holds no time, so a build that keeps every step writes the same
+ * bytes.
+ */
+export interface BuildInputs {
+  /** The sidecar's own contract version (BuildInputs.CurrentSchemaVersion). */
+  readonly schemaVersion: number;
+  /** One entry per report step with a fingerprint, in the report's order. */
+  readonly steps: readonly StepInputFiles[];
 }
 
 export interface BuildIssue {
@@ -936,6 +949,19 @@ export interface StepFreshness {
   readonly sources: readonly SourceCheck[];
 }
 
+/** One step's source files, for the fingerprint its report entry records. */
+export interface StepInputFiles {
+  /** The step's id in the build report. */
+  readonly id: string;
+  /**
+   * The report entry's StepInputs.Hash these files belong to: an entry whose hash differs from the report's is not
+   * used (the step then runs once, as when it has no entry).
+   */
+  readonly hash: string;
+  /** The source files the step read: source, URL, request body and SHA-256 as cached. */
+  readonly files: readonly InputFile[];
+}
+
 export interface StepInputs {
   /**
    * SHA-256 of everything below: the code, the geography, every source file the step read and, since ADR-0038, its
@@ -945,8 +971,12 @@ export interface StepInputs {
   readonly hash: string;
   /** When the published files were made from these inputs (kept while they are unchanged). */
   readonly builtAt: string;
-  /** The source files (as cached), so the next build can check them without downloading. */
-  readonly files: readonly InputFile[];
+  /**
+   * The source files (as cached), so the next build can check them without downloading. Since the ADR-0038 amendment
+   * of 2026-12-04 they are written to `build-inputs.json` (BuildInputs), not to the report: absent in the report,
+   * filled in again when the pipeline reads it. Reports written before the amendment carry them here.
+   */
+  readonly files?: readonly InputFile[];
   /** SHA-256 of the step's code group: its source files as compiled, and the .NET runtime (ADR-0038). */
   readonly code?: string;
   /** SHA-256 of the geography reference the step matched against (edition, source, every entity). */

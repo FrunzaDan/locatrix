@@ -79,6 +79,11 @@ export class PlaceDossierComponent {
    * file gives (ADR-0037, `bandRankWords`); none for rows read from the observations.
    */
   readonly bandRanks = input<ReadonlyMap<string, string>>(new Map());
+  /**
+   * What the map shows for the place when its values are computed (a % change, ADR-0030), under the row of the
+   * indicator on the map: the label, the value and its inputs. Null when the map shows the published values.
+   */
+  readonly activeNote = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly zoomTo = output<void>();

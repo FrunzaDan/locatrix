@@ -3,6 +3,7 @@
   class="chart"
   [options]="options()"
   [merge]="breakLines()"
+  (chartInit)="chart.set($event)"
   [style.height.px]="height()"
   (chartLegendSelectChanged)="legendChanged($event)"
 ></div>

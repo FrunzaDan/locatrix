@@ -37,7 +37,14 @@
               "src/locale/search.ro.xlf",
               "src/locale/position.ro.xlf",
               "src/locale/about.ro.xlf",
-              "src/locale/whatsNew.ro.xlf"
+              "src/locale/whatsNew.ro.xlf",
+              "src/locale/values.ro.xlf",
+              "src/locale/time.ro.xlf",
+              "src/locale/change.ro.xlf",
+              "src/locale/perCapita.ro.xlf",
+              "src/locale/exports.ro.xlf",
+              "src/locale/embed.ro.xlf",
+              "src/locale/dashboard.ro.xlf"
             ]
           }
         }

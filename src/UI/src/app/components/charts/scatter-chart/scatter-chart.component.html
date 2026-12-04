@@ -1,1 +1,7 @@
-<div echarts class="chart" [options]="options()" [style.height.px]="height()"></div>
+<div
+  echarts
+  class="chart"
+  [options]="options()"
+  (chartInit)="chart.set($event)"
+  [style.height.px]="height()"
+></div>

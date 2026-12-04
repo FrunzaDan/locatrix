@@ -30,6 +30,17 @@ import { recentChanges, RecentChange, RecentChangeKind } from '../../utils/whats
 import { pluralCategory } from '../../utils/locale';
 import { listInWords, lowerFirst } from '../../utils/text';
 import { defaultMapLevel, mapLevels } from '../../utils/map-levels';
+import { PERCENT_CHANGE_FORMULA } from '../../utils/computed-values';
+import { categoryTiles } from '../../utils/dashboard-categories';
+import { newestDatasets } from '../../utils/dashboard-newest';
+import {
+  biggestMovers,
+  moverPeriods,
+  gapPlaces,
+  Mover,
+  moverWord,
+  MoverWord,
+} from '../../utils/dashboard-movers';
 import { valueOf } from '../../utils/resource-value';
 import { changeFlags, valueFlag, ValueFlag, withFlag } from '../../utils/flags';
 import { coverageGapCodes } from '../../utils/coverage-gaps';
@@ -71,6 +82,41 @@ interface RecentView {
 
 /** How many changes the "Recently changed" card lists. */
 const RECENT_LIMIT = 8;
+
+/** One category tile: counts and the latest period from the catalog. */
+interface CategoryView {
+  readonly id: string;
+  readonly name: string;
+  readonly datasets: string;
+  readonly indicators: string;
+  readonly latest: string | null;
+  /** "Counties: 4 of 5 datasets". */
+  readonly levels: readonly string[];
+}
+
+interface NewestView {
+  readonly id: string;
+  readonly title: string;
+  readonly date: string;
+  readonly iso: string;
+}
+
+/** One featured indicator's biggest movers between two periods, `moverPeriods` (computed, ADR-0030). */
+interface MoversView {
+  readonly key: string;
+  readonly title: string;
+  readonly subtitle: string;
+  readonly up: readonly BarListItem[];
+  readonly down: readonly BarListItem[];
+  /** What was left out of the comparison, in words; empty when nothing was. */
+  readonly leftOut: string;
+  readonly link: { readonly dataset: string; readonly indicator: string };
+}
+
+/** How many risers and fallers a movers card lists each. */
+const MOVERS_LIMIT = 3;
+/** How many datasets the newest-datasets card lists. */
+const NEWEST_LIMIT = 5;
 
 interface RankingView {
   readonly title: string;
@@ -332,6 +378,143 @@ export class DashboardComponent {
     });
   });
 
+  /** One tile per catalog category (counts, latest period and levels all from the catalog). */
+  protected readonly categories = computed<CategoryView[]>(() => {
+    const levels = this.catalog.boundaryLevels();
+    return categoryTiles(this.datasets(), levels).map((t) => ({
+      id: t.id,
+      name: this.catalog.categoryName(t.id),
+      datasets: datasetCount(t.datasets),
+      indicators: indicatorCount(t.indicators),
+      latest: t.latestPeriod ? formatPeriod(t.latestPeriod) : null,
+      levels: t.levels.map((l) =>
+        levelCoverage(this.catalog.levelPlural(l.level), l.datasets, t.datasets),
+      ),
+    }));
+  });
+
+  protected readonly newest = computed<NewestView[]>(() =>
+    newestDatasets(this.datasets(), NEWEST_LIMIT).map((d) => ({
+      id: d.id,
+      title: d.title,
+      date: formatUtcDate(d.date),
+      iso: d.date,
+    })),
+  );
+
+  /**
+   * The featured indicators with two periods in the catalog, each once: the latest period is compared with the one
+   * before, or for a monthly or quarterly indicator with the same month or quarter a year earlier (`moverPeriods`).
+   */
+  private readonly moverSpecs = computed(() => {
+    const seen = new Set<string>();
+    return [...this.featured().kpis, ...this.featured().rankings].flatMap((spec) => {
+      const key = `${spec.ref.datasetId}/${spec.ref.indicatorId}`;
+      const option = this.catalog.indicatorOption(spec.ref);
+      const periods = option ? moverPeriods(option.dataset.periods) : null;
+      if (seen.has(key) || !option || !periods) {
+        return [];
+      }
+      seen.add(key);
+      return [{ key, ref: spec.ref, option, ...periods }];
+    });
+  });
+
+  /** Only the two periods of each featured dataset are loaded (a year file each for a dataset published by year). */
+  private readonly moverData = rxResource({
+    params: () => {
+      const specs = this.moverSpecs();
+      return specs.length > 0 ? specs : undefined;
+    },
+    stream: ({ params: specs }) => {
+      const datasets = [...new Set(specs.map((s) => s.ref.datasetId))];
+      return forkJoin(
+        datasets.map((id) => {
+          const periods = specs
+            .filter((s) => s.ref.datasetId === id)
+            .flatMap((s) => [s.from, s.to]);
+          return this.observations.years(id, periods).pipe(catchError(() => of(null)));
+        }),
+      ).pipe(
+        map(
+          (list) =>
+            new Map<string, ObservationIndex | null>(datasets.map((id, i) => [id, list[i]])),
+        ),
+      );
+    },
+  });
+
+  protected readonly moversLoading = this.moverData.isLoading;
+
+  /** Biggest movers of each featured indicator between its `moverPeriods`, at the coarse map level. */
+  protected readonly movers = computed<MoversView[]>(() => {
+    const data = valueOf(this.moverData);
+    if (!data) {
+      return [];
+    }
+    return this.moverSpecs().flatMap((spec) => {
+      const index = data.get(spec.ref.datasetId);
+      if (!index) {
+        return [];
+      }
+      const { indicator } = spec.option;
+      const dataset = spec.option.dataset;
+      const places = this.rankedIds(dataset.id);
+      const from = index.valuesAt(indicator.id, spec.from, places);
+      const to = index.valuesAt(indicator.id, spec.to, places);
+      const flagAt = (geoId: string, at: string) => index.flag(indicator.id, geoId, at);
+      const skip = gapPlaces(places, [spec.from, spec.to], flagAt, coverageGapCodes(dataset));
+      const result = biggestMovers(from, to, skip, MOVERS_LIMIT);
+      if (result.up.length === 0 && result.down.length === 0) {
+        return [];
+      }
+      const shown = [...result.up, ...result.down];
+      const scale = referenceScale(
+        shown.map((m) => m.change),
+        {
+          value: 0,
+          label: '',
+          direction: indicator.direction ?? 'higher-is-better',
+          sense: indicator.direction ? 'better' : 'above',
+        },
+      );
+      const item = (m: Mover): BarListItem => {
+        const word = moverWord(m.change, indicator.direction);
+        const flag = (at: string) => valueFlag(dataset, flagAt(m.geoId, at));
+        return {
+          id: m.geoId,
+          label: this.geography.name(m.geoId),
+          value: Math.abs(m.change),
+          display: formatDelta(m.change, '%'),
+          flags: changeFlags(
+            { period: formatPeriod(spec.from), flag: flag(spec.from) },
+            { period: formatPeriod(spec.to), flag: flag(spec.to) },
+          ),
+          rating: {
+            color: scale.colorFor(m.change),
+            verdict: verdictOf(m.change, 0, indicator.direction ?? 'higher-is-better'),
+            text: moverText(word),
+            icon: moverIcon(word),
+            tone: moverTone(word),
+          },
+        };
+      };
+      return [
+        {
+          key: spec.key,
+          title: indicator.name,
+          subtitle: computedChangeSubtitle(formatPeriod(spec.from), formatPeriod(spec.to)),
+          up: result.up.map(item),
+          down: result.down.map(item),
+          leftOut: leftOutText(result.missing, result.nonPositiveBase),
+          link: { dataset: dataset.id, indicator: indicator.id },
+        },
+      ];
+    });
+  });
+
+  protected readonly formula = PERCENT_CHANGE_FORMULA;
+
   constructor() {
     this.freshnessStore.loadChangelog();
   }
@@ -464,4 +647,77 @@ function recentView(c: RecentChange): RecentView {
     link: !c.listed ? null : overlay ? ['/gods-eye'] : ['/datasets', c.id],
     query: c.listed && overlay ? { overlays: c.id } : null,
   };
+}
+
+/** "Counties: 4 of 5 datasets": how many of a category's datasets have values at a level. */
+function levelCoverage(level: string, have: number, total: number): string {
+  return $localize`:A category tile's coverage of a level, the number of its datasets that have values at a level@@dashboard.categories.levelCoverage:${level}:level:: ${formatNumber(have)}:have: of ${formatNumber(total)}:total: datasets`;
+}
+
+/** A movers card's subtitle: "Change 2023–2024 (computed)". */
+function computedChangeSubtitle(from: string, to: string): string {
+  return $localize`:Subtitle of a biggest-movers card, % change between two periods computed by Locatrix, e.g. Change 2023–2024 (computed)@@dashboard.movers.subtitle:Change ${from}:from:–${to}:to: (computed)`;
+}
+
+/** The places a movers card left out, in words; empty when none. */
+function leftOutText(missing: number, nonPositiveBase: number): string {
+  const parts = [
+    missing > 0
+      ? $localize`:Biggest movers, places left out for lacking a value in one of the two periods@@dashboard.movers.leftOutMissing:${formatNumber(missing)}:count: without a value in both periods`
+      : '',
+    nonPositiveBase > 0
+      ? $localize`:Biggest movers, places left out because the earlier value is 0 or below, where a percentage has no meaning@@dashboard.movers.leftOutBase:${formatNumber(nonPositiveBase)}:count: with an earlier value of 0 or below`
+      : '',
+  ].filter((p) => p !== '');
+  return parts.length > 0
+    ? $localize`:Biggest movers, which places were left out of the comparison; reasons is a list@@dashboard.movers.leftOut:Left out: ${parts.join('; ')}:reasons:.`
+    : '';
+}
+
+/** What a screen reader hears beside a mover's bar. */
+function moverText(word: MoverWord): string {
+  switch (word) {
+    case 'better':
+      return $localize`:A change for the better, for an indicator with a better side@@dashboard.movers.better:Change for the better`;
+    case 'worse':
+      return $localize`:A change for the worse, for an indicator with a better side@@dashboard.movers.worse:Change for the worse`;
+    case 'up':
+      return $localize`:A value that went up, for an indicator without a better side@@dashboard.movers.up:Went up`;
+    case 'down':
+      return $localize`:A value that went down, for an indicator without a better side@@dashboard.movers.down:Went down`;
+    default:
+      return $localize`:A value that did not change@@dashboard.movers.same:No change`;
+  }
+}
+
+/** Thumbs say better or worse; arrows only say up or down. */
+function moverIcon(word: MoverWord): IconName | null {
+  switch (word) {
+    case 'better':
+      return 'thumb_up';
+    case 'worse':
+      return 'thumb_down';
+    case 'up':
+      return 'arrow_upward';
+    case 'down':
+      return 'arrow_downward';
+    default:
+      return null;
+  }
+}
+
+/** Red only for worse; a fall of an indicator without a better side is ochre, never red. */
+function moverTone(word: MoverWord): string {
+  switch (word) {
+    case 'better':
+      return 'lx-verdict-better';
+    case 'worse':
+      return 'lx-verdict-worse';
+    case 'up':
+      return 'lx-verdict-better';
+    case 'down':
+      return 'lx-verdict-lower';
+    default:
+      return '';
+  }
 }

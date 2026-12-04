@@ -1,6 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
-import type { EChartsCoreOption } from 'echarts/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
+import type { ECharts, EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective } from 'ngx-echarts';
+import { chartSnapshot, ImageSnapshot, ImageTarget } from '../../../utils/image-credits';
 import { FlaggedPoint, flagLegend, ValueFlag } from '../../../utils/flags';
 import { formatCompact, formatPeriod, formatValue } from '../../../utils/format';
 import { CHART_INK } from '../../../utils/palette';
@@ -52,7 +60,19 @@ interface LegendSelectChanged {
   templateUrl: './line-chart.component.html',
   styleUrl: './line-chart.component.scss',
 })
-export class LineChartComponent {
+export class LineChartComponent implements ImageTarget {
+  /** The ECharts instance once drawn (for the image download). */
+  protected readonly chart = signal<ECharts | null>(null);
+
+  /** The chart as a PNG at twice the pixel ratio ("Download image", wave 11). */
+  exportImage(): Promise<ImageSnapshot> {
+    try {
+      return Promise.resolve(chartSnapshot(this.chart()));
+    } catch (error) {
+      return Promise.reject(error instanceof Error ? error : new Error(String(error)));
+    }
+  }
+
   readonly series = input.required<readonly LineSeries[]>();
   readonly unit = input('');
   readonly decimals = input(0);

@@ -424,3 +424,109 @@ describe('DashboardComponent recently changed', () => {
     );
   });
 });
+
+// Biggest movers: the two featured indicators of the test catalog, each with its last two periods.
+class MoversDataSource extends FakeDataSource {
+  constructor(direction?: 'higher-is-better' | 'lower-is-better') {
+    super(
+      testCatalog([
+        testDataset({
+          id: 'xx-population',
+          category: 'demography',
+          periods: ['2023', '2024'],
+          indicators: [{ ...testDataset().indicators[0], id: 'population', direction }],
+        }),
+        testDataset({
+          id: 'xx-income',
+          category: 'economy',
+          periods: ['2022'],
+          indicators: [{ ...testDataset().indicators[0], id: 'income' }],
+          version: '20261201-abcdef12',
+        }),
+      ]),
+    );
+  }
+
+  override observations(datasetId: string): Observable<ObservationsArtifact> {
+    return of({
+      datasetId,
+      version: 'test',
+      columns: ['indicator', 'geo', 'period', 'value'],
+      rows:
+        datasetId === 'xx-population'
+          ? [
+              ['population', 'XX1', '2023', 100],
+              ['population', 'XX1', '2024', 150],
+              ['population', 'XX2', '2023', 200],
+              ['population', 'XX2', '2024', 150],
+            ]
+          : [['income', 'XX1', '2022', 5]],
+    });
+  }
+}
+
+async function moversDashboard(source: FakeDataSource): Promise<HTMLElement> {
+  TestBed.configureTestingModule({
+    providers: [
+      ...provideFakeData(),
+      { provide: LocatrixDataSource, useValue: source },
+      provideRouter([]),
+    ],
+  });
+  const fixture = TestBed.createComponent(DashboardComponent);
+  for (let i = 0; i < 4; i++) {
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+  return fixture.nativeElement as HTMLElement;
+}
+
+describe('DashboardComponent biggest movers', () => {
+  it('marks the change computed with both periods and the formula, and words it up/down without a direction', async () => {
+    const el = await moversDashboard(new MoversDataSource());
+    const card = el.querySelector('.movers article');
+    expect(card?.querySelector('h3')?.textContent).toContain('Population');
+    expect(card?.querySelector('.lx-card-subtitle')?.textContent).toContain(
+      'Change 2023–2024 (computed)',
+    );
+    expect(card?.querySelector('.note')?.textContent).toContain('(b − a) / a × 100');
+    const text = card?.textContent ?? '';
+    expect(text).toContain('Went up');
+    expect(text).toContain('Went down');
+    expect(text).not.toContain('for the better');
+    expect(text).not.toContain('for the worse');
+    expect(card?.querySelector('.lx-verdict-worse')).toBeNull();
+    // A single-period dataset has no movers.
+    expect(el.querySelectorAll('.movers article').length).toBe(1);
+  });
+
+  it('says better or worse when the indicator has a direction, red only for worse', async () => {
+    const el = await moversDashboard(new MoversDataSource('lower-is-better'));
+    const card = el.querySelector('.movers article');
+    const rows = [...(card?.querySelectorAll('lx-bar-list li') ?? [])];
+    // XX1 rose (worse when lower is better), XX2 fell (better).
+    expect(rows[0].textContent).toContain('Change for the worse');
+    expect(rows[0].querySelector('.lx-verdict-worse')).not.toBeNull();
+    expect(rows[1].textContent).toContain('Change for the better');
+    expect(rows[1].querySelector('.lx-verdict-worse')).toBeNull();
+  });
+});
+
+describe('DashboardComponent category tiles and newest datasets', () => {
+  it('counts datasets and indicators per category from the catalog, with the latest period', async () => {
+    const el = await moversDashboard(new MoversDataSource());
+    const tiles = [...el.querySelectorAll('.tiles .tile')].map((t) => t.textContent ?? '');
+    expect(tiles.length).toBe(2);
+    expect(tiles[0]).toContain('demography');
+    expect(tiles[0]).toContain('1 dataset');
+    expect(tiles[0]).toContain('1 indicator');
+    expect(tiles[0]).toContain('2024');
+    expect(tiles[1]).toContain('2022');
+  });
+
+  it('lists the datasets by the date of their version, newest first', async () => {
+    const el = await moversDashboard(new MoversDataSource());
+    const links = [...el.querySelectorAll('.newest a')].map((a) => a.getAttribute('href'));
+    expect(links).toEqual(['/datasets/xx-income', '/datasets/xx-population']);
+  });
+});

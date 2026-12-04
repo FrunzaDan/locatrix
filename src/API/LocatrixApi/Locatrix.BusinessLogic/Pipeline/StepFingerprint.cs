@@ -33,7 +33,8 @@ public sealed record KeepDecision(BuildStepResult? Kept, string Reason);
 /// hash of everything its files are made from; the next plain <c>build</c> recomputes it from the source files in the
 /// raw cache (their recorded SHA-256, no download, no re-hashing) and the current code, spec, geography and inputs, and
 /// keeps the step's published files when nothing changed. When in doubt the step runs: no fingerprint, a failed last
-/// build, a published file missing, a source file not cached (or <c>--refresh</c>) or different.
+/// build, no source file list (its <c>build-inputs.json</c> entry missing, 2026-12-04 amendment), a published file
+/// missing, a source file not cached (or <c>--refresh</c>) or different.
 /// </summary>
 public static class StepFingerprint
 {
@@ -132,6 +133,11 @@ public static class StepFingerprint
             return new KeepDecision(null, "no fingerprint recorded yet");
         }
 
+        if (inputs.Files is not { } files)
+        {
+            return new KeepDecision(null, $"no source file list recorded (no {BuildInputs.FileName} entry for its fingerprint)");
+        }
+
         if (publishedFiles.Count == 0)
         {
             return new KeepDecision(null, "no published files listed");
@@ -142,7 +148,7 @@ public static class StepFingerprint
             return new KeepDecision(null, $"published file missing: {missingFile}");
         }
 
-        foreach (var file in inputs.Files)
+        foreach (var file in files)
         {
             var cached = await raw.TryGetCachedAsync(file.Source, file.Url, file.Body, ct);
             if (cached is null)
@@ -156,7 +162,7 @@ public static class StepFingerprint
             }
         }
 
-        if (Hash(parts, inputs.Files) != inputs.Hash)
+        if (Hash(parts, files) != inputs.Hash)
         {
             return new KeepDecision(null, Difference(inputs, parts));
         }
@@ -164,7 +170,7 @@ public static class StepFingerprint
         var since = inputs.BuiltAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
         var issues = previous.Issues.Where(i => i.Code != IssueCodes.BuildUnchanged).ToList();
         issues.Add(new BuildIssue(IssueSeverity.Info, IssueCodes.BuildUnchanged,
-            $"Kept: unchanged since {since} UTC (same code, geography, spec, input datasets and {inputs.Files.Count} source file(s)); " +
+            $"Kept: unchanged since {since} UTC (same code, geography, spec, input datasets and {files.Count} source file(s)); " +
             $"the published files were not rebuilt. --only {previous.Id} or --force rebuilds them (ADR-0038)."));
         var kept = previous with { StartedAt = buildTime, DurationMs = timer.ElapsedMilliseconds, Issues = issues, KeptSince = inputs.BuiltAt };
         return new KeepDecision(kept, $"kept (unchanged since {since} UTC)");

@@ -1,6 +1,6 @@
 @if (entity(); as e) {
   <lx-page-header [eyebrow]="levelName()" [title]="e.name">
-    <div class="header-actions">
+    <div class="header-actions no-print">
       <a matButton="filled" routerLink="/gods-eye" [queryParams]="mapQuery()">
         <lx-icon name="public" matButtonIcon />
         <ng-container
@@ -188,8 +188,14 @@
         Values by category
       </h2>
       @for (c of tables(); track c.id) {
-        <section class="lx-card" [attr.aria-labelledby]="'place-category-' + c.id">
+        <section #categoryCard class="lx-card" [attr.aria-labelledby]="'place-category-' + c.id">
           <h3 [id]="'place-category-' + c.id">{{ c.name }}</h3>
+          <lx-image-export
+            class="image-export"
+            [target]="categoryCard"
+            [footer]="cardFooters().get(c.id) ?? null"
+            [fileName]="c.id"
+          />
           @for (d of c.datasets; track d.dataset.id) {
             <div class="table-scroll">
               <table class="values-table">
@@ -345,7 +351,7 @@
       }
     </section>
 
-    <section class="lx-card" aria-labelledby="place-neighbours">
+    <section class="lx-card no-print" aria-labelledby="place-neighbours">
       <h2
         id="place-neighbours"
         i18n="Heading of the places that share a border with a place@@placePage.page.neighbours"
@@ -372,7 +378,7 @@
   }
 
   @if (children().length > 0) {
-    <section class="lx-card" aria-labelledby="place-children">
+    <section class="lx-card no-print" aria-labelledby="place-children">
       <h2 id="place-children" i18n="Heading of the places inside a place@@placePage.page.children">
         Places inside
       </h2>
@@ -432,7 +438,7 @@
       <lx-data-disclaimer class="disclaimer" />
     </section>
 
-    <section class="lx-card" aria-labelledby="place-downloads">
+    <section class="lx-card no-print" aria-labelledby="place-downloads">
       <h2 id="place-downloads" i18n="Heading of a place's downloads@@placePage.page.downloads">
         Downloads
       </h2>
@@ -464,6 +470,30 @@
       </p>
     </section>
   }
+
+  <footer class="print-only print-colophon">
+    <p>
+      <ng-container
+        i18n="
+          Last lines of the printed place page; APP is the app's name, DATE the day it was
+          printed@@exports.print.printedFrom"
+        >Printed from
+        {{
+          appName // i18n(ph="app")
+        }}
+        on
+        {{
+          printedOn  // i18n(ph="date")
+        }}.</ng-container
+      >
+    </p>
+    <p>
+      <ng-container i18n="Before the address of the printed page@@exports.print.link"
+        >Link:</ng-container
+      >
+      {{ pageLink }}
+    </p>
+  </footer>
 } @else if (geographyError()) {
   <lx-view-state
     kind="error"

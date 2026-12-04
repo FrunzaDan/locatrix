@@ -7,7 +7,7 @@ All scripts are zsh for macOS.
 - `wave-clone.sh <wave-dir> <agent…>`: `<wave-dir>/base` and one clone per agent, from this repo at one moment
   (`cp -cR`, instant, `data/raw` and `node_modules` included). Prints free disk (refuses below 20 GB,
   `MIN_FREE_GB`), refuses to overwrite a clone, prints each clone and its `E2E_PORT` (K 4411, N 4412, D 4413,
-  C 4414, T 4415).
+  C 4414, T 4415; wave 11: R 4421, H 4422, W 4423, P 4424, E 4425, Q 4426, B 4427).
 - `run-locked.sh pipeline <clone> <cli args…>`: `dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- <args…>`
   in the clone, holding `pipeline.lock` (a pipeline peaks at ~3 GB; 8 GB machine).
 - `run-locked.sh e2e <clone> <command…>`: `<command…>` in `<clone>/src/UI` holding `e2e.lock`; for `npm run build`

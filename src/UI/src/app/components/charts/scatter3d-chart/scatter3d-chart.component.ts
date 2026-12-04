@@ -1,6 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, input, resource } from '@angular/core';
-import type { EChartsCoreOption } from 'echarts/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  resource,
+  signal,
+} from '@angular/core';
+import type { ECharts, EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective, provideEchartsCore } from 'ngx-echarts';
+import { ImageSnapshot, ImageTarget } from '../../../utils/image-credits';
 import { formatAxisNumber, formatValue } from '../../../utils/format';
 import { CATEGORICAL, CHART_INK, FONT_FAMILY } from '../../../utils/palette';
 import { TEXT_STYLE, TOOLTIP_BASE } from '../chart-theme';
@@ -48,7 +56,31 @@ function hasWebGl(): boolean {
   templateUrl: './scatter3d-chart.component.html',
   styleUrl: './scatter3d-chart.component.scss',
 })
-export class Scatter3dChartComponent {
+export class Scatter3dChartComponent implements ImageTarget {
+  /** The ECharts instance once drawn (for the image download). */
+  protected readonly chart = signal<ECharts | null>(null);
+
+  /** The chart as a PNG at twice the pixel ratio ("Download image", wave 11). */
+  exportImage(): Promise<ImageSnapshot> {
+    try {
+      // The WebGL canvas does not keep its picture between frames and `getDataURL` redraws it blank: draw one frame
+      // now and read the chart's own canvas in the same task (at the screen's pixel ratio).
+      const chart = this.chart();
+      const canvas = chart?.getDom().querySelector('canvas');
+      if (!chart || !canvas) {
+        throw new Error('The chart is not drawn yet.');
+      }
+      chart.getZr().refreshImmediately();
+      return Promise.resolve({
+        dataUrl: canvas.toDataURL('image/png'),
+        width: chart.getWidth(),
+        height: chart.getHeight(),
+      });
+    } catch (error) {
+      return Promise.reject(error instanceof Error ? error : new Error(String(error)));
+    }
+  }
+
   readonly points = input.required<readonly Scatter3dPoint[]>();
   readonly x = input.required<AxisSpec>();
   readonly y = input.required<AxisSpec>();

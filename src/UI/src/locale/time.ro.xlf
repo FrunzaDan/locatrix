@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "time" area (ADR-0026, ai_docs/i18n.md): ids start with "time.". Play through time: the period player (wave 11, agent H). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="time.player.group">
+      <notes>
+        <note category="description">Accessible name of the period player&apos;s buttons</note>
+      </notes>
+      <segment>
+        <source>Play through time</source>
+        <target>Redare în timp</target>
+      </segment>
+    </unit>
+    <unit id="time.player.back">
+      <notes>
+        <note category="description">Period player button that shows the period before</note>
+      </notes>
+      <segment>
+        <source>Previous period</source>
+        <target>Perioada anterioară</target>
+      </segment>
+    </unit>
+    <unit id="time.player.play">
+      <notes>
+        <note category="description">Period player button that plays the periods one after the other</note>
+      </notes>
+      <segment>
+        <source>Play through the periods</source>
+        <target>Redați perioadele una după alta</target>
+      </segment>
+    </unit>
+    <unit id="time.player.pause">
+      <notes>
+        <note category="description">Period player button that pauses the play</note>
+      </notes>
+      <segment>
+        <source>Pause</source>
+        <target>Pauză</target>
+      </segment>
+    </unit>
+    <unit id="time.player.forward">
+      <notes>
+        <note category="description">Period player button that shows the period after</note>
+      </notes>
+      <segment>
+        <source>Next period</source>
+        <target>Perioada următoare</target>
+      </segment>
+    </unit>
+    <unit id="time.player.loop">
+      <notes>
+        <note category="description">Period player toggle to start again after the last period</note>
+      </notes>
+      <segment>
+        <source>Loop</source>
+        <target>Repetare</target>
+      </segment>
+    </unit>
+    <unit id="time.player.speed">
+      <notes>
+        <note category="description">Label of the period player&apos;s speed</note>
+      </notes>
+      <segment>
+        <source>Speed</source>
+        <target>Viteză</target>
+      </segment>
+    </unit>
+    <unit id="time.player.slow">
+      <notes>
+        <note category="description">Option of the period player&apos;s speed, one period every two seconds</note>
+      </notes>
+      <segment>
+        <source>Slow</source>
+        <target>Lentă</target>
+      </segment>
+    </unit>
+    <unit id="time.player.normal">
+      <notes>
+        <note category="description">Option of the period player&apos;s speed, one period a second</note>
+      </notes>
+      <segment>
+        <source>Normal</source>
+        <target>Normală</target>
+      </segment>
+    </unit>
+    <unit id="time.player.fast">
+      <notes>
+        <note category="description">Option of the period player&apos;s speed, two periods a second</note>
+      </notes>
+      <segment>
+        <source>Fast</source>
+        <target>Rapidă</target>
+      </segment>
+    </unit>
+    <unit id="time.player.keys">
+      <notes>
+        <note category="description">Said to screen readers about the period player&apos;s keys</note>
+      </notes>
+      <segment>
+        <source>Space plays or pauses; the left and right arrow keys step one period.</source>
+        <target>Tasta Spațiu pornește sau oprește redarea; săgețile stânga și dreapta trec la perioada anterioară sau următoare.</target>
+      </segment>
+    </unit>
+    <unit id="time.player.loadingStart">
+      <notes>
+        <note category="description">Said to screen readers when the period player starts loading the years it will play</note>
+      </notes>
+      <segment>
+        <source>Loading the years to play…</source>
+        <target>Se încarcă anii de redat…</target>
+      </segment>
+    </unit>
+    <unit id="time.player.loading">
+      <notes>
+        <note category="description">Under the period player while it loads the years it will play</note>
+      </notes>
+      <segment>
+        <source>Loading the years to play: <ph id="0" equiv="loaded" disp="loaded"/> of <ph id="1" equiv="total" disp="total"/>…</source>
+        <target>Se încarcă anii de redat: <ph id="0" equiv="loaded"/> din <ph id="1" equiv="total"/>…</target>
+      </segment>
+    </unit>
+    <unit id="time.player.fixed">
+      <notes>
+        <note category="description">Under the period player while a play holds one colour scale; range is e.g. 2015–2024</note>
+      </notes>
+      <segment>
+        <source>Colours fixed over <ph id="0" equiv="range" disp="range"/></source>
+        <target>Culori fixate pe intervalul <ph id="0" equiv="range"/></target>
+      </segment>
+    </unit>
+    <unit id="time.player.reducedMotion">
+      <notes>
+        <note category="description">Under the period player when the system asks for reduced motion</note>
+      </notes>
+      <segment>
+        <source>Reduced motion: step through the periods.</source>
+        <target>Mișcare redusă: parcurgeți perioadele pas cu pas.</target>
+      </segment>
+    </unit>
+    <unit id="time.player.failed">
+      <notes>
+        <note category="description">Under the period player when the years to play could not be loaded</note>
+      </notes>
+      <segment>
+        <source>The years to play could not be loaded.</source>
+        <target>Anii de redat nu au putut fi încărcați.</target>
+      </segment>
+    </unit>
+    <unit id="time.player.nothing">
+      <notes>
+        <note category="description">Under the period player when fewer than two periods can be shown in the values chosen</note>
+      </notes>
+      <segment>
+        <source>There is only one period to show here, so there is nothing to play.</source>
+        <target>Aici se poate afișa o singură perioadă, deci nu este nimic de redat.</target>
+      </segment>
+    </unit>
+    <unit id="time.player.ended">
+      <notes>
+        <note category="description">Under the period player when it has played to the latest period; the colours stay fixed until another period is chosen</note>
+      </notes>
+      <segment>
+        <source>Played to <ph id="0" equiv="period" disp="last"/>. Colours stay fixed over the range until you choose a period.</source>
+        <target>Redat până la <ph id="0" equiv="period"/>. Culorile rămân fixate pe interval până când alegeți o perioadă.</target>
+      </segment>
+    </unit>
+    <unit id="time.player.capped">
+      <notes>
+        <note category="description">Under the period player when it stops at its loading limit; files and values are the limit&apos;s counts</note>
+      </notes>
+      <segment>
+        <source>Stopped at <ph id="0" equiv="period" disp="last"/>: one play loads at most <ph id="1" equiv="files" disp="files"/> yearly files (<ph id="2" equiv="values" disp="values"/> values). Play again to go on from here.</source>
+        <target>Oprit la <ph id="0" equiv="period"/>: o redare încarcă cel mult <ph id="1" equiv="files"/> fișiere anuale (<ph id="2" equiv="values"/> de valori). Apăsați din nou pe redare pentru a continua de aici.</target>
+      </segment>
+    </unit>
+    <unit id="time.godsEye.bivariate">
+      <notes>
+        <note category="description">Under the period player while a second indicator is compared</note>
+      </notes>
+      <segment>
+        <source>A map of two indicators cannot be played; step through the periods.</source>
+        <target>O hartă cu doi indicatori nu poate fi redată; parcurgeți perioadele pas cu pas.</target>
+      </segment>
+    </unit>
+    <unit id="time.periodRange.fixedScale">
+      <notes>
+        <note category="description">Added to the map legend&apos;s title while the period player holds one colour scale over the periods it plays; range is e.g. 2015–2024</note>
+      </notes>
+      <segment>
+        <source>colours fixed over <ph id="0" equiv="range" disp="range"/></source>
+        <target>culori fixate pe intervalul <ph id="0" equiv="range"/></target>
+      </segment>
+    </unit>
+    <unit id="time.periodRange.fixedScaleMean">
+      <notes>
+        <note category="description">Added to the map legend&apos;s title while the period player holds one colour scale over the periods it plays, for a total whose colours compare with the average of the places; range is e.g. 2015–2024</note>
+      </notes>
+      <segment>
+        <source>colours fixed over <ph id="0" equiv="range" disp="range"/>, average of every year played</source>
+        <target>culori fixate pe intervalul <ph id="0" equiv="range"/>, media tuturor anilor redați</target>
+      </segment>
+    </unit>
+    <unit id="time.periodRange.reference">
+      <notes>
+        <note category="description">The country&apos;s value in one period, the reference of the colours while playing, used in sentences such as &quot;Better than Romania in 2024&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="country" disp="countryName"/> in <ph id="1" equiv="period" disp="shown"/></source>
+        <target><ph id="0" equiv="country"/> în <ph id="1" equiv="period"/></target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

@@ -24,7 +24,7 @@ like the sibling repos' UIs (ADR-0014). It reads only the published artifacts.
   values: `environments/country-content.ts`. Never `'nuts3'`/`'lau'`, "county" or "municipality" in components.
 - Freshness (ADR-0034 amendment): `FreshnessStore` (changelog and build report, fetched on `loadChangelog()`/`loadChecks()`),
   `utils/whats-new.ts` (`versionDate`, `lastChecks`, `recentChanges`). Dataset list/page: "Last changed" (version date,
-  `formatUtcDate`) and "Last checked" (only with a `freshness` check); dashboard "Recently changed" (changelog, else version dates).
+  `formatUtcDate`) and "Last checked" (only with a `freshness` check); dashboard "Recently changed" (changelog, else version dates); the wave 11 dashboard: [web-views](web-views.md).
 - `utils/`: pure, unit-tested: analytics (`ObservationIndex`, stats, insights, `placeProfile`, bivariate), format, palette, export, `valueOf()`.
 - `testing/FakeDataSource`: fictional country "XX" for specs.
 - Rules: components → services/utils/interfaces/constants; utils → interfaces; interfaces → nothing. Pages never

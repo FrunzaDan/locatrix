@@ -1,8 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CatalogStore } from '../../services/catalog-store.service';
 import { FreshnessStore } from '../../services/freshness-store.service';
 import { IconComponent } from '../icon/icon.component';
@@ -34,17 +42,34 @@ import { versionDate } from '../../utils/whats-new';
 export class DatasetListComponent {
   protected readonly catalog = inject(CatalogStore);
   private readonly freshness = inject(FreshnessStore);
+  private readonly router = inject(Router);
+
+  /** `?category=<id>` (the dashboard's category tiles link here); an id the catalog does not list shows them all. */
+  readonly category = input<string | undefined>();
 
   constructor() {
     this.freshness.loadChecks();
   }
 
   protected readonly query = signal('');
-  protected readonly category = signal<string | null>(null);
+  /** The category filtered on: the link's while it names a catalog category, then the one picked. */
+  protected readonly chosenCategory = linkedSignal<string | null>(() => {
+    const asked = this.category();
+    return asked && this.catalog.categories().includes(asked) ? asked : null;
+  });
+
+  protected chooseCategory(category: string | null): void {
+    this.chosenCategory.set(category);
+    void this.router.navigate([], {
+      queryParams: { category },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
 
   protected readonly filtered = computed(() => {
     const terms = this.query().trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const category = this.category();
+    const category = this.chosenCategory();
     return this.catalog.datasets().filter((d) => {
       if (category && d.category !== category) {
         return false;

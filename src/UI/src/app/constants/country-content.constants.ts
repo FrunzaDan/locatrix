@@ -26,6 +26,11 @@ export interface CountryContent {
    * whose dataset has the level shown is used. Absent or none published: the option is not offered.
    */
   readonly populationIndicators?: readonly IndicatorRef[];
+  /**
+   * Published area indicators (km²) a "per km²" view divides by (ADR-0030 amendment), in order of preference; the
+   * first whose dataset has the level shown is used. Absent or none published: the view is not offered.
+   */
+  readonly areaIndicators?: readonly IndicatorRef[];
 }
 
 /**

@@ -33,6 +33,7 @@ public static class ArtifactSchemas
     public const string ObservationsYear = "observations-year.schema.json";
     public const string OverlayFeatures = "overlay-features.schema.json";
     public const string BuildReportFile = "build-report.schema.json";
+    public const string BuildInputsFile = "build-inputs.schema.json";
     public const string Place = "place.schema.json";
     public const string Changelog = "changelog.schema.json";
 
@@ -78,6 +79,9 @@ public static class ArtifactSchemas
             Document(BuildReportFile, "Locatrix build report (build-report.json)",
                 "One step per geography, boundary level, dataset, overlay and the catalog texts, with its issues. Written indented, nulls included.",
                 omitsNull: false, docs, b => b.Ref(typeof(BuildReport))),
+            Document(BuildInputsFile, "Locatrix build inputs (build-inputs.json)",
+                "The build report's sidecar: each step's source files, for its fingerprint (ADR-0038, 2026-12-04 amendment). Not read by the web app. Written indented, nulls included.",
+                omitsNull: false, docs, b => b.Ref(typeof(BuildInputs))),
             Document(Place, "Locatrix place (places/<CC>/<level>/<id>.json)",
                 "Everything the published datasets say about one place: each indicator's series and its latest rank, after the credits (ADR-0037). Nulls left out except in value lists and the latest value's fields.",
                 omitsNull: true, docs, b => b.Ref(typeof(PlaceArtifact))),

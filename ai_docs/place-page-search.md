@@ -14,6 +14,8 @@ The place page `/places/:id`, the place files in the web app, global search, pla
   category with verdict, rank, percentile, band rank and `lx-sparkline` (inline SVG, summary in words), stand-outs (≥ 90 / ≤ 10
   percentile, ≥ 20 peers), neighbours, places inside, gaps, CSV + JSON; pure helpers `utils/place-file.ts`; no file → notice + map links.
   Position words (percentile, band rank) come from `utils/distribution.ts` on the page, Explore and the dossier alike; no strip there (one file has no peers' values).
+- Print (wave 11): `@media print` in `place-page.component.scss` and `shell.component.scss`; a `.print-only` colophon
+  (date, URL) hidden on screen; image download per category card ([web-views](web-views.md)).
 - Place ids from a link (God's Eye and Explore `place`, Analytics `places`) go through `GeographyStore.currentId()`: an entity's
   `formerIds` (ADR-0023) open the place silently and the URL is rewritten to the current id.
 - Where a value sits (D3): `utils/distribution.ts` ranks like the place files (`positionOf`, `percentileWords`, `bandRankWords`);

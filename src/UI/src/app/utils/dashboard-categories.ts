@@ -1,0 +1,45 @@
+import { DatasetInfo } from '../interfaces/catalog';
+import { GeoLevel } from '../interfaces/geography';
+
+/** What the dashboard's category tile says about one catalog category. All numbers are read from the catalog. */
+export interface CategoryTile {
+  readonly id: string;
+  readonly datasets: number;
+  readonly indicators: number;
+  /** The newest period any dataset of the category has (as published); null when none lists one. */
+  readonly latestPeriod: string | null;
+  /** Per published boundary level (coarse first): how many of the category's datasets have values at it. */
+  readonly levels: readonly { readonly level: GeoLevel; readonly datasets: number }[];
+}
+
+/**
+ * One tile per category of the listed datasets, sorted by id. A level appears only where at least one dataset has it,
+ * so a category never claims coverage the catalog does not state.
+ */
+export function categoryTiles(
+  datasets: readonly Pick<DatasetInfo, 'category' | 'indicators' | 'periods' | 'geoLevels'>[],
+  boundaryLevels: readonly GeoLevel[],
+): CategoryTile[] {
+  const byCategory = new Map<string, typeof datasets>();
+  for (const d of datasets) {
+    byCategory.set(d.category, [...(byCategory.get(d.category) ?? []), d]);
+  }
+  return [...byCategory.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([id, list]) => ({
+      id,
+      datasets: list.length,
+      indicators: list.reduce((n, d) => n + d.indicators.length, 0),
+      latestPeriod:
+        list
+          .flatMap((d) => d.periods.at(-1) ?? [])
+          .sort()
+          .at(-1) ?? null,
+      levels: boundaryLevels
+        .map((level) => ({
+          level,
+          datasets: list.filter((d) => d.geoLevels.includes(level)).length,
+        }))
+        .filter((l) => l.datasets > 0),
+    }));
+}

@@ -84,8 +84,8 @@ public static class BoundaryInputs
 
     /// <summary>
     /// The step to report when the level is unchanged, or null when it must be built: forced, never built cleanly with
-    /// recorded inputs, a published file missing, a source file no longer cached (or <c>--refresh</c>) or changed, or a
-    /// different code or geography.
+    /// recorded inputs and their source file list (no <c>build-inputs.json</c> entry: ADR-0038 amendment), a published
+    /// file missing, a source file no longer cached (or <c>--refresh</c>) or changed, or a different code or geography.
     /// </summary>
     /// <param name="publishedFiles">The level's files the catalog lists (GeoJSON, tiles, bounds); all must exist.</param>
     public static async Task<BuildStepResult?> UnchangedAsync(
@@ -95,13 +95,13 @@ public static class BoundaryInputs
         ArgumentNullException.ThrowIfNull(raw);
         ArgumentNullException.ThrowIfNull(publishedFiles);
         ArgumentNullException.ThrowIfNull(exists);
-        if (forced || previous?.Inputs is not { } inputs || previous.Status is not (DatasetStatus.Published or DatasetStatus.Partial)
+        if (forced || previous?.Inputs is not { Files: { } files } inputs || previous.Status is not (DatasetStatus.Published or DatasetStatus.Partial)
             || publishedFiles.Count == 0 || !publishedFiles.All(exists))
         {
             return null;
         }
 
-        foreach (var file in inputs.Files)
+        foreach (var file in files)
         {
             var cached = await raw.TryGetCachedAsync(file.Source, file.Url, file.Body, ct);
             if (cached is null || cached.Sha256 != file.Sha256)
@@ -110,14 +110,14 @@ public static class BoundaryInputs
             }
         }
 
-        if (Hash(codeVersion, geographyHash, inputs.Files) != inputs.Hash)
+        if (Hash(codeVersion, geographyHash, files) != inputs.Hash)
         {
             return null;
         }
 
         var issues = previous.Issues.Where(i => i.Code != IssueCodes.BuildUnchanged).ToList();
         issues.Add(new BuildIssue(IssueSeverity.Info, IssueCodes.BuildUnchanged,
-            $"Unchanged since {inputs.BuiltAt.UtcDateTime:yyyy-MM-dd HH:mm} UTC (same code, geography and {inputs.Files.Count} source file(s)): " +
+            $"Unchanged since {inputs.BuiltAt.UtcDateTime:yyyy-MM-dd HH:mm} UTC (same code, geography and {files.Count} source file(s)): " +
             $"the published files are kept. --only {previous.Id} or --refresh rebuilds them."));
         return previous with { StartedAt = buildTime, DurationMs = 0, Issues = issues, KeptSince = inputs.BuiltAt };
     }

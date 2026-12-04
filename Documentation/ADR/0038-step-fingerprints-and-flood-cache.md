@@ -73,3 +73,32 @@ analysis is cached on disk).
 − The boundary steps still use the assembly version (ADR-0034), so any BusinessLogic change rebuilds them and the place
   files once (about 30 s).
 − The flood source's "valid until" warning is not re-evaluated while the flood steps are kept.
+
+## Amendment (2026-12-04, wave 11 R): the source file lists in a sidecar, `build-inputs.json`
+**Context.** With every step's source file list in it, `build-report.json` grew from 2.9 to 5.7 MB. Measured on the
+published report (141 steps): `inputs.files` (3,591 files, 2,610 of them TEMPO queries with a body) is about 2.5 of the
+5.7 MB; `sources` (each source's date, for `--changed`) about 50 kB; the rest is mostly issues. The web app (Data
+operations page, `FreshnessStore`, `utils/whats-new.ts`) reads id, kind, status, times, rows, issues, `keptSince`,
+`freshness` and `run`, never `inputs` or `sources`. Owner decision (2026-12-04): the per-step lists move to a sidecar.
+
+**Decision.**
+- **`build-inputs.json`** next to the report (`Publishing/PublishedBuildInputs`, record `Domain/Build/BuildInputs.cs`,
+  schema `build-inputs.schema.json`): `{schemaVersion: 1, steps: [{id, hash, files}]}`, one entry per step with a
+  fingerprint, in the report's order, `hash` = the report entry's `inputs.hash`. No time in it, so a no-change build
+  writes the same bytes. Published and committed with the data; the app never fetches it.
+- **Only `inputs.files` moves.** `sources` stays (1 % of the size; `--changed` and a reader of the report use it), and
+  so do the fingerprint's parts (`hash`, `code`, `geography`, `spec`, `datasets`, `other`, `builtAt`): the report still
+  says what each step was made from. `StepInputs.files` becomes optional in the schema (absent in new reports).
+- **Writer/reader.** `ArtifactPublisher.PublishReport` writes the sidecar, then the report without the lists.
+  `ReadPreviousReport` puts each list back from the entry with the same step id **and** hash, so `StepFingerprint`,
+  `BoundaryInputs`, `SourceFreshness` and the runner see the previous report as before.
+- **Fallback.** A report written before this amendment carries its lists and is read as it is (its steps are kept;
+  the next write moves the lists out). A step whose entry is missing or belongs to another hash (sidecar deleted, not
+  committed with the report) has no list, so it runs once ("no source file list recorded"), which writes its entry. A
+  sidecar that does not parse stops the build with a message (delete it: every step runs once).
+
+**Consequences.**
++ `build-report.json` from 5,704,820 to 2,943,644 bytes (3,000,257 after a no-change build: the kept steps'
+  `build.unchanged` notes); the sidecar 2,682,102 bytes, byte-identical after a no-change build.
+− The two files belong together: a report committed without its sidecar costs one rebuild of every step.
+− `npm run build` copies it into `dist/` with the rest of the data (2.7 MB the app never fetches).

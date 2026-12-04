@@ -20,11 +20,21 @@ export function rankAt(
   direction?: IndicatorDirection,
   gapCodes?: ReadonlySet<string>,
 ): RankedValue[] {
-  const sign = direction === 'lower-is-better' ? -1 : 1;
   const isGap = (geoId: string) =>
     !!gapCodes?.size && gapCodes.has(index.flag(indicatorId, geoId, period) ?? '');
-  return [...index.valuesAt(indicatorId, period, geoIds)]
-    .filter(([geoId]) => !isGap(geoId))
+  return rankValues(
+    new Map([...index.valuesAt(indicatorId, period, geoIds)].filter(([geoId]) => !isGap(geoId))),
+    direction,
+  );
+}
+
+/** Values ranked as {@link rankAt} ranks them (best or highest first); the caller has left coverage gaps out. */
+export function rankValues(
+  values: ReadonlyMap<string, number>,
+  direction?: IndicatorDirection,
+): RankedValue[] {
+  const sign = direction === 'lower-is-better' ? -1 : 1;
+  return [...values]
     .map(([geoId, value]) => ({ geoId, value }))
     .sort((a, b) => sign * (b.value - a.value));
 }

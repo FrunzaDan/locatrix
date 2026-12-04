@@ -30,7 +30,7 @@ public class StepFingerprintTests
     [Fact]
     public void Every_part_flips_the_hash()
     {
-        var files = StepFingerprint.Record(Parts, _requests, Built).Files;
+        var files = StepFingerprint.Record(Parts, _requests, Built).Files!;
         var hash = StepFingerprint.Hash(Parts, files);
 
         Assert.Equal(hash, StepFingerprint.Hash(Parts with { }, [.. files.Reverse()]));
@@ -82,6 +82,8 @@ public class StepFingerprintTests
         Assert.Equal("its last build was failed", (await Decide(previous with { Status = DatasetStatus.Failed }, Parts, new Cache(_requests))).Reason);
         Assert.Equal("not built before", (await Decide(null, Parts, new Cache(_requests))).Reason);
         Assert.Equal("no fingerprint recorded yet", (await Decide(previous with { Inputs = null }, Parts, new Cache(_requests))).Reason);
+        Assert.Equal("no source file list recorded (no build-inputs.json entry for its fingerprint)",
+            (await Decide(previous with { Inputs = previous.Inputs! with { Files = null } }, Parts, new Cache(_requests))).Reason);
 
         var missing = await StepFingerprint.DecideAsync(previous, Parts, new Cache(_requests), Published, _ => false, Now, TestContext.Current.CancellationToken);
         Assert.Equal("published file missing: datasets/x/observations.json", missing.Reason);

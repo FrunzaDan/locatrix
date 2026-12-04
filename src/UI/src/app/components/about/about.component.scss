@@ -178,3 +178,14 @@ details {
 .disclaimer {
   font-size: 13px;
 }
+
+.snippet {
+  overflow-x: auto;
+  margin: 0 0 12px;
+  padding: 12px;
+  border: 1px solid var(--lx-border);
+  border-radius: 8px;
+  background: var(--lx-surface-muted, #f8f9fa);
+  font-size: 13px;
+  line-height: 1.5;
+}

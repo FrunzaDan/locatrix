@@ -31,7 +31,7 @@
     <mat-label i18n="Label of the category filter@@datasets.datasetList.category"
       >Category</mat-label
     >
-    <mat-select [value]="category()" (valueChange)="category.set($event)">
+    <mat-select [value]="chosenCategory()" (valueChange)="chooseCategory($event)">
       <mat-option
         [value]="null"
         i18n="Category filter option that shows every category@@datasets.datasetList.allCategories"

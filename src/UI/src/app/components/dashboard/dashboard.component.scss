@@ -75,3 +75,64 @@
 .recent-meta {
   font-size: 13px;
 }
+
+.section-heading {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.categories,
+.movers {
+  margin-bottom: 20px;
+}
+
+.tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  h3 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  p {
+    margin: 0 0 4px;
+    font-size: 14px;
+  }
+}
+
+.level-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  font-size: 13px;
+}
+
+.mover-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  h3 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  h4 {
+    margin: 12px 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--lx-text-secondary);
+  }
+  .note {
+    margin: 12px 0 0;
+    font-size: 12px;
+  }
+}
+
+.newest {
+  margin-bottom: 20px;
+}

@@ -123,6 +123,20 @@ describe('PlaceDossierComponent accessibility', () => {
     expect(link.textContent?.trim()).toBe('Open place page');
   });
 
+  it('shows a computed map value under the mapped indicator’s row only', async () => {
+    TestBed.configureTestingModule({ providers: [...provideFakeData(), provideRouter([])] });
+    const fixture = TestBed.createComponent(PlaceDossierComponent);
+    fixture.componentRef.setInput('place', place);
+    fixture.componentRef.setInput('groups', groups);
+    fixture.componentRef.setInput('activeKey', `${population.id}/population`);
+    fixture.componentRef.setInput('activeNote', '% change 2020–2024 (computed): 11.1 %');
+    await fixture.whenStable();
+    const notes = (fixture.nativeElement as HTMLElement).querySelectorAll('li .active-note');
+    expect(notes.length).toBe(1);
+    expect(notes[0].closest('li')?.classList).toContain('active');
+    expect(notes[0].textContent).toContain('11.1 %');
+  });
+
   it('says that a source’s licence link opens a new tab', async () => {
     const el = await render();
     const link = el.querySelector<HTMLAnchorElement>('lx-source-attribution a')!;

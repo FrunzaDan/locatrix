@@ -27,6 +27,33 @@ test('the dashboard lists the newest changes from the changelog, linked to their
   await expect(page.getByText('Last changed', { exact: true })).toBeVisible();
 });
 
+test('the dashboard has a tile per catalog category with its dataset count', async ({ page }) => {
+  const datasets = published.catalog().datasets;
+  const categories = [...new Set(datasets.map((d) => d.category))];
+  await page.goto('dashboard');
+  const tiles = page.locator('.categories .tile');
+  await expect(tiles).toHaveCount(categories.length);
+  const first = categories.sort()[0];
+  const count = datasets.filter((d) => d.category === first).length;
+  await expect(tiles.first()).toContainText(String(count));
+  // A tile links to the dataset list filtered on its category.
+  await tiles.first().getByRole('link').click();
+  await expect(page).toHaveURL(new RegExp(`datasets\\?category=${encodeURIComponent(first)}`));
+  await expect(page.locator('lx-dataset-list-page .card')).toHaveCount(count);
+});
+
+test('the dashboard lists the biggest movers, marked computed with both periods', async ({
+  page,
+}) => {
+  await page.goto('dashboard');
+  const card = page.locator('.movers article').first();
+  await expect(card).toBeVisible();
+  await expect(card.locator('.lx-card-subtitle')).toContainText(/\(computed\)/);
+  await expect(card.locator('.lx-card-subtitle')).toContainText(/\d{4}.*\d{4}/);
+  await expect(card.locator('lx-bar-list li').first()).toBeVisible();
+  await expect(card.locator('.note')).toContainText('(b − a) / a × 100');
+});
+
 test('explore maps an indicator and opens a county with its trend', async ({ page }) => {
   await page.goto('explore?dataset=ro-registered-unemployment&indicator=unemployment_rate');
   await mapReady(page);

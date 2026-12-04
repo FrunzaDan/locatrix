@@ -1,0 +1,33 @@
+@if (compact()) {
+  <button
+    matIconButton
+    type="button"
+    class="export"
+    [disabled]="disabled()"
+    aria-label="Download image"
+    i18n-aria-label="
+      Accessible name of the button that downloads a PNG of a map or chart@@exports.image.label"
+    matTooltip="Download image"
+    i18n-matTooltip="Tooltip of the icon-only download-image button@@exports.image.tooltip"
+    (click)="download()"
+  >
+    <lx-icon name="download" />
+  </button>
+} @else {
+  <button
+    [matButton]="appearance()"
+    type="button"
+    class="export"
+    [disabled]="disabled()"
+    (click)="download()"
+  >
+    <lx-icon name="download" matButtonIcon />
+    <ng-container
+      i18n="Text of the button that downloads a PNG of a map or chart@@exports.image.button"
+      >Download image</ng-container
+    >
+  </button>
+}
+<span class="lx-visually-hidden" role="status" aria-live="polite" aria-atomic="true">{{
+  said()
+}}</span>

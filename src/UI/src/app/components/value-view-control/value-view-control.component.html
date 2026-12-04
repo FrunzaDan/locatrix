@@ -1,0 +1,39 @@
+@if (options().length > 1) {
+  <div class="control">
+    <mat-form-field class="kind">
+      <mat-label i18n="Label of the select of which values the map shows@@values.control.label"
+        >Values</mat-label
+      >
+      <mat-select
+        [value]="view().kind"
+        (valueChange)="pick($event)"
+        [disabled]="!!disabledReason()"
+        [attr.aria-describedby]="disabledReason() ? hintId : null"
+      >
+        @for (o of options(); track o.kind) {
+          <mat-option [value]="o.kind">{{ o.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (current(); as option) {
+      @if (option.choices && option.choices.length > 0) {
+        <mat-form-field class="choice">
+          <mat-label>{{ option.choiceLabel }}</mat-label>
+          <mat-select
+            [value]="choice()"
+            (valueChange)="pickChoice($event)"
+            [disabled]="!!disabledReason()"
+          >
+            @for (c of option.choices; track c.value) {
+              <mat-option [value]="c.value">{{ c.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+    }
+  </div>
+  @if (disabledReason(); as reason) {
+    <p class="hint lx-muted" [id]="hintId">{{ reason }}</p>
+  }
+  <p class="hint lx-muted" role="status">{{ unavailable() }}</p>
+}

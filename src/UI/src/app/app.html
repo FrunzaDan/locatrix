@@ -1,1 +1,5 @@
-<lx-shell />
+@if (embedded()) {
+  <router-outlet />
+} @else {
+  <lx-shell />
+}

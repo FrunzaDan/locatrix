@@ -314,7 +314,7 @@
           "format": "date-time"
         },
         "files": {
-          "description": "The source files (as cached), so the next build can check them without downloading.",
+          "description": "The source files (as cached), so the next build can check them without downloading. Since the ADR-0038 amendment of 2026-12-04 they are written to `build-inputs.json` (BuildInputs), not to the report: absent in the report, filled in again when the pipeline reads it. Reports written before the amendment carry them here.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/InputFile"
@@ -349,8 +349,7 @@
       },
       "required": [
         "hash",
-        "builtAt",
-        "files"
+        "builtAt"
       ],
       "additionalProperties": false
     },

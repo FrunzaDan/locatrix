@@ -35,6 +35,7 @@ URL state of Explore and Analytics, compare and correlation (2D/3D), copy link, 
   reading are then of log10 (said in the reading), ρ unchanged. Lag (2D, both datasets annual, no % change): Y = X + k
   years, |k| ≤ `MAX_LAG` (10), table of r/ρ/n per k. Dot size (2D): area ∝ population (`countryContent.populationIndicators`,
   first published at the level; year ≤ X's), key, unsized places dashed and counted. Examples clear `from`/`lag`.
+- Value views, the period player, PNG downloads, `/embed/map`: see [web-views](web-views.md) (wave 11).
 - Bad-link notice (`lx-link-notice`, "Parts of this link could not be used.") on Analytics, Explore and God's Eye: each
   page says in words which parameter it could not use and what it shows instead. Explore and God's Eye judge the
   opening link once (`checkLink()`), when `ready()`, before they rewrite the URL; the notice stays until dismissed.

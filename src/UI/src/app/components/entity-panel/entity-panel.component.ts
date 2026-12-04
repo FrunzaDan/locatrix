@@ -31,7 +31,11 @@ export interface EntityDetail {
   readonly of: number;
   /** The source's status flag on the value (ADR-0009 amendment). */
   readonly flag?: ValueFlag | null;
+  /** A computed value's published inputs in words (`ViewedValues.describe`, ADR-0030). */
+  readonly inputs?: string | null;
   readonly series: readonly LineSeries[];
+  /** The unit of the published series when `value` is computed in another one (a % change); else `unit`. */
+  readonly seriesUnit?: { readonly unit: string; readonly decimals: number };
 }
 
 /** Where the selected place's value sits among the values shown (roadmap D3), for `lx-distribution-strip`. */

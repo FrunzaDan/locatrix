@@ -16,4 +16,6 @@ The Playwright suite in `src/UI/e2e`. Commands and scripts: [build-and-run](buil
 - `e2e/a11y-axe.spec.ts`: axe-core WCAG 2.0–2.2 A/AA rules on every page (maps, God's Eye table, Analytics with and
   without places); a violation fails with its rule and selectors. `@axe-core/playwright` 4.14.1 is MPL-2.0, dev-only
   (never bundled), approved by the owner 2026-12-03; the runtime rule (MIT/Apache-2.0/BSD) is unchanged.
+- One spec: `npm run e2e -- e2e/<spec>.ts` or `npx playwright test -c e2e/playwright.config.ts e2e/<spec>.ts` (without `-c`:
+  "Invalid URL", no baseURL). Wave 11 specs: period-player, change-map, per-capita, image-export, embed-map, place-print.
 - Report: `npx playwright show-report playwright-report`; failure traces in `test-results/`.

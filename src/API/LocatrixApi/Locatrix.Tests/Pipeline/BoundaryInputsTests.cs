@@ -56,6 +56,7 @@ public class BoundaryInputsTests
         Assert.Null(await BoundaryInputs.UnchangedAsync(previous, false, BoundaryInputs.CodeVersion, hash, new Cache([]), Files, _ => true, Now, ct));
         Assert.Null(await BoundaryInputs.UnchangedAsync(previous, false, BoundaryInputs.CodeVersion, hash, new Cache(_requests), Files, f => !f.EndsWith(".pmtiles", StringComparison.Ordinal), Now, ct));
         Assert.Null(await BoundaryInputs.UnchangedAsync(previous with { Inputs = null }, false, BoundaryInputs.CodeVersion, hash, new Cache(_requests), Files, _ => true, Now, ct));
+        Assert.Null(await BoundaryInputs.UnchangedAsync(previous with { Inputs = previous.Inputs! with { Files = null } }, false, BoundaryInputs.CodeVersion, hash, new Cache(_requests), Files, _ => true, Now, ct));
         Assert.Null(await BoundaryInputs.UnchangedAsync(previous with { Status = DatasetStatus.Failed }, false, BoundaryInputs.CodeVersion, hash, new Cache(_requests), Files, _ => true, Now, ct));
         Assert.Null(await BoundaryInputs.UnchangedAsync(null, false, BoundaryInputs.CodeVersion, hash, new Cache(_requests), Files, _ => true, Now, ct));
     }

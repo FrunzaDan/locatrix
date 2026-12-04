@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
@@ -22,6 +23,7 @@ import { creditLines, credits, datasetCredit } from '../../utils/download-credit
 import { downloadCsv, slug } from '../../utils/export';
 import { valueFlag, ValueFlag } from '../../utils/flags';
 import {
+  formatDate,
   formatNumber,
   formatPercent,
   formatPeriod,
@@ -54,6 +56,9 @@ import { StatusTagComponent } from '../status-tag/status-tag.component';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
 import { ChildPlace, PlaceChildrenTableComponent } from './place-children-table.component';
+import { ImageExportComponent } from '../image-export/image-export.component';
+import { dataDisclaimer } from '../../utils/download-credits';
+import { ImageFooter } from '../../utils/image-credits';
 
 /** How a value compares with its reference, in words and an icon (never colour alone, ADR-0015). */
 interface Comparison {
@@ -104,6 +109,7 @@ interface ChildGroup {
   selector: 'lx-place-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ImageExportComponent,
     RouterLink,
     MatButton,
     CopyLinkComponent,
@@ -132,6 +138,9 @@ export class PlacePageComponent {
   private readonly router = inject(Router);
   private readonly title = inject(Title);
   protected readonly appName = inject(APP_CONFIG).appName;
+  /** For the printed page's last lines (shown in print only): the day it is printed and the page's address. */
+  protected readonly printedOn = formatDate(new Date().toISOString());
+  protected readonly pageLink = inject(DOCUMENT).location.href;
 
   protected readonly standOutShare = formatPercent(STAND_OUT_SHARE / 100);
   protected readonly standOutPeers = formatNumber(STAND_OUT_MIN_PEERS);
@@ -194,6 +203,50 @@ export class PlacePageComponent {
         rows: g.rows.map((r) => views.get(r)!),
       })),
     }));
+  });
+  /** What a downloaded image of each category card says under it (wave 11, agent E; owner, question 6), by category id. */
+  protected readonly cardFooters = computed(() => {
+    const place = this.entity()?.name ?? '';
+    const app = this.appName;
+    const disclaimer = dataDisclaimer(app);
+    return new Map(
+      this.tables().map((c): [string, ImageFooter] => {
+        const notes = c.datasets.flatMap((d) =>
+          d.rows.flatMap((r) => {
+            const name = r.row.indicator.name;
+            const formula = r.row.indicator.formula;
+            return r.computed === 'formula'
+              ? [
+                  $localize`:Note in the footer of a downloaded category card about an indicator the app computes with a formula; INDICATOR then its FORMULA@@exports.image.cardFormula:${name}:indicator:: computed by ${app}:app: as ${formula}:formula:`,
+                ]
+              : r.computed === 'sum'
+                ? [
+                    $localize`:Note in the footer of a downloaded category card about an indicator the app adds up from smaller areas@@exports.image.cardSum:${name}:indicator:: computed by ${app}:app: from smaller areas`,
+                  ]
+                : [];
+          }),
+        );
+        const sourceIds = [...new Set(c.datasets.flatMap((d) => d.dataset.sourceIds))];
+        const categoryName = c.name;
+        return [
+          c.id,
+          {
+            title: $localize`:Title in the footer of a downloaded category card; CATEGORY such as Demography, then the PLACE@@exports.image.cardTitle:${categoryName}:category:: ${place}:place:`,
+            computed: notes.length > 0,
+            notes,
+            attributions: [
+              ...new Set(
+                this.catalog
+                  .sources(sourceIds)
+                  .map((s) => s.attribution)
+                  .filter((a) => !!a),
+              ),
+            ],
+            disclaimer,
+          },
+        ];
+      }),
+    );
   });
   private readonly views = computed(() =>
     this.tables().flatMap((c) => c.datasets.flatMap((d) => d.rows)),

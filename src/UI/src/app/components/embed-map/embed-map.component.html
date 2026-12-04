@@ -1,0 +1,64 @@
+<main class="embed">
+  <h1 class="sr-only">{{ legendTitle() }}</h1>
+  <div class="map-wrap">
+    @if (failed()) {
+      <lx-view-state
+        kind="error"
+        message="The map could not be loaded."
+        i18n-message="Error in the embedded map when its data failed to load@@embed.failed"
+      />
+    } @else {
+      <lx-choropleth-map
+        class="map"
+        [boundaries]="boundaryCollection()"
+        [values]="shownValues()"
+        [scale]="scale()"
+        [selectedId]="selectedId()"
+        [bbox]="bbox()"
+        [basemapStyle]="basemapStyle()"
+        [legendTitle]="legendTitle()"
+        [format]="formatFn()"
+        [flagOf]="flagOf()"
+        [direction]="option()?.indicator?.direction"
+        [placeName]="placeName"
+        [legendPlaces]="legendPlaces()"
+        [attribution]="attribution()"
+        [ariaLabel]="mapLabel()"
+      />
+      @if (loading()) {
+        <div class="loading-overlay">
+          <lx-view-state
+            kind="loading"
+            message="Loading the map…"
+            i18n-message="Over the embedded map while it loads@@embed.loading"
+          />
+        </div>
+      }
+    }
+  </div>
+  <footer class="credits">
+    @if (notice(); as text) {
+      <p class="notice" role="status">{{ text }}</p>
+    }
+    @if (computedNote(); as text) {
+      <p class="computed">{{ text }}</p>
+    }
+    <div class="sources">
+      <lx-source-attribution [sources]="creditSources()" />
+    </div>
+    <lx-data-disclaimer [compact]="true" [aboutLink]="false" />
+    <a
+      class="view-link"
+      [href]="exploreUrl()"
+      target="_blank"
+      rel="noopener"
+      i18n="
+        Link from the embedded map to the same view on the app; opens in a new tab@@embed.viewOn"
+      >View on
+      {{
+        appName // i18n(ph="app")
+      }}
+      (opens in a new tab)</a
+    >
+  </footer>
+</main>

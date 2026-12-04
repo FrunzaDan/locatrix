@@ -1,12 +1,13 @@
-# Status (updated 2026-12-04, after wave 11a)
+# Status (updated 2026-12-04, after wave 11)
 
 Current state only. What was built and how each piece was checked: `Documentation/Roadmap/history.md` and the
 per-wave plans (`agent-plan-*.md`; wave 10 = `04d`). Where it goes next: `Documentation/Roadmap/roadmap.md`.
 
 ## Snapshot
 
-- Milestone 1 (static platform) is done; M1.5 workstream D is half done (D1, D2, D3, D8, D9 in wave 10). Every value
-  shown traces to a catalog source.
+- Milestone 1 (static platform) is done; M1.5 workstream D: D1–D5, D7–D10 done (wave 10; wave 11: D4 per inhabitant /
+  per km², D5 play and change map, D7 PNG/print/embed, D10 dashboard; `ai_docs/web-views.md`). Every value shown traces
+  to a catalog source or is computed by an ADR-0030 formula and marked.
 - Modular data (wave 8): spec files for known kinds (ADR-0031), a country pack (ADR-0032), JSON Schemas with
   generated TS (ADR-0033), dependents and `--changed` (ADR-0034). Since wave 10, ratio spec inputs are checked at
   start-up: every builder declares its `IndicatorIds`, and a bad input exits 2 naming the file.
@@ -23,9 +24,16 @@ per-wave plans (`agent-plan-*.md`; wave 10 = `04d`). Where it goes next: `Docume
   `/places/<id>`, Analytics (compare reads place files), **About** `/about` (methodology, colours, flags, privacy,
   directions, sources), Data operations. **Global search** in the shell (places, datasets, indicators; `/`).
 - Cross-cutting: every view in the URL; keyboard-usable maps; WCAG 2.2 AA checked by axe; flags in words; English and
-  Romanian builds (976/976 UI texts).
+  Romanian builds (1094/1094 UI texts).
 
 ## Last verified
+
+- 2026-12-04, after roadmap O11 (tenth session): `./build-test.sh` green: .NET 777/777, web 87 files (692 tests),
+  i18n 1094/1094, e2e 121 passed, 1 skipped; the Explore keyboard test 12/12 alone (it had failed 4 of 12 before).
+
+- 2026-12-04, wave 11 (plan 04f, Progress has every number): plain `build` 6 min 30 s (every step once after R's
+  code change), then 2.5 s (139 kept); `build-report.json` ~2.9–3.0 MB + `build-inputs.json` 2.7 MB; `./build-test.sh`
+  4 min 36 s: .NET 777/777, web 87 files (687 tests), i18n 1091/1091, e2e 121 passed, 1 skipped.
 
 - 2026-12-04, wave 11a (plan 04e):
   - full pipeline build on the real tree: exit 0, **6 min 36 s**, 141 steps ran, the flood analysis read from the disk
@@ -43,6 +51,24 @@ per-wave plans (`agent-plan-*.md`; wave 10 = `04d`). Where it goes next: `Docume
     at fault.
 
 ## Known issues
+
+- Wave 11 (details in plan 04f and `ai_docs/web-views.md`):
+  - one full run of `./build-test.sh` failed 5 e2e tests with 404s and a missing `dist/.../data/catalog.json`
+    mid-run; not reproduced since (cause unknown). Its keyboard failure was two races, fixed after O11: a late
+    "Centre of the map" talked over a selection, and Explore's own URL echo undid a quick N then P;
+  - God's Eye's place (`selectedId`) and period still follow every URL echo (Explore ignores its own: `written`);
+  - `build-inputs.json` (2.7 MB, never read by the app) ships in `dist/` with the data (owner, 2026-12-04); commit it
+    together with `build-report.json` (a report without it makes every step run once, ~6–13 min);
+  - image downloads: a place card image can be very tall (~2288 × 13862 px), narrow table headers wrap mid-word,
+    a correlation title can repeat a period; the CORS notice is untested against a real basemap host;
+  - change map: the flag legend keys by code ("p = provisional, 2024" may stand under rows where p is 2020's); a break
+    between the two ends is caught only when an end carries it; notes say "1 places";
+  - per inhabitant: not covered by e2e on God's Eye nor in Explore's drill-down; playing a per-km² view is not
+    covered by e2e; About still says the population year is "named in the label" (a place's own year is in its
+    tooltip and CSV row);
+  - period player: zooming God's Eye changes the level and ends a play;
+  - dashboard: "coverage" is datasets per level, not places; Explore has no category in its URL (tiles link to the
+    dataset list).
 
 - Size and git:
   - `public/data` is ~1.1 GB in git, place files included (owner, 2026-12-04). Every dataset rebuild rewrites ~3,200
@@ -96,6 +122,10 @@ Listed with options in roadmap.md §Owner decisions (O1–O10):
 - an OSM "lower bound" flag on sums;
 - the basemap/OSM questions from 2026-12-02;
 - the production host, new sources, and M2 trigger 3;
+Decided 2026-12-04 (tenth session, after wave 11): roadmap O11 (`build-inputs.json` in `dist/`; per inhabitant: the
+level's year, else the place's latest earlier; the played legend names its average; tiles link to the dataset list;
+monthly/quarterly movers vs a year earlier; only `/embed/*` framable). Done the same session.
+
 Decided 2026-12-04 (ninth session, after wave 11a, "go with your recommendations"):
 - wave 11 (plan 04f), the first option of each question: O6 yes (per capita and per km² computed in the browser, an
   ADR-0030 amendment); the level's first population, same year else the latest earlier, named; one fixed colour scale
@@ -117,8 +147,6 @@ Decided 2026-12-04 (eighth session):
 
 ## Next tasks
 
-1. Wave 11 (`agent-plan-2026-12-04f.md`, planned): R report sidecar, H play, W change map, P per-capita, E PNG, Q print +
-   embed, B dashboard. Decided; next session: phase 0 (value-view seam, player, image-export and embed slots,
-   translation areas), then the wave.
+1. Wave 11 is done (plan 04f). Owner decisions from it: see roadmap and handoff "Owner decisions needed".
 2. Data: C6/C7 need an ADR or owner decision; INSP's other tables; `tempo-locality` options for a non-Total extra
    dimension and two-dimensional categories.

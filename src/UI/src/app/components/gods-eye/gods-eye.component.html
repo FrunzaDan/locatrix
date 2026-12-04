@@ -55,8 +55,8 @@
       <lx-geo-value-table
         [rows]="tableRows()"
         [rankOrder]="rankOrder()"
-        [unit]="option()?.indicator?.unit ?? ''"
-        [decimals]="option()?.indicator?.decimals ?? 0"
+        [unit]="unit()"
+        [decimals]="decimals()"
         [selectedId]="selectedId()"
         [showDetail]="fillLevel() === fineLevel()"
         entityLabel="places"
@@ -64,13 +64,15 @@
           Plural noun for the rows of the table of the map (12 places)@@godsEye.table.places"
         caption="Places on the map"
         i18n-caption="Caption of the table of the map@@godsEye.table.caption"
-        [exportName]="(option()?.indicator?.id ?? 'places') + '-' + (selectedPeriod() ?? '')"
+        [exportName]="tableExportName()"
         [exportContext]="tableExportContext()"
         [exportNotes]="tableNotes()"
         [pageSize]="10"
         [filterable]="true"
         [reference]="bivariate() ? undefined : scale().reference"
         [valueLabel]="bivariate() ? bivariateLabels().x : valueLabel"
+        [valueNote]="viewed()?.label ?? null"
+        [inputColumns]="viewed()?.csvColumns ?? []"
         [second]="tableSecond()"
         (rowSelected)="goToPlace($event)"
       />
@@ -223,6 +225,22 @@
             }
           </mat-select>
         </mat-form-field>
+        <lx-period-player
+          [periods]="periods()"
+          [period]="selectedPeriod()"
+          [prepare]="playPrepare()"
+          [busy]="playBusy()"
+          [disabledReason]="playDisabled()"
+          (periodChange)="selectedPeriod.set($event)"
+          (scaleChange)="scaleRange.set($event)"
+        />
+        <lx-value-view-control
+          [options]="viewOptions()"
+          [view]="valueView()"
+          [disabledReason]="viewDisabled()"
+          [unavailable]="viewed()?.unavailable ?? null"
+          (viewChange)="setValueView($event)"
+        />
         <mat-form-field>
           <mat-label
             i18n="Label of the second indicator choice of a bivariate map@@godsEye.layers.compare"
@@ -270,7 +288,7 @@
             [scale]="scale()"
             [title]="legendTitle()"
             [format]="formatFn()"
-            [values]="values()"
+            [values]="shownValues()"
             [places]="fillPlaces()"
             [selectedId]="selectedId()"
             [selectedName]="selectedEntity()?.name"
@@ -291,7 +309,7 @@
             (valueChange)="fillOpacity.set($event)"
           />
         </mat-slider>
-        @if (outline.isLoading() || index.isLoading()) {
+        @if (outline.isLoading() || index.isLoading() || viewExtra.isLoading()) {
           <lx-view-state
             kind="loading"
             message="Loading observations…"
@@ -517,6 +535,11 @@
       @if (sources().length > 0) {
         <footer>
           <lx-source-attribution [sources]="sources()" />
+          <lx-image-export
+            [target]="map()"
+            [footer]="imageFooter()"
+            [fileName]="tableExportName()"
+          />
         </footer>
       }
     </section>
@@ -547,6 +570,12 @@
         >
       </button>
       <lx-copy-link appearance="filled" />
+      <lx-image-export
+        appearance="filled"
+        [target]="map()"
+        [footer]="imageFooter()"
+        [fileName]="tableExportName()"
+      />
     </div>
   }
 
@@ -624,6 +653,7 @@
         [failed]="failedDatasets()"
         [activeKey]="layerKey()"
         [bandRanks]="dossierBandRanks()"
+        [activeNote]="dossierNote()"
         (closed)="selectedId.set(null)"
         (zoomTo)="zoomToSelected()"
         (mapIndicator)="mapIndicator($event)"

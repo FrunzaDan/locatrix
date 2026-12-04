@@ -26,7 +26,7 @@ import { groupIndicators } from '../../utils/indicator-groups';
 import { ObservationStore } from '../../services/observation-store.service';
 import { PlaceStore } from '../../services/place-store.service';
 import { placeFilesSeries } from '../../utils/place-file-profile';
-import { rankAt, rankMap, rankOrder } from '../../utils/insights';
+import { rankMap, rankOrder, rankValues } from '../../utils/insights';
 import { parseIndicatorKey } from '../../interfaces/catalog';
 import { BoundaryCollection, GeoLevel } from '../../interfaces/geography';
 import { LocatrixDataSource } from '../../services/data-source.service';
@@ -49,9 +49,9 @@ import {
   verdictIcon,
   verdictOf,
 } from '../../utils/color-scale';
-import { coverageGapCodes, splitCoverageGaps, withCoverageGaps } from '../../utils/coverage-gaps';
+import { splitCoverageGaps, withCoverageGaps } from '../../utils/coverage-gaps';
 import { downloadText, slug } from '../../utils/export';
-import { flaggedSeries, flagLookup, valueFlag } from '../../utils/flags';
+import { flaggedSeries } from '../../utils/flags';
 import { formatPeriod, formatValue } from '../../utils/format';
 import { featureBounds } from '../../utils/geometry';
 import { listInWords, lowerFirst } from '../../utils/text';
@@ -74,9 +74,36 @@ import {
   boundaryCredit,
   creditLines,
   credits,
+  dataDisclaimer,
   datasetCredit,
   jsonCredits,
 } from '../../utils/download-credits';
+import {
+  joinNeeds,
+  sameNeeds,
+  ValueView,
+  ViewContext,
+  ViewedValues,
+  viewNeeds,
+  viewOptions,
+  viewValues,
+} from '../../utils/value-view';
+import {
+  parseValueView,
+  nextValueView,
+  ValueViewSource,
+  valueViewNotice,
+  valueViewQuery,
+} from '../../utils/value-view-url';
+import { ImageFooter } from '../../utils/image-credits';
+import { ObservationIndex } from '../../utils/observation-index';
+import { ValueViewControlComponent } from '../value-view-control/value-view-control.component';
+import { PeriodPlayerComponent } from '../period-player/period-player.component';
+import { periodPlay, PlaySubject, samePlaySubject } from '../period-player/period-play';
+import { PlayScale } from '../../utils/period-range';
+import { ImageExportComponent } from '../image-export/image-export.component';
+
+const NO_EXTRA: ReadonlyMap<string, ObservationIndex> = new Map();
 
 /**
  * Map Explorer: pick an indicator and period, map it by the coarse boundary level or, where the dataset and the
@@ -85,7 +112,9 @@ import {
  * Boundary levels and their names come from the catalog (plurals from `APP_CONFIG.countryContent`), never from
  * here. The view is in the query (`utils/explore-url-state.ts`): `dataset`, `indicator`, `level`, `period`, `place`;
  * once the data has loaded the page judges the opening link (a notice for each part it could not use) and rewrites the
- * URL in place to what it shows, so "Copy link" reopens exactly this view.
+ * URL in place to what it shows, so "Copy link" reopens exactly this view. The main indicator's values are read only
+ * through the value view (`utils/value-view.ts`, wave 11; `values`, `from`, `pop` in the URL): as published, or
+ * computed and marked.
  */
 @Component({
   selector: 'lx-explore-page',
@@ -107,6 +136,9 @@ import {
     SourceAttributionComponent,
     ViewStateComponent,
     ValueFlagComponent,
+    ValueViewControlComponent,
+    PeriodPlayerComponent,
+    ImageExportComponent,
   ],
   templateUrl: './explore.component.html',
   styleUrl: './explore.component.scss',
@@ -121,6 +153,7 @@ export class ExploreComponent {
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly defaultBasemap = inject(APP_CONFIG).basemaps[0];
   private readonly appName = inject(APP_CONFIG).appName;
+  private readonly countryContent = inject(APP_CONFIG).countryContent;
   /** The default basemap (ADR-0019), or boundaries only. */
   protected readonly basemapStyle = inject(BasemapService).styleOf(() => this.defaultBasemap);
 
@@ -130,8 +163,12 @@ export class ExploreComponent {
   readonly level = input<string>();
   readonly period = input<string>();
   readonly place = input<string>();
+  /** The value view (`utils/value-view-url.ts`): `values=published|change|capita|km2`, `from`, `pop`. */
+  readonly values = input<string>();
+  readonly from = input<string>();
+  readonly pop = input<string>();
 
-  private readonly map = viewChild(ChoroplethMapComponent);
+  protected readonly map = viewChild(ChoroplethMapComponent);
 
   /** Levels with published boundaries, coarse first. */
   private readonly boundaryLevels = this.catalog.boundaryLevels;
@@ -295,7 +332,13 @@ export class ExploreComponent {
           : $localize`:Link notice; the place from the link is unknown@@places.explore.noticeBadPlace:“${place}:place:” is not a place on this map.`,
       );
     }
-    return notices;
+    const values = valueViewNotice(
+      { values: this.values(), from: this.from(), pop: this.pop() },
+      this.valueView(),
+      this.viewOptions(),
+      option?.indicator.name ?? '',
+    );
+    return values ? [...notices, values] : notices;
   }
 
   /** Levels whose tiles could not be read: drawn from their GeoJSON instead. */
@@ -441,7 +484,7 @@ export class ExploreComponent {
         now.periods,
         now.linked,
         previous?.value,
-        !previous || previous.source.linked !== now.linked,
+        !previous || this.fromOutside('period', previous.source.linked, now.linked),
       ),
   });
 
@@ -451,6 +494,22 @@ export class ExploreComponent {
     return entity && entity.level === this.mapLevel() ? entity.id : null;
   });
 
+  /**
+   * The query values this page last navigated to. The router echoes each write back through the inputs a little
+   * later, so a quick second change (N then P on the map, the player's frames) could otherwise be undone by the echo
+   * of the first.
+   */
+  private readonly written = new Map<string, string | null>();
+
+  /** Whether a link value that changed from `before` to `now` came from outside, not as the echo of this page's write. */
+  private fromOutside(
+    key: string,
+    before: string | null | undefined,
+    now: string | null | undefined,
+  ): boolean {
+    return (before ?? null) !== (now ?? null) && this.written.get(key) !== (now ?? null);
+  }
+
   /** Selected place: the link's, then the user's choice; cleared when the map level changes. */
   protected readonly selectedId = linkedSignal<
     { readonly level: GeoLevel | null; readonly linked: string | null },
@@ -458,7 +517,7 @@ export class ExploreComponent {
   >({
     source: () => ({ level: this.mapLevel(), linked: this.linkedPlace() }),
     computation: (now, previous) =>
-      !previous || now.linked !== previous.source.linked
+      !previous || this.fromOutside('place', previous.source.linked, now.linked)
         ? now.linked
         : now.level !== previous.source.level
           ? null
@@ -474,22 +533,92 @@ export class ExploreComponent {
       return false;
     }
     const option = this.option();
-    return !option || settledFor(option.dataset.id, this.outline, this.index);
+    return (
+      !option ||
+      (settledFor(option.dataset.id, this.outline, this.index) && !this.viewExtra.isLoading())
+    );
   });
 
-  protected readonly values = computed<ReadonlyMap<string, number>>(() => {
-    const index = valueOf(this.index);
+  // ── The value view (wave 11): which values of the main indicator the map, tables and downloads show ──
+  /** What the value-view branches may look at, at a level. */
+  private viewContextAt(level: GeoLevel | null): ViewContext | null {
     const option = this.option();
     const period = this.selectedPeriod();
-    return index && option && period && index.datasetId === option.dataset.id && index.holds(period)
-      ? index.valuesAt(option.indicator.id, period, this.placeIds())
-      : new Map();
+    return option && level && period
+      ? {
+          subject: { dataset: option.dataset, indicator: option.indicator, level, period },
+          periods: this.periods(),
+          content: this.countryContent,
+          datasets: this.catalog.datasets(),
+        }
+      : null;
+  }
+  private readonly viewContext = computed(() => this.viewContextAt(this.mapLevel()));
+  /** What the values control offers for the indicator shown. */
+  protected readonly viewOptions = computed(() => viewOptions(this.viewContext()));
+  /** The view the link names, as written (null when malformed). */
+  private readonly askedView = computed(() =>
+    parseValueView({ values: this.values(), from: this.from(), pop: this.pop() }),
+  );
+  /**
+   * The view shown (`nextValueView`): the one the link names (`values`, `from`, `pop`) while the view still follows it,
+   * once offered (the options wait for the periods); else the one chosen before when still offered, else published.
+   */
+  protected readonly valueView = linkedSignal<ValueViewSource, ValueView>({
+    source: () => ({ asked: this.askedView(), options: this.viewOptions() }),
+    computation: nextValueView,
   });
+  /** The other datasets the view needs, at the map level and the drill-down level (none for published values). */
+  private readonly viewNeeds = computed(
+    () => {
+      const view = this.valueView();
+      const map = this.viewContext();
+      const fine = this.hasUatData() ? this.viewContextAt(this.fineLevel()) : null;
+      return joinNeeds(map ? viewNeeds(view, map) : [], fine ? viewNeeds(view, fine) : []);
+    },
+    { equal: sameNeeds },
+  );
+  /** The indexes the view needs, loaded with the main dataset (same loading state). */
+  protected readonly viewExtra = rxResource({
+    params: () => (this.viewNeeds().length > 0 ? this.viewNeeds() : undefined),
+    stream: ({ params }) => this.observations.viewInputs(params),
+  });
+  /** The view's values at a level for some places; null while the main index or the view's inputs load. */
+  private viewedAt(level: GeoLevel | null, placeIds: ReadonlySet<string>): ViewedValues | null {
+    const context = this.viewContextAt(level);
+    const index = valueOf(this.index);
+    const view = this.valueView();
+    if (!context || !index || index.datasetId !== context.subject.dataset.id) {
+      return null;
+    }
+    if (view.kind !== 'published' && this.viewExtra.isLoading()) {
+      return null;
+    }
+    return viewValues(view, {
+      ...context.subject,
+      countryCode: this.geography.countryCode,
+      placeIds,
+      index,
+      extra: valueOf(this.viewExtra) ?? NO_EXTRA,
+      context,
+    });
+  }
+  /** The main indicator's values on the map, as the value view gives them. */
+  protected readonly viewed = computed(() => this.viewedAt(this.mapLevel(), this.placeIds()));
+
+  protected setValueView(view: ValueView): void {
+    this.valueView.set(view);
+  }
+
+  /** The main indicator's values shown, as the value view gives them. */
+  protected readonly shownValues = computed<ReadonlyMap<string, number>>(
+    () => this.viewed()?.values() ?? new Map(),
+  );
 
   /** The values split into measurements and coverage gaps ("none mapped", ADR-0027). */
   private readonly measured = computed(() =>
     splitCoverageGaps(
-      this.values(),
+      this.shownValues(),
       valueOf(this.index),
       this.option()?.dataset,
       this.option()?.indicator.id,
@@ -502,45 +631,94 @@ export class ExploreComponent {
    * better/worse when the indicator has a direction (ADR-0015). Classes from measured values only, coverage gaps
    * drawn hatched (ADR-0027).
    */
+  // ── Play through time (wave 11, agent H): the player's loader, and its one colour scale over the range played ──
+  /**
+   * Set by the period player while a play is under way (owner, question 3): every measured value of the range played
+   * and one reference, so a colour means the same value in every frame. Null: the classes come from the values shown.
+   */
+  protected readonly scaleRange = signal<PlayScale | null>(null);
+  private readonly scaleValues = computed(
+    () => this.scaleRange()?.values ?? [...this.measured().measured.values()],
+  );
+  private readonly periodPlay = periodPlay();
+  /** What the player plays: the indicator at the map level in the value view shown (not the period). */
+  private readonly playSubject = computed<PlaySubject | null>(
+    () => {
+      const option = this.option();
+      const level = this.mapLevel();
+      return option && level
+        ? {
+            context: {
+              subject: { dataset: option.dataset, indicator: option.indicator, level, period: '' },
+              periods: this.periods(),
+              content: this.countryContent,
+              datasets: this.catalog.datasets(),
+            },
+            view: this.valueView(),
+            placeIds: this.placeIds(),
+            countryCode: this.geography.countryCode,
+            countryName: this.countryName(),
+          }
+        : null;
+    },
+    { equal: samePlaySubject },
+  );
+  protected readonly playPrepare = computed(() => {
+    const subject = this.playSubject();
+    return subject ? this.periodPlay(subject) : null;
+  });
+  /** The period shown is still loading: the player waits before the next. */
+  protected readonly playBusy = computed(
+    () => this.index.isLoading() || this.viewExtra.isLoading(),
+  );
+  /** The indicator's direction, and how the view's values pick their colour reference (`ViewedValues.aggregation`). */
+  private readonly scaleIndicator = computed(() => {
+    const indicator = this.option()?.indicator;
+    return indicator
+      ? {
+          direction: indicator.direction,
+          aggregation: this.viewed()?.aggregation ?? indicator.aggregation,
+        }
+      : undefined;
+  });
   protected readonly scale = computed(() =>
     withCoverageGaps(
-      indicatorScale([...this.measured().measured.values()], this.option()?.indicator, {
-        value: this.nationalValue(),
-        label: this.countryName(),
-      }),
+      indicatorScale(
+        this.scaleValues(),
+        this.scaleIndicator(),
+        this.scaleRange()?.reference ?? { value: this.nationalValue(), label: this.countryName() },
+      ),
       this.measured(),
     ),
   );
+  protected readonly unit = computed(
+    () => this.viewed()?.unit ?? this.option()?.indicator.unit ?? '',
+  );
+  protected readonly decimals = computed(
+    () => this.viewed()?.decimals ?? this.option()?.indicator.decimals ?? 0,
+  );
   protected readonly formatFn = computed(() => {
-    const option = this.option();
-    return (v: number) =>
-      formatValue(v, option?.indicator.unit ?? '', option?.indicator.decimals ?? 0);
+    const unit = this.unit();
+    const decimals = this.decimals();
+    return (v: number) => formatValue(v, unit, decimals);
   });
 
   protected readonly rankingRows = computed<GeoValueRow[]>(() => {
-    const index = valueOf(this.index);
+    const viewed = this.viewed();
     const option = this.option();
-    const period = this.selectedPeriod();
-    if (!index || !option || !period) {
+    if (!viewed || !option || !this.selectedPeriod()) {
       return [];
     }
-    const ranked = rankAt(
-      index,
-      option.indicator.id,
-      period,
-      this.placeIds(),
-      option.indicator.direction,
-      coverageGapCodes(option.dataset),
-    );
-    const rankById = rankMap(ranked);
+    // Coverage gaps ("none mapped", ADR-0027) get no rank.
+    const rankById = rankMap(rankValues(this.measured().measured, option.indicator.direction));
     const fine = this.isFine();
     return this.places().map((c) => ({
       id: c.id,
       name: c.name,
       detail: fine ? this.placeDetail(c.id) : undefined,
-      value: this.values().get(c.id) ?? null,
+      value: this.shownValues().get(c.id) ?? null,
       rank: rankById.get(c.id) ?? null,
-      flag: valueFlag(option.dataset, index.flag(option.indicator.id, c.id, period)),
+      flag: viewed.flag(c.id),
     }));
   });
 
@@ -548,32 +726,40 @@ export class ExploreComponent {
   protected readonly hasUatData = computed(
     () => this.fineAvailable() && this.mapLevel() === this.coarseLevel(),
   );
-  protected readonly uatRows = computed<GeoValueRow[]>(() => {
+  /** The fine places inside the selected county and their values in the view shown (the drill-down table). */
+  private readonly uatViewed = computed(() => {
     const countyId = this.selectedId();
-    const index = valueOf(this.index);
-    const option = this.option();
-    const period = this.selectedPeriod();
     const fine = this.fineLevel();
-    if (!countyId || !index || !option || !period || !this.hasUatData() || !fine) {
-      return [];
+    if (!countyId || !this.hasUatData() || !fine) {
+      return null;
     }
     const uats = this.geography.children(countyId).filter((e) => e.level === fine);
-    const ranked = rankAt(
-      index,
+    const viewed = this.viewedAt(fine, new Set(uats.map((u) => u.id)));
+    return viewed ? { uats, viewed } : null;
+  });
+  protected readonly uatRows = computed<GeoValueRow[]>(() => {
+    const drill = this.uatViewed();
+    const option = this.option();
+    if (!drill || !option) {
+      return [];
+    }
+    const { uats, viewed } = drill;
+    // Coverage gaps ("none mapped", ADR-0027) get no rank.
+    const measured = splitCoverageGaps(
+      viewed.values(),
+      valueOf(this.index),
+      option.dataset,
       option.indicator.id,
-      period,
-      uats.map((u) => u.id),
-      option.indicator.direction,
-      coverageGapCodes(option.dataset),
-    );
-    const rankById = rankMap(ranked);
+      this.selectedPeriod(),
+    ).measured;
+    const rankById = rankMap(rankValues(measured, option.indicator.direction));
     return uats.map((u) => ({
       id: u.id,
       name: u.name,
       detail: this.placeDetail(u.id, false),
-      value: index.value(option.indicator.id, u.id, period) ?? null,
+      value: viewed.value(u.id) ?? null,
       rank: rankById.get(u.id) ?? null,
-      flag: valueFlag(option.dataset, index.flag(option.indicator.id, u.id, period)),
+      flag: viewed.flag(u.id),
     }));
   });
 
@@ -584,30 +770,18 @@ export class ExploreComponent {
   });
 
   /** The source's flag on a place's mapped value, in words (map tooltip); null when it has none. */
-  protected readonly flagOf = computed(() =>
-    flagLookup(valueOf(this.index), this.option(), this.selectedPeriod()),
-  );
+  protected readonly flagOf = computed(() => {
+    const viewed = this.viewed();
+    // A computed value's inputs come first ("computed from … in 2020 and … in 2024"), then its flag (ADR-0030).
+    return (id: string) =>
+      [viewed?.describe?.(id), viewed?.flag(id)?.label].filter((t) => !!t).join('; ') || null;
+  });
   /** The flag of the national value shown in the side panel. */
-  protected readonly nationalFlag = computed(() => {
-    const index = valueOf(this.index);
-    const option = this.option();
-    const period = this.selectedPeriod();
-    return index && option && period
-      ? valueFlag(
-          option.dataset,
-          index.flag(option.indicator.id, this.geography.countryCode, period),
-        )
-      : null;
-  });
+  protected readonly nationalFlag = computed(
+    () => this.viewed()?.flag(this.geography.countryCode) ?? null,
+  );
 
-  protected readonly nationalValue = computed(() => {
-    const index = valueOf(this.index);
-    const option = this.option();
-    const period = this.selectedPeriod();
-    return index && option && period
-      ? index.value(option.indicator.id, this.geography.countryCode, period)
-      : undefined;
-  });
+  protected readonly nationalValue = computed(() => this.viewed()?.countryValue);
 
   protected readonly selectedDetail = computed<EntityDetail | null>(() => {
     const id = this.selectedId();
@@ -647,7 +821,8 @@ export class ExploreComponent {
       });
     }
     const row = this.rankingRows().find((r) => r.id === entity.id);
-    const value = this.values().get(entity.id);
+    const viewed = this.viewed();
+    const value = this.shownValues().get(entity.id);
     const reference = this.scale().reference;
     const gap = this.measured().gaps.has(entity.id);
     const verdict =
@@ -671,14 +846,13 @@ export class ExploreComponent {
           : undefined,
       rank: row?.rank ?? undefined,
       of: this.measured().measured.size,
-      flag:
-        this.selectedPeriod() !== undefined
-          ? valueFlag(
-              option.dataset,
-              index.flag(option.indicator.id, entity.id, this.selectedPeriod()!),
-            )
-          : null,
+      flag: this.selectedPeriod() !== undefined ? (viewed?.flag(entity.id) ?? null) : null,
+      inputs: viewed?.describe?.(entity.id) ?? null,
       series,
+      // The trend shows published values, in the indicator's unit, under a computed value (ADR-0030).
+      ...(viewed?.computed
+        ? { seriesUnit: { unit: option.indicator.unit, decimals: option.indicator.decimals } }
+        : {}),
     };
   });
 
@@ -689,7 +863,7 @@ export class ExploreComponent {
     const measured = this.measured().measured;
     return id && option && measured.has(id) && measured.size >= 2
       ? {
-          values: this.values(),
+          values: this.shownValues(),
           scale: this.scale(),
           direction: option.indicator.direction,
           places: this.placesNoun(),
@@ -727,7 +901,11 @@ export class ExploreComponent {
     const latest = file.datasets
       .find((d) => d.id === option.dataset.id)
       ?.indicators.find((i) => i.id === option.indicator.id)?.latest;
-    return latest && latest.period === this.selectedPeriod() && latest.bandOf
+    // The file ranks published values: no band rank beside a computed value (ADR-0030).
+    return latest &&
+      latest.period === this.selectedPeriod() &&
+      latest.bandOf &&
+      !this.viewed()?.computed
       ? bandRankWords(
           latest,
           file.peers.band,
@@ -745,7 +923,22 @@ export class ExploreComponent {
   protected readonly rankOrder = computed(() => rankOrder(this.option()?.indicator.direction));
   protected readonly legendTitle = computed(() => {
     const o = this.option();
-    return o ? `${o.indicator.name}, ${this.periodLabel()}` : '';
+    const label = this.viewed()?.label;
+    const fixed = this.scaleRange()?.label;
+    return o
+      ? [
+          o.indicator.name,
+          this.periodLabel(),
+          ...(label ? [label] : []),
+          ...(fixed ? [fixed] : []),
+        ].join(', ')
+      : '';
+  });
+  /** The indicator's name, with a computed view's label ("Population, % change 2020–2024 (computed)"). */
+  protected readonly valueName = computed(() => {
+    const label = this.viewed()?.label;
+    const name = this.option()?.indicator.name ?? '';
+    return label ? `${name}, ${label}` : name;
   });
   protected readonly levelNoun = computed(() => lowerFirst(this.levelName(this.mapLevel())));
   /** "Counties", "Municipalities": the map level's plural name, for the ranking table. */
@@ -821,15 +1014,44 @@ export class ExploreComponent {
   /**
    * Note rows (sources, licences, computed values) of the table CSVs: the map level's, and a county's municipalities'.
    */
-  protected readonly exportNotes = computed(() =>
-    creditLines(credits([this.valueCredit(this.mapLevel())], this.appName)),
-  );
-  protected readonly municipalityNotes = computed(() =>
-    creditLines(credits([this.valueCredit(this.fineLevel())], this.appName)),
-  );
-  protected readonly exportName = computed(
-    () => `${this.option()?.indicator.id ?? 'indicator'}-${this.selectedPeriod() ?? ''}`,
-  );
+  protected readonly exportNotes = computed(() => [
+    ...(this.viewed()?.notes ?? []),
+    ...creditLines(credits([this.valueCredit(this.mapLevel())], this.appName)),
+  ]);
+  protected readonly municipalityNotes = computed(() => [
+    ...(this.uatViewed()?.viewed.notes ?? []),
+    ...creditLines(credits([this.valueCredit(this.fineLevel())], this.appName)),
+  ]);
+  /** The drill-down table's computed label and input columns (wave 11). */
+  protected readonly uatView = computed(() => this.uatViewed()?.viewed ?? null);
+  protected readonly exportName = computed(() => {
+    const view = this.valueView();
+    const suffix = view.kind === 'published' ? '' : `-${valueViewQuery(view).values}`;
+    return `${this.option()?.indicator.id ?? 'indicator'}-${this.selectedPeriod() ?? ''}${suffix}`;
+  });
+  /** What a downloaded image of the map says under it (wave 11, agent E; owner, question 6). */
+  protected readonly imageFooter = computed<ImageFooter | null>(() => {
+    const o = this.option();
+    const viewed = this.viewed();
+    return o && viewed
+      ? {
+          title: this.legendTitle(),
+          scale: this.scale(),
+          format: this.formatFn(),
+          computed: viewed.computed,
+          notes: viewed.notes,
+          attributions: [
+            ...new Set(
+              [
+                ...this.sources().map((s) => s.attribution),
+                this.attributionFor(this.mapLevel()),
+              ].filter((a) => !!a),
+            ),
+          ],
+          disclaimer: dataDisclaimer(this.appName),
+        }
+      : null;
+  });
 
   /** A place's name, for what the map says to screen readers. */
   protected readonly placeName = (id: string): string | undefined =>
@@ -853,6 +1075,10 @@ export class ExploreComponent {
         period: this.selectedPeriod() ?? null,
         place: this.selectedId(),
       });
+      const values = valueViewQuery(this.valueView());
+      // Also when the link changes, so a late echo of an earlier write is corrected to the view shown.
+      this.place();
+      this.period();
       untracked(() => {
         if (!this.linkChecked) {
           this.linkChecked = true;
@@ -862,7 +1088,7 @@ export class ExploreComponent {
             this.pendingFit.set(place);
           }
         }
-        this.writeUrl(params);
+        this.writeUrl({ ...params, ...values });
       });
     });
 
@@ -939,6 +1165,9 @@ export class ExploreComponent {
   private writeUrl(params: Readonly<Record<string, string | null>>): void {
     if (!queryChanged((key) => this.route.snapshot.queryParamMap.get(key), params)) {
       return;
+    }
+    for (const [key, value] of Object.entries(params)) {
+      this.written.set(key, value ?? null);
     }
     void this.router.navigate([], {
       relativeTo: this.route,
@@ -1047,8 +1276,11 @@ export class ExploreComponent {
       metadata: {
         dataset: option.dataset.id,
         indicator: option.indicator.id,
-        unit: option.indicator.unit,
+        unit: this.unit(),
         period: this.selectedPeriod(),
+        ...(this.viewed()?.computed
+          ? { values: this.viewed()?.label, notes: this.viewed()?.notes }
+          : {}),
       },
       // The values' and the boundaries' sources and licences; a dataset under its own licence keeps it with every
       // copy (ODbL 4.2, ADR-0018).
@@ -1057,7 +1289,7 @@ export class ExploreComponent {
       ),
       features: boundaries.features.map((f) => ({
         ...f,
-        properties: { ...f.properties, value: this.values().get(f.id) ?? null },
+        properties: { ...f.properties, value: this.shownValues().get(f.id) ?? null },
       })),
     };
     downloadText(

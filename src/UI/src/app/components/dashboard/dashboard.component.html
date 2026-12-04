@@ -66,6 +66,41 @@
     />
   </section>
 
+  <section class="categories lx-stagger" aria-labelledby="categories-heading">
+    <h2
+      id="categories-heading"
+      class="section-heading"
+      i18n="Heading of the dashboard's category tiles@@dashboard.categories.heading"
+    >
+      Data by category
+    </h2>
+    <ul class="tiles">
+      @for (c of categories(); track c.id; let i = $index) {
+        <li class="lx-card tile" [style.--lx-i]="i">
+          <h3>
+            <a [routerLink]="['/datasets']" [queryParams]="{ category: c.id }">{{ c.name }}</a>
+          </h3>
+          <p class="counts">{{ c.datasets }} · {{ c.indicators }}</p>
+          @if (c.latest; as latest) {
+            <p class="lx-muted">
+              <ng-container
+                i18n="Category tile, the newest period of its datasets@@dashboard.categories.latest"
+                >Latest period</ng-container
+              >: {{ latest }}
+            </p>
+          }
+          @if (c.levels.length > 0) {
+            <ul class="level-list lx-muted">
+              @for (l of c.levels; track l) {
+                <li>{{ l }}</li>
+              }
+            </ul>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+
   <section
     class="rankings lx-stagger"
     aria-label="Insights"
@@ -93,6 +128,108 @@
         <lx-bar-list [items]="r.items" />
       </article>
     }
+  </section>
+
+  @if (movers().length > 0 || moversLoading()) {
+    <section class="movers" aria-labelledby="movers-heading">
+      <h2
+        id="movers-heading"
+        class="section-heading"
+        i18n="Heading of the dashboard's biggest movers cards@@dashboard.movers.heading"
+      >
+        Biggest movers
+      </h2>
+      <p
+        class="lx-card-subtitle"
+        i18n="Under Biggest movers: what is compared and how@@dashboard.movers.intro"
+      >
+        The featured indicators at the coarsest map level, between their last two published periods.
+        Percentages are computed by Locatrix from the published values.
+      </p>
+      @if (moversLoading() && movers().length === 0) {
+        <lx-view-state
+          kind="loading"
+          message="Computing the biggest movers…"
+          i18n-message="While the biggest movers load@@dashboard.movers.loading"
+        />
+      }
+      <div class="mover-cards">
+        @for (m of movers(); track m.key) {
+          <article class="lx-card">
+            <header class="card-head">
+              <div>
+                <h3>{{ m.title }}</h3>
+                <p class="lx-card-subtitle">{{ m.subtitle }}</p>
+              </div>
+              <a
+                class="more"
+                routerLink="/explore"
+                [queryParams]="{ dataset: m.link.dataset, indicator: m.link.indicator }"
+                [attr.aria-label]="mapLinkLabel(m.title)"
+              >
+                <ng-container i18n="Link from a ranking card to the map@@places.dashboard.mapLink"
+                  >Map</ng-container
+                >
+                <lx-icon name="arrow_forward" />
+              </a>
+            </header>
+            @if (m.up.length > 0) {
+              <h4 i18n="Biggest movers, the places whose value rose most@@dashboard.movers.rose">
+                Rose most
+              </h4>
+              <lx-bar-list [items]="m.up" />
+            }
+            @if (m.down.length > 0) {
+              <h4 i18n="Biggest movers, the places whose value fell most@@dashboard.movers.fell">
+                Fell most
+              </h4>
+              <lx-bar-list [items]="m.down" />
+            }
+            <p class="lx-muted note">
+              <ng-container
+                i18n="
+                  Biggest movers, how the percentage is computed; formula is e.g. (b − a) / a ×
+                  100@@dashboard.movers.formula"
+                >Computed: {{ formula }}, a and b being the published values of the two
+                periods.</ng-container
+              >
+              {{ m.leftOut }}
+            </p>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  <section class="lx-card newest" aria-labelledby="newest-heading">
+    <h2
+      id="newest-heading"
+      i18n="
+        Heading of the dashboard card of the datasets with the newest
+        versions@@dashboard.newest.heading"
+    >
+      Newest datasets
+    </h2>
+    <p class="lx-card-subtitle" i18n="Under Newest datasets@@dashboard.newest.intro">
+      The datasets whose current version was published most recently.
+    </p>
+    <ul class="recent-list">
+      @for (d of newest(); track d.id) {
+        <li>
+          <a [routerLink]="['/datasets', d.id]">{{ d.title }}</a>
+          <span class="lx-muted recent-meta"
+            ><time [attr.datetime]="d.iso">{{ d.date }}</time></span
+          >
+        </li>
+      } @empty {
+        <li
+          class="lx-muted"
+          i18n="Newest datasets card when no version has a date@@dashboard.newest.empty"
+        >
+          Nothing published yet.
+        </li>
+      }
+    </ul>
   </section>
 
   <section class="lx-card recent" aria-labelledby="recent-heading">

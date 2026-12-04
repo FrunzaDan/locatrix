@@ -43,6 +43,7 @@ Web (Angular):
 - [web-structure](web-structure.md) — folders, dependency rules, stores and data source, levels, freshness, UI kit, charts, languages.
 - [web-map](web-map.md) — the map, level roles, basemap, tiled boundaries and overlays, attribution.
 - [gods-eye](gods-eye.md) — the God's Eye page: fills, outlines, search, URL state, dossier.
+- [web-views](web-views.md) — value views (change, per inhabitant, per km²), play through time, PNG downloads, print, `/embed/map`, dashboard (wave 11).
 - [web-analytics](web-analytics.md) — Explore and Analytics URLs, compare, correlation 2D/3D, copy link, downloads, About.
 - [web-colour-a11y](web-colour-a11y.md) — rating colours, flags, coverage gaps, accessibility, motion.
 - [place-page-search](place-page-search.md) — place page, place files in the web app, global search, rank words, old ids.

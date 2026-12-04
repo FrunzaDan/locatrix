@@ -19,6 +19,7 @@ import {
   placeYears,
 } from '../utils/dataset-outline';
 import { ObservationIndex } from '../utils/observation-index';
+import { ViewNeed } from '../utils/value-view';
 import { isManifest, joinParts, partsOf, yearOf } from '../utils/observation-parts';
 import { LocatrixDataSource } from './data-source.service';
 
@@ -54,6 +55,23 @@ export class ObservationStore {
     return request.years
       ? this.years(request.datasetId, request.years)
       : this.index(request.datasetId);
+  }
+
+  /**
+   * What a value view needs besides the main dataset (`utils/value-view.ts`, wave 11), by dataset id: the years of
+   * each need's periods, or all of a dataset (`periods: null`, or a dataset published as one file). Empty for none.
+   */
+  viewInputs(needs: readonly ViewNeed[]): Observable<ReadonlyMap<string, ObservationIndex>> {
+    if (needs.length === 0) {
+      return of(new Map<string, ObservationIndex>());
+    }
+    return forkJoin(
+      needs.map((n) =>
+        (n.periods ? this.years(n.datasetId, n.periods) : this.index(n.datasetId)).pipe(
+          map((index) => [n.datasetId, index] as const),
+        ),
+      ),
+    ).pipe(map((entries) => new Map(entries)));
   }
 
   /** Which periods each indicator has per level, without loading the rows of a dataset published per year. */

@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+
+/* Nothing to choose (only "As published"): no flex item, no gap in the page's filter row. */
+:host:empty {
+  display: none;
+}
+
+.control {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kind,
+.choice {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.hint {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+
+  &:empty {
+    margin: 0;
+  }
+}

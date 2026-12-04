@@ -130,6 +130,80 @@ public class StepKeepTests
         Assert.NotNull(Report(store).Steps.First(s => s.Id == "people").Inputs);
     }
 
+    [Fact]
+    public async Task The_report_leaves_the_source_file_lists_to_its_sidecar_and_kept_steps_keep_their_entry()
+    {
+        var (store, raw, people, ratio) = Setup();
+        var ct = TestContext.Current.CancellationToken;
+        await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct);
+
+        var report = Report(store);
+        var sidecar = Sidecar(store);
+        Assert.All(report.Steps.Where(s => s.Inputs is not null), s => Assert.Null(s.Inputs!.Files));
+        Assert.DoesNotContain("\"files\"", System.Text.Encoding.UTF8.GetString(store.Files["build-report.json"]), StringComparison.Ordinal);
+        Assert.Equal(report.Steps.Where(s => s.Inputs is not null).Select(s => (s.Id, s.Inputs!.Hash)), sidecar.Steps.Select(e => (e.Id, e.Hash)));
+        Assert.Equal(["https://example.org/people.csv"], sidecar.Steps.Single(e => e.Id == "people").Files.Select(f => f.Url));
+
+        // --only people runs it (same file, same hash); every other step is kept with its entry, and the sidecar is unchanged.
+        var before = store.Files[BuildInputs.FileName];
+        await Runner(raw, store, people, ratio).RunAsync(PipelineOptions.FromArgs(["build", "--only", "people"]), ct);
+        Assert.Equal(2, people.Builds);
+        Assert.Equal(before, store.Files[BuildInputs.FileName]);
+    }
+
+    [Fact]
+    public async Task A_step_without_its_sidecar_entry_runs_once_then_has_one()
+    {
+        var (store, raw, people, ratio) = Setup();
+        var ct = TestContext.Current.CancellationToken;
+        await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct);
+
+        // One step's entry missing: that step runs (and writes it); the ratio, whose input kept its version, is kept.
+        var sidecar = Sidecar(store);
+        store.Files[BuildInputs.FileName] = JsonSerializer.SerializeToUtf8Bytes(sidecar with { Steps = [.. sidecar.Steps.Where(e => e.Id != "people")] }, Web);
+        await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct);
+        Assert.Equal((2, 1), (people.Builds, ratio.Builds));
+        Assert.Null(Report(store).Steps.First(s => s.Id == "people").KeptSince);
+        Assert.NotNull(Report(store).Steps.First(s => s.Id == "people-share").KeptSince);
+        Assert.Equal(sidecar.Steps.Select(e => e.Id), Sidecar(store).Steps.Select(e => e.Id));
+
+        // No sidecar at all (a report published without it): no file lists, so every step runs once.
+        store.Files.Remove(BuildInputs.FileName);
+        await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct);
+        Assert.Equal((3, 2), (people.Builds, ratio.Builds));
+        Assert.Equal(sidecar.Steps.Select(e => e.Id), Sidecar(store).Steps.Select(e => e.Id));
+
+        // The next plain build keeps every step again.
+        await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct);
+        Assert.Equal((3, 2), (people.Builds, ratio.Builds));
+        Assert.All(Report(store).Steps.Where(s => s.Kind is not ("geography" or "texts")), s => Assert.NotNull(s.KeptSince));
+    }
+
+    [Fact]
+    public async Task An_old_report_with_its_file_lists_inside_keeps_its_steps_and_moves_the_lists_out()
+    {
+        var (store, raw, people, ratio) = Setup();
+        var ct = TestContext.Current.CancellationToken;
+        await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct);
+
+        // Write the report as it was before the sidecar: every step's file list inside, no build-inputs.json.
+        var publisher = new ArtifactPublisher(store);
+        var full = publisher.ReadPreviousReport()!;
+        Assert.All(full.Steps.Where(s => s.Inputs is not null), s => Assert.NotNull(s.Inputs!.Files));
+        store.Files["build-report.json"] = JsonSerializer.SerializeToUtf8Bytes(full, Web);
+        store.Files.Remove(BuildInputs.FileName);
+
+        await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct);
+
+        Assert.Equal((1, 1), (people.Builds, ratio.Builds));
+        Assert.All(Report(store).Steps.Where(s => s.Kind is not ("geography" or "texts")), s => Assert.NotNull(s.KeptSince));
+        Assert.All(Report(store).Steps.Where(s => s.Inputs is not null), s => Assert.Null(s.Inputs!.Files));
+        Assert.Contains(Sidecar(store).Steps, e => e.Id == "people");
+    }
+
+    private static BuildInputs Sidecar(MemoryArtifactStore store) =>
+        JsonSerializer.Deserialize<BuildInputs>(store.Files[BuildInputs.FileName], Web)!;
+
     private static (MemoryArtifactStore, CachingRawStore, PeopleBuilder, ShareBuilder) Setup() =>
         (new MemoryArtifactStore(), new CachingRawStore(), new PeopleBuilder(), new ShareBuilder());
 

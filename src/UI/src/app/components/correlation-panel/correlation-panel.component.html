@@ -416,7 +416,14 @@
     </div>
     <div class="chart-block">
       @if (is3d()) {
+        <lx-image-export
+          class="image-export"
+          [target]="chart3d"
+          [footer]="imageFooter()"
+          fileName="correlation-3d"
+        />
         <lx-scatter3d-chart
+          #chart3d
           class="chart"
           [points]="chartPoints()"
           [x]="xAxis()"
@@ -428,7 +435,14 @@
           [height]="420"
         />
       } @else {
+        <lx-image-export
+          class="image-export"
+          [target]="chart2d"
+          [footer]="imageFooter()"
+          fileName="correlation"
+        />
         <lx-scatter-chart
+          #chart2d
           class="chart"
           [points]="chartPoints()"
           [x]="xAxis()"

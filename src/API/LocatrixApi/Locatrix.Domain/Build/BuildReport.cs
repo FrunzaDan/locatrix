@@ -98,8 +98,15 @@ public static class SourceKinds
 /// file, the versions of the datasets it read and its other inputs. Equal hashes mean the step would write the same files.
 /// </param>
 /// <param name="BuiltAt">When the published files were made from these inputs (kept while they are unchanged).</param>
-/// <param name="Files">The source files (as cached), so the next build can check them without downloading.</param>
-public sealed record StepInputs(string Hash, DateTimeOffset BuiltAt, IReadOnlyList<InputFile> Files)
+/// <param name="Files">
+/// The source files (as cached), so the next build can check them without downloading. Since the ADR-0038 amendment of
+/// 2026-12-04 they are written to <c>build-inputs.json</c> (<see cref="BuildInputs"/>), not to the report: absent in the
+/// report, filled in again when the pipeline reads it. Reports written before the amendment carry them here.
+/// </param>
+public sealed record StepInputs(
+    string Hash,
+    DateTimeOffset BuiltAt,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<InputFile>? Files)
 {
     /// <summary>SHA-256 of the step's code group: its source files as compiled, and the .NET runtime (ADR-0038).</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

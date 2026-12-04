@@ -59,5 +59,12 @@ export const routes: Routes = [
     title: $localize`:Browser tab title of the build report page@@core.title.admin:Data operations · Locatrix`,
     loadComponent: () => import('./components/admin/admin.component').then((m) => m.AdminComponent),
   },
+  {
+    // A map for other sites to frame (wave 11, agent Q): rendered without the shell (`App`).
+    path: 'embed/map',
+    title: $localize`:Browser tab title of the map made to be framed by other sites@@embed.title.map:Map · Locatrix`,
+    loadComponent: () =>
+      import('./components/embed-map/embed-map.component').then((m) => m.EmbedMapComponent),
+  },
   { path: '**', redirectTo: 'dashboard' },
 ];

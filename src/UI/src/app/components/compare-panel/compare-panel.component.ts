@@ -33,7 +33,7 @@ import { downloadCsv, slug } from '../../utils/export';
 import { flaggedSeries, flagLegend, ValueFlag } from '../../utils/flags';
 import { APP_CONFIG } from '../../constants/app-config.constants';
 import { GeoLevel } from '../../interfaces/geography';
-import { creditLines, credits, datasetCredit } from '../../utils/download-credits';
+import { creditLines, credits, datasetCredit, dataDisclaimer } from '../../utils/download-credits';
 import { formatPeriod, formatValue } from '../../utils/format';
 import { CATEGORICAL } from '../../utils/palette';
 import { groupIndicators } from '../../utils/indicator-groups';
@@ -50,6 +50,8 @@ import {
   resolveChoice,
   resolvePlaces,
 } from '../../utils/analytics-url-state';
+import { ImageExportComponent } from '../image-export/image-export.component';
+import { ImageFooter } from '../../utils/image-credits';
 
 /**
  * Compare one indicator over time for up to {@link MAX_COMPARED} entities. The state comes from the page's
@@ -59,6 +61,7 @@ import {
   selector: 'lx-compare-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ImageExportComponent,
     MatAutocompleteModule,
     MatButton,
     MatChipsModule,
@@ -103,6 +106,35 @@ export class ComparePanelComponent {
   protected readonly sources = computed(() =>
     this.catalog.sources(this.option()?.dataset.sourceIds ?? []),
   );
+
+  /** What a downloaded image of the chart says under it (wave 11, agent E; owner, question 6). */
+  protected readonly imageFooter = computed<ImageFooter | null>(() => {
+    const o = this.option();
+    const series = this.series();
+    if (!o || series.length === 0) {
+      return null;
+    }
+    const periods = series.flatMap((s) => s.points.map((p) => p.period)).sort();
+    const names = series.map((s) => s.name).join(', ');
+    const range =
+      periods.length > 1 && periods[0] !== periods.at(-1)
+        ? `${formatPeriod(periods[0])}–${formatPeriod(periods.at(-1))}`
+        : formatPeriod(periods[0]);
+    const indicator = o.indicator.name;
+    return {
+      title: $localize`:Title in the footer of a downloaded comparison chart; INDICATOR, then PLACES and the PERIOD range@@exports.image.compareTitle:${indicator}:indicator:, ${range}:period:: ${names}:places:`,
+      computed: false,
+      notes: [],
+      attributions: [
+        ...new Set(
+          this.sources()
+            .map((s) => s.attribution)
+            .filter((a) => !!a),
+        ),
+      ],
+      disclaimer: dataDisclaimer(this.config.appName),
+    };
+  });
 
   /** Which periods the dataset has; it says whether the dataset is published per year (ADR-0009 amendment). */
   protected readonly outline = rxResource({

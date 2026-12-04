@@ -41,6 +41,27 @@ import { placeFileGaps, placeFileGroup } from '../../utils/place-file-profile';
 import { bandRankWords } from '../../utils/distribution';
 import { sameYearsRequest, yearsRequest } from '../../utils/dataset-outline';
 import { flagLookup, valueFlag } from '../../utils/flags';
+import {
+  PUBLISHED,
+  ValueView,
+  ViewContext,
+  viewNeeds,
+  viewOptions,
+  viewValues,
+} from '../../utils/value-view';
+import {
+  parseValueView,
+  nextValueView,
+  ValueViewSource,
+  valueViewNotice,
+  valueViewQuery,
+} from '../../utils/value-view-url';
+import { ImageFooter } from '../../utils/image-credits';
+import { ValueViewControlComponent } from '../value-view-control/value-view-control.component';
+import { PeriodPlayerComponent } from '../period-player/period-player.component';
+import { periodPlay, PlaySubject, samePlaySubject } from '../period-player/period-play';
+import { PlayScale } from '../../utils/period-range';
+import { ImageExportComponent } from '../image-export/image-export.component';
 import { rankOrder } from '../../utils/insights';
 import { rankedPlaceIds } from '../../utils/map-places';
 import {
@@ -106,6 +127,7 @@ import { downloadText } from '../../utils/export';
 import {
   creditLines,
   credits,
+  dataDisclaimer,
   datasetCredit,
   downloadCredits,
   overlayCredit,
@@ -138,6 +160,7 @@ const DARK_LINE = '#3c4043';
 const TOOLTIP_PROPERTIES = 3;
 
 type OverlayState = OverlayCollection | 'loading' | 'failed';
+const NO_EXTRA: ReadonlyMap<string, ObservationIndex> = new Map();
 
 /** A value from the opening link, quoted in a notice. */
 const quoted = (text: string): string =>
@@ -229,6 +252,9 @@ interface LayerGroup {
     SourceAttributionComponent,
     StatusTagComponent,
     ViewStateComponent,
+    ValueViewControlComponent,
+    PeriodPlayerComponent,
+    ImageExportComponent,
   ],
   templateUrl: './gods-eye.component.html',
   styleUrl: './gods-eye.component.scss',
@@ -244,6 +270,7 @@ export class GodsEyeComponent {
   private readonly destroyRef = inject(DestroyRef);
   protected readonly basemaps = inject(APP_CONFIG).basemaps;
   private readonly appName = inject(APP_CONFIG).appName;
+  private readonly countryContent = inject(APP_CONFIG).countryContent;
 
   /** Query params (router input binding), see map-url-state.ts. */
   readonly layer = input<string>();
@@ -263,8 +290,12 @@ export class GodsEyeComponent {
   readonly measures = input<string>();
   /** "1" when the table view of the map is open. */
   readonly table = input<string>();
+  /** The value view (`utils/value-view-url.ts`): `values=published|change|capita|km2`, `from`, `pop`. */
+  readonly values = input<string>();
+  readonly from = input<string>();
+  readonly pop = input<string>();
 
-  private readonly map = viewChild(ChoroplethMapComponent);
+  protected readonly map = viewChild(ChoroplethMapComponent);
   private readonly narrow =
     typeof window !== 'undefined' && !!window.matchMedia?.(NARROW_QUERY).matches;
 
@@ -569,7 +600,7 @@ export class GodsEyeComponent {
     return new Set(level ? this.geography.atLevel(level).map((p) => p.id) : []);
   });
 
-  private readonly periods = computed(() => {
+  protected readonly periods = computed(() => {
     const outline = valueOf(this.outline);
     const option = this.option();
     const level = this.fillLevel();
@@ -599,52 +630,197 @@ export class GodsEyeComponent {
     },
   });
 
-  protected readonly values = computed<ReadonlyMap<string, number>>(() => {
-    const index = valueOf(this.index);
+  // ── The value view (wave 11): which values of the layer the map, legend, table and downloads show ──
+  /** What the value-view branches may look at, at the filled level. */
+  private readonly viewContext = computed<ViewContext | null>(() => {
     const option = this.option();
+    const level = this.fillLevel();
     const period = this.selectedPeriod();
-    return index && option && period && index.datasetId === option.dataset.id && index.holds(period)
-      ? index.valuesAt(option.indicator.id, period, this.fillPlaceIds())
-      : new Map();
+    return option && level && period
+      ? {
+          subject: { dataset: option.dataset, indicator: option.indicator, level, period },
+          periods: this.periods(),
+          content: this.countryContent,
+          datasets: this.catalog.datasets(),
+        }
+      : null;
   });
+  /** What the values control offers for the layer. */
+  protected readonly viewOptions = computed(() => viewOptions(this.viewContext()));
+  /** The view the link names, as written (null when malformed). */
+  private readonly askedView = computed(() =>
+    parseValueView({ values: this.values(), from: this.from(), pop: this.pop() }),
+  );
+  /**
+   * The view chosen (`nextValueView`): the one the link names while the view still follows it, once offered (the
+   * options wait for the periods); else the one chosen before when still offered, else the published values.
+   */
+  protected readonly valueView = linkedSignal<ValueViewSource, ValueView>({
+    source: () => ({ asked: this.askedView(), options: this.viewOptions() }),
+    computation: nextValueView,
+  });
+  /** Why the control is disabled: a bivariate map compares the values as published. */
+  protected readonly viewDisabled = computed(() =>
+    this.compareOption()
+      ? $localize`:Under the values select while a second indicator is compared@@values.godsEye.bivariate:A map of two indicators shows the values as published.`
+      : null,
+  );
+  /** The view shown: the chosen one, or the published values on a bivariate map. */
+  private readonly shownView = computed(() =>
+    this.compareOption() ? PUBLISHED : this.valueView(),
+  );
+  private readonly viewNeeds = computed(() => {
+    const context = this.viewContext();
+    return context ? viewNeeds(this.shownView(), context) : [];
+  });
+  /** The indexes the view needs, loaded with the layer (same loading state). */
+  protected readonly viewExtra = rxResource({
+    params: () => (this.viewNeeds().length > 0 ? this.viewNeeds() : undefined),
+    stream: ({ params }) => this.observations.viewInputs(params),
+  });
+  /** The layer's values in the view shown; null while the layer or the view's inputs load. */
+  protected readonly viewed = computed(() => {
+    const context = this.viewContext();
+    const index = valueOf(this.index);
+    const view = this.shownView();
+    if (!context || !index || index.datasetId !== context.subject.dataset.id) {
+      return null;
+    }
+    if (view.kind !== 'published' && this.viewExtra.isLoading()) {
+      return null;
+    }
+    return viewValues(view, {
+      ...context.subject,
+      countryCode: this.geography.countryCode,
+      placeIds: this.fillPlaceIds(),
+      index,
+      extra: valueOf(this.viewExtra) ?? NO_EXTRA,
+      context,
+    });
+  });
+
+  protected setValueView(view: ValueView): void {
+    this.valueView.set(view);
+  }
+
+  /** The main indicator's values shown, as the value view gives them. */
+  protected readonly shownValues = computed<ReadonlyMap<string, number>>(
+    () => this.viewed()?.values() ?? new Map(),
+  );
   /** The national value of the mapped indicator and period: the reference of better/worse colours (ADR-0015). */
-  private readonly nationalValue = computed(() => {
-    const index = valueOf(this.index);
-    const option = this.option();
-    const period = this.selectedPeriod();
-    return index && option && period && index.datasetId === option.dataset.id
-      ? index.value(option.indicator.id, this.geography.countryCode, period)
-      : undefined;
-  });
+  private readonly nationalValue = computed(() => this.viewed()?.countryValue);
   /** The layer's values split into measurements and coverage gaps ("none mapped", ADR-0027). */
   private readonly measured = computed(() =>
     splitCoverageGaps(
-      this.values(),
+      this.shownValues(),
       valueOf(this.index),
       this.option()?.dataset,
       this.option()?.indicator.id,
       this.selectedPeriod(),
     ),
   );
+  // ── Play through time (wave 11, agent H): the player's loader, and its one colour scale over the range played ──
+  /**
+   * Set by the period player while a play is under way (owner, question 3): every measured value of the range played
+   * and one reference, so a colour means the same value in every frame. Null: the classes come from the values shown.
+   */
+  protected readonly scaleRange = signal<PlayScale | null>(null);
+  private readonly scaleValues = computed(
+    () => this.scaleRange()?.values ?? [...this.measured().measured.values()],
+  );
+  private readonly periodPlay = periodPlay();
+  /** What the player plays: the layer at the filled level in the value view shown (not the period). */
+  private readonly playSubject = computed<PlaySubject | null>(
+    () => {
+      const option = this.option();
+      const level = this.fillLevel();
+      return option && level
+        ? {
+            context: {
+              subject: { dataset: option.dataset, indicator: option.indicator, level, period: '' },
+              periods: this.periods(),
+              content: this.countryContent,
+              datasets: this.catalog.datasets(),
+            },
+            view: this.shownView(),
+            placeIds: this.fillPlaceIds(),
+            countryCode: this.geography.countryCode,
+            countryName: this.countryName(),
+          }
+        : null;
+    },
+    { equal: samePlaySubject },
+  );
+  protected readonly playPrepare = computed(() => {
+    const subject = this.playSubject();
+    return subject ? this.periodPlay(subject) : null;
+  });
+  /** The layer's period is still loading: the player waits before the next. */
+  protected readonly playBusy = computed(
+    () => this.index.isLoading() || this.viewExtra.isLoading(),
+  );
+  /** A map of two indicators colours thirds of both, which a play cannot hold still: steps only. */
+  protected readonly playDisabled = computed(() =>
+    this.compareOption()
+      ? $localize`:Under the period player while a second indicator is compared@@time.godsEye.bivariate:A map of two indicators cannot be played; step through the periods.`
+      : null,
+  );
   /** Classes from measured values only; coverage gaps are drawn hatched with their own legend entry (ADR-0027). */
+  /** The indicator's direction, and how the view's values pick their colour reference (`ViewedValues.aggregation`). */
+  private readonly scaleIndicator = computed(() => {
+    const indicator = this.option()?.indicator;
+    return indicator
+      ? {
+          direction: indicator.direction,
+          aggregation: this.viewed()?.aggregation ?? indicator.aggregation,
+        }
+      : undefined;
+  });
   protected readonly scale = computed(() =>
     withCoverageGaps(
-      indicatorScale([...this.measured().measured.values()], this.option()?.indicator, {
-        value: this.nationalValue(),
-        label: this.geography.country()?.name ?? this.geography.countryCode,
-      }),
+      indicatorScale(
+        this.scaleValues(),
+        this.scaleIndicator(),
+        this.scaleRange()?.reference ?? {
+          value: this.nationalValue(),
+          label: this.geography.country()?.name ?? this.geography.countryCode,
+        },
+      ),
       this.measured(),
     ),
   );
-  protected readonly formatFn = computed(() => {
-    const option = this.option();
-    return (v: number) =>
-      formatValue(v, option?.indicator.unit ?? '', option?.indicator.decimals ?? 0);
-  });
-  /** The source's flag on a place's value of the layer, in words, for the hover tooltip (ADR-0009 amendment). */
-  protected readonly flagOf = computed(() =>
-    flagLookup(valueOf(this.index), this.option(), this.selectedPeriod()),
+  protected readonly unit = computed(
+    () => this.viewed()?.unit ?? this.option()?.indicator.unit ?? '',
   );
+  protected readonly decimals = computed(
+    () => this.viewed()?.decimals ?? this.option()?.indicator.decimals ?? 0,
+  );
+  protected readonly formatFn = computed(() => {
+    const unit = this.unit();
+    const decimals = this.decimals();
+    return (v: number) => formatValue(v, unit, decimals);
+  });
+  /** The flag on a place's value of the layer, in words, for the hover tooltip (ADR-0009 amendment). */
+  protected readonly flagOf = computed(() => {
+    const viewed = this.viewed();
+    // A computed value's inputs come first ("computed from … in 2020 and … in 2024"), then its flag (ADR-0030).
+    return (id: string) =>
+      [viewed?.describe?.(id), viewed?.flag(id)?.label].filter((t) => !!t).join('; ') || null;
+  });
+  /**
+   * The selected place's value on the map when it is computed (ADR-0030), under the mapped indicator's dossier row,
+   * which shows the published value: "% change 2020–2024 (computed): −1.7 % (computed from … in 2020 and … in 2024)".
+   */
+  protected readonly dossierNote = computed(() => {
+    const viewed = this.viewed();
+    const id = this.selectedId();
+    if (!viewed?.computed || !viewed.label || !id || !this.fillPlaceIds().has(id)) {
+      return null;
+    }
+    const value = formatValue(viewed.value(id), this.unit(), this.decimals());
+    const more = this.flagOf()(id);
+    return `${viewed.label}: ${value}${more ? ` (${more})` : ''}`;
+  });
   protected readonly fillLevelName = computed(() => this.levelName(this.fillLevel()));
   /** The fill level's plural in a sentence ("counties"), for the legend's distribution strip. */
   protected readonly fillPlaces = computed(() =>
@@ -659,9 +835,41 @@ export class GodsEyeComponent {
   });
   protected readonly legendTitle = computed(() => {
     const o = this.option();
-    return o
+    const label = this.viewed()?.label;
+    const title = o
       ? $localize`:Title of the map legend and of the table, e.g. "Population, 2024, by county"@@godsEye.legend.title:${o.indicator.name}:indicator:, ${formatPeriod(this.selectedPeriod())}:period:, by ${lowerFirst(this.fillLevelName())}:level:`
       : '';
+    const fixed = this.scaleRange()?.label;
+    return [title, ...(o && label ? [label] : []), ...(o && fixed ? [fixed] : [])].join(', ');
+  });
+  /** What a downloaded image of the map says under it (wave 11, agent E; owner, question 6). */
+  protected readonly imageFooter = computed<ImageFooter | null>(() => {
+    const o = this.option();
+    const viewed = this.viewed();
+    return o && viewed && !this.bivariate()
+      ? {
+          title: this.legendTitle(),
+          scale: this.scale(),
+          format: this.formatFn(),
+          computed: viewed.computed,
+          notes: viewed.notes,
+          attributions: [
+            ...new Set(
+              [
+                ...this.sources().map((s) => s.attribution),
+                this.attributionFor(this.fillLevel()),
+              ].filter((a) => !!a),
+            ),
+          ],
+          disclaimer: dataDisclaimer(this.appName),
+        }
+      : null;
+  });
+  /** The table's file name: the indicator, the period and a computed view's kind. */
+  protected readonly tableExportName = computed(() => {
+    const view = this.shownView();
+    const suffix = view.kind === 'published' ? '' : `-${valueViewQuery(view).values}`;
+    return `${this.option()?.indicator.id ?? 'places'}-${this.selectedPeriod() ?? ''}${suffix}`;
   });
 
   // ── Bivariate mode: a second indicator, both in thirds, on a 3 × 3 colour grid ──
@@ -743,7 +951,7 @@ export class GodsEyeComponent {
   });
 
   protected readonly bivariate = computed(() => {
-    if (!this.compareOption() || this.compareValues().size === 0 || this.values().size === 0) {
+    if (!this.compareOption() || this.compareValues().size === 0 || this.shownValues().size === 0) {
       return null;
     }
     // Thirds of measured values only: a coverage gap on either axis leaves the place unclassified (ADR-0027).
@@ -789,7 +997,7 @@ export class GodsEyeComponent {
 
   /** What the map colours: the layer's values, or bivariate cells (0–8) with a scale that maps them to colours. */
   protected readonly mapValues = computed<ReadonlyMap<string, number>>(
-    () => this.bivariate()?.cells ?? this.values(),
+    () => this.bivariate()?.cells ?? this.shownValues(),
   );
   protected readonly mapScale = computed<ColorScale>(() =>
     this.bivariate()
@@ -807,7 +1015,7 @@ export class GodsEyeComponent {
     if (!this.bivariate()) {
       return null;
     }
-    const x = this.values();
+    const x = this.shownValues();
     const y = this.compareValues();
     const labels = this.bivariateLabels();
     const fx = this.formatFn();
@@ -1045,9 +1253,8 @@ export class GodsEyeComponent {
       return [];
     }
     const option = this.option();
-    const index = valueOf(this.index);
-    const period = this.selectedPeriod();
-    const values = this.values();
+    const viewed = this.viewed();
+    const values = this.shownValues();
     // Coverage gaps ("none mapped", ADR-0027) get no rank.
     const ranks = new Map(
       rankedPlaceIds(this.measured().measured, option?.indicator.direction).map((id, i) => [
@@ -1055,7 +1262,6 @@ export class GodsEyeComponent {
         i + 1,
       ]),
     );
-    const flags = option && index && period && index.datasetId === option.dataset.id;
     const fine = level === this.fineLevel();
     // Bivariate map: the second indicator's value and flag, and what each place's colour means.
     const bivariate = this.bivariate();
@@ -1075,9 +1281,7 @@ export class GodsEyeComponent {
         detail: fine ? this.geography.entity(e.parentId)?.name : undefined,
         value: values.get(e.id) ?? null,
         rank: ranks.get(e.id) ?? null,
-        flag: flags
-          ? valueFlag(option.dataset, index.flag(option.indicator.id, e.id, period))
-          : null,
+        flag: viewed?.flag(e.id) ?? null,
         ...(bivariate && option && second
           ? {
               value2: values2.get(e.id) ?? null,
@@ -1134,12 +1338,15 @@ export class GodsEyeComponent {
             levelName: (l: GeoLevel) => this.levelName(l),
           })
         : null;
-    return creditLines(
-      credits(
-        [credit(this.option()), this.tableSecond() ? credit(this.compareOption()) : null],
-        this.appName,
+    return [
+      ...(this.viewed()?.notes ?? []),
+      ...creditLines(
+        credits(
+          [credit(this.option()), this.tableSecond() ? credit(this.compareOption()) : null],
+          this.appName,
+        ),
       ),
-    );
+    ];
   });
 
   /** Each active overlay's features with the properties its tooltips show. */
@@ -1508,7 +1715,15 @@ export class GodsEyeComponent {
         $localize`:Link notice; the selected feature from the link is unknown@@godsEye.link.badFeature:${quoted(feature)}:feature: is not a feature of an overlay shown on this map.`,
       );
     }
-    return notices;
+    const values = option
+      ? valueViewNotice(
+          { values: this.values(), from: this.from(), pop: this.pop() },
+          this.shownView(),
+          this.viewOptions(),
+          option.indicator.name,
+        )
+      : null;
+    return values ? [...notices, values] : notices;
   }
 
   /** All data needed before the URL may be rewritten, so a deep link is not cut short while loading. */
@@ -1520,7 +1735,8 @@ export class GodsEyeComponent {
     const compare = this.compareOption();
     return (
       (!compare || settledFor(compare.dataset.id, this.compareOutline, this.compareIndex)) &&
-      (!option || settledFor(option.dataset.id, this.outline, this.index))
+      (!option || settledFor(option.dataset.id, this.outline, this.index)) &&
+      !this.viewExtra.isLoading()
     );
   });
 
@@ -1609,6 +1825,7 @@ export class GodsEyeComponent {
         ),
         feature: formatFeatureRef(this.selectedFeature()),
         table: this.tableOpen() ? '1' : null,
+        ...valueViewQuery(this.layerKey() ? this.valueView() : PUBLISHED),
       };
       untracked(() => this.writeUrl(params));
     });

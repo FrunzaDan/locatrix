@@ -154,3 +154,53 @@ h3 {
 .disclaimer {
   margin-top: 12px;
 }
+
+// The category card's image download: its own line under the heading, far enough from the first caption link that
+// both keep a 24 px target (WCAG 2.5.8).
+.image-export {
+  display: block;
+  margin: 0 0 12px;
+}
+
+// Text for print only (the colophon): not on screen.
+.print-only {
+  display: none;
+}
+
+// The place page printed as a report (wave 11, agent Q; roadmap D7): headline values, values by category, credits,
+// date and link; nothing interactive. The shell's chrome is hidden by its own print rule.
+@media print {
+  .print-only {
+    display: block;
+  }
+  .no-print,
+  .image-export,
+  lx-image-export,
+  lx-copy-link,
+  // The trend and map columns of the values tables.
+  .values-table th:nth-last-child(-n + 2),
+  .values-table td:nth-last-child(-n + 2) {
+    display: none !important;
+  }
+  .lx-card {
+    box-shadow: none;
+    break-inside: avoid-page;
+  }
+  .values-table tr {
+    break-inside: avoid;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .print-colophon {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--lx-border);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    p {
+      margin: 0 0 4px;
+    }
+  }
+}

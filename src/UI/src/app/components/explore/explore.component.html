@@ -48,6 +48,22 @@
       }
     </mat-select>
   </mat-form-field>
+  <lx-period-player
+    class="player"
+    [periods]="periods()"
+    [period]="selectedPeriod()"
+    [prepare]="playPrepare()"
+    [busy]="playBusy()"
+    (periodChange)="selectedPeriod.set($event)"
+    (scaleChange)="scaleRange.set($event)"
+  />
+  <lx-value-view-control
+    class="values"
+    [options]="viewOptions()"
+    [view]="valueView()"
+    [unavailable]="viewed()?.unavailable ?? null"
+    (viewChange)="setValueView($event)"
+  />
   @if (levelOptions().length > 1) {
     <mat-button-toggle-group
       class="level-toggle"
@@ -122,7 +138,7 @@
       <lx-choropleth-map
         class="map"
         [boundaries]="boundaryCollection()"
-        [values]="values()"
+        [values]="shownValues()"
         [scale]="scale()"
         [selectedId]="selectedId()"
         [bbox]="bbox()"
@@ -141,7 +157,9 @@
         (placeRequested)="selectFromTable($event)"
         (boundaryTilesFailed)="onBoundaryTilesFailed($event)"
       />
-      @if (outline.isLoading() || index.isLoading() || boundaries.isLoading()) {
+      @if (
+        outline.isLoading() || index.isLoading() || viewExtra.isLoading() || boundaries.isLoading()
+      ) {
         <div class="loading-overlay">
           <lx-view-state kind="loading" [message]="loadingMessage()" />
         </div>
@@ -150,6 +168,7 @@
     @if (option(); as o) {
       <footer class="map-footer">
         <lx-source-attribution [sources]="sources()" />
+        <lx-image-export [target]="map()" [footer]="imageFooter()" [fileName]="exportName()" />
         <a
           [routerLink]="['/datasets', o.dataset.id]"
           i18n="Link from the map to the dataset's page@@places.explore.aboutDataset"
@@ -168,9 +187,9 @@
       <lx-entity-panel
         animate.enter="lx-enter-fade"
         [detail]="detail"
-        [indicatorName]="option()?.indicator?.name ?? ''"
-        [unit]="option()?.indicator?.unit ?? ''"
-        [decimals]="option()?.indicator?.decimals ?? 0"
+        [indicatorName]="valueName()"
+        [unit]="unit()"
+        [decimals]="decimals()"
         [period]="selectedPeriod()"
         [rankOrder]="rankOrder()"
         [distribution]="selectedDistribution()"
@@ -198,6 +217,9 @@
               periodLabel() // i18n(ph="period")
             }}</span
           >
+          @if (viewed()?.label; as label) {
+            <span class="lx-muted">{{ label }}</span>
+          }
         </div>
       }
       <p class="hint">
@@ -254,8 +276,10 @@
       <lx-geo-value-table
         [rows]="rankingRows()"
         [rankOrder]="rankOrder()"
-        [unit]="option()?.indicator?.unit ?? ''"
-        [decimals]="option()?.indicator?.decimals ?? 0"
+        [unit]="unit()"
+        [decimals]="decimals()"
+        [valueNote]="viewed()?.label ?? null"
+        [inputColumns]="viewed()?.csvColumns ?? []"
         [selectedId]="selectedId()"
         [reference]="scale().reference"
         [showDetail]="isFine()"
@@ -276,8 +300,10 @@
           <lx-geo-value-table
             [rows]="uatRows()"
             [rankOrder]="rankOrder()"
-            [unit]="option()?.indicator?.unit ?? ''"
-            [decimals]="option()?.indicator?.decimals ?? 0"
+            [unit]="uatView()?.unit ?? unit()"
+            [decimals]="uatView()?.decimals ?? decimals()"
+            [valueNote]="uatView()?.label ?? null"
+            [inputColumns]="uatView()?.csvColumns ?? []"
             [showDetail]="true"
             [selectable]="false"
             [reference]="scale().reference"

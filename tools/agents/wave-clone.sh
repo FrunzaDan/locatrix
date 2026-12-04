@@ -27,6 +27,10 @@ for n in $names; do
     base) echo "$WAVE/base   (unchanged base; read-only)" ;;
     K) echo "$WAVE/$n   E2E_PORT=4411" ;; N) echo "$WAVE/$n   E2E_PORT=4412" ;; D) echo "$WAVE/$n   E2E_PORT=4413" ;;
     C) echo "$WAVE/$n   E2E_PORT=4414" ;; T) echo "$WAVE/$n   E2E_PORT=4415" ;;
+    # Wave 11 (plan 04f).
+    R) echo "$WAVE/$n   E2E_PORT=4421" ;; H) echo "$WAVE/$n   E2E_PORT=4422" ;; W) echo "$WAVE/$n   E2E_PORT=4423" ;;
+    P) echo "$WAVE/$n   E2E_PORT=4424" ;; E) echo "$WAVE/$n   E2E_PORT=4425" ;; Q) echo "$WAVE/$n   E2E_PORT=4426" ;;
+    B) echo "$WAVE/$n   E2E_PORT=4427" ;;
     *) echo "$WAVE/$n   E2E_PORT=choose a free one (4420 and up)" ;;
   esac
 done

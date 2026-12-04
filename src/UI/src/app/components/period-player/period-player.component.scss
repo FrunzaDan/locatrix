@@ -1,0 +1,40 @@
+:host {
+  display: block;
+}
+
+/* Fewer than two periods: no flex item, no gap in the page's filter row. */
+:host:empty {
+  display: none;
+}
+
+/*
+ * The status line under the controls takes one line; the same height above them keeps the buttons and the speed
+ * select level with the other form fields of a row that centres its items (Explore's filter bar).
+ */
+$status-line: 16px;
+
+.controls {
+  margin-top: $status-line;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+/* The loop toggle when on (aria-pressed for screen readers): the accent colour and an outline, not colour alone. */
+.loop.on {
+  color: var(--lx-accent);
+  box-shadow: inset 0 0 0 2px var(--lx-accent);
+}
+
+.speed {
+  width: 120px;
+  margin-left: 4px;
+}
+
+.status {
+  min-height: $status-line;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: $status-line;
+}

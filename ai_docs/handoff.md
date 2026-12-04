@@ -1,16 +1,26 @@
-# Handoff (2026-12-04, ninth session: wave 11a done)
+# Handoff (2026-12-04, tenth session: wave 11 done)
 
 ## Opening prompt for the next session
 
-> Read CLAUDE.md, ai_docs/index.md, ai_docs/handoff.md, ai_docs/status.md, ai_docs/agent-waves.md and
-> Documentation/Roadmap/agent-plan-2026-12-04f.md. Wave 11a is done (plan 04e) and wave 11 is decided (plan 04f; my
-> answers: the first option of each question; ADR-0030 is amended). Git is mine, so check `git status` for what I have
-> not committed yet. Run `./build-test.sh` to confirm the tree is green. Then do phase 0 as the plan specifies it (the
-> value-view seam, the control and URL, the player, image-export and embed slots, the translation areas), run
-> `./build-test.sh` again, and run wave 11: R, H and W on Opus, P, E, Q and B on Sonnet, each in an APFS clone with
-> `tools/agents/`, merged in the plan's order.
+> Read CLAUDE.md, ai_docs/index.md, ai_docs/handoff.md and ai_docs/status.md. Wave 11 is done (plan
+> Documentation/Roadmap/agent-plan-2026-12-04f.md, Progress section). Git is mine, so check `git status` for what I
+> have not committed yet (wave 11 is uncommitted unless I say so). Run `./build-test.sh` to confirm the tree is green,
+> then tell me the open owner decisions from wave 11 with your recommendation for each.
 
 ## State
+
+- 2026-12-04, tenth session, wave 11 (agent-plan-2026-12-04f.md; Progress has every number):
+  - baseline green; phase 0 by the main session (value-view seam `utils/value-view*.ts`, `lx-value-view-control`, URL
+    `values=…&from=&pop=`, empty slots `lx-period-player` / `lx-image-export` / `/embed/map` outside the shell,
+    `countryContent.areaIndicators`, translation areas `values time change perCapita exports embed dashboard`); green;
+  - seven agents in APFS clones at once (R, H, W Opus; P, E, Q, B Sonnet), 7–23 min each; 3 merge conflicts;
+  - fixes after the merge: `ViewInputs.context` required (embed and player had left it out), place-page image button
+    spacing (axe target-size), one P e2e test adjusted to W's change option;
+  - real tree: plain build 6 min 30 s once, then 2.5 s; report 5.7 → ~3.0 MB + `build-inputs.json` 2.7 MB;
+  - `./build-test.sh` green (4 min 36 s; 777 / 687 / 1091 / e2e 121 + 1 skipped) after one run with 5 unexplained e2e
+    failures (missing dist data mid-run) that did not come back;
+  - briefs said `npx playwright test e2e/x.ts`; it needs `-c e2e/playwright.config.ts` or `npm run e2e -- e2e/x.ts`
+    (now in `agent-waves.md` and `e2e-tests.md`).
 
 - 2026-12-04, ninth session, wave 11a (agent-plan-2026-12-04e.md; Progress section there has every number):
   - The tree was green before the wave except `a11y-keyboard.spec.ts:63`, which turned out to be an app bug (the map's
@@ -75,6 +85,11 @@
   line in Analytics CSVs, operators).
 
 ## Owner decisions and preferences (keep)
+
+- 2026-12-04 (tenth session, after wave 11; "go with your recommendations", roadmap O11, all done): `build-inputs.json`
+  ships in `dist/`; per inhabitant "both": the level's population year, and a place without it takes its own latest
+  earlier one; the played legend says "average of every year played" for a total; category tiles link to
+  `datasets?category=`; monthly/quarterly movers compare with a year earlier; the host lets only `/embed/*` be framed.
 
 - 2026-12-04 (eighth session):
   - wave 9's 141 directions are kept, and the OSM distances are lower-is-better;

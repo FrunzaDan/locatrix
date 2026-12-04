@@ -1,0 +1,87 @@
+@if (periods().length > 1) {
+  <div
+    class="player"
+    role="group"
+    aria-label="Play through time"
+    i18n-aria-label="Accessible name of the period player's buttons@@time.player.group"
+    [attr.aria-describedby]="id + '-keys'"
+    (keydown)="onKey($event)"
+    (keyup)="onKey($event)"
+  >
+    <div class="controls">
+      <button
+        matIconButton
+        type="button"
+        class="back"
+        aria-label="Previous period"
+        i18n-aria-label="Period player button that shows the period before@@time.player.back"
+        [disabled]="!canStepBack()"
+        (click)="step(-1)"
+      >
+        <lx-icon name="skip_previous" />
+      </button>
+      @if (!reducedMotion()) {
+        <button
+          matIconButton
+          type="button"
+          class="play"
+          [attr.aria-label]="playing() ? pauseLabel : playLabel"
+          [attr.aria-describedby]="disabledReason() ? id + '-status' : null"
+          [disabled]="!canPlay()"
+          (click)="toggle()"
+        >
+          <lx-icon [name]="playing() ? 'pause' : 'play_arrow'" />
+        </button>
+      }
+      <button
+        matIconButton
+        type="button"
+        class="forward"
+        aria-label="Next period"
+        i18n-aria-label="Period player button that shows the period after@@time.player.forward"
+        [disabled]="!canStepForward()"
+        (click)="step(1)"
+      >
+        <lx-icon name="skip_next" />
+      </button>
+      @if (!reducedMotion()) {
+        <button
+          matIconButton
+          type="button"
+          class="loop"
+          aria-label="Loop"
+          i18n-aria-label="
+            Period player toggle to start again after the last period@@time.player.loop"
+          [attr.aria-pressed]="loop()"
+          [class.on]="loop()"
+          (click)="setLoop(!loop())"
+        >
+          <lx-icon name="repeat" />
+        </button>
+        <mat-form-field class="speed" subscriptSizing="dynamic">
+          <mat-label i18n="Label of the period player's speed@@time.player.speed">Speed</mat-label>
+          <mat-select [value]="speed()" (valueChange)="setSpeed($event)">
+            @for (s of speeds; track s.value) {
+              <mat-option [value]="s.value">{{ s.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+    </div>
+    <p class="status lx-muted" [id]="id + '-status'">{{ status() }}</p>
+    <span
+      class="lx-visually-hidden"
+      [id]="id + '-keys'"
+      i18n="Said to screen readers about the period player's keys@@time.player.keys"
+      >Space plays or pauses; the left and right arrow keys step one period.</span
+    >
+    <div
+      class="announcement lx-visually-hidden"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      {{ announcement() }}
+    </div>
+  </div>
+}

@@ -1,0 +1,67 @@
+:host {
+  display: block;
+  height: 100vh;
+  background: var(--lx-surface, #fff);
+}
+
+.embed {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.map-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 200px;
+}
+
+.map {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+}
+
+.credits {
+  flex: 0 0 auto;
+  padding: 6px 12px 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--lx-text-secondary);
+  border-top: 1px solid var(--lx-border, #dadce0);
+
+  p {
+    margin: 0 0 2px;
+  }
+  .notice {
+    color: var(--lx-text, inherit);
+  }
+  .sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+  .view-link {
+    display: inline-block;
+    margin-top: 2px;
+    font-weight: 500;
+  }
+}

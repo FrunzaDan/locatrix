@@ -142,6 +142,9 @@
               >
             }
           </div>
+          @if (key(g.dataset, r) === activeKey() && activeNote(); as note) {
+            <div class="row-meta active-note">{{ note }}</div>
+          }
           <button
             matIconButton
             type="button"

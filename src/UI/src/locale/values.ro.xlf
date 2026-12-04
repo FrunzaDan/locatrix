@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "values" area (ADR-0026, ai_docs/i18n.md): ids start with "values.". The value-view seam shared by Explore and God's Eye: the values select, its link notices (wave 11, phase 0). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="values.control.label">
+      <notes>
+        <note category="description">Label of the select of which values the map shows</note>
+      </notes>
+      <segment>
+        <source>Values</source>
+        <target>Valori</target>
+      </segment>
+    </unit>
+    <unit id="values.control.published">
+      <notes>
+        <note category="description">Option of the values select, the values as the source publishes them</note>
+      </notes>
+      <segment>
+        <source>As published</source>
+        <target>Așa cum sunt publicate</target>
+      </segment>
+    </unit>
+    <unit id="values.control.notBuilt">
+      <notes>
+        <note category="description">Why a values option cannot be shown, while it is not part of the app yet</note>
+      </notes>
+      <segment>
+        <source>This view is not available yet.</source>
+        <target>Această vizualizare nu este încă disponibilă.</target>
+      </segment>
+    </unit>
+    <unit id="values.godsEye.bivariate">
+      <notes>
+        <note category="description">Under the values select while a second indicator is compared</note>
+      </notes>
+      <segment>
+        <source>A map of two indicators shows the values as published.</source>
+        <target>O hartă cu doi indicatori arată valorile așa cum sunt publicate.</target>
+      </segment>
+    </unit>
+    <unit id="values.link.badValues">
+      <notes>
+        <note category="description">Link notice; link is the values part of the link as written, e.g. values=change&amp;from=2020; shown is the values option shown instead, e.g. As published</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="link" disp="written"/>” is not a values setting; showing <ph id="1" equiv="shown" disp="showing"/>.</source>
+        <target>„<ph id="0" equiv="link"/>” nu este o setare de valori; se afișează <ph id="1" equiv="shown"/>.</target>
+      </segment>
+    </unit>
+    <unit id="values.link.notOffered">
+      <notes>
+        <note category="description">Link notice; link is the values part of the link as written; shown is the values option shown instead, e.g. As published</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="indicatorName"/> cannot be shown as “<ph id="1" equiv="link" disp="written"/>”; showing <ph id="2" equiv="shown" disp="showing"/>.</source>
+        <target><ph id="0" equiv="indicator"/> nu poate fi afișat ca „<ph id="1" equiv="link"/>”; se afișează <ph id="2" equiv="shown"/>.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

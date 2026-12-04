@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { EChartsCoreOption } from 'echarts/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import type { ECharts, EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective } from 'ngx-echarts';
+import { chartSnapshot, ImageSnapshot, ImageTarget } from '../../../utils/image-credits';
 import { formatAxisNumber, formatValue } from '../../../utils/format';
 import { CATEGORICAL, CHART_INK } from '../../../utils/palette';
 import type { LinearFit } from '../../../utils/stats';
@@ -42,7 +43,19 @@ export interface AxisSpec {
   templateUrl: './scatter-chart.component.html',
   styleUrl: './scatter-chart.component.scss',
 })
-export class ScatterChartComponent {
+export class ScatterChartComponent implements ImageTarget {
+  /** The ECharts instance once drawn (for the image download). */
+  protected readonly chart = signal<ECharts | null>(null);
+
+  /** The chart as a PNG at twice the pixel ratio ("Download image", wave 11). */
+  exportImage(): Promise<ImageSnapshot> {
+    try {
+      return Promise.resolve(chartSnapshot(this.chart()));
+    } catch (error) {
+      return Promise.reject(error instanceof Error ? error : new Error(String(error)));
+    }
+  }
+
   readonly points = input.required<readonly ScatterPoint[]>();
   readonly x = input.required<AxisSpec>();
   readonly y = input.required<AxisSpec>();

@@ -3,7 +3,7 @@
 Roadmap workstream D: D5 time, D4 per-capita / per km², D7 take it away, D10 dashboard. Also one wave 11a follow-up,
 the build-report sidecar (owner, 2026-12-04). Protocol, scripts, ports and report format: `ai_docs/agent-waves.md`.
 Status: **decided** (owner, 2026-12-04: "yes, your recommendations" to all six questions). ADR-0030's amendment
-records questions 1–3. Phase 0 and the wave run in the next session.
+records questions 1–3. **Done** 2026-12-04 (tenth session): phase 0, the wave, the merge; see Progress.
 
 ## What the catalog already gives (measured 2026-12-04)
 
@@ -188,3 +188,51 @@ As in `ai_docs/agent-waves.md`, plus:
 ## Progress
 
 - 2026-12-04: planned and decided (ninth session, after wave 11a); ADR-0030 amended; phase 0 specified.
+- 2026-12-04 (tenth session): baseline `./build-test.sh` green (3 min 53 s; .NET 771, web 71 files / 559 tests, e2e 100
+  passed + 1 skipped). Phase 0 done by the main session; `./build-test.sh` green after it (3 min 44 s; .NET 771, web 74
+  files / 573 tests, i18n 984/984, e2e 100 + 1 skipped). Where phase 0 differs from the text above:
+  - URL key `values=` (not `view=`, which is God's Eye's camera): `values=published|change|capita|km2&from=&pop=`;
+  - `ViewedValues.flag(id): ValueFlag | null` (one flag object, its label naming both ends' periods when computed)
+    instead of `flags(): string[]`, and `ViewedValues.aggregation` (`'none'` for computed views, so the colour reference
+    is the country's computed value); both pages pass it to `indicatorScale()`;
+  - `ViewOption.choices` + `choiceLabel`: the control shows the chosen option's second select generically (W's "since",
+    P's population) instead of one `@if` block per agent;
+  - `ViewNeed.periods` (not years) and `ObservationStore.viewInputs(needs)`; Explore's drill-down table goes through
+    the view too (`joinNeeds` of both levels);
+  - `countryContent.areaIndicators` (`ro-uat-area/area_km2`) next to `populationIndicators`;
+  - Explore's control and player sit in the filter bar next to its period select (the period select is there, not in
+    the side panel); empty slots are `display: none`, so the pages look as before;
+  - translation areas `values` (phase 0), `time` (H), `change` (W, not `time`), `perCapita` (P), `exports` (E; Q's print
+    ids `exports.print.*`), `embed` (Q), `dashboard` (B);
+  - `/embed/map` renders outside the shell through `App` (`isEmbedUrl`); `lx-image-export` takes `[target]` (the map or
+    chart component, or the place page's category card) and `[footer]` (`utils/image-credits.ts`).
+  Briefs: the session scratchpad `briefs/` (common + one per agent).
+- 2026-12-04 (tenth session), the wave: clones by `wave-clone.sh` (53 s); R, H, W on Opus, P, E, Q, B on Sonnet, all
+  at once. Finished in order B (7 min), Q (8), P (15), E (17), W (18), H (22), R (23). Every agent's own checks passed
+  in its clone (lint, format, unit suite, strict i18n, its e2e specs under the lock).
+  - Merge: H, W, P, B, E, Q, then R (R reported last; its files are .NET only, so the order changed nothing).
+    Conflicts: 3. W and P both fixed the same phase-0 bug (a link's view resolved to "published" before the options
+    loaded): W's `nextValueView` kept, P's `ready` field dropped; `exports.ro.xlf` (E + Q appended) rebuilt by hand
+    (diff3 had split a unit). R's records regenerated the schema and TS.
+  - Main-session fixes after the merge (all found by the full e2e suite):
+    - `ViewInputs.context` (P's optional addition) made **required**: the embed page and H's player built inputs
+      without it, so per km² fell back to published there silently;
+    - the place page's image button got its own line (12 px below): the first caption link lost its 24 px target
+      (axe `target-size`);
+    - P's "never per inhabitant for a population indicator" e2e: the control now shows (W's change is offered), so the
+      test checks the options instead.
+  - Real tree: plain `build` 6 min 30 s (141 ran once: code changed), then a plain `build` 2.5 s (139 kept, 2 ran as
+    before: geography, catalog texts); `build-inputs.json` byte-identical across builds, `entities.json` identical to
+    HEAD. `build-report.json` 5,704,820 → ~2.94–3.0 MB; `build-inputs.json` 2,682,102 B.
+  - `./build-test.sh` green: 4 min 36 s; .NET 777/777, web 87 files / 687 tests, i18n 1091/1091, e2e 121 passed + 1
+    skipped. One earlier run failed 5 e2e tests with 404s and a missing `dist/.../data/catalog.json` mid-run; the same
+    build then passed the whole e2e suite alone, and the next full run passed (not reproduced, cause unknown).
+  - Measured by agents: change map at UAT level 1,023,914 B (published map 516,148 B); a 10-year play at UAT level
+    5.2 MB raw / 0.58 MB gzip (dwelling stock), 23.8 MB / 3.7 MB (population by age, the largest).
+- 2026-12-04, after the wave (tenth session, roadmap O11, "go with your recommendations"): per inhabitant takes the
+  level's population year and, for a place without it, the place's latest earlier one (`placeDenominators`; note,
+  flag, tooltip, CSV period); the played legend of a total says "average of every year played"; category tiles link
+  to `datasets?category=` (the dataset list reads and writes it); monthly and quarterly movers compare with a year
+  earlier (`moverPeriods`); `build-inputs.json` stays in `dist/`; only `/embed/*` may be framed (roadmap E). Two
+  races in the Explore keyboard e2e fixed (centre message over a selection; the URL echo of N undoing P).
+  `./build-test.sh` green: .NET 777, web 87 files / 692 tests, i18n 1094/1094, e2e 121 passed + 1 skipped.

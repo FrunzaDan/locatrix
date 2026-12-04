@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "change" area (ADR-0026, ai_docs/i18n.md): ids start with "change.". The change map: % change since a period (wave 11, agent W). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="change.control.option">
+      <notes>
+        <note category="description">Option of the values select, the % change of each place since a period chosen in a second select</note>
+      </notes>
+      <segment>
+        <source>Change since …</source>
+        <target>Variație de la …</target>
+      </segment>
+    </unit>
+    <unit id="change.control.since">
+      <notes>
+        <note category="description">Label of the select of the earlier period a % change is computed from</note>
+      </notes>
+      <segment>
+        <source>Since</source>
+        <target>De la</target>
+      </segment>
+    </unit>
+    <unit id="change.values.notBefore">
+      <notes>
+        <note category="description">Why a change map cannot be shown; from and to are periods, e.g. 2024</note>
+      </notes>
+      <segment>
+        <source>A change is computed from an earlier period: <ph id="0" equiv="from" disp="fromLabel"/> is not before <ph id="1" equiv="to" disp="toLabel"/>.</source>
+        <target>O variație se calculează de la o perioadă anterioară: <ph id="0" equiv="from"/> nu este înainte de <ph id="1" equiv="to"/>.</target>
+      </segment>
+    </unit>
+    <unit id="change.values.notLoaded">
+      <notes>
+        <note category="description">Why a change map cannot be shown; from and to are periods, e.g. 2020 and 2024</note>
+      </notes>
+      <segment>
+        <source>The values of <ph id="0" equiv="from" disp="fromLabel"/> and <ph id="1" equiv="to" disp="toLabel"/> could not both be loaded.</source>
+        <target>Valorile din <ph id="0" equiv="from"/> și <ph id="1" equiv="to"/> nu au putut fi încărcate amândouă.</target>
+      </segment>
+    </unit>
+    <unit id="change.values.none">
+      <notes>
+        <note category="description">Why a change map cannot be shown; from and to are periods, e.g. 2020 and 2024</note>
+      </notes>
+      <segment>
+        <source>No place has a value above 0 in <ph id="0" equiv="from" disp="fromLabel"/> and a value in <ph id="1" equiv="to" disp="toLabel"/> to compute a % change from.</source>
+        <target>Niciun loc nu are o valoare mai mare de 0 în <ph id="0" equiv="from"/> și o valoare în <ph id="1" equiv="to"/> din care să se calculeze o variație procentuală.</target>
+      </segment>
+    </unit>
+    <unit id="change.values.noteFormula">
+      <notes>
+        <note category="description">Note of a change map (CSV, image); key is dataset/indicator; formula is (b − a) / a × 100</note>
+      </notes>
+      <segment>
+        <source>Computed by Locatrix from published values, not published by the source: % change of <ph id="0" equiv="indicator" disp="indicator.name"/> (<ph id="1" equiv="key" disp="key"/>) from <ph id="2" equiv="from" disp="fromLabel"/> (a) to <ph id="3" equiv="to" disp="toLabel"/> (b) = <ph id="4" equiv="formula" disp="PERCENT_CHANGE_FORMULA"/>.</source>
+        <target>Calculată de Locatrix din valori publicate, nu publicată de sursă: variația procentuală pentru <ph id="0" equiv="indicator"/> (<ph id="1" equiv="key"/>) de la <ph id="2" equiv="from"/> (a) la <ph id="3" equiv="to"/> (b) = <ph id="4" equiv="formula"/>.</target>
+      </segment>
+    </unit>
+    <unit id="change.values.noteLeftOut">
+      <notes>
+        <note category="description">Note of a change map (CSV, image), the places without a computed value and why; the counts are numbers of places</note>
+      </notes>
+      <segment>
+        <source>Left out: <ph id="0" equiv="missing" disp="left.missing"/> places with a value in only one of the two periods, <ph id="1" equiv="base" disp="left.base"/> places with a <ph id="2" equiv="from" disp="fromLabel"/> value of 0 or below, <ph id="3" equiv="gaps" disp="left.gaps"/> places whose value in either period is a coverage gap (not a measured value).</source>
+        <target>Omise: <ph id="0" equiv="missing"/> locuri cu valoare într-o singură perioadă dintre cele două, <ph id="1" equiv="base"/> locuri cu valoarea din <ph id="2" equiv="from"/> egală cu 0 sau mai mică, <ph id="3" equiv="gaps"/> locuri a căror valoare dintr-una dintre perioade este o lipsă de acoperire (nu o valoare măsurată).</target>
+      </segment>
+    </unit>
+    <unit id="change.values.noteReferenceAverage">
+      <notes>
+        <note category="description">Note of a change map (CSV, image), when the country has no % change to compare with</note>
+      </notes>
+      <segment>
+        <source>Colours compare each place with the average % change of the places shown.</source>
+        <target>Culorile compară fiecare loc cu variația procentuală medie a locurilor afișate.</target>
+      </segment>
+    </unit>
+    <unit id="change.values.noteReference">
+      <notes>
+        <note category="description">Note of a change map (CSV, image); change is the country’s % change, e.g. 3.2 %</note>
+      </notes>
+      <segment>
+        <source>Colours compare each place with the country’s % change, computed the same way from its published values: <ph id="0" equiv="change" disp="formatValue(countryValue, &apos;percent&apos;, CHANGE_DECIMALS)"/>.</source>
+        <target>Culorile compară fiecare loc cu variația procentuală a țării, calculată la fel din valorile ei publicate: <ph id="0" equiv="change"/>.</target>
+      </segment>
+    </unit>
+    <unit id="change.values.inputs">
+      <notes>
+        <note category="description">After a computed % change in a map tooltip or the place details, its two published inputs; a and b are values with their unit, from and to periods</note>
+      </notes>
+      <segment>
+        <source>computed from <ph id="0" equiv="a" disp="published(start.value(indicator.id, id, from))"/> in <ph id="1" equiv="from" disp="fromLabel"/> and <ph id="2" equiv="b" disp="published(end.value(indicator.id, id, period))"/> in <ph id="3" equiv="to" disp="toLabel"/></source>
+        <target>calculată din <ph id="0" equiv="a"/> în <ph id="1" equiv="from"/> și <ph id="2" equiv="b"/> în <ph id="3" equiv="to"/></target>
+      </segment>
+    </unit>
+    <unit id="change.values.label">
+      <notes>
+        <note category="description">Added to the legend title and the table header of a change map; from and to are periods</note>
+      </notes>
+      <segment>
+        <source>% change <ph id="0" equiv="from" disp="fromLabel"/>–<ph id="1" equiv="to" disp="toLabel"/> (computed)</source>
+        <target>variație % <ph id="0" equiv="from"/>–<ph id="1" equiv="to"/> (calculată)</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

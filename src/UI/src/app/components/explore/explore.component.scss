@@ -19,6 +19,13 @@
     flex: 1 1 140px;
     max-width: 180px;
   }
+  .player {
+    flex: 0 0 auto;
+  }
+  .values {
+    flex: 1 1 200px;
+    max-width: 380px;
+  }
   .level-toggle {
     flex: 0 0 auto;
   }

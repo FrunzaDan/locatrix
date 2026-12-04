@@ -22,7 +22,7 @@ How values are coloured (better or worse against a reference), source flags and 
   render late is still said (once, only when it changed). The keys live in one list, `MAP_KEYS` (`utils/map-keys.ts`): the key handler (`mapKeyAction`), the
   canvas description, the hint on the focused map and the "Keyboard" control (under the zoom buttons; a non-modal
   dialog, also `?` on the map; Escape returns focus) all read it. Table views: Explore's `lx-geo-value-table` (`reference` → better/worse column; names are buttons), God's
-  Eye "Show as table" (`?table=1`; bivariate: both values + "Map colour" thirds, `utils/bivariate.ts`, + `lx-feature-table` per overlay, whose row count God's Eye projects as an ICU plural with `lxFeatureCount`). Shell: skip link, `aria-current`, inert hidden nav; reduced motion.
+  Eye "Show as table" (`?table=1`; bivariate: both values + "Map colour" thirds, `utils/bivariate.ts`, + `lx-feature-table` per overlay, whose row count God's Eye projects as an ICU plural with `lxFeatureCount`). Shell: skip link, `aria-current`, inert hidden nav; reduced motion (the period player then only steps, wave 11).
   Links to a new tab: `<a lxNewTab [href]>` (`components/new-tab-link`: target, `rel="noopener"`, open_in_new icon,
   hidden "(opens in a new tab)"); HTML strings (map attribution) use `newTabLink()` + `.lx-new-tab-icon`. Never meaning
   in a `title` alone: visible text / `aria-describedby`, or `matTooltip` on a focusable element.

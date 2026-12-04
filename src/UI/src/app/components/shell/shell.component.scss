@@ -272,3 +272,22 @@ nav {
   outline-color: #818cf8;
   border-radius: 8px;
 }
+
+/* Printing a page (wave 11, agent Q; roadmap D7): only the page's own content, without the navigation, search, banner or skip link. */
+@media print {
+  :host {
+    display: block;
+    min-height: 0;
+  }
+  .sidebar,
+  .backdrop,
+  .topbar,
+  .banner,
+  .skip-link {
+    display: none !important;
+  }
+  .content {
+    max-width: none;
+    padding: 0;
+  }
+}

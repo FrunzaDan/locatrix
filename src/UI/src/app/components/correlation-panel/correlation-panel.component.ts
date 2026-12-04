@@ -47,7 +47,7 @@ import { SourceAttributionComponent } from '../source-attribution/source-attribu
 import { ViewStateComponent } from '../view-state/view-state.component';
 import { downloadCsv, slug } from '../../utils/export';
 import { APP_CONFIG } from '../../constants/app-config.constants';
-import { creditLines, credits, datasetCredit } from '../../utils/download-credits';
+import { creditLines, credits, datasetCredit, dataDisclaimer } from '../../utils/download-credits';
 import { lowerFirst } from '../../utils/text';
 import {
   availableTemplates,
@@ -103,6 +103,8 @@ import {
   strength,
   threeWaySentences,
 } from './correlation-texts';
+import { ImageExportComponent } from '../image-export/image-export.component';
+import { ImageFooter } from '../../utils/image-credits';
 
 /** A scatter needs at least this many places: levels with fewer are not offered. */
 const MIN_PLACES = 3;
@@ -171,6 +173,7 @@ interface PeriodOption {
   selector: 'lx-correlation-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ImageExportComponent,
     MatButton,
     MatButtonToggleModule,
     MatCheckboxModule,
@@ -1605,6 +1608,42 @@ export class CorrelationPanelComponent {
   protected formatZ(value: number): string {
     return formatValue(value, this.zAxis().unit, this.zAxis().decimals);
   }
+
+  /** What a downloaded image of the chart says under it (wave 11, agent E; owner, question 6). */
+  protected readonly imageFooter = computed<ImageFooter | null>(() => {
+    if (this.points().length === 0) {
+      return null;
+    }
+    const noun = this.levelNoun();
+    const x = this.xAxis().label;
+    const y = this.yAxis().label;
+    const axes: { key: AxisKey; option: IndicatorOption | undefined; values: AxisValues }[] = [
+      { key: 'x', option: this.xOption(), values: this.xValues() },
+      { key: 'y', option: this.yOption(), values: this.yValues() },
+      ...(this.is3d()
+        ? [{ key: 'z' as const, option: this.zOption(), values: this.zValues() }]
+        : []),
+    ];
+    const changed = axes.flatMap(({ key, option, values }) =>
+      option && values.change ? [this.computedCsvNote(key, option, values.change)] : [],
+    );
+    const z = this.zAxis().label;
+    return {
+      title: this.is3d()
+        ? $localize`:Title in the footer of a downloaded 3D correlation chart; three indicators with their periods, then the level such as county@@exports.image.correlation3dTitle:${x}:x: against ${y}:y: and ${z}:z:, by ${noun}:level:`
+        : $localize`:Title in the footer of a downloaded correlation chart; two indicators with their periods, then the level such as county@@exports.image.correlationTitle:${x}:x: against ${y}:y:, by ${noun}:level:`,
+      computed: changed.length > 0,
+      notes: changed,
+      attributions: [
+        ...new Set(
+          this.sources()
+            .map((s) => s.attribution)
+            .filter((a) => !!a),
+        ),
+      ],
+      disclaimer: dataDisclaimer(this.appName),
+    };
+  });
 
   protected exportCsv(): void {
     const c = this.correlation();

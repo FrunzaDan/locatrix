@@ -11,4 +11,6 @@ The full-screen map page `components/gods-eye` with the place dossier. Map base:
   coarse level filled below `DETAIL_ZOOM` (8), fine above (fetched on first
   need); search via `fold()` (`utils/text.ts`); all state in query params (`map-url-state.ts`), rewritten only
   once data loaded; basemaps from `APP_CONFIG.basemaps`; boundary attribution from `boundarySources`.
+- Layer panel (wave 11, [web-views](web-views.md)): period player under the period select (steps only on a bivariate
+  map), values select (published only on a bivariate map), image download in the panel footer and the collapsed buttons.
 - Place files (ADR-0037, `PlaceStore.place()`, null = none for the level → load as before): the God's Eye dossier reads them via `utils/place-file-profile.ts` (same `ProfileGroup`s as `placeProfile()`, ties share the better rank in both) and loads a dataset only where the file can't say (map period ≠ the latest, other version);

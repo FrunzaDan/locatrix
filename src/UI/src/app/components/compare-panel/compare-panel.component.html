@@ -62,7 +62,14 @@
     i18n-message="Shown when no place is chosen in the time comparison@@data.comparePanel.empty"
   />
 } @else {
+  <lx-image-export
+    class="image-export"
+    [target]="chart"
+    [footer]="imageFooter()"
+    fileName="compare"
+  />
   <lx-line-chart
+    #chart
     [series]="series()"
     [unit]="option()?.indicator?.unit ?? ''"
     [decimals]="option()?.indicator?.decimals ?? 0"

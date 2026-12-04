@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "exports" area (ADR-0026, ai_docs/i18n.md): ids start with "exports.". Image (PNG) downloads and their footer; the place page printed as a report (wave 11, agents E and Q, own ids). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="exports.image.compareTitle">
+      <notes>
+        <note category="description">Title in the footer of a downloaded comparison chart; INDICATOR, then PLACES and the PERIOD range</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="indicator"/>, <ph id="1" equiv="period" disp="range"/>: <ph id="2" equiv="places" disp="names"/></source>
+        <target><ph id="0" equiv="indicator"/>, <ph id="1" equiv="period"/>: <ph id="2" equiv="places"/></target>
+      </segment>
+    </unit>
+    <unit id="exports.image.correlation3dTitle">
+      <notes>
+        <note category="description">Title in the footer of a downloaded 3D correlation chart; three indicators with their periods, then the level such as county</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="x" disp="x"/> against <ph id="1" equiv="y" disp="y"/> and <ph id="2" equiv="z" disp="z"/>, by <ph id="3" equiv="level" disp="noun"/></source>
+        <target><ph id="0" equiv="x"/> în raport cu <ph id="1" equiv="y"/> și <ph id="2" equiv="z"/>, pe <ph id="3" equiv="level"/></target>
+      </segment>
+    </unit>
+    <unit id="exports.image.correlationTitle">
+      <notes>
+        <note category="description">Title in the footer of a downloaded correlation chart; two indicators with their periods, then the level such as county</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="x" disp="x"/> against <ph id="1" equiv="y" disp="y"/>, by <ph id="2" equiv="level" disp="noun"/></source>
+        <target><ph id="0" equiv="x"/> în raport cu <ph id="1" equiv="y"/>, pe <ph id="2" equiv="level"/></target>
+      </segment>
+    </unit>
+    <unit id="exports.image.label">
+      <notes>
+        <note category="description">Accessible name of the button that downloads a PNG of a map or chart</note>
+      </notes>
+      <segment>
+        <source>Download image</source>
+        <target>Descarcă imaginea</target>
+      </segment>
+    </unit>
+    <unit id="exports.image.tooltip">
+      <notes>
+        <note category="description">Tooltip of the icon-only download-image button</note>
+      </notes>
+      <segment>
+        <source>Download image</source>
+        <target>Descarcă imaginea</target>
+      </segment>
+    </unit>
+    <unit id="exports.image.button">
+      <notes>
+        <note category="description">Text of the button that downloads a PNG of a map or chart</note>
+      </notes>
+      <segment>
+        <source>Download image</source>
+        <target>Descarcă imaginea</target>
+      </segment>
+    </unit>
+    <unit id="exports.image.done">
+      <notes>
+        <note category="description">Message after an image was downloaded</note>
+      </notes>
+      <segment>
+        <source>Image downloaded</source>
+        <target>Imaginea a fost descărcată</target>
+      </segment>
+    </unit>
+    <unit id="exports.image.tainted">
+      <notes>
+        <note category="description">Message when the browser refused to read the map&apos;s picture because the map&apos;s tiles or basemap do not allow it</note>
+      </notes>
+      <segment>
+        <source>The browser did not allow the image of the map to be saved, because a map layer does not permit it (CORS). Download the table instead.</source>
+        <target>Browserul nu a permis salvarea imaginii hărții, deoarece un strat al hărții nu o permite (CORS). Descărcați în schimb tabelul.</target>
+      </segment>
+    </unit>
+    <unit id="exports.image.failed">
+      <notes>
+        <note category="description">Message when the image could not be made</note>
+      </notes>
+      <segment>
+        <source>The image could not be made.</source>
+        <target>Imaginea nu a putut fi realizată.</target>
+      </segment>
+    </unit>
+    <unit id="exports.image.cardFormula">
+      <notes>
+        <note category="description">Note in the footer of a downloaded category card about an indicator the app computes with a formula; INDICATOR then its FORMULA</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="name"/>: computed by <ph id="1" equiv="app" disp="app"/> as <ph id="2" equiv="formula" disp="formula"/></source>
+        <target><ph id="0" equiv="indicator"/>: calculat de <ph id="1" equiv="app"/> astfel: <ph id="2" equiv="formula"/></target>
+      </segment>
+    </unit>
+    <unit id="exports.image.cardSum">
+      <notes>
+        <note category="description">Note in the footer of a downloaded category card about an indicator the app adds up from smaller areas</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="name"/>: computed by <ph id="1" equiv="app" disp="app"/> from smaller areas</source>
+        <target><ph id="0" equiv="indicator"/>: calculat de <ph id="1" equiv="app"/> din suma unităților mai mici</target>
+      </segment>
+    </unit>
+    <unit id="exports.image.cardTitle">
+      <notes>
+        <note category="description">Title in the footer of a downloaded category card; CATEGORY such as Demography, then the PLACE</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="category" disp="categoryName"/>: <ph id="1" equiv="place" disp="place"/></source>
+        <target><ph id="0" equiv="category"/>: <ph id="1" equiv="place"/></target>
+      </segment>
+    </unit>
+    <unit id="exports.image.noData">
+      <notes>
+        <note category="description">Legend entry of an image footer for the places without a value</note>
+      </notes>
+      <segment>
+        <source>No data</source>
+        <target>Fără date</target>
+      </segment>
+    </unit>
+    <unit id="exports.image.legend">
+      <notes>
+        <note category="description">Start of the legend line in an image&apos;s footer</note>
+      </notes>
+      <segment>
+        <source>Legend</source>
+        <target>Legendă</target>
+      </segment>
+    </unit>
+    <unit id="exports.image.computed">
+      <notes>
+        <note category="description">Line of an image&apos;s footer when the values are computed from published values, not published by the source</note>
+      </notes>
+      <segment>
+        <source>Computed from published values; the source does not publish these values.</source>
+        <target>Valori calculate pornind de la valori publicate; sursa nu publică aceste valori.</target>
+      </segment>
+    </unit>
+    <unit id="exports.image.sources">
+      <notes>
+        <note category="description">Sources line of an image&apos;s footer, followed by each source&apos;s attribution</note>
+      </notes>
+      <segment>
+        <source>Sources: <ph id="0" equiv="sources" disp="sources"/></source>
+        <target>Surse: <ph id="0" equiv="sources"/></target>
+      </segment>
+    </unit>
+    <unit id="exports.image.basemap">
+      <notes>
+        <note category="description">Map credits line of an image&apos;s footer, followed by the basemap&apos;s attribution</note>
+      </notes>
+      <segment>
+        <source>Map: <ph id="0" equiv="basemap" disp="basemap"/></source>
+        <target>Hartă: <ph id="0" equiv="basemap"/></target>
+      </segment>
+    </unit>
+    <unit id="exports.print.printedFrom">
+      <notes>
+        <note category="description">Last lines of the printed place page; APP is the app&apos;s name, DATE the day it was
+          printed</note>
+      </notes>
+      <segment>
+        <source>Printed from <ph id="0" equiv="APP" disp="{{
+          appName // i18n(ph=&quot;app&quot;)
+        }}"/> on <ph id="1" equiv="DATE" disp="{{
+          printedOn  // i18n(ph=&quot;date&quot;)
+        }}"/>.</source>
+        <target>Tipărit din <ph id="0" equiv="APP"/> la data de <ph id="1" equiv="DATE"/>.</target>
+      </segment>
+    </unit>
+    <unit id="exports.print.link">
+      <notes>
+        <note category="description">Before the address of the printed page</note>
+      </notes>
+      <segment>
+        <source>Link:</source>
+        <target>Adresa paginii:</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

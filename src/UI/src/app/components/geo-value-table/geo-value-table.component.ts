@@ -21,6 +21,7 @@ import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { IconComponent } from '../icon/icon.component';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
 import { downloadCsv, slug } from '../../utils/export';
+import { CsvInputColumn } from '../../utils/value-view';
 import { comparisonText, ScaleReference, Verdict, verdictOf } from '../../utils/color-scale';
 import { flagLegend, ValueFlag } from '../../utils/flags';
 import { formatNumber, formatValue } from '../../utils/format';
@@ -119,6 +120,13 @@ export class GeoValueTableComponent {
   readonly valueLabel = input(
     $localize`:Default heading of a places table's value column@@places.geoValueTable.value:Value`,
   );
+  /**
+   * Under the value column's heading when the values are computed (wave 11, `utils/value-view.ts`), e.g. "% change
+   * 2020–2024 (computed)"; null for published values.
+   */
+  readonly valueNote = input<string | null>(null);
+  /** Input columns of computed values in the CSV, after the value's flag (both ends of a change, the population…). */
+  readonly inputColumns = input<readonly CsvInputColumn[]>([]);
   /** Set on a bivariate map: adds the second indicator's values and a column saying what each colour means. */
   readonly second = input<SecondValue | null>(null);
 
@@ -305,10 +313,12 @@ export class GeoValueTableComponent {
       'id',
       'name',
       ...(this.showDetail() ? ['type'] : []),
-      'value',
+      // A computed view says so in the header too (ADR-0030): "value (% change 2020–2024 (computed))".
+      this.valueNote() ? `value (${this.valueNote()})` : 'value',
       'unit',
       'flag',
       'flag_meaning',
+      ...this.inputColumns().map((c) => c.header),
       // A bivariate map's second indicator and what each colour means.
       ...(second
         ? [`value_2 (${second.label})`, 'unit_2', 'flag_2', 'flag_2_meaning', 'map_colour']
@@ -328,6 +338,7 @@ export class GeoValueTableComponent {
         this.unit(),
         r.flag?.code ?? null,
         r.flag?.described ? r.flag.label : null,
+        ...this.inputColumns().map((c) => c.value(r.id)),
         ...(second
           ? [
               r.value2 ?? null,

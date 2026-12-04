@@ -38,8 +38,14 @@ public sealed class ArtifactPublisher(IArtifactStore store, IEnumerable<ICountry
     public PublishedCatalog? ReadPreviousCatalog() =>
         store.Read("catalog.json") is { } bytes ? JsonSerializer.Deserialize<PublishedCatalog>(bytes, Indented) : null;
 
+    /// <summary>
+    /// The previous build report with each step's source files put back from <c>build-inputs.json</c> (ADR-0038,
+    /// 2026-12-04 amendment); null when there is none.
+    /// </summary>
     public BuildReport? ReadPreviousReport() =>
-        store.Read("build-report.json") is { } bytes ? JsonSerializer.Deserialize<BuildReport>(bytes, Indented) : null;
+        store.Read("build-report.json") is { } bytes && JsonSerializer.Deserialize<BuildReport>(bytes, Indented) is { } report
+            ? PublishedBuildInputs.Merge(report, PublishedBuildInputs.Parse(store.Read(PublishedBuildInputs.FileName)))
+            : null;
 
     /// <summary>Whether an artifact was published before (by this build or an earlier one).</summary>
     public bool Exists(string relativePath) => store.Exists(relativePath);
@@ -529,8 +535,17 @@ public sealed class ArtifactPublisher(IArtifactStore store, IEnumerable<ICountry
         return true;
     }
 
-    public void PublishReport(BuildReport report) =>
-        Write("build-report.json", JsonSerializer.SerializeToUtf8Bytes(report, Indented));
+    /// <summary>
+    /// Writes the build report without the steps' source file lists, and the lists to <c>build-inputs.json</c> next to it
+    /// (ADR-0038, 2026-12-04 amendment). The sidecar goes first, so a report never names fingerprints whose lists are not
+    /// written yet.
+    /// </summary>
+    public void PublishReport(BuildReport report)
+    {
+        var (published, inputs) = PublishedBuildInputs.Split(report);
+        Write(PublishedBuildInputs.FileName, PublishedBuildInputs.Serialize(inputs));
+        Write("build-report.json", JsonSerializer.SerializeToUtf8Bytes(published, Indented));
+    }
 
     public static IReadOnlyList<SourceInfo> Sources => SourceRegistry.All;
 

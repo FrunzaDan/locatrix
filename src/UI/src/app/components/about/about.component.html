@@ -214,6 +214,19 @@
         keeps the source flags of both values, and leaves out the places with a missing value or a
         base of 0 or less, saying how many.
       </p>
+      <p
+        i18n="
+          Explains the per inhabitant and per km² values computed in the browser (ADR-0030); APP is
+          the app's name@@perCapita.about.browser"
+      >
+        On the maps, an indicator that is a total can also be shown per inhabitant or per km².
+        {{ appName }} computes these in your browser from published values only: the value divided
+        by the place's population (of the same year, else the latest earlier year, named in the
+        label) multiplied by 1, 1,000 or 100,000 so the numbers read well, or the value divided by
+        the place's area in km². They are marked “(computed)” in the legend, the table and the CSV,
+        keep the source flags of the value and of the population, and leave out the places without a
+        population or area, or with 0, saying how many.
+      </p>
 
       <h3 i18n="Subheading: versions and stale datasets@@about.page.versionsHeading">
         Versions and freshness
@@ -605,6 +618,54 @@
           </div>
         }
       }
+    </section>
+
+    <!-- 7b. Embed a map -->
+    <section class="lx-card" aria-labelledby="about-embed">
+      <h2
+        id="about-embed"
+        i18n="Heading of the section on framing a map on another site@@embed.about.heading"
+      >
+        Embed a map
+      </h2>
+      <p i18n="What the embedded map is; APP is the app's name@@embed.about.intro">
+        Any map of
+        {{
+          appName // i18n(ph="app")
+        }}
+        can be shown on another page. The frame holds the map, its legend and its credits, and a
+        link back to the same view; it sets no cookies and sends nothing to an analytics service.
+        Paste this where the map should appear:
+      </p>
+      <pre class="snippet" tabindex="0"><code>{{ embedCode }}</code></pre>
+      <p>
+        <button matButton="outlined" type="button" (click)="copyEmbed()">
+          <lx-icon name="link" matButtonIcon />
+          <ng-container i18n="Button that copies the embed code@@embed.about.copy"
+            >Copy the code</ng-container
+          >
+        </button>
+        <span class="lx-visually-hidden" role="status" aria-live="polite">{{ embedCopied() }}</span>
+      </p>
+      <p
+        i18n="
+          How to choose what the embedded map shows; the parameters are written as they are in the
+          address@@embed.about.parameters"
+      >
+        Choose what it shows with the same parameters as Explore: <code>dataset</code>,
+        <code>indicator</code>, <code>level</code>, <code>period</code> and <code>place</code>, and
+        for computed values <code>values</code> (<code>change</code>, <code>capita</code> or
+        <code>km2</code>), <code>from</code> and <code>pop</code>. Open the view in Explore, copy
+        its link and put its parameters after <code>embed/map?</code>.
+      </p>
+      <p
+        i18n="
+          A note for the site that frames the map: framing may be refused by the web server's
+          settings@@embed.about.framing"
+      >
+        The site that serves the map must allow it to be framed; if the frame stays empty, the web
+        server forbids framing.
+      </p>
     </section>
 
     <!-- 8. Disclaimer -->

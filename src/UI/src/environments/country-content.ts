@@ -69,4 +69,6 @@ export const ROMANIA_CONTENT: CountryContent = {
     { datasetId: 'ro-population-nuts3', indicatorId: 'population' },
     { datasetId: 'ro-census-2021-uat', indicatorId: 'resident_population' },
   ],
+  // Per km² (ADR-0030 amendment, wave 11): the UAT area from ANCPI's boundaries, summed for counties and the country.
+  areaIndicators: [{ datasetId: 'ro-uat-area', indicatorId: 'area_km2' }],
 };

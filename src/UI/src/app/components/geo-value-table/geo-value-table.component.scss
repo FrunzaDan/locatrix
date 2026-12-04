@@ -80,3 +80,11 @@ tr.selected td {
   vertical-align: -1px;
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 15%);
 }
+
+/* A computed value's label under the value heading (wave 11). */
+.value-note {
+  display: block;
+  font-weight: 400;
+  font-size: 0.75rem;
+  color: var(--lx-text-secondary);
+}

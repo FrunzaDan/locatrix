@@ -14,7 +14,13 @@
     The 3D chart could not be loaded. The table below lists every value.
   </p>
 } @else if (gl.value()) {
-  <div echarts class="chart" [options]="options()" [style.height.px]="height()"></div>
+  <div
+    echarts
+    class="chart"
+    [options]="options()"
+    (chartInit)="chart.set($event)"
+    [style.height.px]="height()"
+  ></div>
   <p class="hint lx-muted" i18n="How to move the 3D chart@@data.scatter3d.hint">
     Drag to turn the chart, scroll to zoom, hover a dot for its place and values.
   </p>

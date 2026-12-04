@@ -35,7 +35,10 @@ PostgreSQL + PostGIS arrive in M2 behind `Locatrix.DataAccess`.
   hash. `*.pmtiles` carry the `attribution` line in their metadata JSON.
 - `build-report.json` (never in the catalog, so it does not churn): a step per geography/boundary level/dataset/overlay
   with its issues; ADR-0034: `run` (mode, requested, dependents), per step `sources` (each source's own date as built),
-  `freshness` (last `--changed`), `inputs` (fingerprint: hash, files; ADR-0038: + code, geography, spec, datasets, other), `keptSince`.
+  `freshness` (last `--changed`), `inputs` (fingerprint: hash, code, geography, spec, datasets, other), `keptSince`.
+- `build-inputs.json` (ADR-0038 amendment, wave 11, `Publishing/PublishedBuildInputs`): `{schemaVersion, steps: [{id,
+  hash, files}]}`, each step's source files for its fingerprint; committed with the report, never read by the app; a
+  step without its entry (or another hash) runs once. Commit both files together.
 - `changelog.json` (ADR-0034 amendment, `Publishing/PublishedChangelog`): entries `{date, kind, id, change:
   added|changed|removed, version, previousVersion?, counts}`, newest first, appended when the catalog is written (version
   changed, id added or gone; stale/unchanged adds nothing). Missing → seeded from the versions' dates (`seeded: true`).

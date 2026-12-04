@@ -30,6 +30,9 @@
     <lx-value-flag [flag]="flag" />
   }
 </div>
+@if (detail().inputs; as inputs) {
+  <div class="inputs lx-muted">{{ inputs }}</div>
+}
 @if (detail().comparison; as c) {
   <div class="comparison">
     @if (c.icon; as icon) {
@@ -48,8 +51,8 @@
   <h3 i18n="Heading of the selected place's time-series chart@@places.entityPanel.trend">Trend</h3>
   <lx-line-chart
     [series]="detail().series"
-    [unit]="unit()"
-    [decimals]="decimals()"
+    [unit]="detail().seriesUnit?.unit ?? unit()"
+    [decimals]="detail().seriesUnit?.decimals ?? decimals()"
     [height]="220"
   />
 }

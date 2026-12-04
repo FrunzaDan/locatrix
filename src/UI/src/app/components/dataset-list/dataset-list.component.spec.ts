@@ -58,6 +58,16 @@ describe('DatasetListComponent', () => {
     expect(titles(fixture.nativeElement)).toEqual(['Registered unemployment']);
   });
 
+  it('filters by the category the link names, and ignores one the catalog does not list', async () => {
+    const fixture = await render();
+    fixture.componentRef.setInput('category', 'Labour market');
+    await fixture.whenStable();
+    expect(titles(fixture.nativeElement)).toEqual(['Registered unemployment']);
+    fixture.componentRef.setInput('category', 'Nowhere');
+    await fixture.whenStable();
+    expect(titles(fixture.nativeElement)).toHaveLength(2);
+  });
+
   const facts = (card: Element) =>
     Object.fromEntries(
       [...card.querySelectorAll('dl > div')].map((d) => [

@@ -94,6 +94,9 @@
     <ng-container matColumnDef="value">
       <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="num">
         {{ valueLabel() }}
+        @if (valueNote(); as note) {
+          <span class="value-note">{{ note }}</span>
+        }
       </th>
       <td mat-cell *matCellDef="let row" class="num lx-num">
         {{ format(row.value) }}

@@ -16,10 +16,8 @@ everything, `build-test.sh` builds and checks/tests everything, `run.sh` starts 
   is missing; basemap extract if asked; starts `src/UI/scripts/basemap-server.mjs` on `data/basemap` (port 4211,
   `BASEMAP_PORT`), then `npm start -- --open` (English, `/en/`; `--lang ro`: `npm run start:ro`, `/ro/` on 4212; `all`:
   both, so the switch works). Each `ng serve` proxies `/basemap` (and the other language) via `proxy*.conf.mjs`.
-- `global.json`: SDK 10.0.401 (`latestFeature`), test runner Microsoft.Testing.Platform.
-- `.vscode/`: "Pipeline" (`Locatrix.Cli` launch profile `build`), "ng serve", "ng test"; tasks `run.sh`, `build.sh`, `build-test.sh`, `ng serve`, `ng test`.
-
-- `tools/agents/`: wave scripts (clones, locks, merge, status); protocol in [agent-waves](agent-waves.md).
+- `global.json`: SDK 10.0.401 (`latestFeature`), Microsoft.Testing.Platform. `.vscode/`: launch "Pipeline", "ng serve",
+  "ng test" and a task per script. `tools/agents/`: wave scripts; protocol in [agent-waves](agent-waves.md).
 
 ## Commands
 
@@ -27,7 +25,8 @@ everything, `build-test.sh` builds and checks/tests everything, `run.sh` starts 
   `npm run start:ro` (4212/ro/), `npm run format[:check]`, `npm run lint`, `npm test -- --watch=false` (Vitest, English),
   `npm run build` (both languages, budgets per language: initial ≤ 700 kB warn, 1.2 MB error; then
   `scripts/finish-build.mjs`: `dist/locatrix-web/browser/{en,ro}/`, one `data/`, root `index.html`; ADR-0026),
-  `npm run serve:dist` (that layout on 4213 like a host), `npm run extract-i18n`, `npm run i18n:missing` ([i18n](i18n.md)).
+  `npm run serve:dist` (that layout on 4213 like a host), `npm run extract-i18n`, `npm run i18n:missing` ([i18n](i18n.md)),
+  e2e: [e2e-tests](e2e-tests.md) (`npm run build && npm run e2e`); contract commands: [artifact-contract](artifact-contract.md).
 - .NET (from the repo root): `dotnet build src/API/LocatrixApi/Locatrix.slnx`, `dotnet format …`,
   `dotnet test --solution src/API/LocatrixApi/Locatrix.slnx` (run from the root so global.json applies).
 - Pipeline: `dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build [--refresh] [--only <id>[,<id>…]] [--no-dependents]
@@ -36,9 +35,8 @@ everything, `build-test.sh` builds and checks/tests everything, `run.sh` starts 
   (`boundaries-lau`) forces that level, which is otherwise kept when code, geography and its cached source files are
   unchanged. `--changed` probes each step's recorded sources (CKAN, Eurostat, TEMPO, Last-Modified) and builds what changed
   or cannot be checked (`=strict`: only what changed); `--dry-run` only prints the check/selection.
-  Several ids in one run share caches (both flood artifacts: one analysis); an unknown id stops with exit 2. The CLI caps
-  the GC heap at 3 GiB (`RuntimeHostConfigurationOption` in `Locatrix.Cli.csproj`; override with `DOTNET_GCHeapHardLimit`).
-  Defaults: out `src/UI/public/data`, raw `data/raw`.
+  Several ids in one run share caches (both flood artifacts: one analysis); an unknown id exits 2. GC heap capped at
+  3 GiB (`Locatrix.Cli.csproj`; `DOTNET_GCHeapHardLimit`). Defaults: out `src/UI/public/data`, raw `data/raw`.
   Skipping (ADR-0038): a plain `build` keeps every step whose fingerprint (code group, geography, spec, input datasets,
   source files) is unchanged ("kept (unchanged since …)"; a no-change build takes ~4 s). `--only <ids>` always rebuilds
   those ids (+ dependents); `--force` rebuilds everything; `--refresh` also recomputes the flood analysis (~12 min,
@@ -47,13 +45,8 @@ everything, `build-test.sh` builds and checks/tests everything, `run.sh` starts 
   ratio input (dataset or indicator id) no builder declares, stops the CLI with exit 2 before any download.
 - Basemap (ADR-0019): `dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- basemap [--maxzoom 15] [--bbox w,s,e,n]
   [--no-clip] [--build yyyymmdd] [--dry-run]` → `data/basemap/` (git-ignored): `basemap.pmtiles` (896 MB, ~1 min),
-  `fonts/`, `sprites/`, `manifest.json`. Resumes a `.part`; needs ~1.4 GB free. Without it the maps fall back.
-  Production (owner, 2026-12-02): copy `data/basemap/` to `<app root>/basemap/` on the app's host (Range/206, no
-  re-compression; ADR-0019 "Production"), refreshed weekly.
-
-## End-to-end suite
-
-- See [e2e-tests](e2e-tests.md) (`src/UI/e2e`, Playwright; `npm run build && npm run e2e`). Contract commands: [artifact-contract](artifact-contract.md).
+  `fonts/`, `sprites/`, `manifest.json`. Resumes a `.part`; needs ~1.4 GB free; without it the maps fall back.
+  Production: `data/basemap/` → `<app root>/basemap/` (Range/206, weekly; ADR-0019 "Production").
 
 ## Gotchas
 

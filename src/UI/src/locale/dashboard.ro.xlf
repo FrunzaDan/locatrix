@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "dashboard" area (ADR-0026, ai_docs/i18n.md): ids start with "dashboard.". The dashboard's category tiles, newest datasets and biggest movers (wave 11, agent B). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="dashboard.categories.heading">
+      <notes>
+        <note category="description">Heading of the dashboard&apos;s category tiles</note>
+      </notes>
+      <segment>
+        <source> Data by category </source>
+        <target> Date pe categorii </target>
+      </segment>
+    </unit>
+    <unit id="dashboard.categories.latest">
+      <notes>
+        <note category="description">Category tile, the newest period of its datasets</note>
+      </notes>
+      <segment>
+        <source>Latest period</source>
+        <target>Ultima perioadă</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.movers.heading">
+      <notes>
+        <note category="description">Heading of the dashboard&apos;s biggest movers cards</note>
+      </notes>
+      <segment>
+        <source> Biggest movers </source>
+        <target> Cele mai mari schimbări </target>
+      </segment>
+    </unit>
+    <unit id="dashboard.movers.intro">
+      <notes>
+        <note category="description">Under Biggest movers: what is compared and how</note>
+      </notes>
+      <segment>
+        <source> The featured indicators at the coarsest map level, between their last two published periods. Percentages are computed by Locatrix from the published values. </source>
+        <target> Indicatorii prezentați, la cel mai larg nivel de hartă, între ultimele două perioade publicate. Procentele sunt calculate de Locatrix din valorile publicate. </target>
+      </segment>
+    </unit>
+    <unit id="dashboard.movers.loading">
+      <notes>
+        <note category="description">While the biggest movers load</note>
+      </notes>
+      <segment>
+        <source>Computing the biggest movers…</source>
+        <target>Se calculează cele mai mari schimbări…</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.movers.rose">
+      <notes>
+        <note category="description">Biggest movers, the places whose value rose most</note>
+      </notes>
+      <segment>
+        <source> Rose most </source>
+        <target> Cele mai mari creșteri </target>
+      </segment>
+    </unit>
+    <unit id="dashboard.movers.fell">
+      <notes>
+        <note category="description">Biggest movers, the places whose value fell most</note>
+      </notes>
+      <segment>
+        <source> Fell most </source>
+        <target> Cele mai mari scăderi </target>
+      </segment>
+    </unit>
+    <unit id="dashboard.movers.formula">
+      <notes>
+        <note category="description">Biggest movers, how the percentage is computed; formula is e.g. (b − a) / a ×
+                  100</note>
+      </notes>
+      <segment>
+        <source>Computed: <ph id="0" equiv="INTERPOLATION" disp="{{ formula }}"/>, a and b being the published values of the two periods.</source>
+        <target>Calculat: <ph id="0" equiv="INTERPOLATION"/>, unde a și b sunt valorile publicate ale celor două perioade.</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.newest.heading">
+      <notes>
+        <note category="description">Heading of the dashboard card of the datasets with the newest
+        versions</note>
+      </notes>
+      <segment>
+        <source> Newest datasets </source>
+        <target> Cele mai noi seturi de date </target>
+      </segment>
+    </unit>
+    <unit id="dashboard.newest.intro">
+      <notes>
+        <note category="description">Under Newest datasets</note>
+      </notes>
+      <segment>
+        <source> The datasets whose current version was published most recently. </source>
+        <target> Seturile de date a căror versiune curentă a fost publicată cel mai recent. </target>
+      </segment>
+    </unit>
+    <unit id="dashboard.newest.empty">
+      <notes>
+        <note category="description">Newest datasets card when no version has a date</note>
+      </notes>
+      <segment>
+        <source> Nothing published yet. </source>
+        <target> Nimic publicat încă. </target>
+      </segment>
+    </unit>
+    <unit id="dashboard.categories.levelCoverage">
+      <notes>
+        <note category="description">A category tile&apos;s coverage of a level, the number of its datasets that have values at a level</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="level" disp="level"/>: <ph id="1" equiv="have" disp="formatNumber(have)"/> of <ph id="2" equiv="total" disp="formatNumber(total)"/> datasets</source>
+        <target><ph id="0" equiv="level"/>: <ph id="1" equiv="have"/> din <ph id="2" equiv="total"/> seturi de date</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.movers.subtitle">
+      <notes>
+        <note category="description">Subtitle of a biggest-movers card, % change between two periods computed by Locatrix, e.g. Change 2023–2024 (computed)</note>
+      </notes>
+      <segment>
+        <source>Change <ph id="0" equiv="from" disp="from"/>–<ph id="1" equiv="to" disp="to"/> (computed)</source>
+        <target>Schimbare <ph id="0" equiv="from"/>–<ph id="1" equiv="to"/> (calculată)</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.movers.leftOutMissing">
+      <notes>
+        <note category="description">Biggest movers, places left out for lacking a value in one of the two periods</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="formatNumber(missing)"/> without a value in both periods</source>
+        <target><ph id="0" equiv="count"/> fără valoare în ambele perioade</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.movers.leftOutBase">
+      <notes>
+        <note category="description">Biggest movers, places left out because the earlier value is 0 or below, where a percentage has no meaning</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="formatNumber(nonPositiveBase)"/> with an earlier value of 0 or below</source>
+        <target><ph id="0" equiv="count"/> cu o valoare anterioară de 0 sau mai mică</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.movers.leftOut">
+      <notes>
+        <note category="description">Biggest movers, which places were left out of the comparison; reasons is a list</note>
+      </notes>
+      <segment>
+        <source>Left out: <ph id="0" equiv="reasons" disp="parts.join(&apos;; &apos;)"/>.</source>
+        <target>Excluse: <ph id="0" equiv="reasons"/>.</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.movers.better">
+      <notes>
+        <note category="description">A change for the better, for an indicator with a better side</note>
+      </notes>
+      <segment>
+        <source>Change for the better</source>
+        <target>Schimbare în bine</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.movers.worse">
+      <notes>
+        <note category="description">A change for the worse, for an indicator with a better side</note>
+      </notes>
+      <segment>
+        <source>Change for the worse</source>
+        <target>Schimbare în rău</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.movers.up">
+      <notes>
+        <note category="description">A value that went up, for an indicator without a better side</note>
+      </notes>
+      <segment>
+        <source>Went up</source>
+        <target>A crescut</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.movers.down">
+      <notes>
+        <note category="description">A value that went down, for an indicator without a better side</note>
+      </notes>
+      <segment>
+        <source>Went down</source>
+        <target>A scăzut</target>
+      </segment>
+    </unit>
+    <unit id="dashboard.movers.same">
+      <notes>
+        <note category="description">A value that did not change</note>
+      </notes>
+      <segment>
+        <source>No change</source>
+        <target>Nicio schimbare</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

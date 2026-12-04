@@ -1,8 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Clipboard } from '@angular/cdk/clipboard';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DOCUMENT,
+  inject,
+  signal,
+} from '@angular/core';
+import { MatButton } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { APP_CONFIG } from '../../constants/app-config.constants';
 import { IndicatorDirection } from '../../interfaces/catalog';
 import { CatalogStore } from '../../services/catalog-store.service';
+import { embedSnippet } from '../../utils/embed';
 import { PERCENT_CHANGE_FORMULA } from '../../utils/computed-values';
 import { formatDate, formatNumber } from '../../utils/format';
 import {
@@ -24,6 +34,7 @@ import {
   RATING,
   RATING_NEUTRAL,
 } from '../../utils/palette';
+import { IconComponent } from '../icon/icon.component';
 import { DataDisclaimerComponent } from '../data-disclaimer/data-disclaimer.component';
 import { NewTabLinkComponent } from '../new-tab-link/new-tab-link.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
@@ -49,6 +60,8 @@ const LOCAL_PRIVACY_TERMS = $localize`:Words, separated by a vertical bar, that 
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
+    MatButton,
+    IconComponent,
     DataDisclaimerComponent,
     NewTabLinkComponent,
     PageHeaderComponent,
@@ -65,6 +78,23 @@ export class AboutComponent {
   protected readonly title = $localize`:Title of the about and methodology page; APP is the app's name@@about.page.title:About ${this.appName}:app:`;
   protected readonly number = formatNumber;
   protected readonly percentChangeFormula = PERCENT_CHANGE_FORMULA;
+
+  private readonly clipboard = inject(Clipboard);
+  /** The `<iframe>` that frames the embedded map, from this page's origin and base href (no fixed host). */
+  protected readonly embedCode = embedSnippet(
+    inject(DOCUMENT).baseURI,
+    '',
+    $localize`:Accessible name of the frame that holds an embedded map; APP is the app's name@@embed.about.frameTitle:Map from ${this.appName}:app:`,
+  );
+  protected readonly embedCopied = signal('');
+
+  protected copyEmbed(): void {
+    this.embedCopied.set(
+      this.clipboard.copy(this.embedCode)
+        ? $localize`:Said after the embed code was copied@@embed.about.copied:Code copied.`
+        : $localize`:Said when the browser refused to copy the embed code@@embed.about.notCopied:The code could not be copied. Select it and copy it by hand.`,
+    );
+  }
 
   protected readonly countryName = computed(() => this.catalog.country()?.name ?? '');
   protected readonly builtAt = computed(() => formatDate(this.catalog.catalog()?.generatedAt));

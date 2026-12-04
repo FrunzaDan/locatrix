@@ -32,6 +32,7 @@ import { IndicatorDirection, OverlayCollection, OverlayValue } from '../../inter
 import { BoundaryCollection } from '../../interfaces/geography';
 import { BasemapStyle } from '../../utils/basemap-style';
 import { ColorScale, comparisonText, ScaleReference, verdictOf } from '../../utils/color-scale';
+import { ImageSnapshot, ImageTarget } from '../../utils/image-credits';
 import { MISSING_POINT_RADIUS, POINT_RADIUS } from '../../utils/overlay-format';
 import {
   placeRank,
@@ -203,6 +204,9 @@ interface MapSpot {
   readonly key: string;
 }
 
+/** How long a download waits for the map to finish loading before it draws what is there. */
+const EXPORT_IDLE_TIMEOUT_MS = 8000;
+
 /** Style used when no basemap is configured or the basemap cannot be loaded (ADR-0006). */
 const FALLBACK_STYLE: StyleSpecification = {
   version: 8,
@@ -234,7 +238,7 @@ const FALLBACK_STYLE: StyleSpecification = {
     '[class.controls-bottom]': "controlsPosition() === 'bottom-right'",
   },
 })
-export class ChoroplethMapComponent {
+export class ChoroplethMapComponent implements ImageTarget {
   readonly boundaries = input<MapBoundaries | undefined>();
   readonly values = input<ReadonlyMap<string, number>>(new Map());
   readonly scale = input.required<ColorScale>();
@@ -527,6 +531,50 @@ export class ChoroplethMapComponent {
       essential: false,
     });
     return true;
+  }
+
+  /**
+   * The map as it is on screen, as a PNG ("Download image", wave 11): waits until the map has loaded what it
+   * shows, asks for one more frame and reads the canvas inside that frame's `render` event, when the drawing
+   * buffer still holds it (no `preserveDrawingBuffer`, which would slow every frame). Rejects when the map did not
+   * start, or when the browser refuses to read the canvas (a tainted canvas: a basemap host that sends no CORS
+   * headers); the caller says so in a notice.
+   */
+  async exportImage(): Promise<ImageSnapshot> {
+    const map = this.map;
+    if (!map) {
+      throw new Error('The map did not start.');
+    }
+    if (!map.loaded()) {
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, EXPORT_IDLE_TIMEOUT_MS);
+        map.once('idle', () => {
+          clearTimeout(timer);
+          resolve();
+        });
+      });
+    }
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      map.once('render', () => {
+        try {
+          resolve(map.getCanvas().toDataURL('image/png'));
+        } catch (error) {
+          reject(error instanceof Error ? error : new Error(String(error)));
+        }
+      });
+      map.triggerRepaint();
+    });
+    const canvas = map.getCanvas();
+    // What the map's own credits control shows (basemap, boundaries, overlays): the footer repeats it.
+    const attribution = this.container().nativeElement.querySelector(
+      '.maplibregl-ctrl-attrib-inner',
+    );
+    return {
+      dataUrl,
+      width: canvas.clientWidth,
+      height: canvas.clientHeight,
+      attribution: attribution?.textContent?.trim() ?? '',
+    };
   }
 
   private styleUrl(): BasemapStyle {
@@ -937,6 +985,8 @@ export class ChoroplethMapComponent {
     canvas.setAttribute('aria-label', this.ariaLabel());
     canvas.setAttribute('aria-describedby', this.instructionsId);
     let centre: string | null = null;
+    // The last centre message said: a later message (a selection, N / P) is newer news than the centre.
+    let centreSaid: string | null = null;
     // Shows the tooltip of what is under the centre mark; says it when asked to or when it changed.
     const showCentre = (speak: boolean) => {
       const spot = this.spotAt(map, map.project(map.getCenter()));
@@ -947,11 +997,10 @@ export class ChoroplethMapComponent {
       }
       const key = spot?.key ?? '';
       if (speak && key !== centre) {
-        this.announcement.set(
-          spot
-            ? $localize`:Said by a screen reader, what is under the centre mark of the map@@maps.choroplethMap.centre:Centre of the map: ${spot.text}:place:`
-            : NO_PLACE_AT_CENTRE,
-        );
+        centreSaid = spot
+          ? $localize`:Said by a screen reader, what is under the centre mark of the map@@maps.choroplethMap.centre:Centre of the map: ${spot.text}:place:`
+          : NO_PLACE_AT_CENTRE;
+        this.announcement.set(centreSaid);
       }
       centre = key;
     };
@@ -981,10 +1030,11 @@ export class ChoroplethMapComponent {
       }
     });
     // Boundaries and tiles can finish rendering after focus or after a move; whatever is under the centre mark then is
-    // said once when it differs from what was last said (an unchanged centre stays quiet).
+    // said once when it differs from what was last said (an unchanged centre stays quiet), unless something else was
+    // said since the last centre message: a selection made meanwhile is not talked over (the tooltip still updates).
     map.on('idle', () => {
       if (this.keyboardActive() && document.activeElement === canvas) {
-        showCentre(true);
+        showCentre(centreSaid === null || this.announcement() === centreSaid);
       }
     });
     canvas.addEventListener('keydown', (event) => {

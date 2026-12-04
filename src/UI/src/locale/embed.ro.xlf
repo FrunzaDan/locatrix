@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "embed" area (ADR-0026, ai_docs/i18n.md): ids start with "embed.". The map made to be framed by other sites, /embed/map (wave 11, agent Q). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="embed.title.map">
+      <notes>
+        <note category="description">Browser tab title of the map made to be framed by other sites</note>
+      </notes>
+      <segment>
+        <source>Map · Locatrix</source>
+        <target>Hartă · Locatrix</target>
+      </segment>
+    </unit>
+    <unit id="embed.failed">
+      <notes>
+        <note category="description">Error in the embedded map when its data failed to load</note>
+      </notes>
+      <segment>
+        <source>The map could not be loaded.</source>
+        <target>Harta nu a putut fi încărcată.</target>
+      </segment>
+    </unit>
+    <unit id="embed.loading">
+      <notes>
+        <note category="description">Over the embedded map while it loads</note>
+      </notes>
+      <segment>
+        <source>Loading the map…</source>
+        <target>Se încarcă harta…</target>
+      </segment>
+    </unit>
+    <unit id="embed.viewOn">
+      <notes>
+        <note category="description">Link from the embedded map to the same view on the app; opens in a new tab</note>
+      </notes>
+      <segment>
+        <source>View on <ph id="0" equiv="APP" disp="{{
+        appName // i18n(ph=&quot;app&quot;)
+      }}"/> (opens in a new tab)</source>
+        <target>Vezi pe <ph id="0" equiv="APP"/> (se deschide într-o filă nouă)</target>
+      </segment>
+    </unit>
+    <unit id="embed.map.label">
+      <notes>
+        <note category="description">Accessible name of the embedded map; indicator is the indicator name, level a level name in lower case</note>
+      </notes>
+      <segment>
+        <source>Choropleth map of <ph id="0" equiv="indicator" disp="name"/> by <ph id="1" equiv="level" disp="level"/></source>
+        <target>Hartă coropletă a indicatorului <ph id="0" equiv="indicator"/>, pe <ph id="1" equiv="level"/></target>
+      </segment>
+    </unit>
+    <unit id="embed.notice.indicator">
+      <notes>
+        <note category="description">Note under the embedded map; key is the dataset/indicator from the link, name the indicator shown instead</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="key" disp="asked"/>” cannot be mapped; showing <ph id="1" equiv="name" disp="name"/>.</source>
+        <target>„<ph id="0" equiv="key"/>” nu poate fi cartografiat; se afișează <ph id="1" equiv="name"/>.</target>
+      </segment>
+    </unit>
+    <unit id="embed.notice.partial">
+      <notes>
+        <note category="description">Note under the embedded map when the link names only a dataset or only an indicator; name is the indicator shown</note>
+      </notes>
+      <segment>
+        <source>The link needs both a dataset and an indicator; showing <ph id="0" equiv="name" disp="name"/>.</source>
+        <target>Linkul necesită atât un set de date, cât și un indicator; se afișează <ph id="0" equiv="name"/>.</target>
+      </segment>
+    </unit>
+    <unit id="embed.notice.level">
+      <notes>
+        <note category="description">Note under the embedded map; level is the level from the link, shown the level name shown instead</note>
+      </notes>
+      <segment>
+        <source>No values by “<ph id="0" equiv="level" disp="level"/>”; showing <ph id="1" equiv="shown" disp="shown"/>.</source>
+        <target>Nu există valori pe nivelul „<ph id="0" equiv="level"/>”; se afișează <ph id="1" equiv="shown"/>.</target>
+      </segment>
+    </unit>
+    <unit id="embed.notice.period">
+      <notes>
+        <note category="description">Note under the embedded map; period is the period from the link, shown the period shown instead</note>
+      </notes>
+      <segment>
+        <source>No values for “<ph id="0" equiv="period" disp="period"/>”; showing <ph id="1" equiv="shown" disp="text"/>.</source>
+        <target>Nu există valori pentru „<ph id="0" equiv="period"/>”; se afișează <ph id="1" equiv="shown"/>.</target>
+      </segment>
+    </unit>
+    <unit id="embed.about.heading">
+      <notes>
+        <note category="description">Heading of the section on framing a map on another site</note>
+      </notes>
+      <segment>
+        <source> Embed a map </source>
+        <target>Încorporează o hartă</target>
+      </segment>
+    </unit>
+    <unit id="embed.about.intro">
+      <notes>
+        <note category="description">What the embedded map is; APP is the app&apos;s name</note>
+      </notes>
+      <segment>
+        <source> Any map of <ph id="0" equiv="APP" disp="{{
+          appName // i18n(ph=&quot;app&quot;)
+        }}"/> can be shown on another page. The frame holds the map, its legend and its credits, and a link back to the same view; it sets no cookies and sends nothing to an analytics service. Paste this where the map should appear: </source>
+        <target> Orice hartă din <ph id="0" equiv="APP"/> poate fi afișată pe altă pagină. Cadrul conține harta, legenda și creditele ei, plus un link către aceeași vedere; nu setează cookie-uri și nu trimite nimic către un serviciu de analiză. Lipiți codul acolo unde trebuie să apară harta: </target>
+      </segment>
+    </unit>
+    <unit id="embed.about.copy">
+      <notes>
+        <note category="description">Button that copies the embed code</note>
+      </notes>
+      <segment>
+        <source>Copy the code</source>
+        <target>Copiază codul</target>
+      </segment>
+    </unit>
+    <unit id="embed.about.parameters">
+      <notes>
+        <note category="description">How to choose what the embedded map shows; the parameters are written as they are in the
+          address</note>
+      </notes>
+      <segment>
+        <source> Choose what it shows with the same parameters as Explore: <pc id="0" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">dataset</pc>, <pc id="1" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">indicator</pc>, <pc id="2" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">level</pc>, <pc id="3" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">period</pc> and <pc id="4" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">place</pc>, and for computed values <pc id="5" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">values</pc> (<pc id="6" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">change</pc>, <pc id="7" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">capita</pc> or <pc id="8" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">km2</pc>), <pc id="9" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">from</pc> and <pc id="10" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">pop</pc>. Open the view in Explore, copy its link and put its parameters after <pc id="11" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">embed/map?</pc>. </source>
+        <target> Alegeți ce arată harta cu aceiași parametri ca în Explorare: <pc id="0" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">dataset</pc>, <pc id="1" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">indicator</pc>, <pc id="2" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">level</pc>, <pc id="3" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">period</pc> și <pc id="4" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">place</pc>, iar pentru valori calculate <pc id="5" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">values</pc> (<pc id="6" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">change</pc>, <pc id="7" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">capita</pc> sau <pc id="8" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">km2</pc>), <pc id="9" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">from</pc> și <pc id="10" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">pop</pc>. Deschideți vederea în Explorare, copiați linkul ei și puneți parametrii după <pc id="11" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">embed/map?</pc>. </target>
+      </segment>
+    </unit>
+    <unit id="embed.about.framing">
+      <notes>
+        <note category="description">A note for the site that frames the map: framing may be refused by the web server&apos;s
+          settings</note>
+      </notes>
+      <segment>
+        <source> The site that serves the map must allow it to be framed; if the frame stays empty, the web server forbids framing. </source>
+        <target> Site-ul care servește harta trebuie să permită încadrarea ei; dacă cadrul rămâne gol, serverul web interzice încadrarea. </target>
+      </segment>
+    </unit>
+    <unit id="embed.about.frameTitle">
+      <notes>
+        <note category="description">Accessible name of the frame that holds an embedded map; APP is the app&apos;s name</note>
+      </notes>
+      <segment>
+        <source>Map from <ph id="0" equiv="app" disp="this.appName"/></source>
+        <target>Hartă de la <ph id="0" equiv="app"/></target>
+      </segment>
+    </unit>
+    <unit id="embed.about.copied">
+      <notes>
+        <note category="description">Said after the embed code was copied</note>
+      </notes>
+      <segment>
+        <source>Code copied.</source>
+        <target>Cod copiat.</target>
+      </segment>
+    </unit>
+    <unit id="embed.about.notCopied">
+      <notes>
+        <note category="description">Said when the browser refused to copy the embed code</note>
+      </notes>
+      <segment>
+        <source>The code could not be copied. Select it and copy it by hand.</source>
+        <target>Codul nu a putut fi copiat. Selectați-l și copiați-l manual.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

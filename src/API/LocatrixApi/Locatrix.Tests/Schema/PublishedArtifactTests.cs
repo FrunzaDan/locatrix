@@ -25,6 +25,7 @@ public partial class PublishedArtifactTests
     {
         "catalog.json" => ArtifactSchemas.Catalog,
         "build-report.json" => ArtifactSchemas.BuildReportFile,
+        "build-inputs.json" => ArtifactSchemas.BuildInputsFile,
         "changelog.json" => ArtifactSchemas.Changelog,
         _ when relative.EndsWith(".pmtiles", StringComparison.Ordinal) => null,
         _ when EntitiesPath().IsMatch(relative) => ArtifactSchemas.Entities,
