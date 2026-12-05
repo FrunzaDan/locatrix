@@ -323,7 +323,7 @@ public static partial class AncpiCadastreFile
         long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out value);
 
     private static bool TryArea(string text, out double value) =>
-        double.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out value) && double.IsFinite(value);
+        Numbers.TryParseFinite(text, NumberStyles.AllowDecimalPoint, out value);
 
     [GeneratedRegex("(?<![0-9])(?<year>20[0-9]{2})(?<month>0[1-9]|1[0-2])(?:01)?(?![0-9])", RegexOptions.CultureInvariant)]
     private static partial Regex FileDateRegex();

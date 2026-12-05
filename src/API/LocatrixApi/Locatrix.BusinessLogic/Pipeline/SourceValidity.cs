@@ -13,8 +13,9 @@ public sealed record SourceValidity(DateOnly Until, string What);
 public interface IValidityChecked
 {
     /// <summary>
-    /// The validity the step's cached source states, read without any download or recomputation; null when it cannot be
-    /// told (nothing cached yet).
+    /// The validity the step's cached source states, read without any download or recomputation; null when the source
+    /// states none. Throws, with the reason, when it cannot be read (not cached, unreadable): a published step then gets
+    /// <see cref="ValidityCheck.Unknown"/>.
     /// </summary>
     Task<SourceValidity?> ValidUntilAsync(Abstractions.IRawStore raw, Geography.GeographyReference geography, CancellationToken ct);
 }
@@ -28,6 +29,9 @@ public static class ValidityCheck
     public const string Expired = "source.expired";
 
     public const string Expiring = "source.expiring";
+
+    /// <summary>The check itself failed, so the report cannot say whether the source is still valid.</summary>
+    public const string Unknown = "source.validity-unknown";
 
     /// <summary>The issue for a validity on a day: an error once <paramref name="today"/> is past the date, a warning within <see cref="WarnDays"/> of it, else null.</summary>
     public static BuildIssue? Evaluate(SourceValidity validity, DateOnly today)
@@ -58,12 +62,26 @@ public static class ValidityCheck
             return step;
         }
 
-        var issues = step.Issues.Where(i => i.Code is not (Expired or Expiring)).ToList();
+        var issues = step.Issues.Where(i => i.Code is not (Expired or Expiring or Unknown)).ToList();
         if (Evaluate(validity, today) is { } issue)
         {
             issues.Add(issue);
         }
 
+        return issues.SequenceEqual(step.Issues) ? step : step with { Issues = issues };
+    }
+
+    /// <summary>
+    /// The step when its validity could not be checked: a <see cref="Unknown"/> warning with the reason, in place of an
+    /// earlier "expiring" warning (its day count is no longer known) or "unknown" one. An earlier "expired" error stays:
+    /// the date it names has passed, and only a successful check of a newer edition clears it.
+    /// </summary>
+    public static BuildStepResult ApplyUnknown(BuildStepResult step, string reason)
+    {
+        ArgumentNullException.ThrowIfNull(step);
+        var issues = step.Issues.Where(i => i.Code is not (Expiring or Unknown)).ToList();
+        issues.Add(new BuildIssue(IssueSeverity.Warning, Unknown,
+            $"Could not read the date until which the source is valid ({reason}); the report cannot say whether it has expired."));
         return issues.SequenceEqual(step.Issues) ? step : step with { Issues = issues };
     }
 

@@ -64,3 +64,12 @@ published (aggregate age bands are fine).
 - Wave 16 (agent D): national-minority deputies (2016–2024) as a `Minorități naționale` group with no place; the 2024
   Senate (senat.ro, party now only); the place card shows both chambers. Senate legislatures before 2024 are not read
   (they need a form post). No age or birth date is read.
+
+## Amendment (2026-12-05, owner): the main parties' own colours
+- The owner chose own colours for the five main parties on the mayor's-party map: PSD red, PNL blue, USR cyan, AUR
+  yellow, UDMR green. This replaces "never party brand colours" for those five only.
+- The colour travels in the catalog: `ValueCategory.Color` (optional, light theme `#rrggbb`), set by the pipeline
+  (`AepMayorPartyBuilder.PartyColors`, matched on the party's normalised name), so the web app holds no party names.
+  The web app pairs each with a dark-theme colour (`palette.ts` `OWN_COLOR_DARK`).
+- Alliances (e.g. PSD PNL, USR-PMP), independents and other parties keep neutral slots, limited to orange, pink and
+  violet (then one "other" grey) so none looks like one of the five. Labels are still printed everywhere.

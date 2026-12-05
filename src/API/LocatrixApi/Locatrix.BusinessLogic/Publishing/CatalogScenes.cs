@@ -7,12 +7,16 @@ namespace Locatrix.BusinessLogic.Publishing;
 
 /// <summary>
 /// The God's Eye scenes of the catalog (ADR-0043): each pack's <see cref="ICountryPack.ScenesFile"/>, read strictly,
-/// every dataset, indicator, overlay, place and period checked against the catalog being written; a scene with a bad id
-/// is left out and reported as an error naming it.
+/// every dataset, indicator, overlay, place and period checked against the catalog being written, and its level and
+/// compared period against what God's Eye opens; a scene with a bad id or one God's Eye would show otherwise is left out
+/// and reported as an error naming it.
 /// </summary>
 public static class CatalogScenes
 {
-    /// <summary>Issue code of a scene left out (a file that cannot be read, or an id the catalog does not have).</summary>
+    /// <summary>
+    /// Issue code of a scene left out (a file that cannot be read, an id the catalog does not have, or a level or compared
+    /// period God's Eye would not show).
+    /// </summary>
     public const string SceneInvalid = "scene.invalid";
 
     /// <summary>The scenes to publish, or null when there are none.</summary>
@@ -87,7 +91,7 @@ public static class CatalogScenes
         return published.Count == 0 ? null : published;
     }
 
-    /// <summary>Every id or period of the scene that the catalog does not have, in words.</summary>
+    /// <summary>Every id or period of the scene that the catalog does not have, and what God's Eye would show otherwise, in words.</summary>
     public static IEnumerable<string> Problems(SceneInfo scene, PublishedCatalog catalog, Func<string, string, bool>? placeExists = null)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -122,6 +126,11 @@ public static class CatalogScenes
         if (view.From is { } from && Dataset(catalog, view.Fill.DatasetId) is { } fillDataset && !fillDataset.Periods.Contains(from))
         {
             yield return $"'from' period '{from}' is not a period of dataset '{fillDataset.Id}'";
+        }
+
+        foreach (var problem in GodsEyeProblems(view, country, catalog))
+        {
+            yield return problem;
         }
 
         foreach (var overlayId in view.Overlays ?? [])
@@ -181,6 +190,86 @@ public static class CatalogScenes
         {
             yield return $"{role} period '{period}' is not a period of dataset '{dataset.Id}'";
         }
+    }
+
+    /// <summary>
+    /// What God's Eye would not show as the scene says: the scene link carries the fill, its period and the
+    /// compared indicator's key, never the level or the compared period (<c>utils/scene-url.ts</c>), so both must be the
+    /// ones God's Eye arrives at by itself (<c>gods-eye.component.ts</c>: <c>openScene</c>, <c>zoomFillLevel</c>,
+    /// <c>comparePeriod</c>). Periods are read from the catalog's dataset periods (the web reads them per level from the
+    /// observations; the catalog has them per dataset only).
+    /// </summary>
+    private static IEnumerable<string> GodsEyeProblems(SceneView view, CountryInfo country, PublishedCatalog catalog)
+    {
+        var fill = Dataset(catalog, view.Fill.DatasetId);
+        if (fill is not null && country.Levels.Any(l => l.Id == view.Level))
+        {
+            var opened = OpenedLevels(view, fill, country);
+            if (!opened.Contains(view.Level))
+            {
+                var names = opened.Count == 0 ? "none" : string.Join(" or ", opened.Select(l => $"'{l}'"));
+                yield return view.Place is null
+                    ? $"level '{view.Level}' is not the level God's Eye opens this scene at ({names}): it frames the coarse boundary level from afar and the fine one zoomed in, at the levels the fill's dataset has"
+                    : $"level '{view.Level}' is not a level God's Eye can open this scene at ({names}): it frames the place, so the zoom follows the place's extent";
+            }
+        }
+
+        // A period the dataset does not have is reported by IndicatorProblems.
+        if (view.Compare is { Period: { } period } compare && Dataset(catalog, compare.DatasetId) is { } compared
+            && compared.Periods.Contains(period))
+        {
+            var latest = compared.Periods.Max(StringComparer.Ordinal)!;
+            if (view.Fill.Period is { } fillPeriod)
+            {
+                var shown = compared.Periods.Contains(fillPeriod) ? fillPeriod : latest;
+                if (shown != period)
+                {
+                    yield return $"compare period '{period}' is not the period God's Eye shows ('{shown}'): it shows the compared indicator at the fill's period when its dataset has it, else at its latest";
+                }
+            }
+            else if (compared.Periods.Count > 1)
+            {
+                yield return $"compare period '{period}' is not fixed: God's Eye shows the compared indicator at the period the fill shows (the reader's last choice or the latest, as the fill names none) when its dataset has it, else at its latest; give the fill a period";
+            }
+        }
+    }
+
+    /// <summary>
+    /// The levels God's Eye can fill when it opens <paramref name="view"/>: the boundary levels in catalog order make the
+    /// drill-down pair (the last two) and the levels above it (<c>utils/map-levels.ts</c>). A scene framed by a box opens
+    /// zoomed in exactly when its level is the fine one (<c>openScene</c>'s zoom bounds around <c>DETAIL_ZOOM</c>), so it
+    /// has one level; a scene framed on a place zooms to the place's extent, so either, or the place's own level above
+    /// the pair when the dataset has it.
+    /// </summary>
+    private static IReadOnlyList<string> OpenedLevels(SceneView view, DatasetInfo fill, CountryInfo country)
+    {
+        var boundaries = country.Levels.Where(l => l.HasBoundaries).Select(l => l.Id).ToList();
+        var (coarse, fine, extra) = boundaries.Count < 2
+            ? (boundaries.FirstOrDefault(), (string?)null, (IReadOnlyList<string>)[])
+            : (boundaries[^2], boundaries[^1], boundaries.GetRange(0, boundaries.Count - 2));
+        string? Filled(bool detailed)
+        {
+            bool Has(string? level) => level is not null && fill.GeoLevels.Contains(level);
+            if (!Has(coarse) && !Has(fine))
+            {
+                return extra.FirstOrDefault(Has) ?? coarse;
+            }
+
+            return (detailed && Has(fine)) || !Has(coarse) ? fine : coarse;
+        }
+
+        if (view.Place is null)
+        {
+            return Filled(fine is not null && view.Level == fine) is { } level ? [level] : [];
+        }
+
+        IEnumerable<string?> levels = [Filled(false), Filled(fine is not null)];
+        if (extra.Contains(view.Level) && fill.GeoLevels.Contains(view.Level))
+        {
+            levels = levels.Append(view.Level);
+        }
+
+        return [.. levels.OfType<string>().Distinct(StringComparer.Ordinal)];
     }
 
     private static DatasetInfo? Dataset(PublishedCatalog catalog, string id) => catalog.Datasets.FirstOrDefault(d => d.Id == id);

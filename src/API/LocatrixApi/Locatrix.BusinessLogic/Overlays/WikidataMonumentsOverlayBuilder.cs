@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Sources;
+using Locatrix.BusinessLogic.Text;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using NetTopologySuite.Geometries;
@@ -196,8 +197,8 @@ public sealed partial class WikidataMonumentsOverlayBuilder(UatPlacing placing) 
     {
         longitude = latitude = 0;
         if (PointRegex().Match(wkt) is not { Success: true } m
-            || !double.TryParse(m.Groups["x"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out longitude)
-            || !double.TryParse(m.Groups["y"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out latitude))
+            || !Numbers.TryParseFinite(m.Groups["x"].Value, out longitude)
+            || !Numbers.TryParseFinite(m.Groups["y"].Value, out latitude))
         {
             return false;
         }

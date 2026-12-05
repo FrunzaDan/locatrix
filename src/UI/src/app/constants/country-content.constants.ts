@@ -14,6 +14,10 @@ export interface CountryContent {
    * catalog name.
    */
   readonly levelPlurals: Readonly<Partial<Record<GeoLevel, string>>>;
+  /**
+   * BCP 47 locale whose order sorts the country's place names ("ro" puts "Ș" after "S"). Absent: the default order.
+   */
+  readonly collation?: string;
   /** Featured indicators on the dashboard; a tile whose dataset is not in the catalog is not shown. */
   readonly dashboard: DashboardContent;
   /**

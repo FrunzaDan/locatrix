@@ -39,6 +39,9 @@ public sealed record PipelineOptions(IReadOnlySet<string>? OnlyIds)
     /// <summary>
     /// Reads <c>--only a,b --only c</c> from the command line: {a, b, c}; without <c>--only</c>, everything. Also
     /// <c>--no-dependents</c> (<c>--with-dependents</c> is the default), <c>--changed[=strict]</c>, <c>--force</c> and <c>--dry-run</c>.
+    /// <c>--refresh</c>, <c>--out &lt;dir&gt;</c> and <c>--raw &lt;dir&gt;</c> are read by the CLI. Anything else (a mistyped
+    /// option, a stray word) and an option missing its value (<c>--out</c> last, or followed by another option) throw
+    /// <see cref="InvalidDataException"/>: a typo must not run a real build into the published data.
     /// </summary>
     public static PipelineOptions FromArgs(IReadOnlyList<string> args)
     {
@@ -46,17 +49,20 @@ public sealed record PipelineOptions(IReadOnlySet<string>? OnlyIds)
         HashSet<string>? ids = null;
         var withDependents = true;
         var changed = ChangedMode.Off;
-        for (var i = 0; i < args.Count; i++)
+        var dryRun = false;
+        var force = false;
+        for (var i = args.Count > 0 && args[0] == "build" ? 1 : 0; i < args.Count; i++)
         {
             switch (args[i])
             {
                 case "--only":
                     ids ??= new HashSet<string>(StringComparer.Ordinal);
-                    if (i + 1 < args.Count)
-                    {
-                        ids.UnionWith(args[i + 1].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
-                    }
-
+                    ids.UnionWith(ValueOf(args, i++).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+                    break;
+                case "--out" or "--raw":
+                    ValueOf(args, i++);
+                    break;
+                case "--refresh":
                     break;
                 case "--no-dependents":
                     withDependents = false;
@@ -70,6 +76,16 @@ public sealed record PipelineOptions(IReadOnlySet<string>? OnlyIds)
                 case "--changed=strict":
                     changed = ChangedMode.Strict;
                     break;
+                case "--dry-run":
+                    dryRun = true;
+                    break;
+                case "--force":
+                    force = true;
+                    break;
+                default:
+                    throw new InvalidDataException(
+                        $"Unknown build option '{args[i]}'. Options: --only <ids>, --no-dependents, --with-dependents, " +
+                        "--changed[=strict], --force, --dry-run, --refresh, --out <dir>, --raw <dir> (see 'locatrix --help').");
             }
         }
 
@@ -77,8 +93,14 @@ public sealed record PipelineOptions(IReadOnlySet<string>? OnlyIds)
         {
             WithDependents = withDependents,
             Changed = changed,
-            DryRun = args.Contains("--dry-run"),
-            Force = args.Contains("--force"),
+            DryRun = dryRun,
+            Force = force,
         };
     }
+
+    /// <summary>The value after the option at <paramref name="index"/>; missing (last, or another option) throws.</summary>
+    private static string ValueOf(IReadOnlyList<string> args, int index) =>
+        index + 1 < args.Count && !args[index + 1].StartsWith("--", StringComparison.Ordinal)
+            ? args[index + 1]
+            : throw new InvalidDataException($"The build option '{args[index]}' needs a value.");
 }

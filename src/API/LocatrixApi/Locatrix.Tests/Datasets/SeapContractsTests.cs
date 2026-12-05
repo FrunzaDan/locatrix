@@ -67,6 +67,8 @@ public class MfPublicEntitiesTests
     [InlineData("4331031.0", "4331031")]
     [InlineData(" 04331031 ", "4331031")]
     [InlineData("", "")]
+    [InlineData("Infinity", "")]
+    [InlineData("NaN", "")]
     public void Normalises_cuis(string cui, string expected)
     {
         Assert.Equal(expected, MfPublicEntities.NormaliseCui(cui));

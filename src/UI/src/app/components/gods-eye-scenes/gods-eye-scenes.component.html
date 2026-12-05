@@ -80,7 +80,9 @@
 @if (scenes().length > 0) {
   <section class="scenes" aria-labelledby="scenes-heading">
     <h2
+      #heading
       id="scenes-heading"
+      tabindex="-1"
       i18n="Heading of the list of guided views of the map@@scenes.panel.heading"
     >
       Scenes
@@ -95,6 +97,7 @@
       @for (scene of scenes(); track scene.id) {
         <li>
           <button
+            #card
             type="button"
             class="scene-card"
             [class.active]="scene.id === active()?.id"

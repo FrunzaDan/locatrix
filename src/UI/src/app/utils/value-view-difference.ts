@@ -1,6 +1,6 @@
 import { splitCoverageGaps } from './coverage-gaps';
 import { changeFlags, valueFlag } from './flags';
-import { formatPeriod, formatValue } from './format';
+import { formatDelta, formatPeriod, formatValue } from './format';
 import { ObservationIndex } from './observation-index';
 import type {
   CsvInputColumn,
@@ -210,6 +210,10 @@ export function differenceValues(view: DifferenceView, inputs: ViewInputs): View
 export function formatDifference(value: number, unit: string, decimals: number): string {
   if (value === 0) {
     return $localize`:A difference of exactly 0 between two periods@@difference.values.zero:no change`;
+  }
+  if (unit === POINTS_UNIT || unit.startsWith(`${POINTS_UNIT} `)) {
+    // The translated abbreviation of `formatDelta`; what follows ("of area") is the catalog's own text.
+    return `${formatDelta(value, 'pp', decimals)}${unit.slice(POINTS_UNIT.length)}`;
   }
   const text = formatValue(Math.abs(value), unit, decimals);
   return `${value > 0 ? '+' : '−'}${text}`;

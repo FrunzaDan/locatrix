@@ -15,7 +15,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Params, Router, UrlTree } from '@angular/router';
+import { ActivatedRoute, NavigationStart, Params, Router, UrlTree } from '@angular/router';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -27,6 +27,7 @@ import { MatSliderModule } from '@angular/material/slider';
 import { MatTooltip } from '@angular/material/tooltip';
 import { catchError, forkJoin, map, of, take } from 'rxjs';
 import { APP_CONFIG } from '../../constants/app-config.constants';
+import { nameCompare } from '../../utils/collation';
 import { BasemapService } from '../../services/basemap.service';
 import { CatalogStore, IndicatorOption } from '../../services/catalog-store.service';
 import { LocatrixDataSource } from '../../services/data-source.service';
@@ -379,6 +380,8 @@ export class GodsEyeComponent {
   readonly live = input<string>();
   /** The live window (`hour`, `day`, `week`), when not the default. */
   readonly lwin = input<string>();
+  /** "1" when the scheduled trains are on (ADR-0051). */
+  readonly trains = input<string>();
 
   protected readonly map = viewChild(ChoroplethMapComponent);
   private readonly narrow =
@@ -1301,6 +1304,8 @@ export class GodsEyeComponent {
 
   /** Opens a scene: its layers through the link (as a link from outside would), and the camera to its box or place. */
   protected openScene(scene: SceneInfo): void {
+    // No value of the scene's link is the echo of this page's write, even one that equals what it wrote last.
+    this.writes.forget();
     this.sceneLayers = null;
     this.heldLevel.set(null);
     void this.router.navigate([], {
@@ -1361,6 +1366,18 @@ export class GodsEyeComponent {
     computation: this.writes.follow<{ lwin: string | undefined }, null, string | null>(
       ({ lwin }) => lwin ?? null,
     ),
+  });
+  /**
+   * The scheduled trains on (`trains=1`): the link sets the clock's switch; the echo of this page's write keeps the
+   * switch as it is. Every change notifies, so a link from outside always reaches the switch.
+   */
+  private readonly trainsAsked = linkedSignal({
+    source: () => ({ link: { trains: this.trains() }, deps: null }),
+    computation: this.writes.follow<{ trains: string | undefined }, null, boolean>(
+      ({ trains }) => trains === '1',
+      () => untracked(() => this.timetable.enabled()),
+    ),
+    equal: () => false,
   });
   private readonly liveHistoryChosen = signal(false);
   private readonly livePlaying = signal(false);
@@ -1916,8 +1933,9 @@ export class GodsEyeComponent {
     const words = this.searchable().filter((s) => s.key.includes(q));
     const rank = (s: (typeof words)[number]) =>
       (s.key.startsWith(q) || s.key.includes(' ' + q) ? 0 : 2) + (s.coarse ? 0 : 1);
+    const byName = nameCompare(this.countryContent.collation);
     return words
-      .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, 'ro'))
+      .sort((a, b) => rank(a) - rank(b) || byName(a.name, b.name))
       .slice(0, MAX_SUGGESTIONS);
   });
 
@@ -2269,6 +2287,22 @@ export class GodsEyeComponent {
   });
 
   constructor() {
+    // Back and forward come from outside: a link value equal to what the page wrote last is then no echo of it.
+    this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
+      if (event instanceof NavigationStart && event.navigationTrigger === 'popstate') {
+        this.writes.forget();
+      }
+    });
+    // The scheduled trains follow the link (`trains=1`) and are switched off when the page goes (the clock is shared).
+    effect(() => {
+      const on = this.trainsAsked();
+      untracked(() => {
+        if (this.timetable.enabled() !== on) {
+          this.timetable.setEnabled(on);
+        }
+      });
+    });
+    this.destroyRef.onDestroy(() => this.timetable.setEnabled(false));
     // A feature's card shows its layer's notes, which are in the catalog's details (ADR-0044): load them on first need.
     effect(() => {
       if (this.selectedFeature()) {
@@ -2406,6 +2440,8 @@ export class GodsEyeComponent {
         // Which live layers are on and their window, never what they fetched (ADR-0050).
         live: this.liveIds().length > 0 ? this.liveIds().join(',') : null,
         lwin: this.liveIds().length > 0 ? this.liveWindowParam() : null,
+        // Whether the scheduled trains are on, never the clock's date and time (ADR-0051).
+        trains: this.timetable.enabled() && this.timetable.available() ? '1' : null,
         ...valueViewQuery(this.layerKey() ? this.valueView() : PUBLISHED),
       };
       // Read here so that leaving the scene rewrites the link.

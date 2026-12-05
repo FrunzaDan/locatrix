@@ -34,7 +34,7 @@ public sealed record KeepDecision(BuildStepResult? Kept, string Reason);
 /// raw cache (their recorded SHA-256, no download, no re-hashing) and the current code, spec, geography and inputs, and
 /// keeps the step's published files when nothing changed. When in doubt the step runs: no fingerprint, a failed last
 /// build, no source file list (its <c>build-inputs.json</c> entry missing, 2026-12-04 amendment), a published file
-/// missing, a source file not cached (or <c>--refresh</c>) or different.
+/// missing or unreadable, a source file not cached (or <c>--refresh</c>) or different.
 /// </summary>
 public static class StepFingerprint
 {
@@ -109,9 +109,13 @@ public static class StepFingerprint
     /// </summary>
     /// <param name="previous">The step's entry in the previous build report.</param>
     /// <param name="publishedFiles">The files the previous catalog lists for the step; all must exist.</param>
+    /// <param name="publishedProblem">
+    /// A closer look at the step's published files, asked last (it may read them): why they cannot be kept (cut short,
+    /// another version, a listed file missing), or null when they can.
+    /// </param>
     public static async Task<KeepDecision> DecideAsync(
         BuildStepResult? previous, FingerprintParts parts, IRawStore raw, IReadOnlyList<string> publishedFiles, Func<string, bool> exists,
-        DateTimeOffset buildTime, CancellationToken ct)
+        DateTimeOffset buildTime, CancellationToken ct, Func<string?>? publishedProblem = null)
     {
         ArgumentNullException.ThrowIfNull(parts);
         ArgumentNullException.ThrowIfNull(raw);
@@ -165,6 +169,11 @@ public static class StepFingerprint
         if (Hash(parts, files) != inputs.Hash)
         {
             return new KeepDecision(null, Difference(inputs, parts));
+        }
+
+        if (publishedProblem?.Invoke() is { } problem)
+        {
+            return new KeepDecision(null, problem);
         }
 
         var since = inputs.BuiltAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);

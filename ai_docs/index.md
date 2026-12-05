@@ -79,6 +79,8 @@ Working on the repo:
 - No fake analytics: every figure traces to a catalog source and is shown with its attribution. Verify a
   source's capabilities and cite URLs in `Documentation/Research`.
 - Fail loudly: problems go to `IssueLog` → build report → Data operations page. A failed dataset stays stale.
+- Numbers in the pipeline: parse only with `Text/Numbers.TryParseFinite` (NaN/±∞ refused), never `double.TryParse`;
+  `Architecture/NumberParsingTests` enforces it.
 - No hard-coded country in the app (`APP_CONFIG.defaultCountry`, the catalog). Country-specific logic lives
   in the pipeline's country packs (`Countries/<CC>/`, `ICountryPack`, ADR-0032); generic pipeline code names no country.
 - Backend: .NET 10 (ASP.NET Core, EF Core, PostgreSQL + PostGIS from M2), a modular monolith. No secrets in

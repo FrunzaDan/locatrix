@@ -61,6 +61,14 @@ public static class StepCode
     public static readonly IReadOnlyList<string> Timetables =
         [BusinessLogic + "Timetables/", BusinessLogic + "Overlays/UatPlacing.cs", BusinessLogic + "Overlays/OsmPoiSource.cs"];
 
+    /// <summary>
+    /// Boundary levels (ADR-0034): besides the shared folders, which hold all of their code (the builders in
+    /// <c>Countries/&lt;CC&gt;/</c>, the coverage, GeoJSON and tiling code in <c>Geography/</c> and <c>Tiles/</c>, the source
+    /// registry, the raw and artifact stores, the publisher and its credits, and the runner's boundary step), the tile-size
+    /// threshold the publisher warns at (<c>Overlays/OverlayTiling.cs</c>).
+    /// </summary>
+    public static readonly IReadOnlyList<string> Boundaries = [BusinessLogic + "Overlays/OverlayTiling.cs"];
+
     /// <summary>Every hashed file (path relative to the solution folder, '/'), as compiled into this build.</summary>
     public static IReadOnlyList<(string Path, string Sha256)> Files { get; } =
         [.. CodeHashesGenerated.Files.OrderBy(f => f.Path, StringComparer.Ordinal)];
@@ -78,6 +86,8 @@ public static class StepCode
     public static string RepresentationHash { get; } = Hash([.. Shared, .. Representation]);
 
     public static string TimetablesHash { get; } = Hash([.. Shared, .. Timetables]);
+
+    public static string BoundariesHash { get; } = Hash([.. Shared, .. Boundaries]);
 
     /// <summary>The files a path list covers: a path ending in '/' is a folder (with its subfolders), else one file.</summary>
     public static IEnumerable<(string Path, string Sha256)> Covered(IReadOnlyList<string> paths)

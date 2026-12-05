@@ -174,7 +174,7 @@ public sealed class HealthUnitsHistoryBuilder : IDatasetBuilder
                     continue;
                 }
 
-                if (!double.TryParse(cell, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) || value < 0)
+                if (!Numbers.TryParseFinite(cell, out var value) || value < 0)
                 {
                     context.Issues.Warning(IssueCodes.ValueInvalid, $"{indicator.Id}: invalid value '{cell}' for {geoId}.", year);
                     continue;

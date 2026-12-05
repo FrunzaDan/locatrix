@@ -33,11 +33,13 @@ function representation(): RepresentationFile {
 }
 
 const county = () => published.entity('nuts3', 'Cluj');
-const municipality = () =>
-  published
+const municipality = () => {
+  const countyId = county().id;
+  return published
     .entities()
-    .filter((e) => e.level === 'lau' && e.parentId === county().id)
+    .filter((e) => e.level === 'lau' && e.parentId === countyId)
     .sort((a, b) => a.name.localeCompare(b.name))[0];
+};
 
 /** Members of the county's constituency in a chamber's latest legislature, by name as the page sorts them. */
 function latestMembers(chamber = 'deputies'): { name: string; url: string }[] {

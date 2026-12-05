@@ -216,7 +216,7 @@ public sealed partial class PassengerCarsByAgeBuilder : IDatasetBuilder
             }
 
             var cell = column < carRow.Length ? carRow[column].Trim() : "";
-            if (!double.TryParse(cell, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) || value < 0 || value != Math.Floor(value))
+            if (!Numbers.TryParseFinite(cell, out var value) || value < 0 || value != Math.Floor(value))
             {
                 issues.Warning(IssueCodes.ValueInvalid, $"Sheet '{sheet.Name}': invalid {indicator.Id} '{cell}'.", period);
                 return null;

@@ -229,7 +229,7 @@ public sealed partial class HospitalBedsCountyBuilder : IDatasetBuilder
         }
 
         var total = rows.LastOrDefault(r => r.Length > 2 && Squeezed(r[1]).StartsWith("TOTALJUDET", StringComparison.Ordinal));
-        if (total is null || !double.TryParse(total[2].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var beds) || beds < 0 || beds != Math.Floor(beds))
+        if (total is null || !Numbers.TryParseFinite(total[2].Trim(), out var beds) || beds < 0 || beds != Math.Floor(beds))
         {
             context.Issues.Warning(IssueCodes.ValueInvalid, $"'{resourceName}': no 'TOTAL JUDEŢ' row with a bed count.", period);
             return [];
@@ -303,9 +303,14 @@ public sealed partial class HospitalBedsCountyBuilder : IDatasetBuilder
         foreach (var row in rows.Skip(header + 1))
         {
             var cell = (int column) => column < row.Length ? row[column].Trim() : "";
-            if (cell(0).Length > 0 || cell(1).Length == 0 || !double.TryParse(cell(units), NumberStyles.Float, CultureInfo.InvariantCulture, out var unitCount))
+            if (cell(0).Length > 0 || cell(1).Length == 0 || !Numbers.TryParseFinite(cell(units), out var unitCount))
             {
-                // Hospitals (numbered), sections listed under them (no unit count) and blank rows.
+                // Hospitals (numbered), sections listed under them (no unit count) and blank rows; a "NaN" count is none of them.
+                if (cell(0).Length == 0 && cell(1).Length > 0 && Numbers.IsNonFinite(cell(units)))
+                {
+                    context.Issues.Warning(IssueCodes.ValueInvalid, $"Invalid units '{cell(units)}' for '{cell(1)}'.", period);
+                }
+
                 continue;
             }
 
@@ -323,7 +328,7 @@ public sealed partial class HospitalBedsCountyBuilder : IDatasetBuilder
                 continue;
             }
 
-            if (!double.TryParse(cell(beds), NumberStyles.Float, CultureInfo.InvariantCulture, out var bedCount) || unitCount < 0 || bedCount < 0)
+            if (!Numbers.TryParseFinite(cell(beds), out var bedCount) || unitCount < 0 || bedCount < 0)
             {
                 context.Issues.Warning(IssueCodes.ValueInvalid, $"Invalid units '{cell(units)}' or beds '{cell(beds)}' for {geoId}.", period);
                 continue;
@@ -428,7 +433,7 @@ public sealed partial class HospitalBedsCountyBuilder : IDatasetBuilder
             foreach (var (indicator, column) in new[] { (Hospitals, units), (Beds, beds) })
             {
                 var cell = column < row.Length ? row[column].Trim() : "";
-                if (!double.TryParse(cell, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) || value < 0 || value != Math.Floor(value))
+                if (!Numbers.TryParseFinite(cell, out var value) || value < 0 || value != Math.Floor(value))
                 {
                     context.Issues.Warning(IssueCodes.ValueInvalid, $"Invalid {indicator.Id} '{cell}' for {geoId}.", period);
                     continue;

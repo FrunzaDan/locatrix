@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using Locatrix.BusinessLogic.Text;
 
 namespace Locatrix.BusinessLogic.Overlays;
 
@@ -63,8 +64,8 @@ public static class FirmsDetections
         {
             var f = lines[i].Split(',');
             if (f.Length != header.Count
-                || !double.TryParse(f[lat], NumberStyles.Float, CultureInfo.InvariantCulture, out var latitude)
-                || !double.TryParse(f[lon], NumberStyles.Float, CultureInfo.InvariantCulture, out var longitude)
+                || !Numbers.TryParseFinite(f[lat], out var latitude)
+                || !Numbers.TryParseFinite(f[lon], out var longitude)
                 || !DateOnly.TryParseExact(f[date], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
                 || !int.TryParse(f[type], NumberStyles.Integer, CultureInfo.InvariantCulture, out var kind)
                 || ConfidenceClass(f[confidence], instrument) is not { } level
@@ -86,7 +87,7 @@ public static class FirmsDetections
                 continue;
             }
 
-            double? power = frp >= 0 && double.TryParse(f[frp], NumberStyles.Float, CultureInfo.InvariantCulture, out var p) && double.IsFinite(p)
+            double? power = frp >= 0 && Numbers.TryParseFinite(f[frp], out var p)
                 ? Math.Round(p, 1, MidpointRounding.AwayFromZero)
                 : null;
             kept.Add(new FirmsDetection(i, instrument, latitude, longitude, day, level, power, f[daynight] == "D" ? "day" : "night"));

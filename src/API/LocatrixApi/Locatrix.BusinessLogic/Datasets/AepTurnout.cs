@@ -512,5 +512,5 @@ public static class AepTurnout
     }
 
     private static bool TryNumber(string text, out double value) =>
-        double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+        Numbers.TryParseFinite(text, out value);
 }

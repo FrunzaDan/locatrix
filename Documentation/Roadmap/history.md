@@ -111,3 +111,25 @@ The per-wave plans of waves 1–15 were folded in here on 2026-12-05.
   Urban Atlas, building age, city GTFS).
 - Checks: .NET 1364, web 1001, i18n 1421, e2e 199 + 2 skipped; 192 datasets, 1,427 indicators, 53 sources; bundle
   initial 643.00 kB.
+
+## Audit fix wave (2026-12-05): bug hunt, performance audit and fixes
+
+- Audit (3 agents, each finding proved by a failing test, FE/BE re-run by CT): 21 findings. Fixes (6 agents in clones):
+  - Pipeline: a dataset whose publish throws fails alone (`build.failed`), the run still writes its report and catalog;
+    every number parse goes through `Text/Numbers.TryParseFinite` (NaN/±∞ refused; `Architecture/NumberParsingTests`),
+    non-finite values dropped at publish (`observation.non-finite`); `build.empty`; atomic artifact writes (temp file +
+    move); a kept dataset's `observations.json` must parse with the catalog's id/version and its yearly files exist;
+    `--changed` with nothing changed still checks validity; a validity check that throws (incl. `FloodValidity`) leaves
+    `source.validity-unknown`; unknown or valueless CLI options exit 2.
+  - Performance: place files incremental on a plain build (20.8 s → ~3 s); boundaries fingerprinted by
+    `StepCode.BoundariesHash` (ADR-0038 amendment), not the MVID; UAT polygons and protected areas parsed once per run
+    (`RunMemo`, 16.7 s → 4.1 s, peak heap 868 → 718 MB).
+  - Web: God's Eye scenes (focus after Leave, Back while loading, a second scene while loading: `UrlWrites.forget()`),
+    `trains=1` in the URL and off when leaving the page; dashboard headline deltas in pp for `%` units; place-name
+    collation from `countryContent.collation`; "pp" translated in difference views; a dev-proxy page instead of a blank
+    502 under a one-language `run.sh`; an e2e helper re-reading `entities.json` 3,182 times (the one red e2e test).
+  - Scenes: `CatalogScenes` refuses a level or compare period God's Eye would not show. Timetable days (CT-02): not a
+    bug (no `Zile` documentation; the data proves the reading); bit 7 left unread, reported as info
+    `timetables.holiday-bit` (assumed).
+- Checks: .NET 1459, web 1012, i18n 1421, e2e 203 + 2 skipped; bundle initial 643.10 kB; a plain rebuild into a copy
+  of the published data: 0 data files differ.

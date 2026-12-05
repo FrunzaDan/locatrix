@@ -106,10 +106,13 @@ public sealed class PipelineRunner(
             requested?.Order(StringComparer.Ordinal).ToList(), selection.Dependents, selection.NotRebuilt.Count == 0 ? null : selection.NotRebuilt);
         if (freshness is not null && requested is { Count: 0 } && previousReport is not null)
         {
-            // Nothing changed: the published files and the catalog stay as they are; only the report records the check.
-            publisher.PublishReport(new BuildReport(buildTime, previousReport.Steps.Select(s => WithFreshness(s, freshness)).ToList()) { Run = run });
+            // Nothing changed: the published files and the catalog stay as they are; only the report records the check,
+            // and the "valid until" dates, which pass with the clock and not with the sources.
+            var unchanged = previousReport.Steps.Select(s => WithFreshness(s, freshness)).ToList();
+            await CheckValidityAsync(unchanged, buildTime, CachedGeographies(ct), ct);
+            publisher.PublishReport(new BuildReport(buildTime, unchanged) { Run = run });
             logger.LogInformation("No source changed: nothing was built.");
-            return 0;
+            return Failed(unchanged).Count == 0 ? 0 : 1;
         }
 
         // 1. Geography reference of each country: everything depends on it. One country failing stops the build.
@@ -155,7 +158,8 @@ public sealed class PipelineRunner(
 
         // Step fingerprints (ADR-0038): a selected step whose inputs are unchanged keeps its published files and report
         // entry, unless --force or it was asked for by name. Returns the reason it runs otherwise.
-        async Task<(bool Kept, string Reason)> KeepAsync(string id, FingerprintParts parts, IReadOnlyList<string> publishedFiles)
+        async Task<(bool Kept, string Reason)> KeepAsync(
+            string id, FingerprintParts parts, IReadOnlyList<string> publishedFiles, Func<string?>? publishedProblem = null)
         {
             if (!options.MayKeep(selection, id))
             {
@@ -163,7 +167,7 @@ public sealed class PipelineRunner(
             }
 
             var decision = await StepFingerprint.DecideAsync(
-                previousReport?.Steps.FirstOrDefault(s => s.Id == id), parts, raw, publishedFiles, publisher.Exists, buildTime, ct);
+                previousReport?.Steps.FirstOrDefault(s => s.Id == id), parts, raw, publishedFiles, publisher.Exists, buildTime, ct, publishedProblem);
             if (decision.Kept is not { } kept)
             {
                 return (false, decision.Reason);
@@ -189,6 +193,17 @@ public sealed class PipelineRunner(
         // 3. Datasets.
         var datasets = new List<DatasetInfo>();
         var builtIds = new HashSet<string>(StringComparer.Ordinal);
+        // The datasets whose builder ran in this run (not kept): the place files recompute only these (ADR-0037 amendment).
+        var ranIds = new HashSet<string>(StringComparer.Ordinal);
+        // The keep check's look at each published observations file (whole JSON, the catalog's version, its yearly files
+        // there), for every dataset that may be kept, up front and in parallel: one at a time it takes ~0.6 s for ~170 MB.
+        var publishedProblems = new System.Collections.Concurrent.ConcurrentDictionary<string, string?>(StringComparer.Ordinal);
+        var keepable = builders.Select(b => b.DatasetId).Concat(derivedBuilders.Select(b => b.DatasetId))
+            .Where(id => selection.Includes(id) && options.MayKeep(selection, id))
+            .Select(id => previous?.Datasets.FirstOrDefault(d => d.Id == id)).OfType<DatasetInfo>().ToList();
+        Parallel.ForEach(keepable, new ParallelOptions { CancellationToken = ct }, d => publishedProblems[d.Id] = publisher.PublishedProblem(d));
+        string? PublishedProblem(DatasetInfo entry) =>
+            publishedProblems.TryGetValue(entry.Id, out var problem) ? problem : publisher.PublishedProblem(entry);
 
         void Publish(string datasetId, DatasetBuildOutput? output, IssueLog issues, Stopwatch timer, int rowsRead, GeographyReference datasetGeography)
         {
@@ -211,32 +226,35 @@ public sealed class PipelineRunner(
                 Spec = StepFingerprint.SpecHash(builder.DatasetId),
             };
             var previousEntry = previous?.Datasets.FirstOrDefault(d => d.Id == builder.DatasetId);
-            var (kept, reason) = await KeepAsync(builder.DatasetId, parts, previousEntry is null ? [] : [previousEntry.ObservationsPath]);
+            var (kept, reason) = await KeepAsync(builder.DatasetId, parts, previousEntry is null ? [] : [previousEntry.ObservationsPath],
+                () => PublishedProblem(previousEntry!));
             if (kept)
             {
                 datasets.Add(previousEntry!);
                 continue;
             }
 
+            ranIds.Add(builder.DatasetId);
             var issues = new IssueLog();
             var context = new BuildContext(raw, GeographyOf(builder), issues);
             var timer = Stopwatch.StartNew();
-            DatasetBuildOutput? output = null;
             logger.LogInformation("Building dataset {DatasetId} ({Reason})", builder.DatasetId, reason);
             using var requests = RawRequestLog.Begin(refresh: freshness is not null);
+            // Publishing is part of the step: what it throws (a value JSON cannot hold, a bad direction, a write error)
+            // fails this dataset only, like an overlay, and the run goes on to its report and catalog.
             try
             {
-                output = await builder.BuildAsync(context, ct);
+                var output = await builder.BuildAsync(context, ct);
                 CheckDeclaredIndicators(builder.DatasetId, builder.IndicatorIds, output.Dataset);
+                Publish(builder.DatasetId, output, issues, timer, context.RowsRead, context.Geography);
             }
             catch (Exception ex) when (!ct.IsCancellationRequested)
             {
-                output = null;
                 issues.Error(IssueCodes.BuildFailed, ex.Message);
                 logger.LogError(ex, "Dataset {DatasetId} failed.", builder.DatasetId);
+                Publish(builder.DatasetId, null, issues, timer, context.RowsRead, context.Geography);
             }
 
-            Publish(builder.DatasetId, output, issues, timer, context.RowsRead, context.Geography);
             steps[^1] = WithInputs(WithSources(steps[^1], requests.Log, freshness), parts, requests.Log, buildTime);
         }
 
@@ -310,7 +328,8 @@ public sealed class PipelineRunner(
                     .ToDictionary(id => id, id => (builder is IOverlayCountBuilder ? PublishedOverlay(id)?.Version : Published(id)?.Version) ?? "-", StringComparer.Ordinal),
             };
             var previousEntry = previous?.Datasets.FirstOrDefault(d => d.Id == builder.DatasetId);
-            var (kept, reason) = await KeepAsync(builder.DatasetId, parts, previousEntry is null ? [] : [previousEntry.ObservationsPath]);
+            var (kept, reason) = await KeepAsync(builder.DatasetId, parts, previousEntry is null ? [] : [previousEntry.ObservationsPath],
+                () => PublishedProblem(previousEntry!));
             builtIds.Add(builder.DatasetId);
             if (kept)
             {
@@ -318,6 +337,7 @@ public sealed class PipelineRunner(
                 continue;
             }
 
+            ranIds.Add(builder.DatasetId);
             var issues = new IssueLog();
             var timer = Stopwatch.StartNew();
             DatasetBuildOutput? output = null;
@@ -350,15 +370,15 @@ public sealed class PipelineRunner(
                 }
 
                 CheckDeclaredIndicators(builder.DatasetId, builder.IndicatorIds, output.Dataset);
+                Publish(builder.DatasetId, output, issues, timer, rowsRead, GeographyOf(builder));
             }
             catch (Exception ex) when (!ct.IsCancellationRequested)
             {
-                output = null;
                 issues.Error(IssueCodes.BuildFailed, ex.Message);
                 logger.LogError(ex, "Derived dataset {DatasetId} failed.", builder.DatasetId);
+                Publish(builder.DatasetId, null, issues, timer, rowsRead, GeographyOf(builder));
             }
 
-            Publish(builder.DatasetId, output, issues, timer, rowsRead, GeographyOf(builder));
             steps[^1] = WithInputs(steps[^1], parts, null, buildTime);
         }
 
@@ -410,7 +430,7 @@ public sealed class PipelineRunner(
                 result = placeFiles.Build(new PlaceFilesInput(
                     geographies[pack.Code], datasets, countryBoundaries[pack.Code].Files, pack.PopulationIndicators,
                     ArtifactPublisher.Sources, publisher.LevelNames(pack.Code), buildTime,
-                    Rebuilt: options.Force || options.OnlyIds?.Contains(stepId) == true ? null : builtIds,
+                    Rebuilt: options.Force || options.OnlyIds?.Contains(stepId) == true ? null : ranIds,
                     Code: StepCode.PlacesHash), issues, ct);
             }
             catch (Exception ex) when (!ct.IsCancellationRequested)
@@ -440,7 +460,7 @@ public sealed class PipelineRunner(
         }
 
         // The "valid until" of sources that state one, on every build: a kept or carried-over step copies its old issues.
-        await CheckValidityAsync(steps, buildTime, GeographyOf, ct);
+        await CheckValidityAsync(steps, buildTime, builder => Task.FromResult(GeographyOf(builder)), ct);
 
         // Two-source checks (ADR-0042): findings over the published datasets, written to checks.json. A dependent of the
         // datasets it reads (ADR-0034), kept when their versions are unchanged (ADR-0038); not selected, its step is carried.
@@ -548,7 +568,7 @@ public sealed class PipelineRunner(
         publisher.PublishCatalog(catalog, retired);
         publisher.PublishReport(new BuildReport(buildTime, steps) { Run = run });
 
-        var failed = steps.Where(s => s.Status is DatasetStatus.Failed or DatasetStatus.Stale || s.Issues.Any(i => i.Severity == IssueSeverity.Error)).ToList();
+        var failed = Failed(steps);
         foreach (var s in steps)
         {
             logger.LogInformation("{Id,-28} {Status,-10} rows read {Read,7}  published {Published,7}  issues {Issues}",
@@ -565,7 +585,7 @@ public sealed class PipelineRunner(
     /// </summary>
     private async Task CheckValidityAsync(
         List<BuildStepResult> steps, DateTimeOffset buildTime,
-        Func<object, GeographyReference> geographyOf, CancellationToken ct)
+        Func<object, Task<GeographyReference>> geographyOf, CancellationToken ct)
     {
         var today = DateOnly.FromDateTime(buildTime.UtcDateTime);
         var checkedSteps = builders.Where(b => b is IValidityChecked).Select(b => (Id: b.DatasetId, Builder: (object)b))
@@ -581,11 +601,17 @@ public sealed class PipelineRunner(
             SourceValidity? validity;
             try
             {
-                validity = await ((IValidityChecked)checkedBuilder.Builder).ValidUntilAsync(raw, geographyOf(checkedBuilder.Builder), ct);
+                validity = await ((IValidityChecked)checkedBuilder.Builder).ValidUntilAsync(raw, await geographyOf(checkedBuilder.Builder), ct);
             }
             catch (Exception ex) when (!ct.IsCancellationRequested)
             {
                 logger.LogWarning(ex, "The validity of {Id} could not be checked.", checkedBuilder.Id);
+                // Only a step with published files has a validity to report; a step never published stays as it is.
+                if (steps[index].Status is DatasetStatus.Published or DatasetStatus.Partial or DatasetStatus.Stale)
+                {
+                    steps[index] = ValidityCheck.ApplyUnknown(steps[index], ex.Message);
+                }
+
                 continue;
             }
 
@@ -597,6 +623,33 @@ public sealed class PipelineRunner(
 
             steps[index] = ValidityCheck.Apply(steps[index], validity, today);
         }
+    }
+
+    /// <summary>The steps that fail the run (exit code 1): failed, stale, or with an error.</summary>
+    private static List<BuildStepResult> Failed(IEnumerable<BuildStepResult> steps) =>
+        steps.Where(s => s.Status is DatasetStatus.Failed or DatasetStatus.Stale || s.Issues.Any(i => i.Severity == IssueSeverity.Error)).ToList();
+
+    /// <summary>
+    /// The geography a builder reads, loaded from the raw cache when first asked (its pack's, or the first pack's): for
+    /// the validity check of a run that builds nothing (<c>--changed</c> with no source changed). A pack that cannot load
+    /// it throws, and the check records the validity as unknown.
+    /// </summary>
+    private Func<object, Task<GeographyReference>> CachedGeographies(CancellationToken ct)
+    {
+        var packs = countries.ToList();
+        var loaded = new Dictionary<string, GeographyReference>(StringComparer.Ordinal);
+        return async builder =>
+        {
+            var code = builder is ICountrySpecific specific ? specific.CountryCode : packs.FirstOrDefault()?.Code;
+            var pack = packs.FirstOrDefault(p => p.Code == code)
+                ?? throw new InvalidDataException($"No country pack is registered for '{code}'.");
+            if (!loaded.TryGetValue(pack.Code, out var geography))
+            {
+                loaded[pack.Code] = geography = await pack.LoadGeographyAsync(raw, new IssueLog(), ct);
+            }
+
+            return geography;
+        };
     }
 
     /// <summary>

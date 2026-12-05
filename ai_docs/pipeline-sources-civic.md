@@ -11,7 +11,8 @@ person is named except MPs (name, party, group, official link); nobody's age or 
 - AEP elections (`Datasets/Aep*`, sources `aep-ogl` OGL-ROU-1.0, `aep` CC BY 4.0, `aep-prezenta` licence not stated):
   `ro-turnout-{presidential,parliamentary,european,local,referendum}` (25 elections 2009–2025; wave 16 added
   parliament 2012 from data.gov.ro and presidential 2019 rounds 1–2 from prezenta.roaep.ro) and `ro-mayor-party`
-  (2012, 2020, 2024; categorical, 153 parties and alliances as AEP writes them).
+  (2012, 2020, 2024; categorical, 153 parties and alliances as AEP writes them; the five main parties carry
+  their own colour, `AepMayorPartyBuilder.PartyColors`).
 - `ro-voters-age-sex-{type}` (wave 16, `AepVotersAgeSexBuilder`): 12 presence files 2019–2025; per round the total,
   the 10 age-by-sex groups (`partOf` the total) and their 10 shares. Voters, not turnout (no registered voters by
   age); the single-year columns are never read. 2019–2020 are SIMPV presence counts, not final results.

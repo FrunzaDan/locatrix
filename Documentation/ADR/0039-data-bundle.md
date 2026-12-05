@@ -52,5 +52,5 @@ agent G); the code side is switched (see "Switch, 2026-12-05"); the release and 
 - Released 2026-12-05 on the public repo `FrunzaDan/locatrix` (created that day; the owner pushed `main`): tag
   `data-2026-12-05T06-44-53Z`, assets the archive and `data-bundle.json`; the pointer's `url` is the asset's download
   address, which answered HTTP 200 with 307,029,260 B and the same SHA-256. `git rm -r --cached src/UI/public/data`
-  run and staged with `.gitignore` and the pointer (2026-12-05, at the owner's request). Left to the owner: the
-  commit, and `fetch.sh` in CI.
+  run and committed with `.gitignore` and the pointer in `f2da0e2`, pushed (2026-12-05, at the owner's request). Left
+  to the owner: `fetch.sh` in CI.

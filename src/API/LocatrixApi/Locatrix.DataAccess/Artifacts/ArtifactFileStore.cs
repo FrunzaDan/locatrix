@@ -18,7 +18,19 @@ public sealed class ArtifactFileStore(ArtifactStoreOptions options) : IArtifactS
     {
         var path = FullPath(relativePath);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllBytes(path, bytes);
+
+        // Written to a temporary file in the same folder and moved into place (as DiskComputeCache), so a run killed
+        // mid-write leaves the previous file or the new one, never half of one.
+        var tmp = $"{path}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            File.WriteAllBytes(tmp, bytes);
+            File.Move(tmp, path, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(tmp);
+        }
     }
 
     public IReadOnlyList<string> List(string relativeDirectory)

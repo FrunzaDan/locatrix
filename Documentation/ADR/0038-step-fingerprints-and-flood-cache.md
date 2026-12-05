@@ -110,3 +110,15 @@ the steps on every build, kept or carried over by `--only` too: `ValidityCheck` 
 cached flood analysis (no download, no recompute) and the run's `TimeProvider`, and replaces the step's `source.expiring`
 (warning, from 60 days before) or `source.expired` (error, after the date) issue. The step stays kept; an unchanged day
 leaves the report's bytes alone. A `--changed` run that builds nothing does not check (it loads no geography).
+
+## Amendment (2026-12-05, audit fix wave): boundary code hash, keep check, validity on `--changed`
+
+- Boundary steps' code version is `StepCode.BoundariesHash` (the shared folders + `Overlays/OverlayTiling.cs`, hashed
+  by content and relative path) and the NTS version, no longer the assembly MVID, which embedded the checkout path: the
+  same sources in another folder keep the boundaries. Introducing it rebuilt the three levels once (output identical).
+- A step is kept only if its published `observations.json` parses whole with the catalog's dataset id and version and
+  every yearly file it lists exists (`ArtifactPublisher.PublishedProblem`, ~0.2 s for ~170 MB). Yearly files are not
+  read (~1.3 s for 717 MB per build was judged too dear); artifact writes are atomic, and the `PublishedData` test reads
+  every file.
+- Supersedes the last sentence of the 2026-12-04 amendment: a `--changed` run that builds nothing now runs the validity
+  check too, and a check that throws leaves `source.validity-unknown` (warning) on a published step.

@@ -428,13 +428,13 @@ public static partial class MdlpaFiles
     public static bool TryLei(string text, out double lei)
     {
         text = text.Trim();
-        if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out lei))
+        if (Numbers.TryParseFinite(text, out lei))
         {
             return true;
         }
 
         var ro = text.Replace(".", "", StringComparison.Ordinal).Replace(',', '.');
-        return double.TryParse(ro, NumberStyles.Float, CultureInfo.InvariantCulture, out lei) && text.Contains(',', StringComparison.Ordinal);
+        return Numbers.TryParseFinite(ro, out lei) && text.Contains(',', StringComparison.Ordinal);
     }
 
     /// <summary>

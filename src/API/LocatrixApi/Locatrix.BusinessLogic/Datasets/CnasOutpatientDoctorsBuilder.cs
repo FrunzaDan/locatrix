@@ -238,7 +238,7 @@ public sealed partial class CnasOutpatientDoctorsBuilder : IDatasetBuilder
     }
 
     private static double? ReadCount(string[] row, int index) =>
-        index < row.Length && double.TryParse(row[index].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) &&
+        index < row.Length && Numbers.TryParseFinite(row[index].Trim(), out var value) &&
         value >= 0 && value == Math.Floor(value)
             ? value
             : null;

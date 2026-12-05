@@ -1,5 +1,6 @@
 using System.Globalization;
 using Locatrix.BusinessLogic.Sources.Shapefile;
+using Locatrix.BusinessLogic.Text;
 
 namespace Locatrix.BusinessLogic.Datasets;
 
@@ -66,7 +67,7 @@ public static class ApiaLandReader
             rows++;
             var use = row[1] ?? BlankUse;
             var siruta = Siruta(row[0]);
-            if (!double.TryParse(row[2], NumberStyles.Float, CultureInfo.InvariantCulture, out var hectares) || hectares < 0 || !double.IsFinite(hectares))
+            if (!Numbers.TryParseFinite(row[2], out var hectares) || hectares < 0)
             {
                 var at = siruta ?? row[0] ?? BlankUse;
                 noArea[at] = noArea.GetValueOrDefault(at) + 1;

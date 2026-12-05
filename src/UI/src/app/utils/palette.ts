@@ -113,13 +113,33 @@ export const SEQUENTIAL_NEUTRAL_DARK = [
 ] as const;
 
 /**
- * Colours of a categorical indicator's values (ADR-0048: the mayor's party), assigned in the catalog's code order and
- * never by what a value is (never a party's own colour): the {@link CATEGORICAL} slots, validated in that order. A
- * ninth and later value is never a generated hue: they share {@link CATEGORY_OTHER}. Places on a map touch in any
+ * Colours of a categorical indicator's values (ADR-0048: the mayor's party) and of a full bar's parts, assigned in the
+ * catalog's code order: the {@link CATEGORICAL} slots, validated in that order. A ninth and later value is never a
+ * generated hue: they share {@link CATEGORY_OTHER}. Places on a map touch in any
  * pair, and no more than three slots pass the all-pairs floors (dataviz reference palette), so the legend, the
  * tooltip, the table and the place panel always print the value's label (the relief rule): colour never carries it alone.
  */
 export const CATEGORY_VALUES = CATEGORICAL;
+
+/**
+ * The {@link CATEGORICAL} slots left to values without their own colour when an indicator's catalog gives some values
+ * their own (ADR-0048 amendment: the main parties): orange, pink and violet, leaving out the blue, teal, yellow, green
+ * and red that would make another value look like one of those parties. A fourth and later such value shares
+ * {@link CATEGORY_OTHER}.
+ */
+export const BESIDE_OWN_SLOTS = [1, 4, 6] as const;
+
+/**
+ * The light colours catalogs give values of their own (the main parties' red, blue, cyan, yellow and green), each with
+ * its dark-theme colour, lifted to ≥ 3:1 on #191919. A colour not listed here is drawn as is in both themes.
+ */
+export const OWN_COLOR_DARK: ReadonlyMap<string, string> = new Map([
+  ['#d62b2b', '#ef5b55'],
+  ['#1f5fbf', '#5b93ee'],
+  ['#00a6d6', '#2cc2ee'],
+  ['#f2c200', '#f2c94c'],
+  ['#1e9e3e', '#3fbd5c'],
+]);
 
 /**
  * The shared colour of category values past the eighth: a dark grey, apart from the no-data grey (3.08:1 against it
@@ -130,11 +150,20 @@ export const CATEGORY_OTHER = '#5c5c5c';
 /** {@link CATEGORY_OTHER} on the dark surface: a light grey (6.97:1 on #191919, 2.53:1 against the dark no-data grey). */
 export const CATEGORY_OTHER_DARK = '#a3a3a3';
 
-/** The colour of the category value at `index` in the catalog's order (0-based): its slot, or the shared "other". */
-export function categoryValueColor(index: number, theme: ColorTheme = 'light'): string {
+/**
+ * The colour of the category value at `index` in the catalog's order (0-based): its slot, or the shared "other". With
+ * `besideOwn` (some values of the indicator have their own colour), `index` counts only the values without one and the
+ * slots are {@link BESIDE_OWN_SLOTS}.
+ */
+export function categoryValueColor(
+  index: number,
+  theme: ColorTheme = 'light',
+  besideOwn = false,
+): string {
   const i = Math.floor(index);
-  if (i >= 0 && i < CATEGORY_VALUES.length) {
-    return categoricalColor(i, theme);
+  const slots: readonly number[] = besideOwn ? BESIDE_OWN_SLOTS : CATEGORY_VALUES.map((_, s) => s);
+  if (i >= 0 && i < slots.length) {
+    return categoricalColor(slots[i], theme);
   }
   return theme === 'dark' ? CATEGORY_OTHER_DARK : CATEGORY_OTHER;
 }
@@ -434,6 +463,7 @@ const DARK_OF: ReadonlyMap<string, string> = (() => {
   add(SEQUENTIAL_NEUTRAL, SEQUENTIAL_NEUTRAL_DARK);
   add(CATEGORICAL, CATEGORICAL_DARK);
   add([CATEGORY_OTHER], [CATEGORY_OTHER_DARK]);
+  add([...OWN_COLOR_DARK.keys()], [...OWN_COLOR_DARK.values()]);
   add([NO_DATA], [NO_DATA_DARK]);
   add(
     [CHART_INK.primary, CHART_INK.secondary, CHART_INK.grid, CHART_INK.axis],

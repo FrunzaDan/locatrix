@@ -1,25 +1,34 @@
-# Handoff (2026-12-05, end of the twelfth session: wave 16 done)
+# Handoff (2026-12-05, end of the twelfth session)
 
 ## Opening prompt for the next session
 
-> Read CLAUDE.md, ai_docs/index.md, this file and ai_docs/status.md. Git is mine: check `git status` (waves 12–16 are
-> uncommitted unless I say so). Then wait for what I ask; wave 17 is prepared but starts only when I say so.
+> Read CLAUDE.md, ai_docs/index.md, this file and ai_docs/status.md, then wait for what I ask. Git is mine. Wave 17 is
+> prepared but starts only when I say so.
 
 ## Where it stopped
 
-- Wave 16 is done and in `Documentation/Roadmap/history.md`; `./build-test.sh` green (status "Last verified").
-- Wave 17 is **prepared, not launched**: `Documentation/Roadmap/agent-plan-2026-12-05b.md` (ADRs 0054, 0055; brief
-  contents per agent; the shared brief is `tools/agents/brief-common.md`). Phase 0 and the clones are not done. Launch
-  it only on the owner's go; other sessions may do other work first.
-- Data bundle (ADR-0039, accepted 2026-12-05): switched. GitHub repo `FrunzaDan/locatrix` (public, remote `origin`),
-  release `data-2026-12-05T06-44-53Z` (archive 307 MB + pointer); `data-bundle.json` has its `url`; `public/data` is
-  out of git's index (staged with `.gitignore` and the pointer, not committed). New data versions: `tools/data/README.md`
-  ("Releasing a data version"). Left to the owner: the commit, `fetch.sh` in CI.
-- The docs were cut down this session: one history file, the roadmap only open work, status current state only.
+- Everything is committed and pushed: `main` = `origin/main` = `f2da0e2` ("new data, live layers, data out of git") on
+  the public GitHub repo `FrunzaDan/locatrix` (remote `origin`, created 2026-12-05). `gh` is installed and signed in.
+- Wave 16 is done (`Documentation/Roadmap/history.md`).
+- After it, the owner asked for a bug hunt and performance audit (3 auditors) and then for its fixes (6 agents): the
+  **audit fix wave**, done and **not committed** (`history.md`; `./build-test.sh` green, status "Last verified"). The
+  working tree holds its changes plus the owner's earlier uncommitted edits to `ADR/0039-data-bundle.md`,
+  `handoff.md` and `status.md`. `public/data` was not rebuilt (a rebuild changes only stamps).
+- Wave 17 is **prepared, not launched**: `Documentation/Roadmap/agent-plan-2026-12-05b.md` (ADRs 0054, 0055 proposed;
+  what each brief says; shared brief `tools/agents/brief-common.md`). Phase 0 and the clones are not done. Launch it
+  only on the owner's go; sessions in between may do other work.
+- Published data is out of git (ADR-0039): `src/UI/public/data` is ignored; `data-bundle.json` pins the release
+  `data-2026-12-05T06-44-53Z` (307 MB archive, 4,892 files); `build.sh` and `run.sh` fetch it when the folder is
+  missing (needs `jq`). After a pipeline run the local data differs from the pinned bundle until a new version is
+  packed, released and the pointer bumped (`tools/data/README.md`, "Releasing a data version"). CI should run
+  `tools/data/fetch.sh data-bundle.json` before tests (the owner's CI).
+- The docs were cut down this session: `history.md` holds every wave, the roadmap only open work and open decisions,
+  status only the current state.
 
 ## Owner rules (standing; newest decisions win)
 
-- Git and CI are the owner's: never commit, push or add CI files.
+- Git and CI are the owner's: never commit, push or add CI files unless the owner asks for that commit or push
+  (they did once, 2026-12-05, for `f2da0e2`). No AI attribution in commit messages (owner, 2026-12-05).
 - A wave starts only on the owner's go. Inside a wave the owner started, owner questions are taken at the
   recommendation and marked "assumed" (O19); the owner may overturn any.
 - Never invented numbers; every value cited; source problems reported in the build report, never dropped.

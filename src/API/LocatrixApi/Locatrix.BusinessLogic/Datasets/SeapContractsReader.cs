@@ -172,7 +172,7 @@ public static partial class SeapContractsReader
             }
         }
 
-        return double.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) && double.IsFinite(v) ? v : null;
+        return Numbers.TryParseFinite(t, out var v) ? v : null;
     }
 
     /// <summary>Which part of a slash date is the day: the files are month first except one (2026 T2, day first).</summary>
@@ -231,7 +231,7 @@ public static partial class SeapContractsReader
             return Date(dot.Groups["y"].Value, dot.Groups["m"].Value, dot.Groups["d"].Value);
         }
 
-        if (double.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out var serial) && serial is > 20000 and < 80000)
+        if (Numbers.TryParseFinite(t, out var serial) && serial is > 20000 and < 80000)
         {
             return DateOnly.FromDateTime(new DateTime(1899, 12, 30, 0, 0, 0, DateTimeKind.Unspecified).AddDays(Math.Floor(serial)));
         }

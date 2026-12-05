@@ -1,4 +1,4 @@
-# Status (2026-12-05, after wave 16)
+# Status (2026-12-05, after wave 16 and the audit fix wave)
 
 Current state only. Done work: `Documentation/Roadmap/history.md`. What is next and what waits for the owner:
 `Documentation/Roadmap/roadmap.md`. Wave 17 is prepared, not launched: `Documentation/Roadmap/agent-plan-2026-12-05b.md`.
@@ -17,21 +17,27 @@ Current state only. Done work: `Documentation/Roadmap/history.md`. What is next 
 
 ## Last verified
 
-- 2026-12-05, end of wave 16: `./build-test.sh` green (exit 0): .NET 1364/1364, web 127 files (1001 tests), i18n
-  1421/1421, e2e 199 passed, 2 skipped; bundle initial 643.00 kB (warning 680 kB). The first run found 2 e2e failures:
-  "Two sources" never loaded when a scroll stopped on its zero-height marker or jumped past it (fixed in
-  `utils/when-visible.ts`: anything above the viewport counts as seen).
+- 2026-12-05, end of the audit fix wave (21 audit findings; `history.md`): `./build-test.sh` green (exit 0, 542 s):
+  .NET 1459/1459, web 128 files (1012 tests), i18n 1421/1421, e2e 203 passed, 2 skipped; bundle initial 643.10 kB.
+  A plain pipeline `build` into a copy of `public/data` (218 steps ran, 1,297 s): 0 data files differ; only
+  `generatedAt` stamps and code hashes, and one new info issue (`timetables.holiday-bit`).
 - Data bundle: packed (307 MB, 4,892 files) and fetched back twice, identical to `public/data` (`diff -rq`).
 
 ## Known issues
 
 - Build and size:
-  - a change in `Datasets/` or `Overlays/` reruns every source step once (~6 min with the flood cache); any
-    BusinessLogic change rebuilds boundaries and place files; `--refresh` recomputes floods (~12 min);
+  - a change in `Datasets/` or `Overlays/` reruns every source step once (~6 min with the flood cache); a change in
+    the shared folders (`Pipeline/`, `Publishing/`, `Geography/`, `Tiles/`, …) rebuilds boundaries once (no longer the
+    assembly MVID: a clone in another folder keeps them); `--refresh` recomputes floods (~12 min);
+  - the first build after the audit fix wave recomputes the flood analysis once (~12.5 min: `FloodValidity.cs` is in
+    its code hash) and reruns every step; the output equals the published data except stamps;
+  - the keep check reads each kept dataset's `observations.json` and checks its listed yearly files exist, but does
+    not read them: a truncated yearly file is caught only by the `PublishedData` test (writes are atomic now);
+  - `RunMemo` keeps the UAT polygons (~470 MB) from `boundaries-lau` until memory is short, not to their last reader;
   - `CatalogLocaliserTests` read the published catalog, so a changed catalog text fails them until the data is rebuilt;
   - `--changed` does not notice code changes; steps sharing the local-budget cache may stay "unknown";
-  - data bundle (ADR-0039): released on `FrunzaDan/locatrix` and out of git's index (staged, not yet committed); a new
-    data version needs `pack.sh`, a release and a pointer bump (`tools/data/README.md`);
+  - data bundle (ADR-0039): data out of git since `f2da0e2`; a new data version needs `pack.sh`, a release on
+    `FrunzaDan/locatrix` and a pointer bump (`tools/data/README.md`); git history keeps the ~183 MB committed before;
   - the 3D tab's echarts-gl chunk is ~450 kB compressed (ADR-0028); the build report is ~5.7 MB.
 - Sources (all in the build report):
   - TEMPO's pivot can hang or answer empty (R-01); rebuild when INS answers;
@@ -52,8 +58,8 @@ Current state only. Done work: `Documentation/Roadmap/history.md`. What is next 
   - search's `/` does nothing until the deferred box loads; the About page finds privacy notes by words;
   - dark mode: the bivariate "both high" cell is 2.15:1; a print opened from dark may catch a chart before redraw;
   - image downloads: CORS notice untested against a real basemap host; a too-wide word can break mid-word.
-- Wave 16 leftovers (wave 17 has most): Senate only for 2024 (older needs a form post); the train clock is not in the
-  URL and departures load the 276 KB timetable on the first dossier; the timetable starts 2026-12-13 (earlier dates
+- Wave 16 leftovers (wave 17 has most): Senate only for 2024 (older needs a form post); the train clock's date and
+  time are not in the URL (the on/off is: `trains=1`) and departures load the 276 KB timetable on the first dossier; the timetable starts 2026-12-13 (earlier dates
   show its first day); `rail.*` issues repeat as `timetables.*`; the live layer is often empty (USGS lists mostly
   strong quakes outside the US) and shows other agencies' events unfiltered.
 - Hosting: no host chosen (O8); only the `_headers` sample was run (locally); `E2E_BASE_URL` untested.

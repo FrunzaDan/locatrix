@@ -286,12 +286,15 @@ export function sensitiveScale(values: readonly number[]): ColorScale {
 }
 
 /**
- * The colours of a categorical indicator (ADR-0048): one class per value in the catalog's code order, each its
- * {@link categoryValueColor} and label; a code the catalog does not list is drawn as no data. Unranked.
+ * The colours of a categorical indicator (ADR-0048): one class per value in the catalog's code order, each its own
+ * colour when the catalog gives one (the main parties), otherwise the next {@link categoryValueColor}, and its label;
+ * a code the catalog does not list is drawn as no data. Unranked.
  */
 export function categoryScale(categories: readonly ValueCategory[]): ColorScale {
-  const classes: ColorClass[] = categories.map((c, i) => ({
-    color: categoryValueColor(i),
+  const besideOwn = categories.some((c) => c.color);
+  let slot = 0;
+  const classes: ColorClass[] = categories.map((c) => ({
+    color: c.color?.toLowerCase() ?? categoryValueColor(slot++, 'light', besideOwn),
     from: c.code,
     to: c.code,
     label: c.label,

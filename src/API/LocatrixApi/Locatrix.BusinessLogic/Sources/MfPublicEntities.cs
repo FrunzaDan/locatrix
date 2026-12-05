@@ -68,7 +68,7 @@ public static partial class MfPublicEntities
         }
 
         var text = cui.Trim();
-        if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && number >= 1 && number == Math.Floor(number))
+        if (Numbers.TryParseFinite(text, out var number) && number >= 1 && number == Math.Floor(number))
         {
             return number.ToString("0", CultureInfo.InvariantCulture);
         }

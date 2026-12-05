@@ -11,6 +11,15 @@ namespace Locatrix.BusinessLogic.Sources;
 /// </param>
 public sealed record RailCalendar(DateOnly From, DateOnly To, bool Runs, int Days)
 {
+    /// <summary>Bit 7 of <see cref="Days"/>: undocumented, on trains that seem to run on public holidays too; not read.</summary>
+    public const int HolidayBit = 1 << 7;
+
+    /// <summary>
+    /// The entry carries <see cref="HolidayBit"/> but not every weekday, so reading the bit would change its days
+    /// (reported by the timetable step, not applied).
+    /// </summary>
+    public bool HolidayBitMatters => (Days & HolidayBit) != 0 && (Days & 0x7F) != 0x7F;
+
     /// <summary>Whether the entry says the train runs on <paramref name="date"/>.</summary>
     public bool Covers(DateOnly date) =>
         Runs && date >= From && date <= To && (Days & (1 << RailTimetable.WeekdayIndex(date))) != 0;

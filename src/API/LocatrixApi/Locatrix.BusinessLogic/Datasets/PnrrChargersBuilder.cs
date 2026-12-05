@@ -95,7 +95,7 @@ public sealed class PnrrChargersBuilder : IDatasetBuilder
         {
             var isGrand = name.Equals("Grand Total", StringComparison.OrdinalIgnoreCase);
             var last = cells.Skip(2).Select(c => c.Trim()).LastOrDefault(c => c.Length > 0) ?? "";
-            var count = double.TryParse(last, NumberStyles.Float, CultureInfo.InvariantCulture, out var total) ? total : (double?)null;
+            var count = Numbers.TryParseFinite(last, out var total) ? total : (double?)null;
             return new Row(isGrand ? RowKind.GrandTotal : RowKind.CountyTotal, isGrand ? name : name[..^"Total".Length].Trim(), "", count);
         }
 
@@ -104,7 +104,7 @@ public sealed class PnrrChargersBuilder : IDatasetBuilder
             return new Row(RowKind.Blank, name, "", null);
         }
 
-        return new Row(RowKind.Beneficiary, name, Cell(2), double.TryParse(Cell(3), NumberStyles.Float, CultureInfo.InvariantCulture, out var n) ? n : null);
+        return new Row(RowKind.Beneficiary, name, Cell(2), Numbers.TryParseFinite(Cell(3), out var n) ? n : null);
     }
 
     /// <summary>True for "Județul ALBA prin Consiliul Județean ALBA": a county council, not a UAT.</summary>

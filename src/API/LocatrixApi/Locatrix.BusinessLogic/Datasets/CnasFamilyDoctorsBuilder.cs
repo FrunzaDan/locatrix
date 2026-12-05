@@ -325,5 +325,5 @@ public sealed class CnasFamilyDoctorsBuilder : IDatasetBuilder
         sub is "NR MEDICI TOTAL" or "TOTAL NR MEDICI" or "TOTAL MEDICI" or "MEDICI TOTAL";
 
     private static double? Number(string cell) =>
-        double.TryParse(cell, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && value >= 0 ? value : null;
+        Numbers.TryParseFinite(cell, out var value) && value >= 0 ? value : null;
 }

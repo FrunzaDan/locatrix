@@ -69,7 +69,7 @@ public static class RoAdaptCsv
     }
 
     private static double Number(string text, int line) =>
-        double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && double.IsFinite(value)
+        Numbers.TryParseFinite(text, out var value)
             ? value
             : throw new InvalidDataException($"Line {line}: '{text}' is not a number.");
 

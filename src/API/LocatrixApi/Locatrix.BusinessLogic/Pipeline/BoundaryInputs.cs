@@ -17,11 +17,12 @@ namespace Locatrix.BusinessLogic.Pipeline;
 public static class BoundaryInputs
 {
     /// <summary>
-    /// The build of the code, which changes whenever the code does (deterministic compilation), plus the geometry library's
-    /// version: a change to simplification or tiling rebuilds every level once.
+    /// The code the levels are built from: the hash of the boundary code group's source files (<see cref="StepCode.BoundariesHash"/>,
+    /// by content and path relative to the solution, so the same sources in another folder give the same hash), plus the
+    /// geometry library's version: a change to that code, to simplification or to tiling rebuilds every level once.
     /// </summary>
     public static string CodeVersion { get; } =
-        $"{typeof(BoundaryInputs).Assembly.ManifestModule.ModuleVersionId:N}|{typeof(NetTopologySuite.Geometries.Geometry).Assembly.GetName().Version}";
+        $"{StepCode.BoundariesHash}|{typeof(NetTopologySuite.Geometries.Geometry).Assembly.GetName().Version}";
 
     /// <summary>SHA-256 of the geography reference as the boundary builders use it: edition, source and every entity.</summary>
     public static string GeographyHash(GeographyReference geography)

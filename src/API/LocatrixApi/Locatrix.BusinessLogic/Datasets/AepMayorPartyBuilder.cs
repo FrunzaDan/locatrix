@@ -150,7 +150,7 @@ public sealed class AepMayorPartyBuilder : IDatasetBuilder
                 "The party is the one the winning candidate stood for, as AEP writes it (alliances by their own name); \"independent\" for independent candidates. Mayors who changed party later are not followed. Candidates' names are not shown.",
                 "A tie for first place, the rounds run again on later dates (24 June 2012, 11 October 2020, 23 June and 7 July 2024) and by-elections are not merged: the UAT has no value for that year and the build report names it.",
                 "Bucharest's sector mayors are not UATs and are not shown.",
-                "Codes follow the number of mayors per party in 2024, then the alphabet; parties that won no mayoralty in 2024 come after. Colours are neutral and never a party's own (ADR-0048).",
+                "Codes follow the number of mayors per party in 2024, then the alphabet; parties that won no mayoralty in 2024 come after. PSD, PNL, USR, AUR and UDMR are drawn in their own colours (red, blue, cyan, yellow, green); alliances and other parties in neutral colours (ADR-0048 amendment).",
             ]);
         return new DatasetBuildOutput(draft, observations);
     }
@@ -184,6 +184,7 @@ public sealed class AepMayorPartyBuilder : IDatasetBuilder
         var tally = new Dictionary<string, Dictionary<string, double>>(StringComparer.Ordinal);
         var sectors = new HashSet<string>(StringComparer.Ordinal);
         var unmatched = new HashSet<string>(StringComparer.Ordinal);
+        var nonFinite = 0;
         while (enumerator.MoveNext())
         {
             var row = enumerator.Current;
@@ -194,8 +195,9 @@ public sealed class AepMayorPartyBuilder : IDatasetBuilder
             }
 
             var ballot = row[tip].Trim();
-            if (ballot is not ("P" or "PG") || !double.TryParse(row[votes], NumberStyles.Float, CultureInfo.InvariantCulture, out var v))
+            if (ballot is not ("P" or "PG") || !Numbers.TryParseFinite(row[votes], out var v))
             {
+                nonFinite += ballot is "P" or "PG" && Numbers.IsNonFinite(row[votes]) ? 1 : 0;
                 continue;
             }
 
@@ -245,6 +247,8 @@ public sealed class AepMayorPartyBuilder : IDatasetBuilder
         {
             context.Issues.Warning(IssueCodes.GeoUnmatched, $"2020: SIRUTA {code} of the mayor ballot matches no UAT; its mayor is not shown.", "2020");
         }
+
+        ReportNonFiniteVotes(nonFinite, "2020", "2020", context);
 
         return PickWinners(tally, context, "2020");
 
@@ -393,7 +397,7 @@ public sealed class AepMayorPartyBuilder : IDatasetBuilder
             key = key == "CANDIDAT INDEPENDENT" ? NameNormalizer.Key(Independent) : key;
             foreach (var row in national.Skip(1))
             {
-                if (i < row.Length && double.TryParse(row[i], NumberStyles.Float, CultureInfo.InvariantCulture, out var n))
+                if (i < row.Length && Numbers.TryParseFinite(row[i], out var n))
                 {
                     file[key] = file.GetValueOrDefault(key) + n;
                 }
@@ -497,6 +501,7 @@ public sealed class AepMayorPartyBuilder : IDatasetBuilder
         }
 
         var tally = new Dictionary<string, Dictionary<string, double>>(StringComparer.Ordinal);
+        var nonFinite = 0;
         foreach (var row in rows.Skip(1))
         {
             if (row.Length <= siruta || row[siruta].Trim().Length == 0)
@@ -522,14 +527,28 @@ public sealed class AepMayorPartyBuilder : IDatasetBuilder
             var votesOf = tally.TryGetValue(uat.Id, out var existing) ? existing : tally[uat.Id] = new Dictionary<string, double>(StringComparer.Ordinal);
             foreach (var (column, party) in partyOf)
             {
-                if (column < row.Length && double.TryParse(row[column], NumberStyles.Float, CultureInfo.InvariantCulture, out var v) && v > 0)
+                if (column < row.Length && Numbers.TryParseFinite(row[column], out var v) && v > 0)
                 {
                     votesOf[party] = votesOf.GetValueOrDefault(party) + v;
+                }
+                else if (column < row.Length && Numbers.IsNonFinite(row[column]))
+                {
+                    nonFinite++;
                 }
             }
         }
 
+        ReportNonFiniteVotes(nonFinite, $"2024 ({county})", "2024", context);
         return PickWinners(tally, context, "2024");
+    }
+
+    /// <summary>Vote cells holding "NaN" or "Infinity" are left out like blank ones, but said.</summary>
+    private static void ReportNonFiniteVotes(int count, string where, string period, BuildContext context)
+    {
+        if (count > 0)
+        {
+            context.Issues.Warning(IssueCodes.ValueInvalid, $"{where}: {count} vote counts are not finite numbers (NaN or infinity); left out.", period);
+        }
     }
 
     /// <summary>The party with the most votes per place; a tie for first place is reported and the place left out.</summary>
@@ -579,6 +598,20 @@ public sealed class AepMayorPartyBuilder : IDatasetBuilder
         return [.. label
             .OrderByDescending(p => counts.GetValueOrDefault(p.Key))
             .ThenBy(p => p.Key, StringComparer.Ordinal)
-            .Select((p, i) => new ValueCategory(i + 1, p.Value))];
+            .Select((p, i) => new ValueCategory(i + 1, p.Value, PartyColors.GetValueOrDefault(p.Key)))];
     }
+
+    /// <summary>
+    /// The main parties' own colours (ADR-0048 amendment, the owner's choice), by <see cref="NameNormalizer.Key"/> of the
+    /// party as AEP writes it: PSD red, PNL blue, USR cyan, AUR yellow, UDMR green. Alliances and every other party keep
+    /// a neutral slot. Light-theme colours; the web app pairs each with its dark-theme colour.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, string> PartyColors = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        [NameNormalizer.Key("PARTIDUL SOCIAL DEMOCRAT")] = "#d62b2b",
+        [NameNormalizer.Key("PARTIDUL NAȚIONAL LIBERAL")] = "#1f5fbf",
+        [NameNormalizer.Key("UNIUNEA SALVAȚI ROMÂNIA")] = "#00a6d6",
+        [NameNormalizer.Key("ALIANȚA PENTRU UNIREA ROMÂNILOR")] = "#f2c200",
+        [NameNormalizer.Key("UNIUNEA DEMOCRATĂ MAGHIARĂ DIN ROMÂNIA")] = "#1e9e3e",
+    };
 }

@@ -1026,6 +1026,14 @@ Findings:
 - Calendar (`CalendarTren`): `Zile` bits 0–6 are Monday–Sunday (single-date entries fall on Sundays for bit 6, on
   Fridays for bit 4; the exporter's Ruby reads them in another order). Bit 7 appears on trains that run on public
   holidays; bits 8, 9 and 14 are not documented. Date ranges already leave out exception days.
+- Calendar semantics re-checked 2026-12-05 (audit CT-02): data.gov.ro's 9 packages (organisation page and CKAN
+  `package_show`) hold only `.xml` resources, with no schema or field notes; no other documentation was found. The GTFS
+  exporter (`gtfs.rb`) also counts a date only inside a range with its weekday bit set. The ranges cut out exactly the
+  public holidays whose weekday bit is set (R 2041/2044/2201/2204 `Zile=319` Mon–Sat keep the Sunday holidays, R
+  2012/2083/2084 `Zile=863` Mon–Fri+Sun keep the Saturday ones), so a one-day entry without its own weekday bit (73 in
+  the raw files, e.g. 2027-05-02) is what is left between two cuts, not a run. All 5,029 `CalendarTren` have `Tip="Da"`.
+  Bit 7 with a partial week: R 4416, 7035, 7036 (`Zile=480`); 4416's ranges list weekday holidays, 7035/7036 have one
+  whole-year range. Not applied (assumed, owner may overturn); reported as `timetables.holiday-bit`.
 - `TipOprire`: "C" passenger stop, "N" passed, "T" technical, "A" undocumented (only at large stations with long
   dwells, read as a passenger stop). Services numbered "Auto…" are replacement buses.
 

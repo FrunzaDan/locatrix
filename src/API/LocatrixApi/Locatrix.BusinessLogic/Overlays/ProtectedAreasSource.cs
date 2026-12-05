@@ -43,8 +43,20 @@ public static class ProtectedAreasSource
 
     private static readonly TimeZoneInfo SourceZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Bucharest");
 
+    /// <summary>The sites as read, shared by the steps of a run that read the same file (the overlay and the share dataset).</summary>
+    private static readonly RunMemo<Loaded> Memo = new();
+
+    /// <summary>How many times the GeoPackage was read in this process (not reused).</summary>
+    public static int Loads => Memo.Loads;
+
+    /// <summary>
+    /// The protected sites. The package and the file are requested on every call, so each step records them (ADR-0038);
+    /// the GeoPackage is read once per run for the same file (<see cref="RunMemo{T}"/>), its issues and row count given
+    /// again to each caller. The sites are shared and must not be changed.
+    /// </summary>
     public static async Task<ProtectedSites> LoadAsync(IRawStore raw, IssueLog issues, Action<int> rowsRead, CancellationToken ct)
     {
+        ArgumentNullException.ThrowIfNull(rowsRead);
         var ckan = new CkanClient(raw, "data-gov-ro", "https://data.gov.ro");
         var package = await ckan.PackageShowAsync(Package, ct);
         if (!string.Equals(package.LicenseId, "CC-BY-4.0", StringComparison.OrdinalIgnoreCase))
@@ -57,6 +69,25 @@ public static class ProtectedAreasSource
             ?? throw new InvalidDataException($"{Package} has no GeoPackage resource.");
         var file = await raw.GetAsync("data-gov-ro", resource.Url, ct);
 
+        var key = string.Join('|', resource.Url, file.Sha256, file.RetrievedAt.ToString("O", CultureInfo.InvariantCulture), resource.LastModified, package.MetadataModified);
+        var calledBack = false;
+        var loaded = await Memo.GetAsync(key, issues, (log, _) => Task.FromResult(Read(file, resource, package, log, n =>
+        {
+            calledBack = true;
+            rowsRead(n);
+        })), ct);
+        if (!calledBack)
+        {
+            rowsRead(loaded.Rows);
+        }
+
+        return loaded.Sites;
+    }
+
+    private sealed record Loaded(ProtectedSites Sites, int Rows);
+
+    private static Loaded Read(RawFile file, CkanResource resource, CkanPackage package, IssueLog issues, Action<int> rowsRead)
+    {
         var table = GeoPackageReader.ReadFeatures(file.Path, Columns);
         rowsRead(table.Rows.Count);
         if (!AcceptedSrs.Contains(table.SrsId))
@@ -119,7 +150,8 @@ public static class ProtectedAreasSource
             throw new InvalidDataException($"Protected-area codes are not unique: {Sample(duplicates)}");
         }
 
-        return new ProtectedSites(sites, resource.Url, file.RetrievedAt, table.LastChange ?? resource.LastModified ?? package.MetadataModified);
+        return new Loaded(new ProtectedSites(sites, resource.Url, file.RetrievedAt, table.LastChange ?? resource.LastModified ?? package.MetadataModified),
+            table.Rows.Count);
     }
 
     public static string? GroupOf(string scheme, string designation) => scheme switch

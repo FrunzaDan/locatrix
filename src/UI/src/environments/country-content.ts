@@ -7,6 +7,7 @@ import { CountryContent } from '../app/constants/country-content.constants';
  * is simply not shown.
  */
 export const ROMANIA_CONTENT: CountryContent = {
+  collation: 'ro',
   levelPlurals: {
     nuts3: $localize`:Plural name of Romania's counties (NUTS 3), e.g. a table tab@@places.countryContent.counties:Counties`,
     lau: $localize`:Plural name of Romania's municipalities (UAT, LAU), e.g. a table tab@@places.countryContent.municipalities:Municipalities`,

@@ -1,4 +1,5 @@
 import { TEST_CONFIG, testDataset } from '../testing/fake-data-source';
+import { formatDelta } from './format';
 import { indicatorScale } from './color-scale';
 import { ObservationIndex } from './observation-index';
 import { ObservationRow, ObservationsArtifact } from '../interfaces/observations';
@@ -249,6 +250,12 @@ describe('difference view', () => {
     expect(formatDifference(0, 'pp', 1)).toBe('no change');
     expect(formatDifference(-1.5, 'pp', 1)).toBe('−1.5 pp');
     expect(formatDifference(2, 'pp', 1)).toBe('+2.0 pp');
+  });
+
+  it('writes percentage points with the abbreviation of formatDelta, so the Romanian build translates it', () => {
+    expect(formatDifference(-1.5, 'pp', 1)).toBe(formatDelta(-1.5, 'pp', 1));
+    expect(formatDifference(2, 'pp of area', 1)).toBe(`${formatDelta(2, 'pp', 1)} of area`);
+    expect(formatDifference(2, 'EUR', 1)).toBe('+2.0 EUR');
   });
 });
 

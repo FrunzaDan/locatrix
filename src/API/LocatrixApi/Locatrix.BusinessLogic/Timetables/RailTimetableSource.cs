@@ -67,7 +67,7 @@ public sealed class RailTimetableSource(UatPlacing placing) : ITimetableSource
         var operators = new List<TimetableOperator>();
         var trains = new List<TimetableTrain>();
         var names = new Dictionary<string, string>(StringComparer.Ordinal);
-        List<string> buses = [], unusable = [], untimed = [], twice = [];
+        List<string> buses = [], unusable = [], untimed = [], twice = [], holidayBit = [];
         foreach (var (op, sourceId, url, timetable) in timetables)
         {
             var count = 0;
@@ -98,6 +98,11 @@ public sealed class RailTimetableSource(UatPlacing placing) : ITimetableSource
                     twice.Add(label);
                 }
 
+                if (train.Calendars.Any(c => c.HolidayBitMatters))
+                {
+                    holidayBit.Add(label);
+                }
+
                 foreach (var stop in stops)
                 {
                     names.TryAdd(stop.Code, RailStations.DisplayName(stop.Name));
@@ -124,7 +129,7 @@ public sealed class RailTimetableSource(UatPlacing placing) : ITimetableSource
                 point is null ? null : Math.Round(point.Latitude, 5),
                 suspect.Contains(code) ? true : null);
         }).ToList();
-        Report(issues, trains, operators, stations, buses, unusable, untimed, twice);
+        Report(issues, trains, operators, stations, buses, unusable, untimed, twice, holidayBit);
         return new TimetableArtifact(
             TimetableArtifact.CurrentSchemaVersion, "", countryCode, network.Period, Date(network.ValidFrom), Date(network.ValidTo),
             timeZone, operators, stations,
@@ -175,7 +180,7 @@ public sealed class RailTimetableSource(UatPlacing placing) : ITimetableSource
 
     private static void Report(
         IssueLog issues, List<TimetableTrain> trains, List<TimetableOperator> operators, List<TimetableStation> stations,
-        List<string> buses, List<string> unusable, List<string> untimed, List<string> twice)
+        List<string> buses, List<string> unusable, List<string> untimed, List<string> twice, List<string> holidayBit)
     {
         static string N(int n) => n.ToString("N0", CultureInfo.InvariantCulture);
         static string List(IEnumerable<string> items)
@@ -213,6 +218,14 @@ public sealed class RailTimetableSource(UatPlacing placing) : ITimetableSource
         {
             issues.Info("timetables.calls-twice",
                 $"{N(twice.Count)} trains call twice at the same station (they turn back through it); both calls are kept in order: {List(twice)}.",
+                RailStations.OrganisationUrl);
+        }
+
+        if (holidayBit.Count > 0)
+        {
+            // Assumed (owner may overturn, 2026-12-05): the bit is left unread rather than guessed.
+            issues.Info("timetables.holiday-bit",
+                $"{N(holidayBit.Count)} published trains run on some weekdays only and carry Zile bit 7, which seems to mean \"also on public holidays\" but is not documented; it is not applied, so they are shown only on the weekdays their calendar names: {List(holidayBit)}.",
                 RailStations.OrganisationUrl);
         }
 

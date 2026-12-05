@@ -7,6 +7,7 @@ using Locatrix.BusinessLogic.Abstractions;
 using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Sources;
+using Locatrix.BusinessLogic.Text;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using NetTopologySuite.Geometries;
@@ -289,7 +290,7 @@ public sealed partial class WeatherStationsOverlayBuilder(UatPlacing placing) : 
     }
 
     private static double? Number(string cell) =>
-        double.TryParse(cell.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : null;
+        Numbers.TryParseFinite(cell.Trim(), out var v) ? v : null;
 
     private static string Sample(List<string> items) =>
         string.Join(", ", items.Take(20)) + (items.Count > 20 ? ", …" : "");

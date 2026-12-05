@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text;
+using Locatrix.BusinessLogic.Abstractions;
 using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Datasets;
 using Locatrix.BusinessLogic.Geography;
@@ -201,5 +202,53 @@ public class UatBoundaryTests
         Assert.Throws<InvalidDataException>(() =>
             UatBoundaryBuilder.ParsePage("""{"error":{"code":400,"message":"Invalid query"}}"""u8.ToArray()).ToList());
         Assert.Equal(3186, UatBoundaryBuilder.ParseCount("""{"count":3186}"""u8.ToArray()));
+    }
+
+    [Fact]
+    public async Task Parses_the_polygons_once_per_run_and_every_caller_still_records_the_requests_and_gets_the_issues()
+    {
+        // Steps that read the full-resolution polygons (boundaries-lau, UAT area, population grid, health distance, protected
+        // share, OSM, flood, placing) each parsed them again: ~2–6 s and ~0.5 GB each.
+        static string Square(string code, double x) => "{\"type\":\"Feature\",\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[" +
+            string.Create(System.Globalization.CultureInfo.InvariantCulture, $"[{x},45],[{x + 1},45],[{x + 1},46],[{x},46],[{x},45]") +
+            "]]},\"properties\":{\"nationalCode\":\"" + code + "\"}}";
+        var page = Encoding.UTF8.GetBytes("{\"type\":\"FeatureCollection\",\"features\":[" +
+            string.Join(",", Square("1017", 20), Square("1213", 22), Square("179141", 24), Square("179150", 25)) + "]}");
+        using var raw = new LoggingRawStore();
+        raw.Bodies["returnCountOnly=true"] = """{"count":4}"""u8.ToArray();
+        raw.Bodies["f=geojson"] = page;
+        using var uats = new UatBoundaryBuilder(raw);
+        var geography = TestGeography.Create();
+        var ct = TestContext.Current.CancellationToken;
+
+        var calls = new List<(Dictionary<string, Geometry> Polygons, IReadOnlyList<BuildIssue> Issues, IReadOnlyList<RawRequest> Requests)>();
+        for (var i = 0; i < 3; i++)
+        {
+            using var step = RawRequestLog.Begin();
+            var issues = new IssueLog();
+            var polygons = await uats.LoadAsync(geography, issues, ct);
+            calls.Add((polygons, issues.Issues, step.Log.Requests));
+        }
+
+        Assert.Equal(1, uats.PolygonLoads);
+        Assert.Equal(["RO_1017", "RO_1213", "RO_179132"], calls[0].Polygons.Keys.Order(StringComparer.Ordinal));
+        Assert.Contains(calls[0].Issues, i => i.Code == "geo.merged");
+        Assert.All(calls, c =>
+        {
+            // The same issues and the same source files in each step's own requests (its sources and fingerprint, ADR-0038).
+            Assert.Equal(calls[0].Issues, c.Issues);
+            Assert.Equal(calls[0].Requests.Select(r => (r.Url, r.File.Sha256)), c.Requests.Select(r => (r.Url, r.File.Sha256)));
+            Assert.Equal(2, c.Requests.Count);
+            Assert.Same(calls[0].Polygons["RO_1017"], c.Polygons["RO_1017"]);
+        });
+
+        // Each caller gets its own dictionary: one that lets its polygons go does not empty the next caller's.
+        calls[1].Polygons.Clear();
+        Assert.Equal(3, (await uats.LoadAsync(geography, new IssueLog(), ct)).Count);
+
+        // A changed source file is parsed again.
+        raw.Bodies["f=geojson"] = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(page).Replace("[20,45]", "[20.5,45]", StringComparison.Ordinal));
+        await uats.LoadAsync(geography, new IssueLog(), ct);
+        Assert.Equal(2, uats.PolygonLoads);
     }
 }

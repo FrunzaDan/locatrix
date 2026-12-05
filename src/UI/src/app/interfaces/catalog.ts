@@ -309,6 +309,8 @@ export interface IndicatorDefinition {
 export interface ValueCategory {
   readonly code: number;
   readonly label: string;
+  /** The value's own colour, light theme (ADR-0048 amendment: the main parties); absent: a neutral slot. */
+  readonly color?: string;
 }
 
 /** The indicators bounding another (ADR-0041 amendment): ids of the same dataset and what the band is. */

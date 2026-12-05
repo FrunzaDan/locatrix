@@ -96,6 +96,10 @@ public class CatalogScenesTests
     [InlineData("""{ "level": "lau", "fill": { "datasetId": "xx-a", "indicatorId": "a1" }, "overlays": ["grid"], "measures": [{ "overlayId": "grid", "property": "density" }] }""", "no measure 'density'")]
     [InlineData("""{ "level": "lau", "fill": { "datasetId": "xx-a", "indicatorId": "a1" }, "values": "change", "from": "2019" }""", "'from' period '2019'")]
     [InlineData("""{ "level": "lau", "fill": { "datasetId": "xx-a", "indicatorId": "a1" }, "place": "XX_404" }""", "place 'XX_404'")]
+    [InlineData("""{ "level": "country", "fill": { "datasetId": "xx-a", "indicatorId": "a1" } }""", "level 'country' is not the level God's Eye opens this scene at ('nuts3')")]
+    [InlineData("""{ "level": "country", "fill": { "datasetId": "xx-a", "indicatorId": "a1" }, "place": "XX_1" }""", "level 'country' is not a level God's Eye can open this scene at ('nuts3' or 'lau')")]
+    [InlineData("""{ "level": "lau", "fill": { "datasetId": "xx-b", "indicatorId": "b1", "period": "2021" }, "compare": { "datasetId": "xx-a", "indicatorId": "a1", "period": "2020" } }""", "compare period '2020' is not the period God's Eye shows ('2021')")]
+    [InlineData("""{ "level": "lau", "fill": { "datasetId": "xx-b", "indicatorId": "b1" }, "compare": { "datasetId": "xx-a", "indicatorId": "a1", "period": "2021" } }""", "compare period '2021' is not fixed")]
     public void A_scene_with_an_id_the_catalog_does_not_have_is_left_out_and_reported_as_an_error_naming_it(string view, string named)
     {
         var (scenes, issues) = Load(File(Scene("bad", view), Scene("good", GoodView)), (_, place) => place == "XX_1");
@@ -105,6 +109,23 @@ public class CatalogScenesTests
         Assert.Equal((IssueSeverity.Error, CatalogScenes.SceneInvalid), (issue.Severity, issue.Code));
         Assert.Contains("Scene 'bad'", issue.Message, StringComparison.Ordinal);
         Assert.Contains(named, issue.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("""{ "level": "lau", "fill": { "datasetId": "xx-a", "indicatorId": "a1", "period": "2020" }, "compare": { "datasetId": "xx-b", "indicatorId": "b1", "period": "2021" } }""")]
+    [InlineData("""{ "level": "lau", "fill": { "datasetId": "xx-a", "indicatorId": "a1", "period": "2021" }, "compare": { "datasetId": "xx-b", "indicatorId": "b1", "period": "2021" } }""")]
+    [InlineData("""{ "level": "lau", "fill": { "datasetId": "xx-a", "indicatorId": "a1" }, "compare": { "datasetId": "xx-b", "indicatorId": "b1", "period": "2021" } }""")]
+    [InlineData("""{ "level": "nuts3", "fill": { "datasetId": "xx-a", "indicatorId": "a1" } }""")]
+    [InlineData("""{ "level": "nuts3", "fill": { "datasetId": "xx-a", "indicatorId": "a1" }, "place": "XX_1" }""")]
+    [InlineData("""{ "level": "lau", "fill": { "datasetId": "xx-a", "indicatorId": "a1" }, "place": "XX_1" }""")]
+    public void A_scene_that_opens_as_written_is_published(string view)
+    {
+        // The compared indicator at the fill's period when its dataset has it, else at its latest (or its only period);
+        // the coarse level framed from afar, the fine one zoomed in; a place's own extent may give either.
+        var (scenes, issues) = Load(File(Scene("ok", view)), (_, place) => place == "XX_1");
+
+        Assert.Empty(issues.Issues);
+        Assert.Equal("ok", Assert.Single(scenes!).Id);
     }
 
     [Fact]
@@ -169,6 +190,30 @@ public class CatalogScenesTests
         Assert.Null(scenes!.Single(s => s.Id == "air-we-breathe").Scatter);
         var romanian = Assert.Single(TextTranslations.Embedded, t => t.Language == "ro");
         Assert.All(scenes!.SelectMany(s => (string[])[s.Title, s.Question, s.LookFor, .. s.Caveats]), text => Assert.NotNull(romanian.Translate(text)));
+    }
+
+    /// <summary>
+    /// The water's-edge scene comparing 2017 flood shares with 2015 density would open with density 2017 (God's Eye
+    /// shows the compared layer at the fill's period when it has it), and one at the country level would open by county: both
+    /// are left out. By county it opens as written.
+    /// </summary>
+    [Fact]
+    public void A_romanian_scene_that_would_open_otherwise_is_reported()
+    {
+        var scene = CatalogScenes.Load(
+            SceneFiles.EmbeddedFiles().Where(f => f.Path == "Countries/RO/scenes.json"), Published.Value, new IssueLog(), TextTranslations.EmbeddedLanguages)!
+            .Single(s => s.Id == "waters-edge");
+        var olderDensity = scene with { View = scene.View with { Compare = scene.View.Compare! with { Period = "2015" } } };
+        var byCounty = scene with { View = scene.View with { Level = "nuts3" } };
+        var byCountry = scene with { View = scene.View with { Level = "country" } };
+
+        Assert.Equal(
+            ["compare period '2015' is not the period God's Eye shows ('2017'): it shows the compared indicator at the fill's period when its dataset has it, else at its latest"],
+            CatalogScenes.Problems(olderDensity, Published.Value));
+        Assert.Equal(
+            ["level 'country' is not the level God's Eye opens this scene at ('nuts3'): it frames the coarse boundary level from afar and the fine one zoomed in, at the levels the fill's dataset has"],
+            CatalogScenes.Problems(byCountry, Published.Value));
+        Assert.Empty(CatalogScenes.Problems(byCounty, Published.Value));
     }
 
     [Fact]

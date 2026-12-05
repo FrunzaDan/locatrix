@@ -298,7 +298,8 @@ public sealed record ObservationFlag(
 /// <param name="Categories">
 /// Makes the indicator categorical (ADR-0048): its observations hold the integer <see cref="ValueCategory.Code"/> of
 /// one of these, its aggregation is none, and it has no derived levels, value views, correlation axis or rank. The
-/// web app draws the codes in a neutral qualitative palette in this order and prints the labels. Null for numbers.
+/// web app draws a value in its <see cref="ValueCategory.Color"/> when it has one, the others in a neutral qualitative
+/// palette in this order, and prints the labels. Null for numbers.
 /// </param>
 /// <param name="PartOf">
 /// The id of the total indicator of the same dataset that this one is a part of (ADR-0048): the dataset's parts are
@@ -331,7 +332,16 @@ public sealed record IndicatorDefinition(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? MoneyBasis = null);
 
 /// <summary>One value of a categorical indicator (ADR-0048): the integer its observations hold and its label ("PSD").</summary>
-public sealed record ValueCategory(int Code, string Label);
+/// <param name="Code">The integer the indicator's observations hold.</param>
+/// <param name="Label">The value as the source writes it.</param>
+/// <param name="Color">
+/// The value's own colour, light theme, as <c>#rrggbb</c> (ADR-0048 amendment: the main parties' colours, set by the
+/// owner). Null: the web app gives it a neutral qualitative slot.
+/// </param>
+public sealed record ValueCategory(
+    int Code,
+    string Label,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Color = null);
 
 /// <summary>
 /// The indicators of the same dataset that bound an indicator (ADR-0041 amendment): <paramref name="Low"/> and

@@ -52,6 +52,7 @@ const key = (i: Indicator) => `${i.datasetId}/${i.indicatorId}`;
 const panel = (page: Page) => page.locator('.layers');
 const banner = (page: Page) => page.getByTestId('scene-banner');
 const card = (page: Page, scene: Scene) => panel(page).getByRole('button', { name: scene.title });
+const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 test('the catalog publishes scenes', () => {
   expect(scenes.length).toBeGreaterThan(0);
@@ -154,4 +155,86 @@ test('a scene works from the keyboard and passes axe with its banner open', asyn
   await page.keyboard.press('Enter');
   await expect(banner(page)).toContainText(scene.lookFor);
   await audit(page);
+});
+
+test('"Leave scene" from the keyboard puts the focus on the card of the scene left', async ({
+  page,
+}) => {
+  const scene = scenes[0];
+  await page.goto('gods-eye');
+  await mapReady(page);
+  await card(page, scene).click();
+  const leave = banner(page).getByRole('button', { name: 'Leave scene' });
+  await leave.focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => param(page, 'scene')).toBeNull();
+  await expect(banner(page)).toHaveCount(0);
+  // Not the top of the page: the card that opened the scene, which a screen reader reads by its title and question.
+  await expect(card(page, scene)).toBeFocused();
+  await expect(card(page, scene)).not.toHaveAttribute('aria-current', 'true');
+  await expect(card(page, scene)).toHaveAccessibleName(
+    new RegExp(`${escaped(scene.title)}\\s*${escaped(scene.question)}`),
+  );
+});
+
+/** Holds every dataset file back for `ms`, as a slow network does; `settled` once each held one went through. */
+async function slowDatasets(page: Page, ms: number): Promise<{ settled: () => boolean }> {
+  let held = 0;
+  let done = 0;
+  await page.route('**/data/datasets/**', async (route) => {
+    held++;
+    await new Promise((resolve) => setTimeout(resolve, ms));
+    await route.continue().catch(() => undefined);
+    done++;
+  });
+  return { settled: () => held > 0 && done === held };
+}
+
+test('Back pressed while a scene still loads returns to the view before the scene', async ({
+  page,
+}) => {
+  const scene = scenes[0];
+  await page.goto('gods-eye');
+  await mapReady(page);
+  // The page has settled and written its own link.
+  await expect.poll(() => param(page, 'layer')).not.toBeNull();
+  const before = param(page, 'layer');
+  const slow = await slowDatasets(page, 4000);
+  await card(page, scene).click();
+  await expect.poll(() => param(page, 'scene')).toBe(scene.id);
+  await page.goBack();
+  await expect.poll(slow.settled, { timeout: 30_000 }).toBe(true);
+  await page.waitForTimeout(1500);
+  expect(param(page, 'scene')).toBeNull();
+  await expect(banner(page)).toHaveCount(0);
+  expect(param(page, 'layer')).toBe(before);
+});
+
+test('a second scene opened while the first still loads shows only its own layers', async ({
+  page,
+}) => {
+  test.slow();
+  // From the data: a first scene with a compared layer or overlays, a second with neither.
+  const first = scenes.find((s) => s.view.compare || (s.view.overlays ?? []).length > 0)!;
+  const second = scenes.find(
+    (s) => s.id !== first.id && !s.view.compare && (s.view.overlays ?? []).length === 0,
+  )!;
+  await page.goto('gods-eye');
+  await mapReady(page);
+  await expect.poll(() => param(page, 'layer')).not.toBeNull();
+  const slow = await slowDatasets(page, 6000);
+  await card(page, first).click();
+  await expect.poll(() => param(page, 'scene')).toBe(first.id);
+  // A reader's pace: the first scene's banner is drawn (its data still loading) before the second card is pressed.
+  await expect(banner(page)).toContainText(first.title);
+  await page.waitForTimeout(1000);
+  await card(page, second).click();
+  await expect.poll(() => param(page, 'scene')).toBe(second.id);
+  await expect.poll(slow.settled, { timeout: 60_000 }).toBe(true);
+  await page.waitForTimeout(1500);
+  expect(param(page, 'scene')).toBe(second.id);
+  await expect(banner(page)).toContainText(second.title);
+  expect(param(page, 'layer')).toBe(key(second.view.fill));
+  expect(param(page, 'compare')).toBeNull();
+  expect(param(page, 'overlays')).toBeNull();
 });

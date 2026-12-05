@@ -7,7 +7,9 @@ How values are coloured (better or worse against a reference), source flags and 
 ## How it works
 
 - Traits (ADR-0048, wave 15): sensitive indicators use `SEQUENTIAL_NEUTRAL` (violet, hue 305; dark ≥ 3.24:1 on #191919),
-  never the rating scale; categorical values the 8 `CATEGORICAL` slots in code order (9th+ `CATEGORY_OTHER`), labels printed everywhere.
+  never the rating scale; categorical values the 8 `CATEGORICAL` slots in code order (9th+ `CATEGORY_OTHER`), labels printed everywhere;
+  a catalog `ValueCategory.color` wins (PSD/PNL/USR/AUR/UDMR, ADR-0048 amendment; dark pair `OWN_COLOR_DARK`) and
+  the rest then take only `BESIDE_OWN_SLOTS` (orange, pink, violet).
 - Source flags (ADR-0009 amendment): `ObservationIndex.flag()`, `utils/flags.ts` (`valueFlag`, `flagLookup`, legend) and
   `lx-value-flag` (word + code on hover, neutral colours) in tables, map tooltips (`flagOf`), dossier, entity panel, CSVs,
   compare table and KPI cards. Trend charts take `flaggedSeries()` points: flagged values get a diamond (`markPoint`) and

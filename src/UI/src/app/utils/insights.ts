@@ -1,6 +1,7 @@
 import { IndicatorDirection } from '../interfaces/catalog';
 import { ObservationIndex } from './observation-index';
 import { percentChange } from './stats';
+import { isPercentUnit } from './value-view-difference';
 
 export interface RankedValue {
   readonly geoId: string;
@@ -119,7 +120,7 @@ export function headline(
   if (!latest) {
     return undefined;
   }
-  const deltaKind = unit === 'percent' ? 'pp' : '%';
+  const deltaKind = isPercentUnit(unit) ? 'pp' : '%';
   const comparePeriod = laggedPeriod(index, indicatorId, latest.period, lag);
   const previous = comparePeriod ? index.value(indicatorId, geoId, comparePeriod) : undefined;
   const delta =

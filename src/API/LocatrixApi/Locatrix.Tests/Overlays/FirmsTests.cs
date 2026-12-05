@@ -48,6 +48,24 @@ public class FirmsTests
     }
 
     [Fact]
+    public void A_detection_with_a_nan_or_infinite_coordinate_is_unreadable_not_a_point()
+    {
+        const string Rows = """
+            latitude,longitude,brightness,scan,track,acq_date,acq_time,satellite,instrument,confidence,version,bright_t31,frp,daynight,type
+            NaN,29.5737,304,1.2,1.1,2025-01-02,1849,Terra,MODIS,58,61.03,276.5,12.5,N,0
+            45.2138,Infinity,313.1,1.2,1.1,2025-01-02,1849,Terra,MODIS,86,61.03,276.2,19.9,N,0
+            45.2138,29.5627,313.1,1.2,1.1,2025-01-03,1849,Aqua,MODIS,86,61.03,276.2,nan,D,0
+            """;
+
+        var (kept, summary) = FirmsDetections.Parse(Encoding.UTF8.GetBytes(Rows.Replace("\r", "", StringComparison.Ordinal)), FirmsDetections.Modis);
+
+        // Only the last row is a point; its "nan" fire power is no value, not NaN.
+        Assert.Equal([3], kept.Select(d => d.Row));
+        Assert.Null(kept[0].Frp);
+        Assert.Equal(2, summary.Unreadable);
+    }
+
+    [Fact]
     public void A_file_without_the_columns_read_is_refused()
     {
         var ex = Assert.Throws<InvalidDataException>(() => FirmsDetections.Parse("latitude,longitude\n1,2\n"u8.ToArray(), FirmsDetections.Viirs));

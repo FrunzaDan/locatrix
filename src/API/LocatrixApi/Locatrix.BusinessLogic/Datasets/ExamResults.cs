@@ -269,7 +269,7 @@ public static class ExamFileParser
     public static bool TryGrade(string text, out double grade)
     {
         var normalized = text.Contains('.', StringComparison.Ordinal) ? text : text.Replace(',', '.');
-        return double.TryParse(normalized, NumberStyles.Float, CultureInfo.InvariantCulture, out grade) && grade is >= 1 and <= 10;
+        return Numbers.TryParseFinite(normalized, out grade) && grade is >= 1 and <= 10;
     }
 
     /// <summary>

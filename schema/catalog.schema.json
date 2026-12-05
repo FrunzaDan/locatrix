@@ -490,7 +490,7 @@
           "$ref": "#/$defs/IndicatorSensitivity"
         },
         "categories": {
-          "description": "Makes the indicator categorical (ADR-0048): its observations hold the integer ValueCategory.Code of one of these, its aggregation is none, and it has no derived levels, value views, correlation axis or rank. The web app draws the codes in a neutral qualitative palette in this order and prints the labels. Null for numbers.",
+          "description": "Makes the indicator categorical (ADR-0048): its observations hold the integer ValueCategory.Code of one of these, its aggregation is none, and it has no derived levels, value views, correlation axis or rank. The web app draws a value in its ValueCategory.Color when it has one, the others in a neutral qualitative palette in this order, and prints the labels. Null for numbers.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/ValueCategory"
@@ -1284,9 +1284,15 @@
       "type": "object",
       "properties": {
         "code": {
+          "description": "The integer the indicator's observations hold.",
           "type": "integer"
         },
         "label": {
+          "description": "The value as the source writes it.",
+          "type": "string"
+        },
+        "color": {
+          "description": "The value's own colour, light theme, as `#rrggbb` (ADR-0048 amendment: the main parties' colours, set by the owner). Null: the web app gives it a neutral qualitative slot.",
           "type": "string"
         }
       },

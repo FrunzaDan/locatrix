@@ -45,6 +45,25 @@ describe('colour scales of indicator traits (ADR-0048, ADR-0046)', () => {
     expect(categoryScale([]).classes).toEqual([]);
   });
 
+  it("draws a value in its own colour and the others in the slots that look like no party's", () => {
+    const scale = categoryScale([
+      { code: 1, label: 'Red party', color: '#D62B2B' },
+      { code: 2, label: 'A' },
+      { code: 3, label: 'Blue party', color: '#1f5fbf' },
+      { code: 4, label: 'B' },
+      { code: 5, label: 'C' },
+      { code: 6, label: 'D' },
+    ]);
+    expect(scale.classes.map((c) => c.color)).toEqual([
+      '#d62b2b',
+      CATEGORICAL[1],
+      '#1f5fbf',
+      CATEGORICAL[4],
+      CATEGORICAL[6],
+      CATEGORY_OTHER,
+    ]);
+  });
+
   it('says the money basis once with the legend, and keeps the reference colours of a plain money indicator', () => {
     const scale = indicatorScale(
       values,

@@ -117,7 +117,7 @@ public sealed partial class TempoUatPopulationBuilder(TempoClient tempo) : IData
                 }
 
                 var year = ParseYear(row[4]);
-                if (year < FirstYear || !double.TryParse(row[^1], NumberStyles.Number, CultureInfo.InvariantCulture, out var value) || value < 0)
+                if (year < FirstYear || !Numbers.TryParseFinite(row[^1], NumberStyles.Number, out var value) || value < 0)
                 {
                     context.Issues.Info(IssueCodes.ValueInvalid, $"Missing or invalid value '{row[^1]}' for {entity.Id} ({row[4]}).", Matrix);
                     continue;
@@ -147,7 +147,7 @@ public sealed partial class TempoUatPopulationBuilder(TempoClient tempo) : IData
             foreach (var row in table.Rows)
             {
                 var year = ParseYear(row[4]);
-                if (year >= FirstYear && double.TryParse(row[^1], NumberStyles.Number, CultureInfo.InvariantCulture, out var value) && value >= 0)
+                if (year >= FirstYear && Numbers.TryParseFinite(row[^1], NumberStyles.Number, out var value) && value >= 0)
                 {
                     insTotals[(geoId, Periods.Annual(year))] = value;
                 }

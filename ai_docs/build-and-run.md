@@ -36,8 +36,9 @@ everything, `build-test.sh` builds and checks/tests everything, `run.sh` starts 
   (`boundaries-lau`) forces that level, which is otherwise kept when code, geography and its cached source files are
   unchanged. `--changed` probes each step's recorded sources (CKAN, Eurostat, TEMPO, Last-Modified) and builds what changed
   or cannot be checked (`=strict`: only what changed); `--dry-run` only prints the check/selection.
-  Several ids in one run share caches (both flood artifacts: one analysis); an unknown id exits 2. GC heap capped at
-  3 GiB (`Locatrix.Cli.csproj`; `DOTNET_GCHeapHardLimit`). Defaults: out `src/UI/public/data`, raw `data/raw`.
+  Several ids in one run share caches (both flood artifacts: one analysis); an unknown id, an unknown option (`--dryrun`)
+  or `--only`/`--out`/`--raw` without a value exits 2 before anything runs. GC heap capped at 3 GiB (`Locatrix.Cli.csproj`;
+  `DOTNET_GCHeapHardLimit`). Defaults: out `src/UI/public/data`, raw `data/raw`.
   Skipping (ADR-0038): a plain `build` keeps every step whose fingerprint (code group, geography, spec, input datasets,
   source files) is unchanged ("kept (unchanged since …)"; a no-change build takes ~4 s). `--only <ids>` always rebuilds
   those ids (+ dependents); `--force` rebuilds everything; `--refresh` also recomputes the flood analysis (~12 min,

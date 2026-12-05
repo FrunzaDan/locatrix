@@ -147,6 +147,7 @@ public sealed class TeachersByGradeBuilder : IDatasetBuilder
         var national = new Dictionary<string, double>(StringComparer.Ordinal);
         double? nationalAll = null;
         var unknownGrades = new SortedSet<string>(StringComparer.Ordinal);
+        var nonFinite = 0;
         foreach (var row in rows.Skip(header + 1))
         {
             var code = row.Length > 0 ? row[0].Trim().ToUpperInvariant() : "";
@@ -157,7 +158,8 @@ public sealed class TeachersByGradeBuilder : IDatasetBuilder
             }
 
             context.RowsRead++;
-            var value = valueColumns.Sum(c => c < row.Length && double.TryParse(row[c], NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : 0);
+            var value = valueColumns.Sum(c => c < row.Length && Numbers.TryParseFinite(row[c], out var v) ? v : 0);
+            nonFinite += valueColumns.Count(c => c < row.Length && Numbers.IsNonFinite(row[c]));
             if (code == "TOTAL")
             {
                 if (grade.Length == 0)
@@ -193,6 +195,11 @@ public sealed class TeachersByGradeBuilder : IDatasetBuilder
         if (unknownGrades.Count > 0)
         {
             context.Issues.Warning(IssueCodes.ValueInvalid, $"Teachers {period}: grades not read: {string.Join(", ", unknownGrades.Select(g => $"'{g}'"))}.", period);
+        }
+
+        if (nonFinite > 0)
+        {
+            context.Issues.Warning(IssueCodes.ValueInvalid, $"Teachers {period}: {nonFinite} cells are not finite numbers (NaN or infinity); counted as 0, like a blank cell.", period);
         }
 
         var result = new List<Observation>();

@@ -38,8 +38,7 @@ public static class RomanianNumber
             cleaned = cleaned.Replace(".", "", StringComparison.Ordinal).Replace(',', '.');
         }
 
-        return double.TryParse(cleaned, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
-            CultureInfo.InvariantCulture, out value);
+        return Numbers.TryParseFinite(cleaned, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, out value);
     }
 
     private static string Clean(string? text) =>

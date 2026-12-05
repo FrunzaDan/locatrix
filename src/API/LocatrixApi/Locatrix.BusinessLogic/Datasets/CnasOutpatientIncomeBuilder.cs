@@ -423,7 +423,7 @@ public sealed partial class CnasOutpatientIncomeBuilder : IDatasetBuilder
     }
 
     private static double? Number(string cell) =>
-        double.TryParse(cell, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && value >= 0 ? value : null;
+        Numbers.TryParseFinite(cell, out var value) && value >= 0 ? value : null;
 
     [GeneratedRegex(@"\bTRIMESTRUL (?<q>IV|III|II|I) (?<year>20\d{2})\b")]
     private static partial Regex TitleRegex();

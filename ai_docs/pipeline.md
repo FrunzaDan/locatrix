@@ -20,15 +20,24 @@ every dataset, boundary level and overlay. Layered like the sibling repos (ADR-0
 - Wave 13: `Checks/` + `Pipeline/ChecksStep` ([two-source-checks](two-source-checks.md)); `Publishing/CatalogScenes` +
   `SceneFiles` (scenes, [gods-eye](gods-eye.md)); `Publishing/CatalogFiles` (the split catalog, [database](database.md)).
 - `Locatrix.DataAccess/`: `Raw/RawStore` (streams to disk; records requests in `RawRequestLog`), `Remote/HttpRemoteFiles`
-  (basemap, `--changed` probes), `Artifacts/ArtifactFileStore`, `Configuration/*Options`.
+  (basemap, `--changed` probes), `Artifacts/ArtifactFileStore` (temp file + move: never half a file), `Configuration/*Options`.
 - `Pipeline/` (ADR-0034): `StepSelection` (dependents from `InputDatasetIds`), `BoundaryInputs` (skip unchanged
   boundaries), `SourceVersions` + `SourceFreshness` (`build --changed`), `PipelineOptions` (`--force`, `MayKeep`).
 - Validity (wave 12): builders implementing `IValidityChecked` (flood overlay and share) get `source.expiring` (warning,
-  60 days before) or `source.expired` (error) replaced on every build, kept steps too (`ValidityCheck`, `TimeProvider`).
+  60 days before) or `source.expired` (error) replaced on every build, kept steps too (`ValidityCheck`, `TimeProvider`),
+  also a `--changed` run that finds nothing changed; a check that throws (flood: package or analysis not cached)
+  leaves `source.validity-unknown` (warning) on a published step.
+- A step's publishing is inside its `try`: a throw fails that dataset (`build.failed`), the run still writes its report and
+  catalog. Non-finite values are dropped (`observation.non-finite`, error); no rows or features is `build.empty` (error).
 - Kept steps (ADR-0038): `StepFingerprint` decides keep vs run from code hash, geography, spec hash, input dataset
   versions, other inputs and source file SHAs (`KeepDecision` + reason). `StepCode`: per-file code hashes compiled in
   (`CodeHashes.g.cs`, an MSBuild target in the BusinessLogic csproj), grouped as shared, builders (Datasets + Overlays),
-  derived and places; a change anywhere in a group reruns the whole group once. Boundaries still use the assembly MVID.
+  derived and places; a change anywhere in a group reruns the whole group once. Boundaries: `StepCode.BoundariesHash` (the
+  shared folders + `Overlays/OverlayTiling.cs`) and the NTS version, so a clone in another folder keeps them (not the MVID).
+  A kept dataset's `observations.json` must parse whole with the catalog's id and version, and its listed yearly files
+  exist (`ArtifactPublisher.PublishedProblem`, ~0.2 s in parallel for ~170 MB); yearly files are not read.
+- `RunMemo<T>` (Pipeline): one parse per run of the full-resolution UAT polygons (`UatBoundaryBuilder.LoadAsync`, 8 callers)
+  and the protected areas; requests are made on every call (fingerprints unchanged), issues replayed; let go under memory pressure.
 - `IRareStep` marks steps whose sources change rarely (flood zones, protected areas); `--changed` probes their packages.
   `IComputeCache` (Abstractions) / `DiskComputeCache` (DataAccess): `data/raw/_computed/<area>/<key>.bin`, atomic,
   cleared by `--refresh`. The flood analysis is cached by its code hash, tile spec, zip SHA and geography

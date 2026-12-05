@@ -5,6 +5,7 @@ using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Sources;
 using Locatrix.BusinessLogic.Sources.Ckan;
 using Locatrix.BusinessLogic.Sources.Shapefile;
+using Locatrix.BusinessLogic.Text;
 using Locatrix.Domain.Build;
 using NetTopologySuite.Geometries;
 using NetTopologySuite.Geometries.Utilities;
@@ -98,7 +99,7 @@ public static class AnarHydrography
     public static double? Number(IReadOnlyDictionary<string, string?> row, string field)
     {
         ArgumentNullException.ThrowIfNull(row);
-        return row.GetValueOrDefault(field) is { } text && double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) && double.IsFinite(v)
+        return row.GetValueOrDefault(field) is { } text && Numbers.TryParseFinite(text, out var v)
             ? v
             : null;
     }

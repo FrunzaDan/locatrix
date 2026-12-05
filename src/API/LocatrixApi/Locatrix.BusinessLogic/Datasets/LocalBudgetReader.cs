@@ -420,7 +420,7 @@ public static partial class LocalBudgetReader
         {
             for (var c = last; c < rows[i].Length; c++)
             {
-                if (double.TryParse(rows[i][c].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var v) && v != 0)
+                if (Numbers.TryParseFinite(rows[i][c].Trim(), out var v) && v != 0)
                 {
                     cells++;
                 }
@@ -458,7 +458,7 @@ public static partial class LocalBudgetReader
             {
                 values.Add(0);
             }
-            else if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var v))
+            else if (Numbers.TryParseFinite(text, out var v))
             {
                 values.Add(v);
             }
@@ -490,7 +490,7 @@ public static partial class LocalBudgetReader
 
     /// <summary>Whether any amount cell of a row holds a number other than 0.</summary>
     private static bool HasNumber(string[] row, Table table) =>
-        Enumerable.Range(table.First, table.Count).Any(c => double.TryParse(Cell(row, c), NumberStyles.Float, CultureInfo.InvariantCulture, out var v) && v != 0);
+        Enumerable.Range(table.First, table.Count).Any(c => Numbers.TryParseFinite(Cell(row, c), out var v) && v != 0);
 
     private static bool StartsWithNumber(string text) => text.Trim().Length > 0 && char.IsAsciiDigit(text.Trim()[0]);
 

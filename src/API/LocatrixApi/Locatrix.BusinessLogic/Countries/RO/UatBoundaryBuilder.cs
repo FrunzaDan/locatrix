@@ -19,13 +19,16 @@ namespace Locatrix.BusinessLogic.Countries.RO;
 /// coded as localities (the six Bucharest sectors) are merged into their UAT. The coverage is fetched at full
 /// resolution (server-side simplification would break shared borders), checked, and simplified as a whole.
 /// </summary>
-public sealed class UatBoundaryBuilder(IRawStore raw) : IBoundarySource
+public sealed class UatBoundaryBuilder(IRawStore raw) : IBoundarySource, IDisposable
 {
     public const string ServiceUrl =
         "https://services-eu1.arcgis.com/tt6hwS9xmcvnRjQC/arcgis/rest/services/AUAdministrativeUnitRomania/FeatureServer/1";
 
     private const string RawSource = "ancpi";
     private static readonly JsonSerializerOptions GeoJsonOptions = new() { Converters = { new GeoJsonConverterFactory() } };
+
+    /// <summary>The polygons as parsed, repaired and merged, shared by the steps of a run that read them (one parse per run).</summary>
+    private readonly RunMemo<Dictionary<string, Geometry>> _polygons = new();
 
     /// <summary>Features per request. Full-resolution pages are large (~32 KB per feature) and slow to generate.</summary>
     public int PageSize { get; init; } = 400;
@@ -86,19 +89,40 @@ public sealed class UatBoundaryBuilder(IRawStore raw) : IBoundarySource
     }
 
     /// <summary>
-    /// The full-resolution UAT polygons by UAT id (repaired and merged; from the raw cache after the first download).
+    /// The full-resolution UAT polygons by UAT id (repaired and merged; from the raw cache after the first download). The
+    /// source files are requested on every call, so each step that reads the polygons records them (ADR-0038); the parse is
+    /// done once per run for the same files and geography (<see cref="RunMemo{T}"/>), its issues given again to each
+    /// caller. The dictionary is the caller's own; the polygons are shared and must not be changed.
     /// </summary>
     public async Task<Dictionary<string, Geometry>> LoadAsync(GeographyReference geography, IssueLog issues, CancellationToken ct)
     {
+        ArgumentNullException.ThrowIfNull(geography);
         var countFile = await raw.GetAsync(RawSource, $"{ServiceUrl}/query?where=1%3D1&returnCountOnly=true&f=json", ct);
         var total = ParseCount(countFile.ReadAllBytes());
 
-        var features = new List<(string Code, Geometry Geometry)>(total);
+        var pages = new List<RawFile>();
         for (var offset = 0; offset < total; offset += PageSize)
         {
             var url = string.Create(CultureInfo.InvariantCulture,
                 $"{ServiceUrl}/query?where=1%3D1&outFields=nationalCode&outSR=4326&f=geojson&geometryPrecision=6&orderByFields=OBJECTID&resultOffset={offset}&resultRecordCount={PageSize}");
-            var page = await raw.GetAsync(RawSource, url, ct);
+            pages.Add(await raw.GetAsync(RawSource, url, ct));
+        }
+
+        var key = string.Join('|', [BoundaryInputs.GeographyHash(geography), countFile.Sha256, .. pages.Select(p => p.Sha256)]);
+        var merged = await _polygons.GetAsync(key, issues, (log, _) => Task.FromResult(Parse(pages, total, geography, log)), ct);
+        return new Dictionary<string, Geometry>(merged, StringComparer.Ordinal);
+    }
+
+    /// <summary>How many times this builder parsed the polygons (not reused).</summary>
+    public int PolygonLoads => _polygons.Loads;
+
+    public void Dispose() => _polygons.Dispose();
+
+    private static Dictionary<string, Geometry> Parse(IReadOnlyList<RawFile> pages, int total, GeographyReference geography, IssueLog issues)
+    {
+        var features = new List<(string Code, Geometry Geometry)>(total);
+        foreach (var page in pages)
+        {
             features.AddRange(ParsePage(page.ReadAllBytes()));
         }
 

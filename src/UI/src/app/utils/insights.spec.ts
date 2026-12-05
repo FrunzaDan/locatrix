@@ -18,6 +18,14 @@ describe('insights', () => {
     ],
   });
 
+  it('headlines a "%" or "percent" indicator in percentage points, any other unit in percent', () => {
+    expect(headline(index, 'rate', 'RO', 1, '%')?.deltaKind).toBe('pp');
+    expect(headline(index, 'rate', 'RO', 1, '%')?.delta).toBeCloseTo(-0.2, 10);
+    expect(headline(index, 'rate', 'RO', 1, 'percent')?.deltaKind).toBe('pp');
+    expect(headline(index, 'rate', 'RO', 1, '% of area')?.deltaKind).toBe('pp');
+    expect(headline(index, 'pop', 'A', 1, 'persons')?.deltaKind).toBe('%');
+  });
+
   it('ranks entities by value', () => {
     expect(rankAt(index, 'pop', '2025', ['A', 'B']).map((r) => r.geoId)).toEqual(['B', 'A']);
     expect(

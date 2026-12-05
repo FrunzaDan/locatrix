@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { audit } from './axe';
-import { expect, mapReady, test } from './fixtures';
+import { expect, mapReady, param, test } from './fixtures';
 
 // Scheduled trains (ADR-0051): the timetable clock in God's Eye and the next departures in the dossier, at a fixed date
 // and time. The trains and times below were read by hand from Informatică Feroviară's 2026-27 XML files
@@ -106,4 +106,34 @@ test('the scheduled trains panel passes axe', async ({ page }) => {
   await openClock(page);
   await setTime(page, 8 * 3600);
   await audit(page);
+});
+
+test('the trains switch is kept in the link, across a reload and the language switch, and is off on another page', async ({
+  page,
+}) => {
+  const toggle = () => page.locator('lx-gods-eye-timetable').getByRole('switch');
+  const nav = page.getByRole('navigation', { name: 'Pages' });
+  await page.goto('gods-eye');
+  await mapReady(page);
+  await panel(page).getByRole('switch', { name: 'Scheduled trains' }).click();
+  await expect.poll(() => param(page, 'trains')).toBe('1');
+  await page.reload();
+  await mapReady(page);
+  await expect(toggle()).toBeChecked();
+
+  // Another page and back through the navigation: the switch belongs to the page, so it is off again.
+  await nav.getByRole('link', { name: 'Dashboard' }).click();
+  await expect(page).toHaveURL(/\/dashboard/);
+  await nav.getByRole('link', { name: "God's Eye" }).click();
+  await mapReady(page);
+  await expect(toggle()).not.toBeChecked();
+  await expect.poll(() => param(page, 'layer')).not.toBeNull();
+  expect(param(page, 'trains')).toBeNull();
+
+  await toggle().click();
+  await expect.poll(() => param(page, 'trains')).toBe('1');
+  await page.getByRole('link', { name: 'Română' }).click();
+  await expect(page).toHaveURL(/\/ro\/gods-eye\?.*trains=1/);
+  await mapReady(page);
+  await expect(toggle()).toBeChecked();
 });

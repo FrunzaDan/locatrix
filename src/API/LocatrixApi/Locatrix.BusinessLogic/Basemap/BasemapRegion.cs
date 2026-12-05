@@ -1,4 +1,5 @@
 using System.Globalization;
+using Locatrix.BusinessLogic.Text;
 using Locatrix.BusinessLogic.Tiles;
 
 namespace Locatrix.BusinessLogic.Basemap;
@@ -9,12 +10,12 @@ public sealed record GeoBox(double West, double South, double East, double North
     public static GeoBox Parse(string text)
     {
         var parts = text.Split(',', StringSplitOptions.TrimEntries);
-        if (parts.Length != 4 || !parts.All(p => double.TryParse(p, CultureInfo.InvariantCulture, out _)))
+        var v = new double[parts.Length];
+        if (parts.Length != 4 || !parts.Select((p, i) => Numbers.TryParseFinite(p, NumberStyles.Float | NumberStyles.AllowThousands, out v[i])).All(ok => ok))
         {
             throw new FormatException($"Expected a box as west,south,east,north in degrees, got '{text}'.");
         }
 
-        var v = parts.Select(p => double.Parse(p, CultureInfo.InvariantCulture)).ToArray();
         return new GeoBox(v[0], v[1], v[2], v[3]).Validated();
     }
 

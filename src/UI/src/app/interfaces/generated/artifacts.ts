@@ -628,8 +628,9 @@ export interface IndicatorDefinition {
   readonly sensitivity?: IndicatorSensitivity;
   /**
    * Makes the indicator categorical (ADR-0048): its observations hold the integer ValueCategory.Code of one of these,
-   * its aggregation is none, and it has no derived levels, value views, correlation axis or rank. The web app draws
-   * the codes in a neutral qualitative palette in this order and prints the labels. Null for numbers.
+   * its aggregation is none, and it has no derived levels, value views, correlation axis or rank. The web app draws a
+   * value in its ValueCategory.Color when it has one, the others in a neutral qualitative palette in this order, and
+   * prints the labels. Null for numbers.
    */
   readonly categories?: readonly ValueCategory[];
   /**
@@ -1551,8 +1552,15 @@ export interface ValueBand {
 
 /** One value of a categorical indicator (ADR-0048): the integer its observations hold and its label ("PSD"). */
 export interface ValueCategory {
+  /** The integer the indicator's observations hold. */
   readonly code: number;
+  /** The value as the source writes it. */
   readonly label: string;
+  /**
+   * The value's own colour, light theme, as `#rrggbb` (ADR-0048 amendment: the main parties' colours, set by the
+   * owner). Null: the web app gives it a neutral qualitative slot.
+   */
+  readonly color?: string;
 }
 
 /** `yyyyMMdd-<first 8 hex digits of the SHA-256 of the content>` (ADR-0009): unchanged content keeps its version. */

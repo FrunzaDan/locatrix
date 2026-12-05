@@ -499,7 +499,7 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
             {
                 "*" or "**" => null, // "**" is one typo of "*" in table 2.03 (Țăndărei, Czech), read as confidential
                 "-" => 0,
-                _ when double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) && v >= 0 && v == Math.Floor(v) => v,
+                _ when Numbers.TryParseFinite(text, out var v) && v >= 0 && v == Math.Floor(v) => v,
                 _ => throw new InvalidDataException($"Census table {spec.Table}: '{label}' column {c + 1} holds '{text}', not a count."),
             };
         }

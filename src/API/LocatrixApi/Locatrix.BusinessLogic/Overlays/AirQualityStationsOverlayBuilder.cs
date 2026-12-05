@@ -5,6 +5,7 @@ using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Sources;
 using Locatrix.BusinessLogic.Sources.Ckan;
+using Locatrix.BusinessLogic.Text;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using NetTopologySuite.Geometries;
@@ -478,7 +479,7 @@ public sealed partial class AirQualityStationsOverlayBuilder(UatPlacing placing)
                 types.Count switch { 0 => null, 1 => types[0], _ => "mixed" },
                 pollutants,
                 since is { Length: >= 10 } ? since[..10] : null,
-                double.TryParse(altitude, NumberStyles.Float, CultureInfo.InvariantCulture, out var alt) ? alt : null,
+                Numbers.TryParseFinite(altitude, out var alt) ? alt : null,
                 longitude,
                 latitude,
                 HasEnd(st.Element(Ef + "operationalActivityPeriod"))));
@@ -498,8 +499,8 @@ public sealed partial class AirQualityStationsOverlayBuilder(UatPlacing placing)
 
         var parts = point.Element(Gml + "pos")?.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries) ?? [];
         if (parts.Length < 2
-            || !double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var lat)
-            || !double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var lon)
+            || !Numbers.TryParseFinite(parts[0], out var lat)
+            || !Numbers.TryParseFinite(parts[1], out var lon)
             || lat is < -90 or > 90 || lon is < -180 or > 180)
         {
             throw new InvalidDataException($"Station {id} has an invalid position.");

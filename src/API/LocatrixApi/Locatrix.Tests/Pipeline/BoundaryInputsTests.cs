@@ -79,6 +79,44 @@ public class BoundaryInputsTests
         Assert.Null(await BoundaryInputs.UnchangedAsync(previous, false, geography, "lau", null, new Cache(_requests), _ => true, Now, TestContext.Current.CancellationToken));
     }
 
+    [Fact]
+    public void The_code_version_hashes_the_boundary_sources_by_content_and_relative_path_not_the_build()
+    {
+        // Not the assembly's build id (MVID): a deterministic build embeds the checkout's absolute PDB path in it, so the
+        // same sources in another folder (every agent clone) counted as changed code and rebuilt every level.
+        var mvid = typeof(BoundaryInputs).Assembly.ManifestModule.ModuleVersionId.ToString("N");
+        Assert.DoesNotContain(mvid, BoundaryInputs.CodeVersion, StringComparison.Ordinal);
+        var nts = typeof(NetTopologySuite.Geometries.Geometry).Assembly.GetName().Version!.ToString();
+        Assert.Equal($"{StepCode.BoundariesHash}|{nts}", BoundaryInputs.CodeVersion);
+
+        // The hashed files are named relative to the solution folder, so a checkout elsewhere hashes the same text.
+        Assert.All(StepCode.Files, f => Assert.False(Path.IsPathRooted(f.Path) || f.Path.Contains(':', StringComparison.Ordinal), f.Path));
+
+        // Everything the levels are made from: the builders, coverage, GeoJSON and tiling code, the publisher and the runner.
+        var covered = StepCode.Covered([.. StepCode.Shared, .. StepCode.Boundaries]).ToList();
+        var paths = covered.Select(f => f.Path).ToList();
+        Assert.Contains("Locatrix.BusinessLogic/Countries/RO/UatBoundaryBuilder.cs", paths);
+        Assert.Contains("Locatrix.BusinessLogic/Countries/RO/CountyBoundaryBuilder.cs", paths);
+        Assert.Contains("Locatrix.BusinessLogic/Countries/RO/RegionBoundaryBuilder.cs", paths);
+        Assert.Contains("Locatrix.BusinessLogic/Geography/BoundaryTiling.cs", paths);
+        Assert.Contains("Locatrix.BusinessLogic/Geography/BoundaryArtifact.cs", paths);
+        Assert.Contains("Locatrix.BusinessLogic/Tiles/VectorTiler.cs", paths);
+        Assert.Contains("Locatrix.BusinessLogic/Publishing/PublishedCredits.cs", paths);
+        Assert.Contains("Locatrix.BusinessLogic/Pipeline/PipelineRunner.cs", paths);
+        Assert.Contains("Locatrix.BusinessLogic/Overlays/OverlayTiling.cs", paths);
+        Assert.Contains("Locatrix.DataAccess/Artifacts/ArtifactFileStore.cs", paths);
+        Assert.Contains("Directory.Packages.props", paths);
+        // A dataset or overlay edit does not rebuild the boundaries.
+        Assert.DoesNotContain(paths, p => p.StartsWith("Locatrix.BusinessLogic/Datasets/", StringComparison.Ordinal));
+        Assert.DoesNotContain("Locatrix.BusinessLogic/Overlays/OsmPoiSource.cs", paths);
+
+        // The same files give the same hash; an edit to a boundary source changes it.
+        var runtime = Environment.Version.ToString();
+        Assert.Equal(StepCode.BoundariesHash, StepCode.Hash(covered, runtime));
+        var edited = covered.Select(f => f.Path.EndsWith("/UatBoundaryBuilder.cs", StringComparison.Ordinal) ? (f.Path, Sha256: "edited") : f).ToList();
+        Assert.NotEqual(StepCode.BoundariesHash, StepCode.Hash(edited, runtime));
+    }
+
     private static BuildStepResult Step(StepInputs inputs) =>
         new("boundaries-lau", "boundaries", DatasetStatus.Published, Built, 8000, 3181, 3181,
             [new BuildIssue(IssueSeverity.Info, "geo.boundaries", "3181 UAT polygons")])

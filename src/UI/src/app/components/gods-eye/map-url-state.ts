@@ -3,7 +3,7 @@ import { MapFeatureRef, MapView } from '../choropleth-map/choropleth-map.compone
 /**
  * God's Eye keeps its state in the URL so any view can be shared:
  * `?layer=<dataset>/<indicator>|none&period=…&place=<geo id>&basemap=…&borders=0&opacity=0.6&view=lng,lat,zoom,pitch,bearing`
- * `&overlays=<overlay id>,…&feature=<overlay id>/<feature id>`.
+ * `&overlays=<overlay id>,…&feature=<overlay id>/<feature id>&live=<live id>,…&trains=1`.
  */
 export const NO_LAYER = 'none';
 export const DEFAULT_OPACITY = 0.4;
@@ -101,6 +101,14 @@ export class UrlWrites {
     for (const [key, value] of Object.entries(params)) {
       this.written.set(key, value ?? null);
     }
+  }
+
+  /**
+   * Forgets what the page wrote: the next link change comes from outside (a scene's link, back and forward), even when
+   * it lands on the values the page wrote last.
+   */
+  forget(): void {
+    this.written.clear();
   }
 
   /** Whether the link changed from `before` to `now` only by the echo of this page's own last write. */

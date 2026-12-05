@@ -39,11 +39,13 @@ function placeFile(level: string, id: string): PlaceFile {
 }
 
 const county = () => published.entity('nuts3', 'Cluj');
-const municipality = () =>
-  published
+const municipality = () => {
+  const countyId = county().id;
+  return published
     .entities()
-    .filter((e) => e.level === 'lau' && e.parentId === county().id)
+    .filter((e) => e.level === 'lau' && e.parentId === countyId)
     .sort((a, b) => a.name.localeCompare(b.name))[0];
+};
 
 /**
  * The first numeric value of the file whose dataset and indicator the catalog lists, with its catalog names (a

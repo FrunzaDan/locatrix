@@ -8,7 +8,8 @@ namespace Locatrix.BusinessLogic.Overlays;
 /// <summary>
 /// When IGSU's flood areas stop being valid, read from the cached analysis (<see cref="FloodZoneAnalysis"/>, ADR-0038)
 /// of the cached package: the CKAN answer and the zip are looked up in the raw cache only, so nothing is downloaded or
-/// recomputed. Shared by the flood overlay and the flood-share dataset.
+/// recomputed. Shared by the flood overlay and the flood-share dataset. A package or analysis that is not cached, or
+/// cannot be read, throws with the reason: the pipeline then reports the validity as unknown on a published step.
 /// </summary>
 public sealed class FloodValidity(FloodZoneAnalysis analysis, IComputeCache? cache = null)
 {
@@ -28,14 +29,14 @@ public sealed class FloodValidity(FloodZoneAnalysis analysis, IComputeCache? cac
         {
             file = await FloodZonesSource.LoadAsync(new CachedOnly(raw), ct);
         }
-        catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException or IOException)
+        catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException or IOException or System.Text.Json.JsonException)
         {
-            return null;
+            throw new InvalidDataException($"the IGSU package is not in the raw cache or cannot be read: {ex.Message}", ex);
         }
 
         if (cache.OpenRead(FloodZoneAnalysis.CacheArea, analysis.CacheKeyOf(file.Sha256, geography)) is not { } stream)
         {
-            return null;
+            throw new InvalidDataException("the flood analysis of the cached IGSU package is not in the compute cache (data/raw/_computed)");
         }
 
         try
@@ -46,9 +47,9 @@ public sealed class FloodValidity(FloodZoneAnalysis analysis, IComputeCache? cac
                 return validTo.Count == 0 ? null : new SourceValidity(DateOnly.FromDateTime(validTo.Max), What);
             }
         }
-        catch (InvalidDataException)
+        catch (InvalidDataException ex)
         {
-            return null;
+            throw new InvalidDataException($"the cached flood analysis cannot be read: {ex.Message}", ex);
         }
     }
 

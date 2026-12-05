@@ -2,6 +2,7 @@ import { computed, inject, Injectable } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { APP_CONFIG } from '../constants/app-config.constants';
+import { nameCompare } from '../utils/collation';
 import { BoundaryCollection, BoundsArtifact, GeoEntity, GeoLevel } from '../interfaces/geography';
 import { LocatrixDataSource } from './data-source.service';
 import { valueOf } from '../utils/resource-value';
@@ -10,7 +11,9 @@ import { valueOf } from '../utils/resource-value';
 @Injectable({ providedIn: 'root' })
 export class GeographyStore {
   private readonly dataSource = inject(LocatrixDataSource);
-  readonly countryCode = inject(APP_CONFIG).defaultCountry;
+  private readonly config = inject(APP_CONFIG);
+  readonly countryCode = this.config.defaultCountry;
+  private readonly byName = nameCompare(this.config.countryContent.collation);
 
   readonly resource = rxResource({ stream: () => this.dataSource.geography(this.countryCode) });
 
@@ -61,12 +64,12 @@ export class GeographyStore {
   atLevel(level: GeoLevel): GeoEntity[] {
     return this.entities()
       .filter((e) => e.level === level)
-      .sort((a, b) => a.name.localeCompare(b.name, 'ro'));
+      .sort((a, b) => this.byName(a.name, b.name));
   }
 
   children(parentId: string): GeoEntity[] {
     return [...(this.childrenByParent().get(parentId) ?? [])].sort((a, b) =>
-      a.name.localeCompare(b.name, 'ro'),
+      this.byName(a.name, b.name),
     );
   }
 

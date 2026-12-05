@@ -28,6 +28,14 @@ describe('UrlWrites', () => {
     );
   });
 
+  it('takes no change as an echo once it forgot what it wrote (a link from outside, back and forward)', () => {
+    const writes = new UrlWrites();
+    writes.remember({ layer: 'a/x', overlays: null });
+    writes.forget();
+    expect(writes.isEcho({ layer: 'b/y' }, { layer: 'a/x' })).toBe(false);
+    expect(writes.isEcho({ overlays: 'stations' }, { overlays: undefined })).toBe(false);
+  });
+
   it('follows the link, except its echo, which keeps the choice made since (checked by `keep`)', () => {
     const writes = new UrlWrites();
     const follow = writes.follow<{ period: string | undefined }, string[], string | undefined>(

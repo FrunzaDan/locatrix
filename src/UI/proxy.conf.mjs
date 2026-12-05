@@ -11,7 +11,35 @@ export const basemap = {
   },
 };
 
+/**
+ * A language route to the other language's dev server. When that server is not running (the default `./run.sh` starts
+ * one language), the proxy answers a small page that says so, instead of Vite's empty 502. Development only.
+ */
+export function otherLanguage(path, port, backPath, otherName) {
+  return {
+    [path]: {
+      target: `http://127.0.0.1:${port}`,
+      configure: (proxy) => {
+        proxy.on('error', (_error, _request, response) => {
+          if (!response || typeof response.writeHead !== 'function' || response.headersSent) {
+            return;
+          }
+          response.writeHead(502, { 'Content-Type': 'text/html; charset=utf-8' });
+          response.end(
+            `<!doctype html><html lang="en"><meta charset="utf-8"><title>${otherName} is not running</title>` +
+              `<body style="font-family:system-ui,sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem">` +
+              `<h1>The ${otherName} dev server is not running</h1>` +
+              `<p>Only one language is served by default. To switch language while developing, start both with ` +
+              `<code>./run.sh --lang all</code>.</p>` +
+              `<p><a href="${backPath}">Back to the running language</a></p></body></html>`,
+          );
+        });
+      },
+    },
+  };
+}
+
 export default {
   ...basemap,
-  '/ro/': { target: 'http://127.0.0.1:4212' },
+  ...otherLanguage('/ro/', 4212, '/en/', 'Romanian'),
 };

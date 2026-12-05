@@ -261,7 +261,7 @@ public sealed partial class AnmcsAccreditationBuilder : IDatasetBuilder
         foreach (var row in rows.Skip(header + 1))
         {
             string Cell(int column) => column < row.Length ? row[column].Trim() : "";
-            if (!double.TryParse(Cell(0), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) || Cell(nameColumn).Length == 0)
+            if (!Numbers.TryParseFinite(Cell(0), out var number) || Cell(nameColumn).Length == 0)
             {
                 // Competence-class headings, the legend, blank rows.
                 continue;

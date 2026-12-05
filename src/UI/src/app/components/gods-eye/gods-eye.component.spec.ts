@@ -1,4 +1,4 @@
-import { getDebugNode } from '@angular/core';
+import { Component, getDebugNode } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
@@ -6,6 +6,8 @@ import { provideRouter, Router, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import { map as mapTo, Observable, of, throwError } from 'rxjs';
 import { LocatrixDataSource } from '../../services/data-source.service';
+import { TimetableClock } from '../../services/timetable-clock.service';
+import { timetableCatalog } from '../../testing/test-timetable-catalog';
 import { Catalog, Licence, OverlayCollection, OverlayInfo } from '../../interfaces/catalog';
 import { OTHER_COLOR } from '../../utils/overlay-format';
 import { SEQUENTIAL_ORANGE } from '../../utils/palette';
@@ -1357,5 +1359,79 @@ describe("God's Eye keyboard and table view", () => {
     const { el } = await open('/gods-eye', new OverlayDataSource());
     const about = el.querySelector('#overlay-about-xx-stations');
     expect(about?.textContent?.trim()).toBe(testOverlay().description);
+  });
+});
+
+describe("God's Eye scheduled trains in the link", () => {
+  @Component({ template: '' })
+  class OtherPage {}
+
+  async function openTrains(url: string) {
+    TestBed.configureTestingModule({
+      providers: [
+        ...provideFakeData(timetableCatalog()),
+        provideRouter(
+          [
+            { path: 'gods-eye', component: GodsEyeComponent },
+            { path: 'other', component: OtherPage },
+          ],
+          withComponentInputBinding(),
+        ),
+      ],
+    });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(url, GodsEyeComponent);
+    const stable = async () => {
+      for (let i = 0; i < 3; i++) {
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+      }
+    };
+    await stable();
+    const router = TestBed.inject(Router);
+    return {
+      el: harness.routeNativeElement as HTMLElement,
+      router,
+      stable,
+      clock: TestBed.inject(TimetableClock),
+      trains: () => router.parseUrl(router.url).queryParamMap.get('trains'),
+    };
+  }
+
+  it('switches the trains on from a link and keeps the switch in the link', async () => {
+    const { el, stable, clock, trains } = await openTrains('/gods-eye?trains=1');
+    expect(clock.enabled()).toBe(true);
+    expect(trains()).toBe('1');
+    const toggle = () =>
+      el.querySelector<HTMLButtonElement>('lx-gods-eye-timetable mat-slide-toggle button')!;
+    expect(toggle().getAttribute('aria-checked')).toBe('true');
+
+    toggle().click();
+    await stable();
+    expect(clock.enabled()).toBe(false);
+    expect(trains()).toBeNull();
+    toggle().click();
+    await stable();
+    expect(clock.enabled()).toBe(true);
+    expect(trains()).toBe('1');
+  });
+
+  it('follows a link without trains, and switches them off when the page goes', async () => {
+    const { router, stable, clock, trains } = await openTrains('/gods-eye');
+    expect(clock.enabled()).toBe(false);
+    expect(trains()).toBeNull();
+    clock.setEnabled(true);
+    await stable();
+    expect(trains()).toBe('1');
+
+    await router.navigateByUrl('/gods-eye?layer=none');
+    await stable();
+    expect(clock.enabled()).toBe(false);
+
+    clock.setEnabled(true);
+    await stable();
+    await router.navigateByUrl('/other');
+    await stable();
+    expect(clock.enabled()).toBe(false);
   });
 });

@@ -32,6 +32,7 @@ import { ValueFlagComponent } from '../value-flag/value-flag.component';
 import { downloadCsv, slug } from '../../utils/export';
 import { FlaggedPoint, flaggedSeries, flagLegend, ValueFlag } from '../../utils/flags';
 import { APP_CONFIG } from '../../constants/app-config.constants';
+import { nameCompare } from '../../utils/collation';
 import { GeoLevel } from '../../interfaces/geography';
 import { creditLines, credits, datasetCredit, dataDisclaimer } from '../../utils/download-credits';
 import { formatPeriod, formatValue } from '../../utils/format';
@@ -84,6 +85,7 @@ export class ComparePanelComponent {
   private readonly observations = inject(ObservationStore);
   private readonly placeStore = inject(PlaceStore);
   private readonly config = inject(APP_CONFIG);
+  private readonly byName = nameCompare(this.config.countryContent.collation);
   protected readonly max = MAX_COMPARED;
   protected readonly maximumReached = $localize`:Placeholder of the place search when the maximum number of places is chosen@@data.comparePanel.maximumReached:Maximum reached`;
   protected readonly typeToAdd = $localize`:Placeholder of the place search in the time comparison@@data.comparePanel.typeToAdd:Type to add a place…`;
@@ -251,7 +253,7 @@ export class ComparePanelComponent {
           parent && mapped.includes(parent.level) ? `${e.name}, ${parent.name}` : e.name;
         return { value: e.id, level: order.indexOf(e.level), label, search: fold(label) };
       })
-      .sort((a, b) => a.level - b.level || a.label.localeCompare(b.label, 'ro'));
+      .sort((a, b) => a.level - b.level || this.byName(a.label, b.label));
   });
 
   /**

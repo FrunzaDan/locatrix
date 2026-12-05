@@ -1,7 +1,11 @@
+import { Location } from '@angular/common';
+import { provideLocationMocks } from '@angular/common/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { concat, defer, Observable, Subject } from 'rxjs';
 import { Catalog, SceneInfo } from '../../interfaces/catalog';
+import { ObservationsArtifact } from '../../interfaces/observations';
 import { FakeDataSource, testCatalog, testOverlay } from '../../testing/fake-data-source';
 import { provideFakeData } from '../../testing/fake-data-source';
 import { LocatrixDataSource } from '../../services/data-source.service';
@@ -92,6 +96,21 @@ describe('GodsEyeScenesComponent', () => {
     expect(left).toBe(1);
   });
 
+  it('moves the focus to the card of the scene left, not to the top of the page', async () => {
+    const fixture = render(scene);
+    const root = fixture.nativeElement as HTMLElement;
+    // The page closes the scene on "Leave scene", so the banner with the button pressed goes.
+    fixture.componentInstance.left.subscribe(() => fixture.componentRef.setInput('active', null));
+    const leave = root.querySelector<HTMLButtonElement>('button.scene-leave')!;
+    leave.focus();
+    leave.click();
+    await fixture.whenStable();
+    expect(root.querySelector('[data-testid="scene-banner"]')).toBeNull();
+    const card = root.querySelector<HTMLButtonElement>('button.scene-card')!;
+    expect(document.activeElement).toBe(card);
+    expect(card.getAttribute('aria-current')).toBeNull();
+  });
+
   it('offers no scatter for a scene without one', () => {
     const root = render(plain).nativeElement as HTMLElement;
     expect(root.querySelector('a.scene-scatter')).toBeNull();
@@ -179,6 +198,117 @@ describe("God's Eye scenes", () => {
     expect(query().get('layer')).toBe('xx-population/population');
     expect(query().get('period')).toBe('2024');
     expect(el.querySelector('[data-testid="scene-banner"]')).toBeNull();
+  });
+
+  /** Observations held back until `release` emits: the page is not ready meanwhile, as on a slow network. */
+  class SlowDataSource extends FakeDataSource {
+    readonly release = new Subject<void>();
+    private released = false;
+    override observations(datasetId: string): Observable<ObservationsArtifact> {
+      const data = super.observations(datasetId);
+      return defer(() =>
+        this.released
+          ? data
+          : concat(
+              new Observable<never>((s) => {
+                const sub = this.release.subscribe(() => {
+                  this.released = true;
+                  s.complete();
+                });
+                return () => sub.unsubscribe();
+              }),
+              data,
+            ),
+      );
+    }
+  }
+
+  /** The page on a slow network: it has written its own link once (it drops `borders=1`), its data held back. */
+  async function openSlow() {
+    const source = new SlowDataSource(catalog());
+    TestBed.configureTestingModule({
+      providers: [
+        ...provideFakeData(),
+        provideLocationMocks(),
+        { provide: LocatrixDataSource, useValue: source },
+        provideRouter(
+          [{ path: 'gods-eye', component: GodsEyeComponent }],
+          withComponentInputBinding(),
+        ),
+      ],
+    });
+    const harness = await RouterTestingHarness.create();
+    // Back and forward reach the router, as in the app (bootstrap sets this up there).
+    TestBed.inject(Router).setUpLocationChangeListener();
+    await harness.navigateByUrl('/gods-eye?layer=none&borders=1', GodsEyeComponent);
+    // Not whenStable(): a held resource is a pending task, so it would not settle while the data is held back.
+    const settle = async () => {
+      for (let i = 0; i < 6; i++) {
+        await new Promise((r) => setTimeout(r, 10));
+        harness.detectChanges();
+      }
+    };
+    await settle();
+    const router = TestBed.inject(Router);
+    const query = () => router.parseUrl(router.url).queryParamMap;
+    expect(query().get('borders')).toBeNull();
+    expect(query().get('layer')).toBe('none');
+    return { source, settle, query, el: harness.routeNativeElement as HTMLElement };
+  }
+
+  it('shows only the layers of a second scene opened while the first still loads', async () => {
+    const { source, settle, query, el } = await openSlow();
+    const cards = () => el.querySelectorAll<HTMLButtonElement>('button.scene-card');
+    cards()[0].click(); // with stations; its data is still loading
+    await settle();
+    expect(query().get('scene')).toBe('stations-and-people');
+    expect(query().get('overlays')).toBe('xx-stations');
+
+    cards()[1].click(); // plain: no overlay
+    await settle();
+    source.release.next();
+    await settle();
+    await settle();
+
+    expect(query().get('scene')).toBe('plain');
+    expect(el.querySelector('[data-testid="scene-banner"]')?.textContent).toContain('Plain');
+    expect(query().get('overlays')).toBeNull();
+    expect(query().get('measures')).toBeNull();
+  });
+
+  it('goes back to the view before a scene when Back is pressed while the scene still loads', async () => {
+    const { source, settle, query, el } = await openSlow();
+    el.querySelector<HTMLButtonElement>('button.scene-card')!.click();
+    await settle();
+    expect(query().get('scene')).toBe('stations-and-people');
+
+    TestBed.inject(Location).back();
+    await settle();
+    source.release.next();
+    await settle();
+    await settle();
+
+    expect(query().get('scene')).toBeNull();
+    expect(query().get('layer')).toBe('none');
+    expect(query().get('overlays')).toBeNull();
+    expect(el.querySelector('[data-testid="scene-banner"]')).toBeNull();
+  });
+
+  it('goes back to the view before a link followed while its data still loads', async () => {
+    const { source, settle, query } = await openSlow();
+    // A link from outside (a search result, another page), not this page's write: the page waits for its data.
+    await TestBed.inject(Router).navigateByUrl('/gods-eye?layer=xx-population/population');
+    await settle();
+    expect(query().get('layer')).toBe('xx-population/population');
+
+    // Back lands on the values the page wrote last; it is still no echo of that write.
+    TestBed.inject(Location).back();
+    await settle();
+    source.release.next();
+    await settle();
+    await settle();
+
+    expect(query().get('layer')).toBe('none');
   });
 
   it('says when the link names a scene the map does not have', async () => {

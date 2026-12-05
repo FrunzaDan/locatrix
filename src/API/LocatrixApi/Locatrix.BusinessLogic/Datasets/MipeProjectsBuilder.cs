@@ -224,7 +224,7 @@ public sealed partial class MipeProjectsBuilder : IDatasetBuilder
     }
 
     private static bool IsNumber(string cell, out double value) =>
-        double.TryParse(cell.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+        Numbers.TryParseFinite(cell.Trim(), out value);
 
     /// <summary>
     /// Reads the data sheet of a list: the sheet whose Romanian header row has a "Județ" column. Columns are found by their
@@ -295,6 +295,11 @@ public sealed partial class MipeProjectsBuilder : IDatasetBuilder
             if (!IsNumber(Cell(eu), out _))
             {
                 issues.Warning(IssueCodes.ValueInvalid, $"{programme}: project {code} has no EU funds value ('{Cell(eu)}'); counted with 0 lei.", code);
+            }
+
+            foreach (var column in new[] { paid, paid + 1 }.Where(c => Numbers.IsNonFinite(Cell(c))))
+            {
+                issues.Warning(IssueCodes.ValueInvalid, $"{programme}: project {code} has a payment value that is not a number ('{Cell(column)}'); counted with 0 lei.", code);
             }
 
             data.Add(new ProjectRow(code, Cell(county), Cell(locality), euFunds, payments));

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
+using Locatrix.BusinessLogic.Text;
 using Locatrix.Domain.Catalog;
 
 namespace Locatrix.BusinessLogic.Overlays;
@@ -394,7 +395,7 @@ public static class AirQualityMeasurements
             }
 
             var number = decimalSeparator == "." ? tokens[valueIndex] : tokens[valueIndex].Replace(decimalSeparator, ".", StringComparison.Ordinal);
-            if (!double.TryParse(number, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) || !double.IsFinite(value))
+            if (!Numbers.TryParseFinite(number, out var value))
             {
                 unreadable++;
                 continue;

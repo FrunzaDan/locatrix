@@ -2,12 +2,14 @@ using System.Buffers.Binary;
 using System.Text;
 using System.Text.Json;
 using System.Xml.Linq;
+using Locatrix.BusinessLogic.Abstractions;
 using Locatrix.BusinessLogic.Datasets;
 using Locatrix.BusinessLogic.Overlays;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Publishing;
 using Locatrix.DataAccess.Artifacts;
 using Locatrix.DataAccess.Configuration;
+using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Tests.Common;
 using Microsoft.Data.Sqlite;
@@ -86,6 +88,68 @@ public class OverlayTests
             Assert.Equal(2, table.Rows[0].Geometry!.Area, 9);
             Assert.Null(table.Rows[1].Geometry);
             Assert.Throws<InvalidDataException>(() => GeoPackageReader.ReadFeatures(path, ["code", "siteName"]));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public async Task Reads_the_protected_areas_once_per_run_and_every_caller_still_records_the_requests_and_gets_the_issues()
+    {
+        // The overlay (ro-protected-areas) and the share dataset (ro-protected-area-share) each read the GeoPackage again.
+        var path = Path.Combine(Path.GetTempPath(), $"lx-test-{Guid.NewGuid():N}.gpkg");
+        try
+        {
+            using (var connection = new SqliteConnection($"Data Source={path};Pooling=False"))
+            {
+                connection.Open();
+                using var cmd = connection.CreateCommand();
+                cmd.CommandText = """
+                    CREATE TABLE gpkg_contents (table_name TEXT, data_type TEXT, last_change TEXT);
+                    CREATE TABLE gpkg_geometry_columns (table_name TEXT, column_name TEXT, srs_id INTEGER);
+                    CREATE TABLE sites (fid INTEGER PRIMARY KEY, thematicIdentifier TEXT, siteName TEXT, designationScheme TEXT,
+                                        designation TEXT, legalFoundationDate TEXT, geom BLOB);
+                    INSERT INTO gpkg_contents VALUES ('sites', 'features', '2025-02-06T07:22:24Z');
+                    INSERT INTO gpkg_geometry_columns VALUES ('sites', 'geom', 4258);
+                    INSERT INTO sites (thematicIdentifier, siteName, designationScheme, designation, legalFoundationDate, geom) VALUES
+                        ($code, 'Site A', 'natura2000', 'siteOfCommunityImportance', '1978-12-31T22:00:00Z', $a),
+                        (NULL, 'No code', 'IUCN', 'nationalPark', NULL, $a);
+                    """;
+                cmd.Parameters.AddWithValue("$code", $"ROSCI{Guid.NewGuid():N}");
+                cmd.Parameters.AddWithValue("$a", GpkgBlob(Box(24, 45, 25, 46), 1));
+                cmd.ExecuteNonQuery();
+            }
+
+            using var raw = new LoggingRawStore();
+            raw.Bodies["package_show"] = Encoding.UTF8.GetBytes("""
+                {"success":true,"result":{"name":"arii-naturale-protejate-romania","title":"Arii","license_id":"CC-BY-4.0",
+                 "metadata_modified":"2025-02-06T08:00:00","resources":[{"name":"gpkg","format":"GPKG","url":"https://data.gov.ro/arii.gpkg","last_modified":null}]}}
+                """);
+            raw.Bodies["arii.gpkg"] = await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken);
+            var loads = ProtectedAreasSource.Loads;
+
+            var calls = new List<(ProtectedSites Sites, int Rows, IReadOnlyList<BuildIssue> Issues, IReadOnlyList<string> Urls)>();
+            for (var i = 0; i < 2; i++)
+            {
+                using var step = RawRequestLog.Begin();
+                var issues = new IssueLog();
+                var rows = 0;
+                var sites = await ProtectedAreasSource.LoadAsync(raw, issues, n => rows = n, TestContext.Current.CancellationToken);
+                calls.Add((sites, rows, issues.Issues, [.. step.Log.Requests.Select(r => r.Url)]));
+            }
+
+            Assert.Equal(loads + 1, ProtectedAreasSource.Loads);
+            Assert.Single(calls[0].Sites.Sites);
+            Assert.Contains(calls[0].Issues, i => i.Code == IssueCodes.SourceSchemaChanged && i.Message.Contains("No code", StringComparison.Ordinal));
+            Assert.All(calls, c =>
+            {
+                Assert.Same(calls[0].Sites, c.Sites);
+                Assert.Equal(2, c.Rows);
+                Assert.Equal(calls[0].Issues, c.Issues);
+                Assert.Equal(["https://data.gov.ro/api/3/action/package_show?id=arii-naturale-protejate-romania", "https://data.gov.ro/arii.gpkg"], c.Urls);
+            });
         }
         finally
         {
@@ -301,6 +365,14 @@ public class OverlayTests
             failed.Error("build.failed", "boom");
             Assert.Equal(DatasetStatus.Stale, publisher.PublishOverlay("test-overlay", null, failed, geography, previous, day1)!.Status);
             Assert.Null(publisher.PublishOverlay("test-overlay", null, failed, geography, null, day1));
+
+            // No features: stale (or nothing), with an error that says why.
+            var empty = new IssueLog();
+            Assert.Equal(DatasetStatus.Stale, publisher.PublishOverlay("test-overlay", Output(), empty, geography, previous, day1)!.Status);
+            Assert.Contains(empty.Issues, i => i.Code == ArtifactPublisher.BuildEmpty && i.Severity == "error" && i.Message.Contains("previous version is kept"));
+            empty = new IssueLog();
+            Assert.Null(publisher.PublishOverlay("test-overlay", Output(), empty, geography, null, day1));
+            Assert.Contains(empty.Issues, i => i.Code == ArtifactPublisher.BuildEmpty && i.Message.Contains("nothing was published"));
             Assert.Throws<InvalidDataException>(() =>
                 publisher.PublishOverlay("test-overlay", Output(Quake("a", 1.0), Quake("a", 2.0)), new IssueLog(), geography, null, day1));
         }

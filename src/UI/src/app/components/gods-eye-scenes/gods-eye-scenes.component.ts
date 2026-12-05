@@ -1,4 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  output,
+  signal,
+  viewChild,
+  viewChildren,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
 import { SceneInfo } from '../../interfaces/catalog';
@@ -25,6 +38,10 @@ export class GodsEyeScenesComponent {
   readonly opened = output<SceneInfo>();
   readonly left = output<void>();
 
+  private readonly injector = inject(Injector);
+  private readonly cards = viewChildren<ElementRef<HTMLButtonElement>>('card');
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+
   /** Whether the banner shows what to look for and the caveats. */
   protected readonly expanded = signal(false);
   protected readonly scatterQuery = computed(() => {
@@ -38,7 +55,13 @@ export class GodsEyeScenesComponent {
   }
 
   protected leave(): void {
+    const index = this.scenes().findIndex((s) => s.id === this.active()?.id);
     this.expanded.set(false);
     this.left.emit();
+    // The banner with the button pressed goes: focus moves to the card of the scene left (which opened it), else to
+    // the heading of the scenes, never to the top of the page (WCAG 2.4.3).
+    afterNextRender(() => (this.cards()[index] ?? this.heading())?.nativeElement.focus(), {
+      injector: this.injector,
+    });
   }
 }

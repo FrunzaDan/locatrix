@@ -29,6 +29,8 @@ interface DatasetEntry {
     decimals: number;
     formula?: string;
     direction?: string;
+    /** Categorical indicators list their categories (published catalog). */
+    categories?: readonly unknown[];
   }[];
   /** Source status flags with the source's labels (ADR-0009 amendment). */
   flags?: {
@@ -66,8 +68,14 @@ export interface OverlayFeature {
   geometry: { type: string; coordinates: unknown };
 }
 
+const jsonCache = new Map<string, unknown>();
+
+/** Parsed once per path: the built data does not change during a run (entities.json is 664 KB). */
 function readJson<T>(relativePath: string): T {
-  return JSON.parse(readFileSync(join(DATA_DIR, relativePath), 'utf8')) as T;
+  if (!jsonCache.has(relativePath)) {
+    jsonCache.set(relativePath, JSON.parse(readFileSync(join(DATA_DIR, relativePath), 'utf8')));
+  }
+  return jsonCache.get(relativePath) as T;
 }
 
 export const published = {

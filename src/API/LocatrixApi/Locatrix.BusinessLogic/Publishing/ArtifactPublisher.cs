@@ -75,6 +75,88 @@ public sealed class ArtifactPublisher(IArtifactStore store, IEnumerable<ICountry
         return observations;
     }
 
+    /// <summary>
+    /// Why a kept dataset's published files cannot stay as they are (ADR-0038), or null when they can: its observations
+    /// file must be whole JSON naming the entry's dataset and version, and every yearly file its manifest lists must
+    /// exist. The yearly files are not read: that would read most of the published data on every plain build. Files are
+    /// written whole (a temporary file, then a rename), and the PublishedData test reads every published file.
+    /// </summary>
+    public string? PublishedProblem(DatasetInfo dataset)
+    {
+        ArgumentNullException.ThrowIfNull(dataset);
+        var path = dataset.ObservationsPath;
+        if (store.Read(path) is not { } bytes)
+        {
+            return $"published file missing: {path}";
+        }
+
+        string? id = null;
+        string? version = null;
+        var parts = new List<string>();
+        try
+        {
+            var reader = new Utf8JsonReader(bytes, isFinalBlock: true, state: default);
+            if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject)
+            {
+                return $"published file unreadable (not a JSON object): {path}";
+            }
+
+            while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+            {
+                var name = reader.GetString();
+                reader.Read();
+                switch (name)
+                {
+                    case "datasetId" when reader.TokenType == JsonTokenType.String:
+                        id = reader.GetString();
+                        break;
+                    case "version" when reader.TokenType == JsonTokenType.String:
+                        version = reader.GetString();
+                        break;
+                    case "parts" when reader.TokenType == JsonTokenType.StartArray:
+                        while (reader.Read() && reader.TokenType == JsonTokenType.StartObject)
+                        {
+                            while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+                            {
+                                var partName = reader.GetString();
+                                reader.Read();
+                                if (partName == "path" && reader.TokenType == JsonTokenType.String)
+                                {
+                                    parts.Add(reader.GetString()!);
+                                }
+                                else
+                                {
+                                    reader.Skip();
+                                }
+                            }
+                        }
+
+                        break;
+                    default:
+                        reader.Skip();
+                        break;
+                }
+            }
+
+            // Whole: the object closed and nothing follows it (a cut file fails above or here).
+            if (reader.TokenType != JsonTokenType.EndObject || reader.Read())
+            {
+                return $"published file unreadable (not one whole JSON object): {path}";
+            }
+        }
+        catch (JsonException)
+        {
+            return $"published file unreadable (cut short or not JSON): {path}";
+        }
+
+        if (id != dataset.Id || version != dataset.Version)
+        {
+            return $"published file is not the catalog's: {path} has {id ?? "no id"} version {version ?? "none"}, the catalog {dataset.Id} version {dataset.Version}";
+        }
+
+        return parts.FirstOrDefault(p => !store.Exists(p)) is { } missing ? $"published yearly file missing: {missing}" : null;
+    }
+
     private byte[] ReadRequired(string relativePath) =>
         store.Read(relativePath) ?? throw new FileNotFoundException($"Published observations not found: {relativePath}");
 
@@ -153,14 +235,24 @@ public sealed class ArtifactPublisher(IArtifactStore store, IEnumerable<ICountry
     public DatasetInfo? PublishDataset(DatasetResult result, GeographyReference geography, PublishedCatalog? previous, DateTimeOffset buildTime)
     {
         var previousEntry = previous?.Datasets.FirstOrDefault(d => d.Id == result.DatasetId);
-        if (result.Output is null || result.Output.Observations.Count == 0)
+        if (result.Output is null)
         {
+            return previousEntry is null ? null : previousEntry with { Status = DatasetStatus.Stale };
+        }
+
+        // JSON has no NaN or ±Infinity: such a value is never published, and never silently (BE-02).
+        var finite = Finite(result.Output.Observations, result.Issues);
+        if (finite.Count == 0)
+        {
+            result.Issues.Error(BuildEmpty, previousEntry is null
+                ? "The builder returned no observations to publish; nothing was published."
+                : "The builder returned no observations to publish; the previous version is kept.");
             return previousEntry is null ? null : previousEntry with { Status = DatasetStatus.Stale };
         }
 
         var draft = result.Output.Dataset;
         ValidateIndicators(draft);
-        var observations = Deduplicate(result.Output.Observations, result.Issues);
+        var observations = Deduplicate(finite, result.Issues);
 
         // The flag column is written only when a value has a flag, so unflagged datasets keep their bytes and versions.
         var flagged = observations.Any(o => o.Flag is not null);
@@ -357,6 +449,13 @@ public sealed class ArtifactPublisher(IArtifactStore store, IEnumerable<ICountry
         string overlayId, OverlayBuildOutput? output, IssueLog issues, GeographyReference geography, PublishedCatalog? previous, DateTimeOffset buildTime)
     {
         var previousEntry = previous?.Overlays?.FirstOrDefault(o => o.Id == overlayId);
+        if (output is not null && output.Features.Count == 0)
+        {
+            issues.Error(BuildEmpty, previousEntry is null
+                ? "The builder returned no features to publish; nothing was published."
+                : "The builder returned no features to publish; the previous version is kept.");
+        }
+
         if (output is null || output.Features.Count == 0 || issues.HasErrors)
         {
             return previousEntry is null ? null : previousEntry with { Status = DatasetStatus.Stale };
@@ -598,6 +697,31 @@ public sealed class ArtifactPublisher(IArtifactStore store, IEnumerable<ICountry
         sha.AppendData(JsonSerializer.SerializeToUtf8Bytes(credits, Compact));
         sha.AppendData(JsonSerializer.SerializeToUtf8Bytes(rows, Compact));
         return Convert.ToHexStringLower(sha.GetHashAndReset())[..8];
+    }
+
+    /// <summary>A builder returned no observations (or no overlay features) to publish: an error, so the report says why.</summary>
+    public const string BuildEmpty = "build.empty";
+
+    /// <summary>Values that are not finite numbers (NaN, ±Infinity) were dropped before publishing: an error.</summary>
+    public const string ObservationNonFinite = "observation.non-finite";
+
+    /// <summary>How many dropped values an <see cref="ObservationNonFinite"/> issue names.</summary>
+    private const int NonFiniteExamples = 5;
+
+    /// <summary>The observations with a finite value; the others are dropped with one error that counts them and names a few.</summary>
+    private static IReadOnlyList<Observation> Finite(IReadOnlyList<Observation> observations, IssueLog issues)
+    {
+        var dropped = observations.Where(o => !double.IsFinite(o.Value)).ToList();
+        if (dropped.Count == 0)
+        {
+            return observations;
+        }
+
+        var examples = dropped.Take(NonFiniteExamples)
+            .Select(o => $"{o.IndicatorId}/{o.GeoId}/{o.Period} = {o.Value.ToString(CultureInfo.InvariantCulture)}");
+        issues.Error(ObservationNonFinite,
+            $"{dropped.Count} value(s) are not finite numbers (NaN or ±Infinity) and were not published, e.g. {string.Join(", ", examples)}.");
+        return [.. observations.Where(o => double.IsFinite(o.Value))];
     }
 
     private static List<Observation> Deduplicate(IReadOnlyList<Observation> observations, IssueLog issues)

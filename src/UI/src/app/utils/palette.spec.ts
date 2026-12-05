@@ -35,6 +35,7 @@ import {
   CATEGORY_OTHER_DARK,
   CATEGORY_VALUES,
   categoryValueColor,
+  OWN_COLOR_DARK,
   SEQUENTIAL_NEUTRAL,
   SEQUENTIAL_NEUTRAL_DARK,
 } from './palette';
@@ -225,5 +226,14 @@ describe('palette, light and dark (D12)', () => {
     expect(contrast(CATEGORY_OTHER, NO_DATA)).toBeGreaterThanOrEqual(3);
     expect(contrast(CATEGORY_OTHER_DARK, NO_DATA_DARK)).toBeGreaterThanOrEqual(2.5);
     expect(contrast(CATEGORY_OTHER_DARK, DARK_SURFACE)).toBeGreaterThanOrEqual(3);
+  });
+
+  it("pairs each value's own colour with a dark one readable on the dark surface", () => {
+    for (const [light, dark] of OWN_COLOR_DARK) {
+      expect(themedColor(light, 'dark')).toBe(dark);
+      expect(contrast(dark, DARK_SURFACE)).toBeGreaterThanOrEqual(3);
+    }
+    expect(categoryValueColor(0, 'light', true)).toBe(CATEGORICAL[1]);
+    expect(categoryValueColor(3, 'light', true)).toBe(CATEGORY_OTHER);
   });
 });

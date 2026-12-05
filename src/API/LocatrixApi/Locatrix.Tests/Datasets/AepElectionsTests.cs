@@ -339,6 +339,22 @@ public class AepMayorPartyTests
     }
 
     [Fact]
+    public void A_vote_count_of_nan_is_left_out_of_2020_and_reported()
+    {
+        const string Locals =
+            "Tip;county_nce;county_name;nr_sv;den_sv;uat_name;uat_siruta;a;a1;a2;a3;a4;b;b1;b2;b3;b4;c;d;e;f;Competitor;VVE\r\n" +
+            "P;1;ALBA;1;S;MUNICIPIUL ALBA IULIA;1017;1;1;0;0;0;1;1;0;0;0;1;0;1;0;PARTIDUL SOCIAL DEMOCRAT;300\r\n" +
+            "P;1;ALBA;2;S;MUNICIPIUL ALBA IULIA;1017;1;1;0;0;0;1;1;0;0;0;1;0;1;0;PARTIDUL A;nan\r\n" +
+            "P;1;ALBA;3;S;MUNICIPIUL ALBA IULIA;1017;1;1;0;0;0;1;1;0;0;0;1;0;1;0;PARTIDUL B;Infinity\r\n";
+        var context = CountyFixtures.Context();
+
+        var winners = AepMayorPartyBuilder.Winners2020(Rows(Locals), context);
+
+        Assert.Equal("PARTIDUL SOCIAL DEMOCRAT", winners["RO_1017"]);
+        Assert.Contains(context.Issues.Issues, i => i.Code == IssueCodes.ValueInvalid && i.Message.StartsWith("2020: 2 vote counts are not finite", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void The_national_value_is_the_sum_of_every_county_when_each_has_a_station()
     {
         var context = CountyFixtures.Context();
@@ -477,8 +493,23 @@ public class AepMayorPartyTests
         var categories = AepMayorPartyBuilder.CategoryList(winners);
 
         Assert.Equal(
-            [new ValueCategory(1, "PARTIDUL SOCIAL DEMOCRAT"), new ValueCategory(2, "PARTIDUL NAȚIONAL LIBERAL"), new ValueCategory(3, "PARTIDUL ALIANŢA LIBERALILOR ŞI DEMOCRAŢILOR")],
+            [new ValueCategory(1, "PARTIDUL SOCIAL DEMOCRAT", "#d62b2b"), new ValueCategory(2, "PARTIDUL NAȚIONAL LIBERAL", "#1f5fbf"), new ValueCategory(3, "PARTIDUL ALIANŢA LIBERALILOR ŞI DEMOCRAŢILOR")],
             categories);
+    }
+
+    [Theory]
+    [InlineData("PARTIDUL SOCIAL DEMOCRAT", "#d62b2b")]
+    [InlineData("PARTIDUL NATIONAL LIBERAL", "#1f5fbf")]
+    [InlineData("UNIUNEA SALVAŢI ROMÂNIA", "#00a6d6")]
+    [InlineData("ALIANȚA PENTRU UNIREA ROMÂNILOR", "#f2c200")]
+    [InlineData("UNIUNEA DEMOCRATĂ MAGHIARĂ DIN ROMÂNIA", "#1e9e3e")]
+    [InlineData("ALIANȚA ELECTORALĂ PSD PNL", null)]
+    [InlineData("independent", null)]
+    public void Gives_the_main_parties_their_own_colour_and_alliances_none(string party, string? color)
+    {
+        var winners = new Dictionary<string, IReadOnlyDictionary<string, string>> { ["2024"] = new Dictionary<string, string> { ["RO_1"] = party } };
+
+        Assert.Equal(color, Assert.Single(AepMayorPartyBuilder.CategoryList(winners)).Color);
     }
 
     [Theory]

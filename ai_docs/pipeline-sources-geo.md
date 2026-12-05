@@ -28,9 +28,13 @@ places of worship, ANAR hydrography, rail timetables, NASA FIRMS, the ANCPI cada
   249 MB SHP read in seconds, simplified to 3 m while reading. ANAR's Danube length is 1,873 km (shown as the source's
   figure); importance categories outside A–D and classes outside I–V are "not stated" (warnings); the dam holder is
   never published (it can name a person).
-- Rail timetables (Informatică Feroviară XML, `trnIfSchema_v4`): `Zile` bits 0–6 are Mon–Sun (proven from single-date
-  trains; higher bits undocumented, unused); `TipOprire` C and A are passenger stops; "Auto…" services are replacement
-  buses (left out). Positions joined by station code from the MIT GTFS exporter's `stops.geojson` (pinned commit) and
+- Rail timetables (Informatică Feroviară XML, `trnIfSchema_v4`): `Zile` bits 0–6 are Mon–Sun; a date runs when it
+  is in a `CalendarTren` range and its bit is set. No publisher documentation (9 data.gov.ro packages, 2026-12-05);
+  proven by the data: ranges cut out exactly the holidays whose bit is set (R 2201 Mon–Sat, R 2083 Mon–Fri+Sun), so a
+  one-day entry without its bit is a leftover, not a run. Every `Tip` is `Da`; a train with another is left out
+  (`timetables.no-calendar`). Bit 7 ("also on holidays"?) is not read, assumed: `timetables.holiday-bit` (Info) names
+  the trains it would change (3 in 2026-27); bits 8, 9, 14 unused. `TipOprire` C and A are passenger stops; "Auto…"
+  services are replacement buses (left out). Positions joined by station code from the MIT GTFS exporter's `stops.geojson` (pinned commit) and
   checked against railway km (12 suspect stretches, a warning) and against OSM `railway=station|halt` (`rail.position-osm`,
   report only, no OSM coordinate copied: 7 misplaced ends found, 2 junctions not in OSM). Licence read per operator package (OGL-ROU-1.0 or
   CC BY 4.0); operators without a current timetable are reported, never counted. "Per weekday" = share of the 260

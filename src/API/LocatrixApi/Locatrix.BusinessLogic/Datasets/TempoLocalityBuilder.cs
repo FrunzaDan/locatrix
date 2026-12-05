@@ -547,7 +547,7 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
     }
 
     public static double? ParseValue(string text) =>
-        double.TryParse(text.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out var v) && v >= 0 ? v : null;
+        Numbers.TryParseFinite(text.Trim(), NumberStyles.Number, out var v) && v >= 0 ? v : null;
 
     public static int ParseYear(string label) =>
         YearRegex().Match(label) is { Success: true } m ? int.Parse(m.Value, CultureInfo.InvariantCulture) : -1;

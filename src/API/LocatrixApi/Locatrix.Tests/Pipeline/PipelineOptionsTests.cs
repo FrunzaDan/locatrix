@@ -24,13 +24,63 @@ public class PipelineOptionsTests
     }
 
     [Fact]
-    public void Only_without_a_value_is_an_empty_set_not_everything()
+    public void Only_with_an_empty_value_is_an_empty_set_not_everything()
     {
-        var options = PipelineOptions.FromArgs(["build", "--only"]);
+        var options = PipelineOptions.FromArgs(["build", "--only", ""]);
 
         Assert.NotNull(options.OnlyIds);
         Assert.Empty(options.OnlyIds);
         Assert.False(options.Includes("ro-flood-zones"));
+    }
+
+    [Theory]
+    [InlineData("build --only")]
+    [InlineData("build --only --force")]
+    [InlineData("build --out")]
+    [InlineData("build --out --dry-run")]
+    [InlineData("build --raw")]
+    [InlineData("build --raw --only x")]
+    public void An_option_missing_its_value_is_rejected(string args)
+    {
+        // "--out --dry-run" used to write into a folder named "--dry-run"; "--out" alone, into the published data.
+        var ex = Assert.Throws<InvalidDataException>(() => PipelineOptions.FromArgs(args.Split(' ')));
+        Assert.Contains("needs a value", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("--dryrun")]
+    [InlineData("--onyl")]
+    [InlineData("--forse")]
+    [InlineData("--changed=lax")]
+    [InlineData("--out=dir")]
+    [InlineData("-h")]
+    [InlineData("places")]
+    public void An_unknown_build_option_is_rejected(string option)
+    {
+        // A mistyped --dry-run used to run a real build that writes the published data.
+        var ex = Assert.Throws<InvalidDataException>(() => PipelineOptions.FromArgs(["build", option]));
+        Assert.Contains($"'{option}'", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("build")]
+    [InlineData("build --refresh")]
+    [InlineData("build --only places")]
+    [InlineData("build --only a,b --only c --no-dependents")]
+    [InlineData("build --only a --with-dependents")]
+    [InlineData("build --changed")]
+    [InlineData("build --changed=strict --dry-run")]
+    [InlineData("build --force")]
+    [InlineData("build --dry-run")]
+    [InlineData("build --out /tmp/out --raw /tmp/raw")]
+    [InlineData("build --refresh --only a --no-dependents --changed --force --dry-run --out out --raw raw")]
+    public void Every_documented_build_option_is_accepted(string args)
+    {
+        var options = PipelineOptions.FromArgs(args.Split(' '));
+
+        Assert.Equal(args.Contains("--dry-run", StringComparison.Ordinal), options.DryRun);
+        Assert.Equal(args.Contains("--force", StringComparison.Ordinal), options.Force);
+        Assert.Equal(args.Contains("--only", StringComparison.Ordinal), options.OnlyIds is not null);
     }
 
     [Fact]

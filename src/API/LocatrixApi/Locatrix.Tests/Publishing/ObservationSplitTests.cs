@@ -118,6 +118,35 @@ public sealed class ObservationSplitTests : IDisposable
     }
 
     [Fact]
+    public void Published_files_that_are_cut_of_another_version_or_missing_a_year_are_a_problem()
+    {
+        var store = new ArtifactFileStore(new ArtifactStoreOptions { Directory = dir });
+        var publisher = new ArtifactPublisher(store);
+        var split = publisher.PublishDataset(new DatasetResult("test", Output([.. Rows(60_000, "2022"), .. Rows(60_000, "2023")]), new IssueLog()),
+            TestGeography.Create(), null, DateTimeOffset.UnixEpoch)!;
+        Assert.Null(publisher.PublishedProblem(split));
+        Assert.Contains("is not the catalog's", publisher.PublishedProblem(split with { Version = "other" }));
+
+        File.Delete(Path.Combine(dir, "datasets/test/years/2023.json"));
+        Assert.Equal("published yearly file missing: datasets/test/years/2023.json", publisher.PublishedProblem(split));
+
+        var single = publisher.PublishDataset(new DatasetResult("small", Output([.. Rows(100, "2024")]), new IssueLog()),
+            TestGeography.Create(), null, DateTimeOffset.UnixEpoch)!;
+        Assert.Null(publisher.PublishedProblem(single));
+        var bytes = File.ReadAllBytes(Path.Combine(dir, single.ObservationsPath));
+        foreach (var cut in new[] { bytes.Length - 1, bytes.Length / 2, 1 })
+        {
+            store.Write(single.ObservationsPath, bytes[..cut]);
+            Assert.StartsWith("published file unreadable", publisher.PublishedProblem(single), StringComparison.Ordinal);
+        }
+
+        store.Write(single.ObservationsPath, [.. bytes, .. "{}"u8.ToArray()]);
+        Assert.StartsWith("published file unreadable", publisher.PublishedProblem(single), StringComparison.Ordinal);
+        store.Delete(single.ObservationsPath);
+        Assert.Equal($"published file missing: {single.ObservationsPath}", publisher.PublishedProblem(single));
+    }
+
+    [Fact]
     public void A_small_dataset_stays_one_file()
     {
         var publisher = new ArtifactPublisher(new ArtifactFileStore(new ArtifactStoreOptions { Directory = dir }));

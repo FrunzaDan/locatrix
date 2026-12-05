@@ -62,10 +62,24 @@ if (args.Length == 0 || args[0] is "-h" or "--help" || args[0] != "build")
     return args.Length == 0 || args[0] is "-h" or "--help" ? 0 : 2;
 }
 
+// Every option is checked before anything runs: a mistyped one (--dryrun) or one missing its value (--out last) stops with
+// exit 2 instead of running a real build into the published data.
+PipelineOptions options;
+try
+{
+    options = PipelineOptions.FromArgs(args);
+}
+catch (InvalidDataException ex)
+{
+    await Console.Error.WriteLineAsync($"Locatrix: {ex.Message}");
+    return 2;
+}
+
+// --out and --raw were checked by FromArgs: when present, they have a value.
 string? Option(string name)
 {
     var i = Array.IndexOf(args, name);
-    return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+    return i >= 0 ? args[i + 1] : null;
 }
 
 var repoRoot = FindRepoRoot(Directory.GetCurrentDirectory());
@@ -114,7 +128,7 @@ Console.CancelKeyPress += (_, e) =>
     cts.Cancel();
 };
 
-return await runner.RunAsync(PipelineOptions.FromArgs(args), cts.Token);
+return await runner.RunAsync(options, cts.Token);
 
 static string FindRepoRoot(string start)
 {

@@ -49,13 +49,13 @@ async function withTraits(page: Page): Promise<void> {
       if (dataset.id === PARTS) {
         for (const indicator of dataset.indicators) {
           if (/^hospitals_category_/.test(indicator.id)) {
-            indicator.partOf = 'hospitals_with_category';
+            indicator['partOf'] = 'hospitals_with_category';
           }
         }
       }
       if (dataset.id === BANDED) {
         const rate = dataset.indicators.find((i) => i.id === 'total_fertility_rate')!;
-        rate.band = { low: 'tfr_low', high: 'tfr_high', label: BAND_LABEL };
+        rate['band'] = { low: 'tfr_low', high: 'tfr_high', label: BAND_LABEL };
         dataset.indicators.push(
           { ...rate, id: 'tfr_low', name: 'Fertility, low bound (fixture)', band: undefined },
           { ...rate, id: 'tfr_high', name: 'Fertility, high bound (fixture)', band: undefined },

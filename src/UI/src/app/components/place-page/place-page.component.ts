@@ -16,6 +16,7 @@ import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
 import { APP_CONFIG } from '../../constants/app-config.constants';
+import { nameCompare } from '../../utils/collation';
 import { IconName } from '../../constants/icons.constants';
 import { SourceInfo } from '../../interfaces/catalog';
 import { CheckTests } from '../../interfaces/checks';
@@ -171,7 +172,9 @@ export class PlacePageComponent {
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly router = inject(Router);
   private readonly title = inject(Title);
-  protected readonly appName = inject(APP_CONFIG).appName;
+  private readonly config = inject(APP_CONFIG);
+  protected readonly appName = this.config.appName;
+  private readonly byName = nameCompare(this.config.countryContent.collation);
   /** For the printed page's last lines (shown in print only): the day it is printed and the page's address. */
   protected readonly printedOn = formatDate(new Date().toISOString());
   protected readonly pageLink = inject(DOCUMENT).location.href;
@@ -407,7 +410,7 @@ export class PlacePageComponent {
   protected readonly neighbours = computed<ChildPlace[]>(() =>
     (this.place()?.neighbours ?? [])
       .map((id) => ({ id, name: this.geography.name(id) }))
-      .sort((a, b) => a.name.localeCompare(b.name, 'ro')),
+      .sort((a, b) => this.byName(a.name, b.name)),
   );
 
   /** The places inside this one, one table per level, coarse first. */
