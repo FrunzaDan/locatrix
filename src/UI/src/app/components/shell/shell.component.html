@@ -22,10 +22,22 @@
         />
       </svg>
     </span>
-    <span class="name">{{ appName }}</span>
+    <span class="name label">{{ appName }}</span>
   </a>
 
-  <nav aria-label="Pages" i18n-aria-label="Accessible name of the list of pages@@core.shell.pages">
+  <nav
+    #nav
+    aria-label="Pages"
+    i18n-aria-label="Accessible name of the list of pages@@core.shell.pages"
+  >
+    <span
+      class="pill"
+      aria-hidden="true"
+      [class.ready]="pillReady()"
+      [class.animated]="pillAnimated()"
+      [style.transform]="'translateY(' + pillY() + 'px)'"
+      [style.height.px]="pillHeight()"
+    ></span>
     <div class="section" i18n="Heading of the main pages in the sidebar@@core.shell.workspace">
       Workspace
     </div>
@@ -35,8 +47,10 @@
         routerLinkActive="active"
         ariaCurrentWhenActive="page"
         [attr.aria-label]="item.label"
+        [attr.aria-keyshortcuts]="item.shortcutKey ? 'g ' + item.shortcutKey : null"
+        [attr.data-tip]="item.label"
       >
-        <lx-icon [name]="item.icon" /><span>{{ item.label }}</span>
+        <lx-icon [name]="item.icon" /><span class="label">{{ item.label }}</span>
       </a>
     }
     <div
@@ -46,30 +60,69 @@
       Platform
     </div>
     @for (item of adminItems; track item.path) {
-      <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
-        <lx-icon [name]="item.icon" /><span>{{ item.label }}</span>
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [attr.aria-label]="item.label"
+        [attr.data-tip]="item.label"
+      >
+        <lx-icon [name]="item.icon" /><span class="label">{{ item.label }}</span>
       </a>
     }
   </nav>
 
-  <div class="footer">
-    @if (country(); as c) {
-      <div><lx-icon name="public" /> {{ c.name }}</div>
-      <div
-        class="muted"
-        i18n="Boundaries edition, then the date the data was built@@core.shell.dataBuilt"
-      >
-        {{ c.geographyEdition }} · data built {{ dataUpdated() }}
-      </div>
+  <div class="footer" [class.footer-rail]="rail()">
+    @if (rail()) {
+      @if (country(); as c) {
+        <span
+          class="footer-icon"
+          tabindex="0"
+          role="img"
+          [attr.aria-label]="c.name + ', ' + c.geographyEdition + ', ' + dataUpdated()"
+          [attr.data-tip]="c.name + ' · ' + c.geographyEdition + ' · ' + dataUpdated()"
+        >
+          <lx-icon name="public" />
+        </span>
+      }
+    } @else {
+      @if (country(); as c) {
+        <div><lx-icon name="public" /> {{ c.name }}</div>
+        <div
+          class="muted"
+          i18n="Boundaries edition, then the date the data was built@@core.shell.dataBuilt"
+        >
+          {{ c.geographyEdition }} · data built {{ dataUpdated() }}
+        </div>
+      }
+      <lx-data-disclaimer class="muted disclaimer" [compact]="true" />
     }
-    <lx-data-disclaimer class="muted disclaimer" [compact]="true" />
   </div>
+
+  <button
+    type="button"
+    class="rail-toggle"
+    aria-controls="main-navigation"
+    [attr.aria-expanded]="!rail()"
+    [attr.aria-label]="railLabel()"
+    [attr.aria-keyshortcuts]="'['"
+    [attr.data-tip]="railLabel()"
+    (click)="toggleRail()"
+  >
+    <lx-icon name="chevron_right" class="chevron" [class.flip]="!rail()" />
+    <span class="label">{{ railLabel() }}</span>
+  </button>
 </aside>
 
 <div class="backdrop" (click)="navOpen.set(false)" aria-hidden="true"></div>
 
+@if (helpOpen()) {
+  <lx-shortcuts-sheet animate.enter="lx-enter-up" (closed)="helpOpen.set(false)" />
+}
+
 <div class="main">
   <header class="topbar">
+    <lx-route-progress />
     <button
       type="button"
       class="menu"
@@ -82,8 +135,8 @@
       <lx-icon name="menu" [size]="22" />
     </button>
     <!-- The search and Material's autocomplete load after the first paint, outside the initial bundle. -->
-    @defer (on idle) {
-      <lx-global-search />
+    @defer (on idle; when searchWanted()) {
+      <lx-global-search [autoFocus]="searchWanted()" />
     } @placeholder {
       <div class="search-slot" aria-hidden="true"></div>
     }
@@ -125,6 +178,8 @@
         [href]="languageHrefs()[l.code]"
         [attr.lang]="l.code"
         [attr.hreflang]="l.code"
+        [class.switching]="switching() === l.code"
+        [attr.aria-busy]="switching() === l.code ? 'true' : null"
         (click)="switchLanguage(l.code, $event)"
         >{{ l.name }}</a
       >
@@ -144,4 +199,19 @@
   <main class="content" id="main-content" tabindex="-1">
     <router-outlet />
   </main>
+
+  @if (showTop()) {
+    <button
+      type="button"
+      class="to-top"
+      animate.enter="to-top-enter"
+      animate.leave="to-top-leave"
+      aria-label="Back to top"
+      i18n-aria-label="
+        Floating button that scrolls a long page back to its top@@nav.backToTop.label"
+      (click)="backToTop()"
+    >
+      <lx-icon name="arrow_upward" [size]="22" />
+    </button>
+  }
 </div>

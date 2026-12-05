@@ -15,7 +15,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, NavigationStart, Params, Router, UrlTree } from '@angular/router';
+import {
+  ActivatedRoute,
+  NavigationStart,
+  Params,
+  Router,
+  RouterLink,
+  UrlTree,
+} from '@angular/router';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -170,6 +177,8 @@ import {
 import {
   DEFAULT_OPACITY,
   formatFeatureRef,
+  MAX_OPACITY,
+  MIN_OPACITY,
   formatMeasureRefs,
   formatView,
   LinkValues,
@@ -188,6 +197,10 @@ import {
   PlaceDossierComponent,
 } from '../place-dossier/place-dossier.component';
 import { defaultPeriod, kindLabel, withKindLabel } from '../../utils/indicator-kind';
+import { exploreLink } from '../../utils/app-links';
+import { bivariateHighlight, MapHighlight } from '../../utils/map-highlight';
+import { PANEL_KEY } from '../../utils/map-keys';
+import { SourceChipComponent } from '../source-chip/source-chip.component';
 import {
   isAxisCandidate,
   isForbiddenPair,
@@ -196,6 +209,8 @@ import {
 } from '../../utils/indicator-traits';
 
 const NARROW_QUERY = '(max-width: 960px)';
+/** The layer panel hidden by the reader on a wide screen, for this tab's session (sessionStorage; nothing else). */
+const PANEL_STORAGE_KEY = 'lx-gods-eye-panel';
 /** From this zoom on, the map shows the finer boundary level (municipalities) when there is one. */
 export const DETAIL_ZOOM = 8;
 const MAX_SUGGESTIONS = 30;
@@ -291,6 +306,8 @@ interface LayerGroup {
   imports: [
     NewTabLinkComponent,
     CopyLinkComponent,
+    RouterLink,
+    SourceChipComponent,
     LinkNoticeComponent,
     BivariateLegendComponent,
     MatAutocompleteModule,
@@ -387,7 +404,7 @@ export class GodsEyeComponent {
   private readonly narrow =
     typeof window !== 'undefined' && !!window.matchMedia?.(NARROW_QUERY).matches;
 
-  protected readonly panelOpen = signal(!this.narrow);
+  protected readonly panelOpen = signal(!this.narrow && storedPanel() !== 'hidden');
   /** The table view of the map (WCAG 1.1.1): it takes the layer panel's place while open. */
   protected readonly tableOpen = linkedSignal({
     source: () => ({ link: { table: this.table() }, deps: null }),
@@ -1260,7 +1277,44 @@ export class GodsEyeComponent {
     this.basemaps.find((b) => b.id === this.basemapId()),
   );
   protected readonly basemapStyle = inject(BasemapService).styleOf(() => this.basemapOption());
-  protected readonly mapOpacity = computed(() => (this.layerKey() ? this.fillOpacity() : 0));
+  /** The slider's range (10–100 %). */
+  protected readonly minOpacity = MIN_OPACITY;
+  protected readonly maxOpacity = MAX_OPACITY;
+  /**
+   * The opacity while the slider is dragged: the map follows it once per frame (`previewOpacity`), and the link is
+   * written once, when the thumb is let go (`fillOpacity`). Null when not dragging.
+   */
+  private readonly draggedOpacity = signal<number | null>(null);
+  private opacityFrame: number | null = null;
+  private pendingOpacity: number | null = null;
+  protected readonly mapOpacity = computed(() =>
+    this.layerKey() ? (this.draggedOpacity() ?? this.fillOpacity()) : 0,
+  );
+
+  /** The slider moves: the map takes the value on the next frame (one paint per frame, however fast the drag). */
+  protected previewOpacity(value: number): void {
+    if (!Number.isFinite(value)) {
+      return;
+    }
+    this.pendingOpacity = value;
+    if (this.opacityFrame !== null) {
+      return;
+    }
+    this.opacityFrame = requestAnimationFrame(() => {
+      this.opacityFrame = null;
+      this.draggedOpacity.set(this.pendingOpacity);
+    });
+  }
+
+  /** The thumb is let go (or a key moved it): the value goes to the link. */
+  protected commitOpacity(value: number): void {
+    if (this.opacityFrame !== null) {
+      cancelAnimationFrame(this.opacityFrame);
+      this.opacityFrame = null;
+    }
+    this.fillOpacity.set(value);
+    this.draggedOpacity.set(null);
+  }
   /**
    * With a layer, each place's outline takes its own colour at full strength (`tintOutlines`) over the faint fill;
    * with no fill the borders need ink to be visible on the basemap.
@@ -1271,6 +1325,27 @@ export class GodsEyeComponent {
   );
 
   protected readonly bbox = computed(() => this.catalog.country()?.bbox ?? null);
+
+  /** The fill indicator's sources, for its source line under the legend (UX wave: a source on every value). */
+  protected readonly layerSources = computed(() => {
+    const option = this.option();
+    return option ? this.catalog.sources(option.dataset.sourceIds) : [];
+  });
+  /** The second indicator's sources, on a bivariate map. */
+  protected readonly compareSources = computed(() => {
+    const compare = this.compareOption();
+    return compare ? this.catalog.sources(compare.dataset.sourceIds) : [];
+  });
+  /** The fill indicator in Explore, at the level, period and place shown here. */
+  protected readonly layerExploreLink = computed(() => {
+    const option = this.option();
+    return option
+      ? exploreLink(
+          { datasetId: option.dataset.id, indicatorId: option.indicator.id },
+          { level: this.fillLevel(), period: this.selectedPeriod(), place: this.selectedId() },
+        )
+      : null;
+  });
 
   // ── Scenes (ADR-0043, wave 13 agent S): stored views of the catalog, opened from the layer panel ──
   /** The country's scenes, in the catalog's order. */
@@ -1299,6 +1374,8 @@ export class GodsEyeComponent {
       (previous, scenes) => (previous && scenes.find((s) => s.id === previous.id)) ?? null,
     ),
   });
+  /** The navigation to a scene's link while it is on its way (the URL effect waits for it); null otherwise. */
+  private readonly sceneNavigation = signal<Promise<boolean> | null>(null);
   /** The layer parameters the open scene settled on (`sceneLayerSignature`); a change to them leaves the scene. */
   private sceneLayers: { readonly id: string; readonly signature: string } | null = null;
 
@@ -1308,11 +1385,22 @@ export class GodsEyeComponent {
     this.writes.forget();
     this.sceneLayers = null;
     this.heldLevel.set(null);
-    void this.router.navigate([], {
+    // The card and the banner answer in this frame; the layers follow when the router hands the link back. The scene
+    // id counts as this page's own write, so its echo keeps the choice (a "Leave scene" pressed meanwhile stays).
+    this.activeScene.set(scene);
+    this.writes.remember({ scene: scene.id });
+    // Until the scene's link lands, the page writes no link of its own: one would replace the scene's on its way.
+    const navigation = this.router.navigate([], {
       relativeTo: this.route,
       queryParams: sceneMapQuery(scene),
       queryParamsHandling: 'merge',
       replaceUrl: false,
+    });
+    this.sceneNavigation.set(navigation);
+    void navigation.finally(() => {
+      if (this.sceneNavigation() === navigation) {
+        this.sceneNavigation.set(null);
+      }
     });
     const place = scene.view.place;
     if (place) {
@@ -1328,6 +1416,38 @@ export class GodsEyeComponent {
         fine ? 12 : DETAIL_ZOOM - 0.5,
         fine ? DETAIL_ZOOM : 0,
       );
+    }
+  }
+
+  // ── Legend hover (UX wave): the places of the legend entry pointed at stay, the others dim ──
+  protected readonly legendHighlight = signal<MapHighlight>(null);
+  /** A cell of the bivariate legend pointed at (its `classHover`, `{x, y}` thirds). */
+  protected onBivariateHover(cell: { readonly x: number; readonly y: number } | null): void {
+    this.legendHighlight.set(bivariateHighlight(cell));
+  }
+
+  /** "Reset view": the whole country, clear of the panels, north up. */
+  protected resetView(): void {
+    const box = this.bbox();
+    if (box) {
+      this.map()?.fitBox(box, this.fitPadding());
+    }
+  }
+
+  /** Hides or shows the layer panel (button, or the map's key); remembered for this tab's session. */
+  protected setPanelOpen(open: boolean): void {
+    this.panelOpen.set(open);
+    if (!this.narrow) {
+      storePanel(open ? null : 'hidden');
+    }
+  }
+
+  /** The page's keys handed back by the focused map: `L` reads the live summary, `H` hides or shows the panel. */
+  protected onMapKey(key: string): void {
+    if (key === PANEL_KEY.keys[0]) {
+      this.setPanelOpen(!this.panelOpen());
+    } else {
+      this.readLiveSummary();
     }
   }
 
@@ -1408,7 +1528,7 @@ export class GodsEyeComponent {
   /** The summary read on request (button or key L), in its own polite region. */
   protected readonly liveSummaryText = signal('');
   protected readonly liveKeys = computed(() =>
-    this.liveService.views().length > 0 ? [LIVE_SUMMARY_KEY] : [],
+    this.liveService.views().length > 0 ? [PANEL_KEY, LIVE_SUMMARY_KEY] : [PANEL_KEY],
   );
   /** Each live layer on the map: rings in map ink, sized by magnitude, fading with age (never the rating palette). */
   private readonly liveFeatureLayers = computed<MapFeatureLayer[]>(() =>
@@ -2216,7 +2336,7 @@ export class GodsEyeComponent {
     if (opacity && Number(opacity) !== this.fillOpacity()) {
       // The numbers are the link's own syntax (0.2, 0.85), so they stay machine-formatted.
       notices.push(
-        $localize`:Link notice; the opacity parameter of the link (numbers as written in a link) is out of range@@godsEye.link.badOpacity:${quoted(opacity)}:opacity: is not an opacity between 0.2 and 1; using ${this.fillOpacity()}:used:.`,
+        $localize`:Link notice; the opacity parameter of the link (numbers as written in a link) is out of range@@mapUx.link.badOpacity:${quoted(opacity)}:opacity: is not an opacity between 0.1 and 1; using ${this.fillOpacity()}:used:.`,
       );
     }
     const view = this.view();
@@ -2444,6 +2564,10 @@ export class GodsEyeComponent {
         trains: this.timetable.enabled() && this.timetable.available() ? '1' : null,
         ...valueViewQuery(this.layerKey() ? this.valueView() : PUBLISHED),
       };
+      // A scene's link is on its way: write nothing until it lands (this effect runs again then).
+      if (this.sceneNavigation()) {
+        return;
+      }
       // Read here so that leaving the scene rewrites the link.
       const scene = this.activeScene();
       params['scene'] = untracked(() => this.sceneAfter(params, scene));
@@ -2877,4 +3001,25 @@ function sampleValues(domain: readonly [number, number]): number[] {
     Math.round(v),
   );
   return [...new Set(values)];
+}
+
+/** The layer panel's state stored for this session, or null (none, or storage unavailable). */
+function storedPanel(): string | null {
+  try {
+    return typeof sessionStorage === 'undefined' ? null : sessionStorage.getItem(PANEL_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function storePanel(value: string | null): void {
+  try {
+    if (value === null) {
+      sessionStorage.removeItem(PANEL_STORAGE_KEY);
+    } else {
+      sessionStorage.setItem(PANEL_STORAGE_KEY, value);
+    }
+  } catch {
+    // Storage refused (private mode): the panel still opens and closes, it is only not remembered.
+  }
 }

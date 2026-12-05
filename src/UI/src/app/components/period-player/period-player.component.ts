@@ -15,6 +15,7 @@ import { MatIconButton } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { IconComponent } from '../icon/icon.component';
+import { IconName } from '../../constants/icons.constants';
 import { formatNumber, formatPeriod } from '../../utils/format';
 import {
   nextFrame,
@@ -119,6 +120,7 @@ export class PeriodPlayerComponent {
   protected readonly playing = computed(
     () => this.mode() === 'playing' || this.mode() === 'loading',
   );
+  protected readonly playIcon = computed<IconName>(() => (this.playing() ? 'pause' : 'play_arrow'));
   protected readonly canPlay = computed(
     () => !!this.prepare() && !this.disabledReason() && this.periods().length > 1,
   );
@@ -129,6 +131,23 @@ export class PeriodPlayerComponent {
   });
   protected readonly canStepBack = computed(() => this.stepTo(-1) !== undefined);
   protected readonly canStepForward = computed(() => this.stepTo(1) !== undefined);
+
+  /**
+   * How far along (0–1) the loading of the years or the play is, for the thin bar under the buttons; null when
+   * neither runs. A play counts the frame shown among its frames.
+   */
+  protected readonly progressRatio = computed<number | null>(() => {
+    const progress = this.progress();
+    if (progress) {
+      return progress.total > 0 ? Math.max(0.02, progress.loaded / progress.total) : 0.02;
+    }
+    const session = this.session();
+    if (!session) {
+      return null;
+    }
+    const at = session.frames.indexOf(this.period() ?? '');
+    return at < 0 ? null : (at + 1) / session.frames.length;
+  });
 
   /** The line under the buttons: a notice, the loading, the range whose colours are fixed, or why it only steps. */
   protected readonly status = computed(() => {

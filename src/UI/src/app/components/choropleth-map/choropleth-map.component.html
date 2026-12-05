@@ -24,6 +24,23 @@
       {{ b.hint }}{{ last ? '' : ' · ' }}
     }
   </div>
+  @if (resetView()) {
+    <!-- Moved into MapLibre's control corner, under the zoom buttons, when the map starts. -->
+    <div class="maplibregl-ctrl maplibregl-ctrl-group reset-control" #resetControl>
+      <button
+        type="button"
+        class="keys-button reset-button"
+        aria-label="Reset view: show the whole map"
+        i18n-aria-label="Map control button that frames the whole map again@@mapUx.map.resetLabel"
+        (click)="resetRequested.emit()"
+      >
+        <lx-icon name="public" [size]="18" />
+        <ng-container i18n="Map control button that frames the whole map again@@mapUx.map.reset"
+          >Reset view</ng-container
+        >
+      </button>
+    </div>
+  }
   <!-- Moved into MapLibre's control corner, under the zoom buttons, when the map starts. -->
   <div class="maplibregl-ctrl maplibregl-ctrl-group keys-control" #keysControl>
     <button
@@ -88,6 +105,7 @@
   @if (showLegend() && scale().classes.length > 0) {
     <lx-map-legend
       class="legend"
+      (classHover)="legendHover.set($event)"
       [scale]="scale()"
       [title]="legendTitle()"
       [format]="format()"

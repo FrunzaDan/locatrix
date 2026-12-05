@@ -15,8 +15,7 @@ How values are coloured (better or worse against a reference), source flags and 
   compare table and KPI cards. Trend charts take `flaggedSeries()` points: flagged values get a diamond (`markPoint`) and
   their word in the tooltip (`utils/trend-chart.ts`), a legend under the chart; a catalog flag with `seriesBreak` draws
   a dashed "Break in series: <places>" `markLine` at its period (`seriesBreaks()`, `placedBreaks()`), never a
-  hard-coded code or year. The line, tooltip and note follow the legend: drawn on the first visible series with the
-  break, gone when none is visible (tracked by series name, `[merge]` so the legend isn't reset).
+  hard-coded code or year; it follows the legend (first visible series with the break; `[merge]` keeps the legend).
 - Coverage gaps (ADR-0027, `utils/coverage-gaps.ts`): a flag with `coverageGap` ("none mapped in OpenStreetMap") keeps its
   value and flag but is left out of colour classes (`splitCoverageGaps` → `withCoverageGaps` → `ColorScale.gap`), ranks
   (`rankAt(…, gapCodes)`), verdicts and correlations; the map hatches it (`GAP_LAYER`, `hatchImage()`), the legend names it.
@@ -30,14 +29,12 @@ How values are coloured (better or worse against a reference), source flags and 
   Links to a new tab: `<a lxNewTab [href]>` (`components/new-tab-link`: target, `rel="noopener"`, open_in_new icon,
   hidden "(opens in a new tab)"); HTML strings (map attribution) use `newTabLink()` + `.lx-new-tab-icon`. Never meaning
   in a `title` alone: visible text / `aria-describedby`, or `matTooltip` on a focusable element.
-  Table paginators: per-component `TablePaginatorIntl` (`utils/paginator-intl.ts`, in each table's `providers`) names
-  them after the `caption` input ("Municipalities in Cluj, pages", "…: next page", "Municipalities 1–15 of 81"); the
-  table's own polite live region says page and filter changes (the range label's live region is turned off).
+  Table paginators: `TablePaginatorIntl` (`utils/paginator-intl.ts`, per table) names them after the `caption`; the
+  table's own polite live region says page and filter changes (the range label's is turned off).
 - Dark mode (ADR-0040): `palette.ts` has `RATING_DARK`, `SEQUENTIAL_*_DARK`, `CATEGORICAL_DARK`, `NATURE_GREENS_DARK`,
   `NO_DATA_DARK`, `CHART_INK_DARK`, `MAP_INK_DARK` (each ≥ 3:1 on #191919; bivariate and yellows shared). Scales stay in
   light colours; whatever draws passes them through `themedColor(color, theme)` (templates: a component `ink()`).
   New drawing code reads `COLOR_THEME` and uses `chartInk`/`mapInk`. Dark ramps are lifted, not reversed.
-
 - Modelled values (ADR-0041) are labelled in words in the legend, tooltip, table and rows; colours and directions work
   as for observations, the reference being the country value of the same scenario and period.
 
@@ -54,13 +51,14 @@ How values are coloured (better or worse against a reference), source flags and 
   `comparison`), dashboard bars (changes vs the average change) and correlation dots (an axis with a direction,
   else Y). Red only where a direction or a cited limit says worse (value bands `STATUS`, flood severity). Categorical
   slots (≤ 6) still follow an entity; `hue: "green"` overlays take `NATURE_GREENS`. CSS: `paletteTokens()`.
-- Motion (styles.scss "Motion"): tokens `--lx-motion-fast|medium|slow`, `--lx-ease-out|in-out|spring`; enter classes
-  `lx-enter-fade|up|down|left|right|pop` (via `animate.enter="…"` on @if content, or as a class), `.lx-stagger` + `--lx-i`
-  per child; fill `backwards` so hover styles still apply after. Page changes: router `withViewTransitions`, skipped
-  when the leaf route is the same (query-only changes, e.g. God's Eye map moves). Charts: `chartMotion()` (none under
-  reduced motion). Map: `fitBox` flies (`FLY_DURATION`, `essential: false`), hover = feature-state `hover` (+0.2 fill
-  opacity) and `lx-hover` outline. Motion never carries meaning; never animate numbers through values that are not
-  the data (no count-ups). Everything is off under `prefers-reduced-motion` (global block, incl. view transitions).
+- Motion (styles.scss "Motion", UX wave M): tokens `--lx-motion-press|fast|medium|slow` (90/140/240/420 ms), `--lx-ease-*`;
+  `lx-enter-*` / `lx-leave-*` (fade, up, down, left, right, pop; `animate.enter|leave`), `.lx-stagger` + `--lx-i`;
+  `.lx-expand.open` (grid rows 0fr→1fr), `details.lx-details`, `.lx-target-flash`, `.lx-skeleton`, `.lx-hover-lift`,
+  `.lx-pressable`. Controls answer within `--lx-motion-press` (pressed give, state layers, strong focus rings,
+  `touch-action: manipulation`); slow work after the next paint. A new value re-creates its element
+  (`@for (v of [value()]; track v)`) to fade in, never a count-up. `lx-view-state skeleton=…` + `[action]` slot; legends
+  emit `classHover`; `chartMotion()` + quick tooltips (`chartChrome`). View transitions skip query-only changes; map
+  `fitBox` flies (`essential: false`). Motion never carries meaning; all off under `prefers-reduced-motion`.
 - Cautions (wave 16 X, area `notes`): `traitNotes` adds "An indictment is not a conviction." to every justice
   indicator and "A programme's money is not a measure of need or of wrongdoing." to allocated, contracted or paid money
   (not executed), from traits only. The correlation panel prints each axis' notes once with their axes

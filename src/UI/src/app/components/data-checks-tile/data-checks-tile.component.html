@@ -24,6 +24,12 @@
         <li>
           <a routerLink="/admin" [fragment]="c.id">{{ c.title }}</a>
           <span class="lx-muted meta">{{ c.count }} · {{ c.periods }}</span>
+          <span class="datasets-line">
+            @for (d of c.datasets; track d.id) {
+              <a [routerLink]="datasetLink(d.id).commands">{{ d.title }}</a>
+            }
+          </span>
+          <lx-source-chip class="row-source" [sources]="c.sources" />
         </li>
       }
     </ul>

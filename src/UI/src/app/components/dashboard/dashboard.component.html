@@ -25,6 +25,7 @@
 } @else if (catalogLoading()) {
   <lx-view-state
     kind="loading"
+    skeleton="cards"
     message="Loading catalog…"
     i18n-message="While the catalog loads@@places.dashboard.catalogLoading"
   />
@@ -35,15 +36,24 @@
     i18n-aria-label="Accessible name of the row of stat tiles@@places.dashboard.keyFigures"
   >
     @for (k of kpis(); track k.label; let i = $index) {
-      <lx-kpi-card
-        [style.--lx-i]="i"
-        [label]="k.label"
-        [icon]="k.icon"
-        [value]="k.value"
-        [flag]="k.flag"
-        [delta]="k.delta"
-        [caption]="k.caption"
-      />
+      <div class="kpi" [style.--lx-i]="i">
+        <lx-kpi-card
+          [label]="k.label"
+          [icon]="k.icon"
+          [value]="k.value"
+          [flag]="k.flag"
+          [delta]="k.delta"
+          [caption]="k.caption"
+          [link]="exploreOf({ dataset: k.datasetId, indicator: k.indicatorId })"
+        >
+          <lx-source-chip
+            [compact]="true"
+            [sources]="k.sources"
+            [datasetId]="k.datasetId"
+            [indicatorId]="k.indicatorId"
+          />
+        </lx-kpi-card>
+      </div>
     } @empty {
       @if (loadingData()) {
         <lx-view-state
@@ -53,17 +63,38 @@
         />
       }
     }
-    <lx-kpi-card
-      label="Datasets and places"
-      i18n-label="
-        Title of the stat tile with the numbers of datasets, indicators and the places on the map
-        (not the places with data)@@dashboard.published.title"
-      icon="database"
-      [style.--lx-i]="kpis().length"
-      [value]="coverage().datasets"
-      [delta]="coverage().indicators"
-      [caption]="coverage().places"
-    />
+    <div class="kpi" [style.--lx-i]="kpis().length">
+      <lx-kpi-card
+        label="Datasets and places"
+        i18n-label="
+          Title of the stat tile with the numbers of datasets, indicators and the places on the map
+          (not the places with data)@@dashboard.published.title"
+        icon="database"
+        [value]="coverage().datasets"
+        [delta]="coverage().indicators"
+        [caption]="coverage().places"
+      >
+        <div class="kpi-source">
+          <a
+            class="kpi-explore"
+            routerLink="/datasets"
+            i18n="
+              Link from the datasets-and-places stat tile to the dataset
+              list@@datasetsUx.dashboard.allDatasets"
+            >All datasets</a
+          >
+          <a
+            class="kpi-explore"
+            routerLink="/about"
+            fragment="about-sources"
+            i18n="
+              Link from the datasets-and-places stat tile to the list of
+              sources@@datasetsUx.dashboard.allSources"
+            >All sources</a
+          >
+        </div>
+      </lx-kpi-card>
+    </div>
   </section>
 
   <section class="categories lx-stagger" aria-labelledby="categories-heading">
@@ -125,9 +156,9 @@
           </div>
           <a
             class="more"
-            routerLink="/explore"
+            [routerLink]="exploreOf(r.link).commands"
             [attr.aria-label]="mapLinkLabel(r.title)"
-            [queryParams]="{ dataset: r.link.dataset, indicator: r.link.indicator }"
+            [queryParams]="exploreOf(r.link).queryParams"
           >
             <ng-container i18n="Link from a ranking card to the map@@places.dashboard.mapLink"
               >Map</ng-container
@@ -136,6 +167,12 @@
           </a>
         </header>
         <lx-bar-list [items]="r.items" />
+        <lx-source-chip
+          class="card-source"
+          [sources]="r.sources"
+          [datasetId]="r.link.dataset"
+          [indicatorId]="r.link.indicator"
+        />
       </article>
     }
   </section>
@@ -173,8 +210,8 @@
               </div>
               <a
                 class="more"
-                routerLink="/explore"
-                [queryParams]="{ dataset: m.link.dataset, indicator: m.link.indicator }"
+                [routerLink]="exploreOf(m.link).commands"
+                [queryParams]="exploreOf(m.link).queryParams"
                 [attr.aria-label]="mapLinkLabel(m.title)"
               >
                 <ng-container i18n="Link from a ranking card to the map@@places.dashboard.mapLink"
@@ -205,6 +242,12 @@
               >
               {{ m.leftOut }}
             </p>
+            <lx-source-chip
+              class="card-source"
+              [sources]="m.sources"
+              [datasetId]="m.link.dataset"
+              [indicatorId]="m.link.indicator"
+            />
           </article>
         }
       </div>
@@ -226,10 +269,11 @@
     <ul class="recent-list">
       @for (d of newest(); track d.id) {
         <li>
-          <a [routerLink]="['/datasets', d.id]">{{ d.title }}</a>
+          <a [routerLink]="datasetOf(d.id).commands">{{ d.title }}</a>
           <span class="lx-muted recent-meta"
             ><time [attr.datetime]="d.iso">{{ d.date }}</time></span
           >
+          <lx-source-chip class="row-source" [sources]="d.sources" />
         </li>
       } @empty {
         <li
@@ -281,6 +325,7 @@
               }
               {{ c.change }} · <time [attr.datetime]="c.iso">{{ c.date }}</time>
             </span>
+            <lx-source-chip class="row-source" [sources]="c.sources" />
           </li>
         } @empty {
           <li

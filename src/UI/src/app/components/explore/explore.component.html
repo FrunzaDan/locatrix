@@ -173,7 +173,8 @@
         <lx-source-attribution [sources]="sources()" />
         <lx-image-export [target]="map()" [footer]="imageFooter()" [fileName]="exportName()" />
         <a
-          [routerLink]="['/datasets', o.dataset.id]"
+          [routerLink]="datasetPage().commands"
+          [fragment]="datasetPage().fragment"
           i18n="Link from the map to the dataset's page@@places.explore.aboutDataset"
           >About this dataset</a
         >
@@ -191,6 +192,10 @@
         animate.enter="lx-enter-fade"
         [detail]="detail"
         [indicatorName]="valueName()"
+        [indicator]="indicatorRef()"
+        [sources]="sources()"
+        [periods]="periods()"
+        (periodRequested)="selectPeriod($event)"
         [unit]="unit()"
         [decimals]="decimals()"
         [period]="selectedPeriod()"
@@ -206,6 +211,15 @@
       <p class="lx-muted">
         <lx-indicator-description [datasetId]="o.dataset.id" [indicatorId]="o.indicator.id" />
       </p>
+      <lx-source-chip
+        class="chip"
+        [sources]="sources()"
+        [datasetId]="o.dataset.id"
+        [indicatorId]="o.indicator.id"
+      />
+      @if (indicatorRef(); as ref) {
+        <lx-open-in [indicator]="ref" [period]="selectedPeriod()" />
+      }
       @if (nationalValue() !== undefined) {
         <div class="national">
           <span class="value"
@@ -280,6 +294,8 @@
   >
     <mat-tab [label]="placesLabel()">
       <lx-geo-value-table
+        class="lx-enter-fade"
+        [placeLinks]="true"
         [rows]="rankingRows()"
         [rankOrder]="rankOrder()"
         [unit]="unit()"
@@ -305,6 +321,8 @@
       <mat-tab [label]="drillLabel()" [disabled]="!selectedId()">
         <ng-template matTabContent>
           <lx-geo-value-table
+            class="lx-enter-fade"
+            [placeLinks]="true"
             [rows]="uatRows()"
             [rankOrder]="rankOrder()"
             [unit]="uatView()?.unit ?? unit()"
@@ -328,4 +346,12 @@
       </mat-tab>
     }
   </mat-tab-group>
+  @if (option(); as o) {
+    <lx-source-chip
+      class="chip table-chip"
+      [sources]="sources()"
+      [datasetId]="o.dataset.id"
+      [indicatorId]="o.indicator.id"
+    />
+  }
 </section>

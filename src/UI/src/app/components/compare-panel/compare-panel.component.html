@@ -103,7 +103,7 @@
           @for (s of series(); track s.id) {
             <th scope="col" class="num">
               <span class="swatch" [style.background]="ink(s.color)" aria-hidden="true"></span
-              >{{ s.name }}
+              ><a [routerLink]="placeCommands(s.id)">{{ s.name }}</a>
             </th>
           }
         </tr>
@@ -138,5 +138,17 @@
       Flags set by the source: {{ legend }}.
     </p>
   }
+}
+@if (option(); as o) {
+  <lx-source-chip
+    class="chip"
+    [sources]="sources()"
+    [datasetId]="o.dataset.id"
+    [indicatorId]="o.indicator.id"
+  />
+  <lx-open-in
+    [indicator]="{ datasetId: o.dataset.id, indicatorId: o.indicator.id }"
+    [showCompare]="false"
+  />
 }
 <lx-source-attribution class="attribution" [sources]="sources()" />

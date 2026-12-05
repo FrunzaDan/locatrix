@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -19,6 +20,13 @@ import { APP_CONFIG } from '../../constants/app-config.constants';
 import { nameCompare } from '../../utils/collation';
 import { IconName } from '../../constants/icons.constants';
 import { SourceInfo } from '../../interfaces/catalog';
+import {
+  compareLink,
+  datasetLink,
+  exploreLink,
+  godsEyeLink,
+  placeLink,
+} from '../../utils/app-links';
 import { CheckTests } from '../../interfaces/checks';
 import { GeoEntity, GeoLevel } from '../../interfaces/geography';
 import { CatalogStore } from '../../services/catalog-store.service';
@@ -75,10 +83,14 @@ import { IconComponent } from '../icon/icon.component';
 import { KpiCardComponent } from '../kpi-card/kpi-card.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { SourceAttributionComponent } from '../source-attribution/source-attribution.component';
+import { SourceChipComponent } from '../source-chip/source-chip.component';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
 import { PlaceRepresentationComponent } from '../place-representation/place-representation.component';
 import { ChildPlace, PlaceChildrenTableComponent } from './place-children-table.component';
+import { Crumb, PlaceBreadcrumbsComponent } from './place-breadcrumbs.component';
+import { PlaceSectionNavComponent, SectionNavItem } from './place-section-nav.component';
+import { RevealOnScrollDirective } from './reveal-on-scroll.directive';
 import { Comparison, DatasetView, PlaceDatasetComponent, RowView } from './place-dataset.component';
 import { ImageExportComponent } from '../image-export/image-export.component';
 import { dataDisclaimer } from '../../utils/download-credits';
@@ -152,10 +164,14 @@ interface ChildGroup {
     IconComponent,
     KpiCardComponent,
     PageHeaderComponent,
+    PlaceBreadcrumbsComponent,
     PlaceChildrenTableComponent,
     PlaceDatasetComponent,
     PlaceRepresentationComponent,
+    PlaceSectionNavComponent,
+    RevealOnScrollDirective,
     SourceAttributionComponent,
+    SourceChipComponent,
     ValueFlagComponent,
     ViewStateComponent,
   ],
@@ -212,6 +228,21 @@ export class PlacePageComponent {
   protected readonly representationIds = computed(() =>
     [this.entity()?.id, this.parent()?.id].filter((id): id is string => !!id),
   );
+  /** The places above this one, the country first, the parent last (the breadcrumbs). */
+  protected readonly placeLink = placeLink;
+  protected readonly trail = computed<Crumb[]>(() => {
+    const chain: Crumb[] = [];
+    const seen = new Set<string>();
+    for (
+      let a = this.geography.entity(this.entity()?.parentId);
+      a && !seen.has(a.id);
+      a = this.geography.entity(a.parentId)
+    ) {
+      seen.add(a.id);
+      chain.unshift({ id: a.id, name: a.name });
+    }
+    return chain;
+  });
   protected readonly parentLevel = computed(() =>
     lowerFirst(this.catalog.levelName(this.parent()?.level)),
   );
@@ -378,6 +409,9 @@ export class PlacePageComponent {
         label: h.label,
         value: view.value,
         flag: view.flag,
+        datasetId: h.row.dataset.id,
+        indicatorId: h.row.indicator.id,
+        sources: this.catalog.sources(h.row.dataset.sourceIds),
         caption: [view.period, view.rank].filter((t): t is string => !!t).join(' · '),
       };
     });
@@ -406,6 +440,13 @@ export class PlacePageComponent {
       };
     });
   });
+
+  /** The sources of the stand-out values, each once. */
+  protected readonly standOutSources = computed(() =>
+    this.catalog.sources([
+      ...new Set(this.standOuts().flatMap((s) => s.view.row.dataset.sourceIds)),
+    ]),
+  );
 
   protected readonly neighbours = computed<ChildPlace[]>(() =>
     (this.place()?.neighbours ?? [])
@@ -448,6 +489,61 @@ export class PlacePageComponent {
       return { id, title: dataset?.title ?? id, listed: !!dataset };
     }),
   );
+
+  /** The page's table of contents: the headings that are on the page now, in page order. */
+  protected readonly navItems = computed<SectionNavItem[]>(() => {
+    if (!this.place()) {
+      return [];
+    }
+    const items: SectionNavItem[] = [
+      {
+        id: 'place-headlines',
+        label: $localize`:Table of contents of a place's page, the headline values@@placeUx.nav.headlines:Headlines`,
+      },
+    ];
+    if (!this.isCountry()) {
+      items.push({
+        id: 'place-stand-out',
+        label: $localize`:Table of contents of a place's page, where the place stands out@@placeUx.nav.standOut:Stands out`,
+      });
+    }
+    for (const c of this.sections()) {
+      items.push({ id: `place-category-${c.id}`, label: c.name });
+    }
+    if (this.checks().length > 0) {
+      items.push({
+        id: 'place-two-sources',
+        label: $localize`:Table of contents of a place's page, the two-source checks@@placeUx.nav.twoSources:Two sources`,
+      });
+    }
+    items.push({
+      id: 'place-neighbours',
+      label: $localize`:Table of contents of a place's page, the neighbouring places@@placeUx.nav.neighbours:Neighbours`,
+    });
+    if (this.children().length > 0) {
+      items.push({
+        id: 'place-children',
+        label: $localize`:Table of contents of a place's page, the places inside it@@placeUx.nav.inside:Places inside`,
+      });
+    }
+    items.push(
+      {
+        id: 'place-gaps',
+        label: $localize`:Table of contents of a place's page, the datasets without a value@@placeUx.nav.gaps:Data gaps`,
+      },
+      {
+        id: 'place-sources',
+        label: $localize`:Table of contents of a place's page, sources and licences@@placeUx.nav.sources:Sources`,
+      },
+      {
+        id: 'place-downloads',
+        label: $localize`:Table of contents of a place's page, the downloads@@placeUx.nav.downloads:Downloads`,
+      },
+    );
+    return items;
+  });
+  protected readonly navLabel = $localize`:Accessible name of the table of contents of a place's page@@placeUx.nav.label:On this page`;
+  protected readonly crumbsLabel = $localize`:Accessible name of the trail of places above a place@@placeUx.breadcrumbs.label:Where this place lies`;
 
   /** Each source of the datasets on the page once, an ancestor's values' included. */
   protected readonly sources = computed(() =>
@@ -533,6 +629,13 @@ export class PlacePageComponent {
   });
 
   constructor() {
+    // A page printed before "Two sources" was scrolled to still prints it: load the checks when printing starts.
+    const win = inject(DOCUMENT).defaultView;
+    if (win) {
+      const wantChecks = () => this.checksWanted.set(true);
+      win.addEventListener('beforeprint', wantChecks);
+      inject(DestroyRef).onDestroy(() => win.removeEventListener('beforeprint', wantChecks));
+    }
     // A former id (ADR-0023) opens the current place; the address then names the current id.
     effect(() => {
       const id = this.id();
@@ -639,6 +742,10 @@ export class PlacePageComponent {
         ? { rank: latest.rank, of: latest.of, percentile: latest.percentile ?? null }
         : null;
     const categorical = isCategorical(indicator);
+    const ref = { datasetId: dataset.id, indicatorId: indicator.id };
+    const parentId = this.entity()?.parentId;
+    const exploreView =
+      level && placeId ? { level, place: placeId, period: latest?.period ?? null } : null;
     const rank = ranked ? formatRank(ranked.rank, ranked.of, rankOrder(direction)) : null;
     return {
       row,
@@ -660,17 +767,18 @@ export class PlacePageComponent {
               this.catalog.levelCount(this.level(), latest.bandOf),
             )
           : null,
-      explore:
-        level && placeId
-          ? {
-              dataset: dataset.id,
-              indicator: indicator.id,
-              level,
-              place: placeId,
-              ...(latest ? { period: latest.period } : {}),
-            }
-          : null,
+      explore: exploreView ? (exploreLink(ref, exploreView).queryParams ?? null) : null,
+      godsEye: exploreView ? godsEyeLink(ref, { period: latest?.period, place: placeId }) : null,
+      compare: placeId
+        ? compareLink(ref, [
+            placeId,
+            ...(!from && parentId && parentId !== placeId ? [parentId] : []),
+          ])
+        : null,
       mapLabel: $localize`:Accessible name of the link that maps an indicator in Explore, e.g. Show Population on the map@@placePage.page.mapIndicator:Show ${name}:indicator: on the map`,
+      godsEyeLabel: $localize`:Accessible name of the link that opens an indicator on God's Eye with the place, e.g. Show Population in God's Eye@@placeUx.row.godsEye:Show ${name}:indicator: in God’s Eye`,
+      compareLabel: $localize`:Accessible name of the link that compares an indicator for the place and its parent, e.g. Compare Population@@placeUx.row.compare:Compare ${name}:indicator:`,
+      indicatorLink: datasetLink(dataset.id, indicator.id),
       computed: indicator.formula
         ? 'formula'
         : placeLevel && indicator.derivedLevels.includes(placeLevel)

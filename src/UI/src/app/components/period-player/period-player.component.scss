@@ -1,6 +1,9 @@
 :host {
   display: block;
 }
+.player {
+  position: relative;
+}
 
 /* Fewer than two periods: no flex item, no gap in the page's filter row. */
 :host:empty {
@@ -19,6 +22,27 @@ $status-line: 16px;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
+}
+
+/* Progress of the loading or the play: a hairline that grows (transform only), in the accent. */
+.progress {
+  /* In the empty line above the buttons, so it never moves them. */
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  right: 8px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--lx-track);
+  overflow: hidden;
+  animation: lx-fade-in var(--lx-motion-fast) var(--lx-ease-out) backwards;
+}
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--lx-accent);
+  transform-origin: left center;
+  transition: transform var(--lx-motion-medium) var(--lx-ease-out);
 }
 
 /* The loop toggle when on (aria-pressed for screen readers): the accent colour and an outline, not colour alone. */

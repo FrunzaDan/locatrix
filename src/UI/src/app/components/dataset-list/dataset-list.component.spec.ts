@@ -100,6 +100,43 @@ describe('DatasetListComponent', () => {
     expect(titles(el)).toHaveLength(2);
   });
 
+  const chips = (el: HTMLElement) =>
+    [...el.querySelectorAll('.chips .chip')].map((c) => c.textContent?.replace(/\s+/g, ' ').trim());
+
+  it('offers category chips with counts, and a chip filters and shows a clear button', async () => {
+    const fixture = await render();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.clear')).toBeNull();
+    const chip = [...el.querySelectorAll<HTMLButtonElement>('.chips .chip')].find((c) =>
+      c.textContent?.includes('Labour market'),
+    )!;
+    expect(chip.textContent).toContain('1');
+    chip.click();
+    await fixture.whenStable();
+    expect(chip.getAttribute('aria-pressed')).toBe('true');
+    expect(titles(el)).toEqual(['Registered unemployment']);
+    el.querySelector<HTMLButtonElement>('.clear')!.click();
+    await fixture.whenStable();
+    expect(titles(el)).toHaveLength(2);
+    expect(el.querySelector('.clear')).toBeNull();
+    expect(chips(el).length).toBeGreaterThan(1);
+  });
+
+  it('takes the search words from ?q=, marks them in titles and clears them from the empty state', async () => {
+    const fixture = await render();
+    const el = fixture.nativeElement as HTMLElement;
+    fixture.componentRef.setInput('q', 'unemploy');
+    await fixture.whenStable();
+    expect(titles(el)).toEqual(['Registered unemployment']);
+    expect(el.querySelector('.card h2 mark')?.textContent).toBe('unemploy');
+    fixture.componentRef.setInput('q', 'zzz');
+    await fixture.whenStable();
+    expect(el.querySelector('lx-view-state')).not.toBeNull();
+    el.querySelector<HTMLButtonElement>('.empty-clear')!.click();
+    await fixture.whenStable();
+    expect(titles(el)).toHaveLength(2);
+  });
+
   const facts = (card: Element) =>
     Object.fromEntries(
       [...card.querySelectorAll('dl > div')].map((d) => [

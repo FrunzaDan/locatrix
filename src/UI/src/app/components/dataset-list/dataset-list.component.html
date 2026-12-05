@@ -20,12 +20,7 @@
       >Search datasets, indicators, tags</mat-label
     >
     <lx-icon name="search" matPrefix class="prefix" />
-    <input
-      matInput
-      type="search"
-      [value]="query()"
-      (input)="query.set($any($event.target).value)"
-    />
+    <input matInput type="search" [value]="query()" (input)="search($any($event.target).value)" />
   </mat-form-field>
   <mat-form-field>
     <mat-label i18n="Label of the category filter@@datasets.datasetList.category"
@@ -78,6 +73,98 @@
   >
 </section>
 
+<section
+  class="chips"
+  aria-label="Quick filters"
+  i18n-aria-label="
+    Accessible name of the category, level and status filter chips@@datasetsUx.list.chips"
+>
+  <div class="chip-group" role="group" aria-labelledby="chips-category">
+    <span
+      id="chips-category"
+      class="chip-label"
+      i18n="Label before the category chips@@datasetsUx.list.chipsCategory"
+      >Category</span
+    >
+    @for (c of categoryChips(); track c.id) {
+      <button
+        type="button"
+        class="chip"
+        [class.on]="chosenCategory() === c.id"
+        [attr.aria-pressed]="chosenCategory() === c.id"
+        [disabled]="categoryCounts().get(c.id) === 0 && chosenCategory() !== c.id"
+        (click)="toggleCategory(c.id)"
+      >
+        {{ catalog.categoryName(c.id) }}
+        @for (n of [categoryCounts().get(c.id) ?? 0]; track n) {
+          <span class="n lx-num lx-enter-pop">{{ number(n) }}</span>
+        }
+      </button>
+    }
+  </div>
+  @if (levelOptions().length > 1) {
+    <div class="chip-group" role="group" aria-labelledby="chips-level">
+      <span
+        id="chips-level"
+        class="chip-label"
+        i18n="Label before the level chips@@datasetsUx.list.chipsLevel"
+        >Level</span
+      >
+      @for (l of levelOptions(); track l.id) {
+        <button
+          type="button"
+          class="chip"
+          [class.on]="chosenLevel() === l.id"
+          [attr.aria-pressed]="chosenLevel() === l.id"
+          [disabled]="levelCounts().get(l.id) === 0 && chosenLevel() !== l.id"
+          (click)="toggleLevel(l.id)"
+        >
+          {{ l.name }}
+          @for (n of [levelCounts().get(l.id) ?? 0]; track n) {
+            <span class="n lx-num lx-enter-pop">{{ number(n) }}</span>
+          }
+        </button>
+      }
+    </div>
+  }
+  @if (statusOptions().length > 1) {
+    <div class="chip-group" role="group" aria-labelledby="chips-status">
+      <span
+        id="chips-status"
+        class="chip-label"
+        i18n="Label before the status chips@@datasetsUx.list.chipsStatus"
+        >Status</span
+      >
+      @for (st of statusOptions(); track st) {
+        <button
+          type="button"
+          class="chip"
+          [class.on]="chosenStatus() === st"
+          [attr.aria-pressed]="chosenStatus() === st"
+          [disabled]="statusCounts().get(st) === 0 && chosenStatus() !== st"
+          (click)="toggleStatus(st)"
+        >
+          <lx-status-tag [status]="st" />
+          @for (n of [statusCounts().get(st) ?? 0]; track n) {
+            <span class="n lx-num lx-enter-pop">{{ number(n) }}</span>
+          }
+        </button>
+      }
+    </div>
+  }
+  @if (isFiltered()) {
+    <button type="button" class="clear" (click)="clearFilters()" animate.enter="lx-enter-fade">
+      <lx-icon name="close" [size]="16" />
+      <ng-container
+        i18n="
+          Button that removes every filter and search word of the dataset
+          list@@datasetsUx.list.clear"
+        >Clear filters</ng-container
+      >
+    </button>
+  }
+</section>
+
 @if (catalog.error()) {
   <lx-view-state
     kind="error"
@@ -87,6 +174,7 @@
 } @else if (catalog.isLoading()) {
   <lx-view-state
     kind="loading"
+    skeleton="cards"
     message="Loading catalog…"
     i18n-message="Shown while the catalog loads@@datasets.datasetList.catalogLoading"
   />
@@ -96,17 +184,45 @@
     message="No datasets match your search."
     i18n-message="
       Shown when no dataset matches the search and category@@datasets.datasetList.noMatch"
-  />
+  >
+    @if (isFiltered()) {
+      <button type="button" action class="clear empty-clear" (click)="clearFilters()">
+        <lx-icon name="close" [size]="16" />
+        <ng-container
+          i18n="
+            Button that removes every filter and search word of the dataset
+            list@@datasetsUx.list.clear"
+          >Clear filters</ng-container
+        >
+      </button>
+    }
+  </lx-view-state>
 } @else {
   <div class="grid lx-stagger">
     @for (d of filtered(); track d.id; let i = $index) {
-      <a class="card lx-card" [style.--lx-i]="i" [routerLink]="['/datasets', d.id]">
+      <a class="card lx-card" [style.--lx-i]="i" [routerLink]="link(d.id).commands">
         <div class="top">
           <span class="category">{{ catalog.categoryName(d.category) }}</span>
           <lx-status-tag [status]="d.status" />
         </div>
-        <h2>{{ d.title }}</h2>
-        <p class="lx-muted description">{{ d.description }}</p>
+        <h2>
+          @for (seg of highlight(d.title); track $index) {
+            @if (seg.match) {
+              <mark>{{ seg.text }}</mark>
+            } @else {
+              <span>{{ seg.text }}</span>
+            }
+          }
+        </h2>
+        <p class="lx-muted description">
+          @for (seg of highlight(d.description); track $index) {
+            @if (seg.match) {
+              <mark>{{ seg.text }}</mark>
+            } @else {
+              <span>{{ seg.text }}</span>
+            }
+          }
+        </p>
         <dl>
           <div>
             <dt

@@ -53,3 +53,8 @@ URL state of Explore and Analytics, compare and correlation (2D/3D), copy link, 
 - About and methodology (`/about`, `components/about`, roadmap D9): every list from the catalog via `utils/methodology.ts`
   (flags, directions, formulas, derived levels, own licences, sources); privacy = provenance notes matching `about.page.privacyTerms`
   (English + build language; the catalog has no suppression field). `lx-data-disclaimer` links to it (`[aboutLink]="false"` there).
+- Sources and links (UX wave, ADR-0056): Explore's side panel, entity panel and tables, Compare and each Correlation axis show
+  `lx-source-chip` (sources + dataset page). `lx-open-in` (`components/open-in`) links the indicator to God's Eye, Compare and its
+  dataset page via `app-links.ts`; table names get a "Place page" arrow (`geo-value-table [placeLinks]`), Compare's column heads and
+  Correlation's table names link to `/places/<id>`. A place with no value suggests the latest other period it has
+  (`utils/other-period.ts`, from its own published series, only a period the page offers).

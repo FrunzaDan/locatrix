@@ -151,7 +151,7 @@ test('a derived dataset shows its formula, inputs and every source', async ({ pa
     page.getByText(`Computed by Locatrix: ${dataset.indicators[0].formula}`),
   ).toBeVisible();
   for (const source of ['School network', 'SIRUTA register', 'INS TEMPO-Online']) {
-    await expect(page.getByRole('link', { name: new RegExp(source) })).toBeVisible();
+    await expect(page.getByRole('link', { name: new RegExp(source) }).first()).toBeVisible();
   }
   await expect(page.getByText(/Computed by Locatrix from: ro-school-network/)).toBeVisible();
 });

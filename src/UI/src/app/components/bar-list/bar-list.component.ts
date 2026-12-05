@@ -4,6 +4,8 @@ import { COLOR_THEME } from '../../services/theme.service';
 import { ValueFlag } from '../../utils/flags';
 import { Verdict } from '../../utils/color-scale';
 import { IconName } from '../../constants/icons.constants';
+import { AppLink } from '../../utils/app-links';
+import { RouterLink } from '@angular/router';
 import { IconComponent } from '../icon/icon.component';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
 
@@ -12,6 +14,8 @@ export interface BarListItem {
   readonly label: string;
   readonly value: number;
   readonly display: string;
+  /** Where the label leads (a place's page, `utils/app-links.ts`); absent: plain text. */
+  readonly link?: AppLink;
   /** The source's flags on the value (or on either end of a change), shown in words after it. */
   readonly flags?: readonly ValueFlag[];
   /**
@@ -32,11 +36,12 @@ export interface BarListItem {
 /**
  * Ranked horizontal bars (single series → single hue, or each bar in its rating colour when items carry a rating).
  * Every value is printed as text, so the bar length is a secondary cue and nothing is readable only by colour or hover.
+ * Rows rise in one after another and bars grow from zero once, on first show; later changes slide to the new length.
  */
 @Component({
   selector: 'lx-bar-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, ValueFlagComponent],
+  imports: [IconComponent, ValueFlagComponent, RouterLink],
   templateUrl: './bar-list.component.html',
   styleUrl: './bar-list.component.scss',
 })

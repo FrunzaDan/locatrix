@@ -21,6 +21,15 @@
   width: 18px;
   height: 18px;
   border-radius: 2px;
+  transition:
+    transform var(--lx-motion-fast) var(--lx-ease-spring),
+    box-shadow var(--lx-motion-press) linear;
+}
+.cell.hot {
+  transform: scale(1.15);
+  box-shadow:
+    0 0 0 2px var(--lx-surface),
+    0 0 0 3px var(--lx-text);
 }
 dl {
   margin: 0;

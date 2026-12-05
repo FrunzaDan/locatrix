@@ -24,6 +24,9 @@ export interface ChartChrome {
     borderWidth: number;
     textStyle: { color: string; fontFamily: string; fontSize: number };
     extraCssText: string;
+    /** Seconds the tooltip takes to follow the pointer: short, so it keeps up; 0 under reduced motion. */
+    transitionDuration: number;
+    showDelay: number;
   };
   readonly textStyle: { fontFamily: string; color: string };
 }
@@ -52,6 +55,8 @@ export function chartChrome(theme: ColorTheme = 'light'): ChartChrome {
       borderWidth: 1,
       textStyle: { color: ink.primary, fontFamily: FONT_FAMILY, fontSize: 12 },
       extraCssText: 'box-shadow: 0 2px 8px rgba(11,11,11,0.12); border-radius: 8px;',
+      transitionDuration: prefersReducedMotion() ? 0 : TOOLTIP_FOLLOW_S,
+      showDelay: 0,
     },
     textStyle: { fontFamily: FONT_FAMILY, color: ink.primary },
   };
@@ -85,20 +90,28 @@ export function echartsThemeName(theme: ColorTheme): string {
   return `lx-${theme}`;
 }
 
+/** Seconds a chart's tooltip takes to move to the next point (ECharts' default 0.4 s trails the pointer). */
+export const TOOLTIP_FOLLOW_S = 0.12;
+
+/** Whether the system asks for reduced motion (false where there is no `matchMedia`). */
+export function prefersReducedMotion(): boolean {
+  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 /**
- * Chart motion: series draw in (lines trace, dots rise one after another) and later changes glide over half a
- * second. None under reduced motion (styles.scss turns CSS motion off; ECharts needs telling).
+ * Chart motion, the same for every chart: series draw in (lines trace, dots rise one after another) over 0.6 s, later
+ * changes glide over 0.4 s from the old values to the new (between data, never through invented values), tooltips
+ * follow quickly ({@link chartChrome}). None under reduced motion (styles.scss turns CSS motion off; ECharts needs
+ * telling).
  */
 export function chartMotion(): Record<string, unknown> {
-  const reduce =
-    typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return reduce
+  return prefersReducedMotion()
     ? { animation: false }
     : {
         animation: true,
-        animationDuration: 700,
+        animationDuration: 600,
         animationEasing: 'cubicOut',
-        animationDurationUpdate: 450,
+        animationDurationUpdate: 400,
         animationEasingUpdate: 'cubicInOut',
       };
 }

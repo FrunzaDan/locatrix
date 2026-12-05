@@ -48,10 +48,28 @@
     [displayWith]="displayNothing"
     (optionSelected)="onSelected($event)"
   >
+    @if (showRecent()) {
+      <mat-optgroup [label]="recentLabel" class="lx-stagger">
+        @for (hit of recentHits(); track hit.key; let i = $index) {
+          <mat-option
+            [value]="hit"
+            [style.--lx-i]="i"
+            [attr.aria-label]="hit.name + ', ' + hit.detail"
+          >
+            {{ hit.name }} <span class="lx-muted lx-option-detail">{{ hit.detail }}</span>
+          </mat-option>
+        }
+        <mat-option [value]="clearOption" class="clear-recent">{{ clearLabel }}</mat-option>
+      </mat-optgroup>
+    }
     @for (group of groups(); track group.kind) {
-      <mat-optgroup [label]="group.label">
-        @for (hit of group.hits; track hit.key) {
-          <mat-option [value]="hit" [attr.aria-label]="hit.name + ', ' + hit.detail">
+      <mat-optgroup [label]="group.label" class="lx-stagger">
+        @for (hit of group.hits; track hit.key; let i = $index) {
+          <mat-option
+            [value]="hit"
+            [style.--lx-i]="i"
+            [attr.aria-label]="hit.name + ', ' + hit.detail"
+          >
             {{ hit.name }} <span class="lx-muted lx-option-detail">{{ hit.detail }}</span>
           </mat-option>
         }

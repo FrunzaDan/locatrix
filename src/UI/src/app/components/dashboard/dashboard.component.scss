@@ -136,3 +136,55 @@
 .newest {
   margin-bottom: 20px;
 }
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.kpi-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 0 4px;
+  font-size: 12px;
+}
+.kpi-explore {
+  font-size: 12px;
+}
+.card-source {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.row-source {
+  flex-basis: 100%;
+  font-size: 12px;
+}
+.tile,
+.rankings article,
+.mover-cards article {
+  transition:
+    border-color var(--lx-motion-medium) var(--lx-ease-out),
+    box-shadow var(--lx-motion-medium) var(--lx-ease-out);
+}
+.tile:hover,
+.rankings article:hover,
+.mover-cards article:hover {
+  border-color: var(--lx-accent);
+}
+.recent-list li {
+  transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
+}
+.recent-list li:hover {
+  background: var(--lx-surface-muted);
+}
+
+.kpi-explore,
+.recent-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}

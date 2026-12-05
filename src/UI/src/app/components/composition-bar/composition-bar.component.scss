@@ -18,6 +18,9 @@ figure {
   border-radius: 4px;
   overflow: hidden;
   background: var(--lx-no-data);
+  /* The whole bar unrolls from the left once (its parts keep their proportions while it does). */
+  transform-origin: left center;
+  animation: lx-grow-x var(--lx-motion-slow) var(--lx-ease-out) backwards;
 }
 .segment {
   position: absolute;

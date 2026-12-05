@@ -13,12 +13,19 @@ import {
   placesListed,
 } from '../../utils/two-source-checks';
 import { IconComponent } from '../icon/icon.component';
+import { SourceChipComponent } from '../source-chip/source-chip.component';
+import { CatalogStore } from '../../services/catalog-store.service';
+import { SourceInfo } from '../../interfaces/catalog';
+import { datasetLink } from '../../utils/app-links';
 
 interface TileItem {
   readonly id: string;
   readonly title: string;
   readonly count: string;
   readonly periods: string;
+  /** The two datasets compared, linked to their pages, and the sources of both. */
+  readonly datasets: readonly { id: string; title: string }[];
+  readonly sources: readonly SourceInfo[];
 }
 
 /**
@@ -29,12 +36,14 @@ interface TileItem {
 @Component({
   selector: 'lx-data-checks-tile',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, IconComponent],
+  imports: [RouterLink, IconComponent, SourceChipComponent],
   templateUrl: './data-checks-tile.component.html',
   styleUrl: './data-checks-tile.component.scss',
 })
 export class DataChecksTileComponent {
   private readonly dataSource = inject(LocatrixDataSource);
+  private readonly catalog = inject(CatalogStore);
+  protected readonly datasetLink = datasetLink;
   private readonly countryCode = inject(APP_CONFIG).defaultCountry;
 
   private readonly checks = rxResource({ stream: () => this.dataSource.checks() });
@@ -44,11 +53,23 @@ export class DataChecksTileComponent {
     if (!value) {
       return [];
     }
-    return countryFindings(localiseChecks(value, appLanguage()), this.countryCode).map((f) => ({
-      id: f.id,
-      title: f.title,
-      count: placesListed(listedPlaces(f)),
-      periods: `${formatPeriod(f.a.period)} · ${formatPeriod(f.b.period)}`,
-    }));
+    return countryFindings(localiseChecks(value, appLanguage()), this.countryCode).map((f) => {
+      const ids = [...new Set([f.a.datasetId, f.b.datasetId])];
+      const datasets = ids.flatMap((id) => {
+        const d = this.catalog.dataset(id);
+        return d ? [{ id, title: d.title }] : [];
+      });
+      const sourceIds = [
+        ...new Set(ids.flatMap((id) => this.catalog.dataset(id)?.sourceIds ?? [])),
+      ];
+      return {
+        id: f.id,
+        title: f.title,
+        count: placesListed(listedPlaces(f)),
+        periods: `${formatPeriod(f.a.period)} · ${formatPeriod(f.b.period)}`,
+        datasets,
+        sources: this.catalog.sources(sourceIds),
+      };
+    });
   });
 }

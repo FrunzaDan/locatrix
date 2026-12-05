@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { coverageGapCatalog, flaggedCatalog } from '../../testing/flagged-data';
 import { valueFlag } from '../../utils/flags';
 import { GeoValueRow, GeoValueTableComponent } from './geo-value-table.component';
@@ -10,6 +11,8 @@ describe('GeoValueTableComponent', () => {
     { id: 'XX2', name: 'South', value: 200, rank: 1, flag: valueFlag(dataset, 'x') },
     { id: 'XX3', name: 'West', value: 50, rank: 3, flag: null },
   ];
+
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
 
   async function render(input: readonly GeoValueRow[], extra: Record<string, unknown> = {}) {
     const fixture = TestBed.createComponent(GeoValueTableComponent);
@@ -378,5 +381,16 @@ describe('GeoValueTableComponent', () => {
       await fixture.whenStable();
       expect(live(el)).toBe('1 of 1,203 places match “zarn”');
     });
+  });
+
+  it('links each name to its place page only when asked, next to the select button', async () => {
+    const plain = await render(rows);
+    expect(plain.querySelector('a.place-link')).toBeNull();
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const el = await render(rows, { placeLinks: true });
+    const link = el.querySelector('a.place-link')!;
+    expect(link.getAttribute('href')).toBe('/places/XX2');
+    expect(link.getAttribute('aria-label')).toBe('Place page');
   });
 });

@@ -9,7 +9,8 @@ The full-screen map page `components/gods-eye` with the place dossier. Map base:
 - Tiled overlays: a click opens the card from the tile's properties; a `feature=` link to a tiled feature opens once a
   drawn tile holds it (map output `selectedFeatureFound`, `querySourceFeatures` on idle). An `otime=` year an overlay
   does not cover, or a bad part, is a link notice (`utils/overlay-link.ts`), not a silent fallback.
-- God's Eye (`components/gods-eye`): fill opacity 40 % by default (`DEFAULT_OPACITY`, slider 20–100 %, `?opacity=`) and
+- God's Eye (`components/gods-eye`): fill opacity 20 % by default (`DEFAULT_OPACITY`, slider and link 10–100 %, `?opacity=`;
+  older links keep theirs; a drag previews on the map once per frame, the link is written on release) and
   each place's outline in its own colour at full strength (`tintOutlines`: feature-state colour, `line-offset` inward);
   coarse level filled below `DETAIL_ZOOM` (8), fine above (fetched on first
   need); search via `fold()` (`utils/text.ts`); all state in query params (`map-url-state.ts`), rewritten only
@@ -31,7 +32,9 @@ The full-screen map page `components/gods-eye` with the place dossier. Map base:
   level, period, `from`, overlay, measure against `OverlayStyle.Measures`, place, scatter); a bad scene is left out
   as an `error` `scene.invalid`; the rest go to `catalog.scenes`; Romanian inline, translated like spec texts.
 - Web: `components/gods-eye-scenes` (cards at the top of the layer panel; the banner with Leave, look-for and caveats
-  on expand, "Open as a scatter" → `analytics?tab=correlation&x…&level`). Opening a scene navigates with every layer
+  on expand, "Open as a scatter" → `analytics?tab=correlation&x…&level`). The card and banner answer in the click's
+  frame (`activeScene` set at once, its id remembered as an echo); the URL effect writes nothing while the scene's link
+  is on its way (`sceneNavigation`), so a quick Leave stays left. Opening a scene navigates with every layer
   parameter plus `scene=<id>` (`utils/scene-url.ts`) and flies to its bbox, else the country's; a fine-level scene
   opens at zoom ≥ `DETAIL_ZOOM` (`fitBox` `minZoom`). "Leave scene" puts the focus on the card of the scene left.
 - The URL effect never writes while the router navigates to another path (`navigatingAway()`): a write then would
@@ -48,3 +51,12 @@ The full-screen map page `components/gods-eye` with the place dossier. Map base:
   `refreshSeconds`; pauses when hidden, in History, after 10 min idle and on `saveData`. Panel `lx-gods-eye-live`
   (History | Now, chip, window, summary on `L`), table `.live-table`, dossier `lx-live-nearby` (100 km). URL `live=`,
   `lwin=`; scenes never write them. `featureLayers` = overlays, then trains, then live.
+
+## UX wave (2026-12-05, agent G)
+
+- Panels slide (`animate.enter`/`.leave`), the feature card pops; `H` on the focused map (`PANEL_KEY`, a page key via
+  `extraKeys`) hides or shows the layer panel, remembered per tab (`sessionStorage` `lx-gods-eye-panel`); map control
+  "Reset view" (`resetView` → `resetRequested`). Legend hover: `legendHighlight` → map `highlight`.
+- Under the legend: the indicator's `lx-source-chip` and "Open … in Explore"; dossier: name → place page, a chip per
+  group, per indicator "Other views" (Explore, Compare, dataset page); feature card: its layer's chip.
+- Response times: `e2e/gods-eye-response.spec.ts` (RESPONSE lines: click to DOM and frame, long tasks, WebGL draws).

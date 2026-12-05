@@ -12,6 +12,7 @@ import { RouterLink } from '@angular/router';
 import { APP_CONFIG } from '../../constants/app-config.constants';
 import { IndicatorDirection } from '../../interfaces/catalog';
 import { CatalogStore } from '../../services/catalog-store.service';
+import { sourceAnchor } from '../../utils/app-links';
 import { embedSnippet } from '../../utils/embed';
 import { PERCENT_CHANGE_FORMULA } from '../../utils/computed-values';
 import { formatDate, formatNumber } from '../../utils/format';
@@ -113,6 +114,23 @@ export class AboutComponent {
       this.catalog.overlays(),
     ),
   );
+  /** Which datasets (linked) and map layers use each source, by source id (the Sources list's "Used by"). */
+  protected readonly usedBy = computed(() => {
+    const datasets = this.catalog.datasets();
+    const overlays = this.catalog.overlays();
+    return new Map(
+      (this.catalog.catalog()?.sources ?? []).map((s) => [
+        s.id,
+        {
+          datasets: datasets
+            .filter((d) => d.sourceIds.includes(s.id))
+            .map((d) => ({ id: d.id, title: d.title })),
+          overlays: overlays.filter((o) => o.sourceIds.includes(s.id)).map((o) => o.title),
+        },
+      ]),
+    );
+  });
+  protected readonly anchor = sourceAnchor;
   protected readonly statuses = computed(() =>
     statusCounts([...this.catalog.datasets(), ...this.catalog.overlays()]),
   );

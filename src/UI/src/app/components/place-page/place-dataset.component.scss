@@ -49,9 +49,34 @@
   }
   .map {
     text-align: right;
+    white-space: nowrap;
+    .onward {
+      display: inline-flex;
+      gap: 4px;
+    }
+    // A 24 px target each (WCAG 2.5.8).
     a {
       display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      min-height: 28px;
       padding: 2px;
+    }
+  }
+  tbody tr {
+    transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
+    &:hover,
+    &:focus-within {
+      background: var(--lx-surface-muted);
+    }
+  }
+  .indicator-name {
+    color: inherit;
+    text-decoration: none;
+    &:hover {
+      color: var(--lx-accent);
+      text-decoration: underline;
     }
   }
 }
@@ -102,4 +127,9 @@
     color: inherit;
     text-decoration: none;
   }
+}
+
+.dataset-source {
+  display: block;
+  margin-top: 6px;
 }

@@ -15,6 +15,7 @@
 } @else if (catalog.isLoading()) {
   <lx-view-state
     kind="loading"
+    skeleton="lines"
     message="Loading catalog…"
     i18n-message="Shown while the catalog loads@@about.page.catalogLoading"
   />
@@ -561,6 +562,14 @@
               </th>
               <th
                 scope="col"
+                i18n="
+                  Column: the datasets and map layers that use the
+                  source@@datasetsUx.about.usedByColumn"
+              >
+                Used by
+              </th>
+              <th
+                scope="col"
                 class="num"
                 i18n="Column: how many datasets use the source@@about.page.usedDatasetsColumn"
               >
@@ -577,7 +586,7 @@
           </thead>
           <tbody>
             @for (u of sources(); track u.source.id) {
-              <tr>
+              <tr [id]="anchor(u.source.id)" class="source-row">
                 <th scope="row">
                   <a lxNewTab [href]="u.source.url">{{ u.source.name }}</a>
                 </th>
@@ -588,6 +597,20 @@
                 <td><lx-status-tag [status]="u.source.licence.commercialUse" /></td>
                 <td i18n="A source's required attribution, quoted@@about.page.attributionQuote">
                   “{{ u.source.attribution }}”
+                </td>
+                <td>
+                  @if (usedBy().get(u.source.id); as used) {
+                    <ul class="used-by">
+                      @for (d of used.datasets; track d.id) {
+                        <li>
+                          <a [routerLink]="['/datasets', d.id]">{{ d.title }}</a>
+                        </li>
+                      }
+                      @for (o of used.overlays; track o) {
+                        <li>{{ o }}</li>
+                      }
+                    </ul>
+                  }
                 </td>
                 <td class="num lx-num">{{ number(u.datasets) }}</td>
                 <td class="num lx-num">{{ number(u.overlays) }}</td>

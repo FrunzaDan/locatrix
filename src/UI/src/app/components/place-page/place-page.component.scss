@@ -26,6 +26,34 @@
   font-size: 13px;
   font-weight: 600;
 }
+h2,
+h3,
+h4 {
+  // Headings are scroll targets: stay clear of the top bar and the table of contents.
+  scroll-margin-top: 120px;
+}
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+// A card below the fold fades up once as it comes into view (`lxReveal`); never hidden in print or by default.
+.lx-reveal {
+  transition:
+    opacity var(--lx-motion-slow) var(--lx-ease-out),
+    transform var(--lx-motion-slow) var(--lx-ease-out),
+    box-shadow var(--lx-motion-medium) var(--lx-ease-out);
+}
+.lx-reveal-pending {
+  opacity: 0;
+  transform: translateY(16px);
+}
+@media print {
+  .lx-reveal-pending {
+    opacity: 1;
+    transform: none;
+  }
+}
 h2 {
   margin: 0 0 12px;
   font-size: 16px;

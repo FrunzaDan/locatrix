@@ -30,6 +30,7 @@
   } @else if (report.isLoading()) {
     <lx-view-state
       kind="loading"
+      skeleton="table"
       message="Loading build report…"
       i18n-message="Shown while the build report loads@@datasets.admin.reportLoading"
     />
@@ -98,7 +99,13 @@
           @for (step of steps(); track step.id) {
             <tr>
               <th scope="row">
-                <code>{{ step.id }}</code>
+                @if (datasetOf(step); as link) {
+                  <a [routerLink]="link.commands"
+                    ><code>{{ step.id }}</code></a
+                  >
+                } @else {
+                  <code>{{ step.id }}</code>
+                }
               </th>
               <td>{{ step.kind }}</td>
               <td><lx-status-tag [status]="step.status" /></td>
@@ -144,6 +151,18 @@
             @if (expanded().has(step.id)) {
               <tr class="issues-row">
                 <td colspan="7">
+                  <div class="issue-source">
+                    @if (datasetOf(step); as link) {
+                      <a
+                        [routerLink]="link.commands"
+                        i18n="
+                          Link from a build step's issues to its dataset
+                          page@@datasetsUx.admin.openDataset"
+                        >Open the dataset</a
+                      >
+                    }
+                    <lx-source-chip [sources]="sourcesOf(step)" />
+                  </div>
                   <ul class="issues">
                     @for (issue of visibleIssues(step); track $index) {
                       <li>
@@ -239,6 +258,16 @@
           <tr>
             <th scope="row">
               <a lxNewTab [href]="s.url">{{ s.name }}</a>
+              <a
+                class="about-entry"
+                [routerLink]="sourceLink(s.id).commands"
+                [fragment]="sourceLink(s.id).fragment"
+                [attr.aria-label]="aboutLabel(s.name)"
+                i18n="
+                  Link from a source in Data operations to its entry on the About
+                  page@@datasetsUx.admin.aboutSource"
+                >About</a
+              >
             </th>
             <td>{{ s.publisher }}</td>
             <td>

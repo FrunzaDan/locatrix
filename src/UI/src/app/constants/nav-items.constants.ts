@@ -4,32 +4,39 @@ export interface NavItem {
   readonly path: string;
   readonly label: string;
   readonly icon: IconName;
+  /** The letter after `g` that goes to this page (the shortcut sheet lists it); unique among the items. */
+  readonly shortcutKey?: string;
 }
 
 /** Page names in the navigation, in the build's language (ADR-0026); the route titles use the same words. */
 export const NAV_ITEMS: readonly NavItem[] = [
   {
     path: '/dashboard',
+    shortcutKey: 'd',
     label: $localize`:Name of the overview page in the navigation@@core.nav.dashboard:Dashboard`,
     icon: 'dashboard',
   },
   {
     path: '/explore',
+    shortcutKey: 'e',
     label: $localize`:Name of the page that maps one indicator, in the navigation@@core.nav.explore:Explore`,
     icon: 'map',
   },
   {
     path: '/gods-eye',
+    shortcutKey: 'm',
     label: $localize`:Name of the full-screen map page in the navigation (a product name)@@core.nav.godsEye:God's Eye`,
     icon: 'visibility',
   },
   {
     path: '/datasets',
+    shortcutKey: 's',
     label: $localize`:Name of the dataset catalog page in the navigation@@core.nav.datasets:Datasets`,
     icon: 'database',
   },
   {
     path: '/analytics',
+    shortcutKey: 'a',
     label: $localize`:Name of the compare and correlation page in the navigation@@core.nav.analytics:Analytics`,
     icon: 'show_chart',
   },

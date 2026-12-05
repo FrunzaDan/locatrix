@@ -127,6 +127,26 @@ describe('PeriodPlayerComponent', () => {
     expect(view.scales).toEqual([]); // a still map keeps its own colours
   });
 
+  it('draws how far the loading and the play have come in a bar, hidden from screen readers', () => {
+    vi.useFakeTimers();
+    const view = render({ period: '2022' });
+    const fill = () => view.root.querySelector<HTMLElement>('.progress .fill')?.style.transform;
+    expect(view.root.querySelector('.progress')).toBeNull();
+    view.click('play');
+    view.events.next({ kind: 'loading', loaded: 1, total: 4 });
+    view.fixture.detectChanges();
+    expect(view.root.querySelector('.progress')!.getAttribute('aria-hidden')).toBe('true');
+    expect(fill()).toBe('scaleX(0.25)');
+    view.ready(['2022', '2023', '2024']);
+    expect(fill()).toBe('scaleX(0.333333)');
+    view.tick(NORMAL);
+    expect(fill()).toBe('scaleX(0.666667)');
+    // A period chosen outside the player ends the play, and the bar goes.
+    view.fixture.componentRef.setInput('period', '2021');
+    view.fixture.detectChanges();
+    expect(view.root.querySelector('.progress')).toBeNull();
+  });
+
   it('loads the range before playing it, with a progress, then plays oldest to newest on one scale', () => {
     vi.useFakeTimers();
     const view = render({ period: '2022' });

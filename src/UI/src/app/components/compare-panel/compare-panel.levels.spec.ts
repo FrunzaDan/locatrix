@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { provideEchartsCore } from 'ngx-echarts';
 import { LocatrixDataSource } from '../../services/data-source.service';
@@ -21,6 +22,7 @@ describe('ComparePanelComponent place names', () => {
   it('names a place with its parent when the parent is at a mapped level, whatever the levels are', async () => {
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         ...provideFakeData(),
         { provide: LocatrixDataSource, useValue: new ProvincesAndParishes() },
         provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) }),

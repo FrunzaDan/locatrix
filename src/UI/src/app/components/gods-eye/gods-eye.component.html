@@ -12,6 +12,7 @@
     <section
       class="panel table-panel"
       animate.enter="lx-enter-left"
+      animate.leave="lx-leave-left"
       aria-labelledby="gods-eye-table-title"
     >
       <header>
@@ -154,7 +155,12 @@
       }
     </section>
   } @else if (panelOpen()) {
-    <section class="panel layers" animate.enter="lx-enter-left" aria-labelledby="gods-eye-title">
+    <section
+      class="panel layers"
+      animate.enter="lx-enter-left"
+      animate.leave="lx-leave-left"
+      aria-labelledby="gods-eye-title"
+    >
       <header>
         <div>
           <h1 id="gods-eye-title">God's Eye</h1>
@@ -171,7 +177,7 @@
           type="button"
           aria-label="Hide the layer panel"
           i18n-aria-label="Closes the layer panel of the map@@godsEye.layers.hide"
-          (click)="panelOpen.set(false)"
+          (click)="setPanelOpen(false)"
         >
           <lx-icon name="close" />
         </button>
@@ -312,6 +318,7 @@
         @if (bivariate(); as b) {
           <lx-bivariate-legend
             class="legend"
+            (classHover)="onBivariateHover($event)"
             [xLabel]="bivariateLegend().x"
             [yLabel]="bivariateLegend().y"
             [xRanges]="b.xRanges"
@@ -323,6 +330,7 @@
         } @else if (scale().classes.length > 0) {
           <lx-map-legend
             class="legend"
+            (classHover)="legendHighlight.set($event)"
             [scale]="scale()"
             [title]="legendTitle()"
             [format]="formatFn()"
@@ -333,18 +341,56 @@
             [direction]="option()?.indicator?.direction"
           />
         }
+        @if (option(); as o) {
+          <div class="layer-source">
+            <lx-source-chip
+              [sources]="layerSources()"
+              [datasetId]="o.dataset.id"
+              [indicatorId]="o.indicator.id"
+            />
+            @if (compareOption(); as c) {
+              <lx-source-chip
+                [sources]="compareSources()"
+                [datasetId]="c.dataset.id"
+                [indicatorId]="c.indicator.id"
+              />
+            }
+            @if (layerExploreLink(); as l) {
+              <a
+                class="open-explore"
+                [routerLink]="l.commands"
+                [queryParams]="l.queryParams"
+                i18n="
+                  Link from God's Eye's layer panel to the same indicator, level, period and place
+                  in Explore@@mapUx.layers.openExplore"
+                >Open
+                {{
+                  o.indicator.name // i18n(ph="indicator")
+                }}
+                in Explore</a
+              >
+            }
+          </div>
+        }
         <label
           class="slider-label"
           for="gods-eye-opacity"
           i18n="Label of the slider for the opacity of the coloured areas@@godsEye.layers.opacity"
           >Fill opacity</label
         >
-        <mat-slider min="0.2" max="1" step="0.05" discrete [displayWith]="percent">
+        <mat-slider
+          [min]="minOpacity"
+          [max]="maxOpacity"
+          step="0.05"
+          discrete
+          [displayWith]="percent"
+        >
           <input
             id="gods-eye-opacity"
             matSliderThumb
             [value]="fillOpacity()"
-            (valueChange)="fillOpacity.set($event)"
+            (input)="previewOpacity(+$any($event.target).value)"
+            (valueChange)="commitOpacity($event)"
           />
         </mat-slider>
         @if (outline.isLoading() || index.isLoading() || viewExtra.isLoading()) {
@@ -619,6 +665,7 @@
     @if (bivariate(); as b) {
       <lx-bivariate-legend
         class="floating-legend"
+        (classHover)="onBivariateHover($event)"
         [xLabel]="bivariateLegend().x"
         [yLabel]="bivariateLegend().y"
         [xRanges]="b.xRanges"
@@ -628,8 +675,8 @@
         [formatY]="bivariateLegend().formatY"
       />
     }
-    <div class="open-panel" animate.enter="lx-enter-pop">
-      <button matButton="filled" type="button" (click)="panelOpen.set(true)">
+    <div class="open-panel" animate.enter="lx-enter-pop" animate.leave="lx-leave-pop">
+      <button matButton="filled" type="button" (click)="setPanelOpen(true)">
         <lx-icon name="layers" matButtonIcon />
         <ng-container i18n="Opens the layer panel over the map@@godsEye.page.layers"
           >Layers</ng-container
@@ -688,7 +735,10 @@
       [selectedFeature]="selectedFeature()"
       [ariaLabel]="mapAriaLabel()"
       [extraKeys]="liveKeys()"
-      (extraKey)="readLiveSummary()"
+      [highlight]="legendHighlight()"
+      [resetView]="true"
+      (resetRequested)="resetView()"
+      (extraKey)="onMapKey($event)"
       (entitySelected)="selectPlace($event)"
       (placeRequested)="goToPlace($event)"
       (featureSelected)="selectFeature($event)"
@@ -701,8 +751,9 @@
 
   @if (selectedFeatureCard(); as card) {
     <aside
-      class="panel dossier"
-      animate.enter="lx-enter-right"
+      class="panel dossier feature-card"
+      animate.enter="lx-enter-pop"
+      animate.leave="lx-leave-pop"
       aria-label="Map feature details"
       i18n-aria-label="
         Accessible name of the panel with a map feature's details@@godsEye.page.featureDetails"
@@ -719,6 +770,7 @@
     <aside
       class="panel dossier"
       animate.enter="lx-enter-right"
+      animate.leave="lx-leave-right"
       aria-label="Place details"
       i18n-aria-label="
         Accessible name of the panel with a place's details@@godsEye.page.placeDetails"

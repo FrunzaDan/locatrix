@@ -6,6 +6,8 @@ import { IconComponent } from '../icon/icon.component';
 import { NewTabLinkComponent } from '../new-tab-link/new-tab-link.component';
 import { SourceAttributionComponent } from '../source-attribution/source-attribution.component';
 import { StatusTagComponent } from '../status-tag/status-tag.component';
+import { SourceChipComponent } from '../source-chip/source-chip.component';
+import { placeLink } from '../../utils/app-links';
 import { cardProperties, overlayValueText } from '../../utils/overlay-format';
 import { BAND_STYLE, bandOf } from '../../utils/value-bands';
 import { themedColor } from '../../utils/palette';
@@ -27,6 +29,7 @@ const PLACE_NAME_PROPERTY = 'municipality';
   selector: 'lx-overlay-feature-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SourceChipComponent,
     RouterLink,
     NewTabLinkComponent,
     MatIconButton,
@@ -49,6 +52,8 @@ export class OverlayFeatureCardComponent {
   /** The feature's id and properties (from its GeoJSON file, or from the tile it was picked on). */
   readonly feature = input.required<Pick<OverlayFeature, 'id' | 'properties'>>();
   readonly sources = input.required<readonly SourceInfo[]>();
+  /** The address of a place's page (`placeLink`). */
+  protected readonly placeLink = placeLink;
   /** The layer's notes, from the catalog's details (ADR-0044); none until they are loaded. */
   readonly notes = input<readonly string[]>([]);
   readonly closed = output<void>();

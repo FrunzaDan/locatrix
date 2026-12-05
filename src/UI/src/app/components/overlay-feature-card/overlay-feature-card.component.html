@@ -25,7 +25,7 @@
           <a lxNewTab [href]="row.url">{{ row.text }}</a>
         } @else if (row.place) {
           <a
-            [routerLink]="['/places', row.place]"
+            [routerLink]="placeLink(row.place).commands"
             title="Open the place's page"
             i18n-title="
               Tooltip of the place name in a map feature's details card (opens the page of the
@@ -60,5 +60,6 @@
       }
     </ul>
   }
+  <lx-source-chip [sources]="sources()" />
   <lx-source-attribution [sources]="sources()" />
 </section>

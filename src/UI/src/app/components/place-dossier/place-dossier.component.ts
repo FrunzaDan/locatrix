@@ -2,6 +2,9 @@ import { ChangeDetectionStrategy, Component, inject, input, output } from '@angu
 import { RouterLink } from '@angular/router';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatTooltip } from '@angular/material/tooltip';
+import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { AppLink, compareLink, datasetLink, exploreLink, placeLink } from '../../utils/app-links';
+import { SourceChipComponent } from '../source-chip/source-chip.component';
 import { DatasetInfo, SourceInfo } from '../../interfaces/catalog';
 import { ProfileGroup, ProfileRow } from '../../utils/place-profile';
 import { GeoLevel } from '../../interfaces/geography';
@@ -60,6 +63,14 @@ interface Composition {
   readonly decimals: number;
 }
 
+/** Where an indicator of the dossier can be seen next (UX wave: an indicator offers its other views). */
+interface RowViews {
+  readonly name: string;
+  readonly explore: AppLink;
+  readonly compare: AppLink;
+  readonly dataset: AppLink;
+}
+
 export interface DossierGroup extends ProfileGroup {
   readonly sources: readonly SourceInfo[];
 }
@@ -73,7 +84,12 @@ export interface DossierGroup extends ProfileGroup {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatTooltip,
+    MatMenu,
+    MatMenuContent,
+    MatMenuItem,
+    MatMenuTrigger,
     RouterLink,
+    SourceChipComponent,
     MatButton,
     MatIconButton,
     IconComponent,
@@ -111,6 +127,28 @@ export class PlaceDossierComponent {
   readonly openParent = output<string>();
 
   private readonly appName = inject(APP_CONFIG).appName;
+
+  /** The place's own page (the name in the header links there). */
+  protected placePage(): AppLink {
+    return placeLink(this.place().id);
+  }
+
+  /** An indicator's other views, for its "Other views" menu: Explore and Compare at this place, its dataset page. */
+  protected views(dataset: DatasetInfo, row: ProfileRow): RowViews {
+    const ref = { datasetId: dataset.id, indicatorId: row.indicator.id };
+    const place = this.place();
+    return {
+      name: row.indicator.name,
+      explore: exploreLink(ref, { level: place.level, period: row.period, place: place.id }),
+      compare: compareLink(ref, [place.id]),
+      dataset: datasetLink(dataset.id, row.indicator.id),
+    };
+  }
+
+  /** Accessible name of an indicator's "Other views" button. */
+  protected viewsLabel(row: ProfileRow): string {
+    return $localize`:Accessible name of the button that opens the other views of an indicator in the place details on the map@@mapUx.dossier.views:Other views of ${row.indicator.name}:indicator:`;
+  }
 
   protected key(dataset: DatasetInfo, row: ProfileRow): string {
     return `${dataset.id}/${row.indicator.id}`;

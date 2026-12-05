@@ -1,0 +1,25 @@
+<span
+  class="label"
+  i18n="Before the links that open the indicator on other pages@@exploreUx.openIn.label"
+  >Open in:</span
+>
+<a [routerLink]="godsEye().commands" [queryParams]="godsEye().queryParams"
+  ><lx-icon name="public" [size]="14" /><span
+    i18n="Link from Explore to the same indicator in God's Eye@@exploreUx.openIn.godsEye"
+    >God's Eye</span
+  ></a
+>
+@if (showCompare()) {
+  <a [routerLink]="compare().commands" [queryParams]="compare().queryParams"
+    ><lx-icon name="show_chart" [size]="14" /><span
+      i18n="Link from Explore to the same indicator in Analytics, Compare@@exploreUx.openIn.compare"
+      >Compare</span
+    ></a
+  >
+}
+<a [routerLink]="dataset().commands" [fragment]="dataset().fragment"
+  ><lx-icon name="database" [size]="14" /><span
+    i18n="Link from Explore to the indicator's dataset page@@exploreUx.openIn.dataset"
+    >Dataset page</span
+  ></a
+>

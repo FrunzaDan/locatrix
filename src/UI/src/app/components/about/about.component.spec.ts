@@ -203,11 +203,15 @@ describe('AboutComponent', () => {
       'CC BY 4.0 (opens in a new tab)',
       'Commercial use allowed',
       '“Source: Test office”',
+      'Population by regionExam resultsWeather stations',
       '2',
       '1',
     ]);
     expect(text(rows[1].children[3])).toBe('Commercial terms unconfirmed');
-    expect(text(rows[1].children[5])).toBe('0');
+    expect(text(rows[1].children[6])).toBe('0');
+    // Each source's row is the target of `/about#source-<id>` and links the datasets that use it.
+    expect(rows[0].id.startsWith('source-')).toBe(true);
+    expect(rows[0].querySelector('a[href="/datasets/xx-population"]')).not.toBeNull();
     const own = sources.querySelector('.own-licence')!;
     expect(text(own)).toContain('Open Database License');
     expect(text(own)).toContain('Exam results');

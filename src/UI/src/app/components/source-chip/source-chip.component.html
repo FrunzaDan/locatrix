@@ -1,0 +1,47 @@
+@if (links().length > 0 || dataset()) {
+  <lx-icon name="info" [size]="14" class="icon" />
+  @if (links().length > 0) {
+    <span
+      class="label"
+      [class.lx-visually-hidden]="compact()"
+      i18n="Before the names of the sources of a value or chart@@sources.chip.label"
+      >Source:</span
+    >&ngsp;
+    @for (l of shown(); track l.source.id; let last = $last) {
+      <a
+        class="source"
+        [routerLink]="l.link.commands"
+        [fragment]="l.link.fragment"
+        [matTooltip]="l.tooltip"
+        >{{ l.source.name }}</a
+      >
+      @if (!last) {
+        <span class="sep">,</span>&ngsp;
+      }
+    }
+    @if (more(); as n) {
+      &ngsp;<span class="more"
+        ><span aria-hidden="true">+{{ n }}</span
+        ><span
+          class="lx-visually-hidden"
+          i18n="
+            After the first source's name in a short source line, how many other sources the value
+            has; they are listed on the dataset page@@sources.chip.more"
+          >{n, plural, =1 {and 1 more source} other {and {{ n }} more sources}}</span
+        ></span
+      >
+    }
+  }
+  @if (dataset(); as d) {
+    @if (links().length > 0) {
+      &ngsp;<span class="sep" aria-hidden="true">·</span>&ngsp;
+    }
+    <a
+      class="dataset"
+      [routerLink]="d.commands"
+      [fragment]="d.fragment"
+      i18n="Link from a value's source line to the page of its dataset@@sources.chip.dataset"
+      >Dataset</a
+    >
+  }
+}

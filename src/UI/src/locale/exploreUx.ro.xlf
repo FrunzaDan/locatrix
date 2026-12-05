@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "exploreUx" area (ADR-0026, ai_docs/i18n.md): ids start with "exploreUx.". Explore and Analytics usability (UX wave, agent E). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="exploreUx.table.linkColumn">
+      <notes>
+        <note category="description">Hidden heading of the column with the links to place pages</note>
+      </notes>
+      <segment>
+        <source>Place page</source>
+        <target>Pagina localității</target>
+      </segment>
+    </unit>
+    <unit id="exploreUx.openIn.label">
+      <notes>
+        <note category="description">Before the links that open the indicator on other pages</note>
+      </notes>
+      <segment>
+        <source>Open in:</source>
+        <target>Deschide în:</target>
+      </segment>
+    </unit>
+    <unit id="exploreUx.openIn.godsEye">
+      <notes>
+        <note category="description">Link from Explore to the same indicator in God's Eye</note>
+      </notes>
+      <segment>
+        <source>God&apos;s Eye</source>
+        <target>God&apos;s Eye</target>
+      </segment>
+    </unit>
+    <unit id="exploreUx.openIn.compare">
+      <notes>
+        <note category="description">Link from Explore to the same indicator in Analytics, Compare</note>
+      </notes>
+      <segment>
+        <source>Compare</source>
+        <target>Comparare</target>
+      </segment>
+    </unit>
+    <unit id="exploreUx.openIn.dataset">
+      <notes>
+        <note category="description">Link from Explore to the indicator's dataset page</note>
+      </notes>
+      <segment>
+        <source>Dataset page</source>
+        <target>Pagina setului de date</target>
+      </segment>
+    </unit>
+    <unit id="exploreUx.table.placePage">
+      <notes>
+        <note category="description">Tooltip of the link from a table row to the place's page</note>
+      </notes>
+      <segment>
+        <source>Place page</source>
+        <target>Pagina localității</target>
+      </segment>
+    </unit>
+    <unit id="exploreUx.table.placePageName">
+      <notes>
+        <note category="description">Accessible name of the link from a table row to the place&apos;s page; the row&apos;s name cell precedes it</note>
+      </notes>
+      <segment>
+        <source>Place page</source>
+        <target>Pagina localității</target>
+      </segment>
+    </unit>
+    <unit id="exploreUx.entityPanel.noValue">
+      <notes>
+        <note category="description">In the place panel when it has no value in the period shown; the placeholder is the period, e.g. 2021</note>
+      </notes>
+      <segment>
+        <source>No value in <ph id="0" equiv="SHOWN"/>.</source>
+        <target>Nicio valoare pentru <ph id="0" equiv="SHOWN"/>.</target>
+      </segment>
+    </unit>
+    <unit id="exploreUx.entityPanel.tryPeriod">
+      <notes>
+        <note category="description">Button that shows the latest period with a value; the placeholder is the period, e.g. 2020</note>
+      </notes>
+      <segment>
+        <source>Show <ph id="0" equiv="OTHER"/></source>
+        <target>Arată <ph id="0" equiv="OTHER"/></target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

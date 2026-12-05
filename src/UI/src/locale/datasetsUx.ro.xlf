@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "datasetsUx" area (ADR-0026, ai_docs/i18n.md): ids start with "datasetsUx.". Dashboard, Datasets, About and Data operations usability (UX wave, agent D). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="datasetsUx.detail.exploreLabel">
+      <notes>
+        <note category="description">Accessible name of the link that shows an indicator on the Explore map, starting with its visible word</note>
+      </notes>
+      <segment>
+        <source>Explore <ph id="0" equiv="indicator" disp="indicator"/></source>
+        <target>Explorați: <ph id="0" equiv="indicator"/></target>
+      </segment>
+    </unit>
+    <unit id="datasetsUx.about.usedByColumn">
+      <notes>
+        <note category="description">Column: the datasets and map layers that use the source</note>
+      </notes>
+      <segment>
+        <source>Used by</source>
+        <target>Folosit de</target>
+      </segment>
+    </unit>
+    <unit id="datasetsUx.admin.aboutLabel">
+      <notes>
+        <note category="description">Accessible name of the link to a source&apos;s entry on the About page</note>
+      </notes>
+      <segment>
+        <source>About the source <ph id="0" equiv="source" disp="source"/></source>
+        <target>Despre sursa <ph id="0" equiv="source"/></target>
+      </segment>
+    </unit>
+    <unit id="datasetsUx.admin.aboutSource">
+      <notes>
+        <note category="description">Link from a source in Data operations to its entry on the About page</note>
+      </notes>
+      <segment>
+        <source>About</source>
+        <target>Despre</target>
+      </segment>
+    </unit>
+    <unit id="datasetsUx.admin.openDataset">
+      <notes>
+        <note category="description">Link from a build step&apos;s issues to its dataset page</note>
+      </notes>
+      <segment>
+        <source>Open the dataset</source>
+        <target>Deschideți setul de date</target>
+      </segment>
+    </unit>
+    <unit id="datasetsUx.dashboard.allDatasets">
+      <notes>
+        <note category="description">Link from the datasets-and-places stat tile to the dataset list</note>
+      </notes>
+      <segment>
+        <source>All datasets</source>
+        <target>Toate seturile de date</target>
+      </segment>
+    </unit>
+    <unit id="datasetsUx.dashboard.allSources">
+      <notes>
+        <note category="description">Link from the datasets-and-places stat tile to the list of sources</note>
+      </notes>
+      <segment>
+        <source>All sources</source>
+        <target>Toate sursele</target>
+      </segment>
+    </unit>
+    <unit id="datasetsUx.dashboard.placeLinks">
+      <notes>
+        <note category="description">Hidden lead-in of a ranking&apos;s links to its places</note>
+      </notes>
+      <segment>
+        <source>Places:</source>
+        <target>Locuri:</target>
+      </segment>
+    </unit>
+    <unit id="datasetsUx.detail.aboutSource">
+      <notes>
+        <note category="description">Link from a source on a dataset page to its entry on the About page</note>
+      </notes>
+      <segment>
+        <source>About this source</source>
+        <target>Despre această sursă</target>
+      </segment>
+    </unit>
+    <unit id="datasetsUx.detail.aboutSourceLabel">
+      <notes>
+        <note category="description">Accessible name of the link to a source&apos;s entry on the About page</note>
+      </notes>
+      <segment>
+        <source>About this source: <ph id="0" equiv="source" disp="source"/></source>
+        <target>Despre această sursă: <ph id="0" equiv="source"/></target>
+      </segment>
+    </unit>
+    <unit id="datasetsUx.detail.breadcrumb">
+      <notes>
+        <note category="description">Accessible name of the breadcrumb trail of a dataset page</note>
+      </notes>
+      <segment>
+        <source>Breadcrumb</source>
+        <target>Calea de navigare</target>
+      </segment>
+    </unit>
+    <unit id="datasetsUx.detail.breadcrumbDatasets">
+      <notes>
+        <note category="description">Breadcrumb link to the dataset catalog</note>
+      </notes>
+      <segment>
+        <source>Datasets</source>
+        <target>Seturi de date</target>
+      </segment>
+    </unit>
+    <unit id="datasetsUx.detail.compareLabel">
+      <notes>
+        <note category="description">Accessible name of the link that compares an indicator across places</note>
+      </notes>
+      <segment>
+        <source>Compare <ph id="0" equiv="indicator" disp="indicator"/></source>
+        <target>Comparați: <ph id="0" equiv="indicator"/></target>
+      </segment>
+    </unit>
+    <unit id="datasetsUx.detail.godsEyeLabel">
+      <notes>
+        <note category="description">Accessible name of the link that shows an indicator in God&apos;s Eye</note>
+      </notes>
+      <segment>
+        <source>God&apos;s Eye <ph id="0" equiv="indicator" disp="indicator"/></source>
+        <target>God&apos;s Eye: <ph id="0" equiv="indicator"/></target>
+      </segment>
+    </unit>
+    <unit id="datasetsUx.detail.rowCompare">
+      <notes>
+        <note category="description">Link from an indicator row to the compare view</note>
+      </notes>
+      <segment>
+        <source>Compare</source>
+        <target>Comparați</target>
+      </segment>
+    </unit>
+    <unit id="datasetsUx.detail.rowExplore">
+      <notes>
+        <note category="description">Link from an indicator row to the Explore map</note>
+      </notes>
+      <segment>
+        <source>Explore</source>
+        <target>Explorați</target>
+      </segment>
+    </unit>
+    <unit id="datasetsUx.list.chips">
+      <notes>
+        <note category="description">Accessible name of the category, level and status filter chips</note>
+      </notes>
+      <segment>
+        <source>Quick filters</source>
+        <target>Filtre rapide</target>
+      </segment>
+    </unit>
+    <unit id="datasetsUx.list.chipsCategory">
+      <notes>
+        <note category="description">Label before the category chips</note>
+      </notes>
+      <segment>
+        <source>Category</source>
+        <target>Categorie</target>
+      </segment>
+    </unit>
+    <unit id="datasetsUx.list.chipsLevel">
+      <notes>
+        <note category="description">Label before the level chips</note>
+      </notes>
+      <segment>
+        <source>Level</source>
+        <target>Nivel</target>
+      </segment>
+    </unit>
+    <unit id="datasetsUx.list.chipsStatus">
+      <notes>
+        <note category="description">Label before the status chips</note>
+      </notes>
+      <segment>
+        <source>Status</source>
+        <target>Stare</target>
+      </segment>
+    </unit>
+    <unit id="datasetsUx.list.clear">
+      <notes>
+        <note category="description">Button that removes every filter and search word of the dataset list</note>
+      </notes>
+      <segment>
+        <source>Clear filters</source>
+        <target>Ștergeți filtrele</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

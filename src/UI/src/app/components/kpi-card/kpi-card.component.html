@@ -2,17 +2,31 @@
   @if (icon()) {
     <lx-icon [name]="icon()!" />
   }
-  {{ label() }}
-</div>
-<div class="value">
-  {{ value() }}
-  @if (flag(); as f) {
-    <lx-value-flag [flag]="f" />
+  @if (link(); as l) {
+    <a
+      class="link"
+      [routerLink]="l.commands"
+      [queryParams]="l.queryParams"
+      [fragment]="l.fragment"
+      >{{ label() }}</a
+    >
+  } @else {
+    {{ label() }}
   }
 </div>
+<!-- A new value fades and rises into place (the element is re-created per value); never counted up. -->
+@for (v of [value()]; track v) {
+  <div class="value lx-enter-up">
+    {{ v }}
+    @if (flag(); as f) {
+      <lx-value-flag [flag]="f" />
+    }
+  </div>
+}
 @if (delta()) {
   <div class="delta">{{ delta() }}</div>
 }
 @if (caption()) {
   <div class="caption">{{ caption() }}</div>
 }
+<div class="extra"><ng-content /></div>

@@ -112,6 +112,7 @@ describe('GlobalSearchComponent', () => {
   }
 
   beforeEach(() => {
+    localStorage.removeItem('lx-recent');
     matchMedia = window.matchMedia;
   });
 
@@ -147,6 +148,24 @@ describe('GlobalSearchComponent', () => {
       .click();
     await fixture.whenStable();
   }
+
+  it('offers the last chosen places and datasets when the field is empty, and clears them', async () => {
+    localStorage.removeItem('lx-recent');
+    await render();
+    await type('northfield');
+    await choose('Northfield');
+    expect(JSON.parse(localStorage.getItem('lx-recent') ?? '[]')).toEqual([
+      { kind: 'place', id: 'XX_12' },
+    ]);
+    // Only ids are stored, never the typed text.
+    expect(localStorage.getItem('lx-recent')).not.toContain('northfield');
+
+    await type('');
+    expect(shown()[0].label).toBe('Recent');
+    expect(shown()[0].options[0]).toContain('Northfield');
+    await choose('Clear recent');
+    expect(localStorage.getItem('lx-recent')).toBeNull();
+  });
 
   it('has a label, a placeholder and the combobox role', async () => {
     await render();

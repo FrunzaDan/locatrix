@@ -2,7 +2,8 @@ import { Clipboard } from '@angular/cdk/clipboard';
 import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { CopyLinkComponent, LINK_COPIED, LINK_NOT_COPIED } from './copy-link.component';
+import { ICONS } from '../../constants/icons.constants';
+import { COPIED_MS, CopyLinkComponent, LINK_COPIED, LINK_NOT_COPIED } from './copy-link.component';
 
 describe('CopyLinkComponent', () => {
   /** A clipboard that records what it was given, and can refuse. */
@@ -69,6 +70,24 @@ describe('CopyLinkComponent', () => {
     expect(view.snacks).toEqual(['Link copied']);
     expect(view.said()).toBe(LINK_COPIED);
     expect(view.root.querySelector('input')).toBeNull();
+  });
+
+  it('turns its icon into a check mark at once, and back after a moment', async () => {
+    const view = await render(false, true);
+    const path = () => view.root.querySelector('button path')?.getAttribute('d');
+    expect(path()).toBe(ICONS.link);
+    vi.useFakeTimers();
+    try {
+      view.button().click();
+      view.fixture.detectChanges();
+      expect(path()).toBe(ICONS.check);
+      expect(view.button().classList).toContain('done');
+      vi.advanceTimersByTime(COPIED_MS);
+      view.fixture.detectChanges();
+      expect(path()).toBe(ICONS.link);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('says it again on a second copy', async () => {

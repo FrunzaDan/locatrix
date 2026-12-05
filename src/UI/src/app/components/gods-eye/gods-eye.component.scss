@@ -303,3 +303,16 @@
     display: none;
   }
 }
+
+/* The fill indicator's sources and its way to Explore, under the legend (UX wave). */
+.layer-source {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 4px 0 8px;
+  font-size: 0.8125rem;
+}
+/* A feature's card grows from the side of the map where its point is. */
+.feature-card {
+  transform-origin: left center;
+}

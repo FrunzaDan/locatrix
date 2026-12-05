@@ -13,7 +13,7 @@ import { ImageSnapshot, ImageTarget } from '../../../utils/image-credits';
 import { formatAxisNumber, formatValue } from '../../../utils/format';
 import { categoricalColor, FONT_FAMILY, themedColor } from '../../../utils/palette';
 import { COLOR_THEME } from '../../../services/theme.service';
-import { chartChrome } from '../chart-theme';
+import { chartChrome, chartMotion, prefersReducedMotion } from '../chart-theme';
 import { AxisSpec } from '../scatter-chart/scatter-chart.component';
 
 export interface Scatter3dPoint {
@@ -123,6 +123,7 @@ export class Scatter3dChartComponent implements ImageTarget {
       splitLine: { lineStyle: { color: ink.grid } },
     });
     return {
+      ...chartMotion(),
       textStyle: chrome.textStyle,
       tooltip: {
         ...chrome.tooltipBase,
@@ -149,7 +150,14 @@ export class Scatter3dChartComponent implements ImageTarget {
         boxWidth: 100,
         boxDepth: 100,
         boxHeight: 80,
-        viewControl: { distance: 200, alpha: 18, beta: 35, autoRotate: false },
+        viewControl: {
+          distance: 200,
+          alpha: 18,
+          beta: 35,
+          autoRotate: false,
+          // Camera moves glide, except under reduced motion.
+          animation: !prefersReducedMotion(),
+        },
         light: { main: { intensity: 1.1 }, ambient: { intensity: 0.4 } },
         axisPointer: { show: false },
       },

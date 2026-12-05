@@ -1,4 +1,5 @@
 :host {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -19,6 +20,29 @@
 .label lx-icon {
   color: var(--lx-accent);
 }
+/* The label's link: its hit area stretches over the whole tile (`::after`); its focus ring is the tile's outline. */
+.link {
+  color: inherit;
+  text-decoration: none;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  &:hover {
+    color: var(--lx-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  &:focus-visible {
+    outline: none;
+    &::after {
+      outline: 2px solid var(--lx-accent);
+      outline-offset: 2px;
+    }
+  }
+}
 .value {
   font-size: 30px;
   font-weight: 650;
@@ -35,4 +59,13 @@
   font-size: 12px;
   color: var(--lx-text-secondary);
   line-height: 1.4;
+}
+/* Projected content (a source chip) sits at the foot, above the stretched link so its own links stay clickable. */
+.extra {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  &:empty {
+    display: none;
+  }
 }

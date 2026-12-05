@@ -1,0 +1,49 @@
+<div
+  #dialog
+  class="sheet"
+  role="dialog"
+  aria-modal="false"
+  aria-labelledby="lx-shortcuts-title"
+  tabindex="-1"
+  (keydown)="onKeydown($event)"
+>
+  <div class="head">
+    <h2 id="lx-shortcuts-title" i18n="Heading of the keyboard shortcuts sheet@@nav.shortcuts.title">
+      Keyboard shortcuts
+    </h2>
+    <button
+      type="button"
+      class="close"
+      aria-label="Close"
+      i18n-aria-label="Closes the keyboard shortcuts sheet@@nav.shortcuts.close"
+      (click)="close()"
+    >
+      <lx-icon name="close" [size]="20" />
+    </button>
+  </div>
+  <ul>
+    @for (s of shortcuts; track s.id) {
+      <li>
+        <span class="keys">
+          @for (k of s.keys; track $index) {
+            @if ($index > 0) {
+              <span
+                class="then"
+                i18n="Between the two keys of a chord, g then d@@nav.shortcuts.then"
+                >then</span
+              >
+            }
+            <kbd>{{ k }}</kbd>
+          }
+        </span>
+        <span>{{ s.label }}</span>
+      </li>
+    }
+    <li>
+      <span class="keys"><kbd>Esc</kbd></span>
+      <span i18n="Line of the keyboard shortcuts sheet@@nav.shortcuts.escape"
+        >Close this list, or a panel or list that is open</span
+      >
+    </li>
+  </ul>
+</div>

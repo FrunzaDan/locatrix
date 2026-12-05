@@ -143,3 +143,63 @@ dd {
 .disclaimer {
   margin-top: 12px;
 }
+
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--lx-text-secondary);
+}
+.breadcrumb li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.breadcrumb a {
+  color: var(--lx-text-secondary);
+  text-decoration: none;
+}
+.breadcrumb a:hover {
+  color: var(--lx-accent);
+  text-decoration: underline;
+}
+.title-sources {
+  display: block;
+  margin: -8px 0 0;
+  font-size: 13px;
+}
+.about-source {
+  font-size: 12px;
+  margin-left: auto;
+}
+.row-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: flex-end;
+  font-size: 13px;
+}
+tr[id^='indicator-'] {
+  scroll-margin-top: 80px;
+}
+tr[id^='indicator-']:target td {
+  background: var(--lx-surface-muted);
+  animation: row-flash var(--lx-motion-slow) var(--lx-ease-out) backwards;
+}
+@keyframes row-flash {
+  from {
+    opacity: 0.4;
+  }
+}
+.row-links a,
+.about-source,
+.breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}

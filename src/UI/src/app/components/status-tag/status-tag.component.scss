@@ -8,6 +8,9 @@
   font-weight: 600;
   line-height: 18px;
   white-space: nowrap;
+  transition:
+    background-color var(--lx-motion-fast) linear,
+    color var(--lx-motion-fast) linear;
 }
 :host(.good) {
   background: var(--lx-status-good-bg);

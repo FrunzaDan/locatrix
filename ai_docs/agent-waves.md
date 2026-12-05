@@ -24,7 +24,7 @@ How a wave of parallel agents runs. The main session plans, merges and verifies;
 
 - `wave-clone.sh <wave-dir> <agent>:<port> …`: base + one clone per agent at the same moment (`cp -cR`, `data/raw`
   included; refuses below 20 GB free). The base is read-only.
-- Ports: wave N uses `44N1`… (wave 16: 4481–4487); one per agent that runs e2e.
+- Ports: wave N uses `44N1`… (wave 16: 4481–4487; wave 17: 4491–; the UX wave: 4511–4516); one per agent that runs e2e.
 - Pipeline only via `run-locked.sh pipeline <clone> build --only <ids>`; `npm run build` and e2e only via
   `run-locked.sh e2e <clone> npm run e2e -- e2e/<spec>.ts` with the agent's `E2E_PORT` (a bare `npx playwright test`
   fails with "Invalid URL"). Web unit tests and `dotnet build/test` need no lock.

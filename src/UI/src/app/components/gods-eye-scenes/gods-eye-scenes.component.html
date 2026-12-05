@@ -1,6 +1,8 @@
 @if (active(); as scene) {
   <section
     class="scene-banner"
+    animate.enter="lx-enter-down"
+    animate.leave="lx-leave-up"
     role="region"
     aria-labelledby="scene-banner-title"
     data-testid="scene-banner"
@@ -15,7 +17,7 @@
     </p>
     <p class="scene-question">{{ scene.question }}</p>
     @if (expanded()) {
-      <div class="scene-details" id="scene-details">
+      <div class="scene-details" id="scene-details" animate.enter="lx-enter-fade">
         <p class="scene-detail-heading">
           <strong
             i18n="Heading of what to look for in a scene, in its banner@@scenes.banner.lookFor"
@@ -93,9 +95,9 @@
     >
       Guided views that ask a question of the map. Changing a layer leaves the scene.
     </p>
-    <ul class="scene-cards">
+    <ul class="scene-cards lx-stagger">
       @for (scene of scenes(); track scene.id) {
-        <li>
+        <li [style.--lx-i]="$index">
           <button
             #card
             type="button"

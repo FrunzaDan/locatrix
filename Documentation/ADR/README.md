@@ -57,5 +57,6 @@
 | [0053](0053-proxy-trigger-for-live-sources.md) | A proxy for live sources as an M2 trigger; M2 trigger 3 reworded (proposal for the owner) | Proposed (2026-12-05, wave 16) |
 | [0054](0054-static-gtfs-per-uat.md) | Static GTFS as a spec kind: feeds listed in a spec, stops placed in UATs, stops, routes and weekday departures per UAT; no feed = no data | Proposed (2026-12-05, plan 05b) |
 | [0055](0055-declared-checks-in-spec-files.md) | Declared checks in spec files: sums, ranges, coverage, repeated periods; warnings by default | Proposed (2026-12-05, plan 05b) |
+| [0056](0056-sources-links-and-collapsible-navigation.md) | A source line (`lx-source-chip`) and links onward (`utils/app-links.ts`) on every value; a collapsible icon-rail sidebar remembered in `localStorage` | Proposed (2026-12-05, plan 05c) |
 
 Template: Context → Options → Decision → Consequences.

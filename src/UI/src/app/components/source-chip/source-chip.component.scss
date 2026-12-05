@@ -1,0 +1,53 @@
+// Inline flow, not flex: the spaces between the names are text, and a flex container drops whitespace-only items.
+:host {
+  display: inline-block;
+  max-width: 100%;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--lx-text-secondary);
+  transition: color var(--lx-motion-press) linear;
+}
+/* Compact: one line, cut with an ellipsis rather than wrapped under a tile. */
+:host(.compact) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+.icon {
+  margin-right: 4px;
+  vertical-align: -2px;
+  opacity: 0.8;
+  transition:
+    color var(--lx-motion-press) linear,
+    opacity var(--lx-motion-press) linear;
+}
+:host:hover .icon,
+:host:focus-within .icon {
+  color: var(--lx-accent);
+  opacity: 1;
+}
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 2px;
+  border-radius: 3px;
+  transition:
+    color var(--lx-motion-press) linear,
+    text-decoration-color var(--lx-motion-press) linear,
+    background-color var(--lx-motion-press) linear;
+}
+a:hover,
+a:focus-visible {
+  color: var(--lx-text);
+  text-decoration-color: currentColor;
+  background-color: var(--lx-row-hover);
+}
+a:focus-visible {
+  outline: 2px solid var(--lx-accent);
+  outline-offset: 1px;
+}
+.more {
+  font-variant-numeric: tabular-nums;
+}

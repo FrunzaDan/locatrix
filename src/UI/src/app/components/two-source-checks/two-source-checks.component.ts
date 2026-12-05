@@ -25,6 +25,8 @@ import {
   sideIndicators,
   testLabel,
 } from '../../utils/two-source-checks';
+import { SourceInfo } from '../../interfaces/catalog';
+import { SourceChipComponent } from '../source-chip/source-chip.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
 
 /** Rows a test's table shows before "Show all". */
@@ -36,6 +38,7 @@ interface SideView {
   readonly dataset: string;
   readonly period: string;
   readonly sources: string;
+  readonly sourceInfos: readonly SourceInfo[];
 }
 
 interface TestView {
@@ -61,7 +64,7 @@ interface FindingView {
 @Component({
   selector: 'lx-two-source-checks',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButton, RouterLink, ViewStateComponent],
+  imports: [MatButton, RouterLink, SourceChipComponent, ViewStateComponent],
   templateUrl: './two-source-checks.component.html',
   styleUrl: './two-source-checks.component.scss',
 })
@@ -142,15 +145,14 @@ export class TwoSourceChecksComponent {
     const names = sideIndicators(side).map(
       (id) => dataset?.indicators.find((i) => i.id === id)?.name ?? id,
     );
+    const sourceInfos = this.catalog.sources(dataset?.sourceIds ?? []);
     return {
       indicators: names.join(' + '),
       datasetId: side.datasetId,
       dataset: dataset?.title ?? side.datasetId,
       period: formatPeriod(side.period),
-      sources: this.catalog
-        .sources(dataset?.sourceIds ?? [])
-        .map((s) => s.name)
-        .join(', '),
+      sources: sourceInfos.map((s) => s.name).join(', '),
+      sourceInfos,
     };
   }
 

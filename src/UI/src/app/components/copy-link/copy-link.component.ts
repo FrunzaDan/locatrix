@@ -2,6 +2,8 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  computed,
+  DestroyRef,
   DOCUMENT,
   ElementRef,
   inject,
@@ -15,8 +17,12 @@ import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltip } from '@angular/material/tooltip';
 import { IconComponent } from '../icon/icon.component';
+import { IconName } from '../../constants/icons.constants';
 
 let nextFieldId = 0;
+
+/** How long the button shows its check mark after a copy. */
+export const COPIED_MS = 2000;
 
 /** What the live region says after a copy. */
 export const LINK_COPIED = $localize`:Screen-reader announcement after the page's link was copied@@datasets.copyLink.copiedSaid:Link copied.`;
@@ -26,7 +32,8 @@ export const LINK_NOT_COPIED = $localize`:Screen-reader announcement when the br
  * "Copy link": copies the page's current address (`location.href`), whose query parameters hold the whole view, so
  * the link reopens the same view. Says so twice: a snackbar (seen) and a polite live region (heard; the snackbar
  * itself is silent so the message is not read twice). When the browser refuses the copy, it says so and shows the
- * link selected in a read-only field to copy by hand. Injects only the CDK clipboard and the snackbar.
+ * link selected in a read-only field to copy by hand. The button answers in the same frame: its link icon turns into a
+ * check mark for two seconds. Injects only the CDK clipboard and the snackbar.
  */
 @Component({
   selector: 'lx-copy-link',
@@ -53,11 +60,22 @@ export class CopyLinkComponent {
   protected readonly manualLink = signal<string | null>(null);
   private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
   private again = false;
+  /** True for a moment after a copy that worked: the icon is a check mark. */
+  protected readonly copied = signal(false);
+  protected readonly icon = computed<IconName>(() => (this.copied() ? 'check' : 'link'));
+  private copiedTimer: ReturnType<typeof setTimeout> | undefined;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.copiedTimer));
+  }
 
   protected copy(): void {
     const link = this.document.location.href;
     if (this.clipboard.copy(link)) {
       this.manualLink.set(null);
+      this.copied.set(true);
+      clearTimeout(this.copiedTimer);
+      this.copiedTimer = setTimeout(() => this.copied.set(false), COPIED_MS);
       this.say(LINK_COPIED);
       this.snackBar.open(
         $localize`:Short message after the page's link was copied@@datasets.copyLink.copiedSnack:Link copied`,
@@ -66,6 +84,7 @@ export class CopyLinkComponent {
       );
       return;
     }
+    this.copied.set(false);
     this.manualLink.set(link);
     this.say(LINK_NOT_COPIED);
     this.snackBar.open(

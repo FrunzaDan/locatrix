@@ -7,6 +7,7 @@ import {
   ElementRef,
   inject,
   Injector,
+  input,
   signal,
   viewChild,
 } from '@angular/core';
@@ -25,6 +26,8 @@ import { GeoEntity } from '../../interfaces/geography';
 import { IconComponent } from '../icon/icon.component';
 import { formatLocale, pluralCategory } from '../../utils/locale';
 import { formatNumber } from '../../utils/format';
+import { isTypingTarget } from '../shortcuts-sheet/shortcuts';
+import { loadRecent, pushRecent, RecentItem, saveRecent } from '../../utils/recent-items';
 import { search, SEARCH_LIMIT, SearchEntry, searchEntry } from '../../utils/search';
 
 /** One option of the search: what it shows and where it leads. */
@@ -42,23 +45,6 @@ export interface SearchHit {
 
 /** Below this width the field folds into a search button (the same query as the component's SCSS). */
 const COMPACT_QUERY = '(max-width: 600px)';
-
-/** Elements where `/` is typed as text or handled by the control itself. */
-const TYPING_ROLES = new Set(['textbox', 'searchbox', 'combobox', 'listbox', 'menu', 'option']);
-
-/** True when a key pressed in `target` belongs to that element (a text field, a select, an open list). */
-function isTypingTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) {
-    return false;
-  }
-  return (
-    target.isContentEditable ||
-    target instanceof HTMLInputElement ||
-    target instanceof HTMLTextAreaElement ||
-    target instanceof HTMLSelectElement ||
-    TYPING_ROLES.has(target.getAttribute('role') ?? '')
-  );
-}
 
 /**
  * The shell's search (roadmap D1): places at every level, datasets and indicators, as one Material autocomplete
@@ -91,6 +77,9 @@ export class GlobalSearchComponent {
   private readonly toggle = viewChild.required('toggle', { read: ElementRef<HTMLButtonElement> });
   private readonly trigger = viewChild.required(MatAutocompleteTrigger);
 
+  /** Set by the shell when `/` was pressed before this component had loaded: focus the field once rendered. */
+  readonly autoFocus = input(false);
+
   protected readonly query = signal('');
   /** Small screens, where the field folds into a button. */
   private readonly compact = signal(false);
@@ -116,13 +105,7 @@ export class GlobalSearchComponent {
       const parent = this.shownParent(geography, e);
       const index = levels.indexOf(e.level);
       return searchEntry<SearchHit>(
-        {
-          kind: 'place',
-          key: `place:${e.id}`,
-          name: e.name,
-          detail: parent ? `${level} · ${parent}` : level,
-          commands: ['/places', e.id],
-        },
+        this.placeHit(geography, e),
         e.name,
         [],
         parent ? [parent, level] : [level],
@@ -134,17 +117,10 @@ export class GlobalSearchComponent {
   private readonly datasetEntries = computed(() =>
     this.catalogStore.datasets().map((d) => {
       const category = this.catalogStore.categoryName(d.category);
-      return searchEntry<SearchHit>(
-        {
-          kind: 'dataset',
-          key: `dataset:${d.id}`,
-          name: d.title,
-          detail: category,
-          commands: ['/datasets', d.id],
-        },
-        d.title,
-        [...d.tags, category],
-      );
+      return searchEntry<SearchHit>(this.datasetHit(d.id, d.title, category), d.title, [
+        ...d.tags,
+        category,
+      ]);
     }),
   );
 
@@ -165,6 +141,40 @@ export class GlobalSearchComponent {
       ),
     ),
   );
+
+  /** The last places and datasets chosen here (ids only), newest first. */
+  private readonly recent = signal<readonly RecentItem[]>(
+    loadRecent(typeof localStorage === 'undefined' ? undefined : localStorage),
+  );
+
+  /** The recent choices that can be resolved (a place only once the places list is loaded). */
+  protected readonly recentHits = computed<readonly SearchHit[]>(() => {
+    const geography = this.geography();
+    const hits: SearchHit[] = [];
+    for (const item of this.recent()) {
+      if (item.kind === 'place') {
+        const e = geography?.entity(item.id);
+        if (geography && e) {
+          hits.push(this.placeHit(geography, e));
+        }
+      } else {
+        const d = this.catalogStore.dataset(item.id);
+        if (d) {
+          hits.push(this.datasetHit(d.id, d.title, this.catalogStore.categoryName(d.category)));
+        }
+      }
+    }
+    return hits;
+  });
+
+  /** Recent choices are offered while the field is empty. */
+  protected readonly showRecent = computed(
+    () => !this.query().trim() && this.recentHits().length > 0,
+  );
+
+  protected readonly clearOption = CLEAR_OPTION;
+  protected readonly recentLabel = RECENT_LABEL;
+  protected readonly clearLabel = CLEAR_RECENT_LABEL;
 
   protected readonly groups = computed(() => {
     const q = this.query();
@@ -190,6 +200,12 @@ export class GlobalSearchComponent {
   protected readonly displayNothing = (): string => '';
 
   constructor() {
+    afterNextRender(() => {
+      if (this.autoFocus()) {
+        this.open.set(this.compact());
+        this.focusField();
+      }
+    });
     const query = typeof window !== 'undefined' ? window.matchMedia?.(COMPACT_QUERY) : undefined;
     if (query) {
       this.compact.set(query.matches);
@@ -222,7 +238,17 @@ export class GlobalSearchComponent {
   }
 
   protected onSelected(event: MatAutocompleteSelectedEvent): void {
-    const hit = event.option.value as SearchHit;
+    const hit = event.option.value as SearchHit | typeof CLEAR_OPTION;
+    if (hit === CLEAR_OPTION) {
+      this.recent.set([]);
+      saveRecent(localStorage, []);
+      return;
+    }
+    if (hit.kind === 'place' || hit.kind === 'dataset') {
+      const id = hit.key.slice(hit.kind.length + 1);
+      this.recent.update((list) => pushRecent(list, { kind: hit.kind as 'place' | 'dataset', id }));
+      saveRecent(localStorage, this.recent());
+    }
     this.clear();
     this.open.set(false);
     void this.router.navigate([...hit.commands], { queryParams: hit.queryParams });
@@ -280,6 +306,28 @@ export class GlobalSearchComponent {
     }
   }
 
+  private placeHit(geography: GeographyStore, e: GeoEntity): SearchHit {
+    const level = this.catalogStore.levelName(e.level);
+    const parent = this.shownParent(geography, e);
+    return {
+      kind: 'place',
+      key: `place:${e.id}`,
+      name: e.name,
+      detail: parent ? `${level} · ${parent}` : level,
+      commands: ['/places', e.id],
+    };
+  }
+
+  private datasetHit(id: string, title: string, category: string): SearchHit {
+    return {
+      kind: 'dataset',
+      key: `dataset:${id}`,
+      name: title,
+      detail: category,
+      commands: ['/datasets', id],
+    };
+  }
+
   private clear(): void {
     this.input().nativeElement.value = '';
     this.query.set('');
@@ -292,6 +340,9 @@ export class GlobalSearchComponent {
   }
 }
 
+const CLEAR_OPTION = Symbol('clear-recent');
+export const RECENT_LABEL = $localize`:Heading of the recently chosen places and datasets in the search@@nav.search.recent:Recent`;
+export const CLEAR_RECENT_LABEL = $localize`:Option that forgets the recently chosen places and datasets@@nav.search.clearRecent:Clear recent`;
 const PLACES_LABEL = $localize`:Heading of the places group in the search results@@search.globalSearch.places:Places`;
 const DATASETS_LABEL = $localize`:Heading of the datasets group in the search results@@search.globalSearch.datasets:Datasets`;
 const INDICATORS_LABEL = $localize`:Heading of the indicators group in the search results@@search.globalSearch.indicators:Indicators`;

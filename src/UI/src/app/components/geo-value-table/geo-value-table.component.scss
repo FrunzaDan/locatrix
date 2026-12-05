@@ -88,3 +88,42 @@ tr.selected td {
   font-size: 0.75rem;
   color: var(--lx-text-secondary);
 }
+
+/* The link to a place's page next to its name; visible on hover and focus of the row, always for touch. */
+.place-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  color: var(--lx-text-secondary);
+  opacity: 0.55;
+  transition: opacity var(--lx-motion-fast) var(--lx-ease-out);
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+    color: var(--lx-accent);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--lx-accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+tr.mat-mdc-row {
+  transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
+}
+tr.clickable:not(.selected):hover td {
+  background: var(--lx-accent-soft);
+}
+tr.mat-mdc-row:hover .place-link,
+tr.mat-mdc-row:focus-within .place-link {
+  opacity: 1;
+}
+
+.link-col {
+  width: 40px;
+  padding-left: 0;
+  padding-right: 0;
+  text-align: center;
+}

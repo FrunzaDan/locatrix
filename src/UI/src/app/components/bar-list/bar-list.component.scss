@@ -18,6 +18,17 @@ li {
   color: var(--lx-text-secondary);
   font-variant-numeric: tabular-nums;
 }
+a.label {
+  color: var(--lx-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  text-underline-offset: 2px;
+  &:hover,
+  &:focus-visible {
+    color: var(--lx-accent);
+    text-decoration-color: currentColor;
+  }
+}
 .label {
   font-size: 14px;
   color: var(--lx-text);
@@ -52,7 +63,7 @@ li {
   /* Grows from the left on first show, one bar after another; later changes slide to the new length and colour. */
   transform-origin: left center;
   animation: lx-grow-x var(--lx-motion-slow) var(--lx-ease-out) backwards;
-  animation-delay: calc(150ms + var(--lx-i, 0) * 60ms);
+  animation-delay: calc(120ms + min(var(--lx-i, 0), 12) * var(--lx-stagger-step));
   transition:
     width var(--lx-motion-slow) var(--lx-ease-out),
     background-color var(--lx-motion-medium) var(--lx-ease-out);

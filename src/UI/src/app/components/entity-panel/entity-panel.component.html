@@ -30,6 +30,32 @@
     <lx-value-flag [flag]="flag" />
   }
 </div>
+@if (otherPeriod(); as other) {
+  <p class="suggest">
+    <ng-container
+      i18n="
+        In the place panel when it has no value in the period shown; the placeholder is the period,
+        e.g. 2021@@exploreUx.entityPanel.noValue"
+      >No value in
+      {{
+        periodLabel()  // i18n(ph="shown")
+      }}.</ng-container
+    >
+    <button
+      matButton="outlined"
+      type="button"
+      (click)="periodRequested.emit(other)"
+      i18n="
+        Button that shows the latest period with a value; the placeholder is the period, e.g.
+        2020@@exploreUx.entityPanel.tryPeriod"
+    >
+      Show
+      {{
+        otherPeriodLabel() // i18n(ph="other")
+      }}
+    </button>
+  </p>
+}
 @if (detail().inputs; as inputs) {
   <div class="inputs lx-muted">{{ inputs }}</div>
 }
@@ -49,6 +75,15 @@
 </div>
 @for (note of notes(); track note) {
   <p class="trait-note lx-muted">{{ note }}</p>
+}
+@if (indicator(); as ind) {
+  <lx-source-chip
+    class="chip"
+    [sources]="sources()"
+    [datasetId]="ind.datasetId"
+    [indicatorId]="ind.indicatorId"
+  />
+  <lx-open-in [indicator]="ind" [period]="period()" [place]="detail().id" />
 }
 @if (!categorical() && detail().series.length > 0 && detail().series[0].points.length > 1) {
   <h3 i18n="Heading of the selected place's time-series chart@@places.entityPanel.trend">Trend</h3>

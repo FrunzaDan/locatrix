@@ -26,6 +26,10 @@ import { parseIndicatorKey } from '../../interfaces/catalog';
 import { LineChartComponent, LineSeries } from '../charts/line-chart/line-chart.component';
 import { IconComponent } from '../icon/icon.component';
 import { IndicatorSelectComponent } from '../indicator-select/indicator-select.component';
+import { RouterLink } from '@angular/router';
+import { SourceChipComponent } from '../source-chip/source-chip.component';
+import { OpenInComponent } from '../open-in/open-in.component';
+import { placeLink } from '../../utils/app-links';
 import { SourceAttributionComponent } from '../source-attribution/source-attribution.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
@@ -72,7 +76,10 @@ import { ImageFooter } from '../../utils/image-credits';
     IconComponent,
     IndicatorSelectComponent,
     LineChartComponent,
+    RouterLink,
     SourceAttributionComponent,
+    SourceChipComponent,
+    OpenInComponent,
     ValueFlagComponent,
     ViewStateComponent,
   ],
@@ -118,6 +125,10 @@ export class ComparePanelComponent {
   protected readonly option = computed(() =>
     this.catalog.indicatorOption(parseIndicatorKey(this.indicatorKey() ?? '')),
   );
+  protected placeCommands(id: string): readonly string[] {
+    return placeLink(id).commands;
+  }
+
   protected readonly sources = computed(() =>
     this.catalog.sources(this.option()?.dataset.sourceIds ?? []),
   );

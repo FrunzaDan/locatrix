@@ -1,0 +1,41 @@
+:host {
+  display: block;
+  margin: -8px 0 0;
+  font-size: 14px;
+}
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 0;
+}
+li {
+  display: inline-flex;
+  align-items: center;
+  &:not(:first-child)::before {
+    content: '›';
+    margin: 0 8px;
+    color: var(--lx-text-secondary);
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
+}
+.current {
+  color: var(--lx-text-secondary);
+}
+// A narrow screen: only a way back to the parent (the heading already names the place).
+@media (max-width: 600px) {
+  li:not(.parent) {
+    display: none;
+  }
+  .parent::before {
+    content: '‹' !important;
+    margin: 0 6px 0 0 !important;
+  }
+}

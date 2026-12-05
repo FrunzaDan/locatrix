@@ -30,3 +30,15 @@ The place page `/places/:id`, the place files in the web app, global search, pla
 - Where a value sits (D3): `utils/distribution.ts` ranks like the place files (`positionOf`, `percentileWords`, `bandRankWords`);
   `lx-distribution-strip` (ticks in the scale's colours, reference line, selected = triangle, far-out values beyond 3 × IQR
   in compressed ends) ends the map legend (`places` input) and Explore's entity panel (+ band rank from `PlaceStore`).
+
+## Place page usability (UX wave, 2026-12-05)
+
+- Breadcrumbs (`place-breadcrumbs`): country › … › parent › place, from `GeographyStore` parents (no level named);
+  narrow screens keep only "‹ parent".
+- Sticky table of contents (`place-section-nav`, `utils/section-spy.ts`): IntersectionObserver spy, `aria-current`,
+  smooth scroll (instant under reduced motion), a select below 720 px. Items are the headings on the page now.
+- Sources: `lx-source-chip` under each headline KPI, the stand-out list, each dataset table and full bar; indicator
+  names link to `/datasets/<id>#indicator-<id>`. The per-section licence lines stay.
+- Links onward per row: Explore, God's Eye, Compare (this place and its parent), all from `utils/app-links.ts`.
+- `lxReveal`: a card that starts below the fold fades up once; visible by default, never hidden in print.
+- `beforeprint` loads `checks.json`, so "Two sources" is in a page printed before scrolling.

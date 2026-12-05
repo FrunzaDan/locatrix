@@ -57,20 +57,6 @@
         <target>Explorare</target>
       </segment>
     </unit>
-    <unit id="placePage.page.partOf">
-      <notes>
-        <note category="description">Under a place&apos;s name: the place it lies in and that place&apos;s level in lower case, e.g. Part
-        of Cluj (county)</note>
-      </notes>
-      <segment>
-        <source> Part of <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [routerLink]=&quot;[&apos;/places&apos;, p.id]&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="PLACE" disp="{{
-        p.name // i18n(ph=&quot;place&quot;)
-      }}"/></pc> (<ph id="2" equiv="LEVEL" disp="{{
-        parentLevel()  // i18n(ph=&quot;level&quot;)
-      }}"/>) </source>
-        <target>Face parte din <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [routerLink]=&quot;[&apos;/places&apos;, p.id]&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="PLACE"/></pc> (<ph id="2" equiv="LEVEL"/>)</target>
-      </segment>
-    </unit>
     <unit id="placePage.page.loading">
       <notes>
         <note category="description">While a place&apos;s file loads</note>

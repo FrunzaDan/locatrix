@@ -92,4 +92,67 @@ describe('ShellComponent', () => {
     document.documentElement.removeAttribute(THEME_ATTRIBUTE);
     el.remove();
   });
+
+  const key = (k: string, target: EventTarget = document.body) =>
+    target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+
+  it('collapses to an icon rail with its button and the [ key, and remembers it', async () => {
+    localStorage.removeItem('lx-nav');
+    const el = await render();
+    const button = el.querySelector<HTMLButtonElement>('button.rail-toggle')!;
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(button.getAttribute('aria-controls')).toBe('main-navigation');
+    expect(button.getAttribute('aria-label')).toBe('Collapse sidebar');
+    button.click();
+    TestBed.tick();
+    expect(el.classList.contains('rail')).toBe(true);
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(button.getAttribute('aria-label')).toBe('Expand sidebar');
+    expect(localStorage.getItem('lx-nav')).toBe('rail');
+    // Every link keeps its accessible name.
+    expect(el.querySelector('nav a[aria-label="Datasets"]')).not.toBeNull();
+    key('[');
+    TestBed.tick();
+    expect(el.classList.contains('rail')).toBe(false);
+    localStorage.removeItem('lx-nav');
+    el.remove();
+  });
+
+  it('ignores the shortcut keys in a text field', async () => {
+    localStorage.removeItem('lx-nav');
+    const el = await render();
+    const field = document.createElement('input');
+    el.append(field);
+    key('[', field);
+    TestBed.tick();
+    expect(el.classList.contains('rail')).toBe(false);
+    el.remove();
+  });
+
+  it('opens the shortcuts sheet with ? and closes it with Escape, returning the focus', async () => {
+    const el = await render();
+    const menu = el.querySelector<HTMLButtonElement>('.theme-option')!;
+    menu.focus();
+    key('?');
+    TestBed.tick();
+    await new Promise((r) => setTimeout(r, 0));
+    const dialog = el.querySelector<HTMLElement>('lx-shortcuts-sheet [role="dialog"]')!;
+    expect(dialog).not.toBeNull();
+    expect(dialog.textContent).toContain('Go to');
+    key('Escape', dialog);
+    TestBed.tick();
+    expect(el.querySelector('lx-shortcuts-sheet')).toBeNull();
+    expect(document.activeElement).toBe(menu);
+    el.remove();
+  });
+
+  it('goes to a page with g then its letter', async () => {
+    const el = await render();
+    const router = TestBed.inject(Router);
+    const go = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    key('g');
+    key('s');
+    expect(go).toHaveBeenCalledWith('/datasets');
+    el.remove();
+  });
 });

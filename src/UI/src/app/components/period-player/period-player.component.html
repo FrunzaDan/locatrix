@@ -30,7 +30,9 @@
           [disabled]="!canPlay()"
           (click)="toggle()"
         >
-          <lx-icon [name]="playing() ? 'pause' : 'play_arrow'" />
+          @for (icon of [playIcon()]; track icon) {
+            <lx-icon [name]="icon" class="lx-enter-pop" />
+          }
         </button>
       }
       <button
@@ -68,6 +70,12 @@
         </mat-form-field>
       }
     </div>
+    @if (progressRatio(); as r) {
+      <!-- How far the loading or the play has come; the status line and the live region say it in words. -->
+      <div class="progress" [class.loading]="mode() === 'loading'" aria-hidden="true">
+        <span class="fill" [style.transform]="'scaleX(' + r + ')'"></span>
+      </div>
+    }
     <p class="status lx-muted" [id]="id + '-status'">{{ status() }}</p>
     <span
       class="lx-visually-hidden"

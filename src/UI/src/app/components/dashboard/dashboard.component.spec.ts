@@ -396,12 +396,13 @@ describe('DashboardComponent recently changed', () => {
   it('lists the changelog’s newest changes in words, each linked to its dataset or layer', async () => {
     const card = await recentRows(new FakeDataSource(withLayer));
     expect(rows(card)).toEqual([
-      'Population by region New version · 1 Jan 2026',
+      'Population by region New version · 1 Jan 2026Source: Test statistics',
       'Weather stations Map layer · Current version · 1 Jan 2026',
     ]);
     const links = [...card.querySelectorAll<HTMLAnchorElement>('.recent-list a')];
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
       '/datasets/xx-population',
+      '/about#source-src',
       '/gods-eye?overlays=xx-stations',
     ]);
     expect(card.querySelector('time')?.getAttribute('datetime')).toBe('2026-01-01');
@@ -416,7 +417,7 @@ describe('DashboardComponent recently changed', () => {
     }
     const card = await recentRows(new NoChangelog(withLayer));
     expect(rows(card)).toEqual([
-      'Population by region Current version · 1 Jan 2026',
+      'Population by region Current version · 1 Jan 2026Source: Test statistics',
       'Weather stations Map layer · Current version · 1 Jan 2026',
     ]);
     expect(card.querySelector('.lx-card-subtitle')?.textContent).toContain(
@@ -527,6 +528,11 @@ describe('DashboardComponent category tiles and newest datasets', () => {
   it('lists the datasets by the date of their version, newest first', async () => {
     const el = await moversDashboard(new MoversDataSource());
     const links = [...el.querySelectorAll('.newest a')].map((a) => a.getAttribute('href'));
-    expect(links).toEqual(['/datasets/xx-income', '/datasets/xx-population']);
+    expect(links.filter((l) => l?.startsWith('/datasets'))).toEqual([
+      '/datasets/xx-income',
+      '/datasets/xx-population',
+    ]);
+    // Each newest dataset names its source, linked to its entry on About.
+    expect(links.filter((l) => l?.startsWith('/about#source-'))).toHaveLength(2);
   });
 });

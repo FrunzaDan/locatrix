@@ -6,7 +6,11 @@ import { MapFeatureRef, MapView } from '../choropleth-map/choropleth-map.compone
  * `&overlays=<overlay id>,…&feature=<overlay id>/<feature id>&live=<live id>,…&trains=1`.
  */
 export const NO_LAYER = 'none';
-export const DEFAULT_OPACITY = 0.4;
+/** The fill's opacity when the link names none (owner, UX wave: 20 %, so the basemap reads through). */
+export const DEFAULT_OPACITY = 0.2;
+/** The slider's and the link's range: 10–100 %, so the default is not the slider's end. */
+export const MIN_OPACITY = 0.1;
+export const MAX_OPACITY = 1;
 
 /** "24.97,45.94,6.2,0,0" → view; invalid or out-of-range input → null. */
 export function parseView(text: string | null | undefined): MapView | null {
@@ -40,7 +44,9 @@ export function formatView(view: MapView): string {
 /** Opacity from the URL, clamped to the slider range; anything else → default. */
 export function parseOpacity(text: string | null | undefined): number {
   const value = Number(text);
-  return text && Number.isFinite(value) ? Math.min(Math.max(value, 0.2), 1) : DEFAULT_OPACITY;
+  return text && Number.isFinite(value)
+    ? Math.min(Math.max(value, MIN_OPACITY), MAX_OPACITY)
+    : DEFAULT_OPACITY;
 }
 
 /** "earthquakes/us7000tyw8" → { layerId, featureId }; anything else → null. */

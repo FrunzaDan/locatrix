@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideEchartsCore } from 'ngx-echarts';
@@ -23,6 +24,7 @@ describe('ComparePanelComponent source flags', () => {
   it('shows flagged values in words in the table and passes the flags to the chart', async () => {
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         ...provideFakeData(),
         { provide: LocatrixDataSource, useValue: new SeriesBreakDataSource() },
         provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) }),
@@ -59,6 +61,7 @@ describe('ComparePanelComponent source flags', () => {
   it('adds a flag column after each place in the CSV when the source flags a compared value', async () => {
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         ...provideFakeData(),
         { provide: LocatrixDataSource, useValue: new SeriesBreakDataSource() },
         provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) }),

@@ -41,6 +41,14 @@ import {
 } from '../../utils/format';
 import { versionDate } from '../../utils/whats-new';
 import { pluralCategory } from '../../utils/locale';
+import { SourceChipComponent } from '../source-chip/source-chip.component';
+import {
+  compareLink,
+  exploreLink,
+  godsEyeLink,
+  indicatorAnchor,
+  sourceLink,
+} from '../../utils/app-links';
 import { IndicatorDescriptionComponent } from '../indicator-description/indicator-description.component';
 
 const CSV_HEADER = [
@@ -71,6 +79,7 @@ const CSV_HEADER = [
     ViewStateComponent,
     DataDisclaimerComponent,
     IndicatorDescriptionComponent,
+    SourceChipComponent,
   ],
   templateUrl: './dataset-detail.component.html',
   styleUrl: './dataset-detail.component.scss',
@@ -103,6 +112,40 @@ export class DatasetDetailComponent {
   }
 
   protected readonly dataset = computed(() => this.catalog.dataset(this.id()));
+  /** The category (and its parent) the dataset sits in, for the breadcrumb: parent first. */
+  protected readonly crumbs = computed(() => {
+    const category = this.dataset()?.category;
+    if (!category) {
+      return [];
+    }
+    const info = this.catalog.categoryInfos().find((c) => c.id === category);
+    const ids = info?.parent ? [info.parent, category] : [category];
+    return ids.map((id) => ({ id, name: this.catalog.categoryName(id) }));
+  });
+  protected readonly sourceLink = sourceLink;
+  protected readonly anchor = indicatorAnchor;
+  protected exploreOf(indicatorId: string) {
+    return exploreLink({ datasetId: this.id(), indicatorId });
+  }
+  protected godsEyeOf(indicatorId: string) {
+    return godsEyeLink({ datasetId: this.id(), indicatorId });
+  }
+  protected compareOf(indicatorId: string) {
+    return compareLink({ datasetId: this.id(), indicatorId });
+  }
+  protected exploreLabel(indicator: string): string {
+    return $localize`:Accessible name of the link that shows an indicator on the Explore map, starting with its visible word@@datasetsUx.detail.exploreLabel:Explore ${indicator}:indicator:`;
+  }
+  protected godsEyeLabel(indicator: string): string {
+    return $localize`:Accessible name of the link that shows an indicator in God's Eye@@datasetsUx.detail.godsEyeLabel:God's Eye ${indicator}:indicator:`;
+  }
+  protected compareLabel(indicator: string): string {
+    return $localize`:Accessible name of the link that compares an indicator across places@@datasetsUx.detail.compareLabel:Compare ${indicator}:indicator:`;
+  }
+  protected aboutSourceLabel(source: string): string {
+    return $localize`:Accessible name of the link to a source's entry on the About page@@datasetsUx.detail.aboutSourceLabel:About this source: ${source}:source:`;
+  }
+
   protected readonly sources = computed(() =>
     this.catalog.sources(this.dataset()?.sourceIds ?? []),
   );

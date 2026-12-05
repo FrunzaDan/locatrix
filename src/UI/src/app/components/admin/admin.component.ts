@@ -4,6 +4,9 @@ import { MatButton } from '@angular/material/button';
 import { CatalogStore } from '../../services/catalog-store.service';
 import { LocatrixDataSource } from '../../services/data-source.service';
 import { BuildStepResult, IssueSeverity } from '../../interfaces/build-report';
+import { RouterLink } from '@angular/router';
+import { SourceChipComponent } from '../source-chip/source-chip.component';
+import { sourceLink, datasetLink } from '../../utils/app-links';
 import { IconComponent } from '../icon/icon.component';
 import { NewTabLinkComponent } from '../new-tab-link/new-tab-link.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
@@ -67,6 +70,8 @@ function severityCount(severity: string, count: number): string {
     NewTabLinkComponent,
     MatButton,
     IconComponent,
+    RouterLink,
+    SourceChipComponent,
     PageHeaderComponent,
     StatusTagComponent,
     TwoSourceChecksComponent,
@@ -93,6 +98,24 @@ export class AdminComponent {
       .sort(([a], [b]) => SEVERITY_ORDER[a as IssueSeverity] - SEVERITY_ORDER[b as IssueSeverity])
       .map(([severity, count]) => ({ severity, count })),
   );
+
+  protected readonly sourceLink = sourceLink;
+
+  /** The dataset page of a dataset step (a map layer's step has none here). */
+  protected datasetOf(step: BuildStepResult) {
+    return step.kind === 'dataset' && this.catalog.dataset(step.id) ? datasetLink(step.id) : null;
+  }
+
+  /** The sources of a dataset step, for the chip beside its issues. */
+  protected sourcesOf(step: BuildStepResult) {
+    return step.kind === 'dataset'
+      ? this.catalog.sources(this.catalog.dataset(step.id)?.sourceIds ?? [])
+      : [];
+  }
+
+  protected aboutLabel(source: string): string {
+    return $localize`:Accessible name of the link to a source's entry on the About page@@datasetsUx.admin.aboutLabel:About the source ${source}:source:`;
+  }
 
   protected toggle(id: string): void {
     this.expanded.update((set) => toggled(set, id));

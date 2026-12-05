@@ -48,3 +48,7 @@ The MapLibre choropleth map, its levels, basemap, tiled boundaries, overlays and
 - Feature layer options: `opacityBy` (a 0–1 property), `outlined` (rings), `dashed`, `noCard` (tooltip only);
   `pulse(lng, lat, color)` grows one ring per new live event (none under reduced motion); `extraKeys`/`extraKey` add
   page keys to the help; a change of `data` alone goes through `setData` (`onlyDataChanged`).
+- Needless work (UX wave): `sync()` sets every place's feature-state (colour, value) only when boundaries, values,
+  scale or theme changed (`sameStates`); opacity, selection, outlines and overlays no longer re-upload every tile.
+  `highlight` (a legend entry, `MapHighlight`) dims the other places with one paint expression over the feature-state
+  (`highlightCondition`: class by drawn colour, no data and gaps by the no-data colour); `resetView` adds a control.

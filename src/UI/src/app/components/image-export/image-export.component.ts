@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -16,6 +24,10 @@ import {
 import { ChartInk, chartInk, FONT_FAMILY, themedColor } from '../../utils/palette';
 import { COLOR_THEME } from '../../services/theme.service';
 import { IconComponent } from '../icon/icon.component';
+import { IconName } from '../../constants/icons.constants';
+
+/** How long the button shows its check mark after a download. */
+export const DONE_MS = 2000;
 
 /** Pixel ratio of a drawn place card (maps and charts bring their own). */
 const CARD_PIXEL_RATIO = 2;
@@ -36,7 +48,8 @@ interface ImageBody {
  * attribution, the basemap's attribution and the disclaimer's short line. The map or chart draws itself
  * (`ImageTarget.exportImage`); the card is read from the page and drawn here (its sparklines are SVG). The layout
  * is pure (`utils/image-credits.ts`, `utils/card-image.ts`); this component only draws it on a canvas. When the
- * browser refuses to read the map's canvas (a basemap that sends no CORS headers) a notice says so.
+ * browser refuses to read the map's canvas (a basemap that sends no CORS headers) a notice says so. The button answers
+ * in the frame of the click: a turning icon while the image is made, then a check mark for two seconds.
  */
 @Component({
   selector: 'lx-image-export',
@@ -44,7 +57,7 @@ interface ImageBody {
   imports: [MatButton, MatIconButton, MatTooltip, IconComponent],
   templateUrl: './image-export.component.html',
   // No flex item, no gap while there is nothing to export.
-  styles: ':host:empty { display: none; }',
+  styles: ':host:empty { display: none; } .export.done lx-icon { color: var(--lx-accent); }',
   host: {
     '[attr.data-footer]': 'footerText()',
   },
@@ -72,6 +85,17 @@ export class ImageExportComponent {
   /** The map's own credits read at the last download; they join the footer text from then on. */
   private readonly basemap = signal('');
 
+  /** True for a moment after a download: the icon is a check mark. */
+  protected readonly done = signal(false);
+  protected readonly icon = computed<IconName>(() =>
+    this.busy() ? 'progress_activity' : this.done() ? 'check' : 'download',
+  );
+  private doneTimer: ReturnType<typeof setTimeout> | undefined;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.doneTimer));
+  }
+
   protected readonly disabled = computed(() => !this.target() || !this.footer() || this.busy());
 
   /** The footer's words, one line each: a hook for tests and the text the image carries. */
@@ -91,11 +115,17 @@ export class ImageExportComponent {
       return;
     }
     this.busy.set(true);
+    this.done.set(false);
     try {
+      // Let the frame that shows the press and the turning icon paint before the heavy drawing starts.
+      await nextPaint();
       const body = await this.bodyOf(target);
       this.basemap.set(body.attribution);
       const blob = await this.compose(body, footer);
       save(`${this.fileName()}.png`, blob);
+      this.done.set(true);
+      clearTimeout(this.doneTimer);
+      this.doneTimer = setTimeout(() => this.done.set(false), DONE_MS);
       this.tell(
         $localize`:Message after an image was downloaded@@exports.image.done:Image downloaded`,
         3000,
@@ -194,6 +224,13 @@ export class ImageExportComponent {
       ),
     );
   }
+}
+
+/** Resolves after the next frame has painted (at once where there are no frames, as in tests). */
+function nextPaint(): Promise<void> {
+  return typeof requestAnimationFrame === 'function'
+    ? new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
+    : Promise.resolve();
 }
 
 function fontOf(style: FooterStyle, bold: boolean): string {

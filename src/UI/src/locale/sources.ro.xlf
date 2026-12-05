@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "sources" area (ADR-0026, ai_docs/i18n.md): ids start with "sources.". Source chips and links to sources (UX wave, phase 0 and agent M). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="sources.chip.label">
+      <notes>
+        <note category="description">Before the names of the sources of a value or chart</note>
+      </notes>
+      <segment>
+        <source>Source:</source>
+        <target>Sursa:</target>
+      </segment>
+    </unit>
+    <unit id="sources.chip.dataset">
+      <notes>
+        <note category="description">Link from a value&apos;s source line to the page of its dataset</note>
+      </notes>
+      <segment>
+        <source>Dataset</source>
+        <target>Set de date</target>
+      </segment>
+    </unit>
+    <unit id="sources.chip.more">
+      <notes>
+        <note category="description">After the first source&apos;s name in a short source line, how many other sources the value has; they are listed on the dataset page</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {and 1 more source} other {and <ph id="0" equiv="INTERPOLATION"/> more sources}}</source>
+        <target>{VAR_PLURAL, plural, =1 {și încă o sursă} few {și încă <ph id="0" equiv="INTERPOLATION"/> surse} other {și încă <ph id="0" equiv="INTERPOLATION"/> de surse}}</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

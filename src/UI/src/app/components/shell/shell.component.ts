@@ -1,11 +1,15 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   inject,
+  Injector,
   LOCALE_ID,
   signal,
+  viewChild,
 } from '@angular/core';
 import { PlatformLocation } from '@angular/common';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -22,6 +26,11 @@ import { languageUrl } from '../../utils/language-url';
 import { GlobalSearchComponent } from '../global-search/global-search.component';
 import { ThemeChoice, ThemeService } from '../../services/theme.service';
 import { IconName } from '../../constants/icons.constants';
+import { NavStateService } from '../../services/nav-state.service';
+import { FragmentScrollService } from '../../services/fragment-scroll.service';
+import { RouteProgressComponent } from '../route-progress/route-progress.component';
+import { ShortcutsSheetComponent } from '../shortcuts-sheet/shortcuts-sheet.component';
+import { isInMap, isTypingTarget, resolveKey, ShortcutAction } from '../shortcuts-sheet/shortcuts';
 
 /** The theme switch's options (D12): follow the system, or always light or dark. */
 interface ThemeOption {
@@ -48,6 +57,9 @@ const THEME_OPTIONS: readonly ThemeOption[] = [
   },
 ];
 
+const COLLAPSE_LABEL = $localize`:Button at the bottom of the sidebar that shrinks it to icons@@nav.sidebar.collapse:Collapse sidebar`;
+const EXPAND_LABEL = $localize`:Button at the bottom of the icon rail that restores the full sidebar@@nav.sidebar.expand:Expand sidebar`;
+
 const NARROW_QUERY = '(max-width: 960px)';
 
 /** Application frame: sidebar navigation (collapsible on small screens), top bar, routed content. */
@@ -61,10 +73,17 @@ const NARROW_QUERY = '(max-width: 960px)';
     IconComponent,
     DataDisclaimerComponent,
     GlobalSearchComponent,
+    RouteProgressComponent,
+    ShortcutsSheetComponent,
   ],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
-  host: { '[class.nav-open]': 'navOpen()' },
+  host: {
+    '[class.nav-open]': 'navOpen()',
+    '[class.rail]': 'rail()',
+    '(document:keydown)': 'onKey($event)',
+    '(window:scroll)': 'onScroll()',
+  },
 })
 export class ShellComponent {
   private readonly catalogStore = inject(CatalogStore);
@@ -77,6 +96,30 @@ export class ShellComponent {
   protected readonly themeChoice = this.themes.choice;
   /** Below 960 px the sidebar slides in; while it is out of view it is inert, so Tab never reaches hidden links. */
   protected readonly narrow = signal(false);
+
+  protected readonly nav = inject(NavStateService);
+  /** The icon rail: the reader's choice, on wide screens only (below 960 px the full sidebar slides in). */
+  protected readonly rail = computed(() => this.nav.railed() && !this.narrow());
+  protected readonly railLabel = computed(() => (this.rail() ? EXPAND_LABEL : COLLAPSE_LABEL));
+  private readonly navElement = viewChild<ElementRef<HTMLElement>>('nav');
+  private readonly injector = inject(Injector);
+
+  /** The active link's highlight is one element that slides between the links. */
+  protected readonly pillY = signal(0);
+  protected readonly pillHeight = signal(0);
+  protected readonly pillReady = signal(false);
+  protected readonly pillAnimated = signal(false);
+
+  protected readonly helpOpen = signal(false);
+  /** Set by `/` before the deferred search has loaded: loads it at once and focuses it. */
+  protected readonly searchWanted = signal(false);
+  private pendingGo = false;
+  private goTimer: ReturnType<typeof setTimeout> | undefined;
+
+  protected readonly showTop = signal(false);
+  /** The language link just clicked: shown pressed while the other build loads. */
+  protected readonly switching = signal<string | null>(null);
+  private readonly router = inject(Router);
 
   protected readonly country = this.catalogStore.country;
   protected readonly dataUpdated = computed(() =>
@@ -93,15 +136,19 @@ export class ShellComponent {
 
   constructor() {
     // Close the mobile navigation after each navigation, and point the language links at the new address.
-    inject(Router)
-      .events.pipe(
+    inject(FragmentScrollService);
+    this.router.events
+      .pipe(
         filter((e) => e instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
       .subscribe(() => {
         this.navOpen.set(false);
         this.updateLanguageHrefs();
+        afterNextRender(() => this.positionPill(), { injector: this.injector });
       });
+    afterNextRender(() => this.positionPill());
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.goTimer));
     this.updateLanguageHrefs();
 
     const query = typeof window !== 'undefined' ? window.matchMedia?.(NARROW_QUERY) : undefined;
@@ -125,6 +172,105 @@ export class ShellComponent {
     this.themes.choose(choice);
   }
 
+  /** Moves the highlight under the active link (its position does not change between the rail and the full sidebar). */
+  private positionPill(): void {
+    const active = this.navElement()?.nativeElement.querySelector<HTMLElement>('a.active');
+    if (!active) {
+      this.pillReady.set(false);
+      return;
+    }
+    this.pillY.set(active.offsetTop);
+    this.pillHeight.set(active.offsetHeight);
+    if (!this.pillReady()) {
+      this.pillReady.set(true);
+      // Slide only from the second position on: the first one is placed without moving from the top.
+      requestAnimationFrame(() => this.pillAnimated.set(true));
+    }
+  }
+
+  /** Global keys (one list: shortcuts-sheet/shortcuts.ts); Escape closes the narrow sidebar or the sheet. */
+  protected onKey(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.navOpen() && !event.defaultPrevented) {
+      this.navOpen.set(false);
+      document.querySelector<HTMLElement>('.topbar .menu')?.focus();
+      return;
+    }
+    const result = resolveKey(
+      {
+        key: event.key,
+        ctrl: event.ctrlKey,
+        meta: event.metaKey,
+        alt: event.altKey,
+        typing: isTypingTarget(event.target),
+        inMap: isInMap(event.target),
+        defaultPrevented: event.defaultPrevented,
+      },
+      this.pendingGo,
+    );
+    clearTimeout(this.goTimer);
+    this.pendingGo = result.pendingGo;
+    if (result.pendingGo) {
+      this.goTimer = setTimeout(() => (this.pendingGo = false), 1500);
+    }
+    if (result.action) {
+      this.run(result.action, event);
+    }
+  }
+
+  private run(action: ShortcutAction, event: KeyboardEvent): void {
+    switch (action.type) {
+      case 'search':
+        // The search handles `/` itself once it is loaded; before that, load it and focus it.
+        if (!document.getElementById('lx-global-search-input')) {
+          event.preventDefault();
+          this.searchWanted.set(true);
+        }
+        break;
+      case 'rail':
+        event.preventDefault();
+        if (this.narrow()) {
+          this.toggleNav();
+        } else {
+          this.nav.toggle();
+        }
+        break;
+      case 'help':
+        event.preventDefault();
+        this.helpOpen.update((open) => !open);
+        break;
+      case 'go':
+        event.preventDefault();
+        void this.router.navigateByUrl(action.path);
+        break;
+    }
+  }
+
+  protected onScroll(): void {
+    const far = window.scrollY > window.innerHeight * 2;
+    if (far !== this.showTop()) {
+      this.showTop.set(far);
+    }
+  }
+
+  /** Back to the top of a long page; the focus goes to its heading so keyboard and screen reader users start there. */
+  protected backToTop(): void {
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    const target =
+      document.querySelector<HTMLElement>('#main-content h1') ??
+      document.getElementById('main-content');
+    if (target) {
+      if (!target.hasAttribute('tabindex')) {
+        target.setAttribute('tabindex', '-1');
+      }
+      target.focus({ preventScroll: true });
+    }
+  }
+
+  protected toggleRail(): void {
+    this.nav.toggle();
+  }
+
   protected toggleNav(): void {
     this.navOpen.update((open) => !open);
   }
@@ -136,6 +282,7 @@ export class ShellComponent {
    */
   protected switchLanguage(code: string, event: MouseEvent): void {
     const link = event.currentTarget;
+    this.switching.set(code);
     if (link instanceof HTMLAnchorElement) {
       link.href = this.languageHref(code);
     }

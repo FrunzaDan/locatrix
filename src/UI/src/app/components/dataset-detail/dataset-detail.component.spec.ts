@@ -248,3 +248,48 @@ describe('DatasetDetailComponent freshness', () => {
     );
   });
 });
+
+describe('DatasetDetailComponent links', () => {
+  async function render(): Promise<HTMLElement> {
+    TestBed.configureTestingModule({
+      providers: [
+        ...provideFakeData(),
+        { provide: LocatrixDataSource, useValue: new FakeDataSource(testCatalog([dataset])) },
+        provideRouter([]),
+      ],
+    });
+    const fixture = TestBed.createComponent(DatasetDetailComponent);
+    fixture.componentRef.setInput('id', dataset.id);
+    for (let i = 0; i < 3; i++) {
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('shows a breadcrumb to the list and the category, and the dataset as the current page', async () => {
+    const el = await render();
+    const crumbs = [...el.querySelectorAll('.breadcrumb li')].map((li) => li.textContent?.trim());
+    expect(crumbs[0]).toBe('Datasets');
+    expect(el.querySelector('.breadcrumb [aria-current="page"]')?.textContent).toBe(dataset.title);
+    expect(el.querySelector('.breadcrumb a[href^="/datasets?category="]')).not.toBeNull();
+  });
+
+  it('gives each indicator row an id for #indicator-<id> and links Explore, God’s Eye and Compare', async () => {
+    const el = await render();
+    const indicator = dataset.indicators[0].id;
+    const row = el.querySelector(`tr#indicator-${indicator}`)!;
+    expect(row).not.toBeNull();
+    const hrefs = [...row.querySelectorAll('a')].map((a) => a.getAttribute('href') ?? '');
+    expect(hrefs.some((h) => h.startsWith('/explore?'))).toBe(true);
+    expect(hrefs.some((h) => h.startsWith('/gods-eye?'))).toBe(true);
+    expect(hrefs.some((h) => h.startsWith('/analytics?'))).toBe(true);
+  });
+
+  it('names the sources near the title, linked to their About entries', async () => {
+    const el = await render();
+    expect(el.querySelector('lx-source-chip a.source')?.getAttribute('href')).toMatch(
+      /^\/about#source-/,
+    );
+  });
+});

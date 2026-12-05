@@ -1105,9 +1105,12 @@ describe('map URL state', () => {
   it('clamps opacity to the slider range', () => {
     expect(parseOpacity('0.5')).toBe(0.5);
     expect(parseOpacity('5')).toBe(1);
-    expect(parseOpacity('0')).toBe(0.2);
-    expect(parseOpacity('x')).toBe(0.4);
-    expect(parseOpacity(undefined)).toBe(0.4);
+    expect(parseOpacity('0')).toBe(0.1);
+    expect(parseOpacity('0.15')).toBe(0.15);
+    // A link written before the UX wave keeps its opacity.
+    expect(parseOpacity('0.4')).toBe(0.4);
+    expect(parseOpacity('x')).toBe(0.2);
+    expect(parseOpacity(undefined)).toBe(0.2);
   });
 });
 
@@ -1207,7 +1210,7 @@ describe("God's Eye link notices", () => {
     expect(text).toContain('“nope/gone” is not a layer of this map; showing Population.');
     expect(text).toContain('“NOPE” is not a place on this map.');
     expect(text).toContain('“moon” is not a basemap; showing');
-    expect(text).toContain('“abc” is not an opacity between 0.2 and 1; using 0.4.');
+    expect(text).toContain('“abc” is not an opacity between 0.1 and 1; using 0.2.');
     expect(text).toContain('“a,b” is not a map view');
     expect(text).toContain('“maybe” is not a borders setting (0 or 1); borders are shown.');
   });
@@ -1433,5 +1436,80 @@ describe("God's Eye scheduled trains in the link", () => {
     await router.navigateByUrl('/other');
     await stable();
     expect(clock.enabled()).toBe(false);
+  });
+
+  describe('UX wave', () => {
+    afterEach(() => sessionStorage.clear());
+
+    it('fills at 20 % by default and keeps an older link’s 0.4', async () => {
+      const first = await open('/gods-eye?layer=xx-population/population');
+      expect(first.map().fillOpacity()).toBe(0.2);
+      expect(first.router.parseUrl(first.router.url).queryParamMap.get('opacity')).toBeNull();
+      TestBed.resetTestingModule();
+      const old = await open('/gods-eye?layer=xx-population/population&opacity=0.4');
+      expect(old.map().fillOpacity()).toBe(0.4);
+      expect(old.router.parseUrl(old.router.url).queryParamMap.get('opacity')).toBe('0.4');
+    });
+
+    it('previews a dragged opacity on the map once per frame and writes the link on release', async () => {
+      const { map, page, stable, router } = await open('/gods-eye?layer=xx-population/population');
+      const ui = page() as unknown as {
+        previewOpacity(v: number): void;
+        commitOpacity(v: number): void;
+      };
+      ui.previewOpacity(0.5);
+      ui.previewOpacity(0.6);
+      await new Promise((r) => requestAnimationFrame(r));
+      await stable();
+      expect(map().fillOpacity()).toBe(0.6);
+      expect(router.parseUrl(router.url).queryParamMap.get('opacity')).toBeNull();
+      ui.commitOpacity(0.65);
+      await stable();
+      await stable();
+      expect(map().fillOpacity()).toBe(0.65);
+      expect(router.parseUrl(router.url).queryParamMap.get('opacity')).toBe('0.65');
+    });
+
+    it('shows the fill indicator’s source line and opens it in Explore at the same level and period', async () => {
+      const { el } = await open('/gods-eye?layer=xx-population/population&period=2024');
+      const box = el.querySelector('.layer-source')!;
+      expect(box.querySelector('lx-source-chip')?.textContent).toContain('Source:');
+      const explore = box.querySelector<HTMLAnchorElement>('a.open-explore')!;
+      expect(explore.textContent?.replace(/\s+/g, ' ').trim()).toMatch(/^Open .+ in Explore$/);
+      const href = explore.getAttribute('href') ?? '';
+      expect(href).toContain('/explore?dataset=xx-population&indicator=population');
+      expect(href).toContain('period=2024');
+    });
+
+    it('hides the layer panel on its key and remembers it for the session', async () => {
+      const { el, page, stable } = await open('/gods-eye?layer=xx-population/population');
+      expect(el.querySelector('.layers')).not.toBeNull();
+      (page() as unknown as { onMapKey(k: string): void }).onMapKey('h');
+      await stable();
+      expect(el.querySelector('.open-panel')).not.toBeNull();
+      expect(sessionStorage.getItem('lx-gods-eye-panel')).toBe('hidden');
+      TestBed.resetTestingModule();
+      const again = await open('/gods-eye?layer=xx-population/population');
+      expect(again.el.querySelector('.open-panel')).not.toBeNull();
+      (again.page() as unknown as { onMapKey(k: string): void }).onMapKey('h');
+      await again.stable();
+      expect(sessionStorage.getItem('lx-gods-eye-panel')).toBeNull();
+    });
+
+    it('lists the panel key with the map’s keys and hands the legend highlight to the map', async () => {
+      const { map, page, stable } = await open('/gods-eye?layer=xx-population/population');
+      expect(
+        map()
+          .extraKeys()
+          .map((k) => k.keys[0]),
+      ).toContain('h');
+      expect(map().resetView()).toBe(true);
+      (page() as unknown as { legendHighlight: { set(v: unknown): void } }).legendHighlight.set({
+        kind: 'class',
+        index: 0,
+      });
+      await stable();
+      expect(map().highlight()).toEqual({ kind: 'class', index: 0 });
+    });
   });
 });

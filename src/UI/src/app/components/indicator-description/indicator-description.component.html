@@ -1,5 +1,5 @@
 @if (description(); as text) {
-  {{ text }}
+  <span class="lx-enter-fade">{{ text }}</span>
 } @else if (status() && failed()) {
   <span
     role="status"

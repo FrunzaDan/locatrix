@@ -6,7 +6,11 @@ import { IconComponent } from '../icon/icon.component';
 import { LineChartComponent, LineSeries } from '../charts/line-chart/line-chart.component';
 import { formatPeriod, formatRank, formatValue } from '../../utils/format';
 import { ColorScale, Verdict } from '../../utils/color-scale';
-import { IndicatorDirection } from '../../interfaces/catalog';
+import { IndicatorDirection, IndicatorRef, SourceInfo } from '../../interfaces/catalog';
+import { SourceChipComponent } from '../source-chip/source-chip.component';
+import { MatButton } from '@angular/material/button';
+import { otherPeriodWithValue } from '../../utils/other-period';
+import { OpenInComponent } from '../open-in/open-in.component';
 import { DistributionStripComponent } from '../distribution-strip/distribution-strip.component';
 import { ValueFlag } from '../../utils/flags';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
@@ -60,6 +64,9 @@ export interface EntityDistribution {
     ValueFlagComponent,
     DistributionStripComponent,
     RouterLink,
+    SourceChipComponent,
+    MatButton,
+    OpenInComponent,
   ],
   templateUrl: './entity-panel.component.html',
   styleUrl: './entity-panel.component.scss',
@@ -73,6 +80,13 @@ export class EntityPanelComponent {
   /** What rank 1 means: the best place (indicator with a direction) or the highest value. */
   readonly rankOrder = input<'best' | 'highest'>('highest');
   readonly closed = output<void>();
+  /** The periods the page can show: a place without a value suggests another one of these that has it. */
+  readonly periods = input<readonly string[]>([]);
+  /** The user chose the suggested period. */
+  readonly periodRequested = output<string>();
+  /** The indicator shown: its sources and "Open in…" links (UX wave); null: neither is shown. */
+  readonly indicator = input<IndicatorRef | null>(null);
+  readonly sources = input<readonly SourceInfo[]>([]);
   /** Where the value sits among the places shown; null: no strip (no value, a coverage gap, fewer than two places). */
   readonly distribution = input<EntityDistribution | null>(null);
   /** The rank among places of a similar size, in words, from the place file (ADR-0037); null when none. */
@@ -84,6 +98,16 @@ export class EntityPanelComponent {
   readonly traits = input<TraitsOf | null>(null);
   protected readonly notes = computed(() => traitNotes(this.traits()));
   protected readonly categorical = computed(() => isCategorical(this.traits()));
+
+  /** Another period in which this place has a published value, when it has none in the one shown. */
+  protected readonly otherPeriod = computed(() =>
+    this.detail().value === undefined
+      ? otherPeriodWithValue(this.detail().series[0]?.points ?? [], this.period(), this.periods())
+      : null,
+  );
+  protected otherPeriodLabel(): string {
+    return formatPeriod(this.otherPeriod() ?? undefined);
+  }
 
   protected format(value: number | undefined): string {
     return (

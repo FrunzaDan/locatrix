@@ -120,8 +120,12 @@ describe('PlacePageComponent', () => {
     expect(h1).toHaveLength(1);
     expect(text(h1[0])).toBe('North');
     expect(text(el.querySelector('.eyebrow'))).toBe('Region');
-    expect(text(el.querySelector('.parent'))).toBe('Part of Testland (country)');
-    expect(el.querySelector('.parent a')?.getAttribute('href')).toBe('/places/XX');
+    expect(text(el.querySelector('lx-place-breadcrumbs li.parent'))).toBe('Testland');
+    expect(el.querySelector('lx-place-breadcrumbs li.parent a')?.getAttribute('href')).toBe(
+      '/places/XX',
+    );
+    expect(text(el.querySelector('lx-place-breadcrumbs [aria-current="page"]'))).toBe('North');
+    expect(el.querySelector('lx-section-nav a[href="#place-headlines"]')).not.toBeNull();
     expect(el.querySelector('lx-copy-link')).not.toBeNull();
     const map = [...el.querySelectorAll('a')].find((a) => text(a) === 'Show on map');
     expect(map?.getAttribute('href')).toBe('/gods-eye?place=XX1');
@@ -161,13 +165,20 @@ describe('PlacePageComponent', () => {
     expect(cells[2]).toBe('Better than Testland');
     expect(income.querySelector('lx-icon.lx-verdict-better')).not.toBeNull();
     expect(cells[3]).toContain('best of 2');
+    const onward = [...income.querySelectorAll('td.map a')].map((a) => a.getAttribute('href'));
+    expect(onward[1]).toBe('/gods-eye?layer=xx-income%2Fincome&period=2024&place=XX1');
+    expect(onward[2]).toBe('/analytics?tab=compare&indicator=xx-income%2Fincome&places=XX1,XX');
+    expect(income.querySelector('th a.indicator-name')?.getAttribute('href')).toBe(
+      '/datasets/xx-income#indicator-income',
+    );
+    expect(el.querySelectorAll('lx-place-dataset lx-source-chip').length).toBeGreaterThan(0);
     expect(cells[3]).toContain('Better than 100% of regions');
     expect(text(income.querySelector('lx-sparkline'))).toBe('2022: 900 EUR → 2024: 1,200 EUR');
     expect(
       income
         .querySelector('a[aria-label="Show Income per person on the map"]')
         ?.getAttribute('href'),
-    ).toBe('/explore?dataset=xx-income&indicator=income&level=nuts3&place=XX1&period=2024');
+    ).toBe('/explore?dataset=xx-income&indicator=income&level=nuts3&period=2024&place=XX1');
 
     // A total without a direction against the average of the places: lower, an arrow, never red.
     const population = rowOf(el, 'Population');
@@ -437,7 +448,7 @@ describe('PlacePageComponent', () => {
       // The map link opens the county on the map.
       expect(
         grants.querySelector('a[aria-label="Show Grants paid on the map"]')?.getAttribute('href'),
-      ).toBe('/explore?dataset=xx-grants&indicator=grants_paid&level=nuts3&place=XX1&period=2024');
+      ).toBe('/explore?dataset=xx-grants&indicator=grants_paid&level=nuts3&period=2024&place=XX1');
       // The place's own values are not labelled, and the county's never are its headline value.
       expect(rowOf(el, 'Population, census').querySelector('.from')).toBeNull();
       expect(el.querySelector('lx-kpi-card')).toBeNull();
@@ -530,6 +541,36 @@ describe('PlacePageComponent', () => {
         expect(text(el.querySelector('section[aria-labelledby="place-two-sources"] h2'))).toBe(
           'Two sources',
         );
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
+    it('loads checks.json when printing starts, before the section was scrolled to', async () => {
+      vi.stubGlobal(
+        'IntersectionObserver',
+        class {
+          observe(): void {
+            return undefined;
+          }
+          disconnect(): void {
+            return undefined;
+          }
+        },
+      );
+      try {
+        const source = new SectionsSource();
+        const checks = vi.spyOn(source, 'checks');
+        const fixture = await openFixture('XX2', sectionsCatalog(), source);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(checks).not.toHaveBeenCalled();
+        window.dispatchEvent(new Event('beforeprint'));
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(checks).toHaveBeenCalledTimes(1);
+        const el = fixture.nativeElement as HTMLElement;
+        expect(el.querySelector('section[aria-labelledby="place-two-sources"]')).not.toBeNull();
       } finally {
         vi.unstubAllGlobals();
       }

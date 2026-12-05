@@ -41,6 +41,9 @@ import { LinkNoticeComponent } from '../link-notice/link-notice.component';
 import { IconComponent } from '../icon/icon.component';
 import { CopyLinkComponent } from '../copy-link/copy-link.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
+import { SourceChipComponent } from '../source-chip/source-chip.component';
+import { OpenInComponent } from '../open-in/open-in.component';
+import { datasetLink } from '../../utils/app-links';
 import { SourceAttributionComponent } from '../source-attribution/source-attribution.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
 import {
@@ -146,6 +149,8 @@ const NO_EXTRA: ReadonlyMap<string, ObservationIndex> = new Map();
     IndicatorDescriptionComponent,
     GeoValueTableComponent,
     SourceAttributionComponent,
+    SourceChipComponent,
+    OpenInComponent,
     ViewStateComponent,
     ValueFlagComponent,
     ValueViewControlComponent,
@@ -1248,6 +1253,23 @@ export class ExploreComponent {
         }
       });
     });
+  }
+
+  /** The indicator shown, for the links that open it on other pages. */
+  protected readonly indicatorRef = computed(() => {
+    const o = this.option();
+    return o ? { datasetId: o.dataset.id, indicatorId: o.indicator.id } : null;
+  });
+  protected readonly datasetPage = computed(() => {
+    const o = this.option();
+    return datasetLink(o?.dataset.id ?? '', o?.indicator.id);
+  });
+
+  /** A suggested period (the place has a value there), only if the page offers it. */
+  protected selectPeriod(period: string): void {
+    if (this.periods().includes(period)) {
+      this.selectedPeriod.set(period);
+    }
   }
 
   /** From the table: select the place and, for small areas, bring it into view. */

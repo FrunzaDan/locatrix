@@ -1,4 +1,4 @@
-import { MAP_KEYS, mapKeyAction, mapKeysDescription, mapKeysFor } from './map-keys';
+import { MAP_KEYS, mapKeyAction, mapKeysDescription, mapKeysFor, PANEL_KEY } from './map-keys';
 
 describe('map keys', () => {
   const key = (k: string, mods: Partial<KeyboardEvent> = {}) => ({
@@ -60,5 +60,13 @@ describe('map keys', () => {
     expect(mapKeyAction({ key: 'l', altKey: false, ctrlKey: false, metaKey: false })).toBeNull();
     expect(mapKeysFor(true, extra).at(-1)).toBe(extra[0]);
     expect(mapKeysDescription(false, extra)).toContain('L reads.');
+  });
+
+  it('hands the panel key back only to a page that lists it, and no map key uses it', () => {
+    expect(mapKeyAction(key('h'))).toBeNull();
+    expect(mapKeyAction(key('H'), [PANEL_KEY])).toBe('extra');
+    const used = MAP_KEYS.flatMap((b) => b.keys.map((k) => k.toLowerCase()));
+    expect(used).not.toContain(PANEL_KEY.keys[0]);
+    expect(mapKeysDescription(false, [PANEL_KEY])).toContain('H hides or shows the layer panel.');
   });
 });

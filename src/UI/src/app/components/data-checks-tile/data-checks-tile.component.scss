@@ -43,3 +43,19 @@ section {
 .meta {
   font-size: 13px;
 }
+.datasets-line {
+  font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  flex-basis: 100%;
+}
+.row-source {
+  flex-basis: 100%;
+  font-size: 12px;
+}
+.checks-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}

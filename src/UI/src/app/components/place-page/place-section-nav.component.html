@@ -1,0 +1,20 @@
+<nav [attr.aria-label]="label()">
+  <ul class="links">
+    @for (item of items(); track item.id) {
+      <li>
+        <a
+          [href]="'#' + item.id"
+          [attr.aria-current]="active() === item.id ? 'true' : null"
+          [class.current]="active() === item.id"
+          (click)="go($event, item.id)"
+          >{{ item.label }}</a
+        >
+      </li>
+    }
+  </ul>
+  <select class="select" [attr.aria-label]="label()" (change)="choose($event)">
+    @for (item of items(); track item.id) {
+      <option [value]="item.id" [selected]="active() === item.id">{{ item.label }}</option>
+    }
+  </select>
+</nav>

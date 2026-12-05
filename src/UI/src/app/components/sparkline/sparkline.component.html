@@ -8,6 +8,8 @@
   >
     @if (points().length > 1) {
       <polyline
+        class="trace"
+        pathLength="1"
         [attr.points]="line()"
         fill="none"
         [attr.stroke]="color()"
@@ -17,7 +19,7 @@
       />
     }
     @if (last(); as end) {
-      <circle [attr.cx]="end.x" [attr.cy]="end.y" r="2.5" [attr.fill]="color()" />
+      <circle class="end" [attr.cx]="end.x" [attr.cy]="end.y" r="2.5" [attr.fill]="color()" />
     }
   </svg>
   <span class="lx-visually-hidden">{{ summary() }}</span>

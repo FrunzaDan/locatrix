@@ -27,6 +27,8 @@ describe('DataChecksTileComponent', () => {
     expect(link.textContent).toBe('Schools: the register and the map');
     expect(link.getAttribute('href')).toBe('/admin#xx-schools');
     expect(items[0].querySelector('.meta')?.textContent).toBe('1 place listed · 2024 · 2026');
+    // Each finding links the datasets it compares and names their sources (About entries).
+    expect(items[0].querySelectorAll('a[href^="/datasets/"]').length).toBeGreaterThan(0);
     expect(el.querySelector('a.more')?.getAttribute('href')).toBe('/admin#two-sources');
   });
 

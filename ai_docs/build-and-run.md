@@ -57,6 +57,10 @@ everything, `build-test.sh` builds and checks/tests everything, `run.sh` starts 
 
 - `cat` is aliased to bat and `ls` to eza on this machine: use `command cat` / `command ls` in scripts.
 - zsh: never use `path` as a variable name (it overwrites PATH); unquoted `$var` is not word-split.
+- Angular's persistent build cache is off (`angular.json` `cli.cache.enabled: false`, UX wave): with 41 translation
+  files the localized `ng build` crashed in lmdb ("The environment is already closed"; one file holding the same units
+  built). Do not turn it back on without a localized build. Never import `@angular/material/core` in `app.config.ts`:
+  a ripple-options provider there pulled 31 kB into the initial bundle.
 
 ## Quick checks (inner loop)
 

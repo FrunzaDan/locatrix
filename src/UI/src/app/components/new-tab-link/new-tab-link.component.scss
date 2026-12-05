@@ -2,4 +2,10 @@
 .new-tab-icon {
   margin-left: 0.15em;
   font-size: 0.7em;
+  transition: transform var(--lx-motion-fast) var(--lx-ease-spring);
+}
+/* The arrow leans out a little under the pointer or focus: this link leaves the page. */
+:host(:hover) .new-tab-icon,
+:host(:focus-visible) .new-tab-icon {
+  transform: translate(1px, -1px);
 }

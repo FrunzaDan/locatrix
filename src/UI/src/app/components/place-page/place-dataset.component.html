@@ -59,7 +59,12 @@
         @for (r of v.rows; track r.row.indicator.id) {
           <tr [class.ancestor]="!!r.from">
             <th scope="row">
-              <span class="indicator-name">{{ r.row.indicator.name }}</span>
+              <a
+                class="indicator-name"
+                [routerLink]="r.indicatorLink.commands"
+                [fragment]="r.indicatorLink.fragment"
+                >{{ r.row.indicator.name }}</a
+              >
               @if (r.from; as from) {
                 <span
                   class="from"
@@ -149,17 +154,45 @@
               }
             </td>
             <td class="map">
-              @if (r.explore; as q) {
-                <a routerLink="/explore" [queryParams]="q" [attr.aria-label]="r.mapLabel">
-                  <lx-icon name="map" />
-                </a>
-              }
+              <span class="onward">
+                @if (r.explore; as q) {
+                  <a
+                    routerLink="/explore"
+                    [queryParams]="q"
+                    [attr.aria-label]="r.mapLabel"
+                    [attr.title]="r.mapLabel"
+                  >
+                    <lx-icon name="map" />
+                  </a>
+                }
+                @if (r.godsEye; as l) {
+                  <a
+                    [routerLink]="l.commands"
+                    [queryParams]="l.queryParams"
+                    [attr.aria-label]="r.godsEyeLabel"
+                    [attr.title]="r.godsEyeLabel"
+                  >
+                    <lx-icon name="public" />
+                  </a>
+                }
+                @if (r.compare; as l) {
+                  <a
+                    [routerLink]="l.commands"
+                    [queryParams]="l.queryParams"
+                    [attr.aria-label]="r.compareLabel"
+                    [attr.title]="r.compareLabel"
+                  >
+                    <lx-icon name="show_chart" />
+                  </a>
+                }
+              </span>
             </td>
           </tr>
         }
       </tbody>
     </table>
   </div>
+  <lx-source-chip class="dataset-source" [sources]="v.sources" [datasetId]="v.dataset.id" />
 }
 @for (c of v.compositions; track c.key) {
   <div class="composition">
@@ -189,5 +222,6 @@
       [caption]="c.caption"
       [sources]="v.sources"
     />
+    <lx-source-chip [sources]="v.sources" [datasetId]="v.dataset.id" [indicatorId]="c.key" />
   </div>
 }

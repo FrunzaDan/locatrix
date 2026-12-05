@@ -1,0 +1,16 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.label {
+  color: var(--lx-text-secondary);
+}
+a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}

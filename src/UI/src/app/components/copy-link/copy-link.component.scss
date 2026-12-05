@@ -23,3 +23,12 @@
     color: var(--lx-text);
   }
 }
+/* Just copied: the check mark in the accent colour. */
+.copy.done lx-icon {
+  color: var(--lx-accent);
+}
+/* The field for copying by hand unfolds under the button. */
+.manual {
+  animation: lx-unfold var(--lx-motion-medium) var(--lx-ease-out) backwards;
+  transform-origin: top left;
+}

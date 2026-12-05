@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { indicatorScale, quantileScale, referenceScale } from '../../utils/color-scale';
 import { withCoverageGaps } from '../../utils/coverage-gaps';
-import { MapLegendComponent } from './map-legend.component';
+import { LegendHover, MapLegendComponent } from './map-legend.component';
 
 describe('MapLegendComponent with coverage gaps (ADR-0027)', () => {
   const split = {
@@ -136,5 +136,85 @@ describe('MapLegendComponent with indicator traits (ADR-0048, ADR-0046)', () => 
     expect(el.querySelector('lx-distribution-strip')).not.toBeNull();
     expect(el.querySelector('lx-distribution-strip .words')).toBeNull();
     expect(el.querySelector('p.note')?.textContent).toContain('Self-declared');
+  });
+});
+
+describe('MapLegendComponent hover and focus (classHover)', () => {
+  async function render(scale: ReturnType<typeof quantileScale>) {
+    const fixture = TestBed.createComponent(MapLegendComponent);
+    fixture.componentRef.setInput('scale', scale);
+    const said: (LegendHover | null)[] = [];
+    fixture.componentInstance.classHover.subscribe((h) => said.push(h));
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const items = () => [...el.querySelectorAll<HTMLElement>('[data-legend-item]')];
+    return { fixture, el, said, items };
+  }
+
+  it('says the class under the pointer once, and null when the pointer leaves', async () => {
+    const { fixture, el, said, items } = await render(quantileScale([1, 2, 3, 4, 5, 6]));
+    const first = fixture.componentInstance.scale().classes[0];
+    items()[0].dispatchEvent(new MouseEvent('mouseenter'));
+    items()[0].dispatchEvent(new MouseEvent('mouseenter'));
+    await fixture.whenStable();
+    expect(said).toEqual([{ kind: 'class', index: 0, from: first.from, to: first.to }]);
+    expect(items()[0].classList).toContain('hot');
+    el.dispatchEvent(new MouseEvent('mouseleave'));
+    await fixture.whenStable();
+    expect(said.at(-1)).toBeNull();
+    expect(items()[0].classList).not.toContain('hot');
+  });
+
+  it('says "no data" and the coverage gaps too', async () => {
+    const scale = withCoverageGaps(quantileScale([1, 3, 5]), {
+      measured: new Map(),
+      gaps: new Set(['XX2']),
+      labels: ['none mapped in OpenStreetMap'],
+    });
+    const { said, items } = await render(scale);
+    const all = items();
+    all.at(-2)!.dispatchEvent(new MouseEvent('mouseenter'));
+    all.at(-1)!.dispatchEvent(new MouseEvent('mouseenter'));
+    expect(said).toEqual([{ kind: 'noData' }, { kind: 'gap' }]);
+  });
+
+  it('is one tab stop; arrows, Home and End move the focus, which says the class', async () => {
+    const { fixture, said, items } = await render(quantileScale([1, 2, 3, 4, 5, 6]));
+    document.body.appendChild(fixture.nativeElement);
+    try {
+      expect(items().filter((i) => i.tabIndex === 0)).toHaveLength(1);
+      items()[0].focus();
+      items()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(items()[1]);
+      expect(said.at(-1)).toMatchObject({ kind: 'class', index: 1 });
+      // The tab stop follows the focus.
+      expect(items()[1].tabIndex).toBe(0);
+      expect(items()[0].tabIndex).toBe(-1);
+      items()[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+      expect(document.activeElement).toBe(items().at(-1));
+      expect(said.at(-1)).toEqual({ kind: 'noData' });
+      items()
+        .at(-1)!
+        .dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+      expect(document.activeElement).toBe(items()[0]);
+    } finally {
+      fixture.nativeElement.remove();
+    }
+  });
+
+  it('starts the tab stop at the first class drawn in a better/worse legend', async () => {
+    const scale = referenceScale([1, 2, 3, 4, 5, 6], {
+      value: 3,
+      label: 'Testland',
+      direction: 'higher-is-better',
+    });
+    const { items } = await render(scale);
+    expect(items()[0].tabIndex).toBe(0);
+    expect(
+      items()
+        .slice(1)
+        .every((i) => i.tabIndex === -1),
+    ).toBe(true);
   });
 });

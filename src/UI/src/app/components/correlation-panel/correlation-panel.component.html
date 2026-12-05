@@ -53,6 +53,14 @@
         [value]="a.indicator"
         (valueChange)="setIndicator(a.key, $event)"
       />
+      @if (axisOption(a.key); as o) {
+        <lx-source-chip
+          class="axis-source"
+          [sources]="axisSources(a.key)"
+          [datasetId]="o.dataset.id"
+          [indicatorId]="o.indicator.id"
+        />
+      }
       <mat-form-field>
         @if (a.change) {
           <mat-label
@@ -726,7 +734,9 @@
     >
       <ng-container matColumnDef="name">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ levelName(chosenLevel()) }}</th>
-        <td mat-cell *matCellDef="let p">{{ p.name }}</td>
+        <td mat-cell *matCellDef="let p">
+          <a [routerLink]="placeCommands(p.id)">{{ p.name }}</a>
+        </td>
       </ng-container>
       <ng-container matColumnDef="x">
         <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="num">

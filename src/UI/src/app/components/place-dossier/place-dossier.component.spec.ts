@@ -145,3 +145,51 @@ describe('PlaceDossierComponent accessibility', () => {
     expect(link.textContent?.replace(/\s+/g, ' ').trim()).toBe('CC BY 4.0 (opens in a new tab)');
   });
 });
+
+describe('PlaceDossierComponent links (UX wave)', () => {
+  async function render() {
+    TestBed.configureTestingModule({ providers: [...provideFakeData(), provideRouter([])] });
+    const fixture = TestBed.createComponent(PlaceDossierComponent);
+    fixture.componentRef.setInput('place', place);
+    fixture.componentRef.setInput('groups', groups);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    return fixture;
+  }
+
+  it('links the place name to its page and gives each group its source line', async () => {
+    const el = (await render()).nativeElement as HTMLElement;
+    expect(el.querySelector('h2 a')?.getAttribute('href')).toBe('/places/XX1');
+    const chips = el.querySelectorAll('lx-source-chip');
+    expect(chips).toHaveLength(2);
+    expect(chips[0].textContent).toContain(source.name);
+    expect(chips[0].querySelector('a.dataset')?.getAttribute('href')).toBe(
+      '/datasets/xx-pharmacies',
+    );
+  });
+
+  it('offers each indicator in Explore and Compare at this place, and on its dataset page', async () => {
+    const fixture = await render();
+    const el = fixture.nativeElement as HTMLElement;
+    const button = el.querySelector<HTMLButtonElement>('button.views')!;
+    expect(button.getAttribute('aria-label')).toBe('Other views of Pharmacies per 10,000');
+    button.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const items = [...document.querySelectorAll<HTMLAnchorElement>('a[mat-menu-item]')];
+    expect(items.map((a) => a.textContent?.trim())).toEqual([
+      'Open in Explore',
+      'Compare this place with others',
+      'Dataset page',
+    ]);
+    expect(items[0].getAttribute('href')).toBe(
+      '/explore?dataset=xx-pharmacies&indicator=pharmacies_per_10000&level=nuts3&period=2024&place=XX1',
+    );
+    expect(items[1].getAttribute('href')).toBe(
+      '/analytics?tab=compare&indicator=xx-pharmacies%2Fpharmacies_per_10000&places=XX1',
+    );
+    expect(items[2].getAttribute('href')).toBe(
+      '/datasets/xx-pharmacies#indicator-pharmacies_per_10000',
+    );
+  });
+});

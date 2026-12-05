@@ -1,0 +1,10 @@
+<nav [attr.aria-label]="label()">
+  <ol>
+    @for (c of trail(); track c.id; let last = $last) {
+      <li [class.parent]="last">
+        <a [routerLink]="link(c.id).commands">{{ c.name }}</a>
+      </li>
+    }
+    <li class="current" aria-current="page">{{ current() }}</li>
+  </ol>
+</nav>

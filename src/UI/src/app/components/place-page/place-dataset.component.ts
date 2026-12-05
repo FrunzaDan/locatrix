@@ -4,6 +4,7 @@ import { APP_CONFIG } from '../../constants/app-config.constants';
 import { IconName } from '../../constants/icons.constants';
 import { DatasetInfo, SourceInfo } from '../../interfaces/catalog';
 import { PlaceLatest } from '../../interfaces/place';
+import { AppLink } from '../../utils/app-links';
 import { ValueFlag } from '../../utils/flags';
 import { CompositionPart } from '../../utils/indicator-traits';
 import { kindLabel } from '../../utils/indicator-kind';
@@ -12,6 +13,7 @@ import { AncestorPlace } from '../../utils/place-sections';
 import { CompositionBarComponent } from '../composition-bar/composition-bar.component';
 import { IconComponent } from '../icon/icon.component';
 import { SourceAttributionComponent } from '../source-attribution/source-attribution.component';
+import { SourceChipComponent } from '../source-chip/source-chip.component';
 import { SparklineComponent } from '../sparkline/sparkline.component';
 import { StatusTagComponent } from '../status-tag/status-tag.component';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
@@ -37,7 +39,15 @@ export interface RowView {
   readonly bandRank: string | null;
   /** Explore with this indicator, the place's level and the place; null when the level has no map. */
   readonly explore: Readonly<Record<string, string>> | null;
+  /** God's Eye with this indicator's layer and the place; null when the level has no map. */
+  readonly godsEye: AppLink | null;
+  /** Analytics → Compare with this indicator, the place and its parent. */
+  readonly compare: AppLink | null;
   readonly mapLabel: string;
+  readonly godsEyeLabel: string;
+  readonly compareLabel: string;
+  /** The indicator's section on its dataset page. */
+  readonly indicatorLink: AppLink;
   readonly computed: 'formula' | 'sum' | null;
   /** A categorical indicator's earlier values by label ("2020: A · 2024: B"); null otherwise or with one value. */
   readonly labels: string | null;
@@ -76,6 +86,7 @@ export interface DatasetView {
     IconComponent,
     RouterLink,
     SourceAttributionComponent,
+    SourceChipComponent,
     SparklineComponent,
     StatusTagComponent,
     ValueFlagComponent,

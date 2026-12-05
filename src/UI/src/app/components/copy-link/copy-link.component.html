@@ -3,6 +3,7 @@
     matIconButton
     type="button"
     class="copy"
+    [class.done]="copied()"
     aria-label="Copy link to this view"
     i18n-aria-label="
       Accessible name of the button that copies the page's address@@datasets.copyLink.label"
@@ -10,19 +11,24 @@
     i18n-matTooltip="Tooltip of the icon-only copy-link button@@datasets.copyLink.tooltip"
     (click)="copy()"
   >
-    <lx-icon name="link" />
+    @for (icon of [icon()]; track icon) {
+      <lx-icon [name]="icon" class="lx-enter-pop" />
+    }
   </button>
 } @else {
   <button
     [matButton]="appearance()"
     type="button"
     class="copy"
+    [class.done]="copied()"
     aria-label="Copy link to this view"
     i18n-aria-label="
       Accessible name of the button that copies the page's address@@datasets.copyLink.label"
     (click)="copy()"
   >
-    <lx-icon name="link" matButtonIcon />
+    @for (icon of [icon()]; track icon) {
+      <lx-icon [name]="icon" matButtonIcon class="lx-enter-pop" />
+    }
     <ng-container i18n="Text of the button that copies the page's address@@datasets.copyLink.button"
       >Copy link</ng-container
     >

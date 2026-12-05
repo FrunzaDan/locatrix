@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { provideEchartsCore } from 'ngx-echarts';
 import { map, Observable, throwError } from 'rxjs';
@@ -58,6 +59,7 @@ class PlaceFileDataSource extends PerYearDataSource {
 async function compare(source: LocatrixDataSource, ...more: string[]): Promise<string[][]> {
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       ...provideFakeData(),
       { provide: LocatrixDataSource, useValue: source },
       provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) }),

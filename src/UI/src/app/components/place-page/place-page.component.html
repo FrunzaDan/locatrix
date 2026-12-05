@@ -17,26 +17,17 @@
       <lx-copy-link />
     </div>
   </lx-page-header>
-  @if (parent(); as p) {
-    <p
-      class="parent"
-      i18n="
-        Under a place's name: the place it lies in and that place's level in lower case, e.g. Part
-        of Cluj (county)@@placePage.page.partOf"
-    >
-      Part of
-      <a [routerLink]="['/places', p.id]">{{
-        p.name // i18n(ph="place")
-      }}</a>
-      ({{
-        parentLevel()  // i18n(ph="level")
-      }})
-    </p>
+  @if (trail().length > 0) {
+    <lx-place-breadcrumbs [trail]="trail()" [current]="e.name" [label]="crumbsLabel" />
+  }
+  @if (place() && navItems().length > 0) {
+    <lx-section-nav class="no-print" [items]="navItems()" [label]="navLabel" />
   }
 
   @if (fileLoading()) {
     <lx-view-state
       kind="loading"
+      skeleton="cards"
       message="Loading the place’s values…"
       i18n-message="While a place's file loads@@placePage.page.loading"
     />
@@ -104,12 +95,21 @@
       @if (headlines().length > 0) {
         <div class="kpis">
           @for (h of headlines(); track h.label) {
-            <lx-kpi-card
-              [label]="h.label"
-              [value]="h.value"
-              [caption]="h.caption"
-              [flag]="h.flag"
-            />
+            <div class="kpi">
+              <lx-kpi-card
+                [label]="h.label"
+                [value]="h.value"
+                [caption]="h.caption"
+                [flag]="h.flag"
+              >
+                <lx-source-chip
+                  [compact]="true"
+                  [sources]="h.sources"
+                  [datasetId]="h.datasetId"
+                  [indicatorId]="h.indicatorId"
+                />
+              </lx-kpi-card>
+            </div>
           }
         </div>
       } @else {
@@ -122,7 +122,7 @@
       }
     </section>
 
-    <section class="lx-card" aria-labelledby="place-stand-out">
+    <section class="lx-card" lxReveal aria-labelledby="place-stand-out">
       <h2
         id="place-stand-out"
         i18n="Heading of the values where a place stands out@@placePage.page.standOut"
@@ -178,6 +178,9 @@
           No value stands out.
         </p>
       }
+      @if (standOutSources().length > 0) {
+        <lx-source-chip [sources]="standOutSources()" />
+      }
     </section>
 
     <section aria-labelledby="place-values" class="values">
@@ -188,7 +191,12 @@
         Values by category
       </h2>
       @for (c of sections(); track c.id) {
-        <section #categoryCard class="lx-card" [attr.aria-labelledby]="'place-category-' + c.id">
+        <section
+          #categoryCard
+          class="lx-card"
+          lxReveal
+          [attr.aria-labelledby]="'place-category-' + c.id"
+        >
           <h3 [id]="'place-category-' + c.id">{{ c.name }}</h3>
           <lx-image-export
             class="image-export"
@@ -248,7 +256,7 @@
     <!-- Two sources loads checks.json only when this anchor nears the viewport (owner Q5, wave 16). -->
     <div #checksAnchor class="checks-anchor" aria-hidden="true"></div>
     @if (checks().length > 0) {
-      <section class="lx-card" aria-labelledby="place-two-sources">
+      <section class="lx-card" lxReveal aria-labelledby="place-two-sources">
         <h2
           id="place-two-sources"
           i18n="
@@ -310,7 +318,7 @@
 
     <lx-place-representation [placeIds]="representationIds()" />
 
-    <section class="lx-card no-print" aria-labelledby="place-neighbours">
+    <section class="lx-card no-print" lxReveal aria-labelledby="place-neighbours">
       <h2
         id="place-neighbours"
         i18n="Heading of the places that share a border with a place@@placePage.page.neighbours"
@@ -321,7 +329,7 @@
         <ul class="chips">
           @for (n of neighbours(); track n.id) {
             <li>
-              <a [routerLink]="['/places', n.id]">{{ n.name }}</a>
+              <a [routerLink]="placeLink(n.id).commands">{{ n.name }}</a>
             </li>
           }
         </ul>
@@ -337,7 +345,7 @@
   }
 
   @if (children().length > 0) {
-    <section class="lx-card no-print" aria-labelledby="place-children">
+    <section class="lx-card no-print" lxReveal aria-labelledby="place-children">
       <h2 id="place-children" i18n="Heading of the places inside a place@@placePage.page.children">
         Places inside
       </h2>
@@ -350,7 +358,7 @@
   }
 
   @if (place(); as file) {
-    <section class="lx-card" aria-labelledby="place-gaps">
+    <section class="lx-card" lxReveal aria-labelledby="place-gaps">
       <h2
         id="place-gaps"
         i18n="Heading of the datasets without a value for a place@@placePage.page.gaps"
@@ -386,7 +394,7 @@
       }
     </section>
 
-    <section class="lx-card" aria-labelledby="place-sources">
+    <section class="lx-card" lxReveal aria-labelledby="place-sources">
       <h2
         id="place-sources"
         i18n="Heading of the sources and licences of a place's values@@placePage.page.sources"
@@ -397,7 +405,7 @@
       <lx-data-disclaimer class="disclaimer" />
     </section>
 
-    <section class="lx-card no-print" aria-labelledby="place-downloads">
+    <section class="lx-card no-print" lxReveal aria-labelledby="place-downloads">
       <h2 id="place-downloads" i18n="Heading of a place's downloads@@placePage.page.downloads">
         Downloads
       </h2>
@@ -475,6 +483,7 @@
 } @else {
   <lx-view-state
     kind="loading"
+    skeleton="cards"
     message="Loading the place…"
     i18n-message="While the list of places loads on a place's page@@placePage.page.geographyLoading"
   />

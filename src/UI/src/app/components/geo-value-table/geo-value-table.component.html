@@ -78,6 +78,31 @@
         }
       </td>
     </ng-container>
+    <ng-container matColumnDef="link">
+      <th mat-header-cell *matHeaderCellDef class="link-col">
+        <span
+          class="lx-visually-hidden"
+          i18n="
+            Hidden heading of the column with the links to place pages@@exploreUx.table.linkColumn"
+          >Place page</span
+        >
+      </th>
+      <td mat-cell *matCellDef="let row" class="link-col">
+        <a
+          class="place-link"
+          [routerLink]="placeLinkOf(row.id).commands"
+          aria-label="Place page"
+          i18n-aria-label="
+            Accessible name of the link from a table row to the place's page; the row's name cell
+            precedes it@@exploreUx.table.placePageName"
+          matTooltip="Place page"
+          i18n-matTooltip="
+            Tooltip of the link from a table row to the place's page@@exploreUx.table.placePage"
+          (click)="$event.stopPropagation()"
+          ><lx-icon name="arrow_forward" [size]="16"
+        /></a>
+      </td>
+    </ng-container>
     <ng-container matColumnDef="detail">
       <th
         mat-header-cell

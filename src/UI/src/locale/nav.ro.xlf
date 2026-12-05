@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "nav" area (ADR-0026, ai_docs/i18n.md): ids start with "nav.". The collapsible sidebar, route progress and shell shortcuts (UX wave, agent N). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="nav.search.recent">
+      <notes>
+        <note category="description">Heading of the recently chosen places and datasets in the search</note>
+      </notes>
+      <segment>
+        <source>Recent</source>
+        <target>Recente</target>
+      </segment>
+    </unit>
+    <unit id="nav.search.clearRecent">
+      <notes>
+        <note category="description">Option that forgets the recently chosen places and datasets</note>
+      </notes>
+      <segment>
+        <source>Clear recent</source>
+        <target>Șterge recentele</target>
+      </segment>
+    </unit>
+    <unit id="nav.backToTop.label">
+      <notes>
+        <note category="description">Floating button that scrolls a long page back to its top</note>
+      </notes>
+      <segment>
+        <source>Back to top</source>
+        <target>Înapoi sus</target>
+      </segment>
+    </unit>
+    <unit id="nav.sidebar.collapse">
+      <notes>
+        <note category="description">Button at the bottom of the sidebar that shrinks it to icons</note>
+      </notes>
+      <segment>
+        <source>Collapse sidebar</source>
+        <target>Restrânge bara laterală</target>
+      </segment>
+    </unit>
+    <unit id="nav.sidebar.expand">
+      <notes>
+        <note category="description">Button at the bottom of the icon rail that restores the full sidebar</note>
+      </notes>
+      <segment>
+        <source>Expand sidebar</source>
+        <target>Extinde bara laterală</target>
+      </segment>
+    </unit>
+    <unit id="nav.shortcuts.title">
+      <notes>
+        <note category="description">Heading of the keyboard shortcuts sheet</note>
+      </notes>
+      <segment>
+        <source> Keyboard shortcuts </source>
+        <target>Comenzi rapide de la tastatură</target>
+      </segment>
+    </unit>
+    <unit id="nav.shortcuts.close">
+      <notes>
+        <note category="description">Closes the keyboard shortcuts sheet</note>
+      </notes>
+      <segment>
+        <source>Close</source>
+        <target>Închide</target>
+      </segment>
+    </unit>
+    <unit id="nav.shortcuts.then">
+      <notes>
+        <note category="description">Between the two keys of a chord, g then d</note>
+      </notes>
+      <segment>
+        <source>then</source>
+        <target>apoi</target>
+      </segment>
+    </unit>
+    <unit id="nav.shortcuts.escape">
+      <notes>
+        <note category="description">Line of the keyboard shortcuts sheet</note>
+      </notes>
+      <segment>
+        <source>Close this list, or a panel or list that is open</source>
+        <target>Închide această listă, un panou sau o listă deschisă</target>
+      </segment>
+    </unit>
+    <unit id="nav.shortcuts.search">
+      <notes>
+        <note category="description">Line of the keyboard shortcuts sheet</note>
+      </notes>
+      <segment>
+        <source>Search places, datasets and indicators</source>
+        <target>Caută locuri, seturi de date și indicatori</target>
+      </segment>
+    </unit>
+    <unit id="nav.shortcuts.sidebar">
+      <notes>
+        <note category="description">Line of the keyboard shortcuts sheet</note>
+      </notes>
+      <segment>
+        <source>Collapse or expand the sidebar</source>
+        <target>Restrânge sau extinde bara laterală</target>
+      </segment>
+    </unit>
+    <unit id="nav.shortcuts.goTo">
+      <notes>
+        <note category="description">Line of the keyboard shortcuts sheet, the page&apos;s name follows</note>
+      </notes>
+      <segment>
+        <source>Go to <ph id="0" equiv="page" disp="item.label"/></source>
+        <target>Mergi la <ph id="0" equiv="page"/></target>
+      </segment>
+    </unit>
+    <unit id="nav.shortcuts.help">
+      <notes>
+        <note category="description">Line of the keyboard shortcuts sheet</note>
+      </notes>
+      <segment>
+        <source>Show or hide this list</source>
+        <target>Arată sau ascunde această listă</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

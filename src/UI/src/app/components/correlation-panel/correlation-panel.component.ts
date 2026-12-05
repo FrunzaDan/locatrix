@@ -44,6 +44,8 @@ import {
 import { Scatter3dChartComponent } from '../charts/scatter3d-chart/scatter3d-chart.component';
 import { IconComponent } from '../icon/icon.component';
 import { IndicatorSelectComponent } from '../indicator-select/indicator-select.component';
+import { SourceChipComponent } from '../source-chip/source-chip.component';
+import { placeLink } from '../../utils/app-links';
 import { SourceAttributionComponent } from '../source-attribution/source-attribution.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
 import { downloadCsv, slug } from '../../utils/export';
@@ -193,6 +195,7 @@ interface PeriodOption {
     ScatterChartComponent,
     Scatter3dChartComponent,
     SourceAttributionComponent,
+    SourceChipComponent,
     ViewStateComponent,
   ],
   templateUrl: './correlation-panel.component.html',
@@ -690,6 +693,23 @@ export class CorrelationPanelComponent {
       ? index.valuesAt(option.indicator.id, period, this.placeIds())
       : new Map();
   });
+
+  protected placeCommands(id: string): readonly string[] {
+    return placeLink(id).commands;
+  }
+
+  /** The indicator on one axis (its sources and dataset link are shown under its picker). */
+  protected axisOption(key: AxisKey): IndicatorOption | undefined {
+    return key === 'x' ? this.xOption() : key === 'y' ? this.yOption() : this.zOption();
+  }
+  private readonly axisSourceLists = computed(() => ({
+    x: this.catalog.sources(this.xOption()?.dataset.sourceIds ?? []),
+    y: this.catalog.sources(this.yOption()?.dataset.sourceIds ?? []),
+    z: this.catalog.sources(this.zOption()?.dataset.sourceIds ?? []),
+  }));
+  protected axisSources(key: AxisKey) {
+    return this.axisSourceLists()[key];
+  }
 
   protected readonly sources = computed(() =>
     this.catalog.sources([

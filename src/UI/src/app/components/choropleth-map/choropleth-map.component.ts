@@ -57,6 +57,12 @@ import {
 } from '../../utils/map-places';
 import { MapKeyBinding, mapKeyAction, mapKeysDescription, mapKeysFor } from '../../utils/map-keys';
 import { chartInk, ColorTheme, MAP_INK, mapInk, themedColor } from '../../utils/palette';
+import {
+  DIMMED_OUTLINE,
+  DIMMED_SHARE,
+  highlightCondition,
+  MapHighlight,
+} from '../../utils/map-highlight';
 import { COLOR_THEME } from '../../services/theme.service';
 import { IconComponent } from '../icon/icon.component';
 import { MapLegendComponent } from '../map-legend/map-legend.component';
@@ -364,6 +370,16 @@ export class ChoroplethMapComponent implements ImageTarget {
    */
   readonly extraKeys = input<readonly MapKeyBinding[]>([]);
   readonly extraKey = output<string>();
+  /**
+   * The legend entry the reader points at (`lx-map-legend`'s `classHover`): every other place is dimmed (fill and
+   * outline opacity, one paint expression over the feature-state; no per-place work). Null: none.
+   */
+  readonly highlight = input<MapHighlight>(null);
+  /** The entry pointed at in the map's own floating legend (`showLegend`); the page's `highlight` wins. */
+  protected readonly legendHover = signal<MapHighlight>(null);
+  /** Shows a "Reset view" control under the zoom buttons; the page frames the whole map on `resetRequested`. */
+  readonly resetView = input(false);
+  readonly resetRequested = output<void>();
 
   private readonly mapNumber = nextMapId++;
   protected readonly instructionsId = `lx-map-keys-${this.mapNumber}`;
@@ -379,6 +395,7 @@ export class ChoroplethMapComponent implements ImageTarget {
   private helpReturn: HTMLElement | null = null;
   private readonly helpDialog = viewChild<ElementRef<HTMLElement>>('helpDialog');
   private readonly keysControl = viewChild<ElementRef<HTMLElement>>('keysControl');
+  private readonly resetControl = viewChild<ElementRef<HTMLElement>>('resetControl');
   private readonly injector = inject(Injector);
   /**
    * The theme drawn (D12): every colour goes on the map through {@link themedColor}, so scales built in light colours
@@ -429,6 +446,8 @@ export class ChoroplethMapComponent implements ImageTarget {
   private fillTiles: MapTileSource | null = null;
   /** The place under the pointer (feature-state `hover` and the hover outline); null when none. */
   private hoveredId: string | null = null;
+  /** What the places' feature-state was last set from ({@link sync}); null after the layers were (re-)added. */
+  private stated: PlaceStates | null = null;
   private uploadedAttribution?: string;
   private uploadedOverlay?: MapOverlay | null;
   private uploadedLayers: readonly MapFeatureLayer[] = [];
@@ -480,7 +499,14 @@ export class ChoroplethMapComponent implements ImageTarget {
         new NavigationControl({ showCompass: rotatable, visualizePitch: rotatable }),
         this.controlsPosition(),
       );
-      // The "Keyboard" control (rendered by the template) sits under the zoom buttons.
+      // "Reset view" and the "Keyboard" control (rendered by the template) sit under the zoom buttons.
+      const resetControl = this.resetControl()?.nativeElement;
+      if (resetControl) {
+        map.addControl(
+          { onAdd: () => resetControl, onRemove: () => resetControl.remove() },
+          this.controlsPosition(),
+        );
+      }
       const keysControl = this.keysControl()?.nativeElement;
       if (keysControl) {
         map.addControl(
@@ -551,6 +577,8 @@ export class ChoroplethMapComponent implements ImageTarget {
       this.attribution();
       this.featureLayers();
       this.selectedFeature();
+      this.highlight();
+      this.legendHover();
       this.sync();
     });
 
@@ -761,6 +789,7 @@ export class ChoroplethMapComponent implements ImageTarget {
       this.uploadedAttribution !== this.attribution()
     ) {
       this.addLayers(map, boundaries);
+      this.stated = null;
       this.uploaded = boundaries;
       this.uploadedAttribution = this.attribution();
       // Re-add the overlay and the feature layers so they stay above the fill.
@@ -773,19 +802,32 @@ export class ChoroplethMapComponent implements ImageTarget {
     const scale = this.scale();
     const values = this.values();
     const gaps = scale.gap?.ids;
-    // On tiles, feature-state is kept per vector layer and applied to every tile as it loads.
-    const sourceLayer = this.fillTiles?.layer;
-    for (const id of placeIds(boundaries)) {
-      // A coverage gap gets the no-data fill under its hatching, never a class colour (ADR-0027).
-      const color = this.ink(gaps?.has(id) ? scale.noDataColor : scale.colorFor(values.get(id)));
-      map.setFeatureState(
-        { source: SOURCE_ID, sourceLayer, id },
-        { color, value: values.get(id) ?? null },
-      );
+    // Every place's colour and value (feature-state): only when they can have changed. Setting them re-uploads every
+    // drawn tile's paint arrays, so a choice that changes nothing of them (opacity, selection, outlines, overlays)
+    // must not repeat it (UX wave: buttons answer at once).
+    const stated = { boundaries, values, scale, theme: this.theme() };
+    if (!sameStates(this.stated, stated)) {
+      // On tiles, feature-state is kept per vector layer and applied to every tile as it loads.
+      const sourceLayer = this.fillTiles?.layer;
+      for (const id of placeIds(boundaries)) {
+        // A coverage gap gets the no-data fill under its hatching, never a class colour (ADR-0027).
+        const color = this.ink(gaps?.has(id) ? scale.noDataColor : scale.colorFor(values.get(id)));
+        map.setFeatureState(
+          { source: SOURCE_ID, sourceLayer, id },
+          { color, value: values.get(id) ?? null },
+        );
+      }
+      this.stated = stated;
     }
     map.setFilter(GAP_LAYER, ['in', ['get', 'id'], ['literal', gaps ? [...gaps] : []]]);
     map.setFilter(SELECTED_LAYER, ['==', ['get', 'id'], this.selectedId() ?? '']);
     map.setPaintProperty(FILL_LAYER, 'fill-opacity', this.fillOpacityPaint());
+    const highlighted = this.highlighted();
+    map.setPaintProperty(
+      LINE_LAYER,
+      'line-opacity',
+      highlighted ? (['case', highlighted, 1, DIMMED_OUTLINE] as ExpressionSpecification) : 1,
+    );
     const outline = this.outlinePaint();
     map.setPaintProperty(LINE_LAYER, 'line-color', outline['line-color']);
     map.setPaintProperty(LINE_LAYER, 'line-width', outline['line-width']);
@@ -1127,12 +1169,31 @@ export class ChoroplethMapComponent implements ImageTarget {
     if (opacity <= 0) {
       return 0;
     }
+    const highlighted = this.highlighted();
+    if (highlighted) {
+      // The entry's places a little stronger, the others faint; the place under the pointer keeps its own strength.
+      return [
+        'case',
+        highlighted,
+        Math.min(opacity + 0.3, 1),
+        ['boolean', ['feature-state', 'hover'], false],
+        opacity,
+        opacity * DIMMED_SHARE,
+      ] as ExpressionSpecification;
+    }
     return [
       'case',
       ['boolean', ['feature-state', 'hover'], false],
       Math.min(opacity + 0.2, 1),
       opacity,
     ] as ExpressionSpecification;
+  }
+
+  /** The highlighted legend entry's places, as a paint condition; null when none. */
+  private highlighted(): ExpressionSpecification | null {
+    return highlightCondition(this.highlight() ?? this.legendHover(), this.scale(), (c) =>
+      this.ink(c),
+    ) as ExpressionSpecification | null;
   }
 
   /** Marks the place under the pointer: feature-state for the fill, a filter for the outline. */
@@ -1805,4 +1866,23 @@ function currentView(map: MapLibreMap): MapView {
     pitch: Math.round(map.getPitch()),
     bearing: Math.round(map.getBearing()),
   };
+}
+
+/** What the places' colours and values (feature-state) are computed from. */
+interface PlaceStates {
+  readonly boundaries: MapBoundaries;
+  readonly values: ReadonlyMap<string, number>;
+  readonly scale: ColorScale;
+  readonly theme: ColorTheme;
+}
+
+/** Whether the places' feature-state set from `before` still holds for `now` (same inputs, by identity). */
+function sameStates(before: PlaceStates | null, now: PlaceStates): boolean {
+  return (
+    before !== null &&
+    sameBoundaries(before.boundaries, now.boundaries) &&
+    before.values === now.values &&
+    before.scale === now.scale &&
+    before.theme === now.theme
+  );
 }

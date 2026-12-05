@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "mapUx" area (ADR-0026, ai_docs/i18n.md): ids start with "mapUx.". God's Eye usability (UX wave, agent G). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="mapUx.map.resetLabel">
+      <notes>
+        <note category="description">Map control button that frames the whole map again</note>
+      </notes>
+      <segment>
+        <source>Reset view: show the whole map</source>
+        <target>Resetați vederea: arată toată harta</target>
+      </segment>
+    </unit>
+    <unit id="mapUx.map.reset">
+      <notes>
+        <note category="description">Map control button that frames the whole map again</note>
+      </notes>
+      <segment>
+        <source>Reset view</source>
+        <target>Resetați vederea</target>
+      </segment>
+    </unit>
+    <unit id="mapUx.layers.openExplore">
+      <notes>
+        <note category="description">Link from God&apos;s Eye&apos;s layer panel to the same indicator, level, period and place in
+                  Explore</note>
+      </notes>
+      <segment>
+        <source>Open <ph id="0" equiv="INDICATOR" disp="{{
+                  o.indicator.name // i18n(ph=&quot;indicator&quot;)
+                }}"/> in Explore</source>
+        <target>Deschideți <ph id="0" equiv="INDICATOR"/> în Explorare</target>
+      </segment>
+    </unit>
+    <unit id="mapUx.link.badOpacity">
+      <notes>
+        <note category="description">Link notice; the opacity parameter of the link (numbers as written in a link) is out of range</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="opacity" disp="quoted(opacity)"/> is not an opacity between 0.1 and 1; using <ph id="1" equiv="used" disp="this.fillOpacity()"/>.</source>
+        <target><ph id="0" equiv="opacity"/> nu este o opacitate între 0.1 și 1; se folosește <ph id="1" equiv="used"/>.</target>
+      </segment>
+    </unit>
+    <unit id="mapUx.dossier.explore">
+      <notes>
+        <note category="description">Menu item: the indicator at this place in Explore</note>
+      </notes>
+      <segment>
+        <source>Open in Explore</source>
+        <target>Deschideți în Explorare</target>
+      </segment>
+    </unit>
+    <unit id="mapUx.dossier.compare">
+      <notes>
+        <note category="description">Menu item: this place compared with others on the indicator, in Analytics</note>
+      </notes>
+      <segment>
+        <source>Compare this place with others</source>
+        <target>Comparați acest loc cu altele</target>
+      </segment>
+    </unit>
+    <unit id="mapUx.dossier.dataset">
+      <notes>
+        <note category="description">Menu item: the indicator on its dataset&apos;s page</note>
+      </notes>
+      <segment>
+        <source>Dataset page</source>
+        <target>Pagina setului de date</target>
+      </segment>
+    </unit>
+    <unit id="mapUx.dossier.views">
+      <notes>
+        <note category="description">Accessible name of the button that opens the other views of an indicator in the place details on the map</note>
+      </notes>
+      <segment>
+        <source>Other views of <ph id="0" equiv="indicator" disp="row.indicator.name"/></source>
+        <target>Alte vederi pentru <ph id="0" equiv="indicator"/></target>
+      </segment>
+    </unit>
+    <unit id="mapUx.mapKeys.panelDoes">
+      <notes>
+        <note category="description">One line of the map&apos;s list of keys, what the key does</note>
+      </notes>
+      <segment>
+        <source>Hide or show the layer panel</source>
+        <target>Ascundeți sau afișați panoul de straturi</target>
+      </segment>
+    </unit>
+    <unit id="mapUx.mapKeys.panelSentence">
+      <notes>
+        <note category="description">A sentence of the map&apos;s screen reader description of its keys (capitalised by the app)</note>
+      </notes>
+      <segment>
+        <source>H hides or shows the layer panel</source>
+        <target>H ascunde sau afișează panoul de straturi</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

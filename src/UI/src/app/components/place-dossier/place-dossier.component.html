@@ -1,7 +1,9 @@
 <header>
   <div>
     <div class="level">{{ place().levelLabel }}</div>
-    <h2>{{ place().name }}</h2>
+    <h2>
+      <a class="place-name" [routerLink]="placePage().commands">{{ place().name }}</a>
+    </h2>
   </div>
   <button
     matIconButton
@@ -154,6 +156,16 @@
           @if (key(g.dataset, r) === activeKey() && activeNote(); as note) {
             <div class="row-meta active-note">{{ note }}</div>
           }
+          <button
+            matIconButton
+            type="button"
+            class="views"
+            [attr.aria-label]="viewsLabel(r)"
+            [matMenuTriggerFor]="viewsMenu"
+            [matMenuTriggerData]="{ views: views(g.dataset, r) }"
+          >
+            <lx-icon name="expand_more" />
+          </button>
           @if (mappable(g, r)) {
             <button
               matIconButton
@@ -198,6 +210,36 @@
     @for (note of notes(g); track note) {
       <p class="trait-note lx-muted">{{ note }}</p>
     }
+    <lx-source-chip class="source" [sources]="g.sources" [datasetId]="g.dataset.id" />
     <lx-source-attribution [sources]="g.sources" />
   </section>
 }
+
+<!-- One menu for every indicator: its other views at this place (UX wave). -->
+<mat-menu #viewsMenu="matMenu">
+  <ng-template matMenuContent let-views="views">
+    <a
+      mat-menu-item
+      [routerLink]="views.explore.commands"
+      [queryParams]="views.explore.queryParams"
+      i18n="Menu item: the indicator at this place in Explore@@mapUx.dossier.explore"
+      >Open in Explore</a
+    >
+    <a
+      mat-menu-item
+      [routerLink]="views.compare.commands"
+      [queryParams]="views.compare.queryParams"
+      i18n="
+        Menu item: this place compared with others on the indicator, in
+        Analytics@@mapUx.dossier.compare"
+      >Compare this place with others</a
+    >
+    <a
+      mat-menu-item
+      [routerLink]="views.dataset.commands"
+      [fragment]="views.dataset.fragment"
+      i18n="Menu item: the indicator on its dataset's page@@mapUx.dossier.dataset"
+      >Dataset page</a
+    >
+  </ng-template>
+</mat-menu>

@@ -8,3 +8,19 @@ svg {
   display: block;
   overflow: visible;
 }
+
+/* The line traces in once, left to right (oldest first), then its last point appears; none under reduced motion. */
+@keyframes lx-trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.trace {
+  stroke-dasharray: 1;
+  animation: lx-trace var(--lx-motion-slow) var(--lx-ease-out) backwards;
+}
+.end {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lx-pop var(--lx-motion-medium) var(--lx-ease-spring) var(--lx-motion-slow) backwards;
+}

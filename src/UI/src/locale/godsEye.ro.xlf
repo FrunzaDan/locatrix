@@ -732,15 +732,6 @@
         <target><ph id="0" equiv="table"/> nu este o setare pentru tabel (1); se afișează harta.</target>
       </segment>
     </unit>
-    <unit id="godsEye.link.badOpacity">
-      <notes>
-        <note category="description">Link notice; the opacity parameter of the link (numbers as written in a link) is out of range</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="opacity" disp="quoted(opacity)"/> is not an opacity between 0.2 and 1; using <ph id="1" equiv="used" disp="this.fillOpacity()"/>.</source>
-        <target><ph id="0" equiv="opacity"/> nu este o opacitate între 0.2 și 1; se folosește <ph id="1" equiv="used"/>.</target>
-      </segment>
-    </unit>
     <unit id="godsEye.link.badView">
       <notes>
         <note category="description">Link notice; the view parameter of the link is not &quot;longitude,latitude,zoom&quot;</note>

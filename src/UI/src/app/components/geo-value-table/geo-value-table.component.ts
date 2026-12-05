@@ -18,6 +18,9 @@ import { MatInput } from '@angular/material/input';
 import { MatPaginator, MatPaginatorIntl, PageEvent } from '@angular/material/paginator';
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { RouterLink } from '@angular/router';
+import { MatTooltip } from '@angular/material/tooltip';
+import { placeLink } from '../../utils/app-links';
 import { IconComponent } from '../icon/icon.component';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
 import { downloadCsv, slug } from '../../utils/export';
@@ -89,6 +92,8 @@ export interface SecondValue {
     MatFormFieldModule,
     MatInput,
     IconComponent,
+    MatTooltip,
+    RouterLink,
     ValueFlagComponent,
   ],
   templateUrl: './geo-value-table.component.html',
@@ -106,6 +111,8 @@ export class GeoValueTableComponent {
   readonly showDetail = input(false);
   /** Whether clicking a row selects the entity (shown with a pointer cursor). */
   readonly selectable = input(true);
+  /** Each name gets a link to the place's page next to the select button (UX wave). */
+  readonly placeLinks = input(false);
   readonly entityLabel = input(
     $localize`:Default noun for the rows of a places table@@places.geoValueTable.entities:entities`,
   );
@@ -158,6 +165,7 @@ export class GeoValueTableComponent {
   protected readonly columns = computed(() => [
     ...(this.ranked() ? ['rank'] : []),
     'name',
+    ...(this.placeLinks() && this.selectable() ? ['link'] : []),
     ...(this.showDetail() ? ['detail'] : []),
     'value',
     ...(this.second() ? ['value2', 'colour'] : []),
@@ -323,6 +331,10 @@ export class GeoValueTableComponent {
     return reference && row.value !== null && !row.flag?.coverageGap
       ? verdictOf(row.value, reference.value, reference.direction)
       : null;
+  }
+
+  protected placeLinkOf(id: string) {
+    return placeLink(id);
   }
 
   protected format(value: number | null): string {

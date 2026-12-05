@@ -174,3 +174,18 @@ test.describe('with network access (E2E_NETWORK=1)', () => {
     await Promise.all([style, tile]);
   });
 });
+
+test('the fill starts at 20 % opacity on a 10–100 % slider; a link’s own opacity is kept (UX wave)', async ({
+  page,
+}) => {
+  await page.goto('gods-eye');
+  await mapReady(page);
+  const slider = page.locator('#gods-eye-opacity');
+  await expect(slider).toHaveValue('0.2');
+  expect(await slider.evaluate((input) => (input as HTMLInputElement).min)).toBe('0.1');
+  expect(param(page, 'opacity')).toBeNull();
+  await page.goto('gods-eye?opacity=0.4');
+  await mapReady(page);
+  await expect(slider).toHaveValue('0.4');
+  await expect.poll(() => param(page, 'opacity')).toBe('0.4');
+});

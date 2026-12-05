@@ -16,6 +16,9 @@ import { IconComponent } from '../icon/icon.component';
 import { IconName } from '../../constants/icons.constants';
 import { GeoLevel } from '../../interfaces/geography';
 import { KpiCardComponent } from '../kpi-card/kpi-card.component';
+import { SourceChipComponent } from '../source-chip/source-chip.component';
+import { SourceInfo } from '../../interfaces/catalog';
+import { AppLink, datasetLink, exploreLink, placeLink } from '../../utils/app-links';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { StatusTagComponent } from '../status-tag/status-tag.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
@@ -68,6 +71,10 @@ interface KpiView {
   readonly flag: ValueFlag | null;
   readonly delta: string;
   readonly caption: string;
+  /** Where the value comes from: the chip under the card, and the links to Explore and the dataset. */
+  readonly sources: readonly SourceInfo[];
+  readonly datasetId: string;
+  readonly indicatorId: string;
 }
 
 /** One row of the "Recently changed" card. */
@@ -81,6 +88,8 @@ interface RecentView {
   readonly iso: string;
   readonly link: readonly string[] | null;
   readonly query: Record<string, string> | null;
+  /** The sources of a dataset (none for a map layer or an unlisted one). */
+  readonly sources: readonly SourceInfo[];
 }
 
 /** How many changes the "Recently changed" card lists. */
@@ -104,6 +113,7 @@ interface NewestView {
   readonly title: string;
   readonly date: string;
   readonly iso: string;
+  readonly sources: readonly SourceInfo[];
 }
 
 /** One featured indicator's biggest movers between two periods, `moverPeriods` (computed, ADR-0030). */
@@ -116,6 +126,7 @@ interface MoversView {
   /** What was left out of the comparison, in words; empty when nothing was. */
   readonly leftOut: string;
   readonly link: { readonly dataset: string; readonly indicator: string };
+  readonly sources: readonly SourceInfo[];
 }
 
 /** How many risers and fallers a movers card lists each. */
@@ -128,6 +139,7 @@ interface RankingView {
   readonly subtitle: string;
   readonly items: BarListItem[];
   readonly link: { readonly dataset: string; readonly indicator: string };
+  readonly sources: readonly SourceInfo[];
 }
 
 @Component({
@@ -143,6 +155,7 @@ interface RankingView {
     MatButton,
     IconComponent,
     DataChecksTileComponent,
+    SourceChipComponent,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
@@ -268,6 +281,9 @@ export class DashboardComponent {
                   flagAt(h.comparePeriod),
                 ),
           caption: `${this.country()?.name ?? countryId} · ${formatPeriod(h.period)} · ${sources}`,
+          sources: this.catalog.sources(option.dataset.sourceIds),
+          datasetId: spec.ref.datasetId,
+          indicatorId: spec.ref.indicatorId,
         },
       ];
     });
@@ -331,9 +347,11 @@ export class DashboardComponent {
             title: spec.title,
             subtitle: `${option.indicator.name}, ${formatPeriod(period)}`,
             link,
+            sources: this.catalog.sources(option.dataset.sourceIds),
             items: ranked.map((r) => ({
               id: r.geoId,
               label: this.geography.name(r.geoId),
+              link: placeLink(r.geoId),
               value: r.value,
               display: formatValue(r.value, option.indicator.unit, option.indicator.decimals),
               flags: [flagOf(r.geoId, period)].filter((f): f is ValueFlag => f !== null),
@@ -369,9 +387,11 @@ export class DashboardComponent {
           title: spec.title,
           subtitle: changeSubtitle(option.indicator.name, formatPeriod(from), formatPeriod(period)),
           link,
+          sources: this.catalog.sources(option.dataset.sourceIds),
           items: selected.map((r) => ({
             id: r.geoId,
             label: this.geography.name(r.geoId),
+            link: placeLink(r.geoId),
             value: Math.abs(r.value),
             display: formatDelta(r.value, '%'),
             flags: changeFlags(
@@ -407,6 +427,7 @@ export class DashboardComponent {
       title: d.title,
       date: formatUtcDate(d.date),
       iso: d.date,
+      sources: this.catalog.sources(this.catalog.dataset(d.id)?.sourceIds ?? []),
     })),
   );
 
@@ -492,6 +513,7 @@ export class DashboardComponent {
         return {
           id: m.geoId,
           label: this.geography.name(m.geoId),
+          link: placeLink(m.geoId),
           value: Math.abs(m.change),
           display: formatDelta(m.change, '%'),
           flags: changeFlags(
@@ -516,12 +538,23 @@ export class DashboardComponent {
           down: result.down.map(item),
           leftOut: leftOutText(result.missing, result.nonPositiveBase),
           link: { dataset: dataset.id, indicator: indicator.id },
+          sources: this.catalog.sources(dataset.sourceIds),
         },
       ];
     });
   });
 
   protected readonly formula = PERCENT_CHANGE_FORMULA;
+
+  /** The map link of a card: Explore with the card's indicator. */
+  protected exploreOf(link: { readonly dataset: string; readonly indicator: string }): AppLink {
+    return exploreLink({ datasetId: link.dataset, indicatorId: link.indicator });
+  }
+
+  /** The place names of a bar list, each linked to its place page. */
+  protected datasetOf(id: string): AppLink {
+    return datasetLink(id);
+  }
 
   constructor() {
     this.freshnessStore.loadChangelog();
@@ -540,7 +573,14 @@ export class DashboardComponent {
           this.catalog.overlays(),
           this.freshnessStore.changelog(),
           RECENT_LIMIT,
-        ).map(recentView)
+        ).map((c) =>
+          recentView(
+            c,
+            c.kind === 'overlay'
+              ? []
+              : this.catalog.sources(this.catalog.dataset(c.id)?.sourceIds ?? []),
+          ),
+        )
       : null,
   );
 
@@ -641,7 +681,7 @@ const CHANGE_WORDS: Record<RecentChangeKind, string> = {
   current: $localize`:Recently changed card, the date its current version was published (no record of what came before)@@whatsNew.dashboard.current:Current version`,
 };
 
-function recentView(c: RecentChange): RecentView {
+function recentView(c: RecentChange, sources: readonly SourceInfo[]): RecentView {
   const overlay = c.kind === 'overlay';
   return {
     key: `${c.kind}/${c.id}`,
@@ -654,6 +694,7 @@ function recentView(c: RecentChange): RecentView {
     iso: c.date,
     link: !c.listed ? null : overlay ? ['/gods-eye'] : ['/datasets', c.id],
     query: c.listed && overlay ? { overlays: c.id } : null,
+    sources,
   };
 }
 

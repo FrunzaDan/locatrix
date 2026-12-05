@@ -220,7 +220,7 @@ test.describe('place-page sections', () => {
     // Keyboard: from the dataset's link, Tab reaches the county's link and Enter opens the county's page.
     const link = row.locator('.from a');
     await table.locator('caption a').focus();
-    for (let i = 0; i < 30 && !(await link.evaluate((a) => a === document.activeElement)); i++) {
+    for (let i = 0; i < 150 && !(await link.evaluate((a) => a === document.activeElement)); i++) {
       await page.keyboard.press('Tab');
     }
     await expect(link).toBeFocused();

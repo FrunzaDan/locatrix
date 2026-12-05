@@ -17,7 +17,14 @@
     </div>
     <ul>
       @for (c of g.classes; track $index) {
-        <li>
+        @let key = classKey(c);
+        <li
+          data-legend-item
+          [attr.tabindex]="key === current() ? 0 : -1"
+          [class.hot]="key === hot()"
+          (mouseenter)="enter(key)"
+          (focus)="enter(key, true)"
+        >
           <span class="swatch" [style.background]="ink(c.color)"></span>
           @if (c.from === c.to) {
             <span>{{ format()(c.from) }}</span>
@@ -29,12 +36,25 @@
     </ul>
   }
   <ul>
-    <li>
+    <li
+      data-legend-item
+      [attr.tabindex]="current() === 'noData' ? 0 : -1"
+      [class.hot]="hot() === 'noData'"
+      (mouseenter)="enter('noData')"
+      (focus)="enter('noData', true)"
+    >
       <span class="swatch" [style.background]="ink(scale().noDataColor)"></span>
       <span i18n="Legend entry of the places without a value@@maps.mapLegend.noData">No data</span>
     </li>
     @if (gapLabel(); as label) {
-      <li class="gap">
+      <li
+        class="gap"
+        data-legend-item
+        [attr.tabindex]="current() === 'gap' ? 0 : -1"
+        [class.hot]="hot() === 'gap'"
+        (mouseenter)="enter('gap')"
+        (focus)="enter('gap', true)"
+      >
         <span class="swatch hatched" [style.background-color]="ink(scale().noDataColor)"></span>
         <span>{{ label }}</span>
       </li>
@@ -43,7 +63,14 @@
 } @else {
   <ul>
     @for (c of scale().classes; track $index) {
-      <li>
+      @let key = classKey(c);
+      <li
+        data-legend-item
+        [attr.tabindex]="key === current() ? 0 : -1"
+        [class.hot]="key === hot()"
+        (mouseenter)="enter(key)"
+        (focus)="enter(key, true)"
+      >
         <span class="swatch" [style.background]="ink(c.color)"></span>
         @if (c.label !== undefined) {
           <span>{{ c.label }}</span>
@@ -52,12 +79,25 @@
         }
       </li>
     }
-    <li>
+    <li
+      data-legend-item
+      [attr.tabindex]="current() === 'noData' ? 0 : -1"
+      [class.hot]="hot() === 'noData'"
+      (mouseenter)="enter('noData')"
+      (focus)="enter('noData', true)"
+    >
       <span class="swatch" [style.background]="ink(scale().noDataColor)"></span>
       <span i18n="Legend entry of the places without a value@@maps.mapLegend.noData">No data</span>
     </li>
     @if (gapLabel(); as label) {
-      <li class="gap">
+      <li
+        class="gap"
+        data-legend-item
+        [attr.tabindex]="current() === 'gap' ? 0 : -1"
+        [class.hot]="hot() === 'gap'"
+        (mouseenter)="enter('gap')"
+        (focus)="enter('gap', true)"
+      >
         <span class="swatch hatched" [style.background-color]="ink(scale().noDataColor)"></span>
         <span>{{ label }}</span>
       </li>

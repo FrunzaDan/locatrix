@@ -1,8 +1,18 @@
-<ol>
+<ol class="lx-stagger">
   @for (item of items(); track item.id; let i = $index) {
-    <li>
+    <li [style.--lx-i]="i">
       <span class="rank">{{ i + 1 }}</span>
-      <span class="label">{{ item.label }}</span>
+      @if (item.link; as l) {
+        <a
+          class="label"
+          [routerLink]="l.commands"
+          [queryParams]="l.queryParams"
+          [fragment]="l.fragment"
+          >{{ item.label }}</a
+        >
+      } @else {
+        <span class="label">{{ item.label }}</span>
+      }
       <span class="value"
         >{{ item.display }}
         @for (flag of item.flags ?? []; track flag.code + flag.label) {

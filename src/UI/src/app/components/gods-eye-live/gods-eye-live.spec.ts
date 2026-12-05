@@ -168,7 +168,7 @@ describe("God's Eye live layers (ADR-0050)", () => {
       map()
         .extraKeys()
         .map((k) => k.keys[0]),
-    ).toEqual(['l']);
+    ).toEqual(['h', 'l']);
     // The states region says it once; the attribution credits the source.
     expect(el.querySelector('.stage > [role="status"]')?.textContent).toContain('is live.');
   });

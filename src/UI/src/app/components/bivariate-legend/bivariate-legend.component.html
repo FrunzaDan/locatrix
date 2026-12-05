@@ -1,8 +1,13 @@
 <div class="body">
-  <div class="grid" role="img" [attr.aria-label]="ariaLabel()">
+  <div class="grid" role="img" [attr.aria-label]="ariaLabel()" (mouseleave)="hover(null)">
     @for (row of rows; track row) {
       @for (col of cols; track col) {
-        <span class="cell" [style.background]="color(row, col)"></span>
+        <span
+          class="cell"
+          [class.hot]="hot()?.x === col && hot()?.y === row"
+          [style.background]="color(row, col)"
+          (mouseenter)="hover({ x: col, y: row })"
+        ></span>
       }
     }
   </div>

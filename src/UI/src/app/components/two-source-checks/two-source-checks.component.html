@@ -43,8 +43,8 @@
                   i18n="The period one side of a two-source check compares@@checks.section.period"
                   >period {{ f.a.period }}</span
                 >
-                @if (f.a.sources) {
-                  · {{ f.a.sources }}
+                @if (f.a.sourceInfos.length > 0) {
+                  · <lx-source-chip [sources]="f.a.sourceInfos" />
                 }
               </span>
             </dd>
@@ -61,8 +61,8 @@
                   i18n="The period one side of a two-source check compares@@checks.section.period"
                   >period {{ f.b.period }}</span
                 >
-                @if (f.b.sources) {
-                  · {{ f.b.sources }}
+                @if (f.b.sourceInfos.length > 0) {
+                  · <lx-source-chip [sources]="f.b.sourceInfos" />
                 }
               </span>
             </dd>

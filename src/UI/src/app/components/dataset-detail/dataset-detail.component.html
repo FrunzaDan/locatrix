@@ -1,9 +1,30 @@
-<a routerLink="/datasets" class="back"
-  ><lx-icon name="arrow_back" />
-  <ng-container i18n="Link back to the dataset catalog@@datasets.datasetDetail.back"
-    >All datasets</ng-container
-  ></a
+<nav
+  class="breadcrumb"
+  aria-label="Breadcrumb"
+  i18n-aria-label="
+    Accessible name of the breadcrumb trail of a dataset page@@datasetsUx.detail.breadcrumb"
 >
+  <ol>
+    <li>
+      <a
+        routerLink="/datasets"
+        [queryParams]="{ category: null }"
+        i18n="Breadcrumb link to the dataset catalog@@datasetsUx.detail.breadcrumbDatasets"
+        >Datasets</a
+      >
+    </li>
+    @for (c of crumbs(); track c.id) {
+      <li>
+        <lx-icon name="chevron_right" [size]="16" class="sep" />
+        <a routerLink="/datasets" [queryParams]="{ category: c.id }">{{ c.name }}</a>
+      </li>
+    }
+    <li>
+      <lx-icon name="chevron_right" [size]="16" class="sep" />
+      <span aria-current="page">{{ dataset()?.title ?? id() }}</span>
+    </li>
+  </ol>
+</nav>
 
 @if (dataset(); as d) {
   <lx-page-header
@@ -50,6 +71,7 @@
       <lx-copy-link />
     </div>
   </lx-page-header>
+  <lx-source-chip class="title-sources" [sources]="sources()" />
   @if (excelPlan(); as plan) {
     <div class="excel-note">
       <p>
@@ -219,6 +241,16 @@
           <div class="source-head">
             <a lxNewTab [href]="s.url">{{ s.name }}</a>
             <lx-status-tag [status]="s.licence.commercialUse" />
+            <a
+              class="about-source"
+              [routerLink]="sourceLink(s.id).commands"
+              [fragment]="sourceLink(s.id).fragment"
+              [attr.aria-label]="aboutSourceLabel(s.name)"
+              i18n="
+                Link from a source on a dataset page to its entry on the About
+                page@@datasetsUx.detail.aboutSource"
+              >About this source</a
+            >
           </div>
           <div class="lx-muted">
             {{ s.publisher }} ·
@@ -340,18 +372,34 @@
           </th>
           <td mat-cell *matCellDef="let i" class="right">
             @if (firstIndicator()) {
-              <a
-                [routerLink]="['/explore']"
-                [queryParams]="{ dataset: d.id, indicator: i.id }"
-                [attr.aria-label]="mapLabel(i.name)"
-              >
-                <lx-icon name="map" />
-              </a>
+              <div class="row-links">
+                <a
+                  [routerLink]="exploreOf(i.id).commands"
+                  [queryParams]="exploreOf(i.id).queryParams"
+                  [attr.aria-label]="exploreLabel(i.name)"
+                  i18n="Link from an indicator row to the Explore map@@datasetsUx.detail.rowExplore"
+                  >Explore</a
+                >
+                <a
+                  [routerLink]="godsEyeOf(i.id).commands"
+                  [queryParams]="godsEyeOf(i.id).queryParams"
+                  [attr.aria-label]="godsEyeLabel(i.name)"
+                  >God's Eye</a
+                >
+                <a
+                  [routerLink]="compareOf(i.id).commands"
+                  [queryParams]="compareOf(i.id).queryParams"
+                  [attr.aria-label]="compareLabel(i.name)"
+                  i18n="
+                    Link from an indicator row to the compare view@@datasetsUx.detail.rowCompare"
+                  >Compare</a
+                >
+              </div>
             }
           </td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="indicatorColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: indicatorColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: indicatorColumns" [id]="anchor(row.id)"></tr>
       </table>
     </div>
   </section>
@@ -495,6 +543,7 @@
 } @else if (catalog.isLoading()) {
   <lx-view-state
     kind="loading"
+    skeleton="lines"
     message="Loading dataset…"
     i18n-message="Shown while the catalog loads on a dataset's page@@datasets.datasetDetail.loading"
   />

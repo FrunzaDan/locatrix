@@ -4,7 +4,8 @@
   "cli": {
     "packageManager": "npm",
     "schematicCollections": ["angular-eslint"],
-    "analytics": false
+    "analytics": false,
+    "cache": { "enabled": false }
   },
   "newProjectRoot": "projects",
   "projects": {
@@ -61,7 +62,13 @@
               "src/locale/live.ro.xlf",
               "src/locale/timetable.ro.xlf",
               "src/locale/notes.ro.xlf",
-              "src/locale/overlayPick.ro.xlf"
+              "src/locale/overlayPick.ro.xlf",
+              "src/locale/sources.ro.xlf",
+              "src/locale/nav.ro.xlf",
+              "src/locale/mapUx.ro.xlf",
+              "src/locale/exploreUx.ro.xlf",
+              "src/locale/datasetsUx.ro.xlf",
+              "src/locale/placeUx.ro.xlf"
             ]
           }
         }

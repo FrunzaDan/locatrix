@@ -14,6 +14,9 @@
   **audit fix wave**, done and **not committed** (`history.md`; `./build-test.sh` green, status "Last verified"). The
   working tree holds its changes plus the owner's earlier uncommitted edits to `ADR/0039-data-bundle.md`,
   `handoff.md` and `status.md`. `public/data` was not rebuilt (a rebuild changes only stamps).
+- **UX wave running** (owner, 2026-12-05, thirteenth session; web only): `Documentation/Roadmap/agent-plan-2026-12-05c.md`,
+  ADR-0056; six agents (M, N, G, E, D, P) in clones under the session scratchpad `wave-ux/`; phase 0 (`utils/app-links.ts`,
+  `lx-source-chip`, translation areas) is in the real tree. Not merged until this line says so.
 - Wave 17 is **prepared, not launched**: `Documentation/Roadmap/agent-plan-2026-12-05b.md` (ADRs 0054, 0055 proposed;
   what each brief says; shared brief `tools/agents/brief-common.md`). Phase 0 and the clones are not done. Launch it
   only on the owner's go; sessions in between may do other work.

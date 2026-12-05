@@ -92,6 +92,18 @@ export const MAP_KEYS: readonly MapKeyBinding[] = [
 ];
 
 /**
+ * A page key (action `extra`) of God's Eye: `H` hides or shows the layer panel (UX wave). Not in `MAP_KEYS`, as only a
+ * page with a panel hands it to its map (`extraKeys`); listed with the map's keys there.
+ */
+export const PANEL_KEY: MapKeyBinding = {
+  action: 'extra',
+  keys: ['h'],
+  labels: ['H'],
+  does: $localize`:One line of the map's list of keys, what the key does@@mapUx.mapKeys.panelDoes:Hide or show the layer panel`,
+  sentence: $localize`:A sentence of the map's screen reader description of its keys (capitalised by the app)@@mapUx.mapKeys.panelSentence:H hides or shows the layer panel`,
+};
+
+/**
  * The bindings of a map, without turning and tilting when it cannot rotate, then the page's own `extra` keys (God's
  * Eye's `L` for the live summary, ADR-0050), which the map hands back to the page.
  */

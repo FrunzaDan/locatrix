@@ -1,5 +1,6 @@
 import { Location } from '@angular/common';
 import { provideLocationMocks } from '@angular/common/testing';
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -170,6 +171,29 @@ describe("God's Eye scenes", () => {
     expect(el.querySelector('[data-testid="scene-banner"]')?.textContent).toContain(
       'Stations and people',
     );
+  });
+
+  it('shows the banner in the click’s own frame, before the router hands the link back', async () => {
+    const { el, stable, query } = await open('/gods-eye?layer=none');
+    el.querySelector<HTMLButtonElement>('button.scene-card')!.click();
+    // One change detection, no waiting for the navigation.
+    TestBed.inject(ApplicationRef).tick();
+    expect(el.querySelector('[data-testid="scene-banner"]')?.textContent).toContain(
+      'Stations and people',
+    );
+    await stable();
+    expect(query().get('scene')).toBe('stations-and-people');
+  });
+
+  it('stays left when "Leave scene" is pressed before the scene’s link lands', async () => {
+    const { el, stable, query } = await open('/gods-eye?layer=none');
+    el.querySelector<HTMLButtonElement>('button.scene-card')!.click();
+    TestBed.inject(ApplicationRef).tick();
+    el.querySelector<HTMLButtonElement>('button.scene-leave')!.click();
+    await stable();
+    await stable();
+    expect(el.querySelector('[data-testid="scene-banner"]')).toBeNull();
+    expect(query().get('scene')).toBeNull();
   });
 
   it('leaves the scene when a layer changes, and keeps the layers on "Leave scene"', async () => {

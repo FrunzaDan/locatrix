@@ -59,7 +59,7 @@ ul {
 }
 li {
   position: relative;
-  padding: 6px 40px 6px 8px;
+  padding: 6px 80px 6px 8px;
   border-radius: 8px;
 }
 li.active {
@@ -83,11 +83,27 @@ li.active {
   font-size: 12px;
   margin-top: 2px;
 }
-.map-it {
+.map-it,
+.views {
   position: absolute;
   right: 0;
   top: 50%;
   transform: translateY(-50%);
+}
+.views {
+  right: 40px;
+}
+/* The name links to the place's page; it keeps the heading's look until pointed at. */
+.place-name {
+  color: inherit;
+  text-decoration: none;
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+.source {
+  margin: 0 0 4px;
 }
 .flag-legend,
 .trait-note {
