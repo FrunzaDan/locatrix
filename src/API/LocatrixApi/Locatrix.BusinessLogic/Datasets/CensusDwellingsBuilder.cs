@@ -1,4 +1,5 @@
 using System.Globalization;
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Sources;
@@ -18,7 +19,7 @@ public sealed record CensusDwellingsTable(CensusRow National, IReadOnlyList<Cens
 /// table 7.12 of the final results of the 2021 Population and Housing Census (RPL2021) on recensamantromania.ro (revised
 /// file of February 2026). County values are INS's county rows and the national value is INS's ROMANIA row; Locatrix sums
 /// nothing, it only checks that the rows add up. The table names places without SIRUTA codes, so UATs are matched by
-/// name within their county (<see cref="CensusAgeBuilder.MatchUat"/>); anything unmatched is reported.
+/// name within their county (<see cref="UatNameMatcher.Match"/>); anything unmatched is reported.
 /// </summary>
 public sealed class CensusDwellingsBuilder : IDatasetBuilder
 {
@@ -196,7 +197,7 @@ public sealed class CensusDwellingsBuilder : IDatasetBuilder
 
             foreach (var locality in block.Localities)
             {
-                var match = CensusAgeBuilder.MatchUat(geography, county, locality.Label, issues);
+                var match = UatNameMatcher.Match(geography, county, locality.Label, issues);
                 if (match.Entity is not { } uat)
                 {
                     continue;

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Sources;
@@ -57,19 +58,6 @@ public sealed partial class CensusAgeBuilder : IDatasetBuilder
     /// <summary>Broad age groups as ranges of INS's bands (index 0 = 0–4 years).</summary>
     public static readonly IReadOnlyList<(IndicatorDefinition Indicator, int First, int Last)> BroadGroups =
         [(Age0To14, 0, 2), (Age15To64, 3, 12), (Age65Plus, 13, 17)];
-
-    /// <summary>
-    /// Census names that differ from the SIRUTA name of the same UAT (checked 2026-12-02 against SIRUTA 2026 and TEMPO's
-    /// locality labels; tables 1.03 and 7.12): county id and normalised census name → UAT id and the reason, which is reported with the match.
-    /// </summary>
-    public static readonly IReadOnlyDictionary<(string County, string Key), (string UatId, string Reason)> Renamed =
-        new Dictionary<(string, string), (string, string)>
-        {
-            [("RO121", "ANTREGALDE")] = ("RO_4981", "SIRUTA spells it Întregalde (4981)"),
-            [("RO121", "RAMETEA")] = ("RO_6592", "SIRUTA spells it Rimetea; TEMPO labels it 6592 RAMETEA"),
-            [("RO111", "ABRAMUT")] = ("RO_27169", "the commune was renamed Petreu after the census (Senate bill L684/2022); SIRUTA 27169 still holds the village Abrămuț (27178)"),
-            [("RO113", "RASCA")] = ("RO_59238", "SIRUTA spells it Rișca; TEMPO labels it 59238 RASCA (table 7.12)"),
-        };
 
     public string DatasetId => "ro-census-2021-uat";
 
@@ -219,7 +207,7 @@ public sealed partial class CensusAgeBuilder : IDatasetBuilder
             CheckCountySums(block, county.Name, issues);
             foreach (var locality in block.Localities)
             {
-                var match = MatchUat(geography, county, locality.Label, issues);
+                var match = UatNameMatcher.Match(geography, county, locality.Label, issues);
                 if (match.Entity is not { } uat)
                 {
                     continue;
@@ -265,31 +253,6 @@ public sealed partial class CensusAgeBuilder : IDatasetBuilder
 
         observations.AddRange(ObservationsOf(national, geography.CountryCode, "ROMANIA", issues));
         return observations;
-    }
-
-    /// <summary>
-    /// Matches a census locality name to a UAT of <paramref name="county"/>: by name, then through <see cref="Renamed"/>
-    /// (reported). An unmatched or ambiguous name is reported as a warning and returned without an entity.
-    /// </summary>
-    public static GeoMatch MatchUat(GeographyReference geography, GeoEntity county, string label, IssueLog issues)
-    {
-        var match = geography.Matcher.MatchName(GeoLevels.Lau, label, county.Id);
-        if (match.Entity is null
-            && Renamed.TryGetValue((county.Id, NameNormalizer.KeyWithoutPrefix(label)), out var renamed)
-            && geography.Matcher.ById(renamed.UatId) is { } target && target.ParentId == county.Id)
-        {
-            issues.Info(IssueCodes.GeoFuzzyMatch, $"'{label}' ({county.Name}) is {target.Id} ({target.Name}): {renamed.Reason}.", county.Id);
-            match = new GeoMatch(MatchKind.Exact, target, label);
-        }
-
-        if (match.Entity is null)
-        {
-            issues.Warning(match.Kind == MatchKind.Ambiguous ? IssueCodes.GeoAmbiguous : IssueCodes.GeoUnmatched,
-                $"'{label}' ({county.Name}) matches {(match.Kind == MatchKind.Ambiguous ? "more than one UAT" : "no UAT")}; its values are left out (they stay in the county total).",
-                county.Id);
-        }
-
-        return match;
     }
 
     private static IEnumerable<Observation> ObservationsOf(CensusRow row, string geoId, string name, IssueLog issues)

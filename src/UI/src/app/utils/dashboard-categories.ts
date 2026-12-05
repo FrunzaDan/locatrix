@@ -1,5 +1,6 @@
-import { DatasetInfo } from '../interfaces/catalog';
+import { CategoryInfo, DatasetInfo } from '../interfaces/catalog';
 import { GeoLevel } from '../interfaces/geography';
+import { topLevelCategory } from './category-tree';
 import { includesModelled, isModelled } from './indicator-kind';
 
 /** What the dashboard's category tile says about one catalog category. All numbers are read from the catalog. */
@@ -19,16 +20,19 @@ export interface CategoryTile {
 }
 
 /**
- * One tile per category of the listed datasets, sorted by id. A level appears only where at least one dataset has it,
+ * One tile per top-level category of the listed datasets, sorted by id; a child category's datasets count in its
+ * parent's tile (ADR-0047). Without category info every category is top level. A level appears only where at least one dataset has it,
  * so a category never claims coverage the catalog does not state.
  */
 export function categoryTiles(
   datasets: readonly Pick<DatasetInfo, 'category' | 'indicators' | 'periods' | 'geoLevels'>[],
   boundaryLevels: readonly GeoLevel[],
+  categories: readonly CategoryInfo[] = [],
 ): CategoryTile[] {
   const byCategory = new Map<string, typeof datasets>();
   for (const d of datasets) {
-    byCategory.set(d.category, [...(byCategory.get(d.category) ?? []), d]);
+    const top = topLevelCategory(d.category, categories);
+    byCategory.set(top, [...(byCategory.get(top) ?? []), d]);
   }
   return [...byCategory.entries()]
     .sort(([a], [b]) => a.localeCompare(b))

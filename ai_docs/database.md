@@ -3,17 +3,22 @@
 ## What it is
 
 There is no database in Milestone 1 (ADR-0001): the published files in `src/UI/public/data/` are the app's
-data store, written by `ArtifactPublisher` through `IArtifactStore` (`ArtifactFileStore`) and committed to git.
+data store, written by `ArtifactPublisher` through `IArtifactStore` (`ArtifactFileStore`); outside git as a versioned
+bundle (ADR-0039: `data-bundle.json` pins version and SHA-256; `tools/data/pack.sh`, `fetch.sh`).
 PostgreSQL + PostGIS arrive in M2 behind `Locatrix.DataAccess`.
 
 ## Key files / paths
 
-- `catalog.json` (core, compact, `schemaVersion` 2, ADR-0044): countries (`levels[].hasBoundaries`, `boundaries`,
+- `catalog.json` (core, compact, `schemaVersion` 3, ADR-0044): countries (`levels[].hasBoundaries`, `boundaries`,
   `boundarySources`), sources, `datasets[]`, `overlays[]`, `scenes?` (ADR-0043) (contract: `ARCHITECTURE_AND_DESIGN.md`
   §6, ADR-0009); optional (ADR-0029): `levels[].plural`/`counts`, `featured`, `categories`. Split off:
-  `catalog-details.json` (per dataset/overlay `{id, sourceUrls, notes}`) and `catalog-texts/<lang>.json` (core texts) +
+  `catalog-details.json` (per dataset/overlay `{id, sourceUrls, notes}`, datasets also `indicators[{id, description}]`, v3) and `catalog-texts/<lang>.json` (core texts) +
   `<lang>.details.json` (details texts), each `{schemaVersion, generatedAt, language, part, texts}`; one build shares
-  `generatedAt`; written core last by `Publishing/CatalogFiles`, read back as one by `CatalogFiles.Read` (v1 too).
+  `generatedAt`; written core last by `Publishing/CatalogFiles`, read back as one by `CatalogFiles.Read` (v1/v2 too). A large point overlay
+  publishes its latest year as GeoJSON and every year in PMTiles (FIRMS, ADR-0045).
+  `catalog-descriptions/<datasetId>.json` (every English description, `language: null`) and `<datasetId>.<lang>.json`
+  (differing translations, empty when none), `{schemaVersion, generatedAt, datasetId, language, descriptions}`
+  (ADR-0044, wave 15); written by `CatalogFiles.Serialize`, not read back (the details keep the descriptions).
 - `checks.json` (ADR-0042): two-source findings, read by the dashboard and Data operations ([two-source-checks](two-source-checks.md)).
 - `geo/<CC>/entities.json` (an entity's optional `formerIds`: ids it had before, for old links only, ADR-0023),
   `geo/<CC>/boundaries-nuts2.geojson` (8 development regions dissolved from the counties, ADR-0035),
@@ -45,7 +50,8 @@ PostgreSQL + PostGIS arrive in M2 behind `Locatrix.DataAccess`.
   added|changed|removed, version, previousVersion?, counts}`, newest first, appended when the catalog is written (version
   changed, id added; a builder gone is `removed` once and its entry stays in the catalog; stale/unchanged adds nothing). Missing → seeded from the versions' dates (`seeded: true`).
 - `data/raw/<source>/<sha>.bin|.json`: download cache (`RawStore`; the `.json` keeps the server's `Last-Modified`), git-ignored;
-  `--refresh` ignores it. `data/raw/_computed/flood-analysis/<key>.bin`: the flood analysis (ADR-0038); `--refresh` clears it.
+  `--refresh` ignores it. `data/raw/_computed/<dataset-id>/<key>.bin`: reduced tables (flood analysis ADR-0038, APIA ADR-0049), one entry per
+  dataset; `--refresh` clears them.
 - Bundle (ADR-0039, proposed): `tools/data/pack.sh` → `tar.gz` + `data-bundle.json`; `fetch.sh` verifies and swaps it in.
   Places: [place-files](place-files.md). Models, schemas and generated TS: [artifact-contract](artifact-contract.md).
 
@@ -59,4 +65,4 @@ PostgreSQL + PostGIS arrive in M2 behind `Locatrix.DataAccess`.
 ## Gotchas / conventions
 
 - Changing the contract means bumping `schemaVersion`; an optional field older readers can ignore does not.
-- Run the pipeline with `--out <dir>` to try a build without touching the committed data.
+- Run the pipeline with `--out <dir>` to try a build without touching the published data.

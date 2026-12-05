@@ -18,9 +18,11 @@ export interface CountryContent {
   readonly dashboard: DashboardContent;
   /**
    * Example questions offered on the correlation tabs (2D, or 3D for those with a third indicator). Each is only a starting view (two published indicators, their
-   * periods and a level); one whose indicator, period or level is not in the catalog is not shown.
+   * periods and a level); one whose indicator, period or level is not in the catalog is not shown. A loader, so the
+   * texts (about 55 kB) are a chunk of their own that only the correlation tabs load, not part of every page's
+   * initial bundle (wave 14, agent Z).
    */
-  readonly correlationTemplates: readonly CorrelationTemplate[];
+  readonly correlationTemplates: () => Promise<readonly CorrelationTemplate[]>;
   /**
    * Published population indicators the correlation chart may size its dots by, in order of preference; the first
    * whose dataset has the level shown is used. Absent or none published: the option is not offered.

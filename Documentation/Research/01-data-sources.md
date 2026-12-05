@@ -867,3 +867,484 @@ coverage of different integration challenges:
 - https://www.edupedu.ro/topul-judetelor-la-evaluarea-nationala-2026-bucuresti-si-cluj-au-cele-mai-mai-multe-medii-peste-nota-5-20-dintre-candidati-au-obtinut-medii-sub-5/ (EN 2026 counties, Ministry data)
 - https://tvrinfo.ro/rezultatele-finale-la-evaluarea-nationala-notele-obtinute-dupa-contestatii-sunt-afisate-astazi/ (EN 2024 final: 74.5 %, 160,467 / 152,903)
 - https://www.digi24.ro/stiri/actualitate/educatie/rezultate-evaluarea-nationala-2022-ministrul-educatiei-a-anuntat-ca-peste-82-dintre-elevi-au-luat-peste-nota-5-1985883 (EN 2022: 82.4 %)
+
+## Wave 14 sources (2026-12-04)
+
+Each agent adds its sources under its own heading.
+
+### M (INS TEMPO per UAT, wave 14)
+
+No new source: INS TEMPO-Online (`http://statistici.insse.ro:8077/tempo-ins`, licence and attribution as in `SourceRegistry.InsTempo`: INS re-use page, precise source attribution; commercial use allowed on the owner's decision of 2026-12-02). Matrices read through the existing `tempo-locality` kind, API metadata checked 2026-12-04 (locality dimension = SIRUTA code in the label):
+
+- LOC108B building permits (7 types, 2002-2025), ART107A library readers (2011-2025), ART113A museum visitors (2005-2025), TUR101C / TUR102C accommodation units / bed places (1990-2026), SCL105B classrooms and SCL108B workshops (1993-2025), SCL110B sports fields, SCL111B swimming pools, SCL112B IT equipment (2007-2025), GOS112B local public transport vehicles (1990-2025).
+- Not built: SOM101E (monthly; the loader would read "Luna …" labels as years), SCL106B, SCL107B, SCL109B (no locality dimension: macro-regions, regions, counties).
+
+### N (TEMPO county matrices)
+
+No new source: seven more matrices of INS TEMPO-Online (`ins-tempo`, already in `SourceRegistry`: "INS — public
+statistics, reuse (commercial included) with precise source attribution", https://insse.ro/cms/en/content/re-use-ess-statistics),
+read by the new `tempo-county` spec kind (`TempoCountyBuilder`). Metadata (`GET /tempo-ins/matrix/<code>`) and pivots
+checked 2026-12-04; JSON metadata, CSV pivot; places by county name (and INS's development regions, macroregions not
+published); annual periods only.
+
+| Matrix | What | Places | Years | Last update (INS) | Spec |
+|---|---|---|---|---|---|
+| TRN104F | Road accidents with bodily injury (no casualties in this matrix) | macroregions, regions, counties | 1999–2025; light accidents only from 2005 (break flagged) | 2026-06-22 | `transport/ro-road-accidents-county` |
+| TAN0131 | IGSU emergency interventions: total, urban, rural, fires, SMURD, other | counties; Bucharest and Ilfov together ("Mun. Bucuresti -incl. SAI", INS note) → published as RO32 | 2008–2025 | 2026-06-29 | `administration/ro-emergency-interventions-county` |
+| POP206C | Deaths by cause (ICD-10 main groups; "din care" lines left out) | macroregions, regions, counties | 1990–2025; 1994+ published (ICD-9 groups before) | 2026-09-09 | `health/ro-deaths-by-cause-county` |
+| PNS101D | Average number of pensioners (state social insurance, farmers; no total option) | macroregions, regions, counties; Bucharest with Ilfov until 1996 → RO32 | 1990–2025 (quarters left out) | 2026-09-22 | `economy/ro-pensioners-county` |
+| PNS102D | Average monthly pension (state social insurance, farmers), lei | as PNS101D | 1996–2025; 2005+ published (old lei before) | 2026-09-21 | `economy/ro-average-pension-county` |
+| AGR301A | Forest fund area by land category and species group, thousand ha | macroregions, regions, counties | 1990–2025 | 2026-08-05 | `environment/ro-forest-fund-county` |
+| AGR306A | Timber harvested by species group, thousand m³ | macroregions, regions, counties | 1990–2025 | 2026-08-05 | `environment/ro-timber-harvested-county` |
+
+### P (NASA FIRMS)
+
+**NASA FIRMS active-fire detections, yearly country files** (checked 2026-12-04; built as the overlay
+`firms-fire-detections` and counted by the `point-count` spec `ro-fire-detections-uat`, ADR-0045).
+
+- URLs: `https://firms.modaps.eosdis.nasa.gov/data/country/viirs-snpp/<year>/viirs-snpp_<year>_Romania.csv` (VIIRS S-NPP,
+  375 m; 2012–2025 answered 200, 2026 404 on 2026-12-04) and `…/data/country/modis/<year>/modis_<year>_Romania.csv`
+  (MODIS Terra + Aqua, 1 km; 2000–2025 answered 200, 2026 404; the 2000 file starts on 2000-11-01, so the layer starts
+  in 2001). Not a documented API (Research 07): a missing past year fails the overlay step (previous version kept);
+  a missing latest year (not published yet) is reported as info.
+- Format: CSV, header `latitude,longitude,bright_ti4|brightness,scan,track,acq_date,acq_time,satellite,instrument,
+  confidence,version,bright_ti5|bright_t31,frp,daynight,type`. VIIRS confidence `l`/`n`/`h`; MODIS 0–100 %. Points,
+  cut by FIRMS's own country border; Locatrix finds the UAT in ANCPI's polygons (`UatPlacing`).
+- Kept: `type` 0 (presumed vegetation fire) and confidence not low (VIIRS `n`, `h`; MODIS ≥ 30 %, FIRMS's classes low
+  0–29, nominal 30–79, high 80–100). VIIRS 2012–2025: 173,363 of 202,091 lines kept; MODIS 2001–2025: 106,077 of
+  112,112 kept (counted on the downloaded files, 2026-12-04; the build read the same 314,203 lines).
+- Licence: NASA Earthdata data use guidance
+  (https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance), quoted in Research 07:
+  "data provided from a NASA-led mission are licensed as Creative Commons Zero (CC0). While there are no restrictions on
+  the use of these data, data users are very strongly urged to cite the data". Commercial use: allowed (CC0). The
+  earthdata.nasa.gov pages answer 403 to automated clients (curl and WebFetch, 2026-12-04), so the quote is Research
+  07's; Google Earth Engine's FIRMS catalogue page (fetched 2026-12-04) repeats NASA's terms: "NASA promotes the full and
+  open sharing of all data with the research and applications communities" and asks to "follow the guidelines in the
+  LANCE Citation, Acknowledgements, and Disclaimer site".
+- Attribution (FIRMS acknowledgement, Research 07): "We acknowledge the use of data and/or imagery from NASA's Fire
+  Information for Resource Management System (FIRMS) (https://earthdata.nasa.gov/firms), part of NASA's Earth Science
+  Data and Information System (ESDIS)."
+- Geo codes: none (coordinates); UAT by point in polygon. Detections include agricultural burning: "fire detections",
+  never "fires".
+
+### R (ANCPI cadastre)
+
+**ANCPI — "Volumul datelor imobilelor gestionate la nivel de UAT"** (checked 2026-12-04; built as `ro-cadastre-uat`,
+sources `ancpi-cadastre` and `ancpi-cadastre-ogl`).
+- URL: https://data.gov.ro/organization/ancpi; CKAN `package_search?q=volumul&fq=organization:ancpi` → 14 packages whose
+  names start `volumul-datelor-imobilelor-gestionate-la-nivel` (e.g.
+  https://data.gov.ro/dataset/volumul-datelor-imobilelor-gestionate-la-nivel-de-uat-anul-2024), 72 files, one per month.
+- Format: CSV 2016-02 – 2020-09 (`,` or `;`; first column `COD SIRUTA` to 2016-05, `NR_CRT` / `NR. CRT.` 2019–2020), XLSX
+  2022-02 on (one sheet, every number stored as text). Columns: `SIRUTA, JUDET, UAT, TIP_PROPRIETATE (intravilan |
+  extravilan), NUMAR_IMOBILE_TEREN, SUPRAFATA_CADASTRATA_HA, SUPRAFATA_UAT_HA, NR_APARTAMENTE`; two rows per UAT,
+  ~6,372 rows. Resource description (ANCPI): "Numarul imobile teren - Numărul total de imobile înregistrat in acel UAT";
+  "Numar apartamente - Numărul total de apartamente existent in intravilan a fiecărui UAT".
+- Geo codes: SIRUTA. Bucharest is given as its six sectors (locality codes 179141–179196), three villages (160608,
+  36220, 4204) stand for their communes in 2016 files: all counted in their UAT through SIRUTA's SIRSUP.
+- Dates: the file name's date is the stock date. 2016 resources are titled "la data de 01 <lună> 2016"; the 2022–2024
+  files `YYYYMM01_volum_date_sgg_e3.xlsx` are titled by the month before ("Ianuarie 2024" = `20240201`). **Last file:
+  `20240201_volum_date_sgg_e3.xlsx`** (package `…-anul-2024` holds only it; `package_show` on 2026-12-04: metadata
+  modified 2024-02-21). The research agents' "Feb 2024" (file date) and "Jan 2024" (title) are the same file.
+  Months on data.gov.ro: 2016-02 – 2018-11, 2019-06 – 2020-09, 2022-02, 2022-04 – 2023-09, 2023-11 – 2024-02.
+- Source defects (verified in the files): 2017-10 repeats 2016-10 and 2020-07 repeats 2020-06 value for value; 2020-02
+  is ~11 % below January and March 2020 nationally (6,175 of its 6,371 rows are below January's); Oradea (26564) has an extravilan row under ARAD
+  (1 property, 0.19 ha) besides its BIHOR row; Sector 6 has no extravilan row from 2018-10; the registered area is
+  larger than the UAT area in 32 UATs (2016-02) to 213 (2024-02), Bucharest counted once; the UAT area column changes 698 times between published months (reported, Info).
+- Licence: packages of 2019 on: CKAN `license_title` "Creative Commons Attribution 4.0", `license_url`
+  https://creativecommons.org/licenses/by/4.0/ (page JSON-LD `schema:license` the same); 2016–2018 packages:
+  "OGL-ROU-1.0" (`uk-ogl`, page link https://data.gov.ro/base/images/logoinst/OGL-ROU-1.0.pdf). Commercial use:
+  allowed under both. Attribution: "Source: ANCPI, via data.gov.ro (CC BY 4.0)"; for OGL months the licence's C1
+  sentence "Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0".
+- Not used: the sibling ANCPI series `dinamica-*` (county level, research 07 #2–#4).
+
+### H (heritage)
+
+Checked 2026-12-04. Locatrix is non-commercial for now; all three allow commercial use anyway.
+
+- **Wikidata, Romania LMI code (P1770)**: SPARQL `https://query.wikidata.org/sparql?format=json&query=…` (one request: item, P1770, P625, Romanian and English label; about 12 MB JSON, 16 s). Licence, quoted from https://www.wikidata.org/wiki/Wikidata:Licensing: "All structured data from the main, Property, Lexeme, and EntitySchema namespaces is available under the Creative Commons CC0 License". Commercial use: yes (CC0). Geo: WGS 84 points (WKT `Point(lon lat)`), joined to UATs by point-in-polygon. Correction to Research 07 (rows 3.1b): the property for the Romanian LMI code is **P1770**; P1587 (used there, 10,168 items) is the *Slovene* Cultural Heritage Register ID. With P1770: 30,247 items with a code, 7,073 with coordinates.
+- **INP Ghidul muzeelor** `https://data.gov.ro/dataset/ghidul-muzeelor-din-romania` (CKAN licence `uk-ogl`, "OGL-ROU-1.0"; 2025-10-18). Terms (https://data.gov.ro/pages/licence): users may "să refolosească informația în scop comercial sau necomercial", declaring the source, or the message "Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0". EDM XML, 1,117 records, seat as text (locality, commune, county); no SIRUTA, no coordinates.
+- **INP Lăcașe de cult** `https://data.gov.ro/dataset/lacase-de-cult` (`uk-ogl`, OGL-ROU-1.0; two CSVs of February 2014, the later 2014-02-20 is read). `|`-separated, 36 fields, 18,429 rows, SIRUTA of the locality on 17,071.
+
+### E (small sources)
+
+Both read through CKAN `package_show` (licence id re-checked on every build; a change stops the step). Checked 2026-12-04.
+
+- **Teachers by didactic grade and county** (Ministry of Education, `ro-teachers-by-grade`, source `edu-teachers`).
+  Packages on https://data.gov.ro (organisation `ministerul-educatiei`): `numarul-de-cadre-didactice-per-grad-cu-contracte-de-munca-active-la-18-08-2021`
+  (school year 2020-2021, one number per county and grade, 18.08.2021; "contracte de muncă active"), `cadre_didactice_24-25`
+  (2024-2025; metadata modified 2026-11-18) and `numar-cadre-didactice-preuniversitar-per-grad-didactic-in-anul-scolar-2025-2026`
+  (2025-2026; modified 2026-04-27). Format XLSX, one sheet: county code (AB … B, ISO 3166-2:RO letters), grade ("Grad I", "Grad II",
+  "Definitiv", "Debutant", "Fara Pregatire"), then one column per age 18-90 (2024-2025, 2025-2026) or one total (2020-2021);
+  "TOTAL" rows in 2020-2021 and 2024-2025. Geo codes: county letters only (no SIRUTA, no school, no UAT). Licence: the
+  publisher's pages say "LICENȚĂ: Creative Commons Attribution 4.0" (CKAN `CC-BY-4.0`,
+  https://creativecommons.org/licenses/by/4.0/); CC BY 4.0 allows commercial use with attribution. Also found, not read:
+  `numar-cadre-didactice-preuniversitar-per-grad-didactic-in-anul-scolar-2019-2020` (every contract since 2013, other layout);
+  `situatia-conectare-cadre-didactice-la-internet-in-anul-scolar-2020-2021`. No tables found for 2021-2022 to 2023-2024.
+- **PNRR-funded EV charging stations per beneficiary** (MDLPA, formerly MDRAP, `ro-pnrr-ev-chargers`, source `pnrr-ev-chargers`).
+  Package `statii-reincarcare-vehicule-electrice-finantate-prin-pnrr` (https://data.gov.ro/dataset/statii-reincarcare-vehicule-electrice-finantate-prin-pnrr,
+  metadata modified 2024-07-03; "Statii reincarcare vehicule electrice grupate pe UAT-uri și județe, finantate prin PNRR, C 5 si C10").
+  XLSX 101,655 bytes, one sheet "Tabel stații de reîncărcare pe UAT-uri și județe": `ConcatBenefJud, Beneficiar, Județ, Statii`;
+  a "<COUNTY> Total" row per county and "Grand Total" 7,673. Geo codes: UAT name + county name (no SIRUTA). Licence "LICENȚĂ:
+  Creative Commons Attribution 4.0" (CKAN `CC-BY-4.0`); commercial use allowed with attribution. Beneficiaries are UATs, county
+  councils ("Județul X prin Consiliul Județean X") and 14 national bodies in Bucharest (ministries, SRI, SPP and others).
+
+### L (ANAR)
+
+- **ANAR water cadastre (`hidrografie`)**, https://data.gov.ro/dataset/hidrografie (organisation Administrația Națională
+  „Apele Române”; CKAN `metadata_modified` 2026-09-16, resources last modified 2025-02-12/13). Format: one zipped Esri
+  shapefile per layer (SHP + DBF + PRJ + CPG `UTF-8`), projection Stereo70 (`Pulkovo_1942_Adj_58_Stereo_70`,
+  EPSG:3844), converted by Locatrix to WGS 84 with EPSG:15995 (coordinate frame, accuracy 3 m; https://epsg.io/15995).
+  Used: `cursuriaparauri.zip` (rivers, 160,142,454 B zipped, 249 MB SHP, 4,917 polylines), `lacurinaturale.zip`
+  (387 polygons), `lacuriacumulare.zip` (1,933 polygons), `baraje.zip` (2,203 points). Not used yet: river basins,
+  sub-basins, dikes (`diguri.zip`, polylines), river segments, springs and confluences.
+  Licence: CKAN `license_id` `CC-BY-4.0`, `license_title` "Creative Commons Attribution 4.0"; commercial use allowed
+  with attribution. Geo codes: none for places (the dams get `uat` from ANCPI's UAT polygons); ANAR's own cadastre codes
+  (`codcadas_1`), basin administration (`denumireab`/`den_aba`), county as free text (`judet`, codes or names).
+  Checked 2026-12-04 (`package_show`). Source problems reported in the build report: 5 dam importance classes and
+  5 importance categories outside I–V / A–D (shown as not stated), 1 repeated dam id (`CD_1346`), 2 dams outside every
+  UAT. The dam holder (`detinator`, sometimes a company or a person) is not published.
+
+### W (rail)
+
+Checked 2026-12-04. Built as the `rail-stations` overlay and the `ro-rail-service` dataset (`Sources/RailStations.cs`,
+`Sources/RailTimetable.cs`).
+
+| Source | URL | Format | Licence (quoted) | Commercial use | Geo codes |
+|---|---|---|---|---|---|
+| Railway passenger timetables, S.C. Informatică Feroviară S.A. (`infofer-timetables`) | https://data.gov.ro/organization/sc-informatica-feroviara-sa (9 packages, one per operator) | XML, schema `trnIfSchema_v4.xsd`, one file per timetable year (2026-2027 published 2026-12-02, valid 2026-12-13 – 2027-12-11) | CKAN `license_id` `uk-ogl`, shown as "OGL-ROU-1.0", for 8 packages; licence page: "Portalul data.gov.ro a integrat Licența pentru o Guvernare Deschisă - OGL ROU 1.0, emisă în 2014 de Secretariatul General al Guvernului"; the licence allows reuse "în scop comercial sau necomercial" (Research 06); attribution sentence of C1 | allowed | station code + name only (no coordinates, no SIRUTA) |
+| Same, Ferotrafic TFI package (`infofer-timetables-ccby`) | https://data.gov.ro/dataset/mers-tren-2024-2025-ferotrafic-tfi | XML as above | CKAN `license_id` `CC-BY-4.0`, "Creative Commons Attribution 4.0" | allowed | as above |
+| Station positions, data.gov.ro GTFS exporter (`gtfs-exporter-stations`) | https://github.com/vasile/data.gov.ro-gtfs-exporter, file `cfr.webgis.ro/stops.geojson` at commit 736dfa2 (2024-12-28) | GeoJSON points, `station_id` = timetable station code (the exporter's `gtfs-out/stops.txt` takes its coordinates from this file) | MIT: "Permission is hereby granted, free of charge, to any person obtaining a copy … to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies", keeping "The above copyright notice and this permission notice" ("Copyright (c) 2007-2025 Vasile Coțovanu"). README: "Please link back to this page if you are using this utility or the generated files in your projects" (the attribution links to the repository) | allowed | lon/lat; UAT found by Locatrix (ANCPI polygons) |
+
+Findings:
+- Operators with a 2026-2027 file: CFR Călători (SNTFC), Regio Călători, Transferoviar Călători, Interregional
+  Călători, Astra Trans Carpatic, Softrans, Ferotrafic TFI. Calea Ferată din Moldova (latest 2024-2025) and Regiotrans
+  Brașov (latest 2016-2017) have none: reported, not counted.
+- Station codes: the exporter's `station_id` is the XML's `CodStaOrigine`/`CodStaDest` by construction (`gtfs.rb`
+  writes `stop_id` from `CodStaOrigine` and looks the coordinates up in `stops.geojson` by that id). `stops.txt`
+  (1,695 stops) has the same coordinates as `stops.geojson` (2,139 features) for every shared id, but lacks 6 stations
+  served in 2026-27; `stops.geojson` is read.
+- Calendar (`CalendarTren`): `Zile` bits 0–6 are Monday–Sunday (single-date entries fall on Sundays for bit 6, on
+  Fridays for bit 4; the exporter's Ruby reads them in another order). Bit 7 appears on trains that run on public
+  holidays; bits 8, 9 and 14 are not documented. Date ranges already leave out exception days.
+- `TipOprire`: "C" passenger stop, "N" passed, "T" technical, "A" undocumented (only at large stations with long
+  dwells, read as a passenger stop). Services numbered "Auto…" are replacement buses.
+
+## Wave 15 sources (2026-12-04)
+
+Each agent writes only under its own heading (licence quoted from the publisher's page, URLs, what was checked).
+
+### K (wave 15)
+
+No new source: INS TEMPO (`ins-tempo`), Eurostat (`eurostat`) and the Geofabrik OSM extract are registered already.
+Licences re-read 2026-12-04: Eurostat (https://ec.europa.eu/eurostat/web/main/help/copyright-notice): "Reuse of
+statistical data, metadata, publications, and other dissemination tools published on this website for commercial or
+non-commercial purposes is authorised provided the source is acknowledged." INS
+(https://insse.ro/cms/en/content/re-use-ess-statistics): re-use under Law 109/2007 with "the Source of information …
+very precise quoted, with reference to the title of the survey and to the year of the datasets".
+
+- **SOM101E** (registered unemployed at the end of the month, by sex, county and locality; `ro-registered-unemployed-uat`):
+  period dimension "Perioade" mixes "Anul 2010" … "Anul 2025" with "Luna ianuarie 2010" … "Luna septembrie 2026" (217
+  options); INS's notes: "Datele de an sunt cele de la luna decembrie. Datele sunt disponibile incepand cu anul 2010."
+  Read with the new `tempo-locality` member `yearOption: "Anul"` (the yearly options only, December's values).
+- **JUS109A** (offences solved by the police and offences declined to the prosecutor's office; count) and **JUS107B**
+  (the same per 100,000 inhabitants, "rata infracționalității"): `ro-offences-solved-police-county`. Source IGPR. Counted
+  at the police unit that solved the case or received the complaint. "Mun. Bucuresti -incl. SAI" until 2002 (Ilfov in
+  the series from 2003). Rates on the population by domicile on 1 July 2003–2011, resident population from 2012.
+- **JUS104C** (people with a final conviction, by the county of the court; natural and legal persons; most serious
+  offence) and **JUS107A** (per 100,000, INS's "rata criminalității"): `ro-persons-convicted-county`. Ministry of Justice
+  to 2004, CSM from 2005. "Mun. Bucuresti -incl. SAI" until 2001.
+- **TFT0522** (victims of domestic violence reported to the police per 100,000 inhabitants, by sex; places, "Sexe",
+  years, unit: the category comes after the places, read by `tempo-county`'s new `CategoryAfterPlaces`):
+  `ro-domestic-violence-victims-county`. Data from 1 February 2014 (2014 = eleven months), Law 217/2003, by the place
+  the offence was reported.
+- **Eurostat `crim_gen_reg`** (police-recorded offences by NUTS 3, 7 ICCS types × NR and P_HTHAB; update 2026-06-29):
+  `ro-offences-by-type-nuts3`, 2015–2024. ESMS (https://ec.europa.eu/eurostat/cache/metadata/en/crim_gen_reg_esms.htm),
+  Romania: "Since 2019, figures include Theft (art.228 Penal code), Aggravated theft (art.229 Penal code), Stealing for
+  personal use - Total (art.230 Penal code). Offences solved by the police / declined to the Prosecutor's Office. For
+  previous years the data provided included 'Burglary'." So Romania's figures are the same stage as JUS109A, and theft
+  of 2019 carries a Locatrix break flag (`definition_changed`, new per-indicator `seriesBreaks` in `eurostat-regional`).
+- **SCL103D / SCL104D** (school year label): "Incepand cu anul 2019 (anul universitar 2019/2020)" → INS label Y = school
+  year Y/Y+1, the rule `ins-school-year-label` of `ro-pupils-per-teacher-county`. SCL104D national teaching staff, school
+  year 2024/2025: kindergarten 39,337, primary and lower secondary (incl. special) 123,594, upper secondary 54,787,
+  vocational 1,703, post-secondary 1,923, foremen 44 (221,388; 182,051 without kindergarten); the Ministry's 209,540
+  teachers (2024–2025) fit kindergarten + pre-university, so the pupils are kindergarten + pre-university.
+
+### Q (wave 15)
+
+**SEAP/SICAP "Contracte" files** (`seap-contracts`, dataset `ro-seap-contracts`). data.gov.ro packages
+`achizitii-publice-2022` … `-2026`, organisation `agentia-pentru-agenda-digitala-a-romaniei`. Licence, quoted from CKAN
+`package_show` of each of the five packages on 2026-12-04: `license_id` "CC-BY-4.0", `license_title` "Creative Commons
+Attribution 4.0" (commercial use allowed with attribution; re-checked on every build). Attribution: "Source: SEAP/SICAP
+open data, Agenția pentru Agenda Digitală a României, via data.gov.ro (CC BY 4.0)".
+- One contracts file per quarter, 2022 T1 – 2026 T3 (19 files, 929 MB, downloaded once in ~10 min on 2026-12-04): XLS
+  (60–115 MB, 2022 T2 – 2024 T3), XLSX (7–23 MB), CSV (2023 T3 '|' UTF-8, 2023 T4 ',' Windows code page with "417,185"
+  thousands separators), ODS (2026 T2, listed as ".xlsx"). 2024 T1 and T2 are listed twice (same file); 2023 T3 and T4 as
+  CSV and XLS (the CSV is read).
+- Four header layouts: "CUI autoritate contractanta" (2022 T1, 2025–2026), "AUTORITATE_CONTRACTANTA_CUI" (2022 T2 – 2023
+  T2, no lot column, `MODALITATE_CONTRACTARE` for "Încheiat prin"), "CUI_AC" (2023 T3), "CUI" + "Incheiar prin " (2024
+  xls); typos "CUI autoritate conractanta" (2022 T4); 2023 T1 has a title row above the header and calls the value
+  "Valoare atribuita (RON)"; 2023 T4 names the contract date "Data publicare contract". Dates: Excel serials,
+  "MM/dd/yyyy[ HH:mm:ss]", "M/d/yyyy h:mm:ss AM", and day first "dd/MM/yyyy" in 2026 T2 only (detected per file).
+- A row per winner (consortium members repeat the contract's full value); a later quarter republishes an award notice
+  with all its contracts again, sometimes with a revised value; framework agreements ("Cu acord cadru") carry a
+  ceiling and sit beside their subsequent contracts ("Cu acord cadru subsecvent"). Read: contracts on their own +
+  subsequent contracts, each once (key CUI + notice + contract number + kind + date; a later file's value wins).
+- Build of 2026-12-04: 3,027,069 rows; 1,316,843 repeats within a file, 930,356 repeats across files (58,085 revised);
+  left out 183,575 framework agreements (580.1 bn lei), 691 concessions (12.2 bn), 6 without value. Per year (contracts,
+  lei, share of lei on a place): 2022 109,891 / 124.9 bn / 26.2 %; 2023 101,430 / 142.5 bn / 40.9 %; 2024 104,854 /
+  133.1 bn / 45.4 %; 2025 101,617 / 299.2 bn / 21.0 % (ROMATSA). The rest is national bodies (ministries, agencies)
+  and 1,214 authorities missing from the MF list (CNAIR, CFR, Metrorex, utilities), all summed in the build report.
+- Values as the file gives them: single contracts above 5 billion lei are listed in the build report (2025 T3: ROMATSA
+  125.9 billion lei for one contract, almost certainly a data-entry error; not on any place since ROMATSA is not in
+  the MF list).
+- No county or SIRUTA: placed by the authority CUI through the MF list below. Winners (firms or people) are never read.
+
+**MF "Lista entităților publice"** (`mf-public-entities`). Package `listaentitatipublice`, organisation `mfp`; licence
+from CKAN on 2026-12-04: `license_id` "uk-ogl", `license_title` "OGL-ROU-1.0" (commercial use allowed; attribution
+sentence "Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0"). Monthly XLS snapshots; the
+latest (`lista_ep_portal_01112026.xls`, 4 MB, 13,485 entities) is read. Columns: Judet, CIF Entitate Publica, Denumire
+Entitate Publica, Denumire UAT pe raza careia isi desfasoara activitatea, CIF/denumire ordonator principal (1) and (2).
+- Town hall = a principal ordinator (no ordinator above it) named "Comuna/Oras/Municipiul/Sectorul/Primaria X" whose
+  name reaches the same UAT as its seat (3,169 in the 2026-11-01 list; 5,245 town-hall institutions, 41 county
+  councils, 581 county institutions, 4,449 other); institutions follow the town hall or county council in "CIF
+  ordonator principal (1)"; county councils are "JUDETUL X" principal ordinators (Ilfov's is filed under Bucharest).
+- Names mix spellings: "Orasul Cimpeni" / "Orasul Campeni" (Câmpeni), "COMUNA TIRNOVA" seated in "Comuna Tarnova",
+  "COMUNA HEMEIUS" in "Comuna Hemeiusi"; the matcher reads the old î-for-â spelling and a/i swaps. Of 3,257 distinct
+  seat names, 3,112 match exactly, 2 renamed, 126 by spelling, 6 sectors, 11 unmatched (listed in the build report).
+
+### F (wave 15)
+
+- **MDLPA programme money per UAT** (sources `mdlpa-programmes`, CC BY 4.0, and `mdlpa-programmes-ogl`, OGL-ROU-1.0;
+  datasets `ro-saligny-allocations`, `ro-pndl-allocations`, `ro-saligny-payments`, `ro-pndl-payments`,
+  `ro-pnrr-mdlpa-payments`; ADR-0046). Organisation `mdrap` on data.gov.ro (1,460 packages, 2026-12-04); package slugs are
+  arbitrary ("gh", "ff", "yukk", "sasa"), so the builders search the organisation (`package_search q=saligny|pndl|pnrr`,
+  `fq=organization:mdrap`) and pick packages by title. Licences (CKAN `license_title` and the package pages, read
+  2026-12-04): "Creative Commons Attribution 4.0" (https://creativecommons.org/licenses/by/4.0/; commercial use allowed with
+  attribution) for the Saligny list, every Saligny and PNRR payment package and the PNDL payment packages from 2020-07;
+  "OGL-ROU-1.0" (https://data.gov.ro/pages/licence; commercial use allowed, C1 attribution sentence) for the PNDL I/II lists
+  and the PNDL payment packages 2019-11 to 2020-06. Re-checked per package on every build; another licence skips the package.
+  - Anghel Saligny full list (`lista-completa-obiective-investitii-finantate-programul-national-de-investitii-anghel-saligny`):
+    `lista-completa-…-anghel-saligny.xlsx` (584 KB, uploaded 2022-11-03; the package was modified 2026-08-06 by adding
+    `lista-obiective-anghel-saligny2.xlsx`, a 3-county extract (BR, GJ, SB) with the same values). 42 sheets (41 counties +
+    Bucharest): `Nr. crt., ID (project), Tip U.A.T., U.A.T., Denumire obiectiv, Sume alocate de la bugetul de stat 2022-2028
+    (lei)`; Constanța has no ID column, Bucharest no type column, Arad and Bihor extra empty columns. 4,671 objectives,
+    51,084,020,300.17 lei (= the sum of the 42 "Total județ" rows). Types: comună/oraș/municipiu, județ/C.J. (county
+    councils), ADI and parteneriat (associations, partnerships: reported). No SIRUTA.
+  - PNDL I (2015–2019) and PNDL II (2017–2020) at 01.10.2018 (`lista-obiective-de-investitii-si-sume-alocate-prin-pndl-i-…`,
+    `…-pndl-ii-…`): XLS 3.5 / 5.6 MB, one sheet per county (`AB` … `VN`) and per Bucharest sector (`S2`…`S6`); title
+    "JUDEȚUL ALBA" / "SECTOR 3 - BUCUREȘTI", `Nr. crt., Denumirea unității administrativ-teritoriale, Denumirea obiectivului,
+    Alocații de la bugetul de stat`, a "TOTAL" row. PNDL I 4,562 objectives, 15,512,002,173.79 lei; PNDL II 6,717
+    objectives, 28,833,724,165.51 lei. Pre-1993 spelling ("Tîrgu", "Sînmihaiu"). Later lists exist (stadiu noiembrie 2019,
+    iulie 2019) but were not used (the plan fixed 01.10.2018).
+  - Payment lists: Saligny (sheet per file, `Județ, UAT, Nr. Anexa 4 MDLPA (ASA4-…), …, Valoarea solicitată ptr decontare`,
+    plus OUG 87/2025 columns and designer/builder firm names, which are never read), PNDL and PNRR (`Nr. crt., Beneficiar
+    ("CL X", "UAT X", "CJ X"), Suma, Explicaţii (county on the first row of each county), [Componenta], Data`; 2019 files
+    put the sum first). PNRR `.xls` files carry hidden sheets "angajamente bugetare" (2014) and "ordonantare (2)": skipped.
+    Overlapping files (PNDL 13–18.12.2019 and 13–20.12.2019) and duplicate resources (PNRR `6-noiembrie-2026.xls` twice):
+    a payment is counted once. One package ("Plati PNI Anghel Saligny, martie 2024") holds files named "…martie-2025",
+    dated by the package. Explanations misspell counties ("Teeorman", "Mehdinti", "Bistita Nasaud"), glue them to digits
+    ("OUG 28/2013Dolj") or name only a Bucharest sector. The early PNRR lists (2022 to early 2023) name no county at all
+    ("Transferuri PNRR cf. OUG 124/2021", beneficiaries "SIBIU", "PUIESTI", "CJ BACAU"): such a row is placed only when one
+    UAT in the country has the name; a bare county name, a council or a shared name is reported. Months without any list
+    are named in each dataset's notes.
+  - Built 2026-12-04 (`build --only` the five ids): Saligny list 4,671 rows, 51,084,020,300.17 lei = 45,202,665,689.33 on
+    UATs + 5,459,327,600.68 to county councils + 422,027,010.16 on no place (9 ADI/partnership rows). PNDL I 15,512,002,173.79
+    = 13,533,613,732.94 + 1,973,961,396.12 + 4,427,044.73; PNDL II 28,833,724,165.51 = 23,730,603,618.61 + 5,069,835,012.84
+    + 33,285,534.06. Saligny payments (72 files) 33,096,204,517.28 = 30,406,877,570.44 + 2,689,326,946.84 + 0 (412,550,182.21
+    repeated, counted once); PNDL payments (147 files) 26,366,730,691.46 = 21,562,568,115.41 + 4,754,825,263.68 +
+    49,337,312.37 (1,797,450,461.08 repeated); PNRR MDLPA payments (327 files) 21,190,139,543.19 = 20,089,553,705.47 +
+    873,635,752.51 + 226,950,085.21 (312,011,021.37 repeated; on no place mostly national bodies: Apele Române, institutes,
+    hospitals, universities).
+
+### E (wave 15)
+
+**MIPE, "Proiecte contractate"** (`https://data.gov.ro/dataset/proiecte-contractate`, read 2026-12-04; Ministerul Investițiilor și Proiectelor Europene; 119 resources, modified 2026-07-09). CKAN licence `uk-ogl`, "OGL-ROU-1.0"; licence page `https://data.gov.ro/pages/licence`: users may "să reutilizeze informația în scop comercial sau necomercial", declaring the source with "Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0" and not suggesting official status. Commercial use allowed. Used as dataset `ro-eu-projects` (source `mipe-projects`), the latest cut-off file of each 2014–2020 programme: POR, POIM, POC, POCU, POAT at 31.08.2025; POCA and POAD at 31.12.2024 (POAD's own title line says 31 December 2023). Column layouts differ per programme (found by header text); POIM has a county but no locality, POAT's location is "RO"; POR writes twelve counties as plate codes (DJ, PH, ...). Money: EU funds contracted (`contracted`), payments to beneficiaries cumulative (`paid`, EU funds plus national contribution paid). The POR workbook's second sheet is a pivot of payments by SMIS code and is not used.
+
+### R (wave 15)
+
+**RO-ADAPT climate projections** (`roadapt`; datasets `ro-roadapt-temperature`, `-precipitation`, `-hot-days`,
+`-heat-waves`, `-dry-spells`, `-heating-degree-days`; checked 2026-12-04).
+- Publisher: Administrația Națională de Meteorologie (ANM) and the RO-ADAPT consortium, https://www.roadapt.ro.
+- Licence (https://www.roadapt.ro/despre-licenta.php?lang=ro): "Datele publicate pe platforma RO-ADAPT sunt disponibile
+  pentru utilizare/reutilizare sub termenii licenței Creative Commons Attribution 4.0" (link to CC BY 4.0); commercial
+  use allowed with attribution. Terms (`despre-termeni.php`): a liability disclaimer and a privacy note only.
+- Files (docs "Structură", https://www.roadapt.ro/docs/docs/date/date-structura):
+  `https://www.roadapt.ro/data/table/csv/{uat,jud,reg}/<code>_<rcp45|rcp85>_year_50_19710101_21001231.csv` (https
+  served; HEAD 200; Last-Modified 2023-09-18). "50" is the 50th percentile ("Datele simulate folosesc percentila 50",
+  docs "Generalități"). UAT files 19–30 MB each (6 parameters × 2 scenarios: 279 MB), county 0.23–0.36 MB, region
+  0.05–0.07 MB. Columns `ID,date,p50,pmin,p01,p25,p75,p99,pmax,year,month` (basic variables) or
+  `ID,date,p50,pmin,p10,p90,pmax,year,month` (indices); one row per place and year 1971–2100, one decimal.
+- 22 parameters (codes in "Structură"); used: `tasAdjust` (°C), `prAdjust` (mm), `txge35` (days, TX ≥ 35 °C), `hwd`
+  (days of the longest heat wave), `cdd` (longest run of days with < 1 mm), `hddheat15_5` (heating degree days, base
+  15.5 °C; unit not stated).
+- `ID`: UAT = SIRUTA code (verified with the WFS layer `roadapt:uat_tasadjust_rcp45_…`, fields `siruta, nume, judet,
+  regiune`: 3,186 rows = 3,180 of Locatrix's UATs with matching names, e.g. 153400 Năsturelu, 54975 Cluj-Napoca,
+  1017 Alba Iulia, plus Bucharest's six sectors 179141–179196 instead of the municipality 179132; 4 old spellings or
+  renames: Ciofringeni, Rîmetea, Rîșca, Abrămuț = today's Petreu); county = ISO 3166-2:RO letters (all 42 matched by
+  value against the WFS county names); region = "1"–"8" (1 Nord-Est, 2 Sud-Est, 3 Sud(-Muntenia), 4 Sud-Vest, 5 Vest,
+  6 Nord-Vest, 7 Centru, 8 București-Ilfov; matched by value over 130 years).
+- Percentiles: RO-ADAPT does not say what they are taken over. Finding: across the models, not the UAT's grid cells.
+  The p_min–p_max spread of mean temperature is 2.1–2.9 °C in every UAT (median 2.44): 2.26 in Moroeni (600–2,500 m),
+  2.22 in Bușteni, the same 8.9–11.8 °C range in Bucharest's flat sectors, largest in flat Botoșani UATs (2.87), smallest
+  on the coast (2.09); a spread across ~7.5 × 11 km cells would be near zero in a sector and many degrees in a mountain
+  UAT. `pmin = p01` and `p99 = pmax` in all 414,180 rows of the tasAdjust file, and `pmin = p10` in the index files,
+  which fits a small ensemble. The number of models is not stated.
+- Defect: `tr` ("Numărul de zile tropicale", TX ≥ 30 °C in the docs and catalog) has lower values than `txge35`
+  (TX ≥ 35 °C) in 1971–2000 (region 8: 1.0 vs 2.1 days a year), which a TX ≥ 30 count cannot; the values look like
+  tropical nights (TN ≥ 20 °C). Not published; `txge35` used for hot days (owner decision open).
+- The metadata says "Până la nivelul anului 2005, datele se bazează pe măsurătorile realizate de Administrația Națională
+  de Meteorologie. După 2005, datele sunt complet simulate"; the years before 2005 have the same spread across the
+  models as later ones, so Locatrix reads 1971–2000 as the models' reference run (bias-adjusted to ANM's data), not as
+  observations.
+
+### L (wave 15)
+
+**APIA LPIS layers (agricultural land per UAT; ADR-0049).** Publisher: Agenția de Plăți și Intervenție pentru
+Agricultură (APIA), data.gov.ro organisation `agentia-de-plati-si-interventie-pentru-agricultura`. Checked 2026-12-04.
+
+| Package | Resource (zip) | Bytes | DBF member, rows | Fields used |
+|---|---|---|---|---|
+| `parcele_de_referinta_blocuri_fizice_apia_2025` | `blocuri_fizice_2025.zip` | 1,123,692,188 | `blocuri_fizice.dbf` 2.41 GB, 1,548,145 | `siruta`, `fol_pr_trn` (main use), `a0_aria` (ha) |
+| `parcele_de_referinta_blocuri_fizice_apia_2026` | `strat_referinta_2026.zip` | 1,033,941,420 | `strat_referinta_2026.dbf` 2.46 GB, 1,578,510 | same |
+| `parcele_agricole_agionline_apia_2025` | `parcele_fermieri_apia_agi_online.zip` | 1,614,224,679 | `ipa_2025_f.dbf` 3.10 GB, 5,733,708 | `sirsup_cod`, `cat_use`, `area` (ha) |
+
+- Licence: CKAN `license_id` "CC-BY-4.0", `license_title` "Creative Commons Attribution 4.0"; each package page's
+  `schema:license` "https://creativecommons.org/licenses/by/4.0/". Commercial use allowed with attribution. Attribution:
+  "Source: APIA (Agenția de Plăți și Intervenție pentru Agricultură), LPIS reference parcels and parcels declared by
+  farmers, via data.gov.ro (CC BY 4.0)". The licence is re-checked on every build (`CountySeries.RequireLicence`).
+- Content (package notes): no farmer data ("Nu sunt incluse informații care ar putea conduce la identificarea directă
+  a fermierilor"); Stereo70 shapefiles, UTF-8 `.cpg`. Use codes per APIA's `cat_fol_apia_2026` description: TA arable
+  land, PP permanent grassland, CP permanent crops; the layers also hold PA (blocks, IPA) and TAn, PPn, CPn, TAi, PPi,
+  CPi (IPA), which no APIA text explains (published as "other use codes", listed in the build report).
+- SIRUTA: every row has a numeric code; 3,181 distinct codes in the blocks, 3,178 in the IPA layer, all UAT codes.
+- Download: data.gov.ro answers a `Range` request with HTTP 200 and the whole file (it sends `Accept-Ranges: bytes`), so
+  `RawStore` restarts rather than resumes there; measured 20–23 MB/s (45–75 s per file).
+- Datasets: `ro-apia-reference-blocks` (2025, 2026), `ro-apia-declared-parcels` (2025), ratio
+  `ro-apia-agricultural-share` (over `ro-uat-area`). Not used: `cat_fol_apia_<year>` (same uses as the blocks,
+  Research 07 row 17), polygons (ADR-0049: attribute table only).
+
+### V (wave 15)
+
+Checked 2026-12-04 (CKAN `package_search` of organisation `autoritatea-electorala-permanenta`, 24 packages; prezenta.roaep.ro
+by curl). Built as `ro-turnout-presidential`, `ro-turnout-parliamentary`, `ro-turnout-european`, `ro-turnout-local`,
+`ro-turnout-referendum` and `ro-mayor-party` (`Datasets/Aep*`; ADR-0048, sensitivity `civic`).
+
+| Source | URL | Format | Licence (quoted) | Commercial use | Geo codes |
+|---|---|---|---|---|---|
+| AEP packages 2009–2019 (`aep-ogl`) | https://data.gov.ro/organization/autoritatea-electorala-permanenta (presidential 2009, 2014; European 2009, 2014, 2019; parliament 2016; locals 2012; referendums 2009, 2012, 2018, 2019) | XLS (BIFF8), XLSX, CSV (UTF-8 or UTF-16), one row per polling station | CKAN `license_id` `uk-ogl`, shown as "OGL-ROU-1.0"; reuse "în scop comercial sau necomercial"; attribution sentence of C1 | allowed | SIRUTA of the station's locality or UAT (2009–2016); names only in locals 2012 (circumscription), 2018 and 2019 (matched through `UatNameMatcher`) |
+| AEP packages 2020 (`aep`) | https://data.gov.ro/dataset/alegerea-senatului-si-a-camerei-deputatilor-din-6-decembrie-2020, https://data.gov.ro/dataset/alegeri-pentru-autoritatile-administratiei-publice-locale-2020 | CSV `;`, per station (locals: per station, ballot and competitor, 106.6 MB) | CKAN `license_id` `CC-BY-4.0`, "Creative Commons Attribution 4.0" | allowed | `UAT_SIRUTA` / `uat_siruta` |
+| prezenta.roaep.ro (`aep-prezenta`) | `https://prezenta.roaep.ro/<election>/data/csv/simpv/presence_now.csv` (presidential 2024 r1, 2025 r1, r2; parliament 2024; European 2024; locals 2024), `…/locale09062024v2/data/csv/sicpv/pv_final_cnty_p_<county>.csv`, `…/history/data/json/elections.json` | CSV `,` | **licence not stated**: no licence or terms on the site or roaep.ro (owner O16) | unconfirmed | `Siruta` per station (a locality code, rolled up to its UAT); `uat_siruta` per UAT |
+
+Findings:
+- Turnout as AEP defines it (prezenta.roaep.ro's `presence` = `LT` ÷ `initial_count_lp`): voters on every list ÷ voters on
+  the permanent lists. Older files: registered = the permanent-list column (`A`/`A1`/`a1`/"…liste permanente"/`ta`/`tal`/"1"),
+  voters = all who came (`B`/`b`/`LT`/`tapu`/"2").
+- Stations abroad (circumscription "STRĂINĂTATE"/"SR", SIRUTA 9999) and postal-vote bureaus belong to no UAT: counted
+  apart in the build report. 2019 files have abroad stations in separate files (not read).
+- Result files carry candidate names (2009 structure files, 2016/2020 column headers, 2020 "CANDIDAT INDEPENDENT-<name>",
+  2024 "<candidate>-<party>-voturi"): only count columns and the party are read; a test checks no name is kept.
+- Not found or not built: locals 2008 and 2016 (no file); the 2024 general mayor of Bucharest (`pv_final_cnty_pg*` 302);
+  presidential 2019 (only on prezenta.bec.ro, not tried); parliament 2012 (82 MB CSV) not built this wave; partial locals
+  and local referendums (by-elections) not merged.
+- Locals 2012: 8 regional UTF-16 CSVs (13–43 MB, the regions' counties split unevenly), a row per circumscription or
+  station, ballot (TIPPV) and competitor (CODU, DENP party, NUMEC candidate, SEX); MAN_1 = 1 on the circumscription's
+  row marks the elected mayor; TUR 2 = the reruns of 24 June. Read streamed; NUMEC and SEX never read.
+- European 2009 (`xsv-date.xls`, the package's only data file): exactly 16,384 rows (Excel 95's limit), cut inside
+  Vâlcea's list; Vâlcea (partial), Vrancea and Bucharest are missing. The cut county is dropped and no national value is
+  given for 2009 (`source.file_cut`, `value.invalid`).
+- Old SIRUTA codes: Băneasa (Constanța) is 63171 in the 2020 files and 61069 in SIRUTA 2026: matched by its UAT name.
+  Names that need an alias (kept privately in `AepTurnout`, for `UatNameMatcher`): 2018 spellings with î inside words,
+  "23 AUG", "ALEXANDRU IOAN CUZA", "BOLDESTI GRARDISTEA", "CIUHOI" (Sâniob), "LUNGASU DE JOS", "MOVRODIN", "CIOFRINGENI".
+- Check: 2024 mayors per party found per UAT = the national file's own "-mandate" column sums (3,178, every party).
+
+### C (wave 15)
+
+**Census 2021 identity tables 2.02 (ethnicity), 2.03 (mother tongue), 2.04 (religion), per UAT** (checked 2026-12-04).
+Files `Tabel-2.02.1-si-Tabel-2.02.2.xlsx`, `Tabel-2.03.1-si-Tabel-2.03.2.xlsx`, `Tabel-2.04.1-si-Tabel-2.04.2.xlsx`
+(uploaded 2023-06-30) linked from https://www.recensamantromania.ro/rezultate-rpl-2021/rezultate-definitive/; sheet x.2
+holds counties and municipalities, towns and communes by name (no SIRUTA). Licence: the same as table 1.03, INS's reuse page
+https://insse.ro/cms/en/content/re-use-ess-statistics, which says "the Source of information has to be very precise quoted,
+with reference to the title of the survey and to the year of the datasets". Datasets `ro-census-2021-ethnicity`,
+`-mother-tongue`, `-religion`: total plus all 23 groups INS lists, sensitivity identity, no direction, each group a part of the
+total (ADR-0048). One cell of 2.03 (Țăndărei, Czech) reads "**" and is read as "*" (confidential).
+
+### M (wave 15)
+
+
+**Camera Deputaților (cdep.ro), deputies per constituency** (`cdep-deputies`; checked 2026-12-04; ADR-0048).
+- Pages: `https://www.cdep.ro/ords/pls/parlam/structura2015.ce?idl=1&leg=<year>` (constituency menu),
+  `structura2015.ce?idl=1&cir=<id>&leg=<year>` (members), `structura2015.mp?idm=<id>&cam=2&leg=<year>` (member page: group and
+  "Activitatea parlamentară în cifre"), legislatures 2008, 2012, 2016, 2020, 2024; member pages for 2020 and 2024 only.
+  The site's `cir` ids are not the constituency numbers (Ilfov is nr.25, `cir=42`), so constituencies are matched to
+  counties by name.
+- robots.txt (read 2026-12-04): `User-agent: * / Disallow: /declaratii/` only; nothing read from there.
+- Licence: none stated. Legal notice (`https://www.cdep.ro/ords/pls/dic/site2015.page?id=794`): the site's texts and
+  multimedia "constituie proprietatea exclusivă a Camerei Deputaţilor, iar reproducerea lor nu este autorizată decât în scopuri
+  necomerciale, cu respectarea integrităţii elementelor reproduse şi menţionarea sursei". Owner's reading (2026-12-04, on legal
+  advice): the lists are public information, reusable with the source named and linked, commercially too; Locatrix is
+  non-commercial for now. Credit shown: "Source: Camera Deputaților, cdep.ro", linked, with the date the pages were read.
+- Taken: name, party at election and now, parliamentary group, the member's page URL, the five official counters. Never
+  taken: birth date or age (the member page shows a birth date), office addresses, photo, CV, committees, declarations,
+  sanctions (a test fails on such a field in the artifact).
+- Method: one request a second, cached in `data/raw`, generic User-Agent `Locatrix-DataPipeline/0.1`.
+
+### N (wave 16)
+
+**USGS earthquake summary feeds, live in the browser** (`catalog.live` `usgs-earthquakes`, credited to `usgs-comcat`;
+checked 2026-12-05; ADR-0050). Not a new source: the feeds are ComCat's own summaries, same publisher and terms.
+- URL: `https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_{window}.geojson`, windows `hour`, `day`, `week`
+  (the feed page `https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php`: each "Updated every minute").
+- One request (2026-12-05 00:00 UTC, `all_hour`, `Origin: https://example.org`): `access-control-allow-origin: *`,
+  `access-control-allow-methods: GET, OPTIONS`, `cache-control: public, max-age=60`, 6,683 B, 9 events, no key.
+  `all_week` (1,921,542 B, 2,699 events) had none in the Romanian box that day: outside the US, USGS lists mostly the
+  stronger events, so the layer is often empty ("no earthquakes in … in the area of the map").
+- Licence (`https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits`, read 2026-12-05):
+  "USGS-authored or produced data and information are considered to be in the U.S. Public Domain."; suggested credit
+  "Credit: U.S. Geological Survey". Commercial use allowed (public domain; the page's "permission may be required" is about
+  multimedia by others). The feed pages state no other terms ("Legal" links to `https://www.usgs.gov/policies-and-notices`).
+- Use: fetched by the reader's browser only while a live layer is on, at most once a minute; never stored, published,
+  ranked or coloured by rating. The place text is the feed's own (e.g. "7 km NNE of Ca?oca, Romania", with USGS's `?`).
+
+### T (wave 16)
+
+### Y (wave 16)
+
+No new source. **MIPE "Proiecte contractate"** (above; CKAN licence `uk-ogl`, OGL-ROU-1.0, re-checked by every build) also
+gives `ro-eu-projects-poim-county`: the POIM list of 31.08.2025 has the columns "Regiune" / "Județ" (English header row:
+"Region", "County") next to each project and no locality; the county is where the project is carried out (CNAIR's
+Timișoara–Lugoj motorway is "Timiş", its Sebeș–Turda motorway "Alba, Cluj"; CNAIR's seat is Bucharest), not the
+beneficiary's seat, which the list does not give. 2,387 projects: 2,140 in one county, 228 in several, 7 in a region, 12
+national ("RO"). RO-ADAPT values are published to 2 decimals from wave 16 (owner Q6).
+
+### A (wave 16)
+
+Checked 2026-12-05: no new source id; two more files of `aep-ogl` and eleven more presence files of `aep-prezenta`.
+Elections: parliament 2012 (`ro-turnout-parliamentary`), presidential 2019 rounds 1 and 2 (`ro-turnout-presidential`), and
+voters by age group and sex `ro-voters-age-sex-{presidential,parliamentary,european,local,referendum}` (12 elections
+2019–2025; plan question 15, ADR-0048, civic).
+
+| Source | URL | Format | Licence (quoted) | Commercial use | Geography |
+|---|---|---|---|---|---|
+| AEP parliament 2012 (`aep-ogl`) | https://data.gov.ro/dataset/alegeri-pentru-camera-deputatilor-si-senat-2012, `rezultatenivelsectieparlamentare2012.csv` (82.3 MB) | CSV `;` UTF-8, a row per station, chamber and candidate | CKAN `license_id` `uk-ogl`, `license_title` "OGL-ROU-1.0" (package_search 2026-12-05); data.gov.ro/pages/licence: "Portalul data.gov.ro a integrat Licența pentru o Guvernare Deschisă - OGL ROU 1.0, emisă în 2014 de Secretariatul General al Guvernului" | allowed (OGL-ROU-1.0: "în scop comercial sau necomercial") | no SIRUTA: the UAT's name ("Localitate") matched through `UatNameMatcher.Resolve` with localities |
+| AEP presence files 2019–2020 (`aep-prezenta`) | `https://prezenta.roaep.ro/<election>/data/presence/csv/presence_now.csv` (prezidentiale10112019, prezidentiale24112019, europarlamentare26052019, referendum26052019); `…/data/csv/simpv/presence_now.csv` (locale27092020, parlamentare06122020) | CSV `,`, a row per station: lists, LP/LS/UM/LT, voters in 5 age groups × 2 sexes, voters per single year of age (never read) | **licence not stated**: the site is a JavaScript app with no licence or terms text (pages and bundle checked 2026-12-05; owner O16) | unconfirmed | `Siruta` per station; 9 stations of 2019 r1 without a code placed by `UAT` name, the county from the file's plate code |
+
+AEP's own national totals (prezenta.roaep.ro/history/data/json/elections.json, read 2026-12-05) equal the files' sums:
+presidential 2019 r1 9,359,036 voters (presence 47.66 %), r2 10,030,773 (49.87 %); European 2019 9,330,178; referendum
+2019 7,913,195; locals 2020 8,420,741; parliament 2020 6,058,625. Parliament 2012: the file gives 7,694,180 voters and
+18,423,066 on every list, the Central Electoral Bureau's 41.76 % (BEC's spokesperson, quoted by economica.net,
+https://www.economica.net/?p=40620, read 2026-12-05: "Astfel, din totalul de 18.423.066 cetăţeni cu drept de vot, au mers la
+urne un număr de 7.694.180 de alegători."); Locatrix divides by the
+permanent lists (18,180,175), as for every year. The age groups add up to LT at every station except 80 (European 2019,
++2,707 voters) and 82 (referendum 2019, +2,573): reported, published as given.
+
+### D (wave 16)
+
+- **Senatul României, senators per constituency** (`senat-senators`): https://www.senat.ro/FisaSenatori.aspx (one page, the
+  sitting legislature 2024; older ones need an ASP.NET form post). Checked 2026-12-05. No robots.txt (404). No open licence.
+  Legal notice (https://www.senat.ro/default.aspx?Sel=460CF816-A7B0-453C-BC46-2AD611A221CE, "Protecţia drepturilor de
+  autor"): the site's texts and multimedia are "proprietatea exclusivă a Senatului României, iar reproducerea lor nu este
+  autorizată decât în scopuri necomerciale, cu respectarea integrităţii elementelor reproduse şi menţionarea sursei": the
+  same words as cdep.ro's, so the owner's O12 reading applies; Locatrix is non-commercial for now. Taken: name, group,
+  party, constituency, page link. Never taken: the date of birth each card shows, photo, anything else.
+- **cdep.ro, alphabetical list** (same source as `cdep-deputies`, licence as there): the national-minority deputies and the
+  members the constituency pages do not show. robots.txt disallows only /declaratii/ (checked 2026-12-05).

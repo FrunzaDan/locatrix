@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "lines" area (ADR-0026, ai_docs/i18n.md): ids start with "lines.". Line overlays: rivers and their legend (wave 14, agent L, ADR-0045). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="lines.overlay.linesOne">
+      <notes>
+        <note category="description">Size of a line overlay (rivers), plural form &quot;one&quot; (English and Romanian 1)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> line</source>
+        <target><ph id="0" equiv="count"/> linie</target>
+      </segment>
+    </unit>
+    <unit id="lines.overlay.linesFew">
+      <notes>
+        <note category="description">Size of a line overlay (rivers), plural form &quot;few&quot; (Romanian 0, 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> lines</source>
+        <target><ph id="0" equiv="count"/> linii</target>
+      </segment>
+    </unit>
+    <unit id="lines.overlay.linesOther">
+      <notes>
+        <note category="description">Size of a line overlay (rivers), plural form &quot;other&quot; (English 0, 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> lines</source>
+        <target><ph id="0" equiv="count"/> de linii</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

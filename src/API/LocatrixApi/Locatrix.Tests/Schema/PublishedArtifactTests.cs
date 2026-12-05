@@ -26,10 +26,13 @@ public partial class PublishedArtifactTests
         "catalog.json" => ArtifactSchemas.Catalog,
         "catalog-details.json" => ArtifactSchemas.CatalogDetailsFile,
         _ when CatalogTextsPath().IsMatch(relative) => ArtifactSchemas.CatalogTextsFile,
+        _ when CatalogDescriptionsPath().IsMatch(relative) => ArtifactSchemas.CatalogDescriptionsFile,
         "build-report.json" => ArtifactSchemas.BuildReportFile,
         "build-inputs.json" => ArtifactSchemas.BuildInputsFile,
         "changelog.json" => ArtifactSchemas.Changelog,
         "checks.json" => ArtifactSchemas.Checks,
+        _ when relative.StartsWith("representation/", StringComparison.Ordinal) => ArtifactSchemas.RepresentationFile,
+        _ when relative.StartsWith("timetables/", StringComparison.Ordinal) => ArtifactSchemas.TimetableFile,
         _ when relative.EndsWith(".pmtiles", StringComparison.Ordinal) => null,
         _ when EntitiesPath().IsMatch(relative) => ArtifactSchemas.Entities,
         _ when BoundsPath().IsMatch(relative) => ArtifactSchemas.Bounds,
@@ -189,6 +192,8 @@ public partial class PublishedArtifactTests
         Assert.Equal(ArtifactSchemas.Boundaries, SchemaFor("geo/RO/boundaries-nuts3.geojson"));
         Assert.Equal(ArtifactSchemas.ObservationsYear, SchemaFor("datasets/ro-x/years/2024.json"));
         Assert.Null(SchemaFor("overlays/x/tiles.pmtiles"));
+        Assert.Equal(ArtifactSchemas.CatalogDescriptionsFile, SchemaFor("catalog-descriptions/ro-population.json"));
+        Assert.Equal(ArtifactSchemas.CatalogDescriptionsFile, SchemaFor("catalog-descriptions/ro-population.ro.json"));
         Assert.Equal(ArtifactSchemas.Place, SchemaFor("places/RO/lau/RO_1017.json"));
         Assert.Throws<InvalidDataException>(() => SchemaFor("datasets/ro-x/extra.json"));
     }
@@ -203,6 +208,9 @@ public partial class PublishedArtifactTests
 
     [GeneratedRegex(@"^catalog-texts/[a-z]{2,3}(-[A-Za-z0-9]+)*(\.details)?\.json$")]
     private static partial Regex CatalogTextsPath();
+
+    [GeneratedRegex(@"^catalog-descriptions/[a-z0-9-]+(\.[a-z]{2,3}(-[A-Za-z0-9]+)*)?\.json$")]
+    private static partial Regex CatalogDescriptionsPath();
 
     [GeneratedRegex(@"^geo/[A-Z]{2}/entities\.json$")]
     private static partial Regex EntitiesPath();

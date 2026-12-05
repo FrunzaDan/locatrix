@@ -16,4 +16,10 @@ public sealed class RawStoreOptions
     /// the wait for the headers). Null: the HTTP client's timeout.
     /// </summary>
     public TimeSpan? ReadIdleTimeout { get; set; }
+
+    /// <summary>
+    /// Requests per download: a GET whose body breaks off after some progress is asked again for the rest (HTTP 206), or
+    /// from the start when the server ignores ranges (ADR-0049). The partial file stays for the next run after the last.
+    /// </summary>
+    public int DownloadAttempts { get; set; } = 3;
 }

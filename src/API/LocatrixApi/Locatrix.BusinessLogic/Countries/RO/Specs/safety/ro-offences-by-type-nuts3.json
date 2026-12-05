@@ -1,0 +1,379 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-offences-by-type-nuts3",
+  "title": {
+    "en": "Police-recorded offences by type per county (Eurostat)",
+    "ro": "Infracțiuni înregistrate de poliție pe tipuri, pe județe (Eurostat)"
+  },
+  "description": {
+    "en": "Seven types of offence recorded by the police (homicide, assault, robbery, burglary, burglary of homes, theft, theft of motor vehicles), as numbers and per 100,000 inhabitants, per county (NUTS 3), development region and for the country, from 2015 (Eurostat crim_gen_reg; for Romania the offences solved by the police or passed to prosecutors).",
+    "ro": "Șapte tipuri de infracțiuni înregistrate de poliție (omor, agresiune, tâlhărie, spargere, spargere de locuințe, furt, furt de autovehicule), ca numere și la 100.000 de locuitori, pe județe (NUTS 3), regiuni de dezvoltare și pe țară, din 2015 (Eurostat crim_gen_reg; pentru România, infracțiunile soluționate de poliție sau declinate parchetului)."
+  },
+  "category": "safety",
+  "tags": [
+    "justice",
+    "police",
+    "offences",
+    "nuts3"
+  ],
+  "eurostatCode": "crim_gen_reg",
+  "sinceYear": 2015,
+  "geoLevels": [
+    "country",
+    "nuts2",
+    "nuts3"
+  ],
+  "filters": {
+    "freq": "A"
+  },
+  "indicatorDimension": "iccs",
+  "indicators": [
+    {
+      "code": "ICCS0101",
+      "id": "offences_homicide",
+      "name": {
+        "en": "Intentional homicides recorded by the police",
+        "ro": "Omoruri intenționate înregistrate de poliție"
+      },
+      "description": {
+        "en": "Offences of intentional homicide (ICCS 0101) recorded by the police in the year (for Romania: solved by the police or passed to prosecutors), as Eurostat publishes them.",
+        "ro": "Infracțiuni de omor intenționat (ICCS 0101) înregistrate de poliție în anul respectiv (pentru România: soluționate de poliție sau declinate parchetului), așa cum le publică Eurostat."
+      },
+      "unit": {
+        "en": "offences",
+        "ro": "infracțiuni"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "filters": {
+        "unit": "NR"
+      },
+      "sensitivity": "justice"
+    },
+    {
+      "code": "ICCS0101",
+      "id": "offences_homicide_rate",
+      "name": {
+        "en": "Intentional homicides recorded by the police per 100,000 inhabitants",
+        "ro": "Omoruri intenționate înregistrate de poliție la 100.000 de locuitori"
+      },
+      "description": {
+        "en": "Offences of intentional homicide (ICCS 0101) recorded by the police per 100,000 inhabitants, as Eurostat computes the rate.",
+        "ro": "Infracțiuni de omor intenționat (ICCS 0101) înregistrate de poliție la 100.000 de locuitori, rata calculată de Eurostat."
+      },
+      "unit": {
+        "en": "per 100,000 inhabitants",
+        "ro": "la 100.000 de locuitori"
+      },
+      "aggregation": "none",
+      "decimals": 2,
+      "filters": {
+        "unit": "P_HTHAB"
+      },
+      "sensitivity": "justice"
+    },
+    {
+      "code": "ICCS02011",
+      "id": "offences_assault",
+      "name": {
+        "en": "Assaults recorded by the police",
+        "ro": "Agresiuni înregistrate de poliție"
+      },
+      "description": {
+        "en": "Offences of assault (ICCS 02011) recorded by the police in the year (for Romania: solved by the police or passed to prosecutors), as Eurostat publishes them.",
+        "ro": "Infracțiuni de agresiune (ICCS 02011) înregistrate de poliție în anul respectiv (pentru România: soluționate de poliție sau declinate parchetului), așa cum le publică Eurostat."
+      },
+      "unit": {
+        "en": "offences",
+        "ro": "infracțiuni"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "filters": {
+        "unit": "NR"
+      },
+      "sensitivity": "justice"
+    },
+    {
+      "code": "ICCS02011",
+      "id": "offences_assault_rate",
+      "name": {
+        "en": "Assaults recorded by the police per 100,000 inhabitants",
+        "ro": "Agresiuni înregistrate de poliție la 100.000 de locuitori"
+      },
+      "description": {
+        "en": "Offences of assault (ICCS 02011) recorded by the police per 100,000 inhabitants, as Eurostat computes the rate.",
+        "ro": "Infracțiuni de agresiune (ICCS 02011) înregistrate de poliție la 100.000 de locuitori, rata calculată de Eurostat."
+      },
+      "unit": {
+        "en": "per 100,000 inhabitants",
+        "ro": "la 100.000 de locuitori"
+      },
+      "aggregation": "none",
+      "decimals": 2,
+      "filters": {
+        "unit": "P_HTHAB"
+      },
+      "sensitivity": "justice"
+    },
+    {
+      "code": "ICCS0401",
+      "id": "offences_robbery",
+      "name": {
+        "en": "Robberies recorded by the police",
+        "ro": "Tâlhării înregistrate de poliție"
+      },
+      "description": {
+        "en": "Offences of robbery (ICCS 0401) recorded by the police in the year (for Romania: solved by the police or passed to prosecutors), as Eurostat publishes them.",
+        "ro": "Infracțiuni de tâlhărie (ICCS 0401) înregistrate de poliție în anul respectiv (pentru România: soluționate de poliție sau declinate parchetului), așa cum le publică Eurostat."
+      },
+      "unit": {
+        "en": "offences",
+        "ro": "infracțiuni"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "filters": {
+        "unit": "NR"
+      },
+      "sensitivity": "justice"
+    },
+    {
+      "code": "ICCS0401",
+      "id": "offences_robbery_rate",
+      "name": {
+        "en": "Robberies recorded by the police per 100,000 inhabitants",
+        "ro": "Tâlhării înregistrate de poliție la 100.000 de locuitori"
+      },
+      "description": {
+        "en": "Offences of robbery (ICCS 0401) recorded by the police per 100,000 inhabitants, as Eurostat computes the rate.",
+        "ro": "Infracțiuni de tâlhărie (ICCS 0401) înregistrate de poliție la 100.000 de locuitori, rata calculată de Eurostat."
+      },
+      "unit": {
+        "en": "per 100,000 inhabitants",
+        "ro": "la 100.000 de locuitori"
+      },
+      "aggregation": "none",
+      "decimals": 2,
+      "filters": {
+        "unit": "P_HTHAB"
+      },
+      "sensitivity": "justice"
+    },
+    {
+      "code": "ICCS0501",
+      "id": "offences_burglary",
+      "name": {
+        "en": "Burglaries recorded by the police",
+        "ro": "Spargeri înregistrate de poliție"
+      },
+      "description": {
+        "en": "Offences of burglary (ICCS 0501) recorded by the police in the year (for Romania: solved by the police or passed to prosecutors), as Eurostat publishes them.",
+        "ro": "Infracțiuni de spargere (ICCS 0501) înregistrate de poliție în anul respectiv (pentru România: soluționate de poliție sau declinate parchetului), așa cum le publică Eurostat."
+      },
+      "unit": {
+        "en": "offences",
+        "ro": "infracțiuni"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "filters": {
+        "unit": "NR"
+      },
+      "sensitivity": "justice"
+    },
+    {
+      "code": "ICCS0501",
+      "id": "offences_burglary_rate",
+      "name": {
+        "en": "Burglaries recorded by the police per 100,000 inhabitants",
+        "ro": "Spargeri înregistrate de poliție la 100.000 de locuitori"
+      },
+      "description": {
+        "en": "Offences of burglary (ICCS 0501) recorded by the police per 100,000 inhabitants, as Eurostat computes the rate.",
+        "ro": "Infracțiuni de spargere (ICCS 0501) înregistrate de poliție la 100.000 de locuitori, rata calculată de Eurostat."
+      },
+      "unit": {
+        "en": "per 100,000 inhabitants",
+        "ro": "la 100.000 de locuitori"
+      },
+      "aggregation": "none",
+      "decimals": 2,
+      "filters": {
+        "unit": "P_HTHAB"
+      },
+      "sensitivity": "justice"
+    },
+    {
+      "code": "ICCS05012",
+      "id": "offences_burglary_homes",
+      "name": {
+        "en": "Burglaries of homes recorded by the police",
+        "ro": "Spargeri de locuințe înregistrate de poliție"
+      },
+      "description": {
+        "en": "Offences of burglary of private residential premises (ICCS 05012) recorded by the police in the year (for Romania: solved by the police or passed to prosecutors), as Eurostat publishes them.",
+        "ro": "Infracțiuni de spargere a unei locuințe private (ICCS 05012) înregistrate de poliție în anul respectiv (pentru România: soluționate de poliție sau declinate parchetului), așa cum le publică Eurostat."
+      },
+      "unit": {
+        "en": "offences",
+        "ro": "infracțiuni"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "filters": {
+        "unit": "NR"
+      },
+      "sensitivity": "justice"
+    },
+    {
+      "code": "ICCS05012",
+      "id": "offences_burglary_homes_rate",
+      "name": {
+        "en": "Burglaries of homes recorded by the police per 100,000 inhabitants",
+        "ro": "Spargeri de locuințe înregistrate de poliție la 100.000 de locuitori"
+      },
+      "description": {
+        "en": "Offences of burglary of private residential premises (ICCS 05012) recorded by the police per 100,000 inhabitants, as Eurostat computes the rate.",
+        "ro": "Infracțiuni de spargere a unei locuințe private (ICCS 05012) înregistrate de poliție la 100.000 de locuitori, rata calculată de Eurostat."
+      },
+      "unit": {
+        "en": "per 100,000 inhabitants",
+        "ro": "la 100.000 de locuitori"
+      },
+      "aggregation": "none",
+      "decimals": 2,
+      "filters": {
+        "unit": "P_HTHAB"
+      },
+      "sensitivity": "justice"
+    },
+    {
+      "code": "ICCS0502",
+      "id": "offences_theft",
+      "name": {
+        "en": "Thefts recorded by the police",
+        "ro": "Furturi înregistrate de poliție"
+      },
+      "description": {
+        "en": "Offences of theft (ICCS 0502) recorded by the police in the year (for Romania: solved by the police or passed to prosecutors), as Eurostat publishes them.",
+        "ro": "Infracțiuni de furt (ICCS 0502) înregistrate de poliție în anul respectiv (pentru România: soluționate de poliție sau declinate parchetului), așa cum le publică Eurostat."
+      },
+      "unit": {
+        "en": "offences",
+        "ro": "infracțiuni"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "filters": {
+        "unit": "NR"
+      },
+      "sensitivity": "justice",
+      "seriesBreaks": [
+        {
+          "year": 2019,
+          "code": "definition_changed",
+          "label": {
+            "en": "break in series: theft no longer includes burglary from 2019 (Eurostat metadata)",
+            "ro": "serie întreruptă: furtul nu mai cuprinde spargerile din 2019 (metadatele Eurostat)"
+          }
+        }
+      ]
+    },
+    {
+      "code": "ICCS0502",
+      "id": "offences_theft_rate",
+      "name": {
+        "en": "Thefts recorded by the police per 100,000 inhabitants",
+        "ro": "Furturi înregistrate de poliție la 100.000 de locuitori"
+      },
+      "description": {
+        "en": "Offences of theft (ICCS 0502) recorded by the police per 100,000 inhabitants, as Eurostat computes the rate.",
+        "ro": "Infracțiuni de furt (ICCS 0502) înregistrate de poliție la 100.000 de locuitori, rata calculată de Eurostat."
+      },
+      "unit": {
+        "en": "per 100,000 inhabitants",
+        "ro": "la 100.000 de locuitori"
+      },
+      "aggregation": "none",
+      "decimals": 2,
+      "filters": {
+        "unit": "P_HTHAB"
+      },
+      "sensitivity": "justice",
+      "seriesBreaks": [
+        {
+          "year": 2019,
+          "code": "definition_changed",
+          "label": {
+            "en": "break in series: theft no longer includes burglary from 2019 (Eurostat metadata)",
+            "ro": "serie întreruptă: furtul nu mai cuprinde spargerile din 2019 (metadatele Eurostat)"
+          }
+        }
+      ]
+    },
+    {
+      "code": "ICCS050211",
+      "id": "offences_vehicle_theft",
+      "name": {
+        "en": "Thefts of motor vehicles recorded by the police",
+        "ro": "Furturi de autovehicule înregistrate de poliție"
+      },
+      "description": {
+        "en": "Offences of theft of a motorised land vehicle (ICCS 050211) recorded by the police in the year (for Romania: solved by the police or passed to prosecutors), as Eurostat publishes them.",
+        "ro": "Infracțiuni de furt de autovehicul (ICCS 050211) înregistrate de poliție în anul respectiv (pentru România: soluționate de poliție sau declinate parchetului), așa cum le publică Eurostat."
+      },
+      "unit": {
+        "en": "offences",
+        "ro": "infracțiuni"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "filters": {
+        "unit": "NR"
+      },
+      "sensitivity": "justice"
+    },
+    {
+      "code": "ICCS050211",
+      "id": "offences_vehicle_theft_rate",
+      "name": {
+        "en": "Thefts of motor vehicles recorded by the police per 100,000 inhabitants",
+        "ro": "Furturi de autovehicule înregistrate de poliție la 100.000 de locuitori"
+      },
+      "description": {
+        "en": "Offences of theft of a motorised land vehicle (ICCS 050211) recorded by the police per 100,000 inhabitants, as Eurostat computes the rate.",
+        "ro": "Infracțiuni de furt de autovehicul (ICCS 050211) înregistrate de poliție la 100.000 de locuitori, rata calculată de Eurostat."
+      },
+      "unit": {
+        "en": "per 100,000 inhabitants",
+        "ro": "la 100.000 de locuitori"
+      },
+      "aggregation": "none",
+      "decimals": 2,
+      "filters": {
+        "unit": "P_HTHAB"
+      },
+      "sensitivity": "justice"
+    }
+  ],
+  "notes": [
+    {
+      "en": "Counts recorded by the police, not how much crime there is: offences nobody reports are not counted. Neither better nor worse.",
+      "ro": "Numărători înregistrate de poliție, nu câtă infracționalitate există: infracțiunile pe care nu le raportează nimeni nu sunt numărate. Nici mai bine, nici mai rău."
+    },
+    {
+      "en": "For Romania the figures are offences solved by the police or passed to the prosecutors' office (Eurostat metadata, source: General Inspectorate of the Romanian Police), the same stage as INS's JUS109A, broken down by type; Romania reports all seven types from 2015.",
+      "ro": "Pentru România cifrele sunt infracțiunile soluționate de poliție sau declinate parchetului (metadatele Eurostat, sursa: Inspectoratul General al Poliției Române), aceeași etapă ca JUS109A al INS, defalcată pe tipuri; România raportează toate cele șapte tipuri din 2015."
+    },
+    {
+      "en": "Since 2019 Romania's theft covers theft, aggravated theft and theft for use (Criminal Code art. 228–230); earlier years also included burglary (Eurostat metadata), so theft values of 2019 carry a break flag and earlier years are not comparable.",
+      "ro": "Din 2019 furtul raportat de România cuprinde furtul, furtul calificat și furtul în scop de folosință (Codul penal art. 228–230); anii anteriori cuprindeau și spargerile (metadatele Eurostat), deci valorile furtului din 2019 au semnul de serie întreruptă, iar anii anteriori nu sunt comparabili."
+    },
+    {
+      "en": "The types overlap (burglary of homes is part of burglary; theft of motor vehicles is part of theft) and are not a full list of offences: never add them up.",
+      "ro": "Tipurile se suprapun (spargerea de locuințe face parte din spargeri; furtul de autovehicule face parte din furturi) și nu sunt o listă completă a infracțiunilor: nu le adunați niciodată."
+    }
+  ]
+}

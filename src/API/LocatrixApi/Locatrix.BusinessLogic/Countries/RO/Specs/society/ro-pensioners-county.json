@@ -1,0 +1,70 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-pensioners-county",
+  "title": {
+    "en": "Pensioners per county",
+    "ro": "Pensionari, pe județe"
+  },
+  "description": {
+    "en": "Average number of pensioners in payment during the year, of state social insurance and of the farmers' scheme, per county, development region and for the country, from 1990 (INS).",
+    "ro": "Numărul mediu al pensionarilor aflați în plată în cursul anului, de asigurări sociale de stat și agricultori, pe județe, regiuni de dezvoltare și pe țară, din 1990 (INS)."
+  },
+  "category": "society",
+  "tags": [
+    "pensions",
+    "pensioners",
+    "social insurance",
+    "county"
+  ],
+  "places": [
+    {
+      "label": "Mun. Bucuresti -incl. SAI",
+      "geoId": "RO32",
+      "note": {
+        "en": "Until 1996 INS gives Bucharest and Ilfov county together (\"Mun. Bucuresti -incl. SAI\": the Bucharest municipality with the former Ilfov Agricultural Sector); those years are published for the București-Ilfov development region only, and the two counties have values from 1997.",
+        "ro": "Până în 1996 INS dă municipiul București și județul Ilfov împreună („Mun. Bucuresti -incl. SAI”: municipiul București cu fostul Sector Agricol Ilfov); acei ani sunt publicați doar pentru regiunea de dezvoltare București-Ilfov, iar cele două județe au valori din 1997."
+      }
+    }
+  ],
+  "indicators": [
+    {
+      "matrix": "PNS101D",
+      "option": "De asigurari sociale de stat",
+      "id": "pensioners_state_insurance",
+      "name": {
+        "en": "Pensioners, state social insurance",
+        "ro": "Pensionari de asigurări sociale de stat"
+      },
+      "description": {
+        "en": "Average number of state social insurance pensioners in payment: the pensioners in payment each month added up and divided by the number of months of the year (INS definition).",
+        "ro": "Numărul mediu al pensionarilor de asigurări sociale de stat aflați în plată: pensionarii în plată din fiecare lună, însumați și împărțiți la numărul de luni ale anului (definiția INS)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "PNS101D",
+      "option": "Agricultori",
+      "id": "pensioners_farmers",
+      "name": {
+        "en": "Pensioners, farmers",
+        "ro": "Pensionari agricultori"
+      },
+      "description": {
+        "en": "Average number of farmers' pensioners in payment: the pensioners in payment each month added up and divided by the number of months of the year (INS definition).",
+        "ro": "Numărul mediu al pensionarilor agricultori aflați în plată: pensionarii în plată din fiecare lună, însumați și împărțiți la numărul de luni ale anului (definiția INS)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS's statistical survey of the average number of pensioners and the average monthly pension (survey 3150). Annual averages only; INS's quarterly values are not published here.",
+      "ro": "Sursa: cercetarea statistică a INS privind numărul mediu de pensionari și pensia medie lunară (cercetarea 3150). Doar mediile anuale; valorile trimestriale ale INS nu sunt publicate aici."
+    }
+  ]
+}

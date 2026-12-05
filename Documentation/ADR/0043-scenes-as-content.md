@@ -1,6 +1,6 @@
 # ADR-0043: God's Eye scenes as country content
 
-**Status:** Accepted (owner, 2026-12-04, "accept the ADRs as proposed"; wave 13 plan `agent-plan-2026-12-04h.md`; Research 07 ADR 10, scenes part; the
+**Status:** Accepted (owner, 2026-12-04, "accept the ADRs as proposed"; wave 13 (`Documentation/Roadmap/history.md`); Research 07 ADR 10, scenes part; the
 webcam discovery part waits for wave 16).
 
 ## Context

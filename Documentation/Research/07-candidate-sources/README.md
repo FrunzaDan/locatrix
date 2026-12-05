@@ -162,6 +162,9 @@ kept. Any sample files they mention are gone; download them again if needed.
 9. Raster and large-file tooling: ANM grid, GHSL, CORINE, APIA at 1 GB (C6).
 10. Scenes as content (country content, not app code), and webcam discovery with health checks.
 
+Follow-up: crime and integrity counts per UAT were researched in wave 14 (agent X):
+[`../08-integrity-per-uat.md`](../08-integrity-per-uat.md). None exists as open data; the finest level is the county.
+
 ## Owner decisions the research raises
 
 - **Is Locatrix commercial?** **Owner, 2026-12-04: non-commercial for now; it may change, and the owner will say.**

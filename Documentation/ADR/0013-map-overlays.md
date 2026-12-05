@@ -65,7 +65,7 @@ The publisher rejects a blank group.
   (public domain).
 − Overlay files are downloaded whole; the protected areas layer is ~1.2 MB gzipped.
 
-## Amendment (2026-12-04, wave 13 plan 04h; accepted by the owner 2026-12-04): every point overlay names its UAT
+## Amendment (2026-12-04, wave 13; accepted by the owner 2026-12-04): every point overlay names its UAT
 
 Four point overlays had no `uat` property (`earthquakes`, `air-quality-stations`, `weather-stations`,
 `osm-transport-stops`), so they could not be joined to places (Research 07 `correlations.md` §1a, D14). Every point

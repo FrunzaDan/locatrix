@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-pupils-per-teacher-county",
+  "title": {
+    "en": "Pupils per teacher per county",
+    "ro": "Elevi la un cadru didactic, pe județe"
+  },
+  "description": {
+    "en": "Children in kindergarten and pupils in pre-university education (INS) per teacher counted by the Ministry of Education, per county and for the country, for the school years the Ministry publishes (2020–2021, 2024–2025, 2025–2026). Computed by Locatrix.",
+    "ro": "Copiii din grădinițe și elevii din învățământul preuniversitar (INS) la un cadru didactic numărat de Ministerul Educației, pe județe și pe țară, pentru anii școlari pe care îi publică ministerul (2020–2021, 2024–2025, 2025–2026). Calculat de Locatrix."
+  },
+  "category": "education",
+  "tags": [
+    "education",
+    "pupils",
+    "teachers",
+    "county"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Yearly (school years 2020–2021, 2024–2025, 2025–2026)",
+    "ro": "Anual (anii școlari 2020–2021, 2024–2025, 2025–2026)"
+  },
+  "ratios": [
+    {
+      "id": "pupils_per_teacher",
+      "name": {
+        "en": "Pupils per teacher (kindergarten and pre-university)",
+        "ro": "Elevi la un cadru didactic (grădiniță și preuniversitar)"
+      },
+      "description": {
+        "en": "Children enrolled in kindergartens plus pupils enrolled in primary, lower and upper secondary, vocational, post-secondary and foremen education (INS SCL103D, start of the school year), divided by the teachers the Ministry of Education counts in the same school year. Crèches and universities are not counted.",
+        "ro": "Copiii înscriși în grădinițe plus elevii înscriși în învățământul primar, gimnazial, liceal, profesional, postliceal și de maiștri (INS SCL103D, la începutul anului școlar), împărțiți la cadrele didactice numărate de Ministerul Educației în același an școlar. Creșele și universitățile nu sunt numărate."
+      },
+      "unit": {
+        "en": "pupils per teacher",
+        "ro": "elevi la un cadru didactic"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "(children in kindergarten + pupils in pre-university education) ÷ teachers in pre-university education",
+        "ro": "(copii în grădinițe + elevi în învățământul preuniversitar) ÷ cadre didactice din învățământul preuniversitar"
+      },
+      "numerator": {
+        "dataset": "ro-school-population",
+        "indicator": "pupils_preuniversity",
+        "plus": [
+          "children_kindergarten"
+        ]
+      },
+      "denominator": {
+        "dataset": "ro-teachers-by-grade",
+        "indicator": "teachers"
+      },
+      "scale": 1,
+      "period": "ins-school-year-label",
+      "fromYear": 2020,
+      "periodRule": {
+        "en": "INS labels school year Y/Y+1 as Y (SCL103D: \"Incepand cu anul 2019 (anul universitar 2019/2020)\"), so the pupils of INS's year Y are divided by the Ministry's teachers of school year \"Y-(Y+1)\": 2024 ↔ 2024–2025. The result keeps INS's label (2024 = school year 2024/2025). INS years 2021–2023 have no teacher table (the Ministry published none) and get no value.",
+        "ro": "INS notează anul școlar Y/Y+1 cu Y (SCL103D: „Incepand cu anul 2019 (anul universitar 2019/2020)”), deci elevii din anul INS Y sunt împărțiți la cadrele didactice ale ministerului din anul școlar „Y-(Y+1)”: 2024 ↔ 2024–2025. Rezultatul păstrează eticheta INS (2024 = anul școlar 2024/2025). Anii INS 2021–2023 nu au tabel de cadre didactice (ministerul nu a publicat) și nu au valoare."
+      },
+      "denominatorPlacesOnly": true
+    }
+  ],
+  "notes": [
+    {
+      "en": "Which teachers: the Ministry's tables do not name the levels they cover. Their national total (209,540 in 2024–2025) is 95 % of INS's teaching staff in kindergartens and pre-university schools of the same school year (SCL104D, 221,388) and well above INS's pre-university staff without kindergartens (182,051), so kindergarten teachers are counted; the pupils therefore include kindergarten children.",
+      "ro": "Ce cadre didactice: tabelele ministerului nu numesc nivelurile pe care le cuprind. Totalul lor național (209.540 în 2024–2025) este 95 % din personalul didactic INS din grădinițe și școli preuniversitare din același an școlar (SCL104D, 221.388) și mult peste personalul preuniversitar INS fără grădinițe (182.051), deci educatoarele sunt numărate; de aceea elevii cuprind și copiii din grădinițe."
+    },
+    {
+      "en": "Two sources that count differently: INS counts each teacher once, at their main school; the Ministry's 2020–2021 table counts active employment contracts on 18.08.2021, so a teacher with two contracts may count twice. Read the values as an order of size, not as class sizes.",
+      "ro": "Două surse care numără diferit: INS numără fiecare cadru didactic o singură dată, la școala de bază; tabelul ministerului pentru 2020–2021 numără contractele de muncă active la 18.08.2021, deci un cadru didactic cu două contracte poate fi numărat de două ori. Valorile arată un ordin de mărime, nu mărimea claselor."
+    },
+    {
+      "en": "Neither better nor worse: fewer pupils per teacher may mean smaller classes or schools with few pupils.",
+      "ro": "Nici mai bine, nici mai rău: mai puțini elevi la un cadru didactic pot însemna clase mai mici sau școli cu puțini elevi."
+    }
+  ]
+}

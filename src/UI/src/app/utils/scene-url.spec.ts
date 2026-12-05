@@ -1,5 +1,6 @@
 import { SceneInfo } from '../interfaces/catalog';
 import {
+  sceneAllowed,
   sceneBox,
   sceneLayerSignature,
   sceneMapQuery,
@@ -29,6 +30,30 @@ const scene: SceneInfo = {
 };
 
 describe('scene-url', () => {
+  it('never offers a scene that lays justice data over civic data, or scatters a category (ADR-0048)', () => {
+    const traits = (map: Record<string, object>) => (i: { indicatorId: string }) =>
+      map[i.indicatorId] ?? {};
+    expect(sceneAllowed(scene, traits({}))).toBe(true);
+    expect(
+      sceneAllowed(
+        scene,
+        traits({ share: { sensitivity: 'justice' }, density: { sensitivity: 'civic' } }),
+      ),
+    ).toBe(false);
+    expect(
+      sceneAllowed(scene, traits({ density: { categories: [{ code: 1, label: 'A' }] } })),
+    ).toBe(false);
+    // A categorical fill alone (no compared layer, no scatter) is a map like any other.
+    const single: SceneInfo = {
+      ...scene,
+      view: { ...scene.view, compare: undefined },
+      scatter: undefined,
+    };
+    expect(sceneAllowed(single, traits({ share: { categories: [{ code: 1, label: 'A' }] } }))).toBe(
+      true,
+    );
+  });
+
   it('writes every layer parameter of God’s Eye from the scene, and the scene id', () => {
     expect(sceneMapQuery(scene)).toEqual({
       layer: 'xx-flood/share',

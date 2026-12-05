@@ -1,7 +1,7 @@
 # ADR-0039: Data bundle outside git
 
-**Status:** Proposed (2026-12-04, wave 12 agent G; owner question 1 answered "keep in git for now"). Nothing is
-switched yet; the tooling is in `tools/data/`.
+**Status:** Accepted (owner, 2026-12-05: "move the data out of git with the bundle"). Proposed 2026-12-04 (wave 12
+agent G); the code side is switched (see "Switch, 2026-12-05"); the release and the git steps are the owner's.
 
 ## Context
 - `src/UI/public/data` is 1.1 GB in 4,108 files (the git pack is 182 MB), and every dataset rebuild rewrites ~3,200
@@ -40,3 +40,17 @@ switched yet; the tooling is in `tools/data/`.
 − A fresh clone needs network access (and the release) before it can build or test.
 − The pointer must be updated with every data release, or the tests run on the old version.
 − Directory entries and file modes are not kept (files only, mode 644); the data has no executables or empty folders.
+
+## Switch, 2026-12-05 (main session)
+- First bundle: `locatrix-data-2026-12-05T06-44-53Z.tar.gz`, 307,029,260 B, 4,892 files, 1,828,660,653 B unpacked,
+  SHA-256 `787d6d70…e26e4d43d`; packed in 69 s into `../locatrix-data-bundles/` (outside the repo). `fetch.sh` into a
+  temporary folder and into `src/UI/public/data` (the real folder moved aside) gave a tree identical to the original
+  (`diff -rq`: 0 lines).
+- `data-bundle.json` at the repo root (`url: null` until the owner's release); `build.sh` step 4 and `run.sh` fetch the
+  bundle when `public/data/catalog.json` is missing and the pointer has a `url` (a note when `jq` is missing);
+  `.gitignore` lists `/src/UI/public/data/`.
+- Released 2026-12-05 on the public repo `FrunzaDan/locatrix` (created that day; the owner pushed `main`): tag
+  `data-2026-12-05T06-44-53Z`, assets the archive and `data-bundle.json`; the pointer's `url` is the asset's download
+  address, which answered HTTP 200 with 307,029,260 B and the same SHA-256. `git rm -r --cached src/UI/public/data`
+  run and staged with `.gitignore` and the pointer (2026-12-05, at the owner's request). Left to the owner: the
+  commit, and `fetch.sh` in CI.

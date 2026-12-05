@@ -68,9 +68,11 @@ appsettings.*.local.json
 .claude/settings.local.json
 
 # --- locatrix: data pipeline ---
-# Raw source downloads are a re-creatable cache (layer 1). Published artifacts in src/UI/public/data
-# ARE committed so the app runs without running the pipeline.
+# Raw source downloads are a re-creatable cache (layer 1).
 /data/raw/
+# Published artifacts are a versioned data bundle outside git (ADR-0039): the pointer data-bundle.json is
+# committed; build.sh / run.sh fetch the bundle (tools/data/fetch.sh) when the folder is missing.
+/src/UI/public/data/
 # Self-hosted basemap (Locatrix.Cli basemap, ADR-0019): about 0.9 GB, re-creatable, served next to the app.
 /data/basemap/
 

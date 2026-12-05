@@ -1,4 +1,7 @@
 using System.Collections.Concurrent;
+using System.Globalization;
+using System.Net;
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -11,9 +14,11 @@ namespace Locatrix.DataAccess.Raw;
 
 /// <summary>
 /// Downloads source files with an on-disk cache keyed by request (URL + body). Every file is stored with its
-/// SHA-256 and retrieval time so published datasets can reference exact inputs. Downloads stream to a temporary file,
-/// hashed as they are written (no whole file in memory); every request is added to the open
-/// <see cref="RawRequestLog"/>, so the pipeline knows which sources a step read (ADR-0034).
+/// SHA-256 and retrieval time so published datasets can reference exact inputs. Downloads stream to a partial file,
+/// hashed as they are written (no whole file in memory); a GET whose body breaks off is resumed with a <c>Range</c>
+/// request when the server answers 206 (from the bytes already on disk, also in a later run), else started again
+/// (ADR-0049); every request is added to the open <see cref="RawRequestLog"/>, so the pipeline knows which sources a step
+/// read (ADR-0034).
 /// </summary>
 public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<RawStore> logger) : IRawStore, IDisposable
 {
@@ -85,49 +90,108 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
         await _gate.WaitAsync(ct);
         try
         {
-            await Task.Delay(options.RequestDelay, ct);
-            logger.LogInformation("GET {Url}{Body}", url, body is null ? "" : " (POST)");
-
-            using var request = new HttpRequestMessage(body is null ? HttpMethod.Get : HttpMethod.Post, url);
-            if (body is not null)
-            {
-                request.Content = new StringContent(body, Encoding.UTF8, "application/json");
-            }
-
-            HttpResponseMessage response;
-            try
-            {
-                response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
-            }
-            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-            {
-                // HttpClient reports its own timeout as a cancellation; it is the source's failure, not the user's.
-                throw new SourceUnavailableException(url, 0, $"No answer within {http.Timeout.TotalMinutes:0.#} min");
-            }
-
-            using var _ = response;
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new SourceUnavailableException(url, (int)response.StatusCode);
-            }
-
             Directory.CreateDirectory(paths.Dir);
-            var (sha256, length) = await DownloadAsync(response, url, paths.Data, options.ReadIdleTimeout ?? http.Timeout, ct);
-            if (length == 0)
+            var part = new PartialDownload(paths.Data, Resumable: body is null);
+            for (var attempt = 1; ; attempt++)
             {
-                // An empty success (INS TEMPO's pivot does this under load) must not be cached as the source's answer.
-                File.Delete(paths.Data);
-                throw new SourceUnavailableException(url, (int)response.StatusCode, $"Empty answer (HTTP {(int)response.StatusCode})");
-            }
+                await Task.Delay(options.RequestDelay, ct);
+                var from = part.Length;
+                logger.LogInformation("GET {Url}{Body}{From}", url, body is null ? "" : " (POST)", from > 0 ? $" (resuming at {from:N0} bytes)" : "");
 
-            var raw = new RawFile(url, paths.Data, sha256, DateTimeOffset.UtcNow, FromCache: false)
-            {
-                LastModified = HttpRemoteFiles.LastModifiedOf(response),
-            };
-            var metaJson = JsonSerializer.Serialize(new RawMeta(url, body, raw.Sha256, raw.RetrievedAt, length, raw.LastModified), JsonOptions);
-            await File.WriteAllTextAsync(paths.Meta, metaJson, ct);
-            DownloadedThisRun[paths.Data] = 0;
-            return raw;
+                using var request = new HttpRequestMessage(body is null ? HttpMethod.Get : HttpMethod.Post, url);
+                if (body is not null)
+                {
+                    request.Content = new StringContent(body, Encoding.UTF8, "application/json");
+                }
+
+                if (from > 0)
+                {
+                    request.Headers.Range = new RangeHeaderValue(from, null);
+                    if (part.Validator() is { } validator)
+                    {
+                        request.Headers.IfRange = validator;
+                    }
+                }
+
+                HttpResponseMessage response;
+                try
+                {
+                    response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+                }
+                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+                {
+                    // HttpClient reports its own timeout as a cancellation; it is the source's failure, not the user's.
+                    throw new SourceUnavailableException(url, 0, $"No answer within {http.Timeout.TotalMinutes:0.#} min");
+                }
+
+                using var _ = response;
+                if (response.StatusCode == HttpStatusCode.RequestedRangeNotSatisfiable && from > 0 && attempt < options.DownloadAttempts)
+                {
+                    // The partial file is not a prefix of what the server has now: start again.
+                    logger.LogWarning("{Url}: the server cannot resume at {From:N0} bytes (HTTP 416); downloading from the start", url, from);
+                    part.Delete();
+                    continue;
+                }
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw new SourceUnavailableException(url, (int)response.StatusCode);
+                }
+
+                var resumes = from > 0 && response.StatusCode == HttpStatusCode.PartialContent && response.Content.Headers.ContentRange?.From == from;
+                if (from > 0 && !resumes)
+                {
+                    // HTTP 200 (no ranges, or the file changed: If-Range) or a range we did not ask for: the whole file again.
+                    logger.LogInformation("{Url}: HTTP {Status} to a range request; downloading from the start", url, (int)response.StatusCode);
+                }
+
+                if (response.StatusCode == HttpStatusCode.PartialContent && !resumes)
+                {
+                    part.Delete();
+                    if (attempt < options.DownloadAttempts)
+                    {
+                        continue;
+                    }
+
+                    throw new SourceUnavailableException(url, 206, "A partial answer to a request for the whole file");
+                }
+
+                if (!resumes)
+                {
+                    part.Start(response);
+                }
+
+                (string Sha256, long Length) written;
+                try
+                {
+                    written = await DownloadAsync(response, url, part, resumes, options.ReadIdleTimeout ?? http.Timeout, ct);
+                }
+                catch (Exception ex) when (!ct.IsCancellationRequested && part.Resumable && part.Length > (resumes ? from : 0) && attempt < options.DownloadAttempts &&
+                                           ex is IOException or HttpRequestException or SourceUnavailableException)
+                {
+                    // The body broke off after some progress: the next attempt asks for the rest (ADR-0049).
+                    logger.LogWarning("{Url}: download broke off at {Length:N0} bytes ({Reason}); attempt {Next} of {Max}", url, part.Length, ex.Message, attempt + 1, options.DownloadAttempts);
+                    continue;
+                }
+
+                var (sha256, length) = written;
+                if (length == 0)
+                {
+                    // An empty success (INS TEMPO's pivot does this under load) must not be cached as the source's answer.
+                    part.Delete();
+                    throw new SourceUnavailableException(url, (int)response.StatusCode, $"Empty answer (HTTP {(int)response.StatusCode})");
+                }
+
+                part.MoveTo(paths.Data);
+                var raw = new RawFile(url, paths.Data, sha256, DateTimeOffset.UtcNow, FromCache: false)
+                {
+                    LastModified = HttpRemoteFiles.LastModifiedOf(response) ?? part.LastModified,
+                };
+                var metaJson = JsonSerializer.Serialize(new RawMeta(url, body, raw.Sha256, raw.RetrievedAt, length, raw.LastModified), JsonOptions);
+                await File.WriteAllTextAsync(paths.Meta, metaJson, ct);
+                DownloadedThisRun[paths.Data] = 0;
+                return raw;
+            }
         }
         finally
         {
@@ -138,25 +202,36 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
     public void Dispose() => _gate.Dispose();
 
     /// <summary>
-    /// Streams the response body to a temporary file next to <paramref name="dataPath"/>, hashing it as it is written,
-    /// then moves it into place: a large file (the 966 MB risk-zone geodatabase, ADR-0017) never sits in memory, and an
-    /// interrupted download never leaves a partial file where the cache would find it. A body that stops sending for
-    /// <paramref name="idle"/> is the source failing (<see cref="SourceUnavailableException"/>), not a hang.
+    /// Streams the response body to the partial file next to the cache entry, hashing it as it is written (when resuming,
+    /// the bytes already there are hashed first), so a large file (the 966 MB risk-zone geodatabase, ADR-0017; APIA's
+    /// 1.6 GB parcels, ADR-0049) never sits in memory, and the cache never finds a partial file: the caller moves it into
+    /// place. A body that stops sending for <paramref name="idle"/> is the source failing
+    /// (<see cref="SourceUnavailableException"/>), not a hang. When the body breaks off, a GET's partial file is kept for
+    /// a resumed request; any other is deleted.
     /// </summary>
     private static async Task<(string Sha256, long Length)> DownloadAsync(
-        HttpResponseMessage response, string url, string dataPath, TimeSpan idle, CancellationToken ct)
+        HttpResponseMessage response, string url, PartialDownload part, bool append, TimeSpan idle, CancellationToken ct)
     {
-        var partPath = $"{dataPath}.{Guid.NewGuid():N}.part";
         long length = 0;
+        var done = false;
         try
         {
             using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             using var stall = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            await using (var source = await response.Content.ReadAsStreamAsync(ct))
-            await using (var target = new FileStream(partPath, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16, useAsync: true))
+            var buffer = new byte[1 << 16];
+            await using (var target = new FileStream(part.Path, append ? FileMode.Open : FileMode.Create, FileAccess.ReadWrite, FileShare.None, 1 << 16, useAsync: true))
             {
-                var buffer = new byte[1 << 16];
                 int read;
+                if (append)
+                {
+                    while ((read = await target.ReadAsync(buffer, ct)) > 0)
+                    {
+                        hash.AppendData(buffer, 0, read);
+                        length += read;
+                    }
+                }
+
+                await using var source = await response.Content.ReadAsStreamAsync(ct);
                 while (true)
                 {
                     stall.CancelAfter(idle);
@@ -172,7 +247,7 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
                 }
             }
 
-            File.Move(partPath, dataPath, overwrite: true);
+            done = true;
             return (Convert.ToHexStringLower(hash.GetHashAndReset()), length);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
@@ -182,11 +257,81 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
         }
         finally
         {
-            File.Delete(partPath);
+            if (!done && !part.Resumable)
+            {
+                part.Delete();
+            }
         }
     }
 
     private static string Hash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
 
     private sealed record RawMeta(string Url, string? Body, string Sha256, DateTimeOffset RetrievedAt, long Length, string? LastModified = null);
+
+    /// <summary>What a partial file was downloaded from: the server's validators, sent as <c>If-Range</c> when resuming.</summary>
+    private sealed record PartMeta(string? ETag, string? LastModified);
+
+    /// <summary>
+    /// A download in progress, <c>&lt;entry&gt;.bin.part</c> next to the cache entry, with its validators in
+    /// <c>&lt;entry&gt;.bin.part-meta</c> (ADR-0049). Only a GET is resumable; a POST's partial file is deleted on failure.
+    /// </summary>
+    private sealed class PartialDownload(string dataPath, bool Resumable)
+    {
+        public string Path { get; } = dataPath + ".part";
+
+        public bool Resumable { get; } = Resumable;
+
+        private string MetaPath => dataPath + ".part-meta";
+
+        /// <summary>Bytes already on disk (0 when there is no partial file or it cannot be resumed).</summary>
+        public long Length => Resumable && File.Exists(Path) ? new FileInfo(Path).Length : 0;
+
+        /// <summary>The <c>Last-Modified</c> header of the response that started the file, if any.</summary>
+        public string? LastModified => ReadMeta()?.LastModified;
+
+        /// <summary>The validator for <c>If-Range</c>: the strong ETag, else the <c>Last-Modified</c> date; null when neither was sent.</summary>
+        public RangeConditionHeaderValue? Validator()
+        {
+            var meta = ReadMeta();
+            if (meta?.ETag is { } etag && !etag.StartsWith("W/", StringComparison.Ordinal) && EntityTagHeaderValue.TryParse(etag, out var tag))
+            {
+                return new RangeConditionHeaderValue(tag);
+            }
+
+            return meta?.LastModified is { } modified && DateTimeOffset.TryParse(modified, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var date)
+                ? new RangeConditionHeaderValue(date)
+                : null;
+        }
+
+        /// <summary>A new download from byte 0: the response's validators are kept for a later resume.</summary>
+        public void Start(HttpResponseMessage response)
+        {
+            var meta = new PartMeta(response.Headers.ETag?.ToString(), HttpRemoteFiles.LastModifiedOf(response));
+            File.WriteAllText(MetaPath, JsonSerializer.Serialize(meta, JsonOptions));
+        }
+
+        public void MoveTo(string target)
+        {
+            File.Move(Path, target, overwrite: true);
+            File.Delete(MetaPath);
+        }
+
+        public void Delete()
+        {
+            File.Delete(Path);
+            File.Delete(MetaPath);
+        }
+
+        private PartMeta? ReadMeta()
+        {
+            try
+            {
+                return File.Exists(MetaPath) ? JsonSerializer.Deserialize<PartMeta>(File.ReadAllText(MetaPath), JsonOptions) : null;
+            }
+            catch (JsonException)
+            {
+                return null;
+            }
+        }
+    }
 }

@@ -1,0 +1,153 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-local-budget-transfers-per-capita",
+  "title": {
+    "en": "Transfers to local budgets per inhabitant",
+    "ro": "Transferuri către bugetele locale pe locuitor"
+  },
+  "description": {
+    "en": "Amounts the budget of every municipality, town and commune (UAT) received from the state budget and other budgets, per inhabitant by domicile: amounts shared from VAT, subsidies, and both together, with county and national values, in nominal lei, 2006–2014 and 2024. Computed by Locatrix from MDLPA's local budget execution and INS's population by domicile.",
+    "ro": "Sumele primite de bugetul fiecărui municipiu, oraș și comune (UAT) de la bugetul de stat și de la alte bugete, pe locuitor după domiciliu: sume defalcate din TVA, subvenții și ambele la un loc, cu valori pe județe și pe țară, în lei nominali, 2006–2014 și 2024. Calculat de Locatrix din execuția bugetelor locale a MDLPA și din populația după domiciliu a INS."
+  },
+  "category": "public-money",
+  "tags": [
+    "public finance",
+    "local budget",
+    "transfers",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "vat_amounts_per_capita",
+      "name": {
+        "en": "Amounts shared from VAT per inhabitant",
+        "ro": "Sume defalcate din TVA pe locuitor"
+      },
+      "description": {
+        "en": "Amounts allocated to the budget from VAT revenue (chapter 11.02 \"Sume defalcate din TVA\": every line the year's table lists, such as decentralised expenditure, equalisation and roads), per inhabitant by domicile. County values cover the UATs of the county, not the county council. 2006–2014 and 2024.",
+        "ro": "Sumele alocate bugetului din veniturile din TVA (capitolul 11.02 „Sume defalcate din TVA”: fiecare linie listată în tabelul anului, de exemplu cheltuieli descentralizate, echilibrare și drumuri), pe locuitor după domiciliu. Valorile județene acoperă UAT-urile din județ, nu consiliul județean. 2006–2014 și 2024."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "amounts shared from VAT (sum of the chapter 11.02 lines, lei) ÷ population by domicile",
+        "ro": "sume defalcate din TVA (suma liniilor capitolului 11.02, lei) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-local-budget-uat-revenue",
+        "indicator": "vat_local_decentralised",
+        "plus": [
+          "vat_county_decentralised",
+          "vat_heating_subsidy_2006",
+          "vat_heating_systems_2006_2008",
+          "vat_roads",
+          "vat_equalisation",
+          "vat_rural_infrastructure",
+          "vat_private_education"
+        ]
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Revenue collected during year Y is divided by the population by domicile on 1 January of Y (INS POP107D), the only population INS publishes per UAT; it counts legal residents, including people living abroad.",
+        "ro": "Veniturile încasate în anul Y sunt împărțite la populația după domiciliu la 1 ianuarie a anului Y (INS POP107D), singura populație pe care INS o publică pe UAT; aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
+      }
+    },
+    {
+      "id": "subsidies_per_capita",
+      "name": {
+        "en": "Subsidies received per inhabitant",
+        "ro": "Subvenții primite pe locuitor"
+      },
+      "description": {
+        "en": "Subsidies the budget received, per inhabitant by domicile: \"Subvenții de la bugetul de stat\" (42.02) and, in 2024, \"Subvenții de la alte administrații\" (43.02), which the 2024 table lists apart; the 2007–2014 tables have one column, \"Subvenții\". County values cover the UATs of the county, not the county council. 2007–2014 and 2024 (the 2006 table has no subsidies column).",
+        "ro": "Subvențiile primite de buget, pe locuitor după domiciliu: „Subvenții de la bugetul de stat” (42.02) și, în 2024, „Subvenții de la alte administrații” (43.02), pe care tabelul din 2024 le listează separat; tabelele din 2007–2014 au o singură coloană, „Subvenții”. Valorile județene acoperă UAT-urile din județ, nu consiliul județean. 2007–2014 și 2024 (tabelul din 2006 nu are o coloană pentru subvenții)."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "subsidies received (42.02, plus 43.02 where listed, lei) ÷ population by domicile",
+        "ro": "subvenții primite (42.02, plus 43.02 unde este listat, lei) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-local-budget-uat-revenue",
+        "indicator": "state_subsidies",
+        "plus": [
+          "other_administration_subsidies"
+        ]
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Revenue collected during year Y is divided by the population by domicile on 1 January of Y (INS POP107D), the only population INS publishes per UAT; it counts legal residents, including people living abroad.",
+        "ro": "Veniturile încasate în anul Y sunt împărțite la populația după domiciliu la 1 ianuarie a anului Y (INS POP107D), singura populație pe care INS o publică pe UAT; aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
+      }
+    },
+    {
+      "id": "transfers_per_capita",
+      "name": {
+        "en": "Transfers from other budgets per inhabitant",
+        "ro": "Transferuri de la alte bugete pe locuitor"
+      },
+      "description": {
+        "en": "Amounts shared from VAT plus subsidies received (the two indicators above together), per inhabitant by domicile: what the budget received from the state budget and other budgets, apart from EU funds, voluntary transfers and the income-tax amounts the table counts within own revenue. County values cover the UATs of the county, not the county council. 2007–2014 and 2024.",
+        "ro": "Sumele defalcate din TVA plus subvențiile primite (cei doi indicatori de mai sus la un loc), pe locuitor după domiciliu: ce a primit bugetul de la bugetul de stat și de la alte bugete, în afară de fondurile UE, transferurile voluntare și sumele din impozitul pe venit pe care tabelul le cuprinde în veniturile proprii. Valorile județene acoperă UAT-urile din județ, nu consiliul județean. 2007–2014 și 2024."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "(amounts shared from VAT + subsidies received, lei) ÷ population by domicile",
+        "ro": "(sume defalcate din TVA + subvenții primite, lei) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-local-budget-uat-revenue",
+        "indicator": "state_subsidies",
+        "plus": [
+          "other_administration_subsidies",
+          "vat_local_decentralised",
+          "vat_county_decentralised",
+          "vat_heating_subsidy_2006",
+          "vat_heating_systems_2006_2008",
+          "vat_roads",
+          "vat_equalisation",
+          "vat_rural_infrastructure",
+          "vat_private_education"
+        ]
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Revenue collected during year Y is divided by the population by domicile on 1 January of Y (INS POP107D), the only population INS publishes per UAT; it counts legal residents, including people living abroad.",
+        "ro": "Veniturile încasate în anul Y sunt împărțite la populația după domiciliu la 1 ianuarie a anului Y (INS POP107D), singura populație pe care INS o publică pe UAT; aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
+      }
+    }
+  ]
+}

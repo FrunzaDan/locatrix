@@ -57,6 +57,16 @@ case "$UI_LANG" in
     ;;
 esac
 
+POINTER="$ROOT_DIR/data-bundle.json"
+if [[ ! -f "$UI_DIR/public/data/catalog.json" && -f "$POINTER" ]] && ! command -v jq >/dev/null 2>&1; then
+  echo "    The data bundle needs jq (brew install jq) to be fetched (tools/data/fetch.sh)." >&2
+fi
+if [[ -z "$DATA_MODE" && ! -f "$CATALOG" && -f "$POINTER" ]] \
+  && [[ -n "$(jq -r '.url // empty' "$POINTER" 2>/dev/null)" ]]; then
+  # The published data is a versioned bundle outside git (ADR-0039): fetch the pinned version.
+  echo "    No published data found: fetching the bundle $(jq -r '.version' "$POINTER") (data-bundle.json)."
+  "$ROOT_DIR/tools/data/fetch.sh" "$POINTER"
+fi
 if [[ -z "$DATA_MODE" && ! -f "$CATALOG" ]]; then
   echo "    No published data found ($CATALOG), it will be built first."
   DATA_MODE="rebuild"

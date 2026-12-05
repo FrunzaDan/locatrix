@@ -26,6 +26,9 @@ Source defects the validation caught, for the download layer, FileGDB and the po
   redirected to `http://…/romania-<yymmdd>.osm.pbf` since 2026-12. `Remote/HttpsUpgradeRedirectHandler` sits on both
   HTTP clients and asks for a same-host `http://` location over https instead. Any other redirect is returned as it is.
   The cache key stays the stable URL.
+- `RawStore` resumes a broken GET from `<key>.bin.part` with `Range` + `If-Range` when the server answers 206, else
+  restarts; up to `DownloadAttempts` (3) per call; the partial survives to the next run (ADR-0049). data.gov.ro sends
+  `Accept-Ranges` but answers a Range with 200 and the whole file, so there it restarts.
 
 - Eurostat: JSON-stat `status` → `Observation.Flag`, labels from `extension.status.label` → `DatasetDraft.FlagLabels`;
   the publisher lists them in the catalog and warns `source.flag_unknown` for a code without a label (kept, not dropped).
@@ -51,7 +54,7 @@ Source defects the validation caught, for the download layer, FileGDB and the po
   straight-line km from inhabited grid cells' centres (EPSG:3035, STR-tree) to the nearest hospital/pharmacy, residents
   of border cells shared by area (`PopulationGridBuilder.Pieces`); never call it travel time.
 - Census 2021 (`CensusAgeBuilder`, `CensusDwellingsBuilder`; .xls/.xlsx): names only, matched within the county
-  (`MatchUat`); old spellings and renames in `Renamed` (reported); `*` = confidential (that age group left out), `-` = 0; INS's county/ROMANIA rows.
+  (`Countries/RO/UatNameMatcher.Match`, ADR-0046); old spellings and renames in its `Renamed` (reported); `*` = confidential (that age group left out), `-` = 0; INS's county/ROMANIA rows.
   Other per-UAT tables: `CensusTableBuilder` + a `CensusTableSpec` in `CensusTables` (one indicator per column, in-row sums
   checked; layouts `CountyRows` (1.06.2) and `UrbanRuralColumns` (5.29, urban/rural rows checked)); `FindTableFile` also
   finds files without "Tabel-" (`1.06_…xls`, `Tabel_5.29.xlsx`).

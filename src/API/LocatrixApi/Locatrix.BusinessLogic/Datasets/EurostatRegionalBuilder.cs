@@ -22,15 +22,21 @@ public sealed record EurostatDatasetSpec(
     string IndicatorDimension,
     IReadOnlyList<EurostatIndicator> Indicators,
     int SinceYear,
-    IReadOnlyList<string> GeoLevels);
+    IReadOnlyList<string> GeoLevels,
+    IReadOnlyList<string>? Notes = null);
 
 /// <summary>
 /// One published indicator of a Eurostat table: a code of the spec's indicator dimension and, for tables with more than
 /// one breakdown, its codes of the other dimensions (ADR-0035).
 /// </summary>
 /// <param name="AllowNegative">Values below zero are valid (a change or a balance); otherwise they are reported and left out.</param>
+/// <param name="SeriesBreaks">
+/// Breaks Eurostat's metadata states but its data do not flag: the indicator's values of the year without a flag of
+/// Eurostat's own get the break's flag (<see cref="EurostatRegionalBuilder.FlagSeriesBreaks"/>).
+/// </param>
 public sealed record EurostatIndicator(
-    string Code, IReadOnlyDictionary<string, string> Filters, IndicatorDefinition Definition, bool AllowNegative = false)
+    string Code, IReadOnlyDictionary<string, string> Filters, IndicatorDefinition Definition, bool AllowNegative = false,
+    IReadOnlyList<TempoSeriesBreak>? SeriesBreaks = null)
 {
     /// <summary>The cell key of an indicator: its code, then its filters ordered by dimension ("F|age=Y65|sex=F").</summary>
     public static string KeyOf(string code, IReadOnlyDictionary<string, string>? filters) =>
@@ -123,6 +129,14 @@ public sealed class EurostatRegionalBuilder(EurostatDatasetSpec spec) : IDataset
             observations.Add(new Observation(indicator.Definition.Id, entity.Id, Periods.Annual(year), cell.Value, cell.Status));
         }
 
+        observations = FlagSeriesBreaks(observations, spec.Indicators, context.Issues, spec.EurostatCode);
+        var breaks = spec.Indicators.SelectMany(i => i.SeriesBreaks ?? []).DistinctBy(b => b.Code, StringComparer.Ordinal).ToList();
+        var flagLabels = new Dictionary<string, string>(data.StatusLabels, StringComparer.Ordinal);
+        foreach (var b in breaks)
+        {
+            flagLabels.TryAdd(b.Code, b.Label);
+        }
+
         foreach (var level in spec.GeoLevels.Where(l => l != Domain.Geography.GeoLevels.Country))
         {
             var expected = geography.AtLevel(level).Count();
@@ -141,11 +155,55 @@ public sealed class EurostatRegionalBuilder(EurostatDatasetSpec spec) : IDataset
                 $"Eurostat dataset {spec.EurostatCode}: {data.Label.Trim()}", // demo_r_gind3's label ends in a space
                 "Values keep Eurostat's status flags (such as provisional or estimated), shown in Eurostat's own words; " +
                 "flag codes: https://ec.europa.eu/eurostat/web/main/data/database",
+                .. spec.Notes ?? [],
             ],
-            data.StatusLabels,
-            SeriesBreakFlags: EurostatFlags.SeriesBreaks(data.StatusLabels.Keys));
+            flagLabels,
+            SeriesBreakFlags: [.. EurostatFlags.SeriesBreaks(data.StatusLabels.Keys), .. breaks.Select(b => b.Code).Where(c => !data.StatusLabels.ContainsKey(c))]);
 
         return new DatasetBuildOutput(draft, observations);
+    }
+
+    /// <summary>
+    /// The values of each indicator's break years get the break's flag, unless Eurostat flags the value itself (its flag is
+    /// kept, reported once per indicator and year). Public for tests.
+    /// </summary>
+    public static List<Observation> FlagSeriesBreaks(IReadOnlyList<Observation> observations, IReadOnlyList<EurostatIndicator> indicators, IssueLog issues, string code)
+    {
+        ArgumentNullException.ThrowIfNull(observations);
+        ArgumentNullException.ThrowIfNull(indicators);
+        ArgumentNullException.ThrowIfNull(issues);
+        var breaks = indicators
+            .SelectMany(i => (i.SeriesBreaks ?? []).Select(b => (Key: (i.Definition.Id, Periods.Annual(b.Year)), Break: b)))
+            .ToDictionary(x => x.Key, x => x.Break);
+        var kept = new SortedSet<string>(StringComparer.Ordinal);
+        var flagged = new Dictionary<(int Year, string Code), int>();
+        var result = observations.Select(o =>
+        {
+            if (!breaks.TryGetValue((o.IndicatorId, o.Period), out var b))
+            {
+                return o;
+            }
+
+            if (o.Flag is not null)
+            {
+                kept.Add($"{o.IndicatorId} {o.Period}");
+                return o;
+            }
+
+            flagged[(b.Year, b.Code)] = flagged.GetValueOrDefault((b.Year, b.Code)) + 1;
+            return o with { Flag = b.Code };
+        }).ToList();
+        foreach (var b in breaks.Values.DistinctBy(b => (b.Year, b.Code)))
+        {
+            issues.Info("value.series_break", $"{flagged.GetValueOrDefault((b.Year, b.Code))} values of {b.Year} carry the flag '{b.Code}' ({b.Label}), a break stated in Eurostat's metadata.", code);
+        }
+
+        if (kept.Count > 0)
+        {
+            issues.Info("value.series_break", $"Eurostat flags some break-year values itself; its flag is kept: {string.Join(", ", kept.Take(10))}.", code);
+        }
+
+        return result;
     }
 
     /// <summary>

@@ -1,0 +1,170 @@
+@if (view(); as v) {
+  <section
+    class="lx-card no-print"
+    aria-labelledby="place-representation-heading"
+    data-testid="place-representation"
+  >
+    <h2
+      id="place-representation-heading"
+      i18n="Heading of the members elected in a county@@representation.heading"
+    >
+      Deputies and senators elected in {{ county() }}
+    </h2>
+    @if (!v.own) {
+      <p
+        class="lx-card-subtitle"
+        i18n="
+          Says the members shown are the place's county's, not the place's
+          own@@representation.ofCounty"
+      >
+        This place is in {{ county() }}: these are the deputies and senators of its county, not of
+        the place itself.
+      </p>
+    }
+    @for (c of chambers(); track c.chamber; let i = $index) {
+      <section
+        class="chamber"
+        [attr.aria-labelledby]="'chamber-heading-' + c.chamber"
+        [attr.data-testid]="'chamber-' + c.chamber"
+      >
+        <h3 class="chamber-heading" [id]="'chamber-heading-' + c.chamber">
+          @switch (c.chamber) {
+            @case ('deputies') {
+              <ng-container i18n="Heading of the deputies group@@representation.chamber.deputies"
+                >Deputies</ng-container
+              >
+            }
+            @case ('senate') {
+              <ng-container i18n="Heading of the senators group@@representation.chamber.senate"
+                >Senators</ng-container
+              >
+            }
+            @default {
+              {{ c.chamber }}
+            }
+          }
+        </h3>
+        <ng-container
+          [ngTemplateOutlet]="members"
+          [ngTemplateOutletContext]="{ $implicit: latest(c), chamber: c.chamber }"
+        />
+        @if (earlier(c).length > 0) {
+          <details class="earlier">
+            <summary i18n="Opens the members of earlier legislatures@@representation.earlier">
+              Earlier legislatures
+            </summary>
+            @for (item of earlier(c); track item.legislature.id) {
+              <ng-container
+                [ngTemplateOutlet]="members"
+                [ngTemplateOutletContext]="{ $implicit: item, chamber: c.chamber }"
+              />
+            }
+          </details>
+        }
+        @if (credit(i); as cr) {
+          <p class="credit lx-muted" [attr.data-testid]="'representation-source-' + c.chamber">
+            <span i18n="Label before the source of the members' data@@representation.source"
+              >Source:</span
+            >
+            <a [href]="cr.url" target="_blank" rel="noopener noreferrer"
+              >{{ cr.publisher }}, {{ cr.host }}</a
+            >
+            <span i18n="The date the chamber's pages were read@@representation.readOn"
+              >· pages read on {{ readOn() }}</span
+            >
+          </p>
+        }
+      </section>
+    }
+    <p class="note lx-muted" i18n="Caveat under the members' counters@@representation.note">
+      Official counters, where the chamber publishes them; not a measure of quality. They count what
+      the chamber recorded, not what a member did for the county. Members are listed by name.
+    </p>
+  </section>
+}
+
+<ng-template #members let-item let-chamber="chamber">
+  <h4 class="legislature" [attr.data-testid]="'legislature-' + chamber + '-' + item.legislature.id">
+    <ng-container i18n="Heading of one legislature of members@@representation.legislature"
+      >Legislature {{ years(item) }}</ng-container
+    >
+  </h4>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col" i18n="Column: the member's name@@representation.col.name">Name</th>
+          <th
+            scope="col"
+            i18n="Column: party at the election, and now where it changed@@representation.col.party"
+          >
+            Party at election → now
+          </th>
+          @if (item.hasGroup) {
+            <th scope="col" i18n="Column: parliamentary group@@representation.col.group">Group</th>
+          }
+          @if (item.hasCounters) {
+            <th
+              scope="col"
+              class="num"
+              i18n="Column: agenda points at which the member spoke@@representation.col.speeches"
+            >
+              Speeches
+            </th>
+            <th scope="col" class="num" i18n="Column: bills initiated@@representation.col.bills">
+              Bills initiated
+            </th>
+            <th
+              scope="col"
+              class="num"
+              i18n="
+                Column: of the bills initiated, those promulgated as
+                laws@@representation.col.promulgated"
+            >
+              of which promulgated
+            </th>
+            <th
+              scope="col"
+              class="num"
+              i18n="Column: questions and interpellations@@representation.col.questions"
+            >
+              Questions and interpellations
+            </th>
+            <th scope="col" class="num" i18n="Column: motions@@representation.col.motions">
+              Motions
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of item.members; track m.url) {
+          <tr>
+            <th scope="row" class="name">
+              <a [href]="m.url" target="_blank" rel="noopener noreferrer">{{ m.name }}</a>
+            </th>
+            <td>
+              @if (m.partyAtElection) {
+                {{ m.partyAtElection }}
+                @if (m.partyNow) {
+                  → {{ m.partyNow }}
+                }
+              } @else {
+                {{ m.partyNow ?? '–' }}
+              }
+            </td>
+            @if (item.hasGroup) {
+              <td>{{ m.group ?? '–' }}</td>
+            }
+            @if (item.hasCounters) {
+              <td class="num">{{ count(m.counters?.speeches) }}</td>
+              <td class="num">{{ count(m.counters?.billsInitiated) }}</td>
+              <td class="num">{{ count(m.counters?.billsPromulgated) }}</td>
+              <td class="num">{{ count(m.counters?.questions) }}</td>
+              <td class="num">{{ count(m.counters?.motions) }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</ng-template>

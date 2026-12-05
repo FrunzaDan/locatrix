@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "traits" area (ADR-0026, ai_docs/i18n.md): ids start with "traits.". Indicator traits in the app: sensitive data, category values, full bars, money basis, model band (wave 15, agent S, ADR-0048, ADR-0046, ADR-0041). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="traits.note.identity">
+      <notes>
+        <note category="description">Note under values of census ethnicity, mother tongue or religion (sensitive data, ADR-0048)</note>
+      </notes>
+      <segment>
+        <source>Self-declared at the census; shown in full, not ranked.</source>
+        <target>Declarat la recensământ; afișat integral, fără clasament.</target>
+      </segment>
+    </unit>
+    <unit id="traits.note.civic">
+      <notes>
+        <note category="description">Note under values of election turnout or the mayor&apos;s party (sensitive data, ADR-0048)</note>
+      </notes>
+      <segment>
+        <source>An election result; shown in neutral colours, not ranked.</source>
+        <target>Rezultat electoral; afișat în culori neutre, fără clasament.</target>
+      </segment>
+    </unit>
+    <unit id="traits.note.justice">
+      <notes>
+        <note category="description">Note under crime and justice counts per county (sensitive data, ADR-0048)</note>
+      </notes>
+      <segment>
+        <source>Counts recorded by the police and courts measure their activity, not how much crime there is. Not ranked.</source>
+        <target>Numărul faptelor înregistrate de poliție și instanțe arată activitatea acestora, nu cât de multă infracționalitate există. Fără clasament.</target>
+      </segment>
+    </unit>
+    <unit id="traits.money.allocated">
+      <notes>
+        <note category="description">Caveat next to money a programme allocated (ADR-0046)</note>
+      </notes>
+      <segment>
+        <source>Allocated over several years, not paid</source>
+        <target>Sume alocate pe mai mulți ani, nu plătite</target>
+      </segment>
+    </unit>
+    <unit id="traits.money.contracted">
+      <notes>
+        <note category="description">Caveat next to the value of public procurement contracts (ADR-0046)</note>
+      </notes>
+      <segment>
+        <source>Contract value at signing, not payments</source>
+        <target>Valoarea contractelor la semnare, nu plăți</target>
+      </segment>
+    </unit>
+    <unit id="traits.money.paid">
+      <notes>
+        <note category="description">Caveat next to money paid out by a programme (ADR-0046)</note>
+      </notes>
+      <segment>
+        <source>Paid in the period</source>
+        <target>Plăți efectuate în perioadă</target>
+      </segment>
+    </unit>
+    <unit id="traits.money.executed">
+      <notes>
+        <note category="description">Caveat next to local budget execution figures (ADR-0046)</note>
+      </notes>
+      <segment>
+        <source>Budget execution in the period</source>
+        <target>Execuție bugetară în perioadă</target>
+      </segment>
+    </unit>
+    <unit id="traits.composition.part">
+      <notes>
+        <note category="description">Heading of a full bar&apos;s table: the part</note>
+      </notes>
+      <segment>
+        <source> Part </source>
+        <target> Grup </target>
+      </segment>
+    </unit>
+    <unit id="traits.composition.count">
+      <notes>
+        <note category="description">Heading of a full bar&apos;s table: the count</note>
+      </notes>
+      <segment>
+        <source> Count </source>
+        <target> Număr </target>
+      </segment>
+    </unit>
+    <unit id="traits.composition.share">
+      <notes>
+        <note category="description">Heading of a full bar&apos;s table: the share of the total, computed by
+              Locatrix</note>
+      </notes>
+      <segment>
+        <source> Share of the total (computed) </source>
+        <target> Pondere în total (calculată) </target>
+      </segment>
+    </unit>
+    <unit id="traits.composition.note">
+      <notes>
+        <note category="description">Under a full bar: the source&apos;s total and that the shares are
+        computed</note>
+      </notes>
+      <segment>
+        <source> Total: <ph id="0" equiv="TOTAL" disp="{{
+        total  // i18n(ph=&quot;total&quot;)
+      }}"/>. Shares of the total computed by Locatrix from the source&apos;s counts. </source>
+        <target> Total: <ph id="0" equiv="TOTAL"/>. Ponderile în total sunt calculate de Locatrix din numerele publicate de sursă. </target>
+      </segment>
+    </unit>
+    <unit id="traits.composition.noValue">
+      <notes>
+        <note category="description">A part of a full bar without a value from the source</note>
+      </notes>
+      <segment>
+        <source>no value</source>
+        <target>fără valoare</target>
+      </segment>
+    </unit>
+    <unit id="traits.composition.partShare">
+      <notes>
+        <note category="description">A part of a full bar in words, e.g. Romanian then 1,234 (85.2 % of the total, computed)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="label" disp="s.label"/>: <ph id="1" equiv="count" disp="count"/> (<ph id="2" equiv="share" disp="share"/> of the total, computed)</source>
+        <target><ph id="0" equiv="label"/>: <ph id="1" equiv="count"/> (<ph id="2" equiv="share"/> din total, calculat)</target>
+      </segment>
+    </unit>
+    <unit id="traits.band.note">
+      <notes>
+        <note category="description">Note under a chart with a shaded band around its line; LABEL says what the band is, e.g. 10th–90th percentile of the models</note>
+      </notes>
+      <segment>
+        <source>Shaded band: <ph id="0" equiv="label" disp="label"/></source>
+        <target>Banda umbrită: <ph id="0" equiv="label"/></target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

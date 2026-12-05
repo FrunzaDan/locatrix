@@ -1,0 +1,126 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-forest-fund-county",
+  "title": {
+    "en": "Forest fund per county",
+    "ro": "Fondul forestier, pe județe"
+  },
+  "description": {
+    "en": "Area of the national forest fund, of its forests (coniferous and broadleaved) and of its other land, in thousand hectares, per county, development region and for the country, from 1990 (INS).",
+    "ro": "Suprafața fondului forestier național, a pădurilor sale (rășinoase și foioase) și a celorlalte terenuri ale sale, în mii hectare, pe județe, regiuni de dezvoltare și pe țară, din 1990 (INS)."
+  },
+  "category": "environment",
+  "tags": [
+    "forests",
+    "land",
+    "county"
+  ],
+  "indicators": [
+    {
+      "matrix": "AGR301A",
+      "option": "Total",
+      "id": "forest_fund_area",
+      "name": {
+        "en": "Forest fund area",
+        "ro": "Suprafața fondului forestier"
+      },
+      "description": {
+        "en": "All forests, land to be afforested, land serving forest culture, production or administration, ponds, stream beds and other land for forestry, unproductive land included, in the forest management plans, whatever the owner (INS definition).",
+        "ro": "Totalitatea pădurilor, a terenurilor destinate împăduririi, a celor care servesc nevoilor de cultură, producție sau administrație silvică, a iazurilor, a albiilor pâraielor și a altor terenuri cu destinație forestieră, inclusiv cele neproductive, cuprinse în amenajamentele silvice, indiferent de forma de proprietate (definiția INS)."
+      },
+      "unit": {
+        "en": "thousand hectares",
+        "ro": "mii hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 1
+    },
+    {
+      "matrix": "AGR301A",
+      "option": "Suprafata padurilor",
+      "id": "forest_area",
+      "name": {
+        "en": "Forest area",
+        "ro": "Suprafața pădurilor"
+      },
+      "description": {
+        "en": "Land of at least 0.5 ha covered with trees that reach at least 5 m in height at maturity in normal conditions (INS definition).",
+        "ro": "Terenurile cu o suprafață de cel puțin 0,5 ha acoperite cu arbori care ating o înălțime de cel puțin 5 m la maturitate, în condiții normale de vegetație (definiția INS)."
+      },
+      "unit": {
+        "en": "thousand hectares",
+        "ro": "mii hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 1
+    },
+    {
+      "matrix": "AGR301A",
+      "option": "Rasinoase",
+      "id": "forest_area_coniferous",
+      "name": {
+        "en": "Coniferous forest area",
+        "ro": "Suprafața pădurilor de rășinoase"
+      },
+      "description": {
+        "en": "Forest area of coniferous species (INS).",
+        "ro": "Suprafața pădurilor de specii rășinoase (INS)."
+      },
+      "unit": {
+        "en": "thousand hectares",
+        "ro": "mii hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 1
+    },
+    {
+      "matrix": "AGR301A",
+      "option": "Foioase",
+      "id": "forest_area_broadleaved",
+      "name": {
+        "en": "Broadleaved forest area",
+        "ro": "Suprafața pădurilor de foioase"
+      },
+      "description": {
+        "en": "Forest area of broadleaved species (INS).",
+        "ro": "Suprafața pădurilor de specii foioase (INS)."
+      },
+      "unit": {
+        "en": "thousand hectares",
+        "ro": "mii hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 1
+    },
+    {
+      "matrix": "AGR301A",
+      "option": "Alte terenuri",
+      "id": "forest_fund_other_land",
+      "name": {
+        "en": "Other land of the forest fund",
+        "ro": "Alte terenuri din fondul forestier"
+      },
+      "description": {
+        "en": "Land of the forest fund without forest: land serving forest culture, production and administration, and other land (INS).",
+        "ro": "Terenurile din fondul forestier neacoperite cu pădure: cele care servesc nevoilor de cultură, producție și administrație silvică și alte terenuri (INS)."
+      },
+      "unit": {
+        "en": "thousand hectares",
+        "ro": "mii hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 1
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS's statistical survey SILV 1, the national forest fund (survey 2362).",
+      "ro": "Sursa: cercetarea statistică INS SILV 1 - Fondul forestier național (cercetarea 2362)."
+    },
+    {
+      "en": "INS gives the areas rounded to 0.1 thousand hectares, so the counties may not add up exactly to the region or national value; a county without a row is left without a value.",
+      "ro": "INS dă suprafețele rotunjite la 0,1 mii hectare, deci județele pot să nu se adune exact la valoarea regiunii sau a țării; un județ fără rând rămâne fără valoare."
+    }
+  ]
+}

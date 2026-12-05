@@ -1,0 +1,170 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { audit } from './axe';
+import { expect, published, test } from './fixtures';
+
+// The deputies and senators elected per county (ADR-0048, `representation/<CC>.json`): on a county page its own, on a UAT page its
+// county's, each name linking to the chamber's page, with the chamber's credit and the date its pages were read.
+// Expected values come from the built file; the tests skip themselves while the catalog lists none.
+
+const DATA_DIR = join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data');
+
+interface RepresentationFile {
+  readOn: string;
+  credits?: { attribution: string; sources: { url: string; publisher: string }[] };
+  legislatures: {
+    id: string;
+    chamber: string;
+    constituencies: { name: string; placeId?: string; members: { name: string; url: string }[] }[];
+  }[];
+}
+
+function representationPath(): string | null {
+  const catalog = JSON.parse(readFileSync(join(DATA_DIR, 'catalog.json'), 'utf8')) as {
+    countries: { representation?: string }[];
+  };
+  return catalog.countries[0]?.representation ?? null;
+}
+
+function representation(): RepresentationFile {
+  return JSON.parse(
+    readFileSync(join(DATA_DIR, representationPath()!), 'utf8'),
+  ) as RepresentationFile;
+}
+
+const county = () => published.entity('nuts3', 'Cluj');
+const municipality = () =>
+  published
+    .entities()
+    .filter((e) => e.level === 'lau' && e.parentId === county().id)
+    .sort((a, b) => a.name.localeCompare(b.name))[0];
+
+/** Members of the county's constituency in a chamber's latest legislature, by name as the page sorts them. */
+function latestMembers(chamber = 'deputies'): { name: string; url: string }[] {
+  const constituency = representation()
+    .legislatures.find((l) => l.chamber === chamber)!
+    .constituencies.find((c) => c.placeId === county().id);
+  return [...constituency!.members].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+}
+
+test.describe('deputies per county', () => {
+  test.skip(
+    () => representationPath() === null || !existsSync(join(DATA_DIR, representationPath()!)),
+    'The built catalog lists no representation file (CountryInfo.representation): run the representation step.',
+  );
+
+  test('a county page lists its deputies by name with links, counters note and the chamber’s credit', async ({
+    page,
+  }) => {
+    await page.goto(`places/${county().id}`);
+    const card = page.locator('lx-place-representation [data-testid="place-representation"]');
+    await expect(
+      card.getByRole('heading', {
+        level: 2,
+        name: `Deputies and senators elected in ${county().name}`,
+      }),
+    ).toBeVisible();
+
+    const expected = latestMembers();
+    const rows = card.getByTestId('chamber-deputies').locator('tbody').first().locator('tr');
+    await expect(rows).toHaveCount(expected.length);
+    const links = rows.locator('th a');
+    await expect(links.first()).toHaveAttribute('href', expected[0].url);
+    await expect(links.first()).toHaveAttribute('href', /^https:\/\/www\.cdep\.ro\//);
+    await expect(card).toContainText('not a measure of quality');
+    // No control sorts or ranks the members.
+    await expect(card.locator('[aria-sort], th button')).toHaveCount(0);
+
+    // The credit is visible, linked, and dated; the file carries it too.
+    const file = representation();
+    expect(file.credits?.attribution).toBe(
+      'Source: Camera Deputaților, cdep.ro; Source: Senatul României, senat.ro',
+    );
+    const source = card.getByTestId('representation-source-deputies');
+    await expect(source).toContainText('Source:');
+    await expect(source.getByRole('link', { name: 'Camera Deputaților, cdep.ro' })).toHaveAttribute(
+      'href',
+      file.credits!.sources[0].url,
+    );
+    await expect(source).toContainText('pages read on');
+    await expect(source).toContainText(file.readOn.slice(0, 4));
+
+    await audit(page);
+  });
+
+  test('keyboard: Tab reaches the members’ links and Enter opens the earlier legislatures', async ({
+    page,
+  }) => {
+    await page.goto(`places/${county().id}`);
+    const card = page.locator('lx-place-representation [data-testid="place-representation"]');
+    const first = card.locator('tbody th a').first();
+    await first.focus();
+    await expect(first).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(card.locator('tbody th a').nth(1)).toBeFocused();
+
+    const earlier = card.locator('details.earlier');
+    await expect(earlier).not.toHaveAttribute('open', '');
+    await earlier.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(earlier).toHaveAttribute('open', '');
+    await expect(earlier.locator('h4').first()).toBeVisible();
+    await audit(page);
+  });
+
+  test('a municipality page shows its county’s deputies, headed as the county’s', async ({
+    page,
+  }) => {
+    await page.goto(`places/${municipality().id}`);
+    const card = page.locator('lx-place-representation [data-testid="place-representation"]');
+    await expect(
+      card.getByRole('heading', {
+        level: 2,
+        name: `Deputies and senators elected in ${county().name}`,
+      }),
+    ).toBeVisible();
+    await expect(card).toContainText('these are the deputies and senators of its county');
+    await expect(
+      card.getByTestId('chamber-deputies').locator('tbody').first().locator('tr'),
+    ).toHaveCount(latestMembers().length);
+    await expect(card.getByTestId('representation-source-deputies')).toContainText(
+      'Camera Deputaților',
+    );
+    await expect(card.getByTestId('representation-source-senate')).toContainText(
+      'Senatul României',
+    );
+    await audit(page);
+  });
+
+  test('a county page lists its senators in a second group, with the Senate’s credit', async ({
+    page,
+  }) => {
+    await page.goto(`places/${county().id}`);
+    const card = page.locator('lx-place-representation [data-testid="place-representation"]');
+    const senate = card.getByTestId('chamber-senate');
+    await expect(senate.getByRole('heading', { level: 3, name: 'Senators' })).toBeVisible();
+    await expect(card.getByRole('heading', { level: 3, name: 'Deputies' })).toBeVisible();
+
+    const expected = latestMembers('senate');
+    const rows = senate.locator('tbody').first().locator('tr');
+    await expect(rows).toHaveCount(expected.length);
+    await expect(rows.locator('th a').first()).toHaveAttribute(
+      'href',
+      /^https:\/\/www\.senat\.ro\/FisaSenator\.aspx\?ParlamentarID=/,
+    );
+    // Cluj, legislature 2024, checked by hand against senat.ro (2026-12-05): four senators.
+    expect(expected.map((m) => m.name)).toEqual(
+      [
+        'ABRUDEAN Mircea',
+        'RUS Vasile-Ciprian',
+        'TASNADI Istvan-Szilard',
+        'ȘIPOȘ Eugen-Cristian',
+      ].sort((a, b) => a.localeCompare(b, 'en')),
+    );
+    const source = card.getByTestId('representation-source-senate');
+    await expect(source.getByRole('link', { name: 'Senatul României, senat.ro' })).toBeVisible();
+    // Neither a birth date nor an age is on the page.
+    await expect(card).not.toContainText(/\d+ (de )?ani|\bn\. |Data nasterii/);
+    await audit(page);
+  });
+});

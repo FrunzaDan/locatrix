@@ -1,6 +1,9 @@
 @if (title()) {
   <div class="title">{{ title() }}</div>
 }
+@for (note of scale().notes ?? []; track note) {
+  <p class="note">{{ note }}</p>
+}
 @if (scale().reference; as reference) {
   <div class="reference">
     {{ reference.heading ?? reference.label }}: {{ format()(reference.value) }}
@@ -42,7 +45,11 @@
     @for (c of scale().classes; track $index) {
       <li>
         <span class="swatch" [style.background]="ink(c.color)"></span>
-        <span>{{ format()(c.from) }} – {{ format()(c.to) }}</span>
+        @if (c.label !== undefined) {
+          <span>{{ c.label }}</span>
+        } @else {
+          <span>{{ format()(c.from) }} – {{ format()(c.to) }}</span>
+        }
       </li>
     }
     <li>

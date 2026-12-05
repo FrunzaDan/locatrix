@@ -241,7 +241,7 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
         var sources = editions.Select(e => e.Source).DistinctBy(s => s.Id).ToList();
         var packages = sources.Select(s => s.Id == SourceRegistry.MdlpaLocalBudgetsOgl.Id ? LocalBudgetSource.ArchivePackage : LocalBudgetSource.CurrentPackage).ToList();
         var draft = new DatasetDraft(
-            spec.Id, spec.Title, spec.Description, Categories.Economy, spec.Tags,
+            spec.Id, spec.Title, spec.Description, Categories.PublicMoney, spec.Tags,
             [.. sources.Select(s => s.Id), .. spec.Level == LocalBudgetLevel.Uat ? new[] { SourceRegistry.InsSiruta.Id } : []],
             TemporalResolution.Annual, "Annual (the Ministry has published 1999–2014 and 2024)",
             indicators,

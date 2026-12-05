@@ -1,0 +1,121 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-local-budget-spending-shares",
+  "title": {
+    "en": "Local budget spending: capital and EU-funded project shares",
+    "ro": "Cheltuielile bugetelor locale: ponderea cheltuielilor de capital și a proiectelor cu finanțare UE"
+  },
+  "description": {
+    "en": "Capital expenditure, projects financed from non-reimbursable external (EU) funds and PNRR projects as shares of the total expenditure of the budget of every municipality, town and commune (UAT), with county and national values, 1999–2014 and 2024. Computed by Locatrix from MDLPA's local budget execution.",
+    "ro": "Cheltuielile de capital, proiectele cu finanțare din fonduri externe nerambursabile (UE) și proiectele PNRR ca ponderi în cheltuielile totale ale bugetului fiecărui municipiu, oraș și comune (UAT), cu valori pe județe și pe țară, 1999–2014 și 2024. Calculat de Locatrix din execuția bugetelor locale a MDLPA."
+  },
+  "category": "public-money",
+  "tags": [
+    "public finance",
+    "local budget",
+    "investment",
+    "eu funds",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "capital_expenditure_share",
+      "name": {
+        "en": "Capital expenditure share",
+        "ro": "Ponderea cheltuielilor de capital"
+      },
+      "description": {
+        "en": "Capital expenditure (title 70) as a percentage of total expenditure. From 2009 investments in EU-funded projects (titles 56 and 58) and in 2024 in PNRR projects (titles 60 and 61) are reported under those titles, not as capital expenditure, so the share is lower where such projects are large. 1999–2014 and 2024. County values cover the UATs of the county, not the county council.",
+        "ro": "Cheltuielile de capital (titlul 70) ca procent din cheltuielile totale. Din 2009 investițiile din proiectele cu finanțare UE (titlurile 56 și 58), iar în 2024 cele din proiectele PNRR (titlurile 60 și 61) sunt raportate la aceste titluri, nu drept cheltuieli de capital, așa că ponderea este mai mică acolo unde astfel de proiecte sunt mari. 1999–2014 și 2024. Valorile județene acoperă UAT-urile din județ, nu consiliul județean."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "capital expenditure ÷ total expenditure × 100",
+        "ro": "cheltuieli de capital ÷ cheltuieli totale × 100"
+      },
+      "numerator": {
+        "dataset": "ro-local-budget-uat",
+        "indicator": "local_budget_capital_expenditure"
+      },
+      "denominator": {
+        "dataset": "ro-local-budget-uat",
+        "indicator": "local_budget_expenditure"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both amounts are from the same year's budget execution.",
+        "ro": "Ambele sume provin din execuția bugetară a aceluiași an."
+      }
+    },
+    {
+      "id": "eu_projects_expenditure_share",
+      "name": {
+        "en": "EU-funded projects share",
+        "ro": "Ponderea proiectelor cu finanțare UE"
+      },
+      "description": {
+        "en": "Expenditure on projects with non-reimbursable external (EU) funds (title 56 and, in 2024, title 58) as a percentage of total expenditure. 2009–2014 and 2024. County values cover the UATs of the county, not the county council.",
+        "ro": "Cheltuielile cu proiectele cu finanțare din fonduri externe nerambursabile (UE) (titlul 56 și, în 2024, titlul 58) ca procent din cheltuielile totale. 2009–2014 și 2024. Valorile județene acoperă UAT-urile din județ, nu consiliul județean."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "expenditure on projects with non-reimbursable external funds (titles 56 + 58) ÷ total expenditure × 100",
+        "ro": "cheltuieli cu proiecte cu finanțare din fonduri externe nerambursabile (titlurile 56 + 58) ÷ cheltuieli totale × 100"
+      },
+      "numerator": {
+        "dataset": "ro-local-budget-uat",
+        "indicator": "local_budget_eu_projects_expenditure"
+      },
+      "denominator": {
+        "dataset": "ro-local-budget-uat",
+        "indicator": "local_budget_expenditure"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both amounts are from the same year's budget execution.",
+        "ro": "Ambele sume provin din execuția bugetară a aceluiași an."
+      }
+    },
+    {
+      "id": "pnrr_projects_expenditure_share",
+      "name": {
+        "en": "PNRR projects share",
+        "ro": "Ponderea proiectelor PNRR"
+      },
+      "description": {
+        "en": "Expenditure on projects financed from Romania's Recovery and Resilience Plan (PNRR; titles 60 and 61) as a percentage of total expenditure. 2024. County values cover the UATs of the county, not the county council.",
+        "ro": "Cheltuielile cu proiectele finanțate din Planul Național de Redresare și Reziliență (PNRR; titlurile 60 și 61) ca procent din cheltuielile totale. 2024. Valorile județene acoperă UAT-urile din județ, nu consiliul județean."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "expenditure on PNRR projects (titles 60 + 61) ÷ total expenditure × 100",
+        "ro": "cheltuieli cu proiecte PNRR (titlurile 60 + 61) ÷ cheltuieli totale × 100"
+      },
+      "numerator": {
+        "dataset": "ro-local-budget-uat",
+        "indicator": "local_budget_pnrr_projects_expenditure"
+      },
+      "denominator": {
+        "dataset": "ro-local-budget-uat",
+        "indicator": "local_budget_expenditure"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both amounts are from the same year's budget execution.",
+        "ro": "Ambele sume provin din execuția bugetară a aceluiași an."
+      }
+    }
+  ]
+}

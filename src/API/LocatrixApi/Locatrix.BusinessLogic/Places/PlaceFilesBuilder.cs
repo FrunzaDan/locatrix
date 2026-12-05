@@ -515,14 +515,19 @@ public sealed class PlaceFilesBuilder(IArtifactStore store)
                     .Where(r => bands.IndexOf(values.Place(r)) > 0)
                     .GroupBy(r => bands.IndexOf(values.Place(r)))
                     .ToDictionary(g => g.Key, g => new RankTable(g.Select(values.Value), indicator.Direction));
-                var average = table.Mean is { } mean ? Math.Round(mean, Math.Min(15, indicator.Decimals + 2), MidpointRounding.AwayFromZero) : (double?)null;
+                // Sensitive and categorical indicators (ADR-0048) and band edges (ADR-0041) get no rank, percentile or
+                // band rank; codes no average.
+                var ranked = PlaceRankPolicy.IsRanked(indicator, dataset.Indicators);
+                var average = table.Mean is { } mean && !PlaceRankPolicy.IsCategorical(indicator)
+                    ? Math.Round(mean, Math.Min(15, indicator.Decimals + 2), MidpointRounding.AwayFromZero)
+                    : (double?)null;
                 foreach (var r in atLevel.Where(r => latestPeriod[(indicatorIndex * placeCount) + values.Place(r)] == period))
                 {
                     var place = values.Place(r);
                     var value = values.Value(r);
                     var gap = isGap[values.Flag(r)];
-                    int? rank = gap ? null : table.RankOf(value);
-                    var band = bands.IndexOf(place);
+                    int? rank = gap || !ranked ? null : table.RankOf(value);
+                    var band = ranked ? bands.IndexOf(place) : 0;
                     var bandTable = band > 0 ? bandTables.GetValueOrDefault(band) : null;
                     latest[(indicatorIndex * placeCount) + place] = new PlaceLatest(
                         values.Periods[period], value, values.Flags[values.Flag(r)], rank, table.Count, RankTable.Percentile(rank, table.Count),

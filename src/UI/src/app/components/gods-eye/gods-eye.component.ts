@@ -15,7 +15,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Params, Router } from '@angular/router';
+import { ActivatedRoute, Params, Router, UrlTree } from '@angular/router';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -30,6 +30,10 @@ import { APP_CONFIG } from '../../constants/app-config.constants';
 import { BasemapService } from '../../services/basemap.service';
 import { CatalogStore, IndicatorOption } from '../../services/catalog-store.service';
 import { LocatrixDataSource } from '../../services/data-source.service';
+import { TimetableClock } from '../../services/timetable-clock.service';
+import { GodsEyeTimetableComponent } from '../gods-eye-timetable/gods-eye-timetable.component';
+import { TimetableDeparturesComponent } from '../timetable-departures/timetable-departures.component';
+import { TimetableTableComponent } from '../timetable-table/timetable-table.component';
 import { GeographyStore } from '../../services/geography-store.service';
 import { ObservationStore } from '../../services/observation-store.service';
 import { PlaceStore } from '../../services/place-store.service';
@@ -74,13 +78,38 @@ import {
   SceneInfo,
 } from '../../interfaces/catalog';
 import { GodsEyeScenesComponent } from '../gods-eye-scenes/gods-eye-scenes.component';
-import { sceneBox, sceneLayerSignature, sceneMapQuery } from '../../utils/scene-url';
+import { GodsEyeLiveComponent, LiveMode } from '../gods-eye-live/gods-eye-live.component';
+import { LiveNearbyComponent } from '../gods-eye-live/live-nearby.component';
+import { LiveLayerService } from '../../services/live-layer.service';
+import { ageOpacity, liveWindow, windowMillis } from '../../utils/live-feed';
+import {
+  clockText,
+  depthText,
+  eventCells,
+  eventCount,
+  LIVE_SUMMARY_KEY,
+  liveSummary,
+  magnitudeText,
+  stateText,
+} from '../../utils/live-summary';
+import { sceneAllowed, sceneBox, sceneLayerSignature, sceneMapQuery } from '../../utils/scene-url';
+import {
+  formatOverlayTimes,
+  inYear,
+  overlayYear,
+  overlayYears,
+  parseOverlayTimes,
+  yearFilter,
+} from '../../utils/overlay-time';
+import { overlayTimeProblems } from '../../utils/overlay-link';
+import { OverlayTimeComponent } from '../overlay-time/overlay-time.component';
 import { GeoEntity, GeoLevel } from '../../interfaces/geography';
 import {
   ChoroplethMapComponent,
   FitPadding,
   MapBoundaries,
   MapFeatureLayer,
+  MapFeaturePick,
   MapFeatureRef,
   MapTileBoundaries,
   MapTileSource,
@@ -105,7 +134,7 @@ import { StatusTagComponent } from '../status-tag/status-tag.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
 import { ColorScale, indicatorScale, quantileScale } from '../../utils/color-scale';
 import { mergeGaps, splitCoverageGaps, withCoverageGaps } from '../../utils/coverage-gaps';
-import { BIVARIATE, CHART_INK, SEQUENTIAL_ORANGE, themedColor } from '../../utils/palette';
+import { BIVARIATE, CHART_INK, MAP_INK, SEQUENTIAL_ORANGE, themedColor } from '../../utils/palette';
 import { COLOR_THEME } from '../../services/theme.service';
 import {
   formatNumber,
@@ -126,6 +155,7 @@ import { BAND_STYLE, bandOf, bandRangeText } from '../../utils/value-bands';
 import { fold, lowerFirst } from '../../utils/text';
 import { defaultMapLevel, mapLevels } from '../../utils/map-levels';
 import { pluralCategory } from '../../utils/locale';
+import { drawOrder, lineCount, pickedCardFeature } from '../../utils/line-layer';
 import { mapAttribution } from '../../utils/attribution';
 import { downloadText } from '../../utils/export';
 import {
@@ -157,6 +187,12 @@ import {
   PlaceDossierComponent,
 } from '../place-dossier/place-dossier.component';
 import { defaultPeriod, kindLabel, withKindLabel } from '../../utils/indicator-kind';
+import {
+  isAxisCandidate,
+  isForbiddenPair,
+  offeredInPickers,
+  traitFormat,
+} from '../../utils/indicator-traits';
 
 const NARROW_QUERY = '(max-width: 960px)';
 /** From this zoom on, the map shows the finer boundary level (municipalities) when there is one. */
@@ -172,6 +208,18 @@ const NO_EXTRA: ReadonlyMap<string, ObservationIndex> = new Map();
 /** A value from the opening link, quoted in a notice. */
 const quoted = (text: string): string =>
   $localize`:A value from the page's link, quoted in a notice@@godsEye.link.quoted:“${text}:text:”`;
+
+/** Map layer ids of live layers (ADR-0050) start with this, so they never meet an overlay id. */
+const LIVE_LAYER_PREFIX = 'live:';
+/** Live points: radius by magnitude over this range (a drawing scale, not data). */
+const LIVE_MAGNITUDES: readonly [number, number] = [2, 7];
+/** The table columns of a live layer: what `eventCells` writes. */
+const LIVE_COLUMNS: readonly string[] = [
+  $localize`:Column of the live table, an earthquake's magnitude@@live.table.magnitude:Magnitude`,
+  $localize`:Column of the live table, an earthquake's depth@@live.table.depth:Depth`,
+  $localize`:Column of the live table, when the earthquake happened@@live.table.time:Time`,
+  $localize`:Column of the live table, the publisher's place text@@live.table.place:Place (as published)`,
+];
 
 /** One overlay as the layer panel shows it. */
 interface OverlayEntry {
@@ -193,6 +241,11 @@ interface OverlayEntry {
   readonly measureScale: ColorScale | null;
   readonly measureMissing: number;
   readonly measureCount: number;
+  /** An overlay by year (ADR-0045): its years (latest first) and the one shown; none otherwise. */
+  readonly years: readonly string[];
+  readonly year: string | null;
+  /** Features of the year shown, when the file is loaded (a tiled layer's are not). */
+  readonly yearCount: number | null;
 }
 
 /** One rated band of a measure in the legend: "Meets the 2030 EU limit · Up to 20 µg/m³ (12)". */
@@ -255,6 +308,7 @@ interface LayerGroup {
     IconComponent,
     MapLegendComponent,
     OverlayFeatureCardComponent,
+    OverlayTimeComponent,
     PlaceDossierComponent,
     SourceAttributionComponent,
     StatusTagComponent,
@@ -263,7 +317,14 @@ interface LayerGroup {
     PeriodPlayerComponent,
     ImageExportComponent,
     GodsEyeScenesComponent,
+    GodsEyeTimetableComponent,
+    TimetableTableComponent,
+    TimetableDeparturesComponent,
+    GodsEyeLiveComponent,
+    LiveNearbyComponent,
   ],
+  // Live layers (ADR-0050) poll only while this page is open.
+  providers: [LiveLayerService],
   templateUrl: './gods-eye.component.html',
   styleUrl: './gods-eye.component.scss',
 })
@@ -275,6 +336,8 @@ export class GodsEyeComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly dataSource = inject(LocatrixDataSource);
+  /** The scheduled trains clock (ADR-0051, wave 16 T). */
+  private readonly timetable = inject(TimetableClock);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly basemaps = inject(APP_CONFIG).basemaps;
   private readonly appName = inject(APP_CONFIG).appName;
@@ -302,6 +365,8 @@ export class GodsEyeComponent {
   readonly feature = input<string>();
   /** Overlays coloured by a value instead of their categories: "<overlay id>:<property id>", comma-separated. */
   readonly measures = input<string>();
+  /** The year of overlays shown one year at a time (ADR-0045): "<overlay id>:<year>", comma-separated. */
+  readonly otime = input<string>();
   /** "1" when the table view of the map is open. */
   readonly table = input<string>();
   /** The value view (`utils/value-view-url.ts`): `values=published|change|capita|km2`, `from`, `pop`. */
@@ -310,6 +375,10 @@ export class GodsEyeComponent {
   readonly pop = input<string>();
   /** The scene open (ADR-0043), while the reader has not changed a layer since. */
   readonly scene = input<string>();
+  /** Live layers switched on (ADR-0050): comma-separated ids of `catalog.live`. */
+  readonly live = input<string>();
+  /** The live window (`hour`, `day`, `week`), when not the default. */
+  readonly lwin = input<string>();
 
   protected readonly map = viewChild(ChoroplethMapComponent);
   private readonly narrow =
@@ -372,6 +441,9 @@ export class GodsEyeComponent {
   protected featureCount(info: OverlayInfo): string {
     const n = info.featureCount;
     const count = formatNumber(n);
+    if (info.geometry === 'line') {
+      return lineCount(n);
+    }
     const points = info.geometry === 'point';
     switch (pluralCategory(n)) {
       case 'one':
@@ -418,9 +490,10 @@ export class GodsEyeComponent {
   // ── Fill layer ────────────────────────────────────────────────────────────
   private readonly layerOptions = computed<IndicatorOption[]>(() => {
     const levels = this.boundaryLevels();
+    // A band's bounds are not offered on their own (ADR-0041 amendment).
     return this.catalog
       .indicatorOptions()
-      .filter((o) => o.dataset.geoLevels.some((l) => levels.includes(l)));
+      .filter((o) => o.dataset.geoLevels.some((l) => levels.includes(l)) && offeredInPickers(o));
   });
 
   /** Indicators grouped by dataset; datasets published at the fine level say so in their label. */
@@ -824,6 +897,7 @@ export class GodsEyeComponent {
   /** The player started (true) or paused or stopped (false): holds the level filled now, or releases it. */
   protected onPlaying(playing: boolean): void {
     this.heldLevel.set(playing ? this.fillLevel() : null);
+    this.livePlaying.set(playing);
   }
 
   /** A place of another level than the one held was chosen: the level follows the zoom again (a manual change). */
@@ -849,6 +923,10 @@ export class GodsEyeComponent {
       ? {
           direction: indicator.direction,
           aggregation: this.viewed()?.aggregation ?? indicator.aggregation,
+          // Sensitive, categorical and money indicators (ADR-0048, ADR-0046): their colours, legend and notes.
+          sensitivity: indicator.sensitivity,
+          categories: indicator.categories,
+          moneyBasis: indicator.moneyBasis,
         }
       : undefined;
   });
@@ -874,7 +952,8 @@ export class GodsEyeComponent {
   protected readonly formatFn = computed(() => {
     const unit = this.unit();
     const decimals = this.decimals();
-    return (v: number) => formatValue(v, unit, decimals);
+    // A categorical value prints its label (ADR-0048).
+    return traitFormat(this.option()?.indicator, (v: number) => formatValue(v, unit, decimals));
   });
   /** The flag on a place's value of the layer, in words, for the hover tooltip (ADR-0009 amendment). */
   protected readonly flagOf = computed(() => {
@@ -958,8 +1037,17 @@ export class GodsEyeComponent {
   protected readonly compareGroups = computed<LayerGroup[]>(() => {
     const current = this.layerKey();
     const groups = new Map<string, { label: string; items: { label: string; value: string }[] }>();
+    // Categorical values are no axis, and justice data is never laid over civic data (ADR-0048).
+    const layer = this.option()?.indicator;
+    if (!isAxisCandidate(layer)) {
+      return [];
+    }
     for (const o of this.layerOptions()) {
-      if (o.key === current) {
+      if (
+        o.key === current ||
+        !isAxisCandidate(o.indicator) ||
+        isForbiddenPair(layer, o.indicator)
+      ) {
         continue;
       }
       const group = groups.get(o.dataset.id) ?? { label: o.dataset.title, items: [] };
@@ -1185,7 +1273,15 @@ export class GodsEyeComponent {
   /** The country's scenes, in the catalog's order. */
   protected readonly scenes = computed<readonly SceneInfo[]>(() =>
     (this.catalog.catalog()?.scenes ?? []).filter(
-      (s) => s.countryCode === this.geography.countryCode,
+      (s) =>
+        s.countryCode === this.geography.countryCode &&
+        // Never justice with civic data, nor a categorical axis (ADR-0048).
+        sceneAllowed(
+          s,
+          (i) =>
+            this.catalog.indicatorOption({ datasetId: i.datasetId, indicatorId: i.indicatorId })
+              ?.indicator,
+        ),
     ),
   );
   /** The scene the link names, while the reader keeps its layers; null after any layer change or "Leave scene". */
@@ -1236,6 +1332,188 @@ export class GodsEyeComponent {
     this.activeScene.set(null);
   }
 
+  // ── Live layers (ADR-0050, wave 16 agent N): feeds the browser fetches itself, never published values ──
+  protected readonly liveService = inject(LiveLayerService);
+  /** The catalog's live layers of the country shown (the only URLs ever fetched live). */
+  protected readonly liveLayers = computed(() =>
+    (this.catalog.catalog()?.live ?? []).filter(
+      (l) => l.countryCode === this.geography.countryCode,
+    ),
+  );
+  /** Live layers switched on: from the link (`live=`), then the panel. Every one is off by default. */
+  protected readonly liveIds = linkedSignal({
+    source: () => ({
+      link: { live: this.live() },
+      deps: new Set(this.liveLayers().map((l) => l.id)),
+    }),
+    computation: this.writes.follow<
+      { live: string | undefined },
+      ReadonlySet<string>,
+      readonly string[]
+    >(
+      ({ live }, known) => [...new Set((live ?? '').split(',').filter((id) => known.has(id)))],
+      (previous, known) => previous.filter((id) => known.has(id)),
+    ),
+  });
+  /** The window asked for (`lwin=`); each layer takes it when it offers it. */
+  private readonly liveWindowAsked = linkedSignal({
+    source: () => ({ link: { lwin: this.lwin() }, deps: null }),
+    computation: this.writes.follow<{ lwin: string | undefined }, null, string | null>(
+      ({ lwin }) => lwin ?? null,
+    ),
+  });
+  private readonly liveHistoryChosen = signal(false);
+  private readonly livePlaying = signal(false);
+  /** The fill's latest published period (a modelled indicator's: the one containing this year); null without a fill. */
+  private readonly liveLatest = computed(() =>
+    this.option() ? (this.firstPeriod(this.periods()) ?? null) : null,
+  );
+  protected readonly liveLatestLabel = computed(() => {
+    const latest = this.liveLatest();
+    return latest ? formatPeriod(latest) : null;
+  });
+  /** Now: the fill shows its latest period and live layers run; History (chosen, another period, playing) pauses them. */
+  protected readonly liveMode = computed<LiveMode>(() => {
+    const latest = this.liveLatest();
+    return !this.liveHistoryChosen() &&
+      !this.livePlaying() &&
+      (!latest || this.selectedPeriod() === latest)
+      ? 'now'
+      : 'history';
+  });
+  /** The states of the live layers in words, for the polite region: it changes, and is read, only when a state does. */
+  protected readonly liveAnnouncement = computed(() =>
+    this.liveService
+      .views()
+      .map((v) => stateText(v.info.title, this.liveService.stateOf(v), this.liveService.pause()))
+      .join(' '),
+  );
+  /** The summary read on request (button or key L), in its own polite region. */
+  protected readonly liveSummaryText = signal('');
+  protected readonly liveKeys = computed(() =>
+    this.liveService.views().length > 0 ? [LIVE_SUMMARY_KEY] : [],
+  );
+  /** Each live layer on the map: rings in map ink, sized by magnitude, fading with age (never the rating palette). */
+  private readonly liveFeatureLayers = computed<MapFeatureLayer[]>(() =>
+    this.liveService.views().flatMap((v) => {
+      if (!v.events) {
+        return [];
+      }
+      const reference = v.lastSuccess ?? 0;
+      const span = windowMillis(v.window);
+      const layer: MapFeatureLayer = {
+        id: LIVE_LAYER_PREFIX + v.info.id,
+        kind: 'point',
+        data: {
+          type: 'FeatureCollection',
+          features: v.events.map((e) => ({
+            type: 'Feature' as const,
+            id: e.id,
+            properties: {
+              id: e.id,
+              name: e.place || magnitudeText(e.magnitude),
+              mag: e.magnitude,
+              depthKm: e.depthKm,
+              time: e.time,
+              opacity: ageOpacity(reference - e.time, span),
+              layer: v.info.title,
+            },
+            geometry: { type: 'Point' as const, coordinates: [e.lng, e.lat] },
+          })),
+        },
+        color: MAP_INK.line,
+        sizeBy: { property: 'mag', domain: LIVE_MAGNITUDES },
+        opacityBy: 'opacity',
+        outlined: true,
+        describe: this.describeLive,
+      };
+      return [layer];
+    }),
+  );
+  /**
+   * A live point's tooltip: magnitude and depth, time, layer. One function for every answer, so the map can replace
+   * the points without rebuilding the layer.
+   */
+  private readonly describeLive = (p: Readonly<Record<string, unknown>>): readonly string[] => {
+    const magnitude = typeof p['mag'] === 'number' ? p['mag'] : null;
+    const depth = typeof p['depthKm'] === 'number' ? p['depthKm'] : null;
+    const time = typeof p['time'] === 'number' ? p['time'] : null;
+    return [
+      [magnitudeText(magnitude), depthText(depth)].filter((t) => t).join(', '),
+      ...(time === null ? [] : [clockText(time)]),
+      String(p['layer'] ?? ''),
+    ];
+  };
+  /** Live features as rows of the table view. */
+  protected readonly liveTables = computed(() =>
+    this.liveService.views().map((v) => ({
+      info: v.info,
+      columns: LIVE_COLUMNS,
+      rows:
+        v.events?.map((e) => ({
+          id: e.id,
+          name: e.place || magnitudeText(e.magnitude),
+          cells: eventCells(e, v.lastSuccess ?? e.time),
+        })) ?? null,
+    })),
+  );
+  /** The selected place's box, for "Around here now". */
+  protected readonly liveBox = computed(() => {
+    const id = this.dossierPlace()?.id;
+    return id && this.liveService.views().length > 0 ? this.placeBounds(id) : null;
+  });
+  /** Feed URL → the answers whose new events have already grown their ring. */
+  private readonly livePulsed = new Map<string, number>();
+
+  protected toggleLive(change: { readonly id: string; readonly on: boolean }): void {
+    const order = this.liveLayers().map((l) => l.id);
+    this.liveIds.update((ids) =>
+      order.filter((id) => (id === change.id ? change.on : ids.includes(id))),
+    );
+  }
+
+  protected setLiveWindow(window: string): void {
+    this.liveWindowAsked.set(window);
+  }
+
+  /** History | Now: Now shows the fill's latest period and runs the live layers; History pauses them. */
+  protected setLiveMode(mode: LiveMode): void {
+    this.liveHistoryChosen.set(mode === 'history');
+    const latest = this.liveLatest();
+    if (mode === 'now' && latest && this.selectedPeriod() !== latest) {
+      this.selectedPeriod.set(latest);
+    }
+  }
+
+  /** "Live summary" (button or key L): one sentence per layer on, read once by the polite region. */
+  protected readLiveSummary(): void {
+    const now = this.liveService.now();
+    const views = this.liveService.views();
+    const text =
+      views.length === 0
+        ? $localize`:Live summary when no live layer is on@@live.summary.off:No live layer is on.`
+        : views
+            .map((v) =>
+              v.events === null
+                ? stateText(v.info.title, this.liveService.stateOf(v), this.liveService.pause())
+                : liveSummary(v.info.title, v.events, v.window, now),
+            )
+            .join(' ');
+    // Emptied first, so the same summary asked twice is read twice.
+    this.liveSummaryText.set('');
+    setTimeout(() => this.liveSummaryText.set(text), 100);
+  }
+
+  /** Plural noun of a live table's rows ("Filter earthquakes by name"). */
+  protected readonly liveRowsLabel = $localize`:Plural noun for the rows of a live table@@live.table.rows:earthquakes`;
+  protected readonly liveCount = eventCount;
+
+  /** The URL value of the live window: only when a layer on shows a window other than its default. */
+  private liveWindowParam(): string | null {
+    const view = this.liveService.views()[0];
+    return view && view.window && view.window !== liveWindow(view.info, null) ? view.window : null;
+  }
+
   // ── Map overlays (stations, events, areas; ADR-0013) ─────────────────────
   protected readonly activeOverlayIds = linkedSignal({
     source: () => ({
@@ -1275,13 +1553,27 @@ export class GodsEyeComponent {
     ),
   });
 
+  /** Overlay id → the year asked for (link or panel); the year shown falls back to the latest (`overlayYear`). */
+  protected readonly overlayTimes = linkedSignal({
+    source: () => ({ link: { otime: this.otime() }, deps: null }),
+    computation: this.writes.follow<
+      { otime: string | undefined },
+      null,
+      ReadonlyMap<string, string>
+    >(({ otime }) => parseOverlayTimes(otime)),
+  });
+
   protected readonly overlayEntries = computed<OverlayEntry[]>(() => {
     const all = this.catalog.overlays();
     const active = this.activeOverlayIds();
     const files = this.overlayFiles();
     const chosen = this.overlayMeasures();
+    const times = this.overlayTimes();
     return all.map((info) => {
       const state = files.get(info.id);
+      const years = overlayYears(info);
+      const year = overlayYear(years, times.get(info.id));
+      const filter = yearFilter(info, year);
       const measures = (info.style.measures ?? [])
         .map((id) => info.properties.find((p) => p.id === id))
         .filter((p): p is OverlayProperty => p?.kind === 'number');
@@ -1333,6 +1625,12 @@ export class GodsEyeComponent {
             : null,
         measureMissing: values.length - numbers.length,
         measureCount: numbers.length,
+        years,
+        year,
+        yearCount:
+          filter && typeof state === 'object'
+            ? state.features.filter((f) => inYear(f, filter)).length
+            : null,
       };
     });
   });
@@ -1341,12 +1639,12 @@ export class GodsEyeComponent {
    * Active overlays drawn on the map: areas first, then points, each group in catalog order. A tiled overlay is drawn
    * from its PMTiles archive (ADR-0016) and its GeoJSON file is never downloaded.
    */
-  protected readonly featureLayers = computed<MapFeatureLayer[]>(() =>
+  private readonly overlayLayers = computed<MapFeatureLayer[]>(() =>
     this.overlayEntries()
       .filter(
         (e) => e.active && e.state !== 'failed' && (e.info.tiles || typeof e.state === 'object'),
       )
-      .sort((a, b) => Number(a.info.geometry === 'point') - Number(b.info.geometry === 'point'))
+      .sort((a, b) => drawOrder(a.info.geometry) - drawOrder(b.info.geometry))
       .map((e) =>
         this.featureLayer(
           e,
@@ -1359,6 +1657,15 @@ export class GodsEyeComponent {
         ),
       ),
   );
+  /**
+   * The overlays, then the scheduled trains (ADR-0051), which change alone while the clock is scrubbed, then the live
+   * layers (ADR-0050), which change once a minute.
+   */
+  protected readonly featureLayers = computed<MapFeatureLayer[]>(() => [
+    ...this.overlayLayers(),
+    ...this.timetable.layers(),
+    ...this.liveFeatureLayers(),
+  ]);
 
   protected readonly selectedFeature = linkedSignal({
     source: () => ({ link: { feature: this.feature() }, deps: this.activeOverlayIds() }),
@@ -1374,12 +1681,19 @@ export class GodsEyeComponent {
       (previous, active) => (previous && active.includes(previous.layerId) ? previous : null),
     ),
   });
+  /** The last feature picked on the map with the properties it was drawn with (a tiled layer has no file loaded). */
+  private readonly pickedFeature = signal<MapFeaturePick | null>(null);
   protected readonly selectedFeatureCard = computed(() => {
     const ref = this.selectedFeature();
     const entry = this.overlayEntries().find((e) => e.info.id === ref?.layerId);
     const file = entry?.state;
+    const picked = this.pickedFeature();
     const feature =
-      typeof file === 'object' ? file.features.find((f) => f.id === ref?.featureId) : undefined;
+      typeof file === 'object'
+        ? file.features.find((f) => f.id === ref?.featureId)
+        : picked && picked.layerId === ref?.layerId && picked.featureId === ref.featureId
+          ? pickedCardFeature(picked)
+          : undefined;
     return entry && feature
       ? {
           overlay: entry.info,
@@ -1409,7 +1723,10 @@ export class GodsEyeComponent {
         .filter((e) => e.active)
         .flatMap((e) => e.info.sourceIds),
     );
-    for (const source of overlaySources) {
+    const liveSources = this.catalog.sources(
+      this.liveService.views().flatMap((v) => v.info.sourceIds),
+    );
+    for (const source of [...overlaySources, ...liveSources]) {
       if (!sources.some((s) => s.id === source.id)) {
         sources.push(source);
       }
@@ -1912,6 +2229,14 @@ export class GodsEyeComponent {
         $localize`:Link notice; the scene from the link is unknown@@scenes.godsEye.badScene:${quoted(scene)}:scene: is not a scene of this map; showing the layers of the link.`,
       );
     }
+    // An otime= year the overlay does not cover is shown as its latest, and said (wave 15: never a silent fallback).
+    for (const problem of overlayTimeProblems(this.otime(), this.catalog.overlays())) {
+      notices.push(
+        problem.kind === 'year'
+          ? $localize`:Link notice; the overlay shown one year at a time does not cover the year from the link; e.g. "Fire detections has no year 1850 (it covers 2001–2025); showing 2025."@@overlayPick.link.badYear:${problem.overlay.title}:overlay: has no year ${problem.year}:year: (it covers ${problem.overlay.period}:period:); showing ${problem.shown}:shown:.`
+          : $localize`:Link notice; a part of the overlay years in the link is not an overlay shown one year at a time and a year@@overlayPick.link.badPart:${quoted(problem.text)}:part: is not an overlay shown one year at a time with one of its years; ignored.`,
+      );
+    }
     const feature = this.feature();
     if (feature && !this.selectedFeature()) {
       notices.push(
@@ -1960,6 +2285,42 @@ export class GodsEyeComponent {
       if (notices.length > 0) {
         this.linkNotices.set(notices);
         this.panelOpen.set(true);
+      }
+    });
+
+    // Live layers (ADR-0050): the page tells the polling service what is on, the window, the box and the time mode.
+    effect(() => {
+      const service = this.liveService;
+      service.layers.set(this.liveLayers());
+      service.activeIds.set(this.liveIds());
+      service.window.set(this.liveWindowAsked());
+      service.countryBox.set(this.bbox());
+      service.history.set(this.liveMode() === 'history');
+      // "Around here now" needs the selected place's box: a tiled level's comes from its bounds file.
+      if (this.liveIds().length > 0 && this.selectedEntity()?.level === this.fineLevel()) {
+        this.fineBoundsWanted.set(true);
+      }
+    });
+    // A new live event grows one ring once (none with a layer's first answer, none under reduced motion).
+    effect(() => {
+      const map = this.map();
+      const views = this.liveService.views();
+      // Answers are counted per URL: a layer switched off or another window starts again.
+      const urls = new Set(views.map((v) => v.url ?? ''));
+      for (const url of [...this.livePulsed.keys()].filter((u) => !urls.has(u))) {
+        this.livePulsed.delete(url);
+      }
+      for (const view of views) {
+        const key = view.url ?? '';
+        if (view.answers <= (this.livePulsed.get(key) ?? 0)) {
+          continue;
+        }
+        this.livePulsed.set(key, view.answers);
+        for (const event of view.events ?? []) {
+          if (view.fresh.includes(event.id)) {
+            map?.pulse(event.lng, event.lat, MAP_INK.line);
+          }
+        }
       }
     });
 
@@ -2033,7 +2394,18 @@ export class GodsEyeComponent {
           ),
         ),
         feature: formatFeatureRef(this.selectedFeature()),
+        // The year of an active overlay by year, when it is not the latest (the default).
+        otime: formatOverlayTimes(
+          new Map(
+            this.overlayEntries()
+              .filter((e) => e.active && e.year !== null && e.year !== e.years[0])
+              .map((e) => [e.info.id, e.year!]),
+          ),
+        ),
         table: this.tableOpen() ? '1' : null,
+        // Which live layers are on and their window, never what they fetched (ADR-0050).
+        live: this.liveIds().length > 0 ? this.liveIds().join(',') : null,
+        lwin: this.liveIds().length > 0 ? this.liveWindowParam() : null,
         ...valueViewQuery(this.layerKey() ? this.valueView() : PUBLISHED),
       };
       // Read here so that leaving the scene rewrites the link.
@@ -2057,9 +2429,32 @@ export class GodsEyeComponent {
     this.selectedId.update((current) => (current === id ? null : id));
   }
 
-  protected selectFeature(ref: MapFeatureRef): void {
+  protected selectFeature(ref: MapFeatureRef | MapFeaturePick): void {
+    if (ref.layerId.startsWith(LIVE_LAYER_PREFIX)) {
+      // A live point is not a published feature: its tooltip, the table and the summary say what it is.
+      return;
+    }
     this.selectedId.set(null);
-    this.selectedFeature.set(ref);
+    if ('properties' in ref) {
+      this.pickedFeature.set(ref);
+    }
+    this.selectedFeature.set({ layerId: ref.layerId, featureId: ref.featureId });
+  }
+
+  /**
+   * The map found the selected feature of a tiled layer in its tiles (a `feature=` link): its card can show it now. A
+   * pick of the same feature by a click is kept as it is.
+   */
+  protected onSelectedFeatureFound(pick: MapFeaturePick): void {
+    const ref = this.selectedFeature();
+    const picked = this.pickedFeature();
+    if (
+      ref?.layerId === pick.layerId &&
+      ref.featureId === pick.featureId &&
+      !(picked?.layerId === pick.layerId && picked.featureId === pick.featureId)
+    ) {
+      this.pickedFeature.set(pick);
+    }
   }
 
   protected toggleOverlay(id: string, on: boolean): void {
@@ -2068,6 +2463,22 @@ export class GodsEyeComponent {
     if (!on && this.selectedFeature()?.layerId === id) {
       this.selectedFeature.set(null);
     }
+  }
+
+  /** Shows another year of an overlay by year (ADR-0045). */
+  protected setOverlayYear(overlayId: string, year: string): void {
+    this.overlayTimes.update((current) => new Map(current).set(overlayId, year));
+  }
+
+  /** "2025 · 7,816 points" or "2025 of 2001–2025": the year shown and, when the file is loaded, its features. */
+  protected yearText(entry: OverlayEntry): string {
+    const year = entry.year ?? '';
+    const range = entry.info.period;
+    if (entry.yearCount === null) {
+      return $localize`:Under an overlay shown one year at a time, drawn from tiles; e.g. "2025 of 2001–2025"@@overlayTime.shownOf:${year}:year: of ${range}:range:`;
+    }
+    const count = formatNumber(entry.yearCount);
+    return $localize`:Under an overlay shown one year at a time; count is its features in that year@@overlayTime.shownCount:${year}:year: · ${count}:count: in this year`;
   }
 
   /** Colours an overlay by one of its measures, or by its categories when `propertyId` is empty. */
@@ -2278,6 +2689,7 @@ export class GodsEyeComponent {
               }
             : (entry.color ?? OTHER_COLOR),
       solid: info.geometry === 'polygon' && info.style.ordered === true,
+      filter: yearFilter(info, entry.year),
       sizeBy:
         info.style.sizeBy && info.style.sizeDomain
           ? { property: info.style.sizeBy, domain: info.style.sizeDomain }
@@ -2367,6 +2779,10 @@ export class GodsEyeComponent {
   }
 
   private writeUrl(params: Params): void {
+    // A link to another page (a scene's "Open as a scatter") is on its way: writing this page's URL now would cancel it.
+    if (this.navigatingAway()) {
+      return;
+    }
     const current = this.route.snapshot.queryParamMap;
     const changed = Object.entries(params).some(
       ([key, value]) => (current.get(key) ?? null) !== (value ?? null),
@@ -2380,6 +2796,19 @@ export class GodsEyeComponent {
       });
     }
   }
+
+  /** Whether the router is navigating to another path than this page's (query-only navigations are not). */
+  private navigatingAway(): boolean {
+    const target = this.router.currentNavigation()?.extractedUrl;
+    return (
+      target !== undefined && urlPath(target) !== urlPath(this.router.parseUrl(this.router.url))
+    );
+  }
+}
+
+/** The primary path of a URL ("gods-eye", "analytics"), without its query. */
+function urlPath(url: UrlTree): string {
+  return (url.root.children['primary']?.segments ?? []).map((s) => s.path).join('/');
 }
 
 /** Properties an overlay's tooltips (and its table) show: the chosen measure first, then the first other ones. */

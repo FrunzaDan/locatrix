@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Sources;
@@ -31,6 +32,8 @@ public enum CensusTableLayout
 /// One census table published per UAT (<see cref="CensusTableBuilder"/>): its number on the results page, sheet, layout and
 /// columns. <see cref="Indicators"/> are INS's data columns 1 … n in order; <see cref="Identities"/> are the additions INS's
 /// columns must satisfy within every row (0-based column indexes: total = sum of parts), checked where nothing is hidden.
+/// <see cref="XlsxSheet"/> is the 0-based worksheet of an .xlsx file (the identity tables keep their per-UAT sheet second);
+/// <see cref="OneConfidentialIssue"/> reports the confidential cells of all columns in one issue instead of one per column.
 /// </summary>
 public sealed record CensusTableSpec(
     string DatasetId,
@@ -44,7 +47,9 @@ public sealed record CensusTableSpec(
     IReadOnlyList<string> Tags,
     IReadOnlyList<IndicatorDefinition> Indicators,
     IReadOnlyList<(int Total, int[] Parts)> Identities,
-    IReadOnlyList<string> Notes)
+    IReadOnlyList<string> Notes,
+    int XlsxSheet = 0,
+    bool OneConfidentialIssue = false)
 {
     public int Columns => Indicators.Count;
 }
@@ -60,7 +65,7 @@ public sealed record CensusTableData(CensusRow National, IReadOnlyList<CensusBlo
 /// recensamantromania.ro, one indicator per data column (<see cref="CensusTableSpec"/>): table 5.29, active and inactive
 /// population (<c>ro-census-2021-activity</c>), and table 1.06.2, residents by place of birth (<c>ro-census-2021-birthplace</c>).
 /// Counties are INS's county rows and the country INS's ROMANIA row; Locatrix sums nothing, it checks that every row adds
-/// up. Places are matched by name within their county (<see cref="CensusAgeBuilder.MatchUat"/>). <c>*</c> = confidential
+/// up. Places are matched by name within their county (<see cref="UatNameMatcher.Match"/>). <c>*</c> = confidential
 /// (no value, reported), <c>-</c> = none (0).
 /// </summary>
 public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetBuilder
@@ -79,7 +84,7 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
         var file = await context.Raw.GetAsync(sourceId, url, ct);
         var rows = url.EndsWith(".xls", StringComparison.OrdinalIgnoreCase)
             ? SheetOf(XlsReader.ReadSheets(file.ReadAllBytes()), spec).Rows
-            : XlsxReader.ReadFirstSheet(file.ReadAllBytes());
+            : spec.XlsxSheet == 0 ? XlsxReader.ReadFirstSheet(file.ReadAllBytes()) : XlsxReader.StreamRows(file.Path, spec.XlsxSheet).ToList();
         context.RowsRead = rows.Count;
 
         var table = Read(rows, spec, context.Geography);
@@ -138,7 +143,9 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
         {
             var row = rows[i];
             var label = Cell(row, 0);
-            if (IsCountyRow(label, i + 1 < rows.Count ? Cell(rows[i + 1], 0) : null, geography))
+            // A county that is one UAT (Bucharest) may be listed twice, as the county row and as its one locality row.
+            var repeatsCounty = county is not null && localities.Count == 0 && label == county.Label;
+            if (!repeatsCounty && IsCountyRow(label, i + 1 < rows.Count ? Cell(rows[i + 1], 0) : null, geography))
             {
                 if (county is not null)
                 {
@@ -374,6 +381,16 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
         }
 
         Add(table.National, geography.CountryCode, "ROMANIA");
+        if (spec.OneConfidentialIssue && hidden.Count > 0)
+        {
+            var cells = hidden.Values.Sum(p => p.Count);
+            var places = hidden.Values.SelectMany(p => p).Distinct(StringComparer.Ordinal).Count();
+            issues.Info("value.confidential",
+                $"{cells} confidential cells (\"*\") in {hidden.Count} columns across {places} places have no value and are left out: " +
+                string.Join(", ", hidden.OrderBy(h => h.Key, StringComparer.Ordinal).Select(h => $"{h.Key} {h.Value.Count}")));
+            return observations;
+        }
+
         foreach (var (indicator, places) in hidden.OrderBy(h => h.Key, StringComparer.Ordinal))
         {
             issues.Info("value.confidential",
@@ -384,7 +401,7 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
     }
 
     /// <summary>
-    /// <see cref="CensusAgeBuilder.MatchUat"/>, after one repair: table 1.06.2 drops the letter I after Ț in some names
+    /// <see cref="UatNameMatcher.Match"/>, after one repair: table 1.06.2 drops the letter I after Ț in some names
     /// (the file stores "CERU-BACAINȚ", "VADU MOȚLOR", "GALAȚI BISTRIȚEI" for Galații Bistriței; checked in its bytes, 2026-12-04). A name that matches
     /// no UAT is tried with an I after each Ț, and taken only when that gives exactly one UAT of the county (reported).
     /// </summary>
@@ -407,7 +424,7 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
             }
         }
 
-        return CensusAgeBuilder.MatchUat(geography, county, label, issues);
+        return UatNameMatcher.Match(geography, county, label, issues);
     }
 
     /// <summary>Within a row, every total INS gives must equal the sum of its parts (checked when none is hidden).</summary>
@@ -480,7 +497,7 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
             var text = Cell(row, firstValue + c);
             values[c] = text switch
             {
-                "*" => null,
+                "*" or "**" => null, // "**" is one typo of "*" in table 2.03 (Țăndărei, Czech), read as confidential
                 "-" => 0,
                 _ when double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) && v >= 0 && v == Math.Floor(v) => v,
                 _ => throw new InvalidDataException($"Census table {spec.Table}: '{label}' column {c + 1} holds '{text}', not a count."),

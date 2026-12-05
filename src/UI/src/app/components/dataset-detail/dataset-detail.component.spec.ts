@@ -193,6 +193,23 @@ describe('DatasetDetailComponent freshness', () => {
     );
   }
 
+  it("lists each indicator's description from the details (ADR-0044, 2026-12-04 amendment)", async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        ...provideFakeData(),
+        { provide: LocatrixDataSource, useValue: new FakeDataSource(testCatalog([dataset])) },
+        provideRouter([]),
+      ],
+    });
+    const fixture = TestBed.createComponent(DatasetDetailComponent);
+    fixture.componentRef.setInput('id', dataset.id);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('td lx-indicator-description')?.textContent?.trim()).toBe(
+      'Residents on 1 January.',
+    );
+  });
+
   it('says when the dataset last changed, from its version, and omits a check that never ran', async () => {
     const facts = await overview(new FakeDataSource(testCatalog([dataset])));
     expect(facts['Last changed']).toBe('1 Jan 2026');

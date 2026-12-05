@@ -10,7 +10,7 @@ Static-first (ADR-0001): no HTTP API or database until Milestone 2.
 ## Key files / paths
 
 UI `src/UI/` (Angular 22, Material, MapLibre, ECharts, SCSS); pipeline `src/API/LocatrixApi/` (.NET 10 console, 4 projects
-+ tests, like the sibling repos, ADR-0014); data `src/UI/public/data/` (published, committed) and `data/raw/` (download cache, git-ignored).
++ tests, like the sibling repos, ADR-0014); data `src/UI/public/data/` (published; a bundle outside git, ADR-0039, pinned by `data-bundle.json`) and `data/raw/` (download cache, git-ignored).
 
 ```
 src/API/LocatrixApi/  Locatrix.Domain (artifact contract), .BusinessLogic (Sources/, Datasets/, Overlays/, Tiles/, Pipeline/, Publishing/),
@@ -22,7 +22,8 @@ Documentation/ (Project_Overview, Domain_Model, ADR/, Research/, Roadmap/); tool
 ## How it works
 
 ```
-sources (Eurostat, INS TEMPO, data.gov.ro CKAN, HDX, ANCPI, ANM, ANPM, USGS)
+sources (Eurostat, INS TEMPO, data.gov.ro CKAN, HDX, ANCPI, ANM, ANPM, USGS, OSM, Wikidata, NASA FIRMS,
+         Informatică Feroviară timetables, GTFS exporter positions (MIT))
   → BusinessLogic builders over IRawStore (DataAccess: HTTP + data/raw cache)
   → GeoMatcher → validate → ArtifactPublisher over IArtifactStore (DataAccess: src/UI/public/data)
   → Angular StaticDataSource → signal stores → pages
@@ -34,7 +35,7 @@ Read only the notes the task needs. Pipeline (.NET):
 - [pipeline](pipeline.md) — the .NET projects and layers, key files, the run and its steps.
 - [pipeline-specs](pipeline-specs.md) — adding a dataset, ratio or overlay; spec files; Romanian texts.
 - [pipeline-sources](pipeline-sources.md) — source defects: downloads, FileGDB, population grid, Eurostat, USGS, ANPM, ANOFM, OSM, census tables.
-- [pipeline-sources-ins](pipeline-sources-ins.md) — TEMPO matrices, UAT area, local budgets, population. [pipeline-sources-county](pipeline-sources-county.md) — county series, health lists, exams.
+- [pipeline-sources-ins](pipeline-sources-ins.md) — TEMPO matrices, UAT area, local budgets, population. [pipeline-sources-county](pipeline-sources-county.md) — county series, health lists, exams. [pipeline-sources-geo](pipeline-sources-geo.md) — Wikidata, INP, ANAR shapefiles, rail, FIRMS, ANCPI cadastre, PNRR chargers. [pipeline-sources-money](pipeline-sources-money.md) — EU projects and other public money (wave 15). [pipeline-sources-civic](pipeline-sources-civic.md) — elections, justice counts, MPs (sensitive, wave 15).
 - [geography](geography.md) — matching, ids, country packs, levels, boundary tiles.
 - [place-files](place-files.md) — the per-place files: builder, contract, rebuild.
 - [database](database.md) — the published artifacts (the app's only data store), versions and statuses, the raw cache.
@@ -53,9 +54,9 @@ Web (Angular):
 - [i18n](i18n.md) — languages: one `$localize` build per language (/en/, /ro/), marking conventions and area ids, translation files per agent, locale formats, `i18n:missing`.
 Working on the repo:
 - [build-and-run](build-and-run.md) — `build.sh`, `build-test.sh`, `run.sh`, npm/dotnet commands, pipeline CLI, basemap, shell gotchas. [e2e-tests](e2e-tests.md) — the Playwright suite.
-- [agent-waves](agent-waves.md) — parallel agents in APFS clones: phase 0, `tools/agents/` scripts, locks, rules, report format, merge steps.
-- [status](status.md) — current state, known issues, open decisions, next tasks (finished work: `Documentation/Roadmap/history.md`; plan: `Documentation/Roadmap/roadmap.md`).
-- [handoff](handoff.md) — where the last session stopped, owner decisions, an opening prompt. [learning_approach](learning_approach.md) — how notes are written.
+- [agent-waves](agent-waves.md) — parallel agents in APFS clones: the plan file, phase 0, scripts, locks, rules, report, merge steps.
+- [status](status.md) — current state, last checks, known issues (done work: `Documentation/Roadmap/history.md`; open work and owner decisions: `Documentation/Roadmap/roadmap.md`).
+- [handoff](handoff.md) — where the last session stopped, the owner's standing rules, an opening prompt. [learning_approach](learning_approach.md) — how notes are written.
 
 ## Glossary
 
@@ -70,6 +71,11 @@ Working on the repo:
 
 ## Gotchas / conventions
 
+- Indicator traits (ADR-0048): read them through `utils/indicator-traits.ts` (`isRanked`, `traitFormat`, `traitNotes`,
+  `isForbiddenPair` justice × civic, `offeredInPickers` hides band bounds), never by testing ids; `indicatorScale` returns
+  `unranked`, `categorical`, `notes`.
+- People: only MPs are named (`representation/<CC>.json`: name, party, group, official link, counters). Nobody's age or
+  birth date anywhere; no other person's name (candidates, mayors, beneficiaries, firms' people).
 - No fake analytics: every figure traces to a catalog source and is shown with its attribution. Verify a
   source's capabilities and cite URLs in `Documentation/Research`.
 - Fail loudly: problems go to `IssueLog` → build report → Data operations page. A failed dataset stays stale.
@@ -81,4 +87,7 @@ Working on the repo:
   Apache-2.0 or BSD. Data sources need a licence, a commercial-use status and an attribution string.
 - C#: nullable, warnings are errors, `latest-recommended` analyzers, records for models, central package
   versions. TS: strict, no `any` (`$any` only in templates for DOM events), pure functions in `utils/`.
+- Romanian texts: one English text has one translation everywhere. Two `Localisation/ro/*.json` files with the same
+  key fail loading (even when identical), and a spec unit translated differently ("rooms") fails `catalog-texts`;
+  at a merge keep one copy.
 - Tests: parsers and analytics get unit tests from real sample data; UI specs use `FakeDataSource`. The owner handles git and CI: don't commit unless asked; read files before overwriting or deleting them.

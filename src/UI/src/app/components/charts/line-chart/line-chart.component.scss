@@ -27,3 +27,17 @@
   margin: 0 6px -1px 0;
   border-left: 1px dashed var(--lx-text-secondary);
 }
+/* The band's key: a light area as on the chart (ADR-0041 amendment). */
+.band-note {
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+.band-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 25%, transparent);
+  vertical-align: middle;
+}

@@ -1,0 +1,37 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "Wave 14 agent P (ADR-0045): the NASA FIRMS fire-detection layer and the texts point-count datasets generate. The Romanian of the point-count spec files sits next to the English in those files (Countries/<CC>/Specs).",
+  "texts": {
+    "NASA FIRMS active fire detections (VIIRS S-NPP and MODIS, yearly country files)": "Detecțiile de incendii active NASA FIRMS (VIIRS S-NPP și MODIS, fișiere anuale pe țări)",
+    "NASA Fire Information for Resource Management System (FIRMS), LANCE / ESDIS": "NASA Fire Information for Resource Management System (FIRMS), LANCE / ESDIS",
+    "Creative Commons Zero (CC0 1.0), NASA Earthdata data use guidance": "Creative Commons Zero (CC0 1.0), ghidul NASA Earthdata pentru utilizarea datelor",
+    "We acknowledge the use of data and/or imagery from NASA's Fire Information for Resource Management System (FIRMS) (https://earthdata.nasa.gov/firms), part of NASA's Earth Science Data and Information System (ESDIS).": "Mulțumim pentru utilizarea datelor și/sau imaginilor din sistemul NASA Fire Information for Resource Management System (FIRMS) (https://earthdata.nasa.gov/firms), parte a NASA Earth Science Data and Information System (ESDIS).",
+    "Fire detections by satellite (NASA FIRMS)": "Detecții de incendii prin satelit (NASA FIRMS)",
+    "Active-fire detections by the VIIRS (from 2012) and MODIS (from 2001) satellite instruments, from NASA's Fire Information for Resource Management System (FIRMS): vegetation fires with nominal or high confidence, including agricultural burning, one year at a time.": "Detecțiile de incendii active ale instrumentelor satelitare VIIRS (din 2012) și MODIS (din 2001), din sistemul NASA FIRMS (Fire Information for Resource Management System): incendii de vegetație cu încredere nominală sau ridicată, inclusiv arderi agricole, câte un an pe rând.",
+    "Date of detection (UTC)": "Data detecției (UTC)",
+    "Instrument": "Instrument",
+    "Detection confidence": "Încrederea detecției",
+    "Fire radiative power": "Puterea radiativă a incendiului",
+    "Day or night pass": "Trecere de zi sau de noapte",
+    "MW": "MW",
+    "VIIRS (375 m)": "VIIRS (375 m)",
+    "MODIS (1 km)": "MODIS (1 km)",
+    "A detection is a satellite pixel (375 m for VIIRS, 1 km for MODIS) with an active fire when the satellite passed; many are agricultural or stubble burning, and one fire is often detected several times. A detection is not a count of fires.": "O detecție este un pixel satelitar (375 m pentru VIIRS, 1 km pentru MODIS) cu un incendiu activ la trecerea satelitului; multe sunt arderi agricole sau de miriști, iar un incendiu este adesea detectat de mai multe ori. O detecție nu este un număr de incendii.",
+    "Kept: FIRMS type 0 (presumed vegetation fire) with a confidence that is not low: VIIRS classes nominal and high, MODIS 30 % and above (FIRMS's classes: low below 30 %, nominal 30–79 %, high 80 % and above).": "Păstrate: tipul FIRMS 0 (incendiu de vegetație presupus) cu o încredere care nu este scăzută: clasele VIIRS nominală și ridicată, MODIS de la 30 % în sus (clasele FIRMS: scăzută sub 30 %, nominală 30–79 %, ridicată de la 80 % în sus).",
+    "VIIRS (on Suomi NPP, from 2012) and MODIS (on Terra and Aqua, from 2001) see the same fires: their detections are not added up.": "VIIRS (pe Suomi NPP, din 2012) și MODIS (pe Terra și Aqua, din 2001) văd aceleași incendii: detecțiile lor nu se adună.",
+    "FIRMS cuts the country files by its own country borders; each detection's municipality (UAT) is found by Locatrix in ANCPI's UAT polygons, and detections outside every UAT have none.": "FIRMS decupează fișierele pe țări după propriile granițe; localitatea (UAT) fiecărei detecții este găsită de Locatrix în poligoanele UAT ale ANCPI, iar detecțiile din afara oricărui UAT nu au niciuna.",
+    "Every year that ended before the build is included; the map shows one year at a time. The GeoJSON download holds the latest year; the vector tiles hold every year.": "Este inclus fiecare an încheiat înainte de construire; harta arată câte un an pe rând. Descărcarea GeoJSON conține ultimul an; dalele vectoriale conțin toți anii.",
+    "From the yearly country files FIRMS publishes (firms.modaps.eosdis.nasa.gov/data/country), which are not a documented interface: a missing year stops the layer from being rebuilt.": "Din fișierele anuale pe țări publicate de FIRMS (firms.modaps.eosdis.nasa.gov/data/country), care nu sunt o interfață documentată: un an lipsă oprește reconstruirea stratului.",
+    "When the overlay it counts is rebuilt": "La fiecare reconstruire a stratului pe care îl numără",
+    "A municipality with no point in a year has 0: none recorded by the source, which covers the whole country in every year counted.": "O localitate fără niciun punct într-un an are 0: niciunul înregistrat de sursă, care acoperă întreaga țară în fiecare an numărat.",
+    "Points outside every municipality (abroad or at sea) are not counted.": "Punctele din afara oricărei localități (în străinătate sau pe mare) nu sunt numărate.",
+    "County, development region and national values are sums of the municipalities (derived by Locatrix).": "Valorile pe județe, regiuni de dezvoltare și țară sunt sume ale localităților (calculate de Locatrix)."
+  },
+  "patterns": {
+    "Counted by Locatrix from the map layer {overlay} (version {version}): each point in the municipality (UAT) it lies in, by the year of its date.": "Numărat de Locatrix din stratul de hartă {overlay} (versiunea {version}): fiecare punct în localitatea (UAT) în care se află, după anul datei sale.",
+    "Counted by Locatrix from the map layer {overlay} (version {version}): each point in the municipality (UAT) it lies in.": "Numărat de Locatrix din stratul de hartă {overlay} (versiunea {version}): fiecare punct în localitatea (UAT) în care se află.",
+    "{indicator:t}: counted for {years}.": "{indicator:t}: numărate pentru {years}.",
+    "A 0 means none recorded by the source, whose coverage is incomplete: it carries the flag '{flag}' ({label:t}) and is never ranked.": "Un 0 înseamnă niciunul înregistrat de sursă, a cărei acoperire este incompletă: poartă marcajul „{flag}” ({label:t}) și nu este niciodată clasat."
+  }
+}

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import type { Page } from '@playwright/test';
 import { expect, mapReady, published, test } from './fixtures';
+import { liveLayers, liveUrl, stubLive } from './live-stub';
 
 // Performance budgets (roadmap E, plan 2026-12-04g question 4): per page, on a fresh context (no cache), the bytes
 // by kind (raw and gzip: the e2e server does not compress, a static host does), the request count, DOMContentLoaded
@@ -19,8 +20,11 @@ const TIME_FACTOR = 2;
 const READY_FLOOR_MS = 15_000;
 const DCL_FLOOR_MS = 3000;
 
-/** The catalog's files (ADR-0044): catalog.json, catalog-details.json, catalog-texts/<language>[.details].json. */
-const CATALOG_FILE = /\/data\/catalog(\.json|-details\.json|-texts\/)/;
+/**
+ * The catalog's files (ADR-0044): catalog.json, catalog-details.json, catalog-texts/<language>[.details].json and
+ * catalog-descriptions/<dataset>[.<language>].json (wave 15 amendment).
+ */
+const CATALOG_FILE = /\/data\/catalog(\.json|-details\.json|-texts\/|-descriptions\/)/;
 /** Text bodies the server would compress; others (fonts, images, tiles) are already compressed. */
 const TEXT_TYPE = /json|javascript|css|html|svg|xml|text\//;
 /** A string only the echarts-gl chunk contains (the library's own name; checked against the build) (ADR-0028): the chunk holding it is "the echarts-gl chunk". */
@@ -112,6 +116,13 @@ async function measure(
   await ready(page);
   const readyMs = Date.now() - started;
   await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined);
+  // The shell loads the search box `@defer (on idle)` (~144 kB of JS): every visitor gets it, but whether it landed
+  // before network idle was a race (the dashboard measured 649,504 or 793,205 B on one build). Wait for it, so every
+  // page with the shell counts it; the embed pages have no shell and skip the wait.
+  if (!/(^|\/)embed\//.test(address)) {
+    await page.locator('#lx-global-search-input').waitFor({ state: 'attached', timeout: 10_000 });
+    await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined);
+  }
   const domContentLoadedMs = await page.evaluate(() => {
     const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
     return Math.round(entry.domContentLoadedEventEnd);
@@ -181,12 +192,24 @@ interface PageCase {
   ready: (page: Page) => Promise<void>;
   /** Only the Analytics 3D tab may fetch the echarts-gl chunk. */
   expectGl?: boolean;
+  /** Before the page opens (the live feed's stub); returns the feed URLs it saw asked, checked after. */
+  setup?: (page: Page) => Promise<string[]>;
 }
 
 const CASES: PageCase[] = [
   { name: 'dashboard', address: () => 'dashboard', ready: mainContent },
   { name: 'explore', address: () => 'explore', ready: mapReady },
   { name: 'gods-eye', address: () => 'gods-eye', ready: mapReady },
+  // Scheduled trains (ADR-0051, wave 16 T): the timetable file loads when the overlay is switched on.
+  {
+    name: 'gods-eye-trains',
+    address: () => 'gods-eye',
+    ready: async (page) => {
+      await mapReady(page);
+      await page.locator('.layers').getByRole('switch', { name: 'Scheduled trains' }).click();
+      await expect(page.getByTestId('timetable-count')).toBeVisible();
+    },
+  },
   { name: 'place-uat', address: () => `places/${firstUatWithPlaceFile()}`, ready: mainContent },
   {
     name: 'analytics-compare',
@@ -212,12 +235,25 @@ const CASES: PageCase[] = [
   },
   // The Romanian build loads the core part of its texts, and the details part on the dataset page (ADR-0044).
   { name: 'dashboard-ro', address: () => '../ro/dashboard', ready: mainContent },
+  // Explore shows one indicator's description: its dataset's descriptions file, not the details (ADR-0044, wave 15).
+  { name: 'explore-ro', address: () => '../ro/explore', ready: mapReady },
   {
     name: 'dataset-detail-ro',
     address: () => `../ro/datasets/${published.catalog().datasets[0].id}`,
     ready: mainContent,
   },
   { name: 'about', address: () => 'about', ready: mainContent },
+  // A live layer on (ADR-0050, wave 16): the feed stubbed with the strongest published earthquakes, counted as "other"
+  // bytes (not /data/); one request to the catalog's URL for the default window.
+  {
+    name: 'gods-eye-live',
+    address: () => `gods-eye?live=${liveLayers()[0].id}`,
+    ready: async (page) => {
+      await mapReady(page);
+      await expect(page.locator('lx-gods-eye-live .chip')).toContainText('is live.');
+    },
+    setup: (page) => stubLive(page),
+  },
   {
     name: 'embed-map',
     address: () => 'embed/map?dataset=ro-school-network&indicator=education_units&level=nuts3',
@@ -231,7 +267,13 @@ test.describe('performance budget', () => {
 
   for (const c of CASES) {
     test(`${c.name} stays within its budget`, async ({ page }) => {
+      const asked = c.setup ? await c.setup(page) : null;
       const result = await measure(page, c.address(), c.ready);
+      if (asked) {
+        const layer = liveLayers()[0];
+        console.log(`PERF ${c.name} live feed requests=${asked.length} ${JSON.stringify(asked)}`);
+        expect(asked).toEqual([liveUrl(layer, 'day')]);
+      }
       results.set(c.name, result);
       console.log(
         `PERF ${c.name} ${JSON.stringify(result.measurement)} biggest=${JSON.stringify(result.biggest)} gl=${result.glFetched}`,

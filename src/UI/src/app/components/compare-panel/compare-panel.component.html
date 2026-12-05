@@ -62,29 +62,35 @@
     i18n-message="Shown when no place is chosen in the time comparison@@data.comparePanel.empty"
   />
 } @else {
-  <lx-image-export
-    class="image-export"
-    [target]="chart"
-    [footer]="imageFooter()"
-    fileName="compare"
-  />
-  <lx-line-chart
-    #chart
-    [series]="series()"
-    [unit]="option()?.indicator?.unit ?? ''"
-    [decimals]="option()?.indicator?.decimals ?? 0"
-    [height]="340"
-  />
+  @if (!categorical()) {
+    <lx-image-export
+      class="image-export"
+      [target]="chart"
+      [footer]="imageFooter()"
+      fileName="compare"
+    />
+    <lx-line-chart
+      #chart
+      [series]="series()"
+      [unit]="option()?.indicator?.unit ?? ''"
+      [decimals]="option()?.indicator?.decimals ?? 0"
+      [height]="340"
+    />
+  }
 
   <div class="table-head">
-    <h3 i18n="Heading of the table below the time comparison chart@@data.comparePanel.tableView">
+    <h3
+      id="compare-table-heading"
+      i18n="Heading of the table below the time comparison chart@@data.comparePanel.tableView"
+    >
       Table view
     </h3>
     <button matButton="outlined" type="button" (click)="exportCsv()">
       <lx-icon name="download" matButtonIcon /> CSV
     </button>
   </div>
-  <div class="table-wrap">
+  <!-- Scrolls with many periods: focusable so keyboard users can scroll it (WCAG 2.1.1). -->
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="compare-table-heading">
     <table>
       <thead>
         <tr>
@@ -119,6 +125,9 @@
       </tbody>
     </table>
   </div>
+  @for (note of notes(); track note) {
+    <p class="flag-legend trait-note lx-muted">{{ note }}</p>
+  }
   @if (flagLegend(); as legend) {
     <p
       class="flag-legend lx-muted"

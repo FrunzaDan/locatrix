@@ -120,6 +120,102 @@ public static class BusinessLogicDependencyInjection
         services.AddSingleton<IOverlayBuilder, FloodZonesOverlayBuilder>();
         services.AddSingleton<IOverlayBuilder, PopulationGridOverlayBuilder>();
 
+        // wave 14 N: TEMPO matrices by [category,] county are spec files of kind tempo-county, one builder per file.
+        foreach (var spec in specs.TempoCounty)
+        {
+            services.AddSingleton<IDatasetBuilder>(sp => new TempoCountyBuilder(sp.GetRequiredService<TempoClient>(), spec));
+        }
+
+        // wave 14 P: its dataset and overlay builders below
+        services.AddSingleton<IOverlayBuilder, FirmsOverlayBuilder>();
+        // Points of a published overlay counted per UAT and year (point-count spec files, ADR-0045): the overlay and the
+        // properties each spec names are checked against the overlay builders here, before any download.
+        foreach (var spec in specs.PointCounts)
+        {
+            services.AddSingleton<IDerivedDatasetBuilder>(sp => new PointCountBuilder(spec, sp.GetServices<IOverlayBuilder>()));
+        }
+
+        // wave 14 R: its dataset and overlay builders below
+        services.AddSingleton<IDatasetBuilder, AncpiCadastreBuilder>();
+
+        // wave 14 H: its dataset and overlay builders below
+        services.AddSingleton<IOverlayBuilder, WikidataMonumentsOverlayBuilder>();
+        services.AddSingleton<IDatasetBuilder, InpMuseumsBuilder>();
+        services.AddSingleton<IDatasetBuilder, InpWorshipBuilder>();
+
+        // wave 14 E: its dataset and overlay builders below
+        services.AddSingleton<IDatasetBuilder, TeachersByGradeBuilder>();
+        services.AddSingleton<IDatasetBuilder, PnrrChargersBuilder>();
+
+        // wave 14 L: its dataset and overlay builders below
+        services.AddSingleton<IOverlayBuilder, AnarRiversOverlayBuilder>();
+        services.AddSingleton<IOverlayBuilder, AnarLakesOverlayBuilder>();
+        services.AddSingleton<IOverlayBuilder, AnarDamsOverlayBuilder>();
+
+        // wave 14 W: its dataset and overlay builders below
+        services.AddSingleton<IDatasetBuilder, RailPerUatBuilder>();
+        services.AddSingleton<IOverlayBuilder, RailStationsOverlayBuilder>();
+
+        // wave 15 K: its dataset and overlay builders below
+
+        // wave 15 Q: its dataset and overlay builders below
+        services.AddSingleton<IDatasetBuilder, SeapContractsBuilder>();
+
+        // wave 15 F: its dataset and overlay builders below
+        services.AddSingleton<IDatasetBuilder, MdlpaSalignyAllocationsBuilder>();
+        services.AddSingleton<IDatasetBuilder, MdlpaPndlAllocationsBuilder>();
+        services.AddSingleton<IDatasetBuilder, MdlpaSalignyPaymentsBuilder>();
+        services.AddSingleton<IDatasetBuilder, MdlpaPndlPaymentsBuilder>();
+        services.AddSingleton<IDatasetBuilder, MdlpaPnrrPaymentsBuilder>();
+
+        // wave 15 E: its dataset and overlay builders below
+        services.AddSingleton<IDatasetBuilder, MipeProjectsBuilder>();
+
+        // wave 15 R: its dataset and overlay builders below
+        foreach (var parameter in RoAdaptParameters.All)
+        {
+            services.AddSingleton<IDatasetBuilder>(new RoAdaptClimateBuilder(parameter));
+        }
+
+        // wave 15 L: its dataset and overlay builders below
+        services.AddSingleton<IDatasetBuilder, ApiaReferenceBlocksBuilder>();
+        services.AddSingleton<IDatasetBuilder, ApiaDeclaredParcelsBuilder>();
+
+        // wave 15 V: its dataset and overlay builders below
+        foreach (var electionType in AepElections.Turnout.Keys)
+        {
+            services.AddSingleton<IDatasetBuilder>(_ => new AepTurnoutBuilder(electionType));
+        }
+
+        services.AddSingleton<IDatasetBuilder, AepMayorPartyBuilder>();
+
+        // wave 15 C: its dataset and overlay builders below
+        foreach (var table in CensusIdentityTables.All)
+        {
+            services.AddSingleton<IDatasetBuilder>(new CensusTableBuilder(table));
+        }
+
+        // wave 15 M: its dataset and overlay builders below
+        services.AddSingleton<Representation.IRepresentationSource, Representation.CdepRepresentationSource>(_ => new Representation.CdepRepresentationSource());
+        services.AddSingleton<Representation.RepresentationStep>();
+
+        // wave 16 T: its dataset and overlay builders below
+        // Scheduled trains (ADR-0051): each country's timetable source; the step writes timetables/<CC>.json.
+        services.AddSingleton<Timetables.ITimetableSource, Timetables.RailTimetableSource>();
+        services.AddSingleton<Timetables.TimetablesStep>();
+
+        // wave 16 Y: its dataset and overlay builders below
+        services.AddSingleton<IDatasetBuilder, MipePoimCountyBuilder>();
+
+        // wave 16 A: its dataset and overlay builders below
+        foreach (var electionType in AepElections.AgeSex.Keys)
+        {
+            services.AddSingleton<IDatasetBuilder>(_ => new AepVotersAgeSexBuilder(electionType));
+        }
+
+        // wave 16 D: its dataset and overlay builders below
+        services.AddSingleton<Representation.IRepresentationSource, Representation.SenateRepresentationSource>();
+
         return services;
     }
 }

@@ -1,6 +1,11 @@
 import { Observable, throwError } from 'rxjs';
 import { BuildReport } from '../interfaces/build-report';
-import { Catalog, CatalogDetails, OverlayCollection } from '../interfaces/catalog';
+import {
+  Catalog,
+  CatalogDetails,
+  IndicatorDescriptions,
+  OverlayCollection,
+} from '../interfaces/catalog';
 import { Changelog } from '../interfaces/changelog';
 import { ChecksArtifact } from '../interfaces/checks';
 import {
@@ -16,6 +21,8 @@ import {
   ObservationsYearPart,
 } from '../interfaces/observations';
 import { PlaceArtifact } from '../interfaces/place';
+import { RepresentationArtifact } from '../interfaces/representation';
+import { TimetableArtifact } from '../interfaces/timetable';
 
 /**
  * Port for all platform data. Milestone 1 implementation: {@link StaticDataSource} (published JSON files).
@@ -29,6 +36,12 @@ export abstract class LocatrixDataSource {
    * language: loaded on first need and cached; an error when they belong to another build than the catalog.
    */
   abstract catalogDetails(): Observable<CatalogDetails>;
+  /**
+   * One dataset's indicator descriptions in the build's language (ADR-0044, wave 15 amendment:
+   * `catalog-descriptions/`), for a page that shows a description without the details: loaded on first need per
+   * dataset and cached; an error when they belong to another build than the catalog.
+   */
+  abstract descriptions(datasetId: string): Observable<IndicatorDescriptions>;
   abstract geography(countryCode: string): Observable<GeographyArtifact>;
   abstract boundaries(countryCode: string, level: GeoLevel): Observable<BoundaryCollection>;
   /** Each place's bounding box at a level published as vector tiles (ADR-0016 amendment). */
@@ -63,6 +76,14 @@ export abstract class LocatrixDataSource {
   /** The two-source checks (`checks.json`, ADR-0042); an error where none is published. */
   checks(): Observable<ChecksArtifact> {
     return throwError(() => new Error('No two-source checks published'));
+  }
+  /** The deputies per legislature and constituency (`representation/<CC>.json`, ADR-0048); an error where none is published. */
+  representation(countryCode: string): Observable<RepresentationArtifact> {
+    return throwError(() => new Error(`${countryCode}: no representation published`));
+  }
+  /** The scheduled trains (`timetables/<CC>.json`, ADR-0051); an error where none is published. */
+  timetable(countryCode: string): Observable<TimetableArtifact> {
+    return throwError(() => new Error(`${countryCode}: no timetable published`));
   }
   /** Absolute URL for downloading a published artifact as-is. */
   abstract artifactUrl(relativePath: string): string;

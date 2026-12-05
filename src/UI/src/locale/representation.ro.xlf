@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "representation" area (ADR-0026, ai_docs/i18n.md): ids start with "representation.". Deputies elected per county: the place page's representation card (wave 15, agent M, ADR-0048). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="representation.heading">
+      <notes>
+        <note category="description">Heading of the members elected in a county</note>
+      </notes>
+      <segment>
+        <source> Deputies and senators elected in <ph id="0" equiv="INTERPOLATION" disp="{{ county() }}"/> </source>
+        <target> Deputații și senatorii aleși în <ph id="0" equiv="INTERPOLATION" disp="{{ county() }}"/> </target>
+      </segment>
+    </unit>
+    <unit id="representation.ofCounty">
+      <notes>
+        <note category="description">Says the members shown are the place&apos;s county&apos;s, not the place&apos;s own</note>
+      </notes>
+      <segment>
+        <source> This place is in <ph id="0" equiv="INTERPOLATION" disp="{{ county() }}"/>: these are the deputies and senators of its county, not of the place itself. </source>
+        <target> Acest loc se află în <ph id="0" equiv="INTERPOLATION" disp="{{ county() }}"/>: aceștia sunt deputații și senatorii județului, nu ai locului însuși. </target>
+      </segment>
+    </unit>
+    <unit id="representation.earlier">
+      <notes>
+        <note category="description">Opens the members of earlier legislatures</note>
+      </notes>
+      <segment>
+        <source> Earlier legislatures </source>
+        <target> Legislaturi anterioare </target>
+      </segment>
+    </unit>
+    <unit id="representation.note">
+      <notes>
+        <note category="description">Caveat under the members&apos; counters</note>
+      </notes>
+      <segment>
+        <source> Official counters, where the chamber publishes them; not a measure of quality. They count what the chamber recorded, not what a member did for the county. Members are listed by name. </source>
+        <target> Contoare oficiale, acolo unde camera le publică; nu sunt o măsură a calității. Numără ce a înregistrat camera, nu ce a făcut un membru pentru județ. Membrii sunt listați în ordine alfabetică. </target>
+      </segment>
+    </unit>
+    <unit id="representation.source">
+      <notes>
+        <note category="description">Label before the source of the members&apos; data</note>
+      </notes>
+      <segment>
+        <source>Source:</source>
+        <target>Sursa:</target>
+      </segment>
+    </unit>
+    <unit id="representation.readOn">
+      <notes>
+        <note category="description">The date the chamber&apos;s pages were read</note>
+      </notes>
+      <segment>
+        <source>· pages read on <ph id="0" equiv="INTERPOLATION" disp="{{ readOn() }}"/></source>
+        <target>· pagini citite la <ph id="0" equiv="INTERPOLATION" disp="{{ readOn() }}"/></target>
+      </segment>
+    </unit>
+    <unit id="representation.legislature">
+      <notes>
+        <note category="description">Heading of one legislature of members</note>
+      </notes>
+      <segment>
+        <source>Legislature <ph id="0" equiv="INTERPOLATION" disp="{{ years(item) }}"/></source>
+        <target>Legislatura <ph id="0" equiv="INTERPOLATION" disp="{{ years(item) }}"/></target>
+      </segment>
+    </unit>
+    <unit id="representation.col.name">
+      <notes>
+        <note category="description">Column: the member&apos;s name</note>
+      </notes>
+      <segment>
+        <source>Name</source>
+        <target>Nume</target>
+      </segment>
+    </unit>
+    <unit id="representation.col.party">
+      <notes>
+        <note category="description">Column: party at the election, and now where it changed</note>
+      </notes>
+      <segment>
+        <source> Party at election → now </source>
+        <target> Partid la alegeri → în prezent </target>
+      </segment>
+    </unit>
+    <unit id="representation.col.group">
+      <notes>
+        <note category="description">Column: parliamentary group</note>
+      </notes>
+      <segment>
+        <source>Group</source>
+        <target>Grup parlamentar</target>
+      </segment>
+    </unit>
+    <unit id="representation.col.speeches">
+      <notes>
+        <note category="description">Column: agenda points at which the member spoke</note>
+      </notes>
+      <segment>
+        <source> Speeches </source>
+        <target> Luări de cuvânt </target>
+      </segment>
+    </unit>
+    <unit id="representation.col.bills">
+      <notes>
+        <note category="description">Column: bills initiated</note>
+      </notes>
+      <segment>
+        <source> Bills initiated </source>
+        <target> Propuneri legislative inițiate </target>
+      </segment>
+    </unit>
+    <unit id="representation.col.promulgated">
+      <notes>
+        <note category="description">Column: of the bills initiated, those promulgated as laws</note>
+      </notes>
+      <segment>
+        <source> of which promulgated </source>
+        <target> din care promulgate </target>
+      </segment>
+    </unit>
+    <unit id="representation.col.questions">
+      <notes>
+        <note category="description">Column: questions and interpellations</note>
+      </notes>
+      <segment>
+        <source> Questions and interpellations </source>
+        <target> Întrebări și interpelări </target>
+      </segment>
+    </unit>
+    <unit id="representation.col.motions">
+      <notes>
+        <note category="description">Column: motions</note>
+      </notes>
+      <segment>
+        <source> Motions </source>
+        <target> Moțiuni </target>
+      </segment>
+    </unit>
+    <unit id="representation.chamber.deputies">
+      <notes>
+        <note category="description">Heading of the deputies group</note>
+      </notes>
+      <segment>
+        <source>Deputies</source>
+        <target>Deputați</target>
+      </segment>
+    </unit>
+    <unit id="representation.chamber.senate">
+      <notes>
+        <note category="description">Heading of the senators group</note>
+      </notes>
+      <segment>
+        <source>Senators</source>
+        <target>Senatori</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

@@ -230,6 +230,9 @@
     </tr>
   </table>
 </div>
+@for (note of notes(); track note) {
+  <p class="flag-legend trait-note lx-muted">{{ note }}</p>
+}
 @if (flagLegend(); as legend) {
   <p
     class="flag-legend lx-muted"

@@ -52,6 +52,15 @@ public static class StepCode
     /// <summary>Two-source checks (ADR-0042); the step itself is in <c>Pipeline/</c> (shared).</summary>
     public static readonly IReadOnlyList<string> Checks = [BusinessLogic + "Checks/"];
 
+    /// <summary>The elected officials' record (ADR-0048); the step itself is in <c>Pipeline/</c> (shared).</summary>
+    public static readonly IReadOnlyList<string> Representation = [BusinessLogic + "Representation/"];
+
+    /// <summary>
+    /// The scheduled trains (ADR-0051): the timetable sources and step, and the UAT placing they share with the overlays.
+    /// </summary>
+    public static readonly IReadOnlyList<string> Timetables =
+        [BusinessLogic + "Timetables/", BusinessLogic + "Overlays/UatPlacing.cs", BusinessLogic + "Overlays/OsmPoiSource.cs"];
+
     /// <summary>Every hashed file (path relative to the solution folder, '/'), as compiled into this build.</summary>
     public static IReadOnlyList<(string Path, string Sha256)> Files { get; } =
         [.. CodeHashesGenerated.Files.OrderBy(f => f.Path, StringComparer.Ordinal)];
@@ -65,6 +74,10 @@ public static class StepCode
     public static string PlacesHash { get; } = Hash([.. Shared, .. Places]);
 
     public static string ChecksHash { get; } = Hash([.. Shared, .. Checks]);
+
+    public static string RepresentationHash { get; } = Hash([.. Shared, .. Representation]);
+
+    public static string TimetablesHash { get; } = Hash([.. Shared, .. Timetables]);
 
     /// <summary>The files a path list covers: a path ending in '/' is a folder (with its subfolders), else one file.</summary>
     public static IEnumerable<(string Path, string Sha256)> Covered(IReadOnlyList<string> paths)

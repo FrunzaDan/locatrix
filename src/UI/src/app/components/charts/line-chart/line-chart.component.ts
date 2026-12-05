@@ -11,7 +11,8 @@ import type { ECharts, EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective } from 'ngx-echarts';
 import { chartSnapshot, ImageSnapshot, ImageTarget } from '../../../utils/image-credits';
 import { FlaggedPoint, flagLegend, ValueFlag } from '../../../utils/flags';
-import { formatCompact, formatPeriod, formatValue } from '../../../utils/format';
+import { formatCompact, formatNumber, formatPeriod, formatValue } from '../../../utils/format';
+import { bandNote } from '../../../utils/indicator-traits';
 import { ChartInk, themedColor } from '../../../utils/palette';
 import { COLOR_THEME } from '../../../services/theme.service';
 import {
@@ -30,6 +31,18 @@ export interface LineSeries {
   readonly color: string;
   /** Points with the source's flag, if any: flagged points get a diamond and their flag in words in the tooltip. */
   readonly points: readonly FlaggedPoint[];
+  /**
+   * A band around the line (ADR-0041 amendment: the spread of a model ensemble), drawn as a light area in the
+   * series' colour, named in the tooltip and under the chart with its label; never called a confidence interval.
+   */
+  readonly band?: LineBand;
+}
+
+/** The bounds of a {@link LineSeries}' band, per period, and what the band is. */
+export interface LineBand {
+  readonly label: string;
+  readonly low: readonly { readonly period: string; readonly value: number }[];
+  readonly high: readonly { readonly period: string; readonly value: number }[];
 }
 
 /** Axis-tooltip parameter of one series (the part this chart reads). */
@@ -100,6 +113,10 @@ export class LineChartComponent implements ImageTarget {
     flagLegend(this.shown().flatMap((s) => s.points.map((p) => p.flag))),
   );
   protected readonly breakNotes = computed(() => this.breaks().map(breakNote));
+  /** "Shaded band: 10th–90th percentile of the models", once per label of the shown series' bands. */
+  protected readonly bandNotes = computed(() => [
+    ...new Set(this.shown().flatMap((s) => (s.band ? [bandNote(s.band)] : []))),
+  ]);
   /**
    * The break lines for the series shown now, merged into the chart when the legend changes (the full option would
    * redraw the chart and show every series again). A series without a break of its own gets an empty line list so a
@@ -152,6 +169,8 @@ export class LineChartComponent implements ImageTarget {
       },
       legend: showLegend
         ? {
+            // The bands share their line's name (one legend entry hides both) but are not listed.
+            data: series.map((s) => s.name),
             top: 0,
             left: 0,
             icon: 'roundRect',
@@ -168,15 +187,34 @@ export class LineChartComponent implements ImageTarget {
           const list = Array.isArray(params) ? params : [params];
           const period = list[0]?.axisValue ?? '';
           // The axis tooltip lists the shown series only: a break is named for those that carry it.
-          const listed = list.flatMap((p) => series[p.seriesIndex] ?? []);
+          const lines = list.filter((p) => p.seriesIndex < series.length);
+          const listed = lines.flatMap((p) => series[p.seriesIndex] ?? []);
+          // A shown line's band in words after the lines: "10th–90th percentile of the models: 1.2 – 2.3 °C".
+          const bandRows = listed.flatMap((s) => {
+            const low = s.band?.low.find((b) => b.period === period)?.value;
+            const high = s.band?.high.find((b) => b.period === period)?.value;
+            return s.band && low !== undefined && high !== undefined
+              ? [
+                  {
+                    marker: '',
+                    name: s.band.label,
+                    value: `${formatNumber(low, decimals)} – ${formatValue(high, unit, decimals)}`,
+                    flag: null,
+                  },
+                ]
+              : [];
+          });
           return trendTooltip(
             period,
-            list.map((p) => ({
-              marker: p.marker,
-              name: p.seriesName,
-              value: typeof p.value === 'number' ? formatValue(p.value, unit, decimals) : '–',
-              flag: flags[p.seriesIndex]?.get(period),
-            })),
+            [
+              ...lines.map((p) => ({
+                marker: p.marker,
+                name: p.seriesName,
+                value: typeof p.value === 'number' ? formatValue(p.value, unit, decimals) : '–',
+                flag: flags[p.seriesIndex]?.get(period),
+              })),
+              ...bandRows,
+            ],
             placedBreaks(listed),
           );
         },
@@ -194,46 +232,86 @@ export class LineChartComponent implements ImageTarget {
         scale: true,
         axisLabel: { ...chrome.axisLabel, formatter: (v: number) => compactAxis(v) },
       },
-      series: series.map((s, i) => {
-        const byPeriod = new Map(s.points.map((p) => [p.period, p.value]));
-        const flagged = s.points.filter((p) => p.flag);
-        const color = themedColor(s.color, theme);
-        return {
-          id: s.id,
-          name: s.name,
-          type: 'line',
-          data: periods.map((p) => byPeriod.get(p) ?? null),
-          connectNulls: false,
-          showSymbol: false,
-          symbolSize: 8,
-          lineStyle: { width: 2, color },
-          itemStyle: { color, borderColor: ink.surface, borderWidth: 2 },
-          emphasis: { focus: 'series' },
-          endLabel: endLabels
-            ? { show: true, formatter: '{a}', color: ink.secondary, fontSize: 11 }
-            : undefined,
-          // Push colliding end labels apart vertically instead of overprinting them.
-          labelLayout: endLabels ? { moveOverlap: 'shiftY' } : undefined,
-          // Flagged values: a diamond in the series' colour (shape, not colour, says "flagged").
-          markPoint:
-            flagged.length > 0
-              ? {
-                  silent: true,
-                  symbol: 'diamond',
-                  symbolSize: 10,
-                  label: { show: false },
-                  itemStyle: { color, borderColor: ink.surface, borderWidth: 1 },
-                  data: flagged.map((p) => ({
-                    name: p.flag?.label,
-                    coord: [p.period, p.value],
-                  })),
-                }
+      series: [
+        ...series.map((s, i) => {
+          const byPeriod = new Map(s.points.map((p) => [p.period, p.value]));
+          const flagged = s.points.filter((p) => p.flag);
+          const color = themedColor(s.color, theme);
+          return {
+            id: s.id,
+            name: s.name,
+            type: 'line',
+            data: periods.map((p) => byPeriod.get(p) ?? null),
+            connectNulls: false,
+            showSymbol: false,
+            symbolSize: 8,
+            lineStyle: { width: 2, color },
+            itemStyle: { color, borderColor: ink.surface, borderWidth: 2 },
+            emphasis: { focus: 'series' },
+            endLabel: endLabels
+              ? { show: true, formatter: '{a}', color: ink.secondary, fontSize: 11 }
               : undefined,
-          markLine: markLines[i],
-        };
-      }),
+            // Push colliding end labels apart vertically instead of overprinting them.
+            labelLayout: endLabels ? { moveOverlap: 'shiftY' } : undefined,
+            // Flagged values: a diamond in the series' colour (shape, not colour, says "flagged").
+            markPoint:
+              flagged.length > 0
+                ? {
+                    silent: true,
+                    symbol: 'diamond',
+                    symbolSize: 10,
+                    label: { show: false },
+                    itemStyle: { color, borderColor: ink.surface, borderWidth: 1 },
+                    data: flagged.map((p) => ({
+                      name: p.flag?.label,
+                      coord: [p.period, p.value],
+                    })),
+                  }
+                : undefined,
+            markLine: markLines[i],
+          };
+        }),
+        // Bands after the lines (so the tooltip's series indexes stay the lines'): the low bound, invisible, and the
+        // spread stacked on it as a light area in the line's colour.
+        ...series.flatMap((s) => bandSeries(s, periods, themedColor(s.color, theme))),
+      ],
     };
   });
+}
+
+/** The two stacked ECharts series that draw `s`'s band (none without one); named as the line so the legend hides both. */
+function bandSeries(s: LineSeries, periods: readonly string[], color: string): object[] {
+  const band = s.band;
+  if (!band) {
+    return [];
+  }
+  const low = new Map(band.low.map((p) => [p.period, p.value]));
+  const high = new Map(band.high.map((p) => [p.period, p.value]));
+  const common = {
+    name: s.name,
+    type: 'line',
+    stack: `band:${s.id}`,
+    silent: true,
+    showSymbol: false,
+    connectNulls: false,
+    lineStyle: { width: 0, opacity: 0 },
+    emphasis: { disabled: true },
+    tooltip: { show: false },
+    z: 1,
+  };
+  return [
+    { ...common, id: `${s.id}:band-low`, data: periods.map((p) => low.get(p) ?? null) },
+    {
+      ...common,
+      id: `${s.id}:band`,
+      areaStyle: { color, opacity: 0.18 },
+      data: periods.map((p) => {
+        const l = low.get(p);
+        const h = high.get(p);
+        return l !== undefined && h !== undefined ? h - l : null;
+      }),
+    },
+  ];
 }
 
 /**

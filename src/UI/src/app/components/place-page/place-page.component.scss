@@ -3,6 +3,11 @@
   flex-direction: column;
   gap: 16px;
 }
+/* An empty box watched to load the "Two sources" section; it takes no room (it cancels its own gap). */
+.checks-anchor {
+  height: 0;
+  margin-top: -16px;
+}
 .header-actions {
   display: flex;
   gap: 8px;
@@ -80,66 +85,67 @@ h3 {
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 16px;
 }
-.table-scroll {
-  overflow-x: auto;
-  & + .table-scroll {
-    margin-top: 20px;
-  }
+h4 {
+  margin: 16px 0 8px;
+  font-size: 14px;
 }
-.values-table {
-  width: 100%;
-  border-collapse: collapse;
+.section-notes {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   font-size: 13px;
-  caption {
-    caption-side: top;
-    text-align: left;
-    font-weight: 600;
-    font-size: 14px;
-    padding: 0 0 8px;
-    lx-status-tag {
-      margin-left: 6px;
-    }
+  li {
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
   }
-  th,
-  td {
-    text-align: left;
-    vertical-align: top;
-    padding: 8px 10px 8px 0;
-    border-bottom: 1px solid var(--lx-border);
-  }
-  thead th {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--lx-text-secondary);
-  }
-  tbody th {
-    font-weight: 500;
-    min-width: 180px;
-  }
-  .num {
-    text-align: right;
-    white-space: nowrap;
-  }
-  .map {
-    text-align: right;
-    a {
-      display: inline-flex;
-      padding: 2px;
-    }
+  lx-icon {
+    flex: none;
+    position: relative;
+    top: 3px;
   }
 }
-.computed {
-  display: block;
+.section-sources {
+  margin: 16px 0 0;
   font-size: 12px;
+  color: var(--lx-text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.side-sources {
+  margin-top: 2px;
   font-weight: 400;
 }
-.verdict {
-  display: inline-flex;
-  gap: 4px;
-  align-items: baseline;
-  lx-icon {
-    position: relative;
-    top: 2px;
+.subsection {
+  margin-top: 20px;
+  padding-top: 4px;
+  border-top: 1px solid var(--lx-border);
+}
+.check {
+  font-size: 14px;
+  & + .check {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--lx-border);
+  }
+  p {
+    margin: 6px 0;
+  }
+}
+.check-sides {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    margin: 0;
   }
 }
 .small {
@@ -176,18 +182,12 @@ h3 {
   .no-print,
   .image-export,
   lx-image-export,
-  lx-copy-link,
-  // The trend and map columns of the values tables.
-  .values-table th:nth-last-child(-n + 2),
-  .values-table td:nth-last-child(-n + 2) {
+  lx-copy-link {
     display: none !important;
   }
   .lx-card {
     box-shadow: none;
     break-inside: avoid-page;
-  }
-  .values-table tr {
-    break-inside: avoid;
   }
   a {
     color: inherit;

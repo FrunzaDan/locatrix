@@ -82,6 +82,64 @@ export const SEQUENTIAL_ORANGE_DARK = [
 ] as const;
 
 /**
+ * Sequential violet ramp, light → dark, for sensitive indicators (ADR-0048: census identity, turnout, justice counts):
+ * magnitude only, in a hue that is neither the rating scale's red/yellow/green nor the blue of other magnitudes, so a
+ * dark place never reads as better or worse. One hue (OKLCH h 305), lightness 0.93 → 0.36 in even steps (dataviz
+ * validator, ordinal: monotone, adjacent ΔL ≥ 0.06); like {@link SEQUENTIAL_BLUE} its lightest step recedes towards
+ * the surface (1.24:1 on white) and the darkest is 11.6:1.
+ */
+export const SEQUENTIAL_NEUTRAL = [
+  '#eee2fe',
+  '#dac1f8',
+  '#c39dee',
+  '#a878db',
+  '#8b57be',
+  '#6c3c9a',
+  '#4d2472',
+] as const;
+
+/**
+ * {@link SEQUENTIAL_NEUTRAL} on the dark surface: the light end kept, lightness 0.93 → 0.54 so the darkest step clears
+ * 3.24:1 on #191919 (validator, ordinal, dark: all checks pass).
+ */
+export const SEQUENTIAL_NEUTRAL_DARK = [
+  '#eee2fe',
+  '#ddc8f8',
+  '#cdaef2',
+  '#bc93eb',
+  '#ab7bde',
+  '#9864cd',
+  '#8551b8',
+] as const;
+
+/**
+ * Colours of a categorical indicator's values (ADR-0048: the mayor's party), assigned in the catalog's code order and
+ * never by what a value is (never a party's own colour): the {@link CATEGORICAL} slots, validated in that order. A
+ * ninth and later value is never a generated hue: they share {@link CATEGORY_OTHER}. Places on a map touch in any
+ * pair, and no more than three slots pass the all-pairs floors (dataviz reference palette), so the legend, the
+ * tooltip, the table and the place panel always print the value's label (the relief rule): colour never carries it alone.
+ */
+export const CATEGORY_VALUES = CATEGORICAL;
+
+/**
+ * The shared colour of category values past the eighth: a dark grey, apart from the no-data grey (3.08:1 against it
+ * on white). Listed by label in the legend like every other value.
+ */
+export const CATEGORY_OTHER = '#5c5c5c';
+
+/** {@link CATEGORY_OTHER} on the dark surface: a light grey (6.97:1 on #191919, 2.53:1 against the dark no-data grey). */
+export const CATEGORY_OTHER_DARK = '#a3a3a3';
+
+/** The colour of the category value at `index` in the catalog's order (0-based): its slot, or the shared "other". */
+export function categoryValueColor(index: number, theme: ColorTheme = 'light'): string {
+  const i = Math.floor(index);
+  if (i >= 0 && i < CATEGORY_VALUES.length) {
+    return categoricalColor(i, theme);
+  }
+  return theme === 'dark' ? CATEGORY_OTHER_DARK : CATEGORY_OTHER;
+}
+
+/**
  * The rating scale: the app's one way of saying worse ↔ better, in 21 nuances, worst first. Dark red (0) → red (3) →
  * light red (6) → orange (8) → yellow (10, neutral: "about the same") → light green (12) → green (15) → dark green (20).
  * Interpolated in OKLab between those named anchors, so the steps are even to the eye; lightness rises from both ends
@@ -313,9 +371,12 @@ export function categoricalColor(index: number, theme: ColorTheme = 'light'): st
 
 /** A sequential ramp of a theme, light → dark (lifted on the dark surface). */
 export function sequentialRamp(
-  hue: 'blue' | 'orange',
+  hue: 'blue' | 'orange' | 'neutral',
   theme: ColorTheme = 'light',
 ): readonly string[] {
+  if (hue === 'neutral') {
+    return theme === 'dark' ? SEQUENTIAL_NEUTRAL_DARK : SEQUENTIAL_NEUTRAL;
+  }
   if (hue === 'orange') {
     return theme === 'dark' ? SEQUENTIAL_ORANGE_DARK : SEQUENTIAL_ORANGE;
   }
@@ -370,7 +431,9 @@ const DARK_OF: ReadonlyMap<string, string> = (() => {
   add(SEQUENTIAL_BLUE, SEQUENTIAL_BLUE_DARK);
   add(SEQUENTIAL_ORANGE, SEQUENTIAL_ORANGE_DARK);
   add(NATURE_GREENS, NATURE_GREENS_DARK);
+  add(SEQUENTIAL_NEUTRAL, SEQUENTIAL_NEUTRAL_DARK);
   add(CATEGORICAL, CATEGORICAL_DARK);
+  add([CATEGORY_OTHER], [CATEGORY_OTHER_DARK]);
   add([NO_DATA], [NO_DATA_DARK]);
   add(
     [CHART_INK.primary, CHART_INK.secondary, CHART_INK.grid, CHART_INK.axis],

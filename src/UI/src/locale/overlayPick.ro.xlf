@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "overlayPick" area (ADR-0026, ai_docs/i18n.md): ids start with "overlayPick.". Feature cards of tiled overlays, unknown overlay years, descriptions loading (wave 15, agent O). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="overlayPick.link.badYear">
+      <notes>
+        <note category="description">Link notice; the overlay shown one year at a time does not cover the year from the link; e.g. "Fire detections has no year 1850 (it covers 2001–2025); showing 2025."</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="overlay" disp="problem.overlay.title"/> has no year <ph id="1" equiv="year" disp="problem.year"/> (it covers <ph id="2" equiv="period" disp="problem.overlay.period"/>); showing <ph id="3" equiv="shown" disp="problem.shown"/>.</source>
+        <target>Stratul „<ph id="0" equiv="overlay"/>” nu are anul <ph id="1" equiv="year"/> (acoperă <ph id="2" equiv="period"/>); se arată <ph id="3" equiv="shown"/>.</target>
+      </segment>
+    </unit>
+    <unit id="overlayPick.link.badPart">
+      <notes>
+        <note category="description">Link notice; a part of the overlay years in the link is not an overlay shown one year at a time and a year</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="part" disp="quoted(problem.text)"/> is not an overlay shown one year at a time with one of its years; ignored.</source>
+        <target><ph id="0" equiv="part"/> nu este un strat arătat câte un an, cu unul dintre anii lui; ignorat.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

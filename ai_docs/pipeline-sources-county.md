@@ -29,3 +29,6 @@ Source defects and rules for the county series from data.gov.ro (vehicles, hospi
   county by SIIIR prefix (observed rule, re-checked each build). Bac sessions 1/2 = separate indicators, never added.
   Bac 2015 s2 gives internal school numbers: `ExamSchoolCodeMap` links them to SIIIR via session 1 candidate codes;
   published only if one-to-one (not so far: `exam.school_code_map`).
+- Teachers per county (`TeachersByGradeBuilder`): ISO county letters ("B" = Bucharest) via `CnasContractedProvidersBuilder.Houses`;
+  the ages sit below the header (2024-25), above it (2025-26) or as one total (2020-21); the national total differs by 3
+  from the county sum in 2020-21 (reported). County only: no school or UAT level.

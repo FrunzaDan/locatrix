@@ -1,0 +1,38 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "Locatrix's Romanian for the ANCPI cadastre dataset (ro-cadastre-uat, wave 14 R) and its sources. ANCPI's own column names and terms quoted in the English (intravilan, extravilan, SUPRAFATA_UAT_HA, „la data de 01 <lună>”) stay as published. Formal Romanian, ș/ț with a comma below, quotes „…”. To be reviewed by a native speaker before release.",
+  "texts": {
+    "ANCPI — properties registered per UAT (Volumul datelor imobilelor)": "ANCPI — imobile înregistrate pe UAT (Volumul datelor imobilelor)",
+    "ANCPI — properties registered per UAT, packages under OGL-ROU-1.0": "ANCPI — imobile înregistrate pe UAT, pachete sub licența OGL-ROU-1.0",
+    "Source: ANCPI, via data.gov.ro (CC BY 4.0)": "Sursa: ANCPI, prin data.gov.ro (CC BY 4.0)",
+    "Source: ANCPI, via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)": "Sursa: ANCPI, prin data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)",
+    "Cadastre: registered land properties and apartments per UAT": "Cadastru: imobile teren și apartamente înregistrate pe UAT",
+    "Monthly counts from the cadastre and land book records of the National Agency for Cadastre and Land Registration (ANCPI), per UAT: land properties registered (inside and outside the built-up area), apartments, the registered land area and its share of the UAT's area.": "Numărători lunare din evidențele de cadastru și carte funciară ale Agenției Naționale de Cadastru și Publicitate Imobiliară (ANCPI), pe UAT: imobilele teren înregistrate (în intravilan și în extravilan), apartamentele, suprafața înregistrată și ponderea ei în suprafața UAT.",
+    "Monthly, as ANCPI publishes them on data.gov.ro": "Lunar, așa cum le publică ANCPI pe data.gov.ro",
+    "Land properties registered (cadastre)": "Imobile teren înregistrate (cadastru)",
+    "Land properties (imobile teren) recorded in ANCPI's cadastre and land book records for the UAT on the first day of the month, inside and outside the built-up area together.": "Imobilele teren din evidențele de cadastru și carte funciară ale ANCPI pentru UAT, în prima zi a lunii, în intravilan și extravilan împreună.",
+    "Land properties registered — inside the built-up area": "Imobile teren înregistrate — în intravilan",
+    "Land properties recorded by ANCPI in the UAT's built-up area (intravilan).": "Imobilele teren din evidențele ANCPI aflate în intravilanul UAT.",
+    "Land properties registered — outside the built-up area": "Imobile teren înregistrate — în extravilan",
+    "Land properties recorded by ANCPI outside the UAT's built-up area (extravilan).": "Imobilele teren din evidențele ANCPI aflate în extravilanul UAT.",
+    "Registered land area (cadastre)": "Suprafața înregistrată (cadastru)",
+    "Area of the land properties recorded by ANCPI in the UAT, inside and outside the built-up area together, in hectares.": "Suprafața imobilelor teren din evidențele ANCPI în UAT, în intravilan și extravilan împreună, în hectare.",
+    "Apartments registered (cadastre)": "Apartamente înregistrate (cadastru)",
+    "Apartments recorded by ANCPI in the UAT (ANCPI: the total number of apartments in the built-up area of each UAT).": "Apartamentele din evidențele ANCPI în UAT (ANCPI: numărul total de apartamente existent în intravilanul fiecărui UAT).",
+    "Registered land area as a share of the UAT's area": "Suprafața înregistrată ca pondere din suprafața UAT",
+    "Registered land area divided by the UAT's area given in the same ANCPI file, in percent. It can be above 100 % where ANCPI's registered area is larger than its UAT area.": "Suprafața înregistrată împărțită la suprafața UAT dată în același fișier ANCPI, în procente. Poate depăși 100 % acolo unde suprafața înregistrată de ANCPI este mai mare decât suprafața UAT dată de ANCPI.",
+    "properties": "imobile",
+    "apartments": "apartamente",
+    "Each month is ANCPI's count on the first day of that month, the date in the file name: the 2016 files are titled \"la data de 01 <month>\", and the 2022–2024 files (e.g. 20240201) are listed on data.gov.ro under the month before (\"Ianuarie 2024\").": "Fiecare lună este numărătoarea ANCPI din prima zi a lunii, data din numele fișierului: fișierele din 2016 au titlul „la data de 01 <lună>”, iar fișierele din 2022–2024 (de exemplu 20240201) sunt listate pe data.gov.ro la luna anterioară („Ianuarie 2024”).",
+    "ANCPI gives two rows per UAT, inside (intravilan) and outside (extravilan) the built-up area; the totals add up the rows the file lists. Apartments are only in the intravilan rows.": "ANCPI dă două rânduri pe UAT, pentru intravilan și extravilan; totalurile adună rândurile pe care le listează fișierul. Apartamentele apar doar în rândurile de intravilan.",
+    "The share divides the registered area by the UAT area in the same file (SUPRAFATA_UAT_HA), which is close to the area Locatrix measures from ANCPI's polygons (dataset ro-uat-area). ANCPI's registered area is larger than its UAT area in some UATs: those shares are published as computed, above 100 %, and counted in the build report.": "Ponderea împarte suprafața înregistrată la suprafața UAT din același fișier (SUPRAFATA_UAT_HA), apropiată de suprafața pe care Locatrix o măsoară din poligoanele ANCPI (setul de date ro-uat-area). În unele UAT suprafața înregistrată de ANCPI este mai mare decât suprafața UAT: aceste ponderi sunt publicate așa cum rezultă din calcul, peste 100 %, și sunt numărate în raportul de construire.",
+    "Rows given under a locality code (the six Bucharest sectors; three villages in some 2016–2017 files) are counted in their UAT, as in the SIRUTA register.": "Rândurile date sub codul unei localități (cele șase sectoare ale Bucureștiului; trei sate în unele fișiere din 2016–2017) sunt numărate la UAT-ul lor, ca în registrul SIRUTA.",
+    "These are counts of what ANCPI's records hold, not of every property that exists: land not yet registered is not in them.": "Acestea sunt numărători ale evidențelor ANCPI, nu ale tuturor imobilelor existente: terenurile încă neînregistrate nu sunt incluse."
+  },
+  "patterns": {
+    "Months left out because their file repeats another month's values: {months}.": "Luni omise pentru că fișierul lor repetă valorile altei luni: {months}.",
+    "Months left out because their national count is below both neighbouring months: {months}.": "Luni omise pentru că totalul lor național este sub ambele luni vecine: {months}.",
+    "The latest month ANCPI published on data.gov.ro is {month}.": "Ultima lună publicată de ANCPI pe data.gov.ro este {month}."
+  }
+}

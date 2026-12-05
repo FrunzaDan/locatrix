@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "overlayTime" area (ADR-0026, ai_docs/i18n.md): ids start with "overlayTime.". Overlays shown one year at a time (wave 14, agent P, ADR-0045). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="overlayTime.shownOf">
+      <notes>
+        <note category="description">Under an overlay shown one year at a time, drawn from tiles; e.g. &quot;2025 of 2001–2025&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="year" disp="year"/> of <ph id="1" equiv="range" disp="range"/></source>
+        <target><ph id="0" equiv="year"/> din <ph id="1" equiv="range"/></target>
+      </segment>
+    </unit>
+    <unit id="overlayTime.shownCount">
+      <notes>
+        <note category="description">Under an overlay shown one year at a time; count is its features in that year</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="year" disp="year"/> · <ph id="1" equiv="count" disp="count"/> in this year</source>
+        <target><ph id="0" equiv="year"/> · <ph id="1" equiv="count"/> în acest an</target>
+      </segment>
+    </unit>
+    <unit id="overlayTime.year">
+      <notes>
+        <note category="description">Label of the year select of an overlay shown one year at a time</note>
+      </notes>
+      <segment>
+        <source>Year shown</source>
+        <target>Anul afișat</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

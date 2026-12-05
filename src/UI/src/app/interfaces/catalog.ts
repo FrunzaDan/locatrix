@@ -11,9 +11,12 @@ import type {
   DatasetStatus,
   IndicatorDirection,
   IndicatorKind,
+  IndicatorMoneyBasis,
+  IndicatorSensitivity,
   OverlayGeometry,
   OverlayHue,
   OverlayPropertyKind,
+  OverlayTimeResolution,
   RankingMode,
   TemporalResolution,
 } from './generated/artifacts';
@@ -28,9 +31,12 @@ export type {
   DatasetStatus,
   IndicatorDirection,
   IndicatorKind,
+  IndicatorMoneyBasis,
+  IndicatorSensitivity,
   OverlayGeometry,
   OverlayHue,
   OverlayPropertyKind,
+  OverlayTimeResolution,
   RankingMode,
   TemporalResolution,
 };
@@ -47,6 +53,28 @@ export interface Catalog {
   readonly categories?: readonly CategoryInfo[];
   /** God's Eye scenes (ADR-0043): stored views with a question; absent when the build published none. */
   readonly scenes?: readonly SceneInfo[];
+  /** Live layers (ADR-0050): feeds the browser fetches itself, never published values; absent when there are none. */
+  readonly live?: readonly LiveLayerInfo[];
+}
+
+/**
+ * A live layer (ADR-0050): the only URLs the app may fetch live; shown with "Live · not checked by Locatrix", never
+ * ranked, coloured by rating or stored.
+ */
+export interface LiveLayerInfo {
+  readonly id: string;
+  readonly countryCode: string;
+  readonly title: string;
+  readonly sourceIds: readonly string[];
+  /** The feed URL; `{window}` is replaced by one of `windows`. */
+  readonly url: string;
+  /** How it is drawn: `points` today. */
+  readonly kind: string;
+  /** The source's cadence; never polled faster. */
+  readonly refreshSeconds: number;
+  readonly windows?: readonly string[];
+  /** [west, south, east, north]; absent = the country's box. */
+  readonly bbox?: readonly number[];
 }
 
 /** A God's Eye scene (ADR-0043): a stored view of published layers with a question that asks, never a result. */
@@ -102,6 +130,10 @@ export interface SceneScatter {
 export interface CategoryInfo {
   readonly id: string;
   readonly name: string;
+  /** The category this one sits under (ADR-0047, one level); absent for a top-level category. */
+  readonly parent?: string;
+  /** Former category ids whose `?category=` links open this one (ADR-0047). */
+  readonly aliases?: readonly string[];
 }
 
 export interface CountryInfo {
@@ -125,6 +157,10 @@ export interface CountryInfo {
   readonly featured?: FeaturedIndicators;
   /** Where the place files are (ADR-0037); absent in older catalogs, then a place's values come from the datasets. */
   readonly places?: PlaceFiles;
+  /** Path of the country's `representation/<CC>.json` (ADR-0048); absent when none is published. */
+  readonly representation?: string;
+  /** Path of the country's `timetables/<CC>.json` (ADR-0051); absent when none is published. */
+  readonly timetable?: string;
 }
 
 /** Headline indicators chosen by the pipeline; each one's dataset and indicator are in the catalog. */
@@ -234,10 +270,13 @@ export interface SourceInfo {
   readonly attribution: string;
 }
 
+/**
+ * An indicator as the core catalog lists it. Its description is in the details (`IndicatorDetails`, ADR-0044
+ * 2026-12-04 amendment): read it with `CatalogStore.indicatorDescription` or show it with `lx-indicator-description`.
+ */
 export interface IndicatorDefinition {
   readonly id: string;
   readonly name: string;
-  readonly description: string;
   readonly unit: string;
   readonly aggregation: Aggregation;
   readonly decimals: number;
@@ -251,6 +290,32 @@ export interface IndicatorDefinition {
   readonly kind?: IndicatorKind;
   /** The scenario of a modelled indicator ("RCP4.5"); absent for observed ones. */
   readonly scenario?: string;
+  /**
+   * Identity, civic or justice data (ADR-0048): neutral colours, no direction, never ranked, no movers, KPIs or
+   * stand-outs, a fixed note. Read through `utils/indicator-traits.ts`.
+   */
+  readonly sensitivity?: IndicatorSensitivity;
+  /** Makes the indicator categorical (ADR-0048): values are the codes, shown by their labels in a qualitative palette. */
+  readonly categories?: readonly ValueCategory[];
+  /** The total indicator of the same dataset this one is a part of (ADR-0048): drawn in one full bar. */
+  readonly partOf?: string;
+  /** Two indicators of the same dataset bounding this one, e.g. a model ensemble's spread (ADR-0041 amendment). */
+  readonly band?: IndicatorBand;
+  /** What a money indicator's lei are (ADR-0046): allocated, contracted, paid or executed; shown with every value. */
+  readonly moneyBasis?: IndicatorMoneyBasis;
+}
+
+/** One value of a categorical indicator (ADR-0048): the integer code its observations hold and its label. */
+export interface ValueCategory {
+  readonly code: number;
+  readonly label: string;
+}
+
+/** The indicators bounding another (ADR-0041 amendment): ids of the same dataset and what the band is. */
+export interface IndicatorBand {
+  readonly low: string;
+  readonly high: string;
+  readonly label: string;
 }
 
 /** When and from what the values came. The source URLs and notes are in the details (`CatalogEntryDetails`, ADR-0044). */
@@ -261,7 +326,8 @@ export interface Provenance {
 }
 
 /**
- * `catalog-details.json` (ADR-0044): what only the dataset page, About and the overlay card read, loaded on first need
+ * `catalog-details.json` (ADR-0044): what only the dataset page, About and the overlay card read, and the indicators'
+ * descriptions (2026-12-04 amendment; Explore reads them from `catalog-descriptions/` since wave 15), loaded on first need
  * (`LocatrixDataSource.catalogDetails()`, `CatalogStore.details`). Same `generatedAt` as the catalog of its build.
  */
 export interface CatalogDetails {
@@ -271,12 +337,40 @@ export interface CatalogDetails {
   readonly overlays: readonly CatalogEntryDetails[];
 }
 
-/** A dataset's or overlay's details: its provenance's source URLs and notes (in the build's language once loaded). */
+/**
+ * A dataset's or overlay's details: its provenance's source URLs and notes, a dataset's indicator descriptions (texts in
+ * the build's language once loaded).
+ */
 export interface CatalogEntryDetails {
   readonly id: string;
   readonly sourceUrls: readonly string[];
   readonly notes: readonly string[];
+  /** A dataset's indicators with their descriptions, in the catalog's order; absent for an overlay. */
+  readonly indicators?: readonly IndicatorDetails[];
 }
+
+/** An indicator's description, kept out of the core catalog (ADR-0044, 2026-12-04 amendment). */
+export interface IndicatorDetails {
+  readonly id: string;
+  readonly description: string;
+}
+
+/**
+ * `catalog-descriptions/<dataset id>.json` and `<dataset id>.<language>.json` (ADR-0044, wave 15 amendment): one
+ * dataset's indicator descriptions in English (`language` null), or a language's translations that differ from them.
+ * Read through `LocatrixDataSource.descriptions()`, which joins both; same `generatedAt` as the catalog of its build.
+ */
+export interface CatalogDescriptions {
+  readonly schemaVersion: number;
+  readonly generatedAt: string;
+  readonly datasetId: string;
+  readonly language: string | null;
+  /** Indicator id → description. */
+  readonly descriptions: Readonly<Record<string, string>>;
+}
+
+/** One dataset's indicator descriptions in the build's language: indicator id → description. */
+export type IndicatorDescriptions = Readonly<Record<string, string>>;
 
 /**
  * `catalog-texts/<language>.json` (part `core`) and `<language>.details.json` (part `details`), ADR-0029 and ADR-0044:
@@ -338,7 +432,7 @@ export interface ObservationFlag {
   readonly coverageGap?: boolean;
 }
 
-/** A map layer of points or polygons that are not values of a place (stations, earthquakes, protected areas). */
+/** A map layer of points, lines or polygons that are not values of a place (stations, rivers, protected areas). */
 export interface OverlayInfo {
   readonly id: string;
   readonly title: string;
@@ -361,6 +455,14 @@ export interface OverlayInfo {
   readonly tiles?: OverlayTiles;
   /** The layer's own licence when a share-alike source requires one (ADR-0018). */
   readonly licence?: Licence;
+  /** Shown one period at a time by this date property (ADR-0045); absent: every feature at once. */
+  readonly time?: OverlayTime;
+}
+
+/** How an overlay is filtered in time (ADR-0045): a `date` property and the period length. */
+export interface OverlayTime {
+  readonly property: string;
+  readonly resolution: OverlayTimeResolution;
 }
 
 /** A PMTiles archive with one MVT layer; its features carry `id`, `name` and the properties that have a value. */
@@ -428,7 +530,7 @@ export interface OverlayFeature {
     Record<string, OverlayValue>
   >;
   readonly geometry: {
-    readonly type: 'Point' | 'Polygon' | 'MultiPolygon';
+    readonly type: 'Point' | 'LineString' | 'MultiLineString' | 'Polygon' | 'MultiPolygon';
     readonly coordinates: unknown;
   };
 }

@@ -26,7 +26,6 @@ const rates = testDataset({
     {
       id: 'plain',
       name: 'Plain',
-      description: '',
       unit: 'n',
       aggregation: 'sum',
       decimals: 0,
@@ -35,7 +34,6 @@ const rates = testDataset({
     {
       id: 'up',
       name: 'Up',
-      description: '',
       unit: '%',
       aggregation: 'none',
       decimals: 1,
@@ -45,7 +43,6 @@ const rates = testDataset({
     {
       id: 'down',
       name: 'Down',
-      description: '',
       unit: '%',
       aggregation: 'none',
       decimals: 1,
@@ -55,7 +52,6 @@ const rates = testDataset({
     {
       id: 'never',
       name: 'Never',
-      description: '',
       unit: 'n',
       aggregation: 'sum',
       decimals: 0,
@@ -94,7 +90,6 @@ const mapped = testDataset({
     {
       id: 'shops',
       name: 'Shops',
-      description: '',
       unit: 'n',
       aggregation: 'sum',
       decimals: 0,

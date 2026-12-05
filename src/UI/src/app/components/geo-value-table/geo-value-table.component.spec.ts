@@ -83,6 +83,56 @@ describe('GeoValueTableComponent', () => {
     }
   });
 
+  describe('with a sensitive or categorical indicator (ADR-0048)', () => {
+    const party = {
+      sensitivity: 'civic' as const,
+      categories: [
+        { code: 1, label: 'PSD' },
+        { code: 2, label: 'Independent' },
+      ],
+    };
+    const coded: GeoValueRow[] = [
+      { id: 'XX1', name: 'North', value: 1, rank: null, flag: null },
+      { id: 'XX2', name: 'South', value: 2, rank: null, flag: null },
+    ];
+
+    it('has no rank column for a sensitive number and says its note once', async () => {
+      const el = await render(rows, { traits: { sensitivity: 'identity' } });
+      expect(el.querySelector('th.rank')).toBeNull();
+      expect(el.querySelectorAll('.trait-note')).toHaveLength(1);
+      expect(valueCell(el, 'North')!.textContent).toContain('100 people');
+      const plain = await render(rows);
+      expect(plain.querySelector('th.rank')).not.toBeNull();
+      expect(plain.querySelector('.trait-note')).toBeNull();
+    });
+
+    it('prints the label of a category and exports code, label and note, without a rank', async () => {
+      const blobs: Blob[] = [];
+      const create = vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+        blobs.push(blob as Blob);
+        return 'blob:test';
+      });
+      const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+      const click = vi
+        .spyOn(HTMLAnchorElement.prototype, 'click')
+        .mockImplementation(() => undefined);
+      try {
+        const el = await render(coded, { traits: party });
+        expect(valueCell(el, 'North')!.textContent?.trim()).toBe('PSD');
+        expect(valueCell(el, 'South')!.textContent?.trim()).toBe('Independent');
+        el.querySelector<HTMLButtonElement>('.toolbar button')!.click();
+        const lines = (await blobs[0].text()).replace('\uFEFF', '').split('\r\n');
+        expect(lines[0]).toBe('id,name,value,value_label,unit,flag,flag_meaning,context');
+        expect(lines).toContain('XX1,North,1,PSD,persons,,,');
+        expect(lines.some((l) => l.includes('An election result'))).toBe(true);
+      } finally {
+        create.mockRestore();
+        revoke.mockRestore();
+        click.mockRestore();
+      }
+    });
+  });
+
   it('ends the CSV with the sources and licences it is given, as “#” rows', async () => {
     const blobs: Blob[] = [];
     vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {

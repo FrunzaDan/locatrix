@@ -42,6 +42,20 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
         CountryPacks.StandardCountryInfo(this, geography, boundaries, featured);
 
     /// <summary>
+    /// Live layers (ADR-0050, wave 16 agent N): USGS earthquakes, the only feed today that is CORS-open
+    /// (<c>Access-Control-Allow-Origin: *</c>, <c>Cache-Control: public, max-age=60</c>, checked 2026-12-05), needs no key
+    /// and is U.S. public domain; the summary feeds are "updated every minute". The box is the catalog's country box
+    /// ([20.2631, 43.6195, 29.7153, 48.2654]) widened by one degree on every side and rounded outwards, so felt
+    /// earthquakes just across the border (the Black Sea shelf, the Banat) are kept.
+    /// </summary>
+    public IReadOnlyList<LiveLayerInfo> LiveLayers { get; } =
+    [
+        new("usgs-earthquakes", SirutaRegister.CountryCode, "Earthquakes now (USGS)", ["usgs-comcat"],
+            "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_{window}.geojson", "points", 60,
+            ["hour", "day", "week"], [19.26, 42.61, 30.72, 49.27]),
+    ];
+
+    /// <summary>
     /// INS population by domicile (UATs, counties, every year since 1992), then Eurostat's resident population (counties),
     /// then the 2021 census, as the web app's <c>populationIndicators</c>; development regions (none of those) take
     /// Eurostat's population of the demographic balance.

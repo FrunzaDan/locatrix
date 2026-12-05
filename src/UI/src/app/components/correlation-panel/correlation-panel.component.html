@@ -49,7 +49,7 @@
     <fieldset class="axis">
       <legend>{{ a.legend }}</legend>
       <lx-indicator-select
-        [groups]="groups()"
+        [groups]="axisGroups()[a.key]"
         [value]="a.indicator"
         (valueChange)="setIndicator(a.key, $event)"
       />
@@ -393,6 +393,9 @@
           Relationships between places (by {{ levelNoun() }}) do not necessarily hold for
           individuals or smaller areas (ecological fallacy).
         </li>
+        @for (line of axisNotes(); track line) {
+          <li class="axis-note">{{ line }}</li>
+        }
         @if (gapsLeftOut(); as g) {
           <li>{{ g.text }}</li>
         }

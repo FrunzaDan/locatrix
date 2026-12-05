@@ -53,7 +53,8 @@ public class CountryPackTests
         Assert.Equal([0, 0, 2, 1], country.Bbox!);
         Assert.Equal("geo/XF/boundaries-nuts3.pmtiles", country.BoundaryTiles![GeoLevels.Nuts3].Path);
         Assert.Null(country.Featured);
-        Assert.Equal([new CategoryInfo(Categories.Demographics, "People")], catalog.Categories!);
+        // ADR-0047: a category no dataset or overlay uses is not published (the fictional pack has no datasets).
+        Assert.Empty(catalog.Categories!);
 
         var report = JsonSerializer.Deserialize<BuildReport>(store.Files["build-report.json"], Web)!;
         Assert.Equal(["geography", "boundaries-nuts3", "places", "catalog-texts"], report.Steps.Select(s => s.Id));
@@ -65,6 +66,23 @@ public class CountryPackTests
         Assert.Equal(("North", "XF"), (north.Name, north.ParentId));
         Assert.Equal(["XF2"], north.Neighbours);
         Assert.Contains("places/XF/country/XF.json", store.Files.Keys);
+    }
+
+    [Fact]
+    public void Published_categories_are_the_used_ones_and_their_parents()
+    {
+        CategoryInfo[] all =
+        [
+            new("environment", "Environment"),
+            new("climate", "Climate", Parent: "environment"),
+            new("hazards", "Hazards", Parent: "environment"),
+            new("civic", "Civic life"),
+            new("tourism", "Tourism"),
+        ];
+
+        var published = CountryPacks.Published(all, ["climate", "tourism", "climate"]);
+
+        Assert.Equal(["environment", "climate", "tourism"], published.Select(c => c.Id));
     }
 
     [Fact]

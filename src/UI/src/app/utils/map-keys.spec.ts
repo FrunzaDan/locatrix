@@ -49,4 +49,16 @@ describe('map keys', () => {
     expect(text).toContain('N goes to the next place in rank order.');
     expect(text).toContain('Question mark lists all the keys.');
   });
+
+  it("adds a page's own keys to the list, the description and the key handling", () => {
+    const extra = [
+      { action: 'extra' as const, keys: ['l'], labels: ['L'], does: 'Read', sentence: 'L reads' },
+    ];
+    expect(mapKeyAction({ key: 'L', altKey: false, ctrlKey: false, metaKey: false }, extra)).toBe(
+      'extra',
+    );
+    expect(mapKeyAction({ key: 'l', altKey: false, ctrlKey: false, metaKey: false })).toBeNull();
+    expect(mapKeysFor(true, extra).at(-1)).toBe(extra[0]);
+    expect(mapKeysDescription(false, extra)).toContain('L reads.');
+  });
 });

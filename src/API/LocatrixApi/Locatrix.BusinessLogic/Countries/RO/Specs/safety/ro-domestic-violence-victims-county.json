@@ -1,0 +1,96 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-domestic-violence-victims-county",
+  "title": {
+    "en": "Victims of domestic violence reported to the police per county",
+    "ro": "Victime ale violenței domestice sesizate poliției, pe județe"
+  },
+  "description": {
+    "en": "Victims of domestic violence offences reported to the police per 100,000 inhabitants, by sex, per county, development region and for the country, from 2014 (INS, from the General Inspectorate of the Romanian Police; sustainable development indicator).",
+    "ro": "Victimele infracțiunilor de violență domestică sesizate poliției la 100.000 de locuitori, pe sexe, pe județe, regiuni de dezvoltare și pe țară, din 2014 (INS, din datele Inspectoratului General al Poliției Române; indicator de dezvoltare durabilă)."
+  },
+  "category": "safety",
+  "tags": [
+    "justice",
+    "police",
+    "domestic violence",
+    "county"
+  ],
+  "indicators": [
+    {
+      "matrix": "TFT0522",
+      "option": "Total",
+      "id": "domestic_violence_victims_rate",
+      "name": {
+        "en": "Victims of domestic violence reported to the police per 100,000 inhabitants",
+        "ro": "Victime ale violenței domestice sesizate poliției la 100.000 de locuitori"
+      },
+      "description": {
+        "en": "Victims of the domestic violence offences of Law 217/2003 reported to the police, per 100,000 residents on 1 July, counted where the offence was reported (INS).",
+        "ro": "Victimele infracțiunilor de violență domestică prevăzute de Legea 217/2003 sesizate poliției, la 100.000 de locuitori rezidenți la 1 iulie, după locul sesizării (INS)."
+      },
+      "unit": {
+        "en": "victims per 100,000 inhabitants",
+        "ro": "victime la 100.000 de locuitori"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "sensitivity": "justice"
+    },
+    {
+      "matrix": "TFT0522",
+      "option": "Feminin",
+      "id": "domestic_violence_victims_rate_women",
+      "name": {
+        "en": "Women victims of domestic violence reported to the police per 100,000 women",
+        "ro": "Femei victime ale violenței domestice sesizate poliției la 100.000 de femei"
+      },
+      "description": {
+        "en": "Women among the victims of domestic violence offences reported to the police, per 100,000 women (INS's rate by sex).",
+        "ro": "Femeile dintre victimele infracțiunilor de violență domestică sesizate poliției, la 100.000 de femei (rata INS pe sexe)."
+      },
+      "unit": {
+        "en": "victims per 100,000 women",
+        "ro": "victime la 100.000 de femei"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "sensitivity": "justice"
+    },
+    {
+      "matrix": "TFT0522",
+      "option": "Masculin",
+      "id": "domestic_violence_victims_rate_men",
+      "name": {
+        "en": "Men victims of domestic violence reported to the police per 100,000 men",
+        "ro": "Bărbați victime ale violenței domestice sesizate poliției la 100.000 de bărbați"
+      },
+      "description": {
+        "en": "Men among the victims of domestic violence offences reported to the police, per 100,000 men (INS's rate by sex).",
+        "ro": "Bărbații dintre victimele infracțiunilor de violență domestică sesizate poliției, la 100.000 de bărbați (rata INS pe sexe)."
+      },
+      "unit": {
+        "en": "victims per 100,000 men",
+        "ro": "victime la 100.000 de bărbați"
+      },
+      "aggregation": "none",
+      "decimals": 1,
+      "sensitivity": "justice"
+    }
+  ],
+  "notes": [
+    {
+      "en": "Victims reported to the police, not how much domestic violence there is: most is never reported, and a rise can mean that more victims come forward. Neither better nor worse.",
+      "ro": "Victime sesizate poliției, nu câtă violență domestică există: cea mai mare parte nu este niciodată raportată, iar o creștere poate însemna că mai multe victime o semnalează. Nici mai bine, nici mai rău."
+    },
+    {
+      "en": "The police count victims of domestic violence separately since the new Criminal Code came into force: data from 1 February 2014 (INS), so 2014 covers eleven months.",
+      "ro": "Poliția numără separat victimele violenței în familie de la intrarea în vigoare a noului Cod penal: date din 1 februarie 2014 (INS), deci 2014 cuprinde unsprezece luni."
+    },
+    {
+      "en": "Stages of justice are separate datasets and are never added up: offences solved by the police (this or the Eurostat table by type), people convicted by the courts, victims of domestic violence reported to the police.",
+      "ro": "Etapele justiției sunt seturi de date separate și nu se adună niciodată: infracțiuni soluționate de poliție (acesta sau tabelul Eurostat pe tipuri), persoane condamnate de instanțe, victime ale violenței domestice sesizate poliției."
+    }
+  ]
+}

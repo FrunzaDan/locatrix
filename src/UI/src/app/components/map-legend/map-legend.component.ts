@@ -28,7 +28,8 @@ interface LegendGroup {
  * gaps (ADR-0027), a hatched entry with the flag's label. For a scale that says better or worse
  * than a reference, the classes are grouped under "Better than …" / "Worse than …" with an icon, so the meaning never
  * rests on colour alone. Given the level's plural (`places`), it ends with a strip of every place's value and the
- * selected place on it (`lx-distribution-strip`, roadmap D3).
+ * selected place on it (`lx-distribution-strip`, roadmap D3). A categorical scale (ADR-0048) lists each value's label
+ * in the catalog's order and has no strip; a scale's notes (sensitivity, money basis) are said once under the title.
  */
 @Component({
   selector: 'lx-map-legend',
@@ -58,7 +59,8 @@ export class MapLegendComponent {
   protected readonly showStrip = computed(() => {
     const gaps = this.scale().gap?.ids;
     const measured = [...this.values().keys()].filter((id) => !gaps?.has(id)).length;
-    return !!this.places() && measured >= 2;
+    // Category codes have no distribution (ADR-0048): no strip.
+    return !this.scale().categorical && !!this.places() && measured >= 2;
   });
 
   /** The legend entry of coverage-gap places ("None mapped in OpenStreetMap", ADR-0027); null when none. */

@@ -62,6 +62,44 @@ public sealed class RankTable
 }
 
 /// <summary>
+/// Which indicators place files rank (ADR-0048): a sensitive indicator (identity, civic, justice) or a categorical one
+/// (its values are codes, the mayor's party) gets no rank, percentile or band rank, so no page can order places by it
+/// or call a place "first" or a "stand-out". Modelled indicators are ranked within their own scenario (ADR-0041).
+/// </summary>
+public static class PlaceRankPolicy
+{
+    /// <summary>True when places may be ranked by the indicator (the web app's <c>isRanked</c>, <c>utils/indicator-traits.ts</c>).</summary>
+    public static bool IsRanked(IndicatorDefinition indicator)
+    {
+        ArgumentNullException.ThrowIfNull(indicator);
+        return indicator.Sensitivity is null && !IsCategorical(indicator);
+    }
+
+    /// <summary>
+    /// True when places may be ranked by the indicator within its dataset: as <see cref="IsRanked(IndicatorDefinition)"/>,
+    /// and not the low or high edge of another indicator's band (ADR-0041 amendment: only the central value is ranked).
+    /// </summary>
+    public static bool IsRanked(IndicatorDefinition indicator, IEnumerable<IndicatorDefinition> datasetIndicators) =>
+        IsRanked(indicator) && !IsBandBound(indicator, datasetIndicators);
+
+    /// <summary>True when the indicator is the low or high edge of a band of another indicator of the dataset.</summary>
+    public static bool IsBandBound(IndicatorDefinition indicator, IEnumerable<IndicatorDefinition> datasetIndicators)
+    {
+        ArgumentNullException.ThrowIfNull(indicator);
+        ArgumentNullException.ThrowIfNull(datasetIndicators);
+        return datasetIndicators.Any(i => i.Band is { } b
+            && (string.Equals(b.Low, indicator.Id, StringComparison.Ordinal) || string.Equals(b.High, indicator.Id, StringComparison.Ordinal)));
+    }
+
+    /// <summary>True when the indicator's values are category codes: their mean means nothing either.</summary>
+    public static bool IsCategorical(IndicatorDefinition indicator)
+    {
+        ArgumentNullException.ThrowIfNull(indicator);
+        return indicator.Categories is { Count: > 0 };
+    }
+}
+
+/// <summary>
 /// Population bands (ADR-0037): the places of a level cut into five groups of equal size (quintiles) by their latest
 /// published population, so a small place can be ranked among places of a similar size.
 /// </summary>

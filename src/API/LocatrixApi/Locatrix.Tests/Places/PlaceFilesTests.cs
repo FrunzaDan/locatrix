@@ -174,6 +174,58 @@ public class PlaceFilesTests
     }
 
     [Fact]
+    public void Sensitive_and_categorical_indicators_get_no_rank_percentile_or_band_rank()
+    {
+        var world = World.Create();
+        world.Publish(World.Elections());
+        world.Build(Day1);
+
+        var u10 = world.Place("lau", "XX_10").Datasets.Single(d => d.Id == "xx-elections");
+        var turnout = u10.Indicators.Single(i => i.Id == "turnout").Latest!;
+        var party = u10.Indicators.Single(i => i.Id == "party").Latest!;
+        var plain = u10.Indicators.Single(i => i.Id == "voters").Latest!;
+
+        // Turnout (civic): the value, its peers' count, the country value and the average, but no rank of any kind.
+        Assert.Equal((41.0, (int?)null, 60, (double?)null, (int?)null, (int?)null), (turnout.Value, turnout.Rank, turnout.Of, turnout.Percentile, turnout.BandRank, turnout.BandOf));
+        Assert.Equal(45.0, turnout.CountryValue);
+        Assert.NotNull(turnout.Average);
+        // The party (categorical): its code, no rank and no average (a mean of codes means nothing).
+        Assert.Equal((1.0, (int?)null, (double?)null, (int?)null, (double?)null), (party.Value, party.Rank, party.Percentile, party.BandRank, party.Average));
+        // A plain indicator of the same dataset is still ranked (UAT i has 100 i voters: U10 is 51st of 60).
+        Assert.Equal((51, (int?)60), (plain.Rank!.Value, (int?)plain.Of));
+        Assert.NotNull(plain.BandRank);
+
+        // Marking an indicator sensitive changes the dataset's key, so its entries are recomputed.
+        var elections = world.Datasets.Single(d => d.Id == "xx-elections");
+        var unmarked = elections with { Indicators = [.. elections.Indicators.Select(i => i with { Sensitivity = null, Categories = null })] };
+        Assert.NotEqual(PlaceFilesState.KeyOf(elections), PlaceFilesState.KeyOf(unmarked));
+    }
+
+    [Fact]
+    public void The_edges_of_a_band_get_no_rank_and_the_central_value_keeps_its_own()
+    {
+        var world = World.Create();
+        world.Publish(World.Banded());
+        world.Build(Day1);
+
+        var u10 = world.Place("lau", "XX_10").Datasets.Single(d => d.Id == "xx-banded");
+        var mid = u10.Indicators.Single(i => i.Id == "mid").Latest!;
+        var low = u10.Indicators.Single(i => i.Id == "low").Latest!;
+        var high = u10.Indicators.Single(i => i.Id == "high").Latest!;
+
+        // The central value is ranked like any indicator (UAT i has value i: U10 is 51st of 60 by "highest first").
+        Assert.Equal((51, (int?)60), (mid.Rank!.Value, (int?)mid.Of));
+        // Its band's edges keep their values but get no rank, percentile or band rank (ADR-0041 amendment).
+        Assert.Equal((9.0, (int?)null, (double?)null, (int?)null), (low.Value, low.Rank, low.Percentile, low.BandRank));
+        Assert.Equal((11.0, (int?)null, (double?)null, (int?)null), (high.Value, high.Rank, high.Percentile, high.BandRank));
+
+        // Removing the band changes the dataset's key, so its entries are recomputed.
+        var banded = world.Datasets.Single(d => d.Id == "xx-banded");
+        var plain = banded with { Indicators = [.. banded.Indicators.Select(i => i with { Band = null })] };
+        Assert.NotEqual(PlaceFilesState.KeyOf(banded), PlaceFilesState.KeyOf(plain));
+    }
+
+    [Fact]
     public void A_modelled_dataset_in_a_later_build_year_is_recomputed()
     {
         var world = World.Create();
@@ -615,6 +667,47 @@ public class PlaceFilesTests
                     })),
                     new Observation("tmax_rcp45", "XX", "2021-2050", 31),
                     new Observation("tmax_rcp85", "XX", "2021-2050", 32),
+                ]);
+        }
+
+        /// <summary>
+        /// Wave 15 traits (ADR-0048): turnout (civic) 40 + i ÷ 10 %, the mayor's party (categorical, code i mod 3) and
+        /// voters (plain, 100 i) in UAT i; the country's turnout 45.
+        /// </summary>
+        public static DatasetBuildOutput Banded()
+        {
+            var mid = new IndicatorDefinition("mid", "Central value", "", "days", Aggregation.None, 1, [],
+                Band: new IndicatorBand("low", "high", "10th–90th percentile of the models"));
+            var low = new IndicatorDefinition("low", "Low edge", "", "days", Aggregation.None, 1, []);
+            var high = new IndicatorDefinition("high", "High edge", "", "days", Aggregation.None, 1, []);
+            return new DatasetBuildOutput(
+                Draft("xx-banded", mid) with { Indicators = [mid, low, high] },
+                [
+                    .. Enumerable.Range(1, 60).SelectMany(i => new[]
+                    {
+                        new Observation("mid", $"XX_{i}", "2024", i),
+                        new Observation("low", $"XX_{i}", "2024", i - 1),
+                        new Observation("high", $"XX_{i}", "2024", i + 1),
+                    }),
+                ]);
+        }
+
+        public static DatasetBuildOutput Elections()
+        {
+            var turnout = new IndicatorDefinition("turnout", "Turnout", "", "%", Aggregation.None, 1, [], Sensitivity: IndicatorSensitivity.Civic);
+            var party = new IndicatorDefinition("party", "Mayor's party", "", "", Aggregation.None, 0, [], Sensitivity: IndicatorSensitivity.Civic,
+                Categories: [new ValueCategory(0, "A"), new ValueCategory(1, "B"), new ValueCategory(2, "C")]);
+            var voters = new IndicatorDefinition("voters", "Voters", "", "persons", Aggregation.Sum, 0, []);
+            return new DatasetBuildOutput(
+                Draft("xx-elections", turnout) with { Indicators = [turnout, party, voters] },
+                [
+                    .. Enumerable.Range(1, 60).SelectMany(i => new[]
+                    {
+                        new Observation("turnout", $"XX_{i}", "2024", 40 + (i / 10.0)),
+                        new Observation("party", $"XX_{i}", "2024", i % 3),
+                        new Observation("voters", $"XX_{i}", "2024", 100 * i),
+                    }),
+                    new Observation("turnout", "XX", "2024", 45),
                 ]);
         }
 

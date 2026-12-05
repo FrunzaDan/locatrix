@@ -109,4 +109,11 @@ describe('showsMovers', () => {
     expect(showsMovers({ kind: 'observed' })).toBe(true);
     expect(showsMovers({ kind: 'modelled', scenario: 'RCP4.5' })).toBe(false);
   });
+
+  it('never lists sensitive or categorical indicators as movers or KPIs (ADR-0048)', () => {
+    expect(showsMovers({ sensitivity: 'identity' })).toBe(false);
+    expect(showsMovers({ sensitivity: 'justice' })).toBe(false);
+    expect(showsMovers({ categories: [{ code: 1, label: 'PSD' }] })).toBe(false);
+    expect(showsMovers({ moneyBasis: 'paid' })).toBe(true);
+  });
 });

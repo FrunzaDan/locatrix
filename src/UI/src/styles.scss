@@ -191,6 +191,26 @@ a {
 }
 
 /* MapLibre popup used by the choropleth map. */
+/* A new live event (ADR-0050): one ring grows once around it, 0.9 s; the reduced-motion block below ends it at once. */
+.lx-map-pulse {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--lx-pulse-color, currentColor);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: lx-map-pulse 0.9s var(--lx-ease-out, ease-out) 1 forwards;
+}
+@keyframes lx-map-pulse {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
 .lx-map-popup .maplibregl-popup-content {
   padding: 8px 12px;
   border-radius: 8px;

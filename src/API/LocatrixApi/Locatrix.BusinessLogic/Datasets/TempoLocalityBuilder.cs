@@ -28,6 +28,10 @@ public sealed record TempoIndicator(string Matrix, string? Option, IndicatorDefi
 /// Breaks in the series that INS describes in words, or that its methodology implies and the data show (TEMPO has no flag
 /// codes): every value of each break's year gets that break's flag.
 /// </param>
+/// <param name="YearOption">
+/// The word that starts the yearly options of a period dimension mixing years and months ("Anul"): only options labelled
+/// "&lt;word&gt; &lt;year&gt;" are read (see <see cref="TempoLocalityBuilder.YearOptions"/>). Null: every period option is a year.
+/// </param>
 /// <remarks>Read from a <c>tempo-locality</c> spec file (ADR-0031, <see cref="Specs.TempoLocalitySpecFile"/>).</remarks>
 public sealed record TempoLocalitySpec(
     string DatasetId,
@@ -39,7 +43,8 @@ public sealed record TempoLocalitySpec(
     IReadOnlyList<string> Notes,
     IReadOnlyList<string>? SumOver = null,
     int? FirstYear = null,
-    IReadOnlyList<TempoSeriesBreak>? SeriesBreaks = null);
+    IReadOnlyList<TempoSeriesBreak>? SeriesBreaks = null,
+    string? YearOption = null);
 
 /// <summary>
 /// A break between <see cref="Year"/> − 1 and <see cref="Year"/> that the source states in its notes. TEMPO has no status
@@ -94,7 +99,7 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
             var layout = Layout.Of(code, matrix, group.Any(i => i.Option is not null), spec.SumOver ?? []);
             var options = Options(code, layout, group.ToList());
             var prefix = layout.Prefix(options);
-            var years = layout.Years.Options.Where(o => ParseYear(o.Label) >= firstYear).Select(o => o.Id).ToList();
+            var years = YearOptions(code, layout.Years, spec.YearOption).Where(o => ParseYear(o.Label) >= firstYear).Select(o => o.Id).ToList();
             var unit = layout.Unit.Options.Select(o => o.Id).Take(1).ToList();
             var totalLocality = layout.Locality.Options.Single(o => NameNormalizer.Key(o.Label) == "TOTAL");
 
@@ -507,7 +512,7 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
             }
 
             return new Layout(hasCategory ? dims[0] : null, extras,
-                dims[county], Expect(county + 1, "LOCALITATI", "MUNICIPII SI ORASE"), Expect(county + 2, "ANI"), Expect(county + 3, "UM", "UNITATI DE MASURA"));
+                dims[county], Expect(county + 1, "LOCALITATI", "MUNICIPII SI ORASE"), Expect(county + 2, "ANI", "PERIOADE"), Expect(county + 3, "UM", "UNITATI DE MASURA"));
         }
 
         /// <summary>The selection of every dimension before the county: the indicators' categories, then the extras.</summary>
@@ -516,6 +521,29 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
             .. Category is null ? [] : new[] { (IReadOnlyList<int>)Category.Options.Where(o => options.ContainsKey(o.Label.Trim())).Select(o => o.Id).ToList() },
             .. Extras.Select(e => e.Ids),
         ];
+    }
+
+    /// <summary>
+    /// The options of the period dimension that are years, one per year. Without <paramref name="yearOption"/> every
+    /// option must name a different year (a dimension that also lists months, "Luna ianuarie 2010", fails: the spec must
+    /// say which options are the years). With it, only options labelled exactly "&lt;yearOption&gt; &lt;year&gt;" are
+    /// read ("Anul 2010"), and there must be at least one. Public for tests.
+    /// </summary>
+    public static IReadOnlyList<TempoOption> YearOptions(string code, TempoDimension periods, string? yearOption)
+    {
+        var chosen = yearOption is null
+            ? periods.Options
+            : periods.Options.Where(o => Regex.IsMatch(o.Label.Trim(), $"^{Regex.Escape(yearOption)} (19|20)\\d{{2}}$", RegexOptions.CultureInvariant)).ToList();
+        if (chosen.Count == 0)
+        {
+            throw new InvalidDataException($"{code}: no option of '{periods.Label.Trim()}' is labelled '{yearOption} <year>'.");
+        }
+
+        var repeated = chosen.GroupBy(o => ParseYear(o.Label)).Where(g => g.Key < 0 || g.Count() > 1).Select(g => g.First().Label.Trim()).ToList();
+        return repeated.Count == 0
+            ? chosen
+            : throw new InvalidDataException(
+                $"{code}: the options of '{periods.Label.Trim()}' do not name one year each (e.g. '{repeated[0]}'); a matrix that mixes years and months needs the spec's 'yearOption'.");
     }
 
     public static double? ParseValue(string text) =>

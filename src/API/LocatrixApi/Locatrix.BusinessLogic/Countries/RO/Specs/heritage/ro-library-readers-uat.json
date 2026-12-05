@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-library-readers-uat",
+  "title": {
+    "en": "Active library readers per municipality (UAT)",
+    "ro": "Cititori activi la biblioteci, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Persons who borrowed or consulted at least one publication from a library in the year, by the municipality of the library, from 2011, with INS's county and national totals.",
+    "ro": "Persoanele care au împrumutat sau consultat cel puțin o publicație de la o bibliotecă în cursul anului, după localitatea bibliotecii, din 2011, cu totalurile INS pe județe și pe țară."
+  },
+  "category": "heritage",
+  "tags": [
+    "culture",
+    "libraries",
+    "readers",
+    "uat"
+  ],
+  "firstYear": 2011,
+  "indicators": [
+    {
+      "matrix": "ART107A",
+      "id": "library_readers",
+      "name": {
+        "en": "Active library readers",
+        "ro": "Cititori activi la biblioteci"
+      },
+      "description": {
+        "en": "Persons who borrowed for home or consulted on the premises at least once in a calendar year a book, brochure or other publication of a library (INS). Counted where the library is, not where the reader lives.",
+        "ro": "Persoane fizice care au împrumutat pentru acasă sau au consultat la sediu cel puțin o dată într-un an calendaristic o carte, broșură sau altă publicație a unei biblioteci (INS). Numărate unde se află biblioteca, nu unde locuiește cititorul."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS TEMPO, matrix ART107A (libraries of every type).",
+      "ro": "Sursa: INS TEMPO, matricea ART107A (biblioteci de toate tipurile)."
+    },
+    {
+      "en": "A municipality without a library, or one INS gives no value for, can show 0; a reader counted where the library is may live elsewhere.",
+      "ro": "O localitate fără bibliotecă sau pentru care INS nu dă valoare poate apărea cu 0; un cititor numărat acolo unde este biblioteca poate locui în altă parte."
+    }
+  ]
+}

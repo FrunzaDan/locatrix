@@ -4,7 +4,7 @@
  */
 
 /** What a key does on the map. `camera` keys are handled by MapLibre's own keyboard handler. */
-export type MapKeyAction = 'camera' | 'select' | 'next' | 'previous' | 'close' | 'help';
+export type MapKeyAction = 'camera' | 'select' | 'next' | 'previous' | 'close' | 'help' | 'extra';
 
 export interface MapKeyBinding {
   readonly action: MapKeyAction;
@@ -91,25 +91,38 @@ export const MAP_KEYS: readonly MapKeyBinding[] = [
   },
 ];
 
-/** The bindings of a map, without turning and tilting when it cannot rotate. */
-export function mapKeysFor(rotatable: boolean): readonly MapKeyBinding[] {
-  return MAP_KEYS.filter((b) => rotatable || !b.rotatableOnly);
+/**
+ * The bindings of a map, without turning and tilting when it cannot rotate, then the page's own `extra` keys (God's
+ * Eye's `L` for the live summary, ADR-0050), which the map hands back to the page.
+ */
+export function mapKeysFor(
+  rotatable: boolean,
+  extra: readonly MapKeyBinding[] = [],
+): readonly MapKeyBinding[] {
+  return [...MAP_KEYS.filter((b) => rotatable || !b.rotatableOnly), ...extra];
 }
 
 /** The action of a key without Alt, Ctrl or Cmd, or null when the map does not use it. */
 export function mapKeyAction(
   event: Pick<KeyboardEvent, 'key' | 'altKey' | 'ctrlKey' | 'metaKey'>,
+  extra: readonly MapKeyBinding[] = [],
 ): MapKeyAction | null {
   if (event.altKey || event.ctrlKey || event.metaKey) {
     return null;
   }
   const lower = event.key.toLowerCase();
-  return MAP_KEYS.find((b) => b.keys.includes(event.key) || b.keys.includes(lower))?.action ?? null;
+  return (
+    [...MAP_KEYS, ...extra].find((b) => b.keys.includes(event.key) || b.keys.includes(lower))
+      ?.action ?? null
+  );
 }
 
 /** The screen reader description of the map's keys (its `aria-describedby`). */
-export function mapKeysDescription(rotatable: boolean): string {
-  return mapKeysFor(rotatable)
+export function mapKeysDescription(
+  rotatable: boolean,
+  extra: readonly MapKeyBinding[] = [],
+): string {
+  return mapKeysFor(rotatable, extra)
     .map((b) => `${b.sentence.charAt(0).toUpperCase()}${b.sentence.slice(1)}.`)
     .join(' ');
 }

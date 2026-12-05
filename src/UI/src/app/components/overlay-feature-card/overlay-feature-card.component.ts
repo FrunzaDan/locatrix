@@ -46,7 +46,8 @@ export class OverlayFeatureCardComponent {
   }
 
   readonly overlay = input.required<OverlayInfo>();
-  readonly feature = input.required<OverlayFeature>();
+  /** The feature's id and properties (from its GeoJSON file, or from the tile it was picked on). */
+  readonly feature = input.required<Pick<OverlayFeature, 'id' | 'properties'>>();
   readonly sources = input.required<readonly SourceInfo[]>();
   /** The layer's notes, from the catalog's details (ADR-0044); none until they are loaded. */
   readonly notes = input<readonly string[]>([]);

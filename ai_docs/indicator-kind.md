@@ -3,7 +3,10 @@
 ## What it is
 
 An indicator is observed (the default, published without a `kind`) or modelled: a projection under a named scenario
-("RCP4.5"). Modelled values are never ranked against observations. No modelled data is published yet (wave 13).
+("RCP4.5"). Modelled values are never ranked against observations. Modelled data: the six `ro-roadapt-*`
+datasets (wave 15 R): 30-year window means (1971-2000, 2021-2050, 2041-2070, 2071-2100) of RO-ADAPT's model median,
+RCP4.5 and RCP8.5, each with a model band (`Band`: p25/p75 or p10/p90 of the models). Band edges are never ranked
+(`PlaceRankPolicy.IsRanked(indicator, datasetIndicators)`) nor offered in pickers (`offeredInPickers`).
 
 ## Key files / paths
 
@@ -29,4 +32,5 @@ An indicator is observed (the default, published without a `kind`) or modelled: 
 ## Gotchas / conventions
 
 - The scenario is free text and not translated.
-- Analytics (correlation, compare) still opens a modelled indicator on its latest period (wave 15: `defaultPeriod`).
+- Analytics: the correlation tabs (2D, 3D) choose a missing or rejected period with `defaultPeriod` (wave 14 Z);
+  Compare plots every period, so it has no default.

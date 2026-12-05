@@ -1,0 +1,56 @@
+:host {
+  display: block;
+}
+h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+.chamber-heading {
+  margin: 20px 0 0;
+  font-size: 15px;
+}
+.legislature {
+  margin: 16px 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+th,
+td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--lx-border);
+  text-align: left;
+  vertical-align: top;
+}
+thead th {
+  font-weight: 600;
+  color: var(--lx-text-secondary);
+}
+tbody th.name {
+  font-weight: 500;
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.earlier {
+  margin-top: 16px;
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+  }
+}
+.note,
+.credit {
+  margin: 12px 0 0;
+  font-size: 12px;
+  max-width: 80ch;
+}

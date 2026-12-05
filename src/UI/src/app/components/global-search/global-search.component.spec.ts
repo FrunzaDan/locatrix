@@ -32,7 +32,6 @@ class SearchDataSource extends FakeDataSource {
           {
             id: 'rate',
             name: 'Unemployment rate',
-            description: '',
             unit: 'percent',
             aggregation: 'none',
             decimals: 1,

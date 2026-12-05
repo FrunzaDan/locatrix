@@ -1,0 +1,157 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-emergency-interventions-county",
+  "title": {
+    "en": "Emergency interventions (IGSU) per county",
+    "ro": "Intervenții de urgență (IGSU), pe județe"
+  },
+  "description": {
+    "en": "Emergency interventions in which the professional, volunteer and private emergency services took part, by area (urban, rural) and type (fires, SMURD, other), as recorded by the General Inspectorate for Emergency Situations (IGSU) and published by INS, per county, from 2008.",
+    "ro": "Intervențiile în situații de urgență la care au participat serviciile profesioniste, voluntare și private pentru situații de urgență, pe medii (urban, rural) și tipuri (incendii, SMURD, altele), așa cum le înregistrează Inspectoratul General pentru Situații de Urgență (IGSU) și le publică INS, pe județe, din 2008."
+  },
+  "category": "safety",
+  "tags": [
+    "emergencies",
+    "fire",
+    "SMURD",
+    "IGSU",
+    "county"
+  ],
+  "places": [
+    {
+      "label": "Mun. Bucuresti -incl. SAI",
+      "geoId": "RO32",
+      "note": {
+        "en": "INS gives Bucharest and Ilfov county together in this matrix (\"Mun. Bucuresti -incl. SAI\": the Bucharest municipality with the former Ilfov Agricultural Sector); these values are published for the București-Ilfov development region, and the two counties have none of their own.",
+        "ro": "INS dă în această matrice municipiul București și județul Ilfov împreună („Mun. Bucuresti -incl. SAI”: municipiul București cu fostul Sector Agricol Ilfov); aceste valori sunt publicate pentru regiunea de dezvoltare București-Ilfov, iar cele două județe nu au valori proprii."
+      }
+    }
+  ],
+  "indicators": [
+    {
+      "matrix": "TAN0131",
+      "option": "Total",
+      "id": "igsu_interventions",
+      "name": {
+        "en": "Emergency interventions recorded",
+        "ro": "Intervenții de urgență înregistrate"
+      },
+      "description": {
+        "en": "Emergency interventions in which the professional, volunteer and private emergency services took part (INS definition, from IGSU's databases).",
+        "ro": "Intervențiile în situații de urgență la care au participat serviciile profesioniste, voluntare și private pentru situații de urgență (definiția INS, din bazele de date ale IGSU)."
+      },
+      "unit": {
+        "en": "interventions",
+        "ro": "intervenții"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "TAN0131",
+      "option": "Urban",
+      "id": "igsu_interventions_urban",
+      "name": {
+        "en": "Emergency interventions in urban areas",
+        "ro": "Intervenții de urgență în mediul urban"
+      },
+      "description": {
+        "en": "Emergency interventions in urban areas (towns and municipalities).",
+        "ro": "Intervențiile de urgență din mediul urban (orașe și municipii)."
+      },
+      "unit": {
+        "en": "interventions",
+        "ro": "intervenții"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "TAN0131",
+      "option": "Rural",
+      "id": "igsu_interventions_rural",
+      "name": {
+        "en": "Emergency interventions in rural areas",
+        "ro": "Intervenții de urgență în mediul rural"
+      },
+      "description": {
+        "en": "Emergency interventions in rural areas (communes).",
+        "ro": "Intervențiile de urgență din mediul rural (comune)."
+      },
+      "unit": {
+        "en": "interventions",
+        "ro": "intervenții"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "TAN0131",
+      "option": "Incendii",
+      "id": "igsu_fire_interventions",
+      "name": {
+        "en": "Interventions at fires",
+        "ro": "Intervenții la incendii"
+      },
+      "description": {
+        "en": "Emergency interventions at fires.",
+        "ro": "Intervențiile de urgență la incendii."
+      },
+      "unit": {
+        "en": "interventions",
+        "ro": "intervenții"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "TAN0131",
+      "option": "Interventii SMURD",
+      "id": "igsu_smurd_interventions",
+      "name": {
+        "en": "SMURD interventions",
+        "ro": "Intervenții SMURD"
+      },
+      "description": {
+        "en": "Interventions of SMURD, the mobile emergency service for resuscitation and extrication.",
+        "ro": "Intervențiile SMURD, serviciul mobil de urgență, reanimare și descarcerare."
+      },
+      "unit": {
+        "en": "interventions",
+        "ro": "intervenții"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "TAN0131",
+      "option": "Alte interventii",
+      "id": "igsu_other_interventions",
+      "name": {
+        "en": "Other emergency interventions",
+        "ro": "Alte intervenții de urgență"
+      },
+      "description": {
+        "en": "Emergency interventions other than at fires and by SMURD.",
+        "ro": "Intervențiile de urgență, altele decât la incendii și cele SMURD."
+      },
+      "unit": {
+        "en": "interventions",
+        "ro": "intervenții"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: IGSU's databases of emergency interventions, published by INS as a sustainable development indicator (TAN0131).",
+      "ro": "Sursa: bazele de date ale IGSU privind intervențiile în situații de urgență, publicate de INS ca indicator de dezvoltare durabilă (TAN0131)."
+    },
+    {
+      "en": "In INS's figures the urban and rural interventions add up to the total, and so do the interventions at fires, by SMURD and the others.",
+      "ro": "În cifrele INS, intervențiile din urban și rural se adună la total, la fel cele la incendii, cele SMURD și celelalte."
+    }
+  ]
+}

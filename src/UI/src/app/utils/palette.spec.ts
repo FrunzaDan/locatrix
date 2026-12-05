@@ -31,6 +31,12 @@ import {
   sequentialRamp,
   STATUS,
   themedColor,
+  CATEGORY_OTHER,
+  CATEGORY_OTHER_DARK,
+  CATEGORY_VALUES,
+  categoryValueColor,
+  SEQUENTIAL_NEUTRAL,
+  SEQUENTIAL_NEUTRAL_DARK,
 } from './palette';
 
 /** WCAG 2 contrast ratio of two #rrggbb colours. */
@@ -184,5 +190,40 @@ describe('palette, light and dark (D12)', () => {
     expect(tokens['--lx-rating-0']).toBe(`light-dark(${RATING[0]}, ${RATING_DARK[0]})`);
     expect(tokens['--lx-no-data']).toBe(`light-dark(${NO_DATA}, ${NO_DATA_DARK})`);
     expect(Object.keys(tokens)).toEqual(Object.keys(paletteTokens()));
+  });
+
+  it('gives sensitive indicators a neutral violet ramp, never a rating colour (ADR-0048)', () => {
+    expect(SEQUENTIAL_NEUTRAL.length).toBe(SEQUENTIAL_NEUTRAL_DARK.length);
+    expect(sequentialRamp('neutral')).toBe(SEQUENTIAL_NEUTRAL);
+    expect(sequentialRamp('neutral', 'dark')).toBe(SEQUENTIAL_NEUTRAL_DARK);
+    for (const color of [...SEQUENTIAL_NEUTRAL, ...SEQUENTIAL_NEUTRAL_DARK]) {
+      expect(RATING as readonly string[]).not.toContain(color);
+      expect(RATING_DARK as readonly string[]).not.toContain(color);
+    }
+    // One hue, light → dark, at least 0.06 apart in lightness; every dark step 3:1 on the dark surface.
+    for (const ramp of [SEQUENTIAL_NEUTRAL, SEQUENTIAL_NEUTRAL_DARK]) {
+      const l = ramp.map(lightness);
+      l.slice(1).forEach((v, i) => expect(l[i] - v).toBeGreaterThanOrEqual(0.059));
+    }
+    for (const color of SEQUENTIAL_NEUTRAL_DARK) {
+      expect(contrast(color, DARK_SURFACE)).toBeGreaterThanOrEqual(3);
+    }
+    expect(contrast(SEQUENTIAL_NEUTRAL.at(-1)!, WHITE)).toBeGreaterThan(10);
+    SEQUENTIAL_NEUTRAL.forEach((c, i) =>
+      expect(themedColor(c, 'dark')).toBe(SEQUENTIAL_NEUTRAL_DARK[i]),
+    );
+  });
+
+  it('colours category values in code order with the categorical slots, the rest one "other" grey', () => {
+    expect(CATEGORY_VALUES).toBe(CATEGORICAL);
+    expect(categoryValueColor(0)).toBe(CATEGORICAL[0]);
+    expect(categoryValueColor(7)).toBe(CATEGORICAL[7]);
+    expect(categoryValueColor(8)).toBe(CATEGORY_OTHER);
+    expect(categoryValueColor(20, 'dark')).toBe(CATEGORY_OTHER_DARK);
+    expect(themedColor(CATEGORY_OTHER, 'dark')).toBe(CATEGORY_OTHER_DARK);
+    // "Other" stays apart from the no-data grey in both themes and readable on the dark surface.
+    expect(contrast(CATEGORY_OTHER, NO_DATA)).toBeGreaterThanOrEqual(3);
+    expect(contrast(CATEGORY_OTHER_DARK, NO_DATA_DARK)).toBeGreaterThanOrEqual(2.5);
+    expect(contrast(CATEGORY_OTHER_DARK, DARK_SURFACE)).toBeGreaterThanOrEqual(3);
   });
 });

@@ -14,9 +14,11 @@ import { APP_CONFIG } from '../constants/app-config.constants';
 import { BuildReport } from '../interfaces/build-report';
 import {
   Catalog,
+  CatalogDescriptions,
   CatalogDetails,
   CatalogTexts,
   CatalogTextsPart,
+  IndicatorDescriptions,
   OverlayCollection,
 } from '../interfaces/catalog';
 import { Changelog } from '../interfaces/changelog';
@@ -34,18 +36,24 @@ import {
   ObservationsYearPart,
 } from '../interfaces/observations';
 import { PlaceArtifact } from '../interfaces/place';
+import { RepresentationArtifact } from '../interfaces/representation';
+import { TimetableArtifact } from '../interfaces/timetable';
 import { localiseCatalog, localiseDetails, TextTable } from '../utils/catalog-text';
 import { appLanguage, SOURCE_LANGUAGE } from '../utils/locale';
 import { isManifest, joinParts } from '../utils/observation-parts';
 import { LocatrixDataSource } from './data-source.service';
 
-const SUPPORTED_SCHEMA_VERSION = 2;
+/** 3 since the indicators' descriptions moved to the details (ADR-0044, 2026-12-04 amendment). */
+const SUPPORTED_SCHEMA_VERSION = 3;
 
 /** The catalog's files (ADR-0044): the core every page loads, the details on first need, the texts per language. */
 const CATALOG_FILE = 'catalog.json';
 const DETAILS_FILE = 'catalog-details.json';
 const textsFile = (language: string, part: CatalogTextsPart) =>
   `catalog-texts/${language}${part === 'core' ? '' : `.${part}`}.json`;
+/** A dataset's descriptions (ADR-0044, wave 15 amendment): English, or a language's differing translations. */
+const descriptionsFile = (datasetId: string, language: string | null) =>
+  `catalog-descriptions/${encodeURIComponent(datasetId)}${language ? `.${language}` : ''}.json`;
 
 /** The core catalog in the build's language, with the translation table it was translated with. */
 interface LoadedCatalog {
@@ -68,6 +76,7 @@ export class StaticDataSource extends LocatrixDataSource {
   private readonly cache = new Map<string, Observable<unknown>>();
   private core?: Observable<LoadedCatalog>;
   private details?: Observable<CatalogDetails>;
+  private readonly descriptionFiles = new Map<string, Observable<IndicatorDescriptions>>();
 
   /**
    * The core catalog (ADR-0044) with its texts in the build's language (ADR-0029): off English the core part of
@@ -89,6 +98,61 @@ export class StaticDataSource extends LocatrixDataSource {
       () => (this.details = undefined),
     );
     return this.details;
+  }
+
+  /**
+   * One dataset's indicator descriptions (ADR-0044, wave 15 amendment), on first call per dataset, then cached:
+   * `catalog-descriptions/<id>.json` and, off English, `<id>.<language>.json` over it (a 404 there shows English).
+   * Files of another build than the catalog are read again once, then refused with an error.
+   */
+  descriptions(datasetId: string): Observable<IndicatorDescriptions> {
+    let loaded = this.descriptionFiles.get(datasetId);
+    if (!loaded) {
+      loaded = this.once(
+        this.loadedCatalog().pipe(
+          switchMap((core) => this.loadDescriptions(core.catalog.generatedAt, datasetId, false)),
+        ),
+        () => this.descriptionFiles.delete(datasetId),
+      );
+      this.descriptionFiles.set(datasetId, loaded);
+    }
+    return loaded;
+  }
+
+  private loadDescriptions(
+    build: string,
+    datasetId: string,
+    reload: boolean,
+  ): Observable<IndicatorDescriptions> {
+    const language = appLanguage();
+    return forkJoin({
+      english: this.fetch<CatalogDescriptions>(descriptionsFile(datasetId, null), reload),
+      translated:
+        language === SOURCE_LANGUAGE
+          ? of(undefined)
+          : this.fetch<CatalogDescriptions>(descriptionsFile(datasetId, language), reload).pipe(
+              catchError((error: unknown) =>
+                error instanceof HttpErrorResponse && error.status === 404
+                  ? of(undefined)
+                  : throwError(() => error),
+              ),
+            ),
+    }).pipe(
+      switchMap(({ english, translated }) => {
+        const other =
+          english.generatedAt !== build
+            ? descriptionsFile(datasetId, null)
+            : translated && translated.generatedAt !== build
+              ? descriptionsFile(datasetId, language)
+              : undefined;
+        if (other) {
+          return reload
+            ? throwError(() => mixedBuilds(other))
+            : this.loadDescriptions(build, datasetId, true);
+        }
+        return of({ ...english.descriptions, ...translated?.descriptions });
+      }),
+    );
   }
 
   private loadedCatalog(): Observable<LoadedCatalog> {
@@ -262,6 +326,26 @@ export class StaticDataSource extends LocatrixDataSource {
 
   artifactUrl(relativePath: string): string {
     return `${this.baseUrl}/${relativePath}`;
+  }
+
+  override representation(countryCode: string): Observable<RepresentationArtifact> {
+    return this.country(countryCode).pipe(
+      switchMap((c) =>
+        c.representation
+          ? this.get<RepresentationArtifact>(c.representation)
+          : throwError(() => new Error(`No representation published for ${countryCode}`)),
+      ),
+    );
+  }
+
+  override timetable(countryCode: string): Observable<TimetableArtifact> {
+    return this.country(countryCode).pipe(
+      switchMap((c) =>
+        c.timetable
+          ? this.get<TimetableArtifact>(c.timetable)
+          : throwError(() => new Error(`No timetable published for ${countryCode}`)),
+      ),
+    );
   }
 
   override place(countryCode: string, level: GeoLevel, placeId: string): Observable<PlaceArtifact> {

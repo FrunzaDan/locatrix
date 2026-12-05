@@ -1,0 +1,79 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "point-count",
+  "id": "ro-earthquakes-uat",
+  "title": {
+    "en": "Earthquakes recorded per municipality (UAT), per year (USGS)",
+    "ro": "Cutremure înregistrate, pe localități (UAT) și ani (USGS)"
+  },
+  "description": {
+    "en": "Earthquakes of magnitude 2.5 and above whose epicentre lies in the municipality (UAT), per year, as recorded by the U.S. Geological Survey, with county, development region and national totals, counted by Locatrix from the earthquakes map layer.",
+    "ro": "Cutremurele cu magnitudinea de cel puțin 2,5 al căror epicentru se află în localitate (UAT), pe ani, așa cum le-a înregistrat Institutul Geologic al Statelor Unite (USGS), cu totaluri pe județe, regiuni de dezvoltare și țară, numărate de Locatrix din stratul de hartă al cutremurelor."
+  },
+  "category": "hazards",
+  "tags": [
+    "environment",
+    "earthquakes",
+    "usgs",
+    "uat"
+  ],
+  "overlay": "earthquakes",
+  "dateProperty": "time",
+  "zero": "none-recorded",
+  "indicators": [
+    {
+      "id": "earthquakes",
+      "name": {
+        "en": "Earthquakes recorded (magnitude 2.5 and above)",
+        "ro": "Cutremure înregistrate (magnitudine de cel puțin 2,5)"
+      },
+      "description": {
+        "en": "Earthquakes of magnitude 2.5 and above recorded by USGS (net = us) whose epicentre lies in the municipality (UAT) during the year. The epicentre, not where the shaking was felt.",
+        "ro": "Cutremurele cu magnitudinea de cel puțin 2,5 înregistrate de USGS (net = us) al căror epicentru se află în localitate (UAT) în cursul anului. Epicentrul, nu locul unde s-a resimțit cutremurul."
+      },
+      "unit": {
+        "en": "earthquakes",
+        "ro": "cutremure"
+      },
+      "counted": {
+        "one": "earthquake",
+        "other": "earthquakes"
+      }
+    },
+    {
+      "id": "earthquakes_m4",
+      "name": {
+        "en": "Earthquakes recorded (magnitude 4 and above)",
+        "ro": "Cutremure înregistrate (magnitudine de cel puțin 4)"
+      },
+      "description": {
+        "en": "Earthquakes of magnitude 4 and above recorded by USGS (net = us) whose epicentre lies in the municipality (UAT) during the year: the events people commonly feel. The epicentre, not where the shaking was felt.",
+        "ro": "Cutremurele cu magnitudinea de cel puțin 4 înregistrate de USGS (net = us) al căror epicentru se află în localitate (UAT) în cursul anului: evenimentele pe care oamenii le simt de obicei. Epicentrul, nu locul unde s-a resimțit cutremurul."
+      },
+      "unit": {
+        "en": "earthquakes",
+        "ro": "cutremure"
+      },
+      "counted": {
+        "one": "earthquake of magnitude 4 and above",
+        "other": "earthquakes of magnitude 4 and above"
+      },
+      "filters": [
+        {
+          "property": "magnitude",
+          "atLeast": 4
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "en": "Earthquakes recorded by USGS (net = us): events whose preferred solution comes from other catalogues are not in the layer, so they are not counted. The catalogue is less complete for small events in early years.",
+      "ro": "Cutremure înregistrate de USGS (net = us): evenimentele a căror soluție preferată provine din alte cataloage nu sunt în strat, deci nu sunt numărate. Catalogul este mai puțin complet pentru evenimentele mici din primii ani."
+    },
+    {
+      "en": "Most Romanian earthquakes are deep events under the Vrancea zone: the epicentre's municipality is not the only place affected. Magnitudes are of different types (Mw, mb, ML…), as reported by USGS.",
+      "ro": "Cele mai multe cutremure din România sunt evenimente adânci sub zona Vrancea: localitatea epicentrului nu este singurul loc afectat. Magnitudinile sunt de tipuri diferite (Mw, mb, ML…), așa cum le raportează USGS."
+    }
+  ]
+}

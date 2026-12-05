@@ -6,6 +6,8 @@ The MapLibre choropleth map, its levels, basemap, tiled boundaries, overlays and
 
 ## How it works
 
+- Legend (wave 15): category labels, notes under the title, no strip for categorical indicators. Line chart: `LineSeries.band`
+  is a stacked area named like its line, "Shaded band: <label>" under the chart.
 - Level roles (`utils/map-levels.ts`, ADR-0035): the two finest boundary levels are the drill-down pair (`coarse`,
   `fine`); coarser ones are `extra` (development regions), listed and mapped where a dataset has values, never drilled.
   `defaultMapLevel()`: the pair's coarse level if the dataset has it, else its first extra level, else the fine one.
@@ -31,8 +33,18 @@ The MapLibre choropleth map, its levels, basemap, tiled boundaries, overlays and
   Every point overlay carries `uat` and `municipality` (wave 13, `UatPlacing`; a point outside every UAT has neither);
   the card links the municipality row (else the `uat` row) to `/places/<uat>`; layer notes reach the card as an input
   once the catalog details load (ADR-0044).
+- Line overlays (ADR-0045, wave 14): `kind: 'line'` is a MapLibre line layer below the place labels; width from
+  `style.sizeBy` over `sizeDomain` (0.75–4 px), else 1.5 px; colour by category; hover and click with 3 px of slack;
+  points and lines open the card (`utils/line-layer.ts`; a tiled layer's card is built from tile properties,
+  `MapFeaturePick`). A `feature=` link to a tiled line opens no card until clicked (no GeoJSON loaded).
+- Overlays by year (ADR-0045): an overlay with `time` shows one year (the latest by default) with `lx-overlay-time`
+  (year select + period player, `fixesColours=false`), URL `otime=<id>:<year>,…` only for non-latest years (an unknown
+  year falls back silently); `MapFeatureLayer.filter` / `shownFilter()` slice the date property in GeoJSON and tiles.
 - Own licence (ADR-0018): `mapAttribution()` (`utils/attribution.ts`) adds the linked "© OpenStreetMap contributors" and
   licence to the map attribution for a dataset/overlay with `licence`; overlays offer "Download the data (GeoJSON)".
 - Dark mode (ADR-0040): the self-hosted basemap switches flavor (`DARK_FLAVOR`: white → black, light → dark; same
   archive); the public fallback style stays light. Map colours go through `themedColor`; a switch re-colours in place
   (`applyTheme`, view kept). N/P step from the last requested place until the page passes it back (`stepRequested`).
+- Feature layer options: `opacityBy` (a 0–1 property), `outlined` (rings), `dashed`, `noCard` (tooltip only);
+  `pulse(lng, lat, color)` grows one ring per new live event (none under reduced motion); `extraKeys`/`extraKey` add
+  page keys to the help; a change of `data` alone goes through `setData` (`onlyDataChanged`).

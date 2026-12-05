@@ -1,4 +1,5 @@
 import { SceneIndicator, SceneInfo, SceneScatter } from '../interfaces/catalog';
+import { isAxisCandidate, mayCombine, TraitsOf } from './indicator-traits';
 
 /**
  * God's Eye scenes (ADR-0043) as links. A scene's structured view becomes God's Eye's query (`map-url-state.ts`):
@@ -79,4 +80,23 @@ export function sceneBox(
   }
   const box = scene.view.bbox ?? countryBox;
   return box && box.length === 4 ? [box[0], box[1], box[2], box[3]] : null;
+}
+
+/**
+ * Whether a scene may be offered (ADR-0048): its fill and compared layer never pair justice with civic data, nor do
+ * its scatter's axes, and a scatter has no categorical axis. `indicatorOf` reads the catalog (undefined: not there).
+ */
+export function sceneAllowed(
+  scene: SceneInfo,
+  indicatorOf: (indicator: SceneIndicator) => TraitsOf | undefined,
+): boolean {
+  const view = scene.view;
+  const layers = [view.fill, ...(view.compare ? [view.compare] : [])].map(indicatorOf);
+  const scatter = scene.scatter ? [scene.scatter.x, scene.scatter.y].map(indicatorOf) : [];
+  return (
+    mayCombine(layers) &&
+    (layers.length < 2 || layers.every((i) => isAxisCandidate(i))) &&
+    mayCombine(scatter) &&
+    scatter.every((i) => isAxisCandidate(i))
+  );
 }

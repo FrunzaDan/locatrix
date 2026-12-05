@@ -42,6 +42,7 @@ public sealed record OverlayTileSpec(int MinZoom, int MaxZoom);
 /// The layer's own licence when a share-alike source requires one (ADR-0018): published in the catalog and, with the
 /// sources' attribution, in the GeoJSON file itself. Null for the other overlays, whose files stay as they were.
 /// </param>
+/// <param name="Time">The layer is shown one period at a time by this date property (ADR-0045); null: every feature at once.</param>
 public sealed record OverlayDraft(
     string Id,
     string Title,
@@ -58,7 +59,8 @@ public sealed record OverlayDraft(
     IReadOnlyList<string> Notes,
     int Decimals,
     OverlayTileSpec? Tiles = null,
-    Licence? Licence = null);
+    Licence? Licence = null,
+    OverlayTime? Time = null);
 
 /// <param name="Archive">
 /// A PMTiles archive the builder made itself (<see cref="OverlayTiling.Archive(OverlayDraft, IReadOnlyDictionary{ValueTuple{int, int, int}, byte[]}, double[])"/>),

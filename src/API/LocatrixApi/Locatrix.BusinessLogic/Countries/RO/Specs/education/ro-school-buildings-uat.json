@@ -1,0 +1,166 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-school-buildings-uat",
+  "title": {
+    "en": "School classrooms and workshops per municipality (UAT)",
+    "ro": "Săli de clasă și ateliere școlare, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Classrooms (rooms and lecture halls) and school workshops, by level of education, from 1993, per municipality of the school, with INS's county and national totals.",
+    "ro": "Sălile de clasă (cabinete școlare, amfiteatre) și atelierele școlare, pe niveluri de educație, din 1993, pe localitatea școlii, cu totalurile INS pe județe și pe țară."
+  },
+  "category": "education",
+  "tags": [
+    "education",
+    "schools",
+    "classrooms",
+    "uat"
+  ],
+  "firstYear": 1993,
+  "indicators": [
+    {
+      "matrix": "SCL105B",
+      "option": "Total",
+      "id": "classrooms_total",
+      "name": {
+        "en": "Classrooms: all levels",
+        "ro": "Săli de clasă: toate nivelurile"
+      },
+      "description": {
+        "en": "Classrooms (school rooms and lecture halls) at the end of the year (INS), counted where the school is.",
+        "ro": "Săli de clasă (cabinete școlare, amfiteatre) la sfârșitul anului (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "classrooms",
+        "ro": "săli de clasă"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL105B",
+      "option": "Invatamant prescolar",
+      "id": "classrooms_pre",
+      "name": {
+        "en": "Classrooms: pre-primary",
+        "ro": "Săli de clasă: preșcolar"
+      },
+      "description": {
+        "en": "Classrooms (school rooms and lecture halls) at the end of the year (INS), counted where the school is.",
+        "ro": "Săli de clasă (cabinete școlare, amfiteatre) la sfârșitul anului (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "classrooms",
+        "ro": "săli de clasă"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL105B",
+      "option": "Invatamant primar si gimnazial (inclusiv invatamantul special)",
+      "id": "classrooms_compulsory",
+      "name": {
+        "en": "Classrooms: primary and lower secondary (including special)",
+        "ro": "Săli de clasă: primar și gimnazial (inclusiv special)"
+      },
+      "description": {
+        "en": "Classrooms (school rooms and lecture halls) at the end of the year (INS), counted where the school is.",
+        "ro": "Săli de clasă (cabinete școlare, amfiteatre) la sfârșitul anului (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "classrooms",
+        "ro": "săli de clasă"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL105B",
+      "option": "Invatamant liceal",
+      "id": "classrooms_upper",
+      "name": {
+        "en": "Classrooms: upper secondary (lycée)",
+        "ro": "Săli de clasă: liceal"
+      },
+      "description": {
+        "en": "Classrooms (school rooms and lecture halls) at the end of the year (INS), counted where the school is.",
+        "ro": "Săli de clasă (cabinete școlare, amfiteatre) la sfârșitul anului (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "classrooms",
+        "ro": "săli de clasă"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL108B",
+      "option": "Total",
+      "id": "workshops_total",
+      "name": {
+        "en": "School workshops: all levels",
+        "ro": "Ateliere școlare: toate nivelurile"
+      },
+      "description": {
+        "en": "School workshops (INS), counted where the school is.",
+        "ro": "Ateliere școlare (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "workshops",
+        "ro": "ateliere"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL108B",
+      "option": "Invatamant primar si gimnazial (inclusiv invatamantul special)",
+      "id": "workshops_compulsory",
+      "name": {
+        "en": "School workshops: primary and lower secondary (including special)",
+        "ro": "Ateliere școlare: primar și gimnazial (inclusiv special)"
+      },
+      "description": {
+        "en": "School workshops (INS), counted where the school is.",
+        "ro": "Ateliere școlare (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "workshops",
+        "ro": "ateliere"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL108B",
+      "option": "Invatamant liceal",
+      "id": "workshops_upper",
+      "name": {
+        "en": "School workshops: upper secondary (lycée)",
+        "ro": "Ateliere școlare: liceal"
+      },
+      "description": {
+        "en": "School workshops (INS), counted where the school is.",
+        "ro": "Ateliere școlare (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "workshops",
+        "ro": "ateliere"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS TEMPO, matrices SCL105B and SCL108B. Counted where the school is. Higher-education levels and some other levels are in the total only.",
+      "ro": "Sursa: INS TEMPO, matricele SCL105B și SCL108B. Numărate unde se află școala. Nivelurile universitar și altele sunt incluse doar în total."
+    },
+    {
+      "en": "The matrices have no breakdown for every level; the levels shown are not summed to the total here.",
+      "ro": "Matricele nu au defalcare pentru fiecare nivel; nivelurile afișate nu sunt însumate aici la total."
+    }
+  ]
+}

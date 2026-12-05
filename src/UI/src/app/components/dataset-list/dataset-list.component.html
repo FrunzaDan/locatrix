@@ -37,8 +37,10 @@
         i18n="Category filter option that shows every category@@datasets.datasetList.allCategories"
         >All categories</mat-option
       >
-      @for (c of catalog.categories(); track c) {
-        <mat-option [value]="c">{{ catalog.categoryName(c) }}</mat-option>
+      @for (c of catalog.categoryOptions(); track c.id) {
+        <mat-option [value]="c.id"
+          >{{ c.depth === 1 ? '– ' : '' }}{{ catalog.categoryName(c.id) }}</mat-option
+        >
       }
     </mat-select>
   </mat-form-field>

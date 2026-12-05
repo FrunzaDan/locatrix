@@ -63,7 +63,7 @@ src/
     Locatrix.Tests/           xUnit v3 tests, one folder per area
   UI/                       Angular 22 app (standalone, zoneless, signals, Angular Material, MapLibre, ECharts)
     src/app/                  components/, services/, interfaces/, utils/, constants/, testing/
-    public/data/              published artifacts (output of the pipeline, committed so the app runs out of the box)
+    public/data/              published artifacts (pipeline output; a bundle outside git, fetched by build.sh/run.sh from data-bundle.json)
 Documentation/              project overview, domain model, ADRs, research, roadmap
 ARCHITECTURE_AND_DESIGN.md  architecture, layers, artifact contract
 ai_docs/                    short working notes for AI coding agents (see CLAUDE.md)
@@ -206,4 +206,4 @@ PrimeNG was evaluated and replaced because its Angular 22 releases need a commer
   [backend assessment](Documentation/Research/04-backend-assessment.md)
 - Architecture: [architecture and design](ARCHITECTURE_AND_DESIGN.md), [domain model](Documentation/Domain_Model.md),
   [ADRs](Documentation/ADR/README.md)
-- Roadmap: [roadmap, risks, next tasks](Documentation/Roadmap/roadmap.md), [Milestone 1 plan](Documentation/Roadmap/milestone-1-plan.md)
+- Roadmap: [roadmap, risks, next tasks](Documentation/Roadmap/roadmap.md), [history](Documentation/Roadmap/history.md)

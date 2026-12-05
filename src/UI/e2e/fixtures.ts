@@ -18,6 +18,7 @@ interface DatasetEntry {
   description: string;
   category: string;
   tags: string[];
+  sourceIds: string[];
   status: string;
   geoLevels: string[];
   observationsPath: string;
@@ -75,6 +76,7 @@ export const published = {
       countries: { code: string; levels: { id: string; name: string; hasBoundaries: boolean }[] }[];
       datasets: DatasetEntry[];
       overlays?: OverlayEntry[];
+      categories?: { id: string; name: string; parent?: string; aliases?: string[] }[];
       sources: { id: string; attribution: string }[];
     }>('catalog.json'),
   entities: () => readJson<{ entities: Entity[] }>('geo/RO/entities.json').entities,

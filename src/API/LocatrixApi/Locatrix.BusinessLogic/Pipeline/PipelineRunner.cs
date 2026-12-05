@@ -14,8 +14,8 @@ using Microsoft.Extensions.Logging;
 namespace Locatrix.BusinessLogic.Pipeline;
 
 /// <summary>
-/// Runs a full build: geography reference → boundaries (both per country pack, ADR-0032) → dataset builders → derived
-/// datasets → overlays → place files (ADR-0037) → publish. Each step is isolated; a failing dataset is reported and does not stop the others.
+/// Runs a full build: geography reference → boundaries (both per country pack, ADR-0032) → dataset builders → overlays →
+/// derived datasets (ratios, point counts) → place files (ADR-0037) → publish. Each step is isolated; a failing dataset is reported and does not stop the others.
 /// </summary>
 /// <param name="countries">The country packs, in registration order; the first is the default country of builders.</param>
 public sealed class PipelineRunner(
@@ -29,7 +29,9 @@ public sealed class PipelineRunner(
     PlaceFilesBuilder placeFiles,
     ILogger<PipelineRunner> logger,
     TimeProvider? clock = null,
-    ChecksStep? checks = null)
+    ChecksStep? checks = null,
+    Representation.RepresentationStep? representation = null,
+    Timetables.TimetablesStep? timetables = null)
 {
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
 
@@ -56,6 +58,8 @@ public sealed class PipelineRunner(
             var known = builders.Select(b => b.DatasetId).Concat(derivedBuilders.Select(b => b.DatasetId))
                 .Concat(overlayBuilders.Select(b => b.OverlayId)).Concat(BoundaryStepIds()).Concat(PlaceStepIds())
                 .Concat(checks?.Dependents.Select(d => d.Id) ?? [])
+                .Concat(representation is { Any: true } ? [Representation.RepresentationStep.StepId] : [])
+                .Concat(timetables is { Any: true } ? [Timetables.TimetablesStep.StepId] : [])
                 .ToHashSet(StringComparer.Ordinal);
             var unknown = only.Where(id => !known.Contains(id)).Order(StringComparer.Ordinal).ToList();
             if (only.Count == 0 || unknown.Count > 0)
@@ -236,60 +240,8 @@ public sealed class PipelineRunner(
             steps[^1] = WithInputs(WithSources(steps[^1], requests.Log, freshness), parts, requests.Log, buildTime);
         }
 
-        // 4. Derived datasets, computed from what is published now (this build's version, else the previous one).
-        DatasetInfo? Published(string id) =>
-            datasets.FirstOrDefault(d => d.Id == id) ?? (builtIds.Contains(id) ? null : previous?.Datasets.FirstOrDefault(d => d.Id == id));
-
-        foreach (var builder in StepSelection.InBuildOrder(derivedBuilders).Where(b => selection.Includes(b.DatasetId)))
-        {
-            var parts = new FingerprintParts(StepCode.DerivedHash, geographyHashes[GeographyOf(builder).CountryCode])
-            {
-                Spec = StepFingerprint.SpecHash(builder.DatasetId),
-                Datasets = builder.InputDatasetIds.Distinct(StringComparer.Ordinal)
-                    .ToDictionary(id => id, id => Published(id)?.Version ?? "-", StringComparer.Ordinal),
-            };
-            var previousEntry = previous?.Datasets.FirstOrDefault(d => d.Id == builder.DatasetId);
-            var (kept, reason) = await KeepAsync(builder.DatasetId, parts, previousEntry is null ? [] : [previousEntry.ObservationsPath]);
-            builtIds.Add(builder.DatasetId);
-            if (kept)
-            {
-                datasets.Add(previousEntry!);
-                continue;
-            }
-
-            var issues = new IssueLog();
-            var timer = Stopwatch.StartNew();
-            DatasetBuildOutput? output = null;
-            var rowsRead = 0;
-            logger.LogInformation("Building derived dataset {DatasetId} ({Reason})", builder.DatasetId, reason);
-            try
-            {
-                var inputs = new Dictionary<string, PublishedDataset>(StringComparer.Ordinal);
-                foreach (var id in builder.InputDatasetIds)
-                {
-                    if (Published(id) is { } info)
-                    {
-                        var observations = publisher.ReadObservations(info);
-                        rowsRead += observations.Count;
-                        inputs[id] = new PublishedDataset(info, observations);
-                    }
-                }
-
-                output = builder.Build(inputs, issues);
-                CheckDeclaredIndicators(builder.DatasetId, builder.IndicatorIds, output.Dataset);
-            }
-            catch (Exception ex) when (!ct.IsCancellationRequested)
-            {
-                output = null;
-                issues.Error(IssueCodes.BuildFailed, ex.Message);
-                logger.LogError(ex, "Derived dataset {DatasetId} failed.", builder.DatasetId);
-            }
-
-            Publish(builder.DatasetId, output, issues, timer, rowsRead, GeographyOf(builder));
-            steps[^1] = WithInputs(steps[^1], parts, null, buildTime);
-        }
-
-        // 5. Overlays (ADR-0013): map layers of stations, events and areas.
+        // 4. Overlays (ADR-0013): map layers of stations, events and areas. Before the derived datasets, which may count their
+        // points (ADR-0045).
         var overlays = new List<OverlayInfo>();
         foreach (var builder in overlayBuilders.Where(b => selection.Includes(b.OverlayId)))
         {
@@ -340,6 +292,74 @@ public sealed class PipelineRunner(
             steps.Add(WithInputs(WithSources(new BuildStepResult(builder.OverlayId, "overlay", entry?.Status ?? DatasetStatus.Failed, buildTime, timer.ElapsedMilliseconds,
                 context.RowsRead, entry?.Status is DatasetStatus.Published or DatasetStatus.Partial ? entry.FeatureCount : 0, issues.Issues), requests.Log, freshness),
                 parts, requests.Log, buildTime));
+        }
+
+        // 5. Derived datasets, computed from what is published now (this build's version, else the previous one); point counts
+        // read a published overlay instead (ADR-0045).
+        DatasetInfo? Published(string id) =>
+            datasets.FirstOrDefault(d => d.Id == id) ?? (builtIds.Contains(id) ? null : previous?.Datasets.FirstOrDefault(d => d.Id == id));
+        OverlayInfo? PublishedOverlay(string id) =>
+            overlays.FirstOrDefault(o => o.Id == id) ?? (builtIds.Contains(id) ? null : previous?.Overlays?.FirstOrDefault(o => o.Id == id));
+
+        foreach (var builder in StepSelection.InBuildOrder(derivedBuilders).Where(b => selection.Includes(b.DatasetId)))
+        {
+            var parts = new FingerprintParts(StepCode.DerivedHash, geographyHashes[GeographyOf(builder).CountryCode])
+            {
+                Spec = StepFingerprint.SpecHash(builder.DatasetId),
+                Datasets = builder.InputDatasetIds.Distinct(StringComparer.Ordinal)
+                    .ToDictionary(id => id, id => (builder is IOverlayCountBuilder ? PublishedOverlay(id)?.Version : Published(id)?.Version) ?? "-", StringComparer.Ordinal),
+            };
+            var previousEntry = previous?.Datasets.FirstOrDefault(d => d.Id == builder.DatasetId);
+            var (kept, reason) = await KeepAsync(builder.DatasetId, parts, previousEntry is null ? [] : [previousEntry.ObservationsPath]);
+            builtIds.Add(builder.DatasetId);
+            if (kept)
+            {
+                datasets.Add(previousEntry!);
+                continue;
+            }
+
+            var issues = new IssueLog();
+            var timer = Stopwatch.StartNew();
+            DatasetBuildOutput? output = null;
+            var rowsRead = 0;
+            logger.LogInformation("Building derived dataset {DatasetId} ({Reason})", builder.DatasetId, reason);
+            try
+            {
+                if (builder is IOverlayCountBuilder count)
+                {
+                    var overlay = PublishedOverlay(count.OverlayId)
+                        ?? throw new InvalidDataException($"Overlay {count.OverlayId} is not published; nothing to count.");
+                    var features = PointCountOverlayReader.Read(overlay, publisher.ReadArtifact);
+                    rowsRead = features.Count;
+                    output = count.Build(new PublishedOverlay(overlay, features), GeographyOf(builder), issues);
+                }
+                else
+                {
+                    var inputs = new Dictionary<string, PublishedDataset>(StringComparer.Ordinal);
+                    foreach (var id in builder.InputDatasetIds)
+                    {
+                        if (Published(id) is { } info)
+                        {
+                            var observations = publisher.ReadObservations(info);
+                            rowsRead += observations.Count;
+                            inputs[id] = new PublishedDataset(info, observations);
+                        }
+                    }
+
+                    output = builder.Build(inputs, issues);
+                }
+
+                CheckDeclaredIndicators(builder.DatasetId, builder.IndicatorIds, output.Dataset);
+            }
+            catch (Exception ex) when (!ct.IsCancellationRequested)
+            {
+                output = null;
+                issues.Error(IssueCodes.BuildFailed, ex.Message);
+                logger.LogError(ex, "Derived dataset {DatasetId} failed.", builder.DatasetId);
+            }
+
+            Publish(builder.DatasetId, output, issues, timer, rowsRead, GeographyOf(builder));
+            steps[^1] = WithInputs(steps[^1], parts, null, buildTime);
         }
 
         // Datasets and overlays not rebuilt in this run (--only) keep their previous catalog entry and build-report step.
@@ -442,23 +462,67 @@ public sealed class PipelineRunner(
             }
         }
 
+        // The elected officials' record (ADR-0048): its own step, not a dependent of any dataset; carried when not selected.
+        if (representation is { Any: true })
+        {
+            var stepId = Representation.RepresentationStep.StepId;
+            if (!selection.Includes(stepId))
+            {
+                steps.AddRange(previousReport?.Steps.Where(s => s.Id == stepId).Select(s => WithFreshness(s, freshness)) ?? []);
+            }
+            else
+            {
+                var parts = representation.Fingerprint(geographyHashes);
+                var (representationKept, representationReason) = await KeepAsync(stepId, parts, representation.Files);
+                if (!representationKept)
+                {
+                    logger.LogInformation("Reading the deputies ({Reason})", representationReason);
+                    using var requests = RawRequestLog.Begin(refresh: freshness is not null);
+                    steps.Add(WithInputs(await representation.RunAsync(geographies, raw, buildTime, ct), parts, requests.Log, buildTime));
+                }
+            }
+        }
+
+        // The scheduled trains (ADR-0051): their own step, like the representation; carried when not selected.
+        if (timetables is { Any: true })
+        {
+            var stepId = Timetables.TimetablesStep.StepId;
+            if (!selection.Includes(stepId))
+            {
+                steps.AddRange(previousReport?.Steps.Where(s => s.Id == stepId).Select(s => WithFreshness(s, freshness)) ?? []);
+            }
+            else
+            {
+                var parts = timetables.Fingerprint(geographyHashes);
+                var (timetablesKept, timetablesReason) = await KeepAsync(stepId, parts, timetables.Files);
+                if (!timetablesKept)
+                {
+                    logger.LogInformation("Reading the timetables ({Reason})", timetablesReason);
+                    using var requests = RawRequestLog.Begin(refresh: freshness is not null);
+                    steps.Add(WithInputs(await timetables.RunAsync(geographies, raw, buildTime, ct), parts, requests.Log, buildTime));
+                }
+            }
+        }
+
         // 7. Catalog texts (ADR-0029): the featured indicators, category names and every text in the other languages,
         // over the whole catalog (entries kept from the previous build included). Its own report step.
         var textIssues = new IssueLog();
         var textTimer = Stopwatch.StartNew();
         var catalog = new PublishedCatalog(
             PublishedCatalog.CurrentSchemaVersion, buildTime,
-            packs.Select(pack => WithPlaces(pack.CountryInfo(geographies[pack.Code], countryBoundaries[pack.Code],
-                CountryPacks.PublishedFeatured(pack.Featured, datasets, textIssues)), placeFilesOf[pack.Code])).ToList(),
+            packs.Select(pack => WithTimetable(WithRepresentation(WithPlaces(pack.CountryInfo(geographies[pack.Code], countryBoundaries[pack.Code],
+                CountryPacks.PublishedFeatured(pack.Featured, datasets, textIssues)), placeFilesOf[pack.Code]), pack.Code), pack.Code)).ToList(),
             ArtifactPublisher.Sources,
             datasets.OrderBy(d => d.Category, StringComparer.Ordinal).ThenBy(d => d.Id, StringComparer.Ordinal).ToList(),
             overlays.Count == 0 ? null : overlays.OrderBy(o => o.Category, StringComparer.Ordinal).ThenBy(o => o.Id, StringComparer.Ordinal).ToList(),
-            CountryPacks.Categories(packs));
+            CountryPacks.Published(CountryPacks.Categories(packs),
+                datasets.Select(d => d.Category).Concat(overlays.Select(o => o.Category))));
         // God's Eye scenes (ADR-0043, wave 13 agent S): checked against this catalog, before its texts are translated.
         catalog = catalog with
         {
             Scenes = CatalogScenes.Load(packs, catalog, textIssues,
                 (country, place) => geographies.TryGetValue(country, out var g) && g.Entities.Any(e => e.Id == place)),
+            Live = CatalogLive.Published(packs, catalog.Sources, textIssues),
         };
         try
         {
@@ -625,6 +689,18 @@ public sealed class PipelineRunner(
     }
 
     private static CountryInfo WithPlaces(CountryInfo country, Domain.Places.PlaceFiles? places) => country with { Places = places };
+
+    /// <summary>The country's representation file (ADR-0048) when one is published.</summary>
+    private CountryInfo WithRepresentation(CountryInfo country, string code) =>
+        representation is { Any: true } && representation.CountryCodes.Contains(code) && publisher.Exists(Representation.RepresentationStep.FilePath(code))
+            ? country with { Representation = Representation.RepresentationStep.FilePath(code) }
+            : country;
+
+    /// <summary>The country's timetable file (ADR-0051) when one is published.</summary>
+    private CountryInfo WithTimetable(CountryInfo country, string code) =>
+        timetables is { Any: true } && timetables.CountryCodes.Contains(code) && publisher.Exists(Timetables.TimetablesStep.FilePath(code))
+            ? country with { Timetable = Timetables.TimetablesStep.FilePath(code) }
+            : country;
 
     /// <summary>The place-file step's id and kind (ADR-0037).</summary>
     public const string PlacesStep = "places";

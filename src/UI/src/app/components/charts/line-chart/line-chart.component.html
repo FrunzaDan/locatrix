@@ -24,3 +24,6 @@
     }
   </p>
 }
+@for (note of bandNotes(); track note) {
+  <p class="band-note lx-muted"><span class="band-swatch" aria-hidden="true"></span>{{ note }}</p>
+}

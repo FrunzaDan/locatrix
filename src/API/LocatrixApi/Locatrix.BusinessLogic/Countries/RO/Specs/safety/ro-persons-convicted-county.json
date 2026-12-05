@@ -1,0 +1,92 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-persons-convicted-county",
+  "title": {
+    "en": "People convicted by the courts per county",
+    "ro": "Persoane condamnate definitiv, pe județe"
+  },
+  "description": {
+    "en": "People given a final conviction by the courts (Ministry of Justice until 2004, Superior Council of Magistracy from 2005), per county of the court, development region and for the country, from 1990: the number and INS's rate per 100,000 inhabitants.",
+    "ro": "Persoanele condamnate definitiv de instanțele judecătorești (Ministerul Justiției până în 2004, Consiliul Superior al Magistraturii din 2005), pe județul instanței, regiuni de dezvoltare și pe țară, din 1990: numărul și rata INS la 100.000 de locuitori."
+  },
+  "category": "safety",
+  "tags": [
+    "justice",
+    "courts",
+    "convictions",
+    "county"
+  ],
+  "indicators": [
+    {
+      "matrix": "JUS104C",
+      "id": "persons_convicted",
+      "name": {
+        "en": "People convicted (final conviction)",
+        "ro": "Persoane condamnate definitiv"
+      },
+      "description": {
+        "en": "People with a final conviction for a criminal offence in the year; a person convicted of several offences is recorded under the most serious one. Natural and legal persons, counted where the court that gave the final conviction sits (INS).",
+        "ro": "Persoanele condamnate definitiv pentru infracțiuni în anul respectiv; o persoană condamnată pentru mai multe infracțiuni este înregistrată la infracțiunea cea mai gravă. Persoane fizice și juridice, numărate după locul instanței care a pronunțat condamnarea definitivă (INS)."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "sensitivity": "justice"
+    },
+    {
+      "matrix": "JUS107A",
+      "id": "persons_convicted_rate",
+      "name": {
+        "en": "People convicted per 100,000 inhabitants",
+        "ro": "Persoane condamnate definitiv la 100.000 de locuitori"
+      },
+      "description": {
+        "en": "INS's \"criminality rate\" (\"rata criminalității\"): people with a final conviction per 100,000 inhabitants on 1 July.",
+        "ro": "Rata criminalității calculată de INS: persoanele condamnate definitiv la 100.000 de locuitori la 1 iulie."
+      },
+      "unit": {
+        "en": "per 100,000 inhabitants",
+        "ro": "la 100.000 de locuitori"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "sensitivity": "justice"
+    }
+  ],
+  "notes": [
+    {
+      "en": "Counts recorded by the police and the courts measure their activity, not how much crime there is: an offence nobody reports, or that the police do not solve, is not counted. Neither better nor worse.",
+      "ro": "Numărătorile înregistrate de poliție și de instanțe măsoară activitatea lor, nu câtă infracționalitate există: o infracțiune pe care nu o raportează nimeni sau pe care poliția nu o soluționează nu este numărată. Nici mai bine, nici mai rău."
+    },
+    {
+      "en": "Convictions are counted where the court sits, not where the offence was committed or where the person lives; a conviction often comes years after the offence.",
+      "ro": "Condamnările sunt numărate după locul instanței, nu după locul faptei sau domiciliul persoanei; o condamnare vine adesea la ani după faptă."
+    },
+    {
+      "en": "INS calls this rate \"rata criminalității\" (criminality rate); it counts convictions, not crimes.",
+      "ro": "INS numește această rată „rata criminalității”; ea numără condamnări, nu infracțiuni."
+    },
+    {
+      "en": "INS computes the rates with the population by domicile on 1 July for 2003–2011 and with the resident population on 1 July from 2012 (INS note), so rates before and after 2012 rest on different populations.",
+      "ro": "INS calculează ratele cu populația după domiciliu la 1 iulie pentru 2003–2011 și cu populația rezidentă la 1 iulie din 2012 (nota INS), deci ratele dinainte și de după 2012 se sprijină pe populații diferite."
+    },
+    {
+      "en": "Stages of justice are separate datasets and are never added up: offences solved by the police (this or the Eurostat table by type), people convicted by the courts, victims of domestic violence reported to the police.",
+      "ro": "Etapele justiției sunt seturi de date separate și nu se adună niciodată: infracțiuni soluționate de poliție (acesta sau tabelul Eurostat pe tipuri), persoane condamnate de instanțe, victime ale violenței domestice sesizate poliției."
+    }
+  ],
+  "places": [
+    {
+      "label": "Mun. Bucuresti -incl. SAI",
+      "geoId": "RO32",
+      "note": {
+        "en": "Until 2001 INS gives Bucharest and Ilfov county together (\"Mun. Bucuresti -incl. SAI\"); those years are published for the București-Ilfov development region only, and the two counties have values from 2002.",
+        "ro": "Până în 2001 INS dă municipiul București și județul Ilfov împreună („Mun. Bucuresti -incl. SAI”); acei ani sunt publicați doar pentru regiunea de dezvoltare București-Ilfov, iar cele două județe au valori din 2002."
+      }
+    }
+  ]
+}

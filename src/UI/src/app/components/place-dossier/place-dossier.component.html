@@ -54,6 +54,8 @@
     </button>
   }
 </div>
+<!-- What a page adds about the place (God's Eye: the next scheduled departures, ADR-0051, and "Around here now", ADR-0050). -->
+<ng-content />
 
 @if (loading()) {
   <lx-view-state
@@ -99,7 +101,11 @@
           </div>
           <div class="row-meta lx-muted">
             @if (r.period) {
-              {{ periodLabel(r) }} · {{ rankLabel(r) }} · {{ place().countryName }}:
+              {{ periodLabel(r) }}
+              @if (ranked(r)) {
+                · {{ rankLabel(r) }}
+              }
+              · {{ place().countryName }}:
               {{ countryLabel(r) }}
               @if (r.countryFlag) {
                 <lx-value-flag [flag]="r.countryFlag" />
@@ -142,22 +148,27 @@
               >
             }
           </div>
+          @if (band(g, r); as b) {
+            <div class="row-meta band-range">{{ b }}</div>
+          }
           @if (key(g.dataset, r) === activeKey() && activeNote(); as note) {
             <div class="row-meta active-note">{{ note }}</div>
           }
-          <button
-            matIconButton
-            type="button"
-            class="map-it"
-            [attr.aria-label]="showLabel(r)"
-            matTooltip="Show on the map"
-            i18n-matTooltip="
-              Hover text of the button that maps an indicator@@places.placeDossier.showOnMap"
-            [disabled]="key(g.dataset, r) === activeKey()"
-            (click)="mapIndicator.emit(key(g.dataset, r))"
-          >
-            <lx-icon name="map" />
-          </button>
+          @if (mappable(g, r)) {
+            <button
+              matIconButton
+              type="button"
+              class="map-it"
+              [attr.aria-label]="showLabel(r)"
+              matTooltip="Show on the map"
+              i18n-matTooltip="
+                Hover text of the button that maps an indicator@@places.placeDossier.showOnMap"
+              [disabled]="key(g.dataset, r) === activeKey()"
+              (click)="mapIndicator.emit(key(g.dataset, r))"
+            >
+              <lx-icon name="map" />
+            </button>
+          }
         </li>
       }
     </ul>
@@ -173,6 +184,19 @@
           text  // i18n(ph="legend")
         }}.
       </p>
+    }
+    @for (c of compositions(g); track c.id) {
+      <lx-composition-bar
+        class="composition"
+        [parts]="c.parts"
+        [total]="c.total"
+        [caption]="c.caption"
+        [decimals]="c.decimals"
+        [sources]="g.sources"
+      />
+    }
+    @for (note of notes(g); track note) {
+      <p class="trait-note lx-muted">{{ note }}</p>
     }
     <lx-source-attribution [sources]="g.sources" />
   </section>

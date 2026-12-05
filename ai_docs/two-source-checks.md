@@ -31,4 +31,7 @@ value or a rank: it is a source problem, shown on Data operations and the dashbo
 ## Gotchas / conventions
 
 - A `b-only` place is also `b-above-a`; per-test counts are on Data operations.
-- Wave 15 adds a place-page section.
+- Place page (wave 15): a "Two sources" section lists the place's findings (only places a test lists; agreeing places have none).
+- Place page (wave 16, owner Q5 assumed): `checks.json` loads only when the `.checks-anchor` above "Two sources" comes
+  within 600 px of the viewport (`utils/when-visible.ts`; at once without IntersectionObserver). A page printed before
+  scrolling there prints without the section. e2e scrolls to the anchor first.

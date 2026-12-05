@@ -33,6 +33,8 @@ every dataset, boundary level and overlay. Layered like the sibling repos (ADR-0
   `IComputeCache` (Abstractions) / `DiskComputeCache` (DataAccess): `data/raw/_computed/<area>/<key>.bin`, atomic,
   cleared by `--refresh`. The flood analysis is cached by its code hash, tile spec, zip SHA and geography
   (`FloodResultFile`); reuse is reported as `cache.reused`.
+- Step order (wave 14): datasets → overlays → derived (ratios, point counts) → places → checks → catalog-texts; a
+  point count's fingerprint includes its overlay's version (`PublishedOverlay`, `IOverlayCountBuilder`).
 - `Locatrix.Cli/Program.cs`: arguments, `AddBusinessLogic()` + `AddDataAccess()`, runs the pipeline.
 - Layer rule (tested in `Locatrix.Tests/Architecture`): Domain ← BusinessLogic ← DataAccess ← Cli.
 - Place files (step `places`): [place-files](place-files.md). Adding a dataset: [pipeline-specs](pipeline-specs.md). Sources and their defects: [pipeline-sources](pipeline-sources.md). Matching, ids, tiles: [geography](geography.md).

@@ -6,13 +6,13 @@ using NetTopologySuite.Simplify;
 
 namespace Locatrix.BusinessLogic.Tiles;
 
-/// <summary>A feature to tile: geometry in longitude/latitude (points or polygons) and its tile properties.</summary>
+/// <summary>A feature to tile: geometry in longitude/latitude (points, lines or polygons) and its tile properties.</summary>
 public sealed record VectorFeature(Geometry Geometry, IReadOnlyList<KeyValuePair<string, object>> Properties);
 
 /// <summary>
-/// Cuts features into one MVT layer per tile for a range of zooms (ADR-0016). Per zoom, polygons are simplified by
-/// one tile unit (Douglas–Peucker, topology preserving) and clipped to each tile plus a buffer, recursively from the
-/// smallest tile that holds the whole feature; points go to the tile that contains them. Features keep their input
+/// Cuts features into one MVT layer per tile for a range of zooms (ADR-0016). Per zoom, polygons and lines (ADR-0045)
+/// are simplified by one tile unit (Douglas–Peucker; topology preserving for polygons) and clipped to each tile plus a buffer,
+/// recursively from the smallest tile that holds the whole feature; points go to the tile that contains them. Features keep their input
 /// order inside every tile, so a reader draws them in that order.
 /// </summary>
 public static class VectorTiler
@@ -57,7 +57,11 @@ public static class VectorTiler
                     continue;
                 }
 
-                var simplified = TopologyPreservingSimplifier.Simplify(geometry, tolerance);
+                // Lines need no topology kept (and a multiline may repeat a part, which the topology-preserving
+                // simplifier refuses); polygons keep theirs so rings do not cross.
+                var simplified = geometry is ILineal
+                    ? DouglasPeuckerSimplifier.Simplify(geometry, tolerance)
+                    : TopologyPreservingSimplifier.Simplify(geometry, tolerance);
                 if (simplified.IsEmpty)
                 {
                     continue;
@@ -187,7 +191,7 @@ public static class VectorTiler
                     continue;
                 }
 
-                var piece = box.Contains(env) ? geometry : Polygons(geometry.Intersection(geometry.Factory.ToGeometry(box)));
+                var piece = box.Contains(env) ? geometry : Parts(geometry.Intersection(geometry.Factory.ToGeometry(box)), geometry is ILineal);
                 if (piece is not null)
                 {
                     Clip(piece, level + 1, cx, cy, z, margin, emit);
@@ -196,24 +200,28 @@ public static class VectorTiler
         }
     }
 
-    /// <summary>The polygonal part of an intersection, or null when nothing with an area is left.</summary>
-    private static Geometry? Polygons(Geometry geometry)
+    /// <summary>
+    /// The part of an intersection of the clipped kind: its lines when <paramref name="lineal"/> (the points where a
+    /// line only touches the box are dropped), else its polygons; null when nothing of that kind is left.
+    /// </summary>
+    private static Geometry? Parts(Geometry geometry, bool lineal)
     {
-        if (geometry is Polygon or MultiPolygon)
+        if (lineal ? geometry is LineString or MultiLineString : geometry is Polygon or MultiPolygon)
         {
             return geometry.IsEmpty ? null : geometry;
         }
 
-        var polygons = Enumerable.Range(0, geometry.NumGeometries)
+        var parts = Enumerable.Range(0, geometry.NumGeometries)
             .Select(geometry.GetGeometryN)
-            .SelectMany(g => g is MultiPolygon mp ? mp.Geometries.Cast<Polygon>() : g is Polygon p ? [p] : [])
-            .Where(p => !p.IsEmpty)
+            .SelectMany(g => Enumerable.Range(0, g.NumGeometries).Select(g.GetGeometryN))
+            .Where(g => !g.IsEmpty && (lineal ? g is LineString : g is Polygon))
             .ToArray();
-        return polygons.Length switch
+        return parts.Length switch
         {
             0 => null,
-            1 => polygons[0],
-            _ => geometry.Factory.CreateMultiPolygon(polygons),
+            1 => parts[0],
+            _ when lineal => geometry.Factory.CreateMultiLineString(parts.Cast<LineString>().ToArray()),
+            _ => geometry.Factory.CreateMultiPolygon(parts.Cast<Polygon>().ToArray()),
         };
     }
 

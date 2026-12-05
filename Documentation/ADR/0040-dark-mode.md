@@ -1,6 +1,6 @@
 # ADR-0040: Dark mode (light and dark themes, colours drawn per theme)
 
-**Status:** Accepted (2026-12-04, wave 12 agent K; owner, plan 04g question 3: follow the system, with a System /
+**Status:** Accepted (2026-12-04, wave 12 agent K; owner, wave 12 question 3: follow the system, with a System /
 Light / Dark switch remembered in `localStorage`; print always light; PNGs and `/embed/map` follow the page, the embed
 also takes `theme=`). Builds on ADR-0010 (Material 3) and ADR-0015 (better/worse colours).
 

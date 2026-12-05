@@ -1,4 +1,9 @@
 <div class="stage">
+  <!-- Live layers (ADR-0050): their states, read once each time one changes, and the summary read on request. -->
+  <p class="lx-visually-hidden" role="status" aria-live="polite">{{ liveAnnouncement() }}</p>
+  <p class="lx-visually-hidden live-summary-region" role="status" aria-live="polite">
+    {{ liveSummaryText() }}
+  </p>
   <!-- Panels come first in the DOM so the tab order follows the page: panel, map, details. -->
   @if (!panelOpen() || tableOpen()) {
     <h1 class="lx-visually-hidden">God's Eye</h1>
@@ -70,6 +75,7 @@
         [pageSize]="10"
         [filterable]="true"
         [reference]="bivariate() ? undefined : scale().reference"
+        [traits]="option()?.indicator ?? null"
         [valueLabel]="bivariate() ? bivariateLabels().x : valueLabel"
         [valueNote]="viewed()?.label ?? null"
         [inputColumns]="viewed()?.csvColumns ?? []"
@@ -123,6 +129,26 @@
                 >
               }
             </span>
+          </lx-feature-table>
+        }
+      }
+      <lx-timetable-table />
+      @for (t of liveTables(); track t.info.id) {
+        <!-- Live features (ADR-0050): rows like an overlay's, marked as not checked by Locatrix. -->
+        <h3>{{ t.info.title }}</h3>
+        <p class="lx-muted" i18n="Under a live layer's heading in the table view@@live.table.note">
+          Live · not checked by Locatrix. Rows change as the feed updates.
+        </p>
+        @if (t.rows) {
+          <lx-feature-table
+            class="live-table"
+            [columns]="t.columns"
+            [rows]="t.rows"
+            [entityLabel]="liveRowsLabel"
+            [caption]="t.info.title"
+            [selectable]="false"
+          >
+            <span lxFeatureCount>{{ liveCount(t.rows.length) }}</span>
           </lx-feature-table>
         }
       }
@@ -378,6 +404,16 @@
                   <lx-status-tag [status]="o.info.status" />
                 }
               </div>
+              @if (o.year; as year) {
+                <!-- An overlay by year (ADR-0045): one year on the map, chosen here or played. -->
+                <lx-overlay-time
+                  [title]="o.info.title"
+                  [years]="o.years"
+                  [year]="year"
+                  (yearChange)="setOverlayYear(o.info.id, $event)"
+                />
+                <p class="overlay-year lx-muted" role="status">{{ yearText(o) }}</p>
+              }
               @if (o.info.status !== 'published') {
                 <!-- What the status means, in words next to it (it was in a hover-only title). -->
                 <p class="overlay-status lx-muted">
@@ -484,12 +520,18 @@
                   <p class="overlay-note lx-muted">{{ quantileNote(o.measureCount) }}</p>
                 }
               } @else if (o.categories.length > 0) {
-                <ul class="overlay-legend" [attr.aria-label]="legendLabel(o.info.title)">
+                <ul
+                  class="overlay-legend"
+                  [attr.aria-label]="
+                    legendLabel(o.year ? o.info.title + ', ' + o.year : o.info.title)
+                  "
+                >
                   @for (c of o.categories; track c.label) {
                     <li>
                       <span
                         class="swatch"
                         [class.area]="o.info.geometry === 'polygon'"
+                        [class.line]="o.info.geometry === 'line'"
                         [style.background]="ink(c.color)"
                       ></span>
                       @if (c.icon) {
@@ -516,7 +558,11 @@
               } @else if (o.color) {
                 <ul class="overlay-legend" [attr.aria-label]="legendLabel(o.info.title)">
                   <li>
-                    <span class="swatch dot" [style.background]="ink(o.color)"></span>
+                    <span
+                      class="swatch dot"
+                      [class.line]="o.info.geometry === 'line'"
+                      [style.background]="ink(o.color)"
+                    ></span>
                     {{ o.info.title }}
                   </li>
                 </ul>
@@ -524,6 +570,20 @@
             </div>
           }
         </div>
+      }
+
+      <lx-gods-eye-timetable />
+      @if (liveLayers().length > 0) {
+        <lx-gods-eye-live
+          [layers]="liveLayers()"
+          [mode]="liveMode()"
+          [latestPeriod]="liveLatestLabel()"
+          [summaryText]="liveSummaryText()"
+          (toggled)="toggleLive($event)"
+          (windowChange)="setLiveWindow($event)"
+          (modeChange)="setLiveMode($event)"
+          (summary)="readLiveSummary()"
+        />
       }
 
       @if (basemaps.length > 1) {
@@ -627,9 +687,12 @@
       [featureLayers]="featureLayers()"
       [selectedFeature]="selectedFeature()"
       [ariaLabel]="mapAriaLabel()"
+      [extraKeys]="liveKeys()"
+      (extraKey)="readLiveSummary()"
       (entitySelected)="selectPlace($event)"
       (placeRequested)="goToPlace($event)"
       (featureSelected)="selectFeature($event)"
+      (selectedFeatureFound)="onSelectedFeatureFound($event)"
       (featureLayerFailed)="onFeatureLayerFailed($event)"
       (boundaryTilesFailed)="onBoundaryTilesFailed($event)"
       (viewChanged)="onViewChanged($event)"
@@ -672,7 +735,10 @@
         (zoomTo)="zoomToSelected()"
         (mapIndicator)="mapIndicator($event)"
         (openParent)="goToPlace($event)"
-      />
+      >
+        <lx-timetable-departures [placeId]="place.id" />
+        <lx-live-nearby [box]="liveBox()" />
+      </lx-place-dossier>
     </aside>
   }
 </div>

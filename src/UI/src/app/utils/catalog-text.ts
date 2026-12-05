@@ -61,7 +61,6 @@ export function localiseCatalog(catalog: Catalog, table: TextTable | undefined):
   const indicator = (i: IndicatorDefinition): IndicatorDefinition => ({
     ...i,
     name: t(i.name),
-    description: t(i.description),
     unit: APP_FORMATTED_UNITS.has(i.unit) ? i.unit : t(i.unit),
     ...(i.formula === undefined ? {} : { formula: t(i.formula) }),
   });
@@ -120,12 +119,16 @@ export function localiseCatalog(catalog: Catalog, table: TextTable | undefined):
             caveats: s.caveats.map(t),
           })),
         }),
+    ...(catalog.live === undefined
+      ? {}
+      : { live: catalog.live.map((l) => ({ ...l, title: t(l.title) })) }),
   };
 }
 
 /**
- * The details with their notes translated by `table` (ADR-0044: the core and details parts of the language's texts
- * together, since a text of both files is in the core part only). The same fields as `CatalogLocaliser.DetailTexts`.
+ * The details with their notes and indicator descriptions translated by `table` (ADR-0044: the core and details parts
+ * of the language's texts together, since a text of both files is in the core part only). The same fields as
+ * `CatalogLocaliser.DetailTexts`.
  */
 export function localiseDetails(
   details: CatalogDetails,
@@ -134,9 +137,13 @@ export function localiseDetails(
   if (!table) {
     return details;
   }
+  const t = (text: string): string => table[text] ?? text;
   const entry = (e: CatalogEntryDetails): CatalogEntryDetails => ({
     ...e,
-    notes: e.notes.map((n) => table[n] ?? n),
+    notes: e.notes.map(t),
+    ...(e.indicators === undefined
+      ? {}
+      : { indicators: e.indicators.map((i) => ({ ...i, description: t(i.description) })) }),
   });
   return {
     ...details,

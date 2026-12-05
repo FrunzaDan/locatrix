@@ -1,8 +1,11 @@
+using System.Text.Json.Serialization;
+
 namespace Locatrix.Domain.Catalog;
 
 /// <summary>
 /// <c>catalog-details.json</c> (ADR-0044): the members of each dataset and overlay that only the dataset page, About,
-/// the overlay card and Data operations read, kept out of the catalog every page loads. The web app loads it on first
+/// the overlay card and Data operations read, and each indicator's description (2026-12-04 amendment; Explore reads it
+/// from <see cref="CatalogDescriptions"/> since wave 15), kept out of the catalog every page loads. The web app loads it on first
 /// need; its <see cref="GeneratedAt"/> equals the catalog's of the same build.
 /// </summary>
 /// <param name="SchemaVersion">The catalog's schema version (<see cref="PublishedCatalog.CurrentSchemaVersion"/>).</param>
@@ -14,11 +17,42 @@ public sealed record CatalogDetails(
     IReadOnlyList<CatalogEntryDetails> Datasets,
     IReadOnlyList<CatalogEntryDetails> Overlays);
 
-/// <summary>A dataset's or overlay's details: its provenance's source URLs and notes.</summary>
+/// <summary>A dataset's or overlay's details: its provenance's source URLs and notes, a dataset's indicator descriptions.</summary>
 /// <param name="Id">The dataset or overlay id in the catalog.</param>
 /// <param name="SourceUrls">The files the build read (up to 20; a note says how many when there were more).</param>
 /// <param name="Notes">The source's and the build's notes on the values, in English (translated through <see cref="CatalogTexts"/>).</param>
-public sealed record CatalogEntryDetails(string Id, IReadOnlyList<string> SourceUrls, IReadOnlyList<string> Notes);
+/// <param name="Indicators">
+/// A dataset's indicators with their descriptions, in the catalog's order (ADR-0044, 2026-12-04 amendment); absent for
+/// an overlay.
+/// </param>
+public sealed record CatalogEntryDetails(
+    string Id,
+    IReadOnlyList<string> SourceUrls,
+    IReadOnlyList<string> Notes,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<IndicatorDetails>? Indicators = null);
+
+/// <summary>An indicator's members kept out of the core catalog (ADR-0044, 2026-12-04 amendment).</summary>
+/// <param name="Id">The indicator id within its dataset.</param>
+/// <param name="Description">What the indicator measures, in English (translated through <see cref="CatalogTexts"/>).</param>
+public sealed record IndicatorDetails(string Id, string Description);
+
+/// <summary>
+/// <c>catalog-descriptions/&lt;dataset id&gt;.json</c> and <c>catalog-descriptions/&lt;dataset id&gt;.&lt;language&gt;.json</c>
+/// (ADR-0044, wave 15 amendment): one dataset's indicator descriptions, so a page that shows one description (Explore)
+/// loads a few hundred bytes instead of <c>catalog-details.json</c>. The English file holds every description; a
+/// language's file only the translations that differ from the English (possibly none). The details keep the
+/// descriptions too. Same <see cref="GeneratedAt"/> as the catalog of its build.
+/// </summary>
+/// <param name="SchemaVersion">The catalog's schema version (<see cref="PublishedCatalog.CurrentSchemaVersion"/>).</param>
+/// <param name="DatasetId">The dataset whose indicators these describe.</param>
+/// <param name="Language">The language of a translation file ("ro"); null for the catalog's own language (English).</param>
+/// <param name="Descriptions">Indicator id → its description, sorted by id.</param>
+public sealed record CatalogDescriptions(
+    int SchemaVersion,
+    DateTimeOffset GeneratedAt,
+    string DatasetId,
+    string? Language,
+    IReadOnlyDictionary<string, string> Descriptions);
 
 /// <summary>
 /// <c>catalog-texts/&lt;language&gt;.json</c> (part <c>core</c>) and <c>catalog-texts/&lt;language&gt;.details.json</c>

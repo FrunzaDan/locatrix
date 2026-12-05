@@ -1,0 +1,18 @@
+@if (description(); as text) {
+  {{ text }}
+} @else if (status() && failed()) {
+  <span
+    role="status"
+    i18n="
+      Shown instead of an indicator's description when it could not be
+      read@@catalog.indicatorDescription.error"
+    >The description could not be loaded. Reload the page to try again.</span
+  >
+} @else if (status() && loading()) {
+  <span
+    i18n="
+      Shown while an indicator's description is being read, before it
+      appears@@catalog.indicatorDescription.loading"
+    >Loading the description…</span
+  >
+}

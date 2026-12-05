@@ -13,7 +13,12 @@ Source defects and rules for INS TEMPO matrices, UAT area and land fund, MDLPA l
   only from the UAT's first row (UATs created later have no earlier rows). Towns-only matrices (GOS102A–105A) name the
   locality dimension "Municipii si orase"; their per-inhabitant ratios exclude counties and the country. Queries over `MaxCells` (20,000) are split by category, then year.
   The pivot writes a comma in a label as a space (SAN102C): categories are matched by `NameNormalizer.Key`; an indicator
-  with no national value is reported (`source.no_values`). The pivot can hang for hours or answer an empty 200 (2026-12-03).
+  with no national value is reported (`source.no_values`). The pivot can hang for hours or answer an empty 200 (2026-12-03; again 2026-12-04/05,
+  when it kept K's four wave-15 matrices from building; it answered again 2026-12-05 06:06Z and they were built: Cluj
+  2024 JUS109A 9,408, JUS104C 1,550; Cluj-Napoca SOM101E 2024 624).
+- Justice (wave 15, `Specs/safety/`, sensitivity `justice`): JUS109A/JUS107B "Mun. Bucuresti -incl. SAI" until 2002 and
+  JUS104C/JUS107A until 2001 are mapped to RO32; JUS rates use the population by domicile 2003–2011 and the resident
+  population from 2012 (stated in the notes, not flagged); TFT0522 starts on 1 Feb 2014 (2014 = 11 months).
 - TEMPO has no status codes: a break INS states in words (or its census rebases show) gets Locatrix's flag via the spec's
   `seriesBreaks` list (one code, one label; ADR-0031 amendment). LOC101B/LOC103B from 1990: `census_rebased` on 1991,
   2001, 2011, 2021 (the year ends nearest the 1992/2002/2011/2021 censuses; ratios carry it); POP304B/305B:
@@ -37,3 +42,8 @@ Source defects and rules for INS TEMPO matrices, UAT area and land fund, MDLPA l
   query asks all 19 ages × 3 sexes (groups by sex come from the same cache: `AgeGroupsBySex`, not registered, size).
   A missing cell is 0 only when the place's groups add up to its own total for that year and sex; counties/country =
   INS's TOTAL rows, checked. Ratios: `ro-population-age-structure` (shares, old-age dependency, women per 100 men).
+- TEMPO county matrices (`TempoCountyBuilder`, `tempo-county`): counties matched by name, "Regiunea X" by name at NUTS 2,
+  macroregions not published. "Mun. Bucuresti -incl. SAI" = Bucharest + Ilfov (TAN0131 always, PNS101D to 1996,
+  POP206C 1994–1995) → RO32 through the spec's `places`. A 0 only for whole-number `sum` indicators when the TOTAL
+  matches. PNS102D is in old lei before 2005 and POP206C uses ICD-9 groups before 1994 (both published from the later
+  year); TRN104F counts light accidents only from 2005 (break flag). Matrix codes may have 4 digits (TAN0131).

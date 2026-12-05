@@ -107,20 +107,28 @@ public sealed record PlaceFilesState(
     /// </summary>
     /// <remarks>
     /// A modelled indicator (ADR-0041) adds its kind and scenario, and the dataset's key the build year, which picks the
-    /// period of its latest values (<see cref="ModelledPeriods"/>); observed datasets' keys are as before.
+    /// period of its latest values (<see cref="ModelledPeriods"/>); observed datasets' keys are as before. An indicator
+    /// that is not ranked (sensitive or categorical, ADR-0048, <see cref="PlaceRankPolicy"/>) adds "unranked" and whether
+    /// it is categorical, so marking one recomputes its entries; other keys are unchanged.
     /// </remarks>
     public static string KeyOf(DatasetInfo dataset, int? buildYear = null)
     {
         ArgumentNullException.ThrowIfNull(dataset);
         var meta = new
         {
-            indicators = dataset.Indicators.Select(i => ModelledPeriods.IsModelled(i)
-                ? new object?[] { i.Id, i.Direction, i.Decimals, i.Kind, i.Scenario }
-                : new object?[] { i.Id, i.Direction, i.Decimals }),
+            indicators = dataset.Indicators.Select(i => IndicatorKey(i, dataset.Indicators)),
             gaps = (dataset.Flags ?? []).Where(f => f.CoverageGap == true).Select(f => f.Code).Order(StringComparer.Ordinal),
         };
         var year = buildYear is { } y && dataset.Indicators.Any(ModelledPeriods.IsModelled) ? $":y{y}" : "";
         return $"{dataset.Version}:{Hash(JsonSerializer.SerializeToUtf8Bytes(meta, Compact))}{year}";
+    }
+
+    private static object?[] IndicatorKey(IndicatorDefinition i, IReadOnlyList<IndicatorDefinition> all)
+    {
+        object?[] key = ModelledPeriods.IsModelled(i)
+            ? [i.Id, i.Direction, i.Decimals, i.Kind, i.Scenario]
+            : [i.Id, i.Direction, i.Decimals];
+        return PlaceRankPolicy.IsRanked(i, all) ? key : [.. key, "unranked", PlaceRankPolicy.IsCategorical(i)];
     }
 
     /// <summary>

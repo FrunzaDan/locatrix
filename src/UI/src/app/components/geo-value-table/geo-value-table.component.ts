@@ -26,6 +26,13 @@ import { comparisonText, ScaleReference, Verdict, verdictOf } from '../../utils/
 import { flagLegend, ValueFlag } from '../../utils/flags';
 import { formatNumber, formatValue } from '../../utils/format';
 import { rankOrderLabel } from '../../utils/insights';
+import {
+  categoryLabel,
+  isCategorical,
+  isRanked,
+  traitNotes,
+  TraitsOf,
+} from '../../utils/indicator-traits';
 import { pluralCategory } from '../../utils/locale';
 import { fold } from '../../utils/text';
 import { themedColor } from '../../utils/palette';
@@ -131,11 +138,25 @@ export class GeoValueTableComponent {
   readonly inputColumns = input<readonly CsvInputColumn[]>([]);
   /** Set on a bivariate map: adds the second indicator's values and a column saying what each colour means. */
   readonly second = input<SecondValue | null>(null);
+  /**
+   * The values' indicator (ADR-0048, ADR-0046): a sensitive or categorical one has no rank column, a categorical one
+   * prints each value's label, and its notes (sensitivity, money basis) go under the table and into the CSV. Null: a
+   * plain number.
+   */
+  readonly traits = input<TraitsOf | null>(null);
 
   readonly rowSelected = output<string>();
 
+  /** Whether the rows are ranked at all (ADR-0048). */
+  protected readonly ranked = computed(() => {
+    const traits = this.traits();
+    return !traits || isRanked(traits);
+  });
+  /** The sensitivity note and money basis of the values, under the table; empty for plain numbers. */
+  protected readonly notes = computed(() => traitNotes(this.traits()));
+
   protected readonly columns = computed(() => [
-    'rank',
+    ...(this.ranked() ? ['rank'] : []),
     'name',
     ...(this.showDetail() ? ['detail'] : []),
     'value',
@@ -305,7 +326,10 @@ export class GeoValueTableComponent {
   }
 
   protected format(value: number | null): string {
-    return formatValue(value, this.unit(), this.decimals());
+    return (
+      (value !== null && categoryLabel(this.traits(), value)) ||
+      formatValue(value, this.unit(), this.decimals())
+    );
   }
 
   protected format2(value: number | null | undefined): string {
@@ -316,13 +340,17 @@ export class GeoValueTableComponent {
   protected exportCsv(): void {
     const reference = this.reference();
     const second = this.second();
+    const ranked = this.ranked();
+    const categorical = isCategorical(this.traits());
     const header = [
-      `rank (1 = ${this.rankOrder()})`,
+      ...(ranked ? [`rank (1 = ${this.rankOrder()})`] : []),
       'id',
       'name',
       ...(this.showDetail() ? ['type'] : []),
       // A computed view says so in the header too (ADR-0030): "value (% change 2020–2024 (computed))".
       this.valueNote() ? `value (${this.valueNote()})` : 'value',
+      // A categorical value's code, then its label (ADR-0048).
+      ...(categorical ? ['value_label'] : []),
       'unit',
       'flag',
       'flag_meaning',
@@ -338,11 +366,12 @@ export class GeoValueTableComponent {
     const rows = this.rows().map((r) => {
       const verdict = this.verdict(r);
       return [
-        r.rank,
+        ...(ranked ? [r.rank] : []),
         r.id,
         r.name,
         ...(this.showDetail() ? [r.detail ?? ''] : []),
         r.value,
+        ...(categorical ? [r.value === null ? null : categoryLabel(this.traits(), r.value)] : []),
         this.unit(),
         r.flag?.code ?? null,
         r.flag?.described ? r.flag.label : null,
@@ -360,6 +389,9 @@ export class GeoValueTableComponent {
         this.exportContext(),
       ];
     });
-    downloadCsv(`${slug(this.exportName())}.csv`, header, rows, this.exportNotes());
+    downloadCsv(`${slug(this.exportName())}.csv`, header, rows, [
+      ...this.exportNotes(),
+      ...this.notes(),
+    ]);
   }
 }

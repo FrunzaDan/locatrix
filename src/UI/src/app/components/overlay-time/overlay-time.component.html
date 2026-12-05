@@ -1,0 +1,20 @@
+<div class="overlay-time">
+  <mat-form-field subscriptSizing="dynamic" class="year">
+    <mat-label
+      i18n="Label of the year select of an overlay shown one year at a time@@overlayTime.year"
+      >Year shown</mat-label
+    >
+    <mat-select [value]="year()" (valueChange)="yearChange.emit($event)">
+      @for (y of years(); track y) {
+        <mat-option [value]="y">{{ y }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <lx-period-player
+    [periods]="years()"
+    [period]="year()"
+    [prepare]="prepare"
+    [fixesColours]="false"
+    (periodChange)="yearChange.emit($event)"
+  />
+</div>

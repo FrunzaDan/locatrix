@@ -1,7 +1,7 @@
 # ADR-0026: Localisation: compile-time `$localize`, one build per language, data served once
 
 **Status:** Accepted (owner decision 2026-12-03: Angular `$localize`, one build per language, `en` source and `ro`,
-each under its own path; the defaults of `Documentation/Roadmap/agent-plan-2026-12-03c.md` apply). Foundation by agent T;
+each under its own path; the defaults of wave 5 (`Documentation/Roadmap/history.md`) apply). Foundation by agent T;
 the pages are marked by agents U, V, W and the catalog texts come from the pipeline (agent X).
 
 ## Context

@@ -197,3 +197,78 @@ describe('LineChartComponent source flags', () => {
     expect(el.querySelector('.flag-legend')).toBeNull();
   });
 });
+
+describe('LineChartComponent model band (ADR-0041 amendment)', () => {
+  beforeAll(() =>
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+        unobserve = vi.fn();
+        disconnect = vi.fn();
+      },
+    ),
+  );
+  afterAll(() => vi.unstubAllGlobals());
+
+  const median: LineSeries = {
+    id: 'XX1',
+    name: 'North',
+    color: '#123456',
+    points: [
+      { period: '2021-2050', value: 11 },
+      { period: '2071-2100', value: 13 },
+    ],
+    band: {
+      label: '10th–90th percentile of the models',
+      low: [
+        { period: '2021-2050', value: 10 },
+        { period: '2071-2100', value: 11.5 },
+      ],
+      high: [
+        { period: '2021-2050', value: 12 },
+        { period: '2071-2100', value: 15 },
+      ],
+    },
+  };
+
+  it('draws the band as a stacked area after the line, says its label in the tooltip and under the chart', () => {
+    const { option, el } = render([median]);
+    const series = option.series as unknown as {
+      id: string;
+      name: string;
+      stack?: string;
+      data: (number | null)[];
+      areaStyle?: object;
+    }[];
+    expect(series.map((s) => s.id)).toEqual(['XX1', 'XX1:band-low', 'XX1:band']);
+    // The band shares its line's name, so hiding the line in the legend hides its band.
+    expect(series.map((s) => s.name)).toEqual(['North', 'North', 'North']);
+    expect(series[1].data).toEqual([10, 11.5]);
+    expect(series[2].data).toEqual([2, 3.5]);
+    expect(series[2].areaStyle).toBeDefined();
+    expect(series[1].stack).toBe(series[2].stack);
+    const tooltip = option.tooltip.formatter([
+      {
+        seriesIndex: 0,
+        dataIndex: 0,
+        marker: '',
+        seriesName: 'North',
+        value: 11,
+        axisValue: '2021-2050',
+      },
+    ]);
+    expect(tooltip).toContain('10th–90th percentile of the models');
+    expect(tooltip).toContain('10 – 12 people');
+    expect(el.querySelector('.band-note')?.textContent).toContain(
+      'Shaded band: 10th–90th percentile of the models',
+    );
+    expect(el.textContent).not.toMatch(/confidence/i);
+  });
+
+  it('draws no band for a line without one', () => {
+    const { option, el } = render([{ ...median, band: undefined }]);
+    expect(option.series).toHaveLength(1);
+    expect(el.querySelector('.band-note')).toBeNull();
+  });
+});

@@ -51,7 +51,17 @@
               "src/locale/difference.ro.xlf",
               "src/locale/checks.ro.xlf",
               "src/locale/scenes.ro.xlf",
-              "src/locale/templates.ro.xlf"
+              "src/locale/templates.ro.xlf",
+              "src/locale/overlayTime.ro.xlf",
+              "src/locale/lines.ro.xlf",
+              "src/locale/traits.ro.xlf",
+              "src/locale/categoryTree.ro.xlf",
+              "src/locale/placeSections.ro.xlf",
+              "src/locale/representation.ro.xlf",
+              "src/locale/live.ro.xlf",
+              "src/locale/timetable.ro.xlf",
+              "src/locale/notes.ro.xlf",
+              "src/locale/overlayPick.ro.xlf"
             ]
           }
         }

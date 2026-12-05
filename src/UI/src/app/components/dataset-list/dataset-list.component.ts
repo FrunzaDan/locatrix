@@ -63,8 +63,7 @@ export class DatasetListComponent {
   protected readonly query = signal('');
   /** The category filtered on: the link's while it names a catalog category, then the one picked. */
   protected readonly chosenCategory = linkedSignal<string | null>(() => {
-    const asked = this.category();
-    return asked && this.catalog.categories().includes(asked) ? asked : null;
+    return this.catalog.resolveCategory(this.category());
   });
 
   protected chooseCategory(category: string | null): void {
@@ -100,9 +99,10 @@ export class DatasetListComponent {
   protected readonly filtered = computed(() => {
     const terms = this.query().trim().toLowerCase().split(/\s+/).filter(Boolean);
     const category = this.chosenCategory();
+    const scope = category ? this.catalog.categoryScope(category) : null;
     const kind = this.chosenKind();
     return this.catalog.datasets().filter((d) => {
-      if ((category && d.category !== category) || !matchesKind(d, kind)) {
+      if ((scope && !scope.includes(d.category)) || !matchesKind(d, kind)) {
         return false;
       }
       const haystack = [

@@ -27,12 +27,20 @@ public static class CatalogLocaliser
     public static IEnumerable<(string Text, string Where)> Texts(PublishedCatalog catalog) =>
         CoreTexts(catalog).Concat(DetailTexts(catalog));
 
-    /// <summary>The texts of <c>catalog-details.json</c> (ADR-0044): each dataset's and overlay's provenance notes.</summary>
+    /// <summary>
+    /// The texts of <c>catalog-details.json</c> (ADR-0044): each dataset's and overlay's provenance notes and each
+    /// indicator's description (2026-12-04 amendment).
+    /// </summary>
     public static IEnumerable<(string Text, string Where)> DetailTexts(PublishedCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         foreach (var d in catalog.Datasets)
         {
+            foreach (var i in d.Indicators)
+            {
+                yield return (i.Description, $"{d.Id}/{i.Id} description");
+            }
+
             foreach (var note in d.Provenance.Notes)
             {
                 yield return (note, $"{d.Id} note");
@@ -112,6 +120,11 @@ public static class CatalogLocaliser
             }
         }
 
+        foreach (var live in catalog.Live ?? [])
+        {
+            yield return (live.Title, $"live {live.Id} title");
+        }
+
         foreach (var source in catalog.Sources)
         {
             yield return (source.Name, $"source {source.Id} name");
@@ -141,7 +154,6 @@ public static class CatalogLocaliser
             foreach (var i in d.Indicators)
             {
                 yield return (i.Name, $"{d.Id}/{i.Id} name");
-                yield return (i.Description, $"{d.Id}/{i.Id} description");
                 if (!AppFormattedUnits.Contains(i.Unit))
                 {
                     yield return (i.Unit, $"{d.Id}/{i.Id} unit");
@@ -150,6 +162,18 @@ public static class CatalogLocaliser
                 if (i.Formula is { } formula)
                 {
                     yield return (formula, $"{d.Id}/{i.Id} formula");
+                }
+
+                // ADR-0048 category values ("Independent", "PSD") and the ADR-0041 band label. An abbreviation that reads
+                // the same in Romanian still needs its entry ("PSD": "PSD"), or it is reported as untranslated.
+                foreach (var category in i.Categories ?? [])
+                {
+                    yield return (category.Label, $"{d.Id}/{i.Id} category {category.Code}");
+                }
+
+                if (i.Band is { } band)
+                {
+                    yield return (band.Label, $"{d.Id}/{i.Id} band");
                 }
             }
         }

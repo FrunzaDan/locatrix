@@ -6,6 +6,7 @@ using Locatrix.BusinessLogic.Datasets;
 using Locatrix.BusinessLogic.Derived;
 using Locatrix.BusinessLogic.Localisation;
 using Locatrix.BusinessLogic.Sources.Osm;
+using Locatrix.BusinessLogic.Text;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
 
@@ -22,8 +23,10 @@ public sealed class DatasetSpecs
 
     internal DatasetSpecs(
         IReadOnlyList<DatasetSpecFileInfo> files, IReadOnlyList<TempoLocalitySpec> tempo, IReadOnlyList<EurostatDatasetSpec> eurostat,
-        IReadOnlyList<RatioDatasetSpec> ratios, IReadOnlyList<InlineTranslation> translations, IReadOnlyList<OsmCountSpec> osmCounts)
+        IReadOnlyList<RatioDatasetSpec> ratios, IReadOnlyList<InlineTranslation> translations, IReadOnlyList<OsmCountSpec> osmCounts,
+        IReadOnlyList<PointCountSpec>? pointCounts = null)
     {
+        PointCounts = pointCounts ?? [];
         Files = files;
         Tempo = tempo;
         Eurostat = eurostat;
@@ -46,6 +49,9 @@ public sealed class DatasetSpecs
     /// <summary>OpenStreetMap counts per UAT (ADR-0036).</summary>
     public IReadOnlyList<OsmCountSpec> OsmCounts { get; }
 
+    /// <summary>Points of a published overlay counted per UAT and year (ADR-0045).</summary>
+    public IReadOnlyList<PointCountSpec> PointCounts { get; }
+
     /// <summary>The specs' texts in the other languages, for the <c>catalog-texts</c> step (ADR-0029).</summary>
     public IReadOnlyList<InlineTranslation> Translations { get; }
 
@@ -56,6 +62,13 @@ public sealed class DatasetSpecs
     public RatioDatasetSpec RatioSpec(string datasetId) => Ratios.Single(s => s.Id == datasetId);
 
     public OsmCountSpec OsmCountSpec(string datasetId) => OsmCounts.Single(s => s.DatasetId == datasetId);
+
+    /// <summary>TEMPO matrices by [category,] county (wave 14 N).</summary>
+    public IReadOnlyList<TempoCountySpec> TempoCounty { get; init; } = [];
+
+    public TempoCountySpec TempoCountySpec(string datasetId) => TempoCounty.Single(s => s.DatasetId == datasetId);
+
+    public PointCountSpec PointCountSpec(string datasetId) => PointCounts.Single(s => s.DatasetId == datasetId);
 }
 
 /// <summary>
@@ -81,6 +94,8 @@ public static partial class DatasetSpecLoader
     };
 
     private static readonly IReadOnlySet<string> KnownCategories = ConstantsOf(typeof(Categories));
+    private static readonly IReadOnlySet<string> KnownSensitivities = ConstantsOf(typeof(IndicatorSensitivity));
+    private static readonly IReadOnlySet<string> KnownMoneyBases = ConstantsOf(typeof(IndicatorMoneyBasis));
     private static readonly IReadOnlySet<string> KnownLevels = ConstantsOf(typeof(GeoLevels));
     private static readonly IReadOnlySet<string> KnownResolutions = ConstantsOf(typeof(TemporalResolution));
     private static readonly IReadOnlySet<string> KnownAggregations = ConstantsOf(typeof(Aggregation));
@@ -123,7 +138,9 @@ public static partial class DatasetSpecLoader
         var eurostat = new List<EurostatDatasetSpec>();
         var ratios = new List<RatioDatasetSpec>();
         var osmCounts = new List<OsmCountSpec>();
+        var pointCounts = new List<PointCountSpec>();
         var translations = new List<InlineTranslation>();
+        var tempoCounty = new List<TempoCountySpec>();
         var seenIds = new Dictionary<string, string>(StringComparer.Ordinal);
         var seenTexts = new Dictionary<(string Language, string English), (string Text, string File)>();
 
@@ -150,6 +167,16 @@ public static partial class DatasetSpecLoader
                     var o = check.Deserialize<OsmCountSpecFile>(json);
                     osmCounts.Add(check.OsmCount(o));
                     (id, specCategory) = (o.Id, o.Category);
+                    break;
+                case DatasetSpecKinds.TempoCounty:
+                    var c = check.Deserialize<TempoCountySpecFile>(json);
+                    tempoCounty.Add(check.TempoCounty(c));
+                    (id, specCategory) = (c.Id, c.Category);
+                    break;
+                case DatasetSpecKinds.PointCount:
+                    var p = check.Deserialize<PointCountSpecFile>(json);
+                    pointCounts.Add(check.PointCount(p));
+                    (id, specCategory) = (p.Id, p.Category);
                     break;
                 default:
                     var r = check.Deserialize<RatioSpecFile>(json);
@@ -184,7 +211,7 @@ public static partial class DatasetSpecLoader
             infos.Add(new DatasetSpecFileInfo(path, countryCode, kind, id));
         }
 
-        return new DatasetSpecs(infos, tempo, eurostat, ratios, translations, osmCounts);
+        return new DatasetSpecs(infos, tempo, eurostat, ratios, translations, osmCounts, pointCounts) { TempoCounty = tempoCounty };
     }
 
     /// <summary>A spec file that cannot be used: the build stops before any download, naming the file and the problem.</summary>
@@ -208,14 +235,25 @@ public static partial class DatasetSpecLoader
     [GeneratedRegex("^[a-z][a-z0-9]*(_[a-z0-9]+)*$")]
     private static partial Regex CodeRegex();
 
-    [GeneratedRegex("^[A-Z]{3}[0-9]{3}[A-Z]?$")]
+    [GeneratedRegex("^[A-Z]{3}[0-9]{3,4}[A-Z]?$")]
     private static partial Regex TempoMatrixRegex();
 
     [GeneratedRegex("^[a-z0-9_]+$")]
     private static partial Regex EurostatCodeRegex();
 
+    /// <summary>A TEMPO period word such as "Anul": a capital letter, then lower-case letters.</summary>
+    [GeneratedRegex("^[A-Z][a-z]+$")]
+    private static partial Regex YearOptionRegex();
+
     [GeneratedRegex("^[a-z]{2}$")]
     private static partial Regex LanguageRegex();
+
+    /// <summary>A place id of the geography: a country code, then letters, digits or '_' (RO32, RO121, RO_179132).</summary>
+    [GeneratedRegex("^[A-Z]{2}[A-Z0-9_]*$")]
+    private static partial Regex PlaceIdRegex();
+
+    [GeneratedRegex("^(18|19|20|21)[0-9]{2}$")]
+    private static partial Regex SnapshotYearRegex();
 
     /// <summary>An OSM tag key or value as the spec files use them: lower case, digits and <c>_ : ; -</c>.</summary>
     [GeneratedRegex("^[a-z0-9][a-z0-9_:;-]*$")]
@@ -291,6 +329,7 @@ public static partial class DatasetSpecLoader
 
             That(spec.FirstYear is null or >= 1900 and <= 2100, $"'firstYear' {spec.FirstYear} is not a plausible year.");
             That(spec.SumOver is null || (spec.SumOver.Count > 0 && spec.SumOver.All(s => !string.IsNullOrWhiteSpace(s))), "'sumOver' needs dimension labels.");
+            That(spec.YearOption is null || YearOptionRegex().IsMatch(spec.YearOption), $"'yearOption' '{spec.YearOption}' must be one word that starts the yearly options' labels (such as \"Anul\").");
             That(spec.SeriesBreaks is null || spec.SeriesBreaks.Count > 0, "'seriesBreaks' is empty.");
             Unique((spec.SeriesBreaks ?? []).Select(b => b.Year.ToString(System.Globalization.CultureInfo.InvariantCulture)), "'seriesBreaks' year");
             var breakLabels = new Dictionary<string, LocalisedText>(StringComparer.Ordinal);
@@ -308,12 +347,13 @@ public static partial class DatasetSpecLoader
                 spec.Id, Text(spec.Title, "title"), Text(spec.Description, "description"), spec.Category, spec.Tags,
                 [
                     .. spec.Indicators.Select(i => new TempoIndicator(i.Matrix, i.Option,
-                        Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario })),
+                        Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = MoneyBasisOf(i.Id, i.MoneyBasis) })),
                 ],
                 [.. spec.Notes.Select((n, index) => Text(n, $"notes[{index}]"))],
                 spec.SumOver,
                 spec.FirstYear,
-                spec.SeriesBreaks?.Select(b => new TempoSeriesBreak(b.Year, b.Code, Text(b.Label, $"seriesBreaks {b.Year} label"))).ToList());
+                spec.SeriesBreaks?.Select(b => new TempoSeriesBreak(b.Year, b.Code, Text(b.Label, $"seriesBreaks {b.Year} label"))).ToList(),
+                spec.YearOption);
         }
 
         public EurostatDatasetSpec Eurostat(EurostatRegionalSpecFile spec)
@@ -354,16 +394,33 @@ public static partial class DatasetSpecLoader
             }
 
             Unique(spec.Indicators.Select(i => EurostatIndicator.KeyOf(i.Code, i.Filters)), "indicator code and filters");
+            var breakLabels = new Dictionary<string, LocalisedText>(StringComparer.Ordinal);
+            foreach (var i in spec.Indicators)
+            {
+                That(i.SeriesBreaks is null || i.SeriesBreaks.Count > 0, $"indicator {i.Id}: 'seriesBreaks' is empty.");
+                Unique((i.SeriesBreaks ?? []).Select(b => b.Year.ToString(System.Globalization.CultureInfo.InvariantCulture)), $"indicator {i.Id}: 'seriesBreaks' year");
+                foreach (var seriesBreak in i.SeriesBreaks ?? [])
+                {
+                    That(seriesBreak.Year > spec.SinceYear && seriesBreak.Year <= 2100, $"indicator {i.Id}: 'seriesBreaks' year {seriesBreak.Year} must fall after 'sinceYear'.");
+                    That(CodeRegex().IsMatch(seriesBreak.Code), $"'seriesBreaks' code '{seriesBreak.Code}' must be lower_snake_case.");
+                    That(!breakLabels.TryGetValue(seriesBreak.Code, out var label) || label.ByLanguage.OrderBy(kv => kv.Key, StringComparer.Ordinal).SequenceEqual(seriesBreak.Label.ByLanguage.OrderBy(kv => kv.Key, StringComparer.Ordinal)),
+                        $"'seriesBreaks' code '{seriesBreak.Code}' has two labels; one flag code has one label.");
+                    breakLabels[seriesBreak.Code] = seriesBreak.Label;
+                }
+            }
+
             var indicators = spec.Indicators
                 .Select(i => new EurostatIndicator(i.Code, i.Filters ?? new Dictionary<string, string>(),
-                    Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario },
-                    i.AllowNegative))
+                    Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = MoneyBasisOf(i.Id, i.MoneyBasis) },
+                    i.AllowNegative,
+                    i.SeriesBreaks?.Select(b => new TempoSeriesBreak(b.Year, b.Code, Text(b.Label, $"indicator {i.Id} seriesBreaks {b.Year} label"))).ToList()))
                 .ToList();
 
             return new EurostatDatasetSpec(
                 spec.Id, spec.EurostatCode, Text(spec.Title, "title"), Text(spec.Description, "description"), spec.Category, spec.Tags,
                 new Dictionary<string, string>(spec.Filters, StringComparer.Ordinal), spec.IndicatorDimension, indicators, spec.SinceYear,
-                spec.GeoLevels);
+                spec.GeoLevels,
+                spec.Notes?.Select((n, index) => Text(n, $"notes[{index}]")).ToList());
         }
 
         public RatioDatasetSpec Ratio(RatioSpecFile spec)
@@ -392,7 +449,7 @@ public static partial class DatasetSpecLoader
                     $"ratio {r.Id}: 'carriedFlags' needs flag codes.");
                 var exclude = r.ExcludePlaces?.ToHashSet(StringComparer.Ordinal);
                 ratios.Add(new RatioDefinition(
-                    Indicator(r.Id, r.Name, r.Description, r.Unit, Aggregation.None, r.Decimals, r.Formula, r.Direction) with { Kind = IndicatorKindOf(r.Id, r.Kind, r.Scenario), Scenario = r.Scenario },
+                    Indicator(r.Id, r.Name, r.Description, r.Unit, Aggregation.None, r.Decimals, r.Formula, r.Direction) with { Kind = IndicatorKindOf(r.Id, r.Kind, r.Scenario), Scenario = r.Scenario, Sensitivity = SensitivityOf(r.Id, r.Sensitivity, r.Direction), MoneyBasis = MoneyBasisOf(r.Id, r.MoneyBasis) },
                     numerator,
                     denominator,
                     r.Scale,
@@ -401,7 +458,8 @@ public static partial class DatasetSpecLoader
                     exclude is null ? null : geo => !exclude.Contains(geo),
                     r.CarriedFlags,
                     r.SnapshotDenominator,
-                    r.AllowNegative));
+                    r.AllowNegative,
+                    r.DenominatorPlacesOnly));
             }
 
             That(spec.Notes is null || spec.Notes.Count > 0, "'notes' is empty.");
@@ -448,6 +506,132 @@ public static partial class DatasetSpecLoader
 
             return new OsmCountSpec(
                 spec.Id, Text(spec.Title, "title"), Text(spec.Description, "description"), spec.Category, spec.Tags, indicators, notes, spec.MergeNested);
+        }
+
+        /// <summary>
+        /// A <c>tempo-county</c> file: indicators as in <c>tempo-locality</c> (one matrix holds options or one indicator),
+        /// optional first year and series breaks, and labels that name no county with the place each stands for.
+        /// </summary>
+        public TempoCountySpec TempoCounty(TempoCountySpecFile spec)
+        {
+            Common(spec.Id, spec.Category, spec.Tags);
+            That(spec.Indicators.Count > 0, "'indicators' is empty.");
+            Unique(spec.Indicators.Select(i => i.Id), "indicator id");
+            foreach (var matrix in spec.Indicators.GroupBy(i => i.Matrix, StringComparer.Ordinal))
+            {
+                That(TempoMatrixRegex().IsMatch(matrix.Key), $"'{matrix.Key}' is not a TEMPO matrix code (such as TRN104F).");
+                var withOption = matrix.Count(i => i.Option is not null);
+                That(withOption == 0 ? matrix.Count() == 1 : withOption == matrix.Count(),
+                    $"matrix {matrix.Key}: either every indicator names its 'option' (the category), or the matrix has no category and holds one indicator.");
+                Unique(matrix.Where(i => i.Option is not null).Select(i => i.Option!), $"option of matrix {matrix.Key}");
+            }
+
+            That(spec.FirstYear is null or >= 1900 and <= 2100, $"'firstYear' {spec.FirstYear} is not a plausible year.");
+            That(spec.SeriesBreaks is null || spec.SeriesBreaks.Count > 0, "'seriesBreaks' is empty.");
+            Unique((spec.SeriesBreaks ?? []).Select(b => b.Year.ToString(System.Globalization.CultureInfo.InvariantCulture)), "'seriesBreaks' year");
+            var breakLabels = new Dictionary<string, LocalisedText>(StringComparer.Ordinal);
+            foreach (var seriesBreak in spec.SeriesBreaks ?? [])
+            {
+                That(seriesBreak.Year > (spec.FirstYear ?? 1900) && seriesBreak.Year <= 2100,
+                    $"'seriesBreaks' year {seriesBreak.Year} must fall after the first year published.");
+                That(CodeRegex().IsMatch(seriesBreak.Code), $"'seriesBreaks' code '{seriesBreak.Code}' must be lower_snake_case.");
+                That(!breakLabels.TryGetValue(seriesBreak.Code, out var label) || label.ByLanguage.OrderBy(kv => kv.Key, StringComparer.Ordinal).SequenceEqual(seriesBreak.Label.ByLanguage.OrderBy(kv => kv.Key, StringComparer.Ordinal)),
+                    $"'seriesBreaks' code '{seriesBreak.Code}' has two labels; one flag code has one label.");
+                breakLabels[seriesBreak.Code] = seriesBreak.Label;
+            }
+
+            That(spec.Places is null || spec.Places.Count > 0, "'places' is empty.");
+            Unique((spec.Places ?? []).Select(p => NameNormalizer.Key(p.Label)), "'places' label");
+            var country = Location().CountryCode;
+            foreach (var place in spec.Places ?? [])
+            {
+                That(!string.IsNullOrWhiteSpace(place.Label), "a 'places' entry has no 'label'.");
+                That(PlaceIdRegex().IsMatch(place.GeoId) && place.GeoId.StartsWith(country, StringComparison.Ordinal),
+                    $"'places' geoId '{place.GeoId}' must be a place id of the folder's country (such as {country}32).");
+            }
+
+            return new TempoCountySpec(
+                spec.Id, Text(spec.Title, "title"), Text(spec.Description, "description"), spec.Category, spec.Tags,
+                [
+                    .. spec.Indicators.Select(i => new TempoIndicator(i.Matrix, i.Option,
+                        Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = MoneyBasisOf(i.Id, i.MoneyBasis) })),
+                ],
+                [.. spec.Notes.Select((n, index) => Text(n, $"notes[{index}]"))],
+                spec.FirstYear,
+                spec.SeriesBreaks?.Select(b => new TempoSeriesBreak(b.Year, b.Code, Text(b.Label, $"seriesBreaks {b.Year} label"))).ToList(),
+                spec.Places?.Select(p => new TempoPlaceLabel(p.Label.Trim(), p.GeoId, Text(p.Note, $"places '{p.Label}' note"))).ToList());
+        }
+
+        /// <summary>
+        /// A <c>point-count</c> file (ADR-0045): an overlay id, a zero rule (a label for <c>coverage-gap</c> only), a date
+        /// property or a snapshot period (one, not both), plausible years, filters with exactly one test each, named in the
+        /// indicator's description or the notes. The overlay's properties are checked against its builder at start-up
+        /// (<see cref="Derived.PointCountBuilder.Check"/>).
+        /// </summary>
+        public PointCountSpec PointCount(PointCountSpecFile spec)
+        {
+            Common(spec.Id, spec.Category, spec.Tags);
+            That(DatasetIdRegex().IsMatch(spec.Overlay), $"'overlay' '{spec.Overlay}' is not an overlay id.");
+            That(PointCountZero.All.Contains(spec.Zero), $"unknown zero rule '{spec.Zero}'; known: {string.Join(", ", PointCountZero.All)}.");
+            That((spec.Zero == PointCountZero.CoverageGap) == (spec.ZeroLabel is not null),
+                "'zeroLabel' (the flag's label) is required with zero 'coverage-gap' and refused with 'none-recorded'.");
+            That((spec.DateProperty is null) != (spec.SnapshotPeriod is null),
+                "give either 'dateProperty' (counts per year) or 'snapshotPeriod' (one period), not both or neither.");
+            That(spec.DateProperty is null || !string.IsNullOrWhiteSpace(spec.DateProperty), "'dateProperty' is empty.");
+            That(spec.SnapshotPeriod is null || SnapshotYearRegex().IsMatch(spec.SnapshotPeriod),
+                $"'snapshotPeriod' '{spec.SnapshotPeriod}' is not a year (such as 2024).");
+            Years(spec.FromYear, spec.ToYear, "");
+            That(spec.DateProperty is not null || (spec.FromYear is null && spec.ToYear is null), "'fromYear' and 'toYear' need a 'dateProperty'.");
+            That(spec.Indicators.Count > 0, "'indicators' is empty.");
+            Unique(spec.Indicators.Select(i => i.Id), "indicator id");
+            var notes = spec.Notes.Select((n, index) => Text(n, $"notes[{index}]")).ToList();
+            var zeroLabel = spec.ZeroLabel is null ? null : Text(spec.ZeroLabel, "zeroLabel");
+            var indicators = new List<PointCountIndicator>();
+            foreach (var i in spec.Indicators)
+            {
+                That(!string.IsNullOrWhiteSpace(i.Counted.One) && !string.IsNullOrWhiteSpace(i.Counted.Other),
+                    $"indicator {i.Id}: 'counted' needs the English words for one and several features.");
+                Years(i.FromYear, i.ToYear, $"indicator {i.Id}: ");
+                That(spec.DateProperty is not null || (i.FromYear is null && i.ToYear is null), $"indicator {i.Id}: 'fromYear' and 'toYear' need a 'dateProperty'.");
+                That(i.Filters is null || i.Filters.Count > 0, $"indicator {i.Id}: 'filters' is empty; leave it out to count every feature.");
+                var filters = new List<PointCountFilter>();
+                foreach (var f in i.Filters ?? [])
+                {
+                    That(!string.IsNullOrWhiteSpace(f.Property), $"indicator {i.Id}: a filter names no 'property'.");
+                    var tests = (f.EqualTo is null ? 0 : 1) + (f.OneOf is null ? 0 : 1) + (f.AtLeast is null ? 0 : 1) + (f.AtMost is null ? 0 : 1);
+                    That(tests == 1, $"indicator {i.Id}: the filter on '{f.Property}' needs exactly one of 'equals', 'in', 'atLeast', 'atMost'.");
+                    That(f.OneOf is null || (f.OneOf.Count > 0 && f.OneOf.All(v => v.Length > 0)), $"indicator {i.Id}: 'in' on '{f.Property}' needs values.");
+                    That(f.AtLeast is null || double.IsFinite(f.AtLeast.Value), $"indicator {i.Id}: 'atLeast' must be a number.");
+                    That(f.AtMost is null || double.IsFinite(f.AtMost.Value), $"indicator {i.Id}: 'atMost' must be a number.");
+                    Unique(f.OneOf ?? [], $"value of 'in' on '{f.Property}' in indicator {i.Id}");
+                    filters.Add(new PointCountFilter(f.Property, f.EqualTo, f.OneOf, f.AtLeast, f.AtMost));
+                }
+
+                var definition = Indicator(i.Id, i.Name, i.Description, i.Unit, Aggregation.Sum, 0, null, null) with
+                {
+                    Kind = IndicatorKindOf(i.Id, i.Kind, i.Scenario),
+                    Scenario = i.Scenario,
+                    DerivedLevels = PointCountBuilder.DerivedLevels,
+                };
+                foreach (var value in filters.SelectMany(f => f.Values))
+                {
+                    That(definition.Description.Contains(value, StringComparison.Ordinal) || notes.Any(n => n.Contains(value, StringComparison.Ordinal)),
+                        $"indicator {i.Id}: the filter value '{value}' must be named in its description or in the notes.");
+                }
+
+                indicators.Add(new PointCountIndicator(definition, i.Counted.One, i.Counted.Other, filters, i.FromYear, i.ToYear));
+            }
+
+            return new PointCountSpec(
+                spec.Id, Text(spec.Title, "title"), Text(spec.Description, "description"), spec.Category, spec.Tags, spec.Overlay,
+                spec.DateProperty, spec.SnapshotPeriod, spec.Zero, zeroLabel, spec.FromYear, spec.ToYear, indicators, notes, path);
+        }
+
+        private void Years(int? from, int? to, string where)
+        {
+            That(from is null or >= 1800 and <= 2100, $"{where}'fromYear' {from} is not a plausible year.");
+            That(to is null or >= 1800 and <= 2100, $"{where}'toYear' {to} is not a plausible year.");
+            That(from is null || to is null || from <= to, $"{where}'fromYear' {from} is after 'toYear' {to}.");
         }
 
         /// <summary>A numerator or denominator: one input, or a signed sum of 2–4 inputs (ADR-0012 wave 13 amendment).</summary>
@@ -523,6 +707,26 @@ public static partial class DatasetSpecLoader
             That(!modelled || !string.IsNullOrWhiteSpace(scenario), $"indicator {id}: a modelled indicator needs its 'scenario' (such as \"RCP4.5\").");
             That(modelled || scenario is null, $"indicator {id}: 'scenario' is only for a modelled indicator (kind \"modelled\").");
             return modelled ? IndicatorKind.Modelled : null;
+        }
+
+        /// <summary>
+        /// An indicator's sensitivity (ADR-0048): one of <see cref="IndicatorSensitivity"/> or none; a sensitive
+        /// indicator has no better side, so a direction with it is refused.
+        /// </summary>
+        private string? SensitivityOf(string id, string? sensitivity, string? direction)
+        {
+            That(sensitivity is null || KnownSensitivities.Contains(sensitivity),
+                $"indicator {id}: unknown sensitivity '{sensitivity}'; known: {string.Join(", ", KnownSensitivities.Order(StringComparer.Ordinal))} (or none).");
+            That(sensitivity is null || direction is null, $"indicator {id}: a sensitive indicator has no 'direction' (ADR-0048).");
+            return sensitivity;
+        }
+
+        /// <summary>What a money indicator's lei are (ADR-0046): one of <see cref="IndicatorMoneyBasis"/> or none.</summary>
+        private string? MoneyBasisOf(string id, string? basis)
+        {
+            That(basis is null || KnownMoneyBases.Contains(basis),
+                $"indicator {id}: unknown moneyBasis '{basis}'; known: {string.Join(", ", KnownMoneyBases.Order(StringComparer.Ordinal))} (or none).");
+            return basis;
         }
 
         /// <summary>The English of a text, after checking its languages; the translations are collected for the catalog.</summary>

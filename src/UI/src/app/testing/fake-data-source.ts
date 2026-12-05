@@ -1,5 +1,5 @@
 import { Provider } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
+import { map, Observable, of, throwError } from 'rxjs';
 import { AppConfig, APP_CONFIG } from '../constants/app-config.constants';
 import { LocatrixDataSource } from '../services/data-source.service';
 import { BuildReport } from '../interfaces/build-report';
@@ -7,6 +7,7 @@ import {
   Catalog,
   CatalogDetails,
   DatasetInfo,
+  IndicatorDescriptions,
   OverlayCollection,
   OverlayInfo,
 } from '../interfaces/catalog';
@@ -20,6 +21,10 @@ import {
 } from '../interfaces/geography';
 import { ObservationsArtifact } from '../interfaces/observations';
 import { PlaceArtifact } from '../interfaces/place';
+import { RepresentationArtifact } from '../interfaces/representation';
+import { TEST_REPRESENTATION } from './test-representation';
+import { TimetableArtifact } from '../interfaces/timetable';
+import { TEST_TIMETABLE } from './test-timetable';
 import { testPlaceFile } from './place-fixture';
 
 /** Test-only configuration for a fictional country, so tests never depend on the published Romanian data. */
@@ -53,7 +58,7 @@ export const TEST_CONFIG: AppConfig = {
         },
       ],
     },
-    correlationTemplates: [
+    correlationTemplates: async () => [
       {
         id: 'doctors-and-people',
         title: 'Doctors where people live',
@@ -106,7 +111,6 @@ export function testDataset(overrides: Partial<DatasetInfo> = {}): DatasetInfo {
       {
         id: 'population',
         name: 'Population',
-        description: '',
         unit: 'persons',
         aggregation: 'sum',
         decimals: 0,
@@ -129,7 +133,7 @@ export function testDataset(overrides: Partial<DatasetInfo> = {}): DatasetInfo {
 
 export function testCatalog(datasets: DatasetInfo[] = [testDataset()]): Catalog {
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     generatedAt: '2026-01-01T00:00:00Z',
     countries: [
       {
@@ -236,17 +240,36 @@ export const TEST_NOTES: Readonly<Record<string, readonly string[]>> = {
   'xx-stations': ['Computed by the test from daily values.'],
 };
 
-/** The details of a test catalog (ADR-0044): an entry per dataset and overlay, notes from `notes`, no source URLs. */
+/** The indicators' descriptions of the test datasets by `<dataset>/<indicator>` (ADR-0044, 2026-12-04 amendment). */
+export const TEST_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  'xx-population/population': 'Residents on 1 January.',
+  'xx-climate/hot_days_rcp45':
+    'Days above 30 °C a year under RCP4.5, projected by a climate model.',
+  'xx-climate/hot_days_rcp85':
+    'Days above 30 °C a year under RCP8.5, projected by a climate model.',
+};
+
+/**
+ * The details of a test catalog (ADR-0044): an entry per dataset and overlay, notes from `notes`, no source URLs, each
+ * dataset's indicators with their description from `descriptions` (empty without one).
+ */
 export function testDetails(
   catalog: Catalog = testCatalog(),
   notes: Readonly<Record<string, readonly string[]>> = TEST_NOTES,
   sourceUrls: Readonly<Record<string, readonly string[]>> = {},
+  descriptions: Readonly<Record<string, string>> = TEST_DESCRIPTIONS,
 ): CatalogDetails {
   const entry = (id: string) => ({ id, sourceUrls: sourceUrls[id] ?? [], notes: notes[id] ?? [] });
   return {
     schemaVersion: catalog.schemaVersion,
     generatedAt: catalog.generatedAt,
-    datasets: catalog.datasets.map((d) => entry(d.id)),
+    datasets: catalog.datasets.map((d) => ({
+      ...entry(d.id),
+      indicators: d.indicators.map((i) => ({
+        id: i.id,
+        description: descriptions[`${d.id}/${i.id}`] ?? '',
+      })),
+    })),
     overlays: (catalog.overlays ?? []).map((o) => entry(o.id)),
   };
 }
@@ -326,6 +349,20 @@ export class FakeDataSource extends LocatrixDataSource {
       : throwError(() => new Error('catalog details unavailable'));
   }
 
+  /** The descriptions of the details' dataset entry (none for a dataset they lack); fails with the details. */
+  descriptions(datasetId: string): Observable<IndicatorDescriptions> {
+    return this.catalogDetails().pipe(
+      map((details) =>
+        Object.fromEntries(
+          (details.datasets.find((d) => d.id === datasetId)?.indicators ?? []).map((i) => [
+            i.id,
+            i.description,
+          ]),
+        ),
+      ),
+    );
+  }
+
   geography(countryCode: string): Observable<GeographyArtifact> {
     return of({
       countryCode,
@@ -384,6 +421,18 @@ export class FakeDataSource extends LocatrixDataSource {
 
   override checks(): Observable<ChecksArtifact> {
     return of({ schemaVersion: 1, generatedAt: '2026-01-01T00:00:00Z', findings: [] });
+  }
+
+  override representation(countryCode: string): Observable<RepresentationArtifact> {
+    return countryCode === TEST_REPRESENTATION.countryCode
+      ? of(TEST_REPRESENTATION)
+      : throwError(() => new Error(`No representation for `));
+  }
+
+  override timetable(countryCode: string): Observable<TimetableArtifact> {
+    return countryCode === TEST_TIMETABLE.countryCode
+      ? of(TEST_TIMETABLE)
+      : throwError(() => new Error(`No timetable for ${countryCode}`));
   }
 
   artifactUrl(relativePath: string): string {

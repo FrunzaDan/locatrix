@@ -3,6 +3,7 @@ import { Aggregation, DatasetInfo, IndicatorDefinition, IndicatorRef } from '../
 import { GeoLevel } from '../interfaces/geography';
 import { ValueFlag, valueFlag } from './flags';
 import { isModelled } from './indicator-kind';
+import { isCategorical } from './indicator-traits';
 import { ObservationIndex } from './observation-index';
 import { changeNeeds, changeOption, changeValues } from './value-view-change';
 import { differenceNeeds, differenceOption, differenceValues } from './value-view-difference';
@@ -167,7 +168,8 @@ export function viewOptions(context: ViewContext | null): readonly ViewOption[] 
     label: $localize`:Option of the values select, the values as the source publishes them@@values.control.published:As published`,
     view: PUBLISHED,
   };
-  if (!context) {
+  // A categorical indicator's values are codes (ADR-0048): no computed view of them.
+  if (!context || isCategorical(context.subject.indicator)) {
     return [published];
   }
   return [

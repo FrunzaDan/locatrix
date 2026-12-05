@@ -1,0 +1,291 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-deaths-by-cause-county",
+  "title": {
+    "en": "Deaths by cause per county",
+    "ro": "Decese pe cauze, pe județe"
+  },
+  "description": {
+    "en": "Deaths by the main groups of causes of the International Classification of Diseases (ICD-10), by the last domicile or usual residence of the deceased, per county, development region and for the country, from 1994.",
+    "ro": "Decesele pe grupele principale de cauze ale Clasificării internaționale a maladiilor (CIM-10), după ultimul domiciliu sau ultima reședință obișnuită a persoanei decedate, pe județe, regiuni de dezvoltare și pe țară, din 1994."
+  },
+  "category": "health",
+  "tags": [
+    "deaths",
+    "causes of death",
+    "mortality",
+    "county"
+  ],
+  "firstYear": 1994,
+  "places": [
+    {
+      "label": "Mun. Bucuresti -incl. SAI",
+      "geoId": "RO32",
+      "note": {
+        "en": "For 1994 and 1995 INS gives the deaths by cause of Bucharest and Ilfov county together (\"Mun. Bucuresti -incl. SAI\": the Bucharest municipality with the former Ilfov Agricultural Sector), though their deaths from all causes apart; those causes are published for the București-Ilfov development region only.",
+        "ro": "Pentru 1994 și 1995 INS dă decesele pe cauze ale municipiului București și județului Ilfov împreună („Mun. Bucuresti -incl. SAI”: municipiul București cu fostul Sector Agricol Ilfov), deși decesele din toate cauzele le dă separat; acele cauze sunt publicate doar pentru regiunea de dezvoltare București-Ilfov."
+      }
+    }
+  ],
+  "indicators": [
+    {
+      "matrix": "POP206C",
+      "option": "Total",
+      "id": "deaths_all_causes",
+      "name": {
+        "en": "Deaths, all causes",
+        "ro": "Decese, toate cauzele"
+      },
+      "description": {
+        "en": "Deaths from all causes, by the last domicile or usual residence of the deceased (INS).",
+        "ro": "Decesele din toate cauzele, după ultimul domiciliu sau ultima reședință obișnuită a persoanei decedate (INS)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "POP206C",
+      "option": "Boli infectioase si parazitare",
+      "id": "deaths_infectious",
+      "name": {
+        "en": "Deaths from infectious and parasitic diseases",
+        "ro": "Decese din boli infecțioase și parazitare"
+      },
+      "description": {
+        "en": "Deaths whose main cause is an infectious or parasitic disease (ICD-10 chapter I).",
+        "ro": "Decesele a căror cauză principală este o boală infecțioasă sau parazitară (CIM-10, capitolul I)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "POP206C",
+      "option": "Tumori",
+      "id": "deaths_neoplasms",
+      "name": {
+        "en": "Deaths from neoplasms",
+        "ro": "Decese din tumori"
+      },
+      "description": {
+        "en": "Deaths whose main cause is a neoplasm (tumour; ICD-10 chapter II).",
+        "ro": "Decesele a căror cauză principală este o tumoră (CIM-10, capitolul II)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "POP206C",
+      "option": "Boli endocrine, de nutritie si metabolism",
+      "id": "deaths_endocrine",
+      "name": {
+        "en": "Deaths from endocrine, nutritional and metabolic diseases",
+        "ro": "Decese din boli endocrine, de nutriție și metabolism"
+      },
+      "description": {
+        "en": "Deaths whose main cause is an endocrine, nutritional or metabolic disease, diabetes included (ICD-10 chapter IV).",
+        "ro": "Decesele a căror cauză principală este o boală endocrină, de nutriție sau de metabolism, inclusiv diabetul zaharat (CIM-10, capitolul IV)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "POP206C",
+      "option": "Tulburari mentale si de comportament",
+      "id": "deaths_mental",
+      "name": {
+        "en": "Deaths from mental and behavioural disorders",
+        "ro": "Decese din tulburări mentale și de comportament"
+      },
+      "description": {
+        "en": "Deaths whose main cause is a mental or behavioural disorder (ICD-10 chapter V).",
+        "ro": "Decesele a căror cauză principală este o tulburare mentală sau de comportament (CIM-10, capitolul V)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "POP206C",
+      "option": "Boli ale sistemului nervos, boli ale ochiului si anexele sale, boli ale urechii si apofizei mastoide",
+      "id": "deaths_nervous",
+      "name": {
+        "en": "Deaths from diseases of the nervous system, eye and ear",
+        "ro": "Decese din boli ale sistemului nervos, ochiului și urechii"
+      },
+      "description": {
+        "en": "Deaths whose main cause is a disease of the nervous system, of the eye and adnexa or of the ear and mastoid process (ICD-10 chapters VI–VIII).",
+        "ro": "Decesele a căror cauză principală este o boală a sistemului nervos, a ochiului și anexelor sale sau a urechii și apofizei mastoide (CIM-10, capitolele VI–VIII)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "POP206C",
+      "option": "Boli ale aparatului circulator",
+      "id": "deaths_circulatory",
+      "name": {
+        "en": "Deaths from diseases of the circulatory system",
+        "ro": "Decese din boli ale aparatului circulator"
+      },
+      "description": {
+        "en": "Deaths whose main cause is a disease of the circulatory system, ischaemic heart disease and cerebrovascular diseases included (ICD-10 chapter IX).",
+        "ro": "Decesele a căror cauză principală este o boală a aparatului circulator, inclusiv boala ischemică a inimii și bolile cerebrovasculare (CIM-10, capitolul IX)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "POP206C",
+      "option": "Boli ale aparatului respirator",
+      "id": "deaths_respiratory",
+      "name": {
+        "en": "Deaths from diseases of the respiratory system",
+        "ro": "Decese din boli ale aparatului respirator"
+      },
+      "description": {
+        "en": "Deaths whose main cause is a disease of the respiratory system (ICD-10 chapter X); from 2020 INS also counts here the deaths whose main cause is COVID-19 (U07.1, U07.2).",
+        "ro": "Decesele a căror cauză principală este o boală a aparatului respirator (CIM-10, capitolul X); din 2020 INS numără aici și decesele a căror cauză principală este COVID-19 (U07.1, U07.2)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "POP206C",
+      "option": "Boli ale aparatului digestiv",
+      "id": "deaths_digestive",
+      "name": {
+        "en": "Deaths from diseases of the digestive system",
+        "ro": "Decese din boli ale aparatului digestiv"
+      },
+      "description": {
+        "en": "Deaths whose main cause is a disease of the digestive system (ICD-10 chapter XI).",
+        "ro": "Decesele a căror cauză principală este o boală a aparatului digestiv (CIM-10, capitolul XI)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "POP206C",
+      "option": "Boli ale aparatului genito-urinar",
+      "id": "deaths_genitourinary",
+      "name": {
+        "en": "Deaths from diseases of the genitourinary system",
+        "ro": "Decese din boli ale aparatului genito-urinar"
+      },
+      "description": {
+        "en": "Deaths whose main cause is a disease of the genitourinary system (ICD-10 chapter XIV).",
+        "ro": "Decesele a căror cauză principală este o boală a aparatului genito-urinar (CIM-10, capitolul XIV)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "POP206C",
+      "option": "Sarcina, nastere si lauzie",
+      "id": "deaths_pregnancy",
+      "name": {
+        "en": "Deaths from pregnancy, childbirth and the puerperium",
+        "ro": "Decese din sarcină, naștere și lăuzie"
+      },
+      "description": {
+        "en": "Deaths whose main cause is a complication of pregnancy, childbirth or the puerperium (ICD-10 chapter XV).",
+        "ro": "Decesele a căror cauză principală este o complicație a sarcinii, a nașterii sau a lăuziei (CIM-10, capitolul XV)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "POP206C",
+      "option": "Unele afectiuni a caror origine se situeaza in perioada perinatala",
+      "id": "deaths_perinatal",
+      "name": {
+        "en": "Deaths from conditions originating in the perinatal period",
+        "ro": "Decese din afecțiuni cu originea în perioada perinatală"
+      },
+      "description": {
+        "en": "Deaths whose main cause is a condition originating in the perinatal period (ICD-10 chapter XVI).",
+        "ro": "Decesele a căror cauză principală este o afecțiune a cărei origine se situează în perioada perinatală (CIM-10, capitolul XVI)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "POP206C",
+      "option": "Malformatii congenitale, deformatii si anomalii  cromozomiale",
+      "id": "deaths_congenital",
+      "name": {
+        "en": "Deaths from congenital malformations and chromosomal abnormalities",
+        "ro": "Decese din malformații congenitale și anomalii cromozomiale"
+      },
+      "description": {
+        "en": "Deaths whose main cause is a congenital malformation, deformation or chromosomal abnormality (ICD-10 chapter XVII).",
+        "ro": "Decesele a căror cauză principală este o malformație congenitală, o deformație sau o anomalie cromozomială (CIM-10, capitolul XVII)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "POP206C",
+      "option": "Leziuni traumatice, otraviri si alte consecinte ale cauzelor externe",
+      "id": "deaths_external",
+      "name": {
+        "en": "Deaths from injuries, poisoning and other external causes",
+        "ro": "Decese din leziuni traumatice, otrăviri și alte cauze externe"
+      },
+      "description": {
+        "en": "Deaths whose main cause is an injury, a poisoning or another consequence of external causes (ICD-10 chapter XIX).",
+        "ro": "Decesele a căror cauză principală este o leziune traumatică, o otrăvire sau o altă consecință a cauzelor externe (CIM-10, capitolul XIX)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "POP206C",
+      "option": "Alte cauze",
+      "id": "deaths_other_causes",
+      "name": {
+        "en": "Deaths from other causes",
+        "ro": "Decese din alte cauze"
+      },
+      "description": {
+        "en": "Deaths whose main cause belongs to none of the groups above, as INS groups them.",
+        "ro": "Decesele a căror cauză principală nu aparține niciunei grupe de mai sus, așa cum le grupează INS."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS's statistical survey of mortality (survey 5162).",
+      "ro": "Sursa: cercetarea statistică a INS privind mortalitatea (cercetarea 5162)."
+    },
+    {
+      "en": "Causes of death follow the International Classification of Diseases, revision 10, from 1994 (revision 9 for 1990–1993, whose groups differ); Locatrix publishes 1994 onwards. Only INS's main groups are published, not the \"of which\" lines (tuberculosis, diabetes, ischaemic heart disease, cerebrovascular diseases).",
+      "ro": "Cauzele de deces urmează Clasificarea internațională a maladiilor, revizia a 10-a, din 1994 (revizia a 9-a pentru 1990–1993, cu alte grupe); Locatrix publică anii din 1994 încoace. Sunt publicate doar grupele principale ale INS, nu și rândurile „din care” (tuberculoză, diabet zaharat, boala ischemică a inimii, boli cerebrovasculare)."
+    },
+    {
+      "en": "Until 2011 INS counts the deaths of people with their domicile in Romania; from 2012 also those with their usual residence in Romania (INS note).",
+      "ro": "Până în 2011 INS numără decesele persoanelor cu domiciliul în România; din 2012 și pe cele cu reședința obișnuită în România (nota INS)."
+    },
+    {
+      "en": "INS revises a year once, adding the deaths that happened in it but were registered late, up to the first four months of the third year after; 2023 is the latest revised year, and earlier years will not change (INS note).",
+      "ro": "INS revizuiește o dată fiecare an, adăugând decesele petrecute în acel an dar înregistrate târziu, până în primele patru luni ale celui de-al treilea an următor; 2023 este ultimul an revizuit, iar anii anteriori nu se mai modifică (nota INS)."
+    }
+  ]
+}

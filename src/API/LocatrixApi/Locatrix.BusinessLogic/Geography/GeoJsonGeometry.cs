@@ -7,7 +7,7 @@ namespace Locatrix.BusinessLogic.Geography;
 /// <summary>Writes NTS geometries as RFC 7946 GeoJSON geometry objects with a fixed number of decimals.</summary>
 public static class GeoJsonGeometry
 {
-    /// <summary>Writes a <c>"geometry"</c> property. Supports points, polygons and multipolygons.</summary>
+    /// <summary>Writes a <c>"geometry"</c> property. Supports points, lines and multilines (ADR-0045), polygons and multipolygons.</summary>
     public static void Write(Utf8JsonWriter w, Geometry geometry, int decimals)
     {
         w.WriteStartObject("geometry");
@@ -17,6 +17,22 @@ public static class GeoJsonGeometry
                 w.WriteString("type", "Point");
                 w.WritePropertyName("coordinates");
                 WritePosition(w, point.Coordinate, decimals);
+                break;
+            case LineString line:
+                w.WriteString("type", "LineString");
+                w.WritePropertyName("coordinates");
+                WriteLine(w, line, decimals);
+                break;
+            case MultiLineString lines:
+                w.WriteString("type", "MultiLineString");
+                w.WritePropertyName("coordinates");
+                w.WriteStartArray();
+                foreach (var l in lines.Geometries.Cast<LineString>())
+                {
+                    WriteLine(w, l, decimals);
+                }
+
+                w.WriteEndArray();
                 break;
             case Polygon polygon:
                 w.WriteString("type", "Polygon");
@@ -50,6 +66,17 @@ public static class GeoJsonGeometry
         foreach (var hole in polygon.Holes)
         {
             WriteRing(w, hole.IsCCW ? (LinearRing)hole.Reverse() : hole, decimals);
+        }
+
+        w.WriteEndArray();
+    }
+
+    private static void WriteLine(Utf8JsonWriter w, LineString line, int decimals)
+    {
+        w.WriteStartArray();
+        foreach (var c in line.Coordinates)
+        {
+            WritePosition(w, c, decimals);
         }
 
         w.WriteEndArray();

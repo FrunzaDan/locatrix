@@ -13,6 +13,11 @@
   color: var(--lx-text);
   margin-bottom: 6px;
 }
+/* Sensitivity note and money basis (ADR-0048, ADR-0046): once per legend, in the secondary ink. */
+.note {
+  margin: 0 0 6px;
+  font-style: italic;
+}
 ul {
   list-style: none;
   margin: 0;

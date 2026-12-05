@@ -91,7 +91,7 @@ public sealed class UatAreaBuilder(UatBoundaryBuilder uats) : IDatasetBuilder
             DatasetId,
             "Area per municipality (UAT)",
             "Area of every municipality, town and commune (UAT) in km², with county and national sums, computed by Locatrix from ANCPI's UAT boundary polygons on an equal-area projection.",
-            Categories.Administration,
+            Categories.Land,
             ["area", "geography", "boundaries", "uat"],
             [SourceRegistry.AncpiUat.Id, SourceRegistry.InsSiruta.Id],
             TemporalResolution.Snapshot,

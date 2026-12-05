@@ -86,3 +86,14 @@ waves add many more. The owner decided (O5) that a new dataset of a known kind i
   line no year's table lists, an exam part with no readable year).
 - **Kept true:** the runner fails a step whose draft names an indicator its builder does not declare, so the
   declarations cannot drift from what is published.
+
+## Amendment (2026-12-04, wave 14 (`Documentation/Roadmap/history.md`)): two more kinds
+
+Two kinds were added the same way (one generic builder per kind, strict loader, schema `$defs`, `SpecSchemaTests`
+shapes; `DatasetSpecKinds.All` in the schema enum's order):
+- `tempo-county` (`Datasets/TempoCountyBuilder`): an INS TEMPO matrix by [category,] county with INS's own country,
+  region and county rows; a region without an INS row is summed from complete counties (`sum` indicators only); a 0
+  only where the TOTAL proves it; `places` maps a label that names no county to a place id with a published note.
+  7 files (road accidents, IGSU interventions, deaths by cause, pensioners, average pension, forest fund, timber).
+- `point-count` (ADR-0045): the points of a published overlay counted per UAT and year. 3 files.
+The TEMPO matrix-code pattern now allows four digits (`TAN0131`) for both TEMPO kinds.

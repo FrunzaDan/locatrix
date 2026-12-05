@@ -21,8 +21,21 @@ The Playwright suite in `src/UI/e2e`. Commands and scripts: [build-and-run](buil
 - `e2e/performance.spec.ts` (wave 12): bytes (raw and gzip), requests and ready time per page against
   `e2e/performance-budget.json` (bytes +15 %, times ×2 with floors); echarts-gl only on Analytics' 3D tab. After a change
   that moves a number on purpose: `UPDATE_BUDGET=1 npm run e2e -- e2e/performance.spec.ts`, then commit the JSON.
+  Wave 15: case `explore-ro`; catalog bytes include `catalog-descriptions/` (Explore 53,734 / 110,271 B gzip in O's clone).
+  Each page with the shell waits for the deferred search box (`#lx-global-search-input`) before measuring: it loads
+  `on idle`, so the dashboard used to measure with or without its ~144 kB of JS (2026-12-05).
+  Wave 16 X: place-uat 300,838 B gzip in 35 requests (`checks.json` on scroll); analytics-3d 307,841 B gzip (was
+  1,168,472; featured default); analytics-compare 133,340 B gzip.
+- `overlay-pick.spec.ts` (wave 15): tiled point click, `feature=` link to a tiled line (both assert the sources), unknown
+  `otime` year notice.
   Per page also `catalogRaw`/`catalogGzip` (ADR-0044), cases `dataset-detail`, `dashboard-ro`, `dataset-detail-ro`.
+  The dashboard's JS measures 644 or 788 kB depending on when lazy chunks load: after `UPDATE_BUDGET`, set its
+  `jsRaw`/`jsGzip`/`requests` from the larger run (comment in the JSON).
 - `dark-mode.spec.ts`: axe in dark on every page and the embed, switch persistence, first paint, print light, `theme=`.
+- `place-sections.spec.ts` (wave 15): sections, a county value on a municipality page (label, source, keyboard), Two sources,
+  parts of a whole through a modified `catalog.json`; axe.
 - Hosts (wave 12, `Documentation/Hosting.md`): `E2E_BASE_URL=https://…/` runs the suite against a host (no local server);
   `static-server.mjs --headers <_headers> --compress` + `tools/host/check-host.sh <url>` try the host rules locally.
 - Report: `npx playwright show-report playwright-report`; failure traces in `test-results/`.
+- `live.spec.ts` stubs the USGS feed (`e2e/live-stub.ts`: published events, times moved near now); `timetable.spec.ts`
+  checks a known train at 2027-01-04 23:45 and Sighișoara's departures. No test reaches the network.

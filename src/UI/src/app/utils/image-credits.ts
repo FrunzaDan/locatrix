@@ -22,6 +22,11 @@ export interface ImageFooter {
   readonly attributions: readonly string[];
   /** The disclaimer's short line (`dataDisclaimer()`). */
   readonly disclaimer: string;
+  /**
+   * Said whether or not the values are computed: the sensitivity note and money basis (ADR-0048, ADR-0046) of a chart
+   * without a colour scale, a band's label (ADR-0041 amendment). A map's scale carries its own (`ColorScale.notes`).
+   */
+  readonly caveats?: readonly string[];
 }
 
 /** Which type a footer line is set in. */
@@ -157,7 +162,8 @@ export function legendEntries(
   return [
     ...scale.classes.map((c) => ({
       color: c.color,
-      label: c.from === c.to ? format(c.from) : `${format(c.from)} – ${format(c.to)}`,
+      // A categorical class prints its value's label (ADR-0048).
+      label: c.label ?? (c.from === c.to ? format(c.from) : `${format(c.from)} – ${format(c.to)}`),
     })),
     {
       color: scale.noDataColor,
@@ -184,6 +190,13 @@ export function footerLines(
       text: `${$localize`:Start of the legend line in an image's footer@@exports.image.legend:Legend`}: ${legend.map((e) => e.label).join('; ')}`,
     });
   }
+  // The sensitivity note and money basis of the values (ADR-0048, ADR-0046), as under the map's legend.
+  lines.push(
+    ...[...(footer.scale?.notes ?? []), ...(footer.caveats ?? [])].map((text) => ({
+      style: 'small' as const,
+      text,
+    })),
+  );
   if (footer.computed) {
     lines.push({
       style: 'body',

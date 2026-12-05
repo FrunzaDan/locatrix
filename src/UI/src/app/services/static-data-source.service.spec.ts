@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { APP_CONFIG } from '../constants/app-config.constants';
-import { Catalog, CatalogDetails, CatalogTexts } from '../interfaces/catalog';
+import { Catalog, CatalogDescriptions, CatalogDetails, CatalogTexts } from '../interfaces/catalog';
 import { TEST_CONFIG, testCatalog, testDetails } from '../testing/fake-data-source';
 import { StaticDataSource } from './static-data-source.service';
 
@@ -19,7 +19,7 @@ const texts = (
   part: CatalogTexts['part'],
   table: Record<string, string>,
   generatedAt = BUILD,
-): CatalogTexts => ({ schemaVersion: 2, generatedAt, language: 'ro', part, texts: table });
+): CatalogTexts => ({ schemaVersion: 3, generatedAt, language: 'ro', part, texts: table });
 
 describe('StaticDataSource: the catalog split (ADR-0044)', () => {
   let source: StaticDataSource;
@@ -116,6 +116,80 @@ describe('StaticDataSource: the catalog split (ADR-0044)', () => {
     const again = firstValueFrom(source.catalogDetails());
     http.expectOne('data/catalog-details.json').flush(details());
     expect((await again).generatedAt).toBe(BUILD);
+  });
+
+  const descriptions = (
+    language: string | null,
+    table: Record<string, string>,
+    generatedAt = BUILD,
+  ): CatalogDescriptions => ({
+    schemaVersion: 3,
+    generatedAt,
+    datasetId: 'xx-population',
+    language,
+    descriptions: table,
+  });
+
+  it("loads one dataset's descriptions, not the details, once per dataset (wave 15 amendment)", async () => {
+    const loaded = firstValueFrom(source.catalog());
+    http.expectOne('data/catalog.json').flush(catalog());
+    await loaded;
+
+    const read = firstValueFrom(source.descriptions('xx-population'));
+    http
+      .expectOne('data/catalog-descriptions/xx-population.json')
+      .flush(descriptions(null, { population: 'Residents on 1 January.' }));
+    expect(await read).toEqual({ population: 'Residents on 1 January.' });
+    http.expectNone((r) => r.url.includes('details') || r.url.includes('catalog-texts'));
+    // Cached.
+    await firstValueFrom(source.descriptions('xx-population'));
+  });
+
+  it('in Romanian, lays the differing translations over the English; a 404 shows English', async () => {
+    $localize.locale = 'ro';
+    const loaded = firstValueFrom(source.catalog());
+    http.expectOne('data/catalog.json').flush(catalog());
+    http.expectOne('data/catalog-texts/ro.json').flush(texts('core', {}));
+    await loaded;
+
+    const read = firstValueFrom(source.descriptions('xx-population'));
+    http
+      .expectOne('data/catalog-descriptions/xx-population.json')
+      .flush(descriptions(null, { population: 'Residents.', share: '%' }));
+    http
+      .expectOne('data/catalog-descriptions/xx-population.ro.json')
+      .flush(descriptions('ro', { population: 'Rezidenți.' }));
+    expect(await read).toEqual({ population: 'Rezidenți.', share: '%' });
+
+    const other = firstValueFrom(source.descriptions('xx-other'));
+    http
+      .expectOne('data/catalog-descriptions/xx-other.json')
+      .flush(descriptions(null, { a: 'A.' }));
+    http
+      .expectOne('data/catalog-descriptions/xx-other.ro.json')
+      .flush('missing', { status: 404, statusText: 'Not Found' });
+    expect(await other).toEqual({ a: 'A.' });
+  });
+
+  it('refuses descriptions of another build after one reload, and tries again later', async () => {
+    const loaded = firstValueFrom(source.catalog());
+    http.expectOne('data/catalog.json').flush(catalog());
+    await loaded;
+
+    const read = firstValueFrom(source.descriptions('xx-population'));
+    http
+      .expectOne('data/catalog-descriptions/xx-population.json')
+      .flush(descriptions(null, {}, OTHER_BUILD));
+    http
+      .expectOne((r) => r.url.startsWith('data/catalog-descriptions/xx-population.json?reload='))
+      .flush(descriptions(null, {}, OTHER_BUILD));
+    await expect(read).rejects.toThrow(/another build/);
+
+    const again = firstValueFrom(source.descriptions('xx-population'));
+    http
+      .expectOne('data/catalog-descriptions/xx-population.json')
+      .flush(descriptions(null, { population: 'P.' }));
+    expect(await again).toEqual({ population: 'P.' });
   });
 
   it('refuses a catalog of another schema version', async () => {

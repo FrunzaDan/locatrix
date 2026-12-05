@@ -1,0 +1,521 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "live" area (ADR-0026, ai_docs/i18n.md): ids start with "live.". Live layers in God's Eye: chip, states, Live summary, History/Now (wave 16, agent N, ADR-0050). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="live.panel.heading">
+      <notes>
+        <note category="description">Heading of the live layers in the layer panel</note>
+      </notes>
+      <segment>
+        <source> Live
+</source>
+        <target> Live
+</target>
+      </segment>
+    </unit>
+    <unit id="live.mode.label">
+      <notes>
+        <note category="description">Accessible name of the History or Now switch</note>
+      </notes>
+      <segment>
+        <source>Time shown on the map</source>
+        <target>Timpul arătat pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="live.mode.history">
+      <notes>
+        <note category="description">Switch: the map shows a chosen period</note>
+      </notes>
+      <segment>
+        <source>History</source>
+        <target>Istoric</target>
+      </segment>
+    </unit>
+    <unit id="live.mode.now">
+      <notes>
+        <note category="description">Switch: the map shows the latest period and live layers</note>
+      </notes>
+      <segment>
+        <source>Now</source>
+        <target>Acum</target>
+      </segment>
+    </unit>
+    <unit id="live.mode.latest">
+      <notes>
+        <note category="description">Under the Now switch, the fill&apos;s period</note>
+      </notes>
+      <segment>
+        <source> Latest published: <ph id="0" equiv="INTERPOLATION" disp="{{ period }}"/> </source>
+        <target> Ultima perioadă publicată: <ph id="0" equiv="INTERPOLATION" disp="{{ period }}"/> </target>
+      </segment>
+    </unit>
+    <unit id="live.mode.paused">
+      <notes>
+        <note category="description">Under the History switch while live layers are on</note>
+      </notes>
+      <segment>
+        <source> Live layers are paused while the map shows history; choose Now to resume them. </source>
+        <target> Straturile live sunt oprite cât timp harta arată istoricul; alegeți Acum pentru a le reporni. </target>
+      </segment>
+    </unit>
+    <unit id="live.chip.badge">
+      <notes>
+        <note category="description">Badge of every live layer (ADR-0050)</note>
+      </notes>
+      <segment>
+        <source>Live · not checked by Locatrix</source>
+        <target>Live · neverificat de Locatrix</target>
+      </segment>
+    </unit>
+    <unit id="live.chip.licence">
+      <notes>
+        <note category="description">Before a live source&apos;s licence name</note>
+      </notes>
+      <segment>
+        <source>licence</source>
+        <target>licență</target>
+      </segment>
+    </unit>
+    <unit id="live.chip.resume">
+      <notes>
+        <note category="description">Resumes live updates after the idle pause</note>
+      </notes>
+      <segment>
+        <source>Resume</source>
+        <target>Reluați</target>
+      </segment>
+    </unit>
+    <unit id="live.chip.start">
+      <notes>
+        <note category="description">Starts live updates although the browser asks to save data</note>
+      </notes>
+      <segment>
+        <source>Start live updates</source>
+        <target>Porniți actualizările live</target>
+      </segment>
+    </unit>
+    <unit id="live.panel.count">
+      <notes>
+        <note category="description">Live layer, events shown; window e.g. the last 24 hours</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ eventCount(events.length) }}"/> in <ph id="1" equiv="INTERPOLATION_1" disp="{{ windowText(view.window) }}"/> in the area of the map</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ eventCount(events.length) }}"/> în <ph id="1" equiv="INTERPOLATION_1" disp="{{ windowText(view.window) }}"/> în zona hărții</target>
+      </segment>
+    </unit>
+    <unit id="live.panel.key">
+      <notes>
+        <note category="description">Key of the live points on the map</note>
+      </notes>
+      <segment>
+        <source> Rings: larger for a stronger earthquake, fainter when older. Not Locatrix data: never ranked, coloured by rating or stored. </source>
+        <target> Cercuri: mai mari pentru un cutremur mai puternic, mai estompate când sunt mai vechi. Nu sunt date Locatrix: niciodată clasate, colorate după evaluare sau stocate. </target>
+      </segment>
+    </unit>
+    <unit id="live.panel.summary">
+      <notes>
+        <note category="description">Reads a summary of the live layers (also the key L on the map)</note>
+      </notes>
+      <segment>
+        <source>Live summary (L)</source>
+        <target>Rezumat live (L)</target>
+      </segment>
+    </unit>
+    <unit id="live.chip.label">
+      <notes>
+        <note category="description">Accessible name of the chip of a live layer</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="layer" disp="title"/>, live source</source>
+        <target><ph id="0" equiv="layer" disp="title"/>, sursă live</target>
+      </segment>
+    </unit>
+    <unit id="live.window.label">
+      <notes>
+        <note category="description">Accessible name of the time window choice of a live layer</note>
+      </notes>
+      <segment>
+        <source>Time window of <ph id="0" equiv="layer" disp="title"/></source>
+        <target>Intervalul de timp pentru <ph id="0" equiv="layer" disp="title"/></target>
+      </segment>
+    </unit>
+    <unit id="live.nearby.heading">
+      <notes>
+        <note category="description">Heading in a place&apos;s details, live events near it</note>
+      </notes>
+      <segment>
+        <source> Around here now </source>
+        <target> Acum, în apropiere </target>
+      </segment>
+    </unit>
+    <unit id="live.nearby.loading">
+      <notes>
+        <note category="description">Live events near a place, before the feed answered</note>
+      </notes>
+      <segment>
+        <source> Waiting for the live feed… </source>
+        <target> Se așteaptă fluxul live… </target>
+      </segment>
+    </unit>
+    <unit id="live.nearby.label">
+      <notes>
+        <note category="description">Accessible name of the live events near a place, with the layer&apos;s title</note>
+      </notes>
+      <segment>
+        <source>Around here now: <ph id="0" equiv="layer" disp="title"/></source>
+        <target>Acum, în apropiere: <ph id="0" equiv="layer" disp="title"/></target>
+      </segment>
+    </unit>
+    <unit id="live.nearby.none">
+      <notes>
+        <note category="description">Live events near a place, none</note>
+      </notes>
+      <segment>
+        <source>No earthquakes within <ph id="0" equiv="km" disp="km"/> km in <ph id="1" equiv="window" disp="span"/>.</source>
+        <target>Niciun cutremur pe o rază de <ph id="0" equiv="km" disp="km"/> km în <ph id="1" equiv="window" disp="span"/>.</target>
+      </segment>
+    </unit>
+    <unit id="live.nearby.inside">
+      <notes>
+        <note category="description">A live event inside the bounding box of the selected place</note>
+      </notes>
+      <segment>
+        <source>inside the place&apos;s bounding box</source>
+        <target>în interiorul dreptunghiului care încadrează locul</target>
+      </segment>
+    </unit>
+    <unit id="live.nearby.away">
+      <notes>
+        <note category="description">Distance of a live event from the selected place</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="km" disp="n"/> km away</source>
+        <target>la <ph id="0" equiv="km" disp="n"/> km</target>
+      </segment>
+    </unit>
+    <unit id="live.table.note">
+      <notes>
+        <note category="description">Under a live layer&apos;s heading in the table view</note>
+      </notes>
+      <segment>
+        <source> Live · not checked by Locatrix. Rows change as the feed updates. </source>
+        <target> Live · neverificat de Locatrix. Rândurile se schimbă când se actualizează fluxul. </target>
+      </segment>
+    </unit>
+    <unit id="live.table.magnitude">
+      <notes>
+        <note category="description">Column of the live table, an earthquake&apos;s magnitude</note>
+      </notes>
+      <segment>
+        <source>Magnitude</source>
+        <target>Magnitudine</target>
+      </segment>
+    </unit>
+    <unit id="live.table.depth">
+      <notes>
+        <note category="description">Column of the live table, an earthquake&apos;s depth</note>
+      </notes>
+      <segment>
+        <source>Depth</source>
+        <target>Adâncime</target>
+      </segment>
+    </unit>
+    <unit id="live.table.time">
+      <notes>
+        <note category="description">Column of the live table, when the earthquake happened</note>
+      </notes>
+      <segment>
+        <source>Time</source>
+        <target>Ora</target>
+      </segment>
+    </unit>
+    <unit id="live.table.place">
+      <notes>
+        <note category="description">Column of the live table, the publisher&apos;s place text</note>
+      </notes>
+      <segment>
+        <source>Place (as published)</source>
+        <target>Locul (cum este publicat)</target>
+      </segment>
+    </unit>
+    <unit id="live.summary.off">
+      <notes>
+        <note category="description">Live summary when no live layer is on</note>
+      </notes>
+      <segment>
+        <source>No live layer is on.</source>
+        <target>Niciun strat live nu este pornit.</target>
+      </segment>
+    </unit>
+    <unit id="live.table.rows">
+      <notes>
+        <note category="description">Plural noun for the rows of a live table</note>
+      </notes>
+      <segment>
+        <source>earthquakes</source>
+        <target>cutremure</target>
+      </segment>
+    </unit>
+    <unit id="live.age.seconds">
+      <notes>
+        <note category="description">Age of a live update or event in seconds</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> s ago</source>
+        <target>acum <ph id="0" equiv="count" disp="n"/> s</target>
+      </segment>
+    </unit>
+    <unit id="live.age.minutes">
+      <notes>
+        <note category="description">Age of a live update or event in minutes</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> min ago</source>
+        <target>acum <ph id="0" equiv="count" disp="n"/> min</target>
+      </segment>
+    </unit>
+    <unit id="live.age.hours">
+      <notes>
+        <note category="description">Age of a live update or event in hours</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> h ago</source>
+        <target>acum <ph id="0" equiv="count" disp="n"/> h</target>
+      </segment>
+    </unit>
+    <unit id="live.age.days">
+      <notes>
+        <note category="description">Age of a live update or event in days (d is the abbreviation of day)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> d ago</source>
+        <target>acum <ph id="0" equiv="count" disp="n"/> z</target>
+      </segment>
+    </unit>
+    <unit id="live.chip.updated">
+      <notes>
+        <note category="description">Chip of a live layer, when its feed last answered</note>
+      </notes>
+      <segment>
+        <source>updated <ph id="0" equiv="time" disp="clock"/> (<ph id="1" equiv="age" disp="age"/>)</source>
+        <target>actualizat la <ph id="0" equiv="time" disp="clock"/> (<ph id="1" equiv="age" disp="age"/>)</target>
+      </segment>
+    </unit>
+    <unit id="live.window.hour">
+      <notes>
+        <note category="description">A live feed&apos;s time window, inside a sentence</note>
+      </notes>
+      <segment>
+        <source>the last hour</source>
+        <target>ultima oră</target>
+      </segment>
+    </unit>
+    <unit id="live.window.day">
+      <notes>
+        <note category="description">A live feed&apos;s time window, inside a sentence</note>
+      </notes>
+      <segment>
+        <source>the last 24 hours</source>
+        <target>ultimele 24 de ore</target>
+      </segment>
+    </unit>
+    <unit id="live.window.week">
+      <notes>
+        <note category="description">A live feed&apos;s time window, inside a sentence</note>
+      </notes>
+      <segment>
+        <source>the last 7 days</source>
+        <target>ultimele 7 zile</target>
+      </segment>
+    </unit>
+    <unit id="live.window.hourShort">
+      <notes>
+        <note category="description">Button of a live feed&apos;s time window, one hour</note>
+      </notes>
+      <segment>
+        <source>1 h</source>
+        <target>1 h</target>
+      </segment>
+    </unit>
+    <unit id="live.window.dayShort">
+      <notes>
+        <note category="description">Button of a live feed&apos;s time window, 24 hours</note>
+      </notes>
+      <segment>
+        <source>24 h</source>
+        <target>24 h</target>
+      </segment>
+    </unit>
+    <unit id="live.window.weekShort">
+      <notes>
+        <note category="description">Button of a live feed&apos;s time window, 7 days (d for days)</note>
+      </notes>
+      <segment>
+        <source>7 d</source>
+        <target>7 z</target>
+      </segment>
+    </unit>
+    <unit id="live.state.saveData">
+      <notes>
+        <note category="description">Live layer state, the browser asks to save data</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="layer" disp="title"/> is not updated automatically because your browser asks to save data.</source>
+        <target><ph id="0" equiv="layer" disp="title"/> nu se actualizează automat, deoarece browserul dumneavoastră cere economisirea datelor.</target>
+      </segment>
+    </unit>
+    <unit id="live.state.history">
+      <notes>
+        <note category="description">Live layer state, the map shows an earlier period</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="layer" disp="title"/> is paused while the map shows history. Choose Now to resume.</source>
+        <target><ph id="0" equiv="layer" disp="title"/> este oprit cât timp harta arată istoricul. Alegeți Acum pentru a-l relua.</target>
+      </segment>
+    </unit>
+    <unit id="live.state.hidden">
+      <notes>
+        <note category="description">Live layer state, the browser tab is hidden</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="layer" disp="title"/> is paused while this tab is hidden.</source>
+        <target><ph id="0" equiv="layer" disp="title"/> este oprit cât timp această filă este ascunsă.</target>
+      </segment>
+    </unit>
+    <unit id="live.state.idle">
+      <notes>
+        <note category="description">Live layer state, paused after 10 minutes without use</note>
+      </notes>
+      <segment>
+        <source>Live paused: <ph id="0" equiv="layer" disp="title"/> stopped updating after 10 minutes without use.</source>
+        <target>Live oprit: <ph id="0" equiv="layer" disp="title"/> nu se mai actualizează după 10 minute fără activitate.</target>
+      </segment>
+    </unit>
+    <unit id="live.state.loading">
+      <notes>
+        <note category="description">Live layer state, the first answer is awaited</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="layer" disp="title"/> is loading.</source>
+        <target><ph id="0" equiv="layer" disp="title"/> se încarcă.</target>
+      </segment>
+    </unit>
+    <unit id="live.state.live">
+      <notes>
+        <note category="description">Live layer state, updating</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="layer" disp="title"/> is live.</source>
+        <target><ph id="0" equiv="layer" disp="title"/> este live.</target>
+      </segment>
+    </unit>
+    <unit id="live.state.stale">
+      <notes>
+        <note category="description">Live layer state, no answer for three refresh periods</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="layer" disp="title"/> has not been updated for a while; the last answer is shown.</source>
+        <target><ph id="0" equiv="layer" disp="title"/> nu a mai fost actualizat de ceva vreme; este afișat ultimul răspuns.</target>
+      </segment>
+    </unit>
+    <unit id="live.state.failed">
+      <notes>
+        <note category="description">Live layer state, the feed could not be read</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="layer" disp="title"/> could not be loaded. Locatrix will try again.</source>
+        <target><ph id="0" equiv="layer" disp="title"/> nu a putut fi încărcat. Locatrix va încerca din nou.</target>
+      </segment>
+    </unit>
+    <unit id="live.event.magnitude">
+      <notes>
+        <note category="description">An earthquake&apos;s magnitude, M for magnitude</note>
+      </notes>
+      <segment>
+        <source>M <ph id="0" equiv="magnitude" disp="m"/></source>
+        <target>M <ph id="0" equiv="magnitude" disp="m"/></target>
+      </segment>
+    </unit>
+    <unit id="live.event.depth">
+      <notes>
+        <note category="description">An earthquake&apos;s depth</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="depth" disp="km"/> km deep</source>
+        <target>la <ph id="0" equiv="depth" disp="km"/> km adâncime</target>
+      </segment>
+    </unit>
+    <unit id="live.count.one">
+      <notes>
+        <note category="description">A count of earthquakes, plural form &quot;one&quot; (English and Romanian 1)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> earthquake</source>
+        <target><ph id="0" equiv="count" disp="count"/> cutremur</target>
+      </segment>
+    </unit>
+    <unit id="live.count.few">
+      <notes>
+        <note category="description">A count of earthquakes, plural form &quot;few&quot; (Romanian 0, 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> earthquakes</source>
+        <target><ph id="0" equiv="count" disp="count"/> cutremure</target>
+      </segment>
+    </unit>
+    <unit id="live.count.other">
+      <notes>
+        <note category="description">A count of earthquakes, plural form &quot;other&quot; (English 0, 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> earthquakes</source>
+        <target><ph id="0" equiv="count" disp="count"/> de cutremure</target>
+      </segment>
+    </unit>
+    <unit id="live.summary.none">
+      <notes>
+        <note category="description">Live summary with no events in the window and area of the map</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="layer" disp="title"/>: no earthquakes in <ph id="1" equiv="window" disp="span"/> in the area of the map.</source>
+        <target><ph id="0" equiv="layer" disp="title"/>: niciun cutremur în <ph id="1" equiv="window" disp="span"/> în zona hărții.</target>
+      </segment>
+    </unit>
+    <unit id="live.summary.some">
+      <notes>
+        <note category="description">Live summary; what is the strongest event&apos;s magnitude and depth, where the publisher&apos;s place text</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="layer" disp="title"/>: <ph id="1" equiv="count" disp="count"/> in <ph id="2" equiv="window" disp="span"/> in the area of the map. The strongest: <ph id="3" equiv="what" disp="what"/>, <ph id="4" equiv="where" disp="where"/>, at <ph id="5" equiv="when" disp="when"/>.</source>
+        <target><ph id="0" equiv="layer" disp="title"/>: <ph id="1" equiv="count" disp="count"/> în <ph id="2" equiv="window" disp="span"/> în zona hărții. Cel mai puternic: <ph id="3" equiv="what" disp="what"/>, <ph id="4" equiv="where" disp="where"/>, la <ph id="5" equiv="when" disp="when"/>.</target>
+      </segment>
+    </unit>
+    <unit id="live.key.does">
+      <notes>
+        <note category="description">One line of the map&apos;s list of keys, what the key does</note>
+      </notes>
+      <segment>
+        <source>Read the live summary</source>
+        <target>Citește rezumatul live</target>
+      </segment>
+    </unit>
+    <unit id="live.key.sentence">
+      <notes>
+        <note category="description">A sentence of the map&apos;s screen reader description of its keys (capitalised by the app)</note>
+      </notes>
+      <segment>
+        <source>L reads the live summary</source>
+        <target>L citește rezumatul live</target>
+      </segment>
+    </unit>
+    <unit id="live.key.hint">
+      <notes>
+        <note category="description">Short hint shown on the focused map after the key (L)</note>
+      </notes>
+      <segment>
+        <source>live summary</source>
+        <target>rezumat live</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

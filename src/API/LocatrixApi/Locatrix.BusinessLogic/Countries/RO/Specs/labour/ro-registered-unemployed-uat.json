@@ -1,0 +1,86 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-registered-unemployed-uat",
+  "title": {
+    "en": "Registered unemployed per municipality (UAT), December",
+    "ro": "Șomeri înregistrați, pe localități (UAT), luna decembrie"
+  },
+  "description": {
+    "en": "People registered as unemployed with the employment agencies at the end of December of each year, by sex, in every municipality, town and commune (UAT), from 2010, with INS's county and national totals.",
+    "ro": "Persoanele înregistrate ca șomeri la agențiile pentru ocuparea forței de muncă la sfârșitul lunii decembrie a fiecărui an, pe sexe, în fiecare municipiu, oraș și comună (UAT), din 2010, cu totalurile INS pe județe și pe țară."
+  },
+  "category": "labour",
+  "tags": [
+    "labour",
+    "unemployment",
+    "registered unemployed",
+    "uat"
+  ],
+  "firstYear": 2010,
+  "yearOption": "Anul",
+  "indicators": [
+    {
+      "matrix": "SOM101E",
+      "option": "Total",
+      "id": "unemployed_registered",
+      "name": {
+        "en": "Registered unemployed",
+        "ro": "Șomeri înregistrați"
+      },
+      "description": {
+        "en": "People registered as unemployed with the employment agencies (ANOFM) at the end of December: aged 16 or more and below pension conditions, able to work, without a job or with an income below the reference level, and available to start work (Law 76/2002, as INS defines it). Graduates who found no job within 60 days are counted with them.",
+        "ro": "Persoanele înregistrate ca șomeri la agențiile pentru ocuparea forței de muncă (ANOFM) la sfârșitul lunii decembrie: cu vârsta de cel puțin 16 ani și fără condițiile de pensionare îndeplinite, apte de muncă, fără loc de muncă sau cu venituri sub nivelul de referință și disponibile să înceapă lucrul (Legea 76/2002, după definiția INS). Absolvenții care nu s-au încadrat în muncă în 60 de zile sunt numărați împreună cu ei."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SOM101E",
+      "option": "Feminin",
+      "id": "unemployed_registered_women",
+      "name": {
+        "en": "Registered unemployed — women",
+        "ro": "Șomeri înregistrați — femei"
+      },
+      "description": {
+        "en": "Women registered as unemployed with the employment agencies at the end of December.",
+        "ro": "Femeile înregistrate ca șomere la agențiile pentru ocuparea forței de muncă la sfârșitul lunii decembrie."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SOM101E",
+      "option": "Masculin",
+      "id": "unemployed_registered_men",
+      "name": {
+        "en": "Registered unemployed — men",
+        "ro": "Șomeri înregistrați — bărbați"
+      },
+      "description": {
+        "en": "Men registered as unemployed with the employment agencies at the end of December.",
+        "ro": "Bărbații înregistrați ca șomeri la agențiile pentru ocuparea forței de muncă la sfârșitul lunii decembrie."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "SOM101E is monthly. Each year is INS's own yearly value, which is December's (INS: \"Datele de an sunt cele de la luna decembrie\"); the other months are not read.",
+      "ro": "SOM101E este lunară. Fiecare an este valoarea anuală dată de INS, care este cea din luna decembrie (INS: „Datele de an sunt cele de la luna decembrie”); celelalte luni nu sunt citite."
+    },
+    {
+      "en": "Counts recorded by the employment agencies: people who are out of work but not registered are not counted, so this is not the unemployment of the labour force survey.",
+      "ro": "Numărători înregistrate de agențiile pentru ocuparea forței de muncă: persoanele fără loc de muncă neînregistrate nu sunt numărate, deci nu este șomajul din ancheta forței de muncă."
+    },
+    {
+      "en": "Source: INS's statistical survey of registered unemployed and the registered unemployment rate (survey 1914); data from 2010.",
+      "ro": "Sursa: cercetarea statistică a INS privind numărul șomerilor înregistrați și rata șomajului înregistrat (cercetarea 1914); date din 2010."
+    }
+  ]
+}

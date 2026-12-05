@@ -1,5 +1,4 @@
 import { CountryContent } from '../app/constants/country-content.constants';
-import { ROMANIA_CORRELATION_TEMPLATES } from './correlation-templates';
 
 /**
  * Romania's deployment content that the catalog does not publish: the plural names of its boundary levels (the
@@ -61,7 +60,9 @@ export const ROMANIA_CONTENT: CountryContent = {
       lau: $localize`:After the number of municipalities in the data coverage tile, e.g. 3,181 municipalities (UAT)@@places.countryContent.coverageMunicipalities:municipalities (UAT)`,
     },
   },
-  correlationTemplates: ROMANIA_CORRELATION_TEMPLATES,
+  // Loaded by the correlation tabs only: a chunk of its own, out of the initial bundle.
+  correlationTemplates: () =>
+    import('./correlation-templates').then((m) => m.ROMANIA_CORRELATION_TEMPLATES),
   // Dot size on the correlation chart: INS population by domicile (counties and UATs, every year since 1992), then
   // Eurostat's resident population by county, then the 2021 census (one period).
   populationIndicators: [

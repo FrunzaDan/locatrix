@@ -1,0 +1,10 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "Locatrix's Romanian for wave 15 agent K: notes of the earthquakes and ANAR rivers overlays (justice, unemployment and pupils-per-teacher texts are inline in their spec files).",
+  "texts": {
+    "The map shows one year at a time, by the year of each event's time (UTC).": "Harta arată câte un an, după anul momentului fiecărui eveniment (UTC).",
+    "Lengths are ANAR's attribute values as published, not measured by Locatrix. For a river along the border or with several branches, such as the Danube, the value can differ much from the length usually quoted for the river.": "Lungimile sunt valorile atributului ANAR, așa cum sunt publicate, nu măsurate de Locatrix. Pentru un râu de-a lungul graniței sau cu mai multe brațe, cum este Dunărea, valoarea poate diferi mult de lungimea citată de obicei pentru râu.",
+    "Police-recorded offences by NUTS 3 region": "Infracțiuni înregistrate de poliție pe regiuni NUTS 3"
+  }
+}

@@ -59,6 +59,22 @@ describe('legendEntries', () => {
     expect(entries.at(-1)?.color).toBe('#b0b0b0');
   });
 
+  it('prints a categorical class by its label (ADR-0048)', () => {
+    const categories: ColorScale = {
+      ...scale,
+      classes: [
+        { color: '#111111', from: 1, to: 1, label: 'PSD' },
+        { color: '#222222', from: 2, to: 2, label: 'Independent' },
+      ],
+      categorical: true,
+    };
+    expect(legendEntries({ ...footer, scale: categories }).map((e) => e.label)).toEqual([
+      'PSD',
+      'Independent',
+      'No data',
+    ]);
+  });
+
   it('is empty for a chart', () => {
     expect(legendEntries({ ...footer, scale: undefined })).toEqual([]);
   });
@@ -82,6 +98,19 @@ describe('footerLines', () => {
     expect(plain.some((t) => /computed/i.test(t))).toBe(false);
     expect(computed.some((t) => /computed/i.test(t))).toBe(true);
     expect(computed).toContain('(b - a) / a');
+  });
+
+  it('says the sensitivity note and money basis of the values, computed or not (ADR-0048, ADR-0046)', () => {
+    const lines = footerLines({
+      ...footer,
+      scale: { ...scale, notes: ['Paid in the period'] },
+      caveats: ['Shaded band: 10th–90th percentile of the models'],
+    }).map((l) => l.text);
+    expect(lines.slice(2, 4)).toEqual([
+      'Paid in the period',
+      'Shaded band: 10th–90th percentile of the models',
+    ]);
+    expect(lines).toContain('Data as published.');
   });
 
   it('skips the legend for a chart and the sources when there are none', () => {

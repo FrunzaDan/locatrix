@@ -19,8 +19,10 @@ import {
   addProtocol,
   ExpressionSpecification,
   GeoJSONSource,
+  LineLayerSpecification,
   LngLatBoundsLike,
   Map as MapLibreMap,
+  Marker,
   NavigationControl,
   Popup,
   setWorkerUrl,
@@ -28,12 +30,24 @@ import {
   StyleSpecification,
 } from 'maplibre-gl';
 import { Protocol } from 'pmtiles';
-import { IndicatorDirection, OverlayCollection, OverlayValue } from '../../interfaces/catalog';
+import {
+  IndicatorDirection,
+  OverlayCollection,
+  OverlayGeometry,
+  OverlayValue,
+} from '../../interfaces/catalog';
 import { BoundaryCollection } from '../../interfaces/geography';
 import { BasemapStyle } from '../../utils/basemap-style';
 import { ColorScale, comparisonText, ScaleReference, verdictOf } from '../../utils/color-scale';
 import { ImageSnapshot, ImageTarget } from '../../utils/image-credits';
 import { MISSING_POINT_RADIUS, POINT_RADIUS } from '../../utils/overlay-format';
+import {
+  drawOrder,
+  hitBox,
+  LINE_HIGHLIGHT_EXTRA,
+  lineWidth,
+  opensCard,
+} from '../../utils/line-layer';
 import {
   placeRank,
   PlaceRank,
@@ -41,7 +55,7 @@ import {
   rankedPlaceIds,
   stepPlace,
 } from '../../utils/map-places';
-import { mapKeyAction, mapKeysDescription, mapKeysFor } from '../../utils/map-keys';
+import { MapKeyBinding, mapKeyAction, mapKeysDescription, mapKeysFor } from '../../utils/map-keys';
 import { chartInk, ColorTheme, MAP_INK, mapInk, themedColor } from '../../utils/palette';
 import { COLOR_THEME } from '../../services/theme.service';
 import { IconComponent } from '../icon/icon.component';
@@ -88,12 +102,16 @@ export interface MapOverlay {
 }
 
 /**
- * Points or polygons drawn above the fill (stations, earthquakes, protected areas). Points can be clicked; every
- * feature describes itself in the hover tooltip.
+ * Points, lines or polygons drawn above the fill (stations, rivers, protected areas). Points and lines (ADR-0045) can
+ * be clicked; every feature describes itself in the hover tooltip.
  */
+/** A pulse ring's element is removed after this long even if its animation never ends (≤ 1 s animation). */
+const PULSE_REMOVE_MS = 1500;
+
 export interface MapFeatureLayer {
   readonly id: string;
-  readonly kind: 'point' | 'polygon';
+  /** Drawn as circles, lines (ADR-0045; width from `sizeBy`, else fixed) or filled areas with an outline. */
+  readonly kind: OverlayGeometry;
   /** The features, or a PMTiles archive of them (ADR-0016). */
   readonly data: OverlayCollection | MapTileSource;
   /**
@@ -120,13 +138,26 @@ export interface MapFeatureLayer {
         readonly bands: readonly MapBand[];
         readonly fallback: string;
       };
-  /** Point radius from a numeric property, linear over `domain`. */
+  /** Point radius or line width from a numeric property, linear over `domain`. */
   readonly sizeBy?: { readonly property: string; readonly domain: readonly [number, number] };
   /** Polygons that tile the land (grid cells): drawn more opaque and without outlines, so they read as one surface. */
   readonly solid?: boolean;
+  /**
+   * Only the features whose `property` starts with `prefix` are drawn: one year of an overlay by year (ADR-0045), on
+   * GeoJSON and tiled layers alike.
+   */
+  readonly filter?: { readonly property: string; readonly prefix: string };
+  /** Points: a numeric property (0–1) that sets each point's opacity (a live layer's age, ADR-0050). */
+  readonly opacityBy?: string;
+  /** Points: drawn as rings (a faint fill inside a full outline in the colour), a shape of their own (ADR-0050). */
+  readonly outlined?: boolean;
   readonly attribution?: string;
   /** Tooltip lines below the feature name. */
   readonly describe: (properties: Readonly<Record<string, OverlayValue>>) => readonly string[];
+  /** Lines drawn dashed: straight links that are not a drawn route (ADR-0051, scheduled trains). */
+  readonly dashed?: boolean;
+  /** Its features show a tooltip but open no card (ADR-0051: the page lists them in its own table). */
+  readonly noCard?: boolean;
 }
 
 /** A PMTiles archive (absolute URL) and the name of its one vector layer. */
@@ -163,6 +194,14 @@ export interface MapBand {
 export interface MapFeatureRef {
   readonly layerId: string;
   readonly featureId: string;
+}
+
+/**
+ * A feature picked on the map: its reference and the properties the map drew it with, so a tiled layer's feature
+ * (whose GeoJSON is never downloaded) can still show its card.
+ */
+export interface MapFeaturePick extends MapFeatureRef {
+  readonly properties: Readonly<Record<string, OverlayValue>>;
 }
 
 /** Camera position, as reported by `viewChanged` and accepted by `initialView`. */
@@ -304,7 +343,13 @@ export class ChoroplethMapComponent implements ImageTarget {
   readonly placeName = input<((id: string) => string | undefined) | null>(null);
 
   readonly entitySelected = output<string>();
-  readonly featureSelected = output<MapFeatureRef>();
+  readonly featureSelected = output<MapFeaturePick>();
+  /**
+   * The selected feature of a tiled layer (`selectedFeature`, e.g. from a `feature=` link) with the properties its tile
+   * carries, once a drawn tile holds it: a tiled layer's GeoJSON is never downloaded, so this is how its card gets them.
+   * Emitted once per selection.
+   */
+  readonly selectedFeatureFound = output<MapFeaturePick>();
   /** The id of a feature layer whose tiles could not be read. */
   readonly featureLayerFailed = output<string>();
   /** The URL of a boundary archive (fill or outlines) whose tiles could not be read. */
@@ -313,14 +358,22 @@ export class ChoroplethMapComponent implements ImageTarget {
   readonly viewChanged = output<MapView>();
   /** A place chosen from the keyboard (N / P): the page selects it and brings it into view. */
   readonly placeRequested = output<string>();
+  /**
+   * The page's own keys (`MapKeyBinding`s with action `extra`, e.g. God's Eye's `L`, ADR-0050): listed with the map's
+   * keys and handed back through `extraKey` (the binding's first key) when pressed on the focused map.
+   */
+  readonly extraKeys = input<readonly MapKeyBinding[]>([]);
+  readonly extraKey = output<string>();
 
   private readonly mapNumber = nextMapId++;
   protected readonly instructionsId = `lx-map-keys-${this.mapNumber}`;
   protected readonly helpId = `lx-map-keys-help-${this.mapNumber}`;
   /** The map's keys (`MAP_KEYS`): its description, the hint while focused and the help list. */
-  protected readonly keyList = computed(() => mapKeysFor(this.rotatable()));
+  protected readonly keyList = computed(() => mapKeysFor(this.rotatable(), this.extraKeys()));
   protected readonly keyHints = computed(() => this.keyList().filter((b) => b.hint));
-  protected readonly keysDescription = computed(() => mapKeysDescription(this.rotatable()));
+  protected readonly keysDescription = computed(() =>
+    mapKeysDescription(this.rotatable(), this.extraKeys()),
+  );
   /** Whether the list of keys is open, and where focus goes back to when it closes. */
   protected readonly helpOpen = signal(false);
   private helpReturn: HTMLElement | null = null;
@@ -379,6 +432,8 @@ export class ChoroplethMapComponent implements ImageTarget {
   private uploadedAttribution?: string;
   private uploadedOverlay?: MapOverlay | null;
   private uploadedLayers: readonly MapFeatureLayer[] = [];
+  /** "<layer>/<feature>" of the tiled selection last found in the tiles ({@link selectedFeatureFound}). */
+  private foundSelection: string | null = null;
   /** Reason the map could not start (e.g. no WebGL2); the page keeps working through its table view. */
   protected readonly unavailable = signal<string | null>(null);
 
@@ -588,6 +643,34 @@ export class ChoroplethMapComponent implements ImageTarget {
    * start, or when the browser refuses to read the canvas (a tainted canvas: a basemap host that sends no CORS
    * headers); the caller says so in a notice.
    */
+  /**
+   * One ring that grows once around a point (a new live event, ADR-0050): CSS-animated in under a second
+   * (`.lx-map-pulse`, styles.scss), then removed; none under reduced motion or before the map exists. Decorative only:
+   * the event is in the table and the summary.
+   */
+  pulse(lng: number, lat: number, color: string): void {
+    const map = this.map;
+    if (!map || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    // MapLibre positions the marker's element with a transform: the ring that grows is its child.
+    const element = document.createElement('div');
+    element.setAttribute('aria-hidden', 'true');
+    const ring = element.appendChild(document.createElement('div'));
+    ring.className = 'lx-map-pulse';
+    ring.style.setProperty('--lx-pulse-color', this.ink(color));
+    const marker = new Marker({ element }).setLngLat([lng, lat]).addTo(map);
+    let removed = false;
+    const remove = () => {
+      if (!removed) {
+        removed = true;
+        marker.remove();
+      }
+    };
+    ring.addEventListener('animationend', remove, { once: true });
+    setTimeout(remove, PULSE_REMOVE_MS);
+  }
+
   async exportImage(): Promise<ImageSnapshot> {
     const map = this.map;
     if (!map) {
@@ -758,7 +841,22 @@ export class ChoroplethMapComponent implements ImageTarget {
     const changed =
       layers.length !== this.uploadedLayers.length ||
       layers.some((l, i) => l !== this.uploadedLayers[i]);
-    if (changed) {
+    // A layer whose features alone changed (scheduled trains moving, ADR-0051) gets its new data, not a rebuild.
+    if (
+      changed &&
+      layers.every(
+        (l, i) => l === this.uploadedLayers[i] || onlyDataChanged(this.uploadedLayers[i], l),
+      )
+    ) {
+      layers.forEach((l, i) => {
+        if (l !== this.uploadedLayers[i]) {
+          (map.getSource(FEATURE_LAYER_PREFIX + l.id) as GeoJSONSource | undefined)?.setData(
+            l.data as unknown as Parameters<GeoJSONSource['setData']>[0],
+          );
+        }
+      });
+      this.uploadedLayers = layers;
+    } else if (changed) {
       // Remove the previous layers and any left on the map under the new ids (e.g. after the fill was re-added).
       for (const old of [...this.uploadedLayers, ...layers]) {
         for (const id of layerIds(old)) {
@@ -771,9 +869,9 @@ export class ChoroplethMapComponent implements ImageTarget {
         }
       }
       const firstSymbol = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
-      // Polygons below the place labels, points above them; both keep the input order.
+      // Polygons and lines below the place labels, points above them; all keep the input order.
       for (const layer of layers) {
-        this.addFeatureLayer(map, layer, layer.kind === 'polygon' ? firstSymbol : undefined);
+        this.addFeatureLayer(map, layer, layer.kind === 'point' ? undefined : firstSymbol);
       }
       this.uploadedLayers = layers;
     }
@@ -791,6 +889,8 @@ export class ChoroplethMapComponent implements ImageTarget {
     // A tiled layer names its vector layer in every map layer that draws it.
     const tiles = tileSource(layer);
     const from = tiles ? { source, 'source-layer': tiles.layer } : { source };
+    const shown = shownFilter(layer);
+    const only = shown ? { filter: shown } : {};
     const color = themedExpression(colorExpression(layer), this.theme());
     const primary = chartInk(this.theme()).primary;
     const [main, outline, highlight] = layerIds(layer);
@@ -800,6 +900,7 @@ export class ChoroplethMapComponent implements ImageTarget {
           id: main,
           type: 'fill',
           ...from,
+          ...only,
           // Without antialiasing, cells that share an edge show no hairline between them.
           paint: {
             'fill-color': color,
@@ -814,6 +915,7 @@ export class ChoroplethMapComponent implements ImageTarget {
           id: outline,
           type: 'line',
           ...from,
+          ...only,
           paint: {
             'line-color': color,
             'line-width': layer.solid ? 0 : 1,
@@ -834,6 +936,48 @@ export class ChoroplethMapComponent implements ImageTarget {
       );
       return;
     }
+    if (layer.kind === 'line') {
+      // Longer (wider) lines first, so short ones stay visible on top of them.
+      const layout = {
+        'line-cap': 'round' as const,
+        'line-join': 'round' as const,
+        ...(layer.sizeBy
+          ? { 'line-sort-key': ['coalesce', ['to-number', ['get', layer.sizeBy.property]], 0] }
+          : {}),
+      };
+      map.addLayer(
+        {
+          id: main,
+          type: 'line',
+          ...from,
+          layout: layout as LineLayerSpecification['layout'],
+          paint: {
+            'line-color': color,
+            'line-width': lineWidth(layer.sizeBy) as ExpressionSpecification,
+            'line-opacity': 0.9,
+            ...(layer.dashed ? { 'line-dasharray': [2, 2] } : {}),
+          },
+        },
+        before,
+      );
+      // The selection outline sits under nothing else of the layer: it is drawn wider, after it.
+      map.addLayer(
+        {
+          id: highlight,
+          type: 'line',
+          ...from,
+          filter: ['==', ['get', 'id'], ''],
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: {
+            'line-color': primary,
+            'line-width': lineWidth(layer.sizeBy, LINE_HIGHLIGHT_EXTRA) as ExpressionSpecification,
+            'line-opacity': 0.6,
+          },
+        },
+        before,
+      );
+      return;
+    }
     const radius = radiusExpression(layer);
     // Larger and higher values draw on top, so they are not hidden under their neighbours.
     const sortKey =
@@ -848,20 +992,30 @@ export class ChoroplethMapComponent implements ImageTarget {
         id: main,
         type: 'circle',
         ...from,
+        ...only,
         layout:
           typeof sortKey === 'string'
             ? { 'circle-sort-key': ['coalesce', ['to-number', ['get', sortKey]], -1] }
             : sortKey
               ? { 'circle-sort-key': sortKey }
               : {},
-        paint: {
-          'circle-color': color,
-          'circle-radius': radius,
-          'circle-opacity': 0.85,
-          // A ring in the surface colour keeps overlapping points apart.
-          'circle-stroke-color': this.ink(MAP_INK.separator),
-          'circle-stroke-width': 1,
-        },
+        paint: layer.outlined
+          ? {
+              'circle-color': color,
+              'circle-radius': radius,
+              'circle-opacity': pointOpacity(layer, 0.25),
+              'circle-stroke-color': color,
+              'circle-stroke-width': 2,
+              'circle-stroke-opacity': pointOpacity(layer, 1),
+            }
+          : {
+              'circle-color': color,
+              'circle-radius': radius,
+              'circle-opacity': pointOpacity(layer, 0.85),
+              // A ring in the surface colour keeps overlapping points apart.
+              'circle-stroke-color': this.ink(MAP_INK.separator),
+              'circle-stroke-width': 1,
+            },
       },
       before,
     );
@@ -1046,10 +1200,11 @@ export class ChoroplethMapComponent implements ImageTarget {
     });
     map.on('click', (e) => {
       const hit = this.featureAt(map, e.point);
-      if (hit?.layer.kind === 'point') {
+      if (hit && opensCard(hit.layer.kind) && !hit.layer.noCard) {
         this.featureSelected.emit({
           layerId: hit.layer.id,
           featureId: String(hit.properties['id']),
+          properties: hit.properties,
         });
         return;
       }
@@ -1125,6 +1280,7 @@ export class ChoroplethMapComponent implements ImageTarget {
     // said once when it differs from what was last said (an unchanged centre stays quiet), unless something else was
     // said since the last centre message: a selection made meanwhile is not talked over (the tooltip still updates).
     map.on('idle', () => {
+      this.findSelectedInTiles(map);
       if (this.keyboardActive() && document.activeElement === canvas) {
         showCentre(centreSaid === null || this.announcement() === centreSaid);
       }
@@ -1154,7 +1310,7 @@ export class ChoroplethMapComponent implements ImageTarget {
     map?: MapLibreMap,
     popup?: Popup,
   ): boolean {
-    const action = mapKeyAction(event);
+    const action = mapKeyAction(event, this.extraKeys());
     switch (action) {
       case 'camera':
         this.keyboardMove = true;
@@ -1189,6 +1345,16 @@ export class ChoroplethMapComponent implements ImageTarget {
       case 'help':
         this.openHelp(map?.getCanvas() ?? null);
         return true;
+      case 'extra': {
+        const lower = event.key.toLowerCase();
+        const binding = this.extraKeys().find(
+          (b) => b.keys.includes(event.key) || b.keys.includes(lower),
+        );
+        if (binding) {
+          this.extraKey.emit(binding.keys[0]);
+        }
+        return true;
+      }
       default:
         return false;
     }
@@ -1221,9 +1387,13 @@ export class ChoroplethMapComponent implements ImageTarget {
   private selectAtCentre(map: MapLibreMap): void {
     const point = map.project(map.getCenter());
     const hit = this.featureAt(map, point);
-    if (hit?.layer.kind === 'point') {
+    if (hit && opensCard(hit.layer.kind) && !hit.layer.noCard) {
       const name = String(hit.properties['name'] ?? '');
-      this.featureSelected.emit({ layerId: hit.layer.id, featureId: String(hit.properties['id']) });
+      this.featureSelected.emit({
+        layerId: hit.layer.id,
+        featureId: String(hit.properties['id']),
+        properties: hit.properties,
+      });
       this.announcement.set(
         $localize`:Said by a screen reader when a place is selected; the place is its name, value and rank@@maps.choroplethMap.selected:Selected ${placeSummary(name, hit.layer.describe(hit.properties), null)}:place:`,
       );
@@ -1313,32 +1483,57 @@ export class ChoroplethMapComponent implements ImageTarget {
     return feature?.properties.name ?? id;
   }
 
-  /** Top-most feature-layer feature at a screen point (points before polygons, later layers first). */
+  /**
+   * Looks for the selected feature of a tiled layer in its loaded tiles and emits it with its properties
+   * ({@link selectedFeatureFound}), once per selection. A feature not in any loaded tile is looked for again at the next
+   * idle (after a move or a zoom).
+   */
+  private findSelectedInTiles(map: MapLibreMap): void {
+    const selected = this.selectedFeature();
+    const key = selected ? `${selected.layerId}/${selected.featureId}` : null;
+    if (!selected) {
+      this.foundSelection = null;
+      return;
+    }
+    if (key === this.foundSelection) {
+      return;
+    }
+    const layer = this.uploadedLayers.find((l) => l.id === selected.layerId);
+    const tiles = layer ? tileSource(layer) : null;
+    const source = FEATURE_LAYER_PREFIX + selected.layerId;
+    if (!tiles || !map.getSource(source)) {
+      return;
+    }
+    const [feature] = map.querySourceFeatures(source, {
+      sourceLayer: tiles.layer,
+      filter: ['==', ['to-string', ['get', 'id']], selected.featureId],
+    });
+    if (feature) {
+      this.foundSelection = key;
+      this.selectedFeatureFound.emit({
+        layerId: selected.layerId,
+        featureId: selected.featureId,
+        properties: (feature.properties ?? {}) as Record<string, OverlayValue>,
+      });
+    }
+  }
+
+  /** Top-most feature-layer feature at a screen point (points, then lines, then polygons; later layers first). */
   private featureAt(
     map: MapLibreMap,
     point: { x: number; y: number },
   ): { layer: MapFeatureLayer; properties: Record<string, OverlayValue> } | null {
-    // Later layers are drawn on top; the sort is stable, so that order holds within points and polygons.
+    // Later layers are drawn on top; the sort is stable, so that order holds within each kind.
     const layers = [...this.uploadedLayers]
       .reverse()
-      .sort((a, b) => Number(b.kind === 'point') - Number(a.kind === 'point'));
+      .sort((a, b) => drawOrder(b.kind) - drawOrder(a.kind));
     for (const layer of layers) {
       const [main] = layerIds(layer);
       if (!map.getLayer(main)) {
         continue;
       }
-      // A few pixels of slack make small points easy to hit.
-      const box: [[number, number], [number, number]] =
-        layer.kind === 'point'
-          ? [
-              [point.x - 4, point.y - 4],
-              [point.x + 4, point.y + 4],
-            ]
-          : [
-              [point.x, point.y],
-              [point.x, point.y],
-            ];
-      const feature = map.queryRenderedFeatures(box, { layers: [main] })[0];
+      // A few pixels of slack make small points and thin lines easy to hit.
+      const feature = map.queryRenderedFeatures(hitBox(layer.kind, point), { layers: [main] })[0];
       if (feature) {
         return { layer, properties: (feature.properties ?? {}) as Record<string, OverlayValue> };
       }
@@ -1432,6 +1627,14 @@ export function layerSource(
   return tiles ? { source, 'source-layer': tiles.layer } : { source };
 }
 
+/** The MapLibre filter of a layer's `filter`: its property, as text, starts with the prefix. */
+export function shownFilter(layer: MapFeatureLayer): ExpressionSpecification | undefined {
+  const f = layer.filter;
+  return f
+    ? ['==', ['slice', ['to-string', ['get', f.property]], 0, f.prefix.length], f.prefix]
+    : undefined;
+}
+
 function tileSource(layer: MapFeatureLayer): MapTileSource | null {
   return 'url' in layer.data ? layer.data : null;
 }
@@ -1447,6 +1650,23 @@ function featureSource(layer: MapFeatureLayer): SourceSpecification {
         promoteId: 'id',
         attribution,
       };
+}
+
+/**
+ * Whether `next` differs from `previous` in its GeoJSON features only (same id, kind, style and functions), so the
+ * map can set the source's data instead of rebuilding its layers.
+ */
+export function onlyDataChanged(
+  previous: MapFeatureLayer | undefined,
+  next: MapFeatureLayer,
+): boolean {
+  if (!previous || 'url' in previous.data || 'url' in next.data) {
+    return false;
+  }
+  const keys = new Set([...Object.keys(previous), ...Object.keys(next)]) as Set<
+    keyof MapFeatureLayer
+  >;
+  return [...keys].every((k) => k === 'data' || previous[k] === next[k]);
 }
 
 /** [main, outline, highlight] MapLibre layer ids of a feature layer. */
@@ -1510,6 +1730,13 @@ function bandExpression<T extends string | number>(
     ...bounded.flatMap((b) => [['<=', value, b.upTo], pick(b)]),
     pick(open),
   ] as unknown as ExpressionSpecification;
+}
+
+/** A point layer's opacity: `full` times its `opacityBy` property (0–1) when it has one. */
+function pointOpacity(layer: MapFeatureLayer, full: number): number | ExpressionSpecification {
+  return layer.opacityBy
+    ? ['*', full, ['coalesce', ['to-number', ['get', layer.opacityBy]], 1]]
+    : full;
 }
 
 function radiusExpression(layer: MapFeatureLayer): number | ExpressionSpecification {

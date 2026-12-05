@@ -50,6 +50,9 @@ public sealed class ArtifactPublisher(IArtifactStore store, IEnumerable<ICountry
     /// <summary>Whether an artifact was published before (by this build or an earlier one).</summary>
     public bool Exists(string relativePath) => store.Exists(relativePath);
 
+    /// <summary>A published file's bytes (an overlay's GeoJSON or tiles, read by a point count, ADR-0045); null when absent.</summary>
+    public byte[]? ReadArtifact(string relativePath) => store.Read(relativePath);
+
     /// <summary>
     /// Reads the observations a catalog entry points to (rows of [indicator, geo, period, value(, flag)]), from one file
     /// or, for a dataset published in parts, from every part its manifest lists (ADR-0009, 2026-12-03 amendment).
@@ -398,7 +401,8 @@ public sealed class ArtifactPublisher(IArtifactStore store, IEnumerable<ICountry
             new Provenance(draft.SourceUrls.Distinct().Take(20).ToList(), draft.RetrievedAt, draft.SourceUpdatedAt, geography.Edition,
                 draft.SourceUrls.Count > 20 ? [.. draft.Notes, $"{draft.SourceUrls.Count} source files in total; first 20 listed."] : draft.Notes),
             tiles,
-            draft.Licence);
+            draft.Licence,
+            draft.Time);
     }
 
     /// <summary>
@@ -502,6 +506,17 @@ public sealed class ArtifactPublisher(IArtifactStore store, IEnumerable<ICountry
 
         Require(draft.Style.ColorBy, "colorBy", null);
         Require(draft.Style.SizeBy, "sizeBy", OverlayPropertyKind.Number);
+        // Overlays by year (ADR-0045): a declared date property at a known resolution.
+        if (draft.Time is { } time)
+        {
+            if (!OverlayTimeResolution.All.Contains(time.Resolution))
+            {
+                throw new InvalidDataException($"Overlay {draft.Id}: time resolution '{time.Resolution}' must be one of {string.Join(", ", OverlayTimeResolution.All)}.");
+            }
+
+            Require(time.Property, "time property", OverlayPropertyKind.Date);
+        }
+
         foreach (var measure in draft.Style.Measures ?? [])
         {
             Require(measure, "measure", OverlayPropertyKind.Number);
@@ -512,8 +527,8 @@ public sealed class ArtifactPublisher(IArtifactStore store, IEnumerable<ICountry
     /// Writes the catalog's files (<see cref="CatalogFiles"/>, ADR-0044) and its changelog entries. A catalog whose files
     /// all equal the ones on disk apart from <c>generatedAt</c> (every step kept or rebuilt to the same files, ADR-0038)
     /// keeps the files' bytes, their time included: <c>generatedAt</c> says when the catalog's content last changed.
-    /// Otherwise every file is written with the new time, and a texts file of a language the catalog no longer has is
-    /// deleted, so the files on disk are always of one build.
+    /// Otherwise every file is written with the new time, and a texts or descriptions file the catalog no longer has (a
+    /// language or a dataset gone) is deleted, so the files on disk are always of one build.
     /// </summary>
     /// <param name="retired">Catalog entries whose builder no longer exists: they stay, and the changelog reports each as removed once.</param>
     /// <returns>Whether the catalog's files were written.</returns>
@@ -528,7 +543,8 @@ public sealed class ArtifactPublisher(IArtifactStore store, IEnumerable<ICountry
             Write(PublishedChangelog.FileName, changelog);
         }
 
-        var stale = store.List(CatalogFiles.TextsFolder).Where(p => p.EndsWith(".json", StringComparison.Ordinal)).ToHashSet(StringComparer.Ordinal);
+        var stale = store.List(CatalogFiles.TextsFolder).Concat(store.List(CatalogFiles.DescriptionsFolder))
+            .Where(p => p.EndsWith(".json", StringComparison.Ordinal)).ToHashSet(StringComparer.Ordinal);
         if (previous is not null && store.Exists(PublishedChangelog.FileName)
             && CatalogFiles.Serialize(catalog with { GeneratedAt = previous.GeneratedAt }) is var same
             && same.Count == stale.Count + 2

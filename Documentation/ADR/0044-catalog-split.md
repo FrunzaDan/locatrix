@@ -1,6 +1,6 @@
 # ADR-0044: Catalog split (a small core, texts per language, details on demand)
 
-**Status:** Accepted (owner, 2026-12-04, "accept the ADRs as proposed"; wave 13 plan `agent-plan-2026-12-04h.md`). Amends ADR-0009 (catalog) and ADR-0029
+**Status:** Accepted (owner, 2026-12-04, "accept the ADRs as proposed"; wave 13 (`Documentation/Roadmap/history.md`)). Amends ADR-0009 (catalog) and ADR-0029
 (catalog texts).
 
 ## Context
@@ -89,3 +89,63 @@ no difference apart from `generatedAt` and `schemaVersion`).
 Risk: the Romanian margin is about 3 KB gzip; waves 14–15 add datasets whose texts are core texts. The next step,
 if needed, is moving indicator `description` (19 KB gzip in the core, its translations about as much) into the
 details, which needs Explore to read it from there.
+
+## Amendment (2026-12-04, after wave 13; owner: "go with your recommendations"): indicator descriptions move to the details
+
+After the merge of wave 13 the Romanian dashboard loads 154,326 B gzip of catalog (core 65,304 + `ro.json` 89,022):
+56.7 % of the base, over the 55 % target, because the new datasets, kinds and scenes added core texts. Decision:
+each indicator's `description` (and its translations) moves from the core to `catalog-details.json` (per dataset,
+`indicators: [{id, description}]`) and `<lang>.details.json`. Explore, God's Eye and the place page, which show a
+description, load the details when a description is shown (not before first paint); the dataset page and About
+already load them. Target unchanged (≤ 55 %), re-measured in wave 14 (agent Z). `formula`, names and units stay in
+the core.
+
+Implementation (wave 14, agent Z; measured by the main session after the wave 14 merge and a full rebuild):
+`IndicatorDefinition.Description` is `[JsonIgnore]` in the core; `CatalogEntryDetails.indicators` holds
+`[{id, description}]` per dataset; `schemaVersion` 3 (`CatalogFiles.Read` still takes descriptions from a v1 or v2
+core); `CatalogLocaliser.DetailTexts` covers the descriptions. Web: `lx-indicator-description` loads the details after
+its first render ("Loading the description…" or an error line). After wave 14 (155 datasets, 1,105 indicators): core
+52,939 B gzip, `ro.json` 55,906, so the Romanian dashboard loads 108,845 B (40.0 % of the old catalog) and English
+pages 19.4 %. Explore and the dataset page load the details too (details 94,543 + `ro.details.json` 124,011): a
+separate descriptions file per language is the next step if that weighs (owner).
+
+## Amendment (2026-12-04, wave 15 (`Documentation/Roadmap/history.md`); owner: "ok. proceed" after the recommendation): descriptions per language
+
+Explore shows one indicator's description but loads the whole details file for it: +58 KB gzip in English and
++184 KB in Romanian (wave 14 measurement). Decision: the indicator descriptions are also written to
+`catalog-descriptions.json` (`{datasetId: {indicatorId: description}}`) and `catalog-texts/<lang>.descriptions.json`
+(only the descriptions that differ from the English); `lx-indicator-description` reads those, and only the dataset
+page and About read `catalog-details.json`. The details file keeps the descriptions too (one source of truth for
+downloads and older readers). Target: Explore's catalog bytes back within 10 % of the dashboard's in both languages;
+re-measured by agent O with `UPDATE_BUDGET=1`.
+
+Changed when built (see "Implementation" below): one file per dataset (`catalog-descriptions/<id>.json` and
+`<id>.<lang>.json`) instead of one file per language. One file of every English description is 28,882 B gzip on its
+own (Explore +54 % over the dashboard); per dataset Explore fetches about 434 B and lands at +0.9 %. Owner to confirm
+(recommendation: keep per dataset).
+
+
+Implementation (wave 15, agent O, 2026-12-04): **one file per dataset**, not one per language. Measured first: all
+1,105 descriptions as one `{datasetId: {indicatorId: description}}` file are 178,099 B raw / 28,882 B gzip, and the
+Romanian differing translations 187,385 / 31,216 (keyed by id; 264,471 / 45,293 keyed by English text). Explore would
+then load the dashboard's catalog + 29 KB in English (+54 %) and + 60 KB in Romanian (+55 %): the 10 % target cannot be
+met with one file per language. Split by dataset, Explore loads the few hundred bytes of the one dataset it shows.
+- Files: `catalog-descriptions/<dataset id>.json` (every description of the dataset in English, `language: null`) and
+  `catalog-descriptions/<dataset id>.<language>.json` (only the translations that differ; written for every dataset of
+  every language, empty `descriptions` when none differ, so the app never meets a 404 there). Record
+  `CatalogDescriptions {schemaVersion, generatedAt, datasetId, language, descriptions}` (indicator id → text, sorted by
+  id), schema `schema/catalog-descriptions.schema.json`. Written by `CatalogFiles.Serialize` after the texts and before
+  the details and the core, same `generatedAt`; `PublishCatalog` counts and deletes stale files of the folder like the
+  texts (a dataset gone takes its files with it). `CatalogFiles.Read` does not read them: the details keep the
+  descriptions and `<lang>.details.json` their translations (one source of truth).
+- Web: `LocatrixDataSource.descriptions(datasetId)` (static: the English file and, off English, the language's file
+  over it, a 404 shows English; another build's file read again once with `?reload=`, then refused; cached per
+  dataset). `CatalogStore.loadDescriptions(id)`, `descriptionsState(id)`, `detailsRequested`; `indicatorDescription`
+  reads the details when loaded, else the dataset's descriptions. `lx-indicator-description` asks for its dataset's file
+  after its first render unless the page asked for the details (dataset page, About: they read the details as before).
+  Only the dataset page, About and God's Eye's feature card (overlay notes) load `catalog-details.json`.
+- Measured (`UPDATE_BUDGET=1 npm run e2e -- e2e/performance.spec.ts`, catalog gzip as the spec computes it): 155
+  English files 196,774 B raw / 67,238 gzip in all (434 B gzip on average, largest 1,786), Romanian files 214,152 /
+  73,081. English Explore 148,289 → **53,734** (dashboard 53,270: +0.9 %); Romanian Explore (new case `explore-ro`)
+  328,567 (computed from the files before: core + `ro.json` + details + `ro.details.json`) → **110,271** (Romanian
+  dashboard 109,319: +0.9 %). Dataset page and About unchanged (148,289 English, 328,566 Romanian dataset page).

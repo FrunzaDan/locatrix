@@ -45,7 +45,10 @@ const municipality = () =>
     .filter((e) => e.level === 'lau' && e.parentId === county().id)
     .sort((a, b) => a.name.localeCompare(b.name))[0];
 
-/** The first value of the file whose dataset and indicator the catalog lists, with its catalog names. */
+/**
+ * The first numeric value of the file whose dataset and indicator the catalog lists, with its catalog names (a
+ * categorical indicator prints its label, checked in `traits.spec.ts`).
+ */
 function firstValue(file: PlaceFile) {
   for (const d of file.datasets) {
     const dataset = published
@@ -53,7 +56,7 @@ function firstValue(file: PlaceFile) {
       .datasets.find((c) => c.id === d.id && c.status !== 'failed');
     for (const i of d.indicators) {
       const indicator = dataset?.indicators.find((c) => c.id === i.id);
-      if (dataset && indicator && i.latest) {
+      if (dataset && indicator && !indicator.categories?.length && i.latest) {
         return { dataset, indicator, latest: i.latest };
       }
     }

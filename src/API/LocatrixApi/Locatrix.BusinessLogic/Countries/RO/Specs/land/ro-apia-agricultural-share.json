@@ -1,0 +1,98 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-apia-agricultural-share",
+  "title": {
+    "en": "Agricultural land in APIA's layers: share of the municipality's area",
+    "ro": "Terenul agricol din straturile APIA: pondere în suprafața localității"
+  },
+  "description": {
+    "en": "The area of APIA's reference parcels (physical blocks, 2025 and 2026) and of the parcels farmers declared to APIA (2025) as percentages of the area of every municipality (UAT), county and the country. Computed by Locatrix from the published datasets ro-apia-reference-blocks, ro-apia-declared-parcels and ro-uat-area.",
+    "ro": "Suprafața parcelelor de referință APIA (blocuri fizice, 2025 și 2026) și a parcelelor declarate de fermieri la APIA (2025) ca procente din suprafața fiecărei localități (UAT), a fiecărui județ și a țării. Calculat de Locatrix din seturile de date publicate ro-apia-reference-blocks, ro-apia-declared-parcels și ro-uat-area."
+  },
+  "category": "land",
+  "tags": [
+    "agriculture",
+    "land use",
+    "farmland",
+    "APIA",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Yearly (a new APIA layer per year)",
+    "ro": "Anual (un strat APIA nou în fiecare an)"
+  },
+  "notes": [
+    {
+      "en": "The area of the place is the area of ANCPI's UAT polygon (ro-uat-area, today's boundaries), not INS's official area. APIA's areas are in hectares and the polygon's in km² (1 km² = 100 ha). A share can pass 100 % where APIA's blocks and ANCPI's boundary do not agree.",
+      "ro": "Suprafața localității este suprafața poligonului UAT al ANCPI (ro-uat-area, limitele de azi), nu suprafața oficială INS. Suprafețele APIA sunt în hectare, iar cea a poligonului în km² (1 km² = 100 ha). O pondere poate depăși 100 % acolo unde blocurile APIA și limita ANCPI nu se potrivesc."
+    }
+  ],
+  "ratios": [
+    {
+      "id": "apia_blocks_share",
+      "name": {
+        "en": "Share of the area in APIA physical blocks",
+        "ro": "Ponderea suprafeței în blocuri fizice APIA"
+      },
+      "description": {
+        "en": "The area of APIA's physical blocks (all land uses) as a percentage of the area of the place's boundary polygon. Shows how much of a place APIA maps as agricultural land, not how much is farmed in a year.",
+        "ro": "Suprafața blocurilor fizice APIA (toate categoriile de folosință) ca procent din suprafața poligonului de limită al localității. Arată cât din localitate este cartat de APIA ca teren agricol, nu cât se cultivă într-un an."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "area of APIA's physical blocks (ha) ÷ (area (km²) × 100) × 100",
+        "ro": "suprafața blocurilor fizice APIA (ha) ÷ (suprafața (km²) × 100) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-apia-reference-blocks",
+        "indicator": "apia_blocks_total_ha"
+      },
+      "denominator": {
+        "dataset": "ro-uat-area",
+        "indicator": "area_km2"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Each year of APIA's layer is divided by the area of today's UAT polygons (the one period of ro-uat-area).",
+        "ro": "Fiecare an al stratului APIA este împărțit la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
+      },
+      "snapshotDenominator": true
+    },
+    {
+      "id": "apia_declared_share",
+      "name": {
+        "en": "Share of the area declared to APIA",
+        "ro": "Ponderea suprafeței declarate la APIA"
+      },
+      "description": {
+        "en": "The area of the agricultural parcels farmers declared to APIA (all land uses) as a percentage of the area of the place's boundary polygon. Land nobody declared is not counted.",
+        "ro": "Suprafața parcelelor agricole declarate de fermieri la APIA (toate categoriile de folosință) ca procent din suprafața poligonului de limită al localității. Terenul pe care nu l-a declarat nimeni nu este numărat."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "area declared to APIA (ha) ÷ (area (km²) × 100) × 100",
+        "ro": "suprafața declarată la APIA (ha) ÷ (suprafața (km²) × 100) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-apia-declared-parcels",
+        "indicator": "apia_declared_total_ha"
+      },
+      "denominator": {
+        "dataset": "ro-uat-area",
+        "indicator": "area_km2"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The year of the declarations is divided by the area of today's UAT polygons (the one period of ro-uat-area).",
+        "ro": "Anul declarațiilor este împărțit la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
+      },
+      "snapshotDenominator": true
+    }
+  ]
+}

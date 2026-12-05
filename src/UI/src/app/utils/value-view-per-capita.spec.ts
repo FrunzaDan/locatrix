@@ -55,7 +55,7 @@ const datasets: readonly DatasetInfo[] = [spend, pop, census, area];
 const content = {
   levelPlurals: {},
   dashboard: { kpis: [], rankings: [] },
-  correlationTemplates: [],
+  correlationTemplates: async () => [],
   populationIndicators: [
     { datasetId: 'xx-pop', indicatorId: 'population' },
     { datasetId: 'xx-census', indicatorId: 'residents' },

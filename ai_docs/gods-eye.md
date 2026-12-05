@@ -6,6 +6,9 @@ The full-screen map page `components/gods-eye` with the place dossier. Map base:
 
 ## How it works
 
+- Tiled overlays: a click opens the card from the tile's properties; a `feature=` link to a tiled feature opens once a
+  drawn tile holds it (map output `selectedFeatureFound`, `querySourceFeatures` on idle). An `otime=` year an overlay
+  does not cover, or a bad part, is a link notice (`utils/overlay-link.ts`), not a silent fallback.
 - God's Eye (`components/gods-eye`): fill opacity 40 % by default (`DEFAULT_OPACITY`, slider 20–100 %, `?opacity=`) and
   each place's outline in its own colour at full strength (`tintOutlines`: feature-state colour, `line-offset` inward);
   coarse level filled below `DETAIL_ZOOM` (8), fine above (fetched on first
@@ -30,5 +33,15 @@ The full-screen map page `components/gods-eye` with the place dossier. Map base:
   on expand, "Open as a scatter" → `analytics?tab=correlation&x…&level`). Opening a scene navigates with every layer
   parameter plus `scene=<id>` (`utils/scene-url.ts`) and flies to its bbox, else the country's; a fine-level scene
   opens at zoom ≥ `DETAIL_ZOOM` (`fitBox` `minZoom`).
+- The URL effect never writes while the router navigates to another path (`navigatingAway()`): a write then would
+  cancel a link out of God's Eye (wave 14).
 - The first settled URL write records `sceneLayerSignature`; a later change of layer, period, compare, overlays,
   measures, values, from or pop drops `scene=` and the banner. Camera, place, basemap and opacity keep it.
+- Scheduled trains (ADR-0051): `components/gods-eye-timetable`, clock `services/timetable-clock.service.ts` (root; loads
+  `timetables/<CC>.json` on first need): date within the validity, 24 h slider, "Now", chip "scheduled, not live";
+  points + dashed straight segments (`dashed`, `noCard`) updated by `setData`; no animation. Table `lx-timetable-table`,
+  dossier `lx-timetable-departures` (next three). Logic in `utils/timetable-clock.ts`, `utils/timetable-map.ts`.
+- Live layers (ADR-0050): `LiveLayerService` (provided by the page) polls only `liveUrl(layer, window)` at
+  `refreshSeconds`; pauses when hidden, in History, after 10 min idle and on `saveData`. Panel `lx-gods-eye-live`
+  (History | Now, chip, window, summary on `L`), table `.live-table`, dossier `lx-live-nearby` (100 km). URL `live=`,
+  `lwin=`; scenes never write them. `featureLayers` = overlays, then trains, then live.

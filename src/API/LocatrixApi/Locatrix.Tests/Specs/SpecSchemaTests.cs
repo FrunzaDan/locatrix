@@ -35,6 +35,11 @@ public class SpecSchemaTests
         { "osmCount", "", typeof(OsmCountSpecFile) },
         { "osmCount", "indicators", typeof(OsmCountIndicatorSpecFile) },
         { "osmCounted", "", typeof(OsmCountedSpecFile) },
+        { "tempoCounty", "", typeof(TempoCountySpecFile) },
+        { "tempoCounty", "places", typeof(TempoCountyPlaceSpecFile) },
+        { "pointCount", "", typeof(PointCountSpecFile) },
+        { "pointCount", "indicators", typeof(PointCountIndicatorSpecFile) },
+        { "pointCountFilter", "", typeof(PointCountFilterSpecFile) },
     };
 
     [Theory]

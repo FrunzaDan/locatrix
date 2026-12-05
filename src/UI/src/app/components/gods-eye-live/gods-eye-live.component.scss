@@ -1,0 +1,49 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+h2 {
+  margin: 8px 0 0;
+}
+.hint {
+  margin: 0;
+  font-size: 12px;
+}
+.live-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.chip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--lx-border);
+  border-radius: var(--lx-radius);
+  font-size: 12px;
+
+  p {
+    margin: 0;
+  }
+}
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
+.state {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.resume,
+.summary {
+  align-self: flex-start;
+}
+.count {
+  margin: 0;
+  font-size: 12px;
+}

@@ -53,6 +53,7 @@ import { SourceAttributionComponent } from '../source-attribution/source-attribu
 import { ViewStateComponent } from '../view-state/view-state.component';
 import { embedTheme, ThemeService } from '../../services/theme.service';
 import { defaultPeriod, kindLabel, withKindLabel } from '../../utils/indicator-kind';
+import { traitFormat } from '../../utils/indicator-traits';
 
 const NO_EXTRA: ReadonlyMap<string, ObservationIndex> = new Map();
 
@@ -257,6 +258,10 @@ export class EmbedMapComponent {
           ? {
               direction: indicator.direction,
               aggregation: this.viewed()?.aggregation ?? indicator.aggregation,
+              // Sensitive, categorical and money indicators (ADR-0048, ADR-0046).
+              sensitivity: indicator.sensitivity,
+              categories: indicator.categories,
+              moneyBasis: indicator.moneyBasis,
             }
           : undefined,
         { value: this.viewed()?.countryValue, label: this.geography.country()?.name ?? '' },
@@ -267,7 +272,8 @@ export class EmbedMapComponent {
   protected readonly formatFn = computed(() => {
     const unit = this.viewed()?.unit ?? this.option()?.indicator.unit ?? '';
     const decimals = this.viewed()?.decimals ?? this.option()?.indicator.decimals ?? 0;
-    return (v: number) => formatValue(v, unit, decimals);
+    // A categorical value prints its label (ADR-0048).
+    return traitFormat(this.option()?.indicator, (v: number) => formatValue(v, unit, decimals));
   });
   protected readonly flagOf = computed(() => {
     const viewed = this.viewed();

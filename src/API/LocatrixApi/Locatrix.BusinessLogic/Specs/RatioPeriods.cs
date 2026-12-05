@@ -18,6 +18,7 @@ public static class RatioPeriods
         ["year-of-quarter"] = YearOfQuarter,
         ["school-year-ending-in"] = SchoolYearEndingIn,
         ["school-year-population"] = SchoolYearPopulationPeriod,
+        ["ins-school-year-label"] = InsSchoolYearLabel,
     };
 
     /// <summary>
@@ -54,6 +55,16 @@ public static class RatioPeriods
     /// </summary>
     public static string? SchoolYearEndingIn(string period) =>
         SameYear(period) is { } year ? (int.Parse(year, CultureInfo.InvariantCulture) - 1).ToString("D4", CultureInfo.InvariantCulture) : null;
+
+    /// <summary>
+    /// INS's school-year label Y → the school year "Y-(Y+1)" ("2024" → "2024-2025"): SCL103D and SCL104D label school year
+    /// Y/Y+1 as "Anul Y" (their notes: "Incepand cu anul 2019 (anul universitar 2019/2020)"), so INS's pupils of label Y
+    /// meet a source that names its school years in full (the Ministry of Education's teachers, "2024-2025").
+    /// </summary>
+    public static string? InsSchoolYearLabel(string period) =>
+        SameYear(period) is { } year
+            ? $"{year}-{(int.Parse(year, CultureInfo.InvariantCulture) + 1).ToString("D4", CultureInfo.InvariantCulture)}"
+            : null;
 
     /// <summary>"2025-2026" → "2026": population by domicile is measured on 1 January, inside the school year.</summary>
     public static string? SchoolYearPopulationPeriod(string schoolYear) =>

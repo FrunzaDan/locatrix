@@ -19,8 +19,23 @@ public sealed record EarthquakeEvent(
 /// that is the part covered by the USGS public-domain statement. Events from other catalogues (e.g. ISC-GEM,
 /// CC BY-SA 3.0) are left out and listed in the build report.
 /// </summary>
-public sealed class EarthquakesOverlayBuilder(UatPlacing placing) : IOverlayBuilder
+public sealed class EarthquakesOverlayBuilder(UatPlacing placing) : IOverlayBuilder, Derived.IDeclaredOverlayProperties
 {
+    /// <summary>The layer's properties, declared before it runs so point counts are checked at start-up (ADR-0045).</summary>
+    public static readonly IReadOnlyList<OverlayProperty> Properties =
+    [
+        new OverlayProperty("magnitude", "Magnitude", OverlayPropertyKind.Number, Decimals: 1),
+        new OverlayProperty("magnitudeType", "Magnitude type", OverlayPropertyKind.Text),
+        new OverlayProperty("time", "Time (UTC)", OverlayPropertyKind.Date),
+        new OverlayProperty("depthKm", "Depth", OverlayPropertyKind.Number, "km", 0),
+        new OverlayProperty("place", "Location (USGS)", OverlayPropertyKind.Text),
+        new OverlayProperty("url", "USGS event page", OverlayPropertyKind.Url),
+        OsmLayers.MunicipalityProperty,
+        OsmLayers.UatProperty,
+    ];
+
+    public IReadOnlyList<OverlayProperty> DeclaredProperties => Properties;
+
     public const string ServiceUrl = "https://earthquake.usgs.gov/fdsnws/event/1/query";
     private const string UsgsNetwork = "us";
 
@@ -102,20 +117,11 @@ public sealed class EarthquakesOverlayBuilder(UatPlacing placing) : IOverlayBuil
             OverlayId,
             "Earthquakes (magnitude 2.5 and above)",
             $"Earthquakes of magnitude {MinMagnitude.ToString("0.0", CultureInfo.InvariantCulture)} and above in and around the country since {first}, from the U.S. Geological Survey's earthquake catalogue (ComCat).",
-            Categories.Environment,
+            Categories.Hazards,
             OverlayGeometry.Point,
             [SourceRegistry.UsgsComcat.Id],
             first == last ? first.ToString(CultureInfo.InvariantCulture) : $"{first}–{last}",
-            [
-                new OverlayProperty("magnitude", "Magnitude", OverlayPropertyKind.Number, Decimals: 1),
-                new OverlayProperty("magnitudeType", "Magnitude type", OverlayPropertyKind.Text),
-                new OverlayProperty("time", "Time (UTC)", OverlayPropertyKind.Date),
-                new OverlayProperty("depthKm", "Depth", OverlayPropertyKind.Number, "km", 0),
-                new OverlayProperty("place", "Location (USGS)", OverlayPropertyKind.Text),
-                new OverlayProperty("url", "USGS event page", OverlayPropertyKind.Url),
-                OsmLayers.MunicipalityProperty,
-                OsmLayers.UatProperty,
-            ],
+            Properties,
             new OverlayStyle(SizeBy: "magnitude", SizeDomain: [MinMagnitude, 8]),
             [url],
             file.RetrievedAt,
@@ -126,8 +132,10 @@ public sealed class EarthquakesOverlayBuilder(UatPlacing placing) : IOverlayBuil
                 "Each event's municipality (UAT) is found by Locatrix in ANCPI's UAT polygons; events outside every UAT (abroad, the sea) have none.",
                 "Magnitudes are of different types (Mw, mb, ML…), as reported by USGS.",
                 "Events whose preferred solution comes from other catalogues (for example ISC-GEM, licensed CC BY-SA 3.0) are not shown; see the build report.",
+                "The map shows one year at a time, by the year of each event's time (UTC).",
             ],
-            Decimals: 3);
+            Decimals: 3,
+            Time: new OverlayTime("time", OverlayTimeResolution.Year));
 
         return new OverlayBuildOutput(draft, features);
     }

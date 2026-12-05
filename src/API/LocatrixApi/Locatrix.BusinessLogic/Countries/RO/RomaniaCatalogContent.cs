@@ -82,7 +82,17 @@ public static class RomaniaCatalogContent
         new(Domain.Catalog.Categories.Housing, "Housing"),
         new(Domain.Catalog.Categories.Environment, "Environment"),
         new(Domain.Catalog.Categories.Transport, "Transport"),
-        new(Domain.Catalog.Categories.Administration, "Administration"),
         new(Domain.Catalog.Categories.Tourism, "Tourism"),
+
+        // ADR-0047 (wave 15): published only once a dataset or overlay uses them. Parents (one level): environment over climate and hazards,
+        // society over civic and safety; `administration` holds no dataset any more and opens `land` (alias).
+        new(Domain.Catalog.Categories.PublicMoney, "Public money"),
+        new(Domain.Catalog.Categories.Climate, "Climate", Domain.Catalog.Categories.Environment),
+        new(Domain.Catalog.Categories.Hazards, "Hazards", Domain.Catalog.Categories.Environment),
+        new(Domain.Catalog.Categories.Land, "Land and buildings", Aliases: [Domain.Catalog.Categories.Administration]),
+        new(Domain.Catalog.Categories.Heritage, "Heritage and culture"),
+        new(Domain.Catalog.Categories.Society, "Society"),
+        new(Domain.Catalog.Categories.Civic, "Civic life", Domain.Catalog.Categories.Society),
+        new(Domain.Catalog.Categories.Safety, "Safety and justice", Domain.Catalog.Categories.Society),
     ];
 }

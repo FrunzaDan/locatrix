@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "categoryTree" area (ADR-0026, ai_docs/i18n.md): ids start with "categoryTree.". Category hierarchy: parents, aliases, grouped selects and tiles (wave 15, agent G, ADR-0047). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+  </file>
+</xliff>

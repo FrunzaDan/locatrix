@@ -117,7 +117,22 @@ describe('CatalogStore: details on first need (ADR-0044)', () => {
       id: 'xx-population',
       sourceUrls: [],
       notes: [],
+      indicators: [{ id: 'population', description: 'Residents on 1 January.' }],
     });
     expect(store.overlayDetails('unknown')).toBeUndefined();
+  });
+
+  it("gives an indicator's description from the details only (ADR-0044, 2026-12-04 amendment)", async () => {
+    TestBed.configureTestingModule({ providers: [...provideFakeData()] });
+    const store = TestBed.inject(CatalogStore);
+    expect(store.indicatorDescription('xx-population', 'population')).toBeUndefined();
+    store.loadDetails();
+    TestBed.tick();
+    await Promise.resolve();
+    expect(store.indicatorDescription('xx-population', 'population')).toBe(
+      'Residents on 1 January.',
+    );
+    expect(store.indicatorDescription('xx-population', 'unknown')).toBeUndefined();
+    expect(store.indicatorDescription('unknown', 'population')).toBeUndefined();
   });
 });

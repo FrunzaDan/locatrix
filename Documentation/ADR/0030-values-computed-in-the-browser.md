@@ -47,7 +47,7 @@ Option 3, with these rules for every value computed in the browser:
 − The computation is not in the build report; problems (a base of 0, a missing value) are reported in the view instead.
 − Logic computed in the browser must be kept in step if the API (Milestone 2) computes the same values.
 
-## Amendment (2026-12-04, owner: wave 11 plan 04f, questions 1–3): per-capita, per km², change maps, playing through time
+## Amendment (2026-12-04, owner: wave 11, questions 1–3): per-capita, per km², change maps, playing through time
 
 Accepted by the owner ("yes, your recommendations"). It adds three kinds of computed value to the list above, under the
 same rules (published inputs only, fixed formula, marked, flags carried, credits of the inputs, places left out
@@ -76,9 +76,9 @@ counted):
 
 Every one of these is marked "(computed)" in the legend title, table header, tooltip, dossier, CSV (input columns,
 formula, periods, counts left out), PNG footer, print and embed views. The pure functions live in
-`utils/value-view-change.ts` and `utils/value-view-per-capita.ts`, behind `utils/value-view.ts` (plan 04f, phase 0).
+`utils/value-view-change.ts` and `utils/value-view-per-capita.ts`, behind `utils/value-view.ts` (wave 11, phase 0).
 
-## Amendment (2026-12-04, wave 13 plan 04h; accepted by the owner 2026-12-04): the difference view
+## Amendment (2026-12-04, wave 13; accepted by the owner 2026-12-04): the difference view
 
 Research 07 (`app-design.md` §0, ADR 5): a % change is wrong for temperatures, days, shares and rates ("from 4 % to
 6 %" is +50 %, but the reader means +2 points). A fourth computed view:

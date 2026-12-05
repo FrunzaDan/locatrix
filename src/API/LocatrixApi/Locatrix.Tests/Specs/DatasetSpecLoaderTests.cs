@@ -146,6 +146,15 @@ public class DatasetSpecLoaderTests
     }
 
     [Fact]
+    public void Reads_a_tempo_year_option_and_rejects_one_that_is_not_a_word()
+    {
+        Assert.Null(Assert.Single(Load((TempoPath, Tempo)).Tempo).YearOption);
+        Assert.Equal("Anul", Assert.Single(Load((TempoPath, Edit(Tempo, o => o["yearOption"] = "Anul"))).Tempo).YearOption);
+        Assert.Contains("'yearOption' 'Anul 2015' must be one word", Problem(TempoPath, Edit(Tempo, o => o["yearOption"] = "Anul 2015")), StringComparison.Ordinal);
+        Assert.Contains("'yearOption' 'anul' must be one word", Problem(TempoPath, Edit(Tempo, o => o["yearOption"] = "anul")), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Rejects_a_file_that_is_not_json_or_has_no_known_kind()
     {
         Assert.Contains("not valid JSON", Problem(RatioPath, "{ \"kind\": "), StringComparison.Ordinal);
@@ -242,6 +251,34 @@ public class DatasetSpecLoaderTests
         })), StringComparison.Ordinal);
         Assert.Contains("unknown kind 'projected'; known: modelled, observed",
             Problem(RatioPath, Edit(Ratio, o => o["ratios"]![0]!["kind"] = "projected")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Reads_sensitivity_and_money_basis_and_refuses_a_sensitive_indicator_with_a_direction()
+    {
+        // ADR-0048 and ADR-0046: absent publishes nothing; a sensitive indicator has no better side.
+        var plain = Load((TempoPath, Tempo)).Tempo.Single().Indicators.Single().Definition;
+        Assert.Equal((null, null), (plain.Sensitivity, plain.MoneyBasis));
+        var tempo = Load((TempoPath, Edit(Tempo, o =>
+        {
+            o["indicators"]![0]!["sensitivity"] = "justice";
+            o["indicators"]![0]!["moneyBasis"] = "paid";
+        }))).Tempo.Single().Indicators.Single().Definition;
+        Assert.Equal((IndicatorSensitivity.Justice, IndicatorMoneyBasis.Paid), (tempo.Sensitivity, tempo.MoneyBasis));
+        var ratio = Load((RatioPath, Edit(Ratio, o => o["ratios"]![0]!["sensitivity"] = "civic"))).Ratios.Single().Ratios.Single().Indicator;
+        Assert.Equal(IndicatorSensitivity.Civic, ratio.Sensitivity);
+
+        Assert.Equal(
+            $"Dataset spec {TempoPath}: indicator dwellings_completed: a sensitive indicator has no 'direction' (ADR-0048).",
+            Problem(TempoPath, Edit(Tempo, o =>
+            {
+                o["indicators"]![0]!["sensitivity"] = "identity";
+                o["indicators"]![0]!["direction"] = "higher-is-better";
+            })));
+        Assert.Contains("unknown sensitivity 'secret'; known: civic, identity, justice",
+            Problem(RatioPath, Edit(Ratio, o => o["ratios"]![0]!["sensitivity"] = "secret")), StringComparison.Ordinal);
+        Assert.Contains("unknown moneyBasis 'spent'; known: allocated, contracted, executed, paid",
+            Problem(TempoPath, Edit(Tempo, o => o["indicators"]![0]!["moneyBasis"] = "spent")), StringComparison.Ordinal);
     }
 
     [Fact]

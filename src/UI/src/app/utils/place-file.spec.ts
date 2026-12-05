@@ -142,6 +142,38 @@ describe('standOuts', () => {
     expect(standOuts([top]).length).toBe(1);
   });
 
+  it('never makes a sensitive or categorical value a stand-out or a headline, even with a rank (ADR-0048)', () => {
+    const top = row('turnout', { rank: 1, percentile: 100 });
+    const sensitive = { ...top, indicator: { ...top.indicator, sensitivity: 'civic' as const } };
+    const party = {
+      ...top,
+      indicator: { ...top.indicator, categories: [{ code: 1, label: 'A' }] },
+    };
+    expect(standOuts([sensitive, party])).toEqual([]);
+    const kpi = (id: string) => [{ datasetId: top.dataset.id, indicatorId: id, label: id }];
+    expect(placeHeadlines([sensitive], kpi('turnout'))).toEqual([]);
+    expect(placeHeadlines([party], kpi('turnout'))).toEqual([]);
+  });
+
+  it('writes the label of a categorical value and the notes of its indicator in the CSV', () => {
+    const file = testPlaceFile('XX1')!;
+    const base = row('party', { value: 1 });
+    const party = {
+      ...base,
+      indicator: {
+        ...base.indicator,
+        sensitivity: 'civic' as const,
+        categories: [{ code: 1, label: 'PSD' }],
+      },
+      series: [{ period: '2024', value: 1, flag: null }],
+    };
+    const [csv] = placeCsvRows(file, [party]);
+    expect(csv.slice(-2)).toEqual([
+      'PSD',
+      'An election result; shown in neutral colours, not ranked.',
+    ]);
+  });
+
   it('takes another share and peer count', () => {
     const rows = [row('a', { rank: 2, of: 5, percentile: 75 })];
     expect(standOuts(rows)).toEqual([]);
@@ -163,13 +195,27 @@ describe('placeCsvRows', () => {
       'unit',
       'flag',
       'flag_meaning',
+      'value_label',
+      'note',
     ]);
     expect(rows).toEqual([
-      ['XX1', 'North', 'xx-income', 'income', '2022', 900, 'EUR', null, null],
-      ['XX1', 'North', 'xx-income', 'income', '2024', 1200, 'EUR', 'p', 'provisional'],
-      ['XX1', 'North', 'xx-population', 'population', '2024', 100, 'persons', null, null],
-      ['XX1', 'North', 'xx-doctors', 'doctors', '2023', 40, 'persons', null, null],
-      ['XX1', 'North', 'xx-doctors', 'doctors', '2024', 42, 'persons', null, null],
+      ['XX1', 'North', 'xx-income', 'income', '2022', 900, 'EUR', null, null, null, null],
+      ['XX1', 'North', 'xx-income', 'income', '2024', 1200, 'EUR', 'p', 'provisional', null, null],
+      [
+        'XX1',
+        'North',
+        'xx-population',
+        'population',
+        '2024',
+        100,
+        'persons',
+        null,
+        null,
+        null,
+        null,
+      ],
+      ['XX1', 'North', 'xx-doctors', 'doctors', '2023', 40, 'persons', null, null, null, null],
+      ['XX1', 'North', 'xx-doctors', 'doctors', '2024', 42, 'persons', null, null, null, null],
     ]);
   });
 });

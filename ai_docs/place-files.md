@@ -6,6 +6,8 @@ One JSON file per place and level (ADR-0037), built by the `places` step; read b
 
 ## Key files / paths
 
+- `PlaceRankPolicy.IsRanked` (wave 15): sensitive or categorical indicators get no rank, percentile or band rank;
+  categorical ones no average; `KeyOf` adds "unranked" for them only.
 - `Places/` (ADR-0037): `PlaceFilesBuilder` (step `places`, after the overlays; a `DependentStep` of every dataset and
   boundary level), `PublishedValues` (one dataset's observations in compact columns), `RankTable`/`PopulationBands`,
   `PlaceNeighbours` (STR-tree + shared line), `PlaceCredits`; population indicators per country: `ICountryPack.PopulationIndicators`.
@@ -13,7 +15,7 @@ One JSON file per place and level (ADR-0037), built by the `places` step; read b
   (+ population quintile band at levels ≥ 50 places), neighbours, per dataset `periods` + per indicator `values`/`flags?`/
   `latest` (rank 1 = best or highest, gaps left out, ties share, percentile, band rank, country value, peers' mean), `missing`.
   A modelled indicator's `latest` is the period containing the build year ([indicator-kind](indicator-kind.md)).
-- `PlaceFilesState` (`places/<CC>/.state.json`, not an artifact, committed with the files): what the files were
+- `PlaceFilesState` (`places/<CC>/.state.json`, not an artifact, shipped with the files): what the files were
   written from. `PreviousPlaceFile` reads a published file's entries as exact bytes. Runs are incremental (ADR-0037
   amendment): only datasets rebuilt in the run, or whose key (version + indicator direction/decimals + gap flags)
   changed, are recomputed; the others' entries are copied; datasets are written sorted by category, then id.

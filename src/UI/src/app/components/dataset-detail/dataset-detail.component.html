@@ -255,7 +255,9 @@
           </th>
           <td mat-cell *matCellDef="let i">
             <div class="ind-name">{{ i.name }}</div>
-            <div class="lx-muted small">{{ i.description }}</div>
+            <div class="lx-muted small">
+              <lx-indicator-description [datasetId]="d.id" [indicatorId]="i.id" [status]="false" />
+            </div>
             @if (i.formula) {
               <div
                 class="small"
@@ -401,10 +403,11 @@
         class="lx-muted"
         role="status"
         i18n="
-          Shown when the notes and source addresses of the datasets could not be
-          read@@catalog.datasetDetail.detailsError"
+          Shown when the notes, source addresses and indicator descriptions of the datasets could
+          not be read@@catalog.datasetDetail.detailsError"
       >
-        The notes and source URLs could not be loaded. Reload the page to try again.
+        The notes, source URLs and indicator descriptions could not be loaded. Reload the page to
+        try again.
       </p>
     }
     @if (notes().length) {

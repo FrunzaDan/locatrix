@@ -3,6 +3,7 @@ import { PlaceArtifact, PlaceDataset, PlaceIndicator, PlaceLatest } from '../int
 import { CsvValue } from './export';
 import { valueFlag } from './flags';
 import { isModelled } from './indicator-kind';
+import { categoryLabel, isRanked, traitNotes } from './indicator-traits';
 
 /**
  * Reading one place's file (ADR-0037) for the place page: its datasets joined to the catalog, the series of an
@@ -116,8 +117,8 @@ export function placeHeadlines(
     const row = rows.find(
       (r) => r.dataset.id === kpi.datasetId && r.indicator.id === kpi.indicatorId,
     );
-    // A modelled indicator is never a headline value (ADR-0041).
-    return row?.entry.latest && !isModelled(row.indicator)
+    // A modelled indicator is never a headline value (ADR-0041), nor a sensitive or categorical one (ADR-0048).
+    return row?.entry.latest && !isModelled(row.indicator) && isRanked(row.indicator)
       ? [{ label: kpi.label, row, latest: row.entry.latest }]
       : [];
   });
@@ -151,6 +152,8 @@ export function standOuts(
       const percentile = latest?.percentile;
       if (
         isModelled(row.indicator) ||
+        // Sensitive and categorical values never make a place stand out (ADR-0048).
+        !isRanked(row.indicator) ||
         !latest ||
         percentile === undefined ||
         percentile === null ||
@@ -182,6 +185,9 @@ export const PLACE_CSV_HEADER = [
   'unit',
   'flag',
   'flag_meaning',
+  // A categorical value's label (ADR-0048); the sensitivity note and money basis of the indicator (ADR-0046).
+  'value_label',
+  'note',
 ] as const;
 
 export function placeCsvRows(
@@ -201,6 +207,8 @@ export function placeCsvRows(
         r.indicator.unit,
         p.flag,
         flag?.described ? flag.label : null,
+        p.value === null ? null : categoryLabel(r.indicator, p.value),
+        traitNotes(r.indicator).join(' | ') || null,
       ];
     }),
   );

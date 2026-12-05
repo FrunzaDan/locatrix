@@ -291,6 +291,22 @@ class MunicipalitiesWithoutData extends FakeDataSource {
   }
 }
 
+describe('Explore indicator description (ADR-0044, 2026-12-04 amendment)', () => {
+  it('shows the description from the details, loaded after the page has rendered', async () => {
+    const source = new FakeDataSource();
+    const details = vi.spyOn(source, 'catalogDetails');
+    const { el, stable } = await open(
+      '/explore?dataset=xx-population&indicator=population&level=nuts3',
+      source,
+    );
+    await stable();
+    expect(details).toHaveBeenCalledTimes(1);
+    expect(el.querySelector('aside lx-indicator-description')?.textContent?.trim()).toBe(
+      'Residents on 1 January.',
+    );
+  });
+});
+
 describe('Explore link notices', () => {
   const notice = (el: HTMLElement) => el.querySelector('lx-link-notice [role="status"]');
 

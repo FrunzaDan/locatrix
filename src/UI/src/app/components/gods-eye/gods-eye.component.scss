@@ -192,6 +192,13 @@
     border-radius: 2px;
     opacity: 0.75;
   }
+  /* A line overlay (ADR-0045): a short stroke, as the map draws it. */
+  .swatch.line {
+    width: 16px;
+    height: 3px;
+    border: none;
+    border-radius: 2px;
+  }
 }
 
 .floating-legend {

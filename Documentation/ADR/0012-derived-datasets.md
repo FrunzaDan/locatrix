@@ -46,7 +46,7 @@ in the catalog that the UI shows next to the value. `--only <input>` also rebuil
   238,393.88 km², +0.001 %). The period is the year ANCPI last edited the layer. No separate ADR: the projection was
   decided in ADR-0022 and the rest is a period rule, stated in the dataset notes.
 
-## Amendment (2026-12-04, wave 13 plan 04h; accepted by the owner 2026-12-04): signed sums in ratio specs
+## Amendment (2026-12-04, wave 13; accepted by the owner 2026-12-04): signed sums in ratio specs
 
 Research 07 (`correlations.md` §4) lists derived indicators that are not a plain A ÷ B: the absent-population share
 ((domicile − census residents) ÷ domicile × 100), natural change per 1,000 ((births − deaths) ÷ population × 1,000),

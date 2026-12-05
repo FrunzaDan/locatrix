@@ -1,0 +1,193 @@
+@let v = view();
+@if (v.rows.length > 0) {
+  <div class="table-scroll">
+    <table class="values-table">
+      <caption>
+        <a [routerLink]="['/datasets', v.dataset.id]">{{ v.dataset.title }}</a>
+        @if (v.dataset.status !== 'published') {
+          <lx-status-tag [status]="v.dataset.status" />
+        }
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col" i18n="Values table column: the indicator@@placePage.page.colIndicator">
+            Indicator
+          </th>
+          <th
+            scope="col"
+            class="num"
+            i18n="Values table column: the latest value@@placePage.page.colValue"
+          >
+            Latest value
+          </th>
+          <th
+            scope="col"
+            i18n="Values table column: the period of the value@@placePage.page.colPeriod"
+          >
+            Period
+          </th>
+          <th
+            scope="col"
+            i18n="
+              Values table column: the value against its reference@@placePage.page.colComparison"
+          >
+            Compared with
+          </th>
+          <th
+            scope="col"
+            i18n="Values table column: rank among the places of the level@@placePage.page.colRank"
+          >
+            Rank
+          </th>
+          <th
+            scope="col"
+            i18n="
+              Values table column: a small line of every value over time@@placePage.page.colTrend"
+          >
+            Trend
+          </th>
+          <th scope="col">
+            <span
+              class="lx-visually-hidden"
+              i18n="Hidden header of the column of links to the map@@placePage.page.colMap"
+              >Map</span
+            >
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of v.rows; track r.row.indicator.id) {
+          <tr [class.ancestor]="!!r.from">
+            <th scope="row">
+              <span class="indicator-name">{{ r.row.indicator.name }}</span>
+              @if (r.from; as from) {
+                <span
+                  class="from"
+                  i18n="
+                    Under an indicator on a lower level's page whose value is the county's (or
+                    another place's that contains it), never the place's own; PLACE links to its
+                    page, e.g. Cluj's value@@placeSections.dataset.ancestorValue"
+                  ><a [routerLink]="['/places', from.id]">{{
+                    from.name // i18n(ph="place")
+                  }}</a
+                  >’s value</span
+                >
+                <lx-source-attribution class="from-sources" [sources]="v.sources" />
+              }
+              @if (kindOf(r.row.indicator); as kind) {
+                <span class="computed lx-muted">{{ kind }}</span>
+              }
+              @if (r.computed === 'formula') {
+                <span
+                  class="computed lx-muted"
+                  i18n="
+                    Under an indicator the app computes with a formula; APP is the app's
+                    name@@placePage.page.computedFormula"
+                  >Computed by
+                  {{
+                    appName  // i18n(ph="app")
+                  }}:
+                  {{
+                    r.row.indicator.formula // i18n(ph="formula")
+                  }}</span
+                >
+              } @else if (r.computed === 'sum') {
+                <span
+                  class="computed lx-muted"
+                  i18n="
+                    Under an indicator whose value at this level the app adds up from smaller
+                    areas@@placePage.page.computedSum"
+                  >Computed by
+                  {{
+                    appName // i18n(ph="app")
+                  }}
+                  from smaller areas</span
+                >
+              }
+            </th>
+            <td class="num">
+              <span class="lx-num">{{ r.value }}</span>
+              @if (r.flag; as flag) {
+                <lx-value-flag [flag]="flag" />
+              }
+            </td>
+            <td>{{ r.period }}</td>
+            <td>
+              @if (r.comparison; as cmp) {
+                <span class="verdict">
+                  @if (cmp.icon; as icon) {
+                    <lx-icon [name]="icon" [size]="14" [class]="cmp.tone" />
+                  }
+                  {{ cmp.text }}
+                </span>
+              } @else {
+                –
+              }
+            </td>
+            <td>
+              @if (r.rank) {
+                <div>{{ r.rank }}</div>
+                @if (r.percentile) {
+                  <div class="lx-muted small">{{ r.percentile }}</div>
+                }
+                @if (r.bandRank) {
+                  <div class="lx-muted small">{{ r.bandRank }}</div>
+                }
+              } @else {
+                –
+              }
+            </td>
+            <td>
+              @if (r.labels) {
+                <span class="small">{{ r.labels }}</span>
+              } @else if (r.row.series.length > 1) {
+                <lx-sparkline
+                  [points]="r.row.series"
+                  [unit]="r.row.indicator.unit"
+                  [decimals]="r.row.indicator.decimals"
+                />
+              }
+            </td>
+            <td class="map">
+              @if (r.explore; as q) {
+                <a routerLink="/explore" [queryParams]="q" [attr.aria-label]="r.mapLabel">
+                  <lx-icon name="map" />
+                </a>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+@for (c of v.compositions; track c.key) {
+  <div class="composition">
+    @if (v.rows.length === 0 || v.from) {
+      <p class="context">
+        @if (v.rows.length === 0) {
+          <a [routerLink]="['/datasets', v.dataset.id]">{{ v.dataset.title }}</a>
+        }
+        @if (v.from; as from) {
+          <span
+            class="from"
+            i18n="
+              Under a full bar of parts of a whole on a lower level's page whose values are the
+              county's (or another place's that contains it); PLACE links to its page, e.g. Cluj's
+              values@@placeSections.dataset.ancestorValues"
+            ><a [routerLink]="['/places', from.id]">{{
+              from.name // i18n(ph="place")
+            }}</a
+            >’s values</span
+          >
+        }
+      </p>
+    }
+    <lx-composition-bar
+      [parts]="c.parts"
+      [total]="c.total"
+      [caption]="c.caption"
+      [sources]="v.sources"
+    />
+  </div>
+}

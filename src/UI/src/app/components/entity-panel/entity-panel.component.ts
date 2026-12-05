@@ -1,5 +1,5 @@
 import { IconName } from '../../constants/icons.constants';
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../icon/icon.component';
@@ -10,6 +10,7 @@ import { IndicatorDirection } from '../../interfaces/catalog';
 import { DistributionStripComponent } from '../distribution-strip/distribution-strip.component';
 import { ValueFlag } from '../../utils/flags';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
+import { categoryLabel, isCategorical, traitNotes, TraitsOf } from '../../utils/indicator-traits';
 
 export interface EntityDetail {
   readonly id: string;
@@ -76,9 +77,19 @@ export class EntityPanelComponent {
   readonly distribution = input<EntityDistribution | null>(null);
   /** The rank among places of a similar size, in words, from the place file (ADR-0037); null when none. */
   readonly bandRank = input<string | null>(null);
+  /**
+   * The indicator's traits (ADR-0048, ADR-0046): a categorical value is printed as its label and has no trend line;
+   * the sensitivity note and money basis are said once. Null: a plain number.
+   */
+  readonly traits = input<TraitsOf | null>(null);
+  protected readonly notes = computed(() => traitNotes(this.traits()));
+  protected readonly categorical = computed(() => isCategorical(this.traits()));
 
   protected format(value: number | undefined): string {
-    return formatValue(value, this.unit(), this.decimals());
+    return (
+      (value !== undefined && categoryLabel(this.traits(), value)) ||
+      formatValue(value, this.unit(), this.decimals())
+    );
   }
 
   protected rankLabel(): string {

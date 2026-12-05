@@ -52,7 +52,85 @@ public sealed class RawStoreTests : IDisposable
 
         await Assert.ThrowsAsync<IOException>(() => store.GetAsync("test", "https://example.org/broken.zip", TestContext.Current.CancellationToken));
 
+        // No cache entry; the partial file stays for a resumed request (ADR-0049). The server ignored ranges: 3 full attempts.
+        Assert.Equal([".part", ".part-meta"], Directory.GetFiles(Path.Combine(_dir, "test")).Select(f => Path.GetExtension(f)).Order(StringComparer.Ordinal));
+        Assert.Equal(3, handler.Calls);
+    }
+
+    [Fact]
+    public async Task Resumes_a_broken_download_with_a_range_request_when_the_server_answers_206()
+    {
+        var body = Body(1_000_003);
+        var handler = new RangeHandler(body, breakFirstAt: 300_000, ranges: true);
+        using var http = new HttpClient(handler);
+        using var store = new RawStore(http, new RawStoreOptions { Directory = _dir, RequestDelay = TimeSpan.Zero }, NullLogger<RawStore>.Instance);
+
+        var file = await store.GetAsync("test", "https://example.org/apia.zip", TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, handler.Calls);
+        Assert.Equal(["(none)", "bytes=300000- if \"v1\""], handler.Requests);
+        Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(body)), file.Sha256);
+        Assert.Equal(body, await File.ReadAllBytesAsync(file.Path, TestContext.Current.CancellationToken));
+        Assert.Equal("Tue, 17 Nov 2026 14:11:31 GMT", file.LastModified);
+        Assert.Equal([".bin", ".json"], Directory.GetFiles(Path.Combine(_dir, "test")).Select(f => Path.GetExtension(f)).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task Starts_again_when_the_server_answers_a_range_request_with_the_whole_file()
+    {
+        // data.gov.ro does this (measured 2026-12-04): "Accept-Ranges: bytes", then HTTP 200 and the whole file.
+        var body = Body(700_001);
+        var handler = new RangeHandler(body, breakFirstAt: 250_000, ranges: false);
+        using var http = new HttpClient(handler);
+        using var store = new RawStore(http, new RawStoreOptions { Directory = _dir, RequestDelay = TimeSpan.Zero }, NullLogger<RawStore>.Instance);
+
+        var file = await store.GetAsync("test", "https://example.org/apia.zip", TestContext.Current.CancellationToken);
+
+        Assert.Equal(["(none)", "bytes=250000- if \"v1\""], handler.Requests);
+        Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(body)), file.Sha256);
+        Assert.Equal(body, await File.ReadAllBytesAsync(file.Path, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task A_later_run_resumes_the_partial_file_an_earlier_one_left()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var body = Body(500_000);
+        using (var http0 = new HttpClient(new RangeHandler(body, breakFirstAt: 123_456, ranges: true)))
+        using (var earlier = new RawStore(http0, new RawStoreOptions { Directory = _dir, RequestDelay = TimeSpan.Zero, DownloadAttempts = 1 }, NullLogger<RawStore>.Instance))
+        {
+            await Assert.ThrowsAsync<IOException>(() => earlier.GetAsync("test", "https://example.org/apia.zip", ct));
+            Assert.Null(await earlier.TryGetCachedAsync("test", "https://example.org/apia.zip", null, ct));
+        }
+
+        var handler = new RangeHandler(body, breakFirstAt: null, ranges: true);
+        using var http = new HttpClient(handler);
+        using var store = new RawStore(http, new RawStoreOptions { Directory = _dir, RequestDelay = TimeSpan.Zero }, NullLogger<RawStore>.Instance);
+        var file = await store.GetAsync("test", "https://example.org/apia.zip", ct);
+
+        Assert.Equal(["bytes=123456- if \"v1\""], handler.Requests);
+        Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(body)), file.Sha256);
+        Assert.Equal(body, await File.ReadAllBytesAsync(file.Path, ct));
+    }
+
+    [Fact]
+    public async Task A_post_that_breaks_off_is_not_resumed()
+    {
+        var handler = new Handler(() => new StreamContent(new BrokenStream(200_000)));
+        using var http = new HttpClient(handler);
+        using var store = new RawStore(http, new RawStoreOptions { Directory = _dir, RequestDelay = TimeSpan.Zero }, NullLogger<RawStore>.Instance);
+
+        await Assert.ThrowsAsync<IOException>(() => store.PostJsonAsync("test", "https://example.org/pivot", "{}", TestContext.Current.CancellationToken));
+
+        Assert.Equal(1, handler.Calls);
         Assert.Empty(Directory.GetFiles(Path.Combine(_dir, "test")));
+    }
+
+    private static byte[] Body(int length)
+    {
+        var body = new byte[length];
+        new Random(length).NextBytes(body);
+        return body;
     }
 
     [Fact]
@@ -190,7 +268,8 @@ public sealed class RawStoreTests : IDisposable
         var ex = await Assert.ThrowsAsync<SourceUnavailableException>(() => store.GetAsync("test", "https://example.org/stall", TestContext.Current.CancellationToken));
 
         Assert.Contains("No data for", ex.Message, StringComparison.Ordinal);
-        Assert.Empty(Directory.GetFiles(Path.Combine(_dir, "test")));
+        Assert.Empty(Directory.GetFiles(Path.Combine(_dir, "test"), "*.bin"));
+        Assert.Empty(Directory.GetFiles(Path.Combine(_dir, "test"), "*.json"));
     }
 
     private static void CopyDirectory(string from, string to)
@@ -261,6 +340,75 @@ public sealed class RawStoreTests : IDisposable
             Calls++;
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = content() });
         }
+    }
+
+    /// <summary>
+    /// A server of one file with ETag "v1": the first answer breaks off after <c>breakFirstAt</c> bytes; a range request is
+    /// answered 206 with the rest when <c>ranges</c> holds, else 200 with the whole file (as data.gov.ro does).
+    /// </summary>
+    private sealed class RangeHandler(byte[] body, int? breakFirstAt, bool ranges) : HttpMessageHandler
+    {
+        public int Calls => Requests.Count;
+
+        public List<string> Requests { get; } = [];
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var range = request.Headers.Range?.Ranges.Single().From;
+            Requests.Add(range is null ? "(none)" : $"bytes={range}- if {request.Headers.IfRange}");
+            var first = Requests.Count == 1;
+            var from = ranges && range is { } r && request.Headers.IfRange?.EntityTag?.Tag == "\"v1\"" ? (int)r : 0;
+            var data = body.AsMemory(from).ToArray();
+            Stream stream = first && breakFirstAt is { } at ? new BreakingStream(data, at) : new MemoryStream(data);
+            var response = new HttpResponseMessage(from > 0 ? HttpStatusCode.PartialContent : HttpStatusCode.OK) { Content = new StreamContent(stream) };
+            response.Headers.ETag = new System.Net.Http.Headers.EntityTagHeaderValue("\"v1\"");
+            response.Content.Headers.LastModified = new DateTimeOffset(2026, 11, 17, 14, 11, 31, TimeSpan.Zero);
+            if (from > 0)
+            {
+                response.Content.Headers.ContentRange = new System.Net.Http.Headers.ContentRangeHeaderValue(from, body.Length - 1, body.Length);
+            }
+
+            return Task.FromResult(response);
+        }
+    }
+
+    /// <summary>Returns the first <paramref name="at"/> bytes of <paramref name="data"/>, then fails like a dropped connection.</summary>
+    private sealed class BreakingStream(byte[] data, int at) : Stream
+    {
+        private int _position;
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            if (_position >= at)
+            {
+                throw new IOException("Connection reset.");
+            }
+
+            var n = Math.Min(count, at - _position);
+            Array.Copy(data, _position, buffer, offset, n);
+            _position += n;
+            return n;
+        }
+
+        public override void Flush()
+        {
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
 
     /// <summary>Returns <paramref name="bytes"/> zero bytes, then fails like a dropped connection.</summary>

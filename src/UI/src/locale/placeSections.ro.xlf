@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placeSections" area (ADR-0026, ai_docs/i18n.md): ids start with "placeSections.". Place-page sections by category, county values on UAT pages, two sources (wave 15, agent P). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placeSections.dataset.ancestorValue">
+      <notes>
+        <note category="description">Under an indicator on a lower level&apos;s page whose value is the county&apos;s (or
+                    another place&apos;s that contains it), never the place&apos;s own; PLACE links to its
+                    page, e.g. Cluj&apos;s value</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [routerLink]=&quot;[&apos;/places&apos;, from.id]&quot;&gt;" dispEnd="&lt;/a
+                  &gt;"><ph id="1" equiv="PLACE" disp="{{
+                    from.name // i18n(ph=&quot;place&quot;)
+                  }}"/></pc>’s value</source>
+        <target>Valoarea pentru <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [routerLink]=&quot;[&apos;/places&apos;, from.id]&quot;&gt;" dispEnd="&lt;/a
+                  &gt;"><ph id="1" equiv="PLACE"/></pc></target>
+      </segment>
+    </unit>
+    <unit id="placeSections.dataset.ancestorValues">
+      <notes>
+        <note category="description">Under a full bar of parts of a whole on a lower level&apos;s page whose values are the
+            county&apos;s (or another place&apos;s that contains it); PLACE links to its page, e.g. Cluj&apos;s
+            values</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [routerLink]=&quot;[&apos;/places&apos;, from.id]&quot;&gt;" dispEnd="&lt;/a
+          &gt;"><ph id="1" equiv="PLACE" disp="{{
+            from.name // i18n(ph=&quot;place&quot;)
+          }}"/></pc>’s values</source>
+        <target>Valorile pentru <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [routerLink]=&quot;[&apos;/places&apos;, from.id]&quot;&gt;" dispEnd="&lt;/a
+          &gt;"><ph id="1" equiv="PLACE"/></pc></target>
+      </segment>
+    </unit>
+    <unit id="placeSections.page.sources">
+      <notes>
+        <note category="description">Before the sources of the values in one section of a place&apos;s
+                page</note>
+      </notes>
+      <segment>
+        <source>Sources:</source>
+        <target>Surse:</target>
+      </segment>
+    </unit>
+    <unit id="placeSections.page.ancestorError">
+      <notes>
+        <note category="description">The file of a place that contains this one (its county) failed to load, so its values
+              are not shown here; PLACE is its name</note>
+      </notes>
+      <segment>
+        <source>The values of <ph id="0" equiv="PLACE" disp="{{
+              a.name // i18n(ph=&quot;place&quot;)
+            }}"/> could not be loaded.</source>
+        <target>Valorile pentru <ph id="0" equiv="PLACE"/> nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="placeSections.checks.heading">
+      <notes>
+        <note category="description">Heading of the checks where two published sources count the same thing differently for a
+            place</note>
+      </notes>
+      <segment>
+        <source> Two sources </source>
+        <target> Două surse </target>
+      </segment>
+    </unit>
+    <unit id="placeSections.checks.intro">
+      <notes>
+        <note category="description">What the Two sources section of a place&apos;s page holds</note>
+      </notes>
+      <segment>
+        <source> Where two published sources count the same thing and differ for this place. A finding about the sources, not a value of the place. </source>
+        <target> Unde două surse publicate numără același lucru și diferă pentru acest loc. O constatare despre surse, nu o valoare a locului. </target>
+      </segment>
+    </unit>
+    <unit id="placeSections.checks.sourceA">
+      <notes>
+        <note category="description">The first source of a two-source check</note>
+      </notes>
+      <segment>
+        <source> Source A </source>
+        <target> Sursa A </target>
+      </segment>
+    </unit>
+    <unit id="placeSections.checks.sourceB">
+      <notes>
+        <note category="description">The second source of a two-source check</note>
+      </notes>
+      <segment>
+        <source> Source B </source>
+        <target> Sursa B </target>
+      </segment>
+    </unit>
+    <unit id="placeSections.checks.why">
+      <notes>
+        <note category="description">Before the published text on why two sources differ</note>
+      </notes>
+      <segment>
+        <source>Why they differ:</source>
+        <target>De ce diferă:</target>
+      </segment>
+    </unit>
+    <unit id="placeSections.checks.allPlaces">
+      <notes>
+        <note category="description">Link from a place&apos;s two-source check to the same check for every place, on the data
+                operations page</note>
+      </notes>
+      <segment>
+        <source>This check for every place</source>
+        <target>Această verificare pentru toate locurile</target>
+      </segment>
+    </unit>
+    <unit id="placeSections.composition.caption">
+      <notes>
+        <note category="description">Caption of a full bar of the parts of a whole on a place&apos;s page; NAME is the total, e.g. Population by ethnicity (2021)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name" disp="name"/> (<ph id="1" equiv="period" disp="period"/>)</source>
+        <target><ph id="0" equiv="name"/> (<ph id="1" equiv="period"/>)</target>
+      </segment>
+    </unit>
+    <unit id="placeSections.checks.bAboveA">
+      <notes>
+        <note category="description">On a place&apos;s page, a two-source check found that the second source counts more here than the first</note>
+      </notes>
+      <segment>
+        <source>Source B counts more here than source A.</source>
+        <target>Sursa B numără aici mai mult decât sursa A.</target>
+      </segment>
+    </unit>
+    <unit id="placeSections.checks.aOnly">
+      <notes>
+        <note category="description">On a place&apos;s page, a two-source check found that only the first source counts some here</note>
+      </notes>
+      <segment>
+        <source>Source A counts some here and source B none.</source>
+        <target>Sursa A numără aici unele, sursa B niciunul.</target>
+      </segment>
+    </unit>
+    <unit id="placeSections.checks.bOnly">
+      <notes>
+        <note category="description">On a place&apos;s page, a two-source check found that only the second source counts some here</note>
+      </notes>
+      <segment>
+        <source>Source B counts some here and source A none.</source>
+        <target>Sursa B numără aici unele, sursa A niciunul.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

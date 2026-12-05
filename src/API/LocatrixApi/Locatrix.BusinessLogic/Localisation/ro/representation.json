@@ -1,0 +1,15 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "Wave 15 agent M (ADR-0048): the texts of the Chamber of Deputies source (deputies per constituency) and, wave 16 agent D, the Senate source. The page texts are in src/UI/src/locale/representation.ro.xlf.",
+  "texts": {
+    "Chamber of Deputies: deputies per constituency and parliamentary counters": "Camera Deputaților: deputați pe circumscripții și contoare parlamentare",
+    "Camera Deputaților": "Camera Deputaților",
+    "Source: Camera Deputaților, cdep.ro": "Sursa: Camera Deputaților, cdep.ro",
+    "Camera Deputaților legal notice: reproduction with the source named (non-commercial in the text; reuse as public information, owner's reading)": "Nota legală a Camerei Deputaților: reproducere cu menționarea sursei (necomercială în text; reutilizare ca informație publică, interpretarea proprietarului)",
+    "Senate: senators per constituency": "Senatul: senatori pe circumscripții",
+    "Senatul României": "Senatul României",
+    "Source: Senatul României, senat.ro": "Sursa: Senatul României, senat.ro",
+    "Senatul României legal notice: reproduction with the source named (non-commercial in the text; reuse as public information, owner's reading as for cdep.ro)": "Mențiunea juridică a Senatului României: reproducere cu menționarea sursei (necomercială în text; reutilizare ca informație publică, interpretarea proprietarului, ca pentru cdep.ro)"
+  }
+}

@@ -3,6 +3,7 @@ import { DatasetInfo, IndicatorDefinition } from '../interfaces/catalog';
 import { coverageGapCodes } from './coverage-gaps';
 import { valueFlag, ValueFlag } from './flags';
 import { rankAt, rankMap } from './insights';
+import { isCategorical, isRanked } from './indicator-traits';
 import { ObservationIndex } from './observation-index';
 
 /** One indicator's value for one place, with the context needed to read it. */
@@ -95,8 +96,8 @@ function profileRow(
     indicator.direction,
     coverageGapCodes(dataset),
   );
-  // Ties share the better rank (rankMap), as in the place files.
-  const rank = rankMap(ranked).get(input.placeId) ?? null;
+  // Ties share the better rank (rankMap), as in the place files; sensitive and categorical values get none (ADR-0048).
+  const rank = isRanked(indicator) ? (rankMap(ranked).get(input.placeId) ?? null) : null;
   return {
     indicator,
     period,
@@ -104,7 +105,8 @@ function profileRow(
     rank,
     of: ranked.length,
     countryValue: index.value(indicator.id, input.countryId, period) ?? null,
-    average: mean(ranked.map((r) => r.value)) ?? null,
+    // A mean of category codes means nothing (ADR-0048).
+    average: isCategorical(indicator) ? null : (mean(ranked.map((r) => r.value)) ?? null),
     flag: valueFlag(dataset, index.flag(indicator.id, input.placeId, period)),
     countryFlag: valueFlag(dataset, index.flag(indicator.id, input.countryId, period)),
   };

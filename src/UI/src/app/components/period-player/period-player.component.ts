@@ -69,6 +69,8 @@ export class PeriodPlayerComponent {
   readonly busy = input(false);
   /** Why play is off here (God's Eye comparing two indicators); steps still work. */
   readonly disabledReason = input<string | null>(null);
+  /** Whether a play fixes the colours (and says so under the buttons); false for an overlay by year (ADR-0045). */
+  readonly fixesColours = input(true);
   readonly periodChange = output<string>();
   /** The colour scale over the range played; null when the page's own classes apply again. */
   readonly scaleChange = output<PlayScale | null>();
@@ -141,7 +143,7 @@ export class PeriodPlayerComponent {
       return $localize`:Under the period player while it loads the years it will play@@time.player.loading:Loading the years to play: ${loaded}:loaded: of ${total}:total:…`;
     }
     const session = this.session();
-    if (session) {
+    if (session && this.fixesColours()) {
       const range = `${formatPeriod(session.scale.from)}–${formatPeriod(session.scale.to)}`;
       return $localize`:Under the period player while a play holds one colour scale; range is e.g. 2015–2024@@time.player.fixed:Colours fixed over ${range}:range:`;
     }

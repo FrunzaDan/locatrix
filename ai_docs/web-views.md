@@ -2,7 +2,7 @@
 
 ## What it is
 
-Roadmap D4, D5, D7, D10 (plan `agent-plan-2026-12-04f.md`): computed value views on the maps (change, per inhabitant,
+Roadmap D4, D5, D7, D10 (wave 11 (`Documentation/Roadmap/history.md`)): computed value views on the maps (change, per inhabitant,
 per km²), play through time, PNG downloads, the printed place page, `/embed/map` and the reworked dashboard.
 
 ## Value views

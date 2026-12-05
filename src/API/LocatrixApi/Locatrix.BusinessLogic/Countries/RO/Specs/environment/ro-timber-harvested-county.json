@@ -1,0 +1,145 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-timber-harvested-county",
+  "title": {
+    "en": "Timber harvested per county",
+    "ro": "Lemn recoltat, pe județe"
+  },
+  "description": {
+    "en": "Gross volume of standing timber harvested, by species group, in thousand cubic metres, per county, development region and for the country, from 1990 (INS).",
+    "ro": "Volumul brut de masă lemnoasă pe picior recoltat, pe grupe de specii, în mii metri cubi, pe județe, regiuni de dezvoltare și pe țară, din 1990 (INS)."
+  },
+  "category": "environment",
+  "tags": [
+    "forests",
+    "timber",
+    "county"
+  ],
+  "indicators": [
+    {
+      "matrix": "AGR306A",
+      "option": "Total",
+      "id": "timber_harvested",
+      "name": {
+        "en": "Timber harvested",
+        "ro": "Lemn recoltat"
+      },
+      "description": {
+        "en": "Gross volume of standing timber from the cutting areas of the production year, harvested by 31 December; timber left standing is not counted (INS definition).",
+        "ro": "Volumul brut de masă lemnoasă pe picior din partizile aferente anului de producție, recoltat până la 31 decembrie; masa lemnoasă rămasă pe picior nu este numărată (definiția INS)."
+      },
+      "unit": {
+        "en": "thousand m³",
+        "ro": "mii m³"
+      },
+      "aggregation": "sum",
+      "decimals": 1
+    },
+    {
+      "matrix": "AGR306A",
+      "option": "Rasinoase",
+      "id": "timber_harvested_coniferous",
+      "name": {
+        "en": "Timber harvested, coniferous",
+        "ro": "Lemn recoltat, rășinoase"
+      },
+      "description": {
+        "en": "Timber harvested of coniferous species (INS).",
+        "ro": "Lemnul recoltat din specii rășinoase (INS)."
+      },
+      "unit": {
+        "en": "thousand m³",
+        "ro": "mii m³"
+      },
+      "aggregation": "sum",
+      "decimals": 1
+    },
+    {
+      "matrix": "AGR306A",
+      "option": "Fag",
+      "id": "timber_harvested_beech",
+      "name": {
+        "en": "Timber harvested, beech",
+        "ro": "Lemn recoltat, fag"
+      },
+      "description": {
+        "en": "Timber harvested of beech (INS).",
+        "ro": "Lemnul recoltat de fag (INS)."
+      },
+      "unit": {
+        "en": "thousand m³",
+        "ro": "mii m³"
+      },
+      "aggregation": "sum",
+      "decimals": 1
+    },
+    {
+      "matrix": "AGR306A",
+      "option": "Stejar",
+      "id": "timber_harvested_oak",
+      "name": {
+        "en": "Timber harvested, oak",
+        "ro": "Lemn recoltat, stejar"
+      },
+      "description": {
+        "en": "Timber harvested of oak (INS).",
+        "ro": "Lemnul recoltat de stejar (INS)."
+      },
+      "unit": {
+        "en": "thousand m³",
+        "ro": "mii m³"
+      },
+      "aggregation": "sum",
+      "decimals": 1
+    },
+    {
+      "matrix": "AGR306A",
+      "option": "Diverse specii tari",
+      "id": "timber_harvested_hard_broadleaved",
+      "name": {
+        "en": "Timber harvested, other hard broadleaved species",
+        "ro": "Lemn recoltat, diverse specii tari"
+      },
+      "description": {
+        "en": "Timber harvested of other hard broadleaved species (INS's \"diverse specii tari\").",
+        "ro": "Lemnul recoltat din diverse specii tari (INS)."
+      },
+      "unit": {
+        "en": "thousand m³",
+        "ro": "mii m³"
+      },
+      "aggregation": "sum",
+      "decimals": 1
+    },
+    {
+      "matrix": "AGR306A",
+      "option": "Diverse specii moi",
+      "id": "timber_harvested_soft_broadleaved",
+      "name": {
+        "en": "Timber harvested, soft broadleaved species",
+        "ro": "Lemn recoltat, diverse specii moi"
+      },
+      "description": {
+        "en": "Timber harvested of soft broadleaved species (INS's \"diverse specii moi\").",
+        "ro": "Lemnul recoltat din diverse specii moi (INS)."
+      },
+      "unit": {
+        "en": "thousand m³",
+        "ro": "mii m³"
+      },
+      "aggregation": "sum",
+      "decimals": 1
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS's statistical survey SILV 3, timber harvested and area covered by cuttings (survey 800).",
+      "ro": "Sursa: cercetarea statistică INS SILV 3 - Masa lemnoasă recoltată și suprafața parcursă cu tăieri (cercetarea 800)."
+    },
+    {
+      "en": "INS gives the volumes rounded to 0.1 thousand m³, so the counties may not add up exactly to the region or national value; a county without a row is left without a value.",
+      "ro": "INS dă volumele rotunjite la 0,1 mii m³, deci județele pot să nu se adune exact la valoarea regiunii sau a țării; un județ fără rând rămâne fără valoare."
+    }
+  ]
+}

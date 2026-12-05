@@ -30,14 +30,15 @@ import { SourceAttributionComponent } from '../source-attribution/source-attribu
 import { ViewStateComponent } from '../view-state/view-state.component';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
 import { downloadCsv, slug } from '../../utils/export';
-import { flaggedSeries, flagLegend, ValueFlag } from '../../utils/flags';
+import { FlaggedPoint, flaggedSeries, flagLegend, ValueFlag } from '../../utils/flags';
 import { APP_CONFIG } from '../../constants/app-config.constants';
 import { GeoLevel } from '../../interfaces/geography';
 import { creditLines, credits, datasetCredit, dataDisclaimer } from '../../utils/download-credits';
 import { formatPeriod, formatValue } from '../../utils/format';
+import { bandNote, categoryLabel, isCategorical, traitNotes } from '../../utils/indicator-traits';
 import { CATEGORICAL, themedColor } from '../../utils/palette';
 import { COLOR_THEME } from '../../services/theme.service';
-import { groupIndicators } from '../../utils/indicator-groups';
+import { featuredFirst, groupIndicators } from '../../utils/indicator-groups';
 import { valueOf } from '../../utils/resource-value';
 import { fold } from '../../utils/text';
 import {
@@ -96,10 +97,21 @@ export class ComparePanelComponent {
 
   protected readonly groups = computed(() => groupIndicators(this.catalog.indicatorOptions()));
   private readonly keys = computed(() => this.groups().flatMap((g) => g.items.map((i) => i.value)));
-  /** The requested indicator if it is published, else the first one. */
-  private readonly indicatorChoice = computed(() =>
-    resolveChoice(this.indicator(), this.keys(), this.keys()[0] ?? null),
-  );
+  /**
+   * The requested indicator if it is published, else the country's first featured one, else the first that may be
+   * ranked (ADR-0048; wave 16: chosen from the catalog, never by id).
+   */
+  private readonly indicatorChoice = computed(() => {
+    const f = this.catalog.featured();
+    const featured = [...(f?.kpis ?? []), ...(f?.rankings ?? [])];
+    return resolveChoice(
+      this.indicator(),
+      this.keys(),
+      featuredFirst(this.keys(), featured, (k) =>
+        this.catalog.indicatorOption(parseIndicatorKey(k)),
+      )[0] ?? null,
+    );
+  });
   protected readonly indicatorKey = linkedSignal<string | null>(() => this.indicatorChoice().value);
   protected readonly option = computed(() =>
     this.catalog.indicatorOption(parseIndicatorKey(this.indicatorKey() ?? '')),
@@ -126,6 +138,10 @@ export class ComparePanelComponent {
       title: $localize`:Title in the footer of a downloaded comparison chart; INDICATOR, then PLACES and the PERIOD range@@exports.image.compareTitle:${indicator}:indicator:, ${range}:period:: ${names}:places:`,
       computed: false,
       notes: [],
+      caveats: [
+        ...this.notes(),
+        ...(o.indicator.band && series.some((s) => s.band) ? [bandNote(o.indicator.band)] : []),
+      ],
       attributions: [
         ...new Set(
           this.sources()
@@ -389,15 +405,48 @@ export class ComparePanelComponent {
       fromFiles
         ? (fromFiles.get(id) ?? [])
         : flaggedSeries(index!, option.dataset, option.indicator.id, id);
+    // The model band around each line (ADR-0041 amendment), from the dataset's bound indicators.
+    const band = option.indicator.band;
+    const files = this.files();
+    const boundOf = (indicatorId: string): ((id: string) => FlaggedPoint[]) => {
+      const fromBoundFiles =
+        fromFiles && files
+          ? placeFilesSeries(
+              files,
+              this.selection().filter((id) => files.has(id)),
+              option.dataset,
+              indicatorId,
+            )
+          : null;
+      return (id) =>
+        fromBoundFiles
+          ? (fromBoundFiles.get(id) ?? [])
+          : index
+            ? flaggedSeries(index, option.dataset, indicatorId, id)
+            : [];
+    };
+    const low = band ? boundOf(band.low) : null;
+    const high = band ? boundOf(band.high) : null;
     return this.selection()
-      .map((id) => ({
-        id,
-        name: this.geography.name(id),
-        color: this.colorOf(id),
-        points: pointsOf(id),
-      }))
+      .map((id) => {
+        const lows = low?.(id) ?? [];
+        const highs = high?.(id) ?? [];
+        return {
+          id,
+          name: this.geography.name(id),
+          color: this.colorOf(id),
+          points: pointsOf(id),
+          ...(band && lows.length > 0 && highs.length > 0
+            ? { band: { label: band.label, low: lows, high: highs } }
+            : {}),
+        };
+      })
       .filter((s) => s.points.length > 0);
   });
+  /** Category codes make no line (ADR-0048): the comparison is the table only. */
+  protected readonly categorical = computed(() => isCategorical(this.option()?.indicator));
+  /** The sensitivity note and money basis of the values (ADR-0048, ADR-0046), under the table and in the CSV. */
+  protected readonly notes = computed(() => traitNotes(this.option()?.indicator));
 
   private readonly lookup = computed(
     () =>
@@ -430,10 +479,10 @@ export class ComparePanelComponent {
 
   protected cell(id: string, period: string): string {
     const o = this.option();
-    return formatValue(
-      this.lookup().get(id)?.get(period),
-      o?.indicator.unit ?? '',
-      o?.indicator.decimals ?? 0,
+    const value = this.lookup().get(id)?.get(period);
+    return (
+      (value !== undefined && categoryLabel(o?.indicator, value)) ||
+      formatValue(value, o?.indicator.unit ?? '', o?.indicator.decimals ?? 0)
     );
   }
 
@@ -469,6 +518,7 @@ export class ComparePanelComponent {
     const levelName = (l: GeoLevel) => this.catalog.levelName(l);
     const notes = [
       `${o.dataset.title}; ${o.indicator.name} (${o.indicator.unit})`,
+      ...this.notes(),
       ...creditLines(
         credits(
           [

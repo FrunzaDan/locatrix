@@ -13,7 +13,9 @@ like the sibling repos' UIs (ADR-0014). It reads only the published artifacts.
 - Catalog (ADR-0044): `catalog()` = core plus, off English, `catalog-texts/<lang>.json`; `catalogDetails()` = details
   plus details texts, once, on first need (`CatalogStore.loadDetails()`, `detailsResource`, `datasetDetails(id)`,
   `overlayDetails(id)`; readers: dataset page, About, the God's Eye feature card). A file of another build is fetched
-  once more with `?reload=`, then refused; schema version ≠ 2 refused. `localiseCatalog`/`localiseDetails`; specs use `testDetails()`.
+  once more with `?reload=`, then refused; schema version ≠ 3 refused. Indicator descriptions:
+  `lx-indicator-description` loads its dataset's `catalog-descriptions/` file after first render (`LocatrixDataSource.descriptions(id)`,
+  `CatalogStore.loadDescriptions`/`descriptionsState`); pages that asked for the details (dataset page, About) read them there (`detailsRequested`). `localiseCatalog`/`localiseDetails`; specs use `testDetails()`.
 - `services/`: `LocatrixDataSource` (abstract) → `StaticDataSource`; signal stores `CatalogStore`, `GeographyStore`, `ObservationStore`. Datasets published per year
   (ADR-0009 amendments): `outline()` lists periods per level from the manifest's `coverage`, `years()`/`request()`
   load only the years shown (`yearsRequest` + `sameYearsRequest` in a `computed` so a one-file dataset never reloads),
@@ -24,7 +26,7 @@ like the sibling repos' UIs (ADR-0014). It reads only the published artifacts.
   (ADR-0033). `constants/`: `APP_CONFIG`, nav items, icon paths.
 - Levels and their words: `CatalogStore.boundaryLevels()` (coarse first), `levelName()` (catalog), `levelPlural()`
   (`APP_CONFIG.countryContent.levelPlurals`, else the name), counts via `levelCount()` (catalog `counts`, ADR-0029;
-  "1 county", not "1 counties"). Dashboard features: `countryContent.dashboard`; correlation examples: `countryContent.correlationTemplates`. Romania's
+  "1 county", not "1 counties"). Dashboard features: `countryContent.dashboard`; correlation examples: `countryContent.correlationTemplates` (a loader: lazy chunk). Romania's
   values: `environments/country-content.ts`. Never `'nuts3'`/`'lau'`, "county" or "municipality" in components.
 - Freshness (ADR-0034 amendment): `FreshnessStore` (changelog and build report, fetched on `loadChangelog()`/`loadChecks()`),
   `utils/whats-new.ts` (`versionDate`, `lastChecks`, `recentChanges`). Dataset list/page: "Last changed" (version date,
@@ -43,6 +45,8 @@ like the sibling repos' UIs (ADR-0014). It reads only the published artifacts.
   `matButton="filled|outlined"`/`matIconButton` + `<lx-icon matButtonIcon />`; `mat-select` with `[value]`/`(valueChange)`;
   `mat-table` + `MatSort`/`MatPaginator` wired in effects. Theme and tokens: `src/styles.scss`.
 - Icons: inline SVG paths in `constants/icons.constants.ts` (Material Symbols, Apache-2.0, viewBox `0 -960 960 960`).
+- `lx-place-representation` (wave 15 M, area `representation`): the deputies' card on county pages and, as the county's,
+  on UAT pages (`LocatrixDataSource.representation(country)`, `utils/representation.ts`), with cdep.ro credited and linked.
 - Charts: ngx-echarts, tree-shaken in `components/charts/echarts-setup.ts`; ECharts 6 uses `outerBoundsMode`.
 - Languages (ADR-0026, [i18n](i18n.md)): one build per language (`/en/`, `/ro/`), texts marked with `i18n`/`$localize`
   and custom area ids, translations in `src/locale/<area>.ro.xlf`; numbers/dates only via `utils/format.ts`
@@ -52,3 +56,5 @@ like the sibling repos' UIs (ADR-0014). It reads only the published artifacts.
   by `index.html` before first paint; light while printing; `overrideWith` for the embed's `theme=`); the switch is in
   the shell (area `theme`). Drawing code reads `COLOR_THEME`. CSS colours are `--lx-*` `light-dark()` tokens in
   `styles.scss`: never a hex in component SCSS.
+- Analytics defaults (wave 16 X): the axes and the compare indicator start from the catalog's `countries[].featured`
+  (KPIs, then rankings) when ranked and observed, then `rankedFirst` (`utils/indicator-groups.ts` `featuredFirst`).

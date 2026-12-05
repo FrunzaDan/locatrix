@@ -1,0 +1,90 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-public-transport-vehicles-uat",
+  "title": {
+    "en": "Local public transport vehicles per municipality (UAT)",
+    "ro": "Vehicule pentru transportul public local, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Trams, buses and minibuses, and trolleybuses in the inventory of the local public passenger transport operators, at the end of each year from 1990, per municipality, with INS's county and national totals.",
+    "ro": "Tramvaiele, autobuzele și microbuzele și troleibuzele din inventarul operatorilor de transport public local de pasageri, la sfârșitul fiecărui an din 1990, pe localități, cu totalurile INS pe județe și pe țară."
+  },
+  "category": "transport",
+  "tags": [
+    "transport",
+    "public transport",
+    "vehicles",
+    "uat"
+  ],
+  "firstYear": 1990,
+  "indicators": [
+    {
+      "matrix": "GOS112B",
+      "option": "Tramvaie",
+      "id": "pt_trams",
+      "name": {
+        "en": "Public transport: trams",
+        "ro": "Transport public: tramvaie"
+      },
+      "description": {
+        "en": "Vehicles in the inventory for local public passenger transport (road transport inside the administrative area of a locality), at the end of the year (INS).",
+        "ro": "Vehicule în inventar pentru transportul public local de pasageri (transport rutier în interiorul zonei administrativ-teritoriale a unei localități), la sfârșitul anului (INS)."
+      },
+      "unit": {
+        "en": "vehicles",
+        "ro": "vehicule"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "GOS112B",
+      "option": "Autobuze si microbuze",
+      "id": "pt_buses",
+      "name": {
+        "en": "Public transport: buses and minibuses",
+        "ro": "Transport public: autobuze și microbuze"
+      },
+      "description": {
+        "en": "Vehicles in the inventory for local public passenger transport (road transport inside the administrative area of a locality), at the end of the year (INS).",
+        "ro": "Vehicule în inventar pentru transportul public local de pasageri (transport rutier în interiorul zonei administrativ-teritoriale a unei localități), la sfârșitul anului (INS)."
+      },
+      "unit": {
+        "en": "vehicles",
+        "ro": "vehicule"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "GOS112B",
+      "option": "Troleibuze",
+      "id": "pt_trolleybuses",
+      "name": {
+        "en": "Public transport: trolleybuses",
+        "ro": "Transport public: troleibuze"
+      },
+      "description": {
+        "en": "Vehicles in the inventory for local public passenger transport (road transport inside the administrative area of a locality), at the end of the year (INS).",
+        "ro": "Vehicule în inventar pentru transportul public local de pasageri (transport rutier în interiorul zonei administrativ-teritoriale a unei localități), la sfârșitul anului (INS)."
+      },
+      "unit": {
+        "en": "vehicles",
+        "ro": "vehicule"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS TEMPO, matrix GOS112B. Vehicles are counted in the locality INS assigns them to (the inventory of the operator), not where they run.",
+      "ro": "Sursa: INS TEMPO, matricea GOS112B. Vehiculele sunt numărate în localitatea la care le atribuie INS (inventarul operatorului), nu unde circulă."
+    },
+    {
+      "en": "Only about 200 localities are listed; the others have no value, not 0.",
+      "ro": "Sunt listate doar circa 200 de localități; celelalte nu au valoare, nu 0."
+    }
+  ]
+}

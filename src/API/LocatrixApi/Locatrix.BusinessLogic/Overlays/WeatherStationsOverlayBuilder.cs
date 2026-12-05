@@ -128,7 +128,7 @@ public sealed partial class WeatherStationsOverlayBuilder(UatPlacing placing) : 
             OverlayId,
             "Weather stations (yearly climate)",
             $"Weather stations of the National Meteorological Administration (ANM) with the mean, lowest and highest air temperature and the total precipitation of {year}, computed by Locatrix from ANM's quality-controlled daily data.",
-            Categories.Environment,
+            Categories.Climate,
             OverlayGeometry.Point,
             [SourceRegistry.AnmClimate.Id],
             year.ToString(CultureInfo.InvariantCulture),

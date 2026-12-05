@@ -96,6 +96,18 @@ describe('value view', () => {
     );
   });
 
+  it('offers only "As published" for a categorical indicator: codes have no computed view (ADR-0048)', () => {
+    const party = { ...indicator, categories: [{ code: 1, label: 'A' }] };
+    expect(
+      viewOptions({ ...context, subject: { ...subject, indicator: party } }).map((o) => o.kind),
+    ).toEqual(['published']);
+    // A sensitive number keeps its views (a share of a census group per 1,000 people is still a number).
+    const sensitive = { ...indicator, sensitivity: 'identity' as const };
+    expect(viewOptions({ ...context, subject: { ...subject, indicator: sensitive } }).length).toBe(
+      viewOptions(context).length,
+    );
+  });
+
   it('joins the needs of several levels, one per dataset, and compares them by content', () => {
     const joined = joinNeeds(
       [{ datasetId: 'a', periods: ['2024'] }],

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "notes" area (ADR-0026, ai_docs/i18n.md): ids start with "notes.". Caveat notes on justice stages and programme money; export notes (wave 16, agent X). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="notes.axisNotes.line">
+      <notes>
+        <note category="description">A note of the indicators on some axes of a correlation chart; AXES such as X, or X and Y, NOTE a sentence such as An indictment is not a conviction.</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="axes" disp="axesText"/>: <ph id="1" equiv="note" disp="note"/></source>
+        <target><ph id="0" equiv="axes"/>: <ph id="1" equiv="note"/></target>
+      </segment>
+    </unit>
+    <unit id="notes.traits.justiceStages">
+      <notes>
+        <note category="description">Note with every crime and justice count, after the justice note (ADR-0048)</note>
+      </notes>
+      <segment>
+        <source>An indictment is not a conviction.</source>
+        <target>O trimitere în judecată nu este o condamnare.</target>
+      </segment>
+    </unit>
+    <unit id="notes.traits.programmeMoney">
+      <notes>
+        <note category="description">Note with money a programme allocated, contracted or paid out (ADR-0046)</note>
+      </notes>
+      <segment>
+        <source>A programme&apos;s money is not a measure of need or of wrongdoing.</source>
+        <target>Banii unui program nu sunt o măsură a nevoilor și nici a neregulilor.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

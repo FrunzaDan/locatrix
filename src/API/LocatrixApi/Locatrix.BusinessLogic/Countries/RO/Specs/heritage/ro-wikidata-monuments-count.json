@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "point-count",
+  "id": "ro-wikidata-monuments-count",
+  "title": {
+    "en": "Historic monuments on Wikidata per municipality (UAT)",
+    "ro": "Monumente istorice pe Wikidata, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Historic monuments (LMI) that Wikidata holds with coordinates, counted per municipality by Locatrix. A subset of the official list: not every listed monument is on Wikidata with coordinates.",
+    "ro": "Monumente istorice (LMI) pe care Wikidata le are cu coordonate, numărate pe localități de Locatrix. Un subset al listei oficiale: nu orice monument listat este pe Wikidata cu coordonate."
+  },
+  "category": "heritage",
+  "tags": [
+    "heritage",
+    "monuments",
+    "wikidata",
+    "uat"
+  ],
+  "overlay": "wikidata-monuments",
+  "snapshotPeriod": "2026",
+  "zero": "coverage-gap",
+  "zeroLabel": {
+    "en": "none recorded on Wikidata",
+    "ro": "niciunul înregistrat pe Wikidata"
+  },
+  "indicators": [
+    {
+      "id": "monuments_on_wikidata",
+      "name": {
+        "en": "Historic monuments on Wikidata (with coordinates)",
+        "ro": "Monumente istorice pe Wikidata (cu coordonate)"
+      },
+      "description": {
+        "en": "Wikidata items with an LMI code and coordinates whose point lies in the municipality (UAT). A subset of the official list; counts what Wikidata records, not every monument.",
+        "ro": "Elemente Wikidata cu cod LMI și coordonate al căror punct se află în localitate (UAT). Un subset al listei oficiale; numără ce înregistrează Wikidata, nu toate monumentele."
+      },
+      "unit": {
+        "en": "monuments",
+        "ro": "monumente"
+      },
+      "counted": {
+        "one": "monument on Wikidata",
+        "other": "monuments on Wikidata"
+      }
+    }
+  ],
+  "notes": [
+    {
+      "en": "Wikidata is edited by volunteers; a value of 0 means none with coordinates is recorded there, not that there is none.",
+      "ro": "Wikidata este editat de voluntari; o valoare 0 înseamnă că nu este înregistrat niciun monument cu coordonate, nu că nu există."
+    }
+  ]
+}

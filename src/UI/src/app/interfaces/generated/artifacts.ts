@@ -4,7 +4,7 @@
  * the repository root, then `npm run schema:types`. interfaces/contract.ts checks the hand-written interfaces against
  * these types.
  *
- * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildReport (build-report.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), GeographyArtifact (entities.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json).
+ * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), GeographyArtifact (entities.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json), RepresentationArtifact (representation.schema.json), TimetableArtifact (timetable.schema.json).
  */
 
 /**
@@ -163,8 +163,28 @@ export interface BuildStepResult {
 export type CalendarDate = string;
 
 /**
+ * `catalog-descriptions/<dataset id>.json` and `catalog-descriptions/<dataset id>.<language>.json` (ADR-0044, wave 15
+ * amendment): one dataset's indicator descriptions, so a page that shows one description (Explore) loads a few
+ * hundred bytes instead of `catalog-details.json`. The English file holds every description; a language's file only
+ * the translations that differ from the English (possibly none). The details keep the descriptions too. Same
+ * CatalogDescriptions.GeneratedAt as the catalog of its build.
+ */
+export interface CatalogDescriptions {
+  /** The catalog's schema version (PublishedCatalog.CurrentSchemaVersion). */
+  readonly schemaVersion: number;
+  readonly generatedAt: string;
+  /** The dataset whose indicators these describe. */
+  readonly datasetId: string;
+  /** The language of a translation file ("ro"); null for the catalog's own language (English). */
+  readonly language: string | null;
+  /** Indicator id → its description, sorted by id. */
+  readonly descriptions: Readonly<Record<string, string>>;
+}
+
+/**
  * `catalog-details.json` (ADR-0044): the members of each dataset and overlay that only the dataset page, About, the
- * overlay card and Data operations read, kept out of the catalog every page loads. The web app loads it on first
+ * overlay card and Data operations read, and each indicator's description (2026-12-04 amendment; Explore reads it
+ * from CatalogDescriptions since wave 15), kept out of the catalog every page loads. The web app loads it on first
  * need; its CatalogDetails.GeneratedAt equals the catalog's of the same build.
  */
 export interface CatalogDetails {
@@ -177,7 +197,7 @@ export interface CatalogDetails {
   readonly overlays: readonly CatalogEntryDetails[];
 }
 
-/** A dataset's or overlay's details: its provenance's source URLs and notes. */
+/** A dataset's or overlay's details: its provenance's source URLs and notes, a dataset's indicator descriptions. */
 export interface CatalogEntryDetails {
   /** The dataset or overlay id in the catalog. */
   readonly id: string;
@@ -185,6 +205,11 @@ export interface CatalogEntryDetails {
   readonly sourceUrls: readonly string[];
   /** The source's and the build's notes on the values, in English (translated through CatalogTexts). */
   readonly notes: readonly string[];
+  /**
+   * A dataset's indicators with their descriptions, in the catalog's order (ADR-0044, 2026-12-04 amendment); absent
+   * for an overlay.
+   */
+  readonly indicators?: readonly IndicatorDetails[];
 }
 
 /**
@@ -214,6 +239,16 @@ export type CatalogTextsPart = 'core' | 'details';
 export interface CategoryInfo {
   readonly id: string;
   readonly name: string;
+  /**
+   * The id of the category this one sits under (ADR-0047); one level only, so a parent has no parent. Null for a
+   * top-level category.
+   */
+  readonly parent?: string;
+  /**
+   * Category ids no longer used whose links (`?category=`) open this category (ADR-0047), as former place ids do
+   * (ADR-0023). Null when none.
+   */
+  readonly aliases?: readonly string[];
 }
 
 /**
@@ -344,6 +379,21 @@ export type CheckTests = 'b-above-a' | 'a-only' | 'b-only';
 
 export type CommercialUse = 'allowed' | 'not-allowed' | 'unconfirmed';
 
+/** An electoral constituency of a legislature. */
+export interface Constituency {
+  /** The constituency's number as the chamber shows it ("nr.13"). */
+  readonly number: number;
+  /** Its name as the chamber writes it. */
+  readonly name: string;
+  /**
+   * The id of the place it is (a county), matched by name against the country's geography; null for a constituency
+   * that is no place of the geography (the diaspora).
+   */
+  readonly placeId?: string;
+  /** The members elected, in the chamber's order; a member who left keeps the place. */
+  readonly members: readonly RepresentationMember[];
+}
+
 /** A country of the catalog: its geography edition, levels and the files of its geography. */
 export interface CountryInfo {
   readonly code: string;
@@ -365,6 +415,10 @@ export interface CountryInfo {
   /** The country's headline indicators for a dashboard (ADR-0029); absent in older catalogs. */
   readonly featured?: FeaturedIndicators;
   readonly places?: PlaceFiles;
+  /** Path of the country's `representation/<CC>.json` (ADR-0048); absent when none is published. */
+  readonly representation?: string;
+  /** Path of the country's `timetables/<CC>.json` (ADR-0051); absent when none is published. */
+  readonly timetable?: string;
 }
 
 export interface CreditContent {
@@ -534,10 +588,19 @@ export interface GeoLevelInfo {
 /** The first 8 hex digits of the SHA-256 of the file's bytes. */
 export type Hash = string;
 
+/**
+ * The indicators of the same dataset that bound an indicator (ADR-0041 amendment): Low and High are indicator ids,
+ * Label says what the band is ("10th–90th percentile of the models").
+ */
+export interface IndicatorBand {
+  readonly low: string;
+  readonly high: string;
+  readonly label: string;
+}
+
 export interface IndicatorDefinition {
   readonly id: string;
   readonly name: string;
-  readonly description: string;
   readonly unit: string;
   readonly aggregation: Aggregation;
   readonly decimals: number;
@@ -557,6 +620,41 @@ export interface IndicatorDefinition {
   readonly kind?: IndicatorKind;
   /** The scenario of a modelled indicator ("RCP4.5"); null for observed indicators. */
   readonly scenario?: string;
+  /**
+   * IndicatorSensitivity (ADR-0048): identity, civic or justice data. A sensitive indicator has no
+   * IndicatorDefinition.Direction, is coloured in a neutral ramp, is never ranked and is left out of movers, KPIs and
+   * stand-outs; the web app shows its fixed note. Null for every other indicator.
+   */
+  readonly sensitivity?: IndicatorSensitivity;
+  /**
+   * Makes the indicator categorical (ADR-0048): its observations hold the integer ValueCategory.Code of one of these,
+   * its aggregation is none, and it has no derived levels, value views, correlation axis or rank. The web app draws
+   * the codes in a neutral qualitative palette in this order and prints the labels. Null for numbers.
+   */
+  readonly categories?: readonly ValueCategory[];
+  /**
+   * The id of the total indicator of the same dataset that this one is a part of (ADR-0048): the dataset's parts are
+   * drawn as one full bar of every part with its share of the total. Null otherwise.
+   */
+  readonly partOf?: string;
+  /**
+   * Two indicators of the same dataset that bound this one, such as the spread of a model ensemble (ADR-0041
+   * amendment, wave 15). Not a confidence interval. Null otherwise.
+   */
+  readonly band?: IndicatorBand;
+  /**
+   * IndicatorMoneyBasis (ADR-0046): what the lei of a money indicator are (allocated, contracted, paid, executed);
+   * the web app prints the basis and its caveat with every value. Null for indicators that are not money.
+   */
+  readonly moneyBasis?: IndicatorMoneyBasis;
+}
+
+/** An indicator's members kept out of the core catalog (ADR-0044, 2026-12-04 amendment). */
+export interface IndicatorDetails {
+  /** The indicator id within its dataset. */
+  readonly id: string;
+  /** What the indicator measures, in English (translated through CatalogTexts). */
+  readonly description: string;
 }
 
 export type IndicatorDirection = 'higher-is-better' | 'lower-is-better';
@@ -567,6 +665,21 @@ export type IndicatorDirection = 'higher-is-better' | 'lower-is-better';
  */
 export type IndicatorKind = 'observed' | 'modelled';
 
+/**
+ * What the lei of a money indicator are (ADR-0046); never added across bases. `allocated`: A programme's assigned
+ * sum, often over several years; not paid. `contracted`: Contract value at signing; spent over the contract's years,
+ * not payments. `paid`: Payments made in the period. `executed`: Budget execution: money actually spent or received
+ * by the budget in the period.
+ */
+export type IndicatorMoneyBasis = 'allocated' | 'contracted' | 'paid' | 'executed';
+
+/**
+ * What kind of data a sensitive indicator holds (ADR-0048). `identity`: Ethnicity, mother tongue, religion. `civic`:
+ * Election turnout, the mayor's party. `justice`: Crime, convictions, offences solved: counts of the police's and
+ * courts' activity.
+ */
+export type IndicatorSensitivity = 'identity' | 'civic' | 'justice';
+
 export interface InputFile {
   readonly source: string;
   readonly url: string;
@@ -575,6 +688,20 @@ export interface InputFile {
 }
 
 export type IssueSeverity = 'info' | 'warning' | 'error';
+
+/** One legislature of one chamber. */
+export interface Legislature {
+  /** The year of the election that formed it, as the chamber names it ("2024"). */
+  readonly id: Year;
+  /** Which chamber: `deputies` or `senate`. */
+  readonly chamber: string;
+  /** The year the legislature began, as the chamber's page states it. */
+  readonly start: Year;
+  /** The year it ended; null for the sitting one. */
+  readonly end?: Year;
+  /** In the chamber's order. */
+  readonly constituencies: readonly Constituency[];
+}
 
 export interface Licence {
   readonly id: string;
@@ -589,6 +716,63 @@ export interface LicenceRef {
   readonly id: string;
   readonly name: string;
   readonly url: string;
+}
+
+/** A GeoJSON LineString (a line overlay, ADR-0045). */
+export interface LineStringGeometry {
+  readonly type: 'LineString';
+  /** A line's positions in drawing order, at least two. */
+  readonly coordinates: readonly Position[];
+}
+
+/**
+ * A live layer (ADR-0050): a feed the reader's browser fetches itself, never published, ranked or stored by Locatrix,
+ * shown in God's Eye with the chip "Live · not checked by Locatrix". Listed by the country pack; the web app fetches
+ * only URLs listed here. Allowed only when the feed is CORS-open, needs no key, its terms allow display without
+ * storage, and its source is in the registry with its licence.
+ */
+export interface LiveLayerInfo {
+  /** Stable id (`usgs-earthquakes`), used in the URL's `live=` list. */
+  readonly id: string;
+  /** The country whose map shows it. */
+  readonly countryCode: string;
+  /** English title, translated like every catalog text. */
+  readonly title: string;
+  /** Registry sources credited in the chip (licence and link come from there). */
+  readonly sourceIds: readonly string[];
+  /** The feed URL; `{window}` is replaced by one of Windows. */
+  readonly url: string;
+  /** How it is drawn: `points` (the only kind today). */
+  readonly kind: string;
+  /** The source's own cadence; the app never polls faster. */
+  readonly refreshSeconds: number;
+  /** The time windows the feed offers, short first (`hour`, `day`, `week`); null when it has one. */
+  readonly windows?: readonly string[];
+  /** [west, south, east, north] the app keeps features inside; null = the country's box. */
+  readonly bbox?: readonly number[];
+}
+
+/**
+ * "Parliamentary activity in figures" as the member's page states it. A counter the page does not state is null. They
+ * count what was recorded, not what a member did for a place or how well.
+ */
+export interface MemberCounters {
+  /** Agenda points at which the member spoke ("luări de cuvânt: la N puncte de sumar"). */
+  readonly speeches?: number;
+  /** Legislative proposals initiated. */
+  readonly billsInitiated?: number;
+  /** Of those, the ones promulgated as laws. */
+  readonly billsPromulgated?: number;
+  /** Questions and interpellations. */
+  readonly questions?: number;
+  /** Motions. */
+  readonly motions?: number;
+}
+
+/** A GeoJSON MultiLineString (a line overlay, ADR-0045). */
+export interface MultiLineStringGeometry {
+  readonly type: 'MultiLineString';
+  readonly coordinates: readonly (readonly Position[])[];
 }
 
 /** A GeoJSON MultiPolygon. */
@@ -728,8 +912,8 @@ export interface OverlayCategory {
 }
 
 /**
- * A feature of an overlay: its id twice (feature and properties), its name, its declared properties and a point or
- * polygon.
+ * A feature of an overlay: its id twice (feature and properties), its name, its declared properties and a point, line
+ * (ADR-0045) or polygon.
  */
 export interface OverlayFeature {
   readonly type: 'Feature';
@@ -740,7 +924,12 @@ export interface OverlayFeature {
     readonly name: string;
     readonly [key: string]: string | number | null;
   };
-  readonly geometry: PointGeometry | PolygonGeometry | MultiPolygonGeometry;
+  readonly geometry:
+    | PointGeometry
+    | LineStringGeometry
+    | MultiLineStringGeometry
+    | PolygonGeometry
+    | MultiPolygonGeometry;
 }
 
 /** An overlay's features, with its credits as foreign members before them. */
@@ -759,7 +948,8 @@ export interface OverlayFeatureCollection {
   readonly features: readonly OverlayFeature[];
 }
 
-export type OverlayGeometry = 'point' | 'polygon';
+/** `line`: LineString or MultiLineString (rivers, ADR-0045). */
+export type OverlayGeometry = 'point' | 'polygon' | 'line';
 
 /** Hues an overlay may ask for (OverlayStyle.Hue). `green`: Nature: protected areas, forests. */
 export type OverlayHue = 'green';
@@ -790,6 +980,8 @@ export interface OverlayInfo {
   readonly tiles?: OverlayTiles;
   /** The licence of the published layer itself, as for DatasetInfo.Licence (ADR-0018). */
   readonly licence?: Licence;
+  /** When set, the features are shown one period at a time by this date property (ADR-0045). */
+  readonly time?: OverlayTime;
 }
 
 export interface OverlayProperty {
@@ -842,6 +1034,18 @@ export interface OverlayTiles {
   readonly minZoom: number;
   readonly maxZoom: number;
 }
+
+/**
+ * An overlay shown one period at a time (ADR-0045): Property is one of its `date` properties; Resolution is one of
+ * OverlayTimeResolution values. Tiles carry the period as a property of the same id, so the filter works on tiled
+ * layers.
+ */
+export interface OverlayTime {
+  readonly property: string;
+  readonly resolution: OverlayTimeResolution;
+}
+
+export type OverlayTimeResolution = 'year';
 
 /**
  * A period, starting with its four-digit year: `2024` (a year or a snapshot), `2024-Q2` (quarter), `2024-06` (month),
@@ -1036,10 +1240,47 @@ export interface PublishedCatalog {
   /** Display names of the dataset and overlay categories (ADR-0029); absent in older catalogs. */
   readonly categories?: readonly CategoryInfo[];
   readonly scenes?: readonly SceneInfo[];
+  readonly live?: readonly LiveLayerInfo[];
 }
 
 /** `value`: The highest values of the latest period. */
 export type RankingMode = 'value' | 'growth' | 'decline';
+
+/**
+ * `representation/<CC>.json` (ADR-0048): the members of a country's chamber of deputies per legislature and
+ * constituency, as the chamber's own site publishes them, with the official counters. Names are the members' official
+ * names, nothing else about a person: no birth date or age, address, photo, CV, declaration or sanction, and no
+ * score, rank or "most active". A record of who represents a place, not a measure of anyone.
+ */
+export interface RepresentationArtifact {
+  readonly schemaVersion: number;
+  /** `yyyyMMdd-<first 8 hex digits of the SHA-256 of the content>`; unchanged content keeps its version. */
+  readonly version: Version;
+  /** The country the file belongs to. */
+  readonly countryCode: string;
+  /** The date the chamber's pages were read, `yyyy-MM-dd`; unchanged content keeps the date of its first reading. */
+  readonly readOn: CalendarDate;
+  /** Newest first. */
+  readonly legislatures: readonly Legislature[];
+  /** The chamber's credit (ADR-0025): source, licence note and the disclaimer. */
+  readonly credits?: ArtifactCredits;
+}
+
+/** One member of the chamber. */
+export interface RepresentationMember {
+  /** The official name as the chamber lists it. */
+  readonly name: string;
+  /** The party the member was elected for, as the chamber writes it. */
+  readonly partyAtElection: string;
+  /** The party now (or at the end of the mandate) when it differs from the election's; null when unchanged. */
+  readonly partyNow?: string;
+  /** The parliamentary group now (or at the end of the mandate); null where the chamber's member page was not read. */
+  readonly group?: string;
+  /** The member's official page on the chamber's site. */
+  readonly url: string;
+  /** The chamber's official counters; null where the member page was not read. */
+  readonly counters?: MemberCounters;
+}
 
 export interface SceneIndicator {
   readonly datasetId: string;
@@ -1198,12 +1439,119 @@ export interface StepSources {
 export type TemporalResolution = 'annual' | 'quarterly' | 'monthly' | 'snapshot';
 
 /**
+ * `timetables/<CC>.json` (ADR-0051): a country's scheduled passenger trains as the operators' published timetables
+ * give them: the stations with the position the `rail-stations` overlay uses, and per train its operator, number,
+ * category, calendar and ordered passenger stops with their times. What the timetable plans, never where a train is:
+ * no delay, no live position. No personal data exists in it.
+ */
+export interface TimetableArtifact {
+  readonly schemaVersion: number;
+  /** `yyyyMMdd-<first 8 hex digits of the SHA-256 of the content>`; unchanged content keeps its version. */
+  readonly version: Version;
+  /** The country the file belongs to. */
+  readonly countryCode: string;
+  /** The timetable year as the publisher names it ("2026-2027"). */
+  readonly period: string;
+  /** The first day the timetable is valid, `yyyy-MM-dd`. */
+  readonly validFrom: CalendarDate;
+  /** The last day it is valid, `yyyy-MM-dd`. */
+  readonly validTo: CalendarDate;
+  /** The IANA time zone the times are in ("Europe/Bucharest"). */
+  readonly timeZone: string;
+  /** Each operator whose timetable was read, with the package and licence it is published under. */
+  readonly operators: readonly TimetableOperator[];
+  /** Every station a published train stops at, by code. */
+  readonly stations: readonly TimetableStation[];
+  /** The trains, by operator and number. */
+  readonly trains: readonly TimetableTrain[];
+  /** The sources' credits (ADR-0025): the timetables under each licence and the station positions. */
+  readonly credits?: ArtifactCredits;
+}
+
+/** A calendar entry as the timetable gives it. */
+export interface TimetableCalendar {
+  /** First date it covers, `yyyy-MM-dd`. */
+  readonly from: CalendarDate;
+  /** Last date it covers, `yyyy-MM-dd`. */
+  readonly to: CalendarDate;
+  /**
+   * The timetable's day pattern: bit 0 Monday … bit 6 Sunday (read from the timetables' own single-date entries); the
+   * higher bits are not documented and not read.
+   */
+  readonly days: number;
+}
+
+/** A railway operator whose timetable is in the file. */
+export interface TimetableOperator {
+  /** The operator as the publisher names its package ("Softrans S.R.L."). */
+  readonly name: string;
+  /** The source registry id of its package's licence (in TimetableArtifact.Credits). */
+  readonly sourceId: string;
+  /** The timetable file read. */
+  readonly url: string;
+  /** How many of its trains the file holds. */
+  readonly trains: number;
+}
+
+/** A station or halt. */
+export interface TimetableStation {
+  /** The timetable's station code. */
+  readonly code: string;
+  /** Its name as the timetables write it, with comma-below letters. */
+  readonly name: string;
+  /** The municipality (UAT) it lies in, found by Locatrix; null without a position or abroad. */
+  readonly placeId?: string;
+  /** Its position (WGS 84) from the station positions source; null when that source has none. */
+  readonly longitude?: number;
+  /** See Longitude. */
+  readonly latitude?: number;
+  /**
+   * True when the station ends a stretch whose two positions are farther apart in a straight line than along the
+   * railway (the build report's `rail.position-suspect`): one of the two is off. Drawn where the source puts it.
+   */
+  readonly positionSuspect?: boolean;
+}
+
+/** A passenger stop of a train. */
+export interface TimetableStop {
+  /** The station's code (TimetableStation.Code). */
+  readonly station: string;
+  /** Seconds after midnight of the train's first day when it arrives; null at its first stop. */
+  readonly arrival?: number;
+  /** The same for its departure; null at its last stop. */
+  readonly departure?: number;
+}
+
+/** One train of the timetable. */
+export interface TimetableTrain {
+  /** The operator's name (TimetableOperator.Name). */
+  readonly operator: string;
+  /** The train's number ("1644"). */
+  readonly number: string;
+  /** Its category as the timetable writes it ("IR-N", "R"). */
+  readonly category: string;
+  /** The days it runs: it runs on a date that any entry covers. */
+  readonly calendars: readonly TimetableCalendar[];
+  /**
+   * Its passenger stops in order (a station it calls at twice appears twice). Times count seconds from midnight of
+   * the day the train starts; a train past midnight keeps counting (01:00 the next day is 90,000).
+   */
+  readonly stops: readonly TimetableStop[];
+}
+
+/**
  * Values up to and including UpTo (above the previous band's bound) fall in this band; the last band has no bound.
  * Rating is one of BandRating values; Label says what the band means ("Meets the 2030 EU limit").
  */
 export interface ValueBand {
   readonly upTo?: number;
   readonly rating: BandRating;
+  readonly label: string;
+}
+
+/** One value of a categorical indicator (ADR-0048): the integer its observations hold and its label ("PSD"). */
+export interface ValueCategory {
+  readonly code: number;
   readonly label: string;
 }
 

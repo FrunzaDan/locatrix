@@ -14,6 +14,15 @@ The place page `/places/:id`, the place files in the web app, global search, pla
   category with verdict, rank, percentile, band rank and `lx-sparkline` (inline SVG, summary in words), stand-outs (≥ 90 / ≤ 10
   percentile, ≥ 20 peers), neighbours, places inside, gaps, CSV + JSON; pure helpers `utils/place-file.ts`; no file → notice + map links.
   Position words (percentile, band rank) come from `utils/distribution.ts` on the page, Explore and the dossier alike; no strip there (one file has no peers' values).
+- Sections (wave 15, P): `utils/place-sections.ts` (`placeSections`, `ancestorsToLoad`, `placeChecks`) groups values by
+  top-level category (ADR-0047 `parent`, catalog order; `h4` per child; empty sections hidden; each ends with its sources);
+  `place-page/place-dataset.component` draws one dataset. Parts (`partOf`) are one `lx-composition-bar` per total (every
+  catalog part, missing = null; the total keeps its row). Categorical values show their label (earlier values in words);
+  rows with `isRanked` false get no rank, comparison, headline or stand-out; sensitivity and money notes once per section.
+  An ancestor's file (not the country's) loads only for datasets published at its level and not the page's: rows say
+  "<County>’s value", link the county, name the sources, never compared or ranked; a page-level gap stays a gap.
+  "Two sources": the `checks.json` findings listing the place, both sides with value, period, sources, "why they
+  differ" and a link to `/admin#<id>`.
 - Print (wave 11): `@media print` in `place-page.component.scss` and `shell.component.scss`; a `.print-only` colophon
   (date, URL) hidden on screen; image download per category card ([web-views](web-views.md)).
 - Place ids from a link (God's Eye and Explore `place`, Analytics `places`) go through `GeographyStore.currentId()`: an entity's

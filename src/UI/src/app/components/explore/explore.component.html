@@ -23,8 +23,10 @@
         i18n="Category picker option that shows every category@@places.explore.allCategories"
         >All categories</mat-option
       >
-      @for (c of categories(); track c) {
-        <mat-option [value]="c">{{ categoryName(c) }}</mat-option>
+      @for (c of categories(); track c.id) {
+        <mat-option [value]="c.id"
+          >{{ c.depth === 1 ? '– ' : '' }}{{ categoryName(c.id) }}</mat-option
+        >
       }
     </mat-select>
   </mat-form-field>
@@ -195,12 +197,15 @@
         [rankOrder]="rankOrder()"
         [distribution]="selectedDistribution()"
         [bandRank]="bandRank()"
+        [traits]="option()?.indicator ?? null"
         (closed)="selectedId.set(null)"
       />
     } @else if (option(); as o) {
       <div class="level">{{ countryName() }}</div>
       <h2>{{ o.indicator.name }}</h2>
-      <p class="lx-muted">{{ o.indicator.description }}</p>
+      <p class="lx-muted">
+        <lx-indicator-description [datasetId]="o.dataset.id" [indicatorId]="o.indicator.id" />
+      </p>
       @if (nationalValue() !== undefined) {
         <div class="national">
           <span class="value"
@@ -283,6 +288,7 @@
         [inputColumns]="viewed()?.csvColumns ?? []"
         [selectedId]="selectedId()"
         [reference]="scale().reference"
+        [traits]="option()?.indicator ?? null"
         [showDetail]="isFine()"
         [entityLabel]="placesNoun()"
         [entityLabelOne]="levelNoun()"
@@ -308,6 +314,7 @@
             [showDetail]="true"
             [selectable]="false"
             [reference]="scale().reference"
+            [traits]="option()?.indicator ?? null"
             [entityLabel]="fineNoun()"
             [entityLabelOne]="fineNounOne()"
             [caption]="drillLabel()"

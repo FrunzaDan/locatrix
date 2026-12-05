@@ -178,6 +178,54 @@
       ],
       "additionalProperties": false
     },
+    "LineStringGeometry": {
+      "description": "A GeoJSON LineString (a line overlay, ADR-0045).",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "LineString"
+        },
+        "coordinates": {
+          "description": "A line's positions in drawing order, at least two.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Position"
+          },
+          "minItems": 2
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "additionalProperties": false
+    },
+    "MultiLineStringGeometry": {
+      "description": "A GeoJSON MultiLineString (a line overlay, ADR-0045).",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "MultiLineString"
+        },
+        "coordinates": {
+          "type": "array",
+          "items": {
+            "description": "A line's positions in drawing order, at least two.",
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Position"
+            },
+            "minItems": 2
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "additionalProperties": false
+    },
     "MultiPolygonGeometry": {
       "description": "A GeoJSON MultiPolygon.",
       "type": "object",
@@ -207,7 +255,7 @@
       "additionalProperties": false
     },
     "OverlayFeature": {
-      "description": "A feature of an overlay: its id twice (feature and properties), its name, its declared properties and a point or polygon.",
+      "description": "A feature of an overlay: its id twice (feature and properties), its name, its declared properties and a point, line (ADR-0045) or polygon.",
       "type": "object",
       "properties": {
         "type": {
@@ -243,6 +291,12 @@
           "anyOf": [
             {
               "$ref": "#/$defs/PointGeometry"
+            },
+            {
+              "$ref": "#/$defs/LineStringGeometry"
+            },
+            {
+              "$ref": "#/$defs/MultiLineStringGeometry"
             },
             {
               "$ref": "#/$defs/PolygonGeometry"

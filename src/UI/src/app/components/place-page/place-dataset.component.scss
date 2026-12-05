@@ -1,0 +1,105 @@
+:host {
+  display: block;
+}
+:host + :host {
+  margin-top: 20px;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.values-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  caption {
+    caption-side: top;
+    text-align: left;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 0 0 8px;
+    // A 24 px target even right under a full bar's source links (WCAG 2.5.8).
+    a {
+      display: inline-block;
+      min-height: 24px;
+      line-height: 24px;
+    }
+    lx-status-tag {
+      margin-left: 6px;
+    }
+  }
+  th,
+  td {
+    text-align: left;
+    vertical-align: top;
+    padding: 8px 10px 8px 0;
+    border-bottom: 1px solid var(--lx-border);
+  }
+  thead th {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--lx-text-secondary);
+  }
+  tbody th {
+    font-weight: 500;
+    min-width: 180px;
+  }
+  .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .map {
+    text-align: right;
+    a {
+      display: inline-flex;
+      padding: 2px;
+    }
+  }
+}
+.computed,
+.from {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+}
+.from-sources {
+  margin-top: 2px;
+  font-weight: 400;
+}
+.verdict {
+  display: inline-flex;
+  gap: 4px;
+  align-items: baseline;
+  lx-icon {
+    position: relative;
+    top: 2px;
+  }
+}
+.small {
+  font-size: 12px;
+}
+.composition {
+  margin: 12px 0 16px;
+  .context {
+    font-size: 13px;
+    margin: 0 0 4px;
+  }
+  .from {
+    display: inline;
+    margin-left: 6px;
+  }
+}
+
+// Printed as a report: the trend and map columns are not printed.
+@media print {
+  .values-table th:nth-last-child(-n + 2),
+  .values-table td:nth-last-child(-n + 2) {
+    display: none !important;
+  }
+  .values-table tr {
+    break-inside: avoid;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

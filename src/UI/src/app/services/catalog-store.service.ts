@@ -7,6 +7,7 @@ import {
   FeaturedIndicators,
   DatasetInfo,
   IndicatorDefinition,
+  IndicatorDescriptions,
   IndicatorRef,
   OverlayInfo,
   SourceInfo,
@@ -17,6 +18,7 @@ import { DashboardContent } from '../constants/country-content.constants';
 import { IconName } from '../constants/icons.constants';
 import { LocatrixDataSource } from './data-source.service';
 import { formatNumber } from '../utils/format';
+import { categoryOptions, categoryScope, resolveCategory } from '../utils/category-tree';
 import { appLanguage, pluralCategory, SOURCE_LANGUAGE } from '../utils/locale';
 import { valueOf } from '../utils/resource-value';
 import { lowerFirst } from '../utils/text';
@@ -35,6 +37,12 @@ export interface IndicatorOption {
   readonly dataset: DatasetInfo;
   readonly indicator: IndicatorDefinition;
 }
+
+/** One dataset's descriptions as the store holds them (ADR-0044, wave 15 amendment). */
+export type DescriptionsState =
+  | { readonly status: 'loading' }
+  | { readonly status: 'loaded'; readonly descriptions: IndicatorDescriptions }
+  | { readonly status: 'error' };
 
 /** Catalog state as signals. Loaded once and shared app-wide. */
 @Injectable({ providedIn: 'root' })
@@ -70,6 +78,33 @@ export class CatalogStore {
     this.detailsWanted.set(true);
   }
 
+  /** Whether a page asked for the details ({@link loadDetails}): then they also give the descriptions. */
+  readonly detailsRequested = this.detailsWanted.asReadonly();
+
+  private readonly descriptionStates = signal<ReadonlyMap<string, DescriptionsState>>(new Map());
+
+  /**
+   * Asks for one dataset's indicator descriptions (`catalog-descriptions/`, ADR-0044 wave 15 amendment), for a page
+   * that shows a description without the details: the first call per dataset loads them, later calls do nothing.
+   */
+  loadDescriptions(datasetId: string): void {
+    if (this.descriptionStates().has(datasetId)) {
+      return;
+    }
+    const set = (state: DescriptionsState) =>
+      this.descriptionStates.update((all) => new Map(all).set(datasetId, state));
+    set({ status: 'loading' });
+    this.dataSource.descriptions(datasetId).subscribe({
+      next: (descriptions) => set({ status: 'loaded', descriptions }),
+      error: () => set({ status: 'error' }),
+    });
+  }
+
+  /** Where one dataset's descriptions are ({@link loadDescriptions}); undefined until asked for. */
+  descriptionsState(datasetId: string): DescriptionsState | undefined {
+    return this.descriptionStates().get(datasetId);
+  }
+
   /** A dataset's source URLs and notes; undefined until the details are loaded ({@link loadDetails}). */
   datasetDetails(id: string | undefined): CatalogEntryDetails | undefined {
     return id === undefined ? undefined : this.detailsById().datasets.get(id);
@@ -78,6 +113,22 @@ export class CatalogStore {
   /** An overlay's source URLs and notes; undefined until the details are loaded ({@link loadDetails}). */
   overlayDetails(id: string | undefined): CatalogEntryDetails | undefined {
     return id === undefined ? undefined : this.detailsById().overlays.get(id);
+  }
+
+  /**
+   * An indicator's description in the build's language (ADR-0044: not in the core): from the details when loaded
+   * ({@link loadDetails}), else from its dataset's descriptions ({@link loadDescriptions}); undefined until one of
+   * them is loaded or when neither describes it.
+   */
+  indicatorDescription(datasetId: string, indicatorId: string): string | undefined {
+    const fromDetails = this.datasetDetails(datasetId)?.indicators?.find(
+      (i) => i.id === indicatorId,
+    )?.description;
+    if (fromDetails !== undefined) {
+      return fromDetails;
+    }
+    const state = this.descriptionsState(datasetId);
+    return state?.status === 'loaded' ? state.descriptions[indicatorId] : undefined;
   }
 
   readonly country = computed<CountryInfo | undefined>(() =>
@@ -142,6 +193,27 @@ export class CatalogStore {
   }
 
   readonly categories = computed(() => [...new Set(this.datasets().map((d) => d.category))].sort());
+
+  /** The catalog's category info (names, parents, aliases; ADR-0047); empty in older catalogs. */
+  readonly categoryInfos = computed(() => this.catalog()?.categories ?? []);
+
+  /** The filter entries: top-level categories, each followed by its children, only where datasets exist. */
+  readonly categoryOptions = computed(() =>
+    categoryOptions(this.categoryInfos(), this.categories()),
+  );
+
+  /** The published category a `?category=` value opens (an alias opens its category); null when unknown. */
+  resolveCategory(id: string | null | undefined): string | null {
+    const resolved =
+      resolveCategory(id, this.categoryInfos()) ??
+      (id && this.categories().includes(id) ? id : null);
+    return resolved && this.categoryOptions().some((o) => o.id === resolved) ? resolved : null;
+  }
+
+  /** The category and its children: what a filter on it covers. */
+  categoryScope(id: string): string[] {
+    return categoryScope(id, this.categoryInfos());
+  }
 
   /** A category's display name from the catalog ("Demographics"); the id when the catalog does not name it. */
   categoryName(id: string): string {

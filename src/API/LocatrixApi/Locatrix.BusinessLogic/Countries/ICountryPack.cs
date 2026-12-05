@@ -69,6 +69,12 @@ public interface ICountryPack
     /// (<c>Countries/&lt;CC&gt;/checks.json</c>); null when the country has none.
     /// </summary>
     string? ChecksFile => null;
+
+    /// <summary>
+    /// The country's live layers (ADR-0050), published in <c>catalog.live</c> when their sources are registered; empty
+    /// when it has none.
+    /// </summary>
+    IReadOnlyList<LiveLayerInfo> LiveLayers => [];
 }
 
 /// <summary>An indicator of a published dataset.</summary>
@@ -130,6 +136,23 @@ public static class CountryPacks
     {
         ArgumentNullException.ThrowIfNull(packs);
         return packs.SelectMany(p => p.Categories).DistinctBy(c => c.Id, StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>
+    /// The categories a catalog publishes (ADR-0047): those a dataset or overlay uses, and the parents of those; the
+    /// rest (a new category before its first dataset) are left out, so no page lists an empty category.
+    /// </summary>
+    public static IReadOnlyList<CategoryInfo> Published(IReadOnlyList<CategoryInfo> categories, IEnumerable<string> used)
+    {
+        ArgumentNullException.ThrowIfNull(categories);
+        ArgumentNullException.ThrowIfNull(used);
+        var keep = new HashSet<string>(used, StringComparer.Ordinal);
+        foreach (var category in categories.Where(c => keep.Contains(c.Id) && c.Parent is not null).ToList())
+        {
+            keep.Add(category.Parent!);
+        }
+
+        return categories.Where(c => keep.Contains(c.Id)).ToList();
     }
 
     /// <summary>

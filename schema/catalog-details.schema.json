@@ -5,7 +5,7 @@
   "$ref": "#/$defs/CatalogDetails",
   "$defs": {
     "CatalogDetails": {
-      "description": "`catalog-details.json` (ADR-0044): the members of each dataset and overlay that only the dataset page, About, the overlay card and Data operations read, kept out of the catalog every page loads. The web app loads it on first need; its CatalogDetails.GeneratedAt equals the catalog's of the same build.",
+      "description": "`catalog-details.json` (ADR-0044): the members of each dataset and overlay that only the dataset page, About, the overlay card and Data operations read, and each indicator's description (2026-12-04 amendment; Explore reads it from CatalogDescriptions since wave 15), kept out of the catalog every page loads. The web app loads it on first need; its CatalogDetails.GeneratedAt equals the catalog's of the same build.",
       "type": "object",
       "properties": {
         "schemaVersion": {
@@ -40,7 +40,7 @@
       "additionalProperties": false
     },
     "CatalogEntryDetails": {
-      "description": "A dataset's or overlay's details: its provenance's source URLs and notes.",
+      "description": "A dataset's or overlay's details: its provenance's source URLs and notes, a dataset's indicator descriptions.",
       "type": "object",
       "properties": {
         "id": {
@@ -60,12 +60,38 @@
           "items": {
             "type": "string"
           }
+        },
+        "indicators": {
+          "description": "A dataset's indicators with their descriptions, in the catalog's order (ADR-0044, 2026-12-04 amendment); absent for an overlay.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IndicatorDetails"
+          }
         }
       },
       "required": [
         "id",
         "sourceUrls",
         "notes"
+      ],
+      "additionalProperties": false
+    },
+    "IndicatorDetails": {
+      "description": "An indicator's members kept out of the core catalog (ADR-0044, 2026-12-04 amendment).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The indicator id within its dataset.",
+          "type": "string"
+        },
+        "description": {
+          "description": "What the indicator measures, in English (translated through CatalogTexts).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "description"
       ],
       "additionalProperties": false
     }

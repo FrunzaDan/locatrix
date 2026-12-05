@@ -27,14 +27,43 @@ public sealed record PublishedCatalog(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OverlayInfo>? Overlays = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<CategoryInfo>? Categories = null,
     [property: JsonIgnore] IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? Texts = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<SceneInfo>? Scenes = null)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<SceneInfo>? Scenes = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<LiveLayerInfo>? Live = null)
 {
     /// <summary>
-    /// 2 since ADR-0044 (the catalog split: texts and details in their own files; the web app refuses other versions).
-    /// Version 1 was one file with <c>texts</c> and full provenance; the pipeline still reads it once.
+    /// 3 since the ADR-0044 amendment of 2026-12-04 (indicator descriptions in <c>catalog-details.json</c>); 2 since
+    /// ADR-0044 (the catalog split: texts and details in their own files). The web app refuses other versions. Version 1
+    /// was one file with <c>texts</c> and full provenance, version 2 a core with the indicators' descriptions; the
+    /// pipeline still reads both once.
     /// </summary>
-    public const int CurrentSchemaVersion = 2;
+    public const int CurrentSchemaVersion = 3;
 }
+
+/// <summary>
+/// A live layer (ADR-0050): a feed the reader's browser fetches itself, never published, ranked or stored by Locatrix,
+/// shown in God's Eye with the chip "Live · not checked by Locatrix". Listed by the country pack; the web app fetches
+/// only URLs listed here. Allowed only when the feed is CORS-open, needs no key, its terms allow display without
+/// storage, and its source is in the registry with its licence.
+/// </summary>
+/// <param name="Id">Stable id (<c>usgs-earthquakes</c>), used in the URL's <c>live=</c> list.</param>
+/// <param name="CountryCode">The country whose map shows it.</param>
+/// <param name="Title">English title, translated like every catalog text.</param>
+/// <param name="SourceIds">Registry sources credited in the chip (licence and link come from there).</param>
+/// <param name="Url">The feed URL; <c>{window}</c> is replaced by one of <paramref name="Windows"/>.</param>
+/// <param name="Kind">How it is drawn: <c>points</c> (the only kind today).</param>
+/// <param name="RefreshSeconds">The source's own cadence; the app never polls faster.</param>
+/// <param name="Windows">The time windows the feed offers, short first (<c>hour</c>, <c>day</c>, <c>week</c>); null when it has one.</param>
+/// <param name="Bbox">[west, south, east, north] the app keeps features inside; null = the country's box.</param>
+public sealed record LiveLayerInfo(
+    string Id,
+    string CountryCode,
+    string Title,
+    IReadOnlyList<string> SourceIds,
+    string Url,
+    string Kind,
+    int RefreshSeconds,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Windows = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double[]? Bbox = null);
 
 /// <summary>
 /// A God's Eye scene (ADR-0043): a stored view of published layers with a question that asks and points, never a
@@ -86,7 +115,19 @@ public sealed record SceneIndicator(
 public sealed record SceneScatter(SceneIndicator X, SceneIndicator Y, string Level);
 
 /// <summary>A dataset or overlay category (the <c>category</c> of a dataset or overlay) with its display name ("Demographics").</summary>
-public sealed record CategoryInfo(string Id, string Name);
+/// <param name="Parent">
+/// The id of the category this one sits under (ADR-0047); one level only, so a parent has no parent. Null for a
+/// top-level category.
+/// </param>
+/// <param name="Aliases">
+/// Category ids no longer used whose links (<c>?category=</c>) open this category (ADR-0047), as former place ids do
+/// (ADR-0023). Null when none.
+/// </param>
+public sealed record CategoryInfo(
+    string Id,
+    string Name,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Parent = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Aliases = null);
 
 /// <summary>A country of the catalog: its geography edition, levels and the files of its geography.</summary>
 /// <param name="Boundaries">Level id → path of the level's boundary GeoJSON.</param>
@@ -97,6 +138,8 @@ public sealed record CategoryInfo(string Id, string Name);
 /// an entry, and catalogs written before the field existed, are drawn from the GeoJSON in <see cref="Boundaries"/>.
 /// </param>
 /// <param name="Featured">The country's headline indicators for a dashboard (ADR-0029); absent in older catalogs.</param>
+/// <param name="Representation">Path of the country's <c>representation/&lt;CC&gt;.json</c> (ADR-0048); absent when none is published.</param>
+/// <param name="Timetable">Path of the country's <c>timetables/&lt;CC&gt;.json</c> (ADR-0051); absent when none is published.</param>
 public sealed record CountryInfo(
     string Code,
     string Name,
@@ -108,7 +151,9 @@ public sealed record CountryInfo(
     double[]? Bbox,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, BoundaryTiles>? BoundaryTiles = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FeaturedIndicators? Featured = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Places.PlaceFiles? Places = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Places.PlaceFiles? Places = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Representation = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Timetable = null);
 
 /// <summary>
 /// A PMTiles archive of one boundary level (ADR-0016, 2026-12-02 amendment), drawn instead of the level's GeoJSON. Its
@@ -230,6 +275,10 @@ public sealed record ObservationFlag(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? SeriesBreak = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? CoverageGap = null);
 
+/// <param name="Description">
+/// In memory only (ADR-0044, 2026-12-04 amendment): what the indicator measures, in English. Published in
+/// <c>catalog-details.json</c> (<see cref="IndicatorDetails.Description"/>); read back by <c>Publishing/CatalogFiles</c>.
+/// </param>
 /// <param name="DerivedLevels">Levels whose values Locatrix computes as sums of smaller areas.</param>
 /// <param name="Formula">For indicators Locatrix computes from other datasets: how, in plain words. Null otherwise.</param>
 /// <param name="Direction">
@@ -241,10 +290,32 @@ public sealed record ObservationFlag(
 /// observations, left out of movers and stand-outs, labelled "Modelled (scenario)" wherever shown.
 /// </param>
 /// <param name="Scenario">The scenario of a modelled indicator ("RCP4.5"); null for observed indicators.</param>
+/// <param name="Sensitivity">
+/// <see cref="IndicatorSensitivity"/> (ADR-0048): identity, civic or justice data. A sensitive indicator has no
+/// <see cref="Direction"/>, is coloured in a neutral ramp, is never ranked and is left out of movers, KPIs and
+/// stand-outs; the web app shows its fixed note. Null for every other indicator.
+/// </param>
+/// <param name="Categories">
+/// Makes the indicator categorical (ADR-0048): its observations hold the integer <see cref="ValueCategory.Code"/> of
+/// one of these, its aggregation is none, and it has no derived levels, value views, correlation axis or rank. The
+/// web app draws the codes in a neutral qualitative palette in this order and prints the labels. Null for numbers.
+/// </param>
+/// <param name="PartOf">
+/// The id of the total indicator of the same dataset that this one is a part of (ADR-0048): the dataset's parts are
+/// drawn as one full bar of every part with its share of the total. Null otherwise.
+/// </param>
+/// <param name="Band">
+/// Two indicators of the same dataset that bound this one, such as the spread of a model ensemble (ADR-0041 amendment,
+/// wave 15). Not a confidence interval. Null otherwise.
+/// </param>
+/// <param name="MoneyBasis">
+/// <see cref="IndicatorMoneyBasis"/> (ADR-0046): what the lei of a money indicator are (allocated, contracted, paid,
+/// executed); the web app prints the basis and its caveat with every value. Null for indicators that are not money.
+/// </param>
 public sealed record IndicatorDefinition(
     string Id,
     string Name,
-    string Description,
+    [property: JsonIgnore] string Description,
     string Unit,
     string Aggregation,
     int Decimals,
@@ -252,7 +323,51 @@ public sealed record IndicatorDefinition(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Formula = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Direction = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Kind = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Scenario = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Scenario = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Sensitivity = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<ValueCategory>? Categories = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? PartOf = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IndicatorBand? Band = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? MoneyBasis = null);
+
+/// <summary>One value of a categorical indicator (ADR-0048): the integer its observations hold and its label ("PSD").</summary>
+public sealed record ValueCategory(int Code, string Label);
+
+/// <summary>
+/// The indicators of the same dataset that bound an indicator (ADR-0041 amendment): <paramref name="Low"/> and
+/// <paramref name="High"/> are indicator ids, <paramref name="Label"/> says what the band is ("10th–90th percentile of
+/// the models").
+/// </summary>
+public sealed record IndicatorBand(string Low, string High, string Label);
+
+/// <summary>What kind of data a sensitive indicator holds (ADR-0048).</summary>
+public static class IndicatorSensitivity
+{
+    /// <summary>Ethnicity, mother tongue, religion.</summary>
+    public const string Identity = "identity";
+
+    /// <summary>Election turnout, the mayor's party.</summary>
+    public const string Civic = "civic";
+
+    /// <summary>Crime, convictions, offences solved: counts of the police's and courts' activity.</summary>
+    public const string Justice = "justice";
+}
+
+/// <summary>What the lei of a money indicator are (ADR-0046); never added across bases.</summary>
+public static class IndicatorMoneyBasis
+{
+    /// <summary>A programme's assigned sum, often over several years; not paid.</summary>
+    public const string Allocated = "allocated";
+
+    /// <summary>Contract value at signing; spent over the contract's years, not payments.</summary>
+    public const string Contracted = "contracted";
+
+    /// <summary>Payments made in the period.</summary>
+    public const string Paid = "paid";
+
+    /// <summary>Budget execution: money actually spent or received by the budget in the period.</summary>
+    public const string Executed = "executed";
+}
 
 /// <summary>
 /// Whether an indicator's values were measured or come from a model (ADR-0041). Absent in the published file means
@@ -294,6 +409,7 @@ public sealed record Provenance(
 /// <param name="Period">What the features describe in time, in words (e.g. "2025", "1900–2026").</param>
 /// <param name="Properties">The feature properties shown to users, in display order. Every feature also has <c>name</c>.</param>
 /// <param name="Licence">The licence of the published layer itself, as for <see cref="DatasetInfo.Licence"/> (ADR-0018).</param>
+/// <param name="Time">When set, the features are shown one period at a time by this date property (ADR-0045).</param>
 public sealed record OverlayInfo(
     string Id,
     string Title,
@@ -311,7 +427,22 @@ public sealed record OverlayInfo(
     OverlayStyle Style,
     Provenance Provenance,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OverlayTiles? Tiles = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Licence? Licence = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Licence? Licence = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OverlayTime? Time = null);
+
+/// <summary>
+/// An overlay shown one period at a time (ADR-0045): <paramref name="Property"/> is one of its <c>date</c> properties;
+/// <paramref name="Resolution"/> is one of <see cref="OverlayTimeResolution"/> values. Tiles carry the period as a
+/// property of the same id, so the filter works on tiled layers.
+/// </summary>
+public sealed record OverlayTime(string Property, string Resolution);
+
+public static class OverlayTimeResolution
+{
+    public const string Year = "year";
+
+    public static readonly IReadOnlyList<string> All = [Year];
+}
 
 /// <summary>
 /// A PMTiles archive of the overlay's features (ADR-0016), drawn instead of the GeoJSON file. Tiles hold one MVT
@@ -396,6 +527,8 @@ public static class OverlayGeometry
 {
     public const string Point = "point";
     public const string Polygon = "polygon";
+    /// <summary>LineString or MultiLineString (rivers, ADR-0045).</summary>
+    public const string Line = "line";
 }
 
 public static class OverlayPropertyKind
@@ -446,4 +579,14 @@ public static class Categories
     public const string Transport = "transport";
     public const string Administration = "administration";
     public const string Tourism = "tourism";
+
+    // ADR-0047 (wave 15): new categories; a category with no dataset or overlay is not published.
+    public const string PublicMoney = "public-money";
+    public const string Climate = "climate";
+    public const string Hazards = "hazards";
+    public const string Land = "land";
+    public const string Heritage = "heritage";
+    public const string Society = "society";
+    public const string Civic = "civic";
+    public const string Safety = "safety";
 }

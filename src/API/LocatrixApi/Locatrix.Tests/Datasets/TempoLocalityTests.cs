@@ -356,6 +356,36 @@ public class TempoLocalityTests
         Assert.Contains("dimension 2 is 'Comune'", problem.Message, StringComparison.Ordinal);
     }
 
+    // SOM101E's period dimension (TEMPO metadata, 2026-12-04): "Anul 2010", then "Luna ianuarie 2010" … "Luna decembrie
+    // 2010", "Anul 2011", … up to "Luna septembrie 2026"; its notes say "Datele de an sunt cele de la luna decembrie".
+    private static readonly TempoDimension Som101ePeriods = new(4, "Perioade",
+    [
+        new("Anul 2010", 4627, null), new("Luna ianuarie 2010", 4634, null), new("Luna decembrie 2010", 4645, null),
+        new("Anul 2011", 4628, null), new("Luna ianuarie 2011", 4646, null), new("Luna septembrie 2026", 9999, null),
+    ]);
+
+    [Fact]
+    public void A_year_option_reads_only_the_yearly_options_of_a_period_dimension_with_months()
+    {
+        var years = TempoLocalityBuilder.YearOptions("SOM101E", Som101ePeriods, "Anul");
+
+        Assert.Equal(["Anul 2010", "Anul 2011"], years.Select(o => o.Label));
+        Assert.Equal([2010, 2011], years.Select(o => TempoLocalityBuilder.ParseYear(o.Label)));
+    }
+
+    [Fact]
+    public void Months_without_a_year_option_or_no_yearly_option_stop_the_build()
+    {
+        var mixed = Assert.Throws<InvalidDataException>(() => TempoLocalityBuilder.YearOptions("SOM101E", Som101ePeriods, null));
+        Assert.Contains("needs the spec's 'yearOption'", mixed.Message, StringComparison.Ordinal);
+        var none = Assert.Throws<InvalidDataException>(() => TempoLocalityBuilder.YearOptions("SOM101E", Som101ePeriods, "Anii"));
+        Assert.Contains("no option of 'Perioade' is labelled 'Anii <year>'", none.Message, StringComparison.Ordinal);
+
+        // A plain "Ani" dimension still reads every option.
+        var plain = new TempoDimension(3, "Ani", [new("Anul 2024", 1, null), new("Anul 2025", 2, null)]);
+        Assert.Equal(2, TempoLocalityBuilder.YearOptions("LOC104B", plain, null).Count);
+    }
+
     [Fact]
     public void Each_dataset_has_unique_indicators_taken_from_INS_totals()
     {

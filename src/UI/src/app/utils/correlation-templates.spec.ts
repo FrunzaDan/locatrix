@@ -30,6 +30,25 @@ function template(overrides: Partial<CorrelationTemplate> = {}): CorrelationTemp
 }
 
 describe('Correlation templates', () => {
+  it('never shows a template pairing justice with civic data, or a categorical axis (ADR-0048)', () => {
+    const marked = (sensitivity: 'justice' | 'civic' | 'identity', extra: object = {}) => [
+      { ...POPULATION, indicators: [{ ...POPULATION.indicators[0], sensitivity }] },
+      { ...INCOME, indicators: [{ ...INCOME.indicators[0], ...extra }] },
+    ];
+    const levels = ['nuts3'] as const;
+    const justiceCivic = marked('justice');
+    justiceCivic[1] = {
+      ...INCOME,
+      indicators: [{ ...INCOME.indicators[0], sensitivity: 'civic' }],
+    };
+    expect(availableTemplates([template()], justiceCivic, levels)).toEqual([]);
+    // Justice with a plain indicator, or identity with civic data, is allowed.
+    expect(availableTemplates([template()], marked('justice'), levels)).toHaveLength(1);
+    expect(availableTemplates([template()], marked('identity'), levels)).toHaveLength(1);
+    const party = marked('civic', { categories: [{ code: 1, label: 'A' }] });
+    expect(availableTemplates([template()], party, levels)).toEqual([]);
+  });
+
   it('keeps the templates the catalog can show, in order', () => {
     const a = template({ id: 'a' });
     const b = template({ id: 'b', x: { ...a.x, period: '2023' } });

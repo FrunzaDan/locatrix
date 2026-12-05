@@ -1,0 +1,92 @@
+<figure>
+  <figcaption class="caption">{{ caption() }}</figcaption>
+  <ul class="bar" [attr.aria-label]="caption()">
+    @for (s of segments(); track s.id) {
+      @if (s.width > 0) {
+        <li
+          class="segment"
+          tabindex="0"
+          [style.left.%]="s.start"
+          [style.width.%]="s.width"
+          [style.background]="s.color"
+          [attr.aria-label]="s.text"
+          [attr.title]="s.text"
+          (focus)="show(s.id)"
+          (blur)="show(null)"
+          (mouseenter)="show(s.id)"
+          (mouseleave)="show(null)"
+        ></li>
+      }
+    }
+  </ul>
+  <p class="focus-line" aria-hidden="true">
+    @if (activeText(); as text) {
+      {{ text }}
+    } @else {
+      &nbsp;
+    }
+  </p>
+  <ul class="key">
+    @for (s of segments(); track s.id) {
+      <li>
+        <span class="swatch" [style.background]="s.color" aria-hidden="true"></span>
+        <span class="label">{{ s.label }}</span>
+        <span class="amount lx-num">{{ s.amount }}</span>
+      </li>
+    }
+  </ul>
+  <table class="lx-visually-hidden">
+    <caption>
+      {{
+        caption()
+      }}
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col" i18n="Heading of a full bar's table: the part@@traits.composition.part">
+          Part
+        </th>
+        <th scope="col" i18n="Heading of a full bar's table: the count@@traits.composition.count">
+          Count
+        </th>
+        @if (hasShares()) {
+          <th
+            scope="col"
+            i18n="
+              Heading of a full bar's table: the share of the total, computed by
+              Locatrix@@traits.composition.share"
+          >
+            Share of the total (computed)
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (s of segments(); track s.id) {
+        <tr>
+          <th scope="row">{{ s.label }}</th>
+          <td>{{ s.count }}</td>
+          @if (hasShares()) {
+            <td>{{ s.shareText ?? '–' }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+  @if (totalText(); as total) {
+    <p
+      class="note lx-muted"
+      i18n="
+        Under a full bar: the source's total and that the shares are
+        computed@@traits.composition.note"
+    >
+      Total:
+      {{
+        total  // i18n(ph="total")
+      }}. Shares of the total computed by Locatrix from the source's counts.
+    </p>
+  }
+  @if (sources().length > 0) {
+    <lx-source-attribution class="sources" [sources]="sources()" />
+  }
+</figure>

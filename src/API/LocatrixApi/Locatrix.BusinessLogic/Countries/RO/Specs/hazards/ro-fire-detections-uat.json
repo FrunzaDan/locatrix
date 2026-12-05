@@ -1,0 +1,86 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "point-count",
+  "id": "ro-fire-detections-uat",
+  "title": {
+    "en": "Satellite fire detections per municipality (UAT), per year (NASA FIRMS)",
+    "ro": "Detecții de incendii prin satelit, pe localități (UAT) și ani (NASA FIRMS)"
+  },
+  "description": {
+    "en": "Active-fire detections by the VIIRS and MODIS satellite instruments (NASA FIRMS) in every municipality (UAT) per year, with county, development region and national totals, counted by Locatrix from the map layer of fire detections. Detections, including agricultural burning, not a count of fires.",
+    "ro": "Detecțiile de incendii active ale instrumentelor satelitare VIIRS și MODIS (NASA FIRMS) în fiecare localitate (UAT), pe ani, cu totaluri pe județe, regiuni de dezvoltare și țară, numărate de Locatrix din stratul de hartă al detecțiilor de incendii. Detecții, inclusiv arderi agricole, nu un număr de incendii."
+  },
+  "category": "hazards",
+  "tags": [
+    "environment",
+    "fire",
+    "satellite",
+    "nasa-firms",
+    "uat"
+  ],
+  "overlay": "firms-fire-detections",
+  "dateProperty": "date",
+  "zero": "none-recorded",
+  "indicators": [
+    {
+      "id": "fire_detections_viirs",
+      "name": {
+        "en": "Fire detections (VIIRS)",
+        "ro": "Detecții de incendii (VIIRS)"
+      },
+      "description": {
+        "en": "Detections by the VIIRS instrument (Suomi NPP, 375 m pixels, from 2012) whose point lies in the municipality (UAT) during the year: vegetation fires with nominal or high confidence, including agricultural burning. One fire is often detected several times; a detection is not a fire.",
+        "ro": "Detecțiile instrumentului VIIRS (Suomi NPP, pixeli de 375 m, din 2012) al căror punct se află în localitate (UAT) în cursul anului: incendii de vegetație cu încredere nominală sau ridicată, inclusiv arderi agricole. Un incendiu este adesea detectat de mai multe ori; o detecție nu este un incendiu."
+      },
+      "unit": {
+        "en": "detections",
+        "ro": "detecții"
+      },
+      "counted": {
+        "one": "VIIRS detection",
+        "other": "VIIRS detections"
+      },
+      "filters": [
+        {
+          "property": "instrument",
+          "equals": "VIIRS"
+        }
+      ]
+    },
+    {
+      "id": "fire_detections_modis",
+      "name": {
+        "en": "Fire detections (MODIS)",
+        "ro": "Detecții de incendii (MODIS)"
+      },
+      "description": {
+        "en": "Detections by the MODIS instruments (Terra and Aqua, 1 km pixels, from 2001) whose point lies in the municipality (UAT) during the year: vegetation fires with a confidence of 30 % or more, including agricultural burning. A longer but coarser series than VIIRS; the two see the same fires and are not added up.",
+        "ro": "Detecțiile instrumentelor MODIS (Terra și Aqua, pixeli de 1 km, din 2001) al căror punct se află în localitate (UAT) în cursul anului: incendii de vegetație cu o încredere de cel puțin 30 %, inclusiv arderi agricole. O serie mai lungă, dar mai grosieră decât VIIRS; cele două văd aceleași incendii și nu se adună."
+      },
+      "unit": {
+        "en": "detections",
+        "ro": "detecții"
+      },
+      "counted": {
+        "one": "MODIS detection",
+        "other": "MODIS detections"
+      },
+      "filters": [
+        {
+          "property": "instrument",
+          "equals": "MODIS"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "en": "Fire detections, including agricultural burning: a satellite pixel with an active fire when the satellite passed, kept when FIRMS classes it as a vegetation fire (type 0) with a confidence that is not low. Not a count of fires, and not of burnt area.",
+      "ro": "Detecții de incendii, inclusiv arderi agricole: un pixel satelitar cu un incendiu activ la trecerea satelitului, păstrat când FIRMS îl clasează drept incendiu de vegetație (tipul 0) cu o încredere care nu este scăzută. Nu este un număr de incendii și nici o suprafață arsă."
+    },
+    {
+      "en": "The number of detections depends on how often the satellites pass and on clouds, so years and instruments are not strictly comparable.",
+      "ro": "Numărul de detecții depinde de cât de des trec sateliții și de nori, deci anii și instrumentele nu sunt strict comparabile."
+    }
+  ]
+}

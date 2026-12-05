@@ -8,6 +8,7 @@ import { FreshnessStore } from '../../services/freshness-store.service';
 import { GeographyStore } from '../../services/geography-store.service';
 import { ObservationStore } from '../../services/observation-store.service';
 import { headline, laggedPeriod, rankAt, rankChange } from '../../utils/insights';
+import { isRanked } from '../../utils/indicator-traits';
 import { ObservationIndex } from '../../utils/observation-index';
 import { BarListComponent, BarListItem } from '../bar-list/bar-list.component';
 import { DataChecksTileComponent } from '../data-checks-tile/data-checks-tile.component';
@@ -295,7 +296,8 @@ export class DashboardComponent {
       const option = this.catalog.indicatorOption(spec.ref);
       const index = indexes.get(spec.ref.datasetId);
       const period = index?.latestPeriod(spec.ref.indicatorId, places);
-      if (!option || !index || !period) {
+      // No "highest" list of sensitive or categorical values (ADR-0048).
+      if (!option || !index || !period || !isRanked(option.indicator)) {
         return [];
       }
       const link = { dataset: spec.ref.datasetId, indicator: spec.ref.indicatorId };
@@ -386,7 +388,7 @@ export class DashboardComponent {
   /** One tile per catalog category (counts, latest period and levels all from the catalog). */
   protected readonly categories = computed<CategoryView[]>(() => {
     const levels = this.catalog.boundaryLevels();
-    return categoryTiles(this.datasets(), levels).map((t) => ({
+    return categoryTiles(this.datasets(), levels, this.catalog.categoryInfos()).map((t) => ({
       id: t.id,
       name: this.catalog.categoryName(t.id),
       datasets: datasetCount(t.datasets),

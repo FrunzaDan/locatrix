@@ -54,7 +54,7 @@ public sealed class FloodZonesOverlayBuilder(FloodZoneAnalysis analysis, FloodVa
             OverlayIdValue,
             "Flood zones (10-year flood)",
             $"Areas the General Inspectorate for Emergency Situations (IGSU) expects to be flooded by a flood with a 10-year return period (a 10 % chance each year), by water depth: low, medium or high. Hydraulic modelling or simplified methods; valid from {facts.ValidFrom} until {facts.ValidUntil}.",
-            Categories.Environment,
+            Categories.Hazards,
             OverlayGeometry.Polygon,
             [SourceRegistry.IgsuRiskZones.Id],
             $"{facts.DataYear} (valid until {facts.ValidUntil})",

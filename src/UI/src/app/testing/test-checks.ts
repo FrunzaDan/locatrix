@@ -52,7 +52,6 @@ export function testMapDataset() {
       {
         id: 'schools',
         name: 'Schools mapped',
-        description: '',
         unit: 'schools',
         aggregation: 'sum',
         decimals: 0,
@@ -61,7 +60,6 @@ export function testMapDataset() {
       {
         id: 'kindergartens',
         name: 'Kindergartens mapped',
-        description: '',
         unit: 'kindergartens',
         aggregation: 'sum',
         decimals: 0,

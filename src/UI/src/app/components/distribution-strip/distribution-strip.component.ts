@@ -133,7 +133,10 @@ export class DistributionStripComponent {
 
   /** "Higher than 87 % of counties" / "Better than 87 % of counties". */
   protected readonly words = computed(() =>
-    percentileWords(this.position(), this.direction(), this.places()),
+    // Sensitive and categorical values place nobody "higher than 80 %" (ADR-0048).
+    this.scale().unranked
+      ? null
+      : percentileWords(this.position(), this.direction(), this.places()),
   );
 
   /** For screen readers: what the ticks show. */

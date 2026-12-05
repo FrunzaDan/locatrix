@@ -14,7 +14,7 @@ import { CsvValue, downloadCsv, slug } from '../../utils/export';
 import { APP_CONFIG } from '../../constants/app-config.constants';
 import { creditLines, credits, datasetCredit } from '../../utils/download-credits';
 import { flagLegend } from '../../utils/flags';
-import { formatPeriod, formatRank, formatValue } from '../../utils/format';
+import { formatNumber, formatPeriod, formatRank, formatValue } from '../../utils/format';
 import {
   comparisonText,
   indicatorReference,
@@ -27,6 +27,15 @@ import { IconName } from '../../constants/icons.constants';
 import { lowerFirst } from '../../utils/text';
 import { rankOrder } from '../../utils/insights';
 import { withKindLabel } from '../../utils/indicator-kind';
+import {
+  categoryLabel,
+  CompositionPart,
+  isBandBound,
+  isRanked,
+  partsOf,
+  traitNotes,
+} from '../../utils/indicator-traits';
+import { CompositionBarComponent } from '../composition-bar/composition-bar.component';
 
 export interface DossierPlace {
   readonly id: string;
@@ -40,6 +49,15 @@ export interface DossierPlace {
   readonly parent?: { readonly id: string; readonly name: string };
   /** Level id → name in the catalog, for the computed-values notes of the CSV (falls back to the id). */
   readonly levelNames?: Readonly<Partial<Record<GeoLevel, string>>>;
+}
+
+/** One full bar of a dataset's parts in the dossier (ADR-0048). */
+interface Composition {
+  readonly id: string;
+  readonly caption: string;
+  readonly parts: readonly CompositionPart[];
+  readonly total: number | null;
+  readonly decimals: number;
 }
 
 export interface DossierGroup extends ProfileGroup {
@@ -63,6 +81,7 @@ export interface DossierGroup extends ProfileGroup {
     StatusTagComponent,
     ValueFlagComponent,
     ViewStateComponent,
+    CompositionBarComponent,
   ],
   templateUrl: './place-dossier.component.html',
   styleUrl: './place-dossier.component.scss',
@@ -98,11 +117,88 @@ export class PlaceDossierComponent {
   }
 
   protected value(row: ProfileRow): string {
-    return formatValue(row.value, row.indicator.unit, row.indicator.decimals);
+    return this.formatted(row, row.value);
   }
 
   protected countryLabel(row: ProfileRow): string {
-    return formatValue(row.countryValue, row.indicator.unit, row.indicator.decimals);
+    return this.formatted(row, row.countryValue);
+  }
+
+  /** A value in the row's unit, or a categorical value's label (ADR-0048). */
+  private formatted(row: ProfileRow, value: number | null): string {
+    return (
+      (value !== null && categoryLabel(row.indicator, value)) ||
+      formatValue(value, row.indicator.unit, row.indicator.decimals)
+    );
+  }
+
+  /** Whether the row says a rank (ADR-0048: never for sensitive or categorical values). */
+  protected ranked(row: ProfileRow): boolean {
+    return isRanked(row.indicator);
+  }
+
+  /** Whether the row may be put on the map on its own (a band's bound may not, ADR-0041 amendment). */
+  protected mappable(group: DossierGroup, row: ProfileRow): boolean {
+    return !isBandBound(group.dataset.indicators, row.indicator.id);
+  }
+
+  /**
+   * The band around the row's value in the same period (ADR-0041 amendment): "10th–90th percentile of the models:
+   * 1.2 – 2.3 °C"; null when the indicator has no band or the place has no value of a bound.
+   */
+  protected band(group: DossierGroup, row: ProfileRow): string | null {
+    const band = row.indicator.band;
+    if (!band || row.period === null) {
+      return null;
+    }
+    const at = (id: string) =>
+      group.rows.find((r) => r.indicator.id === id && r.period === row.period)?.value ?? null;
+    const low = at(band.low);
+    const high = at(band.high);
+    if (low === null || high === null) {
+      return null;
+    }
+    const unit = row.indicator.unit;
+    const decimals = row.indicator.decimals;
+    return `${band.label}: ${formatNumber(low, decimals)} – ${formatValue(high, unit, decimals)}`;
+  }
+
+  /**
+   * The full bars of a dataset (ADR-0048): for each total its rows' parts name (`partOf`), every part in catalog order
+   * with its value in the total's period, and the total; none when no row is a part.
+   */
+  protected compositions(group: DossierGroup): Composition[] {
+    const totals = [
+      ...new Set(group.rows.flatMap((r) => (r.indicator.partOf ? [r.indicator.partOf] : []))),
+    ];
+    return totals.flatMap((totalId) => {
+      const total = group.rows.find((r) => r.indicator.id === totalId);
+      if (!total || total.period === null) {
+        return [];
+      }
+      const parts = partsOf(
+        group.rows.map((r) => ({ ...r, id: r.indicator.id, partOf: r.indicator.partOf })),
+        totalId,
+      ).map((r) => ({
+        id: r.indicator.id,
+        label: r.indicator.name,
+        value: r.period === total.period ? r.value : null,
+      }));
+      return [
+        {
+          id: totalId,
+          caption: `${total.indicator.name}, ${formatPeriod(total.period)}`,
+          parts,
+          total: total.value,
+          decimals: total.indicator.decimals,
+        },
+      ];
+    });
+  }
+
+  /** The sensitivity notes and money bases of a dataset's rows, each once (ADR-0048, ADR-0046). */
+  protected notes(group: DossierGroup): string[] {
+    return [...new Set(group.rows.flatMap((r) => traitNotes(r.indicator)))];
   }
 
   /**
@@ -188,6 +284,9 @@ export class PlaceDossierComponent {
       'compared_with',
       'reference_value',
       'comparison',
+      // A categorical value's label (ADR-0048) and the row's sensitivity note and money basis (ADR-0046).
+      'value_label',
+      'note',
       'attribution',
       'licence',
     ];
@@ -203,13 +302,15 @@ export class PlaceDossierComponent {
         r.flag?.code ?? null,
         r.flag?.described ? r.flag.label : null,
         r.rank,
-        r.of,
-        rankOrder(r.indicator.direction),
+        isRanked(r.indicator) ? r.of : null,
+        isRanked(r.indicator) ? rankOrder(r.indicator.direction) : null,
         r.countryValue,
         r.countryFlag?.code ?? null,
         this.comparison(r)?.reference.label ?? null,
         this.comparison(r)?.reference.value ?? null,
         this.comparison(r)?.word ?? null,
+        r.value === null ? null : categoryLabel(r.indicator, r.value),
+        traitNotes(r.indicator).join(' | ') || null,
         g.sources.map((s) => `${s.attribution} (${s.licence.name})`).join(' | '),
         // The dataset's own licence (ODbL for OpenStreetMap data, ADR-0018) replaces its sources'.
         g.dataset.licence?.name ?? [...new Set(g.sources.map((s) => s.licence.name))].join(' | '),

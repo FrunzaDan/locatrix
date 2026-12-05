@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Geography;
 using Locatrix.BusinessLogic.Pipeline;
 using Locatrix.BusinessLogic.Sources;
@@ -453,7 +454,7 @@ public sealed partial class LocalBudgetSource : IDisposable
 
     /// <summary>
     /// The UAT of a row: by its SIRUTA code (a UAT or, for Bucharest's sectors, a locality of one) within the sheet's
-    /// county; otherwise by name within the county (<see cref="CensusAgeBuilder.MatchUat"/>), then by a cited rename
+    /// county; otherwise by name within the county (<see cref="UatNameMatcher.Match"/>), then by a cited rename
     /// (<see cref="LocalBudgetRenames"/>), then by a unique loose match (<see cref="LooseMatch"/>). A row that matches no
     /// UAT of today (one that no longer exists, or a name that changed with no cited act) is reported with its revenue.
     /// </summary>
@@ -486,7 +487,7 @@ public sealed partial class LocalBudgetSource : IDisposable
         }
 
         var scratch = new IssueLog();
-        var match = CensusAgeBuilder.MatchUat(geography, county, name, scratch);
+        var match = UatNameMatcher.Match(geography, county, name, scratch);
         foreach (var info in scratch.Issues.Where(i => i.Severity == IssueSeverity.Info))
         {
             issues.Info(info.Code, $"{where}: {info.Message}", info.Context);

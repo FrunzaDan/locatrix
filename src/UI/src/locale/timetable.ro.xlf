@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "timetable" area (ADR-0026, ai_docs/i18n.md): ids start with "timetable.". The scheduled-trains clock and next departures (wave 16, agent T, ADR-0051). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="timetable.panel.toggle">
+      <notes>
+        <note category="description">Switch of the scheduled trains in the overlays</note>
+      </notes>
+      <segment>
+        <source> Scheduled trains </source>
+        <target> Trenuri programate </target>
+      </segment>
+    </unit>
+    <unit id="timetable.panel.about">
+      <notes>
+        <note category="description">Description of the scheduled trains switch</note>
+      </notes>
+      <segment>
+        <source>Where the published railway timetables place each passenger train at a chosen date and time.</source>
+        <target>Unde plasează mersul de tren publicat fiecare tren de călători, la o dată și o oră alese.</target>
+      </segment>
+    </unit>
+    <unit id="timetable.panel.chip">
+      <notes>
+        <note category="description">Chip of the scheduled trains: they are not live</note>
+      </notes>
+      <segment>
+        <source>Scheduled positions from the timetable, not live</source>
+        <target>Poziții programate din mersul de tren, nu în timp real</target>
+      </segment>
+    </unit>
+    <unit id="timetable.panel.loading">
+      <notes>
+        <note category="description">Shown while the timetable file loads</note>
+      </notes>
+      <segment>
+        <source>Loading the timetable…</source>
+        <target>Se încarcă mersul de tren…</target>
+      </segment>
+    </unit>
+    <unit id="timetable.panel.failed">
+      <notes>
+        <note category="description">The timetable file failed to load</note>
+      </notes>
+      <segment>
+        <source>The timetable could not be loaded.</source>
+        <target>Mersul de tren nu a putut fi încărcat.</target>
+      </segment>
+    </unit>
+    <unit id="timetable.panel.outside">
+      <notes>
+        <note category="description">Note when today is outside the timetable&apos;s validity</note>
+      </notes>
+      <segment>
+        <source> Today is outside the timetable&apos;s validity: the date starts at its nearest day. </source>
+        <target> Data de azi este în afara perioadei de valabilitate a mersului de tren: data pornește de la cea mai apropiată zi. </target>
+      </segment>
+    </unit>
+    <unit id="timetable.panel.date">
+      <notes>
+        <note category="description">Label of the date of the scheduled trains</note>
+      </notes>
+      <segment>
+        <source>Date</source>
+        <target>Data</target>
+      </segment>
+    </unit>
+    <unit id="timetable.panel.time">
+      <notes>
+        <note category="description">Label of the time slider of the scheduled trains</note>
+      </notes>
+      <segment>
+        <source>Time</source>
+        <target>Ora</target>
+      </segment>
+    </unit>
+    <unit id="timetable.panel.now">
+      <notes>
+        <note category="description">Button that sets the scheduled trains to the current date and
+                  time</note>
+      </notes>
+      <segment>
+        <source>Now</source>
+        <target>Acum</target>
+      </segment>
+    </unit>
+    <unit id="timetable.panel.legendTrain">
+      <notes>
+        <note category="description">Legend of the scheduled trains, the point</note>
+      </notes>
+      <segment>
+        <source>Train, where the timetable places it</source>
+        <target>Tren, unde îl plasează mersul de tren</target>
+      </segment>
+    </unit>
+    <unit id="timetable.panel.legendSegment">
+      <notes>
+        <note category="description">Legend of the scheduled trains, the dashed line</note>
+      </notes>
+      <segment>
+        <source>Straight line between its two stops, not the track</source>
+        <target>Linie dreaptă între cele două opriri, nu calea ferată</target>
+      </segment>
+    </unit>
+    <unit id="timetable.panel.operators">
+      <notes>
+        <note category="description">Which operators&apos; timetables the trains come from</note>
+      </notes>
+      <segment>
+        <source> Operators: <ph id="0" equiv="INTERPOLATION" disp="{{ operators() }}"/> </source>
+        <target> Operatori: <ph id="0" equiv="INTERPOLATION" disp="{{ operators() }}"/> </target>
+      </segment>
+    </unit>
+    <unit id="timetable.panel.suspectNote">
+      <notes>
+        <note category="description">Note on stations whose position may be off</note>
+      </notes>
+      <segment>
+        <source> A few station positions disagree with the railway length; they are drawn where the source places them (see the build report). </source>
+        <target> Pozițiile câtorva stații nu se potrivesc cu lungimea căii ferate; sunt desenate unde le plasează sursa (vedeți raportul de build). </target>
+      </segment>
+    </unit>
+    <unit id="timetable.panel.validity">
+      <notes>
+        <note category="description">Under the scheduled trains switch; the dates the timetable is valid</note>
+      </notes>
+      <segment>
+        <source>Timetable <ph id="0" equiv="period" disp="t.period.replace(&apos;-&apos;, &apos;–&apos;)"/>, valid <ph id="1" equiv="from" disp="formatUtcDate(t.validFrom)"/> – <ph id="2" equiv="to" disp="formatUtcDate(t.validTo)"/></source>
+        <target>Mersul de tren <ph id="0" equiv="period" disp="t.period.replace(&apos;-&apos;, &apos;–&apos;)"/>, valabil <ph id="1" equiv="from" disp="formatUtcDate(t.validFrom)"/> – <ph id="2" equiv="to" disp="formatUtcDate(t.validTo)"/></target>
+      </segment>
+    </unit>
+    <unit id="timetable.panel.count">
+      <notes>
+        <note category="description">How many scheduled trains are under way at the chosen time and how many are on the map</note>
+      </notes>
+      <segment>
+        <source>Trains scheduled under way: <ph id="0" equiv="count" disp="formatNumber(all)"/>, on the map: <ph id="1" equiv="drawn" disp="formatNumber(drawn)"/></source>
+        <target>Trenuri programate în mers: <ph id="0" equiv="count" disp="formatNumber(all)"/>, pe hartă: <ph id="1" equiv="drawn" disp="formatNumber(drawn)"/></target>
+      </segment>
+    </unit>
+    <unit id="timetable.panel.timeLabel">
+      <notes>
+        <note category="description">Accessible name of the time slider of the scheduled trains</note>
+      </notes>
+      <segment>
+        <source>Time of day of the scheduled trains</source>
+        <target>Ora din zi a trenurilor programate</target>
+      </segment>
+    </unit>
+    <unit id="timetable.table.heading">
+      <notes>
+        <note category="description">Heading of the scheduled trains in the table view</note>
+      </notes>
+      <segment>
+        <source> Scheduled trains </source>
+        <target> Trenuri programate </target>
+      </segment>
+    </unit>
+    <unit id="timetable.table.operator">
+      <notes>
+        <note category="description">Column header, the railway operator</note>
+      </notes>
+      <segment>
+        <source>Operator</source>
+        <target>Operator</target>
+      </segment>
+    </unit>
+    <unit id="timetable.table.where">
+      <notes>
+        <note category="description">Column header, where the timetable places the train</note>
+      </notes>
+      <segment>
+        <source>Scheduled position</source>
+        <target>Poziție programată</target>
+      </segment>
+    </unit>
+    <unit id="timetable.table.destination">
+      <notes>
+        <note category="description">Column header, the train&apos;s last stop</note>
+      </notes>
+      <segment>
+        <source>Destination</source>
+        <target>Destinație</target>
+      </segment>
+    </unit>
+    <unit id="timetable.table.onMap">
+      <notes>
+        <note category="description">Column header, whether the train is on the map</note>
+      </notes>
+      <segment>
+        <source>On the map</source>
+        <target>Pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="timetable.table.caption">
+      <notes>
+        <note category="description">Caption of the table of scheduled trains</note>
+      </notes>
+      <segment>
+        <source>Scheduled trains</source>
+        <target>Trenuri programate</target>
+      </segment>
+    </unit>
+    <unit id="timetable.table.trains">
+      <notes>
+        <note category="description">Plural noun for the rows of the table of scheduled trains</note>
+      </notes>
+      <segment>
+        <source>trains</source>
+        <target>trenuri</target>
+      </segment>
+    </unit>
+    <unit id="timetable.table.when">
+      <notes>
+        <note category="description">Under the heading of the scheduled trains table; date and time chosen</note>
+      </notes>
+      <segment>
+        <source>Scheduled under way on <ph id="0" equiv="date" disp="formatUtcDate(this.clock.date() ?? &apos;&apos;)"/> at <ph id="1" equiv="time" disp="this.clock.timeText()"/>, from the timetable, not live.</source>
+        <target>Programate în mers pe <ph id="0" equiv="date" disp="formatUtcDate(this.clock.date() ?? &apos;&apos;)"/> la <ph id="1" equiv="time" disp="this.clock.timeText()"/>, din mersul de tren, nu în timp real.</target>
+      </segment>
+    </unit>
+    <unit id="timetable.table.countOne">
+      <notes>
+        <note category="description">Count of scheduled trains, plural form &quot;one&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="text"/> train</source>
+        <target><ph id="0" equiv="count" disp="text"/> tren</target>
+      </segment>
+    </unit>
+    <unit id="timetable.table.countFew">
+      <notes>
+        <note category="description">Count of scheduled trains, plural form &quot;few&quot; (Romanian 0, 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="text"/> trains</source>
+        <target><ph id="0" equiv="count" disp="text"/> trenuri</target>
+      </segment>
+    </unit>
+    <unit id="timetable.table.countOther">
+      <notes>
+        <note category="description">Count of scheduled trains, plural form &quot;other&quot; (English 0, 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="text"/> trains</source>
+        <target><ph id="0" equiv="count" disp="text"/> de trenuri</target>
+      </segment>
+    </unit>
+    <unit id="timetable.departures.heading">
+      <notes>
+        <note category="description">Heading of the next departures in the place details</note>
+      </notes>
+      <segment>
+        <source> Next scheduled departures (timetable) </source>
+        <target> Următoarele plecări programate (mersul de tren) </target>
+      </segment>
+    </unit>
+    <unit id="timetable.departures.none">
+      <notes>
+        <note category="description">No more scheduled departures on the date</note>
+      </notes>
+      <segment>
+        <source> No more scheduled departures on this date. </source>
+        <target> Nu mai sunt plecări programate la această dată. </target>
+      </segment>
+    </unit>
+    <unit id="timetable.departures.when">
+      <notes>
+        <note category="description">Under the next departures; date and time they start from</note>
+      </notes>
+      <segment>
+        <source>Scheduled (timetable) on <ph id="0" equiv="date" disp="formatUtcDate(this.clock.date() ?? &apos;&apos;)"/> from <ph id="1" equiv="time" disp="this.clock.timeText()"/>, not live.</source>
+        <target>Programate (mersul de tren) pe <ph id="0" equiv="date" disp="formatUtcDate(this.clock.date() ?? &apos;&apos;)"/> de la <ph id="1" equiv="time" disp="this.clock.timeText()"/>, nu în timp real.</target>
+      </segment>
+    </unit>
+    <unit id="timetable.clock.notLive">
+      <notes>
+        <note category="description">Map tooltip line of a scheduled train</note>
+      </notes>
+      <segment>
+        <source>Scheduled position from the timetable, not live</source>
+        <target>Poziție programată din mersul de tren, nu în timp real</target>
+      </segment>
+    </unit>
+    <unit id="timetable.clock.suspect">
+      <notes>
+        <note category="description">Map tooltip, a station position may be off</note>
+      </notes>
+      <segment>
+        <source>A station position here may be off (see the build report)</source>
+        <target>Poziția unei stații de aici poate fi greșită (vedeți raportul de build)</target>
+      </segment>
+    </unit>
+    <unit id="timetable.clock.atStop">
+      <notes>
+        <note category="description">Map tooltip, a scheduled train standing at a stop</note>
+      </notes>
+      <segment>
+        <source>Scheduled at <ph id="0" equiv="station" disp="p[&apos;from&apos;]"/></source>
+        <target>Programat în <ph id="0" equiv="station" disp="p[&apos;from&apos;]"/></target>
+      </segment>
+    </unit>
+    <unit id="timetable.clock.betweenStops">
+      <notes>
+        <note category="description">Map tooltip, a scheduled train between two stops</note>
+      </notes>
+      <segment>
+        <source>Scheduled between <ph id="0" equiv="from" disp="p[&apos;from&apos;]"/> and <ph id="1" equiv="to" disp="p[&apos;to&apos;]"/></source>
+        <target>Programat între <ph id="0" equiv="from" disp="p[&apos;from&apos;]"/> și <ph id="1" equiv="to" disp="p[&apos;to&apos;]"/></target>
+      </segment>
+    </unit>
+    <unit id="timetable.clock.destination">
+      <notes>
+        <note category="description">Map tooltip, the train&apos;s last stop</note>
+      </notes>
+      <segment>
+        <source>To <ph id="0" equiv="station" disp="p[&apos;destination&apos;]"/></source>
+        <target>Spre <ph id="0" equiv="station" disp="p[&apos;destination&apos;]"/></target>
+      </segment>
+    </unit>
+    <unit id="timetable.clock.segment">
+      <notes>
+        <note category="description">Map tooltip of the straight dashed line between two stops</note>
+      </notes>
+      <segment>
+        <source>Straight line between <ph id="0" equiv="from" disp="p[&apos;from&apos;]"/> and <ph id="1" equiv="to" disp="p[&apos;to&apos;]"/>, not the track</source>
+        <target>Linie dreaptă între <ph id="0" equiv="from" disp="p[&apos;from&apos;]"/> și <ph id="1" equiv="to" disp="p[&apos;to&apos;]"/>, nu calea ferată</target>
+      </segment>
+    </unit>
+    <unit id="timetable.table.atStop">
+      <notes>
+        <note category="description">Table cell, a scheduled train standing at a stop</note>
+      </notes>
+      <segment>
+        <source>At <ph id="0" equiv="station" disp="t.position.from.name"/></source>
+        <target>În <ph id="0" equiv="station" disp="t.position.from.name"/></target>
+      </segment>
+    </unit>
+    <unit id="timetable.table.betweenStops">
+      <notes>
+        <note category="description">Table cell, a scheduled train between two stops</note>
+      </notes>
+      <segment>
+        <source>Between <ph id="0" equiv="from" disp="t.position.from.name"/> and <ph id="1" equiv="to" disp="t.position.to.name"/></source>
+        <target>Între <ph id="0" equiv="from" disp="t.position.from.name"/> și <ph id="1" equiv="to" disp="t.position.to.name"/></target>
+      </segment>
+    </unit>
+    <unit id="timetable.table.drawn">
+      <notes>
+        <note category="description">Table cell, the train is drawn on the map</note>
+      </notes>
+      <segment>
+        <source>Yes</source>
+        <target>Da</target>
+      </segment>
+    </unit>
+    <unit id="timetable.table.notDrawn">
+      <notes>
+        <note category="description">Table cell, the train is not drawn because a station has no position</note>
+      </notes>
+      <segment>
+        <source>No (a station has no position)</source>
+        <target>Nu (o stație nu are poziție)</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

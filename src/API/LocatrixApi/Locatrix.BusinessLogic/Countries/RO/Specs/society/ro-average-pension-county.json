@@ -1,0 +1,70 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-average-pension-county",
+  "title": {
+    "en": "Average monthly pension per county",
+    "ro": "Pensia medie lunară, pe județe"
+  },
+  "description": {
+    "en": "Average monthly pension of state social insurance and of the farmers' scheme, in lei, per county, development region and for the country, from 2005 (INS).",
+    "ro": "Pensia medie lunară de asigurări sociale de stat și de agricultor, în lei, pe județe, regiuni de dezvoltare și pe țară, din 2005 (INS)."
+  },
+  "category": "society",
+  "tags": [
+    "pensions",
+    "social insurance",
+    "county"
+  ],
+  "firstYear": 2005,
+  "indicators": [
+    {
+      "matrix": "PNS102D",
+      "option": "De asigurari sociale de stat",
+      "id": "average_pension_state_insurance",
+      "name": {
+        "en": "Average monthly pension, state social insurance",
+        "ro": "Pensia medie lunară de asigurări sociale de stat"
+      },
+      "description": {
+        "en": "The pension amounts due (by the pension decisions) to the state social insurance pensioners in payment in the year, divided by their average monthly number times 12 (INS definition).",
+        "ro": "Sumele cuvenite (conform deciziilor) pensionarilor de asigurări sociale de stat aflați în plată în anul de referință, raportate la numărul mediu lunar al acestora înmulțit cu 12 (definiția INS)."
+      },
+      "unit": {
+        "en": "lei",
+        "ro": "lei"
+      },
+      "aggregation": "none",
+      "decimals": 0
+    },
+    {
+      "matrix": "PNS102D",
+      "option": "Agricultori",
+      "id": "average_pension_farmers",
+      "name": {
+        "en": "Average monthly pension, farmers",
+        "ro": "Pensia medie lunară a agricultorilor"
+      },
+      "description": {
+        "en": "The pension amounts due (by the pension decisions) to the farmers' pensioners in payment in the year, divided by their average monthly number times 12 (INS definition).",
+        "ro": "Sumele cuvenite (conform deciziilor) pensionarilor agricultori aflați în plată în anul de referință, raportate la numărul mediu lunar al acestora înmulțit cu 12 (definiția INS)."
+      },
+      "unit": {
+        "en": "lei",
+        "ro": "lei"
+      },
+      "aggregation": "none",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS's statistical survey of the average number of pensioners and the average monthly pension (survey 3150). Annual values only; INS's quarterly values are not published here.",
+      "ro": "Sursa: cercetarea statistică a INS privind numărul mediu de pensionari și pensia medie lunară (cercetarea 3150). Doar valorile anuale; valorile trimestriale ale INS nu sunt publicate aici."
+    },
+    {
+      "en": "INS gives the pensions from 1996, in old lei (ROL) before the 2005 redenomination; Locatrix publishes 2005 onwards, in lei (RON). Averages are INS's own for every place; Locatrix adds nothing up.",
+      "ro": "INS dă pensiile din 1996, în lei vechi (ROL) înainte de denominarea din 2005; Locatrix publică anii din 2005 încoace, în lei (RON). Mediile sunt ale INS pentru fiecare loc; Locatrix nu adună nimic."
+    }
+  ]
+}

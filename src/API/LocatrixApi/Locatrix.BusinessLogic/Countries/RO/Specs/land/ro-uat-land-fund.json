@@ -1,0 +1,294 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-uat-land-fund",
+  "title": {
+    "en": "Official area and land use per municipality (INS land fund, 1990–2014)",
+    "ro": "Suprafața oficială și modul de folosință a terenurilor, pe localități (fondul funciar INS, 1990–2014)"
+  },
+  "description": {
+    "en": "INS's official area of every municipality, town and commune (UAT) and its land by use (agricultural: arable, pastures, hayfields, vineyards, orchards; from 2010 also forests, water, built-up land, roads and railways, degraded land), in hectares, 1990–2014, with INS's county and national totals. INS keeps the series at 2014 until the national cadastre is finished.",
+    "ro": "Suprafața oficială a INS pentru fiecare municipiu, oraș și comună (UAT) și terenurile sale după modul de folosință (agricole: arabil, pășuni, fânețe, vii, livezi; din 2010 și păduri, ape, construcții, căi de comunicații și căi ferate, terenuri degradate), în hectare, 1990–2014, cu totalurile INS pe județe și pe țară. INS păstrează seria la nivelul anului 2014 până la finalizarea cadastrului național."
+  },
+  "category": "land",
+  "tags": [
+    "area",
+    "land use",
+    "agriculture",
+    "forest",
+    "land fund",
+    "uat"
+  ],
+  "firstYear": 1990,
+  "indicators": [
+    {
+      "matrix": "AGR101B",
+      "option": "Total",
+      "id": "total_area",
+      "name": {
+        "en": "Official area (land fund)",
+        "ro": "Suprafața oficială (fondul funciar)"
+      },
+      "description": {
+        "en": "All land of the place, whatever its use or owner (INS's land fund, all categories), in hectares.",
+        "ro": "Toate terenurile unității, indiferent de folosință sau de proprietar (fondul funciar al INS, toate categoriile), în hectare."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "AGR101B",
+      "option": "Agricola",
+      "id": "agricultural_land",
+      "name": {
+        "en": "Agricultural land",
+        "ro": "Suprafața agricolă"
+      },
+      "description": {
+        "en": "Arable land, pastures, hayfields, vineyards and orchards, with their nurseries (INS: agricolă), in hectares.",
+        "ro": "Teren arabil, pășuni, fânețe, vii și livezi, cu pepinierele lor (INS: agricolă), în hectare."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "AGR101B",
+      "option": "Arabila",
+      "id": "arable_land",
+      "name": {
+        "en": "Arable land",
+        "ro": "Teren arabil"
+      },
+      "description": {
+        "en": "Arable land (INS: arabilă), in hectares.",
+        "ro": "Teren arabil (INS: arabilă), în hectare."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "AGR101B",
+      "option": "Pasuni",
+      "id": "pastures",
+      "name": {
+        "en": "Pastures",
+        "ro": "Pășuni"
+      },
+      "description": {
+        "en": "Pastures (INS: pășuni), in hectares.",
+        "ro": "Pășuni (INS: pășuni), în hectare."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "AGR101B",
+      "option": "Finete",
+      "id": "hayfields",
+      "name": {
+        "en": "Hayfields",
+        "ro": "Fânețe"
+      },
+      "description": {
+        "en": "Hayfields (INS: fânețe), in hectares.",
+        "ro": "Fânețe (INS: fânețe), în hectare."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "AGR101B",
+      "option": "Vii si pepiniere viticole",
+      "id": "vineyards",
+      "name": {
+        "en": "Vineyards and vine nurseries",
+        "ro": "Vii și pepiniere viticole"
+      },
+      "description": {
+        "en": "Vineyards and vine nurseries (INS: vii și pepiniere viticole), in hectares.",
+        "ro": "Vii și pepiniere viticole (INS), în hectare."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "AGR101B",
+      "option": "Livezi si pepiniere pomicole",
+      "id": "orchards",
+      "name": {
+        "en": "Orchards and fruit-tree nurseries",
+        "ro": "Livezi și pepiniere pomicole"
+      },
+      "description": {
+        "en": "Orchards and fruit-tree nurseries (INS: livezi și pepiniere pomicole), in hectares.",
+        "ro": "Livezi și pepiniere pomicole (INS), în hectare."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "AGR101B",
+      "option": "Terenuri neagricole total",
+      "id": "non_agricultural_land",
+      "name": {
+        "en": "Non-agricultural land",
+        "ro": "Terenuri neagricole"
+      },
+      "description": {
+        "en": "All land that is not agricultural: forests, water, built-up land, roads and railways, degraded land (INS: terenuri neagricole total), in hectares. INS records it from 2010.",
+        "ro": "Toate terenurile care nu sunt agricole: păduri, ape, construcții, căi de comunicații și căi ferate, terenuri degradate (INS: terenuri neagricole total), în hectare. INS o înregistrează din 2010."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "AGR101B",
+      "option": "Paduri si alta vegetatie forestiera",
+      "id": "forest_land",
+      "name": {
+        "en": "Forests and other forest vegetation",
+        "ro": "Păduri și altă vegetație forestieră"
+      },
+      "description": {
+        "en": "Forests and other forest vegetation (INS: păduri și altă vegetație forestieră), in hectares. INS records it from 2010.",
+        "ro": "Păduri și altă vegetație forestieră (INS), în hectare. INS o înregistrează din 2010."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "AGR101B",
+      "option": "Ocupata cu ape, balti",
+      "id": "water_land",
+      "name": {
+        "en": "Water and ponds",
+        "ro": "Ocupată cu ape, bălți"
+      },
+      "description": {
+        "en": "Land covered by water and ponds (INS: ocupată cu ape, bălți), in hectares. INS records it from 2010.",
+        "ro": "Teren ocupat cu ape și bălți (INS: ocupată cu ape, bălți), în hectare. INS o înregistrează din 2010."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "AGR101B",
+      "option": "Ocupata cu constructii",
+      "id": "built_up_land",
+      "name": {
+        "en": "Built-up land",
+        "ro": "Ocupată cu construcții"
+      },
+      "description": {
+        "en": "Land occupied by buildings and other constructions (INS: ocupată cu construcții), in hectares. INS records it from 2010.",
+        "ro": "Teren ocupat cu construcții (INS: ocupată cu construcții), în hectare. INS o înregistrează din 2010."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "AGR101B",
+      "option": "Cai de comunicatii si cai ferate",
+      "id": "transport_land",
+      "name": {
+        "en": "Roads and railways",
+        "ro": "Căi de comunicații și căi ferate"
+      },
+      "description": {
+        "en": "Land of roads and railways (INS: căi de comunicații și căi ferate), in hectares. INS records it from 2010.",
+        "ro": "Teren ocupat de drumuri și căi ferate (INS: căi de comunicații și căi ferate), în hectare. INS o înregistrează din 2010."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "AGR101B",
+      "option": "Terenuri degradate si neproductive",
+      "id": "degraded_land",
+      "name": {
+        "en": "Degraded and unproductive land",
+        "ro": "Terenuri degradate și neproductive"
+      },
+      "description": {
+        "en": "Degraded and unproductive land (INS: terenuri degradate și neproductive), in hectares. INS records it from 2010.",
+        "ro": "Terenuri degradate și neproductive (INS), în hectare. INS o înregistrează din 2010."
+      },
+      "unit": {
+        "en": "hectares",
+        "ro": "hectare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "The last year is 2014: INS's matrix ends there (last updated 8 July 2015), and its notes say the series stay at the 2014 level until ANCPI finishes the cadastre of the country.",
+      "ro": "Ultimul an este 2014: matricea INS se oprește acolo (ultima actualizare 8 iulie 2015), iar notele ei spun că seriile rămân la nivelul anului 2014 până când ANCPI finalizează cadastrarea țării."
+    },
+    {
+      "en": "This is INS's official area, not the area of the boundary polygons the map shows (dataset ro-uat-area, ANCPI's polygons measured by Locatrix). Compared for 2014 (checked 2026-12-04): the country differs by +0.001 %, counties by 0.08 % in the median (at most 0.86 %), municipalities by 0.46 % in the median; a quarter of the municipalities differ by more than 2 % and a tenth by more than 6 %.",
+      "ro": "Aceasta este suprafața oficială a INS, nu suprafața poligoanelor de limită afișate pe hartă (setul de date ro-uat-area, poligoanele ANCPI măsurate de Locatrix). Comparate pentru 2014 (verificare din 4 decembrie 2026): țara diferă cu +0,001 %, județele cu 0,08 % în mediană (cel mult 0,86 %), localitățile cu 0,46 % în mediană; un sfert dintre localități diferă cu mai mult de 2 %, iar o zecime cu mai mult de 6 %."
+    },
+    {
+      "en": "Forests, water, built-up land, roads and railways, degraded land and the non-agricultural total are recorded from 2010; earlier years have only the total and the agricultural categories.",
+      "ro": "Pădurile, apele, construcțiile, căile de comunicații și căile ferate, terenurile degradate și totalul neagricol sunt înregistrate din 2010; anii anteriori au doar totalul și categoriile agricole."
+    },
+    {
+      "en": "INS's methodology: in 1992 the areas of the country and the counties were revised after a new measurement by the Ministry of Agriculture (OCOTA) with the Military Topographic Directorate, which takes relief into account. The municipality values follow the administrative division of each year.",
+      "ro": "Metodologia INS: în 1992 suprafețele țării și ale județelor au fost revizuite după o nouă măsurătoare a Ministerului Agriculturii (OCOTA) împreună cu Direcția Topografică Militară, care ține seama de relief. Valorile pe localități urmează împărțirea administrativă a fiecărui an."
+    },
+    {
+      "en": "The matrix also gives the land in private ownership from 2010; it is not published here.",
+      "ro": "Matricea dă din 2010 și terenurile aflate în proprietate privată; acestea nu sunt publicate aici."
+    }
+  ]
+}

@@ -14,6 +14,8 @@ import {
   isTiled,
   themedExpression,
   layerSource,
+  MapFeatureLayer,
+  shownFilter,
   valueTooltipLines,
 } from './choropleth-map.component';
 
@@ -244,5 +246,25 @@ describe('map colours in dark mode (D12)', () => {
     expect(firstInk(light.data)).toEqual([0x66, 0x66, 0x66]);
     expect(firstInk(dark.data)).toEqual([0xbd, 0xbd, 0xbd]);
     expect(dark.width).toBe(8);
+  });
+});
+
+describe('feature layer year filter (ADR-0045)', () => {
+  const layer = (filter?: MapFeatureLayer['filter']): MapFeatureLayer => ({
+    id: 'fires',
+    kind: 'point',
+    data: { url: 'https://example.org/t.pmtiles', layer: 'fires' },
+    color: '#000',
+    describe: () => [],
+    filter,
+  });
+
+  it('keeps the features whose property starts with the year, on tiles as on GeoJSON', () => {
+    expect(shownFilter(layer({ property: 'date', prefix: '2019' }))).toEqual([
+      '==',
+      ['slice', ['to-string', ['get', 'date']], 0, 4],
+      '2019',
+    ]);
+    expect(shownFilter(layer())).toBeUndefined();
   });
 });

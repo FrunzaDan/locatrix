@@ -79,7 +79,7 @@ public sealed class FloodZoneShareBuilder(FloodZoneAnalysis analysis, FloodValid
             DatasetId,
             "Flood zones (10-year flood): share of area",
             "Share of every municipality's (UAT's), county's and the country's area inside the flood zones IGSU expects for a 10-year flood, overall and by water depth. Computed by Locatrix by overlaying IGSU's flood areas on ANCPI's UAT polygons.",
-            Categories.Environment,
+            Categories.Hazards,
             ["environment", "flood", "risk", "uat"],
             [SourceRegistry.IgsuRiskZones.Id, SourceRegistry.AncpiUat.Id, SourceRegistry.InsSiruta.Id],
             TemporalResolution.Snapshot,

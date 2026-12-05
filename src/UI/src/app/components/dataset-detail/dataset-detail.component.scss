@@ -105,6 +105,12 @@ dd {
 }
 .urls {
   word-break: break-all;
+  /* Long download addresses stacked one per line are touch targets at least 24px high (WCAG 2.5.8). */
+  a {
+    display: inline-block;
+    min-height: 24px;
+    line-height: 24px;
+  }
 }
 .excel-note {
   display: flex;

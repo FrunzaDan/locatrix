@@ -89,7 +89,8 @@ li.active {
   top: 50%;
   transform: translateY(-50%);
 }
-.flag-legend {
+.flag-legend,
+.trait-note {
   margin: 0 0 6px;
   font-size: 12px;
 }
@@ -102,4 +103,8 @@ li.active {
 
 .band {
   display: block;
+}
+/* A dataset's full bar of its parts (ADR-0048). */
+.composition {
+  margin: 8px 0;
 }

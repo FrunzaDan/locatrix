@@ -1,0 +1,185 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-accommodation-uat",
+  "title": {
+    "en": "Tourist accommodation units and bed places per municipality (UAT)",
+    "ro": "Structuri de primire turistică și locuri de cazare, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Tourist accommodation units and their bed places, in total and for hotels, tourist guesthouses and agritourism guesthouses, from 1990, per municipality, with INS's county and national totals. Arrivals and nights are in the tourism dataset.",
+    "ro": "Structurile de primire turistică cu funcțiuni de cazare și locurile lor de cazare, în total și pentru hoteluri, pensiuni turistice și pensiuni agroturistice, din 1990, pe localități, cu totalurile INS pe județe și pe țară. Sosirile și înnoptările sunt în setul de date de turism."
+  },
+  "category": "tourism",
+  "tags": [
+    "tourism",
+    "accommodation",
+    "hotels",
+    "uat"
+  ],
+  "firstYear": 1990,
+  "indicators": [
+    {
+      "matrix": "TUR101C",
+      "option": "Total",
+      "id": "accommodation_units_total",
+      "name": {
+        "en": "Accommodation units: all types",
+        "ro": "Structuri de cazare: toate tipurile"
+      },
+      "description": {
+        "en": "Tourist accommodation units with accommodation functions, of at least 5 bed places, existing in the year (INS).",
+        "ro": "Structuri de primire turistică cu funcțiuni de cazare, cu cel puțin 5 locuri de cazare, existente în an (INS)."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "TUR101C",
+      "option": "Hoteluri",
+      "id": "accommodation_units_hotels",
+      "name": {
+        "en": "Accommodation units: hotels",
+        "ro": "Structuri de cazare: hoteluri"
+      },
+      "description": {
+        "en": "Tourist accommodation units with accommodation functions, of at least 5 bed places, existing in the year (INS).",
+        "ro": "Structuri de primire turistică cu funcțiuni de cazare, cu cel puțin 5 locuri de cazare, existente în an (INS)."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "TUR101C",
+      "option": "Pensiuni turistice",
+      "id": "accommodation_units_guesthouses",
+      "name": {
+        "en": "Accommodation units: tourist guesthouses",
+        "ro": "Structuri de cazare: pensiuni turistice"
+      },
+      "description": {
+        "en": "Tourist accommodation units with accommodation functions, of at least 5 bed places, existing in the year (INS).",
+        "ro": "Structuri de primire turistică cu funcțiuni de cazare, cu cel puțin 5 locuri de cazare, existente în an (INS)."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "TUR101C",
+      "option": "Pensiuni agroturistice",
+      "id": "accommodation_units_farm_guesthouses",
+      "name": {
+        "en": "Accommodation units: agritourism guesthouses",
+        "ro": "Structuri de cazare: pensiuni agroturistice"
+      },
+      "description": {
+        "en": "Tourist accommodation units with accommodation functions, of at least 5 bed places, existing in the year (INS).",
+        "ro": "Structuri de primire turistică cu funcțiuni de cazare, cu cel puțin 5 locuri de cazare, existente în an (INS)."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "TUR102C",
+      "option": "Total",
+      "id": "accommodation_places_total",
+      "name": {
+        "en": "Bed places: all types",
+        "ro": "Locuri de cazare: toate tipurile"
+      },
+      "description": {
+        "en": "Existing tourist accommodation capacity in bed places (INS), as the matrix gives it: the capacity installed, not the places in use.",
+        "ro": "Capacitatea de cazare turistică existentă, în locuri (INS), așa cum o dă matricea: capacitatea instalată, nu locurile folosite."
+      },
+      "unit": {
+        "en": "places",
+        "ro": "locuri"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "TUR102C",
+      "option": "Hoteluri",
+      "id": "accommodation_places_hotels",
+      "name": {
+        "en": "Bed places: hotels",
+        "ro": "Locuri de cazare: hoteluri"
+      },
+      "description": {
+        "en": "Existing tourist accommodation capacity in bed places (INS), as the matrix gives it: the capacity installed, not the places in use.",
+        "ro": "Capacitatea de cazare turistică existentă, în locuri (INS), așa cum o dă matricea: capacitatea instalată, nu locurile folosite."
+      },
+      "unit": {
+        "en": "places",
+        "ro": "locuri"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "TUR102C",
+      "option": "Pensiuni turistice",
+      "id": "accommodation_places_guesthouses",
+      "name": {
+        "en": "Bed places: tourist guesthouses",
+        "ro": "Locuri de cazare: pensiuni turistice"
+      },
+      "description": {
+        "en": "Existing tourist accommodation capacity in bed places (INS), as the matrix gives it: the capacity installed, not the places in use.",
+        "ro": "Capacitatea de cazare turistică existentă, în locuri (INS), așa cum o dă matricea: capacitatea instalată, nu locurile folosite."
+      },
+      "unit": {
+        "en": "places",
+        "ro": "locuri"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "TUR102C",
+      "option": "Pensiuni agroturistice",
+      "id": "accommodation_places_farm_guesthouses",
+      "name": {
+        "en": "Bed places: agritourism guesthouses",
+        "ro": "Locuri de cazare: pensiuni agroturistice"
+      },
+      "description": {
+        "en": "Existing tourist accommodation capacity in bed places (INS), as the matrix gives it: the capacity installed, not the places in use.",
+        "ro": "Capacitatea de cazare turistică existentă, în locuri (INS), așa cum o dă matricea: capacitatea instalată, nu locurile folosite."
+      },
+      "unit": {
+        "en": "places",
+        "ro": "locuri"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS TEMPO, matrices TUR101C and TUR102C. Only some types are published; INS's other types (hostels, villas, campsites and others) are in its total.",
+      "ro": "Sursa: INS TEMPO, matricele TUR101C și TUR102C. Sunt publicate doar unele tipuri; celelalte tipuri ale INS (hosteluri, vile, campinguri și altele) sunt incluse în total."
+    },
+    {
+      "en": "Units and bed places are what exists, not what was used; see the arrivals and nights for use.",
+      "ro": "Unitățile și locurile sunt cele existente, nu cele folosite; folosirea se vede în sosiri și înnoptări."
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-offences-solved-police-county",
+  "title": {
+    "en": "Offences solved by the police per county",
+    "ro": "Infracțiuni soluționate de poliție, pe județe"
+  },
+  "description": {
+    "en": "Offences the police solved or passed to the prosecutors' offices, as counted by the General Inspectorate of the Romanian Police, per county, development region and for the country, from 1990: the number and INS's rate per 100,000 inhabitants. Counts recorded by the police, not how much crime there is.",
+    "ro": "Infracțiunile soluționate de poliție sau declinate parchetelor, așa cum le numără Inspectoratul General al Poliției Române, pe județe, regiuni de dezvoltare și pe țară, din 1990: numărul și rata INS la 100.000 de locuitori. Numărători înregistrate de poliție, nu câtă infracționalitate există."
+  },
+  "category": "safety",
+  "tags": [
+    "justice",
+    "police",
+    "offences",
+    "county"
+  ],
+  "indicators": [
+    {
+      "matrix": "JUS109A",
+      "id": "offences_solved_police",
+      "name": {
+        "en": "Offences solved by the police or passed to prosecutors",
+        "ro": "Infracțiuni soluționate de poliție sau declinate parchetului"
+      },
+      "description": {
+        "en": "Offences in the cases the police solved, plus those it passed to the prosecutors' offices (offences that only a prosecutor may investigate), counted at the police unit that solved the case or received the complaint (INS).",
+        "ro": "Infracțiunile din dosarele soluționate de poliție, plus cele declinate parchetelor (infracțiuni pe care numai procurorul le poate cerceta), numărate la unitatea de poliție care a soluționat dosarul sau a primit sesizarea (INS)."
+      },
+      "unit": {
+        "en": "offences",
+        "ro": "infracțiuni"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "sensitivity": "justice"
+    },
+    {
+      "matrix": "JUS107B",
+      "id": "offences_solved_police_rate",
+      "name": {
+        "en": "Offences solved by the police per 100,000 inhabitants",
+        "ro": "Infracțiuni soluționate de poliție la 100.000 de locuitori"
+      },
+      "description": {
+        "en": "INS's rate of offences (\"rata infracționalității\"): offences solved by the police or passed to prosecutors per 100,000 inhabitants on 1 July.",
+        "ro": "Rata infracționalității calculată de INS: infracțiunile soluționate de poliție sau declinate parchetului la 100.000 de locuitori la 1 iulie."
+      },
+      "unit": {
+        "en": "per 100,000 inhabitants",
+        "ro": "la 100.000 de locuitori"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "sensitivity": "justice"
+    }
+  ],
+  "notes": [
+    {
+      "en": "Counts recorded by the police and the courts measure their activity, not how much crime there is: an offence nobody reports, or that the police do not solve, is not counted. Neither better nor worse.",
+      "ro": "Numărătorile înregistrate de poliție și de instanțe măsoară activitatea lor, nu câtă infracționalitate există: o infracțiune pe care nu o raportează nimeni sau pe care poliția nu o soluționează nu este numărată. Nici mai bine, nici mai rău."
+    },
+    {
+      "en": "Where the police count an offence: at the unit that solved the case or, for offences passed to prosecutors, the unit that received the complaint; a police unit usually works within the administrative unit where it sits (INS). So a county's count is not the offences committed by its residents.",
+      "ro": "Unde numără poliția o infracțiune: la unitatea care a soluționat dosarul sau, pentru cele declinate parchetului, la unitatea care a primit sesizarea; o unitate de poliție lucrează de regulă în limitele unității administrativ-teritoriale în care are sediul (INS). Deci numărul unui județ nu este numărul infracțiunilor comise de locuitorii lui."
+    },
+    {
+      "en": "INS computes the rates with the population by domicile on 1 July for 2003–2011 and with the resident population on 1 July from 2012 (INS note), so rates before and after 2012 rest on different populations.",
+      "ro": "INS calculează ratele cu populația după domiciliu la 1 iulie pentru 2003–2011 și cu populația rezidentă la 1 iulie din 2012 (nota INS), deci ratele dinainte și de după 2012 se sprijină pe populații diferite."
+    },
+    {
+      "en": "Stages of justice are separate datasets and are never added up: offences solved by the police (this or the Eurostat table by type), people convicted by the courts, victims of domestic violence reported to the police.",
+      "ro": "Etapele justiției sunt seturi de date separate și nu se adună niciodată: infracțiuni soluționate de poliție (acesta sau tabelul Eurostat pe tipuri), persoane condamnate de instanțe, victime ale violenței domestice sesizate poliției."
+    }
+  ],
+  "places": [
+    {
+      "label": "Mun. Bucuresti -incl. SAI",
+      "geoId": "RO32",
+      "note": {
+        "en": "Until 2002 INS gives Bucharest and Ilfov county together (\"Mun. Bucuresti -incl. SAI\"); those years are published for the București-Ilfov development region only, and the two counties have values from 2003 (INS: \"Incepand cu anul 2003, judetul Ilfov a fost inclus in seria de date a regiunii Bucuresti-Ilfov\").",
+        "ro": "Până în 2002 INS dă municipiul București și județul Ilfov împreună („Mun. Bucuresti -incl. SAI”); acei ani sunt publicați doar pentru regiunea de dezvoltare București-Ilfov, iar cele două județe au valori din 2003 (INS: „Incepand cu anul 2003, judetul Ilfov a fost inclus in seria de date a regiunii Bucuresti-Ilfov”)."
+      }
+    }
+  ]
+}

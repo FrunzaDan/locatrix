@@ -82,6 +82,39 @@ public class DerivedDatasetTests
         Assert.Equal(2, DatasetSpecs.Embedded.RatioSpec("ro-hospital-beds-per-capita").Ratios.Count);
     }
 
+    [Theory]
+    [InlineData("2024", "2024-2025")]
+    [InlineData("2020", "2020-2021")]
+    [InlineData("2024-2025", null)]
+    [InlineData("2024-Q1", null)]
+    public void Pairs_an_ins_school_year_label_with_the_school_year_it_names(string period, string? expected) =>
+        Assert.Equal(expected, RatioPeriods.InsSchoolYearLabel(period));
+
+    [Fact]
+    public void Divides_county_pupils_by_the_ministrys_teachers_of_the_school_year_and_skips_the_uats()
+    {
+        // SCL103D (kindergarten + pre-university, summed) and ro-teachers-by-grade as published on 2026-12-04.
+        var ratio = DatasetSpecs.Embedded.RatioSpec("ro-pupils-per-teacher-county").Ratios.Single();
+        var issues = new IssueLog();
+        var result = RatioDatasetBuilder.Compute(ratio,
+        [
+            new("pupils_preuniversity", "RO113", "2024", 85_170 + 21_537),
+            new("pupils_preuniversity", "RO", "2024", 2_368_057 + 513_653),
+            new("pupils_preuniversity", "RO321", "2025", 248_411 + 47_698),
+            new("pupils_preuniversity", "RO_1017", "2024", 11_195 + 2_251), // a UAT: no teachers, neither computed nor reported
+            new("pupils_preuniversity", "RO113", "2019", 100_000), // before fromYear
+        ],
+        [
+            new("teachers", "RO113", "2024-2025", 8_037),
+            new("teachers", "RO", "2024-2025", 209_540),
+            new("teachers", "RO321", "2025-2026", 17_619),
+        ], issues);
+
+        Assert.Equal([("RO113", "2024", 13.277), ("RO", "2024", 13.7526), ("RO321", "2025", 16.8062)], result.Select(o => (o.GeoId, o.Period, o.Value)));
+        Assert.DoesNotContain(issues.Issues, i => i.Code == "derived.missing-denominator");
+        Assert.Null(ratio.Indicator.Direction);
+    }
+
     [Fact]
     public void Divides_per_place_and_reports_missing_and_zero_denominators_instead_of_filling_them()
     {

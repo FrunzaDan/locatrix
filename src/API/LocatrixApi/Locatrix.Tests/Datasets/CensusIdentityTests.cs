@@ -1,0 +1,103 @@
+using Locatrix.BusinessLogic.Datasets;
+using Locatrix.BusinessLogic.Pipeline;
+using Locatrix.Domain.Build;
+using Locatrix.Domain.Catalog;
+using Locatrix.Domain.Observations;
+using Locatrix.Tests.Common;
+
+namespace Locatrix.Tests.Datasets;
+
+public class CensusIdentityTests
+{
+    // Real rows of sheet 2.2.2 of table 2.02 (Tabel-2.02.1-si-Tabel-2.02.2.xlsx, uploaded 2023-06, read 2026-12-04), cells
+    // separated by '|'. The ALBA and ROMANIA rows are INS's; the test geography holds only two of Alba's UATs, so the sums
+    // of ALBA are reported as differing (expected here).
+    private const string Header = """
+        2.2.2 POPULATIA REZIDENTA DUPA ETNIE, PE JUDETE, MUNICIPII, ORASE, COMUNE, LA 1 DECEMBRIE 2021
+        JUDET MUNICIPIU, ORAS, COMUNA|POPULATIA REZIDENTA TOTAL|ETNIA
+        ||Români|Maghiari|Romi|Ucraineni|Germani|Turci|Rusi-Lipoveni|Tatari|Sarbi|Slovaci|Bulgari|Croati|Greci|Italieni|Evrei|Cehi|Polonezi|Ruteni|Armeni|Albanezi|Macedoneni|Alta etnie|Informație nedisponibila
+        A|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24
+        |||||||||||||||||||||||
+        """;
+
+    private const string Romania = "ROMÂNIA|19053815|14801442|1002151|569477|45835|22907|20945|19394|18156|12026|10232|5975|4842|2086|4039|2378|1576|2137|834|1213|645|1089|19510|2484926";
+    private const string Alba = "ALBA|325941|268753|11494|13041|19|544|29|10|*|3|17|6|*|*|68|14|8|4|20|*|*|-|124|31780";
+    private const string AlbaIulia = "  MUNICIPIUL ALBA IULIA|64227|53788|727|571|4|66|15|8|*|-|*|4|-|*|28|10|-|-|18|*|-|-|56|8927";
+    private const string Aiud = "  MUNICIPIUL AIUD|21307|15355|2766|844|*|4|*|*|-|*|-|*|-|-|*|*|-|*|-|-|*|-|10|2316";
+    private const string Bucharest = "MUNICIPIUL BUCUREȘTI|1716961|1252190|2168|10740|355|1011|1342|844|719|147|41|239|19|553|433|906|22|123|4|390|56|80|5703|438876";
+    private const string BucharestUat = "  MUNICIPIUL BUCUREȘTI|1716961|1252190|2168|10740|355|1011|1342|844|719|147|41|239|19|553|433|906|22|123|4|390|56|80|5703|438876";
+
+    private static List<string[]> Rows(params string[] lines) =>
+        lines.SelectMany(l => l.Split('\n')).Select(l => l.Split('|')).ToList();
+
+    private static double? Value(List<Observation> observations, string indicator, string geo) =>
+        observations.SingleOrDefault(o => o.IndicatorId == indicator && o.GeoId == geo)?.Value;
+
+    [Fact]
+    public void Reads_ethnicity_with_every_group_and_the_county_listed_twice_for_Bucharest()
+    {
+        var geography = TestGeography.Create();
+        var table = CensusTableBuilder.Read(Rows(Header, Romania, Alba, AlbaIulia, Aiud, Bucharest, BucharestUat), CensusIdentityTables.Ethnicity, geography);
+        var issues = new IssueLog();
+        var observations = CensusTableBuilder.Match(table, CensusIdentityTables.Ethnicity, geography, issues);
+
+        Assert.Equal(2, table.Blocks.Count);
+        Assert.Equal(53788, Value(observations, "ethnicity_romanian", "RO_1017"));
+        Assert.Equal(727, Value(observations, "ethnicity_hungarian", "RO_1017"));
+        Assert.Equal(8927, Value(observations, "ethnicity_unknown", "RO_1017"));
+        Assert.Null(Value(observations, "ethnicity_ukrainian", "RO_1213"));
+        Assert.Equal(0, Value(observations, "ethnicity_tatar", "RO_1213"));
+        Assert.Equal(2766, Value(observations, "ethnicity_hungarian", "RO_1213"));
+        Assert.Equal(10740, Value(observations, "ethnicity_roma", "RO_179132"));
+        Assert.Equal(10740, Value(observations, "ethnicity_roma", "RO321"));
+        Assert.Equal(325941, Value(observations, "ethnicity_total", "RO121"));
+        Assert.Equal(19053815, Value(observations, "ethnicity_total", "RO"));
+        Assert.Equal(1, observations.Count(o => o.IndicatorId == "ethnicity_total" && o.GeoId == "RO_179132"));
+
+        // Bucharest's groups add up to its total; the other rows hide cells, so INS's identity is not checked there.
+        Assert.DoesNotContain(issues.Issues, i => i.Code == IssueCodes.ValueInvalid && i.Message.StartsWith("MUNICIPIUL BUCURE", StringComparison.Ordinal));
+        var confidential = issues.Issues.Single(i => i.Code == "value.confidential");
+        Assert.StartsWith("18 confidential cells", confidential.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Every_indicator_is_identity_data_and_every_group_is_a_part_of_its_total()
+    {
+        foreach (var spec in CensusIdentityTables.All)
+        {
+            Assert.Equal(24, spec.Columns);
+            var total = spec.Indicators[0];
+            Assert.All(spec.Indicators, i =>
+            {
+                Assert.Equal(IndicatorSensitivity.Identity, i.Sensitivity);
+                Assert.Null(i.Direction);
+            });
+            Assert.Null(total.PartOf);
+            Assert.All(spec.Indicators.Skip(1), i => Assert.Equal(total.Id, i.PartOf));
+            Assert.Equal(spec.Indicators.Count, spec.Indicators.Select(i => i.Id).Distinct(StringComparer.Ordinal).Count());
+            var identity = Assert.Single(spec.Identities);
+            Assert.Equal(0, identity.Total);
+            Assert.Equal(Enumerable.Range(1, 23), identity.Parts);
+        }
+    }
+
+    [Fact]
+    public void Reports_a_row_whose_groups_do_not_add_up()
+    {
+        var wrong = BucharestUat.Replace("|2168|", "|2169|", StringComparison.Ordinal);
+        var geography = TestGeography.Create();
+        var issues = new IssueLog();
+        CensusTableBuilder.Match(
+            CensusTableBuilder.Read(Rows(Header, Romania, Bucharest, wrong), CensusIdentityTables.Ethnicity, geography),
+            CensusIdentityTables.Ethnicity, geography, issues);
+
+        Assert.Contains(issues.Issues, i => i.Code == IssueCodes.ValueInvalid && i.Message.Contains("differ from column 1 (1716961)", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Rejects_a_table_whose_header_changed()
+    {
+        Assert.Throws<InvalidDataException>(() =>
+            CensusTableBuilder.Read(Rows(Header.Replace("Maghiari", "Unguri", StringComparison.Ordinal), Romania), CensusIdentityTables.Ethnicity, TestGeography.Create()));
+    }
+}

@@ -12,8 +12,8 @@ everything, `build-test.sh` builds and checks/tests everything, `run.sh` starts 
   node_modules before deleting it (`npm ci` hits ENOTEMPTY when Finder writes a .DS_Store mid-delete).
 - `build-test.sh [--skip-tests] [--skip-e2e]`: runs `build.sh`, then `dotnet format --verify-no-changes`, .NET
   tests, format:check, lint, web tests, the e2e suite. Neither script runs the pipeline.
-- `run.sh [--lang en|ro|all] [--rebuild-data|--refresh-data] [--fetch-basemap]`: pipeline if asked or if `catalog.json`
-  is missing; basemap extract if asked; starts `src/UI/scripts/basemap-server.mjs` on `data/basemap` (port 4211,
+- `run.sh [--lang en|ro|all] [--rebuild-data|--refresh-data] [--fetch-basemap]`: pipeline if asked; if `catalog.json`
+  is missing, the data bundle (`data-bundle.json` with a url), else the pipeline; basemap extract if asked; starts `src/UI/scripts/basemap-server.mjs` on `data/basemap` (port 4211,
   `BASEMAP_PORT`), then `npm start -- --open` (English, `/en/`; `--lang ro`: `npm run start:ro`, `/ro/` on 4212; `all`:
   both, so the switch works). Each `ng serve` proxies `/basemap` (and the other language) via `proxy*.conf.mjs`.
 - `global.json`: SDK 10.0.401 (`latestFeature`), Microsoft.Testing.Platform. `.vscode/`: launch "Pipeline", "ng serve",
@@ -49,7 +49,8 @@ everything, `build-test.sh` builds and checks/tests everything, `run.sh` starts 
   `fonts/`, `sprites/`, `manifest.json`. Resumes a `.part`; needs ~1.4 GB free; without it the maps fall back.
   Production: `data/basemap/` → `<app root>/basemap/` (Range/206, weekly; ADR-0019 "Production").
 
-- Data bundle and refresh (ADR-0039, proposed): `tools/data/` (`pack.sh`, `fetch.sh`, `refresh.sh --dry-run`; README).
+- Data bundle (ADR-0039, accepted): `public/data` is outside git; `data-bundle.json` pins the version. `build.sh` and
+  `run.sh` fetch it when missing; `tools/data/` (`pack.sh`, `fetch.sh`, `refresh.sh --dry-run`; README: releasing).
 
 ## Gotchas
 

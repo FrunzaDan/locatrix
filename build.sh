@@ -2,11 +2,11 @@
 # Builds everything without checks or tests: restores and builds the .NET data pipeline
 # (src/API/LocatrixApi; warnings are errors), installs the Angular app's dependencies and makes
 # its production build (src/UI/dist). ./build-test.sh runs this, then every check and test.
-# It does not download data: ./run.sh --rebuild-data runs the pipeline, ./run.sh --fetch-basemap
-# the self-hosted basemap (data/basemap, never part of a build; ADR-0019). The one exception: if the place
-# files (src/UI/public/data/places, ADR-0037; committed like the rest of public/data) are missing, this
-# builds them from the published data (`build --only places`, about a minute; it reads the geography
-# register from data/raw and fetches it once if that cache is empty).
+# It does not run the pipeline: ./run.sh --rebuild-data does, ./run.sh --fetch-basemap the self-hosted
+# basemap (data/basemap, never part of a build; ADR-0019). The published data (src/UI/public/data) is a
+# versioned bundle outside git (ADR-0039): if it is missing and data-bundle.json has a url, step 4 fetches
+# it (tools/data/fetch.sh checks its SHA-256). If only the place files (ADR-0037) are missing, step 4 builds
+# them from the published data (`build --only places`, about a minute).
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -52,10 +52,20 @@ echo "==> [3/5] Building .NET solution"
 # Warnings fail the build (TreatWarningsAsErrors in src/API/LocatrixApi/Directory.Build.props).
 dotnet build "$SLN" --no-restore --configuration Debug -warnaserror
 
-echo "==> [4/5] Place files (ADR-0037)"
-# Committed with the rest of public/data; every pipeline run rebuilds them. Only if the folder is missing
-# (deleted by hand) are they rebuilt here, because the web build below copies public/data into dist.
-# By hand: dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build --only places
+echo "==> [4/5] Published data (ADR-0039) and place files (ADR-0037)"
+# The web build below copies public/data into dist, so it must be here first: fetched from the data bundle
+# when missing (the pointer data-bundle.json pins its version and SHA-256). The place files are in the
+# bundle; only if their folder is missing (deleted by hand) are they rebuilt here.
+# By hand: tools/data/fetch.sh data-bundle.json; dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build --only places
+POINTER="$ROOT_DIR/data-bundle.json"
+if [[ ! -f "$UI_DIR/public/data/catalog.json" && -f "$POINTER" ]] && ! command -v jq >/dev/null 2>&1; then
+  echo "    The data bundle needs jq (brew install jq) to be fetched (tools/data/fetch.sh)." >&2
+fi
+if [[ ! -f "$UI_DIR/public/data/catalog.json" && -f "$POINTER" ]] \
+  && [[ -n "$(jq -r '.url // empty' "$POINTER" 2>/dev/null)" ]]; then
+  echo "    No published data: fetching the bundle $(jq -r '.version' "$POINTER")."
+  "$ROOT_DIR/tools/data/fetch.sh" "$POINTER"
+fi
 if [[ -d "$UI_DIR/public/data/places" ]]; then
   echo "    Present (rebuild with: build --only places)."
 elif [[ ! -f "$UI_DIR/public/data/catalog.json" ]]; then

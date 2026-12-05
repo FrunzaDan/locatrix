@@ -1,13 +1,16 @@
-import { Aggregation, IndicatorDirection } from '../interfaces/catalog';
+import { Aggregation, IndicatorDirection, ValueCategory } from '../interfaces/catalog';
 import { classIndex, quantileBreaks } from './stats';
 import {
   ABOVE_SAME,
   aboveArm,
+  categoryValueColor,
   CHART_INK,
   RATING_SAME,
   ratingArm,
   SEQUENTIAL_BLUE,
+  SEQUENTIAL_NEUTRAL,
 } from './palette';
+import { isCategorical, isSensitive, traitNotes, TraitsOf } from './indicator-traits';
 
 /** How a value compares with a reference, given which side is better. */
 export type Verdict = 'better' | 'worse' | 'same';
@@ -18,6 +21,8 @@ export interface ColorClass {
   readonly to: number;
   /** Set on the classes of a {@link referenceScale}. */
   readonly verdict?: Verdict;
+  /** Set on the classes of a {@link categoryScale}: the value's label, printed instead of `from`–`to`. */
+  readonly label?: string;
 }
 
 /**
@@ -53,7 +58,22 @@ export interface ColorScale {
   readonly reference?: ScaleReference;
   /** Places whose value is a coverage gap, left out of the classes and drawn hatched (ADR-0027). */
   readonly gap?: CoverageGapStyle;
+  /**
+   * Set when places may not be ranked by the values (ADR-0048: sensitive or categorical): the distribution strip says
+   * no position ("higher than 80 % of …") and no page orders places by them.
+   */
+  readonly unranked?: boolean;
+  /** Set for a categorical indicator: one class per value, in the catalog's code order, each with its label. */
+  readonly categorical?: boolean;
+  /** Said once with the legend (ADR-0048 sensitivity note, ADR-0046 money basis); absent when none. */
+  readonly notes?: readonly string[];
 }
+
+/** The fields of an indicator a map's colours depend on. */
+export type ScaleIndicator = {
+  readonly direction?: IndicatorDirection;
+  readonly aggregation?: Aggregation;
+} & Partial<TraitsOf>;
 
 /** Places outside a scale's classes because their value is not a measurement ("none mapped in OpenStreetMap"). */
 export interface CoverageGapStyle {
@@ -147,12 +167,13 @@ export function mean(values: readonly number[]): number | undefined {
  */
 export function indicatorReference(
   values: readonly number[],
-  indicator: {
-    readonly direction?: IndicatorDirection;
-    readonly aggregation?: Aggregation;
-  },
+  indicator: ScaleIndicator,
   national: { readonly value: number | undefined; readonly label: string },
 ): ScaleReference | undefined {
+  // Sensitive and categorical values are compared with nothing: no better/worse, no higher/lower (ADR-0048).
+  if (isSensitive(indicator) || isCategorical(indicator)) {
+    return undefined;
+  }
   const sense: ReferenceSense = indicator.direction ? 'better' : 'above';
   const direction = indicator.direction ?? 'higher-is-better';
   if (indicator.aggregation !== 'sum' && national.value !== undefined) {
@@ -235,12 +256,55 @@ export function referenceScale(
  */
 export function indicatorScale(
   values: readonly number[],
-  indicator:
-    { readonly direction?: IndicatorDirection; readonly aggregation?: Aggregation } | undefined,
+  indicator: ScaleIndicator | undefined,
   national: { readonly value: number | undefined; readonly label: string },
 ): ColorScale {
+  const notes = traitNotes(indicator);
+  const withNotes = (scale: ColorScale): ColorScale =>
+    notes.length > 0 ? { ...scale, notes } : scale;
+  if (indicator?.categories && isCategorical(indicator)) {
+    return withNotes(categoryScale(indicator.categories));
+  }
+  if (isSensitive(indicator)) {
+    return withNotes(sensitiveScale(values));
+  }
   const reference = indicator && indicatorReference(values, indicator, national);
-  return reference && values.length > 0 ? referenceScale(values, reference) : quantileScale(values);
+  return withNotes(
+    reference && values.length > 0 ? referenceScale(values, reference) : quantileScale(values),
+  );
+}
+
+/**
+ * The colours of a sensitive indicator (ADR-0048): magnitude in the neutral violet ramp, quantile classes, never the
+ * rating scale's better/worse colours even when a reference value exists; unranked.
+ */
+export function sensitiveScale(values: readonly number[]): ColorScale {
+  return {
+    ...quantileScale(values, SEQUENTIAL_NEUTRAL.length, SEQUENTIAL_NEUTRAL),
+    unranked: true,
+  };
+}
+
+/**
+ * The colours of a categorical indicator (ADR-0048): one class per value in the catalog's code order, each its
+ * {@link categoryValueColor} and label; a code the catalog does not list is drawn as no data. Unranked.
+ */
+export function categoryScale(categories: readonly ValueCategory[]): ColorScale {
+  const classes: ColorClass[] = categories.map((c, i) => ({
+    color: categoryValueColor(i),
+    from: c.code,
+    to: c.code,
+    label: c.label,
+  }));
+  const byCode = new Map(classes.map((c) => [c.from, c.color] as const));
+  return {
+    classes,
+    noDataColor: CHART_INK.noData,
+    colorFor: (value) =>
+      value === undefined ? CHART_INK.noData : (byCode.get(value) ?? CHART_INK.noData),
+    unranked: true,
+    categorical: true,
+  };
 }
 
 export function quantileScale(

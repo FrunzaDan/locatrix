@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-museum-visitors-uat",
+  "title": {
+    "en": "Museum and public collection visitors per municipality (UAT)",
+    "ro": "Vizitatori în muzee și colecții publice, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Visitors of museums and public collections, by the municipality of the museum, from 2005, with INS's county and national totals.",
+    "ro": "Vizitatorii muzeelor și colecțiilor publice, după localitatea muzeului, din 2005, cu totalurile INS pe județe și pe țară."
+  },
+  "category": "heritage",
+  "tags": [
+    "culture",
+    "museums",
+    "visitors",
+    "uat"
+  ],
+  "firstYear": 2005,
+  "indicators": [
+    {
+      "matrix": "ART113A",
+      "id": "museum_visitors",
+      "name": {
+        "en": "Museum visitors",
+        "ro": "Vizitatori în muzee"
+      },
+      "description": {
+        "en": "Visitors of museums and public collections, individually or in a group, whatever the ticket type (full, reduced or free); counted from tickets sold or given away, including the Museum Night (INS).",
+        "ro": "Vizitatori ai muzeelor și colecțiilor publice, individual sau în grup, indiferent de tipul de bilet (întreg, redus sau gratuit); numărați după biletele vândute sau oferite gratuit, inclusiv „Noaptea Muzeelor” (INS)."
+      },
+      "unit": "persons",
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS TEMPO, matrix ART113A. The matrix lists only localities with a museum or public collection; others have no value.",
+      "ro": "Sursa: INS TEMPO, matricea ART113A. Matricea listează doar localitățile cu muzeu sau colecție publică; celelalte nu au valoare."
+    },
+    {
+      "en": "A count of visits, not of visitors: one person visiting twice is counted twice.",
+      "ro": "Număr de vizite, nu de vizitatori distincți: o persoană care vizitează de două ori este numărată de două ori."
+    }
+  ]
+}

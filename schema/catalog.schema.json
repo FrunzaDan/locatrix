@@ -67,6 +67,17 @@
         },
         "name": {
           "type": "string"
+        },
+        "parent": {
+          "description": "The id of the category this one sits under (ADR-0047); one level only, so a parent has no parent. Null for a top-level category.",
+          "type": "string"
+        },
+        "aliases": {
+          "description": "Category ids no longer used whose links (`?category=`) open this category (ADR-0047), as former place ids do (ADR-0023). Null when none.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -151,6 +162,14 @@
         },
         "places": {
           "$ref": "#/$defs/PlaceFiles"
+        },
+        "representation": {
+          "description": "Path of the country's `representation/<CC>.json` (ADR-0048); absent when none is published.",
+          "type": "string"
+        },
+        "timetable": {
+          "description": "Path of the country's `timetables/<CC>.json` (ADR-0051); absent when none is published.",
+          "type": "string"
         }
       },
       "required": [
@@ -404,6 +423,27 @@
       ],
       "additionalProperties": false
     },
+    "IndicatorBand": {
+      "description": "The indicators of the same dataset that bound an indicator (ADR-0041 amendment): Low and High are indicator ids, Label says what the band is (\"10th–90th percentile of the models\").",
+      "type": "object",
+      "properties": {
+        "low": {
+          "type": "string"
+        },
+        "high": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "low",
+        "high",
+        "label"
+      ],
+      "additionalProperties": false
+    },
     "IndicatorDefinition": {
       "type": "object",
       "properties": {
@@ -411,9 +451,6 @@
           "type": "string"
         },
         "name": {
-          "type": "string"
-        },
-        "description": {
           "type": "string"
         },
         "unit": {
@@ -447,12 +484,35 @@
         "scenario": {
           "description": "The scenario of a modelled indicator (\"RCP4.5\"); null for observed indicators.",
           "type": "string"
+        },
+        "sensitivity": {
+          "description": "IndicatorSensitivity (ADR-0048): identity, civic or justice data. A sensitive indicator has no IndicatorDefinition.Direction, is coloured in a neutral ramp, is never ranked and is left out of movers, KPIs and stand-outs; the web app shows its fixed note. Null for every other indicator.",
+          "$ref": "#/$defs/IndicatorSensitivity"
+        },
+        "categories": {
+          "description": "Makes the indicator categorical (ADR-0048): its observations hold the integer ValueCategory.Code of one of these, its aggregation is none, and it has no derived levels, value views, correlation axis or rank. The web app draws the codes in a neutral qualitative palette in this order and prints the labels. Null for numbers.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ValueCategory"
+          },
+          "minItems": 2
+        },
+        "partOf": {
+          "description": "The id of the total indicator of the same dataset that this one is a part of (ADR-0048): the dataset's parts are drawn as one full bar of every part with its share of the total. Null otherwise.",
+          "type": "string"
+        },
+        "band": {
+          "description": "Two indicators of the same dataset that bound this one, such as the spread of a model ensemble (ADR-0041 amendment, wave 15). Not a confidence interval. Null otherwise.",
+          "$ref": "#/$defs/IndicatorBand"
+        },
+        "moneyBasis": {
+          "description": "IndicatorMoneyBasis (ADR-0046): what the lei of a money indicator are (allocated, contracted, paid, executed); the web app prints the basis and its caveat with every value. Null for indicators that are not money.",
+          "$ref": "#/$defs/IndicatorMoneyBasis"
         }
       },
       "required": [
         "id",
         "name",
-        "description",
         "unit",
         "aggregation",
         "decimals",
@@ -471,6 +531,23 @@
       "enum": [
         "observed",
         "modelled"
+      ]
+    },
+    "IndicatorMoneyBasis": {
+      "description": "What the lei of a money indicator are (ADR-0046); never added across bases. `allocated`: A programme's assigned sum, often over several years; not paid. `contracted`: Contract value at signing; spent over the contract's years, not payments. `paid`: Payments made in the period. `executed`: Budget execution: money actually spent or received by the budget in the period.",
+      "enum": [
+        "allocated",
+        "contracted",
+        "paid",
+        "executed"
+      ]
+    },
+    "IndicatorSensitivity": {
+      "description": "What kind of data a sensitive indicator holds (ADR-0048). `identity`: Ethnicity, mother tongue, religion. `civic`: Election turnout, the mayor's party. `justice`: Crime, convictions, offences solved: counts of the police's and courts' activity.",
+      "enum": [
+        "identity",
+        "civic",
+        "justice"
       ]
     },
     "Licence": {
@@ -495,6 +572,67 @@
         "name",
         "url",
         "commercialUse"
+      ],
+      "additionalProperties": false
+    },
+    "LiveLayerInfo": {
+      "description": "A live layer (ADR-0050): a feed the reader's browser fetches itself, never published, ranked or stored by Locatrix, shown in God's Eye with the chip \"Live · not checked by Locatrix\". Listed by the country pack; the web app fetches only URLs listed here. Allowed only when the feed is CORS-open, needs no key, its terms allow display without storage, and its source is in the registry with its licence.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable id (`usgs-earthquakes`), used in the URL's `live=` list.",
+          "type": "string"
+        },
+        "countryCode": {
+          "description": "The country whose map shows it.",
+          "type": "string"
+        },
+        "title": {
+          "description": "English title, translated like every catalog text.",
+          "type": "string"
+        },
+        "sourceIds": {
+          "description": "Registry sources credited in the chip (licence and link come from there).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "url": {
+          "description": "The feed URL; `{window}` is replaced by one of Windows.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "How it is drawn: `points` (the only kind today).",
+          "type": "string"
+        },
+        "refreshSeconds": {
+          "description": "The source's own cadence; the app never polls faster.",
+          "type": "integer"
+        },
+        "windows": {
+          "description": "The time windows the feed offers, short first (`hour`, `day`, `week`); null when it has one.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "bbox": {
+          "description": "[west, south, east, north] the app keeps features inside; null = the country's box.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "countryCode",
+        "title",
+        "sourceIds",
+        "url",
+        "kind",
+        "refreshSeconds"
       ],
       "additionalProperties": false
     },
@@ -552,9 +690,11 @@
       "additionalProperties": false
     },
     "OverlayGeometry": {
+      "description": "`line`: LineString or MultiLineString (rivers, ADR-0045).",
       "enum": [
         "point",
-        "polygon"
+        "polygon",
+        "line"
       ]
     },
     "OverlayHue": {
@@ -627,6 +767,10 @@
         "licence": {
           "description": "The licence of the published layer itself, as for DatasetInfo.Licence (ADR-0018).",
           "$ref": "#/$defs/Licence"
+        },
+        "time": {
+          "description": "When set, the features are shown one period at a time by this date property (ADR-0045).",
+          "$ref": "#/$defs/OverlayTime"
         }
       },
       "required": [
@@ -760,6 +904,28 @@
       ],
       "additionalProperties": false
     },
+    "OverlayTime": {
+      "description": "An overlay shown one period at a time (ADR-0045): Property is one of its `date` properties; Resolution is one of OverlayTimeResolution values. Tiles carry the period as a property of the same id, so the filter works on tiled layers.",
+      "type": "object",
+      "properties": {
+        "property": {
+          "type": "string"
+        },
+        "resolution": {
+          "$ref": "#/$defs/OverlayTimeResolution"
+        }
+      },
+      "required": [
+        "property",
+        "resolution"
+      ],
+      "additionalProperties": false
+    },
+    "OverlayTimeResolution": {
+      "enum": [
+        "year"
+      ]
+    },
     "Period": {
       "description": "A period, starting with its four-digit year: `2024` (a year or a snapshot), `2024-Q2` (quarter), `2024-06` (month), `2025-2026` (a school year).",
       "type": "string",
@@ -869,6 +1035,12 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/SceneInfo"
+          }
+        },
+        "live": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LiveLayerInfo"
           }
         }
       },
@@ -1103,6 +1275,23 @@
       },
       "required": [
         "rating",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "ValueCategory": {
+      "description": "One value of a categorical indicator (ADR-0048): the integer its observations hold and its label (\"PSD\").",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
         "label"
       ],
       "additionalProperties": false

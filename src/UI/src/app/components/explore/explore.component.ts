@@ -20,9 +20,10 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import { APP_CONFIG } from '../../constants/app-config.constants';
 import { BasemapService } from '../../services/basemap.service';
-import { CatalogStore } from '../../services/catalog-store.service';
+import { CatalogStore, IndicatorOption } from '../../services/catalog-store.service';
 import { GeographyStore } from '../../services/geography-store.service';
-import { groupIndicators } from '../../utils/indicator-groups';
+import { categoryPath, sortByCategoryTree } from '../../utils/category-tree';
+import { groupIndicators, IndicatorGroup } from '../../utils/indicator-groups';
 import { ObservationStore } from '../../services/observation-store.service';
 import { PlaceStore } from '../../services/place-store.service';
 import { placeFilesSeries } from '../../utils/place-file-profile';
@@ -110,6 +111,8 @@ import { periodPlay, PlaySubject, samePlaySubject } from '../period-player/perio
 import { PlayScale } from '../../utils/period-range';
 import { ImageExportComponent } from '../image-export/image-export.component';
 import { defaultPeriod, KindOf, kindLabel, withKindLabel } from '../../utils/indicator-kind';
+import { isCategorical, isRanked, traitFormat } from '../../utils/indicator-traits';
+import { IndicatorDescriptionComponent } from '../indicator-description/indicator-description.component';
 
 const NO_EXTRA: ReadonlyMap<string, ObservationIndex> = new Map();
 
@@ -140,6 +143,7 @@ const NO_EXTRA: ReadonlyMap<string, ObservationIndex> = new Map();
     PageHeaderComponent,
     ChoroplethMapComponent,
     EntityPanelComponent,
+    IndicatorDescriptionComponent,
     GeoValueTableComponent,
     SourceAttributionComponent,
     ViewStateComponent,
@@ -190,7 +194,7 @@ export class ExploreComponent {
   /** Levels an indicator needs to be listed: the coarse one or one above it. */
   private readonly listedLevels = computed(() => overviewLevels(this.mapLevels()));
 
-  protected readonly categories = this.catalog.categories;
+  protected readonly categories = this.catalog.categoryOptions;
   /** The category the user chose, else the link's (an echo of this page's own write is not taken for the link's). */
   private readonly categoryChoice = linkedSignal<string | undefined, string | null>({
     source: () => this.category(),
@@ -202,17 +206,45 @@ export class ExploreComponent {
   /** The category filter shown: the chosen one when the catalog has it, else none (all categories). */
   protected readonly categoryShown = computed(() => {
     const chosen = this.categoryChoice();
-    return chosen && this.categories().includes(chosen) ? chosen : null;
+    return this.catalog.resolveCategory(chosen);
   });
+
+  /** The indicators of the category shown (and its children); every indicator when none is chosen. */
+  private readonly categoryOptionsShown = computed(() => {
+    const category = this.categoryShown();
+    const scope = category ? this.catalog.categoryScope(category) : null;
+    return this.catalog
+      .indicatorOptions()
+      .filter((o) => !scope || scope.includes(o.dataset.category));
+  });
+
+  /**
+   * The dataset groups in the order of the category tree, each headed by its category path ("Environment › Hazards ·
+   * Earthquakes"); a top-level category's own datasets carry just its name (ADR-0047).
+   */
+  private byCategory(
+    groups: readonly IndicatorGroup[],
+    options: readonly IndicatorOption[],
+  ): IndicatorGroup[] {
+    const infos = this.catalog.categoryInfos();
+    if (infos.length === 0) {
+      return [...groups];
+    }
+    const categoryOfLabel = new Map(
+      options.map((o) => [o.dataset.title, o.dataset.category] as const),
+    );
+    const sorted = sortByCategoryTree(groups, (g) => categoryOfLabel.get(g.label) ?? '', infos);
+    return sorted.map((g) => ({
+      ...g,
+      label: `${categoryPath(categoryOfLabel.get(g.label) ?? '', infos, (id) => this.catalog.categoryName(id))} · ${g.label}`,
+    }));
+  }
 
   /** Indicators that can be mapped at the map level, grouped by dataset for the picker. */
   protected readonly indicatorGroups = computed(() => {
-    const category = this.categoryShown();
-    const options = this.catalog
-      .indicatorOptions()
-      .filter((o) => !category || o.dataset.category === category);
+    const options = this.categoryOptionsShown();
     const levels = this.listedLevels();
-    return levels.length > 0 ? groupIndicators(options, levels) : [];
+    return levels.length > 0 ? this.byCategory(groupIndicators(options, levels), options) : [];
   });
 
   protected readonly indicatorKey = linkedSignal<string | null>(() => {
@@ -293,16 +325,14 @@ export class ExploreComponent {
     const dataset = this.dataset();
     const indicator = this.indicator();
     const category = this.category();
-    if (category && !this.categories().includes(category)) {
+    if (category && !this.catalog.resolveCategory(category)) {
       notices.push(
         $localize`:Link notice; the category from the link is not one of the catalog's@@places.explore.noticeBadCategory:“${category}:category:” is not a category; showing all categories.`,
       );
     }
-    const inCategory = this.categoryShown();
-    const mappable = groupIndicators(
-      options.filter((o) => !inCategory || o.dataset.category === inCategory),
-      this.listedLevels(),
-    ).flatMap((g) => g.items.map((i) => i.value));
+    const mappable = groupIndicators(this.categoryOptionsShown(), this.listedLevels()).flatMap(
+      (g) => g.items.map((i) => i.value),
+    );
     const fromQuery = dataset && indicator ? `${dataset}/${indicator}` : null;
     const shown = fromQuery && mappable.includes(fromQuery) ? fromQuery : (mappable[0] ?? null);
     const shownName = this.catalog.indicatorOption(parseIndicatorKey(shown ?? ''))?.indicator.name;
@@ -731,6 +761,10 @@ export class ExploreComponent {
       ? {
           direction: indicator.direction,
           aggregation: this.viewed()?.aggregation ?? indicator.aggregation,
+          // Sensitive, categorical and money indicators (ADR-0048, ADR-0046): their colours, legend and notes.
+          sensitivity: indicator.sensitivity,
+          categories: indicator.categories,
+          moneyBasis: indicator.moneyBasis,
         }
       : undefined;
   });
@@ -753,7 +787,8 @@ export class ExploreComponent {
   protected readonly formatFn = computed(() => {
     const unit = this.unit();
     const decimals = this.decimals();
-    return (v: number) => formatValue(v, unit, decimals);
+    // A categorical value prints its label (ADR-0048).
+    return traitFormat(this.option()?.indicator, (v: number) => formatValue(v, unit, decimals));
   });
 
   protected readonly rankingRows = computed<GeoValueRow[]>(() => {
@@ -762,8 +797,10 @@ export class ExploreComponent {
     if (!viewed || !option || !this.selectedPeriod()) {
       return [];
     }
-    // Coverage gaps ("none mapped", ADR-0027) get no rank.
-    const rankById = rankMap(rankValues(this.measured().measured, option.indicator.direction));
+    // Coverage gaps ("none mapped", ADR-0027) get no rank; sensitive and categorical values none at all (ADR-0048).
+    const rankById = isRanked(option.indicator)
+      ? rankMap(rankValues(this.measured().measured, option.indicator.direction))
+      : new Map<string, number>();
     const fine = this.isFine();
     return this.places().map((c) => ({
       id: c.id,
@@ -805,7 +842,9 @@ export class ExploreComponent {
       option.indicator.id,
       this.selectedPeriod(),
     ).measured;
-    const rankById = rankMap(rankValues(measured, option.indicator.direction));
+    const rankById = isRanked(option.indicator)
+      ? rankMap(rankValues(measured, option.indicator.direction))
+      : new Map<string, number>();
     return uats.map((u) => ({
       id: u.id,
       name: u.name,
@@ -876,12 +915,23 @@ export class ExploreComponent {
         : all?.datasetId === option.dataset.id
           ? flaggedSeries(all, option.dataset, option.indicator.id, id)
           : [];
+    // The model band around the line (ADR-0041 amendment), from the same dataset's bound indicators.
+    const band = option.indicator.band;
+    const bound = (indicatorId: string) =>
+      all?.datasetId === option.dataset.id
+        ? flaggedSeries(all, option.dataset, indicatorId, entity.id)
+        : [];
+    const low = band ? bound(band.low) : [];
+    const high = band ? bound(band.high) : [];
     const series: LineSeries[] = [
       {
         id: entity.id,
         name: entity.name,
         color: CATEGORICAL[0],
         points: seriesOf(entity.id),
+        ...(band && low.length > 0 && high.length > 0
+          ? { band: { label: band.label, low, high } }
+          : {}),
       },
     ];
     // For non-additive measures (rates, per-capita) the national value is a meaningful reference line.
@@ -936,7 +986,12 @@ export class ExploreComponent {
     const id = this.selectedId();
     const option = this.option();
     const measured = this.measured().measured;
-    return id && option && measured.has(id) && measured.size >= 2
+    // Category codes have no distribution (ADR-0048).
+    return id &&
+      option &&
+      measured.has(id) &&
+      measured.size >= 2 &&
+      !isCategorical(option.indicator)
       ? {
           values: this.shownValues(),
           scale: this.scale(),

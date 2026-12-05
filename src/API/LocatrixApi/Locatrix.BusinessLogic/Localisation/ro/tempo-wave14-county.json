@@ -1,0 +1,11 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "Locatrix's Romanian for the notes TempoCountyBuilder writes (tempo-county spec files, wave 14). The datasets' own texts sit next to the English in their spec files (Countries/<CC>/Specs, ADR-0031).",
+  "texts": {
+    "Counties and development regions are matched by name. County, regional and national values are INS's own where the matrix gives them.": "Județele și regiunile de dezvoltare sunt asociate după nume. Valorile pe județe, regiuni și țară sunt ale INS acolo unde matricea le dă.",
+    "Where the matrix has no row for a development region, its value is the sum of its counties, published only when every county of the region has a value.": "Acolo unde matricea nu are un rând pentru o regiune de dezvoltare, valoarea ei este suma județelor sale, publicată doar când fiecare județ al regiunii are o valoare.",
+    "The matrix has no national total: the national value is the sum of the counties, published only when every county has a value.": "Matricea nu are un total național: valoarea pe țară este suma județelor, publicată doar când fiecare județ are o valoare.",
+    "TEMPO leaves zero values out of its tables. A county INS lists but gives no value for is shown as 0 when the national total equals the sum of the values given (checked for every year).": "TEMPO omite valorile zero din tabelele sale. Un județ pe care INS îl listează, dar pentru care nu dă nicio valoare, este afișat cu 0 când totalul național este egal cu suma valorilor date (verificat pentru fiecare an)."
+  }
+}

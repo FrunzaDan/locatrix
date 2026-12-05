@@ -41,6 +41,7 @@ import {
 } from '../../utils/format';
 import { versionDate } from '../../utils/whats-new';
 import { pluralCategory } from '../../utils/locale';
+import { IndicatorDescriptionComponent } from '../indicator-description/indicator-description.component';
 
 const CSV_HEADER = [
   'indicator',
@@ -69,6 +70,7 @@ const CSV_HEADER = [
     StatusTagComponent,
     ViewStateComponent,
     DataDisclaimerComponent,
+    IndicatorDescriptionComponent,
   ],
   templateUrl: './dataset-detail.component.html',
   styleUrl: './dataset-detail.component.scss',

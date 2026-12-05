@@ -1,0 +1,125 @@
+@if (clock.available()) {
+  <div class="overlay-item">
+    <mat-slide-toggle
+      [checked]="clock.enabled()"
+      (change)="clock.setEnabled($event.checked)"
+      aria-describedby="timetable-about"
+      i18n="Switch of the scheduled trains in the overlays@@timetable.panel.toggle"
+    >
+      Scheduled trains
+    </mat-slide-toggle>
+    <span
+      class="lx-visually-hidden"
+      id="timetable-about"
+      i18n="Description of the scheduled trains switch@@timetable.panel.about"
+      >Where the published railway timetables place each passenger train at a chosen date and
+      time.</span
+    >
+    @if (clock.enabled()) {
+      <div class="detail" animate.enter="lx-enter-down">
+        <p class="chip" role="note">
+          <lx-icon name="schedule" [size]="16" />
+          <ng-container i18n="Chip of the scheduled trains: they are not live@@timetable.panel.chip"
+            >Scheduled positions from the timetable, not live</ng-container
+          >
+        </p>
+        @if (clock.loading()) {
+          <lx-view-state
+            kind="loading"
+            message="Loading the timetable…"
+            i18n-message="Shown while the timetable file loads@@timetable.panel.loading"
+          />
+        } @else if (clock.failed()) {
+          <p class="failed" role="alert">
+            <lx-icon name="warning" />
+            <ng-container i18n="The timetable file failed to load@@timetable.panel.failed"
+              >The timetable could not be loaded.</ng-container
+            >
+          </p>
+        } @else if (clock.timetable(); as t) {
+          <p class="lx-muted">{{ validity() }}</p>
+          @if (clock.todayOutside()) {
+            <p
+              class="lx-muted"
+              i18n="Note when today is outside the timetable's validity@@timetable.panel.outside"
+            >
+              Today is outside the timetable's validity: the date starts at its nearest day.
+            </p>
+          }
+          <label class="field">
+            <span i18n="Label of the date of the scheduled trains@@timetable.panel.date">Date</span>
+            <input
+              type="date"
+              data-testid="timetable-date"
+              [min]="t.validFrom"
+              [max]="t.validTo"
+              [value]="clock.date()"
+              (change)="onDate($any($event.target).value)"
+            />
+          </label>
+          <label class="field" for="timetable-time">
+            <span i18n="Label of the time slider of the scheduled trains@@timetable.panel.time"
+              >Time</span
+            >
+            <output class="time" aria-live="off" data-testid="timetable-time">{{
+              clock.timeText()
+            }}</output>
+          </label>
+          <mat-slider [min]="0" [max]="maxSeconds" [step]="step" [displayWith]="clockText">
+            <input
+              id="timetable-time"
+              matSliderThumb
+              [attr.aria-label]="sliderLabel"
+              [attr.aria-valuetext]="clock.timeText()"
+              [value]="clock.seconds()"
+              (valueChange)="clock.chosenSeconds.set($event)"
+            />
+          </mat-slider>
+          <div class="actions">
+            <button matButton type="button" (click)="clock.resetToNow()">
+              <lx-icon name="schedule" matButtonIcon />
+              <ng-container
+                i18n="
+                  Button that sets the scheduled trains to the current date and
+                  time@@timetable.panel.now"
+                >Now</ng-container
+              >
+            </button>
+          </div>
+          <p class="lx-muted" role="status" data-testid="timetable-count">{{ countText() }}</p>
+          <ul class="legend lx-muted">
+            <li>
+              <span class="swatch dot" [style.background]="trainColor()"></span>
+              <ng-container
+                i18n="Legend of the scheduled trains, the point@@timetable.panel.legendTrain"
+                >Train, where the timetable places it</ng-container
+              >
+            </li>
+            <li>
+              <span class="swatch dashed" [style.border-top-color]="trainColor()"></span>
+              <ng-container
+                i18n="
+                  Legend of the scheduled trains, the dashed line@@timetable.panel.legendSegment"
+                >Straight line between its two stops, not the track</ng-container
+              >
+            </li>
+          </ul>
+          <p
+            class="lx-muted"
+            i18n="Which operators' timetables the trains come from@@timetable.panel.operators"
+          >
+            Operators: {{ operators() }}
+          </p>
+          <p
+            class="lx-muted"
+            i18n="Note on stations whose position may be off@@timetable.panel.suspectNote"
+          >
+            A few station positions disagree with the railway length; they are drawn where the
+            source places them (see the build report).
+          </p>
+          <lx-source-attribution [sources]="sources()" />
+        }
+      </div>
+    }
+  </div>
+}

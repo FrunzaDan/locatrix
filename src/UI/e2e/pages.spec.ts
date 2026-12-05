@@ -28,13 +28,15 @@ test('the dashboard lists the newest changes from the changelog, linked to their
 });
 
 test('the dashboard has a tile per catalog category with its dataset count', async ({ page }) => {
-  const datasets = published.catalog().datasets;
-  const categories = [...new Set(datasets.map((d) => d.category))];
+  const { datasets, categories: infos = [] } = published.catalog();
+  // One tile per top-level category; a child's datasets count in its parent's tile (ADR-0047).
+  const top = (id: string) => infos.find((c) => c.id === id)?.parent ?? id;
+  const categories = [...new Set(datasets.map((d) => top(d.category)))];
   await page.goto('dashboard');
   const tiles = page.locator('.categories .tile');
   await expect(tiles).toHaveCount(categories.length);
   const first = categories.sort()[0];
-  const count = datasets.filter((d) => d.category === first).length;
+  const count = datasets.filter((d) => top(d.category) === first).length;
   await expect(tiles.first()).toContainText(String(count));
   // A tile links to the dataset list filtered on its category.
   await tiles.first().getByRole('link').click();

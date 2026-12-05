@@ -1,6 +1,6 @@
 # ADR-0042: Two-source checks (agreement between an official count and a second source)
 
-**Status:** Accepted (owner, 2026-12-04, "accept the ADRs as proposed"; wave 13 plan `agent-plan-2026-12-04h.md`; Research 07 ADR 6).
+**Status:** Accepted (owner, 2026-12-04, "accept the ADRs as proposed"; wave 13 (`Documentation/Roadmap/history.md`); Research 07 ADR 6).
 
 ## Context
 - Several things are counted by two published sources (Research 07 `correlations.md` §3, measured 2026-12-04):

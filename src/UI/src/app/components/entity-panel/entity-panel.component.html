@@ -47,7 +47,10 @@
     · {{ rankLabel() }}
   }
 </div>
-@if (detail().series.length > 0 && detail().series[0].points.length > 1) {
+@for (note of notes(); track note) {
+  <p class="trait-note lx-muted">{{ note }}</p>
+}
+@if (!categorical() && detail().series.length > 0 && detail().series[0].points.length > 1) {
   <h3 i18n="Heading of the selected place's time-series chart@@places.entityPanel.trend">Trend</h3>
   <lx-line-chart
     [series]="detail().series"

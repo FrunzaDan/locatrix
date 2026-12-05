@@ -12,7 +12,8 @@ public sealed record TileFeature(Geometry Geometry, IReadOnlyList<KeyValuePair<s
 
 /// <summary>
 /// Encodes one layer as a Mapbox Vector Tile 2.1 (github.com/mapbox/vector-tile-spec, 2.1): points, multipoints,
-/// polygons and multipolygons. Coordinates are rounded to whole tile units; rings that collapse are dropped.
+/// lines and multilines (ADR-0045), polygons and multipolygons. Coordinates are rounded to whole tile units; rings and
+/// lines that collapse (a line to one position) are dropped.
 /// Exterior rings are written with positive area in tile coordinates (clockwise on screen), holes negative.
 /// </summary>
 public static class MvtEncoder
@@ -128,6 +129,25 @@ public static class MvtEncoder
                 }
 
                 return (1, commands);
+            case LineString or MultiLineString when !geometry.IsEmpty:
+                for (var i = 0; i < geometry.NumGeometries; i++)
+                {
+                    var line = Line((LineString)geometry.GetGeometryN(i));
+                    if (line is null)
+                    {
+                        continue;
+                    }
+
+                    commands.Add(Command(MoveTo, 1));
+                    Param(line[0].X, line[0].Y);
+                    commands.Add(Command(LineTo, line.Count - 1));
+                    foreach (var (x, y) in line.Skip(1))
+                    {
+                        Param(x, y);
+                    }
+                }
+
+                return (2, commands);
             case Polygon or MultiPolygon:
                 for (var i = 0; i < geometry.NumGeometries; i++)
                 {
@@ -155,11 +175,27 @@ public static class MvtEncoder
                 }
 
                 return (3, commands);
-            case GeometryCollection { IsEmpty: true } or Point or MultiPoint:
+            case GeometryCollection { IsEmpty: true } or Point or MultiPoint or LineString or MultiLineString:
                 return (0, commands);
             default:
                 throw new NotSupportedException($"Vector tiles: {geometry.GeometryType} is not supported.");
         }
+    }
+
+    /// <summary>A line in whole tile units without repeated points; null when it collapses to one position.</summary>
+    private static List<(long X, long Y)>? Line(LineString line)
+    {
+        var points = new List<(long X, long Y)>(line.NumPoints);
+        foreach (var c in line.Coordinates)
+        {
+            var p = (Round(c.X), Round(c.Y));
+            if (points.Count == 0 || points[^1] != p)
+            {
+                points.Add(p);
+            }
+        }
+
+        return points.Count < 2 ? null : points;
     }
 
     /// <summary>

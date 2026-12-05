@@ -7,6 +7,7 @@ import {
   input,
   linkedSignal,
   output,
+  resource,
   Signal,
   untracked,
   viewChild,
@@ -33,7 +34,7 @@ import {
   verdictOf,
 } from '../../utils/color-scale';
 import { MeasuredValues, mergeGaps, splitCoverageGaps } from '../../utils/coverage-gaps';
-import { parseIndicatorKey } from '../../interfaces/catalog';
+import { IndicatorDefinition, parseIndicatorKey } from '../../interfaces/catalog';
 import { GeoLevel } from '../../interfaces/geography';
 import {
   AxisSpec,
@@ -57,7 +58,9 @@ import {
 } from '../../utils/correlation-templates';
 import { formatNumber, formatPeriod, formatValue } from '../../utils/format';
 import { readAgreement, readCorrelation, readThreeWay } from '../../utils/correlation-reading';
-import { groupIndicators } from '../../utils/indicator-groups';
+import { featuredFirst, filterGroups, groupIndicators } from '../../utils/indicator-groups';
+import { isAxisCandidate, isForbiddenPair, mayCombine } from '../../utils/indicator-traits';
+import { axisNoteLines } from '../../utils/axis-notes';
 import { settledFor, valueOf } from '../../utils/resource-value';
 import { DatasetOutline, sameYearsRequest, yearsRequest } from '../../utils/dataset-outline';
 import { ObservationIndex } from '../../utils/observation-index';
@@ -106,6 +109,7 @@ import {
 } from './correlation-texts';
 import { ImageExportComponent } from '../image-export/image-export.component';
 import { ImageFooter, TitleAxis, titleLabels } from '../../utils/image-credits';
+import { defaultPeriod } from '../../utils/indicator-kind';
 
 /** A scatter needs at least this many places: levels with fewer are not offered. */
 const MIN_PLACES = 3;
@@ -244,13 +248,57 @@ export class CorrelationPanelComponent {
   });
   /** Indicators of the datasets published at one of those levels. */
   protected readonly groups = computed(() =>
-    groupIndicators(this.catalog.indicatorOptions(), this.comparableLevels()),
+    groupIndicators(
+      // Categorical values are codes, never an axis (ADR-0048).
+      this.catalog.indicatorOptions().filter((o) => isAxisCandidate(o.indicator)),
+      this.comparableLevels(),
+    ),
   );
   private readonly keys = computed(() => this.groups().flatMap((g) => g.items.map((i) => i.value)));
+  /** The indicator of a key, for the pairing rule. */
+  private traitsOf(key: string | null): IndicatorDefinition | undefined {
+    return this.catalog.indicatorOption(parseIndicatorKey(key ?? ''))?.indicator;
+  }
+  /** Y's choices: never a civic indicator against a justice one, either way (ADR-0048). */
+  private readonly yKeys = computed(() => {
+    const x = this.traitsOf(this.xKey());
+    return this.keys().filter((k) => !isForbiddenPair(x, this.traitsOf(k)));
+  });
+  /** Z's choices: none that would pair justice with civic data with X or Y (ADR-0048). */
+  private readonly zKeys = computed(() => {
+    const x = this.traitsOf(this.xKey());
+    const y = this.traitsOf(this.yKey());
+    return this.keys().filter((k) => mayCombine([x, y, this.traitsOf(k)]));
+  });
+  /** Each axis's picker groups: X every axis indicator, Y and Z only the ones that may go with the others. */
+  protected readonly axisGroups = computed(() => {
+    const y = new Set(this.yKeys());
+    const z = new Set(this.zKeys());
+    return {
+      x: this.groups(),
+      y: filterGroups(this.groups(), (k) => y.has(k)),
+      z: filterGroups(this.groups(), (k) => z.has(k)),
+    };
+  });
 
+  /** The requested X if it is offered, else the first indicator that may be ranked (ADR-0048). */
   private readonly xChoice = computed(() =>
-    resolveChoice(this.x(), this.keys(), this.keys()[0] ?? null),
+    resolveChoice(this.x(), this.keys(), this.byRank(this.keys())[0] ?? null),
   );
+  /**
+   * Keys with the country's featured indicators first, then those that may be ranked, so a default axis is never a
+   * sensitive one when another exists, and the first view reads the small national files of the headline indicators.
+   */
+  private byRank(keys: readonly string[]): string[] {
+    return featuredFirst(keys, this.featuredRefs(), (k) =>
+      this.catalog.indicatorOption(parseIndicatorKey(k)),
+    );
+  }
+  /** The catalog's featured indicators (KPIs, then rankings) in their order; none in an older catalog. */
+  private readonly featuredRefs = computed(() => {
+    const f = this.catalog.featured();
+    return [...(f?.kpis ?? []), ...(f?.rankings ?? [])];
+  });
   protected readonly xKey = linkedSignal<string | null>(() => this.xChoice().value);
   /**
    * Defaults to an indicator from a different dataset than X that shares a level with it, so the first view is a
@@ -261,12 +309,14 @@ export class CorrelationPanelComponent {
     const levels = this.comparableLevels().filter((l) => x?.dataset.geoLevels.includes(l));
     const dataset = (k: string) => this.catalog.indicatorOption(parseIndicatorKey(k))?.dataset;
     const shares = (k: string) => levels.some((l) => dataset(k)?.geoLevels.includes(l));
+    const keys = this.yKeys();
+    const ordered = this.byRank(keys);
     const fallback =
-      this.keys().find((k) => dataset(k)?.id !== x?.dataset.id && shares(k)) ??
-      this.keys().find((k) => k !== this.xKey() && shares(k)) ??
-      this.keys()[1] ??
+      ordered.find((k) => dataset(k)?.id !== x?.dataset.id && shares(k)) ??
+      ordered.find((k) => k !== this.xKey() && shares(k)) ??
+      ordered.find((k) => k !== this.xKey()) ??
       null;
-    return resolveChoice(this.y(), this.keys(), fallback);
+    return resolveChoice(this.y(), keys, fallback);
   });
   protected readonly yKey = linkedSignal<string | null>(() => this.yChoice().value);
   /**
@@ -285,11 +335,13 @@ export class CorrelationPanelComponent {
       (l) => x?.geoLevels.includes(l) && y?.geoLevels.includes(l),
     );
     const shares = (k: string) => levels.some((l) => dataset(k)?.geoLevels.includes(l));
+    const keys = this.zKeys();
+    const ordered = this.byRank(keys);
     const fallback =
-      this.keys().find((k) => dataset(k)?.id !== x?.id && dataset(k)?.id !== y?.id && shares(k)) ??
-      this.keys().find((k) => k !== this.xKey() && k !== this.yKey() && shares(k)) ??
+      ordered.find((k) => dataset(k)?.id !== x?.id && dataset(k)?.id !== y?.id && shares(k)) ??
+      ordered.find((k) => k !== this.xKey() && k !== this.yKey() && shares(k)) ??
       null;
-    return resolveChoice(this.z(), this.keys(), fallback);
+    return resolveChoice(this.z(), keys, fallback);
   });
   protected readonly zKey = linkedSignal<string | null>(() => this.zChoice().value);
 
@@ -303,12 +355,14 @@ export class CorrelationPanelComponent {
     this.is3d() ? this.catalog.indicatorOption(parseIndicatorKey(this.zKey() ?? '')) : undefined,
   );
 
+  /** The deployment's example questions, loaded with the panel (a chunk of their own; none until they arrive). */
+  private readonly templates = resource({
+    loader: () => this.config.countryContent.correlationTemplates(),
+  });
   /** Example questions of this tab (with a third indicator in 3D) the catalog can show, as links to their parameters. */
   protected readonly examples = computed(() =>
     availableTemplates(
-      this.config.countryContent.correlationTemplates.filter(
-        (t) => isTemplate3d(t) === this.is3d(),
-      ),
+      (valueOf(this.templates) ?? []).filter((t) => isTemplate3d(t) === this.is3d()),
       this.catalog.datasets(),
       this.comparableLevels(),
     ).map((template) => ({
@@ -417,18 +471,24 @@ export class CorrelationPanelComponent {
   );
 
   /**
-   * The requested period if the indicator has values at the level for it, else the latest. The URL echoes the chosen
-   * period, so it is kept when the indicator changes if the new one has it.
+   * The requested period if the indicator has values at the level for it, else its default: the latest, or for a
+   * modelled indicator the period of the current year (`defaultPeriod`, ADR-0041), as Explore opens it. The URL echoes
+   * the chosen period, so it is kept when the indicator changes if the new one has it.
    */
   private readonly xPeriodChoice = computed(() =>
-    this.periodChoice(this.xperiod(), this.xPeriodList(), !!this.xOutline.error()),
+    this.periodChoice(this.xperiod(), this.xPeriodList(), this.xOption(), !!this.xOutline.error()),
   );
   private readonly yPeriodChoice = computed(() =>
-    this.periodChoice(this.yperiod(), this.yPeriodList(), !!this.yOutline.error()),
+    this.periodChoice(this.yperiod(), this.yPeriodList(), this.yOption(), !!this.yOutline.error()),
   );
   private readonly zPeriodChoice = computed<Choice<string>>(() =>
     this.is3d()
-      ? this.periodChoice(this.zperiod(), this.zPeriodList(), !!this.zOutline.error())
+      ? this.periodChoice(
+          this.zperiod(),
+          this.zPeriodList(),
+          this.zOption(),
+          !!this.zOutline.error(),
+        )
       : { value: null, rejected: null },
   );
   protected readonly xPeriod = linkedSignal<string | undefined>(
@@ -905,6 +965,21 @@ export class CorrelationPanelComponent {
     return count > 0 ? { count, text: gapsText(count, orList(merged.labels.map(quoted))) } : null;
   });
 
+  /**
+   * The notes of the axes' indicators (modelled, sensitive, money basis, justice and programme-money cautions), each once
+   * with its axes: on the screen, in the CSV and under the PNG alike.
+   */
+  protected readonly axisNotes = computed(() =>
+    axisNoteLines(
+      [
+        { name: AXIS_NAMES.x, indicator: this.xOption()?.indicator },
+        { name: AXIS_NAMES.y, indicator: this.yOption()?.indicator },
+        ...(this.is3d() ? [{ name: AXIS_NAMES.z, indicator: this.zOption()?.indicator }] : []),
+      ],
+      andList,
+    ),
+  );
+
   /** The places left out of each computed % change, and why. */
   protected readonly changeCaveats = computed(() =>
     (
@@ -1260,12 +1335,17 @@ export class CorrelationPanelComponent {
   private periodChoice(
     requested: string | undefined,
     periods: readonly string[],
+    option: IndicatorOption | undefined,
     failed: boolean,
   ): Choice<string> {
     // Without observations nothing can be checked: keep the request so the link survives a failed load.
     return failed
       ? { value: requested ?? null, rejected: null }
-      : resolveChoice(requested, periods, periods[0] ?? null);
+      : resolveChoice(
+          requested,
+          periods,
+          defaultPeriod(periods, option?.indicator, periods[0]) ?? null,
+        );
   }
 
   /** The requested start of a % change if it is a period before the end; else the earliest such period. */
@@ -1672,6 +1752,7 @@ export class CorrelationPanelComponent {
             : $localize`:Title in the footer of a downloaded correlation chart; two indicators with their periods, then the level such as county@@exports.image.correlationTitle:${x}:x: against ${y}:y:, by ${noun}:level:`,
       computed: changed.length > 0,
       notes: changed,
+      caveats: this.axisNotes(),
       attributions: [
         ...new Set(
           this.sources()
@@ -1758,6 +1839,7 @@ export class CorrelationPanelComponent {
     const logAxes = (['x', 'y', 'z'] as const).filter((k) => log[k]).map((k) => AXIS_NAMES[k]);
     const notes = [
       $localize`:CSV note with r, the number of places and their level such as county@@data.correlationPanel.csv.pearson:Pearson r = ${r}:r:; n = ${n}:n:; places: by ${noun}:level:`,
+      ...this.axisNotes(),
       ...axes.flatMap((a) =>
         a.option && a.values.change ? [this.computedCsvNote(a.key, a.option, a.values.change)] : [],
       ),

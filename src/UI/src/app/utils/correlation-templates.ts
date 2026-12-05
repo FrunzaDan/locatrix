@@ -5,11 +5,13 @@ import {
 import { DatasetInfo, indicatorKey } from '../interfaces/catalog';
 import { GeoLevel } from '../interfaces/geography';
 import { CorrelationUrlState } from './analytics-url-state';
+import { isAxisCandidate, mayCombine } from './indicator-traits';
 
 /**
  * The templates the catalog can show: every indicator (two, or three for a 3D template) published, each period among its dataset's periods, and the
  * level one with boundaries that both datasets publish. Order is kept. Whether the period has values at that level is
- * checked against the published data by the e2e suite.
+ * checked against the published data by the e2e suite. A template with a categorical axis, or pairing justice with
+ * civic data (ADR-0048), is never shown.
  */
 export function availableTemplates(
   templates: readonly CorrelationTemplate[],
@@ -26,13 +28,21 @@ export function availableTemplates(
       dataset.geoLevels.includes(level)
     );
   };
+  const indicatorOf = (axis: CorrelationTemplateAxis) =>
+    byId.get(axis.ref.datasetId)?.indicators.find((i) => i.id === axis.ref.indicatorId);
+  // ADR-0048: no categorical axis, and never justice data with civic data, in any template.
+  const allowed = (t: CorrelationTemplate) => {
+    const axes = [t.x, t.y, ...(t.z ? [t.z] : [])].map(indicatorOf);
+    return axes.every((i) => isAxisCandidate(i)) && mayCombine(axes);
+  };
   return templates.filter(
     (t) =>
       levels.includes(t.level) &&
       usable(t.x, t.level) &&
       usable(t.y, t.level) &&
       (!t.yFrom || !!byId.get(t.y.ref.datasetId)?.periods.includes(t.yFrom)) &&
-      (!t.z || usable(t.z, t.level)),
+      (!t.z || usable(t.z, t.level)) &&
+      allowed(t),
   );
 }
 

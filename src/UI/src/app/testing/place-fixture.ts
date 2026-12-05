@@ -23,7 +23,6 @@ export function placeDatasets(): DatasetInfo[] {
         {
           id: 'income',
           name: 'Income per person',
-          description: '',
           unit: 'EUR',
           aggregation: 'none',
           decimals: 0,
@@ -42,7 +41,6 @@ export function placeDatasets(): DatasetInfo[] {
         {
           id: 'doctors',
           name: 'Doctors',
-          description: '',
           unit: 'persons',
           aggregation: 'sum',
           decimals: 0,

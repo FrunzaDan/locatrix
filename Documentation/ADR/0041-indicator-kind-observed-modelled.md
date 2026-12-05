@@ -1,6 +1,6 @@
 # ADR-0041: Indicator kind (observed or modelled) and scenarios
 
-**Status:** Accepted (owner, 2026-12-04, "accept the ADRs as proposed"; wave 13 plan `agent-plan-2026-12-04h.md`; Research 07 ADR 2). Amends ADR-0009
+**Status:** Accepted (owner, 2026-12-04, "accept the ADRs as proposed"; wave 13 (`Documentation/Roadmap/history.md`); Research 07 ADR 2). Amends ADR-0009
 (catalog), ADR-0015 (better/worse colours) and ADR-0037 (place files).
 
 ## Context
@@ -39,3 +39,20 @@
 ## Consequences
 - Wave 13 ships the field, the loader rule and the app rules with fake data only; no published value changes.
 - Older catalogs (no `kind`) read as observed everywhere.
+
+## Amendment (2026-12-04, wave 15 (`Documentation/Roadmap/history.md`)): the model band
+
+RO-ADAPT publishes, per UAT, period and scenario, a median and other percentiles of its model ensemble (agent R checks
+first whether the percentiles are across models or across the UAT's grid cells, and publishes a band only for the
+first). Decision: `IndicatorDefinition.Band` (optional, `{low, high, label}`) names two indicators of the same dataset
+that bound this one ("10th–90th percentile of the models"); all three share the dataset's periods, scenario and unit.
+The band indicators are published like any indicator (downloads, place files) but are not offered in pickers on
+their own; the place page, the dossier and Analytics' compare draw the band around the line and say its label. Ranks
+and colours use the central indicator only. A band is not a confidence interval and is never called one.
+
+Implemented (wave 15, agents R and S; main session): R found from the data that the percentiles are across the models
+(the p-min to p-max spread is 2.1–2.9 °C in every UAT, mountain or flat), so the band is published: p25/p75 for
+temperature and precipitation, p10/p90 for the four indices (the files carry different percentiles). The place files
+give band edges no rank, percentile or band rank (`PlaceRankPolicy.IsRanked(indicator, datasetIndicators)`); pickers
+hide them (`offeredInPickers`). RO-ADAPT has no national value, so colours use the shown places' average.
+

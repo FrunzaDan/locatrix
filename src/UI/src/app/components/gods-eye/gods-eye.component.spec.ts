@@ -731,6 +731,57 @@ describe("God's Eye overlays", () => {
     expect(panel(el).textContent).toContain('Synoptic');
   });
 
+  it('shows an overlay by year one year at a time, the latest by default, and keeps another in otime', async () => {
+    // ADR-0045: the stations' "since" date stands in for a detection date; the period gives the years.
+    const timed = testOverlay({
+      period: '1960–1961',
+      time: { property: 'since', resolution: 'year' },
+    });
+    const source = new FakeDataSource({ ...testCatalog(), overlays: [timed] });
+    const latest = await open('/gods-eye?overlays=xx-stations', source);
+    const layer = () =>
+      latest
+        .map()
+        .featureLayers()
+        .find((l) => l.id === 'xx-stations');
+    expect(layer()?.filter).toEqual({ property: 'since', prefix: '1961' });
+    expect(panel(latest.el).textContent).toContain('1961 · 1 in this year');
+    expect(latest.router.parseUrl(latest.router.url).queryParamMap.get('otime')).toBeNull();
+    expect(panel(latest.el).querySelector('lx-overlay-time')).not.toBeNull();
+
+    (panel(latest.el).querySelector('lx-overlay-time button.back') as HTMLButtonElement).click();
+    await latest.stable();
+    expect(layer()?.filter).toEqual({ property: 'since', prefix: '1960' });
+    expect(panel(latest.el).textContent).toContain('1960 · 0 in this year');
+    expect(latest.router.parseUrl(latest.router.url).queryParamMap.get('otime')).toBe(
+      'xx-stations:1960',
+    );
+  });
+
+  it('opens an otime link on its year, and an unknown year on the latest', async () => {
+    const timed = testOverlay({
+      period: '1960–1961',
+      time: { property: 'since', resolution: 'year' },
+    });
+    const linked = await open(
+      '/gods-eye?overlays=xx-stations&otime=xx-stations:1960',
+      new FakeDataSource({ ...testCatalog(), overlays: [timed] }),
+    );
+    expect(linked.map().featureLayers()[0]?.filter).toEqual({ property: 'since', prefix: '1960' });
+    TestBed.resetTestingModule();
+    const unknown = await open(
+      '/gods-eye?overlays=xx-stations&otime=xx-stations:1900',
+      new FakeDataSource({ ...testCatalog(), overlays: [timed] }),
+    );
+    expect(unknown.map().featureLayers()[0]?.filter).toEqual({ property: 'since', prefix: '1961' });
+  });
+
+  it('draws an overlay without time whole, with no year control', async () => {
+    const { el, map } = await open('/gods-eye?overlays=xx-stations', new OverlayDataSource());
+    expect(map().featureLayers()[0]?.filter).toBeUndefined();
+    expect(panel(el).querySelector('lx-overlay-time')).toBeNull();
+  });
+
   it('offers the whole layer as GeoJSON and links the attribution of a layer under its own licence', async () => {
     const licence: Licence = {
       id: 'ODbL-1.0',

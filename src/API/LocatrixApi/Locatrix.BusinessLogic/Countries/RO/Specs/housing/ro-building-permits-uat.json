@@ -1,0 +1,147 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-building-permits-uat",
+  "title": {
+    "en": "Building permits issued per municipality (UAT), by type of building",
+    "ro": "Autorizații de construire eliberate, pe localități (UAT), pe tipuri de clădiri"
+  },
+  "description": {
+    "en": "Building permits issued for new buildings, by type of building, from 2002, per municipality, with INS's county and national totals. Number of permits only; the usable floor area INS also gives is not published.",
+    "ro": "Autorizațiile de construire eliberate pentru clădiri, pe tipuri de clădiri, din 2002, pe localități, cu totalurile INS pe județe și pe țară. Doar numărul autorizațiilor; suprafața utilă pe care o dă și INS nu este publicată."
+  },
+  "category": "housing",
+  "tags": [
+    "housing",
+    "building permits",
+    "construction",
+    "uat"
+  ],
+  "firstYear": 2002,
+  "indicators": [
+    {
+      "matrix": "LOC108B",
+      "option": "Cladiri rezidentiale (exclusiv cele pentru colectivitati)",
+      "id": "permits_residential",
+      "name": {
+        "en": "Residential building permits",
+        "ro": "Autorizații pentru clădiri rezidențiale"
+      },
+      "description": {
+        "en": "Building permits issued for residential buildings, excluding those for communities (INS).",
+        "ro": "Autorizații de construire eliberate pentru clădiri rezidențiale, exclusiv cele pentru colectivități (INS)."
+      },
+      "unit": {
+        "en": "permits",
+        "ro": "autorizații"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "LOC108B",
+      "option": "Cladiri rezidentiale pentru colectivitati",
+      "id": "permits_residential_communities",
+      "name": {
+        "en": "Permits for residential buildings for communities",
+        "ro": "Autorizații pentru clădiri rezidențiale pentru colectivități"
+      },
+      "description": {
+        "en": "Building permits issued for residential buildings for communities (INS).",
+        "ro": "Autorizații de construire eliberate pentru clădiri rezidențiale pentru colectivități (INS)."
+      },
+      "unit": {
+        "en": "permits",
+        "ro": "autorizații"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "LOC108B",
+      "option": "Cladiri administrative",
+      "id": "permits_administrative",
+      "name": {
+        "en": "Administrative building permits",
+        "ro": "Autorizații pentru clădiri administrative"
+      },
+      "description": {
+        "en": "Building permits issued for administrative buildings (INS).",
+        "ro": "Autorizații de construire eliberate pentru clădiri administrative (INS)."
+      },
+      "unit": {
+        "en": "permits",
+        "ro": "autorizații"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "LOC108B",
+      "option": "Hoteluri si cladiri similare",
+      "id": "permits_hotels",
+      "name": {
+        "en": "Hotel and similar building permits",
+        "ro": "Autorizații pentru hoteluri și clădiri similare"
+      },
+      "description": {
+        "en": "Building permits issued for hotels and similar buildings (INS).",
+        "ro": "Autorizații de construire eliberate pentru hoteluri și clădiri similare (INS)."
+      },
+      "unit": {
+        "en": "permits",
+        "ro": "autorizații"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "LOC108B",
+      "option": "Cladiri pentru comert cu ridicata si cu amanuntul",
+      "id": "permits_commerce",
+      "name": {
+        "en": "Wholesale and retail building permits",
+        "ro": "Autorizații pentru clădiri pentru comerț"
+      },
+      "description": {
+        "en": "Building permits issued for buildings for wholesale and retail trade (INS).",
+        "ro": "Autorizații de construire eliberate pentru clădiri pentru comerțul cu ridicata și cu amănuntul (INS)."
+      },
+      "unit": {
+        "en": "permits",
+        "ro": "autorizații"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "LOC108B",
+      "option": "Alte cladiri",
+      "id": "permits_other",
+      "name": {
+        "en": "Permits for other buildings",
+        "ro": "Autorizații pentru alte clădiri"
+      },
+      "description": {
+        "en": "Building permits issued for other buildings (INS category 'Alte clădiri').",
+        "ro": "Autorizații de construire eliberate pentru alte clădiri (categoria INS „Alte clădiri”)."
+      },
+      "unit": {
+        "en": "permits",
+        "ro": "autorizații"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS TEMPO, matrix LOC108B. A permit is counted where the building is to stand, in the year it is issued; it says nothing about whether the building was built.",
+      "ro": "Sursa: INS TEMPO, matricea LOC108B. Autorizația este numărată acolo unde se construiește clădirea, în anul eliberării; nu spune dacă clădirea a fost construită."
+    },
+    {
+      "en": "The matrix has no total over the types, and 'Alte clădiri' is INS's own residual category; the types are not summed here.",
+      "ro": "Matricea nu are total pe tipuri, iar „Alte clădiri” este categoria reziduală a INS; tipurile nu sunt însumate aici."
+    }
+  ]
+}

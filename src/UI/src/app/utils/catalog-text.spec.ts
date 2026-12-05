@@ -7,11 +7,10 @@ function bilingualCatalog(): Catalog {
   const dataset = testDataset({
     flags: [{ code: 'p', label: 'provisional', count: 2 }],
     indicators: [
-      { ...testDataset().indicators[0], description: 'Resident population.' },
+      testDataset().indicators[0],
       {
         id: 'income',
         name: 'Income',
-        description: 'Mean income.',
         unit: 'EUR per inhabitant',
         aggregation: 'none',
         decimals: 0,
@@ -21,7 +20,6 @@ function bilingualCatalog(): Catalog {
       {
         id: 'share',
         name: 'Share',
-        description: '',
         unit: 'percent',
         aggregation: 'none',
         decimals: 1,
@@ -67,6 +65,7 @@ const RO: TextTable = {
   percent: 'procent',
   'Weather stations': 'Stații meteorologice',
   'Computed by the test from daily values.': 'Calculat de test din valorile zilnice.',
+  'Residents on 1 January.': 'Rezidenți la 1 ianuarie.',
   'Mean temperature': 'Temperatura medie',
   Hot: 'Cald',
   Synoptic: 'Sinoptică',
@@ -138,6 +137,25 @@ describe('localiseDetails (ADR-0044)', () => {
     expect(ro.overlays[0].notes).toEqual(['Calculat de test din valorile zilnice.']);
     expect(ro.overlays[0].id).toBe(details.overlays[0].id);
     expect(ro.datasets[0].sourceUrls).toEqual(details.datasets[0].sourceUrls);
+  });
+
+  it("translates the indicators' descriptions and keeps an untranslated one in English", () => {
+    const details = testDetails(
+      bilingualCatalog(),
+      {},
+      {},
+      {
+        'xx-population/population': 'Residents on 1 January.',
+        'xx-population/income': 'Mean income.',
+      },
+    );
+    const ro = localiseDetails(details, RO);
+    expect(ro.datasets[0].indicators).toEqual([
+      { id: 'population', description: 'Rezidenți la 1 ianuarie.' },
+      { id: 'income', description: 'Mean income.' },
+      { id: 'share', description: '' },
+    ]);
+    expect(ro.overlays[0].indicators).toBeUndefined();
   });
 
   it('returns the details as published without a table (English)', () => {

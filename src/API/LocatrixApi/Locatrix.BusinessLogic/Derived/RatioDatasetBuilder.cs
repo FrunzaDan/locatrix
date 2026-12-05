@@ -96,7 +96,8 @@ public sealed record RatioOperand(IReadOnlyList<RatioTerm> Terms)
 /// <paramref name="SnapshotDenominator"/>: the denominator is a snapshot with exactly one period (e.g. today's area of a
 /// place); every numerator period <paramref name="DenominatorPeriod"/> accepts (returns non-null for) is divided by it.
 /// <paramref name="AllowNegative"/>: a result below zero is published (a balance such as natural change); otherwise it is
-/// reported and left out.
+/// reported and left out. <paramref name="DenominatorPlacesOnly"/>: only places the denominator has in some period are
+/// divided (UATs over a county-only denominator are not computed nor reported).
 /// </summary>
 public sealed record RatioDefinition(
     IndicatorDefinition Indicator,
@@ -108,7 +109,8 @@ public sealed record RatioDefinition(
     Func<string, bool>? Places = null,
     IReadOnlyCollection<string>? CarriedFlags = null,
     bool SnapshotDenominator = false,
-    bool AllowNegative = false);
+    bool AllowNegative = false,
+    bool DenominatorPlacesOnly = false);
 
 public sealed record RatioDatasetSpec(
     string Id,
@@ -258,7 +260,8 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
         var negativeKept = 0;
         var bothZero = 0;
 
-        foreach (var n in numerator.Where(o => ratio.Places is null || ratio.Places(o.GeoId)))
+        var denominatorPlaces = ratio.DenominatorPlacesOnly ? denominator.Select(o => o.GeoId).ToHashSet(StringComparer.Ordinal) : null;
+        foreach (var n in numerator.Where(o => (ratio.Places is null || ratio.Places(o.GeoId)) && (denominatorPlaces is null || denominatorPlaces.Contains(o.GeoId))))
         {
             var period = ratio.DenominatorPeriod(n.Period);
             if (period is null)

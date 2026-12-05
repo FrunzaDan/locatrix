@@ -1,0 +1,160 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-local-budget-per-capita",
+  "title": {
+    "en": "Local budgets per inhabitant and share of own revenue",
+    "ro": "Bugetele locale pe locuitor și ponderea veniturilor proprii"
+  },
+  "description": {
+    "en": "Own revenue and expenditure of the local budget per inhabitant by domicile, and own revenue as a share of total revenue, for every municipality (UAT), the counties and the country. Computed by Locatrix from MDLPA's local budget execution and INS's population by domicile.",
+    "ro": "Veniturile proprii și cheltuielile bugetului local pe locuitor după domiciliu, precum și ponderea veniturilor proprii în veniturile totale, pentru fiecare localitate (UAT), pentru județe și pentru țară. Calculat de Locatrix din execuția bugetelor locale publicată de MDLPA și din populația după domiciliu publicată de INS."
+  },
+  "category": "public-money",
+  "tags": [
+    "public finance",
+    "local budget",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "own_revenue_per_capita",
+      "name": {
+        "en": "Own revenue per inhabitant",
+        "ro": "Venituri proprii pe locuitor"
+      },
+      "description": {
+        "en": "Own revenue of the local budget (venituri proprii, including the shares of personal income tax) per inhabitant by domicile. County values cover the UATs of the county, not the county council.",
+        "ro": "Veniturile proprii ale bugetului local (inclusiv cotele defalcate din impozitul pe venit) pe locuitor după domiciliu. Valorile județene acoperă UAT-urile din județ, nu consiliul județean."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "own revenue (lei) ÷ population by domicile",
+        "ro": "venituri proprii (lei) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-local-budget-uat",
+        "indicator": "local_budget_own_revenue"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Revenue collected during year Y is divided by the population by domicile on 1 January of Y (INS POP107D), the only population INS publishes per UAT; it counts legal residents, including people living abroad.",
+        "ro": "Veniturile încasate în anul Y sunt împărțite la populația după domiciliu la 1 ianuarie a anului Y (INS POP107D), singura populație pe care INS o publică pe UAT; aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
+      }
+    },
+    {
+      "id": "expenditure_per_capita",
+      "name": {
+        "en": "Local budget expenditure per inhabitant",
+        "ro": "Cheltuielile bugetului local pe locuitor"
+      },
+      "description": {
+        "en": "Expenditure paid from the local budget per inhabitant by domicile. County values cover the UATs of the county, not the county council.",
+        "ro": "Cheltuielile plătite din bugetul local pe locuitor după domiciliu. Valorile județene acoperă UAT-urile din județ, nu consiliul județean."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "total expenditure (lei) ÷ population by domicile",
+        "ro": "cheltuieli totale (lei) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-local-budget-uat",
+        "indicator": "local_budget_expenditure"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Expenditure paid during year Y is divided by the population by domicile on 1 January of Y (INS POP107D), the only population INS publishes per UAT; it counts legal residents, including people living abroad.",
+        "ro": "Cheltuielile plătite în anul Y sunt împărțite la populația după domiciliu la 1 ianuarie a anului Y (INS POP107D), singura populație pe care INS o publică pe UAT; aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
+      }
+    },
+    {
+      "id": "own_revenue_share",
+      "name": {
+        "en": "Own revenue as a share of total revenue",
+        "ro": "Ponderea veniturilor proprii în veniturile totale"
+      },
+      "description": {
+        "en": "Own revenue (venituri proprii, including the shares of personal income tax) as a percentage of the total revenue of the local budget. EU-funded projects raise total revenue in the years they are paid, which lowers the share.",
+        "ro": "Veniturile proprii (inclusiv cotele defalcate din impozitul pe venit) ca procent din veniturile totale ale bugetului local. Proiectele cu finanțare UE măresc veniturile totale în anii în care sunt plătite, ceea ce scade ponderea."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "own revenue ÷ total revenue × 100",
+        "ro": "venituri proprii ÷ venituri totale × 100"
+      },
+      "numerator": {
+        "dataset": "ro-local-budget-uat",
+        "indicator": "local_budget_own_revenue"
+      },
+      "denominator": {
+        "dataset": "ro-local-budget-uat",
+        "indicator": "local_budget_revenue"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both amounts are from the same year's budget execution.",
+        "ro": "Ambele sume provin din execuția bugetară a aceluiași an."
+      }
+    },
+    {
+      "id": "own_revenue_excl_income_tax_per_capita",
+      "name": {
+        "en": "Own revenue without the income-tax shares per inhabitant",
+        "ro": "Venituri proprii fără cotele defalcate din impozitul pe venit, pe locuitor"
+      },
+      "description": {
+        "en": "Own revenue of the local budget minus the shares and amounts of personal income tax within it (budget chapter 04.02), per inhabitant by domicile: mainly the taxes, fees and other revenue the UAT collects itself. County values cover the UATs of the county, not the county council.",
+        "ro": "Veniturile proprii ale bugetului local minus cotele și sumele din impozitul pe venit cuprinse în ele (capitolul bugetar 04.02), pe locuitor după domiciliu: în principal impozitele, taxele și alte venituri pe care UAT-ul le încasează singur. Valorile județene acoperă UAT-urile din județ, nu consiliul județean."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "own revenue without the income-tax shares (lei) ÷ population by domicile",
+        "ro": "venituri proprii fără cotele defalcate din impozitul pe venit (lei) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-local-budget-uat",
+        "indicator": "local_budget_own_revenue_excl_income_tax"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Revenue collected during year Y is divided by the population by domicile on 1 January of Y (INS POP107D), the only population INS publishes per UAT; it counts legal residents, including people living abroad.",
+        "ro": "Veniturile încasate în anul Y sunt împărțite la populația după domiciliu la 1 ianuarie a anului Y (INS POP107D), singura populație pe care INS o publică pe UAT; aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
+      }
+    }
+  ]
+}

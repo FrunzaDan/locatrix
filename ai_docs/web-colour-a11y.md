@@ -6,6 +6,8 @@ How values are coloured (better or worse against a reference), source flags and 
 
 ## How it works
 
+- Traits (ADR-0048, wave 15): sensitive indicators use `SEQUENTIAL_NEUTRAL` (violet, hue 305; dark ≥ 3.24:1 on #191919),
+  never the rating scale; categorical values the 8 `CATEGORICAL` slots in code order (9th+ `CATEGORY_OTHER`), labels printed everywhere.
 - Source flags (ADR-0009 amendment): `ObservationIndex.flag()`, `utils/flags.ts` (`valueFlag`, `flagLookup`, legend) and
   `lx-value-flag` (word + code on hover, neutral colours) in tables, map tooltips (`flagOf`), dossier, entity panel, CSVs,
   compare table and KPI cards. Trend charts take `flaggedSeries()` points: flagged values get a diamond (`markPoint`) and
@@ -57,3 +59,7 @@ How values are coloured (better or worse against a reference), source flags and 
   reduced motion). Map: `fitBox` flies (`FLY_DURATION`, `essential: false`), hover = feature-state `hover` (+0.2 fill
   opacity) and `lx-hover` outline. Motion never carries meaning; never animate numbers through values that are not
   the data (no count-ups). Everything is off under `prefers-reduced-motion` (global block, incl. view transitions).
+- Cautions (wave 16 X, area `notes`): `traitNotes` adds "An indictment is not a conviction." to every justice
+  indicator and "A programme's money is not a measure of need or of wrongdoing." to allocated, contracted or paid money
+  (not executed), from traits only. The correlation panel prints each axis' notes once with their axes
+  (`utils/axis-notes.ts`) on screen, in the CSV and under the PNG.
