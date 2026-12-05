@@ -39,3 +39,12 @@ The Playwright suite in `src/UI/e2e`. Commands and scripts: [build-and-run](buil
 - Report: `npx playwright show-report playwright-report`; failure traces in `test-results/`.
 - `live.spec.ts` stubs the USGS feed (`e2e/live-stub.ts`: published events, times moved near now); `timetable.spec.ts`
   checks a known train at 2027-01-04 23:45 and Sighișoara's departures. No test reaches the network.
+- `indicator-picker.spec.ts`: search, Escape, recently used, keyboard, axe with the list open, typing latency (main-thread
+  time per keystroke < 200 ms; Event Timing logged as `PICKER`, not asserted).
+- Projects: `desktop` (parallel, 4 workers) and `timing` (specs asserting ms after a click/key: `gods-eye-response`,
+  `indicator-picker`, `analytics-gallery`; 1 worker). `build-test.sh` runs `--project=desktop`, then `--project=timing`
+  (report `playwright-report-timing/`, traces `test-results/e2e-timing/`). Add a new timing spec to `TIMING` in the config.
+- While working: `npm run e2e:changed` (or `./build-test.sh --changed`) runs only the specs the uncommitted files can
+  affect (`e2e/affected.mjs`: changed app file → its importers up to the pages → specs that open them; shell, styles,
+  config, helpers, data → all; xlf → i18n; `READ_BY` for injected content). On the current build; the full suite at
+  the end. Long loops are split into parallel parts (`correlation-templates`: 6 + 2 parts by position).

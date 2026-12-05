@@ -63,68 +63,283 @@
   />
 } @else {
   @if (!categorical()) {
-    <lx-image-export
-      class="image-export"
-      [target]="chart"
-      [footer]="imageFooter()"
-      fileName="compare"
-    />
-    <lx-line-chart
-      #chart
-      [series]="series()"
-      [unit]="option()?.indicator?.unit ?? ''"
-      [decimals]="option()?.indicator?.decimals ?? 0"
-      [height]="340"
-    />
+    @if (canRank()) {
+      <div class="view-bar">
+        <div
+          class="view-toggle"
+          role="group"
+          aria-label="Chart view"
+          i18n-aria-label="
+            Accessible name of the Values or Ranks switch of the comparison@@compareUx.view.aria"
+        >
+          <button
+            type="button"
+            class="view-option"
+            [class.selected]="!ranksChosen()"
+            [attr.aria-pressed]="!ranksChosen()"
+            (click)="setView('values')"
+            i18n="Switch of the comparison chart: the values over time@@compareUx.view.values"
+          >
+            Values
+          </button>
+          <button
+            type="button"
+            class="view-option"
+            [class.selected]="ranksChosen()"
+            [attr.aria-pressed]="ranksChosen()"
+            (click)="setView('ranks')"
+            i18n="Switch of the comparison chart: the places' ranks over time@@compareUx.view.ranks"
+          >
+            Ranks
+          </button>
+        </div>
+        @if (ranksChosen() && !switching() && rankPeriodList().length > 1) {
+          <div class="play">
+            <button matButton="outlined" type="button" (click)="play()">
+              <lx-icon
+                [name]="reducedMotion ? 'skip_next' : playing() ? 'pause' : 'play_arrow'"
+                matButtonIcon
+              />
+              @if (reducedMotion) {
+                <span
+                  i18n="
+                    Rank chart button that shows the next period (reduced motion: step
+                    only)@@compareUx.rank.next"
+                  >Next period</span
+                >
+              } @else if (playing()) {
+                <span i18n="Rank chart button that pauses the play@@compareUx.rank.pause"
+                  >Pause</span
+                >
+              } @else {
+                <span
+                  i18n="
+                    Rank chart button that plays the periods one after another@@compareUx.rank.play"
+                  >Play</span
+                >
+              }
+            </button>
+            @if (playAt() !== null) {
+              <button
+                matButton
+                type="button"
+                (click)="showAll()"
+                i18n="Rank chart button that shows every period again@@compareUx.rank.showAll"
+              >
+                Show all periods
+              </button>
+            }
+          </div>
+        }
+      </div>
+    } @else if (noRanksReason(); as reason) {
+      <p class="rank-why lx-muted">{{ reason }}</p>
+    }
   }
 
-  <div class="table-head">
-    <h3
-      id="compare-table-heading"
-      i18n="Heading of the table below the time comparison chart@@data.comparePanel.tableView"
-    >
-      Table view
-    </h3>
-    <button matButton="outlined" type="button" (click)="exportCsv()">
-      <lx-icon name="download" matButtonIcon /> CSV
-    </button>
-  </div>
-  <!-- Scrolls with many periods: focusable so keyboard users can scroll it (WCAG 2.1.1). -->
-  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="compare-table-heading">
-    <table>
-      <thead>
-        <tr>
-          <th
-            scope="col"
-            i18n="Column of the periods in the time comparison table@@data.comparePanel.period"
+  @if (showRanks()) {
+    @if (rankError()) {
+      <lx-view-state
+        kind="error"
+        message="Observations for this dataset could not be loaded."
+        i18n-message="Error in the rank view of the comparison@@compareUx.rank.loadError"
+      />
+    } @else if (rankLoading() || (rankIndex.isLoading() && history().length === 0)) {
+      <lx-view-state
+        kind="loading"
+        message="Ranking the places…"
+        i18n-message="
+          Shown while the rank view of the comparison loads every place of the
+          level@@compareUx.rank.loading"
+      />
+    } @else if (history().length === 0 && unrankedAlone().length === selection().length) {
+      <lx-view-state
+        kind="empty"
+        message="Ranks compare a place with the others of its level. Add counties or municipalities to see how they rank over the years."
+        i18n-message="
+          Shown in the rank view when every compared place is the only place of its level (the
+          country)@@compareUx.rank.onlyAlone"
+      />
+    } @else if (history().length === 0) {
+      <lx-view-state
+        kind="empty"
+        message="None of these places has a ranked value for this indicator."
+        i18n-message="Shown when no compared place has a rank@@compareUx.rank.empty"
+      />
+    } @else {
+      <lx-rank-chart
+        [series]="rankSeries()"
+        [unit]="option()?.indicator?.unit ?? ''"
+        [decimals]="option()?.indicator?.decimals ?? 0"
+        [reveal]="playAt()"
+        [label]="rankChartLabel()"
+        [height]="340"
+      />
+      <p class="lx-visually-hidden" aria-live="polite">{{ playAnnouncement() }}</p>
+      <p class="flag-legend lx-muted rank-note">
+        {{ rankNote() }}
+        @if (aloneNote(); as alone) {
+          {{ alone }}
+        }
+        @if (rankVaries()) {
+          <ng-container
+            i18n="
+              Under the rank chart when the number of places ranked changes between
+              periods@@compareUx.rank.varies"
           >
-            Period
-          </th>
-          @for (s of series(); track s.id) {
-            <th scope="col" class="num">
-              <span class="swatch" [style.background]="ink(s.color)" aria-hidden="true"></span
-              ><a [routerLink]="placeCommands(s.id)">{{ s.name }}</a>
-            </th>
-          }
-        </tr>
-      </thead>
-      <tbody>
-        @for (p of tablePeriods(); track p) {
-          <tr>
-            <th scope="row">{{ period(p) }}</th>
-            @for (s of series(); track s.id) {
-              <td class="num lx-num">
-                {{ cell(s.id, p) }}
-                @if (flagAt(s.id, p); as flag) {
-                  <lx-value-flag [flag]="flag" />
+            The number of places ranked changes between periods; the table gives it.</ng-container
+          >
+        }
+      </p>
+
+      <div class="movers">
+        <h3
+          id="rank-movers-heading"
+          i18n="
+            Heading of the list of places that moved up or down in the
+            ranking@@compareUx.rank.moversHeading"
+        >
+          Places moving up and down
+        </h3>
+        <ul class="mover-list" aria-labelledby="rank-movers-heading">
+          @for (m of movers().movers; track m.id; let i = $index) {
+            <li
+              class="mover"
+              [class.lx-enter-up]="m.places > 0"
+              [class.lx-enter-down]="m.places <= 0"
+              [style.animation-delay.ms]="(i < 12 ? i : 12) * 40"
+              [style.--mover]="moverInk(m.word)"
+            >
+              <span class="mover-arrow" aria-hidden="true">
+                @if (m.places !== 0) {
+                  <lx-icon [name]="moverIcon(m.places)" [size]="22" />
                 }
-              </td>
+              </span>
+              <span class="mover-body">
+                <a [routerLink]="placeCommands(m.id)" class="mover-name">{{ moverName(m.id) }}</a>
+                <span class="mover-text"
+                  ><strong>{{ moverText(m.places) }}</strong></span
+                >
+                <span class="mover-span lx-muted lx-num">{{ movedSpan(m.from, m.to) }}</span>
+              </span>
+            </li>
+          }
+        </ul>
+        @if (movers().skipped > 0) {
+          <p
+            class="flag-legend lx-muted"
+            i18n="
+              Under the movers when a place has a rank in one period only@@compareUx.rank.skipped"
+          >
+            A place with a rank in one period only has no move to show.
+          </p>
+        }
+      </div>
+    }
+  } @else {
+    @if (!categorical()) {
+      <lx-image-export
+        class="image-export"
+        [target]="chart"
+        [footer]="imageFooter()"
+        fileName="compare"
+      />
+      <lx-line-chart
+        #chart
+        [series]="series()"
+        [unit]="option()?.indicator?.unit ?? ''"
+        [decimals]="option()?.indicator?.decimals ?? 0"
+        [height]="340"
+      />
+    }
+  }
+
+  @if (!showRanks() || history().length > 0) {
+    <div class="table-head">
+      <h3
+        id="compare-table-heading"
+        i18n="Heading of the table below the time comparison chart@@data.comparePanel.tableView"
+      >
+        Table view
+      </h3>
+      <button
+        matButton="outlined"
+        type="button"
+        (click)="showRanks() ? exportRanksCsv() : exportCsv()"
+      >
+        <lx-icon name="download" matButtonIcon /> CSV
+      </button>
+    </div>
+  }
+  @if (showRanks() && history().length > 0) {
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="compare-table-heading">
+      <table>
+        <thead>
+          <tr>
+            <th
+              scope="col"
+              i18n="Column of the periods in the time comparison table@@data.comparePanel.period"
+            >
+              Period
+            </th>
+            @for (s of rankSeries(); track s.id) {
+              <th scope="col" class="num">
+                <span class="swatch" [style.background]="ink(s.color)" aria-hidden="true"></span
+                ><a [routerLink]="placeCommands(s.id)">{{ s.name }}</a>
+              </th>
             }
           </tr>
-        }
-      </tbody>
-    </table>
-  </div>
+        </thead>
+        <tbody>
+          @for (p of rankTablePeriods(); track p) {
+            <tr>
+              <th scope="row">{{ period(p) }}</th>
+              @for (s of rankSeries(); track s.id) {
+                <td class="num lx-num">{{ rankCell(s.id, p) }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (!showRanks()) {
+    <!-- Scrolls with many periods: focusable so keyboard users can scroll it (WCAG 2.1.1). -->
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="compare-table-heading">
+      <table>
+        <thead>
+          <tr>
+            <th
+              scope="col"
+              i18n="Column of the periods in the time comparison table@@data.comparePanel.period"
+            >
+              Period
+            </th>
+            @for (s of series(); track s.id) {
+              <th scope="col" class="num">
+                <span class="swatch" [style.background]="ink(s.color)" aria-hidden="true"></span
+                ><a [routerLink]="placeCommands(s.id)">{{ s.name }}</a>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of tablePeriods(); track p) {
+            <tr>
+              <th scope="row">{{ period(p) }}</th>
+              @for (s of series(); track s.id) {
+                <td class="num lx-num">
+                  {{ cell(s.id, p) }}
+                  @if (flagAt(s.id, p); as flag) {
+                    <lx-value-flag [flag]="flag" />
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
   @for (note of notes(); track note) {
     <p class="flag-legend trait-note lx-muted">{{ note }}</p>
   }

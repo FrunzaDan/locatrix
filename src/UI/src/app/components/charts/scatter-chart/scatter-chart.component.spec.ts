@@ -1,8 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { provideEchartsCore } from 'ngx-echarts';
-import { identityLine, ScatterChartComponent, ScatterPoint } from './scatter-chart.component';
+import {
+  identityLine,
+  MOVE_MS,
+  ScatterChartComponent,
+  ScatterPoint,
+} from './scatter-chart.component';
 
 interface ScatterDatum {
+  readonly id?: string;
+  readonly groupId?: string;
   readonly value: [number, number];
   readonly symbolSize?: number;
   readonly details?: string[];
@@ -11,7 +18,13 @@ interface ScatterDatum {
 interface ChartOption {
   readonly xAxis: { readonly type: string };
   readonly yAxis: { readonly type: string };
-  readonly series: { readonly type: string; readonly data: (ScatterDatum | number[])[] }[];
+  readonly animation?: boolean;
+  readonly series: {
+    readonly type: string;
+    readonly data: (ScatterDatum | number[])[];
+    readonly universalTransition?: { readonly enabled: boolean };
+    readonly animationDurationUpdate?: number;
+  }[];
   readonly tooltip: { formatter: (p: { data: ScatterDatum & { name: string } }) => string };
 }
 /** The component's protected option (the chart itself never loads in jsdom). */
@@ -100,5 +113,34 @@ describe('ScatterChartComponent', () => {
     expect(option.tooltip.formatter({ data: { ...data[1], name: 'B' } })).toContain(
       '<br>Population, published: 1 in 2020',
     );
+  });
+
+  it('keys each dot by its place, so a new case moves every place from its old position to its new one', () => {
+    const option = render(points);
+    const data = option.series[0].data as ScatterDatum[];
+    expect(data.map((d) => [d.id, d.groupId])).toEqual([
+      ['a', 'a'],
+      ['b', 'b'],
+    ]);
+    // The tooltip shows the new values only (never one in between): it reads the data, not the animated position.
+    expect(option.tooltip.formatter({ data: { ...data[0], name: 'A' } })).toContain('A: 10');
+    // jsdom has no matchMedia: motion is on, with the universal transition between cases.
+    expect(option.series[0].universalTransition).toEqual({ enabled: true });
+    expect(option.series[0].animationDurationUpdate).toBe(MOVE_MS);
+  });
+
+  it('does not move the dots under reduced motion', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('reduce'),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    try {
+      const option = render(points);
+      expect(option.animation).toBe(false);
+      expect(option.series[0].universalTransition).toBeUndefined();
+    } finally {
+      vi.stubGlobal('matchMedia', undefined);
+    }
   });
 });

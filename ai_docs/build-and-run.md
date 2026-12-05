@@ -10,7 +10,7 @@ everything, `build-test.sh` builds and checks/tests everything, `run.sh` starts 
 - `build.sh` (no options): .NET restore, build `-warnaserror`; place files with `build --only places` only if
   `public/data/places` is missing (ADR-0037); in `src/UI`: npm ci, production build. Renames
   node_modules before deleting it (`npm ci` hits ENOTEMPTY when Finder writes a .DS_Store mid-delete).
-- `build-test.sh [--skip-tests] [--skip-e2e]`: runs `build.sh`, then `dotnet format --verify-no-changes`, .NET
+- `build-test.sh [--skip-tests] [--skip-e2e] [--changed]` (`--changed`: only the affected browser specs, see e2e-tests): runs `build.sh`, then `dotnet format --verify-no-changes`, .NET
   tests, format:check, lint, web tests, the e2e suite. Neither script runs the pipeline.
 - `run.sh [--lang en|ro|all] [--rebuild-data|--refresh-data] [--fetch-basemap]`: pipeline if asked; if `catalog.json`
   is missing, the data bundle (`data-bundle.json` with a url), else the pipeline; basemap extract if asked; starts `src/UI/scripts/basemap-server.mjs` on `data/basemap` (port 4211,
@@ -64,5 +64,5 @@ everything, `build-test.sh` builds and checks/tests everything, `run.sh` starts 
 
 ## Quick checks (inner loop)
 
-- `./check.sh [web|dotnet] [--since <base-clone>] [paths…]`: only the changed files (explicit paths, else vs `--since`, else git `HEAD`): web = prettier, eslint, tsc, the matching specs; dotnet = build, `dotnet format --include`, the tests of the matching `Locatrix.Tests` folder. Prints seconds per step; `./build-test.sh` stays the full gate.
+- `./check.sh [web|dotnet] [--since <base-clone>] [paths…]`: only the changed files (explicit paths, else vs `--since`, else git `HEAD`): web = prettier, eslint, tsc, the matching specs; dotnet = build, `dotnet format --include`, the tests of the matching `Locatrix.Tests` folder. Prints seconds per step; `./build-test.sh` stays the full gate. Browser side: `npm run build` then `npm run e2e:changed` (src/UI).
 - `[Trait("Category", "PublishedData")]` marks the test that reads every published file (~1.1 GB); `check.sh` excludes it (`--filter-not-trait`), `build-test.sh` runs it. xUnit v3 on MTP: `dotnet test --solution <sln> --no-build --filter-namespace 'Locatrix.Tests.Derived*'`.

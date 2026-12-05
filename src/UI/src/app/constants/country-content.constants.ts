@@ -74,7 +74,23 @@ export interface CorrelationTemplate {
   readonly lookFor: string;
   /** Caveats specific to this pair (the panel adds the general ones). */
   readonly caveats?: readonly string[];
+  /** What the example is about, for grouping and filtering the examples (analytics wave); absent: "Other". */
+  readonly theme?: CorrelationTheme;
 }
+
+/** Themes of the correlation examples, in the order the filter shows them. */
+export const CORRELATION_THEMES = [
+  'people',
+  'health',
+  'education',
+  'economy',
+  'public-money',
+  'housing-environment',
+  'safety-justice',
+  'civic',
+  'two-sources',
+] as const;
+export type CorrelationTheme = (typeof CORRELATION_THEMES)[number];
 
 export interface CorrelationTemplateAxis {
   readonly ref: IndicatorRef;

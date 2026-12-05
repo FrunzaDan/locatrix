@@ -170,6 +170,8 @@ async function checkTwoSources(page: Page, level: string, id: string): Promise<v
 }
 
 test.describe('place-page sections', () => {
+  // Big pages (tens of thousands of elements) with axe and keyboard walks: ~20-25 s alone, over 60 s under the full suite.
+  test.slow();
   test.skip(() => places() === null, 'The built catalog lists no place files (ADR-0037).');
 
   test("a municipality's page: sections, the county's values labelled with their source, keyboard, axe", async ({

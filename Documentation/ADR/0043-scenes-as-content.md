@@ -32,3 +32,9 @@ webcam discovery part waits for wave 16).
 
 ## Consequences
 - Adding a scene is a content edit checked by every build. Webcams and live scenes come with their own ADR.
+
+## Amendment (2026-12-05, UX wave; owner: "the leave scenes do indeed not work")
+- "Leave scene" no longer keeps the scene's layers (that read as a button that does nothing): it goes back to the map
+  as it was before the first scene opened from the page (layers through the link, camera flown back). A scene that came
+  with the link leaves to the page's defaults and the whole country. Changing a layer still leaves the scene and keeps
+  the reader's map.

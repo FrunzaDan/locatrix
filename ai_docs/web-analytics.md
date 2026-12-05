@@ -22,12 +22,14 @@ URL state of Explore and Analytics, compare and correlation (2D/3D), copy link, 
   `queryParamsHandling: merge`, `replaceUrl`) that set `x/xperiod/y/yperiod/level`; hidden when the catalog lacks a dataset,
   indicator, period or level. The "What to look for" box shows while the resolved view equals an example (also from a
   shared link). Texts ask and point, never state a result or a number; `e2e/correlation-templates.spec.ts` opens each.
-  A template with `z` is shown only on the 3D tab, one without only on the 2D tab.
+  A template with `z` is shown only on the 3D tab, one without only on the 2D tab. Each has a `theme` (`CORRELATION_THEMES`;
+  the unit spec checks ≥ 2 per theme, `line` ⇔ `two-sources`, no view twice per tab, no coefficient in a text). Sensitive
+  ones (justice, civic; ADR-0048) carry caveats: what is reported/recorded, where it is counted, places not people. A new
+  example is first checked on the published observations (scratch script: n ≥ 20 UATs or 30 counties, r and ρ).
   Wave 13: `yFrom` opens Y as a % change from that period (`yfrom=`; only if the period is in Y's dataset);
-  `line: 'identity'` = "same thing, two sources": the 45° line y = x (`scatter-chart` input `identity`), "Dashed line
-  at 45°…" under the chart, no trend line, no R² and no "linear association" (ADR-0042: r for information only);
-  `readAgreement` + `agreementSentences` give places on, above and below the line, naming both periods. The flag comes
-  from the matching example (`activeTemplate`), never the URL. New texts: area `templates`.
+  `line: 'identity'` = "same thing, two sources": 45° line y = x (`scatter-chart` `identity`), no trend line, R² or "linear
+  association" (ADR-0042); `readAgreement`/`agreementSentences`: places on, above, below, both periods. The flag comes from
+  the matching example (`activeTemplate`), never the URL. Texts: area `templates`.
 - Correlation (2D) / (3D) (ADR-0028): one `lx-correlation-panel` in `mode="2d"|"3d"`. "Reading this chart" sentences
   come from `utils/correlation-reading.ts` (`readCorrelation`: trend step, R², ρ vs r, influential place, outliers
   named on the chart, crowded axis; `readThreeWay`: partial r, R² with Z, `threeWayEffect`). 3D chart
@@ -40,6 +42,11 @@ URL state of Explore and Analytics, compare and correlation (2D/3D), copy link, 
   reading are then of log10 (said in the reading), ρ unchanged. Lag (2D, both datasets annual, no % change): Y = X + k
   years, |k| ≤ `MAX_LAG` (10), table of r/ρ/n per k. Dot size (2D): area ∝ population (`countryContent.populationIndicators`,
   first published at the level; year ≤ X's), key, unsized places dashed and counted. Examples clear `from`/`lag`.
+- Examples gallery and cases (analytics wave, area `analyticsUx`): `lx-correlation-gallery` (search folded with `fold()`, `<mark>`s,
+  theme chips with counts, badges; `utils/correlation-gallery.ts`), the panel's stepper (Previous/Next/Surprise me in the filtered
+  list, ↑/↓ on a card, polite "Example 3 of 12"); a pick is marked at once, the link applied after the paint. The case box slides
+  by direction; the 2D chart is held while the next case loads, then dots move (`UniversalTransition`, `groupId` = place id).
+  Under the chart, places furthest above/below the trend (`utils/correlation-extremes.ts`); sensitive: only the chart's ≥ 2 SD outliers, A–Z.
 - Value views, the period player, PNG downloads, `/embed/map`: see [web-views](web-views.md) (wave 11).
 - Bad-link notice (`lx-link-notice`, "Parts of this link could not be used.") on Analytics, Explore and God's Eye: each
   page says in words which parameter it could not use and what it shows instead. Explore and God's Eye judge the

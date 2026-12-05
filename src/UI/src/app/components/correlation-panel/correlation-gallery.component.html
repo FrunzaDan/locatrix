@@ -1,0 +1,217 @@
+<ng-template #marked let-parts>
+  @for (p of parts; track $index) {
+    @if (p.marked) {
+      <mark>{{ p.text }}</mark>
+    } @else {
+      <span>{{ p.text }}</span>
+    }
+  }
+</ng-template>
+
+<details class="examples" [open]="open()" (toggle)="open.set($any($event.target).open)">
+  <summary>
+    <lx-icon name="help" [size]="18" />
+    <span
+      class="summary-title"
+      i18n="Opens the list of example correlations@@data.correlationPanel.examplesSummary"
+      >Example questions</span
+    >
+    <span class="summary-count lx-num">{{ items().length }}</span>
+    @if (is3d()) {
+      <span
+        class="lx-muted summary-hint"
+        i18n="Next to Example questions on the 3D tab@@data.correlationPanel.examplesHint3d"
+        >Start from a ready-made set of three indicators</span
+      >
+    } @else {
+      <span
+        class="lx-muted summary-hint"
+        i18n="Next to Example questions@@data.correlationPanel.examplesHint"
+        >Start from a ready-made pair of indicators</span
+      >
+    }
+    <lx-icon name="expand_more" class="chevron" [size]="18" />
+  </summary>
+  <!-- Drawn only while open: a closed <details> never runs the animations and transitions inside it (a theme
+       switch would leave them unfinished), and the stepper works without the cards. -->
+  @if (open()) {
+    <div class="gallery-body">
+      <div class="tools">
+        <mat-form-field class="search" subscriptSizing="dynamic">
+          <mat-label
+            i18n="Label of the search field of the example questions@@analyticsUx.gallery.search"
+            >Search the examples</mat-label
+          >
+          <lx-icon name="search" matPrefix class="prefix" />
+          <input
+            matInput
+            type="search"
+            autocomplete="off"
+            [value]="query()"
+            (input)="setQuery($any($event.target).value)"
+            (keydown)="onSearchKey($event)"
+            [attr.aria-describedby]="uid + '-count'"
+          />
+          @if (query() !== '') {
+            <button
+              matIconButton
+              matSuffix
+              type="button"
+              class="clear"
+              (click)="clearSearch()"
+              aria-label="Clear search"
+              i18n-aria-label="
+                Accessible name of the button that empties the search
+                field@@analyticsUx.gallery.clearAria"
+            >
+              <lx-icon name="close" [size]="18" />
+            </button>
+          }
+        </mat-form-field>
+        <div
+          class="themes"
+          role="group"
+          aria-label="Themes"
+          i18n-aria-label="
+            Accessible name of the theme filter of the example
+            questions@@analyticsUx.gallery.themesAria"
+        >
+          <button
+            type="button"
+            class="theme-chip"
+            [attr.aria-pressed]="theme() === null"
+            (click)="theme.set(null)"
+          >
+            <span
+              i18n="
+                Theme filter chip that shows the examples of every
+                theme@@analyticsUx.gallery.allThemes"
+              >All</span
+            >
+            <span class="chip-count lx-num"> {{ items().length }}</span>
+          </button>
+          @for (t of themes(); track t.id) {
+            <button
+              type="button"
+              class="theme-chip"
+              [attr.aria-pressed]="theme() === t.id"
+              (click)="pickTheme(t.id)"
+            >
+              <span>{{ t.label }}</span>
+              <span class="chip-count lx-num"> {{ t.count }}</span>
+            </button>
+          }
+        </div>
+      </div>
+      <p class="gallery-status">
+        <span class="lx-muted" [id]="uid + '-count'" aria-live="polite">{{ countText() }}</span>
+        <span
+          class="lx-muted key-hint"
+          i18n="
+            Hint under the example search; the keys step through the
+            examples@@analyticsUx.gallery.keysHint"
+          >On a card, ↑ and ↓ open the previous or next example.</span
+        >
+      </p>
+      @if (cards().length > 0) {
+        <ul class="example-list lx-stagger">
+          @for (c of cards(); track c.example.id; let i = $index) {
+            <li [style.--lx-i]="i">
+              <a
+                class="example lx-hover-lift"
+                [class.active]="c.example.id === currentId()"
+                [attr.aria-current]="c.example.id === currentId() ? 'true' : null"
+                [attr.data-example]="c.example.id"
+                aria-keyshortcuts="ArrowUp ArrowDown"
+                routerLink="."
+                [queryParams]="c.example.params"
+                queryParamsHandling="merge"
+                [replaceUrl]="true"
+                (keydown)="onCardKey($event, i)"
+              >
+                <span class="example-top">
+                  <span class="example-theme">{{ c.example.themeLabel }}</span>
+                  @if (c.example.badges.threeD) {
+                    <span
+                      class="badge"
+                      i18n="Badge of an example with three indicators@@analyticsUx.gallery.badge3d"
+                      >3D</span
+                    >
+                  }
+                  @if (c.example.badges.change) {
+                    <span
+                      class="badge"
+                      i18n="
+                        Badge of an example whose Y axis is a % change computed between two
+                        periods@@analyticsUx.gallery.badgeChange"
+                      >% change</span
+                    >
+                  }
+                  @if (c.example.badges.twoSources) {
+                    <span
+                      class="badge"
+                      i18n="
+                        Badge of an example that compares two sources counting the same
+                        thing@@analyticsUx.gallery.badgeTwoSources"
+                      >Two sources</span
+                    >
+                  }
+                  @if (c.example.badges.sensitive) {
+                    <span
+                      class="badge sensitive"
+                      i18n="
+                        Badge of an example with sensitive data (crime, justice, elections;
+                        ADR-0048)@@analyticsUx.gallery.badgeSensitive"
+                      >Sensitive data</span
+                    >
+                  }
+                </span>
+                <span class="example-title"
+                  ><ng-container *ngTemplateOutlet="marked; context: { $implicit: c.title }"
+                /></span>
+                <span class="example-question"
+                  ><ng-container *ngTemplateOutlet="marked; context: { $implicit: c.question }"
+                /></span>
+                <span class="example-axes">
+                  @for (a of c.axes; track a.letter) {
+                    <span class="axis"
+                      ><span class="axis-letter">{{ a.letter + ' ' }}</span
+                      ><span class="axis-name"
+                        ><ng-container
+                          *ngTemplateOutlet="marked; context: { $implicit: a.name }" /></span
+                    ></span>
+                  }
+                </span>
+                <span class="example-level lx-muted">{{ c.example.levelLabel }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="no-match" animate.enter="lx-enter-fade">
+          <p>{{ query().trim() !== '' ? noMatch() : countText() }}</p>
+          @if (query().trim() !== '') {
+            <button matButton="outlined" type="button" (click)="clearSearch()">
+              <lx-icon name="close" matButtonIcon />
+              <span
+                i18n="
+                  Button of the empty state of the example search@@analyticsUx.gallery.clearSearch"
+                >Clear search</span
+              >
+            </button>
+          }
+          @if (theme() !== null) {
+            <button matButton type="button" (click)="theme.set(null)">
+              <span
+                i18n="
+                  Button of the empty state of the example search; shows every
+                  theme@@analyticsUx.gallery.allThemesButton"
+                >Show every theme</span
+              >
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+</details>

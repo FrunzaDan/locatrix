@@ -1,12 +1,84 @@
-<mat-form-field>
+<mat-form-field class="lx-indicator-select-field">
   <mat-label>{{ label() }}</mat-label>
-  <mat-select [value]="value()" (valueChange)="valueChange.emit($event)" [panelWidth]="null">
-    @for (g of groups(); track g.label) {
-      <mat-optgroup [label]="g.label">
-        @for (i of g.items; track i.value) {
-          <mat-option [value]="i.value">{{ i.label }}</mat-option>
-        }
-      </mat-optgroup>
-    }
-  </mat-select>
+  <lx-icon matPrefix name="search" class="lx-indicator-select-search" [size]="20" />
+  <input
+    #field
+    matInput
+    type="text"
+    autocomplete="off"
+    spellcheck="false"
+    enterkeyhint="go"
+    [placeholder]="placeholder"
+    [matAutocomplete]="auto"
+    (input)="onInput(field.value)"
+    (focus)="onFocus(field)"
+    (keydown)="onKeydown($event)"
+    (blur)="onBlur()"
+  />
+  <lx-icon
+    matSuffix
+    name="expand_more"
+    class="lx-indicator-select-arrow"
+    [class.open]="auto.isOpen"
+    [size]="24"
+    (click)="openList()"
+  />
 </mat-form-field>
+<mat-autocomplete
+  #auto="matAutocomplete"
+  class="lx-indicator-select-panel"
+  [autoActiveFirstOption]="searching()"
+  [displayWith]="displayWith"
+  (optionSelected)="onSelected($event)"
+  (opened)="onOpened()"
+  (optionActivated)="onActivated()"
+  (closed)="onClosed()"
+>
+  @if (noneLabel() !== null && !searching()) {
+    <mat-option [value]="noneValue()">{{ noneLabel() }}</mat-option>
+  }
+  @if (recentShown().length > 0) {
+    <mat-optgroup [label]="recentLabel" class="lx-indicator-select-recent lx-stagger">
+      @for (e of recentShown(); track e.value; let i = $index) {
+        <mat-option
+          [value]="e.value"
+          [style.--lx-i]="i"
+          [attr.aria-label]="e.label + ', ' + e.groupLabel"
+        >
+          {{ e.label }} <span class="lx-muted lx-option-detail">{{ e.groupLabel }}</span>
+        </mat-option>
+      }
+    </mat-optgroup>
+  }
+  @for (g of shown(); track g.key) {
+    <mat-optgroup [label]="auto.inertGroups ? g.label : ''">
+      @if (!auto.inertGroups) {
+        <span class="lx-indicator-select-group">
+          @for (s of g.segments; track $index) {
+            @if (s.match) {
+              <mark>{{ s.text }}</mark>
+            } @else {
+              <span>{{ s.text }}</span>
+            }
+          }
+        </span>
+      }
+      @for (i of g.items; track i.value) {
+        <mat-option [value]="i.value" [class.lx-indicator-select-current]="i.value === value()">
+          @for (s of i.segments; track $index) {
+            @if (s.match) {
+              <mark>{{ s.text }}</mark>
+            } @else {
+              <span>{{ s.text }}</span>
+            }
+          }
+        </mat-option>
+      }
+    </mat-optgroup>
+  } @empty {
+    @if (searching()) {
+      <mat-option disabled class="lx-indicator-select-empty">{{ noMatch }}</mat-option>
+    }
+  }
+</mat-autocomplete>
+<div class="lx-visually-hidden lx-indicator-select-status" aria-live="polite">{{ status() }}</div>

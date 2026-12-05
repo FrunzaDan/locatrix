@@ -54,7 +54,8 @@ How values are coloured (better or worse against a reference), source flags and 
 - Motion (styles.scss "Motion", UX wave M): tokens `--lx-motion-press|fast|medium|slow` (90/140/240/420 ms), `--lx-ease-*`;
   `lx-enter-*` / `lx-leave-*` (fade, up, down, left, right, pop; `animate.enter|leave`), `.lx-stagger` + `--lx-i`;
   `.lx-expand.open` (grid rows 0fr→1fr), `details.lx-details`, `.lx-target-flash`, `.lx-skeleton`, `.lx-hover-lift`,
-  `.lx-pressable`. Controls answer within `--lx-motion-press` (pressed give, state layers, strong focus rings,
+  `.lx-pressable`. Animations inside a closed `<details>` never finish (axe waits on them): draw a collapsible's
+  animated content only while open. Controls answer within `--lx-motion-press` (pressed give, state layers, strong focus rings,
   `touch-action: manipulation`); slow work after the next paint. A new value re-creates its element
   (`@for (v of [value()]; track v)`) to fade in, never a count-up. `lx-view-state skeleton=…` + `[action]` slot; legends
   emit `classHover`; `chartMotion()` + quick tooltips (`chartChrome`). View transitions skip query-only changes; map

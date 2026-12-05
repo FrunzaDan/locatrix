@@ -68,7 +68,10 @@
               "src/locale/mapUx.ro.xlf",
               "src/locale/exploreUx.ro.xlf",
               "src/locale/datasetsUx.ro.xlf",
-              "src/locale/placeUx.ro.xlf"
+              "src/locale/placeUx.ro.xlf",
+              "src/locale/analyticsUx.ro.xlf",
+              "src/locale/compareUx.ro.xlf",
+              "src/locale/pickerUx.ro.xlf"
             ]
           }
         }

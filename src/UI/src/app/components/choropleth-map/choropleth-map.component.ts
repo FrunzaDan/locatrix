@@ -628,6 +628,22 @@ export class ChoroplethMapComponent implements ImageTarget {
     });
   }
 
+  /** Flies the camera back to a view it reported earlier (`viewChanged`); returns false before the map exists. */
+  flyToView(view: MapView): boolean {
+    if (!this.map) {
+      return false;
+    }
+    this.map.flyTo({
+      center: [view.center[0], view.center[1]],
+      zoom: view.zoom,
+      pitch: view.pitch,
+      bearing: view.bearing,
+      duration: FLY_DURATION,
+      essential: false,
+    });
+    return true;
+  }
+
   /**
    * Moves the camera to a [minLon, minLat, maxLon, maxLat] box; returns false before the map exists. With `minZoom`,
    * a box that would need less zoom is centred at that zoom instead (a God's Eye scene drawn at the finer level).
@@ -884,12 +900,7 @@ export class ChoroplethMapComponent implements ImageTarget {
       layers.length !== this.uploadedLayers.length ||
       layers.some((l, i) => l !== this.uploadedLayers[i]);
     // A layer whose features alone changed (scheduled trains moving, ADR-0051) gets its new data, not a rebuild.
-    if (
-      changed &&
-      layers.every(
-        (l, i) => l === this.uploadedLayers[i] || onlyDataChanged(this.uploadedLayers[i], l),
-      )
-    ) {
+    if (changed && onlyFeaturesChanged(this.uploadedLayers, layers)) {
       layers.forEach((l, i) => {
         if (l !== this.uploadedLayers[i]) {
           (map.getSource(FEATURE_LAYER_PREFIX + l.id) as GeoJSONSource | undefined)?.setData(
@@ -1717,6 +1728,21 @@ function featureSource(layer: MapFeatureLayer): SourceSpecification {
  * Whether `next` differs from `previous` in its GeoJSON features only (same id, kind, style and functions), so the
  * map can set the source's data instead of rebuilding its layers.
  */
+/**
+ * Whether the map can keep its feature layers and only give some of them new data: the same layers in the same
+ * order, each unchanged or with only its features changed. A layer switched off or added always rebuilds (an empty
+ * or shorter list must not pass, or the removed layers stay drawn).
+ */
+export function onlyFeaturesChanged(
+  previous: readonly MapFeatureLayer[],
+  next: readonly MapFeatureLayer[],
+): boolean {
+  return (
+    previous.length === next.length &&
+    next.every((l, i) => l === previous[i] || onlyDataChanged(previous[i], l))
+  );
+}
+
 export function onlyDataChanged(
   previous: MapFeatureLayer | undefined,
   next: MapFeatureLayer,

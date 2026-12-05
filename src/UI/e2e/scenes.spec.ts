@@ -62,6 +62,9 @@ for (const scene of scenes) {
   test(`scene "${scene.id}" opens with its fill, overlays and banner`, async ({ page }) => {
     await page.goto('gods-eye');
     await mapReady(page);
+    // The page writes its default layer into the link once its data loads.
+    await expect.poll(() => param(page, 'layer')).not.toBeNull();
+    const layerBefore = param(page, 'layer');
     await card(page, scene).click();
 
     await expect.poll(() => param(page, 'scene')).toBe(scene.id);
@@ -92,7 +95,8 @@ for (const scene of scenes) {
     await banner(page).getByRole('button', { name: 'Leave scene' }).click();
     await expect.poll(() => param(page, 'scene')).toBeNull();
     await expect(banner(page)).toHaveCount(0);
-    expect(param(page, 'layer')).toBe(key(scene.view.fill));
+    // Leaving goes back to the map before the scene (owner, 2026-12-05).
+    await expect.poll(() => param(page, 'layer')).toBe(layerBefore);
   });
 }
 

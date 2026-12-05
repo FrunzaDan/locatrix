@@ -3,6 +3,12 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = Number(process.env['E2E_PORT'] ?? 4400);
 /** E2E_BASE_URL (e.g. https://example.org/) runs the suite against that host instead of the local server. */
 const REMOTE = process.env['E2E_BASE_URL']?.replace(/\/*$/, '/');
+/**
+ * Specs that assert on response times (ms after a click or key). They run in their own project, one at a time:
+ * `./build-test.sh` runs them after the rest, so the other workers' load does not decide the result.
+ */
+const TIMING = /(gods-eye-response|indicator-picker|analytics-gallery)\.spec\.ts$/;
+const DESKTOP = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } };
 
 /**
  * End-to-end suite: runs against the production build (`npm run build`) and the data it ships with, in Chromium
@@ -23,7 +29,10 @@ export default defineConfig({
   // green on every run. Pinned so it does not change with the core count.
   workers: 4,
   expect: { timeout: 15_000 },
-  reporter: [['list'], ['html', { outputFolder: '../playwright-report', open: 'never' }]],
+  reporter: [
+    ['list'],
+    ['html', { outputFolder: process.env['E2E_REPORT'] ?? '../playwright-report', open: 'never' }],
+  ],
   use: {
     baseURL: `${REMOTE ?? `http://localhost:${PORT}/`}en/`,
     trace: 'retain-on-failure',
@@ -33,9 +42,13 @@ export default defineConfig({
     },
   },
   projects: [
+    { name: 'desktop', testIgnore: TIMING, use: DESKTOP },
     {
-      name: 'desktop',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+      name: 'timing',
+      testMatch: TIMING,
+      workers: 1,
+      outputDir: '../test-results/e2e-timing',
+      use: DESKTOP,
     },
   ],
   webServer: REMOTE

@@ -96,6 +96,7 @@ export class ScatterChartComponent implements ImageTarget {
     const xs = points.map((p) => (logX ? Math.log10(p.x) : p.x));
     const unplot = (v: number, log: boolean) => (log ? 10 ** v : v);
     const identityEnds = identityLine(points);
+    const motion = chartMotion();
     const trendSeries = this.identity()
       ? identityEnds
         ? [
@@ -128,7 +129,7 @@ export class ScatterChartComponent implements ImageTarget {
         : [];
     return {
       textStyle: chrome.textStyle,
-      ...chartMotion(),
+      ...motion,
       grid: {
         left: 16,
         right: 24,
@@ -163,6 +164,8 @@ export class ScatterChartComponent implements ImageTarget {
         scale: true,
         name: y.label,
         nameLocation: 'end',
+        // Starts at the axis and runs right, so a long name is not cut at the chart's left edge.
+        nameTextStyle: { ...chrome.valueAxisBase.nameTextStyle, align: 'left' },
         axisLabel: { ...chrome.axisLabel, formatter: formatAxisNumber },
       },
       series: [
@@ -177,11 +180,23 @@ export class ScatterChartComponent implements ImageTarget {
           },
           // Hovering a dot enlarges it and fades the others, so the place stands out; dots rise one after another.
           emphasis: { scale: 1.6, focus: 'self' },
+          // A new case (other indicators, periods or example) moves each place's dot from where it was to where it is
+          // now: keyed by place id (`id`, `groupId`), so a place keeps its dot; places that come or go fade. Only the
+          // positions move: the labels and tooltips show the new values, never one in between. Off under reduced motion.
+          ...(motion['animation']
+            ? {
+                universalTransition: { enabled: true },
+                animationDurationUpdate: MOVE_MS,
+                animationEasingUpdate: 'cubicInOut',
+              }
+            : {}),
           blur: { itemStyle: { opacity: 0.3 } },
           animationDelay: (i: number) => Math.min(i, 80) * 8,
           z: 2,
           labelLayout: { hideOverlap: true },
           data: points.map((p) => ({
+            id: p.id,
+            groupId: p.id,
             name: p.name,
             value: [p.x, p.y],
             ...(p.note ? { note: p.note } : {}),
@@ -236,6 +251,9 @@ export function identityLine(
     [high, high],
   ];
 }
+
+/** How long the dots take to move to a new case (ms): long enough to follow one place, short enough to wait for. */
+export const MOVE_MS = 700;
 
 /** A log axis (base 10): ECharts takes the data values and spaces them by their logarithm. */
 const LOG_AXIS = { type: 'log', logBase: 10 };

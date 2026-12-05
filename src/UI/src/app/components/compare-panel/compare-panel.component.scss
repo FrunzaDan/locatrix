@@ -83,3 +83,90 @@ thead th {
 th a {
   color: inherit;
 }
+
+/* Values | Ranks switch and the play */
+.view-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+.view-toggle {
+  display: inline-flex;
+  border: 1px solid var(--lx-border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.view-option {
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--lx-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--lx-motion-fast) var(--lx-ease-out),
+    color var(--lx-motion-fast) var(--lx-ease-out);
+}
+.view-option:hover {
+  background: var(--lx-row-hover);
+}
+.view-option.selected {
+  background: var(--lx-text);
+  color: var(--lx-surface);
+  font-weight: 600;
+}
+.play {
+  display: flex;
+  gap: 8px;
+}
+.rank-why {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.rank-note {
+  margin-top: 4px;
+}
+
+/* Places moving up and down */
+.movers {
+  margin-top: 16px;
+}
+.mover-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+.mover {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--lx-border);
+  border-left: 4px solid var(--mover);
+  border-radius: 8px;
+}
+.mover-arrow {
+  display: inline-flex;
+  width: 24px;
+  color: var(--mover);
+}
+.mover-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.mover-name {
+  color: inherit;
+  font-weight: 600;
+}
+.mover-span {
+  font-size: 12px;
+}

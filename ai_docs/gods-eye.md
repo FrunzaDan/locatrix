@@ -36,7 +36,10 @@ The full-screen map page `components/gods-eye` with the place dossier. Map base:
   frame (`activeScene` set at once, its id remembered as an echo); the URL effect writes nothing while the scene's link
   is on its way (`sceneNavigation`), so a quick Leave stays left. Opening a scene navigates with every layer
   parameter plus `scene=<id>` (`utils/scene-url.ts`) and flies to its bbox, else the country's; a fine-level scene
-  opens at zoom ≥ `DETAIL_ZOOM` (`fitBox` `minZoom`). "Leave scene" puts the focus on the card of the scene left.
+  opens at zoom ≥ `DETAIL_ZOOM` (`fitBox` `minZoom`). "Leave scene" (owner, 2026-12-05) goes back to the map before the
+  first scene opened here (`beforeScene`: its link without `scene`/`view`, and `flyToView` to its camera; a scene from
+  a link leaves to the defaults and the country), and puts the focus on the card of the scene left; a layer change
+  drops `beforeScene`.
 - The URL effect never writes while the router navigates to another path (`navigatingAway()`): a write then would
   cancel a link out of God's Eye (wave 14).
 - The first settled URL write records `sceneLayerSignature`; a later change of layer, period, compare, overlays,

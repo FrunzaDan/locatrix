@@ -30,18 +30,14 @@
       }
     </mat-select>
   </mat-form-field>
-  <mat-form-field class="indicator">
-    <mat-label i18n="Label of the indicator picker@@places.explore.indicator">Indicator</mat-label>
-    <mat-select [value]="indicatorKey()" (valueChange)="setIndicator($event)">
-      @for (g of indicatorGroups(); track g.label) {
-        <mat-optgroup [label]="g.label">
-          @for (i of g.items; track i.value) {
-            <mat-option [value]="i.value">{{ i.label }}</mat-option>
-          }
-        </mat-optgroup>
-      }
-    </mat-select>
-  </mat-form-field>
+  <lx-indicator-select
+    class="indicator"
+    label="Indicator"
+    i18n-label="Label of the indicator picker@@places.explore.indicator"
+    [groups]="indicatorGroups()"
+    [value]="indicatorKey()"
+    (valueChange)="setIndicator($event)"
+  />
   <mat-form-field class="period">
     <mat-label i18n="Label of the period picker@@places.explore.period">Period</mat-label>
     <mat-select [value]="selectedPeriod()" (valueChange)="selectedPeriod.set($event)">

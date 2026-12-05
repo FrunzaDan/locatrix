@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "analyticsUx" area (ADR-0026, ai_docs/i18n.md): ids start with "analyticsUx.". Analytics wave. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">    <unit id="analyticsUx.gallery.search">
+      <notes>
+        <note category="description">Label of the search field of the example questions</note>
+      </notes>
+      <segment>
+        <source>Search the examples</source>
+        <target>Căutați în exemple</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.gallery.clearAria">
+      <notes>
+        <note category="description">Accessible name of the button that empties the search
+              field</note>
+      </notes>
+      <segment>
+        <source>Clear search</source>
+        <target>Ștergeți căutarea</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.gallery.themesAria">
+      <notes>
+        <note category="description">Accessible name of the theme filter of the example
+          questions</note>
+      </notes>
+      <segment>
+        <source>Themes</source>
+        <target>Teme</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.gallery.allThemes">
+      <notes>
+        <note category="description">Theme filter chip that shows the examples of every
+              theme</note>
+      </notes>
+      <segment>
+        <source>All</source>
+        <target>Toate</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.gallery.keysHint">
+      <notes>
+        <note category="description">Hint under the example search; the keys step through the
+          examples</note>
+      </notes>
+      <segment>
+        <source>On a card, ↑ and ↓ open the previous or next example.</source>
+        <target>Pe un card, ↑ și ↓ deschid exemplul anterior sau următor.</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.gallery.badge3d">
+      <notes>
+        <note category="description">Badge of an example with three indicators</note>
+      </notes>
+      <segment>
+        <source>3D</source>
+        <target>3D</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.gallery.badgeChange">
+      <notes>
+        <note category="description">Badge of an example whose Y axis is a % change computed between two
+                      periods</note>
+      </notes>
+      <segment>
+        <source>% change</source>
+        <target>variație %</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.gallery.badgeTwoSources">
+      <notes>
+        <note category="description">Badge of an example that compares two sources counting the same
+                      thing</note>
+      </notes>
+      <segment>
+        <source>Two sources</source>
+        <target>Două surse</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.gallery.badgeSensitive">
+      <notes>
+        <note category="description">Badge of an example with sensitive data (crime, justice, elections;
+                      ADR-0048)</note>
+      </notes>
+      <segment>
+        <source>Sensitive data</source>
+        <target>Date sensibile</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.gallery.clearSearch">
+      <notes>
+        <note category="description">Button of the empty state of the example search</note>
+      </notes>
+      <segment>
+        <source>Clear search</source>
+        <target>Ștergeți căutarea</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.gallery.allThemesButton">
+      <notes>
+        <note category="description">Button of the empty state of the example search; shows every
+                theme</note>
+      </notes>
+      <segment>
+        <source>Show every theme</source>
+        <target>Arătați toate temele</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.stepper.aria">
+      <notes>
+        <note category="description">Accessible name of the buttons that step through the example
+      questions</note>
+      </notes>
+      <segment>
+        <source>Step through the examples</source>
+        <target>Parcurgeți exemplele</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.stepper.previous">
+      <notes>
+        <note category="description">Button that opens the previous example question</note>
+      </notes>
+      <segment>
+        <source>Previous example</source>
+        <target>Exemplul anterior</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.stepper.next">
+      <notes>
+        <note category="description">Button that opens the next example question</note>
+      </notes>
+      <segment>
+        <source>Next example</source>
+        <target>Exemplul următor</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.stepper.surprise">
+      <notes>
+        <note category="description">Button that opens a random example question</note>
+      </notes>
+      <segment>
+        <source> Surprise me </source>
+        <target>Surprindeți-mă</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.extremes.heading">
+      <notes>
+        <note category="description">Heading of the places far from the trend line under the correlation
+                chart</note>
+      </notes>
+      <segment>
+        <source> Places far from the line </source>
+        <target>Locuri departe de linie</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.extremes.unranked">
+      <notes>
+        <note category="description">Under the places far from the trend for sensitive data
+                  (ADR-0048)</note>
+      </notes>
+      <segment>
+        <source> The places the chart names as far from the trend, in alphabetical order: sensitive data is not ranked. </source>
+        <target>Locurile pe care graficul le numește departe de tendință, în ordine alfabetică: datele sensibile nu sunt clasate.</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.gallery.countOne">
+      <notes>
+        <note category="description">Count of example questions shown in the gallery, plural form &quot;one&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> example</source>
+        <target><ph id="0" equiv="count"/> exemplu</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.gallery.countFew">
+      <notes>
+        <note category="description">Count of example questions shown in the gallery, plural form &quot;few&quot; (Romanian 0, 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> examples</source>
+        <target><ph id="0" equiv="count"/> exemple</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.gallery.countOther">
+      <notes>
+        <note category="description">Count of example questions shown in the gallery, plural form &quot;other&quot; (English 0, 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> examples</source>
+        <target><ph id="0" equiv="count"/> de exemple</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.stepper.positionTheme">
+      <notes>
+        <note category="description">Position of the example shown among the examples of a theme; theme such as Health</note>
+      </notes>
+      <segment>
+        <source>Example <ph id="0" equiv="index" disp="at"/> of <ph id="1" equiv="total" disp="of"/> in <ph id="2" equiv="theme" disp="theme"/></source>
+        <target>Exemplul <ph id="0" equiv="index"/> din <ph id="1" equiv="total"/>, tema <ph id="2" equiv="theme"/></target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.stepper.position">
+      <notes>
+        <note category="description">Position of the example shown among the examples</note>
+      </notes>
+      <segment>
+        <source>Example <ph id="0" equiv="index" disp="at"/> of <ph id="1" equiv="total" disp="of"/></source>
+        <target>Exemplul <ph id="0" equiv="index"/> din <ph id="1" equiv="total"/></target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.stepper.noneTheme">
+      <notes>
+        <note category="description">Stepper text when the view is not one of the examples of the chosen theme; count such as 7 examples, theme such as Health</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> in <ph id="1" equiv="theme" disp="theme"/></source>
+        <target><ph id="0" equiv="count"/>, tema <ph id="1" equiv="theme"/></target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.gallery.noMatch">
+      <notes>
+        <note category="description">Empty state of the examples search; query is what was typed</note>
+      </notes>
+      <segment>
+        <source>No example matches “<ph id="0" equiv="query" disp="query"/>”.</source>
+        <target>Niciun exemplu nu se potrivește cu „<ph id="0" equiv="query"/>”.</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.extremes.higherIn">
+      <notes>
+        <note category="description">Heading of the places furthest above the 45° line of a two-source chart; first is the Y indicator, second the X indicator</note>
+      </notes>
+      <segment>
+        <source>Higher in <ph id="0" equiv="y" disp="yName"/> than in <ph id="1" equiv="x" disp="xName"/></source>
+        <target>Mai mare în <ph id="0" equiv="y"/> decât în <ph id="1" equiv="x"/></target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.extremes.lowerIn">
+      <notes>
+        <note category="description">Heading of the places furthest below the 45° line of a two-source chart; first is the Y indicator, second the X indicator</note>
+      </notes>
+      <segment>
+        <source>Lower in <ph id="0" equiv="y" disp="yName"/> than in <ph id="1" equiv="x" disp="xName"/></source>
+        <target>Mai mic în <ph id="0" equiv="y"/> decât în <ph id="1" equiv="x"/></target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.extremes.furthestAbove">
+      <notes>
+        <note category="description">Heading of the places with the largest distance above the trend line</note>
+      </notes>
+      <segment>
+        <source>Furthest above the trend</source>
+        <target>Cel mai departe deasupra tendinței</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.extremes.furthestBelow">
+      <notes>
+        <note category="description">Heading of the places with the largest distance below the trend line</note>
+      </notes>
+      <segment>
+        <source>Furthest below the trend</source>
+        <target>Cel mai departe sub tendință</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.extremes.aboveTrend">
+      <notes>
+        <note category="description">Heading of places above the trend line, in alphabetical order (sensitive data, not ranked)</note>
+      </notes>
+      <segment>
+        <source>Above the trend</source>
+        <target>Deasupra tendinței</target>
+      </segment>
+    </unit>
+    <unit id="analyticsUx.extremes.belowTrend">
+      <notes>
+        <note category="description">Heading of places below the trend line, in alphabetical order (sensitive data, not ranked)</note>
+      </notes>
+      <segment>
+        <source>Below the trend</source>
+        <target>Sub tendință</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

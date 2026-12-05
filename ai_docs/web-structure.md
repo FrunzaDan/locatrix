@@ -34,7 +34,8 @@ like the sibling repos' UIs (ADR-0014). It reads only the published artifacts.
 - `utils/`: pure, unit-tested: analytics (`ObservationIndex`, stats, insights, `placeProfile`, bivariate), format, palette, export, `valueOf()`.
 - `testing/FakeDataSource`: fictional country "XX" for specs.
 - Rules: components → services/utils/interfaces/constants; utils → interfaces; interfaces → nothing. Pages never
-  import each other; shared components take inputs and inject no services.
+  import each other; shared components take inputs and inject no services (exceptions: `lx-indicator-description`,
+  `lx-indicator-select` read `CatalogStore`).
 
 
 ## How it works
@@ -43,6 +44,8 @@ like the sibling repos' UIs (ADR-0014). It reads only the published artifacts.
 - **Read resources with `valueOf(resource)`**: `resource.value()` throws in the error state; show `resource.error()`.
 - UI kit: Angular Material + CDK (ADR-0010); never PrimeNG/PrimeIcons/PrimeUIX (commercial key). Buttons
   `matButton="filled|outlined"`/`matIconButton` + `<lx-icon matButtonIcon />`; `mat-select` with `[value]`/`(valueChange)`;
+  indicator pickers are `lx-indicator-select` (autocomplete; `utils/indicator-search.ts`: folded, ranked name > dataset >
+  category > unit/tags; recent 5 in `lx-recent-indicators`; 60 rows then more on scroll/↓; `noneLabel`/`noneValue`);
   `mat-table` + `MatSort`/`MatPaginator` wired in effects. Theme and tokens: `src/styles.scss`.
 - Icons: inline SVG paths in `constants/icons.constants.ts` (Material Symbols, Apache-2.0, viewBox `0 -960 960 960`).
 - `lx-place-representation` (wave 15 M, area `representation`): the deputies' card on county pages and, as the county's,

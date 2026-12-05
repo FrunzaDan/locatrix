@@ -1,4 +1,5 @@
-import { CorrelationTemplate } from '../constants/country-content.constants';
+import { CORRELATION_THEMES, CorrelationTemplate } from '../constants/country-content.constants';
+import { ROMANIA_CORRELATION_TEMPLATES } from '../../environments/correlation-templates';
 import { testDataset } from '../testing/fake-data-source';
 import {
   availableTemplates,
@@ -156,5 +157,53 @@ describe('Correlation templates', () => {
     const t = template({ line: 'identity' });
     expect(templateQueryParams(t)).toEqual(templateQueryParams(template()));
     expect(matchingTemplate([t], templateState(t))).toBe(t);
+  });
+});
+
+describe('Romania’s correlation examples', () => {
+  const all = ROMANIA_CORRELATION_TEMPLATES;
+
+  it('have unique kebab-case ids', () => {
+    const ids = all.map((t) => t.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) {
+      expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+    }
+  });
+
+  it('each have a theme, and every theme has examples', () => {
+    for (const t of all) {
+      expect(CORRELATION_THEMES, t.id).toContain(t.theme);
+    }
+    for (const theme of CORRELATION_THEMES) {
+      expect(all.filter((t) => t.theme === theme).length, theme).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('draw the 45° line exactly for the two-source theme, in 2D and without a % change', () => {
+    for (const t of all) {
+      expect(t.line === 'identity', t.id).toBe(t.theme === 'two-sources');
+      if (t.line === 'identity') {
+        expect(t.z, t.id).toBeUndefined();
+        expect(t.yFrom, t.id).toBeUndefined();
+      }
+    }
+  });
+
+  it('never open the same view twice on one tab (the notes would belong to the first)', () => {
+    const key = (t: CorrelationTemplate) =>
+      JSON.stringify([templateQueryParams(t), t.yFrom ?? null]);
+    const keys = all.map(key);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it('ask and point: no text states a coefficient, and each has something to look for', () => {
+    for (const t of all) {
+      const texts = [t.title, t.question, t.lookFor, ...(t.caveats ?? [])];
+      for (const text of texts) {
+        expect(text.trim().length, t.id).toBeGreaterThan(0);
+        expect(text, t.id).not.toMatch(/(\br|ρ|R²)\s*[=≈<>]|\d\s*%/);
+      }
+    }
   });
 });

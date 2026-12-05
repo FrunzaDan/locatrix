@@ -7,8 +7,10 @@ import {
   input,
   linkedSignal,
   output,
+  PendingTasks,
   resource,
   Signal,
+  signal,
   untracked,
   viewChild,
   WritableSignal,
@@ -21,7 +23,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CatalogStore, IndicatorOption } from '../../services/catalog-store.service';
 import { GeographyStore } from '../../services/geography-store.service';
 import { ObservationStore } from '../../services/observation-store.service';
@@ -61,7 +63,36 @@ import {
 import { formatNumber, formatPeriod, formatValue } from '../../utils/format';
 import { readAgreement, readCorrelation, readThreeWay } from '../../utils/correlation-reading';
 import { featuredFirst, filterGroups, groupIndicators } from '../../utils/indicator-groups';
-import { isAxisCandidate, isForbiddenPair, mayCombine } from '../../utils/indicator-traits';
+import {
+  isAxisCandidate,
+  isForbiddenPair,
+  isSensitive,
+  mayCombine,
+} from '../../utils/indicator-traits';
+import { CorrelationTemplate } from '../../constants/country-content.constants';
+import { CORRELATION_THEME_LABELS, OTHER_THEME_LABEL } from '../../utils/correlation-themes';
+import {
+  filterGallery,
+  OTHER_THEME,
+  searchTerms,
+  stepFrom,
+  surprisePick,
+  themeCounts,
+  ThemeFilter,
+} from '../../utils/correlation-gallery';
+import { alphabetical, farthestFromTrend } from '../../utils/correlation-extremes';
+import type { LinearFit } from '../../utils/stats';
+import { CorrelationGalleryComponent, GalleryExample } from './correlation-gallery.component';
+import {
+  ABOVE_TREND,
+  BELOW_TREND,
+  FURTHEST_ABOVE,
+  FURTHEST_BELOW,
+  higherIn,
+  lowerIn,
+  noPositionText,
+  positionText,
+} from './gallery-texts';
 import { axisNoteLines } from '../../utils/axis-notes';
 import { settledFor, valueOf } from '../../utils/resource-value';
 import { DatasetOutline, sameYearsRequest, yearsRequest } from '../../utils/dataset-outline';
@@ -112,6 +143,7 @@ import {
 import { ImageExportComponent } from '../image-export/image-export.component';
 import { ImageFooter, TitleAxis, titleLabels } from '../../utils/image-credits';
 import { defaultPeriod } from '../../utils/indicator-kind';
+import { formatLocale } from '../../utils/locale';
 
 /** A scatter needs at least this many places: levels with fewer are not offered. */
 const MIN_PLACES = 3;
@@ -180,6 +212,7 @@ interface PeriodOption {
   selector: 'lx-correlation-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CorrelationGalleryComponent,
     ImageExportComponent,
     MatButton,
     MatButtonToggleModule,
@@ -362,19 +395,166 @@ export class CorrelationPanelComponent {
   private readonly templates = resource({
     loader: () => this.config.countryContent.correlationTemplates(),
   });
-  /** Example questions of this tab (with a third indicator in 3D) the catalog can show, as links to their parameters. */
-  protected readonly examples = computed(() =>
+  /** Example questions of this tab (with a third indicator in 3D) the catalog can show, as gallery cards. */
+  protected readonly examples = computed<PanelExample[]>(() =>
     availableTemplates(
       (valueOf(this.templates) ?? []).filter((t) => isTemplate3d(t) === this.is3d()),
       this.catalog.datasets(),
       this.comparableLevels(),
-    ).map((template) => ({
+    ).map((template) => this.galleryExample(template)),
+  );
+
+  /** One example as a card: its texts, indicators, datasets, level and theme to search, and its badges. */
+  private galleryExample(template: CorrelationTemplate): PanelExample {
+    const axes = [
+      { letter: AXIS_NAMES.x, option: this.catalog.indicatorOption(template.x.ref) },
+      { letter: AXIS_NAMES.y, option: this.catalog.indicatorOption(template.y.ref) },
+      ...(template.z
+        ? [{ letter: AXIS_NAMES.z, option: this.catalog.indicatorOption(template.z.ref) }]
+        : []),
+    ];
+    const levelLabel = this.catalog.levelPlural(template.level);
+    return {
       template,
+      id: template.id,
+      title: template.title,
+      question: template.question,
+      theme: template.theme ?? OTHER_THEME,
+      themeLabel: template.theme ? CORRELATION_THEME_LABELS[template.theme] : OTHER_THEME_LABEL,
+      searchable: [
+        ...axes.flatMap(({ option }) =>
+          option ? [option.indicator.name, option.dataset.title] : [],
+        ),
+        levelLabel,
+      ],
       // An example shows published values of its own periods: a % change or a lag of the current view is dropped.
       params: { ...NO_COMPUTED_VALUES, ...templateQueryParams(template) },
-      levelLabel: this.catalog.levelPlural(template.level),
-    })),
+      levelLabel,
+      axes: axes.map(({ letter, option }) => ({ letter, name: option?.indicator.name ?? '' })),
+      badges: {
+        threeD: !!template.z,
+        change: !!template.yFrom,
+        twoSources: template.line === 'identity',
+        sensitive: axes.some(({ option }) => isSensitive(option?.indicator)),
+      },
+    };
+  }
+
+  // ---- Examples gallery and stepping through the cases (analytics wave) ----
+
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly pendingTasks = inject(PendingTasks);
+  /** The gallery's theme filter and search; the stepper steps through the same list. */
+  protected readonly galleryTheme = signal<ThemeFilter>(null);
+  protected readonly galleryQuery = signal('');
+  protected readonly galleryTerms = computed(() => searchTerms(this.galleryQuery()));
+  protected readonly galleryThemes = computed(() => themeCounts(this.examples()));
+  protected readonly shownExamples = computed(() =>
+    filterGallery(this.examples(), this.galleryTheme(), this.galleryTerms()),
   );
+  /**
+   * The example the link asks for, read from the link itself: known as soon as a card or a step is taken, before its
+   * observations load, so the card, the position and the case's box answer at once.
+   */
+  private readonly requestedTemplate = computed(() =>
+    this.xfrom() || this.zfrom() || this.lag()
+      ? null
+      : matchingTemplate(
+          this.examples().map((e) => e.template),
+          {
+            x: this.x() ?? null,
+            xPeriod: this.xperiod() ?? null,
+            y: this.y() ?? null,
+            yPeriod: this.yperiod() ?? null,
+            level: this.level() ?? null,
+            z: this.z() ?? null,
+            zPeriod: this.zperiod() ?? null,
+          },
+          this.yfrom() ?? null,
+        ),
+  );
+  /**
+   * The example just picked, shown at once while its link is applied after the next paint (so the click's frame only
+   * marks the card, moves the case's box and says the position; the heavy work follows). Cleared by the link.
+   */
+  private readonly pendingId = linkedSignal<CorrelationTemplate | null, string | null>({
+    source: this.requestedTemplate,
+    computation: () => null,
+  });
+  /** The example shown: the one just picked, the resolved view's, or while the next one loads the one asked for. */
+  protected readonly caseTemplate = computed<CorrelationTemplate | null>(() => {
+    const pending = this.pendingId();
+    const picked = pending ? this.examples().find((e) => e.id === pending)?.template : undefined;
+    return picked ?? (this.loading() ? this.requestedTemplate() : this.activeTemplate()) ?? null;
+  });
+  protected readonly currentId = computed(() => this.caseTemplate()?.id ?? null);
+  protected readonly previousExample = computed(() =>
+    stepFrom(this.shownExamples(), this.currentId(), -1),
+  );
+  protected readonly nextExample = computed(() =>
+    stepFrom(this.shownExamples(), this.currentId(), 1),
+  );
+  protected readonly canSurprise = computed(() =>
+    this.shownExamples().some((e) => e.id !== this.currentId()),
+  );
+  /** "Example 3 of 12 in Health", or how many there are when the view is none of them; said politely. */
+  protected readonly stepperText = computed(() => {
+    const list = this.shownExamples();
+    const theme = this.galleryTheme();
+    const label =
+      theme === null ? null : (this.galleryThemes().find((t) => t.id === theme)?.label ?? null);
+    const at = list.findIndex((e) => e.id === this.currentId());
+    return at >= 0 ? positionText(at + 1, list.length, label) : noPositionText(list.length, label);
+  });
+  /**
+   * The case's box moves in the direction of travel: down the list (next) it leaves upwards and the new one rises from
+   * below; up the list the other way. From the examples' order, whatever opened it (card, key, step, surprise, back).
+   */
+  protected readonly caseTravel = linkedSignal<
+    CorrelationTemplate | null,
+    { readonly template: CorrelationTemplate | null; readonly back: boolean }
+  >({
+    source: this.caseTemplate,
+    computation: (template, previous) => {
+      const before = previous?.value.template ?? null;
+      if (!before || !template || before === template) {
+        return { template, back: previous?.value.back ?? false };
+      }
+      const order = untracked(() => this.examples().map((e) => e.template));
+      return { template, back: order.indexOf(template) < order.indexOf(before) };
+    },
+  });
+  protected readonly caseList = computed(() => {
+    const t = this.caseTravel().template;
+    return t ? [t] : [];
+  });
+
+  /**
+   * Opens an example (a card, a step, a key on a card, a surprise): marked at once, then its parameters merged into the
+   * link after the next paint, so the click shows its result in its own frame and the loading and drawing come after.
+   */
+  protected openExample(example: GalleryExample | null): void {
+    if (!example) {
+      return;
+    }
+    this.pendingId.set(example.id);
+    const done = this.pendingTasks.add();
+    afterPaint(() => {
+      this.router
+        .navigate([], {
+          relativeTo: this.route,
+          queryParams: example.params,
+          queryParamsHandling: 'merge',
+          replaceUrl: true,
+        })
+        .finally(done);
+    });
+  }
+
+  protected surprise(): void {
+    this.openExample(surprisePick(this.shownExamples(), this.currentId()));
+  }
   /** The example whose axes, periods and level are all the current ones (also when opened from a shared link). */
   protected readonly activeTemplate = computed(() =>
     this.xChange() || this.zChange() || this.lagOn()
@@ -1102,6 +1282,109 @@ export class CorrelationPanelComponent {
       ? [...r.above, ...r.below, ...(r.influential ? [r.influential.point] : [])].map((p) => p.id)
       : [];
   });
+
+  // ---- Cases that move (analytics wave) ----
+
+  /** The chosen indicators' periods or observations (or the population of the dot size) are loading. */
+  protected readonly loading = computed(
+    () =>
+      this.xOutline.isLoading() ||
+      this.yOutline.isLoading() ||
+      this.zOutline.isLoading() ||
+      this.xIndex.isLoading() ||
+      this.yIndex.isLoading() ||
+      this.zIndex.isLoading() ||
+      this.sizeOutline.isLoading() ||
+      this.sizeIndex.isLoading(),
+  );
+  /** What the 2D chart draws, once its places are known. */
+  private readonly freshFrame = computed<ChartFrame | null>(() =>
+    this.points().length < MIN_PLACES
+      ? null
+      : {
+          points: this.chartPoints(),
+          x: this.xAxis(),
+          y: this.yAxis(),
+          trend: this.identity() ? null : (this.reading()?.fit ?? null),
+          identity: this.identity(),
+          labelled: this.labelledIds(),
+          logX: this.logOn().x,
+          logY: this.logOn().y,
+        },
+  );
+  /**
+   * The 2D chart's frame, held while the next case loads: the chart stays, then each place's dot moves from where it
+   * was to where it is now (ECharts universal transition, keyed by place id; none under reduced motion).
+   */
+  protected readonly chartFrame = linkedSignal<
+    { readonly busy: boolean; readonly frame: ChartFrame | null },
+    ChartFrame | null
+  >({
+    source: () => {
+      const busy = this.loading();
+      return { busy, frame: busy ? null : this.freshFrame() };
+    },
+    computation: (s, previous) => (s.busy ? (previous?.value ?? null) : s.frame),
+  });
+  /** The 2D result stays on screen (its chart held, its numbers replaced by "Loading") while the next case loads. */
+  protected readonly holding = computed(
+    () => this.loading() && !this.is3d() && this.chartFrame() !== null,
+  );
+
+  /**
+   * Under the 2D chart, the places furthest above and below the trend (top 3 each, from the line in the plotted values),
+   * or for a two-source example those furthest above and below the 45° line ("Higher in Y than X"). Sensitive
+   * indicators are never ranked (ADR-0048): for them only the places the chart already names as far from the trend
+   * (at least two standard deviations), in alphabetical order, with no ordering words; none for a two-source one.
+   */
+  protected readonly extremes = computed<Extremes | null>(() => {
+    const xo = this.xOption();
+    const yo = this.yOption();
+    if (this.is3d() || !xo || !yo || this.points().length < MIN_PLACES) {
+      return null;
+    }
+    const sensitive = isSensitive(xo.indicator) || isSensitive(yo.indicator);
+    const byId = new Map(this.points().map((p) => [p.id, p]));
+    const real = (ps: readonly { readonly id: string }[]) =>
+      ps.flatMap((p) => (byId.has(p.id) ? [byId.get(p.id)!] : []));
+    const make = (ranked: boolean, above: ExtremeSide, below: ExtremeSide): Extremes | null =>
+      above.places.length + below.places.length > 0 ? { ranked, above, below } : null;
+    if (this.identity()) {
+      const agreement = readAgreement(this.points());
+      return agreement && !sensitive
+        ? make(
+            true,
+            { heading: higherIn(yo.indicator.name, xo.indicator.name), places: agreement.farAbove },
+            { heading: lowerIn(yo.indicator.name, xo.indicator.name), places: agreement.farBelow },
+          )
+        : null;
+    }
+    const reading = this.reading();
+    if (!reading) {
+      return null;
+    }
+    if (sensitive) {
+      const locale = formatLocale();
+      return make(
+        false,
+        { heading: ABOVE_TREND, places: alphabetical(real(reading.above), locale) },
+        { heading: BELOW_TREND, places: alphabetical(real(reading.below), locale) },
+      );
+    }
+    const far = farthestFromTrend(this.plotted(), reading.fit);
+    return make(
+      true,
+      { heading: FURTHEST_ABOVE, places: real(far.above) },
+      { heading: FURTHEST_BELOW, places: real(far.below) },
+    );
+  });
+
+  /** The section under the chart as a one-item list, so a new case re-creates it (its lines rise again). */
+  protected readonly extremesList = computed(() => {
+    const e = this.extremes();
+    return e ? [e] : [];
+  });
+
   /** Sentences that come before the reading: what is computed (ADR-0030) and what a log scale changes. */
   private readonly preface = computed(() => {
     const lines = (
@@ -1921,12 +2204,49 @@ export class CorrelationPanelComponent {
 /** A place with its values on the axes; `z` only means something in 3D mode. */
 type CorrelationPoint = ScatterPoint & { readonly z: number };
 
+/** An example of the tab with its template. */
+type PanelExample = GalleryExample & { readonly template: CorrelationTemplate };
+
+/** Everything the 2D chart draws (held while the next case loads). */
+interface ChartFrame {
+  readonly points: readonly ScatterPoint[];
+  readonly x: AxisSpec;
+  readonly y: AxisSpec;
+  readonly trend: LinearFit | null;
+  readonly identity: boolean;
+  readonly labelled: readonly string[];
+  readonly logX: boolean;
+  readonly logY: boolean;
+}
+
+/** One side of the places far from the line: its heading and places (real values, as published or computed). */
+interface ExtremeSide {
+  readonly heading: string;
+  readonly places: readonly ScatterPoint[];
+}
+
+/** The places far from the line under the 2D chart; `ranked`: farthest first (never for sensitive data). */
+interface Extremes {
+  readonly ranked: boolean;
+  readonly above: ExtremeSide;
+  readonly below: ExtremeSide;
+}
+
 /** A % change when its start is before its end; null otherwise (the axis shows the value of its period). */
 function changeOf(
   from: string | undefined,
   to: string | undefined,
 ): { readonly from: string; readonly to: string } | null {
   return from && to && from < to ? { from, to } : null;
+}
+
+/** Runs `work` once the browser has painted the next frame (at once where there are no frames, as in tests). */
+function afterPaint(work: () => void): void {
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => setTimeout(work));
+  } else {
+    setTimeout(work);
+  }
 }
 
 /** "X", "X and Y", "X, Y and Z". */

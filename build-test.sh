@@ -2,7 +2,9 @@
 # Builds everything (./build.sh), then checks and tests it: .NET format check and tests, the
 # Angular app's Prettier check, lint and tests, and the end-to-end suite in a real browser against
 # the production build. It does not download data: ./run.sh --rebuild-data runs the pipeline.
-# Pass --skip-tests to skip all test steps, or --skip-e2e to skip only the browser tests.
+# Pass --skip-tests to skip all test steps, or --skip-e2e to skip only the browser tests. While working, --changed
+# runs only the browser tests the uncommitted changes can affect (src/UI/e2e/affected.mjs); before a commit or at the
+# end of a wave, run it without options.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -11,13 +13,15 @@ UI_DIR="$ROOT_DIR/src/UI"
 
 SKIP_TESTS=0
 SKIP_E2E=0
+CHANGED=0
 for arg in "$@"; do
   case "$arg" in
     --skip-tests) SKIP_TESTS=1 ;;
     --skip-e2e) SKIP_E2E=1 ;;
+    --changed) CHANGED=1 ;;
     *)
       echo "Unknown option: $arg" >&2
-      echo "Usage: $0 [--skip-tests] [--skip-e2e]" >&2
+      echo "Usage: $0 [--skip-tests] [--skip-e2e] [--changed]" >&2
       exit 1
       ;;
   esac
@@ -67,7 +71,16 @@ else
     cd "$UI_DIR"
     # Downloads Playwright's Chromium once (into the user's cache); later runs find it and do nothing.
     npx playwright install chromium
-    npm run e2e
+    # Everything else in parallel, then the response-time specs one at a time (project "timing"), so the other
+    # workers' load does not decide their result. Both always run; the step fails if either does.
+    if [[ "$CHANGED" -eq 1 ]]; then
+      node e2e/affected.mjs --run
+      exit
+    fi
+    status=0
+    npm run e2e -- --project=desktop || status=1
+    E2E_REPORT=../playwright-report-timing npm run e2e -- --project=timing || status=1
+    exit "$status"
   )
 fi
 

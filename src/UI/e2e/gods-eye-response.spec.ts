@@ -254,14 +254,14 @@ test('a layer choice answers at once', async ({ page }) => {
   await page.goto('gods-eye');
   await mapReady(page);
   await settle(page);
-  await page.locator('.layers mat-select').first().click();
+  await page.getByRole('combobox', { name: 'Indicator', exact: true }).click();
   const options = page.locator('mat-option');
   await expect(options.nth(3)).toBeVisible();
   const label = (await options.nth(3).textContent())?.trim() ?? '';
   const timing = await timeClick(
     page,
     `document.querySelectorAll('mat-option')[3]`,
-    `(document.querySelector('.layers mat-select')?.textContent ?? '').includes(${JSON.stringify(label)})`,
+    `(document.querySelector('.layers lx-indicator-select input')?.value ?? '') === ${JSON.stringify(label)}`,
   );
   report('layer-select', timing);
 });

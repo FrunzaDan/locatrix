@@ -29,6 +29,7 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { IndicatorSelectComponent } from '../indicator-select/indicator-select.component';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { MatSliderModule } from '@angular/material/slider';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -317,6 +318,7 @@ interface LayerGroup {
     MatFormFieldModule,
     MatInput,
     MatSelectModule,
+    IndicatorSelectComponent,
     MatSlideToggle,
     MatSliderModule,
     MatTooltip,
@@ -1379,8 +1381,24 @@ export class GodsEyeComponent {
   /** The layer parameters the open scene settled on (`sceneLayerSignature`); a change to them leaves the scene. */
   private sceneLayers: { readonly id: string; readonly signature: string } | null = null;
 
+  /**
+   * The map before the first scene opened from this page (its link without `scene=`/`view=`, and its camera):
+   * "Leave scene" goes back to it. Null when no scene is open, or when the scene came with the link (Leave then goes
+   * to the page's defaults and the whole country).
+   */
+  private beforeScene: { readonly query: Params; readonly view: MapView | null } | null = null;
+
   /** Opens a scene: its layers through the link (as a link from outside would), and the camera to its box or place. */
   protected openScene(scene: SceneInfo): void {
+    // One scene after another keeps the map from before the first.
+    if (!this.activeScene() && !this.beforeScene) {
+      const query = Object.fromEntries(
+        Object.entries(this.route.snapshot.queryParams).filter(
+          ([k]) => k !== 'scene' && k !== 'view',
+        ),
+      );
+      this.beforeScene = { query, view: this.currentView() };
+    }
     // No value of the scene's link is the echo of this page's write, even one that equals what it wrote last.
     this.writes.forget();
     this.sceneLayers = null;
@@ -1451,10 +1469,32 @@ export class GodsEyeComponent {
     }
   }
 
-  /** "Leave scene": the map keeps its layers, the banner and `scene=` go. */
+  /**
+   * "Leave scene" (owner, 2026-12-05: keeping the scene's layers read as "Leave does nothing"): the banner goes at
+   * once, and the map goes back to how it was before the scene opened, its layers through the link (as `openScene`
+   * brings the scene's) and its camera; a scene that came with the link leaves to the page's defaults.
+   */
   protected leaveScene(): void {
     this.sceneLayers = null;
     this.activeScene.set(null);
+    const before = this.beforeScene;
+    this.beforeScene = null;
+    this.writes.forget();
+    this.heldLevel.set(null);
+    const navigation = this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: before?.query ?? {},
+      replaceUrl: false,
+    });
+    this.sceneNavigation.set(navigation);
+    void navigation.finally(() => {
+      if (this.sceneNavigation() === navigation) {
+        this.sceneNavigation.set(null);
+      }
+    });
+    if (!(before?.view && this.map()?.flyToView(before.view))) {
+      this.resetView();
+    }
   }
 
   // ── Live layers (ADR-0050, wave 16 agent N): feeds the browser fetches itself, never published values ──
@@ -2934,6 +2974,8 @@ export class GodsEyeComponent {
       return scene.id;
     }
     this.sceneLayers = null;
+    // The reader changed a layer: the map is theirs now, "Leave" has nothing to go back to.
+    this.beforeScene = null;
     this.activeScene.set(null);
     return null;
   }

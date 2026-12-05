@@ -381,15 +381,6 @@
         <target>Nu este afiliat cu instituțiile care publică datele și nu este aprobat de acestea. Date furnizate ca atare.</target>
       </segment>
     </unit>
-    <unit id="datasets.datasetDetail.back">
-      <notes>
-        <note category="description">Link back to the dataset catalog</note>
-      </notes>
-      <segment>
-        <source>All datasets</source>
-        <target>Toate seturile de date</target>
-      </segment>
-    </unit>
     <unit id="datasets.datasetDetail.explore">
       <notes>
         <note category="description">Button that opens the dataset on the Explore map</note>

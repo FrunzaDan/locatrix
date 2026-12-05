@@ -104,3 +104,15 @@ Merge order: M (styles and shared components), N (shell, app config), then G, E,
   (MatTooltip on ~3,000 links was too heavy). Main session: headline KPI chips moved into the card (`compact`),
   skeletons `cards` on the two loading states. Open: up to 4 tab stops per row (a "more" menu would cut it);
   `checks.json` on `beforeprint` is async (a very fast print may still miss it).
+- **Gate 1** (all six merged): crash in `ng build` (lmdb "environment is already closed") also in the real tree:
+  reproducible with 41 translation files, not with the same units in one file (36 files); fixed by
+  `cli.cache.enabled: false` (`build-and-run.md` gotcha). Initial bundle 701.41 kB → 670.03 kB after removing N's
+  `MAT_RIPPLE_GLOBAL_OPTIONS` provider (31 kB of `@angular/material/core` pulled into main). Two stale units removed.
+  Gate 2: .NET 1466/1466, web 144 files / 1096 tests, i18n 1485/1485; e2e 220 passed, 2 skipped, 3 failed under
+  parallel load (two `gods-eye-response` "leave after 300/1500 ms" at 2.1–2.4 s vs a 2 s bar, `representation`
+  keyboard timeout); all 14 pass alone (`--workers=1`; leave 6–30 ms to visible).
+- **Owner, manual test: "the leave scenes do indeed not work".** Reproduced in a GPU Chrome on the dev server with
+  the basemap: the banner went in ~175 ms (its leave animation) and `scene=` dropped, but the map kept the scene's
+  layers, overlays and camera, so Leave looked like it did nothing. Fixed (main session): Leave returns to the map
+  before the first scene (`beforeScene`, `flyToView`); ADR-0043 amendment; unit 88/88, e2e scenes + gods-eye +
+  gods-eye-response 32 passed, 1 skipped.

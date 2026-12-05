@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "compareUx" area (ADR-0026, ai_docs/i18n.md): ids start with "compareUx.". Analytics wave. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="compareUx.rank.tooltip">
+      <notes>
+        <note category="description">Tooltip of the rank chart, with the RANK, the places RANKED and the published VALUE</note>
+      </notes>
+      <segment>
+        <source>rank <ph id="0" equiv="rank" disp="rank"/> of <ph id="1" equiv="ranked" disp="of"/> (<ph id="2" equiv="value" disp="formatValue(value, unit, decimals)"/>)</source>
+        <target>rangul <ph id="0" equiv="rank"/> din <ph id="1" equiv="ranked"/> (<ph id="2" equiv="value"/>)</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.view.aria">
+      <notes>
+        <note category="description">Accessible name of the Values or Ranks switch of the comparison</note>
+      </notes>
+      <segment>
+        <source>Chart view</source>
+        <target>Vizualizarea graficului</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.view.values">
+      <notes>
+        <note category="description">Switch of the comparison chart: the values over time</note>
+      </notes>
+      <segment>
+        <source> Values </source>
+        <target> Valori </target>
+      </segment>
+    </unit>
+    <unit id="compareUx.view.ranks">
+      <notes>
+        <note category="description">Switch of the comparison chart: the places&apos; ranks over time</note>
+      </notes>
+      <segment>
+        <source> Ranks </source>
+        <target> Clasamente </target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.next">
+      <notes>
+        <note category="description">Rank chart button that shows the next period (reduced motion: step
+                    only)</note>
+      </notes>
+      <segment>
+        <source>Next period</source>
+        <target>Perioada următoare</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.pause">
+      <notes>
+        <note category="description">Rank chart button that pauses the play</note>
+      </notes>
+      <segment>
+        <source>Pause</source>
+        <target>Pauză</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.play">
+      <notes>
+        <note category="description">Rank chart button that plays the periods one after another</note>
+      </notes>
+      <segment>
+        <source>Play</source>
+        <target>Redare</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.showAll">
+      <notes>
+        <note category="description">Rank chart button that shows every period again</note>
+      </notes>
+      <segment>
+        <source> Show all periods </source>
+        <target> Arată toate perioadele </target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.loadError">
+      <notes>
+        <note category="description">Error in the rank view of the comparison</note>
+      </notes>
+      <segment>
+        <source>Observations for this dataset could not be loaded.</source>
+        <target>Observațiile acestui set de date nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.loading">
+      <notes>
+        <note category="description">Shown while the rank view of the comparison loads every place of the
+          level</note>
+      </notes>
+      <segment>
+        <source>Ranking the places…</source>
+        <target>Se clasifică locurile…</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.empty">
+      <notes>
+        <note category="description">Shown when no compared place has a rank</note>
+      </notes>
+      <segment>
+        <source>None of these places has a ranked value for this indicator.</source>
+        <target>Niciunul dintre aceste locuri nu are o valoare clasificată pentru acest indicator.</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.varies">
+      <notes>
+        <note category="description">Under the rank chart when the number of places ranked changes between
+              periods</note>
+      </notes>
+      <segment>
+        <source> The number of places ranked changes between periods; the table gives it.</source>
+        <target> Numărul locurilor clasificate se schimbă de la o perioadă la alta; tabelul îl arată.</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.moversHeading">
+      <notes>
+        <note category="description">Heading of the list of places that moved up or down in the
+            ranking</note>
+      </notes>
+      <segment>
+        <source> Places moving up and down </source>
+        <target>Locuri care urcă și coboară</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.skipped">
+      <notes>
+        <note category="description">Under the movers when a place has a rank in one period only</note>
+      </notes>
+      <segment>
+        <source> A place with a rank in one period only has no move to show. </source>
+        <target>Un loc cu rang într-o singură perioadă nu are o mișcare de arătat.</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.noRanksSensitive">
+      <notes>
+        <note category="description">Why the rank view is missing for sensitive data (ADR-0048)</note>
+      </notes>
+      <segment>
+        <source>Ranks are not shown for this indicator: places are not ranked by sensitive data.</source>
+        <target>Clasamentele nu se arată pentru acest indicator: locurile nu sunt clasificate după date sensibile.</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.noRanksModelled">
+      <notes>
+        <note category="description">Why the rank view is missing for a projection (ADR-0041)</note>
+      </notes>
+      <segment>
+        <source>Ranks are not shown for this indicator: its later periods are projections, not measured places.</source>
+        <target>Clasamentele nu se arată pentru acest indicator: perioadele sale ulterioare sunt proiecții, nu măsurători ale locurilor.</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.noRanks">
+      <notes>
+        <note category="description">Why the rank view is missing, general</note>
+      </notes>
+      <segment>
+        <source>Ranks are not shown for this indicator: places are not ranked by it.</source>
+        <target>Clasamentele nu se arată pentru acest indicator: locurile nu sunt clasificate după el.</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.noteBest">
+      <notes>
+        <note category="description">Under the rank chart of an indicator with a better side</note>
+      </notes>
+      <segment>
+        <source>Rank 1 is the best place. Each place is ranked among the places of its level that have a value in the period; places with the same value share the better rank.</source>
+        <target>Rangul 1 este cel mai bun loc. Fiecare loc este clasificat între locurile de același nivel care au o valoare în perioadă; locurile cu aceeași valoare împart rangul mai bun.</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.noteHighest">
+      <notes>
+        <note category="description">Under the rank chart of an indicator without a better side</note>
+      </notes>
+      <segment>
+        <source>Rank 1 is the highest value. Each place is ranked among the places of its level that have a value in the period; places with the same value share the better rank.</source>
+        <target>Rangul 1 este cea mai mare valoare. Fiecare loc este clasificat între locurile de același nivel care au o valoare în perioadă; locurile cu aceeași valoare împart rangul mai bun.</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.chartAria">
+      <notes>
+        <note category="description">Accessible name of the chart of ranks over the years; the table below has the numbers</note>
+      </notes>
+      <segment>
+        <source>Ranks of the places over the years for <ph id="0" equiv="indicator" disp="name"/>, rank 1 at the top. The table below has the numbers.</source>
+        <target>Rangurile locurilor de-a lungul anilor pentru <ph id="0" equiv="indicator"/>, rangul 1 sus. Tabelul de mai jos are cifrele.</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.cell">
+      <notes>
+        <note category="description">A cell of the rank table, RANK of places RANKED</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="rank" disp="p.rank"/> of <ph id="1" equiv="ranked" disp="p.of"/></source>
+        <target><ph id="0" equiv="rank"/> din <ph id="1" equiv="ranked"/></target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.same">
+      <notes>
+        <note category="description">A place&apos;s rank did not change between the first and last period</note>
+      </notes>
+      <segment>
+        <source>No change in rank</source>
+        <target>Rang neschimbat</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.upOne">
+      <notes>
+        <note category="description">A place moved up 1 position in the ranking</note>
+      </notes>
+      <segment>
+        <source>Up <ph id="0" equiv="n" disp="count"/> place</source>
+        <target>Urcă <ph id="0" equiv="n"/> loc</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.upFew">
+      <notes>
+        <note category="description">A place moved up some positions in the ranking, Romanian 2–19 (unused in English)</note>
+      </notes>
+      <segment>
+        <source>Up <ph id="0" equiv="n" disp="count"/> places</source>
+        <target>Urcă <ph id="0" equiv="n"/> locuri</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.upOther">
+      <notes>
+        <note category="description">A place moved up many positions in the ranking, Romanian 20+ takes &quot;de&quot;</note>
+      </notes>
+      <segment>
+        <source>Up <ph id="0" equiv="n" disp="count"/> places</source>
+        <target>Urcă <ph id="0" equiv="n"/> de locuri</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.downOne">
+      <notes>
+        <note category="description">A place moved down 1 position in the ranking</note>
+      </notes>
+      <segment>
+        <source>Down <ph id="0" equiv="n" disp="count"/> place</source>
+        <target>Coboară <ph id="0" equiv="n"/> loc</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.downFew">
+      <notes>
+        <note category="description">A place moved down some positions in the ranking, Romanian 2–19 (unused in English)</note>
+      </notes>
+      <segment>
+        <source>Down <ph id="0" equiv="n" disp="count"/> places</source>
+        <target>Coboară <ph id="0" equiv="n"/> locuri</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.downOther">
+      <notes>
+        <note category="description">A place moved down many positions in the ranking, Romanian 20+ takes &quot;de&quot;</note>
+      </notes>
+      <segment>
+        <source>Down <ph id="0" equiv="n" disp="count"/> places</source>
+        <target>Coboară <ph id="0" equiv="n"/> de locuri</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.span">
+      <notes>
+        <note category="description">A place&apos;s rank in the first and last period, e.g. rank 12 of 41 in 2015 to rank 7 of 41 in 2024</note>
+      </notes>
+      <segment>
+        <source>rank <ph id="0" equiv="fromRank" disp="from.rank"/> of <ph id="1" equiv="fromOf" disp="from.of"/> in <ph id="2" equiv="fromPeriod" disp="this.period(from.period)"/> to rank <ph id="3" equiv="toRank" disp="to.rank"/> of <ph id="4" equiv="toOf" disp="to.of"/> in <ph id="5" equiv="toPeriod" disp="this.period(to.period)"/></source>
+        <target>rangul <ph id="0" equiv="fromRank"/> din <ph id="1" equiv="fromOf"/> în <ph id="2" equiv="fromPeriod"/>, ajuns la rangul <ph id="3" equiv="toRank"/> din <ph id="4" equiv="toOf"/> în <ph id="5" equiv="toPeriod"/></target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.playAnnounce">
+      <notes>
+        <note category="description">Spoken while the rank chart plays, PERIOD just shown</note>
+      </notes>
+      <segment>
+        <source>Showing up to <ph id="0" equiv="period" disp="this.period(period)"/></source>
+        <target>Se arată până la <ph id="0" equiv="period"/></target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.onlyAlone">
+      <notes>
+        <note category="description">Shown in the rank view when every compared place is the only place of its level (the
+          country)</note>
+      </notes>
+      <segment>
+        <source>Ranks compare a place with the others of its level. Add counties or municipalities to see how they rank over the years.</source>
+        <target>Clasamentul compară un loc cu celelalte de același nivel. Adăugați județe sau unități administrativ-teritoriale (UAT) pentru a vedea cum se clasează de-a lungul anilor.</target>
+      </segment>
+    </unit>
+    <unit id="compareUx.rank.alone">
+      <notes>
+        <note category="description">Under the rank chart, the compared places that are the only place of their level (the country) and so are not ranked</note>
+      </notes>
+      <segment>
+        <source>Not ranked, as the only place of its level: <ph id="0" equiv="places" disp="names"/>.</source>
+        <target>Nu este clasat, fiind singurul loc de la nivelul său: <ph id="0" equiv="places"/>.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

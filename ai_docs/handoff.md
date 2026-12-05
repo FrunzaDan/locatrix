@@ -7,16 +7,23 @@
 
 ## Where it stopped
 
-- Everything is committed and pushed: `main` = `origin/main` = `f2da0e2` ("new data, live layers, data out of git") on
+- Last commit: `main` = `origin/main` = `93147cd` ("ui improvements"); the analytics wave and later fixes are in the working tree, uncommitted. Remote:
   the public GitHub repo `FrunzaDan/locatrix` (remote `origin`, created 2026-12-05). `gh` is installed and signed in.
 - Wave 16 is done (`Documentation/Roadmap/history.md`).
 - After it, the owner asked for a bug hunt and performance audit (3 auditors) and then for its fixes (6 agents): the
   **audit fix wave**, done and **not committed** (`history.md`; `./build-test.sh` green, status "Last verified"). The
   working tree holds its changes plus the owner's earlier uncommitted edits to `ADR/0039-data-bundle.md`,
   `handoff.md` and `status.md`. `public/data` was not rebuilt (a rebuild changes only stamps).
-- **UX wave running** (owner, 2026-12-05, thirteenth session; web only): `Documentation/Roadmap/agent-plan-2026-12-05c.md`,
-  ADR-0056; six agents (M, N, G, E, D, P) in clones under the session scratchpad `wave-ux/`; phase 0 (`utils/app-links.ts`,
-  `lx-source-chip`, translation areas) is in the real tree. Not merged until this line says so.
+- **UX wave merged** (owner, 2026-12-05, thirteenth session; web only): `Documentation/Roadmap/agent-plan-2026-12-05c.md`
+  (Progress has every merge, the gate and the Leave-scene fix), ADR-0056, ADR-0043 amendment. Angular disk cache off.
+- **Analytics wave merged** (owner, 2026-12-05; web only, **not committed**): `agent-plan-2026-12-05d.md` (Progress
+  has every merge, the gates and the fixes). T: 67 themed correlation examples; C: searchable gallery, stepper,
+  moving dots, places far from the line; R: Compare ranks over the years; S: searchable indicator picker on every
+  page. Also fixed: overlay switch-off left the layer drawn (`onlyFeaturesChanged`), ranks for the only place of a
+  level. e2e now has a `timing` project (one worker, after the rest). `./build-test.sh` green (third run). Shorter
+  test runs (owner): looping correlation tests split into parallel parts; `npm run e2e:changed` /
+  `./build-test.sh --changed` run only affected browser specs. Still open (owner's call): slimmer place pages
+  (~47.5k elements, mostly source chips), one axe pass per page type.
 - Wave 17 is **prepared, not launched**: `Documentation/Roadmap/agent-plan-2026-12-05b.md` (ADRs 0054, 0055 proposed;
   what each brief says; shared brief `tools/agents/brief-common.md`). Phase 0 and the clones are not done. Launch it
   only on the owner's go; sessions in between may do other work.

@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   input,
@@ -24,6 +25,7 @@ import { PlaceArtifact } from '../../interfaces/place';
 import { placeFilesSeries } from '../../utils/place-file-profile';
 import { parseIndicatorKey } from '../../interfaces/catalog';
 import { LineChartComponent, LineSeries } from '../charts/line-chart/line-chart.component';
+import { RankChartComponent, RankSeries } from '../charts/rank-chart/rank-chart.component';
 import { IconComponent } from '../icon/icon.component';
 import { IndicatorSelectComponent } from '../indicator-select/indicator-select.component';
 import { RouterLink } from '@angular/router';
@@ -39,7 +41,8 @@ import { APP_CONFIG } from '../../constants/app-config.constants';
 import { nameCompare } from '../../utils/collation';
 import { GeoLevel } from '../../interfaces/geography';
 import { creditLines, credits, datasetCredit, dataDisclaimer } from '../../utils/download-credits';
-import { formatPeriod, formatValue } from '../../utils/format';
+import { formatNumber, formatPeriod, formatValue } from '../../utils/format';
+import { pluralCategory } from '../../utils/locale';
 import { bandNote, categoryLabel, isCategorical, traitNotes } from '../../utils/indicator-traits';
 import { CATEGORICAL, themedColor } from '../../utils/palette';
 import { COLOR_THEME } from '../../services/theme.service';
@@ -59,6 +62,28 @@ import {
 } from '../../utils/analytics-url-state';
 import { ImageExportComponent } from '../image-export/image-export.component';
 import { ImageFooter } from '../../utils/image-credits';
+import { coverageGapCodes } from '../../utils/coverage-gaps';
+import { isModelled } from '../../utils/indicator-kind';
+import { isSensitive } from '../../utils/indicator-traits';
+import { rankOrder } from '../../utils/insights';
+import { prefersReducedMotion } from '../charts/chart-theme';
+import {
+  moverColor,
+  offersRanks,
+  placesRankedVary,
+  RankHistory,
+  rankHistory,
+  RankInput,
+  rankMovers,
+  rankPeriods,
+  RankPoint,
+} from '../../utils/rank-history';
+
+/** The two views of the comparison chart. */
+type CompareView = 'values' | 'ranks';
+
+/** Milliseconds each period of the play stays. */
+const PLAY_STEP_MS = 900;
 
 /**
  * Compare one indicator over time for up to {@link MAX_COMPARED} entities. The state comes from the page's
@@ -76,6 +101,7 @@ import { ImageFooter } from '../../utils/image-credits';
     IconComponent,
     IndicatorSelectComponent,
     LineChartComponent,
+    RankChartComponent,
     RouterLink,
     SourceAttributionComponent,
     SourceChipComponent,
@@ -336,6 +362,12 @@ export class ComparePanelComponent {
   });
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => clearInterval(this.timer));
+    // A new indicator, place or view starts the play over: the chart shows every period again.
+    effect(() => {
+      this.history();
+      untracked(() => this.showAll());
+    });
     effect(() => {
       if (!this.ready()) {
         return;
@@ -456,6 +488,230 @@ export class ComparePanelComponent {
       })
       .filter((s) => s.points.length > 0);
   });
+
+  // ---- Ranks over the years (wave 17, agent R) ----
+  /** The switch's state: set on the click, so the pressed button shows in the same frame. */
+  protected readonly view = signal<CompareView>('values');
+  /** The view drawn: follows `view` one frame later, so the heavy chart work never delays the click's feedback. */
+  private readonly drawn = signal<CompareView>('values');
+  protected readonly switching = computed(() => this.view() !== this.drawn());
+  /** The rank view is offered for ranked, observed indicators only (ADR-0048, ADR-0041). */
+  protected readonly canRank = computed(() => offersRanks(this.option()?.indicator));
+  protected readonly showRanks = computed(() => this.drawn() === 'ranks' && this.canRank());
+  /** Whether the switch shows Ranks as chosen. */
+  protected readonly ranksChosen = computed(() => this.view() === 'ranks' && this.canRank());
+  /** Why the rank view is not offered, in a sentence; null for a categorical indicator (it has no chart at all). */
+  protected readonly noRanksReason = computed(() => {
+    const indicator = this.option()?.indicator;
+    if (!indicator || this.canRank() || isCategorical(indicator)) {
+      return null;
+    }
+    return isSensitive(indicator)
+      ? $localize`:Why the rank view is missing for sensitive data (ADR-0048)@@compareUx.rank.noRanksSensitive:Ranks are not shown for this indicator: places are not ranked by sensitive data.`
+      : isModelled(indicator)
+        ? $localize`:Why the rank view is missing for a projection (ADR-0041)@@compareUx.rank.noRanksModelled:Ranks are not shown for this indicator: its later periods are projections, not measured places.`
+        : $localize`:Why the rank view is missing, general@@compareUx.rank.noRanks:Ranks are not shown for this indicator: places are not ranked by it.`;
+  });
+  protected setView(view: CompareView): void {
+    if (view === this.view()) {
+      return;
+    }
+    this.view.set(view);
+    this.pause();
+    this.playAt.set(null);
+    // Paint the pressed button first, then draw the other chart (a frame, then a task).
+    requestAnimationFrame(() => setTimeout(() => this.drawn.set(this.view()), 0));
+  }
+
+  /** Every observation of the dataset, read only while the rank view is open (ranks need all places of a level). */
+  protected readonly rankIndex = rxResource({
+    params: () => (this.showRanks() ? this.option()?.dataset.id : undefined),
+    stream: ({ params }) => this.observations.index(params),
+  });
+  protected readonly rankLoading = computed(() => this.showRanks() && this.rankIndex.isLoading());
+  protected readonly rankError = computed(() => this.showRanks() && !!this.rankIndex.error());
+
+  /** Entity ids of each level: the places a compared place is ranked among. */
+  private readonly peersByLevel = computed(() => {
+    const map = new Map<GeoLevel, string[]>();
+    for (const e of this.geography.entities()) {
+      const list = map.get(e.level);
+      if (list) {
+        list.push(e.id);
+      } else {
+        map.set(e.level, [e.id]);
+      }
+    }
+    return map;
+  });
+
+  /** Each compared place's rank per period, among the places of its level (same rules as the place page). */
+  protected readonly history = computed<readonly RankHistory[]>(() => {
+    const option = this.option();
+    const index = valueOf(this.rankIndex);
+    if (!this.showRanks() || !option || !index || index.datasetId !== option.dataset.id) {
+      return [];
+    }
+    const peers = this.peersByLevel();
+    const inputs: RankInput[] = this.selection().flatMap((id) => {
+      const level = this.geography.entity(id)?.level;
+      const list = level ? peers.get(level) : undefined;
+      // The only place of its level (the country) has no one to be ranked among: "rank 1 of 1" says nothing.
+      return list && list.length > 1 ? [{ id, peers: list }] : [];
+    });
+    return rankHistory(
+      index,
+      option.indicator.id,
+      inputs,
+      option.indicator.direction,
+      coverageGapCodes(option.dataset),
+    ).filter((h) => h.points.length > 0);
+  });
+  /** Compared places that are the only place of their level (the country), so they are not ranked. */
+  protected readonly unrankedAlone = computed(() => {
+    const peers = this.peersByLevel();
+    return this.selection().filter((id) => {
+      const level = this.geography.entity(id)?.level;
+      return !!level && (peers.get(level)?.length ?? 0) < 2;
+    });
+  });
+  protected readonly aloneNote = computed(() => {
+    const names = this.unrankedAlone()
+      .map((id) => this.geography.name(id))
+      .join(', ');
+    return names
+      ? $localize`:Under the rank chart, the compared places that are the only place of their level (the country) and so are not ranked@@compareUx.rank.alone:Not ranked, as the only place of its level: ${names}:places:.`
+      : '';
+  });
+  protected readonly rankSeries = computed<RankSeries[]>(() =>
+    this.history().map((h) => ({
+      ...h,
+      name: this.geography.name(h.id),
+      color: this.colorOf(h.id),
+    })),
+  );
+  protected readonly rankPeriodList = computed(() => rankPeriods(this.history()));
+  private readonly rankLookup = computed(
+    () =>
+      new Map(
+        this.history().map(
+          (h) => [h.id, new Map(h.points.map((p) => [p.period, p] as const))] as const,
+        ),
+      ),
+  );
+  protected readonly rankTablePeriods = computed(() => [...this.rankPeriodList()].reverse());
+  protected readonly rankVaries = computed(() => placesRankedVary(this.history()));
+  /** What the ranks mean, in one sentence: rank 1 is the best place with a direction, else the highest value. */
+  protected readonly rankNote = computed(() =>
+    rankOrder(this.option()?.indicator.direction) === 'best'
+      ? $localize`:Under the rank chart of an indicator with a better side@@compareUx.rank.noteBest:Rank 1 is the best place. Each place is ranked among the places of its level that have a value in the period; places with the same value share the better rank.`
+      : $localize`:Under the rank chart of an indicator without a better side@@compareUx.rank.noteHighest:Rank 1 is the highest value. Each place is ranked among the places of its level that have a value in the period; places with the same value share the better rank.`,
+  );
+  protected readonly movers = computed(() =>
+    rankMovers(this.history(), this.option()?.indicator.direction),
+  );
+  protected readonly rankChartLabel = computed(() => {
+    const name = this.option()?.indicator.name ?? '';
+    return $localize`:Accessible name of the chart of ranks over the years; the table below has the numbers@@compareUx.rank.chartAria:Ranks of the places over the years for ${name}:indicator:, rank 1 at the top. The table below has the numbers.`;
+  });
+
+  protected rankPoint(id: string, period: string): RankPoint | undefined {
+    return this.rankLookup().get(id)?.get(period);
+  }
+  protected rankCell(id: string, period: string): string {
+    const p = this.rankPoint(id, period);
+    return p
+      ? $localize`:A cell of the rank table, RANK of places RANKED@@compareUx.rank.cell:${p.rank}:rank: of ${p.of}:ranked:`
+      : '–';
+  }
+
+  protected moverName(id: string): string {
+    return this.entityName(id);
+  }
+  /** The move in words: "Up 5 places", "Down 3 places", "No change". */
+  protected moverText(places: number): string {
+    const n = Math.abs(places);
+    if (places === 0) {
+      return $localize`:A place's rank did not change between the first and last period@@compareUx.rank.same:No change in rank`;
+    }
+    const count = formatNumber(n);
+    const form = pluralCategory(n);
+    if (places > 0) {
+      return form === 'one'
+        ? $localize`:A place moved up 1 position in the ranking@@compareUx.rank.upOne:Up ${count}:n: place`
+        : form === 'few'
+          ? $localize`:A place moved up some positions in the ranking, Romanian 2–19 (unused in English)@@compareUx.rank.upFew:Up ${count}:n: places`
+          : $localize`:A place moved up many positions in the ranking, Romanian 20+ takes "de"@@compareUx.rank.upOther:Up ${count}:n: places`;
+    }
+    return form === 'one'
+      ? $localize`:A place moved down 1 position in the ranking@@compareUx.rank.downOne:Down ${count}:n: place`
+      : form === 'few'
+        ? $localize`:A place moved down some positions in the ranking, Romanian 2–19 (unused in English)@@compareUx.rank.downFew:Down ${count}:n: places`
+        : $localize`:A place moved down many positions in the ranking, Romanian 20+ takes "de"@@compareUx.rank.downOther:Down ${count}:n: places`;
+  }
+  protected moverInk(word: Parameters<typeof moverColor>[0]): string {
+    return moverColor(word, this.theme());
+  }
+  protected moverIcon(places: number): 'arrow_upward' | 'arrow_downward' {
+    return places > 0 ? 'arrow_upward' : 'arrow_downward';
+  }
+  protected movedSpan(from: RankPoint, to: RankPoint): string {
+    return $localize`:A place's rank in the first and last period, e.g. rank 12 of 41 in 2015 to rank 7 of 41 in 2024@@compareUx.rank.span:rank ${from.rank}:fromRank: of ${from.of}:fromOf: in ${this.period(from.period)}:fromPeriod: to rank ${to.rank}:toRank: of ${to.of}:toOf: in ${this.period(to.period)}:toPeriod:`;
+  }
+
+  // ---- Play: the periods appear one at a time, at real periods only ----
+  /** Periods shown from the first while a play runs or has run; null shows all. */
+  protected readonly playAt = signal<number | null>(null);
+  protected readonly playing = signal(false);
+  protected readonly reducedMotion = prefersReducedMotion();
+  private timer: ReturnType<typeof setInterval> | undefined;
+  /** What the polite live region says: the period just shown. */
+  protected readonly playAnnouncement = computed(() => {
+    const at = this.playAt();
+    const period = at === null ? undefined : this.rankPeriodList()[at - 1];
+    return period
+      ? $localize`:Spoken while the rank chart plays, PERIOD just shown@@compareUx.rank.playAnnounce:Showing up to ${this.period(period)}:period:`
+      : '';
+  });
+
+  protected play(): void {
+    const total = this.rankPeriodList().length;
+    if (total < 2) {
+      return;
+    }
+    if (this.reducedMotion) {
+      // Step only: each press shows the next period, the one after the last shows all again.
+      const at = this.playAt();
+      this.playAt.set(at === null ? 1 : at >= total ? null : at + 1);
+      return;
+    }
+    if (this.playing()) {
+      this.pause();
+      return;
+    }
+    const at = this.playAt();
+    this.playAt.set(at === null || at >= total ? 1 : at);
+    this.playing.set(true);
+    this.timer = setInterval(() => {
+      const next = (this.playAt() ?? 0) + 1;
+      if (next >= total) {
+        this.playAt.set(total);
+        this.pause();
+      } else {
+        this.playAt.set(next);
+      }
+    }, PLAY_STEP_MS);
+  }
+  protected pause(): void {
+    clearInterval(this.timer);
+    this.timer = undefined;
+    this.playing.set(false);
+  }
+  protected showAll(): void {
+    this.pause();
+    this.playAt.set(null);
+  }
+
   /** Category codes make no line (ADR-0048): the comparison is the table only. */
   protected readonly categorical = computed(() => isCategorical(this.option()?.indicator));
   /** The sensitivity note and money basis of the values (ADR-0048, ADR-0046), under the table and in the CSV. */
@@ -507,29 +763,17 @@ export class ComparePanelComponent {
     return formatPeriod(p);
   }
 
-  protected exportCsv(): void {
-    const o = this.option();
-    if (!o) {
-      return;
-    }
-    const series = this.series();
-    // A flag column after each place's values when the source flags any compared value, as in dataset CSVs.
-    const flags = this.flags();
-    const flagged = [...flags.values()].some((m) => m.size > 0);
-    const rows = this.tablePeriods().map((p) => [
-      p,
-      ...series.flatMap((s) => {
-        const value = this.lookup().get(s.id)?.get(p) ?? null;
-        return flagged ? [value, flags.get(s.id)?.get(p)?.label ?? null] : [value];
-      }),
-    ]);
-    // Sources, licences (the dataset's own one included, e.g. ODbL) and computed values of the places compared.
+  /** Sources, licences (the dataset's own one included, e.g. ODbL) and computed values of the places compared. */
+  private csvNotes(
+    o: NonNullable<ReturnType<typeof this.option>>,
+    ids: readonly string[],
+  ): string[] {
     const appName = this.config.appName;
-    const levels = [...new Set(series.map((s) => this.geography.entity(s.id)?.level))].filter(
+    const levels = [...new Set(ids.map((id) => this.geography.entity(id)?.level))].filter(
       (l): l is GeoLevel => !!l,
     );
     const levelName = (l: GeoLevel) => this.catalog.levelName(l);
-    const notes = [
+    return [
       `${o.dataset.title}; ${o.indicator.name} (${o.indicator.unit})`,
       ...this.notes(),
       ...creditLines(
@@ -546,6 +790,65 @@ export class ComparePanelComponent {
         ),
       ),
     ];
+  }
+
+  /** The rank table as a CSV: per place its rank, the places ranked and the published value, per period. */
+  protected exportRanksCsv(): void {
+    const o = this.option();
+    const series = this.rankSeries();
+    if (!o || series.length === 0) {
+      return;
+    }
+    const rows = this.rankTablePeriods().map((p) => [
+      p,
+      ...series.flatMap((s) => {
+        const point = this.rankPoint(s.id, p);
+        return [point?.rank ?? null, point?.of ?? null, point?.value ?? null];
+      }),
+    ]);
+    const meaning = rankOrder(o.indicator.direction);
+    const notes = [
+      ...this.csvNotes(
+        o,
+        series.map((s) => s.id),
+      ),
+      `Rank 1 = ${meaning}; places with the same value share the better rank; places whose value is a coverage gap are not ranked; each place is ranked among the places of its level that have a value in the period.`,
+    ];
+    downloadCsv(
+      `${slug(o.indicator.id)}-ranks.csv`,
+      [
+        'period',
+        ...series.flatMap((s) => [
+          `${s.name} (${s.id}) rank`,
+          `${s.name} (${s.id}) places ranked`,
+          `${s.name} (${s.id}) value`,
+        ]),
+      ],
+      rows,
+      notes,
+    );
+  }
+
+  protected exportCsv(): void {
+    const o = this.option();
+    if (!o) {
+      return;
+    }
+    const series = this.series();
+    // A flag column after each place's values when the source flags any compared value, as in dataset CSVs.
+    const flags = this.flags();
+    const flagged = [...flags.values()].some((m) => m.size > 0);
+    const rows = this.tablePeriods().map((p) => [
+      p,
+      ...series.flatMap((s) => {
+        const value = this.lookup().get(s.id)?.get(p) ?? null;
+        return flagged ? [value, flags.get(s.id)?.get(p)?.label ?? null] : [value];
+      }),
+    ]);
+    const notes = this.csvNotes(
+      o,
+      series.map((s) => s.id),
+    );
     downloadCsv(
       `${slug(o.indicator.id)}-comparison.csv`,
       [

@@ -233,23 +233,16 @@
       </div>
 
       <h2 i18n="Heading of the fill layer choice@@godsEye.layers.colourBy">Colour areas by</h2>
-      <mat-form-field>
-        <mat-label i18n="Label of the indicator choice@@godsEye.layers.indicator"
-          >Indicator</mat-label
-        >
-        <mat-select [value]="layerSelectValue()" (valueChange)="setLayer($event)">
-          <mat-option value="none" i18n="Indicator choice that maps nothing@@godsEye.layers.none"
-            >None (basemap only)</mat-option
-          >
-          @for (g of indicatorGroups(); track g.label) {
-            <mat-optgroup [label]="g.label">
-              @for (i of g.items; track i.value) {
-                <mat-option [value]="i.value">{{ i.label }}</mat-option>
-              }
-            </mat-optgroup>
-          }
-        </mat-select>
-      </mat-form-field>
+      <lx-indicator-select
+        class="layer-select"
+        label="Indicator"
+        i18n-label="Label of the indicator choice@@godsEye.layers.indicator"
+        noneLabel="None (basemap only)"
+        i18n-noneLabel="Indicator choice that maps nothing@@godsEye.layers.none"
+        [groups]="indicatorGroups()"
+        [value]="layerSelectValue()"
+        (valueChange)="setLayer($event)"
+      />
       @if (levelHint(); as hint) {
         <p class="hint lx-muted">{{ hint }}</p>
       }
@@ -285,24 +278,17 @@
           [unavailable]="viewed()?.unavailable ?? null"
           (viewChange)="setValueView($event)"
         />
-        <mat-form-field>
-          <mat-label
-            i18n="Label of the second indicator choice of a bivariate map@@godsEye.layers.compare"
-            >Compare with (bivariate)</mat-label
-          >
-          <mat-select [value]="compareKey() ?? 'none'" (valueChange)="setCompare($event)">
-            <mat-option value="none" i18n="No second indicator@@godsEye.layers.compareNone"
-              >Nothing</mat-option
-            >
-            @for (g of compareGroups(); track g.label) {
-              <mat-optgroup [label]="g.label">
-                @for (i of g.items; track i.value) {
-                  <mat-option [value]="i.value">{{ i.label }}</mat-option>
-                }
-              </mat-optgroup>
-            }
-          </mat-select>
-        </mat-form-field>
+        <lx-indicator-select
+          class="compare-select"
+          label="Compare with (bivariate)"
+          i18n-label="
+            Label of the second indicator choice of a bivariate map@@godsEye.layers.compare"
+          noneLabel="Nothing"
+          i18n-noneLabel="No second indicator@@godsEye.layers.compareNone"
+          [groups]="compareGroups()"
+          [value]="compareKey() ?? 'none'"
+          (valueChange)="setCompare($event)"
+        />
         @if (compareHint(); as hint) {
           <p class="hint lx-muted">{{ hint }}</p>
         }

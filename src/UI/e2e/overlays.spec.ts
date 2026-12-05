@@ -34,6 +34,16 @@ test('switches an overlay on from the panel and downloads its file only then', a
     published.attribution(stations.sourceIds[0]),
   );
   expect(requests).toHaveLength(1);
+
+  // Switched off, the layer leaves the map (its source's credit goes with it); on again, it is drawn again.
+  const credit = page.locator('.maplibregl-ctrl-attrib');
+  const attribution = published.attribution(stations.sourceIds[0]);
+  await expect(credit).toContainText(attribution);
+  await toggle(page, stations.title).click();
+  await expect.poll(() => param(page, 'overlays')).toBeNull();
+  await expect(credit).not.toContainText(attribution);
+  await toggle(page, stations.title).click();
+  await expect(credit).toContainText(attribution);
 });
 
 test('opens a weather station by clicking it, with the yearly values ANM data give', async ({

@@ -85,7 +85,7 @@ export const published = {
       datasets: DatasetEntry[];
       overlays?: OverlayEntry[];
       categories?: { id: string; name: string; parent?: string; aliases?: string[] }[];
-      sources: { id: string; attribution: string }[];
+      sources: { id: string; name: string; attribution: string }[];
     }>('catalog.json'),
   entities: () => readJson<{ entities: Entity[] }>('geo/RO/entities.json').entities,
   /** What changed, newest first (ADR-0034 amendment). */
@@ -190,7 +190,9 @@ export const test = base.extend<{ problems: string[] }>({
           !IGNORED_CONSOLE.some((re) => re.test(message.text())) &&
           !isMissingBasemap(message)
         ) {
-          problems.push(`console error: ${message.text()}`);
+          // "Failed to load resource" names no file: add the address it came from.
+          const at = message.location().url;
+          problems.push(`console error: ${message.text()}${at ? ` (${at})` : ''}`);
         }
       });
       await use(problems);

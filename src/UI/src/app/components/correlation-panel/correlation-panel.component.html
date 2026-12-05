@@ -1,47 +1,16 @@
 @if (examples().length > 0) {
-  <details class="examples">
-    <summary>
-      <lx-icon name="help" [size]="18" />
-      <span
-        class="summary-title"
-        i18n="Opens the list of example correlations@@data.correlationPanel.examplesSummary"
-        >Example questions</span
-      >
-      @if (is3d()) {
-        <span
-          class="lx-muted summary-hint"
-          i18n="Next to Example questions on the 3D tab@@data.correlationPanel.examplesHint3d"
-          >Start from a ready-made set of three indicators</span
-        >
-      } @else {
-        <span
-          class="lx-muted summary-hint"
-          i18n="Next to Example questions@@data.correlationPanel.examplesHint"
-          >Start from a ready-made pair of indicators</span
-        >
-      }
-      <lx-icon name="expand_more" class="chevron" [size]="18" />
-    </summary>
-    <ul class="example-list">
-      @for (e of examples(); track e.template.id) {
-        <li>
-          <a
-            class="example"
-            [class.active]="e.template === activeTemplate()"
-            [attr.aria-current]="e.template === activeTemplate() ? 'true' : null"
-            routerLink="."
-            [queryParams]="e.params"
-            queryParamsHandling="merge"
-            [replaceUrl]="true"
-          >
-            <span class="example-title">{{ e.template.title }}</span>
-            <span class="example-question">{{ e.template.question }}</span>
-            <span class="example-level lx-muted">{{ e.levelLabel }}</span>
-          </a>
-        </li>
-      }
-    </ul>
-  </details>
+  <lx-correlation-gallery
+    class="gallery"
+    [items]="examples()"
+    [shown]="shownExamples()"
+    [themes]="galleryThemes()"
+    [terms]="galleryTerms()"
+    [currentId]="currentId()"
+    [is3d]="is3d()"
+    [(theme)]="galleryTheme"
+    [(query)]="galleryQuery"
+    (go)="openExample($event)"
+  />
 }
 
 <div class="controls" [class.three]="is3d()">
@@ -228,42 +197,61 @@
   }
 </div>
 
-@if (
-  xOutline.error() ||
-  yOutline.error() ||
-  zOutline.error() ||
-  xIndex.error() ||
-  yIndex.error() ||
-  zIndex.error()
-) {
-  <lx-view-state
-    kind="error"
-    message="Observations could not be loaded."
-    i18n-message="Error in the correlation tab@@data.correlationPanel.loadError"
-  />
-} @else if (
-  xOutline.isLoading() ||
-  yOutline.isLoading() ||
-  zOutline.isLoading() ||
-  xIndex.isLoading() ||
-  yIndex.isLoading() ||
-  zIndex.isLoading() ||
-  sizeOutline.isLoading() ||
-  sizeIndex.isLoading()
-) {
-  <lx-view-state
-    kind="loading"
-    message="Loading observations…"
-    i18n-message="Shown while the correlation tab loads@@data.correlationPanel.loading"
-  />
-} @else if (!chosenLevel()) {
-  <lx-view-state kind="empty" [message]="noSharedLevelText()" />
-} @else if (points().length < 3) {
-  <lx-view-state kind="empty" [message]="tooFewText()" />
-} @else {
-  @if (activeTemplate(); as t) {
-    <section class="look-for" aria-labelledby="correlation-look-for-heading">
-      <h3 id="correlation-look-for-heading">
+@if (examples().length > 0) {
+  <div
+    class="stepper"
+    role="group"
+    aria-label="Step through the examples"
+    i18n-aria-label="
+      Accessible name of the buttons that step through the example
+      questions@@analyticsUx.stepper.aria"
+  >
+    <button
+      matButton="outlined"
+      type="button"
+      class="step"
+      [disabled]="!previousExample()"
+      (click)="openExample(previousExample())"
+    >
+      <lx-icon name="arrow_upward" matButtonIcon />
+      <span i18n="Button that opens the previous example question@@analyticsUx.stepper.previous"
+        >Previous example</span
+      >
+    </button>
+    <button
+      matButton="outlined"
+      type="button"
+      class="step"
+      [disabled]="!nextExample()"
+      (click)="openExample(nextExample())"
+    >
+      <lx-icon name="arrow_downward" matButtonIcon />
+      <span i18n="Button that opens the next example question@@analyticsUx.stepper.next"
+        >Next example</span
+      >
+    </button>
+    <span class="position lx-muted" aria-live="polite">{{ stepperText() }}</span>
+    <button
+      matButton
+      type="button"
+      class="surprise"
+      [disabled]="!canSurprise()"
+      (click)="surprise()"
+      i18n="Button that opens a random example question@@analyticsUx.stepper.surprise"
+    >
+      Surprise me
+    </button>
+  </div>
+}
+<div class="case-stage" [class.back]="caseTravel().back">
+  @for (t of caseList(); track t.id) {
+    <section
+      class="look-for"
+      animate.enter="case-enter"
+      animate.leave="case-leave"
+      [attr.aria-labelledby]="'correlation-look-for-' + t.id"
+    >
+      <h3 [id]="'correlation-look-for-' + t.id">
         <span
           class="lx-muted"
           i18n="Before the title of the example being shown@@data.correlationPanel.exampleLabel"
@@ -289,9 +277,41 @@
       }
     </section>
   }
-  <div class="result">
+</div>
+
+@if (
+  xOutline.error() ||
+  yOutline.error() ||
+  zOutline.error() ||
+  xIndex.error() ||
+  yIndex.error() ||
+  zIndex.error()
+) {
+  <lx-view-state
+    kind="error"
+    message="Observations could not be loaded."
+    i18n-message="Error in the correlation tab@@data.correlationPanel.loadError"
+  />
+} @else if (loading() && !holding()) {
+  <lx-view-state
+    kind="loading"
+    message="Loading observations…"
+    i18n-message="Shown while the correlation tab loads@@data.correlationPanel.loading"
+  />
+} @else if (!holding() && !chosenLevel()) {
+  <lx-view-state kind="empty" [message]="noSharedLevelText()" />
+} @else if (!holding() && points().length < 3) {
+  <lx-view-state kind="empty" [message]="tooFewText()" />
+} @else {
+  <div class="result" [class.busy]="holding()" [attr.aria-busy]="holding()">
     <div class="stats" aria-live="polite">
-      @if (is3d() && threeWay(); as t) {
+      @if (holding()) {
+        <lx-view-state
+          kind="loading"
+          message="Loading observations…"
+          i18n-message="Shown while the correlation tab loads@@data.correlationPanel.loading"
+        />
+      } @else if (is3d() && threeWay(); as t) {
         <div class="stat">
           <span
             class="label"
@@ -452,27 +472,29 @@
           [height]="420"
         />
       } @else {
-        <lx-image-export
-          class="image-export"
-          [target]="chart2d"
-          [footer]="imageFooter()"
-          fileName="correlation"
-        />
-        <lx-scatter-chart
-          #chart2d
-          class="chart"
-          [points]="chartPoints()"
-          [x]="xAxis()"
-          [y]="yAxis()"
-          [height]="380"
-          [trend]="identity() ? null : (reading()?.fit ?? null)"
-          [identity]="identity()"
-          [labelled]="labelledIds()"
-          [logX]="logOn().x"
-          [logY]="logOn().y"
-        />
+        @if (chartFrame(); as f) {
+          <lx-image-export
+            class="image-export"
+            [target]="chart2d"
+            [footer]="holding() ? null : imageFooter()"
+            fileName="correlation"
+          />
+          <lx-scatter-chart
+            #chart2d
+            class="chart"
+            [points]="f.points"
+            [x]="f.x"
+            [y]="f.y"
+            [height]="380"
+            [trend]="f.trend"
+            [identity]="f.identity"
+            [labelled]="f.labelled"
+            [logX]="f.logX"
+            [logY]="f.logY"
+          />
+        }
       }
-      @if (identity()) {
+      @if (!holding() && identity()) {
         <p class="identity-key lx-muted">
           <span
             i18n="
@@ -482,7 +504,7 @@
           >
         </p>
       }
-      @if (sizeKey(); as key) {
+      @if (!holding() && sizeKey(); as key) {
         <div class="size-key lx-muted">
           <span
             i18n="
@@ -514,7 +536,7 @@
           }
         </div>
       }
-      @if (bubbleRating(); as rating) {
+      @if (!holding() && bubbleRating(); as rating) {
         @if (rating.reference.sense === 'above') {
           <p
             class="bubble-key lx-muted"
@@ -556,209 +578,272 @@
           </p>
         }
       }
+      @if (!holding()) {
+        @for (e of extremesList(); track e) {
+          <section class="extremes" aria-labelledby="correlation-extremes-heading">
+            <h3
+              id="correlation-extremes-heading"
+              class="extremes-heading"
+              i18n="
+                Heading of the places far from the trend line under the correlation
+                chart@@analyticsUx.extremes.heading"
+            >
+              Places far from the line
+            </h3>
+            @for (side of [e.above, e.below]; track $index; let down = $odd) {
+              @if (side.places.length > 0) {
+                <div class="extreme-side" [class.down]="down">
+                  <h4>
+                    <lx-icon [name]="down ? 'arrow_downward' : 'arrow_upward'" [size]="16" />
+                    {{ side.heading }}
+                  </h4>
+                  @if (e.ranked) {
+                    <ol class="extreme-list lx-stagger">
+                      @for (p of side.places; track p.id; let i = $index) {
+                        <li [style.--lx-i]="i">
+                          <a [routerLink]="placeCommands(p.id)">{{ p.name }}</a>
+                          <span class="extreme-values lx-muted lx-num"
+                            >X {{ formatX(p.x) }} · Y {{ formatY(p.y) }}</span
+                          >
+                        </li>
+                      }
+                    </ol>
+                  } @else {
+                    <ul class="extreme-list lx-stagger">
+                      @for (p of side.places; track p.id; let i = $index) {
+                        <li [style.--lx-i]="i">
+                          <a [routerLink]="placeCommands(p.id)">{{ p.name }}</a>
+                          <span class="extreme-values lx-muted lx-num"
+                            >X {{ formatX(p.x) }} · Y {{ formatY(p.y) }}</span
+                          >
+                        </li>
+                      }
+                    </ul>
+                  }
+                </div>
+              }
+            }
+            @if (!e.ranked) {
+              <p
+                class="extremes-note lx-muted"
+                i18n="
+                  Under the places far from the trend for sensitive data
+                  (ADR-0048)@@analyticsUx.extremes.unranked"
+              >
+                The places the chart names as far from the trend, in alphabetical order: sensitive
+                data is not ranked.
+              </p>
+            }
+          </section>
+        }
+      }
     </div>
   </div>
 
-  @let lines = is3d() ? threeWayLines() : readingLines();
-  @if (lines.length > 0) {
-    <section
-      class="reading-block"
-      animate.enter="lx-enter-up"
-      aria-labelledby="correlation-reading-heading"
-    >
-      <h3
-        id="correlation-reading-heading"
-        i18n="
-          Heading of the computed reading of the correlation
-          chart@@data.correlationPanel.readingHeading"
+  @if (!holding()) {
+    @let lines = is3d() ? threeWayLines() : readingLines();
+    @if (lines.length > 0) {
+      <section
+        class="reading-block"
+        animate.enter="lx-enter-up"
+        aria-labelledby="correlation-reading-heading"
       >
-        Reading this chart
-      </h3>
-      <ul class="reading-lines">
-        @for (line of lines; track line) {
-          <li>{{ line }}</li>
-        }
-      </ul>
-    </section>
-  }
-  @if (lagTable().length > 0) {
-    <section class="lag-block" aria-labelledby="correlation-lag-heading">
-      <h3
-        id="correlation-lag-heading"
-        i18n="Heading of the table of r for each lag@@data.correlationPanel.lagHeading"
-      >
-        Correlation by lag
-      </h3>
-      <p
-        class="lag-intro lx-muted"
-        i18n="Under the heading of the lag table@@data.correlationPanel.lagIntro"
-      >
-        X keeps its period; Y is taken k years later (or earlier, for a negative k). Pick a row to
-        show it on the chart. A lag shows when two things go together, not that one causes the
-        other.
-      </p>
-      <div class="table-scroll lag-scroll">
-        <table class="lx-table lag-table">
-          <thead>
-            <tr>
-              <th scope="col" i18n="Column of the lag table@@data.correlationPanel.lagColumn">
-                Lag
-              </th>
-              <th scope="col" i18n="Column of the lag table@@data.correlationPanel.lagYPeriod">
-                Y period
-              </th>
-              <th
-                scope="col"
-                class="num"
-                i18n="Column of the lag table@@data.correlationPanel.lagPlaces"
-              >
-                Places (n)
-              </th>
-              <th scope="col" class="num">r</th>
-              <th scope="col" class="num">ρ</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of lagTable(); track row.k) {
-              <tr [class.chosen]="row.chosen">
-                <td>
-                  <button
-                    type="button"
-                    class="lag-pick"
-                    [attr.aria-pressed]="row.chosen"
-                    (click)="setLag(row.k)"
-                  >
-                    {{ row.label }}
-                  </button>
-                </td>
-                <td>{{ row.periodLabel }}</td>
-                <td class="num lx-num">{{ fixed(row.n, 0) }}</td>
-                <td class="num lx-num">{{ fixed(row.r, 2) }}</td>
-                <td class="num lx-num">{{ fixed(row.rho, 2) }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </section>
-  }
-  <details class="explainer">
-    <summary>
-      <lx-icon name="info" [size]="16" />
-      <span i18n="Opens the explanation of the correlation chart@@data.correlationPanel.howToRead"
-        >How to read this chart</span
-      >
-      <lx-icon name="expand_more" class="chevron" [size]="16" />
-    </summary>
-    @if (is3d()) {
-      <ul>
-        <li i18n="Explainer of the 3D correlation chart@@data.correlationPanel.explainer3d.dots">
-          Each dot is a place with three values: X across, Z in depth and Y up. Drag to turn the
-          chart and look at it from the front (X and Y) or from the side (Z and Y).
-        </li>
-        <li i18n="Explainer of the 3D correlation chart@@data.correlationPanel.explainer3d.partial">
-          The partial correlation is the association between X and Y among places with the same Z:
-          what is left of r once Z is held fixed. Close to r: Z does not explain the link. Much
-          closer to 0: part of the link goes with Z.
-        </li>
-        <li
-          i18n="Explainer of the 3D correlation chart@@data.correlationPanel.explainer3d.rSquared"
+        <h3
+          id="correlation-reading-heading"
+          i18n="
+            Heading of the computed reading of the correlation
+            chart@@data.correlationPanel.readingHeading"
         >
-          R² from X and Z is the share of the differences in Y that X and Z account for together;
-          compare it with X alone to see what Z adds.
-        </li>
-        <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.causes">
-          A correlation describes places, not the people in them, and does not show what causes
-          what.
-        </li>
-      </ul>
-    } @else {
-      <ul>
-        <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.dots">
-          Each dot is a place. Its position across is its value on the X axis, its height its value
-          on the Y axis.
-        </li>
-        <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.line">
-          The dashed line is the trend: the straight line that comes closest to all the dots.
-        </li>
-        <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.r">
-          Pearson r runs from −1 to 1. Near 1, places with more X tend to have more Y; near −1,
-          places with more X tend to have less Y; near 0, there is no straight-line pattern.
-        </li>
-        <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.rSquared">
-          R² is the share of the differences in Y between places that the trend line accounts for.
-        </li>
-        <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.rho">
-          Spearman ρ compares the order of the places instead of their values. It is not pulled by a
-          few extreme places and also follows a curved rise or fall. When r and ρ differ a lot, look
-          at the extreme places.
-        </li>
-        <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.outliers">
-          Places far from the line are where something else matters most; their names are written on
-          the chart.
-        </li>
-        <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.log">
-          A log scale spaces values by their ratio: equal steps are equal multiples (10, 100,
-          1,000). It helps when a few large places squeeze the others; it is offered only when every
-          value on the axis is above 0.
-        </li>
-        <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.computed">
-          A % change between two periods is computed by Locatrix from the published values of both
-          periods; it is marked "(computed)" wherever it appears, and the download lists both
-          values.
-        </li>
-        <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.causes">
-          A correlation describes places, not the people in them, and does not show what causes
-          what.
-        </li>
-      </ul>
+          Reading this chart
+        </h3>
+        <ul class="reading-lines">
+          @for (line of lines; track line) {
+            <li>{{ line }}</li>
+          }
+        </ul>
+      </section>
     }
-  </details>
+    @if (lagTable().length > 0) {
+      <section class="lag-block" aria-labelledby="correlation-lag-heading">
+        <h3
+          id="correlation-lag-heading"
+          i18n="Heading of the table of r for each lag@@data.correlationPanel.lagHeading"
+        >
+          Correlation by lag
+        </h3>
+        <p
+          class="lag-intro lx-muted"
+          i18n="Under the heading of the lag table@@data.correlationPanel.lagIntro"
+        >
+          X keeps its period; Y is taken k years later (or earlier, for a negative k). Pick a row to
+          show it on the chart. A lag shows when two things go together, not that one causes the
+          other.
+        </p>
+        <div class="table-scroll lag-scroll">
+          <table class="lx-table lag-table">
+            <thead>
+              <tr>
+                <th scope="col" i18n="Column of the lag table@@data.correlationPanel.lagColumn">
+                  Lag
+                </th>
+                <th scope="col" i18n="Column of the lag table@@data.correlationPanel.lagYPeriod">
+                  Y period
+                </th>
+                <th
+                  scope="col"
+                  class="num"
+                  i18n="Column of the lag table@@data.correlationPanel.lagPlaces"
+                >
+                  Places (n)
+                </th>
+                <th scope="col" class="num">r</th>
+                <th scope="col" class="num">ρ</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of lagTable(); track row.k) {
+                <tr [class.chosen]="row.chosen">
+                  <td>
+                    <button
+                      type="button"
+                      class="lag-pick"
+                      [attr.aria-pressed]="row.chosen"
+                      (click)="setLag(row.k)"
+                    >
+                      {{ row.label }}
+                    </button>
+                  </td>
+                  <td>{{ row.periodLabel }}</td>
+                  <td class="num lx-num">{{ fixed(row.n, 0) }}</td>
+                  <td class="num lx-num">{{ fixed(row.r, 2) }}</td>
+                  <td class="num lx-num">{{ fixed(row.rho, 2) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+    <details class="explainer">
+      <summary>
+        <lx-icon name="info" [size]="16" />
+        <span i18n="Opens the explanation of the correlation chart@@data.correlationPanel.howToRead"
+          >How to read this chart</span
+        >
+        <lx-icon name="expand_more" class="chevron" [size]="16" />
+      </summary>
+      @if (is3d()) {
+        <ul>
+          <li i18n="Explainer of the 3D correlation chart@@data.correlationPanel.explainer3d.dots">
+            Each dot is a place with three values: X across, Z in depth and Y up. Drag to turn the
+            chart and look at it from the front (X and Y) or from the side (Z and Y).
+          </li>
+          <li
+            i18n="Explainer of the 3D correlation chart@@data.correlationPanel.explainer3d.partial"
+          >
+            The partial correlation is the association between X and Y among places with the same Z:
+            what is left of r once Z is held fixed. Close to r: Z does not explain the link. Much
+            closer to 0: part of the link goes with Z.
+          </li>
+          <li
+            i18n="Explainer of the 3D correlation chart@@data.correlationPanel.explainer3d.rSquared"
+          >
+            R² from X and Z is the share of the differences in Y that X and Z account for together;
+            compare it with X alone to see what Z adds.
+          </li>
+          <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.causes">
+            A correlation describes places, not the people in them, and does not show what causes
+            what.
+          </li>
+        </ul>
+      } @else {
+        <ul>
+          <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.dots">
+            Each dot is a place. Its position across is its value on the X axis, its height its
+            value on the Y axis.
+          </li>
+          <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.line">
+            The dashed line is the trend: the straight line that comes closest to all the dots.
+          </li>
+          <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.r">
+            Pearson r runs from −1 to 1. Near 1, places with more X tend to have more Y; near −1,
+            places with more X tend to have less Y; near 0, there is no straight-line pattern.
+          </li>
+          <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.rSquared">
+            R² is the share of the differences in Y between places that the trend line accounts for.
+          </li>
+          <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.rho">
+            Spearman ρ compares the order of the places instead of their values. It is not pulled by
+            a few extreme places and also follows a curved rise or fall. When r and ρ differ a lot,
+            look at the extreme places.
+          </li>
+          <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.outliers">
+            Places far from the line are where something else matters most; their names are written
+            on the chart.
+          </li>
+          <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.log">
+            A log scale spaces values by their ratio: equal steps are equal multiples (10, 100,
+            1,000). It helps when a few large places squeeze the others; it is offered only when
+            every value on the axis is above 0.
+          </li>
+          <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.computed">
+            A % change between two periods is computed by Locatrix from the published values of both
+            periods; it is marked "(computed)" wherever it appears, and the download lists both
+            values.
+          </li>
+          <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.causes">
+            A correlation describes places, not the people in them, and does not show what causes
+            what.
+          </li>
+        </ul>
+      }
+    </details>
 
-  <div class="table-head">
-    <h3 i18n="Heading of the table below the correlation chart@@data.correlationPanel.tableView">
-      Table view
-    </h3>
-    <button matButton="outlined" type="button" (click)="exportCsv()">
-      <lx-icon name="download" matButtonIcon /> CSV
-    </button>
-  </div>
-  <div class="table-scroll">
-    <table
-      mat-table
-      [dataSource]="tableSource"
-      matSort
-      matSortActive="name"
-      matSortDirection="asc"
-      class="lx-table"
-    >
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ levelName(chosenLevel()) }}</th>
-        <td mat-cell *matCellDef="let p">
-          <a [routerLink]="placeCommands(p.id)">{{ p.name }}</a>
-        </td>
-      </ng-container>
-      <ng-container matColumnDef="x">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="num">
-          {{ xAxis().label }}
-        </th>
-        <td mat-cell *matCellDef="let p" class="num lx-num">{{ formatX(p.x) }}</td>
-      </ng-container>
-      <ng-container matColumnDef="y">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="num">
-          {{ yAxis().label }}
-        </th>
-        <td mat-cell *matCellDef="let p" class="num lx-num">{{ formatY(p.y) }}</td>
-      </ng-container>
-      <ng-container matColumnDef="z">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="num">
-          {{ zAxis().label }}
-        </th>
-        <td mat-cell *matCellDef="let p" class="num lx-num">{{ formatZ(p.z) }}</td>
-      </ng-container>
-      <tr mat-header-row *matHeaderRowDef="tableColumns(); sticky: true"></tr>
-      <tr mat-row *matRowDef="let row; columns: tableColumns()"></tr>
-    </table>
-  </div>
+    <div class="table-head">
+      <h3 i18n="Heading of the table below the correlation chart@@data.correlationPanel.tableView">
+        Table view
+      </h3>
+      <button matButton="outlined" type="button" (click)="exportCsv()">
+        <lx-icon name="download" matButtonIcon /> CSV
+      </button>
+    </div>
+    <div class="table-scroll">
+      <table
+        mat-table
+        [dataSource]="tableSource"
+        matSort
+        matSortActive="name"
+        matSortDirection="asc"
+        class="lx-table"
+      >
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ levelName(chosenLevel()) }}</th>
+          <td mat-cell *matCellDef="let p">
+            <a [routerLink]="placeCommands(p.id)">{{ p.name }}</a>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="x">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="num">
+            {{ xAxis().label }}
+          </th>
+          <td mat-cell *matCellDef="let p" class="num lx-num">{{ formatX(p.x) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="y">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="num">
+            {{ yAxis().label }}
+          </th>
+          <td mat-cell *matCellDef="let p" class="num lx-num">{{ formatY(p.y) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="z">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="num">
+            {{ zAxis().label }}
+          </th>
+          <td mat-cell *matCellDef="let p" class="num lx-num">{{ formatZ(p.z) }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="tableColumns(); sticky: true"></tr>
+        <tr mat-row *matRowDef="let row; columns: tableColumns()"></tr>
+      </table>
+    </div>
+  }
 }
 <lx-source-attribution class="attribution" [sources]="sources()" />

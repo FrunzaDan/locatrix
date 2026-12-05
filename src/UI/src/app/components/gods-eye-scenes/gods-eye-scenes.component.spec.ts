@@ -194,9 +194,12 @@ describe("God's Eye scenes", () => {
     await stable();
     expect(el.querySelector('[data-testid="scene-banner"]')).toBeNull();
     expect(query().get('scene')).toBeNull();
+    // The map goes back to how it was before the scene.
+    expect(query().get('layer')).toBe('none');
+    expect(query().get('overlays')).toBeNull();
   });
 
-  it('leaves the scene when a layer changes, and keeps the layers on "Leave scene"', async () => {
+  it('leaves the scene when a layer changes, and "Leave scene" goes back to the map before the scene', async () => {
     const { el, stable, query, page } = await open(
       '/gods-eye?layer=xx-population/population&period=2024&overlays=xx-stations&measures=xx-stations:meanTemp&scene=stations-and-people',
     );

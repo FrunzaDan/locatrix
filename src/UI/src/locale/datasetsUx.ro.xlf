@@ -65,15 +65,6 @@
         <target>Toate sursele</target>
       </segment>
     </unit>
-    <unit id="datasetsUx.dashboard.placeLinks">
-      <notes>
-        <note category="description">Hidden lead-in of a ranking&apos;s links to its places</note>
-      </notes>
-      <segment>
-        <source>Places:</source>
-        <target>Locuri:</target>
-      </segment>
-    </unit>
     <unit id="datasetsUx.detail.aboutSource">
       <notes>
         <note category="description">Link from a source on a dataset page to its entry on the About page</note>

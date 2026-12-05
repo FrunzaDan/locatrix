@@ -17,6 +17,7 @@ import { MatButton } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
+import { IndicatorSelectComponent } from '../indicator-select/indicator-select.component';
 import { MatTabsModule } from '@angular/material/tabs';
 import { APP_CONFIG } from '../../constants/app-config.constants';
 import { BasemapService } from '../../services/basemap.service';
@@ -141,6 +142,7 @@ const NO_EXTRA: ReadonlyMap<string, ObservationIndex> = new Map();
     MatButtonToggleModule,
     MatFormFieldModule,
     MatSelectModule,
+    IndicatorSelectComponent,
     MatTabsModule,
     IconComponent,
     PageHeaderComponent,

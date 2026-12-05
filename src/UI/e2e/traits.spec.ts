@@ -175,7 +175,7 @@ test('a model band: drawn around the trend line with its label, its bounds never
   await expect(panel.locator('lx-line-chart .band-note')).toHaveText(`Shaded band: ${BAND_LABEL}`);
   await expect(panel).not.toContainText(/confidence/i);
   // The bounds are published indicators but no picker offers them on their own.
-  await page.locator('mat-select').nth(1).click();
+  await page.getByRole('combobox', { name: 'Indicator', exact: true }).click();
   await expect(page.getByRole('option', { name: 'Fertility, low bound (fixture)' })).toHaveCount(0);
   await expect(page.locator('mat-option').first()).toBeVisible();
   await page.keyboard.press('Escape');

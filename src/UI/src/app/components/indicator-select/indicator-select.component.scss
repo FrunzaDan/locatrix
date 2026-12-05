@@ -5,3 +5,37 @@
 mat-form-field {
   width: 100%;
 }
+
+.lx-indicator-select-search {
+  margin: 0 4px 0 12px;
+  color: var(--lx-text-secondary);
+}
+
+/* The arrow says "a list opens here", as a select's does; it turns while the list is open. */
+.lx-indicator-select-arrow {
+  margin-right: 8px;
+  color: var(--lx-text-secondary);
+  cursor: pointer;
+  transition: transform var(--lx-motion-fast) var(--lx-ease-out);
+
+  &.open {
+    transform: rotate(180deg);
+  }
+}
+
+/* The words typed, marked in the names and group labels (the elements are this template's, inside the overlay). */
+mark {
+  background: var(--lx-surface-muted);
+  color: inherit;
+  border-bottom: 2px solid var(--lx-accent);
+  border-radius: 2px;
+}
+
+/* The chosen indicator in the list: a quiet accent bar, as a select marks its value. */
+.lx-indicator-select-current {
+  box-shadow: inset 3px 0 0 var(--lx-accent);
+}
+
+.lx-indicator-select-empty {
+  font-style: italic;
+}

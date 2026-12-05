@@ -13,6 +13,7 @@
     "format:check": "prettier --check src e2e",
     "lint": "ng lint",
     "e2e": "playwright test -c e2e/playwright.config.ts",
+    "e2e:changed": "node e2e/affected.mjs --run",
     "extract-i18n": "ng extract-i18n",
     "i18n:missing": "ng extract-i18n && node scripts/i18n-missing.mjs",
     "schema:types": "node scripts/generate-interfaces.mjs",

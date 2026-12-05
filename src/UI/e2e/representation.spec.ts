@@ -50,6 +50,8 @@ function latestMembers(chamber = 'deputies'): { name: string; url: string }[] {
 }
 
 test.describe('deputies per county', () => {
+  // Place pages with axe and keyboard walks: ~20 s alone, over 60 s under the full suite.
+  test.slow();
   test.skip(
     () => representationPath() === null || !existsSync(join(DATA_DIR, representationPath()!)),
     'The built catalog lists no representation file (CountryInfo.representation): run the representation step.',

@@ -1,81 +1,76 @@
 :host {
   display: block;
 }
-.examples {
-  border: 1px solid var(--lx-border);
-  border-radius: 10px;
+.gallery {
   margin-bottom: 16px;
 }
-.examples > summary {
+/* Step through the examples: two buttons, the position (said politely) and a random pick. */
+.stepper {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px;
-  cursor: pointer;
-  list-style: none;
-  border-radius: 10px;
+  margin-bottom: 12px;
 }
-.examples > summary::-webkit-details-marker {
-  display: none;
+.step,
+.surprise {
+  touch-action: manipulation;
 }
-.examples > summary:focus-visible {
-  outline: 2px solid var(--lx-accent);
-  outline-offset: 2px;
+.step:active,
+.surprise:active {
+  transform: scale(0.97);
 }
-.summary-title {
-  font-weight: 600;
-}
-.summary-hint {
+.position {
   font-size: 13px;
+  margin-right: auto;
 }
-.chevron {
-  margin-left: auto;
-  transition: transform 0.15s;
-}
-.examples[open] .chevron {
-  transform: rotate(180deg);
-}
-.example-list {
-  list-style: none;
-  margin: 0;
-  padding: 0 14px 14px;
+/*
+ * The case's box slides in the direction of travel (analytics wave): next, the old one leaves upwards and the new one
+ * rises from below; back, the other way. Both share one grid cell while they cross, so nothing below jumps.
+ * Transform and opacity only; the global reduced-motion block ends them at once.
+ */
+.case-stage {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 8px;
 }
-.example {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  height: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--lx-border);
-  border-radius: 8px;
-  color: var(--lx-text);
-  text-decoration: none;
+.case-stage > .look-for {
+  grid-area: 1 / 1;
 }
-.example:hover {
-  border-color: var(--lx-accent);
+.case-enter {
+  animation: case-in-from-below var(--lx-motion-slow) var(--lx-ease-out) backwards;
 }
-.example:focus-visible {
-  outline: 2px solid var(--lx-accent);
-  outline-offset: 2px;
+.case-stage.back .case-enter {
+  animation-name: case-in-from-above;
 }
-.example.active {
-  border-color: var(--lx-accent);
-  box-shadow: inset 3px 0 0 var(--lx-accent);
+.case-leave {
+  animation: case-out-upwards var(--lx-motion-medium) var(--lx-ease-in-out) forwards;
+  pointer-events: none;
 }
-.example-title {
-  font-weight: 600;
-  color: var(--lx-accent);
+.case-stage.back .case-leave {
+  animation-name: case-out-downwards;
 }
-.example-question {
-  font-size: 13px;
-  line-height: 1.4;
+@keyframes case-in-from-below {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
 }
-.example-level {
-  margin-top: auto;
-  font-size: 12px;
+@keyframes case-in-from-above {
+  from {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+}
+@keyframes case-out-upwards {
+  to {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+}
+@keyframes case-out-downwards {
+  to {
+    opacity: 0;
+    transform: translateY(28px);
+  }
 }
 .look-for {
   border-left: 3px solid var(--lx-accent);
@@ -371,4 +366,75 @@ fieldset.options .option-hint {
 .axis-source {
   margin: -4px 0 8px;
   font-size: 12px;
+}
+
+/* While the next case loads, the held chart stays and dims a little: its dots then move to their new places. */
+.result.busy .chart-block {
+  opacity: 0.72;
+  transition: opacity var(--lx-motion-fast) var(--lx-ease-out);
+}
+.result .chart-block {
+  transition: opacity var(--lx-motion-medium) var(--lx-ease-out);
+}
+
+/* Places far from the line, under the chart: an up and a down list side by side, arrows in neutral ink. */
+.extremes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 4px 24px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.extremes-heading,
+.extremes-note {
+  grid-column: 1 / -1;
+}
+.extremes-heading {
+  font-size: 14px;
+  color: var(--lx-text);
+  margin: 0;
+}
+.extremes-note {
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+.extreme-side h4 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 6px 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lx-text-secondary);
+}
+.extreme-side h4 lx-icon {
+  animation: extreme-arrow-up var(--lx-motion-slow) var(--lx-ease-spring) backwards;
+}
+.extreme-side.down h4 lx-icon {
+  animation-name: extreme-arrow-down;
+}
+@keyframes extreme-arrow-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes extreme-arrow-down {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.extreme-list {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+.extreme-list li + li {
+  margin-top: 2px;
+}
+.extreme-values {
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
 }

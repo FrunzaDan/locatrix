@@ -79,6 +79,7 @@ appsettings.*.local.json
 # --- locatrix: end-to-end test output (npm run e2e, Playwright) ---
 /src/UI/test-results/
 /src/UI/playwright-report/
+/src/UI/playwright-report-timing/
 
 # --- locatrix: Vitest browser-mode screenshots ---
 __screenshots__/

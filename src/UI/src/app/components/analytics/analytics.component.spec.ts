@@ -289,6 +289,14 @@ async function open(
   };
 }
 
+/** Opens the correlation panel's examples gallery (its cards are drawn only while it is open). */
+async function openGallery(el: HTMLElement, stable: () => Promise<void>): Promise<void> {
+  const details = el.querySelector<HTMLDetailsElement>('lx-correlation-panel details.examples')!;
+  details.open = true;
+  details.dispatchEvent(new Event('toggle'));
+  await stable();
+}
+
 /** Clicks a panel's CSV button and returns the downloaded file's lines. */
 async function csvOf(el: HTMLElement, panel: string): Promise<string[]> {
   const blobs: Blob[] = [];
@@ -518,6 +526,7 @@ describe('Analytics page URL state', () => {
       ...el.querySelectorAll<HTMLAnchorElement>('lx-correlation-panel a.example'),
     ];
     const lookFor = () => el.querySelector('lx-correlation-panel .look-for');
+    await openGallery(el, stable);
     // The example whose dataset is not in the catalog is not offered.
     expect(links()).toHaveLength(1);
     expect(links()[0].textContent).toContain('Doctors where people live');
@@ -577,7 +586,7 @@ describe('Analytics page URL state', () => {
   it('correlates three indicators on the 3D tab, keeping X, Y and the level of the 2D tab', async () => {
     // jsdom draws no WebGL: the chart says so and the table carries the values.
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-    const { param, el, notice, navigate } = await open(
+    const { param, el, notice, navigate, stable } = await open(
       '/analytics?tab=correlation3d&x=xx-population/population&y=xx-doctors/doctors&level=nuts3',
       new LevelsDataSource(),
     );
@@ -598,6 +607,7 @@ describe('Analytics page URL state', () => {
     );
     expect(panel.querySelectorAll('th')).toHaveLength(4);
     // Only the examples with a third indicator are offered here.
+    await openGallery(el, stable);
     const examples = [...panel.querySelectorAll('a.example')].map((a) => a.textContent ?? '');
     expect(examples).toEqual([expect.stringContaining('Doctors, people and GDP')]);
     const lines = await csvOf(el, 'lx-correlation-panel');

@@ -9,7 +9,8 @@ const PARAMS = ['tab', 'x', 'xperiod', 'y', 'yperiod', 'level'] as const;
 
 // "Same thing, two sources" examples (line: 'identity'): the 45° line's label under the chart and a reading about
 // agreement. Recognised by their titles (the link carries no flag: the template decides).
-const TWO_SOURCES = /OpenStreetMap|Ministry of Health/;
+const TWO_SOURCES =
+  /OpenStreetMap|Ministry of Health|and the (2021 )?census|INS and (CNAS|Eurostat)/;
 
 async function examplesOf(page: Page, tab: string): Promise<{ title: string; search: string }[]> {
   await page.goto(`analytics?tab=${tab}`);
@@ -57,28 +58,33 @@ async function opensAsWritten(page: Page, title: string, search: string): Promis
   }
 }
 
-test('every two-indicator example question opens as written, with its notes', async ({ page }) => {
-  test.setTimeout(480_000);
-  const examples = await examplesOf(page, 'correlation');
-  expect(examples.length).toBeGreaterThanOrEqual(30);
-  expect(examples.filter((e) => TWO_SOURCES.test(e.title))).toHaveLength(4);
-  for (const { title, search } of examples) {
-    expect(new URLSearchParams(search).get('tab')).toBe('correlation');
-    await test.step(title, () => opensAsWritten(page, title, search));
-  }
+// Every example opens as written. The list is read from the page, so the examples are split into parts by position
+// (every PARTS-th one): the parts run in parallel on the workers, and a failure names its example in the step.
+const PARTS = { correlation: 6, correlation3d: 2 } as const;
+
+test('the example lists have the expected size and two-source examples', async ({ page }) => {
+  const two = await examplesOf(page, 'correlation');
+  expect(two.length).toBeGreaterThanOrEqual(50);
+  expect(two.filter((e) => TWO_SOURCES.test(e.title))).toHaveLength(8);
+  expect((await examplesOf(page, 'correlation3d')).length).toBeGreaterThanOrEqual(10);
 });
 
-test('every three-indicator example question opens as written, with its notes', async ({
-  page,
-}) => {
-  test.setTimeout(240_000);
-  const examples = await examplesOf(page, 'correlation3d');
-  expect(examples.length).toBeGreaterThanOrEqual(6);
-  for (const { title, search } of examples) {
-    expect(new URLSearchParams(search).get('tab')).toBe('correlation3d');
-    await test.step(title, () => opensAsWritten(page, title, search));
+for (const [tab, parts] of Object.entries(PARTS)) {
+  const kind = tab === 'correlation' ? 'two-indicator' : 'three-indicator';
+  for (let part = 0; part < parts; part++) {
+    test(`${kind} example questions open as written, with their notes (part ${part + 1} of ${parts})`, async ({
+      page,
+    }) => {
+      test.setTimeout(180_000);
+      const mine = (await examplesOf(page, tab)).filter((_, i) => i % parts === part);
+      expect(mine.length).toBeGreaterThan(0);
+      for (const { title, search } of mine) {
+        expect(new URLSearchParams(search).get('tab')).toBe(tab);
+        await test.step(title, () => opensAsWritten(page, title, search));
+      }
+    });
   }
-});
+}
 
 test('picking an example sets the view and marks it', async ({ page }) => {
   await page.goto('analytics?tab=correlation');

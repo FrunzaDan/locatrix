@@ -9,6 +9,7 @@ import { CorrelationTemplate } from '../app/constants/country-content.constants'
 export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   {
     id: 'same-pupils-four-years-later',
+    theme: 'education',
     title: $localize`:Title of a correlation example@@data.correlationTemplates.samePupils.title:Same pupils, four years later`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates.samePupils.question:Do counties whose pupils scored higher at the 8th-grade National Evaluation in 2020 also have higher baccalaureate pass rates in 2024, when the same year group sits the exam?`,
     x: {
@@ -26,6 +27,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'richer-counties-more-cars',
+    theme: 'economy',
     title: $localize`:Title of a correlation example@@data.correlationTemplates.cars.title:Richer counties, more cars?`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates.cars.question:Do counties with a higher GDP per inhabitant have more passenger cars per 1,000 residents?`,
     x: { ref: { datasetId: 'ro-gdp-nuts3', indicatorId: 'gdp_per_inhabitant' }, period: '2024' },
@@ -41,6 +43,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'who-buys-electric-cars',
+    theme: 'economy',
     title: $localize`:Title of a correlation example@@data.correlationTemplates.electric.title:Who buys electric cars?`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates.electric.question:Is the share of electric cars higher in counties with a higher GDP per inhabitant?`,
     x: { ref: { datasetId: 'ro-gdp-nuts3', indicatorId: 'gdp_per_inhabitant' }, period: '2024' },
@@ -57,6 +60,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'doctors-and-prosperity',
+    theme: 'health',
     title: $localize`:Title of a correlation example@@data.correlationTemplates.doctors.title:Do doctors follow prosperity?`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates.doctors.question:Do counties with a higher GDP per inhabitant have more doctors per 1,000 inhabitants?`,
     x: { ref: { datasetId: 'ro-gdp-nuts3', indicatorId: 'gdp_per_inhabitant' }, period: '2024' },
@@ -72,6 +76,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'fewer-family-doctors-higher-incomes',
+    theme: 'health',
     title: $localize`:Title of a correlation example@@data.correlationTemplates.familyDoctors.title:Fewer family doctors, higher incomes?`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates.familyDoctors.question:Where there are fewer family doctors per 10,000 residents, is the average family doctor's income higher?`,
     x: {
@@ -91,6 +96,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'prosperity-and-unemployment',
+    theme: 'economy',
     title: $localize`:Title of a correlation example@@data.correlationTemplates.unemployment.title:Prosperity and unemployment`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates.unemployment.question:Is registered unemployment lower in counties with a higher GDP per inhabitant?`,
     x: { ref: { datasetId: 'ro-gdp-nuts3', indicatorId: 'gdp_per_inhabitant' }, period: '2024' },
@@ -107,6 +113,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'who-pays-their-own-way',
+    theme: 'public-money',
     title: $localize`:Title of a correlation example@@data.correlationTemplates.ownRevenue.title:Which counties pay their own way?`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates.ownRevenue.question:Do local budgets in richer counties rely more on their own revenue and less on money from the state?`,
     x: { ref: { datasetId: 'ro-gdp-nuts3', indicatorId: 'gdp_per_inhabitant' }, period: '2024' },
@@ -123,6 +130,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'small-places-spending-per-head',
+    theme: 'public-money',
     title: $localize`:Title of a correlation example@@data.correlationTemplates.spending.title:Do small communes cost more per head?`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates.spending.question:Is local budget spending per inhabitant higher in municipalities with fewer inhabitants?`,
     x: {
@@ -142,6 +150,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'are-villages-older',
+    theme: 'people',
     title: $localize`:Title of a correlation example@@data.correlationTemplates.ageing.title:Are villages older than towns?`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates.ageing.question:Is the share of residents aged 65 and over higher where people live less densely?`,
     x: {
@@ -157,6 +166,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'ageing-places-empty-homes',
+    theme: 'housing-environment',
     title: $localize`:Title of a correlation example@@data.correlationTemplates.emptyHomes.title:Ageing places, empty homes`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates.emptyHomes.question:Where a larger share of residents is 65 or over, are more dwellings standing empty?`,
     x: { ref: { datasetId: 'ro-census-age-shares', indicatorId: 'share_65_plus' }, period: '2021' },
@@ -172,6 +182,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'older-places-more-deaths',
+    theme: 'health',
     title: $localize`:Title of a correlation example@@data.correlationTemplates.deaths.title:A strong link, for reference`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates.deaths.question:Do municipalities with older populations have higher death rates?`,
     x: { ref: { datasetId: 'ro-census-age-shares', indicatorId: 'share_65_plus' }, period: '2021' },
@@ -185,6 +196,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'town-and-village-exam-results',
+    theme: 'education',
     title: $localize`:Title of a correlation example@@data.correlationTemplates.exams.title:Town and village exam results`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates.exams.question:Do pupils in densely populated places score higher at the 8th-grade National Evaluation?`,
     x: {
@@ -203,6 +215,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'does-tourism-fill-budgets',
+    theme: 'public-money',
     title: $localize`:Title of a correlation example@@data.correlationTemplates.tourism.title:Does tourism fill local budgets?`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates.tourism.question:Do municipalities with more tourist nights per inhabitant raise more of their own revenue per inhabitant?`,
     x: {
@@ -222,6 +235,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'new-homes-in-flood-zones',
+    theme: 'housing-environment',
     title: $localize`:Title of a correlation example@@data.correlationTemplates.flood.title:Are new homes going up in flood zones?`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates.flood.question:Do municipalities with a larger part of their area in the 10-year flood zone complete more or fewer new dwellings per inhabitant?`,
     x: {
@@ -241,6 +255,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'vat-where-own-revenue-is-low',
+    theme: 'public-money',
     title: $localize`:Title of a correlation example@@data.correlationTemplates.vat.title:Does the state top up where own revenue is low?`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates.vat.question:Do counties whose local budgets raise less own revenue per inhabitant receive more VAT amounts per inhabitant from the state budget?`,
     x: {
@@ -263,6 +278,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'health-spending-and-beds',
+    theme: 'health',
     title: $localize`:Title of a correlation example@@data.correlationTemplates.healthBeds.title:Health spending and hospital beds`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates.healthBeds.question:Do counties whose local budgets spend more on health per inhabitant also have more hospital beds per 1,000 inhabitants?`,
     x: {
@@ -285,6 +301,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'spending-per-pupil-and-results',
+    theme: 'education',
     title: $localize`:Title of a correlation example@@data.correlationTemplates.perPupil.title:Does more spending per pupil go with better results?`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates.perPupil.question:Do counties whose local budgets spend more on education per pupil have a larger share of National Evaluation candidates with an average of at least 5?`,
     x: {
@@ -309,6 +326,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   // Three indicators (Correlation (3D) tab, ADR-0028): Z is the factor that might explain, or hide, the X–Y link.
   {
     id: 'results-or-wealth',
+    theme: 'education',
     title: $localize`:Title of a correlation example@@data.correlationTemplates3d.results.title:Earlier results or county wealth?`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates3d.results.question:Do baccalaureate pass rates follow the same pupils' 8th-grade results, the county's GDP, or both?`,
     x: {
@@ -325,6 +343,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'electric-wealth-or-cars',
+    theme: 'economy',
     title: $localize`:Title of a correlation example@@data.correlationTemplates3d.electric.title:Electric cars: wealth or car ownership?`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates3d.electric.question:Is the electric-car share higher in richer counties because they are richer, or because they have more cars?`,
     x: { ref: { datasetId: 'ro-gdp-nuts3', indicatorId: 'gdp_per_inhabitant' }, period: '2024' },
@@ -344,6 +363,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'doctors-wealth-or-cities',
+    theme: 'health',
     title: $localize`:Title of a correlation example@@data.correlationTemplates3d.doctors.title:Doctors: wealth or cities?`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates3d.doctors.question:Do richer counties have more doctors because they are richer, or because more of their people live in dense cities with large hospitals?`,
     x: { ref: { datasetId: 'ro-gdp-nuts3', indicatorId: 'gdp_per_inhabitant' }, period: '2024' },
@@ -363,6 +383,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'unemployment-economy-and-age',
+    theme: 'economy',
     title: $localize`:Title of a correlation example@@data.correlationTemplates3d.unemployment.title:Unemployment: economy and age`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates3d.unemployment.question:Does the age of a county's population add to what its GDP says about registered unemployment?`,
     x: { ref: { datasetId: 'ro-gdp-nuts3', indicatorId: 'gdp_per_inhabitant' }, period: '2024' },
@@ -379,6 +400,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'exam-gap-and-money',
+    theme: 'education',
     title: $localize`:Title of a correlation example@@data.correlationTemplates3d.exams.title:Is the town–village exam gap about money?`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates3d.exams.question:Do pupils in denser places score higher at the National Evaluation even among municipalities with similar own revenue per inhabitant?`,
     x: {
@@ -401,6 +423,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'empty-homes-age-or-holidays',
+    theme: 'housing-environment',
     title: $localize`:Title of a correlation example@@data.correlationTemplates3d.emptyHomes.title:Empty homes: ageing or holiday homes?`,
     question: $localize`:Question of a correlation example@@data.correlationTemplates3d.emptyHomes.question:Are more dwellings empty in ageing places because the population is old, or because they are holiday areas?`,
     x: { ref: { datasetId: 'ro-census-age-shares', indicatorId: 'share_65_plus' }, period: '2021' },
@@ -420,6 +443,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'school-units-follow-pupils',
+    theme: 'education',
     title: $localize`:Title of a correlation example@@templates.schoolUnits.title:Do school units follow the pupils?`,
     question: $localize`:Question of a correlation example@@templates.schoolUnits.question:Do places that lost more pupils between 2015 and 2025 keep more education units per 1,000 inhabitants in the 2025-2026 school year?`,
     x: {
@@ -441,6 +465,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'older-counties-more-beds-3d',
+    theme: 'health',
     title: $localize`:Title of a correlation example@@templates.olderBeds.title:Older counties, more hospital beds?`,
     question: $localize`:Question of a correlation example@@templates.olderBeds.question:Do counties with a larger share of people aged 65 and over have more hospital beds per 1,000 inhabitants, whatever their GDP per inhabitant?`,
     x: {
@@ -461,6 +486,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'older-villages-farther-from-hospital',
+    theme: 'health',
     title: $localize`:Title of a correlation example@@templates.farHospital.title:Are older places farther from a hospital?`,
     question: $localize`:Question of a correlation example@@templates.farHospital.question:Do municipalities with a larger share of people aged 65 and over have more of their residents more than 20 km in a straight line from a hospital?`,
     x: { ref: { datasetId: 'ro-census-age-shares', indicatorId: 'share_65_plus' }, period: '2021' },
@@ -478,6 +504,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'weak-revenue-then-departures',
+    theme: 'people',
     title: $localize`:Title of a correlation example@@templates.revenueDepartures.title:Weak own revenue, people leaving later?`,
     question: $localize`:Question of a correlation example@@templates.revenueDepartures.question:Do municipalities with a lower own revenue per inhabitant in 2014 have more people leaving per 1,000 residents a year later, in 2015?`,
     x: {
@@ -501,6 +528,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'eu-projects-then-sewers',
+    theme: 'public-money',
     title: $localize`:Title of a correlation example@@templates.euSewers.title:EU projects first, sewers later?`,
     question: $localize`:Question of a correlation example@@templates.euSewers.question:Did municipalities that spent more of their budget on EU-funded projects in 2014 extend their sewer network more per 1,000 inhabitants between 2014 and 2024?`,
     x: {
@@ -524,6 +552,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'new-homes-where-the-jobs-are',
+    theme: 'housing-environment',
     title: $localize`:Title of a correlation example@@templates.homesJobs.title:New homes where the jobs are?`,
     question: $localize`:Question of a correlation example@@templates.homesJobs.question:Are more new dwellings completed per 1,000 inhabitants in municipalities with more employees per 1,000 inhabitants in 2024?`,
     x: {
@@ -544,6 +573,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'new-homes-jobs-density-3d',
+    theme: 'housing-environment',
     title: $localize`:Title of a correlation example@@templates.homesJobs3d.title:New homes, jobs and density`,
     question: $localize`:Question of a correlation example@@templates.homesJobs3d.question:Do municipalities with more employees per 1,000 inhabitants complete more new dwellings, once how closely people live together is held fixed?`,
     x: {
@@ -567,6 +597,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'protected-landscapes-and-tourists',
+    theme: 'housing-environment',
     title: $localize`:Title of a correlation example@@templates.parksTourists.title:Do protected landscapes draw tourists?`,
     question: $localize`:Question of a correlation example@@templates.parksTourists.question:Do municipalities with more of their area in protected natural areas have more overnight stays per 1,000 inhabitants in 2025?`,
     x: {
@@ -586,6 +617,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'flood-zones-and-population-change',
+    theme: 'housing-environment',
     title: $localize`:Title of a correlation example@@templates.floodLoss.title:Flood zones and population change`,
     question: $localize`:Question of a correlation example@@templates.floodLoss.question:Did municipalities with more of their area in the 10-year flood zone lose more of their registered population between 2017 and 2025?`,
     x: {
@@ -607,6 +639,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'family-doctors-and-infant-deaths',
+    theme: 'health',
     title: $localize`:Title of a correlation example@@templates.familyInfant.title:Family doctors and infant deaths`,
     question: $localize`:Question of a correlation example@@templates.familyInfant.question:Are deaths under 1 year per 1,000 live births lower in counties with more family doctors per 1,000 inhabitants in 2024?`,
     x: {
@@ -629,6 +662,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'incomers-and-jobs',
+    theme: 'people',
     title: $localize`:Title of a correlation example@@templates.incomersJobs.title:Do places that attract incomers have jobs?`,
     question: $localize`:Question of a correlation example@@templates.incomersJobs.question:Do municipalities where more residents were born in another county have more employees per 1,000 inhabitants in 2021?`,
     x: {
@@ -651,6 +685,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'health-budget-and-outpatient-doctors',
+    theme: 'health',
     title: $localize`:Title of a correlation example@@templates.healthOutpatient.title:Local health budgets and outpatient doctors`,
     question: $localize`:Question of a correlation example@@templates.healthOutpatient.question:Do counties whose municipalities spend more on health per inhabitant in 2024 have more outpatient specialist doctors per 10,000 residents in the last quarter of 2024?`,
     x: {
@@ -677,6 +712,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'schools-ministry-vs-osm',
+    theme: 'two-sources',
     title: $localize`:Title of a correlation example@@templates.idSchools.title:Schools: ministry list and OpenStreetMap`,
     question: $localize`:Question of a correlation example@@templates.idSchools.question:Do the ministry's count of education units and the number of schools mapped in OpenStreetMap agree, municipality by municipality?`,
     x: {
@@ -694,6 +730,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'hospitals-ins-vs-osm',
+    theme: 'two-sources',
     title: $localize`:Title of a correlation example@@templates.idHospitals.title:Hospitals: INS and OpenStreetMap`,
     question: $localize`:Question of a correlation example@@templates.idHospitals.question:Do the number of hospitals counted by INS and the number mapped in OpenStreetMap agree, municipality by municipality?`,
     x: { ref: { datasetId: 'ro-health-units-uat', indicatorId: 'hospitals' }, period: '2025' },
@@ -708,6 +745,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'pharmacies-ins-vs-osm',
+    theme: 'two-sources',
     title: $localize`:Title of a correlation example@@templates.idPharmacies.title:Pharmacies: INS and OpenStreetMap`,
     question: $localize`:Question of a correlation example@@templates.idPharmacies.question:Do the number of pharmacies counted by INS and the number mapped in OpenStreetMap agree, municipality by municipality?`,
     x: { ref: { datasetId: 'ro-health-units-uat', indicatorId: 'pharmacies' }, period: '2025' },
@@ -722,6 +760,7 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
   },
   {
     id: 'beds-ins-vs-ministry',
+    theme: 'two-sources',
     title: $localize`:Title of a correlation example@@templates.idBeds.title:Hospital beds: INS and the Ministry of Health`,
     question: $localize`:Question of a correlation example@@templates.idBeds.question:Do the number of hospital beds counted by INS and the number in the Ministry of Health table agree, county by county?`,
     x: { ref: { datasetId: 'ro-hospital-beds-uat', indicatorId: 'hospital_beds' }, period: '2024' },
@@ -735,6 +774,571 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
     caveats: [
       $localize`:Caveat of a correlation example@@templates.idBeds.caveat1:The two cover different sets of hospitals: INS counts beds with an operating decision in hospitals and health centres with beds, public and private; the Ministry table counts beds in the hospitals it lists. A gap shows a difference of scope, not an error in either.`,
       $localize`:Caveat of a correlation example@@templates.idBeds.caveat2:Both are for 2024, shown by county.`,
+    ],
+  },
+  // Analytics wave (2026-12-05): more examples, also uncomfortable ones from published data (ADR-0048: sensitive
+  // indicators have no direction and no rank, never justice with civic data; the page adds `traitNotes`). Each was
+  // checked against the published observations before it went in (places with both values, r and ρ); the texts
+  // still only ask and point.
+
+  // Safety and justice (counties only: the justice counts are published by county).
+  {
+    id: 'thefts-and-dense-places',
+    theme: 'safety-justice',
+    title: $localize`:Title of a correlation example@@templates.theftDensity.title:Thefts and dense places`,
+    question: $localize`:Question of a correlation example@@templates.theftDensity.question:Do counties where residents live more densely have more thefts recorded by the police per 100,000 inhabitants?`,
+    x: {
+      ref: { datasetId: 'ro-population-grid-uat', indicatorId: 'population_weighted_density' },
+      period: '2021',
+    },
+    y: {
+      ref: { datasetId: 'ro-offences-by-type-nuts3', indicatorId: 'offences_theft_rate' },
+      period: '2021',
+    },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.theftDensity.lookFor:Whether one or two very dense counties pull the scatter: compare r with Spearman's ρ, which uses only the order of the counties. Then look at the counties with a similar density and very different theft rates.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.theftDensity.caveat1:These are thefts the police recorded and solved or passed to the prosecutors, not all thefts: what is reported and recorded differs between places.`,
+      $localize`:Caveat of a correlation example@@templates.theftDensity.caveat2:Thefts are counted where they were recorded, and dense counties draw commuters, shoppers and tourists who are not their inhabitants.`,
+      $localize`:Caveat of a correlation example@@templates.theftDensity.caveat3:A pattern across counties says nothing about the people who live in them (places, not people), and a link is not a cause.`,
+    ],
+  },
+  {
+    id: 'convictions-and-unemployment',
+    theme: 'safety-justice',
+    title: $localize`:Title of a correlation example@@templates.convictionsUnemployment.title:Convictions and unemployment`,
+    question: $localize`:Question of a correlation example@@templates.convictionsUnemployment.question:Do counties with higher registered unemployment have more people given a final conviction per 100,000 inhabitants?`,
+    x: {
+      ref: { datasetId: 'ro-registered-unemployment', indicatorId: 'unemployment_rate' },
+      period: '2024-12',
+    },
+    y: {
+      ref: { datasetId: 'ro-persons-convicted-county', indicatorId: 'persons_convicted_rate' },
+      period: '2024',
+    },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.convictionsUnemployment.lookFor:Whether there is a pattern at all; a missing link is a finding too. Then look at the counties far from the rest on either axis, and try other years of Y.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.convictionsUnemployment.caveat1:People are counted by the county of the court that convicted them, not where they live or where the offence happened.`,
+      $localize`:Caveat of a correlation example@@templates.convictionsUnemployment.caveat2:A final conviction comes years after the offence, and the number of convictions also reflects how prosecutors and courts work, not only how many offences there were.`,
+      $localize`:Caveat of a correlation example@@templates.convictionsUnemployment.caveat3:Registered unemployment counts only people registered with the employment agency (ANOFM). A pattern across counties says nothing about the people convicted (places, not people), and a link is not a cause.`,
+    ],
+  },
+  {
+    id: 'from-police-to-court',
+    theme: 'safety-justice',
+    title: $localize`:Title of a correlation example@@templates.policeCourt.title:From the police to the courts`,
+    question: $localize`:Question of a correlation example@@templates.policeCourt.question:Do counties where the police solve more offences per 100,000 inhabitants also have more people given a final conviction per 100,000 inhabitants in the same year?`,
+    x: {
+      ref: {
+        datasetId: 'ro-offences-solved-police-county',
+        indicatorId: 'offences_solved_police_rate',
+      },
+      period: '2024',
+    },
+    y: {
+      ref: { datasetId: 'ro-persons-convicted-county', indicatorId: 'persons_convicted_rate' },
+      period: '2024',
+    },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.policeCourt.lookFor:How closely the two steps follow each other, and the counties where one is high and the other low. Try earlier years of X: an offence solved in one year reaches a final conviction years later, if at all.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.policeCourt.caveat1:An offence solved by the police is not a conviction: many cases are dropped or end without a trial. Offences are counted by the police where they were recorded, convictions by the county of the court.`,
+      $localize`:Caveat of a correlation example@@templates.policeCourt.caveat2:Both count the work of the police and the courts, not how much crime there is.`,
+    ],
+  },
+  {
+    id: 'domestic-violence-and-unemployment',
+    theme: 'safety-justice',
+    title: $localize`:Title of a correlation example@@templates.domesticViolence.title:Domestic violence and unemployment`,
+    question: $localize`:Question of a correlation example@@templates.domesticViolence.question:Do counties where a larger share of the active population was unemployed at the 2021 census have more victims of domestic violence reported to the police per 100,000 inhabitants in 2021?`,
+    x: {
+      ref: {
+        datasetId: 'ro-census-2021-activity-rates',
+        indicatorId: 'unemployed_share_of_active',
+      },
+      period: '2021',
+    },
+    y: {
+      ref: {
+        datasetId: 'ro-domestic-violence-victims-county',
+        indicatorId: 'domestic_violence_victims_rate',
+      },
+      period: '2021',
+    },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.domesticViolence.lookFor:Whether the counties line up, and the counties far from the trend in either direction. Compare r with Spearman's ρ, and try later years of Y.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.domesticViolence.caveat1:Only victims reported to the police are counted. How often victims report differs between places, so a higher rate can mean more reporting as well as more violence.`,
+      $localize`:Caveat of a correlation example@@templates.domesticViolence.caveat2:Unemployment here is what residents declared at the census, not registration with the employment agency.`,
+      $localize`:Caveat of a correlation example@@templates.domesticViolence.caveat3:A pattern across counties says nothing about any family or person (places, not people), and a link is not a cause.`,
+    ],
+  },
+
+  // People.
+  {
+    id: 'emigration-and-prosperity',
+    theme: 'people',
+    title: $localize`:Title of a correlation example@@templates.emigrationGdp.title:Do poorer counties lose more people abroad?`,
+    question: $localize`:Question of a correlation example@@templates.emigrationGdp.question:Do counties with a lower GDP per inhabitant have more permanent emigrants per 1,000 inhabitants?`,
+    x: { ref: { datasetId: 'ro-gdp-nuts3', indicatorId: 'gdp_per_inhabitant' }, period: '2024' },
+    y: {
+      ref: { datasetId: 'ro-domicile-migration-rates', indicatorId: 'emigrants_per_1000' },
+      period: '2024',
+    },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.emigrationGdp.lookFor:Whether the counties line up at all, and the counties with many emigrants whatever their GDP. A weak link is a finding too; switch to municipalities to see single places.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.emigrationGdp.caveat1:Permanent emigrants are people who registered that they moved their domicile abroad; most people who live or work abroad keep their Romanian domicile and are not counted.`,
+      $localize`:Caveat of a correlation example@@templates.emigrationGdp.caveat2:Both values are for 2024. A pattern across counties says nothing about who leaves or why.`,
+    ],
+  },
+  {
+    id: 'jobs-and-population-change',
+    theme: 'people',
+    title: $localize`:Title of a correlation example@@templates.jobsPopulation.title:Did jobs keep people?`,
+    question: $localize`:Question of a correlation example@@templates.jobsPopulation.question:Did municipalities with more employees per 1,000 inhabitants in 2015 lose less of their registered population between 2015 and 2025?`,
+    x: {
+      ref: { datasetId: 'ro-employees-per-capita', indicatorId: 'employees_per_1000' },
+      period: '2015',
+    },
+    y: {
+      ref: { datasetId: 'ro-population-uat', indicatorId: 'population_domicile' },
+      period: '2025',
+    },
+    yFrom: '2015',
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.jobsPopulation.lookFor:Whether the places with many jobs kept their population, and the places with few jobs that grew anyway, often next to a large town. Y is a % change computed by Locatrix from 2015 to 2025; size the dots by population.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.jobsPopulation.caveat1:Employees are counted where their employer is registered, so a company seat can make a place look rich in jobs while its workers live elsewhere.`,
+      $localize`:Caveat of a correlation example@@templates.jobsPopulation.caveat2:Population is by domicile: people who live abroad but keep their address still count, so the change follows registrations more than people.`,
+    ],
+  },
+  {
+    id: 'poorer-counties-shrinking',
+    theme: 'people',
+    title: $localize`:Title of a correlation example@@templates.gdpPopulation.title:Are poorer counties shrinking faster?`,
+    question: $localize`:Question of a correlation example@@templates.gdpPopulation.question:Did counties with a lower GDP per inhabitant in 2014 lose more of their resident population between 2014 and 2025?`,
+    x: { ref: { datasetId: 'ro-gdp-nuts3', indicatorId: 'gdp_per_inhabitant' }, period: '2014' },
+    y: { ref: { datasetId: 'ro-population-nuts3', indicatorId: 'population' }, period: '2025' },
+    yFrom: '2014',
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.gdpPopulation.lookFor:Whether the counties line up, and the counties that grew or held steady. Y is a % change computed by Locatrix from 2014 to 2025.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.gdpPopulation.caveat1:Resident population (Eurostat) counts the people who usually live in the county, unlike the population by domicile used in other examples.`,
+      $localize`:Caveat of a correlation example@@templates.gdpPopulation.caveat2:A county loses people when deaths outnumber births as well as when people leave; this chart does not separate the two.`,
+    ],
+  },
+  {
+    id: 'fertility-and-prosperity',
+    theme: 'people',
+    title: $localize`:Title of a correlation example@@templates.fertilityGdp.title:Fewer children in richer counties?`,
+    question: $localize`:Question of a correlation example@@templates.fertilityGdp.question:Do counties with a higher GDP per inhabitant have a lower total fertility rate?`,
+    x: { ref: { datasetId: 'ro-gdp-nuts3', indicatorId: 'gdp_per_inhabitant' }, period: '2024' },
+    y: {
+      ref: { datasetId: 'ro-fertility-nuts3', indicatorId: 'total_fertility_rate' },
+      period: '2024',
+    },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.fertilityGdp.lookFor:Whether births per woman fall as GDP rises, and the counties far from the trend in either direction. Try earlier years to see whether the pattern holds.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.fertilityGdp.caveat1:The total fertility rate is the number of children a woman would have at that year's birth rates; it moves with the timing of births, not only with their number.`,
+      $localize`:Caveat of a correlation example@@templates.fertilityGdp.caveat2:Both values are for 2024. A pattern across counties says nothing about any family.`,
+    ],
+  },
+
+  // Health.
+  {
+    id: 'far-from-hospital-deaths',
+    theme: 'health',
+    title: $localize`:Title of a correlation example@@templates.farHospitalDeaths.title:Far from a hospital, more deaths?`,
+    question: $localize`:Question of a correlation example@@templates.farHospitalDeaths.question:Do municipalities whose residents live farther from the nearest hospital have more deaths per 1,000 inhabitants?`,
+    x: {
+      ref: { datasetId: 'ro-osm-health-distance', indicatorId: 'hospital_distance_km' },
+      period: '2026',
+    },
+    y: { ref: { datasetId: 'ro-vital-rates-uat', indicatorId: 'deaths_per_1000' }, period: '2024' },
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.farHospitalDeaths.lookFor:Whether death rates rise with the distance, and how widely they vary among places at a similar distance. Remote places are often also older: the 3D version holds the share of people aged 65 and over fixed.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.farHospitalDeaths.caveat1:Distance is in a straight line to the nearest hospital mapped in OpenStreetMap in 2026, not travel time; deaths are for 2024.`,
+      $localize`:Caveat of a correlation example@@templates.farHospitalDeaths.caveat2:Death rates are crude, not age-standardised, and small municipalities have few deaths, so their rates jump from year to year.`,
+      $localize`:Caveat of a correlation example@@templates.farHospitalDeaths.caveat3:Deaths are counted by the domicile of the deceased, not where they died. A pattern across places says nothing about why any person died.`,
+    ],
+  },
+  {
+    id: 'far-from-hospital-deaths-age-3d',
+    theme: 'health',
+    title: $localize`:Title of a correlation example@@templates.farHospitalDeaths3d.title:Deaths: distance or age?`,
+    question: $localize`:Question of a correlation example@@templates.farHospitalDeaths3d.question:Do municipalities farther from a hospital have more deaths per 1,000 inhabitants even among places with a similar share of people aged 65 and over?`,
+    x: {
+      ref: { datasetId: 'ro-osm-health-distance', indicatorId: 'hospital_distance_km' },
+      period: '2026',
+    },
+    y: { ref: { datasetId: 'ro-vital-rates-uat', indicatorId: 'deaths_per_1000' }, period: '2024' },
+    z: {
+      ref: { datasetId: 'ro-population-age-structure', indicatorId: 'share_65_plus' },
+      period: '2024',
+    },
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.farHospitalDeaths3d.lookFor:Compare the partial correlation with r: if it stays close, distance goes with deaths whatever the age profile. Then compare R² from distance alone with R² from distance and age.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.farHospitalDeaths3d.caveat1:Distance is in a straight line to hospitals mapped in OpenStreetMap; death rates are crude and jump from year to year in small places; the age share is by domicile on 1 January 2024.`,
+    ],
+  },
+  {
+    id: 'doctors-and-death-rates',
+    theme: 'health',
+    title: $localize`:Title of a correlation example@@templates.doctorsDeaths.title:More doctors, fewer deaths?`,
+    question: $localize`:Question of a correlation example@@templates.doctorsDeaths.question:Do counties with more doctors per 1,000 inhabitants have lower death rates?`,
+    x: {
+      ref: { datasetId: 'ro-medical-staff-per-capita', indicatorId: 'doctors_per_1000' },
+      period: '2024',
+    },
+    y: { ref: { datasetId: 'ro-vital-rates-uat', indicatorId: 'deaths_per_1000' }, period: '2024' },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.doctorsDeaths.lookFor:Whether the counties line up, and where the counties with university medical centres sit. Age can stand behind both axes: open the 3D tab and set the share of people aged 65 and over as Z.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.doctorsDeaths.caveat1:Death rates are crude: a county with an older population has more deaths whatever its care.`,
+      $localize`:Caveat of a correlation example@@templates.doctorsDeaths.caveat2:Doctors are counted where they work, and large hospitals treat patients from neighbouring counties. A link is not a cause.`,
+    ],
+  },
+  {
+    id: 'infant-deaths-and-prosperity',
+    theme: 'health',
+    title: $localize`:Title of a correlation example@@templates.infantGdp.title:Infant deaths and county wealth`,
+    question: $localize`:Question of a correlation example@@templates.infantGdp.question:Are deaths under 1 year per 1,000 live births lower in counties with a higher GDP per inhabitant?`,
+    x: { ref: { datasetId: 'ro-gdp-nuts3', indicatorId: 'gdp_per_inhabitant' }, period: '2024' },
+    y: {
+      ref: {
+        datasetId: 'ro-infant-mortality-uat',
+        indicatorId: 'infant_deaths_per_1000_live_births',
+      },
+      period: '2024',
+    },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.infantGdp.lookFor:Whether the counties line up, how far Spearman's ρ is from r, and the poorer counties with few infant deaths, or the reverse. Move Y back a year at a time: single years are noisy.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.infantGdp.caveat1:A county with few births can swing the rate by chance; both values are for 2024.`,
+      $localize`:Caveat of a correlation example@@templates.infantGdp.caveat2:A pattern across counties says nothing about single families, and many causes other than wealth affect infant deaths.`,
+    ],
+  },
+
+  // Economy and jobs.
+  {
+    id: 'pensions-and-prosperity',
+    theme: 'economy',
+    title: $localize`:Title of a correlation example@@templates.pensionsGdp.title:Richer counties, higher pensions?`,
+    question: $localize`:Question of a correlation example@@templates.pensionsGdp.question:Is the average state pension higher in counties with a higher GDP per inhabitant?`,
+    x: { ref: { datasetId: 'ro-gdp-nuts3', indicatorId: 'gdp_per_inhabitant' }, period: '2024' },
+    y: {
+      ref: {
+        datasetId: 'ro-average-pension-county',
+        indicatorId: 'average_pension_state_insurance',
+      },
+      period: '2024',
+    },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.pensionsGdp.lookFor:How closely pensions follow today's economy, and the counties far from the trend: a pension reflects wages earned over decades, sometimes in industries that have since closed.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.pensionsGdp.caveat1:This is the average of state social insurance pensions; farmers' pensions are a separate series.`,
+      $localize`:Caveat of a correlation example@@templates.pensionsGdp.caveat2:Both values are for 2024: the pension is a monthly amount in lei, GDP a yearly amount in euro per inhabitant.`,
+    ],
+  },
+  {
+    id: 'farming-counties-and-gdp',
+    theme: 'economy',
+    title: $localize`:Title of a correlation example@@templates.farmingGdp.title:Farming counties and GDP`,
+    question: $localize`:Question of a correlation example@@templates.farmingGdp.question:Do counties where a larger share of the employed work in agriculture have a lower GDP per inhabitant?`,
+    x: {
+      ref: {
+        datasetId: 'ro-agriculture-shares-nuts3',
+        indicatorId: 'agriculture_employment_share',
+      },
+      period: '2023',
+    },
+    y: { ref: { datasetId: 'ro-gdp-nuts3', indicatorId: 'gdp_per_inhabitant' }, period: '2023' },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.farmingGdp.lookFor:Whether the counties fall along a descending line, and the farming counties with a GDP above the trend. Try a log scale for Y.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.farmingGdp.caveat1:Employment in agriculture includes people who work on their own small farm, whose output may be small or for their own use.`,
+      $localize`:Caveat of a correlation example@@templates.farmingGdp.caveat2:Both values are for 2023, the latest year with both.`,
+    ],
+  },
+
+  // Elections (civic data, never with justice data: ADR-0048).
+  {
+    id: 'turnout-where-many-are-away',
+    theme: 'civic',
+    title: $localize`:Title of a correlation example@@templates.turnoutAbsent.title:Turnout where many are away`,
+    question: $localize`:Question of a correlation example@@templates.turnoutAbsent.question:Was turnout at the 2020 parliamentary election lower in municipalities where more of the people with a domicile there did not live there at the 2021 census?`,
+    x: {
+      ref: { datasetId: 'ro-absent-population-share', indicatorId: 'absent_population_share' },
+      period: '2021',
+    },
+    y: { ref: { datasetId: 'ro-turnout-parliamentary', indicatorId: 'turnout' }, period: '2020' },
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.turnoutAbsent.lookFor:Whether turnout falls as the absent share rises, and the places far from the trend. People who live elsewhere stay on the permanent lists of the place of their domicile, so they count in the turnout's denominator.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.turnoutAbsent.caveat1:The absent share is the population by domicile minus the census residents, as a share of the population by domicile: a rough measure that also counts people living elsewhere in Romania.`,
+      $localize`:Caveat of a correlation example@@templates.turnoutAbsent.caveat2:The election was in December 2020 and the census in December 2021. A pattern across places says nothing about how any person voted, or why.`,
+    ],
+  },
+  {
+    id: 'turnout-away-or-age-3d',
+    theme: 'civic',
+    title: $localize`:Title of a correlation example@@templates.turnoutAbsent3d.title:Turnout: people away or older residents?`,
+    question: $localize`:Question of a correlation example@@templates.turnoutAbsent3d.question:Does the share of people away still go with turnout among municipalities with a similar share of residents aged 65 and over?`,
+    x: {
+      ref: { datasetId: 'ro-absent-population-share', indicatorId: 'absent_population_share' },
+      period: '2021',
+    },
+    y: { ref: { datasetId: 'ro-turnout-parliamentary', indicatorId: 'turnout' }, period: '2020' },
+    z: { ref: { datasetId: 'ro-census-age-shares', indicatorId: 'share_65_plus' }, period: '2021' },
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.turnoutAbsent3d.lookFor:Compare the partial correlation with r, and R² from the absent share alone with R² from both: the difference is what age adds.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.turnoutAbsent3d.caveat1:Turnout is for the 2020 parliamentary election; the absent share and the age share are from the 2021 census. Places, not people: nothing here says who voted.`,
+    ],
+  },
+  {
+    id: 'do-older-places-vote-more',
+    theme: 'civic',
+    title: $localize`:Title of a correlation example@@templates.turnoutAge.title:Do older places vote more?`,
+    question: $localize`:Question of a correlation example@@templates.turnoutAge.question:Was turnout at the 2024 parliamentary election higher in municipalities with a larger share of people aged 65 and over?`,
+    x: {
+      ref: { datasetId: 'ro-population-age-structure', indicatorId: 'share_65_plus' },
+      period: '2024',
+    },
+    y: { ref: { datasetId: 'ro-turnout-parliamentary', indicatorId: 'turnout' }, period: '2024' },
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.turnoutAge.lookFor:Whether turnout rises with the share of older residents, and the young places with a high turnout or the old ones with a low turnout.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.turnoutAge.caveat1:The age share is by domicile on 1 January 2024, so it includes people who live abroad, who also stay on the lists.`,
+      $localize`:Caveat of a correlation example@@templates.turnoutAge.caveat2:A pattern across places says nothing about how old the voters are: places, not people.`,
+    ],
+  },
+  {
+    id: 'small-communes-local-turnout',
+    theme: 'civic',
+    title: $localize`:Title of a correlation example@@templates.turnoutSize.title:Do small communes turn out for local elections?`,
+    question: $localize`:Question of a correlation example@@templates.turnoutSize.question:Was turnout at the 2024 local elections higher in municipalities with fewer inhabitants?`,
+    x: {
+      ref: { datasetId: 'ro-population-uat', indicatorId: 'population_domicile' },
+      period: '2024',
+    },
+    y: { ref: { datasetId: 'ro-turnout-local', indicatorId: 'turnout' }, period: '2024' },
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.turnoutSize.lookFor:A few cities stretch the X axis: switch X to a log scale, and compare r with Spearman's ρ, which uses only the order of the places. A pattern can be clear in the order of the places even when r is small.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.turnoutSize.caveat1:Population is by domicile on 1 January 2024; turnout is the voters who voted as a share of the voters on the place's permanent lists.`,
+      $localize`:Caveat of a correlation example@@templates.turnoutSize.caveat2:A pattern across places says nothing about why people vote.`,
+    ],
+  },
+  {
+    id: 'turnout-and-own-revenue',
+    theme: 'civic',
+    title: $localize`:Title of a correlation example@@templates.turnoutRevenue.title:Turnout and town-hall revenue`,
+    question: $localize`:Question of a correlation example@@templates.turnoutRevenue.question:Was turnout at the 2024 parliamentary election higher in municipalities that raise more own revenue per inhabitant?`,
+    x: {
+      ref: { datasetId: 'ro-local-budget-per-capita', indicatorId: 'own_revenue_per_capita' },
+      period: '2024',
+    },
+    y: { ref: { datasetId: 'ro-turnout-parliamentary', indicatorId: 'turnout' }, period: '2024' },
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.turnoutRevenue.lookFor:Whether turnout rises with own revenue, and the places with little revenue and a high turnout. Own revenue is a rough sign of local economic activity, not of residents' incomes; try a log scale for X.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.turnoutRevenue.caveat1:Own revenue includes the shares of personal income tax that municipalities keep, so it is higher where more people work. A link is not a cause.`,
+    ],
+  },
+
+  // Public money.
+  {
+    id: 'transfers-and-unemployment',
+    theme: 'public-money',
+    title: $localize`:Title of a correlation example@@templates.transfersUnemployment.title:Does money from other budgets follow unemployment?`,
+    question: $localize`:Question of a correlation example@@templates.transfersUnemployment.question:Do municipalities where a larger share of the active population was unemployed at the 2021 census receive more transfers from other budgets per inhabitant in 2024?`,
+    x: {
+      ref: {
+        datasetId: 'ro-census-2021-activity-rates',
+        indicatorId: 'unemployed_share_of_active',
+      },
+      period: '2021',
+    },
+    y: {
+      ref: {
+        datasetId: 'ro-local-budget-transfers-per-capita',
+        indicatorId: 'transfers_per_capita',
+      },
+      period: '2024',
+    },
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.transfersUnemployment.lookFor:Whether there is a pattern at all, and the places with high unemployment and few transfers, or the reverse. A missing link is a finding too: transfers follow many rules, among them balancing local budgets.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.transfersUnemployment.caveat1:Transfers are the amounts shared from VAT and the subsidies together, in nominal lei, per inhabitant by domicile.`,
+      $localize`:Caveat of a correlation example@@templates.transfersUnemployment.caveat2:Unemployment is from the 2021 census and the transfers from 2024; local budgets for the years between are not published.`,
+    ],
+  },
+
+  // Housing and environment.
+  {
+    id: 'empty-homes-where-people-left',
+    theme: 'housing-environment',
+    title: $localize`:Title of a correlation example@@templates.emptyHomesLoss.title:Empty homes where people left?`,
+    question: $localize`:Question of a correlation example@@templates.emptyHomesLoss.question:Did municipalities with a smaller share of occupied dwellings at the 2021 census lose more of their registered population between 2011 and 2021?`,
+    x: {
+      ref: { datasetId: 'ro-census-housing-ratios', indicatorId: 'occupied_dwellings_share' },
+      period: '2021',
+    },
+    y: {
+      ref: { datasetId: 'ro-population-uat', indicatorId: 'population_domicile' },
+      period: '2021',
+    },
+    yFrom: '2011',
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.emptyHomesLoss.lookFor:Whether the places with many empty dwellings are the ones that lost people, and the places with many empty dwellings and a growing population, which may be holiday areas. Y is a % change computed by Locatrix from 2011 to 2021.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.emptyHomesLoss.caveat1:Unoccupied dwellings include holiday homes, dwellings for sale or rent and abandoned ones; these figures do not tell them apart.`,
+      $localize`:Caveat of a correlation example@@templates.emptyHomesLoss.caveat2:Population is by domicile, so people who left the country but kept their address still count.`,
+    ],
+  },
+  {
+    id: 'hot-days-older-places',
+    theme: 'housing-environment',
+    title: $localize`:Title of a correlation example@@templates.hotDaysAge.title:More hot days ahead for older places?`,
+    question: $localize`:Question of a correlation example@@templates.hotDaysAge.question:Are the municipalities with more projected days of 35 °C or more in 2021–2050 the ones with a larger share of residents aged 65 and over?`,
+    x: {
+      ref: { datasetId: 'ro-roadapt-hot-days', indicatorId: 'hot_days_rcp45' },
+      period: '2021-2050',
+    },
+    y: { ref: { datasetId: 'ro-census-age-shares', indicatorId: 'share_65_plus' }, period: '2021' },
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.hotDaysAge.lookFor:Whether the places with the most projected hot days are also the oldest, and the old places the models expect to stay cooler. Switch to counties to see the broad picture.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.hotDaysAge.caveat1:Hot days are a 30-year average modelled by RO-ADAPT under the RCP4.5 scenario, not measurements; the age share is from the 2021 census.`,
+      $localize`:Caveat of a correlation example@@templates.hotDaysAge.caveat2:A pattern across places says nothing about the older people themselves, only about the places they live in.`,
+    ],
+  },
+
+  // Education.
+  {
+    id: 'exam-results-where-many-are-away',
+    theme: 'education',
+    title: $localize`:Title of a correlation example@@templates.examsAbsent.title:Exam results where many are away`,
+    question: $localize`:Question of a correlation example@@templates.examsAbsent.question:Do pupils score differently at the 8th-grade National Evaluation in municipalities where more of the people with a domicile there were away at the 2021 census?`,
+    x: {
+      ref: { datasetId: 'ro-absent-population-share', indicatorId: 'absent_population_share' },
+      period: '2021',
+    },
+    y: {
+      ref: { datasetId: 'ro-national-evaluation', indicatorId: 'en_mean_average' },
+      period: '2021',
+    },
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.examsAbsent.lookFor:Whether results rise or fall with the absent share, and the places far from the trend. The absent share counts adults and children alike, not parents in particular.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.examsAbsent.caveat1:Results are counted where the school is, and municipalities with fewer than 10 candidates are withheld.`,
+      $localize`:Caveat of a correlation example@@templates.examsAbsent.caveat2:A pattern across places says nothing about any pupil or family: places, not people.`,
+    ],
+  },
+
+  // Two sources counting the same thing (the 45° line).
+  {
+    id: 'unemployed-registered-vs-census',
+    theme: 'two-sources',
+    title: $localize`:Title of a correlation example@@templates.idUnemployed.title:Unemployed: employment agencies and the census`,
+    question: $localize`:Question of a correlation example@@templates.idUnemployed.question:Do the number of people registered as unemployed at the end of 2021 and the number who said they were unemployed at the 2021 census agree, municipality by municipality?`,
+    x: {
+      ref: { datasetId: 'ro-registered-unemployed-uat', indicatorId: 'unemployed_registered' },
+      period: '2021',
+    },
+    y: { ref: { datasetId: 'ro-census-2021-activity', indicatorId: 'unemployed' }, period: '2021' },
+    line: 'identity',
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.idUnemployed.lookFor:Places on the dashed line have the same count in both. Above it, the census counts more unemployed than are registered; below it, fewer.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.idUnemployed.caveat1:The two are not the same measure: the census asks residents about their own situation, while only people registered with the employment agency (ANOFM) count as registered unemployed, with or without benefits.`,
+      $localize`:Caveat of a correlation example@@templates.idUnemployed.caveat2:Registrations are at the end of December 2021, the census on 1 December 2021.`,
+    ],
+  },
+  {
+    id: 'population-domicile-vs-census',
+    theme: 'two-sources',
+    title: $localize`:Title of a correlation example@@templates.idPopulation.title:Population: by domicile and the 2021 census`,
+    question: $localize`:Question of a correlation example@@templates.idPopulation.question:Do the population by domicile and the residents counted by the 2021 census agree, municipality by municipality?`,
+    x: {
+      ref: { datasetId: 'ro-population-uat', indicatorId: 'population_domicile' },
+      period: '2021',
+    },
+    y: {
+      ref: { datasetId: 'ro-census-2021-uat', indicatorId: 'resident_population' },
+      period: '2021',
+    },
+    line: 'identity',
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.idPopulation.lookFor:Places on the dashed line have the same count in both. Below it, more people have their domicile in the place than live there; above it, more live there than have their domicile there.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.idPopulation.caveat1:The population by domicile is on 1 January 2021 and the census on 1 December 2021, 11 months later.`,
+      $localize`:Caveat of a correlation example@@templates.idPopulation.caveat2:Domicile is the address in the identity card; the census counts the people who usually live in the place, so the gap includes people who live abroad or elsewhere in Romania.`,
+    ],
+  },
+  {
+    id: 'family-doctors-ins-vs-cnas',
+    theme: 'two-sources',
+    title: $localize`:Title of a correlation example@@templates.idFamilyDoctors.title:Family doctors: INS and CNAS`,
+    question: $localize`:Question of a correlation example@@templates.idFamilyDoctors.question:Do the number of family doctors counted by INS for 2025 and the number paid by the health insurance houses for the whole last quarter of 2025 agree, county by county?`,
+    x: {
+      ref: { datasetId: 'ro-medical-staff-uat', indicatorId: 'family_doctors' },
+      period: '2025',
+    },
+    y: {
+      ref: { datasetId: 'ro-cnas-family-doctors', indicatorId: 'family_doctors_full_quarter' },
+      period: '2025-Q4',
+    },
+    line: 'identity',
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.idFamilyDoctors.lookFor:Counties on the dashed line have the same count in both. Below it, INS counts more family doctors than CNAS paid for the whole quarter; above it, fewer.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.idFamilyDoctors.caveat1:INS counts the family doctors working in the county, public and private; CNAS counts only doctors under contract who were paid for the whole quarter. A gap shows a difference of scope, not an error in either.`,
+    ],
+  },
+  {
+    id: 'births-ins-vs-eurostat',
+    theme: 'two-sources',
+    title: $localize`:Title of a correlation example@@templates.idBirths.title:Births: INS and Eurostat`,
+    question: $localize`:Question of a correlation example@@templates.idBirths.question:Do the live births of 2024 counted by INS by the mother's domicile and those published by Eurostat agree, county by county?`,
+    x: { ref: { datasetId: 'ro-vital-events-uat', indicatorId: 'live_births' }, period: '2024' },
+    y: {
+      ref: { datasetId: 'ro-population-change-nuts3', indicatorId: 'live_births' },
+      period: '2024',
+    },
+    line: 'identity',
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.idBirths.lookFor:Counties on the dashed line have the same count in both. Below it, INS counts more births than Eurostat; above it, fewer.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.idBirths.caveat1:INS's table counts births by the mother's domicile; Eurostat's regional figures can follow another definition of where the mother lives. A gap shows a difference of definition, not an error in either.`,
+    ],
+  },
+
+  // Three indicators: is it unemployment or the county's wealth?
+  {
+    id: 'convictions-unemployment-wealth-3d',
+    theme: 'safety-justice',
+    title: $localize`:Title of a correlation example@@templates.convictions3d.title:Convictions: unemployment or wealth?`,
+    question: $localize`:Question of a correlation example@@templates.convictions3d.question:Does the county's GDP per inhabitant change what registered unemployment says about people given a final conviction per 100,000 inhabitants?`,
+    x: {
+      ref: { datasetId: 'ro-registered-unemployment', indicatorId: 'unemployment_rate' },
+      period: '2024-12',
+    },
+    y: {
+      ref: { datasetId: 'ro-persons-convicted-county', indicatorId: 'persons_convicted_rate' },
+      period: '2024',
+    },
+    z: { ref: { datasetId: 'ro-gdp-nuts3', indicatorId: 'gdp_per_inhabitant' }, period: '2024' },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.convictions3d.lookFor:Compare the partial correlation with r: it compares counties with a similar GDP per inhabitant. Turn the chart to see convictions against GDP from the side.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.convictions3d.caveat1:People are counted by the county of the court that convicted them; unemployment is for December 2024 and GDP for 2024. Counties are places, not people: nothing here says who is convicted.`,
     ],
   },
 ];

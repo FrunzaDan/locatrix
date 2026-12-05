@@ -12,7 +12,7 @@ import {
   TooltipComponent,
 } from 'echarts/components';
 import * as echarts from 'echarts/core';
-import { LabelLayout } from 'echarts/features';
+import { LabelLayout, UniversalTransition } from 'echarts/features';
 import { CanvasRenderer } from 'echarts/renderers';
 import { echartsTheme, echartsThemeName } from './chart-theme';
 
@@ -26,6 +26,8 @@ echarts.use([
   MarkLineComponent,
   DatasetComponent,
   LabelLayout,
+  // The correlation chart's dots move from one case to the next, each place to its new position (analytics wave).
+  UniversalTransition,
   CanvasRenderer,
 ]);
 

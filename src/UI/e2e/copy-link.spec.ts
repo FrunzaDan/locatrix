@@ -31,7 +31,8 @@ test('Explore: after choosing an indicator and a level, the copied link reopens 
   await page.goto('explore');
   await mapReady(page);
   // Choose from the controls, as a person does: the page writes its choice into the URL.
-  await page.getByRole('combobox', { name: 'Indicator', exact: true }).click();
+  // The picker is searched: typing the name lists it first.
+  await page.getByRole('combobox', { name: 'Indicator', exact: true }).fill(indicator.name);
   await page.getByRole('option', { name: indicator.name, exact: true }).first().click();
   await expect.poll(() => param(page, 'indicator')).toBe(indicator.id);
   expect(param(page, 'dataset')).toBe(schools.id);
@@ -50,7 +51,7 @@ test('Explore: after choosing an indicator and a level, the copied link reopens 
   await again.goto('about:blank');
   await again.goto(copied);
   await mapReady(again);
-  await expect(again.getByRole('combobox', { name: 'Indicator', exact: true })).toContainText(
+  await expect(again.getByRole('combobox', { name: 'Indicator', exact: true })).toHaveValue(
     indicator.name,
   );
   if ((await fine.count()) > 0) {

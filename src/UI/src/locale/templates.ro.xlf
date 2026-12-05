@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<!-- Romanian translations of the "templates" area (ADR-0026, ai_docs/i18n.md): ids start with "templates.". Correlation templates added in wave 13 and the two-source line (wave 13, agent T). -->
+<!-- Romanian translations of the "templates" area (ADR-0026, ai_docs/i18n.md): ids start with "templates.". Correlation templates added in wave 13 and the two-source line (wave 13, agent T); themes and more examples (analytics wave, agent T). -->
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
   <file id="ngi18n" original="ng.template">
     <unit id="templates.schoolUnits.title">
@@ -828,6 +828,1338 @@
       <segment>
         <source>Farthest below the line: <ph id="0" equiv="places" disp="places"/>.</source>
         <target>Cel mai jos față de linie: <ph id="0" equiv="places"/>.</target>
+      </segment>
+    </unit>
+    <unit id="templates.theme.people">
+      <notes>
+        <note category="description">Theme of correlation examples, population, age, migration</note>
+      </notes>
+      <segment>
+        <source>People</source>
+        <target>Populație</target>
+      </segment>
+    </unit>
+    <unit id="templates.theme.health">
+      <notes>
+        <note category="description">Theme of correlation examples</note>
+      </notes>
+      <segment>
+        <source>Health</source>
+        <target>Sănătate</target>
+      </segment>
+    </unit>
+    <unit id="templates.theme.education">
+      <notes>
+        <note category="description">Theme of correlation examples</note>
+      </notes>
+      <segment>
+        <source>Education</source>
+        <target>Educație</target>
+      </segment>
+    </unit>
+    <unit id="templates.theme.economy">
+      <notes>
+        <note category="description">Theme of correlation examples, jobs and incomes</note>
+      </notes>
+      <segment>
+        <source>Economy and jobs</source>
+        <target>Economie și locuri de muncă</target>
+      </segment>
+    </unit>
+    <unit id="templates.theme.publicMoney">
+      <notes>
+        <note category="description">Theme of correlation examples, budgets and EU funds</note>
+      </notes>
+      <segment>
+        <source>Public money</source>
+        <target>Bani publici</target>
+      </segment>
+    </unit>
+    <unit id="templates.theme.housingEnvironment">
+      <notes>
+        <note category="description">Theme of correlation examples</note>
+      </notes>
+      <segment>
+        <source>Housing and environment</source>
+        <target>Locuințe și mediu</target>
+      </segment>
+    </unit>
+    <unit id="templates.theme.safetyJustice">
+      <notes>
+        <note category="description">Theme of correlation examples, crime and courts</note>
+      </notes>
+      <segment>
+        <source>Safety and justice</source>
+        <target>Siguranță și justiție</target>
+      </segment>
+    </unit>
+    <unit id="templates.theme.civic">
+      <notes>
+        <note category="description">Theme of correlation examples, elections and turnout</note>
+      </notes>
+      <segment>
+        <source>Elections</source>
+        <target>Alegeri</target>
+      </segment>
+    </unit>
+    <unit id="templates.theme.twoSources">
+      <notes>
+        <note category="description">Theme of correlation examples that compare two sources counting the same thing</note>
+      </notes>
+      <segment>
+        <source>Two sources</source>
+        <target>Două surse</target>
+      </segment>
+    </unit>
+    <unit id="templates.theme.other">
+      <notes>
+        <note category="description">Theme of correlation examples that have none of the named themes</note>
+      </notes>
+      <segment>
+        <source>Other</source>
+        <target>Altele</target>
+      </segment>
+    </unit>
+    <unit id="templates.theftDensity.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Thefts and dense places</source>
+        <target>Furturi și locuri dens populate</target>
+      </segment>
+    </unit>
+    <unit id="templates.theftDensity.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do counties where residents live more densely have more thefts recorded by the police per 100,000 inhabitants?</source>
+        <target>Au județele în care locuitorii trăiesc mai dens mai multe furturi înregistrate de poliție la 100.000 de locuitori?</target>
+      </segment>
+    </unit>
+    <unit id="templates.theftDensity.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether one or two very dense counties pull the scatter: compare r with Spearman&apos;s ρ, which uses only the order of the counties. Then look at the counties with a similar density and very different theft rates.</source>
+        <target>Dacă unul sau două județe foarte dense trag graficul după ele: comparați r cu ρ Spearman, care folosește doar ordinea județelor. Apoi priviți județele cu o densitate asemănătoare și rate ale furturilor foarte diferite.</target>
+      </segment>
+    </unit>
+    <unit id="templates.theftDensity.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>These are thefts the police recorded and solved or passed to the prosecutors, not all thefts: what is reported and recorded differs between places.</source>
+        <target>Sunt furturile pe care poliția le-a înregistrat și le-a soluționat sau le-a trimis parchetelor, nu toate furturile: ce se raportează și ce se înregistrează diferă de la un loc la altul.</target>
+      </segment>
+    </unit>
+    <unit id="templates.theftDensity.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Thefts are counted where they were recorded, and dense counties draw commuters, shoppers and tourists who are not their inhabitants.</source>
+        <target>Furturile sunt numărate acolo unde au fost înregistrate, iar județele dense atrag navetiști, cumpărători și turiști care nu sunt locuitorii lor.</target>
+      </segment>
+    </unit>
+    <unit id="templates.theftDensity.caveat3">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>A pattern across counties says nothing about the people who live in them (places, not people), and a link is not a cause.</source>
+        <target>Un tipar între județe nu spune nimic despre oamenii care locuiesc în ele (locuri, nu persoane), iar o legătură nu este o cauză.</target>
+      </segment>
+    </unit>
+    <unit id="templates.convictionsUnemployment.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Convictions and unemployment</source>
+        <target>Condamnări și șomaj</target>
+      </segment>
+    </unit>
+    <unit id="templates.convictionsUnemployment.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do counties with higher registered unemployment have more people given a final conviction per 100,000 inhabitants?</source>
+        <target>Au județele cu un șomaj înregistrat mai mare mai multe persoane condamnate definitiv la 100.000 de locuitori?</target>
+      </segment>
+    </unit>
+    <unit id="templates.convictionsUnemployment.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether there is a pattern at all; a missing link is a finding too. Then look at the counties far from the rest on either axis, and try other years of Y.</source>
+        <target>Dacă există vreun tipar; și lipsa unei legături este un rezultat. Apoi priviți județele aflate departe de celelalte pe oricare dintre axe și încercați alți ani pentru Y.</target>
+      </segment>
+    </unit>
+    <unit id="templates.convictionsUnemployment.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>People are counted by the county of the court that convicted them, not where they live or where the offence happened.</source>
+        <target>Persoanele sunt numărate după județul instanței care le-a condamnat, nu după locul în care locuiesc sau în care s-a săvârșit fapta.</target>
+      </segment>
+    </unit>
+    <unit id="templates.convictionsUnemployment.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>A final conviction comes years after the offence, and the number of convictions also reflects how prosecutors and courts work, not only how many offences there were.</source>
+        <target>O condamnare definitivă vine la ani după faptă, iar numărul condamnărilor arată și cum lucrează parchetele și instanțele, nu doar câte infracțiuni au fost.</target>
+      </segment>
+    </unit>
+    <unit id="templates.convictionsUnemployment.caveat3">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Registered unemployment counts only people registered with the employment agency (ANOFM). A pattern across counties says nothing about the people convicted (places, not people), and a link is not a cause.</source>
+        <target>Șomajul înregistrat numără doar persoanele înregistrate la agenția de ocupare a forței de muncă (ANOFM). Un tipar între județe nu spune nimic despre persoanele condamnate (locuri, nu persoane), iar o legătură nu este o cauză.</target>
+      </segment>
+    </unit>
+    <unit id="templates.policeCourt.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>From the police to the courts</source>
+        <target>De la poliție la instanțe</target>
+      </segment>
+    </unit>
+    <unit id="templates.policeCourt.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do counties where the police solve more offences per 100,000 inhabitants also have more people given a final conviction per 100,000 inhabitants in the same year?</source>
+        <target>Au județele în care poliția soluționează mai multe infracțiuni la 100.000 de locuitori și mai multe persoane condamnate definitiv la 100.000 de locuitori în același an?</target>
+      </segment>
+    </unit>
+    <unit id="templates.policeCourt.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>How closely the two steps follow each other, and the counties where one is high and the other low. Try earlier years of X: an offence solved in one year reaches a final conviction years later, if at all.</source>
+        <target>Cât de strâns se urmează cele două etape și care județe au una mare și cealaltă mică. Încercați ani mai vechi pentru X: o infracțiune soluționată într-un an ajunge la o condamnare definitivă după ani, dacă ajunge.</target>
+      </segment>
+    </unit>
+    <unit id="templates.policeCourt.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>An offence solved by the police is not a conviction: many cases are dropped or end without a trial. Offences are counted by the police where they were recorded, convictions by the county of the court.</source>
+        <target>O infracțiune soluționată de poliție nu este o condamnare: multe cauze sunt clasate sau se încheie fără proces. Infracțiunile sunt numărate de poliție acolo unde au fost înregistrate, condamnările după județul instanței.</target>
+      </segment>
+    </unit>
+    <unit id="templates.policeCourt.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Both count the work of the police and the courts, not how much crime there is.</source>
+        <target>Ambele numără activitatea poliției și a instanțelor, nu cât de multă infracționalitate există.</target>
+      </segment>
+    </unit>
+    <unit id="templates.domesticViolence.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Domestic violence and unemployment</source>
+        <target>Violență domestică și șomaj</target>
+      </segment>
+    </unit>
+    <unit id="templates.domesticViolence.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do counties where a larger share of the active population was unemployed at the 2021 census have more victims of domestic violence reported to the police per 100,000 inhabitants in 2021?</source>
+        <target>Au județele în care o parte mai mare a populației active era șomeră la recensământul din 2021 mai multe victime ale violenței domestice raportate poliției la 100.000 de locuitori în 2021?</target>
+      </segment>
+    </unit>
+    <unit id="templates.domesticViolence.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the counties line up, and the counties far from the trend in either direction. Compare r with Spearman&apos;s ρ, and try later years of Y.</source>
+        <target>Dacă județele se aliniază și care județe se abat mult de la tendință, în oricare direcție. Comparați r cu ρ Spearman și încercați ani mai recenți pentru Y.</target>
+      </segment>
+    </unit>
+    <unit id="templates.domesticViolence.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Only victims reported to the police are counted. How often victims report differs between places, so a higher rate can mean more reporting as well as more violence.</source>
+        <target>Sunt numărate doar victimele raportate poliției. Cât de des raportează victimele diferă de la un loc la altul, deci o rată mai mare poate însemna mai multe raportări, nu doar mai multă violență.</target>
+      </segment>
+    </unit>
+    <unit id="templates.domesticViolence.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Unemployment here is what residents declared at the census, not registration with the employment agency.</source>
+        <target>Șomajul este aici ceea ce au declarat locuitorii la recensământ, nu înregistrarea la agenția de ocupare a forței de muncă.</target>
+      </segment>
+    </unit>
+    <unit id="templates.domesticViolence.caveat3">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>A pattern across counties says nothing about any family or person (places, not people), and a link is not a cause.</source>
+        <target>Un tipar între județe nu spune nimic despre vreo familie sau persoană (locuri, nu persoane), iar o legătură nu este o cauză.</target>
+      </segment>
+    </unit>
+    <unit id="templates.emigrationGdp.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do poorer counties lose more people abroad?</source>
+        <target>Pierd județele mai sărace mai mulți oameni în străinătate?</target>
+      </segment>
+    </unit>
+    <unit id="templates.emigrationGdp.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do counties with a lower GDP per inhabitant have more permanent emigrants per 1,000 inhabitants?</source>
+        <target>Au județele cu un PIB pe locuitor mai mic mai mulți emigranți definitivi la 1.000 de locuitori?</target>
+      </segment>
+    </unit>
+    <unit id="templates.emigrationGdp.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the counties line up at all, and the counties with many emigrants whatever their GDP. A weak link is a finding too; switch to municipalities to see single places.</source>
+        <target>Dacă județele se aliniază deloc și care județe au mulți emigranți indiferent de PIB. Și o legătură slabă este un rezultat; treceți la localități pentru a vedea locurile una câte una.</target>
+      </segment>
+    </unit>
+    <unit id="templates.emigrationGdp.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Permanent emigrants are people who registered that they moved their domicile abroad; most people who live or work abroad keep their Romanian domicile and are not counted.</source>
+        <target>Emigranții definitivi sunt persoanele care au înregistrat mutarea domiciliului în străinătate; cei mai mulți dintre cei care locuiesc sau lucrează în străinătate își păstrează domiciliul în România și nu sunt numărați.</target>
+      </segment>
+    </unit>
+    <unit id="templates.emigrationGdp.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Both values are for 2024. A pattern across counties says nothing about who leaves or why.</source>
+        <target>Ambele valori sunt pentru 2024. Un tipar între județe nu spune nimic despre cine pleacă sau de ce.</target>
+      </segment>
+    </unit>
+    <unit id="templates.jobsPopulation.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Did jobs keep people?</source>
+        <target>Au ținut locurile de muncă oamenii pe loc?</target>
+      </segment>
+    </unit>
+    <unit id="templates.jobsPopulation.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Did municipalities with more employees per 1,000 inhabitants in 2015 lose less of their registered population between 2015 and 2025?</source>
+        <target>Au pierdut localitățile cu mai mulți salariați la 1.000 de locuitori în 2015 mai puțin din populația cu domiciliul între 2015 și 2025?</target>
+      </segment>
+    </unit>
+    <unit id="templates.jobsPopulation.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the places with many jobs kept their population, and the places with few jobs that grew anyway, often next to a large town. Y is a % change computed by Locatrix from 2015 to 2025; size the dots by population.</source>
+        <target>Dacă localitățile cu multe locuri de muncă și-au păstrat populația și care localități cu puține locuri de muncă au crescut totuși, adesea lângă un oraș mare. Y este o schimbare în % calculată de Locatrix între 2015 și 2025; dimensionați punctele după populație.</target>
+      </segment>
+    </unit>
+    <unit id="templates.jobsPopulation.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Employees are counted where their employer is registered, so a company seat can make a place look rich in jobs while its workers live elsewhere.</source>
+        <target>Salariații sunt numărați acolo unde este înregistrat angajatorul, deci sediul unei firme poate face o localitate să pară bogată în locuri de muncă, deși salariații ei locuiesc în altă parte.</target>
+      </segment>
+    </unit>
+    <unit id="templates.jobsPopulation.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Population is by domicile: people who live abroad but keep their address still count, so the change follows registrations more than people.</source>
+        <target>Populația este cea cu domiciliul: persoanele care locuiesc în străinătate, dar își păstrează adresa, sunt numărate în continuare, deci schimbarea urmează mai mult înregistrările decât oamenii.</target>
+      </segment>
+    </unit>
+    <unit id="templates.gdpPopulation.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Are poorer counties shrinking faster?</source>
+        <target>Se micșorează mai repede județele mai sărace?</target>
+      </segment>
+    </unit>
+    <unit id="templates.gdpPopulation.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Did counties with a lower GDP per inhabitant in 2014 lose more of their resident population between 2014 and 2025?</source>
+        <target>Au pierdut județele cu un PIB pe locuitor mai mic în 2014 mai mult din populația rezidentă între 2014 și 2025?</target>
+      </segment>
+    </unit>
+    <unit id="templates.gdpPopulation.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the counties line up, and the counties that grew or held steady. Y is a % change computed by Locatrix from 2014 to 2025.</source>
+        <target>Dacă județele se aliniază și care județe au crescut sau au rămas stabile. Y este o schimbare în % calculată de Locatrix între 2014 și 2025.</target>
+      </segment>
+    </unit>
+    <unit id="templates.gdpPopulation.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Resident population (Eurostat) counts the people who usually live in the county, unlike the population by domicile used in other examples.</source>
+        <target>Populația rezidentă (Eurostat) numără persoanele care locuiesc de obicei în județ, spre deosebire de populația cu domiciliul folosită în alte exemple.</target>
+      </segment>
+    </unit>
+    <unit id="templates.gdpPopulation.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>A county loses people when deaths outnumber births as well as when people leave; this chart does not separate the two.</source>
+        <target>Un județ pierde locuitori atât când decesele sunt mai multe decât nașterile, cât și când oamenii pleacă; graficul nu le separă.</target>
+      </segment>
+    </unit>
+    <unit id="templates.fertilityGdp.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Fewer children in richer counties?</source>
+        <target>Mai puțini copii în județele mai bogate?</target>
+      </segment>
+    </unit>
+    <unit id="templates.fertilityGdp.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do counties with a higher GDP per inhabitant have a lower total fertility rate?</source>
+        <target>Au județele cu un PIB pe locuitor mai mare o rată totală a fertilității mai mică?</target>
+      </segment>
+    </unit>
+    <unit id="templates.fertilityGdp.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether births per woman fall as GDP rises, and the counties far from the trend in either direction. Try earlier years to see whether the pattern holds.</source>
+        <target>Dacă numărul de copii pe femeie scade pe măsură ce PIB-ul crește și care județe se abat mult de la tendință, în oricare direcție. Încercați ani mai vechi pentru a vedea dacă tiparul se păstrează.</target>
+      </segment>
+    </unit>
+    <unit id="templates.fertilityGdp.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>The total fertility rate is the number of children a woman would have at that year&apos;s birth rates; it moves with the timing of births, not only with their number.</source>
+        <target>Rata totală a fertilității este numărul de copii pe care i-ar avea o femeie la ratele nașterilor din acel an; se schimbă odată cu momentul nașterilor, nu doar cu numărul lor.</target>
+      </segment>
+    </unit>
+    <unit id="templates.fertilityGdp.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Both values are for 2024. A pattern across counties says nothing about any family.</source>
+        <target>Ambele valori sunt pentru 2024. Un tipar între județe nu spune nimic despre vreo familie.</target>
+      </segment>
+    </unit>
+    <unit id="templates.farHospitalDeaths.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Far from a hospital, more deaths?</source>
+        <target>Departe de un spital, mai multe decese?</target>
+      </segment>
+    </unit>
+    <unit id="templates.farHospitalDeaths.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do municipalities whose residents live farther from the nearest hospital have more deaths per 1,000 inhabitants?</source>
+        <target>Au localitățile ai căror locuitori trăiesc mai departe de cel mai apropiat spital mai multe decese la 1.000 de locuitori?</target>
+      </segment>
+    </unit>
+    <unit id="templates.farHospitalDeaths.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether death rates rise with the distance, and how widely they vary among places at a similar distance. Remote places are often also older: the 3D version holds the share of people aged 65 and over fixed.</source>
+        <target>Dacă ratele deceselor cresc odată cu distanța și cât de mult variază între locurile aflate la o distanță asemănătoare. Locurile izolate sunt adesea și mai îmbătrânite: versiunea 3D ține constantă ponderea persoanelor de 65 de ani și peste.</target>
+      </segment>
+    </unit>
+    <unit id="templates.farHospitalDeaths.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Distance is in a straight line to the nearest hospital mapped in OpenStreetMap in 2026, not travel time; deaths are for 2024.</source>
+        <target>Distanța este în linie dreaptă până la cel mai apropiat spital cartografiat în OpenStreetMap în 2026, nu timpul de deplasare; decesele sunt pentru 2024.</target>
+      </segment>
+    </unit>
+    <unit id="templates.farHospitalDeaths.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Death rates are crude, not age-standardised, and small municipalities have few deaths, so their rates jump from year to year.</source>
+        <target>Ratele deceselor sunt brute, nestandardizate după vârstă, iar localitățile mici au puține decese, deci ratele lor variază mult de la un an la altul.</target>
+      </segment>
+    </unit>
+    <unit id="templates.farHospitalDeaths.caveat3">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Deaths are counted by the domicile of the deceased, not where they died. A pattern across places says nothing about why any person died.</source>
+        <target>Decesele sunt numărate după domiciliul persoanei decedate, nu după locul decesului. Un tipar între locuri nu spune nimic despre motivul pentru care a murit o persoană.</target>
+      </segment>
+    </unit>
+    <unit id="templates.farHospitalDeaths3d.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Deaths: distance or age?</source>
+        <target>Decese: distanța sau vârsta?</target>
+      </segment>
+    </unit>
+    <unit id="templates.farHospitalDeaths3d.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do municipalities farther from a hospital have more deaths per 1,000 inhabitants even among places with a similar share of people aged 65 and over?</source>
+        <target>Au localitățile aflate mai departe de un spital mai multe decese la 1.000 de locuitori chiar și între locurile cu o pondere asemănătoare a persoanelor de 65 de ani și peste?</target>
+      </segment>
+    </unit>
+    <unit id="templates.farHospitalDeaths3d.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Compare the partial correlation with r: if it stays close, distance goes with deaths whatever the age profile. Then compare R² from distance alone with R² from distance and age.</source>
+        <target>Comparați corelația parțială cu r: dacă rămâne apropiată, distanța merge împreună cu decesele indiferent de structura pe vârste. Apoi comparați R² doar cu distanța cu R² cu distanța și vârsta.</target>
+      </segment>
+    </unit>
+    <unit id="templates.farHospitalDeaths3d.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Distance is in a straight line to hospitals mapped in OpenStreetMap; death rates are crude and jump from year to year in small places; the age share is by domicile on 1 January 2024.</source>
+        <target>Distanța este în linie dreaptă până la spitalele cartografiate în OpenStreetMap; ratele deceselor sunt brute și variază mult de la un an la altul în locurile mici; ponderea pe vârstă este după domiciliu la 1 ianuarie 2024.</target>
+      </segment>
+    </unit>
+    <unit id="templates.doctorsDeaths.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>More doctors, fewer deaths?</source>
+        <target>Mai mulți medici, mai puține decese?</target>
+      </segment>
+    </unit>
+    <unit id="templates.doctorsDeaths.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do counties with more doctors per 1,000 inhabitants have lower death rates?</source>
+        <target>Au județele cu mai mulți medici la 1.000 de locuitori rate ale deceselor mai mici?</target>
+      </segment>
+    </unit>
+    <unit id="templates.doctorsDeaths.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the counties line up, and where the counties with university medical centres sit. Age can stand behind both axes: open the 3D tab and set the share of people aged 65 and over as Z.</source>
+        <target>Dacă județele se aliniază și unde se află județele cu centre universitare medicale. Vârsta poate sta în spatele ambelor axe: deschideți fila 3D și alegeți ponderea persoanelor de 65 de ani și peste ca Z.</target>
+      </segment>
+    </unit>
+    <unit id="templates.doctorsDeaths.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Death rates are crude: a county with an older population has more deaths whatever its care.</source>
+        <target>Ratele deceselor sunt brute: un județ cu o populație mai îmbătrânită are mai multe decese indiferent de îngrijire.</target>
+      </segment>
+    </unit>
+    <unit id="templates.doctorsDeaths.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Doctors are counted where they work, and large hospitals treat patients from neighbouring counties. A link is not a cause.</source>
+        <target>Medicii sunt numărați acolo unde lucrează, iar spitalele mari tratează pacienți din județele vecine. O legătură nu este o cauză.</target>
+      </segment>
+    </unit>
+    <unit id="templates.infantGdp.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Infant deaths and county wealth</source>
+        <target>Decesele sugarilor și bogăția județelor</target>
+      </segment>
+    </unit>
+    <unit id="templates.infantGdp.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Are deaths under 1 year per 1,000 live births lower in counties with a higher GDP per inhabitant?</source>
+        <target>Sunt decesele sub 1 an la 1.000 de născuți vii mai puține în județele cu un PIB pe locuitor mai mare?</target>
+      </segment>
+    </unit>
+    <unit id="templates.infantGdp.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the counties line up, how far Spearman&apos;s ρ is from r, and the poorer counties with few infant deaths, or the reverse. Move Y back a year at a time: single years are noisy.</source>
+        <target>Dacă județele se aliniază, cât de departe este ρ Spearman de r și care județe mai sărace au puține decese ale sugarilor, sau invers. Mutați Y cu câte un an înapoi: anii luați separat sunt instabili.</target>
+      </segment>
+    </unit>
+    <unit id="templates.infantGdp.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>A county with few births can swing the rate by chance; both values are for 2024.</source>
+        <target>Un județ cu puține nașteri poate avea o rată foarte schimbătoare, din întâmplare; ambele valori sunt pentru 2024.</target>
+      </segment>
+    </unit>
+    <unit id="templates.infantGdp.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>A pattern across counties says nothing about single families, and many causes other than wealth affect infant deaths.</source>
+        <target>Un tipar între județe nu spune nimic despre familii luate individual, iar multe alte cauze în afara bogăției influențează decesele sugarilor.</target>
+      </segment>
+    </unit>
+    <unit id="templates.pensionsGdp.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Richer counties, higher pensions?</source>
+        <target>Județe mai bogate, pensii mai mari?</target>
+      </segment>
+    </unit>
+    <unit id="templates.pensionsGdp.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Is the average state pension higher in counties with a higher GDP per inhabitant?</source>
+        <target>Este pensia medie de stat mai mare în județele cu un PIB pe locuitor mai mare?</target>
+      </segment>
+    </unit>
+    <unit id="templates.pensionsGdp.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>How closely pensions follow today&apos;s economy, and the counties far from the trend: a pension reflects wages earned over decades, sometimes in industries that have since closed.</source>
+        <target>Cât de strâns urmează pensiile economia de azi și care județe se abat mult de la tendință: o pensie reflectă salarii câștigate de-a lungul deceniilor, uneori în industrii care între timp s-au închis.</target>
+      </segment>
+    </unit>
+    <unit id="templates.pensionsGdp.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>This is the average of state social insurance pensions; farmers&apos; pensions are a separate series.</source>
+        <target>Aceasta este media pensiilor de asigurări sociale de stat; pensiile agricultorilor sunt o serie separată.</target>
+      </segment>
+    </unit>
+    <unit id="templates.pensionsGdp.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Both values are for 2024: the pension is a monthly amount in lei, GDP a yearly amount in euro per inhabitant.</source>
+        <target>Ambele valori sunt pentru 2024: pensia este o sumă lunară în lei, PIB-ul o sumă anuală în euro pe locuitor.</target>
+      </segment>
+    </unit>
+    <unit id="templates.farmingGdp.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Farming counties and GDP</source>
+        <target>Județe agricole și PIB</target>
+      </segment>
+    </unit>
+    <unit id="templates.farmingGdp.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do counties where a larger share of the employed work in agriculture have a lower GDP per inhabitant?</source>
+        <target>Au județele în care o parte mai mare a persoanelor ocupate lucrează în agricultură un PIB pe locuitor mai mic?</target>
+      </segment>
+    </unit>
+    <unit id="templates.farmingGdp.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the counties fall along a descending line, and the farming counties with a GDP above the trend. Try a log scale for Y.</source>
+        <target>Dacă județele se așază de-a lungul unei linii descendente și care județe agricole au un PIB peste tendință. Încercați scara logaritmică pentru Y.</target>
+      </segment>
+    </unit>
+    <unit id="templates.farmingGdp.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Employment in agriculture includes people who work on their own small farm, whose output may be small or for their own use.</source>
+        <target>Ocuparea în agricultură include persoanele care lucrează în propria gospodărie agricolă mică, a cărei producție poate fi mică sau pentru consumul propriu.</target>
+      </segment>
+    </unit>
+    <unit id="templates.farmingGdp.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Both values are for 2023, the latest year with both.</source>
+        <target>Ambele valori sunt pentru 2023, cel mai recent an cu ambele.</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutAbsent.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Turnout where many are away</source>
+        <target>Prezența la vot acolo unde mulți sunt plecați</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutAbsent.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Was turnout at the 2020 parliamentary election lower in municipalities where more of the people with a domicile there did not live there at the 2021 census?</source>
+        <target>A fost prezența la alegerile parlamentare din 2020 mai mică în localitățile în care mai multe dintre persoanele cu domiciliul acolo nu locuiau acolo la recensământul din 2021?</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutAbsent.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether turnout falls as the absent share rises, and the places far from the trend. People who live elsewhere stay on the permanent lists of the place of their domicile, so they count in the turnout&apos;s denominator.</source>
+        <target>Dacă prezența scade pe măsură ce ponderea celor absenți crește și care localități se abat mult de la tendință. Persoanele care locuiesc în altă parte rămân pe listele permanente ale localității de domiciliu, deci sunt numărate la numitorul prezenței.</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutAbsent.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>The absent share is the population by domicile minus the census residents, as a share of the population by domicile: a rough measure that also counts people living elsewhere in Romania.</source>
+        <target>Ponderea absenților este populația cu domiciliul minus locuitorii de la recensământ, ca parte din populația cu domiciliul: o măsură aproximativă, care îi numără și pe cei care locuiesc în altă parte în România.</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutAbsent.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>The election was in December 2020 and the census in December 2021. A pattern across places says nothing about how any person voted, or why.</source>
+        <target>Alegerile au avut loc în decembrie 2020, iar recensământul în decembrie 2021. Un tipar între locuri nu spune nimic despre cum a votat o persoană sau de ce.</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutAbsent3d.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Turnout: people away or older residents?</source>
+        <target>Prezența la vot: oameni plecați sau locuitori vârstnici?</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutAbsent3d.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Does the share of people away still go with turnout among municipalities with a similar share of residents aged 65 and over?</source>
+        <target>Merge ponderea celor plecați împreună cu prezența la vot și între localitățile cu o pondere asemănătoare a locuitorilor de 65 de ani și peste?</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutAbsent3d.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Compare the partial correlation with r, and R² from the absent share alone with R² from both: the difference is what age adds.</source>
+        <target>Comparați corelația parțială cu r și R² doar cu ponderea absenților cu R² cu ambele: diferența este ceea ce adaugă vârsta.</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutAbsent3d.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Turnout is for the 2020 parliamentary election; the absent share and the age share are from the 2021 census. Places, not people: nothing here says who voted.</source>
+        <target>Prezența este pentru alegerile parlamentare din 2020; ponderea absenților și ponderea pe vârstă provin din recensământul din 2021. Locuri, nu persoane: nimic de aici nu spune cine a votat.</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutAge.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do older places vote more?</source>
+        <target>Votează mai mult locurile mai îmbătrânite?</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutAge.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Was turnout at the 2024 parliamentary election higher in municipalities with a larger share of people aged 65 and over?</source>
+        <target>A fost prezența la alegerile parlamentare din 2024 mai mare în localitățile cu o pondere mai mare a persoanelor de 65 de ani și peste?</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutAge.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether turnout rises with the share of older residents, and the young places with a high turnout or the old ones with a low turnout.</source>
+        <target>Dacă prezența crește odată cu ponderea locuitorilor vârstnici și care locuri tinere au o prezență mare sau care locuri îmbătrânite au o prezență mică.</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutAge.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>The age share is by domicile on 1 January 2024, so it includes people who live abroad, who also stay on the lists.</source>
+        <target>Ponderea pe vârstă este după domiciliu la 1 ianuarie 2024, deci îi include pe cei care locuiesc în străinătate, care rămân și ei pe liste.</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutAge.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>A pattern across places says nothing about how old the voters are: places, not people.</source>
+        <target>Un tipar între locuri nu spune nimic despre vârsta alegătorilor: locuri, nu persoane.</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutSize.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do small communes turn out for local elections?</source>
+        <target>Votează comunele mici la alegerile locale?</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutSize.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Was turnout at the 2024 local elections higher in municipalities with fewer inhabitants?</source>
+        <target>A fost prezența la alegerile locale din 2024 mai mare în localitățile cu mai puțini locuitori?</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutSize.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>A few cities stretch the X axis: switch X to a log scale, and compare r with Spearman&apos;s ρ, which uses only the order of the places. A pattern can be clear in the order of the places even when r is small.</source>
+        <target>Câteva orașe întind axa X: treceți X pe scara logaritmică și comparați r cu ρ Spearman, care folosește doar ordinea locurilor. Un tipar poate fi clar în ordinea locurilor chiar și când r este mic.</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutSize.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Population is by domicile on 1 January 2024; turnout is the voters who voted as a share of the voters on the place&apos;s permanent lists.</source>
+        <target>Populația este cea cu domiciliul la 1 ianuarie 2024; prezența este numărul celor care au votat raportat la alegătorii de pe listele permanente ale localității.</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutSize.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>A pattern across places says nothing about why people vote.</source>
+        <target>Un tipar între locuri nu spune nimic despre motivele pentru care oamenii votează.</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutRevenue.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Turnout and town-hall revenue</source>
+        <target>Prezența la vot și veniturile primăriei</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutRevenue.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Was turnout at the 2024 parliamentary election higher in municipalities that raise more own revenue per inhabitant?</source>
+        <target>A fost prezența la alegerile parlamentare din 2024 mai mare în localitățile care încasează mai multe venituri proprii pe locuitor?</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutRevenue.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether turnout rises with own revenue, and the places with little revenue and a high turnout. Own revenue is a rough sign of local economic activity, not of residents&apos; incomes; try a log scale for X.</source>
+        <target>Dacă prezența crește odată cu veniturile proprii și care localități au venituri mici și o prezență mare. Veniturile proprii sunt un semn aproximativ al activității economice locale, nu al veniturilor locuitorilor; încercați scara logaritmică pentru X.</target>
+      </segment>
+    </unit>
+    <unit id="templates.turnoutRevenue.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Own revenue includes the shares of personal income tax that municipalities keep, so it is higher where more people work. A link is not a cause.</source>
+        <target>Veniturile proprii includ cotele din impozitul pe venit pe care le păstrează localitățile, deci sunt mai mari acolo unde lucrează mai mulți oameni. O legătură nu este o cauză.</target>
+      </segment>
+    </unit>
+    <unit id="templates.transfersUnemployment.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Does money from other budgets follow unemployment?</source>
+        <target>Urmează banii din alte bugete șomajul?</target>
+      </segment>
+    </unit>
+    <unit id="templates.transfersUnemployment.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do municipalities where a larger share of the active population was unemployed at the 2021 census receive more transfers from other budgets per inhabitant in 2024?</source>
+        <target>Primesc localitățile în care o parte mai mare a populației active era șomeră la recensământul din 2021 mai multe transferuri din alte bugete pe locuitor în 2024?</target>
+      </segment>
+    </unit>
+    <unit id="templates.transfersUnemployment.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether there is a pattern at all, and the places with high unemployment and few transfers, or the reverse. A missing link is a finding too: transfers follow many rules, among them balancing local budgets.</source>
+        <target>Dacă există vreun tipar și care localități au șomaj mare și transferuri puține, sau invers. Și lipsa unei legături este un rezultat: transferurile urmează multe reguli, printre care echilibrarea bugetelor locale.</target>
+      </segment>
+    </unit>
+    <unit id="templates.transfersUnemployment.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Transfers are the amounts shared from VAT and the subsidies together, in nominal lei, per inhabitant by domicile.</source>
+        <target>Transferurile sunt sumele defalcate din TVA și subvențiile împreună, în lei nominali, pe locuitor cu domiciliul.</target>
+      </segment>
+    </unit>
+    <unit id="templates.transfersUnemployment.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Unemployment is from the 2021 census and the transfers from 2024; local budgets for the years between are not published.</source>
+        <target>Șomajul provine din recensământul din 2021, iar transferurile din 2024; bugetele locale pentru anii dintre ele nu sunt publicate.</target>
+      </segment>
+    </unit>
+    <unit id="templates.emptyHomesLoss.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Empty homes where people left?</source>
+        <target>Locuințe goale acolo unde oamenii au plecat?</target>
+      </segment>
+    </unit>
+    <unit id="templates.emptyHomesLoss.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Did municipalities with a smaller share of occupied dwellings at the 2021 census lose more of their registered population between 2011 and 2021?</source>
+        <target>Au pierdut localitățile cu o pondere mai mică a locuințelor ocupate la recensământul din 2021 mai mult din populația cu domiciliul între 2011 și 2021?</target>
+      </segment>
+    </unit>
+    <unit id="templates.emptyHomesLoss.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the places with many empty dwellings are the ones that lost people, and the places with many empty dwellings and a growing population, which may be holiday areas. Y is a % change computed by Locatrix from 2011 to 2021.</source>
+        <target>Dacă localitățile cu multe locuințe goale sunt cele care au pierdut oameni și care localități au multe locuințe goale și o populație în creștere, ceea ce poate indica zone de vacanță. Y este o schimbare în % calculată de Locatrix între 2011 și 2021.</target>
+      </segment>
+    </unit>
+    <unit id="templates.emptyHomesLoss.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Unoccupied dwellings include holiday homes, dwellings for sale or rent and abandoned ones; these figures do not tell them apart.</source>
+        <target>Locuințele neocupate includ casele de vacanță, locuințele de vânzare sau de închiriat și pe cele abandonate; aceste cifre nu le deosebesc.</target>
+      </segment>
+    </unit>
+    <unit id="templates.emptyHomesLoss.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Population is by domicile, so people who left the country but kept their address still count.</source>
+        <target>Populația este cea cu domiciliul, deci persoanele care au plecat din țară, dar și-au păstrat adresa, sunt numărate în continuare.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hotDaysAge.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>More hot days ahead for older places?</source>
+        <target>Mai multe zile caniculare pentru locurile mai îmbătrânite?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hotDaysAge.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Are the municipalities with more projected days of 35 °C or more in 2021–2050 the ones with a larger share of residents aged 65 and over?</source>
+        <target>Sunt localitățile cu mai multe zile de 35 °C sau peste proiectate pentru 2021–2050 cele cu o pondere mai mare a locuitorilor de 65 de ani și peste?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hotDaysAge.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the places with the most projected hot days are also the oldest, and the old places the models expect to stay cooler. Switch to counties to see the broad picture.</source>
+        <target>Dacă locurile cu cele mai multe zile caniculare proiectate sunt și cele mai îmbătrânite și care locuri îmbătrânite se așteaptă, după modele, să rămână mai răcoroase. Treceți la județe pentru imaginea de ansamblu.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hotDaysAge.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Hot days are a 30-year average modelled by RO-ADAPT under the RCP4.5 scenario, not measurements; the age share is from the 2021 census.</source>
+        <target>Zilele caniculare sunt o medie pe 30 de ani modelată de RO-ADAPT în scenariul RCP4.5, nu măsurători; ponderea pe vârstă provine din recensământul din 2021.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hotDaysAge.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>A pattern across places says nothing about the older people themselves, only about the places they live in.</source>
+        <target>Un tipar între locuri nu spune nimic despre persoanele vârstnice în sine, ci doar despre locurile în care locuiesc.</target>
+      </segment>
+    </unit>
+    <unit id="templates.examsAbsent.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Exam results where many are away</source>
+        <target>Rezultate la examen acolo unde mulți sunt plecați</target>
+      </segment>
+    </unit>
+    <unit id="templates.examsAbsent.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do pupils score differently at the 8th-grade National Evaluation in municipalities where more of the people with a domicile there were away at the 2021 census?</source>
+        <target>Obțin elevii rezultate diferite la Evaluarea Națională de la finalul clasei a VIII-a în localitățile în care mai multe dintre persoanele cu domiciliul acolo erau plecate la recensământul din 2021?</target>
+      </segment>
+    </unit>
+    <unit id="templates.examsAbsent.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether results rise or fall with the absent share, and the places far from the trend. The absent share counts adults and children alike, not parents in particular.</source>
+        <target>Dacă rezultatele cresc sau scad odată cu ponderea celor absenți și care localități se abat mult de la tendință. Ponderea absenților îi numără deopotrivă pe adulți și pe copii, nu anume pe părinți.</target>
+      </segment>
+    </unit>
+    <unit id="templates.examsAbsent.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Results are counted where the school is, and municipalities with fewer than 10 candidates are withheld.</source>
+        <target>Rezultatele sunt numărate acolo unde se află școala, iar localitățile cu mai puțin de 10 candidați nu sunt publicate.</target>
+      </segment>
+    </unit>
+    <unit id="templates.examsAbsent.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>A pattern across places says nothing about any pupil or family: places, not people.</source>
+        <target>Un tipar între locuri nu spune nimic despre vreun elev sau vreo familie: locuri, nu persoane.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idUnemployed.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Unemployed: employment agencies and the census</source>
+        <target>Șomeri: agențiile de ocupare și recensământul</target>
+      </segment>
+    </unit>
+    <unit id="templates.idUnemployed.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do the number of people registered as unemployed at the end of 2021 and the number who said they were unemployed at the 2021 census agree, municipality by municipality?</source>
+        <target>Se potrivesc numărul persoanelor înregistrate ca șomeri la sfârșitul anului 2021 și numărul celor care au declarat că sunt șomeri la recensământul din 2021, localitate cu localitate?</target>
+      </segment>
+    </unit>
+    <unit id="templates.idUnemployed.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Places on the dashed line have the same count in both. Above it, the census counts more unemployed than are registered; below it, fewer.</source>
+        <target>Localitățile de pe linia punctată au același număr în ambele surse. Deasupra ei, recensământul numără mai mulți șomeri decât sunt înregistrați; sub ea, mai puțini.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idUnemployed.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>The two are not the same measure: the census asks residents about their own situation, while only people registered with the employment agency (ANOFM) count as registered unemployed, with or without benefits.</source>
+        <target>Cele două nu sunt aceeași măsură: recensământul îi întreabă pe locuitori despre propria situație, în timp ce ca șomeri înregistrați sunt numărate doar persoanele înregistrate la agenția de ocupare a forței de muncă (ANOFM), cu sau fără indemnizație.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idUnemployed.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Registrations are at the end of December 2021, the census on 1 December 2021.</source>
+        <target>Înregistrările sunt la sfârșitul lunii decembrie 2021, recensământul la 1 decembrie 2021.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idPopulation.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Population: by domicile and the 2021 census</source>
+        <target>Populație: după domiciliu și la recensământul din 2021</target>
+      </segment>
+    </unit>
+    <unit id="templates.idPopulation.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do the population by domicile and the residents counted by the 2021 census agree, municipality by municipality?</source>
+        <target>Se potrivesc populația cu domiciliul și locuitorii numărați la recensământul din 2021, localitate cu localitate?</target>
+      </segment>
+    </unit>
+    <unit id="templates.idPopulation.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Places on the dashed line have the same count in both. Below it, more people have their domicile in the place than live there; above it, more live there than have their domicile there.</source>
+        <target>Localitățile de pe linia punctată au același număr în ambele surse. Sub ea, mai multe persoane au domiciliul în localitate decât locuiesc acolo; deasupra ei, locuiesc acolo mai multe persoane decât au domiciliul acolo.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idPopulation.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>The population by domicile is on 1 January 2021 and the census on 1 December 2021, 11 months later.</source>
+        <target>Populația cu domiciliul este la 1 ianuarie 2021, iar recensământul la 1 decembrie 2021, cu 11 luni mai târziu.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idPopulation.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Domicile is the address in the identity card; the census counts the people who usually live in the place, so the gap includes people who live abroad or elsewhere in Romania.</source>
+        <target>Domiciliul este adresa din actul de identitate; recensământul numără persoanele care locuiesc de obicei în localitate, deci diferența îi include pe cei care locuiesc în străinătate sau în altă parte în România.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idFamilyDoctors.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Family doctors: INS and CNAS</source>
+        <target>Medici de familie: INS și CNAS</target>
+      </segment>
+    </unit>
+    <unit id="templates.idFamilyDoctors.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do the number of family doctors counted by INS for 2025 and the number paid by the health insurance houses for the whole last quarter of 2025 agree, county by county?</source>
+        <target>Se potrivesc numărul medicilor de familie numărați de INS pentru 2025 și numărul celor plătiți de casele de asigurări de sănătate pentru întregul ultim trimestru din 2025, județ cu județ?</target>
+      </segment>
+    </unit>
+    <unit id="templates.idFamilyDoctors.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Counties on the dashed line have the same count in both. Below it, INS counts more family doctors than CNAS paid for the whole quarter; above it, fewer.</source>
+        <target>Județele de pe linia punctată au același număr în ambele surse. Sub ea, INS numără mai mulți medici de familie decât a plătit CNAS pentru întregul trimestru; deasupra ei, mai puțini.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idFamilyDoctors.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>INS counts the family doctors working in the county, public and private; CNAS counts only doctors under contract who were paid for the whole quarter. A gap shows a difference of scope, not an error in either.</source>
+        <target>INS numără medicii de familie care lucrează în județ, în sectorul public și privat; CNAS numără doar medicii aflați în contract care au fost plătiți pentru întregul trimestru. O diferență arată o deosebire de acoperire, nu o greșeală a vreuneia.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idBirths.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Births: INS and Eurostat</source>
+        <target>Nașteri: INS și Eurostat</target>
+      </segment>
+    </unit>
+    <unit id="templates.idBirths.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do the live births of 2024 counted by INS by the mother&apos;s domicile and those published by Eurostat agree, county by county?</source>
+        <target>Se potrivesc născuții vii din 2024 numărați de INS după domiciliul mamei și cei publicați de Eurostat, județ cu județ?</target>
+      </segment>
+    </unit>
+    <unit id="templates.idBirths.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Counties on the dashed line have the same count in both. Below it, INS counts more births than Eurostat; above it, fewer.</source>
+        <target>Județele de pe linia punctată au același număr în ambele surse. Sub ea, INS numără mai multe nașteri decât Eurostat; deasupra ei, mai puține.</target>
+      </segment>
+    </unit>
+    <unit id="templates.idBirths.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>INS&apos;s table counts births by the mother&apos;s domicile; Eurostat&apos;s regional figures can follow another definition of where the mother lives. A gap shows a difference of definition, not an error in either.</source>
+        <target>Tabelul INS numără nașterile după domiciliul mamei; cifrele regionale Eurostat pot urma o altă definiție a locului în care locuiește mama. O diferență arată o deosebire de definiție, nu o greșeală a vreuneia.</target>
+      </segment>
+    </unit>
+    <unit id="templates.convictions3d.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Convictions: unemployment or wealth?</source>
+        <target>Condamnări: șomaj sau bogăție?</target>
+      </segment>
+    </unit>
+    <unit id="templates.convictions3d.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Does the county&apos;s GDP per inhabitant change what registered unemployment says about people given a final conviction per 100,000 inhabitants?</source>
+        <target>Schimbă PIB-ul pe locuitor al județului ceea ce spune șomajul înregistrat despre persoanele condamnate definitiv la 100.000 de locuitori?</target>
+      </segment>
+    </unit>
+    <unit id="templates.convictions3d.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Compare the partial correlation with r: it compares counties with a similar GDP per inhabitant. Turn the chart to see convictions against GDP from the side.</source>
+        <target>Comparați corelația parțială cu r: ea compară județe cu un PIB pe locuitor asemănător. Rotiți graficul pentru a vedea condamnările față de PIB din lateral.</target>
+      </segment>
+    </unit>
+    <unit id="templates.convictions3d.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>People are counted by the county of the court that convicted them; unemployment is for December 2024 and GDP for 2024. Counties are places, not people: nothing here says who is convicted.</source>
+        <target>Persoanele sunt numărate după județul instanței care le-a condamnat; șomajul este pentru decembrie 2024, iar PIB-ul pentru 2024. Județele sunt locuri, nu persoane: nimic de aici nu spune cine este condamnat.</target>
       </segment>
     </unit>
   </file>

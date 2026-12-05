@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "pickerUx" area (ADR-0026, ai_docs/i18n.md): ids start with "pickerUx.". Analytics wave, agent S (searchable indicator picker). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="pickerUx.indicatorSelect.recent">
+      <notes>
+        <note category="description">Group at the top of an indicator picker listing the indicators chosen last</note>
+      </notes>
+      <segment>
+        <source>Recently used</source>
+        <target>Folosiți recent</target>
+      </segment>
+    </unit>
+    <unit id="pickerUx.indicatorSelect.placeholder">
+      <notes>
+        <note category="description">Placeholder of the indicator picker&apos;s text field</note>
+      </notes>
+      <segment>
+        <source>Type to search</source>
+        <target>Tastați pentru a căuta</target>
+      </segment>
+    </unit>
+    <unit id="pickerUx.indicatorSelect.noMatch">
+      <notes>
+        <note category="description">Shown in an indicator picker when no indicator holds every typed word</note>
+      </notes>
+      <segment>
+        <source>No indicator matches these words</source>
+        <target>Niciun indicator nu conține aceste cuvinte</target>
+      </segment>
+    </unit>
+    <unit id="pickerUx.indicatorSelect.countOne">
+      <notes>
+        <note category="description">Live status of an indicator picker, exactly one result</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> indicator matches</source>
+        <target><ph id="0" equiv="count"/> indicator găsit</target>
+      </segment>
+    </unit>
+    <unit id="pickerUx.indicatorSelect.countFew">
+      <notes>
+        <note category="description">Live status of an indicator picker, a few results (Romanian 2–19)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> indicators match</source>
+        <target><ph id="0" equiv="count"/> indicatori găsiți</target>
+      </segment>
+    </unit>
+    <unit id="pickerUx.indicatorSelect.countOther">
+      <notes>
+        <note category="description">Live status of an indicator picker, many results</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> indicators match</source>
+        <target><ph id="0" equiv="count"/> de indicatori găsiți</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>
