@@ -34,8 +34,11 @@ import { LocatrixDataSource } from '../../services/data-source.service';
 import { GeographyStore } from '../../services/geography-store.service';
 import { PlaceStore } from '../../services/place-store.service';
 import {
+  citedNationalText,
   comparisonText,
+  comparisonWithValue,
   indicatorReference,
+  referenceVerdictClass,
   verdictClass,
   verdictIcon,
   verdictOf,
@@ -69,8 +72,11 @@ import {
   sectionDatasets,
   SectionDataset,
 } from '../../utils/place-sections';
+import { meterFill } from '../../utils/place-motion';
+import { categoryIcon } from '../../utils/data-icons';
 import { categoryLabel, isCategorical, isRanked } from '../../utils/indicator-traits';
 import { appLanguage } from '../../utils/locale';
+import { wantsPrint } from '../../utils/print';
 import { localiseChecks, sideIndicators } from '../../utils/two-source-checks';
 import { valueOf } from '../../utils/resource-value';
 import { whenVisible } from '../../utils/when-visible';
@@ -87,6 +93,7 @@ import { SourceChipComponent } from '../source-chip/source-chip.component';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
 import { PlaceRepresentationComponent } from '../place-representation/place-representation.component';
+import { PlaceNearbyComponent } from '../nearby-points/place-nearby.component';
 import { ChildPlace, PlaceChildrenTableComponent } from './place-children-table.component';
 import { Crumb, PlaceBreadcrumbsComponent } from './place-breadcrumbs.component';
 import { PlaceSectionNavComponent, SectionNavItem } from './place-section-nav.component';
@@ -167,6 +174,7 @@ interface ChildGroup {
     PlaceBreadcrumbsComponent,
     PlaceChildrenTableComponent,
     PlaceDatasetComponent,
+    PlaceNearbyComponent,
     PlaceRepresentationComponent,
     PlaceSectionNavComponent,
     RevealOnScrollDirective,
@@ -407,6 +415,7 @@ export class PlacePageComponent {
       const view = views.get(h.row)!;
       return {
         label: h.label,
+        icon: categoryIcon(h.row.dataset.category),
         value: view.value,
         flag: view.flag,
         datasetId: h.row.dataset.id,
@@ -415,6 +424,18 @@ export class PlacePageComponent {
         caption: [view.period, view.rank].filter((t): t is string => !!t).join(' · '),
       };
     });
+  });
+
+  /** The population band the place is ranked in among places of a similar size ("Similar size, population 1,512–2,480 (2026)"). */
+  protected readonly populationBand = computed(() => {
+    const band = this.place()?.peers.band;
+    if (!band || this.isCountry()) {
+      return null;
+    }
+    const from = formatNumber(band.from);
+    const to = formatNumber(band.to);
+    const period = formatPeriod(band.period);
+    return $localize`:Under a place's title, the population band of similar-size places it is ranked in, FROM to TO inhabitants and the year of the populations@@placeMotion.hero.band:Similar size, population ${from}:from:–${to}:to: (${period}:period:)`;
   });
 
   protected readonly standOuts = computed<StandOutView[]>(() => {
@@ -498,45 +519,53 @@ export class PlacePageComponent {
     const items: SectionNavItem[] = [
       {
         id: 'place-headlines',
+        icon: 'leaderboard',
         label: $localize`:Table of contents of a place's page, the headline values@@placeUx.nav.headlines:Headlines`,
       },
     ];
     if (!this.isCountry()) {
       items.push({
         id: 'place-stand-out',
+        icon: 'military_tech',
         label: $localize`:Table of contents of a place's page, where the place stands out@@placeUx.nav.standOut:Stands out`,
       });
     }
     for (const c of this.sections()) {
-      items.push({ id: `place-category-${c.id}`, label: c.name });
+      items.push({ id: `place-category-${c.id}`, icon: categoryIcon(c.id), label: c.name });
     }
     if (this.checks().length > 0) {
       items.push({
         id: 'place-two-sources',
+        icon: 'compare_arrows',
         label: $localize`:Table of contents of a place's page, the two-source checks@@placeUx.nav.twoSources:Two sources`,
       });
     }
     items.push({
       id: 'place-neighbours',
+      icon: 'pin_drop',
       label: $localize`:Table of contents of a place's page, the neighbouring places@@placeUx.nav.neighbours:Neighbours`,
     });
     if (this.children().length > 0) {
       items.push({
         id: 'place-children',
+        icon: 'apartment',
         label: $localize`:Table of contents of a place's page, the places inside it@@placeUx.nav.inside:Places inside`,
       });
     }
     items.push(
       {
         id: 'place-gaps',
+        icon: 'inbox',
         label: $localize`:Table of contents of a place's page, the datasets without a value@@placeUx.nav.gaps:Data gaps`,
       },
       {
         id: 'place-sources',
+        icon: 'link',
         label: $localize`:Table of contents of a place's page, sources and licences@@placeUx.nav.sources:Sources`,
       },
       {
         id: 'place-downloads',
+        icon: 'download',
         label: $localize`:Table of contents of a place's page, the downloads@@placeUx.nav.downloads:Downloads`,
       },
     );
@@ -629,12 +658,29 @@ export class PlacePageComponent {
   });
 
   constructor() {
-    // A page printed before "Two sources" was scrolled to still prints it: load the checks when printing starts.
+    // A page printed before "Two sources" was scrolled to still prints it. A browser prints the page as it is when
+    // `beforeprint` returns, so the file is asked for as early as printing can be seen coming: Ctrl/Cmd+P, the print
+    // media query (also what a print preview and `emulateMedia` raise) and `beforeprint` itself.
     const win = inject(DOCUMENT).defaultView;
     if (win) {
       const wantChecks = () => this.checksWanted.set(true);
+      const onKey = (e: KeyboardEvent) => {
+        if (wantsPrint(e)) {
+          wantChecks();
+        }
+      };
+      const media = win.matchMedia?.('print');
       win.addEventListener('beforeprint', wantChecks);
-      inject(DestroyRef).onDestroy(() => win.removeEventListener('beforeprint', wantChecks));
+      win.addEventListener('keydown', onKey);
+      media?.addEventListener?.('change', wantChecks);
+      if (media?.matches) {
+        wantChecks();
+      }
+      inject(DestroyRef).onDestroy(() => {
+        win.removeEventListener('beforeprint', wantChecks);
+        win.removeEventListener('keydown', onKey);
+        media?.removeEventListener?.('change', wantChecks);
+      });
     }
     // A former id (ADR-0023) opens the current place; the address then names the current id.
     effect(() => {
@@ -758,6 +804,7 @@ export class PlacePageComponent {
       comparison: !own || flag?.coverageGap ? null : this.comparison(row),
       rank,
       percentile: percentileWords(ranked, direction, this.levelNoun()),
+      meter: meterFill(ranked?.percentile),
       bandRank:
         ranked && latest?.bandOf
           ? bandRankWords(
@@ -828,16 +875,26 @@ export class PlacePageComponent {
       latest.average !== undefined && latest.average !== null ? [latest.average] : [],
       row.indicator,
       { value: latest.countryValue ?? undefined, label: this.countryName() },
+      latest.period,
     );
     if (!reference) {
       return null;
     }
     const verdict = verdictOf(latest.value, reference.value, reference.direction);
+    const format = (v: number) => formatValue(v, row.indicator.unit, row.indicator.decimals);
+    if (reference.cited) {
+      // A cited target (ADR-0057): its value and act, and the country's value kept in words.
+      return {
+        text: comparisonWithValue(verdict, reference, format),
+        icon: verdictIcon(verdict, reference.sense),
+        tone: referenceVerdictClass(verdict, reference),
+        citation: { text: reference.cited.citation, url: reference.cited.url },
+        national: citedNationalText(reference, format),
+      };
+    }
     const text = comparisonText(verdict, reference);
     return {
-      text: reference.heading
-        ? `${text} (${formatValue(reference.value, row.indicator.unit, row.indicator.decimals)})`
-        : text,
+      text: reference.heading ? `${text} (${format(reference.value)})` : text,
       icon: verdictIcon(verdict, reference.sense),
       tone: verdictClass(verdict, reference.sense),
     };

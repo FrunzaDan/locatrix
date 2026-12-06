@@ -11,6 +11,7 @@ export const CORRELATION_THEME_LABELS: Readonly<Record<CorrelationTheme, string>
   'safety-justice': $localize`:Theme of correlation examples, crime and courts@@templates.theme.safetyJustice:Safety and justice`,
   civic: $localize`:Theme of correlation examples, elections and turnout@@templates.theme.civic:Elections`,
   'two-sources': $localize`:Theme of correlation examples that compare two sources counting the same thing@@templates.theme.twoSources:Two sources`,
+  'hard-questions': $localize`:Theme of correlation examples that ask pointed questions about money, need and fairness@@templates.theme.hardQuestions:Hard questions`,
 };
 
 /** "Other": the label of examples without a theme. */

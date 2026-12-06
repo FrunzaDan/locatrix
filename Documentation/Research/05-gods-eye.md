@@ -1,21 +1,15 @@
-# God's Eye: one zoomable map for every dataset (brainstorm)
+# God's Eye: one zoomable map for every dataset (research, 2026-12-02)
 
-Research date: **2026-12-02**. Status: **phases A–C built**, phase D tile groundwork built (ADR-0016, 2026-12-02); the rest of D is a proposal,
-prepared in §4.3–4.4 and §9 (risk zones read, ADR-0017; grid licence confirmed; OSM POIs and basemap researched). "Verified" means checked against the
-live service on that date (HTTP calls from the command line). Anything marked *to confirm* must be checked
-before it is built, as for every source (see [01-data-sources.md](01-data-sources.md)).
+Status: **built** (phases A–D: county and UAT fills, overlays, PMTiles, population grid, flood zones, OSM points, the
+self-hosted basemap; ADRs 0011, 0013, 0016–0019, 0022). How it works now: `ai_docs/gods-eye.md`. Compacted 2026-12-05:
+the zoom ladder, combination ideas, architecture notes and phase plan (all built) are in git history; kept here are the
+verified source facts the code cites (§4.1–4.4, §9) and what is still open (§4 table, §8). "Verified" means checked
+against the live service on that date.
 
-## 1. Idea
-
-A new tab, **God's Eye** (`/gods-eye`), with one full-screen map on OpenStreetMap data. You zoom from the
-whole country down to a street, and the map swaps in finer layers as you go. Click any spot to get a
-**place dossier**: everything every dataset knows about that county, that municipality (UAT) and that point.
-
-Rules (unchanged from the rest of Locatrix):
-- Every value on the map comes from a cited source through the pipeline. Combined values are derived in the
-  pipeline with a written formula, and both sources are cited.
-- Layers come from the catalog (a layer manifest), not from code, so a second country only needs data.
-- Each layer shows its source, licence and date in the layer panel; source problems go to the build report.
+## 1. Rules
+- Every value on the map comes from a cited source through the pipeline; combined values are derived in the pipeline
+  with a written formula, both sources cited. Layers come from the catalog, not code. Each layer shows its source,
+  licence and date; source problems go to the build report.
 
 ## 2. Basemap: OpenStreetMap, but not from tile.openstreetmap.org
 
@@ -30,43 +24,20 @@ Rules (unchanged from the rest of Locatrix):
 - Optional satellite toggle: EOX Sentinel-2 cloudless. Only the **2016** mosaic is CC BY 4.0 (commercial use OK);
   2018 and later years are CC BY-NC-SA, and the EOX WMTS is free for non-commercial use only. → 2016 or nothing.
 
-## 3. Zoom ladder (what you see at each level)
 
-| Zoom | Scale | Fill layer (one at a time) | Overlays and points |
-|---|---|---|---|
-| 5–7 | Country | County choropleth (all current indicators) | County outlines, earthquakes |
-| 8–11 | Region | **UAT choropleth** (3,186 municipalities) | Protected areas, air-quality and weather stations |
-| 11–14 | Town | UAT choropleth fades; population grid | Schools, health units, pharmacies (clustered) |
-| 14+ | Street | none (basemap buildings) | Individual points with details |
-
-## 4. Candidate datasets
-
-Join key: **SIRUTA** joins straight to our UAT ids (`RO_<SIRUTA>`); **county** joins to NUTS3; **coordinates**
-need a point-in-polygon step in the pipeline to find the UAT.
+## 4. Candidate datasets not built (2026-12-02 list; the built ones are in the catalog)
 
 | Dataset | Publisher, where | Join key | Format, size | Licence | Layer | Notes |
 |---|---|---|---|---|---|---|
-| **UAT boundaries** | ANCPI, ArcGIS FeatureServer `AUAdministrativeUnitRomania` (linked from data.gov.ro `unitati-administrativ-teritoriale-api`) | SIRUTA (`nationalCode`) | GeoJSON via REST, 2,000 features per page | CC BY 4.0 (verified) | UAT fill | **Verified.** See §4.1. Unlocks every UAT dataset on the map |
-| School network 2025–26 | Ministry of Education, data.gov.ro `retea-scolara-2025-2026` | SIRUTA per unit and per legal entity | XLSX, 3 MB, 18,022 rows | CC BY 4.0 | Count per UAT; points later | **Built** (phase B): 17,433 education units, all matched to a UAT. Columns: type, status, ownership, street, number, postcode. **No coordinates** |
-| Hospital accreditation 2025 | ANMCS, `acreditarea-unitatilor-sanitare-2025` | County (name) | CSV/XLSX/JSON, about 800 rows | CC BY 4.0 | County count; points via OSM match | **Verified**: name, county, accreditation category only. CSV text encoding is broken → use XLSX/JSON |
-| Hospital beds | INSP, `unitati-cu-paturi` | *to confirm* | CSV/XLSX | CC BY 4.0 | Beds per 1,000 residents | Listed in 01; columns not inspected |
 | Contracted health providers (pharmacies, clinics, home care…) | CNAS, `lista-furnizori` | *to confirm* (address text expected) | XLS, as of 31.03.2024 | CC BY 4.0 | Count per UAT | Columns not inspected; 2024 data |
-| Protected natural areas | Ministry of Environment, `arii-naturale-protejate-romania` | Polygons | GPKG, 75.5 MB | CC BY 4.0 | Area overlay; "% of UAT protected" | **Built** (phase C), see §4.2 |
-| Natural risk zones (RORISK, INSPIRE NZ) | IGSU, `zone-de-risc-natural` | Polygons (no SIRUTA: spatial join) | FileGDB zip, 966 MB (2.1 GB unzipped) | CC BY 4.0 | Flood overlay (tiles); per-UAT hazard classes | **Built 2026-12-03** (floods only), see §4.3: data from 2016–2017, floods are 1.78 M polygons; reader in ADR-0017 |
 | Daily gridded weather 1961– | ANM, `date-meteorologice-zilnice-gridate` (opendata.meteoromania.ro) | Grid | NetCDF per year and variable | CC BY 4.0 | Climate raster; averages per UAT | Needs a NetCDF reader (§6) |
-| Weather station climatology | ANM, `climatologie-statii` (odp.meteoromania.ro) | Station points (WIGOS id) | Daily CSV in zips per station-year; EDR API for locations | CC BY 4.0 | Station points | **Built** (phase C), see §4.2 |
-| Air quality | ANPM, `calitate-aer-metode-de-evaluare` (dataflow D) and `calitate-aer-date-de-evaluare-primare-validate-…` (dataflow E1a), AQD GML | Station points | XML, 14 MB (D) and 117–358 MB (E1a) per year | CC BY 4.0 | Station points; PM10/PM2.5/NO2 annual means | **Built**: stations and 2024 annual means (§4.2) |
-| Earthquakes | USGS FDSN event API | Coordinates | GeoJSON, CORS `*` | US public domain for USGS-authored data (**verified**) | Points sized by magnitude | **Built**, see §4.2. INFP's national catalogue is more complete (*terms to confirm*) |
-| OSM POIs (shops, pharmacies, transport, amenities) | Geofabrik Romania extract | Coordinates | PBF, 334.6 MB, daily (also a 724.5 MB GeoPackage zip) | ODbL (share-alike) | Points; density per UAT | **Owner decision 2026-12-02: OSM, separate ODbL artifact.** Prep in §9.1 |
 | Overture Places | Overture Maps Foundation | Coordinates | GeoParquet | CDLA-Permissive-2.0 | Points (alternative to OSM POIs) | No share-alike (docs). Overture Buildings are ODbL |
-| Census grid 2021, 1 km | Eurostat GISCO (`census/2021/Eurostat_Census-GRID_2021_V3.zip`) | Grid cells (`GRD_ID`, EPSG:3035) | Zip, 566 MB (EU; CSV member 49 MB compressed) | **CC BY 4.0, © European Union (verified 2026-12-02)**; the national exceptions are for GEOSTAT 2011/2006 | Population grid | **Built 2026-12-03** per UAT (`ro-population-grid-uat`, ADR-0022) from the per-country INSPIRE CSV `census/2021/INSPIRE/Data/RO_PD_3035_CSV.zip` (13 MB, Romania's own figures, population values equal to V3); map layer `ro-population-grid` (tiles z6–10, density classes) |
 | GHS-POP R2023A, 100 m | EC JRC (GHSL) | Grid | GeoTIFF | *to confirm* (catalogue lists no access limitation) | Population grid, finer | Licence not readable from the catalogue |
-| Election results by polling station | AEP, data.gov.ro (2020 parliamentary and local) | Polling station → UAT | CSV, 3–5 MB | CC BY 4.0 | Turnout per UAT | Political data: show turnout only, never a party choropleth without a decision |
 | Property transactions, Bucharest sectors 2, 4, 6 | Local tax offices, data.gov.ro | Street name | XLSX/CSV | CC BY 4.0 | — | **Skip**: sector 6 file (verified) has street, zone, areas and year built, **no price** |
 
-Built since (01 §2): TEMPO dwellings completed, tourist arrivals and nights, school population per UAT, with
-dwellings and overnight stays per 1,000 inhabitants. Still planned: Census 2021 by UAT, other TEMPO series,
-ONRC companies per UAT (aggregates only, GDPR), CORINE land cover per UAT.
+
+Since built as well: hospital accreditation (`ro-anmcs-accredited-share`), beds (`ro-beds-per-hospital`), turnout per UAT
+(AEP), OSM points (§9.1). Still open: Census 2021 per UAT beyond what is built, ONRC companies (DPIA, O9), CORINE.
 
 ### 4.1 ANCPI UAT boundaries (verified)
 - `https://services-eu1.arcgis.com/tt6hwS9xmcvnRjQC/arcgis/rest/services/AUAdministrativeUnitRomania/FeatureServer/1`,
@@ -197,47 +168,6 @@ ONRC companies per UAT (aggregates only, GDPR), CORINE land cover per UAT.
   "Census results are public". Eurostat's copyright notice allows commercial reuse with acknowledgement.
 - **Reuse confirmed, commercial included.** Attribution: "Source: Eurostat, Census 2021 population grid (1 km), © European
   Union, CC BY 4.0", plus "processed by Locatrix" (cells summed to UATs, or projected and classed for the map).
-
-## 5. How to combine as much as possible on one map
-
-1. **One fill, many overlays.** Only one choropleth at a time (two fills hide each other). Overlays are
-   outlines or hatching (protected areas, risk zones); points and clusters sit on top; place names stay above
-   data (already done in the current map).
-2. **Bivariate mode.** Two indicators on one fill with a 3×3 colour grid (for example unemployment × GDP per
-   inhabitant), with its legend. Same rules as the correlation panel: show the caveats.
-3. **Points become indicators.** The pipeline assigns every point to its UAT (SIRUTA column or point-in-polygon)
-   and publishes both the points and per-UAT counts. That gives densities and ratios next to the raw points.
-4. **Derived, cited indicators** (formula and both sources in the metadata):
-   schools per 1,000 residents, hospital beds per 1,000 residents, % of the UAT inside protected areas,
-   residents living in mapped risk zones (grid × risk polygons), POIs per km².
-5. **Place dossier.** Click → the county and UAT under the cursor → every dataset's value for both, with rank
-   and period; overlays that cover the point; the nearest points of each layer. Export as CSV with citations.
-6. **One time slider** for the layers that have periods; layers without that period show "no data", not an
-   older value.
-7. **Shareable state.** Centre, zoom, fill layer, overlays and period live in the URL (router input binding).
-8. **Search** by UAT or county name from SIRUTA, no external geocoder.
-
-## 6. What it changes in the architecture
-
-- Phases A–B fit the current static pipeline (ADR-0001): the UAT layer is 1.9 MB gzipped, loaded lazily.
-- Phase D (hundreds of thousands of points, 100 m grids) needs **vector tiles (PMTiles)**. **Decided (ADR-0016,
-  2026-12-02):** a .NET MVT encoder and PMTiles v3 writer in the pipeline (spec CC0; no native tool, no new NuGet);
-  the web app reads archives with the `pmtiles` protocol (BSD-3). Protected areas are the first tiled overlay.
-- FileGDB (risk zones): **decided (ADR-0017)**, a minimal managed reader; GDAL bindings (MaxRev, 44–58 MB native
-  runtime per platform, bundled GPL Poppler) were the alternative. NetCDF (weather grids) still needs its own decision.
-- **ODbL**: an OSM-derived POI table is a derivative database. Publish it as its own artifact under ODbL,
-  and never merge it into other tables. Overture Places avoids share-alike.
-- The `lx-choropleth-map` component stays for Explore. God's Eye gets its own map component that reads the
-  layer manifest; both share the colour scales and legend code.
-
-## 7. Phased plan
-
-| Phase | What | New data | Effort |
-|---|---|---|---|
-| **A** ✅ | God's Eye tab: OSM basemap (Light / Detailed with 3D buildings), county fill for every current indicator, layer panel, dossier, URL state | none | Small |
-| **B** ✅ | UAT fill from ANCPI (zoom switch county → UAT), Bucharest merge, search by county or UAT, UAT dossier; education units per UAT. per 1,000 inhabitants as a derived dataset (ADR-0012) | ANCPI, school network | Medium |
-| **C** ✅ | Overlays (ADR-0013): protected areas, earthquakes, air-quality and weather stations; % of UAT in protected areas; bivariate mode (`?compare=`) | 4 sources | Medium |
-| **D** | Street level: POIs (OSM or Overture), population grid, risk zones; PMTiles (✅ ADR-0016, protected areas and UAT boundaries tiled); self-hosted basemap | 3–4 sources, ADRs | Large |
 
 ## 8. To confirm before building
 - INFP catalogue access and terms (it would add the historical events left out above).

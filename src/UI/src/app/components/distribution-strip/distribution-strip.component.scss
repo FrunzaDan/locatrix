@@ -29,8 +29,9 @@ path {
 .reference {
   stroke-width: 2px;
 }
-.selected {
-  stroke-width: 3px;
+/* Every place's tick fades in once, after the axis (a new colour class fades in on its own). */
+.tick {
+  animation: lx-fade-in var(--lx-motion-slow) var(--lx-ease-out) 80ms backwards;
 }
 /* The selected place: a downward triangle over its tick, so it is found by shape, not colour. */
 .marker,
@@ -45,6 +46,17 @@ path {
   position: absolute;
   top: -4px;
   transform: translateX(-50%);
+  /* Another place or another period: the marker glides along the strip instead of jumping. */
+  transition: left var(--lx-motion-slow) var(--lx-ease-in-out);
+  animation: lx-fade-in var(--lx-motion-medium) var(--lx-ease-out) backwards;
+}
+/* The thick tick under the triangle (the plot's 30 px from 6 px down), part of the marker so they move as one. */
+.selected {
+  position: absolute;
+  top: 10px;
+  left: -1.5px;
+  width: 3px;
+  height: 24px;
 }
 .ends {
   display: flex;

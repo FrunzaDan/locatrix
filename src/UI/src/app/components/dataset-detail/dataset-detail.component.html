@@ -28,6 +28,7 @@
 
 @if (dataset(); as d) {
   <lx-page-header
+    [icon]="categoryIcon(d.category)"
     [eyebrow]="catalog.categoryName(d.category)"
     [title]="d.title"
     [subtitle]="d.description"
@@ -104,8 +105,8 @@
     <p class="error" role="alert"><lx-icon name="cancel" /> {{ csvError() }}</p>
   }
 
-  <div class="layout">
-    <section class="lx-card">
+  <div class="layout lx-stagger">
+    <section class="lx-card" [style.--lx-i]="0">
       <h2 i18n="Heading of the dataset's metadata card@@datasets.datasetDetail.overview">
         Overview
       </h2>
@@ -131,6 +132,11 @@
                 other {{{ number(d.periods.length) }} periods}
               }</ng-container
             >)
+            <span class="period-strip" aria-hidden="true">
+              @for (t of ticks(); track t.period) {
+                <span class="tick" [class.recent]="t.recent" [attr.title]="period(t.period)"></span>
+              }
+            </span>
           </dd>
         </div>
         <div>
@@ -160,7 +166,14 @@
           >
             Geographic levels
           </dt>
-          <dd>{{ levelNames() }}</dd>
+          <dd>
+            {{ levelNames() }}
+            <span class="level-strip" aria-hidden="true">
+              @for (seg of segments(); track seg.id) {
+                <span class="seg" [class.on]="seg.covered" [attr.title]="seg.name"></span>
+              }
+            </span>
+          </dd>
         </div>
         <div>
           <dt i18n="Dataset metadata: how many places have values@@datasets.datasetDetail.entities">
@@ -219,7 +232,7 @@
       }
     </section>
 
-    <section class="lx-card">
+    <section class="lx-card" [style.--lx-i]="1">
       <h2 i18n="Heading of the dataset's sources and licences card@@datasets.datasetDetail.sources">
         Sources and licences
       </h2>
@@ -270,7 +283,7 @@
     </section>
   </div>
 
-  <section class="lx-card">
+  <section class="lx-card lx-enter-fade">
     <h2 i18n="Heading of the dataset's indicators table@@datasets.datasetDetail.indicators">
       Indicators
     </h2>
@@ -404,7 +417,7 @@
     </div>
   </section>
 
-  <section class="lx-card">
+  <section class="lx-card lx-enter-fade">
     <h2 i18n="Heading of where the data came from and when@@datasets.datasetDetail.provenance">
       Provenance
     </h2>

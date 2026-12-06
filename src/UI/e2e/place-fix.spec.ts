@@ -1,0 +1,74 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Page } from '@playwright/test';
+import { audit } from './axe';
+import { expect, mapReady, published, test } from './fixtures';
+
+// Wave 18, agent C: the place-page fixes. "Show departures" says what it loads and, for a place without a station,
+// says so; the printed place page includes "Two sources" without scrolling to it.
+
+const DATA = join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data');
+const dossier = (page: Page) => page.getByRole('complementary', { name: 'Place details' });
+
+interface Station {
+  placeId?: string;
+}
+const stations = (
+  JSON.parse(readFileSync(join(DATA, 'timetables', 'RO.json'), 'utf8')) as { stations: Station[] }
+).stations;
+
+test('"Show departures" says what it loads, and says so for a place without a station', async ({
+  page,
+}) => {
+  test.slow(); // the map page, then the timetable file
+  const withStation = stations.find((s) => s.placeId)!.placeId!;
+  const stationPlaces = new Set(stations.map((s) => s.placeId));
+  const without = published.entities().find((e) => e.level === 'lau' && !stationPlaces.has(e.id))!;
+  const downloads: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('/timetables/')) {
+      downloads.push(r.url());
+    }
+  });
+
+  await page.goto(`gods-eye?place=${without.id}`);
+  await mapReady(page);
+  await expect(dossier(page)).toContainText('Only places with a railway station have departures');
+  expect(downloads).toEqual([]);
+  await dossier(page).getByTestId('timetable-show-departures').click();
+  await expect(dossier(page).getByTestId('timetable-no-station')).toBeVisible();
+  await expect(dossier(page)).toContainText('no train leaves from here');
+  await audit(page);
+
+  await page.goto(`gods-eye?place=${withStation}`);
+  await mapReady(page);
+  await dossier(page).getByTestId('timetable-show-departures').click();
+  await expect(dossier(page).getByTestId('timetable-no-station')).toHaveCount(0);
+});
+
+test('a place page printed before scrolling to "Two sources" prints it', async ({ page }) => {
+  test.skip(!existsSync(join(DATA, 'checks.json')), 'No checks.json is published.');
+  const findings = (
+    JSON.parse(readFileSync(join(DATA, 'checks.json'), 'utf8')) as {
+      findings: { level: string; tests: { places: { geoId: string }[] }[] }[];
+    }
+  ).findings.filter((f) => f.level === 'nuts3');
+  const listed = findings.flatMap((f) => f.tests.flatMap((t) => t.places.map((p) => p.geoId)));
+  const county = published.entities().find((e) => e.level === 'nuts3' && listed.includes(e.id));
+  test.skip(!county, 'No county is listed by a two-source check.');
+  const asked: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().endsWith('/data/checks.json')) {
+      asked.push(r.url());
+    }
+  });
+  await page.goto(`places/${county!.id}`);
+  await expect(page.getByRole('heading', { level: 2, name: 'Values by category' })).toBeVisible();
+  await expect(page.locator('lx-place-nearby, .checks-anchor').first()).toBeAttached();
+  expect(asked, 'not loaded before printing').toEqual([]);
+
+  await page.emulateMedia({ media: 'print' });
+  const section = page.locator('section[aria-labelledby="place-two-sources"]');
+  await expect(section.getByRole('heading', { level: 2, name: 'Two sources' })).toBeVisible();
+  expect(asked.length).toBe(1);
+});

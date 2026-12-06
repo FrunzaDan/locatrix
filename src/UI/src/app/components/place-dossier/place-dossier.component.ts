@@ -20,9 +20,10 @@ import { flagLegend } from '../../utils/flags';
 import { formatNumber, formatPeriod, formatRank, formatValue } from '../../utils/format';
 import {
   comparisonText,
+  comparisonWithValue,
   indicatorReference,
+  referenceVerdictClass,
   Verdict,
-  verdictClass,
   verdictIcon,
   verdictOf,
 } from '../../utils/color-scale';
@@ -252,6 +253,8 @@ export class PlaceDossierComponent {
     icon: IconName | null;
     tone: string;
     reference: { label: string; value: number };
+    /** Against a cited target (ADR-0057): the act, linked; the row already gives the country's value. */
+    citation?: { text: string; url: string };
   } | null {
     // A coverage gap ("none mapped", ADR-0027) is not a measurement to compare.
     if (row.value === null || row.flag?.coverageGap) {
@@ -261,22 +264,30 @@ export class PlaceDossierComponent {
       row.average !== null && row.average !== undefined ? [row.average] : [],
       row.indicator,
       { value: row.countryValue ?? undefined, label: this.place().countryName },
+      row.period ?? undefined,
     );
     if (!reference) {
       return null;
     }
     const verdict = verdictOf(row.value, reference.value, reference.direction);
+    const format = (v: number) => formatValue(v, row.indicator.unit, row.indicator.decimals);
     const text = lowerFirst(comparisonText(verdict, reference));
     const above = reference.sense === 'above';
     return {
       verdict,
       word: above && verdict !== 'same' ? (verdict === 'better' ? 'higher' : 'lower') : verdict,
       reference: { label: reference.heading ?? reference.label, value: reference.value },
-      text: reference.heading
-        ? `${text} (${formatValue(reference.value, row.indicator.unit, row.indicator.decimals)})`
-        : text,
+      // A cited target (ADR-0057): "below the EU-wide 2030 target (78 %), shown for comparison", its act linked.
+      text: reference.cited
+        ? lowerFirst(comparisonWithValue(verdict, reference, format))
+        : reference.heading
+          ? `${text} (${format(reference.value)})`
+          : text,
       icon: verdictIcon(verdict, reference.sense),
-      tone: verdictClass(verdict, reference.sense),
+      tone: referenceVerdictClass(verdict, reference),
+      ...(reference.cited
+        ? { citation: { text: reference.cited.citation, url: reference.cited.url } }
+        : {}),
     };
   }
 

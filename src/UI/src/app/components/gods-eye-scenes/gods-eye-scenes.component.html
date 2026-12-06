@@ -101,12 +101,19 @@
           <button
             #card
             type="button"
-            class="scene-card"
+            class="scene-card lx-hover-lift"
             [class.active]="scene.id === active()?.id"
             [attr.aria-current]="scene.id === active()?.id ? 'true' : null"
             (click)="open(scene)"
           >
-            <span class="scene-card-title">{{ scene.title }}</span>
+            <span class="scene-card-title">
+              <span class="scene-card-icons">
+                @for (icon of icons().get(scene.id) ?? []; track icon) {
+                  <lx-icon [name]="icon" [size]="16" />
+                }
+              </span>
+              {{ scene.title }}
+            </span>
             <span class="scene-card-question">{{ scene.question }}</span>
           </button>
         </li>

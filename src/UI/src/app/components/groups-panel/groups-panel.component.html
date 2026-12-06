@@ -1,0 +1,396 @@
+@if (examples().length > 0) {
+  <section class="examples" aria-labelledby="groups-examples-heading">
+    <h3
+      id="groups-examples-heading"
+      i18n="Heading of the Groups tab's example questions@@groups.panel.examples"
+    >
+      Examples
+    </h3>
+    <ul class="example-list">
+      @for (t of examples(); track t.id) {
+        <li>
+          <button
+            matButton="outlined"
+            type="button"
+            class="example"
+            [attr.aria-pressed]="activeTemplate()?.id === t.id"
+            (click)="openExample(t)"
+          >
+            {{ t.title }}
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<div class="controls">
+  <fieldset class="control">
+    <legend i18n="Legend of the indicator controls of the Groups tab@@groups.panel.indicatorLegend">
+      Indicator
+    </legend>
+    <lx-indicator-select
+      [groups]="indicatorGroups()"
+      [value]="indicatorKey()"
+      (valueChange)="setIndicator($event)"
+    />
+    @if (option(); as o) {
+      <lx-source-chip
+        class="source"
+        [sources]="indicatorSources()"
+        [datasetId]="o.dataset.id"
+        [indicatorId]="o.indicator.id"
+      />
+    }
+    <mat-form-field>
+      <mat-label i18n="Label of the indicator's period@@groups.panel.period">Period</mat-label>
+      <mat-select [value]="period()" (valueChange)="period.set($event)">
+        @for (p of periodOptions(); track p.value) {
+          <mat-option [value]="p.value">{{ p.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-button-toggle-group
+      class="values-toggle"
+      [value]="capitaOn() && !capitaReason() ? 'capita' : 'published'"
+      (change)="setValues($event.value === 'capita')"
+      aria-label="Values"
+      i18n-aria-label="
+        Accessible name of the switch between published values and values per
+        inhabitant@@groups.panel.valuesAria"
+      [attr.aria-describedby]="capitaReason() ? 'groups-capita-hint' : null"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="published">{{ asPublished }}</mat-button-toggle>
+      <mat-button-toggle
+        value="capita"
+        [disabled]="!!capitaReason()"
+        i18n="
+          Switch option; values divided by the population, computed by
+          Locatrix@@groups.panel.perInhabitant"
+        >Per inhabitant (computed)</mat-button-toggle
+      >
+    </mat-button-toggle-group>
+    @if (capitaReason(); as reason) {
+      <p id="groups-capita-hint" class="hint lx-muted">{{ reason }}</p>
+    }
+  </fieldset>
+
+  <fieldset class="control">
+    <legend i18n="Legend of the grouping controls of the Groups tab@@groups.panel.groupingLegend">
+      Groups
+    </legend>
+    <mat-form-field>
+      <mat-label i18n="Label of the select of how places are grouped@@groups.panel.groupBy"
+        >Group places by</mat-label
+      >
+      <mat-select [value]="by()" (valueChange)="setBy($event)">
+        @for (c of groupingChoices(); track c.value) {
+          <mat-option [value]="c.value">{{ c.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (byOption(); as b) {
+      <lx-source-chip
+        class="source"
+        [sources]="bySources()"
+        [datasetId]="b.dataset.id"
+        [indicatorId]="b.indicator.id"
+      />
+      <mat-form-field>
+        <mat-label
+          i18n="
+            Label of the period of the grouping indicator, such as the election
+            year@@groups.panel.byPeriod"
+          >Period of the grouping</mat-label
+        >
+        <mat-select [value]="byPeriod()" (valueChange)="byPeriod.set($event)">
+          @for (p of byPeriodOptions(); track p.value) {
+            <mat-option [value]="p.value">{{ p.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+    <mat-checkbox
+      class="within"
+      [checked]="withinActive()"
+      [disabled]="!!withinHint()"
+      (change)="withinOn.set($event.checked)"
+      [attr.aria-describedby]="withinHint() ? 'groups-within-hint' : null"
+      i18n="
+        Switch that adds each group's median within each population size band@@groups.panel.within"
+      >Compare within the same size band</mat-checkbox
+    >
+    @if (withinHint(); as hint) {
+      <p id="groups-within-hint" class="hint lx-muted">{{ hint }}</p>
+    }
+  </fieldset>
+
+  @if (levelOptions().length > 1) {
+    <fieldset class="control">
+      <legend i18n="Legend of the switch of the level of places grouped@@groups.panel.places">
+        Places
+      </legend>
+      <mat-button-toggle-group
+        class="level-toggle"
+        [value]="level()"
+        (change)="level.set($event.value)"
+        aria-label="Level of places"
+        i18n-aria-label="
+          Accessible name of the switch of the level of places@@groups.panel.levelAria"
+        hideSingleSelectionIndicator
+      >
+        @for (l of levelOptions(); track l.id) {
+          <mat-button-toggle [value]="l.id">{{ l.label }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    </fieldset>
+  }
+</div>
+
+@if (activeTemplate(); as t) {
+  <section class="look-for" [attr.aria-labelledby]="'groups-look-for-' + t.id">
+    <h3 [id]="'groups-look-for-' + t.id">
+      <span
+        class="lx-muted"
+        i18n="Before the title of the example being shown@@groups.panel.exampleLabel"
+        >Example:</span
+      >
+      {{ t.title }}
+    </h3>
+    <p class="question">{{ t.question }}</p>
+    <p>
+      <strong i18n="Heading of the hint on what to look for in an example@@groups.panel.lookFor"
+        >What to look for:</strong
+      >
+      {{ t.lookFor }}
+    </p>
+    @if (t.caveats?.length) {
+      <ul class="template-caveats">
+        @for (c of t.caveats; track c) {
+          <li>{{ c }}</li>
+        }
+      </ul>
+    }
+  </section>
+}
+
+@if (failed()) {
+  <lx-view-state
+    kind="error"
+    message="Observations could not be loaded."
+    i18n-message="Error in the Groups tab@@groups.panel.loadError"
+  />
+} @else if (loading()) {
+  <lx-view-state
+    kind="loading"
+    message="Loading observations…"
+    i18n-message="Shown while the Groups tab loads@@groups.panel.loading"
+  />
+} @else if (!level()) {
+  <lx-view-state
+    kind="empty"
+    message="This indicator is not published for a level with enough places."
+    i18n-message="Empty state of the Groups tab; no level to group@@groups.panel.noLevel"
+  />
+} @else if (rows().length === 0) {
+  <lx-view-state
+    kind="empty"
+    message="No place has both a value and a group."
+    i18n-message="Empty state of the Groups tab; nothing to group@@groups.panel.empty"
+  />
+} @else {
+  <div class="stat-chips" aria-live="polite">
+    <div class="chip">
+      <span class="chip-label"
+        ><lx-icon name="location_on" [size]="16" /><span
+          i18n="Stat chip; the number of places in the groups@@groups.panel.placesN"
+          >Places (n)</span
+        ></span
+      >
+      <span class="chip-value lx-num">{{ fixed(placeCount()) }}</span>
+    </div>
+    <div class="chip">
+      <span class="chip-label"
+        ><lx-icon name="category" [size]="16" /><span
+          i18n="Stat chip; the number of groups shown@@groups.panel.groupsN"
+          >Groups</span
+        ></span
+      >
+      <span class="chip-value lx-num">{{ fixed(rows().length) }}</span>
+    </div>
+    @if (overlapCount(); as overlap) {
+      <div class="chip">
+        <span class="chip-label"
+          ><lx-icon name="compare_arrows" [size]="16" /><span
+            i18n="
+              Stat chip; how many other groups have a box that overlaps the largest group's
+              box@@groups.panel.overlapChip"
+            >Boxes overlapping the largest group's</span
+          ></span
+        >
+        <span class="chip-value lx-num">{{ overlap }}</span>
+      </div>
+    }
+  </div>
+
+  <ul class="caveats">
+    @for (line of notes(); track line) {
+      <li>{{ line }}</li>
+    }
+  </ul>
+
+  <lx-strip-chart class="chart" [rows]="stripRows()" [axis]="axis()" [countLabel]="countShort" />
+  <p
+    class="chart-key lx-muted"
+    i18n="Key under the strip chart of the Groups tab@@groups.panel.key"
+  >
+    Each dot is a place. The box spans the middle half of a group's places (first to third
+    quartile); the thick line is the median.
+  </p>
+
+  <div class="table-head">
+    <h3 i18n="Heading of the table of groups@@groups.panel.tableHeading">Groups</h3>
+    <button matButton="outlined" type="button" (click)="exportCsv()">
+      <lx-icon name="download" matButtonIcon /> CSV
+    </button>
+  </div>
+  <p
+    class="unit-line lx-muted"
+    i18n="Above the groups table; the unit of every value in it@@groups.panel.unitLine"
+  >
+    Values in {{ unitText() }}
+  </p>
+  <div class="table-scroll">
+    <table class="lx-table groups-table">
+      <caption class="lx-visually-hidden">
+        {{
+          axis().label
+        }}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col" i18n="Column of the groups table@@groups.panel.groupColumn">Group</th>
+          <th scope="col" class="num" i18n="Column of the groups table@@groups.panel.nColumn">
+            Places (n)
+          </th>
+          <th scope="col" class="num" i18n="Column of the groups table@@groups.panel.medianColumn">
+            Median
+          </th>
+          <th
+            scope="col"
+            class="num"
+            i18n="Column of the groups table; first to third quartile@@groups.panel.iqrColumn"
+          >
+            Middle half (Q1–Q3)
+          </th>
+          <th
+            scope="col"
+            i18n="
+              Column of the groups table; how the box sits against the largest
+              group's@@groups.panel.overlapColumn"
+          >
+            Against the largest group
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of rows(); track r.key) {
+          <tr>
+            <th scope="row">
+              <span class="swatch" [style.background]="r.color" aria-hidden="true"></span
+              >{{ r.label }}
+            </th>
+            <td class="num lx-num">{{ fixed(r.stats.n) }}</td>
+            <td class="num lx-num">{{ num(r.stats.median) }}</td>
+            <td class="num lx-num">{{ num(r.stats.q1) }} – {{ num(r.stats.q3) }}</td>
+            <td>{{ overlapWords(r.overlap) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (within(); as w) {
+    <section class="within-block" aria-labelledby="groups-within-heading">
+      <h3
+        id="groups-within-heading"
+        i18n="Heading of the table of medians within each size band@@groups.panel.withinHeading"
+      >
+        Within the same size band
+      </h3>
+      <p
+        class="lx-muted"
+        i18n="Under the heading of the within-size-band table@@groups.panel.withinIntro"
+      >
+        Each group's median among places of similar population (fifths of the places shown), with
+        the number of places in brackets. A gap between groups that shrinks inside the bands goes
+        with size.
+      </p>
+      <p
+        class="unit-line lx-muted"
+        i18n="Above the groups table; the unit of every value in it@@groups.panel.unitLine"
+      >
+        Values in {{ unitText() }}
+      </p>
+      <div class="table-scroll">
+        <table class="lx-table within-table">
+          <thead>
+            <tr>
+              <th scope="col" i18n="Column of the groups table@@groups.panel.groupColumn">Group</th>
+              @for (c of w.columns; track c) {
+                <th scope="col" class="num">{{ c }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of w.rows; track r.key) {
+              <tr>
+                <th scope="row">{{ r.label }}</th>
+                @for (c of r.cells; track c.band) {
+                  <td class="num lx-num" [class.thin]="c.n < 5">
+                    {{ cellText(c) }} <span class="lx-muted">({{ fixed(c.n) }})</span>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  <details class="places" (toggle)="placesOpen.set($any($event.target).open)">
+    <summary>
+      <lx-icon name="table_rows" [size]="16" />
+      <span i18n="Opens the table of every place of the Groups tab@@groups.panel.everyPlace"
+        >Every place</span
+      >
+    </summary>
+    @if (placesOpen()) {
+      <div class="table-scroll places-scroll">
+        <table class="lx-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ levelName(level()) }}</th>
+              <th scope="col" i18n="Column of the groups table@@groups.panel.groupColumn">Group</th>
+              <th scope="col" class="num">{{ axis().label }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of placeRows(); track p.id) {
+              <tr>
+                <td>
+                  <a [routerLink]="placeCommands(p.id)">{{ p.name }}</a>
+                </td>
+                <td>{{ p.group }}</td>
+                <td class="num lx-num">{{ format(p.value) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </details>
+}
+<lx-source-attribution class="attribution" [sources]="sources()" />

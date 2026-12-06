@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placeMotion" area (ADR-0026, ai_docs/i18n.md): ids start with "placeMotion.". UX wave 2, agent D (dashboard, place pages). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placeMotion.hero.band">
+      <notes>
+        <note category="description">Under a place&apos;s title, the population band of similar-size places it is ranked in, FROM to TO inhabitants and the year of the populations</note>
+      </notes>
+      <segment>
+        <source>Similar size, population <ph id="0" equiv="from" disp="from"/>–<ph id="1" equiv="to" disp="to"/> (<ph id="2" equiv="period" disp="period"/>)</source>
+        <target>Dimensiune similară, populație <ph id="0" equiv="from"/>–<ph id="1" equiv="to"/> (<ph id="2" equiv="period"/>)</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

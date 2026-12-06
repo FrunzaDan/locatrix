@@ -3,7 +3,7 @@
 **Status:** Accepted (2026-12-02). God's Eye phase D groundwork; extends the overlay contract of ADR-0013.
 
 ## Context
-Phase D (Documentation/Research/05-gods-eye.md §3, §7) brings street-level layers: hundreds of thousands of
+Phase D (Documentation/Research/05-gods-eye.md, its zoom ladder and phase plan, now in git history) brings street-level layers: hundreds of thousands of
 points (POIs), 100 m to 1 km population grids, risk-zone polygons. As whole GeoJSON files they would be tens of MB,
 downloaded before anything is drawn. The overlays of phase C are already at the limit: protected areas are
 simplified to about 50 m so the file stays near 1.2 MB gzipped, which is too coarse at street zoom. MapLibre

@@ -92,5 +92,18 @@
       "en": "Stages of justice are separate datasets and are never added up: offences solved by the police (this or the Eurostat table by type), people convicted by the courts, victims of domestic violence reported to the police.",
       "ro": "Etapele justiției sunt seturi de date separate și nu se adună niciodată: infracțiuni soluționate de poliție (acesta sau tabelul Eurostat pe tipuri), persoane condamnate de instanțe, victime ale violenței domestice sesizate poliției."
     }
-  ]
+  ],
+  "checks": {
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts2", "atLeast": 8 },
+      { "level": "nuts3", "atLeast": 42 }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts3" }
+    ]
+  }
 }

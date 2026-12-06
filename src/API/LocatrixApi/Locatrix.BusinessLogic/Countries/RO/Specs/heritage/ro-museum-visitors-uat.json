@@ -44,5 +44,21 @@
       "en": "A count of visits, not of visitors: one person visiting twice is counted twice.",
       "ro": "Număr de vizite, nu de vizitatori distincți: o persoană care vizitează de două ori este numărată de două ori."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts3" }
+    ]
+  }
 }

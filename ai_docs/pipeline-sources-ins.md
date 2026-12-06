@@ -10,7 +10,9 @@ Source defects and rules for INS TEMPO matrices, UAT area and land fund, MDLPA l
   county/country). The pivot omits zeros: 0 only for listed localities, and only when the county total matches.
   `Option: null` = no category dimension (POP201D); a dimension without "Total" is added up only if named in `SumOver`.
   `firstYear` per spec (default 2015; most specs since wave 9 take the matrix's first year, 1990–2000); before 2015 a 0
-  only from the UAT's first row (UATs created later have no earlier rows). Towns-only matrices (GOS102A–105A) name the
+  only from the UAT's first row (UATs created later have no earlier rows). Wave 18: ART101B `ro-libraries-uat`, SCL101C
+  `ro-education-units-uat` (localities carry only the combined primary + lower secondary level before 2013), ART112A
+  `ro-spectators-uat` (~105 localities; sparse levels fail coverage checks as warnings). Towns-only matrices (GOS102A–105A) name the
   locality dimension "Municipii si orase"; their per-inhabitant ratios exclude counties and the country. Queries over `MaxCells` (20,000) are split by category, then year.
   The pivot writes a comma in a label as a space (SAN102C): categories are matched by `NameNormalizer.Key`; an indicator
   with no national value is reported (`source.no_values`). The pivot can hang for hours or answer an empty 200 (2026-12-03; again 2026-12-04/05,

@@ -155,4 +155,25 @@ describe('ShellComponent', () => {
     expect(go).toHaveBeenCalledWith('/datasets');
     el.remove();
   });
+
+  it('focuses the search with / even before the deferred box has loaded, and keeps / in other fields', async () => {
+    const el = await render();
+    const field = document.createElement('input');
+    el.append(field);
+    const typed = key('/', field);
+    expect(typed).toBe(true);
+
+    field.remove();
+    expect(document.getElementById('lx-global-search-input')).toBeNull();
+    const event = key('/');
+    // Taken at once: the key press is not left to the page, whether or not the box exists yet.
+    expect(event).toBe(false);
+    await vi.waitFor(() => {
+      TestBed.tick();
+      const box = document.getElementById('lx-global-search-input');
+      expect(box).not.toBeNull();
+      expect(document.activeElement).toBe(box);
+    });
+    el.remove();
+  });
 });

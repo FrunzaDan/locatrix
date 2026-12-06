@@ -576,6 +576,36 @@ describe('PlacePageComponent', () => {
       }
     });
 
+    it('asks for the checks on Ctrl+P too (a browser prints the page as it is)', async () => {
+      vi.stubGlobal(
+        'IntersectionObserver',
+        class {
+          observe(): void {
+            return undefined;
+          }
+          disconnect(): void {
+            return undefined;
+          }
+        },
+      );
+      try {
+        const source = new SectionsSource();
+        const checks = vi.spyOn(source, 'checks');
+        const fixture = await openFixture('XX2', sectionsCatalog(), source);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(checks).not.toHaveBeenCalled();
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'p', ctrlKey: true }));
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(checks).toHaveBeenCalledTimes(1);
+        const el = fixture.nativeElement as HTMLElement;
+        expect(el.querySelector('section[aria-labelledby="place-two-sources"]')).not.toBeNull();
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
     it('has no Two sources section where no check lists the place', async () => {
       const { el } = await open('XX1', sectionsCatalog(), new SectionsSource());
       expect(el.querySelector('section[aria-labelledby="place-two-sources"]')).toBeNull();

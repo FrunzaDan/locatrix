@@ -25,11 +25,37 @@ public interface IRawStore
     Task<RawFile> PostJsonAsync(string sourceId, string url, string jsonBody, CancellationToken ct);
 
     /// <summary>
+    /// An HTML form posted as <c>application/x-www-form-urlencoded</c> (an ASP.NET page's view state, wave 17 S), cached like
+    /// a GET: the cache key is the URL and <see cref="RawForm.Key"/> of the sorted fields, which is also the request's
+    /// <see cref="RawRequest.Body"/> (a short hash, not the view state itself). Stores that cannot post a form throw.
+    /// </summary>
+    Task<RawFile> PostFormAsync(string sourceId, string url, IReadOnlyList<KeyValuePair<string, string>> fields, CancellationToken ct) =>
+        throw new NotSupportedException($"This raw store cannot post a form ({url}).");
+
+    /// <summary>
     /// The cached file of a request, without any network access; null when it is not cached (or the cache is being
     /// ignored, <c>--refresh</c>). Used to check a step's inputs before deciding to rebuild it.
     /// </summary>
     Task<RawFile?> TryGetCachedAsync(string sourceId, string url, string? jsonBody, CancellationToken ct) =>
         Task.FromResult<RawFile?>(null);
+}
+
+/// <summary>The cache key of a form post (<see cref="IRawStore.PostFormAsync"/>).</summary>
+public static class RawForm
+{
+    /// <summary>
+    /// <c>form sha256:&lt;hex&gt;</c> of the fields' URL-encoded <c>name=value</c> pairs, sorted (ordinal): the same fields in any
+    /// order give the same key; a view state of hundreds of kilobytes becomes 76 characters in the cache's metadata and in
+    /// the step's fingerprint (ADR-0038).
+    /// </summary>
+    public static string Key(IEnumerable<KeyValuePair<string, string>> fields)
+    {
+        ArgumentNullException.ThrowIfNull(fields);
+        var canonical = string.Join("&", fields
+            .Select(f => Uri.EscapeDataString(f.Key) + "=" + Uri.EscapeDataString(f.Value))
+            .Order(StringComparer.Ordinal));
+        return "form sha256:" + Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(canonical)));
+    }
 }
 
 /// <summary>One request a step made through <see cref="IRawStore"/>, with the file it got.</summary>

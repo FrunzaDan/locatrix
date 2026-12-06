@@ -1,6 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { formatNumber } from '../../utils/format';
-import { BIVARIATE } from '../../utils/palette';
+import { COLOR_THEME } from '../../services/theme.service';
+import { BIVARIATE, themedColor } from '../../utils/palette';
 
 const LOW = $localize`:Bivariate legend, the lowest class of a variable (low values)@@maps.bivariateLegend.low:Low`;
 const MIDDLE = $localize`:Bivariate legend, the middle class of a variable@@maps.bivariateLegend.middle:Middle`;
@@ -35,6 +44,7 @@ export class BivariateLegendComponent {
   readonly formatY = input<(value: number) => string>((v) => String(v));
   /** The cell under the pointer; null when it leaves the grid. */
   readonly classHover = output<BivariateCell | null>();
+  private readonly colorTheme = inject(COLOR_THEME);
   protected readonly hot = signal<BivariateCell | null>(null);
 
   /** Top row first: high values of the second variable. */
@@ -65,6 +75,6 @@ export class BivariateLegendComponent {
   }
 
   protected color(row: number, col: number): string {
-    return BIVARIATE[row * 3 + col];
+    return themedColor(BIVARIATE[row * 3 + col], this.colorTheme());
   }
 }

@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using Locatrix.BusinessLogic.Datasets;
 using Locatrix.BusinessLogic.Pipeline;
+using Locatrix.BusinessLogic.Sources;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
@@ -518,6 +519,84 @@ public class AepMayorPartyTests
     [InlineData("PARTIDUL SOCIAL DEMOCRAT", "PARTIDUL SOCIAL DEMOCRAT")]
     public void Shows_a_party_whose_registered_name_contains_a_persons_name_by_its_abbreviation(string party, string shown) =>
         Assert.Equal(shown, AepMayorPartyBuilder.ShownParty(party));
+
+    // Real rows of the 2016 locals' "exportmandate.csv" (data.gov.ro, package "…-2014-t1", read 2026-12-05), candidate names
+    // ("CandidaturaPersoana", and "Competitor" of an independent) replaced by the placeholders: Alba Iulia and Aiud (PNL),
+    // Fărău's independent mayor moved to a code the test geography does not have, Bucharest's general mayor and sector 1's
+    // mayor, and a county councillors' row (not a mayor).
+    private const string Mandates2016 =
+        "﻿Alegeri,NrJudet,NumeJudet,NrCircumscriptie,Siruta,Localitate,CodUnic,TipCompetitor,Competitor,CandidaturaPersoana,PozitieBuletin,NumarCandidati,NumarMandate\r\n" +
+        "CONSILIERI JUDETENI,1,ALBA,,,,1,Partid,PARTIDUL NAȚIONAL LIBERAL,,3,42,19\r\n" +
+        "PRIMARI,1,ALBA,1,1017,MUNICIPIUL ALBA IULIA,1,Partid,PARTIDUL NAȚIONAL LIBERAL,POPESCU ION-MARIAN,2,1,1\r\n" +
+        "PRIMARI,1,ALBA,2,1213,MUNICIPIUL AIUD,1,Partid,PARTIDUL NAȚIONAL LIBERAL,IONESCU ANA,3,1,1\r\n" +
+        "PRIMARI,1,ALBA,33,4302,FĂRĂU,999,Candidat Independent,GEORGESCU DAN-ALIN,GEORGESCU DAN-ALIN,4,1,1\r\n" +
+        "PRIMAR GENERAL,42,MUNICIPIUL BUCUREŞTI,,,,51,Alianta,ALIANŢA ELECTORALĂ PSD + UNPR,VASILESCU MIHAI,3,1,1\r\n" +
+        "PRIMARI,42,MUNICIPIUL BUCUREŞTI,1,179141,BUCUREŞTI SECTORUL 1,51,Alianta,ALIANŢA ELECTORALĂ PSD + UNPR,IONESCU ANA,3,1,1\r\n";
+
+    [Fact]
+    public void Reads_the_2016_mayors_from_aeps_list_of_mandates_by_siruta_without_candidate_names()
+    {
+        var context = CountyFixtures.Context();
+        var mayors = AepMayorPartyBuilder.Mayors2016(Rows(Mandates2016), "exportmandate.csv");
+
+        var winners = AepMayorPartyBuilder.Winners2016(mayors, context);
+
+        Assert.Equal(5, mayors.Count);
+        Assert.Equal(AepMayorPartyBuilder.Independent, mayors.Single(m => m.Siruta == "4302").Party);
+        Assert.Equal("PARTIDUL NAȚIONAL LIBERAL", winners["RO_1017"]);
+        Assert.Equal("PARTIDUL NAȚIONAL LIBERAL", winners["RO_1213"]);
+        Assert.Equal("ALIANŢA ELECTORALĂ PSD + UNPR", winners["RO_179132"]);
+        Assert.Equal(3, winners.Count);
+        Assert.Contains(context.Issues.Issues, i => i.Code == "source.sector_mayors" && i.Message.Contains("1 sector mayors", StringComparison.Ordinal));
+        Assert.Contains(context.Issues.Issues, i => i.Code == IssueCodes.GeoUnmatched && i.Message.Contains("4302", StringComparison.Ordinal));
+        var published = string.Join("\n", mayors.Select(m => m.ToString())) + string.Join("\n", context.Issues.Issues.Select(i => i.Message));
+        foreach (var name in CandidateNames.Concat(CandidateNames.Select(n => n.Split(' ')[0])))
+        {
+            Assert.DoesNotContain(name, published, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    [Fact]
+    public void Names_the_2016_mayoralties_decided_only_in_the_round_run_again_and_does_not_merge_them()
+    {
+        var context = CountyFixtures.Context();
+        var firstRound = AepMayorPartyBuilder.Mayors2016(Rows(Mandates2016), "exportmandate.csv");
+        // The final list ("…-2014-t2", exportmandate-2.csv) adds the mayors of 19 June 2016 (Șag and Vîlcelele in the real file).
+        var final = AepMayorPartyBuilder.Mayors2016(Rows(Mandates2016 + "PRIMARI,1,ALBA,9,9999,ŞAG,39,Partid,PARTIDUL SOCIAL DEMOCRAT,IONESCU ANA,1,1,1\r\n"), "exportmandate-2.csv");
+
+        AepMayorPartyBuilder.ReportReruns2016(firstRound, final, context);
+
+        var rerun = Assert.Single(context.Issues.Issues, i => i.Code == "source.mayor_rerun");
+        Assert.Contains("'ŞAG' (ALBA)", rerun.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("IONESCU", rerun.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Reads_the_2016_turnout_from_the_circumscription_rows_of_the_mayor_ballot()
+    {
+        // Real rows of the 2016 locals' "exportpvpag1.csv" (read 2026-12-05): the mayor ballot's circumscription rows of Alba
+        // Iulia, Aiud and Bucharest's sector 1, the local councils' row of Alba Iulia and a station row of the general-mayor
+        // ballot (neither read); the operator's name ("NumeUtilizator") cut.
+        const string Reports2016 =
+            "﻿Nivel,Alegeri,NrJudet,NumeJudet,NrCircumscriptie,Siruta,Localitate,NrSectie,Sector,a,a1,a2,a3,a4,b,b1,b2,b3,b4,c,d,e,f,DataIncarcare,StareProcesId\r\n" +
+            "CE,CONSILIERI LOCALI,1,ALBA,1,1017,MUNICIPIUL ALBA IULIA,,,62615,61803,290,484,38,23532,23004,6,484,38,22639,893,68440,44908,6/6/2016 11:40:07 AM,2\r\n" +
+            "CE,PRIMARI,1,ALBA,1,1017,MUNICIPIUL ALBA IULIA,,,62615,61803,290,484,38,23532,23004,6,484,38,22825,707,68444,44912,6/6/2016 11:40:57 AM,2\r\n" +
+            "CE,PRIMARI,1,ALBA,2,1213,MUNICIPIUL AIUD,,,22373,22105,17,215,36,10379,10128,0,215,36,10060,319,24503,14124,6/6/2016 10:52:33 AM,2\r\n" +
+            "CE,PRIMARI,42,MUNICIPIUL BUCUREŞTI,1,179141,BUCUREŞTI SECTORUL 1,,,212429,207593,3602,1052,182,77724,76411,80,1052,181,74731,2886,231708,153984,6/8/2016 3:40:57 PM,2\r\n" +
+            "SV,PRIMAR GENERAL,42,MUNICIPIUL BUCUREŞTI,1,179141,BUCUREŞTI SECTORUL 1,1,1,1358,1344,7,7,0,589,582,0,7,0,576,13,1673,1084,6/7/2016 12:22:20 PM,2\r\n";
+        var context = CountyFixtures.Context();
+        var file = Assert.Single(AepElections.Turnout["local"], f => f.Year == "2016");
+
+        var stations = AepTurnout.ReadStations(Rows(Reports2016), file.Layout, context.Issues, "test");
+        var observations = AepTurnout.Observations(AepTurnout.AddUp(stations, context, "test"), "registered", "voters", "turnout", "2016", context);
+
+        Assert.Equal(3, stations.Count);
+        Assert.Equal(61803, CountyFixtures.Value(observations, "registered", "RO_1017", "2016"));
+        Assert.Equal(23532, CountyFixtures.Value(observations, "voters", "RO_1017", "2016"));
+        Assert.Equal(38.08, CountyFixtures.Value(observations, "turnout", "RO_1017", "2016"));
+        Assert.Equal(77724, CountyFixtures.Value(observations, "voters", "RO_179132", "2016"));
+        Assert.Equal(SourceRegistry.AepOgl.Id, file.SourceId);
+    }
 }
 
 public class AepVotersAgeSexTests

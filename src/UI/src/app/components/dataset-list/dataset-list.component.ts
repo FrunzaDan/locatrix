@@ -20,6 +20,10 @@ import { ViewStateComponent } from '../view-state/view-state.component';
 import { DataDisclaimerComponent } from '../data-disclaimer/data-disclaimer.component';
 import { formatDate, formatNumber, formatPeriod, formatUtcDate } from '../../utils/format';
 import { versionDate } from '../../utils/whats-new';
+import { categoryIcon } from '../../utils/data-icons';
+import { levelSegments } from '../../utils/dataset-strips';
+import { navIcon } from '../../constants/nav-items.constants';
+import { isRecentVersion } from '../../utils/dataset-freshness';
 import { highlightSegments, HighlightSegment } from '../../utils/highlight';
 import { AppLink, datasetLink } from '../../utils/app-links';
 import {
@@ -273,6 +277,25 @@ export class DatasetListComponent {
     return periods.length === 0
       ? '–'
       : `${formatPeriod(periods[0])} – ${formatPeriod(periods.at(-1))}`;
+  }
+
+  protected readonly categoryIcon = categoryIcon;
+  protected readonly headerIcon = navIcon('/datasets');
+
+  /** The country's levels with the ones a dataset covers marked (the catalog's own `geoLevels`). */
+  protected segments(levels: readonly string[]) {
+    return levelSegments(this.catalog.country()?.levels ?? [], levels);
+  }
+
+  /** Changes with the chips and selects (not with each typed letter): the grid is drawn again, so cards fade in. */
+  protected readonly filterKey = computed(
+    () =>
+      `${this.chosenCategory()}|${this.chosenLevel()}|${this.chosenStatus()}|${this.chosenKind()}`,
+  );
+
+  /** A quiet dot on datasets whose version is recent (ux2 F); the words say it too. */
+  protected isFresh(version: string): boolean {
+    return isRecentVersion(version, new Date());
   }
 
   protected number(value: number): string {

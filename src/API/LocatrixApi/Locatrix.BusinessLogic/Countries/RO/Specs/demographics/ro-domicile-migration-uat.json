@@ -97,5 +97,21 @@
       "en": "INS publishes the balance of domicile changes per county only (matrix POP303B), not per locality.",
       "ro": "INS publică soldul schimbărilor de domiciliu doar pe județe (matricea POP303B), nu pe localități."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42, "indicators": ["domicile_arrivals", "domicile_departures", "emigrants"] }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts3" }
+    ]
+  }
 }

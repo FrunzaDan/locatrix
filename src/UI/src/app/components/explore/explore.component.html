@@ -316,6 +316,9 @@
     @if (hasUatData()) {
       <mat-tab [label]="drillLabel()" [disabled]="!selectedId()">
         <ng-template matTabContent>
+          @if (uatNotice(); as notice) {
+            <p class="drill-notice lx-muted" role="status">{{ notice }}</p>
+          }
           <lx-geo-value-table
             class="lx-enter-fade"
             [placeLinks]="true"

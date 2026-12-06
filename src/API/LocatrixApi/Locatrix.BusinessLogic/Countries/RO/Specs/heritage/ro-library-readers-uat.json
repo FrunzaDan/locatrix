@@ -44,5 +44,21 @@
       "en": "A municipality without a library, or one INS gives no value for, can show 0; a reader counted where the library is may live elsewhere.",
       "ro": "O localitate fără bibliotecă sau pentru care INS nu dă valoare poate apărea cu 0; un cititor numărat acolo unde este biblioteca poate locui în altă parte."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts3" }
+    ]
+  }
 }

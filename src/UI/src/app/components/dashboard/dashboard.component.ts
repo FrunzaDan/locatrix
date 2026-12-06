@@ -31,6 +31,8 @@ import {
   formatUtcDate,
   formatValue,
 } from '../../utils/format';
+import { categoryIcon, changeIcon } from '../../utils/data-icons';
+import { recentChangeIcon, relativeDate } from '../../utils/place-motion';
 import { recentChanges, RecentChange, RecentChangeKind } from '../../utils/whats-new';
 import { pluralCategory } from '../../utils/locale';
 import { listInWords, lowerFirst } from '../../utils/text';
@@ -58,7 +60,7 @@ import {
   mean,
   referenceScale,
   ScaleReference,
-  verdictClass,
+  referenceVerdictClass,
   verdictIcon,
   verdictOf,
 } from '../../utils/color-scale';
@@ -70,6 +72,8 @@ interface KpiView {
   /** The source's flag on the shown value. */
   readonly flag: ValueFlag | null;
   readonly delta: string;
+  /** The arrow of the change's direction; null without a change. */
+  readonly trend: IconName | null;
   readonly caption: string;
   /** Where the value comes from: the chip under the card, and the links to Explore and the dataset. */
   readonly sources: readonly SourceInfo[];
@@ -84,6 +88,9 @@ interface RecentView {
   /** "Map layer" for an overlay; null for a dataset. */
   readonly kind: string | null;
   readonly change: string;
+  readonly icon: IconName;
+  /** "3 weeks ago"; null for a date in the future or one that is not a date. */
+  readonly ago: string | null;
   readonly date: string;
   readonly iso: string;
   readonly link: readonly string[] | null;
@@ -106,6 +113,7 @@ interface CategoryView {
   readonly modelled: boolean;
   /** "Counties: 4 of 5 datasets". */
   readonly levels: readonly string[];
+  readonly icon: IconName;
 }
 
 interface NewestView {
@@ -269,8 +277,9 @@ export class DashboardComponent {
       return [
         {
           label: spec.label,
-          icon: spec.icon,
+          icon: categoryIcon(option.dataset.category),
           value,
+          trend: h.delta === undefined ? null : changeIcon(h.delta),
           flag: flagAt(h.period),
           // The compared value's flag follows its period: "+3.2 % vs 2015 (estimated)".
           delta:
@@ -340,6 +349,7 @@ export class DashboardComponent {
               value: index.value(spec.ref.indicatorId, this.geography.countryCode, period),
               label: this.country()?.name ?? this.geography.countryCode,
             },
+            period,
           ),
         );
         return [
@@ -410,6 +420,7 @@ export class DashboardComponent {
     const levels = this.catalog.boundaryLevels();
     return categoryTiles(this.datasets(), levels, this.catalog.categoryInfos()).map((t) => ({
       id: t.id,
+      icon: categoryIcon(t.id),
       name: this.catalog.categoryName(t.id),
       datasets: datasetCount(t.datasets),
       indicators: indicatorCount(t.indicators),
@@ -622,7 +633,7 @@ function rating(
       verdict,
       text: comparisonText(verdict, reference),
       icon: verdictIcon(verdict, reference.sense),
-      tone: verdictClass(verdict, reference.sense),
+      tone: referenceVerdictClass(verdict, reference),
     };
   };
 }
@@ -690,6 +701,8 @@ function recentView(c: RecentChange, sources: readonly SourceInfo[]): RecentView
       ? $localize`:Recently changed card, marks a map layer (not a dataset)@@whatsNew.dashboard.mapLayer:Map layer`
       : null,
     change: CHANGE_WORDS[c.change],
+    icon: recentChangeIcon(c.change),
+    ago: relativeDate(c.date, new Date()),
     date: formatUtcDate(c.date),
     iso: c.date,
     link: !c.listed ? null : overlay ? ['/gods-eye'] : ['/datasets', c.id],

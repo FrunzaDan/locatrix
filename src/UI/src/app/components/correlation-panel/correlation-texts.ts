@@ -343,3 +343,27 @@ export function logBlockedText(axis: string, count: number): string {
   const places = placeCount(count);
   return $localize`:Hint next to a disabled log scale switch, and link notice; axis is X, Y or Z, places such as 3 places@@data.correlationPanel.logBlocked:A log scale on the ${axis}:axis: axis needs every value above 0 (0 or less at ${places}:places:).`;
 }
+
+/**
+ * The paradox check's chip value (wave 19, area `residuals`): "18 of 21 counties", where `groups` is the count of the
+ * parent places already in words ("21 counties").
+ */
+export function withinGroupsValue(same: number, groups: string): string {
+  const n = formatNumber(same);
+  return $localize`:Value of the chip that counts the parent places in which r has the same sign as across all places; groups such as 21 counties@@residuals.within.value:${n}:same: of ${groups}:groups:`;
+}
+
+/**
+ * The one reading sentence of the paradox check, only when most parent places go the other way: a fact about the
+ * computation, never a cause. `plural` is the parent level's plural in a sentence ("counties"), `groups` their count in
+ * words ("21 counties").
+ */
+export function withinGroupsSentence(opposite: number, plural: string, groups: string): string {
+  const n = formatNumber(opposite);
+  return $localize`:Correlation reading when, inside most parent places, r has the opposite sign to r across all places; plural such as counties, groups such as 21 counties@@residuals.within.reversed:Inside most ${plural}:plural: the association goes the other way: r computed within each has the opposite sign in ${n}:opposite: of ${groups}:groups:.`;
+}
+
+/** The CSV note of the paradox check, with each group's r. */
+export function withinGroupsCsvNote(same: number, groups: number, minSize: number): string {
+  return $localize`:CSV note of the paradox check@@residuals.within.csv:Within parent places with at least ${minSize}:min: places: r has the same sign as across all places in ${same}:same: of ${groups}:groups:`;
+}

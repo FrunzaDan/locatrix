@@ -42,6 +42,7 @@ public static class ArtifactSchemas
     public const string Place = "place.schema.json";
     public const string Changelog = "changelog.schema.json";
     public const string Checks = "checks.schema.json";
+    public const string LinksFile = "links.schema.json";
     public const string RepresentationFile = "representation.schema.json";
     public const string TimetableFile = "timetable.schema.json";
 
@@ -108,6 +109,9 @@ public static class ArtifactSchemas
             Document(Checks, "Locatrix two-source checks (checks.json)",
                 "Each declared check of an official count against a second source, per place, with both periods (ADR-0042). Findings, never values of a place. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(ChecksArtifact))),
+            Document(LinksFile, "Locatrix links (links.json)",
+                "The strongest associations between published indicators across the places of each level, with both coefficients, the places counted, partial ρ given each control and the within-group sign check (ADR-0058). Findings about places, never causes. Nulls left out.",
+                omitsNull: true, docs, b => b.Ref(typeof(LinksArtifact))),
             Document(RepresentationFile, "Locatrix representation (representation/<CC>.json)",
                 "The members of a country's chamber of deputies per legislature and constituency, as the chamber publishes them, with its official counters and credit (ADR-0048). No personal details beyond name and party. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(RepresentationArtifact))),
@@ -161,6 +165,7 @@ public static class ArtifactSchemas
         [(typeof(IndicatorDefinition), nameof(IndicatorDefinition.Kind))] = Value(b => b.EnumRef(nameof(IndicatorKind), typeof(IndicatorKind))),
         [(typeof(IndicatorDefinition), nameof(IndicatorDefinition.Sensitivity))] = Value(b => b.EnumRef(nameof(IndicatorSensitivity), typeof(IndicatorSensitivity))),
         [(typeof(IndicatorDefinition), nameof(IndicatorDefinition.MoneyBasis))] = Value(b => b.EnumRef(nameof(IndicatorMoneyBasis), typeof(IndicatorMoneyBasis))),
+        [(typeof(IndicatorDefinition), nameof(IndicatorDefinition.Concept))] = Value(b => b.EnumRef(nameof(IndicatorConcept), typeof(IndicatorConcept))),
         [(typeof(IndicatorDefinition), nameof(IndicatorDefinition.Categories))] = (_, s) => { s["minItems"] = 2; return s; },
         [(typeof(CatalogTexts), nameof(CatalogTexts.Part))] = Value(b => b.EnumRef(nameof(CatalogTextsPart), typeof(CatalogTextsPart))),
         [(typeof(CheckTestResult), nameof(CheckTestResult.Test))] = Value(b => b.EnumRef(nameof(CheckTests), typeof(CheckTests))),

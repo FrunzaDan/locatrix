@@ -153,5 +153,21 @@
       "en": "In INS's figures the urban and rural interventions add up to the total, and so do the interventions at fires, by SMURD and the others.",
       "ro": "În cifrele INS, intervențiile din urban și rural se adună la total, la fel cele la incendii, cele SMURD și celelalte."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "nuts3", "to": "nuts2" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts2", "atLeast": 8 }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts3" }
+    ]
+  }
 }

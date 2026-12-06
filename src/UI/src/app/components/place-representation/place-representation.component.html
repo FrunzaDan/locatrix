@@ -28,6 +28,11 @@
         [attr.data-testid]="'chamber-' + c.chamber"
       >
         <h3 class="chamber-heading" [id]="'chamber-heading-' + c.chamber">
+          <lx-icon
+            class="chamber-icon"
+            [name]="c.chamber === 'senate' ? 'apartment' : 'account_balance'"
+            [size]="20"
+          />
           @switch (c.chamber) {
             @case ('deputies') {
               <ng-container i18n="Heading of the deputies group@@representation.chamber.deputies"
@@ -137,23 +142,31 @@
         </tr>
       </thead>
       <tbody>
-        @for (m of item.members; track m.url) {
-          <tr>
+        @for (m of item.members; track m.url; let i = $index) {
+          <tr class="member" [style.--lx-i]="i">
             <th scope="row" class="name">
               <a [href]="m.url" target="_blank" rel="noopener noreferrer">{{ m.name }}</a>
             </th>
             <td>
               @if (m.partyAtElection) {
-                {{ m.partyAtElection }}
+                <span class="chip">{{ m.partyAtElection }}</span>
                 @if (m.partyNow) {
-                  → {{ m.partyNow }}
+                  → <span class="chip">{{ m.partyNow }}</span>
                 }
+              } @else if (m.partyNow) {
+                <span class="chip">{{ m.partyNow }}</span>
               } @else {
-                {{ m.partyNow ?? '–' }}
+                –
               }
             </td>
             @if (item.hasGroup) {
-              <td>{{ m.group ?? '–' }}</td>
+              <td>
+                @if (m.group) {
+                  <span class="chip">{{ m.group }}</span>
+                } @else {
+                  –
+                }
+              </td>
             }
             @if (item.hasCounters) {
               <td class="num">{{ count(m.counters?.speeches) }}</td>

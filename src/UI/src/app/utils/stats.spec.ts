@@ -10,6 +10,8 @@ import {
   ranks,
   rSquaredTwoPredictors,
   spearman,
+  standardDeviation,
+  withinGroupR,
 } from './stats';
 
 describe('stats', () => {
@@ -106,5 +108,41 @@ describe('stats', () => {
     // A second predictor that only repeats the first adds nothing.
     expect(rSquaredTwoPredictors(0.6, 1 - 1e-9, 0.6)).toBeCloseTo(0.36, 6);
     expect(rSquaredTwoPredictors(0.6, 1, 0.6)).toBeNull();
+  });
+});
+
+describe('standardDeviation', () => {
+  it('divides by n (the population SD)', () => {
+    expect(standardDeviation([2, 4, 4, 4, 5, 5, 7, 9])).toBe(2);
+    expect(standardDeviation([])).toBeNaN();
+  });
+});
+
+describe('withinGroupR', () => {
+  // Two groups of 8: inside each, y falls as x rises; the second group sits higher on both.
+  const xs = [1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16, 17, 18];
+  const ys = [18, 17, 16, 15, 14, 13, 12, 11, 28, 27, 26, 25, 24, 23, 22, 21];
+  const groups = [...Array(8).fill('A'), ...Array(8).fill('B')];
+
+  it('gives r inside each group, in the order the groups first appear', () => {
+    expect(pearson(xs, ys)!.r).toBeGreaterThan(0);
+    const result = withinGroupR(xs, ys, groups);
+    expect(result.map((g) => g.group)).toEqual(['A', 'B']);
+    expect(result.map((g) => g.n)).toEqual([8, 8]);
+    for (const g of result) {
+      expect(g.r).toBeCloseTo(-1, 10);
+    }
+  });
+
+  it('leaves out places in no group, groups below the minimum size and groups where a value does not vary', () => {
+    const someNone = groups.map((g, i) => (i === 0 ? null : g));
+    expect(withinGroupR(xs, ys, someNone).map((g) => g.group)).toEqual(['B']);
+    expect(withinGroupR(xs, ys, groups, 9)).toEqual([]);
+    const flat = ys.map((y, i) => (i < 8 ? 5 : y));
+    expect(withinGroupR(xs, flat, groups).map((g) => g.group)).toEqual(['B']);
+  });
+
+  it('refuses inputs of different lengths', () => {
+    expect(() => withinGroupR([1, 2], [1, 2], ['A'])).toThrow();
   });
 });

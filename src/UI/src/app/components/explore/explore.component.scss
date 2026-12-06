@@ -148,6 +148,12 @@
   }
 }
 
+// Explore's drill-down: which population divides the municipalities, or why the view cannot (ADR-0057).
+.drill-notice {
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+
 .link-notice {
   display: block;
   margin-bottom: 16px;

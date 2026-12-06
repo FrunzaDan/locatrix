@@ -61,5 +61,21 @@
       "en": "Source: INS's statistical surveys of marriages (survey 5163) and divorces (survey 5164).",
       "ro": "Sursa: cercetările statistice ale INS privind nupțialitatea (cercetarea 5163) și divorțialitatea (cercetarea 5164)."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts3" }
+    ]
+  }
 }

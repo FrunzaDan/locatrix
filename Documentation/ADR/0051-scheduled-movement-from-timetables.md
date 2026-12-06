@@ -35,4 +35,4 @@
 - Step `timetables` writes `timetables/<CC>.json` (2.04 MB, 0.28 MB gzip; no split). The 21 ends of the reader's 12
   suspect stretches are flagged `positionSuspect` (a superset of the 7 the OSM check confirmed; that check needs the
   OSM extract only the overlay step loads). No autoplay; departures default to now in the timetable's zone, moved into
-  its validity. The clock is not kept in the URL yet.
+  its validity. The clock is kept in the URL (`tdate=`, `ttime=`; wave 17 C) and departures load on a button.

@@ -54,7 +54,9 @@ public interface ICountryPack
 
     /// <summary>
     /// The published population indicators, in order of preference, that cut a level's places into population bands
-    /// (ADR-0037): for each level the first one with values at that level is used. Empty: no bands.
+    /// (ADR-0037): for each level the first one with values at that level is used. Empty: no bands. Only an order of
+    /// preference for the bands: each must carry a population concept (ADR-0057, else a build warning); the web app
+    /// finds its denominators from the catalog's concepts, not from this list.
     /// </summary>
     IReadOnlyList<IndicatorRef> PopulationIndicators => [];
 
@@ -75,6 +77,18 @@ public interface ICountryPack
     /// when it has none.
     /// </summary>
     IReadOnlyList<LiveLayerInfo> LiveLayers => [];
+
+    /// <summary>
+    /// The controls of the links step (ADR-0058, wave 19 L), in the order they are published: each link's partial ρ is
+    /// computed given each control a level has. Empty: links without controls.
+    /// </summary>
+    IReadOnlyList<Analytics.LinkControlRef> LinkControls => [];
+
+    /// <summary>
+    /// The links step's same-measure families (ADR-0058, wave 19 L): indicators that restate one measure or are linked by
+    /// definition; a pair inside one family is not tested. Empty: none.
+    /// </summary>
+    IReadOnlyList<Analytics.LinkFamily> LinkFamilies => [];
 }
 
 /// <summary>An indicator of a published dataset.</summary>

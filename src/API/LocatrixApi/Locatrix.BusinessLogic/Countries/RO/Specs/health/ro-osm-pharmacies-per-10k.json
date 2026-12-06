@@ -61,5 +61,11 @@
         "unmapped"
       ]
     }
-  ]
+  ],
+  "checks": {
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

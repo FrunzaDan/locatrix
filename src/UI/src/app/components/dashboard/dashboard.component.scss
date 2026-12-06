@@ -188,3 +188,49 @@
   align-items: center;
   min-height: 24px;
 }
+
+.tile h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tile-icon {
+  flex: none;
+  color: var(--lx-accent);
+}
+
+/* "Recently changed" as a small timeline: a rail on the left, a marker icon per change (what happened), the newest first. */
+.timeline {
+  position: relative;
+  li {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    align-items: baseline;
+    column-gap: 8px;
+    position: relative;
+    border-bottom: 0;
+  }
+  li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 13px;
+    top: 30px;
+    bottom: -6px;
+    width: 2px;
+    background: var(--lx-border);
+  }
+  .mark {
+    align-self: start;
+    justify-self: center;
+    margin-top: 1px;
+    z-index: 1;
+    color: var(--lx-accent);
+    background: var(--lx-surface);
+  }
+  .row-source {
+    grid-column: 2 / -1;
+  }
+}
+.ago {
+  white-space: nowrap;
+}

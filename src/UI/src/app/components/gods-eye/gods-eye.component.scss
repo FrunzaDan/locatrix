@@ -124,6 +124,33 @@
     margin: 2px 0 8px 46px;
     font-size: 12px;
   }
+  /* The kind of data and the geometry, next to an overlay's name (decoration: the name and counts say it in words). */
+  .overlay-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .overlay-kind {
+    flex: none;
+    color: var(--lx-text-secondary);
+  }
+  .overlay-geometry {
+    flex: none;
+    color: var(--lx-text-secondary);
+    opacity: 0.8;
+  }
+  /* An overlay's details fold open and closed (height and fade; clipped only while folding, so focus rings show). */
+  .overlay-detail.overlay-unfold,
+  .overlay-detail.overlay-fold {
+    overflow: hidden;
+    interpolate-size: allow-keywords;
+  }
+  .overlay-detail.overlay-unfold {
+    animation: overlay-unfold var(--lx-motion-medium) var(--lx-ease-out) backwards;
+  }
+  .overlay-detail.overlay-fold {
+    animation: overlay-fold var(--lx-motion-fast) var(--lx-ease-in-out) forwards;
+  }
   .overlay-meta {
     display: flex;
     flex-wrap: wrap;
@@ -315,4 +342,21 @@
 /* A feature's card grows from the side of the map where its point is. */
 .feature-card {
   transform-origin: left center;
+}
+
+/* The detail's height grows from nothing (and back): `interpolate-size` lets `height: auto` animate. */
+@keyframes overlay-unfold {
+  from {
+    height: 0;
+    margin-bottom: 0;
+    opacity: 0;
+  }
+}
+@keyframes overlay-fold {
+  to {
+    height: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    opacity: 0;
+  }
 }

@@ -30,4 +30,6 @@ export class KpiCardComponent {
   readonly flag = input<ValueFlag | null>(null);
   /** Where the tile leads (`utils/app-links.ts`): the label becomes the link, the whole tile its target. */
   readonly link = input<AppLink | null>(null);
+  /** An arrow for the direction of the change in `delta` (`changeIcon()`); direction only, never better or worse. */
+  readonly trend = input<IconName | null>(null);
 }

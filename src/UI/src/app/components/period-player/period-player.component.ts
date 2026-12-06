@@ -10,6 +10,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { periodPosition } from '../../utils/map-motion';
 import { Subscription } from 'rxjs';
 import { MatIconButton } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -147,6 +148,15 @@ export class PeriodPlayerComponent {
     }
     const at = session.frames.indexOf(this.period() ?? '');
     return at < 0 ? null : (at + 1) / session.frames.length;
+  });
+
+  /**
+   * Where the period shown sits among every period (0 the oldest, 1 the newest) while nothing plays or loads: the track
+   * fills up to it and a dot marks it, gliding as the period changes (UX wave 2). Wrapped so 0 still draws.
+   */
+  protected readonly position = computed<{ readonly share: number } | null>(() => {
+    const share = periodPosition(this.periods(), this.period());
+    return share === null ? null : { share };
   });
 
   /** The line under the buttons: a notice, the loading, the range whose colours are fixed, or why it only steps. */

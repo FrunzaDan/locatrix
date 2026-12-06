@@ -13,7 +13,6 @@ kept. Any sample files they mention are gone; download them again if needed.
 
 | File | Area |
 |---|---|
-| [00-brief-common.md](00-brief-common.md), [00-brief-areas.md](00-brief-areas.md) | The briefs the agents worked from |
 | [education-health.md](education-health.md) | Schools (ministry network, plusedu.ro), teachers, exam portals, Ministry of Health units and beds |
 | [public-money.md](public-money.md) | Budget execution, procurement (SEAP), the CUI → UAT bridge, EU-funded projects |
 | [spending-politics.md](spending-politics.md) | Spending programmes (Anghel Saligny, PNDL, PNRR), elections and parties, integrity statistics (aggregates only) |

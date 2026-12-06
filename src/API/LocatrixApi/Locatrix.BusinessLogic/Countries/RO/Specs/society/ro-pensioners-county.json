@@ -66,5 +66,18 @@
       "en": "Source: INS's statistical survey of the average number of pensioners and the average monthly pension (survey 3150). Annual averages only; INS's quarterly values are not published here.",
       "ro": "Sursa: cercetarea statistică a INS privind numărul mediu de pensionari și pensia medie lunară (cercetarea 3150). Doar mediile anuale; valorile trimestriale ale INS nu sunt publicate aici."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "nuts3", "to": "nuts2" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts2", "atLeast": 8 }
+    ]
+  }
 }

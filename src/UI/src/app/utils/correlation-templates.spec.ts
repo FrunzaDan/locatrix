@@ -197,6 +197,20 @@ describe('Romania’s correlation examples', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
+  it('hard questions: enough of them, in 2D and 3D, each saying it is about places, not people', () => {
+    const hard = all.filter((t) => t.theme === 'hard-questions');
+    expect(hard.length).toBeGreaterThanOrEqual(8);
+    expect(hard.some((t) => isTemplate3d(t))).toBe(true);
+    expect(hard.some((t) => !isTemplate3d(t))).toBe(true);
+    for (const t of hard) {
+      // Ecological fallacy (ADR-0048 amendment 2026-12-06): a pattern across places says nothing about a person.
+      expect(
+        (t.caveats ?? []).some((c) => /places, not people/i.test(c)),
+        t.id,
+      ).toBe(true);
+    }
+  });
+
   it('ask and point: no text states a coefficient, and each has something to look for', () => {
     for (const t of all) {
       const texts = [t.title, t.question, t.lookFor, ...(t.caveats ?? [])];

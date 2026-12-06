@@ -659,5 +659,21 @@
         "unit": "CP_MNAC"
       }
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "nuts3", "to": "nuts2" }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts2", "atLeast": 8 },
+      { "level": "nuts3", "atLeast": 42 }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts3" }
+    ],
+    "comments": [
+      "Not declared: the regions sum to the country. Eurostat's national total includes Extra-Regio (activity not attributable to a region), so it is larger than the sum of the regions by definition (ESA 2010; checked 2026-12-05: every year differs)."
+    ]
+  }
 }

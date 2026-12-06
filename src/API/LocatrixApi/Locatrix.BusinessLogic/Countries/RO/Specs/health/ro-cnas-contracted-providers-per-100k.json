@@ -229,5 +229,11 @@
         "ro": "La 100.000 de locuitori după domiciliu: furnizorii de la 31 martie al anului A sunt împărțiți la populația după domiciliu de la 1 ianuarie a anului A (INS), care este publicată pentru anul curent."
       }
     }
-  ]
+  ],
+  "checks": {
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

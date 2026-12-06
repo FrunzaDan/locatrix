@@ -59,6 +59,8 @@ test('Analytics, compare and correlation', async ({ page }) => {
   await audit(page);
   await page.goto('analytics?tab=correlation');
   await expect(page.locator('lx-correlation-panel')).toBeVisible();
+  // Settled: the pickers have their values (their labels float with a transition once data loads) and the reading shows.
+  await expect(page.locator('lx-correlation-panel lx-correlation-stat').first()).toBeVisible();
   await audit(page);
 });
 

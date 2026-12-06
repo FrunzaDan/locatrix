@@ -8,6 +8,7 @@ import {
 } from '../interfaces/catalog';
 import { Changelog } from '../interfaces/changelog';
 import { ChecksArtifact } from '../interfaces/checks';
+import { LinksArtifact } from '../interfaces/links';
 import {
   BoundaryCollection,
   BoundsArtifact,
@@ -76,6 +77,10 @@ export abstract class LocatrixDataSource {
   /** The two-source checks (`checks.json`, ADR-0042); an error where none is published. */
   checks(): Observable<ChecksArtifact> {
     return throwError(() => new Error('No two-source checks published'));
+  }
+  /** The strongest links between indicators found by the build (`links.json`, ADR-0058); an error where none is published. */
+  links(): Observable<LinksArtifact> {
+    return throwError(() => new Error('No links published'));
   }
   /** The deputies per legislature and constituency (`representation/<CC>.json`, ADR-0048); an error where none is published. */
   representation(countryCode: string): Observable<RepresentationArtifact> {

@@ -107,6 +107,38 @@ describe('localiseCatalog (ADR-0029)', () => {
     expect(units).toEqual(['persons', 'EUR pe locuitor', 'percent']);
   });
 
+  it("translates a cited target's label and act and keeps its value, URL and year (ADR-0057)", () => {
+    const source = bilingualCatalog();
+    const share = source.datasets[0].indicators[2];
+    const reference = {
+      value: 9,
+      label: 'EU-wide 2030 target',
+      citation: 'COM(2021) 102',
+      url: 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52021DC0102',
+      inForceFrom: 2030,
+    };
+    const catalog: Catalog = {
+      ...source,
+      datasets: [
+        {
+          ...source.datasets[0],
+          indicators: [
+            ...source.datasets[0].indicators.slice(0, 2),
+            { ...share, direction: 'lower-is-better', reference },
+          ],
+        },
+        ...source.datasets.slice(1),
+      ],
+    };
+    const ro = localiseCatalog(catalog, {
+      'EU-wide 2030 target': 'ținta la nivelul UE pentru 2030',
+    });
+    expect(ro.datasets[0].indicators[2].reference).toEqual({
+      ...reference,
+      label: 'ținta la nivelul UE pentru 2030',
+    });
+  });
+
   it('keeps ids, codes, paths and the per-language count forms', () => {
     const source = bilingualCatalog();
     const ro = localiseCatalog(source, RO);

@@ -262,9 +262,14 @@ export class EmbedMapComponent {
               sensitivity: indicator.sensitivity,
               categories: indicator.categories,
               moneyBasis: indicator.moneyBasis,
+              // A cited target (ADR-0057) is in the published unit: not for a computed view.
+              ...(indicator.reference && !this.viewed()?.computed
+                ? { reference: indicator.reference }
+                : {}),
             }
           : undefined,
         { value: this.viewed()?.countryValue, label: this.geography.country()?.name ?? '' },
+        this.selectedPeriod(),
       ),
       this.measured(),
     );

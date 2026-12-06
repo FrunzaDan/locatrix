@@ -170,3 +170,28 @@ th a {
 .mover-span {
   font-size: 12px;
 }
+
+// ux2 C: rows rise in one after another (past the 12th together); the rank step arrow and the category tag.
+.lx-row-in {
+  animation: compare-row-in var(--lx-motion-medium) var(--lx-ease-out) backwards;
+  animation-delay: calc(min(var(--lx-i, 0), 12) * var(--lx-stagger-step));
+}
+@keyframes compare-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.rank-step {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: 4px;
+  color: var(--lx-text-secondary);
+}
+.category-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  font-size: 12px;
+}

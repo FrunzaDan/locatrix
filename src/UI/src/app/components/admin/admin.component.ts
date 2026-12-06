@@ -7,6 +7,7 @@ import { BuildStepResult, IssueSeverity } from '../../interfaces/build-report';
 import { RouterLink } from '@angular/router';
 import { SourceChipComponent } from '../source-chip/source-chip.component';
 import { sourceLink, datasetLink } from '../../utils/app-links';
+import { navIcon } from '../../constants/nav-items.constants';
 import { IconComponent } from '../icon/icon.component';
 import { NewTabLinkComponent } from '../new-tab-link/new-tab-link.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
@@ -88,7 +89,8 @@ export class AdminComponent {
   protected readonly reportValue = computed(() => valueOf(this.report));
   protected readonly steps = computed(() => this.reportValue()?.steps ?? []);
   protected readonly expanded = signal<ReadonlySet<string>>(new Set());
-  protected readonly showInfo = signal<ReadonlySet<string>>(new Set());
+  /** Groups whose open state differs from their default (see `groupOpen`). */
+  private readonly flipped = signal<ReadonlySet<string>>(new Set());
 
   protected readonly statusCounts = computed(() =>
     this.countBy(this.steps().map((s) => s.status)).map(([status, count]) => ({ status, count })),
@@ -100,6 +102,7 @@ export class AdminComponent {
   );
 
   protected readonly sourceLink = sourceLink;
+  protected readonly headerIcon = navIcon('/admin');
 
   /** The dataset page of a dataset step (a map layer's step has none here). */
   protected datasetOf(step: BuildStepResult) {
@@ -128,20 +131,28 @@ export class AdminComponent {
       .join(', ');
   }
 
-  /** Warnings and errors always; info messages (often one per source file) only on request. */
-  protected visibleIssues(step: BuildStepResult) {
-    const all = this.showInfo().has(step.id);
-    return step.issues
-      .filter((i) => all || i.severity !== 'info')
-      .sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
+  /** A step's issues grouped by severity (errors, warnings, info), each with its count. */
+  protected groups(step: BuildStepResult) {
+    return (['error', 'warning', 'info'] as const)
+      .map((severity) => {
+        const issues = step.issues.filter((i) => i.severity === severity);
+        return {
+          severity,
+          issues,
+          count: issues.length,
+          label: severityCount(severity, issues.length),
+        };
+      })
+      .filter((g) => g.count > 0);
   }
 
-  protected infoCount(step: BuildStepResult): number {
-    return step.issues.filter((i) => i.severity === 'info').length;
+  /** Errors and warnings start open; info messages (often one per source file) start folded. */
+  protected groupOpen(step: BuildStepResult, severity: string): boolean {
+    return (severity !== 'info') !== this.flipped().has(`${step.id}:${severity}`);
   }
 
-  protected toggleInfo(id: string): void {
-    this.showInfo.update((set) => toggled(set, id));
+  protected toggleGroup(step: BuildStepResult, severity: string): void {
+    this.flipped.update((set) => toggled(set, `${step.id}:${severity}`));
   }
 
   protected number(value: number): string {

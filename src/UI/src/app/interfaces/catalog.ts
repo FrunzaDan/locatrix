@@ -9,6 +9,7 @@ import type {
   CatalogTextsPart,
   CommercialUse,
   DatasetStatus,
+  IndicatorConcept,
   IndicatorDirection,
   IndicatorKind,
   IndicatorMoneyBasis,
@@ -29,6 +30,7 @@ export type {
   CatalogTextsPart,
   CommercialUse,
   DatasetStatus,
+  IndicatorConcept,
   IndicatorDirection,
   IndicatorKind,
   IndicatorMoneyBasis,
@@ -303,6 +305,19 @@ export interface IndicatorDefinition {
   readonly band?: IndicatorBand;
   /** What a money indicator's lei are (ADR-0046): allocated, contracted, paid or executed; shown with every value. */
   readonly moneyBasis?: IndicatorMoneyBasis;
+  /** What the indicator is (ADR-0057): a population or an area, so value views find their denominators in the catalog. */
+  readonly concept?: IndicatorConcept;
+  /** A cited target or limit the indicator is measured against (ADR-0057); only with a direction. */
+  readonly reference?: CitedReference;
+}
+
+/** A cited target or limit (ADR-0057), in the indicator's unit. Before `inForceFrom` the worse side is never red. */
+export interface CitedReference {
+  readonly value: number;
+  readonly label: string;
+  readonly citation: string;
+  readonly url: string;
+  readonly inForceFrom?: number;
 }
 
 /** One value of a categorical indicator (ADR-0048): the integer code its observations hold and its label. */

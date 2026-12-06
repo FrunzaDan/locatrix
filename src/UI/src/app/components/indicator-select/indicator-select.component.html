@@ -1,6 +1,14 @@
 <mat-form-field class="lx-indicator-select-field">
   <mat-label>{{ label() }}</mat-label>
-  <lx-icon matPrefix name="search" class="lx-indicator-select-search" [size]="20" />
+  @for (icon of [fieldIcon()]; track icon) {
+    <lx-icon
+      matPrefix
+      [name]="icon"
+      class="lx-indicator-select-search"
+      [class.lx-indicator-select-category]="icon !== 'search'"
+      [size]="20"
+    />
+  }
   <input
     #field
     matInput
@@ -45,7 +53,10 @@
           [style.--lx-i]="i"
           [attr.aria-label]="e.label + ', ' + e.groupLabel"
         >
-          {{ e.label }} <span class="lx-muted lx-option-detail">{{ e.groupLabel }}</span>
+          <lx-icon [name]="iconOf(e.value)" class="lx-indicator-select-option-icon" [size]="16" />{{
+            e.label
+          }}
+          <span class="lx-muted lx-option-detail">{{ e.groupLabel }}</span>
         </mat-option>
       }
     </mat-optgroup>
@@ -54,12 +65,16 @@
     <mat-optgroup [label]="auto.inertGroups ? g.label : ''">
       @if (!auto.inertGroups) {
         <span class="lx-indicator-select-group">
+          <lx-icon [name]="g.icon" class="lx-indicator-select-option-icon" [size]="16" />
           @for (s of g.segments; track $index) {
             @if (s.match) {
               <mark>{{ s.text }}</mark>
             } @else {
               <span>{{ s.text }}</span>
             }
+          }
+          @if (g.category; as category) {
+            <span class="lx-indicator-select-group-category"> · {{ category }}</span>
           }
         </span>
       }

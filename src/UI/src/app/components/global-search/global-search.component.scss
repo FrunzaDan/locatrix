@@ -55,3 +55,32 @@ mat-form-field {
     display: none;
   }
 }
+
+/* The icon sits in a projected option; this component's styles still reach it. */
+.hit-icon {
+  margin-right: 8px;
+  vertical-align: middle;
+  color: var(--lx-text-secondary);
+}
+
+/* The keyboard highlight: an accent bar that grows in on the active option and eases out on the one left, so the
+   highlight reads as sliding between rows. Colour and background still come from Material's active state. */
+mat-option {
+  position: relative;
+  transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
+}
+mat-option::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--lx-accent);
+  transform: scaleY(0);
+  transition: transform var(--lx-motion-fast) var(--lx-ease-out);
+}
+mat-option.mat-mdc-option-active::before {
+  transform: scaleY(1);
+}

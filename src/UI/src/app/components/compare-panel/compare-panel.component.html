@@ -291,11 +291,21 @@
           </tr>
         </thead>
         <tbody>
-          @for (p of rankTablePeriods(); track p) {
-            <tr>
+          @for (p of rankTablePeriods(); track p; let i = $index) {
+            <tr class="lx-row-in" [style.--lx-i]="i">
               <th scope="row">{{ period(p) }}</th>
               @for (s of rankSeries(); track s.id) {
-                <td class="num lx-num">{{ rankCell(s.id, p) }}</td>
+                <td class="num lx-num">
+                  {{ rankCell(s.id, p) }}
+                  @if (rankStep(s.id, p); as step) {
+                    <span class="rank-step"
+                      ><lx-icon [name]="moverIcon(step)" [size]="16" /><span
+                        class="lx-visually-hidden"
+                        >, {{ moverText(step) }}</span
+                      ></span
+                    >
+                  }
+                </td>
               }
             </tr>
           }
@@ -323,8 +333,8 @@
           </tr>
         </thead>
         <tbody>
-          @for (p of tablePeriods(); track p) {
-            <tr>
+          @for (p of tablePeriods(); track p; let i = $index) {
+            <tr class="lx-row-in" [style.--lx-i]="i">
               <th scope="row">{{ period(p) }}</th>
               @for (s of series(); track s.id) {
                 <td class="num lx-num">
@@ -355,6 +365,11 @@
   }
 }
 @if (option(); as o) {
+  @if (categoryText()) {
+    <p class="category-tag lx-muted">
+      <lx-icon [name]="categoryIconName()" [size]="16" /><span>{{ categoryText() }}</span>
+    </p>
+  }
   <lx-source-chip
     class="chip"
     [sources]="sources()"

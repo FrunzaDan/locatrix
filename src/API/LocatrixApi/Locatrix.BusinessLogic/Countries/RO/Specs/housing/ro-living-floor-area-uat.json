@@ -137,5 +137,18 @@
       "en": "Public and private ownership start in 1994 (INS has no split for 1990–1993); for 1994–1998 INS's total also includes \"other forms of ownership\", so public and private do not add up to it.",
       "ro": "Proprietatea publică și cea privată încep în 1994 (INS nu are defalcarea pentru 1990–1993); pentru 1994–1998 totalul INS cuprinde și „alte forme de proprietate”, deci publică și privată nu se adună la total."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

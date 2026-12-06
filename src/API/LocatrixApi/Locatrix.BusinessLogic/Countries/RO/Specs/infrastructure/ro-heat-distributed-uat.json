@@ -55,5 +55,20 @@
       "en": "For 1993 INS also gives a total for \"Mun. Bucuresti -incl. SAI\" (Bucharest with the Ilfov agricultural sector) with no localities; it is not part of INS's national total, so Locatrix publishes Bucharest's own row and reports that one.",
       "ro": "Pentru 1993 INS dă și un total pentru „Mun. București - incl. SAI” (Bucureștiul împreună cu Sectorul Agricol Ilfov), fără localități; acesta nu intră în totalul național al INS, deci Locatrix publică rândul propriu al Bucureștiului și îl raportează pe acela."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts3" }
+    ]
+  }
 }

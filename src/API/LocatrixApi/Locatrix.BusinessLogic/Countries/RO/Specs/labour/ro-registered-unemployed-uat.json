@@ -82,5 +82,18 @@
       "en": "Source: INS's statistical survey of registered unemployed and the registered unemployment rate (survey 1914); data from 2010.",
       "ro": "Sursa: cercetarea statistică a INS privind numărul șomerilor înregistrați și rata șomajului înregistrat (cercetarea 1914); date din 2010."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

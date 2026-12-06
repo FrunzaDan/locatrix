@@ -34,7 +34,7 @@ public sealed partial class TempoUatPopulationBuilder(TempoClient tempo) : IData
     private static readonly IndicatorDefinition Population = new(
         "population_domicile", "Population by domicile",
         "Population by domicile (legal residence) on 1 January. Differs from the resident population published by Eurostat.",
-        "persons", Aggregation.Sum, 0, [GeoLevels.Nuts3, GeoLevels.Country]);
+        "persons", Aggregation.Sum, 0, [GeoLevels.Nuts3, GeoLevels.Country], Concept: IndicatorConcept.PopulationDomicile);
 
     public string DatasetId => "ro-population-uat";
 

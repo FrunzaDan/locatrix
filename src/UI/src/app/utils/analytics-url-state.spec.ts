@@ -14,6 +14,8 @@ import {
   resolvePlaces,
   toQueryParams,
 } from './analytics-url-state';
+import { parseGroups } from './groups-url-state';
+import { parseLinks } from './links-url-state';
 
 describe('Analytics URL state', () => {
   it('reads the tab, and nothing else', () => {
@@ -55,8 +57,36 @@ describe('Analytics URL state', () => {
       logZ: true,
       size: true,
     };
-    const params = toQueryParams('correlation3d', compare, correlation);
+    const groups = {
+      indicator: 'xx-money/paid',
+      period: '2024',
+      level: 'lau',
+      by: 'xx-mayor/party',
+      byPeriod: '2020',
+      values: 'capita',
+      within: true,
+    };
+    const links = {
+      level: 'nuts3',
+      categories: ['health', 'economy'],
+      survive: true,
+      within: false,
+      sort: 'partial',
+    };
+    const params = toQueryParams('correlation3d', compare, correlation, groups, links);
     expect(params).toEqual({
+      gind: 'xx-money/paid',
+      gperiod: '2024',
+      glevel: 'lau',
+      gby: 'xx-mayor/party',
+      gbyperiod: '2020',
+      gvalues: 'capita',
+      gwithin: '1',
+      llevel: 'nuts3',
+      lcat: 'health,economy',
+      lsurvive: '1',
+      lwithin: null,
+      lsort: 'partial',
       tab: 'correlation3d',
       indicator: 'xx-population/population',
       places: 'XX,XX1,XX_11',
@@ -82,6 +112,8 @@ describe('Analytics URL state', () => {
     expect(parseTab(query.tab)).toBe('correlation3d');
     expect(parseCompare(query)).toEqual(compare);
     expect(parseCorrelation(query)).toEqual(correlation);
+    expect(parseGroups(query)).toEqual(groups);
+    expect(parseLinks(query)).toEqual(links);
   });
 
   it('leaves out what is not set, and keeps an explicitly empty place list', () => {
@@ -89,8 +121,22 @@ describe('Analytics URL state', () => {
       'compare',
       { indicator: null, places: null },
       parseCorrelation({}),
+      parseGroups({}),
+      parseLinks({}),
     );
     expect(params).toEqual({
+      gind: null,
+      gperiod: null,
+      glevel: null,
+      gby: null,
+      gbyperiod: null,
+      gvalues: null,
+      gwithin: null,
+      llevel: null,
+      lcat: null,
+      lsurvive: null,
+      lwithin: null,
+      lsort: null,
       tab: 'compare',
       indicator: null,
       places: null,
@@ -113,7 +159,13 @@ describe('Analytics URL state', () => {
     expect(parseCompare({})).toEqual({ indicator: null, places: null });
     expect(parseCompare({ indicator: '', places: '' })).toEqual({ indicator: null, places: [] });
     expect(
-      toQueryParams('compare', { indicator: null, places: [] }, parseCorrelation({})).places,
+      toQueryParams(
+        'compare',
+        { indicator: null, places: [] },
+        parseCorrelation({}),
+        parseGroups({}),
+        parseLinks({}),
+      ).places,
     ).toBe('');
     expect(parseCorrelation({})).toEqual({
       x: null,

@@ -1,0 +1,104 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-city-transit-per-1000",
+  "title": {
+    "en": "City public transport per 1,000 inhabitants (GTFS timetables)",
+    "ro": "Transport public urban la 1.000 de locuitori (mersuri GTFS)"
+  },
+  "description": {
+    "en": "Public transport departures on an average weekday and stops of the GTFS timetables read, divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT) a feed serves. Computed by Locatrix from ro-city-transit and ro-population-uat; a municipality without a feed has no value.",
+    "ro": "Plecările din transportul public într-o zi lucrătoare medie și stațiile din mersurile GTFS citite, împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare UAT deservită de un flux. Calculat de Locatrix din ro-city-transit și ro-population-uat; o UAT fără flux nu are valoare."
+  },
+  "category": "transport",
+  "tags": [
+    "transport",
+    "public transport",
+    "gtfs",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "snapshot",
+  "updateFrequency": {
+    "en": "At every build (the feeds are read again)",
+    "ro": "La fiecare construire (fluxurile sunt citite din nou)"
+  },
+  "ratios": [
+    {
+      "id": "transit_departures_weekday_per_1000",
+      "name": {
+        "en": "Public transport departures per weekday per 1,000 inhabitants",
+        "ro": "Plecări din transportul public pe zi lucrătoare la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Trips leaving the place's public transport stops on an average Monday–Friday of the feed's calendar, per 1,000 inhabitants by domicile. County and national values cover only the municipalities with a feed in the numerator and carry a flag.",
+        "ro": "Cursele care pleacă din stațiile de transport public ale locului într-o zi medie de luni–vineri a calendarului fluxului, la 1.000 de locuitori după domiciliu. Valorile pe județ și pe țară acoperă la numărător doar UAT-urile cu flux și au o marcă."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "public transport departures per weekday ÷ population by domicile × 1,000",
+        "ro": "plecări din transportul public pe zi lucrătoare ÷ populația după domiciliu × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-city-transit",
+        "indicator": "transit_departures_weekday"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The departures counted in the build of year Y (the feeds' calendars are in the notes of ro-city-transit) are divided by the population by domicile on 1 January of Y.",
+        "ro": "Plecările numărate la construirea din anul A (calendarele fluxurilor sunt în notele setului ro-city-transit) sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A."
+      },
+      "direction": "higher-is-better",
+      "carriedFlags": [
+        "feed_places_only"
+      ]
+    },
+    {
+      "id": "transit_stops_per_1000",
+      "name": {
+        "en": "Public transport stops per 1,000 inhabitants",
+        "ro": "Stații de transport public la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Stops of the public transport timetables (GTFS) read in the place, per 1,000 inhabitants by domicile. County and national values cover only the municipalities with a feed in the numerator and carry a flag.",
+        "ro": "Stațiile din mersurile de transport public (GTFS) citite, din loc, la 1.000 de locuitori după domiciliu. Valorile pe județ și pe țară acoperă la numărător doar UAT-urile cu flux și au o marcă."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "public transport stops ÷ population by domicile × 1,000",
+        "ro": "stații de transport public ÷ populația după domiciliu × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-city-transit",
+        "indicator": "transit_stops"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The stops counted in the build of year Y (the feeds' calendars are in the notes of ro-city-transit) are divided by the population by domicile on 1 January of Y.",
+        "ro": "Stațiile numărate la construirea din anul A (calendarele fluxurilor sunt în notele setului ro-city-transit) sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A."
+      },
+      "direction": "higher-is-better",
+      "carriedFlags": [
+        "feed_places_only"
+      ]
+    }
+  ]
+}

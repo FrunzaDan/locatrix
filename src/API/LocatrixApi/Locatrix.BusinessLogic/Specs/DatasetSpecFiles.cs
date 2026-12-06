@@ -29,7 +29,11 @@ public static class DatasetSpecKinds
     /// <summary>The points of a published overlay counted per UAT and year: <see cref="Derived.PointCountBuilder"/> (ADR-0045).</summary>
     public const string PointCount = "point-count";
 
-    public static IReadOnlyList<string> All { get; } = [TempoLocality, EurostatRegional, Ratio, OsmCount, TempoCounty, PointCount];
+    // wave 17 G: the gtfs-static kind constant below (and add it to All)
+    /// <summary>Static public-transport timetables (GTFS) counted per UAT: <see cref="Datasets.GtfsStaticBuilder"/> (ADR-0054).</summary>
+    public const string GtfsStatic = "gtfs-static";
+
+    public static IReadOnlyList<string> All { get; } = [TempoLocality, EurostatRegional, Ratio, OsmCount, TempoCounty, PointCount, GtfsStatic];
 }
 
 /// <summary>A dataset from INS TEMPO matrices laid out by [category,] county and locality.</summary>
@@ -53,6 +57,7 @@ public sealed record TempoLocalitySpecFile(
     IReadOnlyList<string>? SumOver = null,
     IReadOnlyList<SeriesBreakSpecFile>? SeriesBreaks = null,
     string? YearOption = null,
+    SpecChecksFile? Checks = null,
     [property: JsonPropertyName("$schema")] string? Schema = null);
 
 /// <param name="Option">The label of the matrix's first (category) dimension holding the indicator; absent when the matrix has no category dimension.</param>
@@ -69,7 +74,12 @@ public sealed record TempoIndicatorSpecFile(
     string? Kind = null,
     string? Scenario = null,
     string? Sensitivity = null,
-    string? MoneyBasis = null);
+    string? MoneyBasis = null,
+    string? Concept = null,
+    CitedReferenceSpecFile? Reference = null);
+
+/// <summary>A cited target or limit (ADR-0057), as <see cref="CitedReference"/> with translatable label and citation.</summary>
+public sealed record CitedReferenceSpecFile(double Value, LocalisedText Label, LocalisedText Citation, string Url, int? InForceFrom = null);
 
 public sealed record SeriesBreakSpecFile(int Year, string Code, LocalisedText Label);
 
@@ -91,6 +101,7 @@ public sealed record EurostatRegionalSpecFile(
     string IndicatorDimension,
     IReadOnlyList<EurostatIndicatorSpecFile> Indicators,
     IReadOnlyList<LocalisedText>? Notes = null,
+    SpecChecksFile? Checks = null,
     [property: JsonPropertyName("$schema")] string? Schema = null);
 
 /// <param name="Filters">
@@ -117,7 +128,9 @@ public sealed record EurostatIndicatorSpecFile(
     string? Scenario = null,
     string? Sensitivity = null,
     string? MoneyBasis = null,
-    IReadOnlyList<SeriesBreakSpecFile>? SeriesBreaks = null);
+    IReadOnlyList<SeriesBreakSpecFile>? SeriesBreaks = null,
+    string? Concept = null,
+    CitedReferenceSpecFile? Reference = null);
 
 /// <summary>A dataset of ratios between published indicators (ADR-0012).</summary>
 /// <param name="Notes">Published after the ratios' formulas and period rules (both periods and the caveats of a ratio that needs them).</param>
@@ -132,6 +145,7 @@ public sealed record RatioSpecFile(
     LocalisedText UpdateFrequency,
     IReadOnlyList<RatioIndicatorSpecFile> Ratios,
     IReadOnlyList<LocalisedText>? Notes = null,
+    SpecChecksFile? Checks = null,
     [property: JsonPropertyName("$schema")] string? Schema = null);
 
 /// <summary>numerator ÷ denominator × scale; never summed up the levels (aggregation none).</summary>
@@ -169,7 +183,9 @@ public sealed record RatioIndicatorSpecFile(
     bool AllowNegative = false,
     string? Sensitivity = null,
     string? MoneyBasis = null,
-    bool DenominatorPlacesOnly = false);
+    bool DenominatorPlacesOnly = false,
+    string? Concept = null,
+    CitedReferenceSpecFile? Reference = null);
 
 /// <summary>
 /// A numerator or denominator: one input (<see cref="Dataset"/> and <see cref="Indicator"/>, optionally <see cref="Plus"/>),
@@ -246,6 +262,7 @@ public sealed record TempoCountySpecFile(
     int? FirstYear = null,
     IReadOnlyList<SeriesBreakSpecFile>? SeriesBreaks = null,
     IReadOnlyList<TempoCountyPlaceSpecFile>? Places = null,
+    SpecChecksFile? Checks = null,
     [property: JsonPropertyName("$schema")] string? Schema = null);
 
 /// <param name="Label">The label as the matrix writes it.</param>

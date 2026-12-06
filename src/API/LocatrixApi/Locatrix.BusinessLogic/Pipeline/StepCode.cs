@@ -55,6 +55,9 @@ public static class StepCode
     /// <summary>The elected officials' record (ADR-0048); the step itself is in <c>Pipeline/</c> (shared).</summary>
     public static readonly IReadOnlyList<string> Representation = [BusinessLogic + "Representation/"];
 
+    /// <summary>The links found by the build (ADR-0058, wave 19 L); the step itself is in <c>Pipeline/</c> (shared).</summary>
+    public static readonly IReadOnlyList<string> Links = [BusinessLogic + "Analytics/"];
+
     /// <summary>
     /// The scheduled trains (ADR-0051): the timetable sources and step, and the UAT placing they share with the overlays.
     /// </summary>
@@ -84,6 +87,8 @@ public static class StepCode
     public static string ChecksHash { get; } = Hash([.. Shared, .. Checks]);
 
     public static string RepresentationHash { get; } = Hash([.. Shared, .. Representation]);
+
+    public static string LinksHash { get; } = Hash([.. Shared, .. Links]);
 
     public static string TimetablesHash { get; } = Hash([.. Shared, .. Timetables]);
 

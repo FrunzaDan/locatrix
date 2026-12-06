@@ -1,5 +1,13 @@
 <nav [attr.aria-label]="label()">
-  <ul class="links">
+  <ul class="links" #links>
+    @if (marker(); as m) {
+      <li
+        class="marker"
+        aria-hidden="true"
+        [style.width.px]="m.width"
+        [style.transform]="'translateX(' + m.left + 'px)'"
+      ></li>
+    }
     @for (item of items(); track item.id) {
       <li>
         <a
@@ -7,7 +15,11 @@
           [attr.aria-current]="active() === item.id ? 'true' : null"
           [class.current]="active() === item.id"
           (click)="go($event, item.id)"
-          >{{ item.label }}</a
+        >
+          @if (item.icon) {
+            <lx-icon [name]="item.icon" [size]="16" />
+          }
+          {{ item.label }}</a
         >
       </li>
     }

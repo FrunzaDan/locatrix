@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "analyticsTabs" area (ADR-0026, ai_docs/i18n.md): ids start with "analyticsTabs.". Wave 19, phase 0 (the Groups and Links tab labels). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="analyticsTabs.analytics.tabGroups">
+      <notes>
+        <note category="description">Analytics tab that splits the places into groups (region, size, mayor's party) and compares one indicator across them</note>
+      </notes>
+      <segment>
+        <source>Groups</source>
+        <target>Grupuri</target>
+      </segment>
+    </unit>
+    <unit id="analyticsTabs.analytics.tabLinks">
+      <notes>
+        <note category="description">Analytics tab listing the strongest links between indicators found in the data</note>
+      </notes>
+      <segment>
+        <source>Links found</source>
+        <target>Legături găsite</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

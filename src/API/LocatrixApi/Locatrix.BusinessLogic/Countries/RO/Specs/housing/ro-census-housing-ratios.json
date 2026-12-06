@@ -124,5 +124,14 @@
         "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
       }
     }
-  ]
+  ],
+  "checks": {
+    "range": [
+      { "indicators": ["occupied_dwellings_share"], "min": 0, "max": 100 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

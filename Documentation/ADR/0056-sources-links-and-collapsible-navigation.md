@@ -1,6 +1,6 @@
 # ADR-0056: A source and a way onward on every value; a collapsible sidebar
 
-**Status:** Proposed (2026-12-05, UX wave plan `agent-plan-2026-12-05c.md`; owner: "add sources on every data, index",
+**Status:** Proposed (2026-12-05, UX wave, `Roadmap/history.md` "UX wave"; owner: "add sources on every data, index",
 "improve hyperlinking", "the left menu bar to be made small"). Builds on ADR-0010 (Material), ADR-0024 (WCAG 2.2 AA)
 and the motion rules in `ai_docs/web-colour-a11y.md`.
 

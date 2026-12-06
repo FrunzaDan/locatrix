@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { categoryScale, indicatorReference, indicatorScale, sensitiveScale } from './color-scale';
+import {
+  aheadArm,
+  categoryScale,
+  citedAheadText,
+  citedNationalText,
+  comparisonText,
+  comparisonWithValue,
+  indicatorReference,
+  indicatorScale,
+  periodYear,
+  referenceVerdictClass,
+  sensitiveScale,
+} from './color-scale';
 import { CATEGORICAL, CATEGORY_OTHER, CHART_INK, RATING, SEQUENTIAL_NEUTRAL } from './palette';
 
 const national = { value: 50, label: 'Testland' };
@@ -76,5 +88,117 @@ describe('colour scales of indicator traits (ADR-0048, ADR-0046)', () => {
     ]);
     expect(scale.reference?.sense).toBe('above');
     expect(indicatorScale(values, { aggregation: 'sum' }, national).notes).toBeUndefined();
+  });
+});
+
+describe('cited targets (ADR-0057)', () => {
+  const target = {
+    value: 78,
+    label: 'EU-wide 2030 target',
+    citation: 'COM(2021) 102',
+    url: 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52021DC0102',
+    inForceFrom: 2030,
+  };
+  const employment = {
+    direction: 'higher-is-better' as const,
+    aggregation: 'none' as const,
+    reference: target,
+  };
+  const rates = [60, 65, 69, 72, 75, 79, 81, 84];
+  const red = RATING.slice(0, 7) as readonly string[];
+
+  it('colours against the cited target instead of the national value, and keeps the national value in words', () => {
+    const reference = indicatorReference(
+      rates,
+      employment,
+      { value: 69, label: 'Testland' },
+      '2025',
+    );
+    expect(reference?.value).toBe(78);
+    expect(reference?.heading).toBe('EU-wide 2030 target');
+    expect(reference?.cited).toEqual({
+      label: 'EU-wide 2030 target',
+      citation: 'COM(2021) 102',
+      url: target.url,
+      inForceFrom: 2030,
+      ahead: true,
+      national: { value: 69, label: 'Testland' },
+    });
+    const format = (v: number) => `${v} %`;
+    expect(comparisonWithValue('worse', reference!, format)).toBe(
+      'Below the EU-wide 2030 target (78 %), shown for comparison',
+    );
+    expect(citedNationalText(reference!, format)).toBe('Testland: 69 %');
+    expect(citedAheadText(reference!)).toBe(
+      'Applies from 2030; short of it is shown in orange, not red.',
+    );
+  });
+
+  it('draws the short side in amber and orange, never red, before the target is in force', () => {
+    const scale = indicatorScale(rates, employment, { value: 69, label: 'Testland' }, '2025');
+    const worse = scale.classes.filter((c) => c.verdict === 'worse');
+    expect(worse.length).toBeGreaterThan(0);
+    expect(worse.length).toBeLessThanOrEqual(3);
+    for (const c of worse) {
+      expect(red).not.toContain(c.color);
+      expect(RATING as readonly string[]).toContain(c.color);
+    }
+    expect(red).not.toContain(scale.colorFor(60));
+    expect(aheadArm(3)).toEqual([RATING[9], RATING[8], RATING[7]]);
+    expect(referenceVerdictClass('worse', scale.reference!)).toBe('lx-verdict-lower');
+    expect(referenceVerdictClass('better', scale.reference!)).toBe('lx-verdict-better');
+  });
+
+  it('draws it red once the target is in force, and when the period has no year', () => {
+    for (const period of ['2030', undefined]) {
+      const scale = indicatorScale(rates, employment, { value: 69, label: 'Testland' }, period);
+      expect(scale.reference?.cited?.ahead).toBe(false);
+      expect(red).toContain(scale.colorFor(60));
+      expect(citedAheadText(scale.reference!)).toBeNull();
+      expect(referenceVerdictClass('worse', scale.reference!)).toBe('lx-verdict-worse');
+    }
+  });
+
+  it('says above or below the target whatever the better side is, and leaves a total or no direction alone', () => {
+    const neet = {
+      direction: 'lower-is-better' as const,
+      aggregation: 'none' as const,
+      reference: { ...target, value: 9 },
+    };
+    const reference = indicatorReference(
+      [5, 12, 19],
+      neet,
+      { value: undefined, label: 'Testland' },
+      '2024',
+    )!;
+    expect(comparisonText('better', reference)).toBe('Below the EU-wide 2030 target');
+    expect(comparisonText('worse', reference)).toBe('Above the EU-wide 2030 target');
+    expect(comparisonText('same', reference)).toBe('At the EU-wide 2030 target');
+    expect(reference.cited?.national).toBeUndefined();
+    expect(citedNationalText(reference, String)).toBeNull();
+    // Without a direction or on a total the publisher refuses a reference; the web app ignores one all the same.
+    expect(
+      indicatorReference(rates, { aggregation: 'none', reference: target }, national)?.value,
+    ).toBe(50);
+    expect(
+      indicatorReference(
+        rates,
+        { direction: 'higher-is-better', aggregation: 'sum', reference: target },
+        national,
+      )?.cited,
+    ).toBeUndefined();
+  });
+
+  it('never compares a sensitive indicator with a target', () => {
+    expect(
+      indicatorReference(rates, { ...employment, sensitivity: 'civic' }, national),
+    ).toBeUndefined();
+  });
+
+  it('reads the year of a period id', () => {
+    expect(periodYear('2023')).toBe(2023);
+    expect(periodYear('2023-Q4')).toBe(2023);
+    expect(periodYear('latest')).toBeUndefined();
+    expect(periodYear(undefined)).toBeUndefined();
   });
 });

@@ -116,5 +116,18 @@
       "en": "From 1993 INS includes the medical staff of other ministries with their own health network (transport, justice, defence) and of units for people with disabilities and residential units for the elderly.",
       "ro": "Din 1993, INS include personalul medical al altor ministere cu rețea sanitară proprie (transporturi, justiție, apărare) și al unităților pentru persoane cu dizabilități și al unităților rezidențiale pentru vârstnici."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

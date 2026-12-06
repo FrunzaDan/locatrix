@@ -57,5 +57,11 @@
         "ro": "Anul școlar A–A+1 este împărțit la populația de la 1 ianuarie a anului A+1, dată care cade în interiorul anului școlar."
       }
     }
-  ]
+  ],
+  "checks": {
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

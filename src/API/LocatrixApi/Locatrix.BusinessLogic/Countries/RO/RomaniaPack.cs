@@ -56,9 +56,10 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
     ];
 
     /// <summary>
-    /// INS population by domicile (UATs, counties, every year since 1992), then Eurostat's resident population (counties),
-    /// then the 2021 census, as the web app's <c>populationIndicators</c>; development regions (none of those) take
-    /// Eurostat's population of the demographic balance.
+    /// The population bands' order of preference (ADR-0037, ADR-0057): INS population by domicile (UATs, counties, every
+    /// year since 1992), then Eurostat's resident population (counties), then the 2021 census; development regions (none
+    /// of those) take Eurostat's population of the demographic balance. Every entry carries a population concept in its
+    /// spec or builder; the web app reads the concepts (resident before domicile), not this list.
     /// </summary>
     public IReadOnlyList<IndicatorRef> PopulationIndicators { get; } =
     [
@@ -66,5 +67,54 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
         new("ro-population-nuts3", "population"),
         new("ro-census-2021-uat", "resident_population"),
         new("ro-population-change-nuts3", "population"),
+    ];
+
+    /// <summary>
+    /// wave 19 L: the links step's controls (ADR-0058). Size: INS population density (UATs and counties). Wealth: GDP per
+    /// inhabitant for counties (Eurostat), own revenue per inhabitant for UATs (local budgets ÷ population by domicile).
+    /// </summary>
+    public IReadOnlyList<Analytics.LinkControlRef> LinkControls { get; } =
+    [
+        new("size", null, new("ro-population-density", "population_density")),
+        new("wealth", Domain.Geography.GeoLevels.Nuts3, new("ro-gdp-nuts3", "gdp_per_inhabitant")),
+        new("wealth", Domain.Geography.GeoLevels.Lau, new("ro-local-budget-per-capita", "own_revenue_per_capita")),
+    ];
+
+    /// <summary>
+    /// wave 19 L: the links step's same-measure families (ADR-0058). Age structure: population age shares, dependency
+    /// ratios, median age and ageing index, census age shares, the voters' age-and-sex shares of every election (voters
+    /// are the adult population) and the census share of pensioners (mostly the over-65s). Farmland: APIA's declared and
+    /// reference-parcel shares and the land-use shares of the same land. Jobs and revenue: own revenue includes the shares
+    /// of the income tax paid on wages, so employees per 1,000 and own revenue per inhabitant are partly one measure
+    /// (own revenue without the income-tax shares stays testable against jobs).
+    /// </summary>
+    public IReadOnlyList<Analytics.LinkFamily> LinkFamilies { get; } =
+    [
+        new("age-structure",
+        [
+            new("ro-population-structure-nuts3", "share_aged_*"),
+            new("ro-population-structure-nuts3", "*dependency_ratio_1"),
+            new("ro-population-structure-nuts3", "*dependency_ratio_2"),
+            new("ro-population-structure-nuts3", "*dependency_ratio_3"),
+            new("ro-population-structure-nuts3", "*dependency_ratio_4"),
+            new("ro-population-structure-nuts3", "median_age*"),
+            new("ro-population-age-structure", "share_*"),
+            new("ro-population-age-structure", "old_age_dependency_ratio"),
+            new("ro-ageing-index", "ageing_index"),
+            new("ro-census-age-shares", "share_*"),
+            new("ro-voters-age-sex-*", "*_share"),
+            new("ro-census-2021-activity-rates", "pensioners_share"),
+        ]),
+        new("farmland",
+        [
+            new("ro-apia-agricultural-share", "*_share"),
+            new("ro-land-use-shares", "*_share"),
+        ]),
+        new("jobs-and-revenue",
+        [
+            new("ro-employees-per-capita", "employees_per_1000"),
+            new("ro-local-budget-per-capita", "own_revenue_per_capita"),
+            new("ro-local-budget-county-council-per-capita", "council_own_revenue_per_*"),
+        ]),
     ];
 }

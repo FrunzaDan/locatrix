@@ -399,6 +399,20 @@ public class PlaceFilesTests
     }
 
     [Fact]
+    public void A_band_population_without_a_population_concept_is_reported_and_still_used()
+    {
+        var world = World.Create();
+        var (_, tagged) = world.Run(Day1, null);
+        Assert.DoesNotContain(tagged.Issues, i => i.Code == "places.band_concept");
+
+        world.Publish(World.Population(bump: 0, concept: null));
+        var (_, untagged) = world.Run(Day1, null);
+
+        Assert.Contains(untagged.Issues, i => i.Code == "places.band_concept" && i.Message.Contains("xx-population/people", StringComparison.Ordinal));
+        Assert.NotNull(world.Place("lau", "XX_1").Peers.Band);
+    }
+
+    [Fact]
     public void A_rebuilt_population_dataset_with_the_same_version_keeps_the_bands()
     {
         var world = World.Create();
@@ -621,8 +635,8 @@ public class PlaceFilesTests
                 gaps is null ? null : gaps.ToDictionary(g => g, _ => "none mapped"), licence, null, gaps);
 
         /// <summary>UAT i: 1000 + 10 i in 2024 (1000 in 2023 for U1 only); counties and the country as given.</summary>
-        public static DatasetBuildOutput Population(int bump) => new(
-            Draft("xx-population", new IndicatorDefinition("people", "People", "", "persons", Aggregation.Sum, 0, [GeoLevels.Nuts3])),
+        public static DatasetBuildOutput Population(int bump, string? concept = IndicatorConcept.PopulationResident) => new(
+            Draft("xx-population", new IndicatorDefinition("people", "People", "", "persons", Aggregation.Sum, 0, [GeoLevels.Nuts3]) with { Concept = concept }),
             [
                 new Observation("people", "XX_1", "2023", 1000),
                 .. Enumerable.Range(1, 60).Select(i => new Observation("people", $"XX_{i}", "2024", 1000 + (i * 10) + bump)),

@@ -90,5 +90,20 @@
       "en": "INS lists only some municipalities in these matrices; the others have no value here (no row at all, which is not the same as a recorded 0).",
       "ro": "INS listează în aceste matrice doar o parte din localități; celelalte nu au valoare aici (niciun rând, ceea ce nu înseamnă un 0 înregistrat)."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts3", "indicators": ["gas_supplied", "gas_supplied_household"] }
+    ]
+  }
 }

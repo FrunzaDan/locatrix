@@ -93,5 +93,11 @@
         "ro": "La 10.000 de locuitori după domiciliu: medicii de la sfârșitul unui trimestru al anului A sunt împărțiți la populația după domiciliu de la 1 ianuarie a anului A (INS), care este publicată pentru anul curent."
       }
     }
-  ]
+  ],
+  "checks": {
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

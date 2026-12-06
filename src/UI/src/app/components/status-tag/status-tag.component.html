@@ -1,1 +1,4 @@
-<lx-icon [name]="meta().icon" [size]="14" /><span>{{ meta().label }}</span>
+@for (m of [meta()]; track m.icon) {
+  <lx-icon [name]="m.icon" [size]="14" class="icon" />
+}
+<span>{{ meta().label }}</span>

@@ -133,5 +133,14 @@
         "census_rebased"
       ]
     }
-  ]
+  ],
+  "checks": {
+    "range": [
+      { "indicators": ["public_dwellings_share"], "min": 0, "max": 100 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

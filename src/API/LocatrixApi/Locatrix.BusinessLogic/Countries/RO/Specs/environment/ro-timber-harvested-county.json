@@ -141,5 +141,21 @@
       "en": "INS gives the volumes rounded to 0.1 thousand m³, so the counties may not add up exactly to the region or national value; a county without a row is left without a value.",
       "ro": "INS dă volumele rotunjite la 0,1 mii m³, deci județele pot să nu se adune exact la valoarea regiunii sau a țării; un județ fără rând rămâne fără valoare."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "nuts3", "to": "nuts2" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts2", "atLeast": 8, "indicators": ["timber_harvested", "timber_harvested_oak", "timber_harvested_hard_broadleaved", "timber_harvested_soft_broadleaved"] }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts3" }
+    ]
+  }
 }

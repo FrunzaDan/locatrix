@@ -13,4 +13,11 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  lx-icon {
+    transition: transform var(--lx-motion-fast) var(--lx-ease-spring);
+  }
+  &:hover lx-icon,
+  &:focus-visible lx-icon {
+    transform: scale(1.18);
+  }
 }

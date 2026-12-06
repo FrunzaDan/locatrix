@@ -1,0 +1,205 @@
+<section class="panel" aria-labelledby="links-heading">
+  <h3 id="links-heading" i18n="Heading of the Links found tab@@links.panel.heading">
+    Links found in the data
+  </h3>
+  <p class="lx-muted caveat">{{ caveat() }}</p>
+  @if (links.error()) {
+    <lx-view-state
+      kind="empty"
+      message="No links were computed in this build."
+      i18n-message="Shown when the build published no links file@@links.panel.none"
+    />
+  } @else if (!links.hasValue() || !level()) {
+    @if (links.isLoading() || !published()) {
+      @if (links.isLoading()) {
+        <lx-view-state
+          kind="loading"
+          message="Loading the links…"
+          i18n-message="Shown while the links file loads@@links.panel.loading"
+        />
+      } @else {
+        <lx-view-state
+          kind="empty"
+          message="No links were computed in this build."
+          i18n-message="Shown when the build published no links file@@links.panel.none"
+        />
+      }
+    }
+  } @else {
+    @let current = level()!;
+    <div class="controls">
+      <mat-form-field>
+        <mat-label i18n="Label of the level select of the Links tab@@links.panel.level"
+          >Places</mat-label
+        >
+        <mat-select [value]="current.level" (valueChange)="setLevel($event)">
+          @for (l of levelOptions(); track l.id) {
+            <mat-option [value]="l.id">{{ l.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n="Label of the sort select of the Links tab@@links.panel.sort"
+          >Sort by</mat-label
+        >
+        <mat-select [value]="sortChoice() ?? 'rho'" (valueChange)="setSort($event)">
+          @for (s of sorts; track s) {
+            <mat-option [value]="s">{{ sortLabel(s) }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-checkbox [checked]="surviveChoice()" (change)="setSurvive($event.checked)">
+        <ng-container
+          i18n="
+            Checkbox of the Links tab: keep links whose partial correlation stays at least 0.3 with
+            the same sign under the size and wealth controls@@links.panel.survive"
+          >Holds under the size and wealth controls</ng-container
+        >
+      </mat-checkbox>
+      <mat-checkbox [checked]="withinChoice()" (change)="setWithin($event.checked)">
+        <ng-container
+          i18n="
+            Checkbox of the Links tab: keep links whose sign is the same in most parent
+            places@@links.panel.withinFilter"
+          >Same sign in most parent places</ng-container
+        >
+      </mat-checkbox>
+    </div>
+    @if (categories().length > 0) {
+      <div role="group" class="categories" aria-labelledby="links-categories-label">
+        <span
+          id="links-categories-label"
+          class="lx-muted"
+          i18n="Label of the category chips of the Links tab@@links.panel.categories"
+          >Categories</span
+        >
+        @for (c of categories(); track c.id) {
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="categorySelected(c.id)"
+            (click)="toggleCategory(c.id)"
+          >
+            <lx-icon [name]="c.icon" [size]="16" />{{ c.name }}
+          </button>
+        }
+      </div>
+    }
+    <p class="counts lx-muted lx-num" role="status">{{ counts(current) }}</p>
+    @if (rows().length === 0) {
+      <lx-view-state
+        kind="empty"
+        message="No links match these choices."
+        i18n-message="Shown when the filters of the Links tab leave no link@@links.panel.noMatch"
+      />
+    } @else {
+      <ul class="rows">
+        @for (row of rows(); track row.key) {
+          <li class="row">
+            <h4 class="pair">
+              <span class="side"
+                ><lx-icon [name]="row.x.icon" [size]="18" />{{ row.x.name }}
+                <span class="period lx-muted">{{ row.x.period }}</span></span
+              >
+              <span class="and" aria-hidden="true">↔</span>
+              <span
+                class="lx-visually-hidden"
+                i18n="Between the two names of a link@@links.panel.and"
+                >and</span
+              >
+              <span class="side"
+                ><lx-icon [name]="row.y.icon" [size]="18" />{{ row.y.name }}
+                <span class="period lx-muted">{{ row.y.period }}</span></span
+              >
+            </h4>
+            <div class="stats">
+              <lx-correlation-stat
+                [icon]="statIcons.rho"
+                [value]="row.rho"
+                [coefficient]="row.rhoValue"
+                ><ng-container i18n="Statistic of a found link@@links.panel.statRho"
+                  >Spearman ρ</ng-container
+                ></lx-correlation-stat
+              >
+              <lx-correlation-stat [icon]="statIcons.r" [value]="row.r" [coefficient]="row.rValue"
+                ><ng-container i18n="Statistic of a found link@@links.panel.statR"
+                  >Pearson r</ng-container
+                ></lx-correlation-stat
+              >
+              <lx-correlation-stat [icon]="statIcons.n" [value]="row.n"
+                ><ng-container
+                  i18n="Statistic of a found link: the places counted@@links.panel.statN"
+                  >Places (n)</ng-container
+                ></lx-correlation-stat
+              >
+            </div>
+            <ul
+              class="chips"
+              aria-label="Controls and parent places"
+              i18n-aria-label="Accessible name of the chips of a found link@@links.panel.chipsLabel"
+            >
+              @for (c of row.controls; track c.id) {
+                <li class="verdict">
+                  {{ c.text }} <span class="lx-muted lx-num">(ρ {{ c.partial }})</span>
+                </li>
+              }
+              @if (row.within) {
+                <li class="verdict">{{ row.within }}</li>
+              }
+            </ul>
+            @for (side of [row.x, row.y]; track $index) {
+              @for (note of side.notes; track note) {
+                <p class="trait lx-muted">
+                  <lx-icon name="info" [size]="16" /><span class="lx-visually-hidden"
+                    >{{ side.name }}: </span
+                  >{{ note }}
+                </p>
+              }
+            }
+            <div class="actions">
+              <a
+                matButton="outlined"
+                [routerLink]="row.to2d.commands"
+                [queryParams]="row.to2d.queryParams"
+                i18n="Link that opens a found link in the 2D correlation tab@@links.panel.open2d"
+                >Open in Correlation (2D)</a
+              >
+              @for (c of row.controls; track c.id) {
+                <a matButton [routerLink]="c.to3d.commands" [queryParams]="c.to3d.queryParams">{{
+                  c.openLabel
+                }}</a>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+      @if (hasMore()) {
+        <button matButton="outlined" type="button" class="more" (click)="showMore()">
+          <ng-container i18n="Button that shows more links@@links.panel.showMore"
+            >Show more links</ng-container
+          >
+        </button>
+      }
+      <div class="download">
+        <button matButton="outlined" type="button" (click)="exportCsv()">
+          <lx-icon name="download" matButtonIcon />
+          <ng-container i18n="Button that downloads the links as CSV@@links.panel.csv"
+            >CSV, all {{ number(filteredCount()) }} links</ng-container
+          >
+        </button>
+      </div>
+    }
+    <div class="credits lx-muted">
+      <span i18n="Before the sources of the links list@@links.panel.sources">Sources:</span>
+      @if (sources().length > 0) {
+        <lx-source-chip [sources]="sources()" />
+      }
+      <span i18n="Credit line of the links list@@links.panel.computedBy"
+        >Links computed by {{ appName }} from the published values.</span
+      >
+      @if (attribution()) {
+        {{ attribution() }}
+      }
+    </div>
+  }
+</section>

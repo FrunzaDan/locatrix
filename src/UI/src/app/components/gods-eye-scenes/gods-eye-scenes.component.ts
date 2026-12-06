@@ -16,6 +16,7 @@ import { RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
 import { SceneInfo } from '../../interfaces/catalog';
 import { sceneScatterQuery } from '../../utils/scene-url';
+import { sceneIcons } from '../../utils/map-motion';
 import { IconComponent } from '../icon/icon.component';
 
 /**
@@ -35,6 +36,8 @@ export class GodsEyeScenesComponent {
   readonly scenes = input.required<readonly SceneInfo[]>();
   /** The scene open (its banner), or null. */
   readonly active = input<SceneInfo | null>(null);
+  /** Dataset id → catalog category, for each card's pictures (UX wave 2); empty = the fallback picture. */
+  readonly categories = input<ReadonlyMap<string, string>>(new Map());
   readonly opened = output<SceneInfo>();
   readonly left = output<void>();
 
@@ -44,6 +47,10 @@ export class GodsEyeScenesComponent {
 
   /** Whether the banner shows what to look for and the caveats. */
   protected readonly expanded = signal(false);
+  /** Each card's category pictures, by scene id. */
+  protected readonly icons = computed(
+    () => new Map(this.scenes().map((s) => [s.id, sceneIcons(s, this.categories())])),
+  );
   protected readonly scatterQuery = computed(() => {
     const scatter = this.active()?.scatter;
     return scatter ? sceneScatterQuery(scatter) : null;

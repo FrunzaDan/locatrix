@@ -545,9 +545,10 @@ html {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
+  /* Opening and closing take the same path, eased at both ends, so closing does not stop short. */
   transition:
-    grid-template-rows var(--lx-motion-medium) var(--lx-ease-out),
-    opacity var(--lx-motion-fast) var(--lx-ease-out);
+    grid-template-rows var(--lx-motion-medium) var(--lx-ease-in-out),
+    opacity var(--lx-motion-medium) var(--lx-ease-in-out);
   > * {
     min-height: 0;
     overflow: hidden;
@@ -559,18 +560,42 @@ html {
 }
 .lx-details {
   interpolate-size: allow-keywords;
+  /* The body unfolds and folds back along the same path (eased at both ends), fading as it goes. */
   &::details-content {
     block-size: 0;
+    opacity: 0;
     overflow: clip;
     transition:
-      block-size var(--lx-motion-medium) var(--lx-ease-out),
+      block-size var(--lx-motion-medium) var(--lx-ease-in-out),
+      opacity var(--lx-motion-medium) var(--lx-ease-in-out),
       content-visibility var(--lx-motion-medium) allow-discrete;
   }
   &[open]::details-content {
     block-size: auto;
+    opacity: 1;
   }
   > summary {
     cursor: pointer;
+  }
+}
+/*
+ * A chevron that turns with its disclosure: `<lx-icon name="expand_more" class="lx-chevron" />` in a `<summary>`
+ * (turns while the `<details>` is open), in a control with `aria-expanded`, or with `.open` set by the template. A
+ * summary that has one drops the browser's own triangle.
+ */
+.lx-chevron {
+  transition: transform var(--lx-motion-medium) var(--lx-ease-in-out);
+}
+details[open] > summary .lx-chevron,
+[aria-expanded='true'] .lx-chevron,
+.lx-chevron[aria-expanded='true'],
+.lx-chevron.open {
+  transform: rotate(180deg);
+}
+summary:has(.lx-chevron) {
+  list-style: none;
+  &::-webkit-details-marker {
+    display: none;
   }
 }
 
@@ -719,21 +744,94 @@ a {
     text-decoration-color var(--lx-motion-press) linear;
 }
 
-/* Dropdowns (select, autocomplete) unfold from their field, a little slower and softer than Material's default. */
-.mat-mdc-select-panel.mat-select-panel-animations-enabled:not(.mat-select-panel-exit),
-.mat-mdc-autocomplete-panel.mat-autocomplete-panel-animations-enabled {
-  transform-origin: top center;
-  animation: lx-unfold var(--lx-motion-medium) var(--lx-ease-out);
+/*
+ * Dropdowns unfold from their trigger and fold back into it (UX wave 2): `mat-select`, `mat-autocomplete` (the
+ * indicator picker, search) and `mat-menu` (the dossier's views menu). A panel below its field unrolls downwards from
+ * its top edge; one above it (no room below) unrolls upwards from its bottom edge (the CDK's position classes set the
+ * variables). A clip reveals the panel as it moves, so its text is never squashed; the options then fade in one after
+ * another. Closing folds the panel back towards its field, quicker than it opened. Material's own keyframe names stay
+ * in the lists: its code waits for their `animationend` before it removes a closing panel (a 200 ms fallback
+ * otherwise). Material leaves out its `*-animations-enabled` classes under reduced motion, so none of this runs then.
+ * An autocomplete closes at once (Material removes its panel in the same frame).
+ */
+/* One keyframe pair for both directions: a panel above its field takes the other edge (the variables below). */
+@keyframes lx-drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--lx-drop-y, -4px));
+    clip-path: var(--lx-drop-clip, inset(0 -24px 100% -24px));
+  }
+  to {
+    clip-path: inset(-24px);
+  }
 }
-.mat-mdc-select-panel-above
-  .mat-mdc-select-panel.mat-select-panel-animations-enabled:not(.mat-select-panel-exit) {
-  transform-origin: bottom center;
+@keyframes lx-drop-out {
+  from {
+    clip-path: inset(-24px);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(var(--lx-drop-y, -4px));
+    clip-path: var(--lx-drop-clip, inset(0 -24px 100% -24px));
+  }
+}
+.mat-mdc-select-panel-above,
+.mat-mdc-autocomplete-panel-above,
+.mat-menu-above {
+  --lx-drop-y: 4px;
+  --lx-drop-clip: inset(100% -24px 0 -24px);
+}
+div.mat-mdc-select-panel.mat-select-panel-animations-enabled:not(.mat-select-panel-exit),
+div.mat-mdc-autocomplete-panel.mat-autocomplete-panel-animations-enabled.mat-mdc-autocomplete-visible {
+  animation: lx-drop-in var(--lx-motion-medium) var(--lx-ease-out) backwards;
+}
+.mat-mdc-menu-panel:not(.mat-menu-panel-animations-disabled):not(.mat-menu-panel-exit-animation) {
+  animation:
+    _mat-menu-enter var(--lx-motion-medium) var(--lx-ease-out),
+    lx-drop-in var(--lx-motion-medium) var(--lx-ease-out) backwards;
+}
+div.mat-mdc-select-panel.mat-select-panel-animations-enabled.mat-select-panel-exit {
+  animation:
+    _mat-select-exit var(--lx-motion-fast) linear forwards,
+    lx-drop-out var(--lx-motion-fast) var(--lx-ease-in-out) forwards;
+}
+.mat-mdc-menu-panel.mat-menu-panel-exit-animation:not(.mat-menu-panel-animations-disabled) {
+  animation:
+    _mat-menu-exit var(--lx-motion-fast) linear forwards,
+    lx-drop-out var(--lx-motion-fast) var(--lx-ease-in-out) forwards;
+}
+/*
+ * The options of a select or menu come in one after another (the first nine; the rest with the ninth). Not in an
+ * autocomplete: its options change while the reader types, and a list that keeps fading reads as slow.
+ * `sibling-index()` where the browser has it; elsewhere they fade in together.
+ */
+.mat-select-panel-animations-enabled:not(.mat-select-panel-exit) .mat-mdc-option,
+.mat-mdc-menu-panel:not(.mat-menu-panel-animations-disabled):not(.mat-menu-panel-exit-animation)
+  .mat-mdc-menu-item {
+  animation: lx-fade-in var(--lx-motion-medium) var(--lx-ease-out) backwards;
+  animation-delay: 40ms;
+  animation-delay: calc(20ms + min(sibling-index(), 9) * 18ms);
 }
 .mat-mdc-select-arrow {
   transition: transform var(--lx-motion-medium) var(--lx-ease-in-out) !important;
 }
 .mat-mdc-option {
   transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
+}
+
+/*
+ * Tabs: the ink bar glides to the chosen tab even where a page turns the body's slide off (`animationDuration="0ms"`,
+ * which Material also applies to the header); the newly shown body then fades in instead of appearing at once.
+ * Material marks both off under reduced motion (`_mat-animation-noopable`, durations zeroed below).
+ */
+.mat-mdc-tab-group,
+.mat-mdc-tab-nav-bar {
+  --mat-tab-header-animation-duration: var(--lx-motion-medium) !important;
+}
+.mat-mdc-tab-body-wrapper._mat-animation-noopable
+  > .mat-mdc-tab-body-active
+  > .mat-mdc-tab-body-content {
+  animation: lx-fade-in var(--lx-motion-medium) var(--lx-ease-out);
 }
 
 /* Table rows light up under the pointer. */

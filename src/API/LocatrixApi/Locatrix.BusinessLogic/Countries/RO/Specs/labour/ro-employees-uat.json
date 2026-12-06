@@ -44,5 +44,18 @@
       "en": "INS gives 1990 per county only, so this series per municipality starts in 1991.",
       "ro": "INS dă anul 1990 doar pe județe, deci această serie pe localități începe în 1991."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

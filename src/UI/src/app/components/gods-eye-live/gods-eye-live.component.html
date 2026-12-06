@@ -45,7 +45,14 @@
       [checked]="!!e.view"
       (change)="toggled.emit({ id: e.info.id, on: $event.checked })"
     >
-      {{ e.info.title }}
+      <span class="live-name">
+        <lx-icon class="live-kind" [name]="liveIcon" [size]="16" />
+        {{ e.info.title }}
+        @if (e.view && state(e.view) === 'live' && !live.pause()) {
+          <!-- Breathes while the feed answers: decoration, the state line below says it in words. -->
+          <span class="live-dot" aria-hidden="true"></span>
+        }
+      </span>
     </mat-slide-toggle>
     @if (e.view; as view) {
       <div

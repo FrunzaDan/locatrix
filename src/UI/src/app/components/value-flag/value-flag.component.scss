@@ -13,4 +13,9 @@
   white-space: nowrap;
   vertical-align: middle;
   cursor: help;
+  animation: lx-pop var(--lx-motion-medium) var(--lx-ease-spring) backwards;
+  transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
+}
+:host(:hover) {
+  background: var(--lx-row-hover);
 }

@@ -6,7 +6,29 @@
   gap: 16px;
   margin-bottom: 24px;
 }
+/* ux2 F: the text slides in a little on navigation (a page's header is created with its page); instant under
+   reduced motion by the global rule. */
+@keyframes header-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.eyebrow,
+h1,
+p {
+  animation: header-in var(--lx-motion-slow) var(--lx-ease-out) backwards;
+}
+h1 {
+  animation-delay: 40ms;
+}
+p {
+  animation-delay: 80ms;
+}
 .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;

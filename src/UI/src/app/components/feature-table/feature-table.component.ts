@@ -17,6 +17,7 @@ import { MatInput } from '@angular/material/input';
 import { MatPaginator, MatPaginatorIntl, PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { IconComponent } from '../icon/icon.component';
+import { settle } from '../../utils/motion';
 import { fold } from '../../utils/text';
 import {
   filterAnnouncement,
@@ -106,6 +107,7 @@ export class FeatureTableComponent {
   protected readonly announcement = signal('');
   private readonly intl = inject(TablePaginatorIntl);
   private readonly paginatorElement = viewChild(MatPaginator, { read: ElementRef });
+  private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {
     effect(() => this.intl.name(this.tableCaption(), this.entityLabel()));
@@ -142,6 +144,12 @@ export class FeatureTableComponent {
     this.announcement.set(
       pageAnnouncement(this.entityLabel(), event.pageIndex, event.pageSize, event.length),
     );
+    this.settleRows();
+  }
+
+  /** Rows that changed in place (another page) settle in, so the eye sees the change (`utils/motion.ts`). */
+  protected settleRows(): void {
+    settle(this.hostElement.nativeElement.querySelector('tbody'));
   }
 
   private announceFilter(query: string): void {

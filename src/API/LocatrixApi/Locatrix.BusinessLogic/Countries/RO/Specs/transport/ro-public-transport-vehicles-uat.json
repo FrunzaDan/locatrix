@@ -86,5 +86,17 @@
       "en": "Only about 200 localities are listed; the others have no value, not 0.",
       "ro": "Sunt listate doar circa 200 de localități; celelalte nu au valoare, nu 0."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 }
+    ]
+  }
 }

@@ -136,5 +136,14 @@
         "RO424"
       ]
     }
-  ]
+  ],
+  "checks": {
+    "range": [
+      { "indicators": ["streets_modernised_share"], "min": 0, "max": 100 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1, "indicators": ["streets_modernised_share"] },
+      { "level": "nuts3", "atLeast": 42, "indicators": ["streets_modernised_share"] }
+    ]
+  }
 }

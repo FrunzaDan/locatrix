@@ -127,5 +127,14 @@
         "ro": "Ambele suprafețe sunt din același an, din aceeași matrice INS (AGR101B); pădurile și terenurile construite sunt înregistrate din 2010."
       }
     }
-  ]
+  ],
+  "checks": {
+    "range": [
+      { "min": 0, "max": 100 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

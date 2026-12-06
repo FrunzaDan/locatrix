@@ -1,4 +1,5 @@
 <lx-page-header
+  [icon]="headerIcon"
   eyebrow="Methodology"
   i18n-eyebrow="Small heading above the title of the about page@@about.page.eyebrow"
   [title]="title"
@@ -592,6 +593,11 @@
                 </th>
                 <td>{{ u.source.publisher }}</td>
                 <td>
+                  <lx-icon
+                    class="kind-icon"
+                    [name]="kindIcons[licenceKind(u.source.licence)]"
+                    [size]="16"
+                  />
                   <a lxNewTab [href]="u.source.licence.url">{{ u.source.licence.name }}</a>
                 </td>
                 <td><lx-status-tag [status]="u.source.licence.commercialUse" /></td>
@@ -619,6 +625,54 @@
           </tbody>
         </table>
       </div>
+
+      <ul
+        class="kind-legend"
+        aria-label="Licence kinds"
+        i18n-aria-label="
+          Accessible name of the list that explains the licence icons of the sources
+          table@@datasetsMotion.about.kindsLabel"
+      >
+        @for (k of kindCounts(); track k.kind) {
+          <li>
+            <lx-icon class="kind-icon" [name]="kindIcons[k.kind]" [size]="16" />
+            <span class="lx-num">{{ number(k.count) }}</span>
+            @switch (k.kind) {
+              @case ('open') {
+                <ng-container
+                  i18n="
+                    Licence kind: open, commercial use allowed with
+                    attribution@@datasetsMotion.about.kindOpen"
+                  >open licence: commercial use allowed, keep the attribution</ng-container
+                >
+              }
+              @case ('share-alike') {
+                <ng-container
+                  i18n="
+                    Licence kind: share-alike (for example
+                    ODbL)@@datasetsMotion.about.kindShareAlike"
+                  >share-alike: commercial use allowed, copies keep the same licence</ng-container
+                >
+              }
+              @case ('non-commercial') {
+                <ng-container
+                  i18n="
+                    Licence kind: commercial use not allowed@@datasetsMotion.about.kindNonCommercial"
+                  >non-commercial only: do not use the data commercially</ng-container
+                >
+              }
+              @default {
+                <ng-container
+                  i18n="
+                    Licence kind: the source states no licence, so commercial use is
+                    unconfirmed@@datasetsMotion.about.kindNotStated"
+                  >licence not stated: commercial use is unconfirmed</ng-container
+                >
+              }
+            }
+          </li>
+        }
+      </ul>
 
       @if (licences().length > 0) {
         <h3 i18n="Subheading: data with a licence of their own@@about.page.ownLicenceHeading">

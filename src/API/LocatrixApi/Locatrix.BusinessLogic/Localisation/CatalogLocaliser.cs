@@ -175,6 +175,13 @@ public static class CatalogLocaliser
                 {
                     yield return (band.Label, $"{d.Id}/{i.Id} band");
                 }
+
+                // ADR-0057: a cited target's label and act (the web app's localiseCatalog translates both).
+                if (i.Reference is { } reference)
+                {
+                    yield return (reference.Label, $"{d.Id}/{i.Id} reference label");
+                    yield return (reference.Citation, $"{d.Id}/{i.Id} reference citation");
+                }
             }
         }
 

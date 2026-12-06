@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "concepts" area (ADR-0026, ai_docs/i18n.md): ids start with "concepts.". Wave 18, agent B (indicator concepts, per inhabitant and per km² denominators, ADR-0057). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="concepts.perCapita.noLevelPopulation">
+      <notes>
+        <note category="description">Why per inhabitant cannot be shown for these places (for example a county&apos;s municipalities); NAME is the population chosen, with its dataset</note>
+      </notes>
+      <segment>
+        <source>No population is published for these places, so they cannot be divided by <ph id="0" equiv="name" disp="populationName(view.population, inputs)"/> or any other population.</source>
+        <target>Pentru aceste locuri nu este publicată nicio populație, deci nu pot fi împărțite la <ph id="0" equiv="name"/> sau la altă populație.</target>
+      </segment>
+    </unit>
+    <unit id="concepts.perCapita.levelPopulation">
+      <notes>
+        <note category="description">Note when the population chosen is not published for these places (a county&apos;s municipalities) and their own is used; CHOSEN and USED are population names with their datasets</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="chosen" disp="populationName(population.replaced, inputs)"/> is not published for these places; they are divided by their own <ph id="1" equiv="used" disp="populationName(ref, inputs)"/>.</source>
+        <target>Indicatorul <ph id="0" equiv="chosen"/> nu este publicat pentru aceste locuri; acestea sunt împărțite la propriul indicator <ph id="1" equiv="used"/>.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

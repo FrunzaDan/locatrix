@@ -1,4 +1,9 @@
-import { Aggregation, IndicatorDirection, ValueCategory } from '../interfaces/catalog';
+import {
+  Aggregation,
+  CitedReference,
+  IndicatorDirection,
+  ValueCategory,
+} from '../interfaces/catalog';
 import { classIndex, quantileBreaks } from './stats';
 import {
   ABOVE_SAME,
@@ -7,6 +12,7 @@ import {
   CHART_INK,
   RATING_SAME,
   ratingArm,
+  ratingColor,
   SEQUENTIAL_BLUE,
   SEQUENTIAL_NEUTRAL,
 } from './palette';
@@ -43,6 +49,28 @@ export interface ScaleReference {
   readonly direction: IndicatorDirection;
   /** Absent: `better`. */
   readonly sense?: ReferenceSense;
+  /** Set when the reference is a cited target or limit (ADR-0057) instead of the country's value or the average. */
+  readonly cited?: CitedComparison;
+}
+
+/**
+ * A map coloured against a cited target or limit (ADR-0057): what to say and link with it. The national value is kept
+ * in words beside it.
+ */
+export interface CitedComparison {
+  /** The catalog's label, e.g. "EU-wide 2030 target". */
+  readonly label: string;
+  /** The act or document, linked to `url`. */
+  readonly citation: string;
+  readonly url: string;
+  readonly inForceFrom?: number;
+  /**
+   * The period shown is before `inForceFrom` (owner rule, ADR-0057): the worse side is drawn in amber and orange,
+   * never red.
+   */
+  readonly ahead: boolean;
+  /** The country's value in the same period, when there is one, said in words. */
+  readonly national?: { readonly value: number; readonly label: string };
 }
 
 /** The reference of a total (or of an indicator without a national value): the mean of the places shown. */
@@ -73,6 +101,8 @@ export interface ColorScale {
 export type ScaleIndicator = {
   readonly direction?: IndicatorDirection;
   readonly aggregation?: Aggregation;
+  /** A cited target or limit (ADR-0057); leave it out for a computed view (change, per inhabitant), whose unit differs. */
+  readonly reference?: CitedReference;
 } & Partial<TraitsOf>;
 
 /** Places outside a scale's classes because their value is not a measurement ("none mapped in OpenStreetMap"). */
@@ -117,28 +147,94 @@ export function aboveText(verdict: Verdict, referenceLabel: string): string {
   }
 }
 
-/** How a value compares with a reference, in the words its sense allows (better/worse or higher/lower). */
+/**
+ * How a value compares with a reference, in the words its sense allows (better/worse or higher/lower). Against a cited
+ * target it says where the value lies ("Below the EU-wide 2030 target"); the thumb icon says whether that is better.
+ */
 export function comparisonText(
   verdict: Verdict,
-  reference: Pick<ScaleReference, 'label' | 'sense'>,
+  reference: Pick<ScaleReference, 'label' | 'sense' | 'cited' | 'direction'>,
 ): string {
+  if (reference.cited) {
+    return citedText(verdict, reference.direction, reference.cited.label);
+  }
   return reference.sense === 'above'
     ? aboveText(verdict, reference.label)
     : verdictText(verdict, reference.label);
+}
+
+/** "Above the EU-wide 2030 target", "Below …", "At …": where a value lies against a cited target or limit. */
+export function citedText(verdict: Verdict, direction: IndicatorDirection, target: string): string {
+  if (verdict === 'same') {
+    return $localize`:A value equal to a cited target, e.g. "At the EU-wide 2030 target" (ADR-0057)@@references.colorScale.at:At the ${target}:target:`;
+  }
+  const higher = (verdict === 'better') === (direction === 'higher-is-better');
+  return higher
+    ? $localize`:A value higher than a cited target, e.g. "Above the EU-wide 2030 target" (ADR-0057)@@references.colorScale.above:Above the ${target}:target:`
+    : $localize`:A value lower than a cited target, e.g. "Below the EU-wide 2030 target" (ADR-0057)@@references.colorScale.below:Below the ${target}:target:`;
+}
+
+/**
+ * A comparison with the reference's value in brackets: "Better than Romania (69.0 %)"; against a cited target
+ * "Below the EU-wide 2030 target (78 %), shown for comparison".
+ */
+export function comparisonWithValue(
+  verdict: Verdict,
+  reference: ScaleReference,
+  format: (value: number) => string,
+): string {
+  const text = comparisonText(verdict, reference);
+  const value = format(reference.value);
+  return reference.cited
+    ? $localize`:A comparison with a cited target and its value, e.g. "Below the EU-wide 2030 target (78 %), shown for comparison" (ADR-0057)@@references.colorScale.shownForComparison:${text}:comparison: (${value}:value:), shown for comparison`
+    : `${text} (${value})`;
+}
+
+/** "Romania: 69.0 %": the country's value, kept in words beside a cited target; null without one. */
+export function citedNationalText(
+  reference: ScaleReference,
+  format: (value: number) => string,
+): string | null {
+  const national = reference.cited?.national;
+  return national ? `${national.label}: ${format(national.value)}` : null;
+}
+
+/** "Applies from 2030; short of it is shown in orange, not red.": said while a cited target is not yet in force. */
+export function citedAheadText(reference: ScaleReference): string | null {
+  const year = reference.cited?.ahead ? reference.cited.inForceFrom : undefined;
+  return year === undefined
+    ? null
+    : $localize`:Note with a map coloured against a target that applies only from a later year (ADR-0057)@@references.colorScale.ahead:Applies from ${year}:year:; short of it is shown in orange, not red.`;
 }
 
 /**
  * The colour class of a comparison's icon (styles.scss): green for better or higher, red for worse, ochre for lower
  * (an indicator without a better side is never marked red); none for "same".
  */
-export function verdictClass(verdict: Verdict, sense: ReferenceSense | undefined): string {
+export function verdictClass(
+  verdict: Verdict,
+  sense: ReferenceSense | undefined,
+  ahead = false,
+): string {
   if (verdict === 'same') {
     return '';
   }
   if (verdict === 'better') {
     return 'lx-verdict-better';
   }
-  return sense === 'above' ? 'lx-verdict-lower' : 'lx-verdict-worse';
+  // Short of a target not yet in force (ADR-0057): ochre, never red.
+  return sense === 'above' || ahead ? 'lx-verdict-lower' : 'lx-verdict-worse';
+}
+
+/** {@link verdictClass} of a comparison with `reference`, ochre for "worse" before a cited target is in force. */
+export function referenceVerdictClass(verdict: Verdict, reference: ScaleReference): string {
+  return verdictClass(verdict, reference.sense, reference.cited?.ahead ?? false);
+}
+
+/** The year of a period id ("2023", "2023-Q4", "2023-05"); undefined when it does not start with one. */
+export function periodYear(period: string | undefined): number | undefined {
+  const match = period ? /^(\d{4})/.exec(period) : null;
+  return match ? Number(match[1]) : undefined;
 }
 
 /** The icon beside a comparison: thumbs for better/worse, arrows for higher/lower, none for "same". */
@@ -161,18 +257,44 @@ export function mean(values: readonly number[]): number | undefined {
 
 /**
  * The reference an indicator's values are coloured against (owner, 2026-12-03: every map red below, green above).
- * A rate (aggregation `none`) is compared with the national value when there is one; a total (the national value
- * would be the sum of all places) or a rate without a national value, with the mean of the places shown. With a
- * direction the comparison says better/worse (lower-is-better flips the colours); without, higher/lower.
+ * A cited target or limit comes first (ADR-0057): every level is coloured against it, the country's value kept in
+ * words, and before its `inForceFrom` (compared with the year of `period`) the worse side is amber. Otherwise a rate
+ * (aggregation `none`) is compared with the national value when there is one; a total (the national value would be
+ * the sum of all places) or a rate without a national value, with the mean of the places shown. With a direction the
+ * comparison says better/worse (lower-is-better flips the colours); without, higher/lower.
  */
 export function indicatorReference(
   values: readonly number[],
   indicator: ScaleIndicator,
   national: { readonly value: number | undefined; readonly label: string },
+  period?: string,
 ): ScaleReference | undefined {
   // Sensitive and categorical values are compared with nothing: no better/worse, no higher/lower (ADR-0048).
   if (isSensitive(indicator) || isCategorical(indicator)) {
     return undefined;
+  }
+  const cited = indicator.reference;
+  // The publisher allows a reference only with a direction and aggregation none; checked again here.
+  if (cited && indicator.direction && indicator.aggregation !== 'sum') {
+    const year = periodYear(period);
+    return {
+      value: cited.value,
+      label: cited.label,
+      // "EU-wide 2030 target" heads the legend; "ținta UE …" in Romanian starts lower-case in sentences.
+      heading: cited.label.charAt(0).toUpperCase() + cited.label.slice(1),
+      direction: indicator.direction,
+      sense: 'better',
+      cited: {
+        label: cited.label,
+        citation: cited.citation,
+        url: cited.url,
+        ...(cited.inForceFrom === undefined ? {} : { inForceFrom: cited.inForceFrom }),
+        ahead: cited.inForceFrom !== undefined && year !== undefined && year < cited.inForceFrom,
+        ...(national.value === undefined
+          ? {}
+          : { national: { value: national.value, label: national.label } }),
+      },
+    };
   }
   const sense: ReferenceSense = indicator.direction ? 'better' : 'above';
   const direction = indicator.direction ?? 'higher-is-better';
@@ -194,6 +316,22 @@ export function indicatorReference(
  */
 export const REFERENCE_STEPS = 4;
 
+/**
+ * The rating scale's positions short of a cited target that is not yet in force (owner rule, ADR-0057): amber, orange
+ * and deep orange, nearest the target first; never the red nuances.
+ */
+const AHEAD_SHADES = [-0.1, -0.2, -0.3] as const;
+
+/** `count` (1–3) amber and orange shades of the rating scale, nearest the reference first, the deepest last. */
+export function aheadArm(count: number): string[] {
+  const n = Math.max(1, Math.min(Math.floor(count), AHEAD_SHADES.length));
+  return n === 1
+    ? [ratingColor(AHEAD_SHADES[1])]
+    : n === 2
+      ? [ratingColor(AHEAD_SHADES[0]), ratingColor(AHEAD_SHADES[2])]
+      : AHEAD_SHADES.map((t) => ratingColor(t));
+}
+
 export function referenceScale(
   values: readonly number[],
   reference: ScaleReference,
@@ -211,10 +349,15 @@ export function referenceScale(
     if (distances.length === 0) {
       return { breaks: [] as number[], colors: [] as string[], classes: [] as ColorClass[] };
     }
-    const breaks = quantileBreaks(distances, Math.min(steps, distances.length));
+    // Short of a target not yet in force: at most AHEAD_SHADES.length amber and orange classes.
+    const most =
+      verdict === 'worse' && reference.cited?.ahead ? Math.min(steps, AHEAD_SHADES.length) : steps;
+    const breaks = quantileBreaks(distances, Math.min(most, distances.length));
     const colors = above
       ? aboveArm(verdict === 'better' ? 'higher' : 'lower', breaks.length + 1)
-      : ratingArm(verdict, breaks.length + 1);
+      : verdict === 'worse' && reference.cited?.ahead
+        ? aheadArm(breaks.length + 1)
+        : ratingArm(verdict, breaks.length + 1);
     const bounds = [Math.min(...distances), ...breaks, Math.max(...distances)];
     // Distance → value: the better side lies above the reference when higher is better.
     const upper = (verdict === 'better') === higherIsBetter;
@@ -258,6 +401,7 @@ export function indicatorScale(
   values: readonly number[],
   indicator: ScaleIndicator | undefined,
   national: { readonly value: number | undefined; readonly label: string },
+  period?: string,
 ): ColorScale {
   const notes = traitNotes(indicator);
   const withNotes = (scale: ColorScale): ColorScale =>
@@ -268,7 +412,7 @@ export function indicatorScale(
   if (isSensitive(indicator)) {
     return withNotes(sensitiveScale(values));
   }
-  const reference = indicator && indicatorReference(values, indicator, national);
+  const reference = indicator && indicatorReference(values, indicator, national, period);
   return withNotes(
     reference && values.length > 0 ? referenceScale(values, reference) : quantileScale(values),
   );

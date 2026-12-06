@@ -32,7 +32,8 @@ places of worship, ANAR hydrography, rail timetables, NASA FIRMS, the ANCPI cada
   is in a `CalendarTren` range and its bit is set. No publisher documentation (9 data.gov.ro packages, 2026-12-05);
   proven by the data: ranges cut out exactly the holidays whose bit is set (R 2201 Mon–Sat, R 2083 Mon–Fri+Sun), so a
   one-day entry without its bit is a leftover, not a run. Every `Tip` is `Da`; a train with another is left out
-  (`timetables.no-calendar`). Bit 7 ("also on holidays"?) is not read, assumed: `timetables.holiday-bit` (Info) names
+  (the reader's `rail.*` issues; the step no longer repeats them as `timetables.*`, wave 17 C; suspect positions add only
+  an Info count, `timetables.position-marked`). Bit 7 ("also on holidays"?) is not read, assumed: `timetables.holiday-bit` (Info) names
   the trains it would change (3 in 2026-27); bits 8, 9, 14 unused. `TipOprire` C and A are passenger stops; "Auto…"
   services are replacement buses (left out). Positions joined by station code from the MIT GTFS exporter's `stops.geojson` (pinned commit) and
   checked against railway km (12 suspect stretches, a warning) and against OSM `railway=station|halt` (`rail.position-osm`,
@@ -52,3 +53,6 @@ places of worship, ANAR hydrography, rail timetables, NASA FIRMS, the ANCPI cada
   exceeds 100 % in up to 213 UATs and is published uncapped (warning). Nothing after 2024-02 on data.gov.ro.
 - PNRR chargers (`PnrrChargersBuilder`): "X Total" and "Grand Total" rows are checks; county councils are a county
   indicator; Bucharest's sectors are added to the municipality; 14 national bodies (87 stations) are reported, not placed.
+- City GTFS (`GtfsStaticBuilder`, wave 17): TPBI + 16 external.gtfs.ro feeds, licence not stated (O16), counts only.
+  Oradea has 14 stops in Hungary (`geo.outside`); Sinaia's calendar ends 2026-12-30 (then `gtfs.expired`). Hand checks
+  use ANCPI's full polygons, not `boundaries-lau.geojson` (simplified: ±2 stops at borders).

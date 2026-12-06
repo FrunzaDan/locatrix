@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "mapMotion" area (ADR-0026, ai_docs/i18n.md): ids start with "mapMotion.". UX wave 2, agent E (Explore, God's Eye, maps). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+  </file>
+</xliff>

@@ -78,5 +78,18 @@
       "en": "Bucharest's green space is the one recorded in its Green Register, drawn up in 2011 under Law 24/2007 on green spaces in built-up areas (INS note).",
       "ro": "Suprafața spațiilor verzi din Municipiul București este cea din „Registrul verde” realizat în 2011 în baza Legii 24/2007 privind reglementarea și administrarea spațiilor verzi din intravilanul localităților (nota INS)."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

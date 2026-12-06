@@ -809,5 +809,14 @@
         "age": "Y15-74"
       }
     }
-  ]
+  ],
+  "checks": {
+    "range": [
+      { "min": 0, "max": 100 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts2", "atLeast": 8, "indicators": ["unemployment_rate_y15_74", "unemployment_rate_y15_74_men", "unemployment_rate_y20_64", "unemployment_rate_y20_64_men", "unemployment_rate_yge15", "unemployment_rate_yge15_men", "unemployment_rate_yge25", "unemployment_rate_yge25_men", "unemployment_rate_y15_74_ed3_4"] }
+    ]
+  }
 }

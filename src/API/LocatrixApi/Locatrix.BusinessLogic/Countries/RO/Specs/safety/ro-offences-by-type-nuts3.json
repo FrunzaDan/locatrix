@@ -375,5 +375,19 @@
       "en": "The types overlap (burglary of homes is part of burglary; theft of motor vehicles is part of theft) and are not a full list of offences: never add them up.",
       "ro": "Tipurile se suprapun (spargerea de locuințe face parte din spargeri; furtul de autovehicule face parte din furturi) și nu sunt o listă completă a infracțiunilor: nu le adunați niciodată."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "nuts3", "to": "nuts2" },
+      { "from": "nuts2", "to": "country" }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts2", "atLeast": 8 },
+      { "level": "nuts3", "atLeast": 42 }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts3", "indicators": ["offences_homicide", "offences_assault", "offences_robbery", "offences_burglary", "offences_burglary_homes", "offences_theft", "offences_vehicle_theft"] }
+    ]
+  }
 }

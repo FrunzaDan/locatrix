@@ -37,7 +37,6 @@ like the sibling repos' UIs (ADR-0014). It reads only the published artifacts.
   import each other; shared components take inputs and inject no services (exceptions: `lx-indicator-description`,
   `lx-indicator-select` read `CatalogStore`).
 
-
 ## How it works
 
 - State: signals + `rxResource`/`linkedSignal` (ADR-0008). Query params bind to inputs (`withComponentInputBinding`).
@@ -47,14 +46,13 @@ like the sibling repos' UIs (ADR-0014). It reads only the published artifacts.
   indicator pickers are `lx-indicator-select` (autocomplete; `utils/indicator-search.ts`: folded, ranked name > dataset >
   category > unit/tags; recent 5 in `lx-recent-indicators`; 60 rows then more on scroll/↓; `noneLabel`/`noneValue`);
   `mat-table` + `MatSort`/`MatPaginator` wired in effects. Theme and tokens: `src/styles.scss`.
-- Icons: inline SVG paths in `constants/icons.constants.ts` (Material Symbols, Apache-2.0, viewBox `0 -960 960 960`).
-- `lx-place-representation` (wave 15 M, area `representation`): the deputies' card on county pages and, as the county's,
-  on UAT pages (`LocatrixDataSource.representation(country)`, `utils/representation.ts`), with cdep.ro credited and linked.
-- Charts: ngx-echarts, tree-shaken in `components/charts/echarts-setup.ts`; ECharts 6 uses `outerBoundsMode`.
+- Icons: SVG paths in `constants/icons.constants.ts` (Material Symbols, Apache-2.0). Charts: ngx-echarts, tree-shaken in
+  `components/charts/echarts-setup.ts` (ECharts 6: `outerBoundsMode`). `lx-place-representation`: MPs on county and UAT
+  pages (`utils/representation.ts`), cdep.ro and senat.ro credited.
 - Languages (ADR-0026, [i18n](i18n.md)): one build per language (`/en/`, `/ro/`), texts marked with `i18n`/`$localize`
   and custom area ids, translations in `src/locale/<area>.ro.xlf`; numbers/dates only via `utils/format.ts`
-  (`formatLocale()`); the shell's switch keeps route and query; data read from `../data`, shared by the builds.
-- Restart `ng serve` after editing `angular.json`.
+  (`formatLocale()`); the shell's switch keeps route and query; data read from `../data`, shared by the builds. Restart
+  `ng serve` after editing `angular.json`.
 - Theme (D12, ADR-0040): `ThemeService` (system/light/dark in `localStorage` `lx-theme`; `data-theme` on `<html>`, set
   by `index.html` before first paint; light while printing; `overrideWith` for the embed's `theme=`); the switch is in
   the shell (area `theme`). Drawing code reads `COLOR_THEME`. CSS colours are `--lx-*` `light-dark()` tokens in

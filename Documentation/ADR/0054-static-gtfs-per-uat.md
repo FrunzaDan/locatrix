@@ -1,7 +1,7 @@
 # ADR-0054: Static public-transport timetables (GTFS) as a source kind
 
-**Status:** Proposed (2026-12-05, wave 17 plan `agent-plan-2026-12-05b.md`). Research 10 (`10-bucharest-gtfs.md`,
-`10-city-gtfs.md`).
+**Status:** Proposed, implemented in wave 17 (2026-12-05, `Roadmap/history.md` "Wave 17"). Research 10 (`10-research.md` §5,
+`10-research.md` §6).
 
 ## Context
 - Bucharest–Ilfov (TPBI, one regional feed), Cluj and Iași publish static GTFS zips; a dozen more cities are mirrored on
@@ -25,3 +25,10 @@
 ## Consequences
 - A new city is one line in the spec. A feed whose calendar has expired publishes nothing new and is reported stale.
 - Per-capita ratios (departures per 1,000 residents) are spec files over the new dataset.
+
+## Implementation (wave 17 G, 2026-12-05)
+- `gtfs-static` kind (`Specs/GtfsStaticSpec.cs`), `Sources/GtfsFeed.cs` (streaming zip reader, no new package),
+  `Datasets/GtfsStaticBuilder.cs`; `ro-city-transit` (stops, routes, average-weekday departures; 172 UATs, 18 counties,
+  the country) and `ro-city-transit-per-1000`. 17 feeds (TPBI + 16 external.gtfs.ro), each its own `SourceInfo`,
+  licence not stated (O16). An expired feed is left out with a `gtfs.expired` warning (its UATs lose their values)
+  rather than the dataset going stale (assumed; owner may overturn). No `checks` block on this kind yet.

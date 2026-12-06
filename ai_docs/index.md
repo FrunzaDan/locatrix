@@ -12,11 +12,13 @@ Static-first (ADR-0001): no HTTP API or database until Milestone 2.
 UI `src/UI/` (Angular 22, Material, MapLibre, ECharts, SCSS); pipeline `src/API/LocatrixApi/` (.NET 10 console, 4 projects
 + tests, like the sibling repos, ADR-0014); data `src/UI/public/data/` (published; a bundle outside git, ADR-0039, pinned by `data-bundle.json`) and `data/raw/` (download cache, git-ignored).
 
+Full tree: [README](../README.md#repository-layout).
+
 ```
 src/API/LocatrixApi/  Locatrix.Domain (artifact contract), .BusinessLogic (Sources/, Datasets/, Overlays/, Tiles/, Pipeline/, Publishing/),
                       .DataAccess (RawStore, ArtifactFileStore), .Cli (Program.cs, `build`), .Tests (xUnit v3, Architecture/ checks layers)
 src/UI/src/app/       components/, services/, interfaces/, utils/, constants/, testing/
-Documentation/ (Project_Overview, Domain_Model, ADR/, Research/, Roadmap/); tools/agents/ (wave scripts, no CI); build.sh, build-test.sh, run.sh, global.json
+Documentation/ (Project_Overview, ADR/, Research/, Roadmap/, Hosting); tools/agents/ (wave scripts, no CI); build.sh, build-test.sh, run.sh, global.json
 ```
 
 ## How it works
@@ -33,7 +35,7 @@ sources (Eurostat, INS TEMPO, data.gov.ro CKAN, HDX, ANCPI, ANM, ANPM, USGS, OSM
 
 Read only the notes the task needs. Pipeline (.NET):
 - [pipeline](pipeline.md) — the .NET projects and layers, key files, the run and its steps.
-- [pipeline-specs](pipeline-specs.md) — adding a dataset, ratio or overlay; spec files; Romanian texts.
+- [pipeline-specs](pipeline-specs.md) — adding a dataset, ratio or overlay; spec files; Romanian texts. [spec-kinds](spec-kinds.md) — every spec-file kind and its members; declared checks (ADR-0055).
 - [pipeline-sources](pipeline-sources.md) — source defects: downloads, FileGDB, population grid, Eurostat, USGS, ANPM, ANOFM, OSM, census tables.
 - [pipeline-sources-ins](pipeline-sources-ins.md) — TEMPO matrices, UAT area, local budgets, population. [pipeline-sources-county](pipeline-sources-county.md) — county series, health lists, exams. [pipeline-sources-geo](pipeline-sources-geo.md) — Wikidata, INP, ANAR shapefiles, rail, FIRMS, ANCPI cadastre, PNRR chargers. [pipeline-sources-money](pipeline-sources-money.md) — EU projects and other public money (wave 15). [pipeline-sources-civic](pipeline-sources-civic.md) — elections, justice counts, MPs (sensitive, wave 15).
 - [geography](geography.md) — matching, ids, country packs, levels, boundary tiles.
@@ -47,9 +49,10 @@ Web (Angular):
 - [web-views](web-views.md) — play through time, PNG downloads, print, `/embed/map`, dashboard (waves 11–13).
 - [web-value-views](web-value-views.md) — values computed in the browser: change, difference, per inhabitant, per km².
 - [indicator-kind](indicator-kind.md) — observed vs modelled indicators: specs, place files, labels, what skips them.
+- [analytics-links](analytics-links.md) — the `links` step (ADR-0058): pairs tested per level, rules, families, caps, controls, within check, `links.json`.
 - [two-source-checks](two-source-checks.md) — two sources counting the same thing: the `checks` step, artifact, tile.
-- [web-analytics](web-analytics.md) — Explore and Analytics URLs, compare, correlation 2D/3D, copy link, downloads, About.
-- [web-colour-a11y](web-colour-a11y.md) — rating colours, flags, coverage gaps, accessibility, motion.
+- [web-analytics](web-analytics.md) — Explore and Analytics URLs, compare, correlation 2D/3D, copy link, downloads, About. [web-correlation](web-correlation.md) — correlation tabs, examples, gallery, residual map, paradox check. [web-groups](web-groups.md) — the Groups tab.
+- [web-colour-a11y](web-colour-a11y.md) — rating colours, flags, coverage gaps, accessibility, motion. [web-motion](web-motion.md) — motion tokens, enter/leave classes, skeletons.
 - [place-page-search](place-page-search.md) — place page, place files in the web app, global search, rank words, old ids.
 - [i18n](i18n.md) — languages: one `$localize` build per language (/en/, /ro/), marking conventions and area ids, translation files per agent, locale formats, `i18n:missing`.
 Working on the repo:
@@ -72,8 +75,8 @@ Working on the repo:
 ## Gotchas / conventions
 
 - Indicator traits (ADR-0048): read them through `utils/indicator-traits.ts` (`isRanked`, `traitFormat`, `traitNotes`,
-  `isForbiddenPair` justice × civic, `offeredInPickers` hides band bounds), never by testing ids; `indicatorScale` returns
-  `unranked`, `categorical`, `notes`.
+  `isForbiddenPair` (see below), `offeredInPickers` hides band bounds), never by testing ids; `indicatorScale` returns
+  `unranked`, `categorical`, `notes`. `isForbiddenPair`: justice × civic and justice × identity (ADR-0048 amendment 2026-12-06).
 - People: only MPs are named (`representation/<CC>.json`: name, party, group, official link, counters). Nobody's age or
   birth date anywhere; no other person's name (candidates, mayors, beneficiaries, firms' people).
 - No fake analytics: every figure traces to a catalog source and is shown with its attribution. Verify a
@@ -81,6 +84,8 @@ Working on the repo:
 - Fail loudly: problems go to `IssueLog` → build report → Data operations page. A failed dataset stays stale.
 - Numbers in the pipeline: parse only with `Text/Numbers.TryParseFinite` (NaN/±∞ refused), never `double.TryParse`;
   `Architecture/NumberParsingTests` enforces it.
+- Population and area denominators come from the catalog's `concept` (ADR-0057); never list dataset ids for them in the
+  environment: a new population dataset sets `concept` in its spec or builder.
 - No hard-coded country in the app (`APP_CONFIG.defaultCountry`, the catalog). Country-specific logic lives
   in the pipeline's country packs (`Countries/<CC>/`, `ICountryPack`, ADR-0032); generic pipeline code names no country.
 - Backend: .NET 10 (ASP.NET Core, EF Core, PostgreSQL + PostGIS from M2), a modular monolith. No secrets in

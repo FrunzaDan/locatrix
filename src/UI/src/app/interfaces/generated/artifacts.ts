@@ -4,7 +4,7 @@
  * the repository root, then `npm run schema:types`. interfaces/contract.ts checks the hand-written interfaces against
  * these types.
  *
- * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), GeographyArtifact (entities.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json), RepresentationArtifact (representation.schema.json), TimetableArtifact (timetable.schema.json).
+ * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), GeographyArtifact (entities.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json), RepresentationArtifact (representation.schema.json), TimetableArtifact (timetable.schema.json).
  */
 
 /**
@@ -377,6 +377,23 @@ export interface CheckTestResult {
  */
 export type CheckTests = 'b-above-a' | 'a-only' | 'b-only';
 
+/**
+ * A cited value an indicator is measured against (ADR-0057): a target or a limit from a law, a plan or an
+ * international body, in the indicator's unit. Only on an indicator with a direction and aggregation none.
+ */
+export interface CitedReference {
+  /** The target or limit, in the indicator's unit. */
+  readonly value: number;
+  /** What it is, in English ("EU 2030 target"); an EU-wide target says so. */
+  readonly label: string;
+  /** The act or document, by name and number ("Council Resolution 2021/C 66/01"). */
+  readonly citation: string;
+  /** Where the citation can be read. */
+  readonly url: string;
+  /** The first year the target or limit applies; before it, the worse side is never red. Null: in force. */
+  readonly inForceFrom?: number;
+}
+
 export type CommercialUse = 'allowed' | 'not-allowed' | 'unconfirmed';
 
 /** An electoral constituency of a legislature. */
@@ -598,6 +615,13 @@ export interface IndicatorBand {
   readonly label: string;
 }
 
+/**
+ * What an indicator is, for the web app to find it without naming a dataset (ADR-0057). Closed list.
+ * `population.resident`: Usually resident population (people who live in the place), persons. `population.domicile`:
+ * Population by legal domicile (includes people living abroad), persons. `area.km2`: Total area of the place, km².
+ */
+export type IndicatorConcept = 'population.resident' | 'population.domicile' | 'area.km2';
+
 export interface IndicatorDefinition {
   readonly id: string;
   readonly name: string;
@@ -648,6 +672,16 @@ export interface IndicatorDefinition {
    * the web app prints the basis and its caveat with every value. Null for indicators that are not money.
    */
   readonly moneyBasis?: IndicatorMoneyBasis;
+  /**
+   * IndicatorConcept (ADR-0057): what the indicator is (a population, an area), so the web app finds the denominators
+   * of its value views from the catalog. At most one per concept per dataset. Null for most indicators.
+   */
+  readonly concept?: IndicatorConcept;
+  /**
+   * A cited target or limit the indicator is measured against (ADR-0057); requires a IndicatorDefinition.Direction.
+   * Null otherwise.
+   */
+  readonly reference?: CitedReference;
 }
 
 /** An indicator's members kept out of the core catalog (ADR-0044, 2026-12-04 amendment). */
@@ -665,6 +699,22 @@ export type IndicatorDirection = 'higher-is-better' | 'lower-is-better';
  * IndicatorKind.Observed; a modelled indicator always names its IndicatorDefinition.Scenario.
  */
 export type IndicatorKind = 'observed' | 'modelled';
+
+/** One association between two indicators across the places of a level. */
+export interface IndicatorLink {
+  readonly x: LinkSide;
+  readonly y: LinkSide;
+  /** Places with a value on both sides. */
+  readonly n: number;
+  /** Pearson's r over the N places. */
+  readonly pearsonR: number;
+  /** Spearman's ρ (rank correlation) over the same places; links are kept and sorted by it. */
+  readonly spearmanRho: number;
+  /** The partial ρ given each of the level's controls that has values for enough of these places. */
+  readonly controls: readonly LinkControlResult[];
+  /** The sign of r inside each parent place; null when the level has no usable parent level. */
+  readonly within?: LinkWithin;
+}
 
 /**
  * What the lei of a money indicator are (ADR-0046); never added across bases. `allocated`: A programme's assigned
@@ -724,6 +774,77 @@ export interface LineStringGeometry {
   readonly type: 'LineString';
   /** A line's positions in drawing order, at least two. */
   readonly coordinates: readonly Position[];
+}
+
+/** A control: an indicator that may explain a link (population density for size, a value per inhabitant for wealth). */
+export interface LinkControl {
+  /** Stable kebab-case key a link's results refer to ("size", "wealth"). */
+  readonly id: string;
+  readonly indicator: LinkSide;
+}
+
+/** A link tested against one control. */
+export interface LinkControlResult {
+  /** The LinkControl.Id of the level's control. */
+  readonly controlId: string;
+  /** Places with values on X, Y and the control. */
+  readonly n: number;
+  /** Spearman's ρ of X and Y with the control's ranks partialled out. */
+  readonly partialRho: number;
+}
+
+/** The scan of one level of one country and the links it kept, strongest first (by |ρ|). */
+export interface LinkLevel {
+  readonly countryCode: string;
+  /** A level id of the country. */
+  readonly level: string;
+  /** Indicators that met the rules (rate-like, observed, not categorical, enough places). */
+  readonly indicatorsTested: number;
+  /** Allowed pairs of those indicators with enough places in common. */
+  readonly pairsTested: number;
+  /** Of those, pairs at or above the strength and place thresholds (before the cap). */
+  readonly pairsStrong: number;
+  /** The indicators each link is also tested against (partial ρ), with their period. */
+  readonly controls: readonly LinkControl[];
+  /** The parent level whose places the within-group sign check uses; null when none was usable. */
+  readonly groupLevel?: string;
+  /** The kept links, at most the cap, strongest first. */
+  readonly links: readonly IndicatorLink[];
+}
+
+/**
+ * `links.json` (ADR-0058): the strongest associations between published indicators across the places of a level,
+ * found by the build rather than picked by hand. Each link carries both coefficients, the places counted, its partial
+ * rank correlation given each control (size, wealth) and whether its sign holds inside the parent places. Findings
+ * about places, never about people, and never a cause: not ranked, not coloured better or worse. Pairs the owner
+ * ruled out (justice × civic, justice × identity; ADR-0048) are never tested.
+ */
+export interface LinksArtifact {
+  readonly schemaVersion: number;
+  readonly generatedAt: string;
+  /** One entry per country and level scanned, in the country's level order. */
+  readonly levels: readonly LinkLevel[];
+  /** The sources of every indicator named in a link (ADR-0025); null in files written before credits. */
+  readonly credits?: ArtifactCredits;
+}
+
+/** An indicator at a period, as a link names it. */
+export interface LinkSide {
+  readonly datasetId: string;
+  readonly indicatorId: string;
+  readonly period: string;
+}
+
+/** Whether a link's sign holds inside the parent places (Simpson's paradox check). */
+export interface LinkWithin {
+  /** The level of the groups (counties for municipalities, regions for counties). */
+  readonly parentLevel: string;
+  /** Parent places with enough of their own places to compute r. */
+  readonly groups: number;
+  /** Of those, groups whose r has the sign of the overall r. */
+  readonly sameSign: number;
+  /** Groups whose r has the other sign (the rest are 0). */
+  readonly oppositeSign: number;
 }
 
 /**

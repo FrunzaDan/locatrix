@@ -81,8 +81,8 @@ public sealed class TimetablesStepTests
             train.Stops);
         var op = Assert.Single(artifact.Operators);
         Assert.Equal(("infofer-timetables", 1), (op.SourceId, op.Trains));
-        Assert.Contains(issues.Issues, i => i.Code == "timetables.replacement-bus" && i.Message.StartsWith("1 services", StringComparison.Ordinal));
-        Assert.Contains(issues.Issues, i => i.Code == "timetables.no-calendar" && i.Message.Contains("IC 6", StringComparison.Ordinal));
+        // The reader reports buses and calendar-less trains as rail.*: the step does not repeat them as timetables.*.
+        Assert.DoesNotContain(issues.Issues, i => i.Code is "timetables.replacement-bus" or "timetables.no-calendar");
     }
 
     [Fact]
@@ -119,7 +119,8 @@ public sealed class TimetablesStepTests
         Assert.Equal(new TimetableStation("30691", "Brașov", null, null, null), stations["30691"]);
         Assert.Null(stations["31164"].PlaceId);
         Assert.Contains(issues.Issues, i => i.Code == "timetables.station-no-position" && i.Message.StartsWith("1 of 4 stations", StringComparison.Ordinal));
-        Assert.Contains(issues.Issues, i => i.Code == "timetables.position-suspect" && i.Severity == IssueSeverity.Warning);
+        Assert.DoesNotContain(issues.Issues, i => i.Code == "timetables.position-suspect");
+        Assert.Contains(issues.Issues, i => i.Code == "timetables.position-marked" && i.Severity == IssueSeverity.Info);
     }
 
     [Theory]

@@ -86,6 +86,39 @@
       ],
       "additionalProperties": false
     },
+    "CitedReference": {
+      "description": "A cited value an indicator is measured against (ADR-0057): a target or a limit from a law, a plan or an international body, in the indicator's unit. Only on an indicator with a direction and aggregation none.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "The target or limit, in the indicator's unit.",
+          "type": "number"
+        },
+        "label": {
+          "description": "What it is, in English (\"EU 2030 target\"); an EU-wide target says so.",
+          "type": "string"
+        },
+        "citation": {
+          "description": "The act or document, by name and number (\"Council Resolution 2021/C 66/01\").",
+          "type": "string"
+        },
+        "url": {
+          "description": "Where the citation can be read.",
+          "type": "string"
+        },
+        "inForceFrom": {
+          "description": "The first year the target or limit applies; before it, the worse side is never red. Null: in force.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "value",
+        "label",
+        "citation",
+        "url"
+      ],
+      "additionalProperties": false
+    },
     "CommercialUse": {
       "enum": [
         "allowed",
@@ -444,6 +477,14 @@
       ],
       "additionalProperties": false
     },
+    "IndicatorConcept": {
+      "description": "What an indicator is, for the web app to find it without naming a dataset (ADR-0057). Closed list. `population.resident`: Usually resident population (people who live in the place), persons. `population.domicile`: Population by legal domicile (includes people living abroad), persons. `area.km2`: Total area of the place, km².",
+      "enum": [
+        "population.resident",
+        "population.domicile",
+        "area.km2"
+      ]
+    },
     "IndicatorDefinition": {
       "type": "object",
       "properties": {
@@ -508,6 +549,14 @@
         "moneyBasis": {
           "description": "IndicatorMoneyBasis (ADR-0046): what the lei of a money indicator are (allocated, contracted, paid, executed); the web app prints the basis and its caveat with every value. Null for indicators that are not money.",
           "$ref": "#/$defs/IndicatorMoneyBasis"
+        },
+        "concept": {
+          "description": "IndicatorConcept (ADR-0057): what the indicator is (a population, an area), so the web app finds the denominators of its value views from the catalog. At most one per concept per dataset. Null for most indicators.",
+          "$ref": "#/$defs/IndicatorConcept"
+        },
+        "reference": {
+          "description": "A cited target or limit the indicator is measured against (ADR-0057); requires a IndicatorDefinition.Direction. Null otherwise.",
+          "$ref": "#/$defs/CitedReference"
         }
       },
       "required": [

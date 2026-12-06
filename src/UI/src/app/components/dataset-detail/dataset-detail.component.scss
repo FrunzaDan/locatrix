@@ -203,3 +203,38 @@ tr[id^='indicator-']:target td {
   align-items: center;
   min-height: 24px;
 }
+
+.period-strip {
+  display: flex;
+  gap: 2px;
+  margin-top: 6px;
+  max-width: 320px;
+}
+.tick {
+  flex: 1;
+  height: 10px;
+  min-width: 2px;
+  border-radius: 1px;
+  background: var(--lx-track);
+  border: 1px solid var(--lx-border);
+  box-sizing: border-box;
+}
+.tick.recent {
+  background: var(--lx-accent);
+  border-color: var(--lx-accent);
+}
+.level-strip {
+  display: flex;
+  gap: 2px;
+  margin-top: 6px;
+  max-width: 160px;
+}
+.seg {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--lx-track);
+}
+.seg.on {
+  background: var(--lx-accent);
+}

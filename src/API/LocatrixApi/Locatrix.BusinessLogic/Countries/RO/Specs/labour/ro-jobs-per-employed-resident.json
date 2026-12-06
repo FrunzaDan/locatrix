@@ -70,5 +70,11 @@
         "ro": "Doar 2021: salariații din 2021 sunt împărțiți la persoanele ocupate rezidente de la recensământul din 2021; ceilalți ani nu au un recensământ la care să fie împărțiți."
       }
     }
-  ]
+  ],
+  "checks": {
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

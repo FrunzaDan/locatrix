@@ -7,7 +7,12 @@ import {
   inject,
   input,
   signal,
+  viewChild,
+  ElementRef,
+  afterRenderEffect,
 } from '@angular/core';
+import { IconComponent } from '../icon/icon.component';
+import { IconName } from '../../constants/icons.constants';
 import { DOCUMENT } from '@angular/common';
 import { activeSection } from '../../utils/section-spy';
 
@@ -15,6 +20,8 @@ import { activeSection } from '../../utils/section-spy';
 export interface SectionNavItem {
   readonly id: string;
   readonly label: string;
+  /** A picture of what kind of section it is (decoration beside the label). */
+  readonly icon?: IconName;
 }
 
 /**
@@ -26,6 +33,7 @@ export interface SectionNavItem {
 @Component({
   selector: 'lx-section-nav',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [IconComponent],
   templateUrl: './place-section-nav.component.html',
   styleUrl: './place-section-nav.component.scss',
 })
@@ -37,7 +45,21 @@ export class PlaceSectionNavComponent {
   private readonly current = signal<string | null>(null);
   protected readonly active = computed(() => this.current() ?? this.items()[0]?.id ?? null);
 
+  private readonly links = viewChild<ElementRef<HTMLElement>>('links');
+  /** Where the sliding marker under the current link sits (px in the link row); null until measured. */
+  protected readonly marker = signal<{ left: number; width: number } | null>(null);
+
   constructor() {
+    afterRenderEffect(() => {
+      this.active();
+      this.items();
+      const current = this.links()?.nativeElement.querySelector<HTMLElement>('a.current');
+      const next = current ? { left: current.offsetLeft, width: current.offsetWidth } : null;
+      const was = this.marker();
+      if (next?.left !== was?.left || next?.width !== was?.width) {
+        this.marker.set(next);
+      }
+    });
     const win = this.document.defaultView;
     const Observer = win?.IntersectionObserver;
     if (!Observer) {

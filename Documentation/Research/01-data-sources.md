@@ -1356,3 +1356,120 @@ permanent lists (18,180,175), as for every year. The age groups add up to LT at 
   party, constituency, page link. Never taken: the date of birth each card shows, photo, anything else.
 - **cdep.ro, alphabetical list** (same source as `cdep-deputies`, licence as there): the national-minority deputies and the
   members the constituency pages do not show. robots.txt disallows only /declaratii/ (checked 2026-12-05).
+
+### G (wave 17)
+
+City public transport from static GTFS (ADR-0054): spec `Countries/RO/Specs/transport/ro-city-transit.json` (kind
+`gtfs-static`), one source per feed (ids `gtfs-tpbi`, `gtfs-ro-<city>`; `Sources/GtfsFeedSources.cs`). Checked 2026-12-05.
+
+- **TPBI Bucharest–Ilfov** (`gtfs-tpbi`): https://gtfs.tpbi.ro/regional/BUCHAREST-REGION.zip (8,642,965 bytes,
+  Last-Modified 2026-11-04; calendar 2026-10-07 to 2027-01-05; STB, Metrorex, STV, STCM, Regio Serv). **Licence not stated**:
+  gtfs.tpbi.ro's index names only the association; tpbi.ro has no open-data page and its "Termeni și Condiții"
+  (https://tpbi.ro/termeni-si-conditii/) grant no licence: "Conținutul (care include – fără limitare – materiale și informații
+  […] meta-date […]) este proprietatea TPBI sau a părții care îl furnizează și este protejat de legislația privind
+  proprietatea intelectuală" (the website's content; the feed is not mentioned). Inside the feed, `feed_info.txt` names
+  FlashWeb IT as publisher, `attributions.txt` ADTPBI as authority; no licence field. Commercial use: not stated. Used on
+  O16, the gap recorded; only counts per place are published.
+- **external.gtfs.ro** (GTFS Inspector, "gtfs.ro" self-built feeds), 16 Romanian feeds whose calendar covered 2026-12-05
+  (`metadata/feeds.stats.json`): Arad (CTP Arad), Bistrița (TRANSMIXT, EXMITIANI ANI Tour Năsăud), Brăila (Braicar), Călărași
+  (Ali Trans Com), Cluj-Napoca (CTP Cluj), Constanța (CT BUS), Craiova (RAT Craiova), Dej (Transurb), Focșani (Transport Public),
+  Iași (SCTP Iași), Mediaș (Meditur), Oradea (OTL), Satu Mare (Transurban), Sinaia (Transport Urban Sinaia, calendar ends
+  2026-12-30), Tulcea (Transport Public), Zalău (Transurbis); 17 MB for all 17 feeds. **Licence not stated**: no licence or
+  terms text on external.gtfs.ro or gtfs.ro (an empty page, "Oops Aici nu pare să se afle nimic..."); `feed_info.txt`
+  names TransitData (transitdata.eu did not resolve on 2026-12-05), `attributions.txt` FlashWeb IT; no licence field.
+  Commercial use: not stated. Used on O16, the gap recorded.
+- Not taken yet: the Romanian feeds feeds.json lists from other publishers (mirrored at `external.gtfs.ro/mirrored/`),
+  each needing its own licence read first: Sibiu, Timișoara, Brașov, Ploiești, Târgoviște, Suceava, Botoșani, Reșița, Buzău
+  (city and county), Râmnicu Sărat, Odorheiu Secuiesc, Vrancea county, Galați (three operators) and Focșani's own feed. Their
+  origins in feeds.json: tursib.ro, smtt.ro, cjvrancea.ro, tpfocsani.ro, gtfs.opendev.ro, GitHub (one, Brașov, an osm2gtfs
+  export of OpenStreetMap: ODbL, share-alike) and codeberg.org.
+
+### B (wave 17)
+
+- **INS census 2021, table 7.8** ("Clădiri rezidențiale după perioada construirii și tipul clădirii rezidențiale, pe medii de
+  rezidență și județe", `RPL2021_Tabel-7.8.xlsx`, 169,805 bytes, uploaded 2026-02-20), from the results page
+  https://www.recensamantromania.ro/rezultate-rpl-2021/rezultate-definitive/ (the file link is found on the page, like tables
+  1.03 and 7.12). Same source entry as the other census datasets (`ins-census-2021`); no new `SourceInfo`. Dataset
+  `ro-census-2021-building-age` (county and country only: 183 indicators, 7,809 values) and ratios
+  `ro-census-building-age-ratios` (shares built before 1991 and after 2010 among buildings of known period; 86 values).
+  Checked 2026-12-05: the portal gives no licence; INS "Re-use of ESS statistics" (https://insse.ro/cms/en/content/re-use-ess-statistics,
+  read 2026-12-05): re-use "under the general conditions stipulated by the Law no.109/2007", the source "very precise quoted,
+  with reference to the title of the survey and to the year", and "any distorsion from the original meaning of data is not
+  allowed"; commercial use allowed on the owner's decision of 2026-12-02 (section 2.1). Credit line: "Source: INS
+  (www.insse.ro), Population and Housing Census 2021 (RPL2021), final results".
+- **Layout read:** one sheet per county plus ROMANIA first (43 sheets: 41 counties, MUNICIPIUL BUCURESTI, ROMANIA). Per sheet the
+  first row is the place's total (urban and rural together), then the four types (individual house, duplex, row house,
+  apartment block), then the URBAN and RURAL rows (each with its own four type rows, also read). Bucharest has no RURAL row. Columns: total, ten periods, "informatie nedisponibila".
+  Checked on the file: in all 42 county sheets and ROMANIA the ten periods plus "not available" add up to the total and the
+  types add up to the total in every column; the counties add up to the ROMANIA row in every column (no difference to
+  report). Bucharest's total row has one empty trailing cell, not a value.
+- **Personal data:** none (counts of buildings).
+
+### S (wave 17)
+
+- **Senatul României, older legislatures** (`senat-senators`, same source and licence as D (wave 16)): the same page,
+  https://www.senat.ro/FisaSenatori.aspx, posted as an ASP.NET form. Checked 2026-12-05: no robots.txt (404); the
+  legal notice now redirects to https://www.senat.ro/juridic.aspx and still reads "reproducerea lor nu este autorizată
+  decât în scopuri necomerciale, cu respectarea integrităţii elementelor reproduse şi menţionarea sursei" (non-commercial
+  with the source named; Locatrix is non-commercial for now). How it works: the page's `ddLegislatura` post-back (with
+  `__VIEWSTATE`, `__EVENTVALIDATION`) only refreshes the session list; each session is then listed with a
+  `cmdSearch` post (legislature + `ddSesiune`). The empty `ddColegiul` select must not be sent (the site answers 302 to
+  `/500.aspx`, HTTP 500). A session lists every member whose mandate had not ended before it (session 100 of 2020 lists
+  CIORTEA, who took his seat in July 2024), so a legislature is the union of its sessions. The cards show a party per
+  session's records but no party at election (the member page neither: "Formaţiunea politică" now only), so the party
+  is the member's last listed session's; "-" and an empty "Partid:" are no party. Group lines are empty before 2024.
+  Legislatures offered: 1990–2024; read from 2008 (as the deputies). 62 requests (1 GET, 4 legislature post-backs, 57
+  session posts), 33 MB cached; 106 s cold at one request a second.
+- Senators listed (all sessions) against the chamber's size: 2008–2012 137 (137 elected, alba24.ro on BEC); 2012–2016
+  178 (176 sworn in, evz.ro); 2016–2020 142 (136); 2020–2024 151 (136: PSD 47, PNL 41, USR PLUS 25, AUR 14, UDMR 9, BEC
+  via digi24.ro/europalibera.org); 2024–2028 137 (134 sitting: the site's own count on the page). The difference is
+  members who replaced others. senat.ro states no size per legislature. Cluj 2020 by hand (member pages, 2026-12-05):
+  BORDEI, DÎNCU (until 10.07.2024), LÁSZLÓ, OROS elected 06.12.2020; CIORTEA validated 17.07.2024 in DÎNCU's place.
+
+### E (wave 17)
+
+Checked 2026-12-05. **Local elections 2016** (no new source id: `aep-ogl`): turnout (`ro-turnout-local`) and the elected
+mayor's party (`ro-mayor-party`, party only), owner question 4. **Local elections 2008: not found** (below).
+
+| Source | URL | Format | Licence (quoted) | Commercial use | Geography |
+|---|---|---|---|---|---|
+| AEP locals 2016, 5 June (`aep-ogl`) | https://data.gov.ro/dataset/alegeri-pentru-autoritatile-administratiei-publice-locale-2014-t1 (named "…-2014-t1", titled "Alegeri pentru Autoritățile Administrației Publice Locale 2016 tur 1", created 2016-07-26): `exportpvpag1.csv` (4.4 MB, reports' first pages), `exportmandate.csv` (1.5 MB, "Lista competitorilor care au obtinut mandate"), `exportpvpag2.csv` (51 MB, votes per competitor, not read), legend `alegerilocale2016.txt` | CSV `,` UTF-8 with BOM | CKAN `license_id` `uk-ogl`, `license_title` "OGL-ROU-1.0" (package_show 2026-12-05); OGL-ROU-1.0: reuse "în scop comercial sau necomercial" | allowed | `Siruta` of the UAT (or Bucharest sector) per circumscription row |
+| AEP locals 2016, 19 June (`aep-ogl`) | https://data.gov.ro/dataset/alegeri-pentru-autoritatile-administratiei-publice-locale-2014-t2 ("… 2016 tur 2"): `exportmandate-2.csv`, the 5 June list plus the two mayors of 19 June | as above | `uk-ogl`, "OGL-ROU-1.0" (2026-12-05) | allowed | as above |
+
+Findings:
+- Turnout: the circumscription rows ("Nivel" CE) of the mayor ballot ("Alegeri" PRIMARI) of `exportpvpag1.csv`, one per UAT
+  and one per Bucharest sector (3,186 rows); `a1` = permanent lists, `b` = voters on every list (the legend's art. 94 and 103
+  of Law 115/2015). Their sums equal the Central Electoral Bureau's national report for the mayors (`P/BEC`, Anexa 20,
+  10.06.2016, in https://locale2016.bec.ro/wp-content/uploads/2016/06/Comunicat-10.06.2016.pdf, page 11, a scan read
+  2026-12-05): a = 18,462,456, a1 = 18,161,493, b = 8,893,666, "Gradul de participare la vot [pct. b : pct. a(%)] 48,17 %",
+  3,184 mayor mandates. Locatrix's turnout divides by the permanent lists: 48.97 %.
+- Mayors: the "PRIMARI" and "PRIMAR GENERAL" rows of `exportmandate.csv` with a mandate (3,184 + 1). Per party they equal
+  BEC's "Situaţia mandatelor repartizate pe partide" (https://locale2016.bec.ro/wp-content/uploads/2016/06/SIAL2016_Situatia_mandatelor_partide.xlsx,
+  read 2026-12-05): total 3,184; PSD 1,677, PNL 1,081, UDMR 195, ALDE 64, independents 53, UNPR 26, PSD + UNPR 19. The
+  six sector mayors are not shown; Bucharest's general mayor is "ALIANŢA ELECTORALĂ PSD + UNPR". `CandidaturaPersoana`
+  (the candidate) is never read, nor an independent's `Competitor` (the name); `NumeUtilizator` (the data-entry
+  operator) in the report files is never read. The vote file's winners agree with the list except two circumscriptions where
+  several independents share one code (13169, 118058): the list of mandates is AEP's own result, so it is used.
+- Ties: Șag (Timiș) and Vîlcelele (Buzău) elected their mayor on 19 June 2016 (art. 101 (3) of Law 115/2015, BEC's final
+  results page https://locale2016.bec.ro/rezultate/): named in the build report, not merged (as 24 June 2012).
+- **Locals 2008: no file found.** data.gov.ro: none of AEP's 24 packages and no `package_search` for "alegeri 2008",
+  "locale 2008" (2026-12-05). prezenta.roaep.ro's list of elections starts in 2019. roaep.ro and alegeri.roaep.ro (AEP's
+  results portal, where 2008 was a page built from AEP's data service `v1_local_*`) answer every request, robots.txt
+  included, with a Google reCAPTCHA "Checking your browser" page (2026-12-05): not passed. The Internet Archive holds the
+  page (`alegeri.roaep.ro/?alegeri=locale-2008`, 2018-12-04) without its data, and its CDX service answered 503 most of the
+  day. beclocale2008.ro is a domain for sale. 2008 stays open.
+
+### E (wave 18)
+
+- **INS TEMPO ART101B, SCL101C, ART112A** (spec files `ro-libraries-uat`, `ro-education-units-uat`, `ro-spectators-uat`;
+  existing `tempo-locality` builder, no code). Publisher: Institutul National de Statistica. Licence page
+  `https://insse.ro/cms/en/content/re-use-ess-statistics` (checked 2026-12-05): "NSI Romania can allow the re-use of
+  information produced by itself under the general conditions stipulated by the Law no.109/2007 and the following
+  conditions: ... the Source of information has to be very precise quoted ... any distorsion from the original meaning of
+  data is not allowed". No commercial-use rule stated; the owner's advice is free reuse with credit (same as the other
+  TEMPO tables). Metadata read from `/tempo-ins/matrix/<code>` 2026-12-05: ART101B 2 categories (Total, Publice), 1995-,
+  counties + 3,182 localities; SCL101C 13 levels, 1992-, 3,183 localities (locality values before 2013 only for primary and
+  lower secondary; crèches from 2014/15); ART112A 105 localities, 2005-, sparse (missing localities are not zeros).
+  SCL101C counts independent education units (not buildings), so it does not overlap `ro-school-buildings-uat` (SCL105B,
+  classrooms) or `ro-school-population` (SCL103D, pupils).
+

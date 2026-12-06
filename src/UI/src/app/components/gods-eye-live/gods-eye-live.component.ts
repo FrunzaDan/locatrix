@@ -6,6 +6,7 @@ import { LiveLayerInfo, SourceInfo } from '../../interfaces/catalog';
 import { CatalogStore } from '../../services/catalog-store.service';
 import { LiveLayerService, LiveLayerView } from '../../services/live-layer.service';
 import { LiveState } from '../../utils/live-state';
+import { LIVE_LAYER_ICON } from '../../utils/data-icons';
 import {
   eventCount,
   stateText,
@@ -70,6 +71,8 @@ export class GodsEyeLiveComponent {
   protected readonly windowLabel = windowLabel;
   protected readonly windowText = windowText;
   protected readonly eventCount = eventCount;
+  /** A sensor feed's picture next to each live layer's name (UX wave 2). */
+  protected readonly liveIcon = LIVE_LAYER_ICON;
 
   protected state(view: LiveLayerView): LiveState {
     return this.live.stateOf(view);

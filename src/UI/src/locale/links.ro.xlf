@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "links" area (ADR-0026, ai_docs/i18n.md): ids start with "links.". Wave 19, agent U (the Links found tab). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="links.panel.heading">
+      <notes>
+        <note category="description">Heading of the Links found tab</note>
+      </notes>
+      <segment>
+        <source> Links found in the data </source>
+        <target>Legături găsite în date</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.none">
+      <notes>
+        <note category="description">Shown when the build published no links file</note>
+      </notes>
+      <segment>
+        <source>No links were computed in this build.</source>
+        <target>Nu s-au calculat legături în această versiune de date.</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.loading">
+      <notes>
+        <note category="description">Shown while the links file loads</note>
+      </notes>
+      <segment>
+        <source>Loading the links…</source>
+        <target>Se încarcă legăturile…</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.level">
+      <notes>
+        <note category="description">Label of the level select of the Links tab</note>
+      </notes>
+      <segment>
+        <source>Places</source>
+        <target>Locuri</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.sort">
+      <notes>
+        <note category="description">Label of the sort select of the Links tab</note>
+      </notes>
+      <segment>
+        <source>Sort by</source>
+        <target>Sortare după</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.survive">
+      <notes>
+        <note category="description">Checkbox of the Links tab: keep links whose partial correlation stays at least 0.3 with
+            the same sign under the size and wealth controls</note>
+      </notes>
+      <segment>
+        <source>Holds under the size and wealth controls</source>
+        <target>Se păstrează după controlul pentru mărime și avere</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.withinFilter">
+      <notes>
+        <note category="description">Checkbox of the Links tab: keep links whose sign is the same in most parent
+            places</note>
+      </notes>
+      <segment>
+        <source>Same sign in most parent places</source>
+        <target>Același semn în majoritatea locurilor-părinte</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.categories">
+      <notes>
+        <note category="description">Label of the category chips of the Links tab</note>
+      </notes>
+      <segment>
+        <source>Categories</source>
+        <target>Categorii</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.noMatch">
+      <notes>
+        <note category="description">Shown when the filters of the Links tab leave no link</note>
+      </notes>
+      <segment>
+        <source>No links match these choices.</source>
+        <target>Nicio legătură nu corespunde alegerilor.</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.and">
+      <notes>
+        <note category="description">Between the two names of a link</note>
+      </notes>
+      <segment>
+        <source>and</source>
+        <target>și</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.statRho">
+      <notes>
+        <note category="description">Statistic of a found link</note>
+      </notes>
+      <segment>
+        <source>Spearman ρ</source>
+        <target>ρ Spearman</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.statR">
+      <notes>
+        <note category="description">Statistic of a found link</note>
+      </notes>
+      <segment>
+        <source>Pearson r</source>
+        <target>r Pearson</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.statN">
+      <notes>
+        <note category="description">Statistic of a found link: the places counted</note>
+      </notes>
+      <segment>
+        <source>Places (n)</source>
+        <target>Locuri (n)</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.chipsLabel">
+      <notes>
+        <note category="description">Accessible name of the chips of a found link</note>
+      </notes>
+      <segment>
+        <source>Controls and parent places</source>
+        <target>Controale și locuri-părinte</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.open2d">
+      <notes>
+        <note category="description">Link that opens a found link in the 2D correlation tab</note>
+      </notes>
+      <segment>
+        <source>Open in Correlation (2D)</source>
+        <target>Deschide în Corelație (2D)</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.showMore">
+      <notes>
+        <note category="description">Button that shows more links</note>
+      </notes>
+      <segment>
+        <source>Show more links</source>
+        <target>Arată mai multe legături</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.csv">
+      <notes>
+        <note category="description">Button that downloads the links as CSV</note>
+      </notes>
+      <segment>
+        <source>CSV, all <ph id="0" equiv="INTERPOLATION" disp="{{ number(filteredCount()) }}"/> links</source>
+        <target>CSV, toate cele <ph id="0" equiv="INTERPOLATION"/> legături</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.sources">
+      <notes>
+        <note category="description">Before the sources of the links list</note>
+      </notes>
+      <segment>
+        <source>Sources:</source>
+        <target>Surse:</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.computedBy">
+      <notes>
+        <note category="description">Credit line of the links list</note>
+      </notes>
+      <segment>
+        <source>Links computed by <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> from the published values.</source>
+        <target>Legături calculate de <ph id="0" equiv="INTERPOLATION"/> din valorile publicate.</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.levelNoun">
+      <notes>
+        <note category="description">Noun in the notice that a link&apos;s level is not available</note>
+      </notes>
+      <segment>
+        <source>level of places</source>
+        <target>nivel de locuri</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.categoryNoun">
+      <notes>
+        <note category="description">Noun in the notice that a link&apos;s category is not available</note>
+      </notes>
+      <segment>
+        <source>category</source>
+        <target>categorie</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.sortNoun">
+      <notes>
+        <note category="description">Noun in the notice that a link&apos;s sort order is not available</note>
+      </notes>
+      <segment>
+        <source>sort order</source>
+        <target>ordine de sortare</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.sortPartial">
+      <notes>
+        <note category="description">Sort option of the links list</note>
+      </notes>
+      <segment>
+        <source>Weakest partial ρ under the controls</source>
+        <target>Cel mai slab ρ parțial sub controale</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.sortN">
+      <notes>
+        <note category="description">Sort option of the links list</note>
+      </notes>
+      <segment>
+        <source>Places counted (n)</source>
+        <target>Locuri numărate (n)</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.sortRho">
+      <notes>
+        <note category="description">Sort option of the links list</note>
+      </notes>
+      <segment>
+        <source>Strength |ρ|</source>
+        <target>Tăria |ρ|</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.counts">
+      <notes>
+        <note category="description">Counts line of the links list; numbers of the build</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicators" disp="this.number(level.indicatorsTested)"/> indicators tested · <ph id="1" equiv="pairs" disp="this.number(level.pairsTested)"/> pairs tested · <ph id="2" equiv="strong" disp="this.number(level.pairsStrong)"/> strong pairs · <ph id="3" equiv="kept" disp="this.number(level.links.length)"/> kept in the file · <ph id="4" equiv="shown" disp="this.number(this.filteredCount())"/> shown</source>
+        <target><ph id="0" equiv="indicators"/> indicatori testați · <ph id="1" equiv="pairs"/> perechi testate · <ph id="2" equiv="strong"/> perechi puternice · <ph id="3" equiv="kept"/> păstrate în fișier · <ph id="4" equiv="shown"/> afișate</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.controlSize">
+      <notes>
+        <note category="description">Name of the size control of a link</note>
+      </notes>
+      <segment>
+        <source>Size</source>
+        <target>Mărime</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.controlWealth">
+      <notes>
+        <note category="description">Name of the wealth control of a link</note>
+      </notes>
+      <segment>
+        <source>Wealth</source>
+        <target>Avere</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.holds">
+      <notes>
+        <note category="description">Chip, the link keeps its strength under a control</note>
+      </notes>
+      <segment>
+        <source>holds</source>
+        <target>se menține</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.weakens">
+      <notes>
+        <note category="description">Chip, the link is weaker under a control</note>
+      </notes>
+      <segment>
+        <source>weakens</source>
+        <target>slăbește</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.vanishes">
+      <notes>
+        <note category="description">Chip, the link disappears under a control</note>
+      </notes>
+      <segment>
+        <source>vanishes</source>
+        <target>dispare</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.flips">
+      <notes>
+        <note category="description">Chip, the link reverses sign under a control</note>
+      </notes>
+      <segment>
+        <source>flips</source>
+        <target>își schimbă semnul</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.open3d">
+      <notes>
+        <note category="description">Link that opens a found link in the 3D correlation tab; CONTROL is the control&apos;s name</note>
+      </notes>
+      <segment>
+        <source>Open in 3D with <ph id="0" equiv="control" disp="name"/></source>
+        <target>Deschide în 3D cu <ph id="0" equiv="control"/></target>
+      </segment>
+    </unit>
+    <unit id="links.panel.within">
+      <notes>
+        <note category="description">Chip, in how many parent places the link has the same sign, e.g. 18 of 21 counties</note>
+      </notes>
+      <segment>
+        <source>Same sign in <ph id="0" equiv="same" disp="within.sameSign"/> of <ph id="1" equiv="groups" disp="within.groups"/> <ph id="2" equiv="places" disp="parentPlural"/></source>
+        <target>Același semn în <ph id="0" equiv="same"/> din <ph id="1" equiv="groups"/> <ph id="2" equiv="places"/></target>
+      </segment>
+    </unit>
+    <unit id="links.panel.csv.what">
+      <notes>
+        <note category="description">CSV note, what the list holds; LEVEL is a level name such as county</note>
+      </notes>
+      <segment>
+        <source>Links found by the build between published indicators, per <ph id="0" equiv="level" disp="this.catalog.levelName(level.level as GeoLevel)"/>; ρ is Spearman&apos;s rank correlation, r Pearson&apos;s, n the places with a value on both sides; computed by <ph id="1" equiv="app" disp="this.appName"/> from the published values, not published by the sources.</source>
+        <target>Legături găsite la construirea datelor între indicatori publicați, pe <ph id="0" equiv="level"/>; ρ este corelația de rang Spearman, r cea Pearson, n numărul de locuri cu valoare de ambele părți; calculate de <ph id="1" equiv="app"/> din valorile publicate, nepublicate de surse.</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.csv.verdicts">
+      <notes>
+        <note category="description">CSV note, how the control verdicts are set</note>
+      </notes>
+      <segment>
+        <source>Control verdicts from the partial ρ given the control: holds (same sign, at least 0.3 and at least half of ρ), weakens (same sign, at least 0.3, under half of ρ), vanishes (under 0.3), flips (opposite sign, at least 0.3).</source>
+        <target>Verdictele controalelor din ρ parțial dat controlul: se menține (același semn, cel puțin 0,3 și cel puțin jumătate din ρ), slăbește (același semn, cel puțin 0,3, sub jumătate din ρ), dispare (sub 0,3), își schimbă semnul (semn opus, cel puțin 0,3).</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.csv.control">
+      <notes>
+        <note category="description">CSV note naming a control&apos;s indicator; NAME is Size or Wealth</note>
+      </notes>
+      <segment>
+        <source>Control <ph id="0" equiv="name" disp="name"/>: <ph id="1" equiv="dataset" disp="c.indicator.datasetId"/>/<ph id="2" equiv="indicator" disp="c.indicator.indicatorId"/> (<ph id="3" equiv="period" disp="c.indicator.period"/>)</source>
+        <target>Control <ph id="0" equiv="name"/>: <ph id="1" equiv="dataset"/>/<ph id="2" equiv="indicator"/> (<ph id="3" equiv="period"/>)</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.caveat">
+      <notes>
+        <note category="description">Caveat above the links list and in its download</note>
+      </notes>
+      <segment>
+        <source>These are associations across places, not causes, and they say nothing about individuals. A link between places can differ inside each region; the chips show what the size and wealth controls and the parent places say.</source>
+        <target>Acestea sunt asocieri între locuri, nu cauze, și nu spun nimic despre persoane. O legătură între locuri poate diferi în interiorul fiecărei regiuni; etichetele arată ce spun controalele pentru mărime și avere și locurile-părinte.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

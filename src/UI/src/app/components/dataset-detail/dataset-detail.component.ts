@@ -39,6 +39,8 @@ import {
   formatUtcDate,
   unitLabel,
 } from '../../utils/format';
+import { categoryIcon } from '../../utils/data-icons';
+import { levelSegments, periodTicks } from '../../utils/dataset-strips';
 import { versionDate } from '../../utils/whats-new';
 import { pluralCategory } from '../../utils/locale';
 import { SourceChipComponent } from '../source-chip/source-chip.component';
@@ -172,6 +174,11 @@ export class DatasetDetailComponent {
       : null;
   });
   protected readonly indicatorColumns = ['name', 'unit', 'aggregation', 'derived', 'map'];
+  protected readonly categoryIcon = categoryIcon;
+  protected readonly ticks = computed(() => periodTicks(this.dataset()?.periods ?? []));
+  protected readonly segments = computed(() =>
+    levelSegments(this.catalog.country()?.levels ?? [], this.dataset()?.geoLevels ?? []),
+  );
   protected readonly levelNames = computed(() => this.levelList(this.dataset()?.geoLevels ?? []));
 
   /** The dataset's notes and source URLs: in the catalog's details, loaded with the page (ADR-0044). */

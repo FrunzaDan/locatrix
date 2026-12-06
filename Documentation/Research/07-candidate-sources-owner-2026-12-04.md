@@ -1,6 +1,7 @@
 # 07 — Candidate sources from the owner (2026-12-04)
 
-**Status: noted only; no action yet.** The owner found these sources on 2026-12-04. Nothing here has been checked
+**Status (2026-12-05): researched in Research 07 and built or ranked since; what happened to each candidate is in
+[11-research-07-status.md](11-research-07-status.md).** The owner found these sources on 2026-12-04. When listed, nothing here had been checked
 yet, not even whether each site still works or has moved to another domain (owner: not all are guaranteed to work;
 Romanian data is fragmented across many publishers). Also unknown: licence, commercial use, attribution, format, coverage and how often each is updated are all unknown. Before any
 of them goes into the pipeline, it needs the usual checks (`ai_docs/index.md` → Gotchas). The owner's rule

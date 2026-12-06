@@ -39,6 +39,8 @@ import {
   searchIndicators,
 } from '../../utils/indicator-search';
 import { IconComponent } from '../icon/icon.component';
+import { IconName } from '../../constants/icons.constants';
+import { categoryIcon } from '../../utils/data-icons';
 
 /** A picker group as the pages build it (`utils/indicator-groups.ts`): a label and its choices. */
 export type SelectGroup = PickerGroup;
@@ -128,6 +130,16 @@ export class IndicatorSelectComponent {
   );
 
   protected readonly results = computed(() => searchIndicators(this.entries(), this.query() ?? ''));
+
+  /**
+   * The field's leading icon: the chosen indicator's category (UX wave 2, `utils/data-icons.ts`) while it shows a
+   * choice, the magnifier while the reader types or nothing is chosen. Decoration: the field's text says the same.
+   */
+  protected readonly fieldIcon = computed<IconName>(() => {
+    const value = this.value();
+    const category = this.searching() || value === null ? undefined : this.categoryOf(value);
+    return category === undefined ? 'search' : categoryIcon(category);
+  });
   protected readonly count = computed(() => resultCount(this.results()));
 
   /**
@@ -136,7 +148,17 @@ export class IndicatorSelectComponent {
    * keystroke), so drawing them all at once froze the field on open and while typing.
    */
   private readonly drawn = linkedSignal({ source: this.results, computation: () => FIRST_ROWS });
-  protected readonly shown = computed(() => firstChoices(this.results(), this.drawn()));
+  protected readonly shown = computed(() =>
+    firstChoices(this.results(), this.drawn()).map((g) => {
+      // A group is one dataset: its category's icon and name come after the dataset's title.
+      const category = g.items.length > 0 ? this.categoryOf(g.items[0].value) : undefined;
+      return {
+        ...g,
+        icon: categoryIcon(category),
+        category: category === undefined ? null : this.catalog.categoryName(category),
+      };
+    }),
+  );
   private readonly onPanelScroll = (event: Event) => {
     const list = event.target as HTMLElement;
     if (list.scrollTop + list.clientHeight > list.scrollHeight - NEAR_END_PX) {
@@ -366,6 +388,16 @@ export class IndicatorSelectComponent {
     } else if (o.bottom > l.bottom) {
       list.scrollTop += o.bottom - l.bottom;
     }
+  }
+
+  /** The catalog category of an indicator's dataset; undefined for a value the catalog does not hold ("none"). */
+  protected categoryOf(value: string): string | undefined {
+    return this.optionsByKey().get(value)?.dataset.category;
+  }
+
+  /** The category icon of a recent choice. */
+  protected iconOf(value: string): IconName {
+    return categoryIcon(this.categoryOf(value));
   }
 
   /** The texts an indicator is also found by: its dataset, category and parent, unit and tags. */

@@ -679,5 +679,14 @@ public static class SourceRegistry
         // wave 16 D: its sources on the line below, ending with a comma (or none)
         SenatSenators,
 
+        // wave 17 G: its sources on the line below, ending with a comma (or none)
+        .. GtfsFeedSources.All,
+
+        // wave 17 B: its sources on the line below, ending with a comma (or none)
+
+        // wave 17 S: its sources on the line below, ending with a comma (or none)
+
+        // wave 17 E: its sources on the line below, ending with a comma (or none)
+
     ];
 }

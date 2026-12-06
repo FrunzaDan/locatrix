@@ -313,6 +313,13 @@ public sealed record ObservationFlag(
 /// <see cref="IndicatorMoneyBasis"/> (ADR-0046): what the lei of a money indicator are (allocated, contracted, paid,
 /// executed); the web app prints the basis and its caveat with every value. Null for indicators that are not money.
 /// </param>
+/// <param name="Concept">
+/// <see cref="IndicatorConcept"/> (ADR-0057): what the indicator is (a population, an area), so the web app finds the
+/// denominators of its value views from the catalog. At most one per concept per dataset. Null for most indicators.
+/// </param>
+/// <param name="Reference">
+/// A cited target or limit the indicator is measured against (ADR-0057); requires a <see cref="Direction"/>. Null otherwise.
+/// </param>
 public sealed record IndicatorDefinition(
     string Id,
     string Name,
@@ -329,7 +336,38 @@ public sealed record IndicatorDefinition(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<ValueCategory>? Categories = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? PartOf = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IndicatorBand? Band = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? MoneyBasis = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? MoneyBasis = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Concept = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CitedReference? Reference = null);
+
+/// <summary>
+/// A cited value an indicator is measured against (ADR-0057): a target or a limit from a law, a plan or an
+/// international body, in the indicator's unit. Only on an indicator with a direction and aggregation none.
+/// </summary>
+/// <param name="Value">The target or limit, in the indicator's unit.</param>
+/// <param name="Label">What it is, in English ("EU 2030 target"); an EU-wide target says so.</param>
+/// <param name="Citation">The act or document, by name and number ("Council Resolution 2021/C 66/01").</param>
+/// <param name="Url">Where the citation can be read.</param>
+/// <param name="InForceFrom">The first year the target or limit applies; before it, the worse side is never red. Null: in force.</param>
+public sealed record CitedReference(
+    double Value,
+    string Label,
+    string Citation,
+    string Url,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? InForceFrom = null);
+
+/// <summary>What an indicator is, for the web app to find it without naming a dataset (ADR-0057). Closed list.</summary>
+public static class IndicatorConcept
+{
+    /// <summary>Usually resident population (people who live in the place), persons.</summary>
+    public const string PopulationResident = "population.resident";
+
+    /// <summary>Population by legal domicile (includes people living abroad), persons.</summary>
+    public const string PopulationDomicile = "population.domicile";
+
+    /// <summary>Total area of the place, km².</summary>
+    public const string AreaKm2 = "area.km2";
+}
 
 /// <summary>One value of a categorical indicator (ADR-0048): the integer its observations hold and its label ("PSD").</summary>
 /// <param name="Code">The integer the indicator's observations hold.</param>

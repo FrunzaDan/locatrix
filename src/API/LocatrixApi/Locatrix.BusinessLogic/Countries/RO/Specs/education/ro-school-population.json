@@ -86,5 +86,18 @@
       "en": "INS: pre-university education does not include crèches and kindergartens; until 2012 localities have figures only for primary and lower secondary education together (special education included).",
       "ro": "INS: învățământul preuniversitar nu include creșele și grădinițele; până în 2012 localitățile au cifre numai pentru învățământul primar și gimnazial împreună (inclusiv învățământul special)."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

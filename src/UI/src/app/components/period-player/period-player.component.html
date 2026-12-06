@@ -75,6 +75,12 @@
       <div class="progress" [class.loading]="mode() === 'loading'" aria-hidden="true">
         <span class="fill" [style.transform]="'scaleX(' + r + ')'"></span>
       </div>
+    } @else if (position(); as at) {
+      <!-- Where the period shown sits between the oldest and the newest (decoration: the select says it). -->
+      <div class="timeline" aria-hidden="true">
+        <span class="fill" [style.transform]="'scaleX(' + at.share + ')'"></span>
+        <span class="at" [style.transform]="'translateX(' + at.share * 100 + '%)'"></span>
+      </div>
     }
     <p class="status lx-muted" [id]="id + '-status'">{{ status() }}</p>
     <span

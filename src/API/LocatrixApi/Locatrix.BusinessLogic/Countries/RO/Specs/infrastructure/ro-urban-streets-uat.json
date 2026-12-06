@@ -70,5 +70,18 @@
       "en": "A place INS still lists in these matrices that is no town in the SIRUTA edition gets no value, not 0, for the years without a row (Băneasa, Constanța: rows until 2018).",
       "ro": "O localitate pe care INS o listează încă în aceste matrice, dar care nu este oraș în ediția SIRUTA, nu primește valoare, nu 0, pentru anii fără rând (Băneasa, Constanța: rânduri până în 2018)."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "references" area (ADR-0026, ai_docs/i18n.md): ids start with "references.". Wave 18, agent A (cited reference values on maps, ADR-0057). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="references.mapLegend.source">
+      <notes>
+        <note category="description">Under a map legend&apos;s cited target (ADR-0057), before the link to the act that sets it</note>
+      </notes>
+      <segment>
+        <source>Shown for comparison, from</source>
+        <target>Indicată pentru comparație, conform</target>
+      </segment>
+    </unit>
+    <unit id="references.colorScale.at">
+      <notes>
+        <note category="description">A value equal to a cited target, e.g. &quot;At the EU-wide 2030 target&quot; (ADR-0057)</note>
+      </notes>
+      <segment>
+        <source>At the <ph id="0" equiv="target" disp="target"/></source>
+        <target>Egal cu <ph id="0" equiv="target"/></target>
+      </segment>
+    </unit>
+    <unit id="references.colorScale.above">
+      <notes>
+        <note category="description">A value higher than a cited target, e.g. &quot;Above the EU-wide 2030 target&quot; (ADR-0057)</note>
+      </notes>
+      <segment>
+        <source>Above the <ph id="0" equiv="target" disp="target"/></source>
+        <target>Peste <ph id="0" equiv="target"/></target>
+      </segment>
+    </unit>
+    <unit id="references.colorScale.below">
+      <notes>
+        <note category="description">A value lower than a cited target, e.g. &quot;Below the EU-wide 2030 target&quot; (ADR-0057)</note>
+      </notes>
+      <segment>
+        <source>Below the <ph id="0" equiv="target" disp="target"/></source>
+        <target>Sub <ph id="0" equiv="target"/></target>
+      </segment>
+    </unit>
+    <unit id="references.colorScale.shownForComparison">
+      <notes>
+        <note category="description">A comparison with a cited target and its value, e.g. &quot;Below the EU-wide 2030 target (78 %), shown for comparison&quot; (ADR-0057)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="comparison" disp="text"/> (<ph id="1" equiv="value" disp="value"/>), shown for comparison</source>
+        <target><ph id="0" equiv="comparison"/> (<ph id="1" equiv="value"/>), indicată pentru comparație</target>
+      </segment>
+    </unit>
+    <unit id="references.colorScale.ahead">
+      <notes>
+        <note category="description">Note with a map coloured against a target that applies only from a later year (ADR-0057)</note>
+      </notes>
+      <segment>
+        <source>Applies from <ph id="0" equiv="year" disp="year"/>; short of it is shown in orange, not red.</source>
+        <target>Se aplică din <ph id="0" equiv="year"/>; locurile care nu o ating sunt colorate în portocaliu, nu în roșu.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

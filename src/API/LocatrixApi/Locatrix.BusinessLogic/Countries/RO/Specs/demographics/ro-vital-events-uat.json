@@ -59,5 +59,21 @@
       "en": "INS revises the last year as late registrations arrive (events of year T registered up to April of T+3); 2023 is revised, earlier years are final.",
       "ro": "INS revizuiește ultimul an pe măsură ce sosesc înregistrările târzii (evenimentele anului T înregistrate până în aprilie al anului T+3); 2023 este revizuit, anii anteriori sunt definitivi."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts3" }
+    ]
+  }
 }

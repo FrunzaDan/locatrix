@@ -29,6 +29,23 @@ figure {
   box-shadow: inset -2px 0 0 var(--lx-panel-solid);
   cursor: default;
 }
+/*
+ * The part under the pointer or focus stays as it is while the others fade back a step, and its key row lights up:
+ * the reader's own choice, never one the page makes (no part is singled out by default).
+ */
+.segment {
+  transition: opacity var(--lx-motion-fast) var(--lx-ease-out);
+}
+.bar.has-active .segment:not(.active) {
+  opacity: 0.45;
+}
+.key li {
+  border-radius: 4px;
+  transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
+}
+.key li.active {
+  background: var(--lx-row-hover);
+}
 .segment:focus-visible {
   outline: 2px solid var(--lx-text);
   outline-offset: -2px;

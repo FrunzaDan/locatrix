@@ -726,5 +726,18 @@
       "en": "INS has no locality data before 1995 (1990–1994 only by county, in SAN101A).",
       "ro": "INS nu are date pe localități înainte de 1995 (1990–1994 doar pe județe, în SAN101A)."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42, "indicators": ["hospitals", "hospital_outpatient_units", "medical_dispensaries", "school_medical_practices", "family_doctor_practices", "dental_practices", "specialist_practices", "pharmacies", "other_medical_practices"] }
+    ]
+  }
 }

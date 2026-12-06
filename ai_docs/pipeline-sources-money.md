@@ -12,12 +12,10 @@ allocated, contracted, paid, executed), and places are matched by name through `
   the latest cut-off file per 2014–2020 programme (31.08.2025 for POR, POIM, POC, POCU, POAT; 31.12.2024 for POCA,
   POAD), one snapshot `2025-08`; columns found by header text, one row per SMIS code. Indicators: projects, EU funds
   (contracted), paid (EU + national, cumulative). UAT, county and country levels.
-
 - MDLPA programmes (`Datasets/Mdlpa*`, data.gov.ro organisation `mdrap`, CC BY 4.0 or OGL-ROU-1.0 per package):
   `ro-saligny-allocations` (list 2022-11) and `ro-pndl-allocations` (PNDL I/II at 01.10.2018), MoneyBasis allocated;
   `ro-saligny-payments`, `ro-pndl-payments`, `ro-pnrr-mdlpa-payments`, MoneyBasis paid, annual by payment date.
   Allocations and payments are never added together. County councils are a county indicator.
-
 - `ro-seap-contracts` (`Datasets/Seap*`, SEAP "Contracte" quarterly files on data.gov.ro, CC BY 4.0; authorities placed by
   CUI through MF's "Lista entităților publice", OGL-ROU-1.0): contract value and count per UAT (town hall, its
   institutions) and county council, annual from 2022, MoneyBasis contracted. A year is published only when all four

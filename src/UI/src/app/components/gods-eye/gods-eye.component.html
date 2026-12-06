@@ -193,6 +193,7 @@
         class="scenes"
         [scenes]="scenes()"
         [active]="activeScene()"
+        [categories]="datasetCategories()"
         (opened)="openScene($event)"
         (left)="leaveScene()"
       />
@@ -410,7 +411,16 @@
               (change)="toggleOverlay(o.info.id, $event.checked)"
               [aria-describedby]="'overlay-about-' + o.info.id"
             >
-              {{ o.info.title }}
+              <!-- What kind of data (its category) and what is drawn (points, lines, areas): pictures next to the name. -->
+              <span class="overlay-name">
+                <lx-icon class="overlay-kind" [name]="categoryIcon(o.info.category)" [size]="16" />
+                {{ o.info.title }}
+                <lx-icon
+                  class="overlay-geometry"
+                  [name]="geometryIcon(o.info.geometry)"
+                  [size]="14"
+                />
+              </span>
             </mat-slide-toggle>
             <!-- The description on hover, keyboard focus and tap (not in a title, which only a mouse shows). -->
             <button
@@ -429,7 +439,7 @@
             o.info.description
           }}</span>
           @if (o.active) {
-            <div class="overlay-detail" animate.enter="lx-enter-down">
+            <div class="overlay-detail" animate.enter="overlay-unfold" animate.leave="overlay-fold">
               <div class="overlay-meta lx-muted">
                 {{ o.info.period }} · {{ featureCount(o.info) }}
                 @if (o.info.status !== 'published') {
@@ -776,6 +786,7 @@
       >
         <lx-timetable-departures [placeId]="place.id" />
         <lx-live-nearby [box]="liveBox()" />
+        <lx-nearby-points [box]="nearbyBox()" [layers]="overlayEntries()" />
       </lx-place-dossier>
     </aside>
   }

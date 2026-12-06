@@ -33,7 +33,7 @@ Option 3.
   and styles moved to files, classes named `…Component`), `services/` (data source and stores),
   `interfaces/` (artifact contract), `utils/` (pure functions, including the former `domain/analytics`),
   `constants/`. The `lx` selector prefix and SCSS stay.
-- `docs/` → `Documentation/` (`ADR/`, `Research/`, `Roadmap/`, `Project_Overview.md`, `Domain_Model.md`);
+- `docs/` → `Documentation/` (`ADR/`, `Research/`, `Roadmap/`, `Project_Overview.md`, `Domain_Model.md` (merged into `ARCHITECTURE_AND_DESIGN.md` §6 on 2026-12-05));
   `docs/architecture/architecture.md` → `ARCHITECTURE_AND_DESIGN.md`.
 
 ## Consequences

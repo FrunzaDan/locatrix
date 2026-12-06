@@ -66,5 +66,15 @@
       "en": "INS gives the pensions from 1996, in old lei (ROL) before the 2005 redenomination; Locatrix publishes 2005 onwards, in lei (RON). Averages are INS's own for every place; Locatrix adds nothing up.",
       "ro": "INS dă pensiile din 1996, în lei vechi (ROL) înainte de denominarea din 2005; Locatrix publică anii din 2005 încoace, în lei (RON). Mediile sunt ale INS pentru fiecare loc; Locatrix nu adună nimic."
     }
-  ]
+  ],
+  "checks": {
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts2", "atLeast": 8 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

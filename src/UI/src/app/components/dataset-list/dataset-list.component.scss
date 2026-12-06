@@ -166,3 +166,55 @@ mark {
   border-bottom: 2px solid var(--lx-accent);
   border-radius: 2px;
 }
+
+.category {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chip-icon {
+  color: var(--lx-text-secondary);
+}
+.chip.on .chip-icon {
+  color: var(--lx-accent);
+}
+.tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.fresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--lx-text-secondary);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lx-accent);
+}
+.card:hover .category-icon {
+  transform: scale(1.12);
+}
+.category-icon {
+  transition: transform var(--lx-motion-medium) var(--lx-ease-out);
+}
+
+.level-strip {
+  display: flex;
+  gap: 2px;
+  margin-top: 4px;
+}
+.seg {
+  flex: 1;
+  max-width: 28px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--lx-track);
+}
+.seg.on {
+  background: var(--lx-accent);
+}

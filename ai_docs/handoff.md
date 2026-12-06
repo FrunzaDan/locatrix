@@ -1,40 +1,25 @@
-# Handoff (2026-12-05, end of the twelfth session)
+# Handoff (2026-12-06, wave 19)
 
 ## Opening prompt for the next session
 
-> Read CLAUDE.md, ai_docs/index.md, this file and ai_docs/status.md, then wait for what I ask. Git is mine. Wave 17 is
-> prepared but starts only when I say so.
+> Read CLAUDE.md, ai_docs/index.md, this file and ai_docs/status.md, then wait for what I ask. Git is mine. No wave is
+> prepared; the roadmap lists the candidates.
 
 ## Where it stopped
 
-- Last commit: `main` = `origin/main` = `93147cd` ("ui improvements"); the analytics wave and later fixes are in the working tree, uncommitted. Remote:
-  the public GitHub repo `FrunzaDan/locatrix` (remote `origin`, created 2026-12-05). `gh` is installed and signed in.
-- Wave 16 is done (`Documentation/Roadmap/history.md`).
-- After it, the owner asked for a bug hunt and performance audit (3 auditors) and then for its fixes (6 agents): the
-  **audit fix wave**, done and **not committed** (`history.md`; `./build-test.sh` green, status "Last verified"). The
-  working tree holds its changes plus the owner's earlier uncommitted edits to `ADR/0039-data-bundle.md`,
-  `handoff.md` and `status.md`. `public/data` was not rebuilt (a rebuild changes only stamps).
-- **UX wave merged** (owner, 2026-12-05, thirteenth session; web only): `Documentation/Roadmap/agent-plan-2026-12-05c.md`
-  (Progress has every merge, the gate and the Leave-scene fix), ADR-0056, ADR-0043 amendment. Angular disk cache off.
-- **Analytics wave merged** (owner, 2026-12-05; web only, **not committed**): `agent-plan-2026-12-05d.md` (Progress
-  has every merge, the gates and the fixes). T: 67 themed correlation examples; C: searchable gallery, stepper,
-  moving dots, places far from the line; R: Compare ranks over the years; S: searchable indicator picker on every
-  page. Also fixed: overlay switch-off left the layer drawn (`onlyFeaturesChanged`), ranks for the only place of a
-  level. e2e now has a `timing` project (one worker, after the rest). `./build-test.sh` green (third run). Shorter
-  test runs (owner): looping correlation tests split into parallel parts; `npm run e2e:changed` /
-  `./build-test.sh --changed` run only affected browser specs. Still open (owner's call): slimmer place pages
-  (~47.5k elements, mostly source chips), one axe pass per page type.
-- Wave 17 is **prepared, not launched**: `Documentation/Roadmap/agent-plan-2026-12-05b.md` (ADRs 0054, 0055 proposed;
-  what each brief says; shared brief `tools/agents/brief-common.md`). Phase 0 and the clones are not done. Launch it
-  only on the owner's go; sessions in between may do other work.
-- Published data is out of git (ADR-0039): `src/UI/public/data` is ignored; `data-bundle.json` pins the release
-  `data-2026-12-05T06-44-53Z` (307 MB archive, 4,892 files); `build.sh` and `run.sh` fetch it when the folder is
-  missing (needs `jq`). After a pipeline run the local data differs from the pinned bundle until a new version is
-  packed, released and the pointer bumped (`tools/data/README.md`, "Releasing a data version"). CI should run
-  `tools/data/fetch.sh data-bundle.json` before tests (the owner's CI).
-- The docs were cut down this session: `history.md` holds every wave, the roadmap only open work and open decisions,
-  status only the current state.
-
+- Last commit: `d206735` ("more analytics", the owner's). Wave 17, the docs cleanup, wave 18 and UX wave 2 are in the working
+  tree, **not committed**. Remote `origin` = the public GitHub repo `FrunzaDan/locatrix`; `gh` is signed in.
+- Wave 19 (2026-12-06) is done and merged (`history.md`, ADR-0058 proposed, ADR-0048 amended): `links` step and
+  `links.json`, Analytics tabs Groups and Links found, residual map and paradox check, "Hard questions" examples.
+  Assumptions: roadmap row "Wave 19". Plan deleted, clones deleted. Not committed. Next plain `build` reruns every step
+  once (`Pipeline/` changed); the real data was rebuilt with `build --only links` only.
+- UX wave 2 (2026-12-06) is done and merged, web only (`history.md`; open choices: roadmap O21). Not committed.
+- Wave 18 is done and merged (`history.md`; ADR-0057 proposed): cited EU targets, indicator concepts, place-page and
+  UI fixes, three TEMPO tables. Its questions were assumed at the recommendation (roadmap rows "Wave 18" and "Wave 18
+  open"). The plan file is deleted; the clones in the session scratchpad are not needed.
+- The real `public/data` was rebuilt with `build --only` per merge (no full build): it differs from the pinned bundle
+  (`data-2026-12-05T06-44-53Z`); a new data version is the owner's (`tools/data/README.md`).
+- Recommended next (owner-led): commit, publish the data bundle, the IGSU flood package before 2026-12-26, a host (O8).
 ## Owner rules (standing; newest decisions win)
 
 - Git and CI are the owner's: never commit, push or add CI files unless the owner asks for that commit or push
@@ -50,6 +35,8 @@
   TEMPO-Online". cdep.ro is public information, reusable with credit.
 - People: only MPs are named (name, party, group, official link, official counters). Nobody's age, birth date,
   address, photo or CV. A party name that contains a person's name is shown by its abbreviation.
+- Identity × justice and justice × civic are never combined (ADR-0048 amendment, 2026-12-06). "Hard questions" stay
+  ask-and-point: pointed titles, results only from computed readings and chips.
 - Sensitive public data is shown (aggregates): no direction, no rank, neutral colours; no suppression of tiny counts;
   justice stages never mixed or summed; never laid over the mayor's party; exams with < 10 candidates withheld.
 - Colours say better or worse against a cited reference (red only for worse); without a direction green above, yellow

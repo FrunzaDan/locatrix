@@ -257,11 +257,29 @@
     </unit>
     <unit id="timetable.departures.none">
       <notes>
-        <note category="description">No more scheduled departures on the date</note>
+        <note category="description">No more scheduled departures in the timetable</note>
       </notes>
       <segment>
-        <source> No more scheduled departures on this date. </source>
-        <target> Nu mai sunt plecări programate la această dată. </target>
+        <source> No more scheduled departures in the timetable. </source>
+        <target> Nu mai sunt plecări programate în mersul de tren. </target>
+      </segment>
+    </unit>
+    <unit id="timetable.departures.show">
+      <notes>
+        <note category="description">Button in the place details that loads the timetable and lists the next departures</note>
+      </notes>
+      <segment>
+        <source>Show departures</source>
+        <target>Arată plecările</target>
+      </segment>
+    </unit>
+    <unit id="timetable.departures.noStation">
+      <notes>
+        <note category="description">A place with no station in the timetable</note>
+      </notes>
+      <segment>
+        <source> No station of this place is in the timetable. </source>
+        <target> Nicio stație a acestei localități nu este în mersul de tren. </target>
       </segment>
     </unit>
     <unit id="timetable.departures.when">

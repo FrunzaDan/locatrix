@@ -257,3 +257,59 @@ function dateValue(date: string): Date {
   const [y, m, d] = date.split('-').map(Number);
   return new Date(Date.UTC(y, (m ?? 1) - 1, d ?? 1));
 }
+
+/** A departure with the calendar date it leaves on (the asked date, or a later day when that day has too few). */
+export interface DatedDeparture extends Departure {
+  /** `yyyy-MM-dd`. */
+  readonly date: string;
+}
+
+/**
+ * The next `count` departures from `date` at `seconds`; when that day has fewer (after its last train), the first
+ * ones of the following days within the timetable's validity (`validTo`), each with its own date. Never past the
+ * validity, so an empty list means the timetable has no more departures from these stations.
+ */
+export function nextDeparturesAcrossDays(
+  timetable: TimetableArtifact,
+  stationCodes: ReadonlySet<string>,
+  date: string,
+  seconds: number,
+  count = 3,
+  maxDays = 7,
+): DatedDeparture[] {
+  const found: DatedDeparture[] = [];
+  let day = date;
+  let from = seconds;
+  for (let i = 0; i < maxDays && day <= timetable.validTo && found.length < count; i++) {
+    for (const d of nextDepartures(timetable, stationCodes, day, from, count - found.length)) {
+      found.push({ ...d, date: day });
+    }
+    day = addDays(day, 1);
+    from = 0;
+  }
+  return found;
+}
+
+/** `yyyy-MM-dd` as the link carries it, or null for anything else (a date that does not exist included). */
+export function parseClockDate(value: string | null | undefined): string | null {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return null;
+  }
+  return addDays(value, 0) === value ? value : null;
+}
+
+/** `HHMM` (four digits, 0000–2359) of the link as seconds after midnight, or null. */
+export function parseClockTime(value: string | null | undefined): number | null {
+  const m = /^(\d{2})(\d{2})$/.exec(value ?? '');
+  if (!m) {
+    return null;
+  }
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  return h < 24 && min < 60 ? h * 3600 + min * 60 : null;
+}
+
+/** Seconds after midnight as the link's `HHMM` (whole minutes). */
+export function formatClockTime(seconds: number): string {
+  return clockText(seconds).replace(':', '');
+}

@@ -71,7 +71,22 @@
               "src/locale/placeUx.ro.xlf",
               "src/locale/analyticsUx.ro.xlf",
               "src/locale/compareUx.ro.xlf",
-              "src/locale/pickerUx.ro.xlf"
+              "src/locale/pickerUx.ro.xlf",
+              "src/locale/nearby.ro.xlf",
+              "src/locale/references.ro.xlf",
+              "src/locale/concepts.ro.xlf",
+              "src/locale/placeFix.ro.xlf",
+              "src/locale/uiFix.ro.xlf",
+              "src/locale/analyticsMotion.ro.xlf",
+              "src/locale/motion.ro.xlf",
+              "src/locale/compareMotion.ro.xlf",
+              "src/locale/placeMotion.ro.xlf",
+              "src/locale/mapMotion.ro.xlf",
+              "src/locale/datasetsMotion.ro.xlf",
+              "src/locale/analyticsTabs.ro.xlf",
+              "src/locale/groups.ro.xlf",
+              "src/locale/links.ro.xlf",
+              "src/locale/residuals.ro.xlf"
             ]
           }
         }
@@ -109,7 +124,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "680kB",
+                  "maximumWarning": "695kB",
                   "maximumError": "720kB"
                 },
                 {

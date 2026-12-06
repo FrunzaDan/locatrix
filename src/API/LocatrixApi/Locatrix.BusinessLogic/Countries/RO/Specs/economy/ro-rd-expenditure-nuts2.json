@@ -476,6 +476,18 @@
       "aggregation": "none",
       "decimals": 2,
       "direction": "higher-is-better",
+      "reference": {
+        "value": 3,
+        "label": {
+          "en": "EU-wide target",
+          "ro": "ținta la nivelul UE"
+        },
+        "citation": {
+          "en": "Council Recommendation (EU) 2021/2122 (Pact for Research and Innovation in Europe)",
+          "ro": "Recomandarea (UE) 2021/2122 a Consiliului (Pactul pentru cercetare și inovare în Europa)"
+        },
+        "url": "https://eur-lex.europa.eu/eli/reco/2021/2122/oj"
+      },
       "filters": {
         "unit": "PC_GDP"
       }
@@ -568,5 +580,20 @@
         "unit": "PC_GDP"
       }
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "nuts2", "to": "country" }
+    ],
+    "range": [
+      { "indicators": ["rd_total_share_of_gdp", "rd_business_share_of_gdp", "rd_government_share_of_gdp", "rd_higher_education_share_of_gdp", "rd_private_non_profit_share_of_gdp"], "min": 0, "max": 100 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts2", "atLeast": 8, "indicators": ["rd_total_eur", "rd_business_eur", "rd_higher_education_eur", "rd_total_lei", "rd_business_lei", "rd_higher_education_lei", "rd_total_eur_per_inhabitant", "rd_business_eur_per_inhabitant", "rd_higher_education_eur_per_inhabitant", "rd_total_pps_per_inhabitant", "rd_business_pps_per_inhabitant", "rd_higher_education_pps_per_inhabitant", "rd_total_share_of_gdp", "rd_business_share_of_gdp", "rd_higher_education_share_of_gdp"] }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts2", "indicators": ["rd_total_eur", "rd_business_eur", "rd_government_eur", "rd_higher_education_eur", "rd_private_non_profit_eur", "rd_total_lei", "rd_business_lei", "rd_government_lei", "rd_higher_education_lei", "rd_private_non_profit_lei"] }
+    ]
+  }
 }

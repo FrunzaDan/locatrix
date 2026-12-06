@@ -98,5 +98,11 @@
         "ro": "Cheltuielile anului calendaristic A sunt împărțite la copiii și elevii înscriși la începutul anului școlar A−1/A (eticheta INS A−1), anul școlar care durează până în august al anului A; următorul an școlar începe abia în septembrie."
       }
     }
-  ]
+  ],
+  "checks": {
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

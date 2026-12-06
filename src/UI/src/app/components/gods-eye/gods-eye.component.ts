@@ -40,6 +40,7 @@ import { BasemapService } from '../../services/basemap.service';
 import { CatalogStore, IndicatorOption } from '../../services/catalog-store.service';
 import { LocatrixDataSource } from '../../services/data-source.service';
 import { TimetableClock } from '../../services/timetable-clock.service';
+import { formatClockTime, parseClockDate, parseClockTime } from '../../utils/timetable-clock';
 import { GodsEyeTimetableComponent } from '../gods-eye-timetable/gods-eye-timetable.component';
 import { TimetableDeparturesComponent } from '../timetable-departures/timetable-departures.component';
 import { TimetableTableComponent } from '../timetable-table/timetable-table.component';
@@ -89,6 +90,7 @@ import {
 import { GodsEyeScenesComponent } from '../gods-eye-scenes/gods-eye-scenes.component';
 import { GodsEyeLiveComponent, LiveMode } from '../gods-eye-live/gods-eye-live.component';
 import { LiveNearbyComponent } from '../gods-eye-live/live-nearby.component';
+import { NearbyPointsComponent } from '../nearby-points/nearby-points.component';
 import { LiveLayerService } from '../../services/live-layer.service';
 import { ageOpacity, liveWindow, windowMillis } from '../../utils/live-feed';
 import {
@@ -159,6 +161,8 @@ import {
   overlayValueText,
   pointRadius,
 } from '../../utils/overlay-format';
+import { geometryIcon, pulseDiameter } from '../../utils/map-motion';
+import { categoryIcon } from '../../utils/data-icons';
 import { featureBounds } from '../../utils/geometry';
 import { BAND_STYLE, bandOf, bandRangeText } from '../../utils/value-bands';
 import { fold, lowerFirst } from '../../utils/text';
@@ -342,6 +346,7 @@ interface LayerGroup {
     TimetableDeparturesComponent,
     GodsEyeLiveComponent,
     LiveNearbyComponent,
+    NearbyPointsComponent,
   ],
   // Live layers (ADR-0050) poll only while this page is open.
   providers: [LiveLayerService],
@@ -401,6 +406,9 @@ export class GodsEyeComponent {
   readonly lwin = input<string>();
   /** "1" when the scheduled trains are on (ADR-0051). */
   readonly trains = input<string>();
+  /** The scheduled trains' clock date `yyyy-MM-dd` and time `HHMM`, when chosen (ADR-0051, wave 17 C). */
+  readonly tdate = input<string>();
+  readonly ttime = input<string>();
 
   protected readonly map = viewChild(ChoroplethMapComponent);
   private readonly narrow =
@@ -949,6 +957,10 @@ export class GodsEyeComponent {
           sensitivity: indicator.sensitivity,
           categories: indicator.categories,
           moneyBasis: indicator.moneyBasis,
+          // A cited target (ADR-0057) is in the published unit: not for a computed view (change, per inhabitant).
+          ...(indicator.reference && !this.viewed()?.computed
+            ? { reference: indicator.reference }
+            : {}),
         }
       : undefined;
   });
@@ -961,6 +973,7 @@ export class GodsEyeComponent {
           value: this.nationalValue(),
           label: this.geography.country()?.name ?? this.geography.countryCode,
         },
+        this.selectedPeriod(),
       ),
       this.measured(),
     ),
@@ -1539,6 +1552,29 @@ export class GodsEyeComponent {
     ),
     equal: () => false,
   });
+  /**
+   * The clock's date and time (`tdate=`, `ttime=`): the link sets what the reader chose; the echo of this page's own
+   * write keeps the clock as it is. Absent or invalid = today / now.
+   */
+  private readonly clockAsked = linkedSignal({
+    source: () => ({ link: { tdate: this.tdate(), ttime: this.ttime() }, deps: null }),
+    computation: this.writes.follow<
+      { tdate: string | undefined; ttime: string | undefined },
+      null,
+      { date: string | null; seconds: number | null }
+    >(
+      ({ tdate, ttime }) => ({ date: parseClockDate(tdate), seconds: parseClockTime(ttime) }),
+      () =>
+        untracked(() => ({
+          date: this.timetable.chosenDate(),
+          seconds: this.timetable.chosenSeconds(),
+        })),
+    ),
+    equal: () => false,
+  });
+  private readonly trainsOn = computed(
+    () => this.timetable.enabled() && this.timetable.available(),
+  );
   private readonly liveHistoryChosen = signal(false);
   private readonly livePlaying = signal(false);
   /** The fill's latest published period (a modelled indicator's: the one containing this year); null without a fill. */
@@ -1639,6 +1675,11 @@ export class GodsEyeComponent {
     const id = this.dossierPlace()?.id;
     return id && this.liveService.views().length > 0 ? this.placeBounds(id) : null;
   });
+  /** The selected place's box, for "Points nearby" (wave 17): the active point layers' loaded points near it. */
+  protected readonly nearbyBox = computed(() => {
+    const id = this.dossierPlace()?.id;
+    return id ? this.placeBounds(id) : null;
+  });
   /** Feed URL → the answers whose new events have already grown their ring. */
   private readonly livePulsed = new Map<string, number>();
 
@@ -1684,6 +1725,13 @@ export class GodsEyeComponent {
   /** Plural noun of a live table's rows ("Filter earthquakes by name"). */
   protected readonly liveRowsLabel = $localize`:Plural noun for the rows of a live table@@live.table.rows:earthquakes`;
   protected readonly liveCount = eventCount;
+  /** Pictures of an overlay's kind of data and of what it draws (UX wave 2): decoration next to its name. */
+  /** Dataset id → catalog category: the scene cards' pictures. */
+  protected readonly datasetCategories = computed(
+    () => new Map(this.catalog.datasets().map((d) => [d.id, d.category])),
+  );
+  protected readonly categoryIcon = categoryIcon;
+  protected readonly geometryIcon = geometryIcon;
 
   /** The URL value of the live window: only when a layer on shows a window other than its default. */
   private liveWindowParam(): string | null {
@@ -2462,7 +2510,21 @@ export class GodsEyeComponent {
         }
       });
     });
-    this.destroyRef.onDestroy(() => this.timetable.setEnabled(false));
+    effect(() => {
+      const { date, seconds } = this.clockAsked();
+      untracked(() => {
+        if (this.timetable.chosenDate() !== date) {
+          this.timetable.chosenDate.set(date);
+        }
+        if (this.timetable.chosenSeconds() !== seconds) {
+          this.timetable.chosenSeconds.set(seconds);
+        }
+      });
+    });
+    this.destroyRef.onDestroy(() => {
+      this.timetable.setEnabled(false);
+      this.timetable.resetToNow();
+    });
     // A feature's card shows its layer's notes, which are in the catalog's details (ADR-0044): load them on first need.
     effect(() => {
       if (this.selectedFeature()) {
@@ -2490,8 +2552,15 @@ export class GodsEyeComponent {
       service.window.set(this.liveWindowAsked());
       service.countryBox.set(this.bbox());
       service.history.set(this.liveMode() === 'history');
-      // "Around here now" needs the selected place's box: a tiled level's comes from its bounds file.
-      if (this.liveIds().length > 0 && this.selectedEntity()?.level === this.fineLevel()) {
+      // "Around here now" and "Points nearby" need the selected place's box: a tiled level's comes from its bounds file.
+      const active = this.activeOverlayIds();
+      const nearby = this.catalog
+        .overlays()
+        .some((o) => o.geometry === 'point' && active.includes(o.id));
+      if (
+        (this.liveIds().length > 0 || nearby) &&
+        this.selectedEntity()?.level === this.fineLevel()
+      ) {
         this.fineBoundsWanted.set(true);
       }
     });
@@ -2512,7 +2581,12 @@ export class GodsEyeComponent {
         this.livePulsed.set(key, view.answers);
         for (const event of view.events ?? []) {
           if (view.fresh.includes(event.id)) {
-            map?.pulse(event.lng, event.lat, MAP_INK.line);
+            map?.pulse(
+              event.lng,
+              event.lat,
+              MAP_INK.line,
+              pulseDiameter(event.magnitude, LIVE_MAGNITUDES),
+            );
           }
         }
       }
@@ -2602,6 +2676,12 @@ export class GodsEyeComponent {
         lwin: this.liveIds().length > 0 ? this.liveWindowParam() : null,
         // Whether the scheduled trains are on, never the clock's date and time (ADR-0051).
         trains: this.timetable.enabled() && this.timetable.available() ? '1' : null,
+        // The clock the reader chose, only while the trains are on; scenes never write these.
+        tdate: this.trainsOn() ? this.timetable.chosenDate() : null,
+        ttime:
+          this.trainsOn() && this.timetable.chosenSeconds() !== null
+            ? formatClockTime(this.timetable.chosenSeconds()!)
+            : null,
         ...valueViewQuery(this.layerKey() ? this.valueView() : PUBLISHED),
       };
       // A scene's link is on its way: write nothing until it lands (this effect runs again then).

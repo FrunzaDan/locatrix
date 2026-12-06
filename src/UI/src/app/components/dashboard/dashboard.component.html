@@ -43,6 +43,7 @@
           [value]="k.value"
           [flag]="k.flag"
           [delta]="k.delta"
+          [trend]="k.trend"
           [caption]="k.caption"
           [link]="exploreOf({ dataset: k.datasetId, indicator: k.indicatorId })"
         >
@@ -105,10 +106,11 @@
     >
       Data by category
     </h2>
-    <ul class="tiles">
+    <ul class="tiles lx-stagger">
       @for (c of categories(); track c.id; let i = $index) {
         <li class="lx-card tile" [style.--lx-i]="i">
           <h3>
+            <lx-icon class="tile-icon" [name]="c.icon" [size]="20" />
             <a [routerLink]="['/datasets']" [queryParams]="{ category: c.id }">{{ c.name }}</a>
           </h3>
           <p class="counts">{{ c.datasets }} · {{ c.indicators }}</p>
@@ -311,9 +313,10 @@
       </p>
     }
     @if (recent(); as items) {
-      <ul class="recent-list">
-        @for (c of items; track c.key) {
-          <li>
+      <ul class="recent-list timeline lx-stagger">
+        @for (c of items; track c.key; let i = $index) {
+          <li [style.--lx-i]="i">
+            <lx-icon class="mark" [name]="c.icon" [size]="18" />
             @if (c.link) {
               <a [routerLink]="c.link" [queryParams]="c.query">{{ c.title }}</a>
             } @else {
@@ -324,6 +327,9 @@
                 {{ c.kind }} ·
               }
               {{ c.change }} · <time [attr.datetime]="c.iso">{{ c.date }}</time>
+              @if (c.ago) {
+                <span class="ago">({{ c.ago }})</span>
+              }
             </span>
             <lx-source-chip class="row-source" [sources]="c.sources" />
           </li>

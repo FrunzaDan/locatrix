@@ -17,11 +17,13 @@
   opacity: 1;
   transition:
     opacity var(--lx-motion-fast) var(--lx-ease-out),
+    transform var(--lx-motion-medium) var(--lx-ease-out),
     max-width var(--lx-motion-medium) var(--lx-ease-out);
   max-width: 200px;
 }
 :host(.rail) .label {
   opacity: 0;
+  transform: translateX(-8px);
   max-width: 0;
 }
 

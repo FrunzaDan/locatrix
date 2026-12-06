@@ -1,4 +1,3 @@
-import { Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
@@ -6,14 +5,12 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { provideEchartsCore } from 'ngx-echarts';
 import { map, Observable, of } from 'rxjs';
 import { LocatrixDataSource } from '../../services/data-source.service';
-import { APP_CONFIG } from '../../constants/app-config.constants';
 import { Catalog } from '../../interfaces/catalog';
 import { GeographyArtifact } from '../../interfaces/geography';
 import { ObservationsArtifact } from '../../interfaces/observations';
 import {
   FakeDataSource,
   provideFakeData,
-  TEST_CONFIG,
   testCatalog,
   testDataset,
 } from '../../testing/fake-data-source';
@@ -227,28 +224,33 @@ class NoBoundaryLevelsDataSource extends LevelsDataSource {
   }
 }
 
-/** The deployment's population indicator for the dot size (`countryContent.populationIndicators`). */
-const WITH_POPULATION: Provider = {
-  provide: APP_CONFIG,
-  useValue: {
-    ...TEST_CONFIG,
-    countryContent: {
-      ...TEST_CONFIG.countryContent,
-      populationIndicators: [{ datasetId: 'xx-population', indicatorId: 'population' }],
-    },
-  },
-};
+/** Testland whose population carries the resident-population concept (ADR-0057): the dots can be sized by it. */
+class ConceptDataSource extends AnalyticsDataSource {
+  override catalog(): Observable<Catalog> {
+    return super.catalog().pipe(
+      map((catalog) => ({
+        ...catalog,
+        datasets: catalog.datasets.map((d) =>
+          d.id === 'xx-population'
+            ? {
+                ...d,
+                indicators: d.indicators.map((i) => ({
+                  ...i,
+                  concept: 'population.resident' as const,
+                })),
+              }
+            : d,
+        ),
+      })),
+    );
+  }
+}
 
-async function open(
-  url: string,
-  source: LocatrixDataSource = new AnalyticsDataSource(),
-  extra: Provider[] = [],
-) {
+async function open(url: string, source: LocatrixDataSource = new AnalyticsDataSource()) {
   TestBed.configureTestingModule({
     providers: [
       ...provideFakeData(),
       { provide: LocatrixDataSource, useValue: source },
-      ...extra,
       // Charts never load in tests (jsdom has no canvas); the URL state does not depend on them.
       provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) }),
       provideRouter(
@@ -882,11 +884,10 @@ describe('Analytics page URL state', () => {
     );
   });
 
-  it('sizes dots by the deployment’s population indicator, with a key', async () => {
+  it('sizes dots by the population the catalog marks as one, with a key', async () => {
     const { param, el, notice } = await open(
       '/analytics?tab=correlation&x=xx-gdp/gdp&y=xx-population/population&size=1',
-      new AnalyticsDataSource(),
-      [WITH_POPULATION],
+      new ConceptDataSource(),
     );
     expect(param('size')).toBe('1');
     expect(notice()).toBe('');
@@ -898,7 +899,7 @@ describe('Analytics page URL state', () => {
     expect(csv[0]).toContain('Population (2023) [persons]');
   });
 
-  it('says why dots cannot be sized when no population indicator is configured', async () => {
+  it('says why dots cannot be sized when no indicator carries a population concept', async () => {
     const { param, notice, el } = await open(
       '/analytics?tab=correlation&x=xx-gdp/gdp&y=xx-population/population&size=1',
     );

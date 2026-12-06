@@ -156,5 +156,14 @@
         "ro": "Veniturile încasate în anul Y sunt împărțite la populația după domiciliu la 1 ianuarie a anului Y (INS POP107D), singura populație pe care INS o publică pe UAT; aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
       }
     }
-  ]
+  ],
+  "checks": {
+    "range": [
+      { "indicators": ["own_revenue_share"], "min": 0, "max": 100 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

@@ -218,3 +218,40 @@ describe('MapLegendComponent hover and focus (classHover)', () => {
     ).toBe(true);
   });
 });
+
+describe('MapLegendComponent with a cited target (ADR-0057)', () => {
+  it('names the target, links its act and keeps the national value in words', async () => {
+    const fixture = TestBed.createComponent(MapLegendComponent);
+    fixture.componentRef.setInput(
+      'scale',
+      indicatorScale(
+        [60, 70, 80],
+        {
+          direction: 'higher-is-better',
+          aggregation: 'none',
+          reference: {
+            value: 78,
+            label: 'EU-wide 2030 target',
+            citation: 'COM(2021) 102',
+            url: 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52021DC0102',
+            inForceFrom: 2030,
+          },
+        },
+        { value: 69, label: 'Testland' },
+        '2024',
+      ),
+    );
+    fixture.componentRef.setInput('format', (v: number) => `${v} %`);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.reference')?.textContent?.trim()).toBe('EU-wide 2030 target: 78 %');
+    const link = el.querySelector<HTMLAnchorElement>('[data-cited-reference] a');
+    expect(link?.textContent?.trim()).toBe('COM(2021) 102');
+    expect(link?.href).toContain('eur-lex.europa.eu');
+    const text = el.textContent ?? '';
+    expect(text).toContain('Testland: 69 %');
+    expect(text).toContain('Applies from 2030');
+    expect(text).toContain('Below the EU-wide 2030 target');
+    expect(el.querySelector('.group .lx-verdict-worse')).toBeNull();
+  });
+});

@@ -42,7 +42,17 @@
       },
       "unit": "persons",
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "concept": "population.resident"
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "nuts3", "to": "country" }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

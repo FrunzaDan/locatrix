@@ -4,7 +4,11 @@ import {
   clampDate,
   clockText,
   DAY_SECONDS,
+  formatClockTime,
   nextDepartures,
+  nextDeparturesAcrossDays,
+  parseClockDate,
+  parseClockTime,
   runningTrains,
   runsOn,
   scheduledPosition,
@@ -106,5 +110,35 @@ describe('timetable clock', () => {
       date: '2026-12-15',
       seconds: 1800,
     });
+  });
+
+  it('takes the next days first departures after the last train of the day, each with its date', () => {
+    const alpha = stationsOfPlace(TEST_TIMETABLE, 'XX1');
+    // Monday 2026-12-14 after IR 200 (23:50): R 100 leaves Alpha at 01:00 on each following day.
+    const after = nextDeparturesAcrossDays(TEST_TIMETABLE, alpha, '2026-12-14', 86000);
+    expect(after.map((d) => [d.date, d.train.number, clockText(d.time)])).toEqual([
+      ['2026-12-15', '100', '01:00'],
+      ['2026-12-16', '100', '01:00'],
+      ['2026-12-17', '100', '01:00'],
+    ]);
+    // A day with enough departures keeps to that day.
+    const same = nextDeparturesAcrossDays(TEST_TIMETABLE, alpha, '2026-12-14', 0, 2);
+    expect(same.map((d) => d.date)).toEqual(['2026-12-14', '2026-12-14']);
+    // Never past the validity.
+    expect(nextDeparturesAcrossDays(TEST_TIMETABLE, alpha, '2027-12-11', 7200)).toEqual([]);
+  });
+
+  it('reads and writes the clock of the link', () => {
+    expect(parseClockDate('2027-01-04')).toBe('2027-01-04');
+    expect(parseClockDate('2027-02-30')).toBeNull();
+    expect(parseClockDate('04-01-2027')).toBeNull();
+    expect(parseClockDate(undefined)).toBeNull();
+    expect(parseClockTime('0000')).toBe(0);
+    expect(parseClockTime('2359')).toBe(86340);
+    expect(parseClockTime('2400')).toBeNull();
+    expect(parseClockTime('0960')).toBeNull();
+    expect(parseClockTime('9:00')).toBeNull();
+    expect(formatClockTime(23 * 3600 + 45 * 60)).toBe('2345');
+    expect(formatClockTime(parseClockTime('0805')!)).toBe('0805');
   });
 });

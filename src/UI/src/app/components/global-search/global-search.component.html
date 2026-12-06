@@ -56,7 +56,8 @@
             [style.--lx-i]="i"
             [attr.aria-label]="hit.name + ', ' + hit.detail"
           >
-            {{ hit.name }} <span class="lx-muted lx-option-detail">{{ hit.detail }}</span>
+            <lx-icon class="hit-icon" [name]="hitIcon(hit.kind)" [size]="18" />{{ hit.name }}
+            <span class="lx-muted lx-option-detail">{{ hit.detail }}</span>
           </mat-option>
         }
         <mat-option [value]="clearOption" class="clear-recent">{{ clearLabel }}</mat-option>
@@ -70,7 +71,8 @@
             [style.--lx-i]="i"
             [attr.aria-label]="hit.name + ', ' + hit.detail"
           >
-            {{ hit.name }} <span class="lx-muted lx-option-detail">{{ hit.detail }}</span>
+            <lx-icon class="hit-icon" [name]="hitIcon(hit.kind)" [size]="18" />{{ hit.name }}
+            <span class="lx-muted lx-option-detail">{{ hit.detail }}</span>
           </mat-option>
         }
       </mat-optgroup>

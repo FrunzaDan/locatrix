@@ -59,5 +59,11 @@
         "ro": "Locuințele terminate în anul A sunt împărțite la populația de la 1 ianuarie a anului A."
       }
     }
-  ]
+  ],
+  "checks": {
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

@@ -1,0 +1,848 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "groups" area (ADR-0026, ai_docs/i18n.md): ids start with "groups.". Wave 19, agent G (the Groups tab). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="groups.panel.examples">
+      <notes>
+        <note category="description">Heading of the Groups tab&apos;s example questions</note>
+      </notes>
+      <segment>
+        <source> Examples </source>
+        <target>Exemple</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.indicatorLegend">
+      <notes>
+        <note category="description">Legend of the indicator controls of the Groups tab</note>
+      </notes>
+      <segment>
+        <source> Indicator </source>
+        <target>Indicator</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.period">
+      <notes>
+        <note category="description">Label of the indicator&apos;s period</note>
+      </notes>
+      <segment>
+        <source>Period</source>
+        <target>Perioadă</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.valuesAria">
+      <notes>
+        <note category="description">Accessible name of the switch between published values and values per
+        inhabitant</note>
+      </notes>
+      <segment>
+        <source>Values</source>
+        <target>Valori</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.perInhabitant">
+      <notes>
+        <note category="description">Switch option; values divided by the population, computed by
+          Locatrix</note>
+      </notes>
+      <segment>
+        <source>Per inhabitant (computed)</source>
+        <target>Pe locuitor (calculat)</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.groupingLegend">
+      <notes>
+        <note category="description">Legend of the grouping controls of the Groups tab</note>
+      </notes>
+      <segment>
+        <source> Groups </source>
+        <target>Grupuri</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.groupBy">
+      <notes>
+        <note category="description">Label of the select of how places are grouped</note>
+      </notes>
+      <segment>
+        <source>Group places by</source>
+        <target>Grupați locurile după</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.byPeriod">
+      <notes>
+        <note category="description">Label of the period of the grouping indicator, such as the election
+            year</note>
+      </notes>
+      <segment>
+        <source>Period of the grouping</source>
+        <target>Perioada grupării</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.within">
+      <notes>
+        <note category="description">Switch that adds each group&apos;s median within each population size band</note>
+      </notes>
+      <segment>
+        <source>Compare within the same size band</source>
+        <target>Comparați în aceeași clasă de mărime</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.places">
+      <notes>
+        <note category="description">Legend of the switch of the level of places grouped</note>
+      </notes>
+      <segment>
+        <source> Places </source>
+        <target>Locuri</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.levelAria">
+      <notes>
+        <note category="description">Accessible name of the switch of the level of places</note>
+      </notes>
+      <segment>
+        <source>Level of places</source>
+        <target>Nivelul locurilor</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.exampleLabel">
+      <notes>
+        <note category="description">Before the title of the example being shown</note>
+      </notes>
+      <segment>
+        <source>Example:</source>
+        <target>Exemplu:</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.lookFor">
+      <notes>
+        <note category="description">Heading of the hint on what to look for in an example</note>
+      </notes>
+      <segment>
+        <source>What to look for:</source>
+        <target>Ce să urmăriți:</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.loadError">
+      <notes>
+        <note category="description">Error in the Groups tab</note>
+      </notes>
+      <segment>
+        <source>Observations could not be loaded.</source>
+        <target>Observațiile nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.loading">
+      <notes>
+        <note category="description">Shown while the Groups tab loads</note>
+      </notes>
+      <segment>
+        <source>Loading observations…</source>
+        <target>Se încarcă observațiile…</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.noLevel">
+      <notes>
+        <note category="description">Empty state of the Groups tab; no level to group</note>
+      </notes>
+      <segment>
+        <source>This indicator is not published for a level with enough places.</source>
+        <target>Acest indicator nu este publicat pentru un nivel cu suficiente locuri.</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.empty">
+      <notes>
+        <note category="description">Empty state of the Groups tab; nothing to group</note>
+      </notes>
+      <segment>
+        <source>No place has both a value and a group.</source>
+        <target>Niciun loc nu are și o valoare, și un grup.</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.placesN">
+      <notes>
+        <note category="description">Stat chip; the number of places in the groups</note>
+      </notes>
+      <segment>
+        <source>Places (n)</source>
+        <target>Locuri (n)</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.groupsN">
+      <notes>
+        <note category="description">Stat chip; the number of groups shown</note>
+      </notes>
+      <segment>
+        <source>Groups</source>
+        <target>Grupuri</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.overlapChip">
+      <notes>
+        <note category="description">Stat chip; how many other groups have a box that overlaps the largest group&apos;s
+              box</note>
+      </notes>
+      <segment>
+        <source>Boxes overlapping the largest group&apos;s</source>
+        <target>Casete care se suprapun cu cea a grupului cel mai mare</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.key">
+      <notes>
+        <note category="description">Key under the strip chart of the Groups tab</note>
+      </notes>
+      <segment>
+        <source> Each dot is a place. The box spans the middle half of a group&apos;s places (first to third quartile); the thick line is the median. </source>
+        <target>Fiecare punct este un loc. Caseta cuprinde jumătatea din mijloc a locurilor unui grup (de la prima la a treia cuartilă); linia groasă este mediana.</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.tableHeading">
+      <notes>
+        <note category="description">Heading of the table of groups</note>
+      </notes>
+      <segment>
+        <source>Groups</source>
+        <target>Grupuri</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.groupColumn">
+      <notes>
+        <note category="description">Column of the groups table</note>
+      </notes>
+      <segment>
+        <source>Group</source>
+        <target>Grup</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.nColumn">
+      <notes>
+        <note category="description">Column of the groups table</note>
+      </notes>
+      <segment>
+        <source> Places (n) </source>
+        <target>Locuri (n)</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.medianColumn">
+      <notes>
+        <note category="description">Column of the groups table</note>
+      </notes>
+      <segment>
+        <source> Median </source>
+        <target>Mediană</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.iqrColumn">
+      <notes>
+        <note category="description">Column of the groups table; first to third quartile</note>
+      </notes>
+      <segment>
+        <source> Middle half (Q1–Q3) </source>
+        <target>Jumătatea din mijloc (Q1–Q3)</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.overlapColumn">
+      <notes>
+        <note category="description">Column of the groups table; how the box sits against the largest
+              group&apos;s</note>
+      </notes>
+      <segment>
+        <source> Against the largest group </source>
+        <target>Față de grupul cel mai mare</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.withinHeading">
+      <notes>
+        <note category="description">Heading of the table of medians within each size band</note>
+      </notes>
+      <segment>
+        <source> Within the same size band </source>
+        <target>În aceeași clasă de mărime</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.withinIntro">
+      <notes>
+        <note category="description">Under the heading of the within-size-band table</note>
+      </notes>
+      <segment>
+        <source> Each group&apos;s median among places of similar population (fifths of the places shown), with the number of places in brackets. A gap between groups that shrinks inside the bands goes with size. </source>
+        <target>Mediana fiecărui grup printre locurile cu populație asemănătoare (cincimi ale locurilor afișate), cu numărul de locuri în paranteză. O diferență între grupuri care se micșorează în interiorul claselor ține de mărime.</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.everyPlace">
+      <notes>
+        <note category="description">Opens the table of every place of the Groups tab</note>
+      </notes>
+      <segment>
+        <source>Every place</source>
+        <target>Toate locurile</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.bySize">
+      <notes>
+        <note category="description">Grouping option; the places split into five bands of equal count by population</note>
+      </notes>
+      <segment>
+        <source>Population size band (fifths)</source>
+        <target>Clasă de mărime după populație (cincimi)</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.byUrban">
+      <notes>
+        <note category="description">Grouping option; towns and cities against communes</note>
+      </notes>
+      <segment>
+        <source>Urban or rural</source>
+        <target>Urban sau rural</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.byRegion">
+      <notes>
+        <note category="description">Grouping option; the places grouped by the larger place they are in; level such as County</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="level" disp="level"/> (the one each place is in)</source>
+        <target><ph id="0" equiv="level"/> (cel în care se află fiecare loc)</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.urban">
+      <notes>
+        <note category="description">Name of the group of urban places (towns and cities)</note>
+      </notes>
+      <segment>
+        <source>Urban</source>
+        <target>Urban</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.rural">
+      <notes>
+        <note category="description">Name of the group of rural places (communes)</note>
+      </notes>
+      <segment>
+        <source>Rural</source>
+        <target>Rural</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.other">
+      <notes>
+        <note category="description">Name of the group that collects the categories with fewer than five places</note>
+      </notes>
+      <segment>
+        <source>Other</source>
+        <target>Altele</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.asPublished">
+      <notes>
+        <note category="description">Values option; the values as the source published them</note>
+      </notes>
+      <segment>
+        <source>As published</source>
+        <target>Așa cum sunt publicate</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.countShort">
+      <notes>
+        <note category="description">Short label of the number of places in a group, before the number, as in n 42</note>
+      </notes>
+      <segment>
+        <source>n</source>
+        <target>n</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.overlapSame">
+      <notes>
+        <note category="description">Table cell; this group is the largest, the one the others are compared with</note>
+      </notes>
+      <segment>
+        <source>Largest group</source>
+        <target>Grupul cel mai mare</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.overlapYes">
+      <notes>
+        <note category="description">Table cell; the middle halves of this group and the largest group share some values</note>
+      </notes>
+      <segment>
+        <source>Boxes overlap</source>
+        <target>Casetele se suprapun</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.overlapAbove">
+      <notes>
+        <note category="description">Table cell; this group&apos;s middle half is wholly above the largest group&apos;s</note>
+      </notes>
+      <segment>
+        <source>Boxes apart: this one higher</source>
+        <target>Casete separate: aceasta mai sus</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.overlapBelow">
+      <notes>
+        <note category="description">Table cell; this group&apos;s middle half is wholly below the largest group&apos;s</note>
+      </notes>
+      <segment>
+        <source>Boxes apart: this one lower</source>
+        <target>Casete separate: aceasta mai jos</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.bandColumn">
+      <notes>
+        <note category="description">Column of the table of medians within each size band; i of n, then the smallest and largest population in it</note>
+      </notes>
+      <segment>
+        <source>Band <ph id="0" equiv="i" disp="i"/> of <ph id="1" equiv="n" disp="n"/> (<ph id="2" equiv="from" disp="low"/>–<ph id="3" equiv="to" disp="high"/>)</source>
+        <target>Clasa <ph id="0" equiv="i"/> din <ph id="1" equiv="n"/> (<ph id="2" equiv="from"/>–<ph id="3" equiv="to"/>)</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.ecological">
+      <notes>
+        <note category="description">Caveat of the Groups tab; level such as municipality</note>
+      </notes>
+      <segment>
+        <source>Each dot is a <ph id="0" equiv="level" disp="level"/>, not a person: the groups describe places, not the people who live or vote there (ecological fallacy).</source>
+        <target>Fiecare punct este un loc (la nivel de <ph id="0" equiv="level"/>), nu o persoană: grupurile descriu locuri, nu oamenii care locuiesc sau votează acolo (eroare ecologică).</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.noEffect">
+      <notes>
+        <note category="description">Caveat of the Groups tab</note>
+      </notes>
+      <segment>
+        <source>A difference between groups does not show that the grouping causes it: size, region and other things differ between the groups too.</source>
+        <target>O diferență între grupuri nu arată că gruparea o cauzează: mărimea, regiunea și alte lucruri diferă și ele între grupuri.</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.order">
+      <notes>
+        <note category="description">Caveat of the Groups tab; groups are never ranked by their values</note>
+      </notes>
+      <segment>
+        <source>Groups are listed by their number of places, largest first, never by their values.</source>
+        <target>Grupurile sunt ordonate după numărul de locuri, de la cel mai mare, niciodată după valori.</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.folded">
+      <notes>
+        <note category="description">Note; categories with fewer than five places are shown together; places such as 12 municipalities</note>
+      </notes>
+      <segment>
+        <source>Categories with fewer than 5 places each, shown together as “Other”: <ph id="0" equiv="n" disp="n"/> (<ph id="1" equiv="places" disp="places"/>).</source>
+        <target>Categorii cu mai puțin de 5 locuri fiecare, afișate împreună ca „Altele”: <ph id="0" equiv="n"/> (<ph id="1" equiv="places"/>).</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.ungrouped">
+      <notes>
+        <note category="description">Note; places with a value but no group are left out; places such as 3 municipalities, why is a reason</note>
+      </notes>
+      <segment>
+        <source>Left out, no group: <ph id="0" equiv="places" disp="places"/> (<ph id="1" equiv="why" disp="why"/>).</source>
+        <target>Lăsate deoparte, fără grup: <ph id="0" equiv="places"/> (<ph id="1" equiv="why"/>).</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.noParent">
+      <notes>
+        <note category="description">Reason places have no group; they are in no larger place of the level</note>
+      </notes>
+      <segment>
+        <source>in no larger place</source>
+        <target>nu se află într-un loc mai mare</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.noPopulation">
+      <notes>
+        <note category="description">Reason places have no group or size band; no population is published for them</note>
+      </notes>
+      <segment>
+        <source>no population published</source>
+        <target>nicio populație publicată</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.noUrban">
+      <notes>
+        <note category="description">Reason places have no group; the register does not say whether they are urban</note>
+      </notes>
+      <segment>
+        <source>not marked urban or rural</source>
+        <target>nemarcate ca urbane sau rurale</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.noCategory">
+      <notes>
+        <note category="description">Reason places have no group; they have no value of the grouping indicator; name and period of it</note>
+      </notes>
+      <segment>
+        <source>no value of <ph id="0" equiv="name" disp="name"/> for <ph id="1" equiv="period" disp="period"/></source>
+        <target>nicio valoare pentru <ph id="0" equiv="name"/> în <ph id="1" equiv="period"/></target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.gaps">
+      <notes>
+        <note category="description">Note; places whose value is a coverage gap are left out; labels are the source&apos;s words</note>
+      </notes>
+      <segment>
+        <source>Left out, not a measurement (<ph id="0" equiv="labels" disp="labels"/>): <ph id="1" equiv="places" disp="places"/>.</source>
+        <target>Lăsate deoparte, nu sunt măsurători (<ph id="0" equiv="labels"/>): <ph id="1" equiv="places"/>.</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.sizeLater">
+      <notes>
+        <note category="description">Note on size bands when no population is published in or before the value&apos;s year; p is the population&apos;s period, v the value&apos;s</note>
+      </notes>
+      <segment>
+        <source>Size bands: fifths of the places shown by <ph id="0" equiv="name" disp="name"/> (<ph id="1" equiv="p" disp="p"/>, the earliest published: none for <ph id="2" equiv="v" disp="v"/> or before).</source>
+        <target>Clase de mărime: cincimi ale locurilor afișate după <ph id="0" equiv="name"/> (<ph id="1" equiv="p"/>, cea mai veche publicată: niciuna pentru <ph id="2" equiv="v"/> sau înainte).</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.sizeEarlier">
+      <notes>
+        <note category="description">Note on size bands when the population is of an earlier year; p is the population&apos;s period, v the value&apos;s</note>
+      </notes>
+      <segment>
+        <source>Size bands: fifths of the places shown by <ph id="0" equiv="name" disp="name"/> (<ph id="1" equiv="p" disp="p"/>, the latest before <ph id="2" equiv="v" disp="v"/>).</source>
+        <target>Clase de mărime: cincimi ale locurilor afișate după <ph id="0" equiv="name"/> (<ph id="1" equiv="p"/>, cea mai recentă dinainte de <ph id="2" equiv="v"/>).</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.sizeSame">
+      <notes>
+        <note category="description">Note on size bands; p is the population&apos;s period</note>
+      </notes>
+      <segment>
+        <source>Size bands: fifths of the places shown by <ph id="0" equiv="name" disp="name"/> (<ph id="1" equiv="p" disp="p"/>).</source>
+        <target>Clase de mărime: cincimi ale locurilor afișate după <ph id="0" equiv="name"/> (<ph id="1" equiv="p"/>).</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.noSize">
+      <notes>
+        <note category="description">Note; places without a population are left out of the size bands; places such as 3 municipalities</note>
+      </notes>
+      <segment>
+        <source>Left out of the size bands, no population: <ph id="0" equiv="places" disp="places"/>.</source>
+        <target>Lăsate în afara claselor de mărime, fără populație: <ph id="0" equiv="places"/>.</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.withinIsSize">
+      <notes>
+        <note category="description">Why the within-size-band comparison is off; the groups are size bands already</note>
+      </notes>
+      <segment>
+        <source>The groups are size bands already.</source>
+        <target>Grupurile sunt deja clase de mărime.</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.withinNoPopulation">
+      <notes>
+        <note category="description">Why the within-size-band comparison is off; level such as municipality</note>
+      </notes>
+      <segment>
+        <source>No population is published by <ph id="0" equiv="level" disp="level"/>.</source>
+        <target>Nu se publică nicio populație la nivel de <ph id="0" equiv="level"/>.</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.capitaOff">
+      <notes>
+        <note category="description">Why per inhabitant is off; level such as municipality</note>
+      </notes>
+      <segment>
+        <source>Per inhabitant is offered for totals that have a population by <ph id="0" equiv="level" disp="level"/>.</source>
+        <target>Valorile pe locuitor sunt oferite pentru totaluri care au o populație la nivel de <ph id="0" equiv="level"/>.</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.periodShowing">
+      <notes>
+        <note category="description">Notice; the period of the link has no values, another is shown; level such as county</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="name"/> has no <ph id="1" equiv="level" disp="level"/> values for “<ph id="2" equiv="rejected" disp="rejected"/>”; showing <ph id="3" equiv="shown" disp="period"/> instead.</source>
+        <target><ph id="0" equiv="indicator"/> nu are valori la nivel de <ph id="1" equiv="level"/> pentru „<ph id="2" equiv="rejected"/>”; se afișează în schimb <ph id="3" equiv="shown"/>.</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.periodMissing">
+      <notes>
+        <note category="description">Notice; the period of the link has no values; level such as county</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="name"/> has no <ph id="1" equiv="level" disp="level"/> values for “<ph id="2" equiv="rejected" disp="rejected"/>”.</source>
+        <target><ph id="0" equiv="indicator"/> nu are valori la nivel de <ph id="1" equiv="level"/> pentru „<ph id="2" equiv="rejected"/>”.</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.indicatorNoun">
+      <notes>
+        <note category="description">Noun in the notice that a link&apos;s indicator is not available</note>
+      </notes>
+      <segment>
+        <source>indicator</source>
+        <target>indicator</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.levelNoun">
+      <notes>
+        <note category="description">Noun in the notice that a link&apos;s level of places is not available</note>
+      </notes>
+      <segment>
+        <source>level of places</source>
+        <target>nivel al locurilor</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.groupingNoun">
+      <notes>
+        <note category="description">Noun in the notice that a link&apos;s grouping is not available</note>
+      </notes>
+      <segment>
+        <source>grouping</source>
+        <target>grupare</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.groupingPeriodNoun">
+      <notes>
+        <note category="description">Noun in the notice that a link&apos;s period of the grouping is not available</note>
+      </notes>
+      <segment>
+        <source>period of the grouping</source>
+        <target>perioadă a grupării</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.valuesNoun">
+      <notes>
+        <note category="description">Noun in the notice that a link&apos;s values setting is not available</note>
+      </notes>
+      <segment>
+        <source>values setting</source>
+        <target>setare a valorilor</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.withinNoun">
+      <notes>
+        <note category="description">Noun in the notice that a link&apos;s within-size-band setting is not available</note>
+      </notes>
+      <segment>
+        <source>within-size-band setting</source>
+        <target>setare a comparației în aceeași clasă de mărime</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.capitaNotice">
+      <notes>
+        <note category="description">Notice; the link asks for values per inhabitant, which is not possible; reason is a sentence</note>
+      </notes>
+      <segment>
+        <source>Values per inhabitant cannot be shown. <ph id="0" equiv="reason" disp="reason"/> Showing the values as published.</source>
+        <target>Valorile pe locuitor nu pot fi afișate. <ph id="0" equiv="reason"/> Se afișează valorile așa cum sunt publicate.</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.withinNotice">
+      <notes>
+        <note category="description">Notice; the link asks to compare within the same size band, which is not possible; reason is a sentence</note>
+      </notes>
+      <segment>
+        <source>The comparison within the same size band is not shown. <ph id="0" equiv="reason" disp="reason"/></source>
+        <target>Comparația în aceeași clasă de mărime nu este afișată. <ph id="0" equiv="reason"/></target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.overlapCount">
+      <notes>
+        <note category="description">Stat chip value; how many of the other groups have a box overlapping the largest group&apos;s, as 4 of 6</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="a" disp="a"/> of <ph id="1" equiv="b" disp="b"/></source>
+        <target><ph id="0" equiv="a"/> din <ph id="1" equiv="b"/></target>
+      </segment>
+    </unit>
+    <unit id="groups.templates.pndlParty.title">
+      <notes>
+        <note category="description">Title of a Groups example</note>
+      </notes>
+      <segment>
+        <source>Does government money follow the mayor&apos;s party?</source>
+        <target>Urmează banii guvernului partidul primarului?</target>
+      </segment>
+    </unit>
+    <unit id="groups.templates.pndlParty.question">
+      <notes>
+        <note category="description">Question of a Groups example</note>
+      </notes>
+      <segment>
+        <source>Did municipalities whose mayor was elected in 2016 for one party get more PNDL II money per inhabitant in 2018 than those of another party?</source>
+        <target>Au primit în 2018 localitățile al căror primar a fost ales în 2016 din partea unui partid mai mulți bani PNDL II pe locuitor decât cele ale altui partid?</target>
+      </segment>
+    </unit>
+    <unit id="groups.templates.pndlParty.lookFor">
+      <notes>
+        <note category="description">What to look for in a Groups example</note>
+      </notes>
+      <segment>
+        <source>How much each party&apos;s box overlaps the largest group&apos;s; then, in the size bands, whether the medians still differ among municipalities of similar population.</source>
+        <target>Cât se suprapune caseta fiecărui partid cu cea a grupului cel mai mare; apoi, în clasele de mărime, dacă medianele diferă încă între localitățile cu populație asemănătoare.</target>
+      </segment>
+    </unit>
+    <unit id="groups.templates.pndlParty.caveat1">
+      <notes>
+        <note category="description">Caveat of a Groups example</note>
+      </notes>
+      <segment>
+        <source>The 2018 lists allocate money over several years; they are not payments.</source>
+        <target>Listele din 2018 alocă bani pe mai mulți ani; nu sunt plăți.</target>
+      </segment>
+    </unit>
+    <unit id="groups.templates.pndlParty.caveat2">
+      <notes>
+        <note category="description">Caveat of a Groups example</note>
+      </notes>
+      <segment>
+        <source>A mayor may have changed party after the 2016 election; the party is the one the mayor was elected for.</source>
+        <target>Un primar poate să fi schimbat partidul după alegerile din 2016; partidul este cel din partea căruia a fost ales primarul.</target>
+      </segment>
+    </unit>
+    <unit id="groups.templates.salignyParty.title">
+      <notes>
+        <note category="description">Title of a Groups example</note>
+      </notes>
+      <segment>
+        <source>Saligny money and the mayor&apos;s party</source>
+        <target>Banii Saligny și partidul primarului</target>
+      </segment>
+    </unit>
+    <unit id="groups.templates.salignyParty.question">
+      <notes>
+        <note category="description">Question of a Groups example</note>
+      </notes>
+      <segment>
+        <source>Did municipalities whose mayor was elected in 2020 for one party get more Anghel Saligny money per inhabitant in 2022 than those of another party?</source>
+        <target>Au primit în 2022 localitățile al căror primar a fost ales în 2020 din partea unui partid mai mulți bani Anghel Saligny pe locuitor decât cele ale altui partid?</target>
+      </segment>
+    </unit>
+    <unit id="groups.templates.salignyParty.lookFor">
+      <notes>
+        <note category="description">What to look for in a Groups example</note>
+      </notes>
+      <segment>
+        <source>The spread inside each party&apos;s group against the gap between the medians, and whether that gap holds inside each size band.</source>
+        <target>Împrăștierea din interiorul grupului fiecărui partid față de distanța dintre mediane și dacă acea distanță se menține în fiecare clasă de mărime.</target>
+      </segment>
+    </unit>
+    <unit id="groups.templates.salignyParty.caveat1">
+      <notes>
+        <note category="description">Caveat of a Groups example</note>
+      </notes>
+      <segment>
+        <source>The 2022 lists allocate money for the whole programme; they are not payments.</source>
+        <target>Listele din 2022 alocă bani pentru întregul program; nu sunt plăți.</target>
+      </segment>
+    </unit>
+    <unit id="groups.templates.salignySize.title">
+      <notes>
+        <note category="description">Title of a Groups example</note>
+      </notes>
+      <segment>
+        <source>Does Saligny money go to the smallest places?</source>
+        <target>Merg banii Saligny la cele mai mici localități?</target>
+      </segment>
+    </unit>
+    <unit id="groups.templates.salignySize.question">
+      <notes>
+        <note category="description">Question of a Groups example</note>
+      </notes>
+      <segment>
+        <source>How does the Anghel Saligny money allocated per inhabitant compare between the smallest and the largest municipalities?</source>
+        <target>Cum se compară banii Anghel Saligny alocați pe locuitor între cele mai mici și cele mai mari localități?</target>
+      </segment>
+    </unit>
+    <unit id="groups.templates.salignySize.lookFor">
+      <notes>
+        <note category="description">What to look for in a Groups example</note>
+      </notes>
+      <segment>
+        <source>Whether the boxes move from one size band to the next, and how wide each band&apos;s spread is.</source>
+        <target>Dacă casetele se deplasează de la o clasă de mărime la următoarea și cât de largă este împrăștierea fiecărei clase.</target>
+      </segment>
+    </unit>
+    <unit id="groups.templates.salignySize.caveat1">
+      <notes>
+        <note category="description">Caveat of a Groups example</note>
+      </notes>
+      <segment>
+        <source>The cost of a water or road project does not shrink with the number of people it serves, so money per inhabitant reflects size as well as need.</source>
+        <target>Costul unui proiect de apă sau de drumuri nu scade odată cu numărul de oameni pe care îi deservește, așa că banii pe locuitor reflectă mărimea, nu doar nevoia.</target>
+      </segment>
+    </unit>
+    <unit id="groups.templates.turnoutUrban.title">
+      <notes>
+        <note category="description">Title of a Groups example</note>
+      </notes>
+      <segment>
+        <source>Do towns vote less than villages?</source>
+        <target>Votează orașele mai puțin decât satele?</target>
+      </segment>
+    </unit>
+    <unit id="groups.templates.turnoutUrban.question">
+      <notes>
+        <note category="description">Question of a Groups example</note>
+      </notes>
+      <segment>
+        <source>How does turnout at the 2024 local elections compare between towns and communes?</source>
+        <target>Cum se compară prezența la alegerile locale din 2024 între orașe și comune?</target>
+      </segment>
+    </unit>
+    <unit id="groups.templates.turnoutUrban.lookFor">
+      <notes>
+        <note category="description">What to look for in a Groups example</note>
+      </notes>
+      <segment>
+        <source>Whether the two boxes overlap, and whether the gap stays among places of the same size.</source>
+        <target>Dacă cele două casete se suprapun și dacă diferența rămâne între locurile de aceeași mărime.</target>
+      </segment>
+    </unit>
+    <unit id="groups.templates.turnoutUrban.caveat1">
+      <notes>
+        <note category="description">Caveat of a Groups example</note>
+      </notes>
+      <segment>
+        <source>The permanent electoral lists include people who live abroad, so places many people have left show a lower turnout.</source>
+        <target>Listele electorale permanente cuprind și oameni care locuiesc în străinătate, așa că locurile pe care mulți le-au părăsit arată o prezență mai mică.</target>
+      </segment>
+    </unit>
+    <unit id="groups.templates.ownRevenueCounty.title">
+      <notes>
+        <note category="description">Title of a Groups example</note>
+      </notes>
+      <segment>
+        <source>How much do municipalities raise themselves, county by county?</source>
+        <target>Cât strâng localitățile singure, județ cu județ?</target>
+      </segment>
+    </unit>
+    <unit id="groups.templates.ownRevenueCounty.question">
+      <notes>
+        <note category="description">Question of a Groups example</note>
+      </notes>
+      <segment>
+        <source>How does the own revenue per inhabitant of municipalities in 2024 compare between counties?</source>
+        <target>Cum se compară între județe veniturile proprii pe locuitor ale localităților în 2024?</target>
+      </segment>
+    </unit>
+    <unit id="groups.templates.ownRevenueCounty.lookFor">
+      <notes>
+        <note category="description">What to look for in a Groups example</note>
+      </notes>
+      <segment>
+        <source>Counties whose box sits apart from the largest county&apos;s, and counties with a long tail of municipalities far above the rest.</source>
+        <target>Județele a căror casetă stă separat de cea a județului cel mai mare și județele cu o coadă lungă de localități mult peste rest.</target>
+      </segment>
+    </unit>
+    <unit id="groups.templates.ownRevenueCounty.caveat1">
+      <notes>
+        <note category="description">Caveat of a Groups example</note>
+      </notes>
+      <segment>
+        <source>Own revenue includes shares of the income tax, which follow where people are employed and registered.</source>
+        <target>Veniturile proprii includ cote din impozitul pe venit, care urmează locul unde oamenii sunt angajați și înregistrați.</target>
+      </segment>
+    </unit>
+    <unit id="groups.panel.unitLine">
+      <notes>
+        <note category="description">Above the groups table; the unit of every value in it</note>
+      </notes>
+      <segment>
+        <source> Values in <ph id="0" equiv="INTERPOLATION" disp="{{ unitText() }}"/> </source>
+        <target>Valori în <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

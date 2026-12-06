@@ -1,0 +1,86 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-spectators-uat",
+  "title": {
+    "en": "Spectators at performances per municipality (UAT)",
+    "ro": "Spectatori la reprezentații artistice, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Spectators and listeners at performances and concerts, by the municipality of the venue, from 2005, for about 105 municipalities, with INS's county and national totals.",
+    "ro": "Spectatori și auditori la spectacole și concerte, după localitatea sălii, din 2005, pentru circa 105 localități, cu totalurile INS pe județe și pe țară."
+  },
+  "category": "heritage",
+  "tags": [
+    "culture",
+    "performances",
+    "spectators",
+    "uat"
+  ],
+  "firstYear": 2005,
+  "indicators": [
+    {
+      "matrix": "ART112A",
+      "id": "performance_spectators",
+      "name": {
+        "en": "Spectators and listeners at performances",
+        "ro": "Spectatori și auditori la reprezentații artistice"
+      },
+      "description": {
+        "en": "Persons who watched or listened to a show or concert, counted from tickets sold, given away or issued on invitation (INS), counted where the performance took place.",
+        "ro": "Persoane care au vizionat sau audiat un spectacol sau concert, numărate după biletele vândute, oferite gratuit sau pe bază de invitație (INS), în localitatea în care a avut loc reprezentația."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS TEMPO, matrix ART112A. Sparse: INS lists only about 105 localities (those with a performing institution). Where a county's listed localities add up to INS's county total, its other localities are shown as 0, as that total implies; elsewhere an unlisted locality has no value, which is not a zero.",
+      "ro": "Sursa: INS TEMPO, matricea ART112A. Date rare: INS listează doar circa 105 localități (cele cu instituții de spectacole). Unde localitățile listate ale unui județ însumează totalul județului dat de INS, celelalte localități ale sale apar cu 0, cum rezultă din acel total; în rest, o localitate nelistată nu are valoare, iar lipsa nu înseamnă zero."
+    },
+    {
+      "en": "A count of attendances, not of distinct people. County totals include only the listed localities' institutions as INS reports them.",
+      "ro": "Număr de participări, nu de persoane distincte. Totalurile pe județe sunt cele raportate de INS."
+    }
+  ],
+  "checks": {
+    "sumsTo": [
+      {
+        "from": "lau",
+        "to": "nuts3"
+      },
+      {
+        "from": "nuts3",
+        "to": "country"
+      }
+    ],
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      }
+    ],
+    "noRepeatedPeriod": [
+      {
+        "level": "nuts3"
+      }
+    ],
+    "comments": [
+      "Sparse matrix: localities outside INS's list have no value; sums compare only where every part has one."
+    ]
+  }
+}

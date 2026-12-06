@@ -181,5 +181,18 @@
       "en": "Counted where the school is; levels not shown are in the total only.",
       "ro": "Numărate unde se află școala; nivelurile neafișate sunt incluse doar în total."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42, "indicators": ["sports_fields_total", "sports_fields_compulsory", "sports_fields_upper", "it_equipment_total", "it_equipment_pre", "it_equipment_compulsory", "it_equipment_upper"] }
+    ]
+  }
 }

@@ -1,0 +1,14 @@
+<span class="label"><lx-icon [name]="icon()" [size]="16" /><ng-content /></span>
+@for (v of [value()]; track v) {
+  <span class="value lx-num" animate.enter="lx-enter-fade">{{ v }}</span>
+}
+@let place = at();
+@if (place !== null) {
+  <span class="coefficient-scale" aria-hidden="true">
+    <span class="scale-end">−1</span>
+    <span class="scale-track"
+      ><span class="scale-zero"></span><span class="scale-dot" [style.--at]="place"></span
+    ></span>
+    <span class="scale-end">+1</span>
+  </span>
+}

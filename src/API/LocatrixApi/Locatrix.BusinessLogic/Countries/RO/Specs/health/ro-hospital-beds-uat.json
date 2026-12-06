@@ -359,5 +359,18 @@
       "en": "Beds in units for people with disabilities and in residential units for the elderly are not included (INS methodology). From 2022 day-only units with hospital beds are counted in their own category, so those series break between 2021 and 2022.",
       "ro": "Paturile din unitățile pentru persoane cu dizabilități și din unitățile rezidențiale pentru vârstnici nu sunt incluse (metodologia INS). Din 2022, unitățile doar de zi cu paturi de spital sunt numărate în propria categorie, deci acele serii au o întrerupere între 2021 și 2022."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42, "indicators": ["hospital_beds", "hospital_day_beds"] }
+    ]
+  }
 }

@@ -31,7 +31,9 @@ public sealed class PipelineRunner(
     TimeProvider? clock = null,
     ChecksStep? checks = null,
     Representation.RepresentationStep? representation = null,
-    Timetables.TimetablesStep? timetables = null)
+    Timetables.TimetablesStep? timetables = null,
+    Specs.SpecChecks? specChecks = null,
+    LinksStep? links = null) // wave 19 L: the links step (ADR-0058)
 {
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
 
@@ -60,6 +62,7 @@ public sealed class PipelineRunner(
                 .Concat(checks?.Dependents.Select(d => d.Id) ?? [])
                 .Concat(representation is { Any: true } ? [Representation.RepresentationStep.StepId] : [])
                 .Concat(timetables is { Any: true } ? [Timetables.TimetablesStep.StepId] : [])
+                .Concat(links is { Any: true } ? [LinksStep.StepId] : []) // wave 19 L
                 .ToHashSet(StringComparer.Ordinal);
             var unknown = only.Where(id => !known.Contains(id)).Order(StringComparer.Ordinal).ToList();
             if (only.Count == 0 || unknown.Count > 0)
@@ -87,7 +90,7 @@ public sealed class PipelineRunner(
         StepSelection selection;
         try
         {
-            selection = StepSelection.Resolve(requested, options.WithDependents, derivedBuilders, [.. PlaceSteps(), .. checks?.Dependents ?? []]);
+            selection = StepSelection.Resolve(requested, options.WithDependents, derivedBuilders, [.. PlaceSteps(), .. checks?.Dependents ?? [], .. LinksSteps()]);
         }
         catch (InvalidDataException ex)
         {
@@ -246,6 +249,8 @@ public sealed class PipelineRunner(
             {
                 var output = await builder.BuildAsync(context, ct);
                 CheckDeclaredIndicators(builder.DatasetId, builder.IndicatorIds, output.Dataset);
+                // The checks its spec file declares (ADR-0055): issues only, the values are published as built.
+                specChecks?.Run(builder.DatasetId, output.Observations, context.Geography, issues);
                 Publish(builder.DatasetId, output, issues, timer, context.RowsRead, context.Geography);
             }
             catch (Exception ex) when (!ct.IsCancellationRequested)
@@ -370,6 +375,7 @@ public sealed class PipelineRunner(
                 }
 
                 CheckDeclaredIndicators(builder.DatasetId, builder.IndicatorIds, output.Dataset);
+                specChecks?.Run(builder.DatasetId, output.Observations, GeographyOf(builder), issues);
                 Publish(builder.DatasetId, output, issues, timer, rowsRead, GeographyOf(builder));
             }
             catch (Exception ex) when (!ct.IsCancellationRequested)
@@ -478,6 +484,37 @@ public sealed class PipelineRunner(
                 {
                     logger.LogInformation("Running the two-source checks ({Reason})", checksReason);
                     steps.Add(WithInputs(checks.Run(geographies, datasets, buildTime, ct), checkParts, null, buildTime));
+                }
+            }
+        }
+
+        // wave 19 L: links found by the build (ADR-0058), written to links.json. A dependent of every dataset (ADR-0034),
+        // kept when their versions, the geography and the code are unchanged (ADR-0038); not selected, its step is carried.
+        if (links is { Any: true })
+        {
+            if (!selection.Includes(LinksStep.StepId))
+            {
+                steps.AddRange(previousReport?.Steps.Where(s => s.Id == LinksStep.StepId).Select(s => WithFreshness(s, freshness)) ?? []);
+            }
+            else
+            {
+                var linkParts = links.Fingerprint(geographyHashes, datasets);
+                var (linksKept, linksReason) = await KeepAsync(LinksStep.StepId, linkParts, [LinksStep.FileName]);
+                if (!linksKept)
+                {
+                    logger.LogInformation("Finding links between indicators ({Reason})", linksReason);
+                    var linksTimer = Stopwatch.StartNew();
+                    try
+                    {
+                        steps.Add(WithInputs(links.Run(geographies, datasets, buildTime, ct), linkParts, null, buildTime));
+                    }
+                    catch (Exception ex) when (!ct.IsCancellationRequested)
+                    {
+                        var linkIssues = new IssueLog();
+                        linkIssues.Error(IssueCodes.BuildFailed, ex.Message);
+                        logger.LogError(ex, "The links step failed.");
+                        steps.Add(Step(LinksStep.StepId, LinksStep.StepId, linkIssues, buildTime, linksTimer, 0, 0));
+                    }
                 }
             }
         }
@@ -776,6 +813,12 @@ public sealed class PipelineRunner(
         return PlaceStepIds().Select(id => new DependentStep(id, inputs));
     }
 
+    /// <summary>wave 19 L: the links step as a dependent of every dataset (ADR-0058); none when it is not registered.</summary>
+    private IEnumerable<DependentStep> LinksSteps() =>
+        links is { Any: true }
+            ? [LinksStep.Dependent(builders.Select(b => b.DatasetId).Concat(derivedBuilders.Select(b => b.DatasetId)))]
+            : [];
+
     /// <summary>A builder publishes only the indicators it declares, so the start-up check of ratio inputs stays true.</summary>
     public static void CheckDeclaredIndicators(string datasetId, IReadOnlyCollection<string> declared, DatasetDraft draft)
     {
@@ -818,7 +861,7 @@ public sealed class PipelineRunner(
 
         if (selection.Dependents.Count > 0)
         {
-            logger.LogInformation("Also rebuilding {Count} dependent step(s) (derived datasets, place files, checks; --no-dependents skips them): {Ids}",
+            logger.LogInformation("Also rebuilding {Count} dependent step(s) (derived datasets, place files, checks, links; --no-dependents skips them): {Ids}",
                 selection.Dependents.Count, string.Join(", ", selection.Dependents));
         }
 

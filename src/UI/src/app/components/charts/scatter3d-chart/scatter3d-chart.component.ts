@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
   input,
   resource,
@@ -15,6 +16,18 @@ import { categoricalColor, FONT_FAMILY, themedColor } from '../../../utils/palet
 import { COLOR_THEME } from '../../../services/theme.service';
 import { chartChrome, chartMotion, prefersReducedMotion } from '../chart-theme';
 import { AxisSpec } from '../scatter-chart/scatter-chart.component';
+import { IconComponent } from '../../icon/icon.component';
+import {
+  orbitControlOf,
+  quarterTurned,
+  TURN_DEGREES_PER_SECOND,
+  TURN_MAX_MS,
+} from '../../../utils/correlation-turn';
+
+/** The first-draw quarter turn plays once per visit to the app (UX wave 2): later cases and tab switches stay still. */
+let turnPlayed = false;
+/** Frames to wait for the 3D grid to be drawn before giving up on the turn. */
+const TURN_FIND_FRAMES = 60;
 
 export interface Scatter3dPoint {
   readonly id: string;
@@ -48,7 +61,7 @@ function hasWebGl(): boolean {
 @Component({
   selector: 'lx-scatter3d-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgxEchartsDirective],
+  imports: [NgxEchartsDirective, IconComponent],
   // The instance echarts-gl registers on (see echarts-gl-setup.ts), not the app's tree-shaken one.
   providers: [
     provideEchartsCore({
@@ -63,6 +76,67 @@ export class Scatter3dChartComponent implements ImageTarget {
   protected readonly chart = signal<ECharts | null>(null);
   /** The theme drawn (D12): the options follow it, so a switch redraws the chart. */
   private readonly theme = inject(COLOR_THEME);
+  private readonly destroyRef = inject(DestroyRef);
+
+  /** The chart is drawn: keep it (image download) and, the first time, give it its quarter turn. */
+  protected onChartInit(chart: ECharts): void {
+    this.chart.set(chart);
+    if (!turnPlayed && !prefersReducedMotion()) {
+      turnPlayed = true;
+      this.quarterTurn(chart);
+    }
+  }
+
+  /**
+   * One slow quarter turn around the vertical axis (UX wave 2), so the depth reads at once: the camera's own auto-rotate,
+   * started once the grid is drawn and stopped after 90°, on any press, wheel, touch or key on the chart (the camera
+   * then stays where it is: no jump back), or when the chart goes. Motion only: the same chart without it.
+   */
+  private quarterTurn(chart: ECharts): void {
+    let frame = 0;
+    let tries = 0;
+    let stop = (): void => cancelAnimationFrame(frame);
+    const find = (): void => {
+      const control = chart.isDisposed() ? null : orbitControlOf(chart);
+      if (!control) {
+        if (++tries < TURN_FIND_FRAMES && !chart.isDisposed()) {
+          frame = requestAnimationFrame(find);
+        }
+        return;
+      }
+      const dom = chart.getDom();
+      const inputs = ['pointerdown', 'wheel', 'touchstart', 'keydown'] as const;
+      const start = control.getBeta();
+      const started = performance.now();
+      stop = () => {
+        cancelAnimationFrame(frame);
+        inputs.forEach((type) => dom.removeEventListener(type, stop, true));
+        if (!chart.isDisposed()) {
+          control.autoRotate = false;
+        }
+      };
+      inputs.forEach((type) => dom.addEventListener(type, stop, { capture: true, passive: true }));
+      // After an input the turn never resumes (0: no restart after the chart is still).
+      control.autoRotateAfterStill = 0;
+      control.autoRotateSpeed = TURN_DEGREES_PER_SECOND;
+      control.autoRotate = true;
+      const watch = (): void => {
+        if (
+          chart.isDisposed() ||
+          !control.autoRotate ||
+          quarterTurned(start, control.getBeta()) ||
+          performance.now() - started > TURN_MAX_MS
+        ) {
+          stop();
+          return;
+        }
+        frame = requestAnimationFrame(watch);
+      };
+      frame = requestAnimationFrame(watch);
+    };
+    frame = requestAnimationFrame(find);
+    this.destroyRef.onDestroy(() => stop());
+  }
 
   /** The chart as a PNG at twice the pixel ratio ("Download image", wave 11). */
   exportImage(): Promise<ImageSnapshot> {

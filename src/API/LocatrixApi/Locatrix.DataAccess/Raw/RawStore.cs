@@ -13,7 +13,7 @@ using Microsoft.Extensions.Logging;
 namespace Locatrix.DataAccess.Raw;
 
 /// <summary>
-/// Downloads source files with an on-disk cache keyed by request (URL + body). Every file is stored with its
+/// Downloads source files with an on-disk cache keyed by request (URL + body: a JSON body, or a form's key). Every file is stored with its
 /// SHA-256 and retrieval time so published datasets can reference exact inputs. Downloads stream to a partial file,
 /// hashed as they are written (no whole file in memory); a GET whose body breaks off is resumed with a <c>Range</c>
 /// request when the server answers 206 (from the bytes already on disk, also in a later run), else started again
@@ -33,10 +33,20 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
     private readonly SemaphoreSlim _gate = new(1, 1);
 
     public Task<RawFile> GetAsync(string sourceId, string url, CancellationToken ct) =>
-        FetchAsync(sourceId, url, body: null, ct);
+        FetchAsync(sourceId, url, body: null, content: null, ct);
 
     public Task<RawFile> PostJsonAsync(string sourceId, string url, string jsonBody, CancellationToken ct) =>
-        FetchAsync(sourceId, url, jsonBody, ct);
+        FetchAsync(sourceId, url, jsonBody, () => new StringContent(jsonBody, Encoding.UTF8, "application/json"), ct);
+
+    /// <summary>
+    /// Posts the fields URL-encoded in the order given; cached under <see cref="RawForm.Key"/> of the sorted fields, which
+    /// the metadata and the request log keep as the body (the fields themselves are not stored).
+    /// </summary>
+    public Task<RawFile> PostFormAsync(string sourceId, string url, IReadOnlyList<KeyValuePair<string, string>> fields, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(fields);
+        return FetchAsync(sourceId, url, RawForm.Key(fields), () => new FormUrlEncodedContent(fields), ct);
+    }
 
     public async Task<RawFile?> TryGetCachedAsync(string sourceId, string url, string? jsonBody, CancellationToken ct) =>
         options.Refresh ? null : await ReadCachedAsync(PathsOf(sourceId, url, jsonBody), url, ct);
@@ -60,12 +70,14 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
         return meta is null ? null : new RawFile(url, paths.Data, meta.Sha256, meta.RetrievedAt, FromCache: true) { LastModified = meta.LastModified };
     }
 
-    private async Task<RawFile> FetchAsync(string sourceId, string url, string? body, CancellationToken ct)
+    /// <param name="body">The request's cache key besides the URL: the JSON body, a form's <see cref="RawForm.Key"/>, or null for a GET.</param>
+    /// <param name="content">The body sent (a POST); null for a GET.</param>
+    private async Task<RawFile> FetchAsync(string sourceId, string url, string? body, Func<HttpContent>? content, CancellationToken ct)
     {
         RawFile file;
         try
         {
-            file = await FetchFileAsync(sourceId, url, body, ct);
+            file = await FetchFileAsync(sourceId, url, body, content, ct);
         }
         catch (Exception ex) when (!ct.IsCancellationRequested && ex is SourceUnavailableException or HttpRequestException or IOException)
         {
@@ -78,7 +90,7 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
         return file;
     }
 
-    private async Task<RawFile> FetchFileAsync(string sourceId, string url, string? body, CancellationToken ct)
+    private async Task<RawFile> FetchFileAsync(string sourceId, string url, string? body, Func<HttpContent>? content, CancellationToken ct)
     {
         var paths = PathsOf(sourceId, url, body);
         var refresh = (options.Refresh || RawRequestLog.Current?.Refresh == true) && !DownloadedThisRun.ContainsKey(paths.Data);
@@ -91,17 +103,17 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
         try
         {
             Directory.CreateDirectory(paths.Dir);
-            var part = new PartialDownload(paths.Data, Resumable: body is null);
+            var part = new PartialDownload(paths.Data, Resumable: content is null);
             for (var attempt = 1; ; attempt++)
             {
                 await Task.Delay(options.RequestDelay, ct);
                 var from = part.Length;
-                logger.LogInformation("GET {Url}{Body}{From}", url, body is null ? "" : " (POST)", from > 0 ? $" (resuming at {from:N0} bytes)" : "");
+                logger.LogInformation("GET {Url}{Body}{From}", url, content is null ? "" : " (POST)", from > 0 ? $" (resuming at {from:N0} bytes)" : "");
 
-                using var request = new HttpRequestMessage(body is null ? HttpMethod.Get : HttpMethod.Post, url);
-                if (body is not null)
+                using var request = new HttpRequestMessage(content is null ? HttpMethod.Get : HttpMethod.Post, url);
+                if (content is not null)
                 {
-                    request.Content = new StringContent(body, Encoding.UTF8, "application/json");
+                    request.Content = content();
                 }
 
                 if (from > 0)

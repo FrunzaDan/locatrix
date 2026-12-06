@@ -11,9 +11,13 @@ using Locatrix.Domain.Observations;
 
 namespace Locatrix.BusinessLogic.Datasets;
 
+/// <summary>One mayor of AEP's 2016 list of mandates: the ballot ("PRIMARI" or "PRIMAR GENERAL"), where, and the party only.</summary>
+public sealed record AepMayor2016(string Ballot, string County, string Siruta, string Circumscription, string Party);
+
 /// <summary>
 /// The party of the mayor elected in each UAT (ADR-0048, sensitivity civic, a categorical indicator): the party, alliance
-/// or "independent" of the candidate with the most valid votes, as AEP writes it. Locals of 27 September 2020 (data.gov.ro,
+/// or "independent" of the candidate with the most valid votes, as AEP writes it. Locals of 10 June 2012 and 5 June 2016
+/// (data.gov.ro, OGL-ROU-1.0: the elected candidate as AEP's files mark it), 27 September 2020 (data.gov.ro,
 /// CC BY 4.0, votes per polling station and competitor with <c>uat_siruta</c>) and 9 June 2024 (prezenta.roaep.ro, licence
 /// not stated, one file per county with a row per UAT). Candidate names are never kept: in 2020 the competitor of an
 /// independent is "CANDIDAT INDEPENDENT-&lt;name&gt;" and is read as "independent"; in 2024 the columns are
@@ -25,6 +29,8 @@ public sealed class AepMayorPartyBuilder : IDatasetBuilder
     public const string Local2020Package = "alegeri-pentru-autoritatile-administratiei-publice-locale-2020";
     public const string Local2020File = "bd_sectii_27.09.202024.01.2021.csv";
     public const string Local2024Base = "https://prezenta.roaep.ro/locale09062024v2/data/csv/sicpv/";
+    public const string Local2016MandatesFile = "exportmandate.csv";
+    public const string Local2016FinalMandatesFile = "exportmandate-2.csv";
     public const string Independent = "independent";
 
     /// <summary>The 42 county codes of prezenta.roaep.ro's per-county files (licence plates; "b" for Bucharest).</summary>
@@ -90,6 +96,13 @@ public sealed class AepMayorPartyBuilder : IDatasetBuilder
 
         winners["2012"] = by2012;
 
+        // 2016: AEP's list of the competitors who won a mandate on 5 June, and the same list after the rounds of 19 June
+        // (read only to name the mayoralties run again, which are not merged).
+        var mayors2016 = await Mayors2016FileAsync(ckan, AepElections.Local2016Package, Local2016MandatesFile, context, urls, ct);
+        var final2016 = await Mayors2016FileAsync(ckan, AepElections.Local2016RerunPackage, Local2016FinalMandatesFile, context, urls, ct);
+        winners["2016"] = Winners2016(mayors2016, context, localities);
+        ReportReruns2016(mayors2016, final2016, context);
+
         var national = await context.Raw.GetAsync(SourceRegistry.AepPrezenta.Id, Local2024Base + "pv_final_cntry_p.csv", ct);
         var parties = PartiesOfNationalFile([.. AepTurnout.Rows(national.OpenRead, xls: false).Take(1)]);
         urls.Add(national.Url);
@@ -139,16 +152,17 @@ public sealed class AepMayorPartyBuilder : IDatasetBuilder
         var draft = new DatasetDraft(
             DatasetId,
             "Party of the elected mayor per municipality (AEP)",
-            "The party, alliance or independent status of the mayor elected in each municipality, town and commune at the local elections of 2012, 2020 and 2024, from AEP's results.",
+            "The party, alliance or independent status of the mayor elected in each municipality, town and commune at the local elections of 2012, 2016, 2020 and 2024, from AEP's results.",
             Categories.Civic, ["elections", "mayor", "party", "uat"],
             [SourceRegistry.AepOgl.Id, SourceRegistry.AepCcBy.Id, SourceRegistry.AepPrezenta.Id], TemporalResolution.Annual, "After each local election",
             [Indicator(categories)], urls, retrieved, null,
             [
                 "2012: local elections of 10 June 2012 (data.gov.ro, OGL-ROU-1.0): the candidate AEP's file marks as elected mayor on each circumscription's mayor ballot, the circumscription matched to its UAT by name; Bucharest's general mayor from the general-mayor ballot. Circumscriptions whose name matches no UAT are in the build report.",
+                "2016: local elections of 5 June 2016 (data.gov.ro, OGL-ROU-1.0): the mayor AEP's list of the competitors who won a mandate gives for each circumscription, placed by the UAT's SIRUTA code; Bucharest's general mayor from the general-mayor ballot. Independents are read from the competitor's type, never from the name.",
                 "2020: local elections of 27 September 2020 (data.gov.ro, CC BY 4.0): valid votes per polling station and competitor on the mayor ballot, added up per UAT by SIRUTA code; Bucharest's general mayor from the general-mayor ballot of its six sectors.",
                 "2024: local elections of 9 June 2024 (prezenta.roaep.ro, licence not stated): the final count per UAT of each county's mayor file. Bucharest's general mayor is not in these files: no value for 2024.",
                 "The party is the one the winning candidate stood for, as AEP writes it (alliances by their own name); \"independent\" for independent candidates. Mayors who changed party later are not followed. Candidates' names are not shown.",
-                "A tie for first place, the rounds run again on later dates (24 June 2012, 11 October 2020, 23 June and 7 July 2024) and by-elections are not merged: the UAT has no value for that year and the build report names it.",
+                "A tie for first place, the rounds run again on later dates (24 June 2012, 19 June 2016, 11 October 2020, 23 June and 7 July 2024) and by-elections are not merged: the UAT has no value for that year and the build report names it.",
                 "Bucharest's sector mayors are not UATs and are not shown.",
                 "Codes follow the number of mayors per party in 2024, then the alphabet; parties that won no mayoralty in 2024 come after. PSD, PNL, USR, AUR and UDMR are drawn in their own colours (red, blue, cyan, yellow, green); alliances and other parties in neutral colours (ADR-0048 amendment).",
             ]);
@@ -365,6 +379,152 @@ public sealed class AepMayorPartyBuilder : IDatasetBuilder
         }
 
         return winners;
+    }
+
+    /// <summary>Reads one 2016 mandates file of a package (its licence checked) and adds its URL to <paramref name="urls"/>.</summary>
+    private static async Task<List<AepMayor2016>> Mayors2016FileAsync(CkanClient ckan, string packageId, string fileName, BuildContext context, List<string> urls, CancellationToken ct)
+    {
+        var package = await ckan.PackageShowAsync(packageId, ct);
+        CountySeries.RequireLicence(package, SourceRegistry.CkanOglRou10);
+        var url = package.Resources.Select(r => r.Url).FirstOrDefault(u => Uri.UnescapeDataString(u).EndsWith("/" + fileName, StringComparison.OrdinalIgnoreCase))
+            ?? throw new InvalidDataException($"{packageId} has no resource '{fileName}'.");
+        url = url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ? "https://" + url["http://".Length..] : url;
+        var file = await context.Raw.GetAsync(SourceRegistry.AepOgl.Id, url, ct);
+        urls.Add(url);
+        return Mayors2016(AepTurnout.Rows(file.OpenRead, xls: false), fileName);
+    }
+
+    /// <summary>
+    /// The mayors of a 2016 mandates file ("Lista competitorilor care au obtinut mandate", exportmandate.csv): the rows of
+    /// the mayor ("PRIMARI") and general-mayor ("PRIMAR GENERAL") ballots with a mandate. The party is "Competitor", or
+    /// "independent" when "TipCompetitor" is "Candidat Independent" (then "Competitor" is the candidate's name and is not
+    /// read); "CandidaturaPersoana" (the candidate) is never read. Public for tests.
+    /// </summary>
+    public static List<AepMayor2016> Mayors2016(IEnumerable<string[]> rows, string fileName)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        using var enumerator = rows.GetEnumerator();
+        if (!enumerator.MoveNext())
+        {
+            throw new InvalidDataException($"The 2016 mandates file {fileName} is empty.");
+        }
+
+        var header = enumerator.Current.Select(h => NameNormalizer.Key(h)).ToArray();
+        int Col(string name) => Array.IndexOf(header, NameNormalizer.Key(name)) is var i and >= 0 ? i : throw new InvalidDataException($"The 2016 mandates file {fileName} has no column '{name}'.");
+        int ballot = Col("Alegeri"), county = Col("NumeJudet"), circ = Col("Localitate"), siruta = Col("Siruta"), type = Col("TipCompetitor"),
+            competitor = Col("Competitor"), mandates = Col("NumarMandate");
+        var mayors = new List<AepMayor2016>();
+        foreach (var row in Enumerate(enumerator))
+        {
+            string Cell(int i) => i < row.Length ? row[i].Trim() : "";
+            var kind = NameNormalizer.Key(Cell(ballot));
+            if (kind is not ("PRIMARI" or "PRIMAR GENERAL") || !Numbers.TryParseFinite(Cell(mandates), out var won) || won < 1)
+            {
+                continue;
+            }
+
+            var party = NameNormalizer.Key(Cell(type)) == "CANDIDAT INDEPENDENT" ? Independent : Cell(competitor);
+            mayors.Add(new AepMayor2016(kind, Cell(county), Cell(siruta), Cell(circ), party));
+        }
+
+        return mayors;
+    }
+
+    /// <summary>
+    /// The elected mayor's party per UAT in 2016: a mayor by the UAT's SIRUTA code (a Bucharest sector's mayor is counted and
+    /// not shown), else by the circumscription's name within its county (<see cref="AepTurnout.MatchUatName"/>); the general
+    /// mayor of a county that is one UAT (Bucharest) is that UAT's. Unmatched mayors are reported. Public for tests.
+    /// </summary>
+    public static Dictionary<string, string> Winners2016(IReadOnlyList<AepMayor2016> mayors, BuildContext context, UatLocalities? localities = null)
+    {
+        ArgumentNullException.ThrowIfNull(mayors);
+        ArgumentNullException.ThrowIfNull(context);
+        var winners = new Dictionary<string, string>(StringComparer.Ordinal);
+        var sectors = 0;
+        foreach (var mayor in mayors)
+        {
+            var uat = Uat2016(mayor, context, localities, ref sectors);
+            if (uat is null)
+            {
+                continue;
+            }
+
+            if (!winners.TryAdd(uat.Id, mayor.Party))
+            {
+                context.Issues.Warning(IssueCodes.DuplicateObservation, $"2016: two elected mayors for {uat.Id} ({uat.Name}); the first is kept.", uat.Id);
+            }
+        }
+
+        if (sectors > 0)
+        {
+            context.Issues.Info("source.sector_mayors", $"2016: {sectors} sector mayors (Bucharest's sectors, not UATs) are not shown.", "2016");
+        }
+
+        context.Issues.Info("source.national_total", string.Create(CultureInfo.InvariantCulture,
+            $"2016: AEP's list of mandates gives {mayors.Count(m => m.Ballot == "PRIMARI"):N0} mayors and {mayors.Count(m => m.Ballot == "PRIMAR GENERAL")} general mayor; {sectors} are sector mayors; {winners.Count:N0} UATs have an elected mayor here."), "2016");
+        return winners;
+    }
+
+    /// <summary>The UAT of a 2016 mayor; null for a sector mayor (counted) or a mayor that matches no UAT (reported).</summary>
+    private static GeoEntity? Uat2016(AepMayor2016 mayor, BuildContext context, UatLocalities? localities, ref int sectors)
+    {
+        var countyEntity = context.Geography.Matcher.MatchName(GeoLevels.Nuts3, mayor.County).Entity;
+        if (mayor.Ballot == "PRIMAR GENERAL")
+        {
+            List<GeoEntity> only = countyEntity is null ? [] : [.. context.Geography.AtLevel(GeoLevels.Lau).Where(u => u.ParentId == countyEntity.Id).Take(2)];
+            if (only.Count != 1)
+            {
+                context.Issues.Warning(IssueCodes.GeoUnmatched, $"2016: the general mayor of '{mayor.County}' matches no single UAT; not shown.", "2016");
+                return null;
+            }
+
+            return only[0];
+        }
+
+        if (mayor.Siruta.Length > 0)
+        {
+            if (context.Geography.Matcher.ByLocalCode(mayor.Siruta) is { Level: GeoLevels.Lau } own)
+            {
+                return own;
+            }
+
+            if (context.Geography.MunicipalityOf(mayor.Siruta) is not null)
+            {
+                sectors++;
+                return null;
+            }
+        }
+
+        var named = countyEntity is null ? null : AepTurnout.MatchUatName(context, countyEntity, mayor.Circumscription, localities);
+        if (named is null)
+        {
+            context.Issues.Warning(IssueCodes.GeoUnmatched, $"2016: SIRUTA {mayor.Siruta} '{mayor.Circumscription}' ({mayor.County}) matches no UAT; its elected mayor is not shown.", "2016");
+        }
+        else
+        {
+            context.Issues.Info(IssueCodes.GeoFuzzyMatch, $"2016: SIRUTA {mayor.Siruta} of the mayor list is not in SIRUTA 2026; '{mayor.Circumscription}' ({mayor.County}) matched {named.Id} ({named.Name}) by name.", "2016");
+        }
+
+        return named;
+    }
+
+    /// <summary>
+    /// Names the mayoralties decided only in the rounds run again on 19 June 2016: mayors of the final list whose
+    /// circumscription has none in the 5 June list. They are not merged (as 2012's 24 June). Public for tests.
+    /// </summary>
+    public static void ReportReruns2016(IReadOnlyList<AepMayor2016> firstRound, IReadOnlyList<AepMayor2016> final, BuildContext context)
+    {
+        ArgumentNullException.ThrowIfNull(firstRound);
+        ArgumentNullException.ThrowIfNull(final);
+        ArgumentNullException.ThrowIfNull(context);
+        var known = firstRound.Select(m => (m.Ballot, NameNormalizer.Key(m.County), m.Siruta, NameNormalizer.Key(m.Circumscription))).ToHashSet();
+        var reruns = final.Where(m => !known.Contains((m.Ballot, NameNormalizer.Key(m.County), m.Siruta, NameNormalizer.Key(m.Circumscription))))
+            .Select(m => context.Geography.Matcher.ByLocalCode(m.Siruta) is { Level: GeoLevels.Lau } uat ? $"{uat.Id} ({uat.Name})" : $"'{m.Circumscription}' ({m.County})")
+            .ToList();
+        if (reruns.Count > 0)
+        {
+            context.Issues.Info("source.mayor_rerun", $"2016: the mayor was elected only in the round run again on 19 June 2016, which is not merged, so these UATs have no value for 2016: {string.Join(", ", reruns)}.", "2016");
+        }
     }
 
     private static IEnumerable<string[]> Enumerate(IEnumerator<string[]> enumerator)

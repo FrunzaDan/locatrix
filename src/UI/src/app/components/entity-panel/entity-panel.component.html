@@ -66,6 +66,14 @@
     }
     {{ c.text }}
   </div>
+  @if (c.citation; as citation) {
+    <div class="cited lx-muted">
+      @if (c.national; as national) {
+        {{ national }} ·
+      }
+      <a [href]="citation.url" target="_blank" rel="noopener">{{ citation.text }}</a>
+    </div>
+  }
 }
 <div class="lx-muted">
   {{ indicatorName() }} · {{ periodLabel() }}

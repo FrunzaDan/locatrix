@@ -287,5 +287,22 @@
       "en": "INS revises a year once, adding the deaths that happened in it but were registered late, up to the first four months of the third year after; 2023 is the latest revised year, and earlier years will not change (INS note).",
       "ro": "INS revizuiește o dată fiecare an, adăugând decesele petrecute în acel an dar înregistrate târziu, până în primele patru luni ale celui de-al treilea an următor; 2023 este ultimul an revizuit, iar anii anteriori nu se mai modifică (nota INS)."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "nuts3", "to": "nuts2" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts2", "atLeast": 8 },
+      { "level": "nuts3", "atLeast": 42, "indicators": ["deaths_all_causes"] }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts3" }
+    ]
+  }
 }

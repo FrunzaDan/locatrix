@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "nearby" area (ADR-0026, ai_docs/i18n.md): ids start with "nearby.". Wave 17, agent Q (overlay points near the selected place). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="nearby.points.heading">
+      <notes>
+        <note category="description">Heading in a place&apos;s details, points of the map layers near it</note>
+      </notes>
+      <segment>
+        <source> Points nearby </source>
+        <target> Puncte în apropiere </target>
+      </segment>
+    </unit>
+    <unit id="nearby.points.how">
+      <notes>
+        <note category="description">How the points near a place are measured and ordered</note>
+      </notes>
+      <segment>
+        <source> Straight-line distance from the place&apos;s bounding box, nearest first; not the distance by road. </source>
+        <target> Distanța în linie dreaptă de la dreptunghiul de încadrare al locului, cele mai apropiate primele; nu distanța pe drum. </target>
+      </segment>
+    </unit>
+    <unit id="nearby.points.loading">
+      <notes>
+        <note category="description">A layer&apos;s file is still loading</note>
+      </notes>
+      <segment>
+        <source> Loading the layer… </source>
+        <target> Se încarcă stratul… </target>
+      </segment>
+    </unit>
+    <unit id="nearby.points.failed">
+      <notes>
+        <note category="description">A layer&apos;s file could not be loaded</note>
+      </notes>
+      <segment>
+        <source> This layer could not be loaded. </source>
+        <target> Acest strat nu a putut fi încărcat. </target>
+      </segment>
+    </unit>
+    <unit id="nearby.points.radius">
+      <notes>
+        <note category="description">A radius choice in kilometres</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="km" disp="n"/> km</source>
+        <target><ph id="0" equiv="km"/> km</target>
+      </segment>
+    </unit>
+    <unit id="nearby.points.radiusGroup">
+      <notes>
+        <note category="description">Accessible name of the choice of radius around a place, measured in a straight line</note>
+      </notes>
+      <segment>
+        <source>Distance from the place (straight-line)</source>
+        <target>Distanța de la loc (în linie dreaptă)</target>
+      </segment>
+    </unit>
+    <unit id="nearby.points.inside">
+      <notes>
+        <note category="description">A point inside the bounding box of the place</note>
+      </notes>
+      <segment>
+        <source>inside the place&apos;s bounding box</source>
+        <target>în dreptunghiul de încadrare al locului</target>
+      </segment>
+    </unit>
+    <unit id="nearby.points.away">
+      <notes>
+        <note category="description">Straight-line distance of a point from the place&apos;s bounding box</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="km" disp="n"/> km straight-line</source>
+        <target><ph id="0" equiv="km"/> km în linie dreaptă</target>
+      </segment>
+    </unit>
+    <unit id="nearby.points.countOne">
+      <notes>
+        <note category="description">Points of a layer near a place, plural form &quot;one&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> point within <ph id="1" equiv="km" disp="km"/> km (straight-line)</source>
+        <target><ph id="0" equiv="count"/> punct la cel mult <ph id="1" equiv="km"/> km (în linie dreaptă)</target>
+      </segment>
+    </unit>
+    <unit id="nearby.points.countFew">
+      <notes>
+        <note category="description">Points of a layer near a place, plural form &quot;few&quot; (Romanian 0, 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> points within <ph id="1" equiv="km" disp="km"/> km (straight-line)</source>
+        <target><ph id="0" equiv="count"/> puncte la cel mult <ph id="1" equiv="km"/> km (în linie dreaptă)</target>
+      </segment>
+    </unit>
+    <unit id="nearby.points.countOther">
+      <notes>
+        <note category="description">Points of a layer near a place, plural form &quot;other&quot; (English 0, 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> points within <ph id="1" equiv="km" disp="km"/> km (straight-line)</source>
+        <target><ph id="0" equiv="count"/> de puncte la cel mult <ph id="1" equiv="km"/> km (în linie dreaptă)</target>
+      </segment>
+    </unit>
+    <unit id="nearby.points.none">
+      <notes>
+        <note category="description">A layer has no point near the place</note>
+      </notes>
+      <segment>
+        <source>No point within <ph id="0" equiv="km" disp="km"/> km (straight-line).</source>
+        <target>Niciun punct la cel mult <ph id="0" equiv="km"/> km (în linie dreaptă).</target>
+      </segment>
+    </unit>
+    <unit id="nearby.points.more">
+      <notes>
+        <note category="description">Button that lists more points of a layer; how many are not listed yet</note>
+      </notes>
+      <segment>
+        <source>Show more (<ph id="0" equiv="count" disp="n"/> not listed yet)</source>
+        <target>Afișați mai multe (<ph id="0" equiv="count"/> încă nelistate)</target>
+      </segment>
+    </unit>
+    <unit id="nearby.points.unplaced">
+      <notes>
+        <note category="description">Features of a layer that have no point position, so no distance</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> without a position, so not measured.</source>
+        <target><ph id="0" equiv="count"/> fără poziție, deci fără distanță măsurată.</target>
+      </segment>
+    </unit>
+    <unit id="nearby.points.tiled">
+      <notes>
+        <note category="description">Point layers drawn from map tiles, whose points the app does not list</note>
+      </notes>
+      <segment>
+        <source>Not listed (drawn from map tiles only): <ph id="0" equiv="layers" disp="list"/>.</source>
+        <target>Nelistate (desenate doar din dale de hartă): <ph id="0" equiv="layers"/>.</target>
+      </segment>
+    </unit>
+    <unit id="nearby.points.layerLabel">
+      <notes>
+        <note category="description">Accessible name of one layer&apos;s points near a place</note>
+      </notes>
+      <segment>
+        <source>Points nearby: <ph id="0" equiv="layer" disp="title"/></source>
+        <target>Puncte în apropiere: <ph id="0" equiv="layer"/></target>
+      </segment>
+    </unit>
+    <unit id="nearby.place.heading">
+      <notes>
+        <note category="description">Heading of the points of map layers near a place</note>
+      </notes>
+      <segment>
+        <source> Points nearby </source>
+        <target> Puncte în apropiere </target>
+      </segment>
+    </unit>
+    <unit id="nearby.place.boxLoading">
+      <notes>
+        <note category="description">The place&apos;s extent is loading</note>
+      </notes>
+      <segment>
+        <source> Loading the place&apos;s extent… </source>
+        <target> Se încarcă limitele locului… </target>
+      </segment>
+    </unit>
+    <unit id="nearby.place.boxMissing">
+      <notes>
+        <note category="description">The place&apos;s extent is not published or could not be loaded</note>
+      </notes>
+      <segment>
+        <source> The place&apos;s extent could not be loaded, so no distance can be measured. </source>
+        <target> Limitele locului nu au putut fi încărcate, deci nu se poate măsura nicio distanță. </target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

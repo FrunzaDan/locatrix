@@ -736,5 +736,17 @@
         "direct": "BAL"
       }
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "nuts2", "to": "country" }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts2", "atLeast": 8 }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts2", "indicators": ["household_disposable_income_eur", "household_primary_income_eur", "household_operating_surplus_mixed_income_eur", "household_compensation_received_eur", "household_property_income_received_eur", "household_property_income_paid_eur", "household_income_taxes_paid_eur", "household_social_contributions_paid_eur", "household_social_contributions_received_eur", "household_social_benefits_received_eur", "household_social_benefits_paid_eur", "household_other_transfers_received_eur", "household_other_transfers_paid_eur", "household_disposable_income_lei", "household_primary_income_lei", "household_operating_surplus_mixed_income_lei", "household_compensation_received_lei", "household_property_income_received_lei", "household_property_income_paid_lei", "household_income_taxes_paid_lei", "household_social_contributions_paid_lei", "household_social_contributions_received_lei", "household_social_benefits_received_lei", "household_social_benefits_paid_lei", "household_other_transfers_received_lei", "household_other_transfers_paid_lei", "household_disposable_income_pps", "household_primary_income_pps"] }
+    ]
+  }
 }

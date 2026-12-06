@@ -1,4 +1,5 @@
 <lx-page-header
+  [icon]="headerIcon"
   eyebrow="Catalog"
   i18n-eyebrow="
     Small heading above the title of the dataset catalog page@@datasets.datasetList.eyebrow"
@@ -95,6 +96,7 @@
         [disabled]="categoryCounts().get(c.id) === 0 && chosenCategory() !== c.id"
         (click)="toggleCategory(c.id)"
       >
+        <lx-icon class="chip-icon" [name]="categoryIcon(c.id)" [size]="16" />
         {{ catalog.categoryName(c.id) }}
         @for (n of [categoryCounts().get(c.id) ?? 0]; track n) {
           <span class="n lx-num lx-enter-pop">{{ number(n) }}</span>
@@ -198,102 +200,127 @@
     }
   </lx-view-state>
 } @else {
-  <div class="grid lx-stagger">
-    @for (d of filtered(); track d.id; let i = $index) {
-      <a class="card lx-card" [style.--lx-i]="i" [routerLink]="link(d.id).commands">
-        <div class="top">
-          <span class="category">{{ catalog.categoryName(d.category) }}</span>
-          <lx-status-tag [status]="d.status" />
-        </div>
-        <h2>
-          @for (seg of highlight(d.title); track $index) {
-            @if (seg.match) {
-              <mark>{{ seg.text }}</mark>
-            } @else {
-              <span>{{ seg.text }}</span>
+  @for (key of [filterKey()]; track key) {
+    <div class="grid lx-stagger">
+      @for (d of filtered(); track d.id; let i = $index) {
+        <a class="card lx-card" [style.--lx-i]="i" [routerLink]="link(d.id).commands">
+          <div class="top">
+            <span class="category"
+              ><lx-icon class="category-icon" [name]="categoryIcon(d.category)" [size]="16" />{{
+                catalog.categoryName(d.category)
+              }}</span
+            >
+            <span class="tags">
+              @if (isFresh(d.version)) {
+                <span
+                  class="fresh lx-enter-fade"
+                  i18n="
+                    Dataset card: marks a dataset whose published values changed in the last 30
+                    days@@datasetsMotion.list.fresh"
+                  ><span class="dot" aria-hidden="true"></span>Recently changed</span
+                >
+              }
+              <lx-status-tag [status]="d.status" />
+            </span>
+          </div>
+          <h2>
+            @for (seg of highlight(d.title); track $index) {
+              @if (seg.match) {
+                <mark>{{ seg.text }}</mark>
+              } @else {
+                <span>{{ seg.text }}</span>
+              }
             }
-          }
-        </h2>
-        <p class="lx-muted description">
-          @for (seg of highlight(d.description); track $index) {
-            @if (seg.match) {
-              <mark>{{ seg.text }}</mark>
-            } @else {
-              <span>{{ seg.text }}</span>
+          </h2>
+          <p class="lx-muted description">
+            @for (seg of highlight(d.description); track $index) {
+              @if (seg.match) {
+                <mark>{{ seg.text }}</mark>
+              } @else {
+                <span>{{ seg.text }}</span>
+              }
             }
-          }
-        </p>
-        <dl>
-          <div>
-            <dt
-              i18n="
-                Dataset card: the first and last period with data@@datasets.datasetList.coverage"
-            >
-              Coverage
-            </dt>
-            <dd>{{ periodRange(d.periods) }}</dd>
-          </div>
-          <div>
-            <dt
-              i18n="Dataset card: the geographic levels (County, UAT…)@@datasets.datasetList.levels"
-            >
-              Levels
-            </dt>
-            <dd>{{ levelNames(d.geoLevels) }}</dd>
-          </div>
-          <div>
-            <dt
-              i18n="
-                Dataset card: how many indicators the dataset has@@datasets.datasetList.indicators"
-            >
-              Indicators
-            </dt>
-            <dd>{{ number(d.indicators.length) }}</dd>
-          </div>
-          <div>
-            <dt
-              i18n="
-                Dataset card: how many values the dataset has@@datasets.datasetList.observations"
-            >
-              Observations
-            </dt>
-            <dd class="lx-num">{{ number(d.observationCount) }}</dd>
-          </div>
-          @if (lastChanged(d.version); as changed) {
+          </p>
+          <dl>
             <div>
               <dt
                 i18n="
-                  Dataset card: the date of the dataset's current version, when its published values
-                  last changed@@whatsNew.datasetList.lastChanged"
+                  Dataset card: the first and last period with data@@datasets.datasetList.coverage"
               >
-                Last changed
+                Coverage
               </dt>
-              <dd>{{ changed }}</dd>
+              <dd>{{ periodRange(d.periods) }}</dd>
             </div>
-          }
-          @if (lastChecked(d.id); as checked) {
             <div>
               <dt
                 i18n="
-                  Dataset card: when the pipeline last asked the dataset's sources whether they
-                  changed@@whatsNew.datasetList.lastChecked"
+                  Dataset card: the geographic levels (County, UAT…)@@datasets.datasetList.levels"
               >
-                Last checked
+                Levels
               </dt>
-              <dd>{{ checked }}</dd>
+              <dd>
+                {{ levelNames(d.geoLevels) }}
+                <span class="level-strip" aria-hidden="true">
+                  @for (seg of segments(d.geoLevels); track seg.id) {
+                    <span class="seg" [class.on]="seg.covered" [attr.title]="seg.name"></span>
+                  }
+                </span>
+              </dd>
             </div>
-          }
-        </dl>
-        <div class="footer lx-muted">
-          <span>{{ sourceNames(d.sourceIds) }}</span>
-          <span
-            i18n="
-              Dataset card: when the source was downloaded, e.g. 'Retrieved 03 Dec
-              2026'@@datasets.datasetList.retrieved"
-            >Retrieved {{ date(d.provenance.retrievedAt) }}</span
-          >
-        </div>
-      </a>
-    }
-  </div>
+            <div>
+              <dt
+                i18n="
+                  Dataset card: how many indicators the dataset has@@datasets.datasetList.indicators"
+              >
+                Indicators
+              </dt>
+              <dd>{{ number(d.indicators.length) }}</dd>
+            </div>
+            <div>
+              <dt
+                i18n="
+                  Dataset card: how many values the dataset has@@datasets.datasetList.observations"
+              >
+                Observations
+              </dt>
+              <dd class="lx-num">{{ number(d.observationCount) }}</dd>
+            </div>
+            @if (lastChanged(d.version); as changed) {
+              <div>
+                <dt
+                  i18n="
+                    Dataset card: the date of the dataset's current version, when its published
+                    values last changed@@whatsNew.datasetList.lastChanged"
+                >
+                  Last changed
+                </dt>
+                <dd>{{ changed }}</dd>
+              </div>
+            }
+            @if (lastChecked(d.id); as checked) {
+              <div>
+                <dt
+                  i18n="
+                    Dataset card: when the pipeline last asked the dataset's sources whether they
+                    changed@@whatsNew.datasetList.lastChecked"
+                >
+                  Last checked
+                </dt>
+                <dd>{{ checked }}</dd>
+              </div>
+            }
+          </dl>
+          <div class="footer lx-muted">
+            <span>{{ sourceNames(d.sourceIds) }}</span>
+            <span
+              i18n="
+                Dataset card: when the source was downloaded, e.g. 'Retrieved 03 Dec
+                2026'@@datasets.datasetList.retrieved"
+              >Retrieved {{ date(d.provenance.retrievedAt) }}</span
+            >
+          </div>
+        </a>
+      }
+    </div>
+  }
 }

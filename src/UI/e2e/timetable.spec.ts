@@ -137,3 +137,71 @@ test('the trains switch is kept in the link, across a reload and the language sw
   await mapReady(page);
   await expect(toggle()).toBeChecked();
 });
+
+test('the clock is kept in the link (trains, tdate, ttime), restored on reload and cleared by Now', async ({
+  page,
+}) => {
+  await page.goto(`gods-eye?trains=1&tdate=${DATE}&ttime=2345`);
+  await mapReady(page);
+  await expect(panel(page).getByTestId('timetable-date')).toHaveValue(DATE);
+  await expect(panel(page).getByTestId('timetable-time')).toHaveText('23:45');
+
+  await setTime(page, 8 * 3600 + 5 * 60);
+  await expect.poll(() => param(page, 'ttime')).toBe('0805');
+  expect(param(page, 'tdate')).toBe(DATE);
+  expect(param(page, 'trains')).toBe('1');
+  await page.reload();
+  await mapReady(page);
+  await expect(panel(page).getByTestId('timetable-time')).toHaveText('08:05');
+  await expect(panel(page).getByTestId('timetable-date')).toHaveValue(DATE);
+
+  await panel(page).getByRole('button', { name: 'Now' }).click();
+  await expect.poll(() => param(page, 'ttime')).toBeNull();
+  expect(param(page, 'tdate')).toBeNull();
+  expect(param(page, 'trains')).toBe('1');
+});
+
+test('the timetable is not downloaded before "Show departures", and the button lists the departures', async ({
+  page,
+}) => {
+  const station = TIMETABLE.stations.find((s) => s.code === SIGHISOARA)!;
+  const downloads: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('/timetables/')) {
+      downloads.push(r.url());
+    }
+  });
+  await page.goto(`gods-eye?place=${station.placeId}&tdate=${DATE}&ttime=1700`);
+  await mapReady(page);
+  const button = dossier(page).getByTestId('timetable-show-departures');
+  await expect(button).toBeVisible();
+  expect(downloads).toEqual([]);
+  expect(param(page, 'trains')).toBeNull();
+  await audit(page);
+
+  await button.click();
+  const list = dossier(page).getByTestId('timetable-departures').locator('li');
+  await expect(list).toHaveCount(3);
+  await expect(list.nth(0)).toContainText('17:08 IR 10031 → Cluj Napoca');
+  expect(downloads.length).toBe(1);
+  await audit(page);
+});
+
+test("after the last train of the day the dossier lists the next day's first departures with their date", async ({
+  page,
+}) => {
+  const station = TIMETABLE.stations.find((s) => s.code === SIGHISOARA)!;
+  await page.goto(`gods-eye?place=${station.placeId}&tdate=${DATE}&ttime=2355`);
+  await mapReady(page);
+  await dossier(page).getByTestId('timetable-show-departures').click();
+  const list = dossier(page).getByTestId('timetable-departures').locator('li');
+  // From the XML: no train leaves Sighișoara on Monday 4 January 2027 after 23:55; on Tuesday 5 January the first are
+  // IR 16536 (00:02, a train that started Monday) to București Nord Gr.A, R 3535 (00:06) to Mediaș, R 3528 (01:55) to Brașov.
+  await expect(list).toHaveCount(3);
+  await expect(list.nth(0)).toContainText('00:02 IR 16536 → București Nord Gr.A');
+  await expect(list.nth(1)).toContainText('00:06 R 3535 → Mediaș');
+  await expect(list.nth(2)).toContainText('01:55 R 3528 → Brașov');
+  await expect(dossier(page).getByTestId('timetable-departure-date')).toHaveCount(3);
+  await expect(list.nth(0)).toContainText('5 Jan 2027');
+  await audit(page);
+});

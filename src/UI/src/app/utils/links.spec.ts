@@ -1,0 +1,145 @@
+import { IndicatorLink, LinkLevel } from '../interfaces/links';
+import {
+  controlVerdict,
+  correlationLink,
+  filterLinks,
+  holdsWithin,
+  orderedLevels,
+  parseSort,
+  sortLinks,
+  survivesControls,
+  weakestPartial,
+} from './links';
+
+function link(rho: number, partials: number[], n = 100, extra: Partial<IndicatorLink> = {}) {
+  return {
+    x: { datasetId: 'a', indicatorId: 'x', period: '2024' },
+    y: { datasetId: 'b', indicatorId: 'y', period: '2024' },
+    n,
+    pearsonR: rho,
+    spearmanRho: rho,
+    controls: partials.map((p, i) => ({ controlId: `c${i}`, n, partialRho: p })),
+    ...extra,
+  } satisfies IndicatorLink;
+}
+
+describe('controlVerdict', () => {
+  it('holds when the sign stays and at least half of ρ is left', () => {
+    expect(controlVerdict(0.8, 0.6)).toBe('holds');
+    expect(controlVerdict(0.8, 0.4)).toBe('holds');
+    expect(controlVerdict(-0.8, -0.5)).toBe('holds');
+  });
+  it('weakens when the sign stays, the floor is passed, but under half of ρ is left', () => {
+    expect(controlVerdict(0.9, 0.35)).toBe('weakens');
+  });
+  it('vanishes under the floor, whatever the sign', () => {
+    expect(controlVerdict(0.8, 0.29)).toBe('vanishes');
+    expect(controlVerdict(0.8, -0.1)).toBe('vanishes');
+    expect(controlVerdict(0.8, Number.NaN)).toBe('vanishes');
+  });
+  it('flips when the sign reverses past the floor', () => {
+    expect(controlVerdict(0.7, -0.4)).toBe('flips');
+    expect(controlVerdict(-0.7, 0.3)).toBe('flips');
+  });
+});
+
+describe('survivesControls', () => {
+  it('needs every control to keep |partial ρ| ≥ 0.3 with the sign of ρ', () => {
+    expect(survivesControls(link(0.7, [0.6, 0.35]))).toBe(true);
+    expect(survivesControls(link(0.7, [0.6, 0.2]))).toBe(false);
+    expect(survivesControls(link(0.7, [0.6, -0.5]))).toBe(false);
+  });
+  it('does not qualify a link without controls', () => {
+    expect(survivesControls(link(0.9, []))).toBe(false);
+  });
+});
+
+describe('holdsWithin', () => {
+  it('needs more same-sign than opposite-sign parents and two thirds of them', () => {
+    expect(holdsWithin({ parentLevel: 'p', groups: 21, sameSign: 18, oppositeSign: 3 })).toBe(true);
+    expect(holdsWithin({ parentLevel: 'p', groups: 21, sameSign: 13, oppositeSign: 8 })).toBe(
+      false,
+    );
+    expect(holdsWithin({ parentLevel: 'p', groups: 3, sameSign: 2, oppositeSign: 1 })).toBe(true);
+    expect(holdsWithin({ parentLevel: 'p', groups: 4, sameSign: 2, oppositeSign: 2 })).toBe(false);
+    expect(holdsWithin(undefined)).toBe(false);
+  });
+});
+
+describe('sortLinks', () => {
+  const links = [link(0.6, [0.5], 50), link(-0.9, [0.1], 40), link(0.7, [0.65, 0.3], 300)];
+  it('sorts by |ρ| by default, by the weakest partial ρ, or by n', () => {
+    expect(sortLinks(links, 'rho').map((l) => l.spearmanRho)).toEqual([-0.9, 0.7, 0.6]);
+    expect(sortLinks(links, 'partial').map((l) => weakestPartial(l))).toEqual([0.5, 0.3, 0.1]);
+    expect(sortLinks(links, 'n').map((l) => l.n)).toEqual([300, 50, 40]);
+  });
+  it('does not change the input', () => {
+    const before = [...links];
+    sortLinks(links, 'n');
+    expect(links).toEqual(before);
+  });
+  it('parses a sort or falls back to null', () => {
+    expect(parseSort('partial')).toBe('partial');
+    expect(parseSort('rank')).toBeNull();
+  });
+});
+
+describe('filterLinks', () => {
+  const cats: Record<string, string> = { a: 'health', b: 'economy', c: 'safety' };
+  const base = { categoryOf: (id: string) => cats[id] ?? null, survive: false, within: false };
+  const links = [
+    link(0.7, [0.6]),
+    link(0.7, [0.1], 100, { y: { datasetId: 'c', indicatorId: 'y', period: '2024' } }),
+  ];
+  it('keeps a link when X or Y is in a chosen category', () => {
+    expect(filterLinks(links, { ...base, categories: ['safety'] })).toHaveLength(1);
+    expect(filterLinks(links, { ...base, categories: ['health'] })).toHaveLength(2);
+    expect(filterLinks(links, { ...base, categories: ['civic'] })).toHaveLength(0);
+    expect(filterLinks(links, { ...base, categories: null })).toHaveLength(2);
+  });
+  it('applies the two toggles', () => {
+    expect(filterLinks(links, { ...base, categories: null, survive: true })).toHaveLength(1);
+    expect(filterLinks(links, { ...base, categories: null, within: true })).toHaveLength(0);
+  });
+});
+
+describe('orderedLevels', () => {
+  const level = (id: string, countryCode = 'XX'): LinkLevel => ({
+    countryCode,
+    level: id,
+    indicatorsTested: 0,
+    pairsTested: 0,
+    pairsStrong: 0,
+    controls: [],
+    links: [],
+  });
+  it("follows the country's level order, leaves other countries out", () => {
+    const got = orderedLevels(
+      [level('lau'), level('other', 'YY'), level('nuts3'), level('odd')],
+      'XX',
+      ['country', 'nuts3', 'lau'],
+    );
+    expect(got.map((l) => l.level)).toEqual(['nuts3', 'lau', 'odd']);
+  });
+});
+
+describe('correlationLink', () => {
+  const l = link(0.7, [0.5]);
+  it('opens the 2D tab with both sides and the level', () => {
+    expect(correlationLink(l, 'nuts3')).toEqual({
+      commands: ['/analytics'],
+      queryParams: {
+        tab: 'correlation',
+        x: 'a/x',
+        xperiod: '2024',
+        y: 'b/y',
+        yperiod: '2024',
+        level: 'nuts3',
+      },
+    });
+  });
+  it('opens the 3D tab with the control as Z', () => {
+    const got = correlationLink(l, 'nuts3', { datasetId: 'p', indicatorId: 'pop', period: '2023' });
+    expect(got.queryParams).toMatchObject({ tab: 'correlation3d', z: 'p/pop', zperiod: '2023' });
+  });
+});

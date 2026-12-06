@@ -38,7 +38,13 @@ import {
 } from '../../interfaces/catalog';
 import { BoundaryCollection } from '../../interfaces/geography';
 import { BasemapStyle } from '../../utils/basemap-style';
-import { ColorScale, comparisonText, ScaleReference, verdictOf } from '../../utils/color-scale';
+import {
+  citedNationalText,
+  ColorScale,
+  comparisonWithValue,
+  ScaleReference,
+  verdictOf,
+} from '../../utils/color-scale';
 import { ImageSnapshot, ImageTarget } from '../../utils/image-credits';
 import { MISSING_POINT_RADIUS, POINT_RADIUS } from '../../utils/overlay-format';
 import {
@@ -63,6 +69,7 @@ import {
   highlightCondition,
   MapHighlight,
 } from '../../utils/map-highlight';
+import { FILL_FADE_MS, LegendEntry, legendEntryOf, reducedMotion } from '../../utils/map-motion';
 import { COLOR_THEME } from '../../services/theme.service';
 import { IconComponent } from '../icon/icon.component';
 import { MapLegendComponent } from '../map-legend/map-legend.component';
@@ -73,6 +80,8 @@ const LINE_LAYER = 'lx-line';
 const SELECTED_LAYER = 'lx-selected';
 /** Outline of the place under the pointer. */
 const HOVER_LAYER = 'lx-hover';
+/** A soft, blurred glow under that outline (UX wave 2): where the pointer is, at a glance. */
+const HOVER_GLOW_LAYER = 'lx-hover-glow';
 /** Length of a camera flight to a place (ms); instant under reduced motion (MapLibre checks the preference). */
 const FLY_DURATION = 1400;
 /** Hatching over the places whose value is a coverage gap ("none mapped", ADR-0027). */
@@ -377,6 +386,16 @@ export class ChoroplethMapComponent implements ImageTarget {
   readonly highlight = input<MapHighlight>(null);
   /** The entry pointed at in the map's own floating legend (`showLegend`); the page's `highlight` wins. */
   protected readonly legendHover = signal<MapHighlight>(null);
+  /** The place under the pointer (UX wave 2): its legend entry is marked. */
+  private readonly pointedId = signal<string | null>(null);
+  protected readonly pointedEntry = computed<LegendEntry | null>(() => {
+    const id = this.pointedId();
+    if (id === null) {
+      return null;
+    }
+    const scale = this.scale();
+    return legendEntryOf(scale, this.values().get(id), scale.gap?.ids.has(id) ?? false);
+  });
   /** Shows a "Reset view" control under the zoom buttons; the page frames the whole map on `resetRequested`. */
   readonly resetView = input(false);
   readonly resetRequested = output<void>();
@@ -448,6 +467,14 @@ export class ChoroplethMapComponent implements ImageTarget {
   private hoveredId: string | null = null;
   /** What the places' feature-state was last set from ({@link sync}); null after the layers were (re-)added. */
   private stated: PlaceStates | null = null;
+  /**
+   * The old colours cross-fading into new ones (UX wave 2): a still of the map, drawn in the frame before the new
+   * colours, laid over the map and faded out. Created on first use; never under reduced motion.
+   */
+  private fadeCanvas?: HTMLCanvasElement;
+  private fade?: Animation;
+  /** Set while a still is awaited: the next frame takes it, then sets the new colours ({@link applyStates}). */
+  private fadePending = false;
   private uploadedAttribution?: string;
   private uploadedOverlay?: MapOverlay | null;
   private uploadedLayers: readonly MapFeatureLayer[] = [];
@@ -519,6 +546,8 @@ export class ChoroplethMapComponent implements ImageTarget {
         map.keyboard.disableRotation();
       }
       map.on('moveend', () => this.viewChanged.emit(currentView(map)));
+      // A still cannot follow the camera: a move ends the cross-fade at once.
+      map.on('movestart', () => this.endFade());
 
       map.on('error', (event) => {
         // A feature layer's tiles could not be read: say so in the panel, not only in the console.
@@ -692,9 +721,9 @@ export class ChoroplethMapComponent implements ImageTarget {
    * (`.lx-map-pulse`, styles.scss), then removed; none under reduced motion or before the map exists. Decorative only:
    * the event is in the table and the summary.
    */
-  pulse(lng: number, lat: number, color: string): void {
+  pulse(lng: number, lat: number, color: string, diameter?: number): void {
     const map = this.map;
-    if (!map || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (!map || reducedMotion()) {
       return;
     }
     // MapLibre positions the marker's element with a transform: the ring that grows is its child.
@@ -703,6 +732,11 @@ export class ChoroplethMapComponent implements ImageTarget {
     const ring = element.appendChild(document.createElement('div'));
     ring.className = 'lx-map-pulse';
     ring.style.setProperty('--lx-pulse-color', this.ink(color));
+    if (diameter !== undefined && diameter > 0) {
+      // Starts at the drawn point's edge (its size says its magnitude), so a bigger event's ring is bigger.
+      ring.style.width = `${diameter}px`;
+      ring.style.height = `${diameter}px`;
+    }
     const marker = new Marker({ element }).setLngLat([lng, lat]).addTo(map);
     let removed = false;
     const remove = () => {
@@ -768,7 +802,7 @@ export class ChoroplethMapComponent implements ImageTarget {
       map.updateImage(HATCH_IMAGE, hatchImage(theme));
     }
     const primary = chartInk(theme).primary;
-    for (const layer of [SELECTED_LAYER, HOVER_LAYER, OVERLAY_SELECTED_LAYER]) {
+    for (const layer of [SELECTED_LAYER, HOVER_LAYER, HOVER_GLOW_LAYER, OVERLAY_SELECTED_LAYER]) {
       if (map.getLayer(layer)) {
         map.setPaintProperty(layer, 'line-color', primary);
       }
@@ -816,24 +850,25 @@ export class ChoroplethMapComponent implements ImageTarget {
     this.syncFeatureLayers(map);
 
     const scale = this.scale();
-    const values = this.values();
     const gaps = scale.gap?.ids;
     // Every place's colour and value (feature-state): only when they can have changed. Setting them re-uploads every
     // drawn tile's paint arrays, so a choice that changes nothing of them (opacity, selection, outlines, overlays)
     // must not repeat it (UX wave: buttons answer at once).
-    const stated = { boundaries, values, scale, theme: this.theme() };
-    if (!sameStates(this.stated, stated)) {
-      // On tiles, feature-state is kept per vector layer and applied to every tile as it loads.
-      const sourceLayer = this.fillTiles?.layer;
-      for (const id of placeIds(boundaries)) {
-        // A coverage gap gets the no-data fill under its hatching, never a class colour (ADR-0027).
-        const color = this.ink(gaps?.has(id) ? scale.noDataColor : scale.colorFor(values.get(id)));
-        map.setFeatureState(
-          { source: SOURCE_ID, sourceLayer, id },
-          { color, value: values.get(id) ?? null },
-        );
+    const stated = { boundaries, values: this.values(), scale, theme: this.theme() };
+    if (!sameStates(this.stated, stated) && !this.fadePending) {
+      if (fadeWanted(this.stated, stated, this.fillOpacity()) && !reducedMotion()) {
+        // New colours of the same places (another indicator, period or values view, a play's next frame): the old
+        // ones fade into them. The next frame still shows the old ones; it is copied, then the new ones are set.
+        this.fadePending = true;
+        map.once('render', () => {
+          this.fadePending = false;
+          this.startFade(map);
+          this.applyStates(map);
+        });
+        map.triggerRepaint();
+      } else {
+        this.applyStates(map);
       }
-      this.stated = stated;
     }
     map.setFilter(GAP_LAYER, ['in', ['get', 'id'], ['literal', gaps ? [...gaps] : []]]);
     map.setFilter(SELECTED_LAYER, ['==', ['get', 'id'], this.selectedId() ?? '']);
@@ -849,6 +884,96 @@ export class ChoroplethMapComponent implements ImageTarget {
     map.setPaintProperty(LINE_LAYER, 'line-width', outline['line-width']);
     map.setPaintProperty(LINE_LAYER, 'line-offset', outline['line-offset']);
     map.setLayoutProperty(LINE_LAYER, 'visibility', this.showOutlines() ? 'visible' : 'none');
+  }
+
+  /** Sets every place's colour and value (feature-state) from the current inputs. */
+  private applyStates(map: MapLibreMap): void {
+    const boundaries = this.boundaries();
+    if (!boundaries || !this.styleReady || !map.getLayer(FILL_LAYER)) {
+      return;
+    }
+    const scale = this.scale();
+    const values = this.values();
+    const gaps = scale.gap?.ids;
+    // On tiles, feature-state is kept per vector layer and applied to every tile as it loads.
+    const sourceLayer = this.fillTiles?.layer;
+    for (const id of placeIds(boundaries)) {
+      // A coverage gap gets the no-data fill under its hatching, never a class colour (ADR-0027).
+      const color = this.ink(gaps?.has(id) ? scale.noDataColor : scale.colorFor(values.get(id)));
+      map.setFeatureState(
+        { source: SOURCE_ID, sourceLayer, id },
+        { color, value: values.get(id) ?? null },
+      );
+    }
+    this.stated = { boundaries, values, scale, theme: this.theme() };
+  }
+
+  /**
+   * Copies the frame just drawn (inside its `render` event, while the drawing buffer still holds it) onto a canvas over
+   * the map and fades that out: the old colours dissolve into the new ones. Decorative only; a read refused by the
+   * browser or a zero-sized map simply skips it.
+   */
+  private startFade(map: MapLibreMap): void {
+    const source = map.getCanvas();
+    if (source.width === 0 || source.height === 0) {
+      return;
+    }
+    this.endFade();
+    let still = this.fadeCanvas;
+    if (!still) {
+      still = document.createElement('canvas');
+      still.className = 'lx-fill-fade';
+      still.setAttribute('aria-hidden', 'true');
+      // Created here, outside the template: placed with inline styles over the map's canvas, never in the way.
+      Object.assign(still.style, {
+        position: 'absolute',
+        left: '0',
+        top: '0',
+        pointerEvents: 'none',
+      });
+      this.fadeCanvas = still;
+    }
+    // Right above the map's canvas: markers, popups and controls stay above the still.
+    source.after(still);
+    still.width = source.width;
+    still.height = source.height;
+    still.style.width = `${source.clientWidth}px`;
+    still.style.height = `${source.clientHeight}px`;
+    still.hidden = false;
+    try {
+      still.getContext('2d')?.drawImage(source, 0, 0);
+    } catch {
+      this.endFade();
+      return;
+    }
+    if (typeof still.animate !== 'function') {
+      this.endFade();
+      return;
+    }
+    const fade = still.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: FILL_FADE_MS,
+      easing: 'ease-out',
+      fill: 'forwards',
+    });
+    this.fade = fade;
+    fade.onfinish = () => {
+      if (this.fade === fade) {
+        this.endFade();
+      }
+    };
+  }
+
+  /** Removes the still at once (a finished fade, a camera move, a new fade). */
+  private endFade(): void {
+    this.fade?.cancel();
+    this.fade = undefined;
+    const still = this.fadeCanvas;
+    if (still && !still.hidden) {
+      still.hidden = true;
+      // Frees the copy's memory until the next fade.
+      still.width = 0;
+      still.height = 0;
+    }
   }
 
   private syncOverlay(map: MapLibreMap): void {
@@ -1092,7 +1217,15 @@ export class ChoroplethMapComponent implements ImageTarget {
 
   private addLayers(map: MapLibreMap, boundaries: MapBoundaries): void {
     this.hoveredId = null;
-    for (const layer of [SELECTED_LAYER, HOVER_LAYER, LINE_LAYER, GAP_LAYER, FILL_LAYER]) {
+    this.pointedId.set(null);
+    for (const layer of [
+      SELECTED_LAYER,
+      HOVER_LAYER,
+      HOVER_GLOW_LAYER,
+      LINE_LAYER,
+      GAP_LAYER,
+      FILL_LAYER,
+    ]) {
       if (map.getLayer(layer)) {
         map.removeLayer(layer);
       }
@@ -1147,6 +1280,21 @@ export class ChoroplethMapComponent implements ImageTarget {
         type: 'line',
         ...from,
         paint: this.outlinePaint(),
+      },
+      firstSymbol,
+    );
+    map.addLayer(
+      {
+        id: HOVER_GLOW_LAYER,
+        type: 'line',
+        ...from,
+        filter: ['==', ['get', 'id'], ''],
+        paint: {
+          'line-color': chartInk(this.theme()).primary,
+          'line-width': 7,
+          'line-blur': 5,
+          'line-opacity': 0.35,
+        },
       },
       firstSymbol,
     );
@@ -1220,7 +1368,9 @@ export class ChoroplethMapComponent implements ImageTarget {
       map.setFeatureState({ source: SOURCE_ID, sourceLayer, id }, { hover: true });
     }
     map.setFilter(HOVER_LAYER, ['==', ['get', 'id'], id ?? '']);
+    map.setFilter(HOVER_GLOW_LAYER, ['==', ['get', 'id'], id ?? '']);
     this.hoveredId = id;
+    this.pointedId.set(id);
   }
 
   /**
@@ -1631,7 +1781,13 @@ export function valueTooltipLines(
   return reference
     ? [
         text,
-        `${comparisonText(verdictOf(value, reference.value, reference.direction), reference)} (${format(reference.value)})`,
+        comparisonWithValue(
+          verdictOf(value, reference.value, reference.direction),
+          reference,
+          format,
+        ),
+        // Against a cited target (ADR-0057), the country's value stays in words.
+        ...[citedNationalText(reference, format)].filter((line): line is string => line !== null),
       ]
     : [text];
 }
@@ -1895,11 +2051,29 @@ function currentView(map: MapLibreMap): MapView {
 }
 
 /** What the places' colours and values (feature-state) are computed from. */
-interface PlaceStates {
+export interface PlaceStates {
   readonly boundaries: MapBoundaries;
   readonly values: ReadonlyMap<string, number>;
   readonly scale: ColorScale;
   readonly theme: ColorTheme;
+}
+
+/**
+ * Whether new colours should fade in from the old ones: the same places already coloured (not the first draw, not a new
+ * level or theme), a fill that shows, and new values or a new scale.
+ */
+export function fadeWanted(
+  before: PlaceStates | null,
+  now: PlaceStates,
+  fillOpacity: number,
+): boolean {
+  return (
+    before !== null &&
+    fillOpacity > 0 &&
+    sameBoundaries(before.boundaries, now.boundaries) &&
+    before.theme === now.theme &&
+    (before.values !== now.values || before.scale !== now.scale)
+  );
 }
 
 /** Whether the places' feature-state set from `before` still holds for `now` (same inputs, by identity). */

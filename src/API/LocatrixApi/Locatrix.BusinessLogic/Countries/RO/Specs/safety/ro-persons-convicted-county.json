@@ -88,5 +88,21 @@
         "ro": "Până în 2001 INS dă municipiul București și județul Ilfov împreună („Mun. Bucuresti -incl. SAI”); acei ani sunt publicați doar pentru regiunea de dezvoltare București-Ilfov, iar cele două județe au valori din 2002."
       }
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "nuts3", "to": "nuts2" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts2", "atLeast": 8 }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts3" }
+    ]
+  }
 }

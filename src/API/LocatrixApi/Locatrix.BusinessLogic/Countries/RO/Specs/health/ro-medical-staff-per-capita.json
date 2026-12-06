@@ -92,5 +92,11 @@
         "ro": "Personalul din anul A este împărțit la populația de la 1 ianuarie a anului A."
       }
     }
-  ]
+  ],
+  "checks": {
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

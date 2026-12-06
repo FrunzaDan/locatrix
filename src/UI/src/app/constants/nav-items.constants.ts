@@ -54,3 +54,8 @@ export const ADMIN_ITEMS: readonly NavItem[] = [
     icon: 'settings',
   },
 ];
+
+/** The navigation icon of a page path (`/datasets`), for the page's header; null when no item has that path. */
+export function navIcon(path: string): IconName | null {
+  return [...NAV_ITEMS, ...ADMIN_ITEMS].find((i) => i.path === path)?.icon ?? null;
+}

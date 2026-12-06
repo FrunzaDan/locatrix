@@ -16,6 +16,8 @@ import { sourceAnchor } from '../../utils/app-links';
 import { embedSnippet } from '../../utils/embed';
 import { PERCENT_CHANGE_FORMULA } from '../../utils/computed-values';
 import { formatDate, formatNumber } from '../../utils/format';
+import { LICENCE_KIND_ICONS, LicenceKind, licenceKind } from '../../utils/licence-kind';
+import { navIcon } from '../../constants/nav-items.constants';
 import { valueOf } from '../../utils/resource-value';
 import {
   collectFlags,
@@ -104,6 +106,21 @@ export class AboutComponent {
         : $localize`:Said when the browser refused to copy the embed code@@embed.about.notCopied:The code could not be copied. Select it and copy it by hand.`,
     );
   }
+
+  protected readonly headerIcon = navIcon('/about');
+  protected readonly kindIcons = LICENCE_KIND_ICONS;
+  protected readonly licenceKind = licenceKind;
+  /** How many sources fall in each licence kind, from the catalog's licence fields (kinds with none are left out). */
+  protected readonly kindCounts = computed(() => {
+    const counts = new Map<LicenceKind, number>();
+    for (const s of this.catalog.catalog()?.sources ?? []) {
+      const k = licenceKind(s.licence);
+      counts.set(k, (counts.get(k) ?? 0) + 1);
+    }
+    return (['open', 'share-alike', 'non-commercial', 'not-stated'] as const)
+      .filter((k) => counts.has(k))
+      .map((k) => ({ kind: k, count: counts.get(k) ?? 0 }));
+  });
 
   protected readonly countryName = computed(() => this.catalog.country()?.name ?? '');
   protected readonly builtAt = computed(() => formatDate(this.catalog.catalog()?.generatedAt));

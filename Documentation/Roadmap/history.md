@@ -133,3 +133,100 @@ The per-wave plans of waves 1–15 were folded in here on 2026-12-05.
     `timetables.holiday-bit` (assumed).
 - Checks: .NET 1459, web 1012, i18n 1421, e2e 203 + 2 skipped; bundle initial 643.10 kB; a plain rebuild into a copy
   of the published data: 0 data files differ.
+
+## UX wave (2026-12-05): motion, sources on every value, links, collapsible sidebar (ADR-0056)
+
+- Six agents (web only). Shell: collapsible icon-rail sidebar (`[`, remembered), route progress bar, shortcuts sheet,
+  recent items in search, back to top, fragment scrolling. Shared: motion tokens, skeletons, `lx-source-chip` under
+  every KPI, chart, table, list and panel, linking to About's new "Sources" list; breadcrumbs, "Open in…" menus,
+  filter chips, sticky section navigation with scroll spy on place pages, legend hover highlighting on maps.
+- God's Eye: opacity 20 % by default (slider 10–100 %); open scene 47–56 → 5–8 ms; dossier close 344 → 135 ms; Leave
+  returns to the map before the first scene (owner's manual test found it did nothing; ADR-0043 amendment).
+- Gotchas found: empty `*.ro.xlf` files and 41 translation files crashed the localized `ng build` (lmdb); fixed by
+  `cli.cache.enabled: false`. A global ripple provider pulled 31 kB into main (removed).
+- Checks: .NET 1466, web 1096, i18n 1485, e2e 220 passed + 2 skipped (3 timing failures under load, all pass alone);
+  bundle initial 670.03 kB.
+
+## Analytics wave (2026-12-05): more examples, cases that move
+
+- Four agents (web and template content). 67 correlation examples (28 new, each checked on published data; sensitive
+  ones within ADR-0048, with caveats), every example themed; a searchable gallery with theme chips and badges, a
+  stepper (↑/↓, Surprise me) with the case sliding in the direction of travel and dots moving per place; places
+  furthest above/below the trend. Compare: Values | Ranks (bump chart, risers and fallers, Play). A searchable
+  indicator picker on Explore, God's Eye and Analytics (1,403 indicators; opening no longer blocks ~1.4 s).
+- Fixed after: overlay switch-off left the layer drawn (`onlyFeaturesChanged`); a place alone at its level is not
+  ranked. Shorter runs: timing specs in their own Playwright project (`timing`, one worker); `npm run e2e:changed` /
+  `./build-test.sh --changed`.
+- Checks: web 1169, i18n strict clean, e2e desktop 216 passed (2 skipped), timing 20 passed.
+
+## Wave 17 (2026-12-05): transit, building age, older elections, declared checks (ADRs 0054–0055)
+
+- Eight agents in clones. Data: `ro-city-transit` from 17 static GTFS feeds (TPBI + 16 external.gtfs.ro; stops, routes,
+  average-weekday departures for 172 UATs, 18 counties, the country; the generic `gtfs-static` kind, licence not stated,
+  O16) and `ro-city-transit-per-1000`; `ro-census-2021-building-age` (all of table 7.8 per county: 183 indicators) and
+  its shares before 1991 / after 2010; locals 2016 in `ro-turnout-local` and `ro-mayor-party` (totals equal BEC's; 2008
+  not reachable); the Senate 2008–2024 by form posts (`IRawStore.PostFormAsync`; 745 senator entries).
+- Declared checks (ADR-0055): a `checks` block on 113 spec files, run before publishing; first run 42 warnings in 13
+  datasets, 5 published → partial on real source defects; no value changed.
+- Web: the train clock in the URL (`tdate=`, `ttime=`), departures behind a button and across midnight; "Points nearby"
+  in God's Eye and on place pages. Research 11 (what is left of Research 07; six next sources with licences).
+- Docs cleanup (owner): finished plans folded into history and deleted; Research 06 and 05 compacted, Research 10 merged
+  into one file, `Domain_Model.md` into `ARCHITECTURE_AND_DESIGN.md`; new notes `spec-kinds`, `web-correlation`,
+  `web-motion`; every ai_docs concept note at about 60 lines or fewer.
+- Checks: .NET 1531, web 153 files, i18n 1724, e2e desktop 215 passed (8 failures under load, all pass alone),
+  timing 20 passed; budget remeasured; pipeline build 1,609 s, exit 0.
+
+## Wave 18 (2026-12-05): cited targets, indicator concepts, fixes, three TEMPO tables (ADR-0057)
+
+- Five agents in clones (owner's go: "do 4"). Phase 0: `IndicatorDefinition.Concept` / `.Reference`, `CitedReference`,
+  spec members, publisher checks, generated schemas and TS.
+- A: five cited EU targets on NUTS 2 indicators (employment 20–64 ≥ 78 %, NEET 15–29 ≤ 9 %, early leavers ≤ 9 %,
+  tertiary 25–34 ≥ 45 %, all from 2030; R&D ≥ 3 % of GDP); maps, legend, tooltip, panels, place page and dossier compare
+  with the target and link the act; amber, never red, before 2030. Rejected targets listed in ADR-0057.
+- B: concepts on 5 population/area indicators; per inhabitant, per km² and dot size find denominators in the catalog
+  (environment lists removed); Explore's drill-down replaces a county-only population and says so. Main session: a
+  published dataset wins a tie over a partial one.
+- C: "Points nearby" a checkbox per layer (rail stations 65 kB instead of 1.65 MB); "Show departures" says what it loads
+  and when there is no station; print loads "Two sources" on Ctrl/Cmd+P and the print media query.
+- D: dark bivariate "both high" 2.15:1 → 3.18:1 (`BIVARIATE_DARK`, legend themed); `/` search proven by tests.
+- E: `ro-libraries-uat` (ART101B), `ro-education-units-uat` (SCL101C, 13 levels), `ro-spectators-uat` (ART112A, ~105
+  localities): spec files only, 3 values hand-checked against TEMPO; partial from strict coverage checks on sparse levels.
+- Checks: .NET 1558, web 156 files / 1221 tests, i18n 1734, e2e desktop 235 passed (2 axe timeouts under load, 13/13
+  alone), timing 20 passed; `build-test.sh` 17.5 min. Data rebuilt per merge with `--only` (all exit 0).
+
+## UX wave 2 (2026-12-06): motion and data-aware icons
+
+- Six web agents (A–F), owner's go. Phase 0: `utils/data-icons.ts` (`categoryIcon` for the 18 catalog categories,
+  `changeIcon`, `LIVE_LAYER_ICON`) and Material Symbols paths. Correlation examples fold open and closed on 2D and 3D,
+  state kept across tabs; stat chips with an r scale; a one-time 3D quarter turn. Dropdowns (select, menu, autocomplete)
+  unroll from their trigger and fold back; tabs' ink bar glides; disclosures close as they open; tables settle after sorts.
+- Pages: Analytics tabs slide by direction, rank step arrows; dashboard KPI category icons and change arrows, "Recently
+  changed" timeline; place hero chips, section-nav icons and sliding marker, percentile meters; map fills cross-fade,
+  hover glow, legend marks the hovered place, period track, magnitude-sized live rings, overlay category and geometry
+  icons; dataset cards with category icons, a freshness dot and level/period strips; licence-kind icons on About; Data
+  operations grouped by severity; search type icons; page headers with icons.
+- Merge: no conflicts; one duplicate icon (`compare_arrows`, A and D) removed; relative dates moved into
+  `utils/format.ts` (`formatDaysAgo`). Checks: .NET 1558, web 1280, i18n 1739, e2e 233 passed + 2 skipped (4 timeouts
+  under load, all pass alone); initial bundle 688.67 kB (warning budget 695 kB). Open choices: roadmap O21.
+
+## Wave 19 (2026-12-06): more analytics (links found, groups, beats expectations, hard questions)
+
+- Owner's go ("go, use more agents"); five agents (L, U, G, R, Q) in APFS clones. Phase 0: `links.json` contract
+  (`Domain/Build/Links.cs`, ADR-0058), `LocatrixDataSource.links()`, Analytics tabs `groups` and `links` with their URL
+  keys and stub panels, `utils/place-groups.ts`, identity × justice never combined (ADR-0048 amendment).
+- Pipeline (L): step `links` tests every allowed pair of rate-like observed indicators per level, across categories only,
+  without same-measure families declared by the pack (`age-structure`, `farmland`, `jobs-and-revenue`), |ρ| ≥ 0.5,
+  n ≥ 30, caps 25 per category pair / 4 per indicator / 300 per level; partial ρ under `size` and `wealth`; sign within
+  parent places. Real tree: counties 290 links of 3,284 strong, municipalities 57 of 124; step 0.8 s, 174 KB.
+- Web: "Links found" tab (U: filters, sorts, verdicts holds/weakens/vanishes/flips, opens 2D/3D, CSV with credits);
+  "Groups" tab (G: region, size fifths, urban/rural, mayor's party; per inhabitant; within the same size band; strip
+  chart; 5 examples incl. PNDL and Saligny by mayor's party); "Above or below the trend" map and the paradox check in
+  Correlation (R); theme "Hard questions" / „Întrebări dificile” with 11 checked examples (Q; 78 examples in 10 themes).
+- Merge: no conflicts. Fixed at the gate: two links e2e assumptions met by real data (grouped counts, a first row
+  whose side is the wealth control); the Analytics axe check now waits for the correlation reading (labels floated
+  mid-transition, 1 in 5); `gods-eye` and `gods-eye-live` data budgets from their larger mode (50 vs 56 requests run to
+  run). Performance budget file regenerated.
+- Checks: .NET 1602/1602; web 178 files / 1356 tests; i18n 1975/1975; initial bundle 691.66 kB (164.46 kB transfer);
+  e2e timing 27 passed; e2e desktop 243 passed, 2 skipped, 5 failed under load (two test fixes above, three 60 s
+  timeouts: live axe, two place pages), all passing alone (23/23), the new specs 20/20 twice, Analytics axe 10/10.
+- Found: turnout above 100 % in 330 UAT rows, not named by the build report (roadmap, open work).

@@ -1398,6 +1398,7 @@ describe("God's Eye scheduled trains in the link", () => {
       stable,
       clock: TestBed.inject(TimetableClock),
       trains: () => router.parseUrl(router.url).queryParamMap.get('trains'),
+      param: (key: string) => router.parseUrl(router.url).queryParamMap.get(key),
     };
   }
 
@@ -1417,6 +1418,36 @@ describe("God's Eye scheduled trains in the link", () => {
     await stable();
     expect(clock.enabled()).toBe(true);
     expect(trains()).toBe('1');
+  });
+
+  it('restores the clock from tdate and ttime and writes it back while the trains are on', async () => {
+    const { stable, clock, param, router } = await openTrains(
+      '/gods-eye?trains=1&tdate=2026-12-14&ttime=2345',
+    );
+    expect(clock.chosenDate()).toBe('2026-12-14');
+    expect(clock.chosenSeconds()).toBe(23 * 3600 + 45 * 60);
+    expect(param('tdate')).toBe('2026-12-14');
+    expect(param('ttime')).toBe('2345');
+
+    clock.chosenSeconds.set(8 * 3600 + 5 * 60);
+    await stable();
+    expect(param('ttime')).toBe('0805');
+    expect(param('tdate')).toBe('2026-12-14');
+
+    clock.resetToNow();
+    await stable();
+    expect(param('ttime')).toBeNull();
+    expect(param('tdate')).toBeNull();
+
+    // An invalid value is no clock; the trains off write no clock.
+    await router.navigateByUrl('/gods-eye?trains=1&tdate=2026-13-45&ttime=9999');
+    await stable();
+    expect(clock.chosenDate()).toBeNull();
+    expect(clock.chosenSeconds()).toBeNull();
+    clock.chosenSeconds.set(3600);
+    clock.setEnabled(false);
+    await stable();
+    expect(param('ttime')).toBeNull();
   });
 
   it('follows a link without trains, and switches them off when the page goes', async () => {

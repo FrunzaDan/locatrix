@@ -100,3 +100,18 @@ tbody th {
   min-height: 24px;
   padding: 0 4px;
 }
+
+.group-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.fold {
+  transition: transform var(--lx-motion-medium) var(--lx-ease-out);
+}
+.fold.open {
+  transform: rotate(90deg);
+}
+.group .issues {
+  padding: 4px 0 8px 16px;
+}

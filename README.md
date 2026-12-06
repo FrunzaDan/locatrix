@@ -177,26 +177,12 @@ Code dependencies are MIT, Apache-2.0 or BSD-3-Clause (SQLite itself, used to re
 PrimeNG was evaluated and replaced because its Angular 22 releases need a commercial licence key
 ([ADR-0010](Documentation/ADR/0010-angular-material-instead-of-primeng.md)).
 
-## Known limitations (Milestone 1)
+## Known limitations
 
-- Municipalities are mapped on **Explore** (County / Municipality switch) and on **God's Eye** (from zoom 8).
-- The municipality boundary file is 7.3 MB (1.9 MB gzipped), loaded on first use. 29 ANCPI polygons are
-  repaired and 12 do not match their neighbours exactly; both are listed in the build report.
-- Per-inhabitant ratios use INS TEMPO population. TEMPO is marked commercial-use allowed (owner's decision,
-  2026-12-02); INS's written reply is still awaited ([Documentation/Research/06](Documentation/Research/06-ins-reuse-request.md)).
-- Overlays are whole GeoJSON files; protected areas are 1.2 MB gzipped. Earthquakes before 1973 (ISC-GEM) are
-  not shown. Air quality: only 54 stations have a PM10 annual mean, 50 PM2.5 and 15 NO2, because the rest
-  measured less than 90 % of 2024. Ozone days above 120 µg/m³ are for 2024 alone (the EU check averages three
-  years); 19 stations have a count. SO2 (19 stations) and CO (13) are within every limit; no benzene series
-  reaches 90 % capture, so none has a mean. Benzo(a)pyrene and metals are not summarised yet.
-- Registered unemployment is *partial*. Several months are missing at the source, and 2019-02 to 2019-11
-  county rates are rejected because the source repeats the national rate on every county row.
-- TEMPO tables leave zeros out. For a municipality INS lists but gives no row for, Locatrix publishes 0 only
-  when the county's total equals the sum of the rows given; otherwise no value (reported). Municipalities that a
-  matrix does not list (e.g. those without tourist accommodation) have no value.
-- TEMPO "population by domicile" differs from Eurostat resident population. This is a methodological
-  difference, explained in the dataset notes.
-- No authentication, uploads or server-side queries. These are Milestone 2.
+- Static only (ADR-0001): no accounts, uploads or server-side queries; live feeds that need a key or a proxy wait for
+  Milestone 2 (ADR-0053).
+- Source gaps and defects are listed in the build report (Data operations page); a failed dataset keeps its previous
+  version, marked stale. The current list of known issues: [ai_docs/status.md](ai_docs/status.md).
 
 ## Documentation
 
@@ -204,6 +190,6 @@ PrimeNG was evaluated and replaced because its Angular 22 releases need a commer
 - Research: [data sources](Documentation/Research/01-data-sources.md),
   [geography](Documentation/Research/02-geography.md), [frontend technology](Documentation/Research/03-frontend-technology.md),
   [backend assessment](Documentation/Research/04-backend-assessment.md)
-- Architecture: [architecture and design](ARCHITECTURE_AND_DESIGN.md), [domain model](Documentation/Domain_Model.md),
+- Architecture: [architecture and design, domain model](ARCHITECTURE_AND_DESIGN.md),
   [ADRs](Documentation/ADR/README.md)
 - Roadmap: [roadmap, risks, next tasks](Documentation/Roadmap/roadmap.md), [history](Documentation/Roadmap/history.md)

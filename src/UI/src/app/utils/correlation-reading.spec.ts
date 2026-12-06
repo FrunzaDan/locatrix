@@ -4,6 +4,7 @@ import {
   readCorrelation,
   ReadingPoint,
   readThreeWay,
+  readWithinGroups,
   threeWayEffect,
   trendStep,
 } from './correlation-reading';
@@ -193,5 +194,45 @@ describe('Agreement reading (two sources)', () => {
       ]),
     )!;
     expect(a).toMatchObject({ same: 3, above: 0, below: 0, farAbove: [], farBelow: [] });
+  });
+});
+
+describe('readWithinGroups', () => {
+  // Three groups of 8 places; inside A and B y falls with x, inside C it rises; across all places y rises.
+  const ps: ReadingPoint[] = [
+    ...Array.from({ length: 8 }, (_, i) => ({ id: `A${i}`, name: `A${i}`, x: i, y: 20 - i })),
+    ...Array.from({ length: 8 }, (_, i) => ({ id: `B${i}`, name: `B${i}`, x: 20 + i, y: 40 - i })),
+    ...Array.from({ length: 8 }, (_, i) => ({ id: `C${i}`, name: `C${i}`, x: 40 + i, y: 50 + i })),
+  ];
+  const groupOf = (id: string) => id[0];
+
+  it('counts the groups whose r has the sign of r across all places, and says when most go the other way', () => {
+    expect(
+      pearson(
+        ps.map((p) => p.x),
+        ps.map((p) => p.y),
+      )!.r,
+    ).toBeGreaterThan(0.1);
+    const w = readWithinGroups(ps, groupOf)!;
+    expect(w).toMatchObject({ groups: 3, same: 1, opposite: 2, reversed: true });
+    expect(w.byGroup.map((g) => g.group)).toEqual(['A', 'B', 'C']);
+  });
+
+  it('is not reversed when only half or fewer go the other way', () => {
+    const fewer = ps.filter((p) => p.id[0] !== 'B');
+    const w = readWithinGroups(fewer, groupOf)!;
+    expect(w).toMatchObject({ groups: 2, same: 1, opposite: 1, reversed: false });
+  });
+
+  it('is null with fewer than two groups of 8, or when r across all places has no direction', () => {
+    expect(readWithinGroups(ps.slice(0, 8), groupOf)).toBeNull();
+    expect(readWithinGroups(ps, () => null)).toBeNull();
+    const flat = points([
+      [1, 1],
+      [2, 3],
+      [3, 1],
+      [4, 3],
+    ]);
+    expect(readWithinGroups(flat, () => 'A', 2)).toBeNull();
   });
 });

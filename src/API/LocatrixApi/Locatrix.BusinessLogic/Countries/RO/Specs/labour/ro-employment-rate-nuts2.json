@@ -44,6 +44,19 @@
       "aggregation": "none",
       "decimals": 1,
       "direction": "higher-is-better",
+      "reference": {
+        "value": 78,
+        "label": {
+          "en": "EU-wide 2030 target",
+          "ro": "ținta la nivelul UE pentru 2030"
+        },
+        "citation": {
+          "en": "European Pillar of Social Rights Action Plan, COM(2021) 102",
+          "ro": "Planul de acțiune privind Pilonul european al drepturilor sociale, COM(2021) 102"
+        },
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52021DC0102",
+        "inForceFrom": 2030
+      },
       "filters": {
         "age": "Y20-64"
       }
@@ -698,5 +711,14 @@
         "age": "Y_GE65"
       }
     }
-  ]
+  ],
+  "checks": {
+    "range": [
+      { "min": 0, "max": 100 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts2", "atLeast": 8, "indicators": ["employment_rate_y20_64", "employment_rate_y20_64_men", "employment_rate_y20_64_women", "employment_rate_y15_64", "employment_rate_y15_64_men", "employment_rate_y15_64_women", "employment_rate_y15_74", "employment_rate_y15_74_men", "employment_rate_y15_74_women", "employment_rate_y15_24", "employment_rate_y15_24_men", "employment_rate_y25_34", "employment_rate_y25_34_men", "employment_rate_y25_34_women", "employment_rate_y35_44", "employment_rate_y35_44_men", "employment_rate_y35_44_women", "employment_rate_y45_54", "employment_rate_y45_54_men", "employment_rate_y45_54_women", "employment_rate_y55_64", "employment_rate_y55_64_men", "employment_rate_y55_64_women", "employment_rate_y25_64", "employment_rate_y25_64_men", "employment_rate_y25_64_women", "employment_rate_yge15", "employment_rate_yge15_men", "employment_rate_yge15_women", "employment_rate_yge25", "employment_rate_yge25_men", "employment_rate_yge25_women"] }
+    ]
+  }
 }

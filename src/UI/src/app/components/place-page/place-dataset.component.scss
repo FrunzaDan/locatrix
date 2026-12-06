@@ -133,3 +133,27 @@
   display: block;
   margin-top: 6px;
 }
+
+/* A thin position meter under the percentile words; it fills from the left once (transform only). Words carry the meaning. */
+@keyframes lx-meter-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+.meter {
+  height: 4px;
+  margin-top: 4px;
+  max-width: 120px;
+  border-radius: 2px;
+  background: var(--lx-track);
+  overflow: hidden;
+}
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--lx-text-secondary);
+  border-radius: 2px;
+  transform-origin: left center;
+  transform: scaleX(var(--lx-fill, 0));
+  animation: lx-meter-fill var(--lx-motion-slow) var(--lx-ease-out) backwards;
+}

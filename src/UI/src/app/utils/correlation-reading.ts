@@ -2,11 +2,12 @@ import {
   leaveOneOutR,
   linearFit,
   LinearFit,
-  mean,
   partialCorrelation,
   pearson,
   rSquaredTwoPredictors,
   spearman,
+  standardDeviation,
+  withinGroupR,
 } from './stats';
 
 export interface ReadingPoint {
@@ -159,11 +160,6 @@ export function niceStep(value: number): number {
   );
 }
 
-function standardDeviation(values: readonly number[]): number {
-  const m = mean(values);
-  return Math.sqrt(values.reduce((s, v) => s + (v - m) ** 2, 0) / values.length);
-}
-
 function crowdedAxis(values: readonly number[], axis: 'x' | 'y'): CorrelationReading['crowded'] {
   const min = Math.min(...values);
   const max = Math.max(...values);
@@ -236,7 +232,7 @@ export interface ThreeWayReading {
 /** How far the partial correlation must move from r (in absolute value) to say Z explains or hides part of it. */
 export const PARTIAL_GAP = 0.15;
 /** Below this |r| a sign is not a direction. */
-const SIGN_FLOOR = 0.1;
+export const SIGN_FLOOR = 0.1;
 
 /** The three-way reading; null when any pairwise correlation is undefined (fewer than 3 places or no variation). */
 export function readThreeWay(points: readonly ThreeWayPoint[]): ThreeWayReading | null {
@@ -273,4 +269,57 @@ export function threeWayEffect(r: number, partial: number): ThreeWayEffect {
   }
   const gap = Math.abs(partial) - Math.abs(r);
   return gap <= -PARTIAL_GAP ? 'explains' : gap >= PARTIAL_GAP ? 'hides' : 'little';
+}
+
+/**
+ * The paradox check (wave 19): r inside each parent place (the municipalities of each county), against r across all
+ * places. Counts only; the panel says it as a chip and, when most groups go the other way, as one sentence about the
+ * computation (never a cause).
+ */
+export interface WithinGroupsReading {
+  /** Groups with at least `MIN_GROUP_SIZE` places and a defined r. */
+  readonly groups: number;
+  /** Groups whose r has the sign of the overall r; `opposite` the other sign (an r of exactly 0 is neither). */
+  readonly same: number;
+  readonly opposite: number;
+  /** Most groups (more than half) have the opposite sign to the overall r. */
+  readonly reversed: boolean;
+  /** Each group's r and n, in the order the groups first appear. */
+  readonly byGroup: readonly { readonly group: string; readonly r: number; readonly n: number }[];
+}
+
+/**
+ * The within-group reading of points whose groups are given (`groupOf`: the parent place's id, null for none); null
+ * when the overall r has no direction (|r| < {@link SIGN_FLOOR}), is undefined, or fewer than 2 groups qualify.
+ */
+export function readWithinGroups(
+  points: readonly ReadingPoint[],
+  groupOf: (id: string) => string | null,
+  minSize?: number,
+): WithinGroupsReading | null {
+  const xs = points.map((p) => p.x);
+  const ys = points.map((p) => p.y);
+  const overall = pearson(xs, ys);
+  if (!overall || Math.abs(overall.r) < SIGN_FLOOR) {
+    return null;
+  }
+  const byGroup = withinGroupR(
+    xs,
+    ys,
+    points.map((p) => groupOf(p.id)),
+    minSize,
+  );
+  if (byGroup.length < 2) {
+    return null;
+  }
+  const sign = Math.sign(overall.r);
+  const same = byGroup.filter((g) => Math.sign(g.r) === sign).length;
+  const opposite = byGroup.filter((g) => Math.sign(g.r) === -sign).length;
+  return {
+    groups: byGroup.length,
+    same,
+    opposite,
+    reversed: opposite * 2 > byGroup.length,
+    byGroup,
+  };
 }

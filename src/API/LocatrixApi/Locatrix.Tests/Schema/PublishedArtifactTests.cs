@@ -31,6 +31,7 @@ public partial class PublishedArtifactTests
         "build-inputs.json" => ArtifactSchemas.BuildInputsFile,
         "changelog.json" => ArtifactSchemas.Changelog,
         "checks.json" => ArtifactSchemas.Checks,
+        "links.json" => ArtifactSchemas.LinksFile,
         _ when relative.StartsWith("representation/", StringComparison.Ordinal) => ArtifactSchemas.RepresentationFile,
         _ when relative.StartsWith("timetables/", StringComparison.Ordinal) => ArtifactSchemas.TimetableFile,
         _ when relative.EndsWith(".pmtiles", StringComparison.Ordinal) => null,

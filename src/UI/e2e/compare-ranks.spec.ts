@@ -37,7 +37,9 @@ test('the Ranks view shows rank per period, who moved, a table and passes axe', 
 
   const rows = panel.locator('tbody tr');
   expect(await rows.count()).toBeGreaterThan(1);
-  await expect(rows.first().locator('td').first()).toHaveText(/^\d+ of \d+$/);
+  await expect(rows.first().locator('td').first()).toHaveText(
+    /^\s*\d+ of \d+(, (Up|Down) \d+ places?)?\s*$/,
+  );
   await expect(panel.getByRole('link', { name: /Timiș/ }).first()).toBeVisible();
 
   await audit(page);

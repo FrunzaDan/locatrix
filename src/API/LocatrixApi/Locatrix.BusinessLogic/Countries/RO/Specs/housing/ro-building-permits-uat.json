@@ -143,5 +143,21 @@
       "en": "The matrix has no total over the types, and 'Alte clădiri' is INS's own residual category; the types are not summed here.",
       "ro": "Matricea nu are total pe tipuri, iar „Alte clădiri” este categoria reziduală a INS; tipurile nu sunt însumate aici."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42, "indicators": ["permits_residential", "permits_other"] }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts3" }
+    ]
+  }
 }

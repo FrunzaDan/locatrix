@@ -77,5 +77,11 @@
         "ro": "Ambele grupe de vârstă sunt numărate la 1 ianuarie a aceluiași an (aceeași matrice INS)."
       }
     }
-  ]
+  ],
+  "checks": {
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

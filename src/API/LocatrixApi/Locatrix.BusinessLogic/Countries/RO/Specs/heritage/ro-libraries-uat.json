@@ -1,0 +1,102 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-libraries-uat",
+  "title": {
+    "en": "Libraries per municipality (UAT)",
+    "ro": "Biblioteci, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Number of libraries, all and public, by the municipality of the library, from 1995, with INS's county and national totals.",
+    "ro": "Numărul bibliotecilor, în total și publice, după localitatea bibliotecii, din 1995, cu totalurile INS pe județe și pe țară."
+  },
+  "category": "heritage",
+  "tags": [
+    "culture",
+    "libraries",
+    "uat"
+  ],
+  "firstYear": 1995,
+  "indicators": [
+    {
+      "matrix": "ART101B",
+      "option": "Total",
+      "id": "libraries_total",
+      "name": {
+        "en": "Libraries: all categories",
+        "ro": "Biblioteci: total"
+      },
+      "description": {
+        "en": "Libraries of the category that worked in the year (INS): only base units, public or private; counted where the library is.",
+        "ro": "Bibliotecile din categoria respectivă care au funcționat în anul de referință (INS): doar unitățile de bază, de proprietate publică sau privată; numărate unde se află biblioteca."
+      },
+      "unit": {
+        "en": "libraries",
+        "ro": "biblioteci"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "ART101B",
+      "option": "Publice",
+      "id": "libraries_public",
+      "name": {
+        "en": "Libraries: public",
+        "ro": "Biblioteci: publice"
+      },
+      "description": {
+        "en": "Libraries of the category that worked in the year (INS): only base units, public or private; counted where the library is.",
+        "ro": "Bibliotecile din categoria respectivă care au funcționat în anul de referință (INS): doar unitățile de bază, de proprietate publică sau privată; numărate unde se află biblioteca."
+      },
+      "unit": {
+        "en": "libraries",
+        "ro": "biblioteci"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS TEMPO, matrix ART101B (libraries by category, counties and localities). Only the 'all' and 'public' categories exist at locality level.",
+      "ro": "Sursa: INS TEMPO, matricea ART101B (biblioteci pe categorii, județe și localități). La nivel de localitate există doar categoriile „total” și „publice”."
+    },
+    {
+      "en": "A municipality without a library, or one INS gives no value for, can show 0. Data for 1990-1994 is county-only and not included.",
+      "ro": "O localitate fără bibliotecă sau pentru care INS nu dă valoare poate apărea cu 0. Datele din 1990-1994 sunt doar pe județe și nu sunt incluse."
+    }
+  ],
+  "checks": {
+    "sumsTo": [
+      {
+        "from": "lau",
+        "to": "nuts3"
+      },
+      {
+        "from": "nuts3",
+        "to": "country"
+      }
+    ],
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      }
+    ],
+    "noRepeatedPeriod": [
+      {
+        "level": "nuts3"
+      }
+    ]
+  }
+}

@@ -47,5 +47,21 @@
       "en": "Source: INS's exhaustive annual survey of dwelling construction, which also counts dwellings that people build themselves, as reported by the local councils.",
       "ro": "Sursa: cercetarea statistică anuală exhaustivă a INS privind construcția de locuințe, care numără și locuințele construite de populație, așa cum sunt raportate de consiliile locale."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts3" }
+    ]
+  }
 }

@@ -28,7 +28,9 @@
   } @else {
     @for (f of findings(); track f.finding.id) {
       <article class="finding" [id]="f.finding.id" [attr.aria-labelledby]="f.finding.id + '-title'">
-        <h3 [id]="f.finding.id + '-title'">{{ f.finding.title }}</h3>
+        <h3 [id]="f.finding.id + '-title'">
+          <lx-icon class="check-icon" name="compare_arrows" [size]="20" />{{ f.finding.title }}
+        </h3>
         <p class="description">{{ f.finding.description }}</p>
         <dl class="sides">
           <div>

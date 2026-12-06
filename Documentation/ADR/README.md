@@ -58,5 +58,7 @@
 | [0054](0054-static-gtfs-per-uat.md) | Static GTFS as a spec kind: feeds listed in a spec, stops placed in UATs, stops, routes and weekday departures per UAT; no feed = no data | Proposed (2026-12-05, plan 05b) |
 | [0055](0055-declared-checks-in-spec-files.md) | Declared checks in spec files: sums, ranges, coverage, repeated periods; warnings by default | Proposed (2026-12-05, plan 05b) |
 | [0056](0056-sources-links-and-collapsible-navigation.md) | A source line (`lx-source-chip`) and links onward (`utils/app-links.ts`) on every value; a collapsible icon-rail sidebar remembered in `localStorage` | Proposed (2026-12-05, plan 05c) |
+| [0057](0057-indicator-concepts-and-cited-references.md) | Indicator `concept` (population, area) so value views find denominators in the catalog; a cited `reference` (target or limit) maps compare with, amber before it applies | Proposed (2026-12-05, wave 18) |
+| [0058](0058-links-found-by-the-build.md) | Links found by the build: every allowed indicator pair per level tested, the strongest published in `links.json` with partial ρ under size and wealth controls and a within-group sign check | Proposed (2026-12-06, wave 19) |
 
 Template: Context → Options → Decision → Consequences.

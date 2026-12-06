@@ -148,15 +148,17 @@ export function isAxisCandidate(indicator: TraitsOf | null | undefined): boolean
 }
 
 /**
- * True when one indicator is `justice` and the other `civic` (ADR-0048, "never combined"): such a pair is never offered
- * in a correlation, a scene or a template, in either order.
+ * True when one indicator is `justice` and the other `civic` or `identity` (ADR-0048, "never combined"; identity ×
+ * justice added 2026-12-06): such a pair is never offered in a correlation, a scene, a template or the links list, in
+ * either order. Crime counts set against ethnicity, mother tongue or religion are the stigmatising ecological
+ * correlation the owner ruled out.
  */
 export function isForbiddenPair(
   a: TraitsOf | null | undefined,
   b: TraitsOf | null | undefined,
 ): boolean {
   const pair = [a?.sensitivity, b?.sensitivity];
-  return pair.includes('justice') && pair.includes('civic');
+  return pair.includes('justice') && (pair.includes('civic') || pair.includes('identity'));
 }
 
 /** Whether every pair of the indicators (two or three axes) may be shown together ({@link isForbiddenPair}). */

@@ -38,27 +38,11 @@ lets non-technical users explore, compare, visualize, combine, and export it.
 - **Extensibility**: adding a dataset = adding a connector + catalog entry, with no changes to UI features.
 - **Country-agnostic**: geography levels, codes, and boundaries come from data/configuration, not code.
 - **Performance**: first map render < 2 s on broadband; published views < 5 MB.
-- **UX**: modern B2B analytics look, responsive down to tablet, accessible (WCAG 2.1 AA as target).
+- **UX**: modern B2B analytics look, responsive down to tablet, accessible (WCAG 2.2 AA, checked by axe).
 
 ## The building blocks
 
-### 1. The data pipeline — `src/API/LocatrixApi/`
-A .NET 10 console app (`Locatrix.Cli`) that downloads every source, matches it to the geographic reference,
-validates it and publishes versioned JSON/GeoJSON artifacts. Laid out like the sibling repositories' APIs:
-`Locatrix.Domain` (artifact contract), `Locatrix.BusinessLogic` (sources, builders, pipeline, publishing rules,
-`Abstractions/`), `Locatrix.DataAccess` (download cache and publish folder), `Locatrix.Tests`. There is no
-HTTP API yet (ADR-0001); it arrives in Milestone 2 as `Locatrix.WebAPI`.
-
-### 2. The published data — `src/UI/public/data/`
-`catalog.json`, `geo/<CC>/…`, `datasets/<id>/observations.json`, `overlays/<id>/features.geojson` and
-`build-report.json` (ADR-0009). Committed to git, so the app runs without running the pipeline. This is the
-app's only data store in Milestone 1; downloads are cached in `data/raw/` (git-ignored).
-
-### 3. The UI — `src/UI/`
-An Angular 22 single-page app that reads the published data: Dashboard, Explore, God's Eye, Datasets,
-Analytics and Data operations. Laid out like the sibling repositories' UIs: `components/`, `services/`,
-`interfaces/`, `utils/`, `constants/`, `testing/`.
-
-### Setting it up
-`./build.sh` builds everything, `./build-test.sh` builds and tests everything; `./run.sh` starts the app (and builds the data first when it is
-missing). Details: [README](../README.md) and `ai_docs/build-and-run.md`.
+A .NET 10 pipeline (`src/API/LocatrixApi/`) downloads every source, matches it to the geographic reference and
+publishes versioned JSON/GeoJSON/PMTiles files; the Angular app (`src/UI/`) reads them. The published data is a bundle
+kept outside git (ADR-0039, pinned by `data-bundle.json`; `build.sh` and `run.sh` fetch it). Layout, setup and commands:
+[README](../README.md); architecture: [ARCHITECTURE_AND_DESIGN.md](../ARCHITECTURE_AND_DESIGN.md).

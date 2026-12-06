@@ -82,8 +82,20 @@
   line-height: 1.5;
 }
 .look-for h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
   font-size: 14px;
   color: var(--lx-text);
+}
+.case-icon,
+.hint-icon {
+  color: var(--lx-accent);
+}
+.hint-icon {
+  vertical-align: -3px;
+  margin-right: 4px;
 }
 .look-for p {
   margin: 6px 0 0;
@@ -153,20 +165,11 @@ fieldset.levels {
   flex-direction: column;
   gap: 12px;
 }
-.stat {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  border-bottom: 1px solid var(--lx-border);
-  padding-bottom: 6px;
-}
-.stat .label {
-  font-size: 13px;
-  color: var(--lx-text-secondary);
-}
-.stat .value {
-  font-size: 24px;
-  font-weight: 650;
+/* Stat chips (UX wave 2): r, R², ρ and n as small tiles with an icon; a coefficient's tile spans the row with its scale. */
+.stat-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 .reading {
   margin: 4px 0 0;

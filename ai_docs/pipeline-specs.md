@@ -9,26 +9,9 @@ The steps to add a dataset, a ratio or an overlay to the pipeline, mostly as one
 `DatasetSpecLoader.EmbeddedFiles` reads only `Countries/<CC>/Specs/**`: other country content (`scenes.json`,
 `checks.json`) is embedded next to the specs with its own loader.
 
-0. **A known kind is one JSON file, no C# (ADR-0031):** a TEMPO "by [category,] county and locality" matrix
-   (`tempo-locality`), an annual Eurostat NUTS table (`eurostat-regional`), ratios of published indicators (`ratio`) or
-   OSM elements counted per UAT (`osm-count`: `match`/`except` tag conditions, `mergeNested`; ADR-0036), a TEMPO "by
-   [category,] county" matrix (`tempo-county`, wave 14: INS's own country, region and county rows; regions without an
-   INS row summed from complete counties, `sum` only; `places` maps a label naming no county, e.g. "Mun. Bucuresti
-   -incl. SAI" → RO32, with a published note; annual periods only) or the points of an overlay counted per UAT and
-   year (`point-count`, ADR-0045: `overlay`, `dateProperty` or `snapshotPeriod`, filters `equals`/`in`/`atLeast`/
-   `atMost` checked at start-up against the overlay's `IDeclaredOverlayProperties`, each value named in the
-   description; `zero` `none-recorded` or `coverage-gap` + `zeroLabel`; a dependent of its overlay; points outside
-   every UAT reported). TEMPO limits: `yearOption: "Anul"` reads only the yearly options of a mixed "Perioade" dimension
-   (SOM101E: the year's value is December's); without it, a period dimension whose options do not each name one year
-   stops the build. `tempo-county` takes a category right after the place dimension (TFT0522); `eurostat-regional` has
-   `notes` and per-indicator `seriesBreaks`; ratios have `denominatorPlacesOnly` and the period rule
-   `ins-school-year-label` ("2024" → "2024-2025"). Only the first unit option of a matrix is read (LOC108B floor area):
-   copy a neighbour in `Countries/<CC>/Specs/<category>/<dataset-id>.json` (format: `Specs/dataset-spec.schema.json`;
-   every text `{"en": …, "ro": …}`; period rules `same-year`/`next-year`/`year-of-quarter`/`school-year-ending-in`/
-   `school-year-population` + optional `fromYear`), then step 4. A bad file stops the build at start-up, naming it.
-   Eurostat: `geoLevels` picks the NUTS codes asked for; an indicator may fix extra dimensions (`filters`, e.g.
-   `{"sex": "F", "age": "Y65"}`; every indicator of the file names the same ones) and keep negative values
-   (`allowNegative`); a dimension the response has with several codes and the spec does not fix stops the step.
+0. **A known kind is one JSON file, no C# (ADR-0031):** copy a neighbour in
+   `Countries/<CC>/Specs/<category>/<dataset-id>.json`, then step 4. Every kind, its members and limits:
+   [spec-kinds](spec-kinds.md). A bad file stops the build at start-up, naming it.
 1. Verify the source (URL, format, licence, commercial use, geo codes); record it in
    `Documentation/Research/01-data-sources.md` and `Sources/SourceRegistry.cs`.
 2. Otherwise implement `IDatasetBuilder` in `Datasets/`: a `DatasetDraft` (indicators with unit, `Aggregation.Sum`/`None`,
@@ -63,3 +46,8 @@ The steps to add a dataset, a ratio or an overlay to the pipeline, mostly as one
 7. Romanian for every new text (ADR-0029): in a spec file next to the English; for C# builders an entry in
    `Localisation/ro/*.json` (a pattern for generated notes), the publisher's own Romanian in `source.json`; `build`
    warns `text.untranslated` and `CatalogLocaliserTests` fails.
+8. Declared checks (ADR-0055): a `checks` block in the spec file ([spec-kinds](spec-kinds.md)); never loosen a check
+   that fails today.
+9. Concepts (ADR-0057): a population (persons, sum) or total area (km², sum) indicator sets `concept`
+   (`population.resident` / `population.domicile` / `area.km2`), one per concept per dataset; a table that only repeats
+   another dataset's count as its total sets none. Cited targets: `reference` (needs a direction).

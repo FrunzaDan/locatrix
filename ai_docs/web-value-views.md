@@ -28,7 +28,12 @@ Values computed in the browser from published ones, offered next to "As publishe
 - Per inhabitant / per km² (`value-view-per-capita.ts`): `aggregation: sum` only, never a population/area indicator;
   the level's population period (same year else the latest earlier); a place without it takes its own latest earlier
   one (`placeDenominators`: note, flag, tooltip `describe`, CSV period); scale 1 / 1,000 / 100,000 so the
-  median ≥ 1; area = `countryContent.areaIndicators` (latest period); no denominator or 0 → left out and counted.
+  median ≥ 1; no denominator or 0 → left out and counted.
+- Denominators (ADR-0057, `utils/indicator-concepts.ts`): from the catalog's `concept`. `populationsAt(datasets, country,
+  level, period)`, best first: holds the value's year (else latest earlier), resident before domicile, published before
+  partial/stale, catalog order; `areaAt` = `area.km2` (latest period). An indicator with a concept is never divided.
+  Explore's drill-down replaces a population the fine level lacks with the level's best one and says so
+  (`ViewedValues.notice`, `.drill-notice`, CSV notes); the map keeps `pop=`.
 - Difference (wave 13, `value-view-difference.ts`, ADR-0030 amendment): `values=diff&from=<period>`, value(b) −
   value(a) in the indicator's unit (`pp` for percentage units: `percent`, `%`, `% of …`). Offered for `aggregation:
   none` and modelled indicators (sums keep the % change; a modelled indicator gets no % change, so the difference takes

@@ -48,9 +48,10 @@ import { datasetLink } from '../../utils/app-links';
 import { SourceAttributionComponent } from '../source-attribution/source-attribution.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
 import {
-  comparisonText,
+  citedNationalText,
+  comparisonWithValue,
   indicatorScale,
-  verdictClass,
+  referenceVerdictClass,
   verdictIcon,
   verdictOf,
 } from '../../utils/color-scale';
@@ -772,6 +773,10 @@ export class ExploreComponent {
           sensitivity: indicator.sensitivity,
           categories: indicator.categories,
           moneyBasis: indicator.moneyBasis,
+          // A cited target (ADR-0057) is in the published unit: not for a computed view (change, per inhabitant).
+          ...(indicator.reference && !this.viewed()?.computed
+            ? { reference: indicator.reference }
+            : {}),
         }
       : undefined;
   });
@@ -781,6 +786,7 @@ export class ExploreComponent {
         this.scaleValues(),
         this.scaleIndicator(),
         this.scaleRange()?.reference ?? { value: this.nationalValue(), label: this.countryName() },
+        this.selectedPeriod(),
       ),
       this.measured(),
     ),
@@ -972,8 +978,15 @@ export class ExploreComponent {
           ? {
               verdict,
               icon: verdictIcon(verdict, reference.sense),
-              tone: verdictClass(verdict, reference.sense),
-              text: `${comparisonText(verdict, reference)} (${this.formatFn()(reference.value)})`,
+              tone: referenceVerdictClass(verdict, reference),
+              text: comparisonWithValue(verdict, reference, this.formatFn()),
+              // A cited target (ADR-0057): its act linked, the country's value kept in words.
+              ...(reference.cited
+                ? {
+                    citation: { text: reference.cited.citation, url: reference.cited.url },
+                    national: citedNationalText(reference, this.formatFn()),
+                  }
+                : {}),
             }
           : undefined,
       rank: row?.rank ?? undefined,
@@ -1170,6 +1183,16 @@ export class ExploreComponent {
   ]);
   /** The drill-down table's computed label and input columns (wave 11). */
   protected readonly uatView = computed(() => this.uatViewed()?.viewed ?? null);
+  /**
+   * Why the drill-down table shows other values than asked, or divides by another population than the map (ADR-0057):
+   * the view's reason, else its notice; null for the published values.
+   */
+  protected readonly uatNotice = computed(() => {
+    const view = this.uatView();
+    return view && this.valueView().kind !== 'published'
+      ? (view.unavailable ?? view.notice ?? null)
+      : null;
+  });
   protected readonly exportName = computed(() => {
     const view = this.valueView();
     const suffix = view.kind === 'published' ? '' : `-${valueViewQuery(view).values}`;

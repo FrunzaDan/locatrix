@@ -147,6 +147,19 @@ describe('PeriodPlayerComponent', () => {
     expect(view.root.querySelector('.progress')).toBeNull();
   });
 
+  it('marks where the period shown sits on a still track, hidden from screen readers', () => {
+    const view = render({ period: '2022' });
+    const timeline = () => view.root.querySelector<HTMLElement>('.timeline');
+    expect(timeline()!.getAttribute('aria-hidden')).toBe('true');
+    const at = () => timeline()!.querySelector<HTMLElement>('.at')!.style.transform;
+    const before = at();
+    view.click('forward');
+    expect(at()).not.toBe(before);
+    view.fixture.componentRef.setInput('period', '2099');
+    view.fixture.detectChanges();
+    expect(timeline()).toBeNull();
+  });
+
   it('loads the range before playing it, with a progress, then plays oldest to newest on one scale', () => {
     vi.useFakeTimers();
     const view = render({ period: '2022' });

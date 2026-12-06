@@ -110,7 +110,8 @@ tr.selected td {
     border-radius: 2px;
   }
 }
-tr.mat-mdc-row {
+tr.mat-mdc-row,
+tr.mat-mdc-row td {
   transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
 }
 tr.clickable:not(.selected):hover td {

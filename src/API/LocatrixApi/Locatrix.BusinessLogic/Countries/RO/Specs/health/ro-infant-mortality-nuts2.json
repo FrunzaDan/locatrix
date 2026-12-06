@@ -47,5 +47,11 @@
       "decimals": 1,
       "direction": "lower-is-better"
     }
-  ]
+  ],
+  "checks": {
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts2", "atLeast": 8 }
+    ]
+  }
 }

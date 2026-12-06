@@ -162,5 +162,18 @@
       "en": "The matrices have no breakdown for every level; the levels shown are not summed to the total here.",
       "ro": "Matricele nu au defalcare pentru fiecare nivel; nivelurile afișate nu sunt însumate aici la total."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

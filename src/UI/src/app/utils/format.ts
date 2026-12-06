@@ -117,6 +117,24 @@ export function formatDate(iso: string | null | undefined): string {
 }
 
 /**
+ * How long ago, in the page's language ("yesterday", "3 weeks ago", "2 months ago"), from whole days in the past: days
+ * to two weeks, then weeks, months, years.
+ */
+export function formatDaysAgo(days: number, locale = formatLocale()): string {
+  const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  if (days < 14) {
+    return format.format(-days, 'day');
+  }
+  if (days < 60) {
+    return format.format(-Math.round(days / 7), 'week');
+  }
+  if (days < 730) {
+    return format.format(-Math.round(days / 30.44), 'month');
+  }
+  return format.format(-Math.round(days / 365.25), 'year');
+}
+
+/**
  * A date as a source publishes it, read in UTC so a calendar date never shifts with the time zone: "2008-01-01" →
  * "1 Jan 2008" (ro "1 ian. 2008"); a time stamp adds its UTC time: "1977-03-04T19:21:54Z" → "4 Mar 1977, 19:21 UTC".
  * Text that is not a date is returned as it is.

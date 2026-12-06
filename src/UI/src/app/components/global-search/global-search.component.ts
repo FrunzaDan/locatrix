@@ -23,6 +23,7 @@ import { MatIconButton } from '@angular/material/button';
 import { CatalogStore } from '../../services/catalog-store.service';
 import { GeographyStore } from '../../services/geography-store.service';
 import { GeoEntity } from '../../interfaces/geography';
+import { IconName } from '../../constants/icons.constants';
 import { IconComponent } from '../icon/icon.component';
 import { formatLocale, pluralCategory } from '../../utils/locale';
 import { formatNumber } from '../../utils/format';
@@ -42,6 +43,12 @@ export interface SearchHit {
   readonly commands: readonly string[];
   readonly queryParams?: Readonly<Record<string, string>>;
 }
+
+const SEARCH_KIND_ICONS: Readonly<Record<SearchHit['kind'], IconName>> = {
+  place: 'location_on',
+  dataset: 'database',
+  indicator: 'show_chart',
+};
 
 /** Below this width the field folds into a search button (the same query as the component's SCSS). */
 const COMPACT_QUERY = '(max-width: 600px)';
@@ -304,6 +311,11 @@ export class GlobalSearchComponent {
     if (document.activeElement !== field) {
       afterNextRender(() => field.focus(), { injector: this.injector });
     }
+  }
+
+  /** The icon of a result's type (place, dataset, indicator): decoration, the group label names the type. */
+  protected hitIcon(kind: SearchHit['kind']): IconName {
+    return SEARCH_KIND_ICONS[kind];
   }
 
   private placeHit(geography: GeographyStore, e: GeoEntity): SearchHit {

@@ -40,6 +40,9 @@ public static class BusinessLogicDependencyInjection
         // Two-source checks (ADR-0042): reads every pack's checks.json when the pipeline is put together.
         services.AddSingleton(sp => new Pipeline.ChecksStep(
             sp.GetRequiredService<Abstractions.IArtifactStore>(), sp.GetRequiredService<ArtifactPublisher>(), sp.GetServices<ICountryPack>()));
+        // wave 19 L: links found by the build (ADR-0058): every allowed pair of published indicators, per level.
+        services.AddSingleton(sp => new Pipeline.LinksStep(
+            sp.GetRequiredService<Abstractions.IArtifactStore>(), sp.GetRequiredService<ArtifactPublisher>(), sp.GetServices<ICountryPack>()));
         services.AddSingleton<Overlays.FloodZones.FloodZoneAnalysis>();
         services.AddSingleton<Overlays.FloodValidity>();
         services.AddSingleton(TimeProvider.System);
@@ -215,6 +218,22 @@ public static class BusinessLogicDependencyInjection
 
         // wave 16 D: its dataset and overlay builders below
         services.AddSingleton<Representation.IRepresentationSource, Representation.SenateRepresentationSource>();
+
+        // wave 17 G: its dataset and overlay builders below
+        // City public transport from static GTFS feeds (gtfs-static spec files, ADR-0054), one builder per file.
+        foreach (var spec in specs.GtfsStatic)
+        {
+            services.AddSingleton<IDatasetBuilder>(sp => new GtfsStaticBuilder(spec, sp.GetRequiredService<UatPlacing>(), sp.GetRequiredService<TimeProvider>()));
+        }
+
+        // wave 17 B: its dataset and overlay builders below
+        services.AddSingleton<IDatasetBuilder, CensusBuildingAgeBuilder>();
+
+        // wave 17 E: its dataset and overlay builders below
+
+        // wave 17 K: its dataset and overlay builders below
+        // Checks declared in spec files (ADR-0055): the pipeline runs them after each spec builder; failures are issues.
+        services.AddSingleton(_ => SpecChecks.Embedded);
 
         return services;
     }

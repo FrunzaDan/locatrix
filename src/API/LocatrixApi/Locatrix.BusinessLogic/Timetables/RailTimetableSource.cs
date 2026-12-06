@@ -67,7 +67,7 @@ public sealed class RailTimetableSource(UatPlacing placing) : ITimetableSource
         var operators = new List<TimetableOperator>();
         var trains = new List<TimetableTrain>();
         var names = new Dictionary<string, string>(StringComparer.Ordinal);
-        List<string> buses = [], unusable = [], untimed = [], twice = [], holidayBit = [];
+        List<string> untimed = [], twice = [], holidayBit = [];
         foreach (var (op, sourceId, url, timetable) in timetables)
         {
             var count = 0;
@@ -76,13 +76,11 @@ public sealed class RailTimetableSource(UatPlacing placing) : ITimetableSource
                 var label = $"{train.Category} {train.Number} ({op})";
                 if (train.IsReplacementBus)
                 {
-                    buses.Add(label);
                     continue;
                 }
 
                 if (train.Calendars.Count == 0 || train.Calendars.Any(c => !c.Runs) || !RunsAtAll(train, timetable))
                 {
-                    unusable.Add(label);
                     continue;
                 }
 
@@ -129,7 +127,7 @@ public sealed class RailTimetableSource(UatPlacing placing) : ITimetableSource
                 point is null ? null : Math.Round(point.Latitude, 5),
                 suspect.Contains(code) ? true : null);
         }).ToList();
-        Report(issues, trains, operators, stations, buses, unusable, untimed, twice, holidayBit);
+        Report(issues, trains, operators, stations, untimed, twice, holidayBit);
         return new TimetableArtifact(
             TimetableArtifact.CurrentSchemaVersion, "", countryCode, network.Period, Date(network.ValidFrom), Date(network.ValidTo),
             timeZone, operators, stations,
@@ -180,7 +178,7 @@ public sealed class RailTimetableSource(UatPlacing placing) : ITimetableSource
 
     private static void Report(
         IssueLog issues, List<TimetableTrain> trains, List<TimetableOperator> operators, List<TimetableStation> stations,
-        List<string> buses, List<string> unusable, List<string> untimed, List<string> twice, List<string> holidayBit)
+        List<string> untimed, List<string> twice, List<string> holidayBit)
     {
         static string N(int n) => n.ToString("N0", CultureInfo.InvariantCulture);
         static string List(IEnumerable<string> items)
@@ -193,20 +191,8 @@ public sealed class RailTimetableSource(UatPlacing placing) : ITimetableSource
         issues.Info("timetables.trains",
             $"{N(trains.Count)} trains with {N(stops)} passenger stops published from the timetables of {N(operators.Count)} operators ({string.Join(", ", operators.Select(o => $"{o.Name}: {N(o.Trains)}"))}).",
             RailStations.OrganisationUrl);
-        if (buses.Count > 0)
-        {
-            issues.Info("timetables.replacement-bus",
-                $"{N(buses.Count)} services numbered \"Auto…\" are road vehicles replacing trains and are not published as trains: {List(buses)}.",
-                RailStations.OrganisationUrl);
-        }
-
-        if (unusable.Count > 0)
-        {
-            issues.Info("timetables.no-calendar",
-                $"{N(unusable.Count)} trains without a usable calendar (none, an undocumented entry type, or no running day) are not published: {List(unusable)}.",
-                RailStations.OrganisationUrl);
-        }
-
+        // The reader (RailStations.LoadAsync) already reports replacement buses (rail.replacement-bus) and trains without
+        // a running day (rail.no-running-day, the calendar warnings) into this log: not repeated here.
         if (untimed.Count > 0)
         {
             issues.Warning(IssueCodes.ValueInvalid,
@@ -244,11 +230,12 @@ public sealed class RailTimetableSource(UatPlacing placing) : ITimetableSource
             UatPlacing.ReportOutside(issues, outside, stations.Count(s => s.Longitude is not null), "placed stations", RailStations.StopsUrl);
         }
 
-        var doubtful = stations.Where(s => s.PositionSuspect == true).ToList();
-        if (doubtful.Count > 0)
+        // The reader reports the suspect stretches (rail.position-suspect, a warning); here only what the file marks.
+        var doubtful = stations.Count(s => s.PositionSuspect == true);
+        if (doubtful > 0)
         {
-            issues.Warning("timetables.position-suspect",
-                $"{N(doubtful.Count)} stations end a stretch whose positions disagree with the railway length (see rail.position-suspect; the rail-stations overlay checks them against OpenStreetMap): they are drawn where the positions file puts them and marked: {List(doubtful.Select(s => $"{s.Name} ({s.Code})"))}.",
+            issues.Info("timetables.position-marked",
+                $"{N(doubtful)} stations end a stretch reported as rail.position-suspect: they are drawn where the positions file puts them and carry positionSuspect in the file.",
                 RailStations.StopsUrl);
         }
     }

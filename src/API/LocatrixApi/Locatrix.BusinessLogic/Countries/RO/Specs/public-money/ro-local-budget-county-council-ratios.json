@@ -288,5 +288,13 @@
         "RO"
       ]
     }
-  ]
+  ],
+  "checks": {
+    "range": [
+      { "indicators": ["council_capital_expenditure_share", "council_eu_projects_expenditure_share", "council_pnrr_projects_expenditure_share"], "min": 0, "max": 100 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1, "indicators": ["council_capital_expenditure_share", "council_eu_projects_expenditure_share", "council_pnrr_projects_expenditure_share"] }
+    ]
+  }
 }

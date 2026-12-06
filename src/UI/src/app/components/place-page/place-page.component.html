@@ -17,6 +17,18 @@
       <lx-copy-link />
     </div>
   </lx-page-header>
+  <ul class="hero-facts lx-stagger" data-testid="place-hero-facts">
+    <li [style.--lx-i]="0">
+      <lx-icon name="pin_drop" [size]="16" />
+      {{ levelName() }}
+    </li>
+    @if (populationBand(); as band) {
+      <li [style.--lx-i]="1">
+        <lx-icon name="groups" [size]="16" />
+        {{ band }}
+      </li>
+    }
+  </ul>
   @if (trail().length > 0) {
     <lx-place-breadcrumbs [trail]="trail()" [current]="e.name" [label]="crumbsLabel" />
   }
@@ -98,6 +110,7 @@
             <div class="kpi">
               <lx-kpi-card
                 [label]="h.label"
+                [icon]="h.icon"
                 [value]="h.value"
                 [caption]="h.caption"
                 [flag]="h.flag"
@@ -274,7 +287,9 @@
         </p>
         @for (c of checks(); track c.id) {
           <article class="check" [attr.aria-labelledby]="'place-check-' + c.id">
-            <h3 [id]="'place-check-' + c.id">{{ c.title }}</h3>
+            <h3 [id]="'place-check-' + c.id">
+              <lx-icon class="check-icon" name="compare_arrows" [size]="20" />{{ c.title }}
+            </h3>
             <dl class="check-sides">
               <dt i18n="The first source of a two-source check@@placeSections.checks.sourceA">
                 Source A
@@ -343,6 +358,8 @@
       }
     </section>
   }
+
+  <lx-place-nearby [place]="e" />
 
   @if (children().length > 0) {
     <section class="lx-card no-print" lxReveal aria-labelledby="place-children">

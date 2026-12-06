@@ -388,10 +388,13 @@ describe('DashboardComponent recently changed', () => {
     return (fixture.nativeElement as HTMLElement).querySelector('.recent')!;
   }
 
+  // The relative date ("(11 months ago)") depends on today: the rows are compared without it.
   const rows = (card: HTMLElement) =>
-    [...card.querySelectorAll('.recent-list li')].map((li) =>
-      li.textContent?.replace(/\s+/g, ' ').trim(),
-    );
+    [...card.querySelectorAll('.recent-list li')].map((li) => {
+      const copy = li.cloneNode(true) as HTMLElement;
+      copy.querySelectorAll('.ago').forEach((e) => e.remove());
+      return copy.textContent?.replace(/\s+/g, ' ').trim();
+    });
 
   it('lists the changelog’s newest changes in words, each linked to its dataset or layer', async () => {
     const card = await recentRows(new FakeDataSource(withLayer));
@@ -406,6 +409,9 @@ describe('DashboardComponent recently changed', () => {
       '/gods-eye?overlays=xx-stations',
     ]);
     expect(card.querySelector('time')?.getAttribute('datetime')).toBe('2026-01-01');
+    // Each change carries a marker icon and a relative date beside the exact one.
+    expect(card.querySelectorAll('.timeline li lx-icon.mark').length).toBe(2);
+    expect(card.querySelector('.ago')?.textContent).toMatch(/\(.+\)/);
     expect(card.querySelector('.lx-card-subtitle')?.textContent).toContain('changelog');
   });
 

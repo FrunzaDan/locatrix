@@ -36,7 +36,7 @@ public sealed class UatAreaBuilder(UatBoundaryBuilder uats) : IDatasetBuilder
         "area_km2", "Area",
         "Area inside the place's boundary polygon from ANCPI, computed by Locatrix on the equal-area ETRS89-LAEA projection (EPSG:3035); county and national values are sums of the UAT areas. Not INS's official surface area (INS's land fund, TEMPO AGR101B, is kept at 2014).",
         "km²", Aggregation.Sum, 2, Derived,
-        "area of the ANCPI UAT polygon projected to EPSG:3035");
+        "area of the ANCPI UAT polygon projected to EPSG:3035", Concept: IndicatorConcept.AreaKm2);
 
     public string DatasetId => "ro-uat-area";
 

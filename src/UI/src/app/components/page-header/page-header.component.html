@@ -1,6 +1,11 @@
 <div class="text">
   @if (eyebrow()) {
-    <div class="eyebrow">{{ eyebrow() }}</div>
+    <div class="eyebrow">
+      @if (icon(); as name) {
+        <lx-icon class="eyebrow-icon" [name]="name" [size]="16" />
+      }
+      {{ eyebrow() }}
+    </div>
   }
   <h1>{{ title() }}</h1>
   @if (subtitle()) {

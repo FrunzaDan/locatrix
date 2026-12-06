@@ -81,7 +81,17 @@
   }
 }
 .scene-card-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-weight: 600;
+}
+/* What kind of data the scene asks about (decoration: the title and question say it). */
+.scene-card-icons {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  color: var(--lx-accent);
 }
 .scene-card-question {
   color: var(--lx-text-secondary);

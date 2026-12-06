@@ -59,5 +59,11 @@
         "ro": "Decedații sub 1 an din anul A sunt împărțiți la născuții vii din anul A; născuții vii pe UAT sunt publicați din 2015, deci anii anteriori nu au raport."
       }
     }
-  ]
+  ],
+  "checks": {
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

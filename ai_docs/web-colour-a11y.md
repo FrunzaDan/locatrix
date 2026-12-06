@@ -1,8 +1,8 @@
-# Web: colour, flags, accessibility, motion
+# Web: colour, flags, accessibility
 
 ## What it is
 
-How values are coloured (better or worse against a reference), source flags and coverage gaps, accessibility rules (WCAG 2.2 AA) and motion.
+How values are coloured (better or worse against a reference), source flags and coverage gaps, accessibility rules (WCAG 2.2 AA); motion in [web-motion](web-motion.md).
 
 ## How it works
 
@@ -32,7 +32,7 @@ How values are coloured (better or worse against a reference), source flags and 
   Table paginators: `TablePaginatorIntl` (`utils/paginator-intl.ts`, per table) names them after the `caption`; the
   table's own polite live region says page and filter changes (the range label's is turned off).
 - Dark mode (ADR-0040): `palette.ts` has `RATING_DARK`, `SEQUENTIAL_*_DARK`, `CATEGORICAL_DARK`, `NATURE_GREENS_DARK`,
-  `NO_DATA_DARK`, `CHART_INK_DARK`, `MAP_INK_DARK` (each ≥ 3:1 on #191919; bivariate and yellows shared). Scales stay in
+  `NO_DATA_DARK`, `CHART_INK_DARK`, `MAP_INK_DARK` (each ≥ 3:1 on #191919; yellows shared; `BIVARIATE_DARK` lifts only "both high", 2.15:1 → 3.18:1; legend and map use `themedColor`). Scales stay in
   light colours; whatever draws passes them through `themedColor(color, theme)` (templates: a component `ink()`).
   New drawing code reads `COLOR_THEME` and uses `chartInk`/`mapInk`. Dark ramps are lifted, not reversed.
 - Modelled values (ADR-0041) are labelled in words in the legend, tooltip, table and rows; colours and directions work
@@ -46,20 +46,15 @@ How values are coloured (better or worse against a reference), source flags and 
   its national value, a total (or a rate without one) vs the mean of the places shown (`AVERAGE_LABEL`). With a
   `direction`: better green / worse red (ADR-0015, `sense: 'better'`, thumbs). Without (`sense: 'above'`): higher =
   greens, lower = `BELOW_YELLOWS` (`aboveArm`), equal = `ABOVE_SAME`, arrows, words "Higher/Lower than …", never red.
+  A cited target (`indicator.reference`, ADR-0057) replaces the national value (`ScaleReference.cited`); before its
+  `inForceFrom` the worse side is `aheadArm` (amber/orange, ≤ 3 classes, ochre icon), never red; the legend links the act
+  and keeps the national value in words; computed views and correlation dots keep the national value.
   Words via `comparisonText`, icon `verdictIcon`, icon colour `verdictClass` (`.lx-verdict-better|worse|lower`). The
   same rule colours legends, tooltips, the table column, the dossier (CSV `compared_with`, `reference_value`,
   `comparison`), dashboard bars (changes vs the average change) and correlation dots (an axis with a direction,
   else Y). Red only where a direction or a cited limit says worse (value bands `STATUS`, flood severity). Categorical
   slots (≤ 6) still follow an entity; `hue: "green"` overlays take `NATURE_GREENS`. CSS: `paletteTokens()`.
-- Motion (styles.scss "Motion", UX wave M): tokens `--lx-motion-press|fast|medium|slow` (90/140/240/420 ms), `--lx-ease-*`;
-  `lx-enter-*` / `lx-leave-*` (fade, up, down, left, right, pop; `animate.enter|leave`), `.lx-stagger` + `--lx-i`;
-  `.lx-expand.open` (grid rows 0fr→1fr), `details.lx-details`, `.lx-target-flash`, `.lx-skeleton`, `.lx-hover-lift`,
-  `.lx-pressable`. Animations inside a closed `<details>` never finish (axe waits on them): draw a collapsible's
-  animated content only while open. Controls answer within `--lx-motion-press` (pressed give, state layers, strong focus rings,
-  `touch-action: manipulation`); slow work after the next paint. A new value re-creates its element
-  (`@for (v of [value()]; track v)`) to fade in, never a count-up. `lx-view-state skeleton=…` + `[action]` slot; legends
-  emit `classHover`; `chartMotion()` + quick tooltips (`chartChrome`). View transitions skip query-only changes; map
-  `fitBox` flies (`essential: false`). Motion never carries meaning; all off under `prefers-reduced-motion`.
+- Motion: [web-motion](web-motion.md); all off under `prefers-reduced-motion`, never carrying meaning.
 - Cautions (wave 16 X, area `notes`): `traitNotes` adds "An indictment is not a conviction." to every justice
   indicator and "A programme's money is not a measure of need or of wrongdoing." to allocated, contracted or paid money
   (not executed), from traits only. The correlation panel prints each axis' notes once with their axes

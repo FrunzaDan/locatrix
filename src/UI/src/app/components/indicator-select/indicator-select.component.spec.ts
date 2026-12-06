@@ -152,8 +152,8 @@ describe('IndicatorSelectComponent', () => {
     await render();
     await open();
     expect(shown()).toEqual([
-      { label: 'Population by region', options: ['Population'] },
-      { label: 'Registered jobless', options: ['Jobless rate', 'Jobless people'] },
+      { label: 'Population by region · Demography', options: ['Population'] },
+      { label: 'Registered jobless · Environment', options: ['Jobless rate', 'Jobless people'] },
     ]);
     expect(input().getAttribute('aria-expanded')).toBe('true');
     expect(document.querySelector('.lx-indicator-select-current')?.textContent).toContain(
@@ -164,7 +164,9 @@ describe('IndicatorSelectComponent', () => {
   it('finds indicators by name, dataset, category, unit and tags, folded, the words marked', async () => {
     await render();
     await type('JOBLESS RATE');
-    expect(shown()).toEqual([{ label: 'Registered jobless', options: ['Jobless rate'] }]);
+    expect(shown()).toEqual([
+      { label: 'Registered jobless · Environment', options: ['Jobless rate'] },
+    ]);
     expect([...document.querySelectorAll('mat-option mark')].map((m) => m.textContent)).toEqual([
       'Jobless',
       'rate',
@@ -178,7 +180,9 @@ describe('IndicatorSelectComponent', () => {
     await type('joblessness');
     expect(shown()[0].options).toEqual(['Jobless rate', 'Jobless people']);
     await type('démography');
-    expect(shown()).toEqual([{ label: 'Population by region', options: ['Population'] }]);
+    expect(shown()).toEqual([
+      { label: 'Population by region · Demography', options: ['Population'] },
+    ]);
     // The status says how many match.
     expect(el.querySelector('.lx-indicator-select-status')?.textContent).toContain(
       '1 indicator matches',
@@ -218,7 +222,24 @@ describe('IndicatorSelectComponent', () => {
       options: ['Jobless rate Registered jobless'],
     });
     await type('pop');
-    expect(shown().map((g) => g.label)).toEqual(['Population by region']);
+    expect(shown().map((g) => g.label)).toEqual(['Population by region · Demography']);
+  });
+
+  it('shows the category icon of the chosen indicator in the field, the magnifier while typing', async () => {
+    await render();
+    const icon = () => el.querySelector('.lx-indicator-select-search');
+    expect(icon()?.classList).toContain('lx-indicator-select-category');
+    await type('job');
+    expect(icon()?.classList).not.toContain('lx-indicator-select-category');
+    // Each group's dataset title and each recent choice carry their category icon (decoration, hidden).
+    expect(document.querySelectorAll('mat-optgroup .lx-indicator-select-option-icon').length).toBe(
+      1,
+    );
+    expect(
+      document
+        .querySelector('mat-optgroup .lx-indicator-select-option-icon')
+        ?.getAttribute('aria-hidden'),
+    ).toBe('true');
   });
 
   it('puts the chosen name back on Escape', async () => {

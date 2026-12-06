@@ -68,5 +68,21 @@
       "en": "INS notes that its territorial offices may revise locality values for the last year surveyed without changing county totals, and that 2021 and 2022 were revised to include rooms and apartments for rent.",
       "ro": "INS precizează că direcțiile sale teritoriale pot revizui valorile localităților pentru ultimul an cercetat fără a modifica totalurile județene și că anii 2021 și 2022 au fost revizuiți pentru a include camerele și apartamentele de închiriat."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts3" }
+    ]
+  }
 }

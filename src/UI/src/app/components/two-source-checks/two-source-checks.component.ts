@@ -1,3 +1,4 @@
+import { IconComponent } from '../icon/icon.component';
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
@@ -64,7 +65,7 @@ interface FindingView {
 @Component({
   selector: 'lx-two-source-checks',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButton, RouterLink, SourceChipComponent, ViewStateComponent],
+  imports: [IconComponent, MatButton, RouterLink, SourceChipComponent, ViewStateComponent],
   templateUrl: './two-source-checks.component.html',
   styleUrl: './two-source-checks.component.scss',
 })

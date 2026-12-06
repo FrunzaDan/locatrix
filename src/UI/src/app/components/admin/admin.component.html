@@ -1,4 +1,5 @@
 <lx-page-header
+  [icon]="headerIcon"
   eyebrow="Data operations"
   i18n-eyebrow="Small heading above the title of the data operations page@@datasets.admin.eyebrow"
   title="Pipeline and sources"
@@ -163,42 +164,40 @@
                     }
                     <lx-source-chip [sources]="sourcesOf(step)" />
                   </div>
-                  <ul class="issues">
-                    @for (issue of visibleIssues(step); track $index) {
-                      <li>
-                        <lx-status-tag [status]="issue.severity" />
-                        <code>{{ issue.code }}</code>
-                        <span>{{ issue.message }}</span>
-                        @if (issue.context) {
-                          <span class="context">{{ issue.context }}</span>
-                        }
-                      </li>
-                    }
-                  </ul>
-                  @if (infoCount(step) > 0) {
-                    <button matButton type="button" class="more" (click)="toggleInfo(step.id)">
-                      @if (showInfo().has(step.id)) {
-                        <ng-container
-                          i18n="
-                            Button that hides a build step's informational
-                            messages@@datasets.admin.hideInfo"
-                          >{infoCount(step), plural,
-                            =1 {Hide 1 info message}
-                            other {Hide {{ number(infoCount(step)) }} info messages}
-                          }</ng-container
-                        >
-                      } @else {
-                        <ng-container
-                          i18n="
-                            Button that shows a build step's informational
-                            messages@@datasets.admin.showInfo"
-                          >{infoCount(step), plural,
-                            =1 {Show 1 info message}
-                            other {Show {{ number(infoCount(step)) }} info messages}
-                          }</ng-container
-                        >
-                      }
-                    </button>
+                  @for (g of groups(step); track g.severity) {
+                    <div class="group">
+                      <button
+                        matButton
+                        type="button"
+                        class="group-head"
+                        [attr.aria-expanded]="groupOpen(step, g.severity)"
+                        (click)="toggleGroup(step, g.severity)"
+                      >
+                        <lx-icon
+                          class="fold"
+                          [class.open]="groupOpen(step, g.severity)"
+                          name="chevron_right"
+                          matButtonIcon
+                        />
+                        <lx-status-tag [status]="g.severity" />
+                        <span class="lx-num">{{ g.label }}</span>
+                      </button>
+                      <div class="lx-expand" [class.open]="groupOpen(step, g.severity)">
+                        <div [attr.inert]="groupOpen(step, g.severity) ? null : ''">
+                          <ul class="issues">
+                            @for (issue of g.issues; track $index) {
+                              <li>
+                                <code>{{ issue.code }}</code>
+                                <span>{{ issue.message }}</span>
+                                @if (issue.context) {
+                                  <span class="context">{{ issue.context }}</span>
+                                }
+                              </li>
+                            }
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
                   }
                 </td>
               </tr>

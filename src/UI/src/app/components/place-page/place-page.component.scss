@@ -232,3 +232,31 @@ h4 {
     }
   }
 }
+
+// The level and the population band under the title: quiet facts with a small icon each.
+.hero-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: -8px 0 12px;
+  padding: 0;
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px 2px 8px;
+    font-size: 13px;
+    color: var(--lx-text-secondary);
+    background: var(--lx-surface-muted);
+    border-radius: 14px;
+  }
+  lx-icon {
+    color: var(--lx-accent);
+  }
+}
+.check-icon {
+  vertical-align: -4px;
+  margin-right: 8px;
+  color: var(--lx-accent);
+}

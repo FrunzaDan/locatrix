@@ -117,5 +117,14 @@
         "ro": "Ambele numărători provin din tabelul centralizator DRPCIV al aceluiași an (31 decembrie)."
       }
     }
-  ]
+  ],
+  "checks": {
+    "range": [
+      { "min": 0, "max": 100 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

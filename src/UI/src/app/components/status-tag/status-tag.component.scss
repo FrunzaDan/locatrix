@@ -11,6 +11,17 @@
   transition:
     background-color var(--lx-motion-fast) linear,
     color var(--lx-motion-fast) linear;
+  animation: lx-pop var(--lx-motion-medium) var(--lx-ease-spring) backwards;
+}
+/* A new status turns its icon in (the tag's colour and words change with it); nothing moves under reduced motion. */
+.icon {
+  animation: lx-status-icon-in var(--lx-motion-medium) var(--lx-ease-spring) backwards;
+}
+@keyframes lx-status-icon-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
 }
 :host(.good) {
   background: var(--lx-status-good-bg);

@@ -43,7 +43,8 @@
       },
       "unit": "persons",
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "concept": "population.resident"
     },
     {
       "code": "LBIRTH",
@@ -216,5 +217,19 @@
       "decimals": 1,
       "allowNegative": true
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "nuts3", "to": "nuts2" },
+      { "from": "nuts2", "to": "country" }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts2", "atLeast": 8 },
+      { "level": "nuts3", "atLeast": 42 }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts3", "indicators": ["live_births", "deaths", "natural_change", "net_migration", "population_change"] }
+    ]
+  }
 }

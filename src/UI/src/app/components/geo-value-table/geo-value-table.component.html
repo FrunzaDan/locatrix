@@ -27,6 +27,7 @@
     matSortActive="rank"
     matSortDirection="asc"
     class="lx-table"
+    (matSortChange)="settleRows()"
   >
     <ng-container matColumnDef="rank">
       <th

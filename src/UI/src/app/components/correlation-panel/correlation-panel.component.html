@@ -7,7 +7,8 @@
     [terms]="galleryTerms()"
     [currentId]="currentId()"
     [is3d]="is3d()"
-    [(theme)]="galleryTheme"
+    [theme]="galleryTheme()"
+    (themeChange)="setGalleryTheme($event)"
     [(query)]="galleryQuery"
     (go)="openExample($event)"
   />
@@ -252,6 +253,7 @@
       [attr.aria-labelledby]="'correlation-look-for-' + t.id"
     >
       <h3 [id]="'correlation-look-for-' + t.id">
+        <lx-icon class="case-icon" [name]="themeIcon(t.theme ?? 'other')" [size]="18" />
         <span
           class="lx-muted"
           i18n="Before the title of the example being shown@@data.correlationPanel.exampleLabel"
@@ -260,7 +262,8 @@
         {{ t.title }}
       </h3>
       <p class="question">{{ t.question }}</p>
-      <p>
+      <p class="look-for-hint">
+        <lx-icon class="hint-icon" name="visibility" [size]="16" />
         <strong
           i18n="
             Heading of the hint on what to look for in an example@@data.correlationPanel.lookFor"
@@ -312,75 +315,95 @@
           i18n-message="Shown while the correlation tab loads@@data.correlationPanel.loading"
         />
       } @else if (is3d() && threeWay(); as t) {
-        <div class="stat">
-          <span
-            class="label"
-            i18n="Label of r between X and Y on the 3D tab@@data.correlationPanel.rXY"
-            >Pearson r (X, Y)</span
-          ><span class="value lx-num">{{ fixed(t.rxy, 2) }}</span>
-        </div>
-        @if (t.partial !== null) {
-          <div class="stat">
-            <span
-              class="label"
-              i18n="
-                Label of the partial correlation on the 3D tab@@data.correlationPanel.partialLabel"
-              >Partial r (X, Y with Z fixed)</span
-            ><span class="value lx-num">{{ fixed(t.partial, 2) }}</span>
-          </div>
-        }
-        <div class="stat">
-          <span class="label" i18n="Label of R squared of Y on X@@data.correlationPanel.rSquaredX"
-            >R² from X</span
-          ><span class="value lx-num">{{ fixed(t.rSquaredX, 2) }}</span>
-        </div>
-        @if (t.rSquaredXZ !== null) {
-          <div class="stat">
-            <span
-              class="label"
-              i18n="Label of R squared of Y on X and Z@@data.correlationPanel.rSquaredXZ"
-              >R² from X and Z</span
-            ><span class="value lx-num">{{ fixed(t.rSquaredXZ, 2) }}</span>
-          </div>
-        }
-        <div class="stat">
-          <span
-            class="label"
-            i18n="Label of the number of places correlated@@data.correlationPanel.placesN"
-            >Places (n)</span
-          ><span class="value lx-num">{{ fixed(t.n, 0) }}</span>
+        <!-- Stat chips (UX wave 2): an icon, the name and the value; r and partial r with their scale. -->
+        <div class="stat-chips">
+          <lx-correlation-stat [icon]="statIcons.r" [value]="fixed(t.rxy, 2)" [coefficient]="t.rxy"
+            ><span i18n="Label of r between X and Y on the 3D tab@@data.correlationPanel.rXY"
+              >Pearson r (X, Y)</span
+            ></lx-correlation-stat
+          >
+          @if (t.partial !== null) {
+            <lx-correlation-stat
+              [icon]="statIcons.partial"
+              [value]="fixed(t.partial, 2)"
+              [coefficient]="t.partial"
+              ><span
+                i18n="
+                  Label of the partial correlation on the 3D tab@@data.correlationPanel.partialLabel"
+                >Partial r (X, Y with Z fixed)</span
+              ></lx-correlation-stat
+            >
+          }
+          <lx-correlation-stat [icon]="statIcons.r2" [value]="fixed(t.rSquaredX, 2)"
+            ><span i18n="Label of R squared of Y on X@@data.correlationPanel.rSquaredX"
+              >R² from X</span
+            ></lx-correlation-stat
+          >
+          @if (t.rSquaredXZ !== null) {
+            <lx-correlation-stat [icon]="statIcons.r2" [value]="fixed(t.rSquaredXZ, 2)"
+              ><span i18n="Label of R squared of Y on X and Z@@data.correlationPanel.rSquaredXZ"
+                >R² from X and Z</span
+              ></lx-correlation-stat
+            >
+          }
+          <lx-correlation-stat [icon]="statIcons.n" [value]="fixed(t.n, 0)"
+            ><span i18n="Label of the number of places correlated@@data.correlationPanel.placesN"
+              >Places (n)</span
+            ></lx-correlation-stat
+          >
+          @if (withinChip(); as within) {
+            <lx-correlation-stat icon="layers" [value]="within"
+              ><span
+                i18n="
+                  Label of the chip counting the parent places (such as counties) inside which r has
+                  the same sign as across all places; its value is such as 18 of 21
+                  counties@@residuals.within.label"
+                >Same sign in</span
+              ></lx-correlation-stat
+            >
+          }
         </div>
       } @else if (correlation(); as c) {
-        <div class="stat">
-          <span
-            class="label"
-            i18n="Label of the Pearson correlation coefficient@@data.correlationPanel.pearsonLabel"
-            >Pearson r</span
-          ><span class="value lx-num">{{ fixed(c.r, 2) }}</span>
-        </div>
-        <!-- A two-source chart has no trend line, so no R²; its reading is agreement (ADR-0042). -->
-        @if (!identity()) {
-          <div class="stat">
-            <span class="label">R²</span
-            ><span class="value lx-num">{{ fixed(c.rSquared, 2) }}</span>
-          </div>
-        }
-        @let rho = reading()?.rho ?? null;
-        @if (rho !== null) {
-          <div class="stat">
-            <span
-              class="label"
-              i18n="Label of the rank correlation coefficient@@data.correlationPanel.spearmanLabel"
-              >Spearman ρ (ranks)</span
-            ><span class="value lx-num">{{ fixed(rho, 2) }}</span>
-          </div>
-        }
-        <div class="stat">
-          <span
-            class="label"
-            i18n="Label of the number of places correlated@@data.correlationPanel.placesN"
-            >Places (n)</span
-          ><span class="value lx-num">{{ fixed(c.n, 0) }}</span>
+        <div class="stat-chips">
+          <lx-correlation-stat [icon]="statIcons.r" [value]="fixed(c.r, 2)" [coefficient]="c.r"
+            ><span
+              i18n="
+                Label of the Pearson correlation coefficient@@data.correlationPanel.pearsonLabel"
+              >Pearson r</span
+            ></lx-correlation-stat
+          >
+          <!-- A two-source chart has no trend line, so no R²; its reading is agreement (ADR-0042). -->
+          @if (!identity()) {
+            <lx-correlation-stat [icon]="statIcons.r2" [value]="fixed(c.rSquared, 2)"
+              ><span>R²</span></lx-correlation-stat
+            >
+          }
+          @let rho = reading()?.rho ?? null;
+          @if (rho !== null) {
+            <lx-correlation-stat [icon]="statIcons.rho" [value]="fixed(rho, 2)"
+              ><span
+                i18n="
+                  Label of the rank correlation coefficient@@data.correlationPanel.spearmanLabel"
+                >Spearman ρ (ranks)</span
+              ></lx-correlation-stat
+            >
+          }
+          <lx-correlation-stat [icon]="statIcons.n" [value]="fixed(c.n, 0)"
+            ><span i18n="Label of the number of places correlated@@data.correlationPanel.placesN"
+              >Places (n)</span
+            ></lx-correlation-stat
+          >
+          @if (withinChip(); as within) {
+            <lx-correlation-stat icon="layers" [value]="within"
+              ><span
+                i18n="
+                  Label of the chip counting the parent places (such as counties) inside which r has
+                  the same sign as across all places; its value is such as 18 of 21
+                  counties@@residuals.within.label"
+                >Same sign in</span
+              ></lx-correlation-stat
+            >
+          }
         </div>
         @if (!identity()) {
           <p
@@ -640,6 +663,26 @@
     </div>
   </div>
 
+  @if (!holding() && residualView(); as rv) {
+    <lx-correlation-residuals
+      [points]="rv.points"
+      [fit]="rv.fit"
+      [logX]="rv.logX"
+      [logY]="rv.logY"
+      [direction]="rv.direction"
+      [sensitive]="rv.sensitive"
+      [named]="rv.named"
+      [level]="rv.level"
+      [x]="xAxis()"
+      [y]="yAxis()"
+      [xName]="xAxis().label"
+      [yName]="yAxis().label"
+      [datasets]="rv.datasets"
+      [sources]="sources()"
+      [csvNotes]="residualCsvNotes()"
+      [(open)]="residualsOpen"
+    />
+  }
   @if (!holding()) {
     @let lines = is3d() ? threeWayLines() : readingLines();
     @if (lines.length > 0) {
@@ -751,6 +794,15 @@
             R² from X and Z is the share of the differences in Y that X and Z account for together;
             compare it with X alone to see what Z adds.
           </li>
+          <li i18n="Explainer of the correlation chart@@residuals.within.explainer">
+            "Same sign in" computes r again inside each larger area the places belong to (with at
+            least
+            {{
+              minGroupSize // i18n(ph="min")
+            }}
+            of them) and counts the areas where it has the same sign as r across all places. When
+            most go the other way, the pattern between areas differs from the one inside them.
+          </li>
           <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.causes">
             A correlation describes places, not the people in them, and does not show what causes
             what.
@@ -790,6 +842,15 @@
             A % change between two periods is computed by Locatrix from the published values of both
             periods; it is marked "(computed)" wherever it appears, and the download lists both
             values.
+          </li>
+          <li i18n="Explainer of the correlation chart@@residuals.within.explainer">
+            "Same sign in" computes r again inside each larger area the places belong to (with at
+            least
+            {{
+              minGroupSize // i18n(ph="min")
+            }}
+            of them) and counts the areas where it has the same sign as r across all places. When
+            most go the other way, the pattern between areas differs from the one inside them.
           </li>
           <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.causes">
             A correlation describes places, not the people in them, and does not show what causes

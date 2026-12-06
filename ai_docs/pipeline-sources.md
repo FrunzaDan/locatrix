@@ -2,7 +2,7 @@
 
 ## What it is
 
-Source defects the validation caught, for the download layer, FileGDB and the population grid, Eurostat, USGS, ANPM, ANOFM, OSM and census tables. Keep it. More: [pipeline-sources-ins](pipeline-sources-ins.md), [pipeline-sources-county](pipeline-sources-county.md).
+Source defects the validation caught (download layer, FileGDB, population grid, Eurostat, USGS, ANPM, ANOFM, OSM, census). More: [pipeline-sources-ins](pipeline-sources-ins.md), [pipeline-sources-county](pipeline-sources-county.md).
 
 ## FileGDB (ADR-0017)
 
@@ -57,4 +57,6 @@ Source defects the validation caught, for the download layer, FileGDB and the po
   (`Countries/RO/UatNameMatcher.Match`, ADR-0046); old spellings and renames in its `Renamed` (reported); `*` = confidential (that age group left out), `-` = 0; INS's county/ROMANIA rows.
   Other per-UAT tables: `CensusTableBuilder` + a `CensusTableSpec` in `CensusTables` (one indicator per column, in-row sums
   checked; layouts `CountyRows` (1.06.2) and `UrbanRuralColumns` (5.29, urban/rural rows checked)); `FindTableFile` also
-  finds files without "Tabel-" (`1.06_…xls`, `Tabel_5.29.xlsx`).
+  finds files without "Tabel-" (`1.06_…xls`, `Tabel_5.29.xlsx`). County only: 7.8 building age (`CensusBuildingAgeBuilder`,
+  wave 17): per sheet the total, 4 types, URBAN and RURAL each with 4 types, by 11 periods = 183 indicators; no RURAL in
+  Bucharest (no values, never 0); every block sum and counties→ROMANIA checked, reported, never corrected.

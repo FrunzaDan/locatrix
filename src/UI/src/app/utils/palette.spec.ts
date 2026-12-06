@@ -2,6 +2,8 @@ import {
   ABOVE_SAME,
   aboveArm,
   BELOW_YELLOWS,
+  BIVARIATE,
+  BIVARIATE_DARK,
   CATEGORICAL,
   CATEGORICAL_DARK,
   categoricalColor,
@@ -235,5 +237,32 @@ describe('palette, light and dark (D12)', () => {
     }
     expect(categoryValueColor(0, 'light', true)).toBe(CATEGORICAL[1]);
     expect(categoryValueColor(3, 'light', true)).toBe(CATEGORY_OTHER);
+  });
+
+  it('keeps every bivariate cell 3:1 on the dark surface, the light grid unchanged, lightness falling on both axes', () => {
+    expect(BIVARIATE_DARK).toHaveLength(BIVARIATE.length);
+    // The old "both high" cell was 2.15:1; it must not come back.
+    expect(contrast('#3b4994', DARK_SURFACE)).toBeLessThan(2.2);
+    expect(BIVARIATE_DARK).not.toContain('#3b4994');
+    BIVARIATE_DARK.forEach((c, i) => {
+      expect(contrast(c, DARK_SURFACE)).toBeGreaterThanOrEqual(3);
+      expect(themedColor(BIVARIATE[i], 'dark')).toBe(c);
+      expect(themedColor(BIVARIATE[i], 'light')).toBe(BIVARIATE[i]);
+    });
+    // Index y * 3 + x: lightness falls by at least 0.04 per step right (x) and up (y), in both themes.
+    for (const grid of [BIVARIATE, BIVARIATE_DARK]) {
+      for (let y = 0; y < 3; y++) {
+        for (let x = 0; x < 3; x++) {
+          const here = lightness(grid[y * 3 + x]);
+          if (x < 2) {
+            expect(here - lightness(grid[y * 3 + x + 1])).toBeGreaterThanOrEqual(0.04);
+          }
+          if (y < 2) {
+            expect(here - lightness(grid[(y + 1) * 3 + x])).toBeGreaterThanOrEqual(0.04);
+          }
+        }
+      }
+    }
+    expect(new Set(BIVARIATE_DARK).size).toBe(9);
   });
 });

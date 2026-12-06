@@ -46,19 +46,63 @@
   margin-left: auto;
   transition: transform var(--lx-motion-medium) var(--lx-ease-out);
 }
-.examples[open] .chevron {
+/* The chevron turns with the fold, both ways: up while unfolded, back down as soon as the body starts folding. */
+.examples.unfolded .chevron {
   transform: rotate(180deg);
 }
+/*
+ * The fold (UX wave 2): the body's row grows from 0 to its height (grid rows, so nothing is measured) and shrinks back
+ * on a close, the body kept until it ends. `@starting-style` gives a newly drawn body its folded start; a body drawn
+ * open on a tab switch (`instant`) skips it. Reduced motion: the global rule makes it instant.
+ */
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--lx-motion-medium) var(--lx-ease-in-out),
+    opacity var(--lx-motion-fast) var(--lx-ease-out);
+}
+.fold.unfolded {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--lx-motion-medium) var(--lx-ease-out),
+    opacity var(--lx-motion-medium) var(--lx-ease-out);
+  @starting-style {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+.fold.instant {
+  transition: none;
+}
+.fold-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+/* The body slides a little with the fold: down into place on open, up on close. */
 .gallery-body {
   padding: 0 14px 14px;
+  transform: translateY(-8px);
+  transition: transform var(--lx-motion-medium) var(--lx-ease-out);
 }
-.examples[open] .gallery-body {
-  animation: gallery-unfold var(--lx-motion-medium) var(--lx-ease-out) backwards;
+.fold.unfolded .gallery-body {
+  transform: none;
+  @starting-style {
+    transform: translateY(-8px);
+  }
 }
-@keyframes gallery-unfold {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
+.fold.instant .gallery-body {
+  transition: none;
+}
+/* Reduced motion: no transition at all, so the folded start of `@starting-style` is never drawn either. */
+@media (prefers-reduced-motion: reduce) {
+  .fold,
+  .fold.unfolded,
+  .fold .gallery-body,
+  .fold.unfolded .gallery-body {
+    transition: none;
   }
 }
 .tools {
@@ -118,6 +162,12 @@
   color: var(--lx-accent);
   box-shadow: inset 0 0 0 1px var(--lx-accent);
   font-weight: 600;
+}
+.chip-icon {
+  color: var(--lx-text-secondary);
+}
+.theme-chip[aria-pressed='true'] .chip-icon {
+  color: inherit;
 }
 .chip-count {
   font-size: 12px;
@@ -179,6 +229,9 @@
   font-size: 11px;
 }
 .example-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--lx-text-secondary);
   font-weight: 600;
   text-transform: uppercase;
@@ -216,6 +269,10 @@
   gap: 6px;
   align-items: baseline;
 }
+.axis-icon {
+  flex: none;
+  align-self: center;
+}
 .axis-letter {
   flex: none;
   min-width: 14px;
@@ -223,6 +280,9 @@
   color: var(--lx-text);
 }
 .example-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   margin-top: auto;
   font-size: 12px;
 }

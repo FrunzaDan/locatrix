@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { IconComponent } from '../icon/icon.component';
 import { APP_CONFIG } from '../../constants/app-config.constants';
 import { LocatrixDataSource } from '../../services/data-source.service';
 import { GeographyStore } from '../../services/geography-store.service';
@@ -26,7 +27,7 @@ import {
 @Component({
   selector: 'lx-place-representation',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, IconComponent],
   templateUrl: './place-representation.component.html',
   styleUrl: './place-representation.component.scss',
 })

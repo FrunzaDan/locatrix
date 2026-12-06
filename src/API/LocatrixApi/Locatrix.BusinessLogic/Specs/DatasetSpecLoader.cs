@@ -69,6 +69,12 @@ public sealed class DatasetSpecs
     public TempoCountySpec TempoCountySpec(string datasetId) => TempoCounty.Single(s => s.DatasetId == datasetId);
 
     public PointCountSpec PointCountSpec(string datasetId) => PointCounts.Single(s => s.DatasetId == datasetId);
+
+    /// <summary>The checks the spec files declare (ADR-0055), by dataset id; run by <see cref="SpecChecks"/> after each builder.</summary>
+    public IReadOnlyDictionary<string, DatasetChecks> Checks { get; init; } = new Dictionary<string, DatasetChecks>(StringComparer.Ordinal);
+
+    /// <summary>Static public-transport timetables counted per UAT (wave 17 G, ADR-0054).</summary>
+    public IReadOnlyList<GtfsStaticSpec> GtfsStatic { get; init; } = [];
 }
 
 /// <summary>
@@ -100,6 +106,7 @@ public static partial class DatasetSpecLoader
     private static readonly IReadOnlySet<string> KnownResolutions = ConstantsOf(typeof(TemporalResolution));
     private static readonly IReadOnlySet<string> KnownAggregations = ConstantsOf(typeof(Aggregation));
     private static readonly IReadOnlySet<string> KnownDirections = ConstantsOf(typeof(IndicatorDirection));
+    private static readonly IReadOnlySet<string> KnownConcepts = ConstantsOf(typeof(IndicatorConcept));
     private static readonly IReadOnlySet<string> KnownKinds = ConstantsOf(typeof(IndicatorKind));
 
     /// <summary>The embedded spec files: (path from the project folder, e.g. "Countries/RO/Specs/housing/x.json", JSON).</summary>
@@ -141,6 +148,8 @@ public static partial class DatasetSpecLoader
         var pointCounts = new List<PointCountSpec>();
         var translations = new List<InlineTranslation>();
         var tempoCounty = new List<TempoCountySpec>();
+        var checks = new Dictionary<string, DatasetChecks>(StringComparer.Ordinal);
+        var gtfsStatic = new List<GtfsStaticSpec>(); // wave 17 G
         var seenIds = new Dictionary<string, string>(StringComparer.Ordinal);
         var seenTexts = new Dictionary<(string Language, string English), (string Text, string File)>();
 
@@ -155,12 +164,16 @@ public static partial class DatasetSpecLoader
             {
                 case DatasetSpecKinds.TempoLocality:
                     var t = check.Deserialize<TempoLocalitySpecFile>(json);
-                    tempo.Add(check.Tempo(t));
+                    var tempoSpec = check.Tempo(t);
+                    tempo.Add(tempoSpec);
+                    check.Declared(t.Id, t.Checks, [.. tempoSpec.Indicators.Select(i => i.Definition)]);
                     (id, specCategory) = (t.Id, t.Category);
                     break;
                 case DatasetSpecKinds.EurostatRegional:
                     var e = check.Deserialize<EurostatRegionalSpecFile>(json);
-                    eurostat.Add(check.Eurostat(e));
+                    var eurostatSpec = check.Eurostat(e);
+                    eurostat.Add(eurostatSpec);
+                    check.Declared(e.Id, e.Checks, [.. eurostatSpec.Indicators.Select(i => i.Definition)]);
                     (id, specCategory) = (e.Id, e.Category);
                     break;
                 case DatasetSpecKinds.OsmCount:
@@ -170,7 +183,9 @@ public static partial class DatasetSpecLoader
                     break;
                 case DatasetSpecKinds.TempoCounty:
                     var c = check.Deserialize<TempoCountySpecFile>(json);
-                    tempoCounty.Add(check.TempoCounty(c));
+                    var countySpec = check.TempoCounty(c);
+                    tempoCounty.Add(countySpec);
+                    check.Declared(c.Id, c.Checks, [.. countySpec.Indicators.Select(i => i.Definition)]);
                     (id, specCategory) = (c.Id, c.Category);
                     break;
                 case DatasetSpecKinds.PointCount:
@@ -178,9 +193,17 @@ public static partial class DatasetSpecLoader
                     pointCounts.Add(check.PointCount(p));
                     (id, specCategory) = (p.Id, p.Category);
                     break;
+                // wave 17 G: its case below
+                case DatasetSpecKinds.GtfsStatic:
+                    var g = check.Deserialize<GtfsStaticSpecFile>(json);
+                    gtfsStatic.Add(check.GtfsStatic(g));
+                    (id, specCategory) = (g.Id, g.Category);
+                    break;
                 default:
                     var r = check.Deserialize<RatioSpecFile>(json);
-                    ratios.Add(check.Ratio(r));
+                    var ratioSpec = check.Ratio(r);
+                    ratios.Add(ratioSpec);
+                    check.Declared(r.Id, r.Checks, [.. ratioSpec.Ratios.Select(i => i.Indicator)]);
                     (id, specCategory) = (r.Id, r.Category);
                     break;
             }
@@ -208,10 +231,15 @@ public static partial class DatasetSpecLoader
                 translations.Add(translation);
             }
 
+            if (check.Checks is { } declared)
+            {
+                checks[id] = declared;
+            }
+
             infos.Add(new DatasetSpecFileInfo(path, countryCode, kind, id));
         }
 
-        return new DatasetSpecs(infos, tempo, eurostat, ratios, translations, osmCounts, pointCounts) { TempoCounty = tempoCounty };
+        return new DatasetSpecs(infos, tempo, eurostat, ratios, translations, osmCounts, pointCounts) { TempoCounty = tempoCounty, Checks = checks, GtfsStatic = gtfsStatic };
     }
 
     /// <summary>A spec file that cannot be used: the build stops before any download, naming the file and the problem.</summary>
@@ -260,9 +288,18 @@ public static partial class DatasetSpecLoader
     private static partial Regex OsmTagRegex();
 
     /// <summary>The checks of one file; every failure names it.</summary>
-    private sealed class Checker(string path, IReadOnlyCollection<string> languages)
+    private sealed partial class Checker(string path, IReadOnlyCollection<string> languages)
     {
         public List<InlineTranslation> Translations { get; } = [];
+
+        /// <summary>The file's declared checks (ADR-0055), once <see cref="Declared"/> has read them; null when it has none.</summary>
+        public DatasetChecks? Checks { get; private set; }
+
+        /// <summary>Checks and keeps the file's <c>checks</c> block against the indicators it defines.</summary>
+        public void Declared(string id, SpecChecksFile? file, IReadOnlyList<IndicatorDefinition> indicators)
+        {
+            Checks = file is null ? null : SpecChecks.Resolve(id, file, indicators, Fail);
+        }
 
         public void Fail(string problem) => throw Problem(path, problem);
 
@@ -347,7 +384,7 @@ public static partial class DatasetSpecLoader
                 spec.Id, Text(spec.Title, "title"), Text(spec.Description, "description"), spec.Category, spec.Tags,
                 [
                     .. spec.Indicators.Select(i => new TempoIndicator(i.Matrix, i.Option,
-                        Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = MoneyBasisOf(i.Id, i.MoneyBasis) })),
+                        Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = MoneyBasisOf(i.Id, i.MoneyBasis), Concept = ConceptOf(i.Id, i.Concept), Reference = ReferenceOf(i.Id, i.Reference) })),
                 ],
                 [.. spec.Notes.Select((n, index) => Text(n, $"notes[{index}]"))],
                 spec.SumOver,
@@ -411,7 +448,7 @@ public static partial class DatasetSpecLoader
 
             var indicators = spec.Indicators
                 .Select(i => new EurostatIndicator(i.Code, i.Filters ?? new Dictionary<string, string>(),
-                    Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = MoneyBasisOf(i.Id, i.MoneyBasis) },
+                    Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = MoneyBasisOf(i.Id, i.MoneyBasis), Concept = ConceptOf(i.Id, i.Concept), Reference = ReferenceOf(i.Id, i.Reference) },
                     i.AllowNegative,
                     i.SeriesBreaks?.Select(b => new TempoSeriesBreak(b.Year, b.Code, Text(b.Label, $"indicator {i.Id} seriesBreaks {b.Year} label"))).ToList()))
                 .ToList();
@@ -449,7 +486,7 @@ public static partial class DatasetSpecLoader
                     $"ratio {r.Id}: 'carriedFlags' needs flag codes.");
                 var exclude = r.ExcludePlaces?.ToHashSet(StringComparer.Ordinal);
                 ratios.Add(new RatioDefinition(
-                    Indicator(r.Id, r.Name, r.Description, r.Unit, Aggregation.None, r.Decimals, r.Formula, r.Direction) with { Kind = IndicatorKindOf(r.Id, r.Kind, r.Scenario), Scenario = r.Scenario, Sensitivity = SensitivityOf(r.Id, r.Sensitivity, r.Direction), MoneyBasis = MoneyBasisOf(r.Id, r.MoneyBasis) },
+                    Indicator(r.Id, r.Name, r.Description, r.Unit, Aggregation.None, r.Decimals, r.Formula, r.Direction) with { Kind = IndicatorKindOf(r.Id, r.Kind, r.Scenario), Scenario = r.Scenario, Sensitivity = SensitivityOf(r.Id, r.Sensitivity, r.Direction), MoneyBasis = MoneyBasisOf(r.Id, r.MoneyBasis), Concept = ConceptOf(r.Id, r.Concept), Reference = ReferenceOf(r.Id, r.Reference) },
                     numerator,
                     denominator,
                     r.Scale,
@@ -554,7 +591,7 @@ public static partial class DatasetSpecLoader
                 spec.Id, Text(spec.Title, "title"), Text(spec.Description, "description"), spec.Category, spec.Tags,
                 [
                     .. spec.Indicators.Select(i => new TempoIndicator(i.Matrix, i.Option,
-                        Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = MoneyBasisOf(i.Id, i.MoneyBasis) })),
+                        Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = MoneyBasisOf(i.Id, i.MoneyBasis), Concept = ConceptOf(i.Id, i.Concept), Reference = ReferenceOf(i.Id, i.Reference) })),
                 ],
                 [.. spec.Notes.Select((n, index) => Text(n, $"notes[{index}]"))],
                 spec.FirstYear,
@@ -728,6 +765,25 @@ public static partial class DatasetSpecLoader
                 $"indicator {id}: unknown moneyBasis '{basis}'; known: {string.Join(", ", KnownMoneyBases.Order(StringComparer.Ordinal))} (or none).");
             return basis;
         }
+
+        /// <summary>What an indicator is (ADR-0057): one of <see cref="IndicatorConcept"/> or none.</summary>
+        private string? ConceptOf(string id, string? concept)
+        {
+            That(concept is null || KnownConcepts.Contains(concept),
+                $"indicator {id}: unknown concept '{concept}'; known: {string.Join(", ", KnownConcepts.Order(StringComparer.Ordinal))} (or none).");
+            return concept;
+        }
+
+        /// <summary>
+        /// A cited target or limit (ADR-0057), its texts collected for translation. Its rules (a direction, aggregation
+        /// none, an https URL) are checked by the publisher, so builders and spec files share them.
+        /// </summary>
+        private CitedReference? ReferenceOf(string id, CitedReferenceSpecFile? reference) =>
+            reference is null
+                ? null
+                : new CitedReference(
+                    reference.Value, Text(reference.Label, $"indicator {id} reference label"),
+                    Text(reference.Citation, $"indicator {id} reference citation"), reference.Url, reference.InForceFrom);
 
         /// <summary>The English of a text, after checking its languages; the translations are collected for the catalog.</summary>
         private string Text(LocalisedText text, string where)

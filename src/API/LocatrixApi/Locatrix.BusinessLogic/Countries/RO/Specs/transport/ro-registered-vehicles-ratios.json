@@ -156,5 +156,14 @@
         "ro": "Ambele numărători sunt ale DRPCIV pentru 31 decembrie al aceluiași an. Fără sens de evaluare: hibridele ard totuși combustibil, iar codurile de hibrid ale DRPCIV amestecă autoturismele reîncărcabile de la priză cu cele nereîncărcabile."
       }
     }
-  ]
+  ],
+  "checks": {
+    "range": [
+      { "indicators": ["electric_car_share", "hybrid_car_share"], "min": 0, "max": 100 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

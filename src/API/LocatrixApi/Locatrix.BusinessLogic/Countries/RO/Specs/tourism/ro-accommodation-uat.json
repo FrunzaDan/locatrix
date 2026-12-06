@@ -181,5 +181,18 @@
       "en": "Units and bed places are what exists, not what was used; see the arrivals and nights for use.",
       "ro": "Unitățile și locurile sunt cele existente, nu cele folosite; folosirea se vede în sosiri și înnoptări."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42, "indicators": ["accommodation_units_total", "accommodation_units_hotels", "accommodation_places_total", "accommodation_places_hotels"] }
+    ]
+  }
 }

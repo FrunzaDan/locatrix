@@ -43,7 +43,20 @@
       "unit": "%",
       "aggregation": "none",
       "decimals": 1,
-      "direction": "lower-is-better"
+      "direction": "lower-is-better",
+      "reference": {
+        "value": 9,
+        "label": {
+          "en": "EU-wide 2030 target",
+          "ro": "ținta la nivelul UE pentru 2030"
+        },
+        "citation": {
+          "en": "Council Resolution 2021/C 66/01 (European Education Area)",
+          "ro": "Rezoluția Consiliului 2021/C 66/01 (Spațiul european al educației)"
+        },
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32021G0226(01)",
+        "inForceFrom": 2030
+      }
     },
     {
       "code": "M",
@@ -77,5 +90,13 @@
       "decimals": 1,
       "direction": "lower-is-better"
     }
-  ]
+  ],
+  "checks": {
+    "range": [
+      { "min": 0, "max": 100 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 }
+    ]
+  }
 }

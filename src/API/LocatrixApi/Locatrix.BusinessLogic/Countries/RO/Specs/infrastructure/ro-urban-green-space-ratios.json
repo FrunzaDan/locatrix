@@ -135,5 +135,14 @@
         "ro": "Ambele suprafețe sunt pentru același an A (din 1993)."
       }
     }
-  ]
+  ],
+  "checks": {
+    "range": [
+      { "indicators": ["green_space_share_of_built_up_area"], "min": 0, "max": 100 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1, "indicators": ["green_space_share_of_built_up_area"] },
+      { "level": "nuts3", "atLeast": 42, "indicators": ["green_space_share_of_built_up_area"] }
+    ]
+  }
 }

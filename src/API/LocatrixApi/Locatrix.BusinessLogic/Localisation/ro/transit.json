@@ -1,0 +1,22 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "City public transport from static GTFS feeds (wave 17 G, ADR-0054): the indicators and generated notes of the gtfs-static builder (GtfsStaticBuilder). The spec's own texts and the feeds' sources are translated inline in Countries/RO/Specs/transport/ro-city-transit.json.",
+  "texts": {
+    "Public transport stops": "Stații de transport public",
+    "Stops of the public transport timetables (GTFS) read, in the place, where at least one trip calls on at least one day of the feed's calendar. The platforms of one station count as one stop; the two sides of a street usually count as two.": "Stațiile din mersurile de transport public (GTFS) citite, din loc, în care oprește cel puțin o cursă în cel puțin o zi a calendarului fluxului. Peroanele unei stații contează ca o singură stație; cele două părți ale unei străzi contează de obicei ca două.",
+    "stops": "stații",
+    "Public transport routes": "Trasee de transport public",
+    "Routes of the public transport timetables (GTFS) read with at least one trip calling at a stop in the place on at least one day of the feed's calendar. A county or national value counts each route once, not once per municipality.": "Traseele din mersurile de transport public (GTFS) citite cu cel puțin o cursă care oprește într-o stație din loc în cel puțin o zi a calendarului fluxului. O valoare pe județ sau pe țară numără fiecare traseu o singură dată, nu o dată pentru fiecare UAT.",
+    "routes": "trasee",
+    "Public transport departures per weekday": "Plecări din transportul public pe zi lucrătoare",
+    "Trips leaving the place's stops on an average Monday–Friday of the feed's calendar, summed over its stops (a trip leaving two of them counts twice). The last stop of a trip and stops without pick-up are not departures.": "Cursele care pleacă din stațiile locului într-o zi medie de luni–vineri a calendarului fluxului, însumate pe stațiile sale (o cursă care pleacă din două dintre ele este numărată de două ori). Ultima stație a unei curse și stațiile fără îmbarcare nu sunt plecări.",
+    "departures": "plecări",
+    "Values whose numerator carries the flag 'feed_places_only' (only the municipalities with a public transport feed) carry it too.": "Valorile al căror numărător poartă marcajul „feed_places_only” (doar UAT-urile cu un flux de transport public) îl poartă și ele."
+  },
+  "patterns": {
+    "{feed:t}: calendar from {from} to {to} ({weekdays:n} Monday–Friday dates).": "{feed:t}: calendar de la {from} la {to} ({weekdays:n} zile de luni–vineri).",
+    "Not counted: {feed:t}, whose calendar ended on {to}.": "Nenumărat: {feed:t}, al cărui calendar s-a încheiat la {to}.",
+    "The period {period} is the year of the build that read the feeds.": "Perioada {period} este anul construirii în care au fost citite fluxurile."
+  }
+}

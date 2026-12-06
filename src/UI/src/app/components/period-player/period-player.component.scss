@@ -25,7 +25,8 @@ $status-line: 16px;
 }
 
 /* Progress of the loading or the play: a hairline that grows (transform only), in the accent. */
-.progress {
+.progress,
+.timeline {
   /* In the empty line above the buttons, so it never moves them. */
   position: absolute;
   top: 6px;
@@ -43,6 +44,32 @@ $status-line: 16px;
   background: var(--lx-accent);
   transform-origin: left center;
   transition: transform var(--lx-motion-medium) var(--lx-ease-out);
+}
+
+/* Idle: the track filled up to the period shown, faintly, and a dot on it; both glide when the period changes. */
+.timeline {
+  overflow: visible;
+
+  .fill {
+    opacity: 0.35;
+  }
+}
+.at {
+  position: absolute;
+  inset: 0;
+  transition: transform var(--lx-motion-medium) var(--lx-ease-out);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--lx-accent);
+    transform: translate(-50%, -50%);
+  }
 }
 
 /* The loop toggle when on (aria-pressed for screen readers): the accent colour and an outline, not colour alone. */

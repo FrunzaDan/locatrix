@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placeFix" area (ADR-0026, ai_docs/i18n.md): ids start with "placeFix.". Wave 18, agent C (place page fixes: departures, points nearby, print). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placeFix.nearby.legend">
+      <notes>
+        <note category="description">Legend of the layer checkboxes under a place&apos;s points nearby</note>
+      </notes>
+      <segment>
+        <source> Map layers to list </source>
+        <target> Straturi de hartă de listat </target>
+      </segment>
+    </unit>
+    <unit id="placeFix.nearby.intro">
+      <notes>
+        <note category="description">What the checkboxes near a place do</note>
+      </notes>
+      <segment>
+        <source> Tick a map layer to list its points near this place, measured in a straight line. Nothing is downloaded until you tick one. </source>
+        <target> Bifați un strat de hartă pentru a-i lista punctele din apropierea acestui loc, măsurate în linie dreaptă. Nu se descarcă nimic până nu bifați unul. </target>
+      </segment>
+    </unit>
+    <unit id="placeFix.departures.hint">
+      <notes>
+        <note category="description">Said before the departures button: it loads the timetable, and a place without a railway station has none</note>
+      </notes>
+      <segment>
+        <source> Loads the timetable (about 0.3 MB). Only places with a railway station have departures. </source>
+        <target> Încarcă orarul (circa 0,3 MB). Doar locurile cu gară au plecări. </target>
+      </segment>
+    </unit>
+    <unit id="placeFix.departures.noStationWhy">
+      <notes>
+        <note category="description">Said after a place without a station in the timetable</note>
+      </notes>
+      <segment>
+        <source> This place has no railway station with scheduled passenger trains, so no train leaves from here. </source>
+        <target> Acest loc nu are gară cu trenuri de călători programate, deci niciun tren nu pleacă de aici. </target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

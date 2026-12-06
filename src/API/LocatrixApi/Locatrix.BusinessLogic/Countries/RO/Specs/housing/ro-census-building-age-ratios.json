@@ -1,0 +1,90 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-census-building-age-ratios",
+  "title": {
+    "en": "Census 2021: share of old and new residential buildings, per county",
+    "ro": "Recensământul 2021: ponderea clădirilor rezidențiale vechi și noi, pe județe"
+  },
+  "description": {
+    "en": "The share of residential buildings built before 1991 and the share built after 2010, among the buildings whose period of construction is known, on 1 December 2021, for every county and the country. Computed by Locatrix from INS's 2021 census figures; INS publishes no building age per municipality.",
+    "ro": "Ponderea clădirilor rezidențiale construite înainte de 1991 și ponderea celor construite după 2010, din clădirile cu perioada construirii cunoscută, la 1 decembrie 2021, pentru fiecare județ și pentru țară. Calculat de Locatrix din cifrele INS ale recensământului din 2021; INS nu publică vechimea clădirilor pe localități."
+  },
+  "category": "housing",
+  "tags": [
+    "housing",
+    "buildings",
+    "building age",
+    "census",
+    "county"
+  ],
+  "temporalResolution": "snapshot",
+  "updateFrequency": {
+    "en": "Every 10 years (census)",
+    "ro": "La fiecare 10 ani (recensământ)"
+  },
+  "ratios": [
+    {
+      "id": "buildings_built_before_1991_share",
+      "name": {
+        "en": "Share of residential buildings built before 1991",
+        "ro": "Ponderea clădirilor rezidențiale construite înainte de 1991"
+      },
+      "description": {
+        "en": "Residential buildings built up to 1990 as a percentage of the residential buildings whose period of construction is known (census, 1 December 2021).",
+        "ro": "Clădirile rezidențiale construite până în 1990, ca procent din clădirile rezidențiale cu perioada construirii cunoscută (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "residential buildings built before 1991 ÷ residential buildings with a known construction period × 100",
+        "ro": "clădiri rezidențiale construite înainte de 1991 ÷ clădiri rezidențiale cu perioada construirii cunoscută × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-building-age",
+        "indicator": "residential_buildings_built_before_1991"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-building-age",
+        "indicator": "residential_buildings_period_known"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    },
+    {
+      "id": "buildings_built_after_2010_share",
+      "name": {
+        "en": "Share of residential buildings built after 2010",
+        "ro": "Ponderea clădirilor rezidențiale construite după 2010"
+      },
+      "description": {
+        "en": "Residential buildings built from 2011 to 2021 as a percentage of the residential buildings whose period of construction is known (census, 1 December 2021).",
+        "ro": "Clădirile rezidențiale construite între 2011 și 2021, ca procent din clădirile rezidențiale cu perioada construirii cunoscută (recensământ, 1 decembrie 2021)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "residential buildings built after 2010 ÷ residential buildings with a known construction period × 100",
+        "ro": "clădiri rezidențiale construite după 2010 ÷ clădiri rezidențiale cu perioada construirii cunoscută × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-building-age",
+        "indicator": "residential_buildings_built_after_2010"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-building-age",
+        "indicator": "residential_buildings_period_known"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (reference moment 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (momentul de referință 1 decembrie 2021)."
+      }
+    }
+  ]
+}

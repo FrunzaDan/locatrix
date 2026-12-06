@@ -26,6 +26,8 @@ The Playwright suite in `src/UI/e2e`. Commands and scripts: [build-and-run](buil
   `on idle`, so the dashboard used to measure with or without its ~144 kB of JS (2026-12-05).
   Wave 16 X: place-uat 300,838 B gzip in 35 requests (`checks.json` on scroll); analytics-3d 307,841 B gzip (was
   1,168,472; featured default); analytics-compare 133,340 B gzip.
+  Wave 17: remeasured (catalog +~20 % from 190 indicators and 17 sources: dashboard `catalogRaw` 691,352; God's Eye
+  live data 741 → 352 kB gzip, the timetable now loads on a button).
 - `overlay-pick.spec.ts` (wave 15): tiled point click, `feature=` link to a tiled line (both assert the sources), unknown
   `otime` year notice.
   Per page also `catalogRaw`/`catalogGzip` (ADR-0044), cases `dataset-detail`, `dashboard-ro`, `dataset-detail-ro`.
@@ -39,6 +41,8 @@ The Playwright suite in `src/UI/e2e`. Commands and scripts: [build-and-run](buil
 - Report: `npx playwright show-report playwright-report`; failure traces in `test-results/`.
 - `live.spec.ts` stubs the USGS feed (`e2e/live-stub.ts`: published events, times moved near now); `timetable.spec.ts`
   checks a known train at 2027-01-04 23:45 and Sighișoara's departures. No test reaches the network.
+- `nearby.spec.ts` (wave 17): Sighișoara's station via rail-stations in God's Eye (no extra request, keyboard radius,
+  axe) and on the place page (nothing before the button, exactly the point files + bounds after, axe).
 - `indicator-picker.spec.ts`: search, Escape, recently used, keyboard, axe with the list open, typing latency (main-thread
   time per keystroke < 200 ms; Event Timing logged as `PICKER`, not asserted).
 - Projects: `desktop` (parallel, 4 workers) and `timing` (specs asserting ms after a click/key: `gods-eye-response`,
@@ -48,3 +52,7 @@ The Playwright suite in `src/UI/e2e`. Commands and scripts: [build-and-run](buil
   affect (`e2e/affected.mjs`: changed app file → its importers up to the pages → specs that open them; shell, styles,
   config, helpers, data → all; xlf → i18n; `READ_BY` for injected content). On the current build; the full suite at
   the end. Long loops are split into parallel parts (`correlation-templates`: 6 + 2 parts by position).
+- Wave 19: `analytics-links.spec.ts` (tab lists rows and counts from `links.json`, filters in the URL, a row opens 2D and
+  3D with the `wealth` control), `analytics-groups.spec.ts` (example keys, urban/rural counts, within toggle, bad grouping
+  notice, axe), `correlation-residuals.spec.ts` (residual map at county and UAT level, keyboard, axe, CSV, sensitive
+  rule, paradox chip against a recomputation). Expected values are recomputed from published files, never typed in.

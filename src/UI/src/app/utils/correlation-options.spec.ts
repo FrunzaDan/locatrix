@@ -83,24 +83,33 @@ describe('correlation options', () => {
     expect(logged[0].rho).toBeCloseTo(1);
   });
 
-  it('chooses the population indicator from the deployment’s list, by level', () => {
+  it('chooses the population indicator from the catalog concepts, by level and X’s period', () => {
+    const indicator = testDataset().indicators[0];
     const datasets = [
-      testDataset({ id: 'xx-population', geoLevels: ['country', 'nuts3'] }),
+      testDataset({
+        id: 'xx-population',
+        geoLevels: ['country', 'nuts3'],
+        periods: ['2021', '2023', '2024'],
+        indicators: [{ ...indicator, concept: 'population.domicile' }],
+      }),
       testDataset({
         id: 'xx-census',
         geoLevels: ['nuts3', 'lau'],
-        indicators: [{ ...testDataset().indicators[0], id: 'residents' }],
+        periods: ['2021'],
+        indicators: [{ ...indicator, id: 'residents', concept: 'population.resident' }],
       }),
+      // No concept: never a population for the dots, whatever its name.
+      testDataset({ id: 'xx-people', geoLevels: ['nuts2'] }),
     ];
-    const choices = [
-      { datasetId: 'xx-missing', indicatorId: 'population' },
-      { datasetId: 'xx-population', indicatorId: 'population' },
-      { datasetId: 'xx-census', indicatorId: 'residents' },
-    ];
-    expect(populationIndicator(choices, datasets, 'nuts3')).toEqual(choices[1]);
-    expect(populationIndicator(choices, datasets, 'lau')).toEqual(choices[2]);
-    expect(populationIndicator(choices, datasets, 'nuts2')).toBeNull();
-    expect(populationIndicator(undefined, datasets, 'nuts3')).toBeNull();
+    const population = { datasetId: 'xx-population', indicatorId: 'population' };
+    const census = { datasetId: 'xx-census', indicatorId: 'residents' };
+    // X in 2024: the population of 2024 before the census of 2021; X in 2021: resident before domicile.
+    expect(populationIndicator(datasets, 'XX', 'nuts3', '2024')).toEqual(population);
+    expect(populationIndicator(datasets, 'XX', 'nuts3', '2021')).toEqual(census);
+    expect(populationIndicator(datasets, 'XX', 'lau', '2024')).toEqual(census);
+    expect(populationIndicator(datasets, 'XX', 'nuts2', '2024')).toBeNull();
+    expect(populationIndicator(datasets, 'YY', 'nuts3', '2024')).toBeNull();
+    expect(populationIndicator(datasets, 'XX', null, '2024')).toBeNull();
   });
 
   it('sizes by the population of X’s year, else the latest before, else the earliest', () => {

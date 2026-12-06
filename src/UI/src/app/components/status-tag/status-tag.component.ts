@@ -57,7 +57,10 @@ const STATUS: Record<string, { label: string; tone: Tone; icon: IconName }> = {
   },
 };
 
-/** Status always shown as icon + label (never colour alone). Text uses dark inks that pass contrast on the tint. */
+/**
+ * Status always shown as icon + label (never colour alone). Text uses dark inks that pass contrast on the tint. The tag
+ * pops in when shown; a changed status turns its new icon in.
+ */
 @Component({
   selector: 'lx-status-tag',
   changeDetection: ChangeDetectionStrategy.OnPush,

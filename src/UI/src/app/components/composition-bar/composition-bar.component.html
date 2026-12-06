@@ -1,10 +1,11 @@
 <figure>
   <figcaption class="caption">{{ caption() }}</figcaption>
-  <ul class="bar" [attr.aria-label]="caption()">
+  <ul class="bar" [class.has-active]="active() !== null" [attr.aria-label]="caption()">
     @for (s of segments(); track s.id) {
       @if (s.width > 0) {
         <li
           class="segment"
+          [class.active]="active() === s.id"
           tabindex="0"
           [style.left.%]="s.start"
           [style.width.%]="s.width"
@@ -21,14 +22,16 @@
   </ul>
   <p class="focus-line" aria-hidden="true">
     @if (activeText(); as text) {
-      {{ text }}
+      @for (t of [text]; track t) {
+        <span class="lx-enter-fade">{{ t }}</span>
+      }
     } @else {
       &nbsp;
     }
   </p>
   <ul class="key">
     @for (s of segments(); track s.id) {
-      <li>
+      <li [class.active]="active() === s.id">
         <span class="swatch" [style.background]="s.color" aria-hidden="true"></span>
         <span class="label">{{ s.label }}</span>
         <span class="amount lx-num">{{ s.amount }}</span>

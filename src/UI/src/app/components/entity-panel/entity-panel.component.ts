@@ -31,6 +31,10 @@ export interface EntityDetail {
     readonly icon: IconName | null;
     /** Colour class of the icon, from `verdictClass` (green, red, or ochre for "lower"). */
     readonly tone: string;
+    /** Against a cited target (ADR-0057): the act, linked. */
+    readonly citation?: { readonly text: string; readonly url: string };
+    /** Against a cited target: the country's value in words ("Romania: 69.0 %"); null when none. */
+    readonly national?: string | null;
   };
   readonly rank: number | undefined;
   readonly of: number;

@@ -6,6 +6,7 @@ ol {
   gap: 10px;
 }
 li {
+  position: relative;
   display: grid;
   grid-template-columns: 20px 1fr auto;
   grid-template-rows: auto 6px;
@@ -67,4 +68,21 @@ a.label {
   transition:
     width var(--lx-motion-slow) var(--lx-ease-out),
     background-color var(--lx-motion-medium) var(--lx-ease-out);
+}
+
+/* A new value (another period, another indicator) fades in where the old one was: never a count through other numbers. */
+.value .text {
+  animation: lx-fade-in var(--lx-motion-medium) var(--lx-ease-out) backwards;
+}
+/* The rating mark arrives as its bar finishes growing (the words are there for screen readers from the start). */
+.verdict {
+  animation: lx-pop var(--lx-motion-medium) var(--lx-ease-spring) backwards;
+  animation-delay: calc(360ms + min(var(--lx-i, 0), 12) * var(--lx-stagger-step));
+}
+/* The row under the pointer: its track darkens a step, so the eye follows the row to its value (bar colours stay). */
+.track {
+  transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
+}
+li:hover .track {
+  background: color-mix(in srgb, var(--lx-text) 14%, var(--lx-track));
 }

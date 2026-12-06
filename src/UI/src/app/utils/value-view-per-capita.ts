@@ -1,8 +1,12 @@
-import type { CountryContent } from '../constants/country-content.constants';
-import { DatasetInfo, IndicatorRef, indicatorKey } from '../interfaces/catalog';
-import { GeoLevel } from '../interfaces/geography';
+import { IndicatorRef, indicatorKey } from '../interfaces/catalog';
 import { ValueFlag, valueFlag } from './flags';
 import { formatNumber, formatPeriod, formatValue, unitLabel } from './format';
+import {
+  ConceptIndicator,
+  areaAt as areaIndicatorAt,
+  isDenominator,
+  populationsAt,
+} from './indicator-concepts';
 import { yearOf } from './observation-parts';
 import { median } from './stats';
 import type {
@@ -18,8 +22,9 @@ import type {
 
 /**
  * The `perCapita` and `perArea` branches of the value view (wave 11, agent P; ADR-0030 amendment): an
- * `aggregation: sum` indicator divided by the level's population (`countryContent.populationIndicators`, the same year
- * else the latest earlier one, named) or by its area in km² (`countryContent.areaIndicators`, its latest period).
+ * `aggregation: sum` indicator divided by the level's population (the same year else the latest earlier one, named) or
+ * by its area in km² (its latest period). Both are found from the catalog's concepts (ADR-0057, `indicator-concepts.ts`):
+ * the level's own published populations, the one holding the year first, resident before domicile.
  * The level's period is used for every place that has it; a place without it is divided by its own latest earlier
  * value, named in its flag, tooltip and CSV row and counted in a note (owner, 2026-12-04: "both").
  * Never for a population or area indicator itself. Marked "(computed)" everywhere.
@@ -95,38 +100,44 @@ export function usedPopulationPeriod(held: readonly string[], period: string): s
   );
 }
 
-function sameRef(ref: IndicatorRef, datasetId: string, indicatorId: string): boolean {
-  return ref.datasetId === datasetId && ref.indicatorId === indicatorId;
-}
-
-/** Whether an indicator is itself a population or an area one (never divided by itself). */
-function isDenominator(content: CountryContent, datasetId: string, indicatorId: string): boolean {
-  return [...(content.populationIndicators ?? []), ...(content.areaIndicators ?? [])].some((r) =>
-    sameRef(r, datasetId, indicatorId),
-  );
-}
-
-/** The refs of `refs` whose dataset is in the catalog, has the level and holds the indicator, in order. */
-function availableAt(
-  refs: readonly IndicatorRef[] | undefined,
-  datasets: readonly DatasetInfo[],
-  level: GeoLevel,
-): { readonly ref: IndicatorRef; readonly dataset: DatasetInfo; readonly name: string }[] {
-  return (refs ?? []).flatMap((ref) => {
-    const dataset = datasets.find((d) => d.id === ref.datasetId);
-    const indicator = dataset?.indicators.find((i) => i.id === ref.indicatorId);
-    return dataset && indicator && dataset.geoLevels.includes(level)
-      ? [{ ref, dataset, name: indicator.name }]
-      : [];
-  });
+function sameRef(a: IndicatorRef, b: IndicatorRef): boolean {
+  return a.datasetId === b.datasetId && a.indicatorId === b.indicatorId;
 }
 
 /** Whether the main indicator may be divided at all: a sum, and not a population or an area itself. */
 function divisible(context: ViewContext): boolean {
-  const { dataset, indicator } = context.subject;
-  return (
-    indicator.aggregation === 'sum' && !isDenominator(context.content, dataset.id, indicator.id)
-  );
+  const { indicator } = context.subject;
+  return indicator.aggregation === 'sum' && !isDenominator(indicator);
+}
+
+/** The level's populations for the value's period, best first (`populationsAt`). */
+function levelPopulations(context: ViewContext): ConceptIndicator[] {
+  const { dataset, level, period } = context.subject;
+  return populationsAt(context.datasets, dataset.countryCode, level, period);
+}
+
+/** The population a per-inhabitant view divides by at the context's level, and whether it is the one the view names. */
+interface UsedPopulation {
+  readonly used: ConceptIndicator;
+  /** The view's own population, when the level does not publish it and `used` takes its place; null otherwise. */
+  readonly replaced: IndicatorRef | null;
+}
+
+/**
+ * The population `view` divides by at the context's level: the view's own when the level publishes it, else the level's
+ * best one (Explore's drill-down: a county population chosen on the county map, the municipalities' own population
+ * in the municipalities' table); null when the level publishes none.
+ */
+export function populationUsed(
+  view: Extract<PerCapitaView, { kind: 'perCapita' }>,
+  context: ViewContext,
+): UsedPopulation | null {
+  const level = levelPopulations(context);
+  const own = level.find((c) => sameRef(c.ref, view.population));
+  if (own) {
+    return { used: own, replaced: null };
+  }
+  return level.length > 0 ? { used: level[0], replaced: view.population } : null;
 }
 
 /** "Per inhabitant", with the level's population indicators as choices; null when it cannot be offered. */
@@ -134,17 +145,13 @@ export function perCapitaOption(context: ViewContext): ViewOption | null {
   if (!divisible(context)) {
     return null;
   }
-  const available = availableAt(
-    context.content.populationIndicators,
-    context.datasets,
-    context.subject.level,
-  );
+  const available = levelPopulations(context);
   if (available.length === 0) {
     return null;
   }
   const choices: ViewChoice[] = available.map((a) => ({
     value: indicatorKey(a.ref),
-    label: `${a.name} (${a.dataset.title})`,
+    label: `${a.indicator.name} (${a.dataset.title})`,
   }));
   return {
     kind: 'perCapita',
@@ -167,21 +174,19 @@ export function perAreaOption(context: ViewContext): ViewOption | null {
   };
 }
 
-/** The first area indicator the level has. */
+/** The area indicator the level has (the catalog's `area.km2`). */
 function areaAt(context: ViewContext): IndicatorRef | null {
-  return (
-    availableAt(context.content.areaIndicators, context.datasets, context.subject.level)[0]?.ref ??
-    null
-  );
+  const { dataset, level } = context.subject;
+  return areaIndicatorAt(context.datasets, dataset.countryCode, level)?.ref ?? null;
 }
 
-/** The population or area dataset and the periods the division needs. */
+/** The population or area dataset and the periods the division needs at the context's level. */
 export function perCapitaNeeds(view: PerCapitaView, context: ViewContext): readonly ViewNeed[] {
   if (view.kind === 'perArea') {
     const area = areaAt(context);
     return area ? [{ datasetId: area.datasetId, periods: null }] : [];
   }
-  const dataset = context.datasets.find((d) => d.id === view.population.datasetId);
+  const dataset = populationUsed(view, context)?.used.dataset;
   if (!dataset) {
     return [];
   }
@@ -212,24 +217,38 @@ interface Denominator {
   readonly periodHeader: string;
   /** Where the denominator comes from, for the notes. */
   readonly source: string;
+  /** Which denominator is used when it is not the one chosen (the level's own population); shown and in the notes. */
+  readonly notice?: string | null;
+}
+
+/** The name of a population indicator for a note: "Population (Population on 1 January)". */
+function populationName(ref: IndicatorRef, inputs: ViewInputs): string {
+  const dataset = inputs.context.datasets.find((d) => d.id === ref.datasetId);
+  const name = dataset?.indicators.find((i) => i.id === ref.indicatorId)?.name ?? ref.indicatorId;
+  return dataset ? `${name} (${dataset.title})` : name;
 }
 
 function populationDenominator(
   view: Extract<PerCapitaView, { kind: 'perCapita' }>,
   inputs: ViewInputs,
 ): Denominator | string {
-  const index = inputs.extra.get(view.population.datasetId);
+  const population = populationUsed(view, inputs.context);
+  if (!population) {
+    return $localize`:Why per inhabitant cannot be shown for these places (for example a county's municipalities); NAME is the population chosen, with its dataset@@concepts.perCapita.noLevelPopulation:No population is published for these places, so they cannot be divided by ${populationName(view.population, inputs)}:name: or any other population.`;
+  }
+  const ref = population.used.ref;
+  const index = inputs.extra.get(ref.datasetId);
   if (!index) {
     return $localize`:Why per inhabitant cannot be shown, the population is not loaded@@perCapita.why.noPopulation:The population needed to divide by is not available here.`;
   }
-  const id = view.population.indicatorId;
+  const id = ref.indicatorId;
   const held = index.periods(id).filter((p) => index.holds(p));
   const period = usedPopulationPeriod(held, inputs.period);
   if (!period) {
     return $localize`:Why per inhabitant cannot be shown, no population in or before the year; PERIOD is the period@@perCapita.why.noPopulationYear:No population is published for ${formatPeriod(inputs.period)}:period: or any earlier year.`;
   }
-  const dataset = inputs.context?.datasets.find((d) => d.id === view.population.datasetId);
-  const name = dataset?.indicators.find((i) => i.id === id)?.name ?? id;
+  const dataset = population.used.dataset;
+  const name = population.used.indicator.name;
   const byPlace = placeDenominators(
     (p, at) => index.value(id, p, at),
     [...inputs.placeIds, inputs.countryCode],
@@ -248,6 +267,9 @@ function populationDenominator(
     header: 'Population',
     periodHeader: 'Population period',
     source: `${name} ${formatPeriod(period)}`,
+    notice: population.replaced
+      ? $localize`:Note when the population chosen is not published for these places (a county's municipalities) and their own is used; CHOSEN and USED are population names with their datasets@@concepts.perCapita.levelPopulation:${populationName(population.replaced, inputs)}:chosen: is not published for these places; they are divided by their own ${populationName(ref, inputs)}:used:.`
+      : null,
   };
 }
 
@@ -371,6 +393,7 @@ export function perCapitaValues(
     : $localize`:Note of values per km²; SOURCE the area and its period@@perCapita.note.area:Computed by the app (ADR-0030): value ÷ area in km², area ${denominator.source}:source: (the latest period).`;
   const notes = [
     formula,
+    ...(denominator.notice ? [denominator.notice] : []),
     ...(capita && !sameYear
       ? [
           $localize`:Note when the population of an earlier year divides the value; P is the population's period, V the value's@@perCapita.note.earlier:No population for ${formatPeriod(period)}:v:; the latest earlier one (${formatPeriod(denominator.period)}:p:) is used.`,
@@ -428,5 +451,6 @@ export function perCapitaValues(
     aggregation: 'none',
     csvColumns,
     notes,
+    notice: denominator.notice ?? null,
   };
 }

@@ -1,0 +1,91 @@
+.nearby {
+  margin: 8px 0;
+  font-size: 13px;
+}
+
+h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+p {
+  margin: 0 0 4px;
+}
+
+.how {
+  font-size: 12px;
+}
+
+.radii {
+  margin: 4px 0 8px;
+}
+
+.layer {
+  margin: 8px 0 12px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 2px;
+  font-weight: 600;
+}
+.kind {
+  flex: none;
+  color: var(--lx-text-secondary);
+}
+
+ul {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+
+li {
+  margin: 2px 0;
+}
+
+.distance {
+  font-variant-numeric: tabular-nums;
+}
+/* A point's distance within the radius: a short neutral bar that grows from the left (never a rating colour). */
+.reach {
+  display: inline-block;
+  width: 28px;
+  height: 4px;
+  margin: 0 6px 0 2px;
+  vertical-align: middle;
+  border-radius: 2px;
+  background: var(--lx-track);
+  overflow: hidden;
+
+  > span {
+    display: block;
+    height: 100%;
+    background: var(--lx-text-secondary);
+    transform-origin: left center;
+    transition: transform var(--lx-motion-medium) var(--lx-ease-out);
+    animation: nearby-reach var(--lx-motion-medium) var(--lx-ease-out) backwards;
+  }
+}
+@keyframes nearby-reach {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.more {
+  margin: 0 0 8px;
+}
+
+/* Room around the credit's links, so each keeps a 24 px target (WCAG 2.5.8) next to "Show more". */
+lx-source-chip {
+  display: block;
+  margin: 6px 0;
+}
+
+.credit {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+}

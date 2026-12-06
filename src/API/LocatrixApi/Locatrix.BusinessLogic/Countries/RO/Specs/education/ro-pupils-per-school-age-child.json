@@ -76,5 +76,11 @@
         "ro": "Elevii din anul școlar A/A+1 (eticheta INS A) sunt împărțiți la copiii de 5–19 ani de la 1 ianuarie a anului A+1, dată care cade în anul școlar."
       }
     }
-  ]
+  ],
+  "checks": {
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

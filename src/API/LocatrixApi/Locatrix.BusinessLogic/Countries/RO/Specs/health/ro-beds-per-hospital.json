@@ -72,5 +72,11 @@
         "ro": "Paturile din anul A sunt împărțite la spitalele din anul A; spitalele pe localități încep în 1995, deci anii anteriori nu au valoare."
       }
     }
-  ]
+  ],
+  "checks": {
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

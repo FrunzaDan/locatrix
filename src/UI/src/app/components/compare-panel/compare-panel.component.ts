@@ -43,6 +43,8 @@ import { GeoLevel } from '../../interfaces/geography';
 import { creditLines, credits, datasetCredit, dataDisclaimer } from '../../utils/download-credits';
 import { formatNumber, formatPeriod, formatValue } from '../../utils/format';
 import { pluralCategory } from '../../utils/locale';
+import { rankSteps } from '../../utils/compare-motion';
+import { categoryIcon } from '../../utils/data-icons';
 import { bandNote, categoryLabel, isCategorical, traitNotes } from '../../utils/indicator-traits';
 import { CATEGORICAL, themedColor } from '../../utils/palette';
 import { COLOR_THEME } from '../../services/theme.service';
@@ -618,6 +620,21 @@ export class ComparePanelComponent {
   protected rankPoint(id: string, period: string): RankPoint | undefined {
     return this.rankLookup().get(id)?.get(period);
   }
+  /** Each place's step in rank against its previous ranked period (direction only; the table words it). */
+  private readonly stepLookup = computed(
+    () => new Map(this.history().map((h) => [h.id, rankSteps(h.points)] as const)),
+  );
+  protected rankStep(id: string, period: string): number {
+    return this.stepLookup().get(id)?.get(period) ?? 0;
+  }
+  /** The compared indicator's category: its icon (one picture per category, everywhere) and name. */
+  protected readonly categoryIconName = computed(() =>
+    categoryIcon(this.option()?.dataset.category),
+  );
+  protected readonly categoryText = computed(() => {
+    const id = this.option()?.dataset.category;
+    return id ? this.catalog.categoryName(id) : '';
+  });
   protected rankCell(id: string, period: string): string {
     const p = this.rankPoint(id, period);
     return p

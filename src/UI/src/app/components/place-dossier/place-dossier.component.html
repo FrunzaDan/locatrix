@@ -119,6 +119,10 @@
                     <lx-icon [name]="icon" [size]="13" [class]="c.tone" />
                   }
                   {{ c.text }}
+                  @if (c.citation; as citation) {
+                    ·
+                    <a [href]="citation.url" target="_blank" rel="noopener">{{ citation.text }}</a>
+                  }
                 </span>
               }
               @if (bandRanks().get(key(g.dataset, r)); as band) {

@@ -118,6 +118,9 @@ describe('indicator traits (ADR-0048)', () => {
     expect(isForbiddenPair(justice, justice)).toBe(false);
     expect(isForbiddenPair(justice, {})).toBe(false);
     expect(isForbiddenPair(civic, { sensitivity: 'identity' })).toBe(false);
+    expect(isForbiddenPair(justice, { sensitivity: 'identity' })).toBe(true);
+    expect(isForbiddenPair({ sensitivity: 'identity' }, justice)).toBe(true);
+    expect(mayCombine([{}, { sensitivity: 'identity' }, justice])).toBe(false);
     expect(mayCombine([{}, justice, civic])).toBe(false);
     expect(mayCombine([{}, justice, {}])).toBe(true);
     expect(mayCombine([])).toBe(true);

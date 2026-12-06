@@ -685,6 +685,12 @@ public sealed class PlaceFilesBuilder(IArtifactStore store)
                     continue;
                 }
 
+                // The pack's list is only an order of preference (ADR-0057): each entry must be a population by concept.
+                if (dataset.Indicators[found.n].Concept is not (IndicatorConcept.PopulationResident or IndicatorConcept.PopulationDomicile))
+                {
+                    issues.Warning("places.band_concept", $"{dataset.Id}/{found.Id} bands places by population but carries no population concept (ADR-0057).");
+                }
+
                 var period = rows.Max(values.Period);
                 var cut = PopulationBands.Cut([.. rows.Where(r => values.Period(r) == period).Select(r => (places[values.Place(r)].Id, values.Value(r)))]);
                 foreach (var (id, band) in cut)

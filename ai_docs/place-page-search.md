@@ -9,10 +9,12 @@ The place page `/places/:id`, the place files in the web app, global search, pla
 - Place files (ADR-0037, `PlaceStore.place()`, null = none for the level → load as before): the God's Eye dossier reads them via `utils/place-file-profile.ts` (same `ProfileGroup`s as `placeProfile()`, ties share the better rank in both) and loads a dataset only where the file can't say (map period ≠ the latest, other version);
   Analytics compare (per-year datasets) and Explore's trend read the places' files, not every year. Specs build files with `testing/place-file-builder.ts`.
 - Global search (`components/global-search`, shell top bar, `@defer (on idle)`): places (name, level word, parent), datasets, indicators;
-  ranking in `utils/search.ts` (`fold()`, exact > prefix > word start > contains, coarse level first); entities load on first focus; `/` focuses it.
+  ranking in `utils/search.ts` (`fold()`, exact > prefix > word start > contains, coarse level first); entities load on first focus; `/` focuses it at once (the shell takes the key, `searchWanted` loads the deferred box, which focuses itself; never in an input).
 - Place page `/places/:id` (`components/place-page`, roadmap D1): reads the place file (`PlaceStore`, ADR-0037); values by
   category with verdict, rank, percentile, band rank and `lx-sparkline` (inline SVG, summary in words), stand-outs (≥ 90 / ≤ 10
   percentile, ≥ 20 peers), neighbours, places inside, gaps, CSV + JSON; pure helpers `utils/place-file.ts`; no file → notice + map links.
+  Points nearby (`lx-place-nearby`, wave 17): card after Neighbours; a checkbox per GeoJSON point layer (wave 18 C):
+  nothing loads until one is ticked, then that layer and the place's box (rail stations 65 kB gzip); its list code is `@defer`red; no card for a level without boundaries.
   Position words (percentile, band rank) come from `utils/distribution.ts` on the page, Explore and the dossier alike; no strip there (one file has no peers' values).
 - Sections (wave 15, P): `utils/place-sections.ts` (`placeSections`, `ancestorsToLoad`, `placeChecks`) groups values by
   top-level category (ADR-0047 `parent`, catalog order; `h4` per child; empty sections hidden; each ends with its sources);
@@ -41,4 +43,10 @@ The place page `/places/:id`, the place files in the web app, global search, pla
   names link to `/datasets/<id>#indicator-<id>`. The per-section licence lines stay.
 - Links onward per row: Explore, God's Eye, Compare (this place and its parent), all from `utils/app-links.ts`.
 - `lxReveal`: a card that starts below the fold fades up once; visible by default, never hidden in print.
-- `beforeprint` loads `checks.json`, so "Two sources" is in a page printed before scrolling.
+- `checks.json` loads on `beforeprint`, Ctrl/Cmd+P (`utils/print.ts`) and the print media query (a browser prints the page
+  as it is when `beforeprint` returns); File > Print before it loads may still miss "Two sources".
+- Departures (God's Eye dossier): the button says before the click that it loads the timetable (~0.3 MB) and after it
+  when the place has no station (no published station-place index yet).
+- UX wave 2 (D): hero chips (level, population band from `peers.band`), section nav category icons and a sliding marker,
+  a neutral percentile meter (ranked rows), category icons on headline tiles, MPs' party/group chips (`utils/place-motion.ts`).
+  Search options carry a type icon (F); the active option shows an accent bar.

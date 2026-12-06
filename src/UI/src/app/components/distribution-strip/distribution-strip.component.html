@@ -15,16 +15,12 @@
           [attr.stroke]="ink().primary"
         />
       }
-      @if (selected(); as s) {
-        <path
-          class="selected"
-          [attr.d]="'M' + s.x * width + ' 6V30'"
-          [attr.stroke]="ink().primary"
-        />
-      }
     </svg>
     @if (selected(); as s) {
-      <span class="marker" [style.left.%]="s.x * 100"></span>
+      <!-- The selected place: a triangle over a thick tick; it glides to a new place or value. -->
+      <span class="marker" [style.left.%]="s.x * 100"
+        ><span class="selected" [style.background]="ink().primary"></span
+      ></span>
     }
   </div>
   <div class="ends" aria-hidden="true">

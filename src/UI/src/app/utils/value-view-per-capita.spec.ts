@@ -1,4 +1,4 @@
-import { DatasetInfo } from '../interfaces/catalog';
+import { DatasetInfo, IndicatorConcept } from '../interfaces/catalog';
 import { testDataset } from '../testing/fake-data-source';
 import { ObservationIndex } from './observation-index';
 import {
@@ -12,7 +12,7 @@ import {
 } from './value-view-per-capita';
 import { viewNeeds, viewOptions, viewValues, ViewContext, ViewInputs } from './value-view';
 
-const sumIndicator = (id: string, name = id) => ({
+const sumIndicator = (id: string, name = id, concept?: IndicatorConcept) => ({
   id,
   name,
   description: '',
@@ -20,6 +20,7 @@ const sumIndicator = (id: string, name = id) => ({
   aggregation: 'sum' as const,
   decimals: 0,
   derivedLevels: [],
+  ...(concept ? { concept } : {}),
 });
 
 const spend = testDataset({
@@ -35,32 +36,27 @@ const pop = testDataset({
   geoLevels: ['country', 'nuts3', 'lau'],
   periods: ['2022', '2023'],
   flags: [{ code: 'p', label: 'provisional', count: 1 }],
-  indicators: [sumIndicator('population', 'Population')],
+  indicators: [sumIndicator('population', 'Population', 'population.domicile')],
 });
 const census = testDataset({
   id: 'xx-census',
   title: 'Census',
   geoLevels: ['country', 'lau'],
   periods: ['2021'],
-  indicators: [sumIndicator('residents', 'Residents')],
+  indicators: [sumIndicator('residents', 'Residents', 'population.resident')],
 });
 const area = testDataset({
   id: 'xx-area',
   title: 'Area',
   geoLevels: ['country', 'lau', 'nuts3'],
   periods: ['2020', '2021'],
-  indicators: [sumIndicator('area_km2', 'Area')],
+  indicators: [sumIndicator('area_km2', 'Area', 'area.km2')],
 });
 const datasets: readonly DatasetInfo[] = [spend, pop, census, area];
 const content = {
   levelPlurals: {},
   dashboard: { kpis: [], rankings: [] },
   correlationTemplates: async () => [],
-  populationIndicators: [
-    { datasetId: 'xx-pop', indicatorId: 'population' },
-    { datasetId: 'xx-census', indicatorId: 'residents' },
-  ],
-  areaIndicators: [{ datasetId: 'xx-area', indicatorId: 'area_km2' }],
 };
 
 function contextFor(
@@ -354,5 +350,87 @@ describe('per km² values', () => {
   it('is unavailable when the area is not loaded', () => {
     const viewed = viewValues({ kind: 'perArea' }, { ...inputs('area'), extra: new Map() });
     expect(viewed.unavailable).not.toBeNull();
+  });
+});
+
+describe('denominators found from the catalog concepts (ADR-0057)', () => {
+  const view = {
+    kind: 'perCapita' as const,
+    population: { datasetId: 'xx-pop', indicatorId: 'population' },
+  };
+  /** A resident population published by region only, like a county-only population. */
+  const regional = testDataset({
+    id: 'xx-regional',
+    title: 'Regional population',
+    geoLevels: ['country', 'nuts3'],
+    periods: ['2023', '2024'],
+    indicators: [sumIndicator('population', 'Residents', 'population.resident')],
+  });
+  const regionalView = {
+    kind: 'perCapita' as const,
+    population: { datasetId: 'xx-regional', indicatorId: 'population' },
+  };
+
+  it('prefers the resident population when it holds the same year as the population by domicile', () => {
+    const context = contextFor(spend, 'lau', '2021');
+    const both = { ...pop, periods: ['2021', '2022', '2023'] };
+    const option = perCapitaOption({ ...context, datasets: [spend, both, census, area] });
+    // Same year (2021) in both: resident before domicile.
+    expect(option?.choices?.map((c) => c.value)).toEqual([
+      'xx-census/residents',
+      'xx-pop/population',
+    ]);
+    // 2024: the population by domicile holds a later year (2023) than the census (2021), so it comes first.
+    expect(
+      perCapitaOption({ ...context, subject: { ...context.subject, period: '2024' } })?.view,
+    ).toEqual(view);
+  });
+
+  it('never takes a population of another country, nor an indicator without a concept', () => {
+    const elsewhere = { ...census, id: 'yy-census', countryCode: 'YY' };
+    const plain = testDataset({
+      id: 'xx-plain',
+      geoLevels: ['nuts3', 'lau'],
+      indicators: [sumIndicator('people', 'People')],
+    });
+    const context = { ...contextFor(spend, 'lau'), datasets: [spend, elsewhere, plain] };
+    expect(perCapitaOption(context)).toBeNull();
+    expect(perAreaOption(context)).toBeNull();
+  });
+
+  it('divides a level that lacks the chosen population by its own one, and says so', () => {
+    // The county map chose the regional population; the drill-down's municipalities divide by theirs.
+    const all = [spend, pop, census, area, regional];
+    const lau = { ...contextFor(spend, 'lau'), datasets: all };
+    expect(perCapitaNeeds(regionalView, lau)).toEqual([
+      { datasetId: 'xx-pop', periods: ['2022', '2023'] },
+    ]);
+    const viewed = viewValues(regionalView, {
+      ...inputs('pop'),
+      ...lau.subject,
+      context: lau,
+    });
+    expect(viewed.unavailable).toBeNull();
+    expect(viewed.values().get('A')).toBe(10); // 1000 / 100 (xx-pop 2023), as with xx-pop chosen
+    expect(viewed.notice).toBe(
+      'Residents (Regional population) is not published for these places; they are divided by their own Population (Population).',
+    );
+    expect(viewed.notes).toContain(viewed.notice!);
+    // At the level that publishes the chosen population there is nothing to say.
+    expect(viewValues(view, inputs('pop')).notice).toBeNull();
+  });
+
+  it('says why when the level publishes no population at all', () => {
+    const nuts2 = { ...contextFor(spend, 'nuts2'), datasets: [spend, regional] };
+    expect(perCapitaNeeds(regionalView, nuts2)).toEqual([]);
+    const viewed = viewValues(regionalView, {
+      ...inputs('pop'),
+      ...nuts2.subject,
+      context: nuts2,
+    });
+    expect(viewed.computed).toBe(false);
+    expect(viewed.unavailable).toBe(
+      'No population is published for these places, so they cannot be divided by Residents (Regional population) or any other population.',
+    );
   });
 });

@@ -28,6 +28,15 @@ import type {
   TimetableTrain,
 } from './timetable';
 import type {
+  IndicatorLink,
+  LinkControl,
+  LinkControlResult,
+  LinkLevel,
+  LinksArtifact,
+  LinkSide,
+  LinkWithin,
+} from './links';
+import type {
   CheckFinding,
   CheckPlace,
   ChecksArtifact,
@@ -75,6 +84,7 @@ import type {
   SourceInfo,
   ValueBand,
   ValueCategory,
+  CitedReference,
 } from './catalog';
 import type {
   BoundaryCollection,
@@ -122,6 +132,7 @@ export type ContractChecks = [
   Expect<Mirrors<DatasetInfo, Published.DatasetInfo>>,
   Expect<Mirrors<IndicatorDefinition, Published.IndicatorDefinition>>,
   Expect<Mirrors<IndicatorBand, Published.IndicatorBand>>,
+  Expect<Mirrors<CitedReference, Published.CitedReference>>,
   Expect<Mirrors<ValueCategory, Published.ValueCategory>>,
   Expect<Mirrors<ObservationFlag, Published.ObservationFlag>>,
   Expect<Mirrors<Provenance, Published.Provenance>>,
@@ -173,6 +184,14 @@ export type ContractChecks = [
   Expect<Mirrors<CheckSummary, Published.CheckSummary>>,
   Expect<Mirrors<CheckTestResult, Published.CheckTestResult>>,
   Expect<Mirrors<CheckPlace, Published.CheckPlace>>,
+  // links.json (ADR-0058)
+  Expect<Mirrors<LinksArtifact, Published.LinksArtifact>>,
+  Expect<Mirrors<LinkLevel, Published.LinkLevel>>,
+  Expect<Mirrors<LinkControl, Published.LinkControl>>,
+  Expect<Mirrors<LinkSide, Published.LinkSide>>,
+  Expect<Mirrors<IndicatorLink, Published.IndicatorLink>>,
+  Expect<Mirrors<LinkControlResult, Published.LinkControlResult>>,
+  Expect<Mirrors<LinkWithin, Published.LinkWithin>>,
   // representation/<CC>.json
   Expect<Mirrors<RepresentationArtifact, Published.RepresentationArtifact>>,
   Expect<Mirrors<Legislature, Published.Legislature>>,

@@ -9,13 +9,16 @@ import {
   signal,
 } from '@angular/core';
 import {
+  citedAheadText,
+  citedNationalText,
   ColorClass,
   ColorScale,
   comparisonText,
+  referenceVerdictClass,
   Verdict,
-  verdictClass,
   verdictIcon,
 } from '../../utils/color-scale';
+import { LegendEntry } from '../../utils/map-motion';
 import { IconComponent } from '../icon/icon.component';
 import { upperFirst } from '../../utils/coverage-gaps';
 import { IconName } from '../../constants/icons.constants';
@@ -40,7 +43,7 @@ export type LegendHover =
   | { readonly kind: 'gap' };
 
 /** A legend entry's key: `c<index>` for a class, else `noData` or `gap`. */
-type EntryKey = `c${number}` | 'noData' | 'gap';
+type EntryKey = LegendEntry;
 
 interface LegendGroup {
   readonly verdict: Verdict;
@@ -84,6 +87,8 @@ export class MapLegendComponent {
   readonly selectedId = input<string | null>(null);
   readonly selectedName = input<string | undefined>(undefined);
   readonly direction = input<IndicatorDirection | undefined>(undefined);
+  /** The entry of the place under the map's pointer (UX wave 2): marked, not lit, so the map is not dimmed. */
+  readonly pointed = input<LegendEntry | null>(null);
   /** The entry under the pointer or focus; null when none. */
   readonly classHover = output<LegendHover | null>();
   /** The theme drawn (D12): swatches show the colours the map draws ({@link themedColor}). */
@@ -200,6 +205,18 @@ export class MapLegendComponent {
     return gap ? upperFirst(gap.label) : null;
   });
 
+  /** Beside a cited target (ADR-0057): the country's value in words ("Romania: 69.0 %"); null when none. */
+  protected readonly nationalText = computed(() => {
+    const reference = this.scale().reference;
+    return reference ? citedNationalText(reference, this.format()) : null;
+  });
+
+  /** While a cited target is not yet in force: when it applies and why its short side is orange. */
+  protected readonly aheadText = computed(() => {
+    const reference = this.scale().reference;
+    return reference ? citedAheadText(reference) : null;
+  });
+
   protected readonly groups = computed<LegendGroup[]>(() => {
     const scale = this.scale();
     const reference = scale.reference;
@@ -211,7 +228,7 @@ export class MapLegendComponent {
         verdict,
         label: comparisonText(verdict, reference),
         icon: verdictIcon(verdict, reference.sense) as IconName | null,
-        tone: verdictClass(verdict, reference.sense),
+        tone: referenceVerdictClass(verdict, reference),
         classes: scale.classes.filter((c) => c.verdict === verdict),
       }))
       .filter((g) => g.classes.length > 0);

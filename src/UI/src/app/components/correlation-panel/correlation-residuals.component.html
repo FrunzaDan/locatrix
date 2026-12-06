@@ -1,0 +1,224 @@
+<details class="residuals" [open]="open()" (toggle)="toggled($event)">
+  <summary>
+    <lx-icon name="map" [size]="16" />
+    <span
+      i18n="
+        Opens the map of places above or below the trend line under the correlation
+        chart@@residuals.panel.summary"
+      >Above or below the trend</span
+    >
+    <lx-icon name="expand_more" class="chevron" [size]="16" />
+  </summary>
+  @if (open()) {
+    <div class="residuals-body">
+      <p class="intro lx-muted">
+        @if (sensitive()) {
+          <ng-container
+            i18n="
+              Introduction of the residual section for sensitive data
+              (ADR-0048)@@residuals.panel.introSensitive"
+            >Where each place sits against the trend line the chart draws. Sensitive data is not
+            coloured across all places: only the places the chart names as far from the trend (2
+            standard deviations or more) are shown, in alphabetical order.</ng-container
+          >
+        } @else {
+          <ng-container i18n="Introduction of the residual section@@residuals.panel.intro"
+            >Where each place sits against the trend line the chart draws: its Y minus the Y the
+            line predicts at its X, in standard deviations (SD) of all places' distances from the
+            line.</ng-container
+          >
+        }
+        @if (logX() || logY()) {
+          <ng-container
+            i18n="Added to the introduction when an axis has a log scale@@residuals.panel.introLog"
+          >
+            On a log axis the distances are of log10 of the values, as plotted.</ng-container
+          >
+        }
+      </p>
+      @if (residuals()) {
+        @if (hasBoundaries()) {
+          <div class="map-block">
+            <ul
+              class="legend"
+              aria-label="Map colours"
+              i18n-aria-label="
+                Accessible name of the legend of the residual map@@residuals.panel.legendLabel"
+            >
+              @for (entry of legend(); track entry.label) {
+                <li>
+                  <span class="swatch" [style.background]="entry.color" aria-hidden="true"></span>
+                  {{ entry.label }}
+                </li>
+              }
+            </ul>
+            @if (boundariesFailed()) {
+              <p
+                class="lx-muted"
+                role="status"
+                i18n="
+                  Shown instead of the residual map when the boundaries could not be
+                  loaded@@residuals.panel.boundariesFailed"
+              >
+                The boundaries could not be loaded; the table below has the same places.
+              </p>
+            } @else {
+              @defer (on immediate) {
+                <lx-choropleth-map
+                  class="map"
+                  [boundaries]="boundaries()"
+                  [values]="mapValues()"
+                  [scale]="mapScale()"
+                  [bbox]="bbox()"
+                  [basemapStyle]="null"
+                  [showLegend]="false"
+                  [describePlace]="describePlace()"
+                  [placeName]="placeName"
+                  [attribution]="attribution()"
+                  [ariaLabel]="mapLabel()"
+                />
+              } @placeholder {
+                <div class="map map-placeholder"></div>
+              }
+            }
+          </div>
+        } @else {
+          <p
+            class="lx-muted"
+            i18n="
+              Shown when the level of the correlation has no map boundaries; the table follows;
+              level such as county@@residuals.panel.noMap"
+          >
+            There is no map by
+            {{
+              levelNoun()  // i18n(ph="level")
+            }}: the table below lists the places.
+          </p>
+        }
+        <ul class="notes lx-muted">
+          @if (!sensitive()) {
+            <li i18n="Note under the residual map on its classes@@residuals.panel.sdNote">
+              SD: the standard deviation of all places' distances from the line. Classes are in
+              those units, so they say how unusual a place is among these places, not by how much in
+              the indicator's unit.
+            </li>
+          }
+          <li>{{ placesNotPeople }}</li>
+        </ul>
+        <div class="table-head">
+          <h4 i18n="Heading of the residual table@@residuals.panel.tableHeading">
+            Places against the trend
+          </h4>
+          <button matButton="outlined" type="button" (click)="exportCsv()">
+            <lx-icon name="download" matButtonIcon /> CSV
+          </button>
+        </div>
+        @if (rows().length > 0) {
+          <div
+            class="table-scroll"
+            tabindex="0"
+            role="region"
+            aria-label="Places against the trend"
+            i18n-aria-label="
+              Accessible name of the scrolling residual table@@residuals.panel.tableRegion"
+          >
+            <table class="lx-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ levelName() }}</th>
+                  <th scope="col" class="num">X: {{ x().label }}</th>
+                  <th scope="col" class="num">Y: {{ y().label }}</th>
+                  <th
+                    scope="col"
+                    class="num"
+                    i18n="
+                      Column of the residual table: the Y the trend line
+                      predicts@@residuals.panel.expected"
+                  >
+                    Expected Y
+                  </th>
+                  @if (ratio()) {
+                    <th
+                      scope="col"
+                      class="num"
+                      i18n="
+                        Column of the residual table on a log Y axis: Y compared with the expected Y
+                        in percent@@residuals.panel.differencePercent"
+                    >
+                      Y vs expected
+                    </th>
+                  } @else {
+                    <th
+                      scope="col"
+                      class="num"
+                      i18n="
+                        Column of the residual table: Y minus the expected
+                        Y@@residuals.panel.difference"
+                    >
+                      Y − expected
+                    </th>
+                  }
+                  @if (sensitive()) {
+                    <th
+                      scope="col"
+                      i18n="Column of the residual table for sensitive data@@residuals.panel.side"
+                    >
+                      Side
+                    </th>
+                  } @else {
+                    <th
+                      scope="col"
+                      class="num"
+                      i18n="
+                        Column of the residual table: distance in standard
+                        deviations@@residuals.panel.sdColumn"
+                    >
+                      SD
+                    </th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of rows(); track p.id) {
+                  <tr>
+                    <th scope="row">
+                      <a [routerLink]="placeCommands(p.id)">{{ p.name }}</a>
+                    </th>
+                    <td class="num lx-num">{{ formatX(p.x) }}</td>
+                    <td class="num lx-num">{{ formatY(p.y) }}</td>
+                    <td class="num lx-num">{{ formatY(p.expected) }}</td>
+                    <td class="num lx-num">{{ formatDifference(p) }}</td>
+                    @if (sensitive()) {
+                      <td>{{ side(p) }}</td>
+                    } @else {
+                      <td class="num lx-num">{{ formatSd(p) }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p
+            class="lx-muted"
+            i18n="
+              Shown for sensitive data when the chart names no place as far from the
+              trend@@residuals.panel.noneNamed"
+          >
+            The chart names no place as far from the trend.
+          </p>
+        }
+        <lx-source-attribution class="attribution" [sources]="sources()" />
+      } @else {
+        <p
+          class="lx-muted"
+          i18n="
+            Shown when every place is on the trend line, so no distance can be
+            standardised@@residuals.panel.onLine"
+        >
+          Every place is on the trend line.
+        </p>
+      }
+    </div>
+  }
+</details>

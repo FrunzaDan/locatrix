@@ -147,24 +147,6 @@
         <target>Niciuna</target>
       </segment>
     </unit>
-    <unit id="datasets.admin.hideInfo">
-      <notes>
-        <note category="description">Button that hides a build step&apos;s informational messages</note>
-      </notes>
-      <segment>
-        <source>{VAR_PLURAL, plural, =1 {Hide 1 info message} other {Hide <ph id="0" equiv="INTERPOLATION"/> info messages}}</source>
-        <target>{VAR_PLURAL, plural, =1 {Ascundeți 1 mesaj informativ} few {Ascundeți <ph id="0" equiv="INTERPOLATION"/> mesaje informative} other {Ascundeți <ph id="0" equiv="INTERPOLATION"/> de mesaje informative}}</target>
-      </segment>
-    </unit>
-    <unit id="datasets.admin.showInfo">
-      <notes>
-        <note category="description">Button that shows a build step&apos;s informational messages</note>
-      </notes>
-      <segment>
-        <source>{VAR_PLURAL, plural, =1 {Show 1 info message} other {Show <ph id="0" equiv="INTERPOLATION"/> info messages}}</source>
-        <target>{VAR_PLURAL, plural, =1 {Afișați 1 mesaj informativ} few {Afișați <ph id="0" equiv="INTERPOLATION"/> mesaje informative} other {Afișați <ph id="0" equiv="INTERPOLATION"/> de mesaje informative}}</target>
-      </segment>
-    </unit>
     <unit id="datasets.admin.sources">
       <notes>
         <note category="description">Heading of the table of sources and their licences</note>

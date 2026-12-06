@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<!-- Romanian translations of the "templates" area (ADR-0026, ai_docs/i18n.md): ids start with "templates.". Correlation templates added in wave 13 and the two-source line (wave 13, agent T); themes and more examples (analytics wave, agent T). -->
+<!-- Romanian translations of the "templates" area (ADR-0026, ai_docs/i18n.md): ids start with "templates.". Correlation templates added in wave 13 and the two-source line (wave 13, agent T); themes and more examples (analytics wave, agent T); the "hard questions" theme (wave 19, agent Q). -->
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
   <file id="ngi18n" original="ng.template">
     <unit id="templates.schoolUnits.title">
@@ -2160,6 +2160,546 @@
       <segment>
         <source>People are counted by the county of the court that convicted them; unemployment is for December 2024 and GDP for 2024. Counties are places, not people: nothing here says who is convicted.</source>
         <target>Persoanele sunt numărate după județul instanței care le-a condamnat; șomajul este pentru decembrie 2024, iar PIB-ul pentru 2024. Județele sunt locuri, nu persoane: nimic de aici nu spune cine este condamnat.</target>
+      </segment>
+    </unit>
+    <unit id="templates.theme.hardQuestions">
+      <notes>
+        <note category="description">Theme of correlation examples that ask pointed questions about money, need and fairness</note>
+      </notes>
+      <segment>
+        <source>Hard questions</source>
+        <target>Întrebări dificile</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardTransfersGdp.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Does the state&apos;s money go where the need is?</source>
+        <target>Ajung banii statului acolo unde este nevoie de ei?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardTransfersGdp.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do the municipalities of counties with a lower GDP per inhabitant receive more from the state and other budgets per inhabitant?</source>
+        <target>Primesc localitățile din județele cu un PIB pe locuitor mai mic mai mulți bani de la bugetul de stat și din alte bugete, pe locuitor?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardTransfersGdp.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the counties fall along a descending line, and the poorer counties that receive little, or the richer ones that receive much. Compare Pearson r with Spearman&apos;s ρ: a few counties far from the rest can make or hide a pattern. GDP is only one measure of need; the 3D example that holds density fixed asks whether wealth is the reason.</source>
+        <target>Dacă județele se așază de-a lungul unei linii descendente și care sunt județele mai sărace care primesc puțin sau cele mai bogate care primesc mult. Comparați r Pearson cu ρ Spearman: câteva județe aflate departe de celelalte pot crea sau ascunde un tipar. PIB-ul este doar o măsură a nevoii; exemplul 3D care ține fixă densitatea întreabă dacă bogăția este motivul.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardTransfersGdp.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Transfers are the amounts shared from VAT and the subsidies together, in nominal lei, per inhabitant by domicile. Much of them pays for set services, such as schools and social assistance, not for need in general.</source>
+        <target>Transferurile sunt sumele defalcate din TVA și subvențiile împreună, în lei nominali, pe locuitor cu domiciliul. O mare parte din ele plătește servicii anume, precum școlile și asistența socială, nu nevoia în general.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardTransfersGdp.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>County values add up the county&apos;s municipalities, not the county council. GDP is counted where it is produced, so it says little about the incomes of the people who live in the county.</source>
+        <target>Valorile județene adună localitățile din județ, nu consiliul județean. PIB-ul este numărat acolo unde se produce, deci spune puțin despre veniturile oamenilor care locuiesc în județ.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardTransfersGdp.caveat3">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Counties are places, not people: what a county receives per inhabitant says nothing about any one resident.</source>
+        <target>Județele sunt locuri, nu persoane: ce primește un județ pe locuitor nu spune nimic despre vreun locuitor anume.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardTransfersGdp3d.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>State money: poorer counties, or less urban ones?</source>
+        <target>Banii statului: județe mai sărace sau mai puțin urbane?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardTransfersGdp3d.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Does the county&apos;s population-weighted density change what GDP per inhabitant says about the transfers its municipalities receive per inhabitant?</source>
+        <target>Schimbă densitatea ponderată cu populația a județului ceea ce spune PIB-ul pe locuitor despre transferurile pe care le primesc localitățile lui, pe locuitor?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardTransfersGdp3d.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Compare the partial correlation with r: it compares counties of a similar density. If the link between wealth and transfers fades once density is held fixed, the money may follow how people live more than how rich the county is. Turn the chart to see transfers against density from the side.</source>
+        <target>Comparați corelația parțială cu r: ea compară județe cu o densitate asemănătoare. Dacă legătura dintre bogăție și transferuri slăbește când densitatea este fixată, banii pot urma mai degrabă felul în care locuiesc oamenii decât cât de bogat este județul. Rotiți graficul pentru a vedea transferurile față de densitate, din lateral.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardTransfersGdp3d.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Density is from the 2021 census grid; GDP and transfers are for 2024. Transfers are the amounts shared from VAT and the subsidies, in nominal lei per inhabitant by domicile, over the county&apos;s municipalities.</source>
+        <target>Densitatea provine din grila recensământului din 2021; PIB-ul și transferurile sunt pentru 2024. Transferurile sunt sumele defalcate din TVA și subvențiile, în lei nominali pe locuitor cu domiciliul, pentru localitățile din județ.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardTransfersGdp3d.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Counties are places, not people: nothing here says what any one resident receives.</source>
+        <target>Județele sunt locuri, nu persoane: nimic de aici nu spune ce primește vreun locuitor anume.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardCapitalGdp.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do poorer counties build more?</source>
+        <target>Construiesc mai mult județele mai sărace?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardCapitalGdp.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do the municipalities of counties with a lower GDP per inhabitant spend a larger share of their budgets on investment?</source>
+        <target>Cheltuiesc localitățile din județele cu un PIB pe locuitor mai mic o parte mai mare din buget pe investiții?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardCapitalGdp.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the counties fall along a descending line, and the richer counties whose municipalities still invest a large share. A share says how a budget is split, not how much is built: compare it with spending per inhabitant in the same counties.</source>
+        <target>Dacă județele se așază de-a lungul unei linii descendente și care sunt județele mai bogate ale căror localități investesc totuși o parte mare. O pondere spune cum este împărțit un buget, nu cât se construiește: comparați-o cu cheltuielile pe locuitor din aceleași județe.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardCapitalGdp.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>This is money spent in one year, from the executed budgets, not money allocated: an allocation from a national programme can wait years to be paid, and EU and PNRR projects pay out in waves.</source>
+        <target>Sunt bani cheltuiți într-un singur an, din execuția bugetelor, nu bani alocați: o alocare dintr-un program național poate aștepta ani până la plată, iar proiectele cu fonduri UE și din PNRR plătesc în valuri.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardCapitalGdp.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>County values cover the county&apos;s municipalities, not the county council. Counties are places, not people.</source>
+        <target>Valorile județene acoperă localitățile din județ, nu consiliul județean. Județele sunt locuri, nu persoane.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardTopUp.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Does the state top up the places that raise least?</source>
+        <target>Completează statul bugetele locurilor care strâng cel mai puțin?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardTopUp.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do municipalities with less own revenue per inhabitant receive more from the state and other budgets per inhabitant?</source>
+        <target>Primesc localitățile cu mai puține venituri proprii pe locuitor mai mulți bani de la bugetul de stat și din alte bugete, pe locuitor?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardTopUp.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether there is a pattern at all, and how far apart the places with the same own revenue are. A few places stretch both axes: switch both to a log scale and compare r with Spearman&apos;s ρ. A missing link is a finding too.</source>
+        <target>Dacă există vreun tipar și cât de departe unele de altele sunt localitățile cu aceleași venituri proprii. Câteva localități întind ambele axe: treceți ambele axe pe scară logaritmică și comparați r cu ρ Spearman. Și lipsa unei legături este un rezultat.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardTopUp.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Transfers are the amounts shared from VAT and the subsidies together, in nominal lei, per inhabitant by domicile; the rules that share them weigh more than own revenue, and part of them pays for set services such as schools.</source>
+        <target>Transferurile sunt sumele defalcate din TVA și subvențiile împreună, în lei nominali, pe locuitor cu domiciliul; regulile după care sunt împărțite cântăresc mai mult decât veniturile proprii, iar o parte din ele plătește servicii anume, precum școlile.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardTopUp.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Small communes share fixed costs among few inhabitants, so their values per inhabitant are high on both axes: size the dots by population. Municipalities are places, not people.</source>
+        <target>Comunele mici împart costuri fixe între puțini locuitori, deci valorile lor pe locuitor sunt mari pe ambele axe: dimensionați punctele după populație. Localitățile sunt locuri, nu persoane.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardDoctorsAge.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Are the doctors where the older people are?</source>
+        <target>Sunt medicii acolo unde sunt vârstnicii?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardDoctorsAge.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do counties with a larger share of residents aged 65 and over have more doctors per 1,000 inhabitants?</source>
+        <target>Au județele cu o pondere mai mare a locuitorilor de 65 de ani și peste mai mulți medici la 1.000 de locuitori?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardDoctorsAge.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether there is a pattern at all, and the counties with many older residents and few doctors. Doctors gather where the medical universities and large hospitals are; try family doctors per 1,000 inhabitants on Y, who work closer to their patients.</source>
+        <target>Dacă există vreun tipar și care sunt județele cu mulți locuitori vârstnici și puțini medici. Medicii se adună acolo unde sunt universitățile de medicină și spitalele mari; încercați pe Y medicii de familie la 1.000 de locuitori, care lucrează mai aproape de pacienți.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardDoctorsAge.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Doctors are counted where they work, not where their patients live; a county with large regional hospitals also treats its neighbours.</source>
+        <target>Medicii sunt numărați acolo unde lucrează, nu acolo unde locuiesc pacienții lor; un județ cu spitale regionale mari îi tratează și pe vecini.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardDoctorsAge.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>The share aged 65 and over is a rough measure of need. Counties are places, not people: it says nothing about the health of any one person.</source>
+        <target>Ponderea persoanelor de 65 de ani și peste este o măsură aproximativă a nevoii. Județele sunt locuri, nu persoane: ea nu spune nimic despre sănătatea vreunei persoane.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardInfantDistance.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Far from a hospital, more infant deaths?</source>
+        <target>Departe de spital, mai mulți copii morți în primul an de viață?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardInfantDistance.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do counties where more residents live over 20 km in a straight line from a hospital have a higher infant mortality?</source>
+        <target>Au județele în care mai mulți locuitori trăiesc la peste 20 km în linie dreaptă de un spital o mortalitate infantilă mai mare?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardInfantDistance.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Move the Y period back a year at a time: infant deaths are few in most counties, so the pattern can change from one year to the next. A pattern that holds over many years says more than any single year.</source>
+        <target>Mutați perioada Y înapoi, câte un an: decesele sub un an sunt puține în majoritatea județelor, deci tiparul se poate schimba de la un an la altul. Un tipar care se păstrează mulți ani spune mai mult decât orice an luat separat.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardInfantDistance.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Distance is in a straight line to the nearest hospital mapped in OpenStreetMap, not travel time, and says nothing about the kind of hospital or whether it has a maternity ward.</source>
+        <target>Distanța este în linie dreaptă până la cel mai apropiat spital cartografiat în OpenStreetMap, nu timpul de drum, și nu spune nimic despre tipul spitalului sau despre existența unei maternități.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardInfantDistance.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>These are recorded deaths under one year per 1,000 live births of the same year; a few deaths more or fewer move a small county&apos;s rate a lot.</source>
+        <target>Sunt decesele înregistrate sub un an la 1.000 de născuți vii din același an; câteva decese în plus sau în minus schimbă mult rata unui județ mic.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardInfantDistance.caveat3">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Counties are places, not people: nothing here says how far any one family lives from a hospital.</source>
+        <target>Județele sunt locuri, nu persoane: nimic de aici nu spune cât de departe de un spital locuiește vreo familie anume.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardOldCars.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Old cars in poorer counties?</source>
+        <target>Mașini vechi în județele mai sărace?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardOldCars.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Is the share of passenger cars over 20 years old higher in counties with a lower GDP per inhabitant?</source>
+        <target>Este ponderea autoturismelor mai vechi de 20 de ani mai mare în județele cu un PIB pe locuitor mai mic?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardOldCars.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Compare Pearson r with Spearman&apos;s ρ: when they differ, a few counties far from the rest drive r. Look for the poorer counties with a young fleet, and move both periods back a year at a time.</source>
+        <target>Comparați r Pearson cu ρ Spearman: când diferă, câteva județe aflate departe de celelalte determină r. Căutați județele mai sărace cu un parc auto tânăr și mutați ambele perioade înapoi, câte un an.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardOldCars.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Cars are counted where they are registered: company and leasing cars are registered where the firm is, which lowers the share of old cars in a few counties.</source>
+        <target>Autoturismele sunt numărate acolo unde sunt înmatriculate: mașinile de firmă și cele în leasing sunt înmatriculate acolo unde este firma, ceea ce scade ponderea mașinilor vechi în câteva județe.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardOldCars.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Counties are places, not people: an old fleet says nothing about who drives the old cars.</source>
+        <target>Județele sunt locuri, nu persoane: un parc auto vechi nu spune nimic despre cine conduce mașinile vechi.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardViolence3d.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Domestic violence: unemployment or departures?</source>
+        <target>Violență domestică: șomaj sau plecări?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardViolence3d.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Does the share of the population away from home at the 2021 census change what unemployment says about the victims of domestic violence reported to the police per 100,000 inhabitants?</source>
+        <target>Schimbă ponderea populației plecate de acasă la recensământul din 2021 ceea ce spune șomajul despre victimele violenței domestice raportate poliției la 100.000 de locuitori?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardViolence3d.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Compare the partial correlation with r: it compares counties where a similar share of the population was away. Turn the chart to see the victims against the absent share from the side.</source>
+        <target>Comparați corelația parțială cu r: ea compară județe în care o parte asemănătoare a populației era plecată. Rotiți graficul pentru a vedea victimele față de ponderea celor absenți, din lateral.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardViolence3d.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>These are victims reported to the police, not all victims: reporting differs between counties and over time, and much violence is never reported.</source>
+        <target>Sunt victimele raportate poliției, nu toate victimele: raportarea diferă de la un județ la altul și de la un an la altul, iar multe cazuri de violență nu sunt raportate niciodată.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardViolence3d.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Counties are places, not people: nothing here says who commits or suffers violence, or that an unemployed person, or a family with someone abroad, is more likely to.</source>
+        <target>Județele sunt locuri, nu persoane: nimic de aici nu spune cine comite sau suferă violență, nici că o persoană șomeră sau o familie cu cineva plecat în străinătate ar fi mai expusă.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardViolence3d.caveat3">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Unemployment and the absent population are from the 2021 census, the victims from the police&apos;s count for 2021.</source>
+        <target>Șomajul și populația absentă provin din recensământul din 2021, iar victimele din numărătoarea poliției pentru 2021.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardTurnout3d.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Do places that live on state money vote more?</source>
+        <target>Votează mai mult localitățile care trăiesc din banii statului?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardTurnout3d.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Does the share of residents aged 65 and over change what transfers per inhabitant say about turnout at the 2024 local elections?</source>
+        <target>Schimbă ponderea locuitorilor de 65 de ani și peste ceea ce spun transferurile pe locuitor despre prezența la alegerile locale din 2024?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardTurnout3d.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Compare the partial correlation with r: it compares places with a similar share of older residents. Look at where the small communes sit: their few inhabitants share fixed costs, which raises transfers per inhabitant. Try a log scale on X.</source>
+        <target>Comparați corelația parțială cu r: ea compară localități cu o pondere asemănătoare a locuitorilor vârstnici. Priviți unde se află comunele mici: puținii lor locuitori împart costuri fixe, ceea ce mărește transferurile pe locuitor. Încercați o scară logaritmică pe X.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardTurnout3d.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Turnout is of the voters on the permanent lists, who include people living abroad; transfers are the amounts shared from VAT and the subsidies, in nominal lei per inhabitant by domicile.</source>
+        <target>Prezența este calculată din alegătorii de pe listele permanente, care îi includ pe cei care locuiesc în străinătate; transferurile sunt sumele defalcate din TVA și subvențiile, în lei nominali pe locuitor cu domiciliul.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardTurnout3d.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Places, not people: a commune&apos;s turnout says nothing about whether the people who benefit from public money vote, or how.</source>
+        <target>Locuri, nu persoane: prezența într-o comună nu spune nimic despre dacă oamenii care beneficiază de bani publici votează, nici despre cum votează.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardExamWealth.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>A test of the pupils, or of the county?</source>
+        <target>Un test al elevilor sau al județului?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardExamWealth.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Are the 8th-grade National Evaluation averages higher in counties with a higher GDP per inhabitant?</source>
+        <target>Sunt mediile de la Evaluarea Națională de la finalul clasei a VIII-a mai mari în județele cu un PIB pe locuitor mai mare?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardExamWealth.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Whether the counties line up along a rising line, and the poorer counties whose pupils score above the trend. Try the share of candidates with an average of at least 5 on Y, and earlier years.</source>
+        <target>Dacă județele se așază de-a lungul unei linii ascendente și care sunt județele mai sărace ai căror elevi obțin rezultate peste tendință. Încercați pe Y ponderea candidaților cu media de cel puțin 5 și anii anteriori.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardExamWealth.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>The mean is of the pupils who sat the exam, counted where their school is; pupils who left school earlier, or did not sit it, are not in it.</source>
+        <target>Media este a elevilor care au susținut examenul, numărați acolo unde este școala lor; elevii care au părăsit școala mai devreme sau nu l-au susținut nu sunt incluși.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardExamWealth.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Counties are places, not people: a county&apos;s mean says nothing about any one pupil or the income of their family.</source>
+        <target>Județele sunt locuri, nu persoane: media unui județ nu spune nimic despre vreun elev anume sau despre venitul familiei lui.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardPupilsTeacher3d.title">
+      <notes>
+        <note category="description">Title of a correlation example</note>
+      </notes>
+      <segment>
+        <source>More pupils per teacher, better results?</source>
+        <target>Mai mulți elevi la un profesor, rezultate mai bune?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardPupilsTeacher3d.question">
+      <notes>
+        <note category="description">Question of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Does the county&apos;s population-weighted density change what the number of pupils per teacher says about the 8th-grade National Evaluation mean?</source>
+        <target>Schimbă densitatea ponderată cu populația a județului ceea ce spune numărul de elevi la un cadru didactic despre media de la Evaluarea Națională de la finalul clasei a VIII-a?</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardPupilsTeacher3d.lookFor">
+      <notes>
+        <note category="description">What to look for in a correlation example</note>
+      </notes>
+      <segment>
+        <source>Compare the partial correlation with r: it compares counties of a similar density. Turn the chart to see the results against density from the side: crowded classes and strong results can both belong to the towns.</source>
+        <target>Comparați corelația parțială cu r: ea compară județe cu o densitate asemănătoare. Rotiți graficul pentru a vedea rezultatele față de densitate, din lateral: clasele aglomerate și rezultatele bune pot ține amândouă de orașe.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardPupilsTeacher3d.caveat1">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Pupils per teacher counts children in kindergarten and pupils of every pre-university level, not the size of 8th-grade classes, in the 2024-2025 school year, which ended with the 2025 exam.</source>
+        <target>Numărul de elevi la un cadru didactic include copiii din grădinițe și elevii din toate nivelurile preuniversitare, nu mărimea claselor a VIII-a, în anul școlar 2024-2025, încheiat cu examenul din 2025.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardPupilsTeacher3d.caveat2">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Pupils are counted by INS and teachers by the Ministry of Education, so the two counts do not always cover the same schools.</source>
+        <target>Elevii sunt numărați de INS, iar cadrele didactice de Ministerul Educației, deci cele două numărători nu acoperă întotdeauna aceleași școli.</target>
+      </segment>
+    </unit>
+    <unit id="templates.hardPupilsTeacher3d.caveat3">
+      <notes>
+        <note category="description">Caveat of a correlation example</note>
+      </notes>
+      <segment>
+        <source>Counties are places, not people: nothing here says how any one class, teacher or pupil does.</source>
+        <target>Județele sunt locuri, nu persoane: nimic de aici nu spune cum se descurcă vreo clasă, vreun profesor sau vreun elev anume.</target>
       </segment>
     </unit>
   </file>

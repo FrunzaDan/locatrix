@@ -32,25 +32,7 @@ Status: **Milestone 1** (static data platform). Target architecture (Milestone 2
 ## 2. Repository layout
 
 The same layout as the sibling repositories (customer-management-system, imalo-education-webapp,
-local-network-discovery); see ADR-0014.
-
-```
-/
-├── src/
-│   ├── API/LocatrixApi/             .NET 10 solution (Locatrix.slnx, Directory.Build.props, Directory.Packages.props)
-│   │   ├── Locatrix.Domain/         artifact contract: catalog, geography, observations, build report
-│   │   ├── Locatrix.BusinessLogic/  Abstractions/, sources, parsing, geography matching, builders, pipeline, publisher
-│   │   ├── Locatrix.DataAccess/     implementations of the Abstractions: download cache, publish folder
-│   │   ├── Locatrix.Cli/            console host and composition root for the pipeline
-│   │   └── Locatrix.Tests/          xUnit v3, one folder per area (Architecture/ checks the layering)
-│   └── UI/                          Angular 22 application (public/data holds the published artifacts)
-├── Documentation/                   Project_Overview, Domain_Model, ADR/, Research/, Roadmap/
-├── ai_docs/                         short working notes for AI assistants (see CLAUDE.md)
-├── data/raw/                        downloaded source files (git-ignored cache)
-├── build.sh, build-test.sh, run.sh  build / build+test / run tooling
-├── global.json                      pinned .NET SDK
-└── .vscode/                         shared launch/tasks/settings/extensions
-```
+local-network-discovery); see ADR-0014. The folder tree is in the [README](README.md#repository-layout).
 
 ### Layers (backend)
 
@@ -116,60 +98,28 @@ report. The previous published version is kept (the build doesn't overwrite it w
 In Milestone 2, layers 1–4 move to object storage + PostgreSQL/PostGIS (schemas `raw`, `core`, `geo`,
 `mart`), and layer 5 becomes API responses and vector tiles.
 
-## 6. Published artifact contract (schema version 1; the catalog is at 2)
+## 6. Domain model and published artifact contract
 
-Since wave 13 (ADR-0044) `catalog.json` is the compact core (`schemaVersion` 2): each provenance's `notes` and
-`sourceUrls` moved to `catalog-details.json`, and the translations (`texts`) to `catalog-texts/<lang>.json` +
-`<lang>.details.json`; all files of one build share `generatedAt`. The generated schemas in `schema/` are the contract;
-the sketch below is the original shape.
+The contract is the C# records in `Locatrix.Domain`; `Locatrix.Cli -- schema` generates the JSON Schemas in `schema/`,
+every published file is validated against them, and the TypeScript interfaces are generated from them and checked at
+compile time (ADR-0009, ADR-0033; `ai_docs/artifact-contract.md`). Changing a shape bumps `schemaVersion`; an optional
+field older readers can ignore does not. The catalog is at version 3 (ADR-0044 and later): `catalog.json` is the compact core,
+notes and source URLs are in `catalog-details.json`, translations in `catalog-texts/<lang>.json`.
 
-```jsonc
-// catalog.json
-{ "schemaVersion": 1, "generatedAt": "...",
-  "countries": [{ "code": "RO", "name": "Romania", "geographyEdition": "SIRUTA 2026-S1",
-                  "levels": [{ "id": "nuts3", "name": "County", "hasBoundaries": true }, ...],
-                  "entitiesPath": "geo/RO/entities.json",
-                  "boundaries": { "nuts3": "geo/RO/boundaries-nuts3.geojson",
-                                  "lau": "geo/RO/boundaries-lau.geojson" },
-                  "boundarySources": { "nuts3": "hdx-ancpi", "lau": "ancpi-uat" },     // level → source id
-                  "boundaryTiles"?: { "lau": { "path": "geo/RO/boundaries-lau.pmtiles", "layer": "lau",
-                                     "minZoom": 0, "maxZoom": 10, "boundsPath": "geo/RO/bounds-lau.json" } } }],
-                                                                     // ADR-0016 amendment: drawn instead of the GeoJSON
-  "sources":  [{ "id": "eurostat", "name": "...", "url": "...", "licence": {...}, "attribution": "..." }],
-  "datasets": [{ "id": "...", "title": "...", "category": "demographics", "sourceIds": ["eurostat"],
-                 "countryCode": "RO", "geoLevels": ["nuts3"], "temporalResolution": "annual",
-                 "periods": ["2014", ...], "indicators": [{ "id": "...", "unit": "persons", "aggregation": "sum", "formula"?: "...", ... }],
-                 "status": "published", "version": "20261202-1a2b3c4d", "observationsPath": "datasets/<id>/observations.json",
-                 "provenance": { "retrievedAt": "...", "sourceUrls": [...], "sourceUpdatedAt": "..." },
-                 "flags"?: [{ "code": "p", "label": "provisional", "count": 86 }],    // ADR-0009 amendment
-                 "licence"?: { "id": "ODbL-1.0", "name": "...", "url": "...", "commercialUse": "allowed" }, ... }],  // ADR-0018
-  "overlays"?: [{ "id": "earthquakes", "title": "...", "geometry": "point", "sourceIds": ["usgs-comcat"],
-                  "period": "1973–2026", "featureCount": 1046, "status": "published", "version": "...",
-                  "path": "overlays/earthquakes/features.geojson",
-                  "properties": [{ "id": "magnitude", "name": "Magnitude", "kind": "number", "decimals": 1 }, ...],
-                  "style": { "sizeBy": "magnitude", "sizeDomain": [2.5, 8] },   // or colorBy + categories, measures
-                  "provenance": { ... },                                          // ADR-0013
-                  "tiles"?: { "path": "overlays/<id>/tiles.pmtiles", "layer": "<id>",   // ADR-0016: the map
-                              "minZoom": 0, "maxZoom": 11 },                       // draws these instead
-                  "licence"?: { ... } }] }                                        // ADR-0018: own licence (ODbL)
-
-// datasets/<id>/observations.json   (columnar-ish rows to keep files small)
-{ "datasetId": "...", "version": "...", "columns": ["indicator","geo","period","value"],
-  "rows": [["population","RO111","2024",555957], ...] }
-// with source status flags the columns end in "flag": [..., "value", "flag"], rows [..., 16800, "p"] or [..., null]
-
-// overlays/<id>/features.geojson   (RFC 7946; every feature has id, name and only the declared properties)
-{ "type": "FeatureCollection", "features": [{ "type": "Feature", "id": "us7000tyw8",
-  "properties": { "id": "us7000tyw8", "name": "M 5.3 - ...", "magnitude": 5.3, ... }, "geometry": { ... } }] }
-
-// overlays/<id>/tiles.pmtiles   (PMTiles v3, gzip MVT, one layer; read with HTTP Range requests; ADR-0016)
-// geo/<CC>/boundaries-<level>.pmtiles   (same format; one feature per place with id and name; ADR-0016 amendment)
-// geo/<CC>/bounds-<level>.json   { "level": "lau", "bounds": { "RO_1017": [w, s, e, n], ... } }
-```
-The C# records in `Locatrix.Domain` define this contract; the JSON Schemas in `schema/` are generated from them and every published file is validated against them, and the TypeScript interfaces in `src/UI/src/app/interfaces/` are checked against the schemas at compile time (ADR-0033). Changing it requires bumping `schemaVersion`;
-adding an optional field that older readers can ignore does not (e.g. `boundarySources`, `formula` (ADR-0012),
-`overlays` (ADR-0013), `tiles` and `boundaryTiles` (ADR-0016), `licence` (ADR-0018; also written into the observations
-file and, with `attribution`, as foreign members of the overlay GeoJSON)).
+- **Source**: id, publisher, url, licence (`commercialUse`), the attribution shown with every value.
+- **Dataset**: id, category, sources, geo levels, periods, indicators, status `published` \| `partial` \| `failed`
+  (a failed build keeps the previous version, stale), version `<yyyyMMdd>-<sha8>`, provenance and flags.
+- **Indicator**: unit, aggregation (`sum` or `none`), decimals, derived levels, formula (ratios, ADR-0012), observed or
+  modelled (ADR-0041), traits such as sensitivity, direction and money basis (ADR-0048).
+- **GeoEntity**: canonical id (`RO`, `RO121`, `RO_1017`), level, name, parent, codes (SIRUTA, NUTS, LAU), former ids
+  (ADR-0023). Milestone 2 adds validity dates, editions and change records (split, merge, rename) in PostGIS.
+- **Observation**: rows `[indicator, geo, period, value(, flag)]`, missing values omitted; a flag carries the source's
+  status code with its label in the catalog.
+- **Overlay**: points, lines or polygons with declared properties and style (ADR-0013), tiled as PMTiles when large
+  (ADR-0016). **Place file**: one place's series and ranks (ADR-0037).
+- **Build report**: per step status, rows read and published, and issues `{severity, code, message, context}`.
+- **Private datasets (Milestone 3, design notes)**: `ownerOrganizationId` (null = public), same indicator and observation
+  model; upload → raw store → column mapping → the same `GeoMatcher` → match report for review → publish to the tenant.
 
 ## 7. Frontend architecture
 

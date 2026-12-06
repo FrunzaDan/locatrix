@@ -330,9 +330,8 @@ export const NATURE_GREENS_DARK = ['#9dd06a', '#57ad5c', '#1a8a6e', '#43834d'] a
 /**
  * Bivariate 3 × 3 grid (Joshua Stevens' blue–pink scheme), indexed `y * 3 + x`: x grows left → right (teal),
  * y grows bottom → top (pink), both high = dark blue. Two light ramps keep the cells apart for most colour-vision
- * types; the legend and tooltips always give both values as text. Both themes: a published scheme, kept whole; on
- * the dark surface its "both high" cell is 2.15:1 (every other cell ≥ 3.7:1), so the legend, the tooltips and the
- * table view carry the values (the relief channel of the dataviz method).
+ * types; the legend and tooltips always give both values as text. This is the light theme; the dark one is
+ * {@link BIVARIATE_DARK}.
  */
 export const BIVARIATE = [
   '#e8e8e8',
@@ -344,6 +343,23 @@ export const BIVARIATE = [
   '#be64ac',
   '#8c62aa',
   '#3b4994',
+] as const;
+
+/**
+ * {@link BIVARIATE} on the dark surface: the same grid, only the "both high" cell lifted (#3b4994 was 2.15:1 on
+ * #191919, now 3.18:1; every other cell was already ≥ 3.7:1). It stays the darkest cell, so lightness still falls
+ * along both axes by at least 0.04 OKLCH per step.
+ */
+export const BIVARIATE_DARK = [
+  '#e8e8e8',
+  '#ace4e4',
+  '#5ac8c8',
+  '#dfb0d6',
+  '#a5add3',
+  '#5698b9',
+  '#be64ac',
+  '#8c62aa',
+  '#5063b5',
 ] as const;
 
 /**
@@ -461,6 +477,7 @@ const DARK_OF: ReadonlyMap<string, string> = (() => {
   add(SEQUENTIAL_ORANGE, SEQUENTIAL_ORANGE_DARK);
   add(NATURE_GREENS, NATURE_GREENS_DARK);
   add(SEQUENTIAL_NEUTRAL, SEQUENTIAL_NEUTRAL_DARK);
+  add(BIVARIATE, BIVARIATE_DARK);
   add(CATEGORICAL, CATEGORICAL_DARK);
   add([CATEGORY_OTHER], [CATEGORY_OTHER_DARK]);
   add([...OWN_COLOR_DARK.keys()], [...OWN_COLOR_DARK.values()]);

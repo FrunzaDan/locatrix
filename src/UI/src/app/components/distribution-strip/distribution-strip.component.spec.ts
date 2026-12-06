@@ -69,7 +69,7 @@ describe('DistributionStripComponent', () => {
       selectedName: 'North',
     });
     expect(el.querySelector<HTMLElement>('.marker')!.style.left).toBe('75%');
-    expect(el.querySelector('path.selected')).not.toBeNull();
+    expect(el.querySelector('.marker .selected')).not.toBeNull();
     expect(el.querySelector('.key')?.textContent).toContain('North: 40 u');
     expect(el.querySelector('.words')?.textContent?.trim()).toBe('Higher than 75% of regions');
   });

@@ -28,15 +28,12 @@ export interface CountryContent {
    */
   readonly correlationTemplates: () => Promise<readonly CorrelationTemplate[]>;
   /**
-   * Published population indicators the correlation chart may size its dots by, in order of preference; the first
-   * whose dataset has the level shown is used. Absent or none published: the option is not offered.
+   * Example questions of the Analytics "Groups" tab (wave 19, agent G), loaded by that tab only (a chunk of its own).
+   * Absent: the tab offers none.
    */
-  readonly populationIndicators?: readonly IndicatorRef[];
-  /**
-   * Published area indicators (km²) a "per km²" view divides by (ADR-0030 amendment), in order of preference; the
-   * first whose dataset has the level shown is used. Absent or none published: the view is not offered.
-   */
-  readonly areaIndicators?: readonly IndicatorRef[];
+  readonly groupsTemplates?: () => Promise<readonly GroupsTemplate[]>;
+  // The populations and areas that "per inhabitant", "per km²" and the correlation dot size divide or size by are not
+  // listed here: the catalog's indicator concepts say which they are (ADR-0057, `utils/indicator-concepts.ts`).
 }
 
 /**
@@ -78,6 +75,28 @@ export interface CorrelationTemplate {
   readonly theme?: CorrelationTheme;
 }
 
+/**
+ * A ready-made view of the Groups tab (wave 19, agent G): one indicator at a period and level, split by a grouping.
+ * Ask and point (ADR-0048 amendment 2026-12-06): the title may be pointed, the texts never state a result or a number.
+ */
+export interface GroupsTemplate {
+  /** Stable kebab-case id (keys and test names, never shown). */
+  readonly id: string;
+  readonly title: string;
+  readonly question: string;
+  /** The indicator split into groups, and its period. */
+  readonly indicator: CorrelationTemplateAxis;
+  readonly level: GeoLevel;
+  /** `region`, `size`, `urban`, or a categorical indicator (the mayor's party) at its period. */
+  readonly by: 'region' | 'size' | 'urban' | CorrelationTemplateAxis;
+  /** The values divided by the population (computed in the browser, ADR-0030). */
+  readonly perInhabitant?: boolean;
+  /** Opens with "Compare within the same size band" on. */
+  readonly within?: boolean;
+  readonly lookFor: string;
+  readonly caveats?: readonly string[];
+}
+
 /** Themes of the correlation examples, in the order the filter shows them. */
 export const CORRELATION_THEMES = [
   'people',
@@ -89,6 +108,8 @@ export const CORRELATION_THEMES = [
   'safety-justice',
   'civic',
   'two-sources',
+  // Wave 19: pointed questions about money, need and fairness; the texts ask and point, results come from the data.
+  'hard-questions',
 ] as const;
 export type CorrelationTheme = (typeof CORRELATION_THEMES)[number];
 

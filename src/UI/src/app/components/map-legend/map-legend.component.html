@@ -8,6 +8,23 @@
   <div class="reference">
     {{ reference.heading ?? reference.label }}: {{ format()(reference.value) }}
   </div>
+  @if (reference.cited; as cited) {
+    <p class="cited" data-cited-reference>
+      <ng-container
+        i18n="
+          Under a map legend's cited target (ADR-0057), before the link to the act that sets
+          it@@references.mapLegend.source"
+        >Shown for comparison, from</ng-container
+      >
+      <a [href]="cited.url" target="_blank" rel="noopener">{{ cited.citation }}</a>
+    </p>
+    @if (nationalText(); as national) {
+      <p class="cited">{{ national }}</p>
+    }
+    @if (aheadText(); as ahead) {
+      <p class="cited">{{ ahead }}</p>
+    }
+  }
   @for (g of groups(); track g.verdict) {
     <div class="group">
       @if (g.icon) {
@@ -15,13 +32,15 @@
       }
       {{ g.label }}
     </div>
-    <ul>
+    <ul class="lx-stagger">
       @for (c of g.classes; track $index) {
         @let key = classKey(c);
         <li
+          [style.--lx-i]="$index"
           data-legend-item
           [attr.tabindex]="key === current() ? 0 : -1"
           [class.hot]="key === hot()"
+          [class.pointed]="key === pointed()"
           (mouseenter)="enter(key)"
           (focus)="enter(key, true)"
         >
@@ -40,6 +59,7 @@
       data-legend-item
       [attr.tabindex]="current() === 'noData' ? 0 : -1"
       [class.hot]="hot() === 'noData'"
+      [class.pointed]="pointed() === 'noData'"
       (mouseenter)="enter('noData')"
       (focus)="enter('noData', true)"
     >
@@ -52,6 +72,7 @@
         data-legend-item
         [attr.tabindex]="current() === 'gap' ? 0 : -1"
         [class.hot]="hot() === 'gap'"
+        [class.pointed]="pointed() === 'gap'"
         (mouseenter)="enter('gap')"
         (focus)="enter('gap', true)"
       >
@@ -61,13 +82,15 @@
     }
   </ul>
 } @else {
-  <ul>
+  <ul class="lx-stagger">
     @for (c of scale().classes; track $index) {
       @let key = classKey(c);
       <li
+        [style.--lx-i]="$index"
         data-legend-item
         [attr.tabindex]="key === current() ? 0 : -1"
         [class.hot]="key === hot()"
+        [class.pointed]="key === pointed()"
         (mouseenter)="enter(key)"
         (focus)="enter(key, true)"
       >
@@ -83,6 +106,7 @@
       data-legend-item
       [attr.tabindex]="current() === 'noData' ? 0 : -1"
       [class.hot]="hot() === 'noData'"
+      [class.pointed]="pointed() === 'noData'"
       (mouseenter)="enter('noData')"
       (focus)="enter('noData', true)"
     >
@@ -95,6 +119,7 @@
         data-legend-item
         [attr.tabindex]="current() === 'gap' ? 0 : -1"
         [class.hot]="hot() === 'gap'"
+        [class.pointed]="pointed() === 'gap'"
         (mouseenter)="enter('gap')"
         (focus)="enter('gap', true)"
       >

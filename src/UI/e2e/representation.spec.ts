@@ -43,10 +43,15 @@ const municipality = () => {
 
 /** Members of the county's constituency in a chamber's latest legislature, by name as the page sorts them. */
 function latestMembers(chamber = 'deputies'): { name: string; url: string }[] {
+  return members(representation().legislatures.find((l) => l.chamber === chamber)!.id, chamber);
+}
+
+/** Members of the county's constituency in one legislature of a chamber. */
+function members(legislature: string, chamber: string): { name: string; url: string }[] {
   const constituency = representation()
-    .legislatures.find((l) => l.chamber === chamber)!
-    .constituencies.find((c) => c.placeId === county().id);
-  return [...constituency!.members].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+    .legislatures.find((l) => l.chamber === chamber && l.id === legislature)
+    ?.constituencies.find((c) => c.placeId === county().id);
+  return [...(constituency?.members ?? [])].sort((a, b) => a.name.localeCompare(b.name, 'en'));
 }
 
 test.describe('deputies per county', () => {
@@ -107,7 +112,7 @@ test.describe('deputies per county', () => {
     await page.keyboard.press('Tab');
     await expect(card.locator('tbody th a').nth(1)).toBeFocused();
 
-    const earlier = card.locator('details.earlier');
+    const earlier = card.getByTestId('chamber-deputies').locator('details.earlier');
     await expect(earlier).not.toHaveAttribute('open', '');
     await earlier.locator('summary').focus();
     await page.keyboard.press('Enter');
@@ -169,6 +174,40 @@ test.describe('deputies per county', () => {
     await expect(source.getByRole('link', { name: 'Senatul României, senat.ro' })).toBeVisible();
     // Neither a birth date nor an age is on the page.
     await expect(card).not.toContainText(/\d+ (de )?ani|\bn\. |Data nasterii/);
+    await audit(page);
+  });
+
+  test('the senators of an earlier legislature open under the Senate, from the site’s form posts', async ({
+    page,
+  }) => {
+    test.skip(
+      members('2020', 'senate').length === 0,
+      'The built file has no Senate 2020: run the representation step.',
+    );
+    await page.goto(`places/${county().id}`);
+    const senate = page.getByTestId('chamber-senate');
+    const earlier = senate.locator('details.earlier');
+    await earlier.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(earlier).toHaveAttribute('open', '');
+
+    const heading = senate.getByTestId('legislature-senate-2020');
+    await expect(heading).toHaveText('Legislature 2020–2024');
+    const expected = members('2020', 'senate');
+    const rows = heading.locator('xpath=following-sibling::div[1]').locator('tbody tr');
+    await expect(rows).toHaveCount(expected.length);
+    await expect(rows.locator('th a').first()).toHaveAttribute('href', expected[0].url);
+    // Cluj, legislature 2020, checked by hand against senat.ro (2026-12-05): every senator listed in a session.
+    expect(expected.map((m) => m.name)).toEqual(
+      [
+        'BORDEI Cristian',
+        'CIORTEA Răzvan-Iulian',
+        'DÎNCU Vasile',
+        'LÁSZLÓ Attila',
+        'OROS Nechita-Adrian',
+      ].sort((a, b) => a.localeCompare(b, 'en')),
+    );
+    await expect(senate).not.toContainText(/\d+ (de )?ani|\bn\. |Data nasterii/);
     await audit(page);
   });
 });

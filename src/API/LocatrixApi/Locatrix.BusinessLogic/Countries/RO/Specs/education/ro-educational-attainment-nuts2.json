@@ -1268,6 +1268,19 @@
       "aggregation": "none",
       "decimals": 1,
       "direction": "higher-is-better",
+      "reference": {
+        "value": 45,
+        "label": {
+          "en": "EU-wide 2030 target",
+          "ro": "ținta la nivelul UE pentru 2030"
+        },
+        "citation": {
+          "en": "Council Resolution 2021/C 66/01 (European Education Area)",
+          "ro": "Rezoluția Consiliului 2021/C 66/01 (Spațiul european al educației)"
+        },
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32021G0226(01)",
+        "inForceFrom": 2030
+      },
       "filters": {
         "sex": "T",
         "age": "Y25-34"
@@ -1433,5 +1446,14 @@
         "age": "Y20-24"
       }
     }
-  ]
+  ],
+  "checks": {
+    "range": [
+      { "min": 0, "max": 100 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts2", "atLeast": 8, "indicators": ["attainment_ed0_2_y25_64", "attainment_ed0_2_y25_64_men", "attainment_ed0_2_y25_64_women", "attainment_ed0_2_y25_34", "attainment_ed0_2_y25_34_men", "attainment_ed3_8_y25_64", "attainment_ed3_8_y25_64_men", "attainment_ed3_8_y25_64_women", "attainment_ed3_8_y25_34", "attainment_ed3_8_y25_34_men", "attainment_ed3_8_y25_34_women", "attainment_ed3_8_y30_34", "attainment_ed3_8_y30_34_men", "attainment_ed3_8_y30_34_women", "attainment_ed3_8_y20_24", "attainment_ed3_8_y20_24_men", "attainment_ed3_8_y20_24_women", "attainment_ed3_4_y25_64", "attainment_ed3_4_y25_64_men", "attainment_ed3_4_y25_64_women", "attainment_ed3_4_y25_34", "attainment_ed3_4_y25_34_men", "attainment_ed3_4_y25_34_women", "attainment_ed3_4_y30_34", "attainment_ed3_4_y30_34_men", "attainment_ed3_4_y30_34_women", "attainment_ed3_4_y20_24", "attainment_ed3_4_y20_24_men", "attainment_ed3_4_y20_24_women", "attainment_ed34_44_y25_64", "attainment_ed35_45_y25_64", "attainment_ed35_45_y25_64_men", "attainment_ed35_45_y25_64_women", "attainment_ed35_45_y25_34", "attainment_ed35_45_y25_34_men", "attainment_ed35_45_y25_34_women", "attainment_ed35_45_y30_34", "attainment_ed35_45_y30_34_men", "attainment_ed35_45_y30_34_women", "attainment_ed35_45_y20_24", "attainment_ed35_45_y20_24_men", "attainment_ed5_8_y25_64", "attainment_ed5_8_y25_64_men", "attainment_ed5_8_y25_64_women", "attainment_ed5_8_y25_34", "attainment_ed5_8_y25_34_men", "attainment_ed5_8_y25_34_women", "attainment_ed5_8_y30_34", "attainment_ed5_8_y30_34_men", "attainment_ed5_8_y30_34_women"] }
+    ]
+  }
 }

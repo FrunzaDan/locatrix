@@ -38,7 +38,7 @@ public sealed partial class CensusAgeBuilder : IDatasetBuilder
     public static readonly IndicatorDefinition Resident = new(
         "resident_population", "Resident population (census 2021)",
         "Usually resident population on 1 December 2021 (census reference moment): people living in the place for at least 12 months, whatever their legal domicile.",
-        "persons", Aggregation.Sum, 0, []);
+        "persons", Aggregation.Sum, 0, [], Concept: IndicatorConcept.PopulationResident);
 
     public static readonly IndicatorDefinition Age0To14 = new(
         "population_0_14", "Residents aged 0–14",

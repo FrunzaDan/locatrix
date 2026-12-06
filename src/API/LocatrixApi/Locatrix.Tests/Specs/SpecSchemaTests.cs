@@ -40,6 +40,11 @@ public class SpecSchemaTests
         { "pointCount", "", typeof(PointCountSpecFile) },
         { "pointCount", "indicators", typeof(PointCountIndicatorSpecFile) },
         { "pointCountFilter", "", typeof(PointCountFilterSpecFile) },
+        { "checks", "", typeof(SpecChecksFile) },
+        { "checks", "sumsTo", typeof(SumsToCheckFile) },
+        { "checks", "range", typeof(RangeCheckFile) },
+        { "checks", "coverage", typeof(CoverageCheckFile) },
+        { "checks", "noRepeatedPeriod", typeof(RepeatedPeriodCheckFile) },
     };
 
     [Theory]
@@ -73,6 +78,8 @@ public class SpecSchemaTests
         Assert.Equal(Constants(typeof(IndicatorKind)), Strings(Def("indicatorKind")["enum"]).Order(StringComparer.Ordinal));
         Assert.Equal(Constants(typeof(TemporalResolution)), Strings(Def("ratio")["properties"]!["temporalResolution"]!["enum"]).Order(StringComparer.Ordinal));
         Assert.Equal(Constants(typeof(GeoLevels)), Strings(Def("eurostatRegional")["properties"]!["geoLevels"]!["items"]!["enum"]).Order(StringComparer.Ordinal));
+        Assert.Equal(SpecChecks.SumLevels, Strings(Def("level")["enum"]));
+        Assert.Equal(SpecChecks.Severities, Strings(Def("severity")["enum"]));
     }
 
     [Theory]
@@ -90,6 +97,20 @@ public class SpecSchemaTests
         Assert.Equal("#/$defs/kindRule", item["$ref"]!.GetValue<string>());
         Assert.Equal("#/$defs/indicatorKind", item["properties"]!["kind"]!["$ref"]!.GetValue<string>());
         Assert.Equal("#/$defs/scenario", item["properties"]!["scenario"]!["$ref"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void The_four_checked_kinds_take_a_checks_block()
+    {
+        // ADR-0055: the records that read a checks block and the schema shapes that allow one are the same four.
+        foreach (var (def, record) in new[] { ("tempoLocality", typeof(TempoLocalitySpecFile)), ("tempoCounty", typeof(TempoCountySpecFile)), ("eurostatRegional", typeof(EurostatRegionalSpecFile)), ("ratio", typeof(RatioSpecFile)) })
+        {
+            Assert.Equal(typeof(SpecChecksFile), record.GetProperty("Checks")?.PropertyType);
+            Assert.Equal("#/$defs/checks", Def(def)["properties"]!["checks"]!["$ref"]!.GetValue<string>());
+        }
+
+        Assert.Null(typeof(OsmCountSpecFile).GetProperty("Checks"));
+        Assert.Null(Def("osmCount")["properties"]!["checks"]);
     }
 
     [Fact]

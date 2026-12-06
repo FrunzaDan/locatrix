@@ -23,6 +23,10 @@ export interface Comparison {
   readonly text: string;
   readonly icon: IconName | null;
   readonly tone: string;
+  /** Against a cited target (ADR-0057): the act, linked. */
+  readonly citation?: { readonly text: string; readonly url: string };
+  /** Against a cited target: the country's value in words ("Romania: 69.0 %"); null when none. */
+  readonly national?: string | null;
 }
 
 /** One indicator row as the page shows it, worked out once per file. */
@@ -36,6 +40,8 @@ export interface RowView {
   readonly comparison: Comparison | null;
   readonly rank: string | null;
   readonly percentile: string | null;
+  /** Where the value sits among the places, 0 (lowest) to 1 (highest), for the position meter; null when unranked. */
+  readonly meter: number | null;
   readonly bandRank: string | null;
   /** Explore with this indicator, the place's level and the place; null when the level has no map. */
   readonly explore: Readonly<Record<string, string>> | null;

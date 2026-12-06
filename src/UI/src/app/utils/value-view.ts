@@ -48,7 +48,10 @@ export interface ViewContext {
   readonly subject: ViewSubject;
   /** The indicator's periods at the level, latest first (the period select's list). */
   readonly periods: readonly string[];
-  /** The deployment's content (population and area indicators, ADR-0030 amendment). */
+  /**
+   * The deployment's content. The built-in views find their populations and areas from the catalog's concepts
+   * (ADR-0057), not from here.
+   */
   readonly content: CountryContent;
   /** Every dataset in the catalog. */
   readonly datasets: readonly DatasetInfo[];
@@ -121,6 +124,11 @@ export interface ViewedValues {
   readonly csvColumns: readonly CsvInputColumn[];
   /** CSV note rows, reading, PNG footer: the formula, the inputs and the places left out. */
   readonly notes: readonly string[];
+  /**
+   * One line the page shows next to the values when the view divides by another input than the one chosen (Explore's
+   * drill-down: the municipalities' own population in place of a county one, ADR-0057); absent or null otherwise.
+   */
+  readonly notice?: string | null;
 }
 
 /** A choice inside a view option (a "since" period, a population indicator). */

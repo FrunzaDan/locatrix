@@ -76,5 +76,11 @@
       "en": "Neither better nor worse: fewer pupils per teacher may mean smaller classes or schools with few pupils.",
       "ro": "Nici mai bine, nici mai rău: mai puțini elevi la un cadru didactic pot însemna clase mai mici sau școli cu puțini elevi."
     }
-  ]
+  ],
+  "checks": {
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

@@ -39,6 +39,12 @@ export function mean(values: readonly number[]): number {
   return values.length === 0 ? NaN : values.reduce((s, v) => s + v, 0) / values.length;
 }
 
+/** Population standard deviation (divides by n, as the correlation reading's distances use); NaN for no values. */
+export function standardDeviation(values: readonly number[]): number {
+  const m = mean(values);
+  return Math.sqrt(values.reduce((s, v) => s + (v - m) ** 2, 0) / values.length);
+}
+
 export function median(values: readonly number[]): number {
   if (values.length === 0) {
     return NaN;
@@ -191,4 +197,55 @@ export function partialCorrelation(rxy: number, rxz: number, ryz: number): numbe
 export function rSquaredTwoPredictors(rxy: number, rxz: number, ryz: number): number | null {
   const d = 1 - rxz * rxz;
   return d > 0 ? (rxy * rxy + ryz * ryz - 2 * rxy * ryz * rxz) / d : null;
+}
+
+/** Pearson's r of one group of places (see {@link withinGroupR}). */
+export interface GroupCorrelation {
+  readonly group: string;
+  readonly r: number;
+  readonly n: number;
+}
+
+/** Smallest group whose r {@link withinGroupR} computes (wave 19: fewer places say little about a sign). */
+export const MIN_GROUP_SIZE = 8;
+
+/**
+ * Pearson's r inside each group of places (e.g. the municipalities of each county): `groups[i]` is the group of the
+ * i-th pair, null for a pair in no group (left out). Only groups with at least `minSize` pairs and a defined r (both
+ * vary) are returned, in the order each group first appears.
+ */
+export function withinGroupR(
+  xs: readonly number[],
+  ys: readonly number[],
+  groups: readonly (string | null)[],
+  minSize: number = MIN_GROUP_SIZE,
+): GroupCorrelation[] {
+  if (xs.length !== ys.length || xs.length !== groups.length) {
+    throw new Error('withinGroupR: inputs must have the same length');
+  }
+  const members = new Map<string, number[]>();
+  groups.forEach((g, i) => {
+    if (g !== null) {
+      const list = members.get(g);
+      if (list) {
+        list.push(i);
+      } else {
+        members.set(g, [i]);
+      }
+    }
+  });
+  const result: GroupCorrelation[] = [];
+  for (const [group, indices] of members) {
+    if (indices.length < Math.max(3, minSize)) {
+      continue;
+    }
+    const c = pearson(
+      indices.map((i) => xs[i]),
+      indices.map((i) => ys[i]),
+    );
+    if (c) {
+      result.push({ group, r: c.r, n: c.n });
+    }
+  }
+  return result;
 }

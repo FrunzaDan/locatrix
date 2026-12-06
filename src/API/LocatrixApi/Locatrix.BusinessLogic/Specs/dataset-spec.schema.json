@@ -6,7 +6,7 @@
   "type": "object",
   "required": ["kind"],
   "properties": {
-    "kind": { "enum": ["tempo-locality", "eurostat-regional", "ratio", "osm-count", "tempo-county", "point-count"] }
+    "kind": { "enum": ["tempo-locality", "eurostat-regional", "ratio", "osm-count", "tempo-county", "point-count", "gtfs-static"] }
   },
   "oneOf": [
     { "$ref": "#/$defs/tempoLocality" },
@@ -14,7 +14,53 @@
     { "$ref": "#/$defs/ratio" },
     { "$ref": "#/$defs/osmCount" },
     { "$ref": "#/$defs/tempoCounty" },
-    { "$ref": "#/$defs/pointCount" }
+    { "$ref": "#/$defs/pointCount" },
+    {
+      "description": "wave 17 G (ADR-0054): static public-transport timetables (GTFS) counted per UAT by GtfsStaticBuilder: stops, routes and average weekday departures for every UAT with a placed stop (a UAT without a feed has no value, never 0); county and national values add up those UATs and carry the coverage-gap flag 'feed_places_only' (labelled partialLabel) unless every UAT under them has a value. A feed whose calendar ended before the build date is not counted (a warning).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "title", "description", "category", "tags", "feeds", "notes", "partialLabel"],
+      "properties": {
+        "$schema": { "type": "string" },
+        "kind": { "const": "gtfs-static" },
+        "id": { "$ref": "#/$defs/datasetId" },
+        "title": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text", "description": "Says how the average weekday is computed." },
+        "category": { "$ref": "#/$defs/category" },
+        "tags": { "$ref": "#/$defs/tags" },
+        "notes": { "type": "array", "items": { "$ref": "#/$defs/text" }, "description": "Published after the generated notes (each feed's calendar)." },
+        "partialLabel": { "$ref": "#/$defs/text", "description": "The label of the flag on a county or national value that adds up only the UATs with a feed." },
+        "feeds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source", "name", "operator", "url", "site", "licence", "attribution", "checked"],
+            "properties": {
+              "source": { "$ref": "#/$defs/datasetId", "description": "The feed's source id, unique among every source of the catalog." },
+              "name": { "$ref": "#/$defs/text", "description": "The source's name in the catalog." },
+              "operator": { "$ref": "#/$defs/text", "description": "Who runs the service: the source's publisher." },
+              "url": { "type": "string", "pattern": "^https://", "description": "The GTFS zip, downloaded at every build." },
+              "site": { "type": "string", "pattern": "^https://", "description": "The page that offers the feed." },
+              "licence": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "name", "url", "commercialUse"],
+                "properties": {
+                  "id": { "type": "string", "minLength": 1, "description": "\"not-stated\" for a feed without a licence (owner rule O16)." },
+                  "name": { "$ref": "#/$defs/text" },
+                  "url": { "type": "string", "pattern": "^https://" },
+                  "commercialUse": { "enum": ["allowed", "not-allowed", "unconfirmed"] }
+                }
+              },
+              "attribution": { "$ref": "#/$defs/text", "description": "Names the operator and the licence (or its gap)." },
+              "checked": { "type": "string", "minLength": 1, "description": "For people, not published: when and where the licence was looked for, quoting the site." }
+            }
+          }
+        }
+      }
+    }
   ],
   "$defs": {
     "text": {
@@ -54,12 +100,123 @@
       "enum": ["allocated", "contracted", "paid", "executed"],
       "description": "What the lei of a money indicator are (ADR-0046): a programme's allocation, contract value at signing, payments in the period, or budget execution. Never added across bases."
     },
+    "concept": {
+      "enum": ["population.resident", "population.domicile", "area.km2"],
+      "description": "What the indicator is (ADR-0057), so the web app finds population and area denominators from the catalog. At most one per concept per dataset."
+    },
+    "reference": {
+      "type": "object",
+      "description": "A cited target or limit the indicator is measured against (ADR-0057), in its unit. Needs a direction and aggregation none; set only when the target's definition matches the indicator's.",
+      "additionalProperties": false,
+      "required": ["value", "label", "citation", "url"],
+      "properties": {
+        "value": { "type": "number" },
+        "label": { "$ref": "#/$defs/text", "description": "What it is (\"EU 2030 target\"); an EU-wide target says so." },
+        "citation": { "$ref": "#/$defs/text", "description": "The act or document by name and number." },
+        "url": { "type": "string", "pattern": "^https://" },
+        "inForceFrom": { "type": "integer", "minimum": 1900, "description": "First year it applies; before it the worse side is amber, never red." }
+      }
+    },
     "scenario": { "type": "string", "minLength": 1, "description": "The scenario of a modelled indicator (\"RCP4.5\"); required when modelled, refused otherwise (ADR-0041)." },
     "kindRule": {
       "description": "A modelled indicator names its scenario; an observed one has none (ADR-0041).",
       "if": { "required": ["kind"], "properties": { "kind": { "const": "modelled" } } },
       "then": { "required": ["scenario"] },
       "else": { "properties": { "scenario": false } }
+    },
+    "level": { "enum": ["lau", "nuts3", "nuts2", "nuts1", "country"] },
+    "severity": {
+      "enum": ["info", "warning", "error"],
+      "description": "The severity of a failed check's issue; absent: warning (ADR-0055). An error also makes the build's exit code 1."
+    },
+    "checkIndicators": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/code" },
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Indicator ids of the file; absent: every indicator (for sumsTo: every additive one)."
+    },
+    "checks": {
+      "description": "What the built values must satisfy (ADR-0055), checked by SpecChecks before they are published. A failure is a build-report issue (check.sums, check.range, check.coverage, check.repeated-period); values are never changed. A check that fails on today's data is reported, never loosened.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "minProperties": 1,
+      "properties": {
+        "sumsTo": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to"],
+            "description": "Each place of 'to' equals the sum of its places of 'from' (by parent, or by nesting NUTS codes); compared only where all of them have a value.",
+            "properties": {
+              "from": { "$ref": "#/$defs/level" },
+              "to": { "$ref": "#/$defs/level" },
+              "indicators": { "$ref": "#/$defs/checkIndicators" },
+              "tolerance": { "type": "number", "minimum": 0, "description": "Absent: 0.5 for whole numbers, else (parts + 1) × half the last decimal." },
+              "severity": { "$ref": "#/$defs/severity" }
+            }
+          }
+        },
+        "range": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "anyOf": [{ "required": ["min"] }, { "required": ["max"] }],
+            "properties": {
+              "indicators": { "$ref": "#/$defs/checkIndicators" },
+              "min": { "type": "number" },
+              "max": { "type": "number" },
+              "levels": { "type": "array", "items": { "$ref": "#/$defs/level" }, "minItems": 1 },
+              "severity": { "$ref": "#/$defs/severity" }
+            }
+          }
+        },
+        "coverage": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["level", "atLeast"],
+            "description": "In every period an indicator has (from 'fromYear') between the first and last period of 'level', at least 'atLeast' places of 'level' have a value.",
+            "properties": {
+              "level": { "$ref": "#/$defs/level" },
+              "atLeast": { "type": "integer", "minimum": 1 },
+              "indicators": { "$ref": "#/$defs/checkIndicators" },
+              "fromYear": { "type": "integer", "minimum": 1800, "maximum": 2100 },
+              "severity": { "$ref": "#/$defs/severity" }
+            }
+          }
+        },
+        "noRepeatedPeriod": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["level"],
+            "description": "No period at 'level' equals the previous one at every place, or gives every place one non-zero value (with at least 'minPlaces' places).",
+            "properties": {
+              "level": { "$ref": "#/$defs/level" },
+              "indicators": { "$ref": "#/$defs/checkIndicators" },
+              "minPlaces": { "type": "integer", "minimum": 2, "description": "Absent: 3." },
+              "severity": { "$ref": "#/$defs/severity" }
+            }
+          }
+        },
+        "comments": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "For reviewers, in English, never published: e.g. why a relation one might expect is not declared."
+        }
+      }
     },
     "tempoLocality": {
       "description": "INS TEMPO matrices laid out by [category,] county and locality (TempoLocalityBuilder).",
@@ -68,6 +225,7 @@
       "required": ["kind", "id", "title", "description", "category", "tags", "indicators", "notes"],
       "properties": {
         "$schema": { "type": "string" },
+        "checks": { "$ref": "#/$defs/checks" },
         "kind": { "const": "tempo-locality" },
         "id": { "$ref": "#/$defs/datasetId" },
         "title": { "$ref": "#/$defs/text" },
@@ -125,7 +283,9 @@
               "kind": { "$ref": "#/$defs/indicatorKind" },
               "scenario": { "$ref": "#/$defs/scenario" },
               "sensitivity": { "$ref": "#/$defs/sensitivity" },
-              "moneyBasis": { "$ref": "#/$defs/moneyBasis" }
+              "moneyBasis": { "$ref": "#/$defs/moneyBasis" },
+              "concept": { "$ref": "#/$defs/concept" },
+              "reference": { "$ref": "#/$defs/reference" }
             },
             "$ref": "#/$defs/kindRule"
           }
@@ -140,6 +300,7 @@
       "required": ["kind", "id", "title", "description", "category", "tags", "indicators", "notes"],
       "properties": {
         "$schema": { "type": "string" },
+        "checks": { "$ref": "#/$defs/checks" },
         "kind": { "const": "tempo-county" },
         "id": { "$ref": "#/$defs/datasetId" },
         "title": { "$ref": "#/$defs/text" },
@@ -174,6 +335,7 @@
       "required": ["kind", "id", "title", "description", "category", "tags", "eurostatCode", "sinceYear", "geoLevels", "filters", "indicatorDimension", "indicators"],
       "properties": {
         "$schema": { "type": "string" },
+        "checks": { "$ref": "#/$defs/checks" },
         "kind": { "const": "eurostat-regional" },
         "id": { "$ref": "#/$defs/datasetId" },
         "title": { "$ref": "#/$defs/text" },
@@ -219,6 +381,8 @@
               "scenario": { "$ref": "#/$defs/scenario" },
               "sensitivity": { "$ref": "#/$defs/sensitivity" },
               "moneyBasis": { "$ref": "#/$defs/moneyBasis" },
+              "concept": { "$ref": "#/$defs/concept" },
+              "reference": { "$ref": "#/$defs/reference" },
               "seriesBreaks": {
                 "$ref": "#/$defs/tempoLocality/properties/seriesBreaks",
                 "description": "Breaks of this indicator that Eurostat's metadata states but its data do not flag: the values of each year without a flag of Eurostat's own get the break's flag. Years after sinceYear; one code has one label across the file."
@@ -278,6 +442,7 @@
       "required": ["kind", "id", "title", "description", "category", "tags", "temporalResolution", "updateFrequency", "ratios"],
       "properties": {
         "$schema": { "type": "string" },
+        "checks": { "$ref": "#/$defs/checks" },
         "kind": { "const": "ratio" },
         "id": { "$ref": "#/$defs/datasetId" },
         "title": { "$ref": "#/$defs/text" },
@@ -311,6 +476,8 @@
               "scenario": { "$ref": "#/$defs/scenario" },
               "sensitivity": { "$ref": "#/$defs/sensitivity" },
               "moneyBasis": { "$ref": "#/$defs/moneyBasis" },
+              "concept": { "$ref": "#/$defs/concept" },
+              "reference": { "$ref": "#/$defs/reference" },
               "numerator": { "$ref": "#/$defs/ratioInput" },
               "denominator": { "$ref": "#/$defs/ratioInput" },
               "scale": { "type": "number", "exclusiveMinimum": 0 },

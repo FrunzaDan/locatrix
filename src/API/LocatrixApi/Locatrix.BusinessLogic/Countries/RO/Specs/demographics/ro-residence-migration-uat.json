@@ -73,5 +73,21 @@
       "en": "Every value of 2001 carries Locatrix's flag 'reference_date_changed' (break in series: from 2001 INS counts the residences registered on 1 January instead of 1 July), so charts draw the break; INS's tables have no flag for it.",
       "ro": "Fiecare valoare din 2001 poartă marcajul Locatrix „reference_date_changed” (serie întreruptă: din 2001 INS numără reședințele înscrise la 1 ianuarie, nu la 1 iulie), ca graficele să arate întreruperea; tabelele INS nu au un marcaj pentru ea."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts3" }
+    ]
+  }
 }

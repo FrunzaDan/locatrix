@@ -1,0 +1,312 @@
+{
+  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "kind": "tempo-locality",
+  "id": "ro-education-units-uat",
+  "title": {
+    "en": "Education units per municipality (UAT)",
+    "ro": "Unități de învățământ, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Number of education units by level (crèches to universities), by the municipality of the unit, from 1992, with INS's county and national totals.",
+    "ro": "Numărul unităților de învățământ pe niveluri (de la creșe la universități), după localitatea unității, din 1992, cu totalurile INS pe județe și pe țară."
+  },
+  "category": "education",
+  "tags": [
+    "education",
+    "schools",
+    "units",
+    "uat"
+  ],
+  "firstYear": 1992,
+  "indicators": [
+    {
+      "matrix": "SCL101C",
+      "option": "Total",
+      "id": "units_total",
+      "name": {
+        "en": "Education units: All levels",
+        "ro": "Unități de învățământ: Toate nivelurile"
+      },
+      "description": {
+        "en": "Independent education units (with legal personality, in the national SIRUES register) of the level, at the start of the school year (INS), counted where the unit is.",
+        "ro": "Unități de învățământ independente (cu personalitate juridică, înscrise în nomenclatorul SIRUES) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află unitatea."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL101C",
+      "option": "Anteprescolar",
+      "id": "units_ante",
+      "name": {
+        "en": "Education units: Early childhood (crèches, from 2014/15)",
+        "ro": "Unități de învățământ: Antepreșcolar (creșe, din 2014/15)"
+      },
+      "description": {
+        "en": "Independent education units (with legal personality, in the national SIRUES register) of the level, at the start of the school year (INS), counted where the unit is.",
+        "ro": "Unități de învățământ independente (cu personalitate juridică, înscrise în nomenclatorul SIRUES) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află unitatea."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL101C",
+      "option": "Prescolar",
+      "id": "units_pre",
+      "name": {
+        "en": "Education units: Pre-primary",
+        "ro": "Unități de învățământ: Preșcolar"
+      },
+      "description": {
+        "en": "Independent education units (with legal personality, in the national SIRUES register) of the level, at the start of the school year (INS), counted where the unit is.",
+        "ro": "Unități de învățământ independente (cu personalitate juridică, înscrise în nomenclatorul SIRUES) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află unitatea."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL101C",
+      "option": "Primar si gimnazial (inclusiv invatamantul special)",
+      "id": "units_compulsory",
+      "name": {
+        "en": "Education units: Primary and lower secondary (including special)",
+        "ro": "Unități de învățământ: Primar și gimnazial (inclusiv special)"
+      },
+      "description": {
+        "en": "Independent education units (with legal personality, in the national SIRUES register) of the level, at the start of the school year (INS), counted where the unit is.",
+        "ro": "Unități de învățământ independente (cu personalitate juridică, înscrise în nomenclatorul SIRUES) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află unitatea."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL101C",
+      "option": "Primar si gimnazial",
+      "id": "units_compulsory_mass",
+      "name": {
+        "en": "Education units: Primary and lower secondary: mainstream (from 2013)",
+        "ro": "Unități de învățământ: Primar și gimnazial: de masă (din 2013)"
+      },
+      "description": {
+        "en": "Independent education units (with legal personality, in the national SIRUES register) of the level, at the start of the school year (INS), counted where the unit is.",
+        "ro": "Unități de învățământ independente (cu personalitate juridică, înscrise în nomenclatorul SIRUES) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află unitatea."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL101C",
+      "option": "Primar si gimnazial special",
+      "id": "units_compulsory_special",
+      "name": {
+        "en": "Education units: Primary and lower secondary: special (from 2013)",
+        "ro": "Unități de învățământ: Primar și gimnazial: special (din 2013)"
+      },
+      "description": {
+        "en": "Independent education units (with legal personality, in the national SIRUES register) of the level, at the start of the school year (INS), counted where the unit is.",
+        "ro": "Unități de învățământ independente (cu personalitate juridică, înscrise în nomenclatorul SIRUES) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află unitatea."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL101C",
+      "option": "Liceal",
+      "id": "units_upper_secondary",
+      "name": {
+        "en": "Education units: Upper secondary (lyceum)",
+        "ro": "Unități de învățământ: Liceal"
+      },
+      "description": {
+        "en": "Independent education units (with legal personality, in the national SIRUES register) of the level, at the start of the school year (INS), counted where the unit is.",
+        "ro": "Unități de învățământ independente (cu personalitate juridică, înscrise în nomenclatorul SIRUES) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află unitatea."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL101C",
+      "option": "Profesional",
+      "id": "units_vocational",
+      "name": {
+        "en": "Education units: Vocational",
+        "ro": "Unități de învățământ: Profesional"
+      },
+      "description": {
+        "en": "Independent education units (with legal personality, in the national SIRUES register) of the level, at the start of the school year (INS), counted where the unit is.",
+        "ro": "Unități de învățământ independente (cu personalitate juridică, înscrise în nomenclatorul SIRUES) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află unitatea."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL101C",
+      "option": "Postliceal (inclusiv invatamantul special)",
+      "id": "units_post_secondary",
+      "name": {
+        "en": "Education units: Post-secondary (including special)",
+        "ro": "Unități de învățământ: Postliceal (inclusiv special)"
+      },
+      "description": {
+        "en": "Independent education units (with legal personality, in the national SIRUES register) of the level, at the start of the school year (INS), counted where the unit is.",
+        "ro": "Unități de învățământ independente (cu personalitate juridică, înscrise în nomenclatorul SIRUES) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află unitatea."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL101C",
+      "option": "Tehnic de maistri",
+      "id": "units_foremen",
+      "name": {
+        "en": "Education units: Foremen technical",
+        "ro": "Unități de învățământ: Tehnic de maiștri"
+      },
+      "description": {
+        "en": "Independent education units (with legal personality, in the national SIRUES register) of the level, at the start of the school year (INS), counted where the unit is.",
+        "ro": "Unități de învățământ independente (cu personalitate juridică, înscrise în nomenclatorul SIRUES) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află unitatea."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL101C",
+      "option": "Universitar de licenta",
+      "id": "units_bachelor",
+      "name": {
+        "en": "Education units: Bachelor university",
+        "ro": "Unități de învățământ: Universitar de licență"
+      },
+      "description": {
+        "en": "Independent education units (with legal personality, in the national SIRUES register) of the level, at the start of the school year (INS), counted where the unit is.",
+        "ro": "Unități de învățământ independente (cu personalitate juridică, înscrise în nomenclatorul SIRUES) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află unitatea."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL101C",
+      "option": "Universitar de licenta - invatamant public",
+      "id": "units_bachelor_public",
+      "name": {
+        "en": "Education units: Bachelor university: public",
+        "ro": "Unități de învățământ: Universitar de licență: public"
+      },
+      "description": {
+        "en": "Independent education units (with legal personality, in the national SIRUES register) of the level, at the start of the school year (INS), counted where the unit is.",
+        "ro": "Unități de învățământ independente (cu personalitate juridică, înscrise în nomenclatorul SIRUES) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află unitatea."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL101C",
+      "option": "Universitar de licenta - invatamant privat",
+      "id": "units_bachelor_private",
+      "name": {
+        "en": "Education units: Bachelor university: private",
+        "ro": "Unități de învățământ: Universitar de licență: privat"
+      },
+      "description": {
+        "en": "Independent education units (with legal personality, in the national SIRUES register) of the level, at the start of the school year (INS), counted where the unit is.",
+        "ro": "Unități de învățământ independente (cu personalitate juridică, înscrise în nomenclatorul SIRUES) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află unitatea."
+      },
+      "unit": {
+        "en": "units",
+        "ro": "unități"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS TEMPO, matrix SCL101C. Up to 2012 localities have values only for primary and lower secondary (including special) education; the mainstream/special split starts in 2013, crèches in 2014/15.",
+      "ro": "Sursa: INS TEMPO, matricea SCL101C. Până în 2012 localitățile au valori doar pentru învățământul primar și gimnazial (inclusiv special); împărțirea de masă/special începe în 2013, creșele în 2014/15."
+    },
+    {
+      "en": "Higher education is counted by university, at the place of the faculty. A unit is an administrative unit with legal personality, not a building: the school buildings are in ro-school-buildings-uat.",
+      "ro": "Învățământul superior este numărat pe universitate, după localitatea facultății. O unitate este o unitate administrativă cu personalitate juridică, nu o clădire: clădirile școlare sunt în ro-school-buildings-uat."
+    }
+  ],
+  "checks": {
+    "sumsTo": [
+      {
+        "from": "lau",
+        "to": "nuts3"
+      },
+      {
+        "from": "nuts3",
+        "to": "country"
+      }
+    ],
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      }
+    ],
+    "noRepeatedPeriod": [
+      {
+        "level": "nuts3"
+      }
+    ]
+  }
+}

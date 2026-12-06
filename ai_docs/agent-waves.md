@@ -22,14 +22,14 @@ How a wave of parallel agents runs. The main session plans, merges and verifies;
 
 ## Clones and locks
 
-- `wave-clone.sh <wave-dir> <agent>:<port> …`: base + one clone per agent at the same moment (`cp -cR`, `data/raw`
-  included; refuses below 20 GB free). The base is read-only.
-- Ports: wave N uses `44N1`… (wave 16: 4481–4487; wave 17: 4491–; the UX wave: 4511–4516); one per agent that runs e2e.
+- `wave-clone.sh <wave-dir> <agent>:<port> …`: base + one clone per agent at once (`cp -cR`; refuses below 20 GB free;
+  base read-only). First check no `npm ci`/`build.sh` runs in the repo (wave 17: one replaced `node_modules` mid-copy).
+  Ports `44N1`… per wave (16: 4481–; 17: 4491–; UX 4511–); one per agent that runs e2e.
 - Pipeline only via `run-locked.sh pipeline <clone> build --only <ids>`; `npm run build` and e2e only via
   `run-locked.sh e2e <clone> npm run e2e -- e2e/<spec>.ts` with the agent's `E2E_PORT` (a bare `npx playwright test`
   fails with "Invalid URL"). Web unit tests and `dotnet build/test` need no lock.
-- `wave-status.sh <wave-dir>`: changed files per clone, lock holders.
-- Briefs: `tools/agents/brief-common.md` (shared part, a template) + one short brief per agent from the plan.
+- `wave-status.sh <wave-dir>`: changed files per clone, lock holders. Briefs: `tools/agents/brief-common.md` (template)
+  + one short brief per agent from the plan.
 
 ## Rules every agent follows
 
@@ -57,6 +57,5 @@ and dates; "Doc lines"; open items and owner questions.
 
 ## Machine (8 GB)
 
-One pipeline and one build/e2e at a time (the locks serialise them). `dotnet build Locatrix.slnx -m:1` (a parallel
-build can be killed, exit 137), then `dotnet test --solution … --no-build` without `-m:1` (with it, zero tests, exit 5).
-Agents can stop on the account's usage limit; resume them with a message after the reset.
+One pipeline and one build/e2e at a time (locks). `dotnet build … -m:1` (else exit 137), `dotnet test … --no-build`
+without `-m:1` (zero tests). Agents stopped by the usage limit resume with a message after the reset.

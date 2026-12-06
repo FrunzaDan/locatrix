@@ -24,7 +24,7 @@
         <ng-template matTabContent
           ><h2 class="lx-visually-hidden">{{ tabLabel('compare') }}</h2>
           <lx-compare-panel
-            class="lx-enter-fade"
+            [class]="enterClass()"
             [indicator]="indicator()"
             [places]="places()"
             (stateChange)="onCompare($event)"
@@ -38,7 +38,7 @@
         <ng-template matTabContent
           ><h2 class="lx-visually-hidden">{{ tabLabel('correlation') }}</h2>
           <lx-correlation-panel
-            class="lx-enter-fade"
+            [class]="enterClass()"
             [x]="x()"
             [xperiod]="xperiod()"
             [y]="y()"
@@ -59,13 +59,13 @@
       </mat-tab>
       <mat-tab>
         <ng-template mat-tab-label
-          ><lx-icon name="scatter_plot" class="tab-icon" />
+          ><lx-icon name="view_in_ar" class="tab-icon" />
           {{ tabLabel('correlation3d') }}</ng-template
         >
         <ng-template matTabContent
           ><h2 class="lx-visually-hidden">{{ tabLabel('correlation3d') }}</h2>
           <lx-correlation-panel
-            class="lx-enter-fade"
+            [class]="enterClass()"
             mode="3d"
             [x]="x()"
             [xperiod]="xperiod()"
@@ -83,6 +83,41 @@
             [logz]="logz()"
             [size]="size()"
             (stateChange)="onCorrelation3d($event)"
+        /></ng-template>
+      </mat-tab>
+      <!-- Wave 19: Groups (agent G) and Links found (agent U). -->
+      <mat-tab>
+        <ng-template mat-tab-label
+          ><lx-icon name="category" class="tab-icon" /> {{ tabLabel('groups') }}</ng-template
+        >
+        <ng-template matTabContent
+          ><h2 class="lx-visually-hidden">{{ tabLabel('groups') }}</h2>
+          <lx-groups-panel
+            [class]="enterClass()"
+            [gind]="gind()"
+            [gperiod]="gperiod()"
+            [glevel]="glevel()"
+            [gby]="gby()"
+            [gbyperiod]="gbyperiod()"
+            [gvalues]="gvalues()"
+            [gwithin]="gwithin()"
+            (stateChange)="onGroups($event)"
+        /></ng-template>
+      </mat-tab>
+      <mat-tab>
+        <ng-template mat-tab-label
+          ><lx-icon name="polyline" class="tab-icon" /> {{ tabLabel('links') }}</ng-template
+        >
+        <ng-template matTabContent
+          ><h2 class="lx-visually-hidden">{{ tabLabel('links') }}</h2>
+          <lx-links-panel
+            [class]="enterClass()"
+            [llevel]="llevel()"
+            [lcat]="lcat()"
+            [lsurvive]="lsurvive()"
+            [lwithin]="lwithin()"
+            [lsort]="lsort()"
+            (stateChange)="onLinks($event)"
         /></ng-template>
       </mat-tab>
     </mat-tab-group>

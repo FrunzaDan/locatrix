@@ -10,6 +10,22 @@ mat-form-field {
   margin: 0 4px 0 12px;
   color: var(--lx-text-secondary);
 }
+/* The chosen indicator's category (UX wave 2): it pops in when the choice changes, in the accent colour. */
+.lx-indicator-select-category {
+  color: var(--lx-accent);
+  animation: lx-pop var(--lx-motion-medium) var(--lx-ease-spring) backwards;
+}
+
+/* The category icon before a group's dataset title and before a recent choice (elements inside the overlay). */
+.lx-indicator-select-option-icon {
+  margin-inline-end: 6px;
+  vertical-align: -3px;
+  color: var(--lx-text-secondary);
+}
+.lx-indicator-select-group-category {
+  font-weight: 400;
+  color: var(--lx-text-secondary);
+}
 
 /* The arrow says "a list opens here", as a select's does; it turns while the list is open. */
 .lx-indicator-select-arrow {

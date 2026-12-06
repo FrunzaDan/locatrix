@@ -1,5 +1,6 @@
 import { DatasetInfo, IndicatorRef } from '../interfaces/catalog';
 import { GeoLevel } from '../interfaces/geography';
+import { populationsAt } from './indicator-concepts';
 import { yearOf } from './observation-parts';
 import { pearson, spearman } from './stats';
 
@@ -122,27 +123,19 @@ export const BUBBLE_MIN = 4;
 export const BUBBLE_DEFAULT = 10;
 
 /**
- * The population indicator to size dots by at a level: the first of the deployment's choices
- * (`countryContent.populationIndicators`) whose dataset is published and has the level. Never a dataset id in code.
+ * The population indicator to size dots by at a level (ADR-0057): the country's best population published at the level
+ * for X's period (`populationsAt`: the one holding that year, else the latest earlier; resident before domicile),
+ * found from the catalog's concepts. Never a dataset id in code; null when the level publishes none.
  */
 export function populationIndicator(
-  choices: readonly IndicatorRef[] | undefined,
   datasets: readonly DatasetInfo[],
+  countryCode: string | undefined,
   level: GeoLevel | null,
+  period?: string | null,
 ): IndicatorRef | null {
-  if (!level) {
-    return null;
-  }
-  return (
-    (choices ?? []).find((ref) => {
-      const dataset = datasets.find((d) => d.id === ref.datasetId);
-      return (
-        !!dataset &&
-        dataset.geoLevels.includes(level) &&
-        dataset.indicators.some((i) => i.id === ref.indicatorId)
-      );
-    }) ?? null
-  );
+  return level && countryCode
+    ? (populationsAt(datasets, countryCode, level, period)[0]?.ref ?? null)
+    : null;
 }
 
 /**

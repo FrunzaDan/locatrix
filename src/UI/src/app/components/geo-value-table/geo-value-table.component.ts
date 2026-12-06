@@ -22,6 +22,7 @@ import { RouterLink } from '@angular/router';
 import { MatTooltip } from '@angular/material/tooltip';
 import { placeLink } from '../../utils/app-links';
 import { IconComponent } from '../icon/icon.component';
+import { settle } from '../../utils/motion';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
 import { downloadCsv, slug } from '../../utils/export';
 import { CsvInputColumn } from '../../utils/value-view';
@@ -260,6 +261,7 @@ export class GeoValueTableComponent {
     return themedColor(color, this.theme());
   }
   private readonly paginatorElement = viewChild(MatPaginator, { read: ElementRef });
+  private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {
     effect(() => this.intl.name(this.tableCaption(), this.entityLabel()));
@@ -314,6 +316,12 @@ export class GeoValueTableComponent {
     this.announcement.set(
       pageAnnouncement(this.entityLabel(), event.pageIndex, event.pageSize, event.length),
     );
+    this.settleRows();
+  }
+
+  /** Rows that changed in place (another page or order) settle in, so the eye sees the change (`utils/motion.ts`). */
+  protected settleRows(): void {
+    settle(this.hostElement.nativeElement.querySelector('tbody'));
   }
 
   private announceFilter(query: string): void {

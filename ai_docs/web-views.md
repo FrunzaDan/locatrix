@@ -43,3 +43,8 @@ change (N then P); its URL also holds `category` and `tab=uat` (defaults left ou
   newest datasets (version date), "Recently changed", rankings, freshness. Area `dashboard`.
 - Wave 13: a "Data checks" tile before freshness ([two-source-checks](two-source-checks.md)); KPIs and movers skip
   modelled indicators ([indicator-kind](indicator-kind.md)).
+- UX wave 2: dashboard KPI cards show `categoryIcon` and a grey `changeIcon` arrow; "Recently changed" is a timeline
+  (icons per change kind, relative date). Datasets (F): category icons, a "Recently changed" dot (version date ≤ 30 days,
+  `utils/dataset-freshness.ts`), level and period strips (`utils/dataset-strips.ts`); About: licence-kind icons and key
+  (`utils/licence-kind.ts`: open, share-alike by ODbL/-SA/share-alike, non-commercial, not stated); Data operations groups
+  issues by severity in `.lx-expand` folds; `lx-page-header [icon]` with `navIcon(path)`.

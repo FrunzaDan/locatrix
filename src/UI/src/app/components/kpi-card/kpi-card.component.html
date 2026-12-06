@@ -24,7 +24,12 @@
   </div>
 }
 @if (delta()) {
-  <div class="delta">{{ delta() }}</div>
+  <div class="delta">
+    @if (trend(); as t) {
+      <lx-icon class="trend" [name]="t" [size]="18" />
+    }
+    <span>{{ delta() }}</span>
+  </div>
 }
 @if (caption()) {
   <div class="caption">{{ caption() }}</div>

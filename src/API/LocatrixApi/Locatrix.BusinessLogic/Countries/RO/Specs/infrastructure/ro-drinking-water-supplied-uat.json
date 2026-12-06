@@ -97,5 +97,21 @@
       "en": "The national volume of drinking water supplied falls by a quarter from 2014 to 2015 (from 995 to 744 million m³); INS's notes give no reason, so compare years on either side of 2015 with care.",
       "ro": "Volumul național de apă potabilă distribuită scade cu un sfert de la 2014 la 2015 (de la 995 la 744 milioane m³); notele INS nu dau un motiv, deci comparați cu grijă anii de o parte și de alta a lui 2015."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts3", "indicators": ["water_supplied", "water_supplied_household"] }
+    ]
+  }
 }

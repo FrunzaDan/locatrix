@@ -51,9 +51,17 @@
   line-height: 1.1;
 }
 .delta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 13px;
   color: var(--lx-text);
   font-weight: 500;
+}
+/* The arrow is direction only (quiet colour); the words and the rating carry the meaning. */
+.trend {
+  flex: none;
+  color: var(--lx-text-secondary);
 }
 .caption {
   font-size: 12px;

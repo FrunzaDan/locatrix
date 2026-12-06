@@ -92,5 +92,11 @@
         "ro": "La 1.000 de locuitori după domiciliu: paturile de la 31 decembrie al anului A sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A+1 (INS), ziua următoare."
       }
     }
-  ]
+  ],
+  "checks": {
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
 }

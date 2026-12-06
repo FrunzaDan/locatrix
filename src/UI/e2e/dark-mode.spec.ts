@@ -66,12 +66,27 @@ test('Explore and God’s Eye pass axe in dark, maps included', async ({ page })
   await audit(page);
 });
 
+test('the bivariate map passes axe in dark and its "both high" legend cell is the lifted blue', async ({
+  page,
+}) => {
+  await page.goto(
+    'gods-eye?layer=ro-gdp-nuts3/gdp_per_inhabitant&compare=ro-population-nuts3/population',
+  );
+  await mapReady(page);
+  // Top row first: the third cell is both high (#5063b5, 3.18:1 on #191919; the old #3b4994 was 2.15:1).
+  const cell = page.locator('lx-bivariate-legend .cell').nth(2);
+  await expect(cell).toHaveCSS('background-color', 'rgb(80, 99, 181)');
+  await audit(page);
+});
+
 test('Analytics passes axe in dark, compare and correlation', async ({ page }) => {
   await page.goto('analytics');
   await expect(page.locator('lx-compare-panel')).toBeVisible();
   await audit(page);
   await page.goto('analytics?tab=correlation');
   await expect(page.locator('lx-correlation-panel')).toBeVisible();
+  // Settled: the pickers have their values (their labels float with a transition once data loads) and the reading shows.
+  await expect(page.locator('lx-correlation-panel lx-correlation-stat').first()).toBeVisible();
   await audit(page);
 });
 

@@ -23,6 +23,7 @@ import {
 } from '../interfaces/catalog';
 import { Changelog } from '../interfaces/changelog';
 import { ChecksArtifact } from '../interfaces/checks';
+import { LinksArtifact } from '../interfaces/links';
 import {
   BoundaryCollection,
   BoundsArtifact,
@@ -322,6 +323,10 @@ export class StaticDataSource extends LocatrixDataSource {
 
   override checks(): Observable<ChecksArtifact> {
     return this.get<ChecksArtifact>('checks.json');
+  }
+
+  override links(): Observable<LinksArtifact> {
+    return this.get<LinksArtifact>('links.json');
   }
 
   artifactUrl(relativePath: string): string {

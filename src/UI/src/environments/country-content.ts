@@ -64,13 +64,6 @@ export const ROMANIA_CONTENT: CountryContent = {
   // Loaded by the correlation tabs only: a chunk of its own, out of the initial bundle.
   correlationTemplates: () =>
     import('./correlation-templates').then((m) => m.ROMANIA_CORRELATION_TEMPLATES),
-  // Dot size on the correlation chart: INS population by domicile (counties and UATs, every year since 1992), then
-  // Eurostat's resident population by county, then the 2021 census (one period).
-  populationIndicators: [
-    { datasetId: 'ro-population-uat', indicatorId: 'population_domicile' },
-    { datasetId: 'ro-population-nuts3', indicatorId: 'population' },
-    { datasetId: 'ro-census-2021-uat', indicatorId: 'resident_population' },
-  ],
-  // Per km² (ADR-0030 amendment, wave 11): the UAT area from ANCPI's boundaries, summed for counties and the country.
-  areaIndicators: [{ datasetId: 'ro-uat-area', indicatorId: 'area_km2' }],
+  // Wave 19 G: the Groups tab's examples, loaded by that tab only.
+  groupsTemplates: () => import('./groups-templates').then((m) => m.ROMANIA_GROUPS_TEMPLATES),
 };

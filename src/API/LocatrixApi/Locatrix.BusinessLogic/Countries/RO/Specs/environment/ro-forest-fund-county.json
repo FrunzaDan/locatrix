@@ -122,5 +122,18 @@
       "en": "INS gives the areas rounded to 0.1 thousand hectares, so the counties may not add up exactly to the region or national value; a county without a row is left without a value.",
       "ro": "INS dă suprafețele rotunjite la 0,1 mii hectare, deci județele pot să nu se adune exact la valoarea regiunii sau a țării; un județ fără rând rămâne fără valoare."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "nuts3", "to": "nuts2" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts2", "atLeast": 8 }
+    ]
+  }
 }

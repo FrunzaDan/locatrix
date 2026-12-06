@@ -1,5 +1,8 @@
 import { formatNumber } from './format';
 import { pluralCategory } from './locale';
+import { ON } from './analytics-url-state.constants';
+import { GroupsQuery, GroupsUrlState, groupsParams } from './groups-url-state';
+import { LinksQuery, LinksUrlState, linksParams } from './links-url-state';
 
 /**
  * Analytics keeps its state in the URL so a comparison or a correlation can be shared:
@@ -13,8 +16,16 @@ import { pluralCategory } from './locale';
  * the other tab's options through unchanged.
  * Both tabs' parameters stay in the URL, so switching tabs (or sharing a link) restores each one. No `places`
  * means the default (the country); an empty `places=` means the user removed every place.
+ * Wave 19: the Groups tab (`g…` keys, `groups-url-state.ts`) and the Links tab (`l…` keys, `links-url-state.ts`); every
+ * tab passes the others' parameters through.
  */
-export const ANALYTICS_TABS = ['compare', 'correlation', 'correlation3d'] as const;
+export const ANALYTICS_TABS = [
+  'compare',
+  'correlation',
+  'correlation3d',
+  'groups',
+  'links',
+] as const;
 export type AnalyticsTab = (typeof ANALYTICS_TABS)[number];
 export const DEFAULT_TAB: AnalyticsTab = 'compare';
 
@@ -68,7 +79,7 @@ export interface PanelUrlReport<T> {
 }
 
 /** Raw query parameters as bound to the page inputs (absent → undefined). */
-export interface AnalyticsQuery {
+export interface AnalyticsQuery extends GroupsQuery, LinksQuery {
   readonly tab?: string;
   readonly indicator?: string;
   readonly places?: string;
@@ -89,8 +100,7 @@ export interface AnalyticsQuery {
   readonly size?: string;
 }
 
-/** The value of an on/off parameter that is on (`logx=1`); absent means off. */
-export const ON = '1';
+export { ON };
 
 /** "3", "-2" → the whole number of years of a lag; anything else → null. */
 export function parseLag(text: string | null | undefined): number | null {
@@ -158,8 +168,12 @@ export function toQueryParams(
   tab: AnalyticsTab,
   compare: CompareUrlState,
   correlation: CorrelationView,
+  groups: GroupsUrlState,
+  links: LinksUrlState,
 ): Record<keyof AnalyticsQuery, string | null> {
   return {
+    ...groupsParams(groups),
+    ...linksParams(links),
     tab,
     indicator: compare.indicator,
     places: formatList(compare.places),

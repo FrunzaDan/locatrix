@@ -290,5 +290,18 @@
       "en": "The matrix also gives the land in private ownership from 2010; it is not published here.",
       "ro": "Matricea dă din 2010 și terenurile aflate în proprietate privată; acestea nu sunt publicate aici."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "lau", "to": "nuts3" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42, "indicators": ["total_area", "agricultural_land", "arable_land", "pastures", "orchards", "non_agricultural_land", "forest_land", "water_land", "built_up_land", "transport_land", "degraded_land"] }
+    ]
+  }
 }

@@ -126,6 +126,49 @@ test.describe('Explore drill-down table', () => {
   });
 });
 
+test.describe('Explore drill-down with a county-only population (ADR-0057)', () => {
+  test('divides the municipalities by their own population and says so, never a row of "–"', async ({
+    page,
+  }) => {
+    const uat = published.entity('lau', 'Municipiul Cluj-Napoca');
+    const value = published.value(DATASET, INDICATOR, uat.id, '2025-2026');
+    // The municipalities' own population, found from the catalog's concepts: by domicile in the value's year.
+    const population = published.value('ro-population-uat', 'population_domicile', uat.id, '2025');
+    const name = (id: string) => {
+      const d = published.dataset(id);
+      return `${d.indicators[0].name} (${d.title})`;
+    };
+    await page.goto(
+      `explore?dataset=${DATASET}&indicator=${INDICATOR}&values=capita&pop=${POPULATION}` +
+        `&level=nuts3&place=${uat.parentId}&tab=uat`,
+    );
+    await mapReady(page);
+    expect(param(page, 'pop')).toBe(POPULATION);
+    await expect(page.locator('.drill-notice')).toHaveText(
+      `${name('ro-population-nuts3')} is not published for these places; they are divided by their own ` +
+        `${name('ro-population-uat')}.`,
+    );
+    const table = page.locator('lx-geo-value-table').last();
+    await expect(table).toContainText('(computed)');
+    await table.getByPlaceholder('Filter by name').fill(uat.name);
+    const row = table.locator('tr', { hasText: uat.name }).first();
+    await expect(row).toBeVisible();
+    const text = (await table.innerText()).match(/per ([\d,]+ )?inhabitants?/);
+    const scale = text?.[1] ? Number(text[1].replace(/,/g, '')) : 1;
+    const expected = (value / population) * scale;
+    const numbers = ((await row.innerText()).replace(/,/g, '').match(/\d+(\.\d+)?/g) ?? []).map(
+      Number,
+    );
+    expect(
+      numbers.some(
+        (n) =>
+          Math.abs(n - expected) <= 0.0051 + (expected >= 100 ? 0.5 : expected >= 10 ? 0.05 : 0),
+      ),
+    ).toBe(true);
+    await audit(page);
+  });
+});
+
 test.describe("God's Eye", () => {
   const panel = (page: Page) => page.locator('.layers');
   const dossier = (page: Page) => page.getByRole('complementary', { name: 'Place details' });

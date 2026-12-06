@@ -63,6 +63,16 @@ export function localiseCatalog(catalog: Catalog, table: TextTable | undefined):
     name: t(i.name),
     unit: APP_FORMATTED_UNITS.has(i.unit) ? i.unit : t(i.unit),
     ...(i.formula === undefined ? {} : { formula: t(i.formula) }),
+    // A cited target's label and act (ADR-0057); value, URL and year untouched.
+    ...(i.reference === undefined
+      ? {}
+      : {
+          reference: {
+            ...i.reference,
+            label: t(i.reference.label),
+            citation: t(i.reference.citation),
+          },
+        }),
   });
 
   const dataset = (d: DatasetInfo): DatasetInfo => ({

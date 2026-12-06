@@ -1341,4 +1341,254 @@ export const ROMANIA_CORRELATION_TEMPLATES: readonly CorrelationTemplate[] = [
       $localize`:Caveat of a correlation example@@templates.convictions3d.caveat1:People are counted by the county of the court that convicted them; unemployment is for December 2024 and GDP for 2024. Counties are places, not people: nothing here says who is convicted.`,
     ],
   },
+
+  // Hard questions (wave 19): pointed titles about money, need and fairness. The texts ask and point; every result
+  // comes from the chart, its reading and its chips (ADR-0048 amendment 2026-12-06). Each was checked on the published
+  // observations (n, Pearson r and Spearman ρ) before it was added.
+  {
+    id: 'hard-state-money-poorer-counties',
+    theme: 'hard-questions',
+    title: $localize`:Title of a correlation example@@templates.hardTransfersGdp.title:Does the state's money go where the need is?`,
+    question: $localize`:Question of a correlation example@@templates.hardTransfersGdp.question:Do the municipalities of counties with a lower GDP per inhabitant receive more from the state and other budgets per inhabitant?`,
+    x: { ref: { datasetId: 'ro-gdp-nuts3', indicatorId: 'gdp_per_inhabitant' }, period: '2024' },
+    y: {
+      ref: {
+        datasetId: 'ro-local-budget-transfers-per-capita',
+        indicatorId: 'transfers_per_capita',
+      },
+      period: '2024',
+    },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.hardTransfersGdp.lookFor:Whether the counties fall along a descending line, and the poorer counties that receive little, or the richer ones that receive much. Compare Pearson r with Spearman's ρ: a few counties far from the rest can make or hide a pattern. GDP is only one measure of need; the 3D example that holds density fixed asks whether wealth is the reason.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.hardTransfersGdp.caveat1:Transfers are the amounts shared from VAT and the subsidies together, in nominal lei, per inhabitant by domicile. Much of them pays for set services, such as schools and social assistance, not for need in general.`,
+      $localize`:Caveat of a correlation example@@templates.hardTransfersGdp.caveat2:County values add up the county's municipalities, not the county council. GDP is counted where it is produced, so it says little about the incomes of the people who live in the county.`,
+      $localize`:Caveat of a correlation example@@templates.hardTransfersGdp.caveat3:Counties are places, not people: what a county receives per inhabitant says nothing about any one resident.`,
+    ],
+  },
+  {
+    id: 'hard-state-money-poorer-or-denser-3d',
+    theme: 'hard-questions',
+    title: $localize`:Title of a correlation example@@templates.hardTransfersGdp3d.title:State money: poorer counties, or less urban ones?`,
+    question: $localize`:Question of a correlation example@@templates.hardTransfersGdp3d.question:Does the county's population-weighted density change what GDP per inhabitant says about the transfers its municipalities receive per inhabitant?`,
+    x: { ref: { datasetId: 'ro-gdp-nuts3', indicatorId: 'gdp_per_inhabitant' }, period: '2024' },
+    y: {
+      ref: {
+        datasetId: 'ro-local-budget-transfers-per-capita',
+        indicatorId: 'transfers_per_capita',
+      },
+      period: '2024',
+    },
+    z: {
+      ref: { datasetId: 'ro-population-grid-uat', indicatorId: 'population_weighted_density' },
+      period: '2021',
+    },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.hardTransfersGdp3d.lookFor:Compare the partial correlation with r: it compares counties of a similar density. If the link between wealth and transfers fades once density is held fixed, the money may follow how people live more than how rich the county is. Turn the chart to see transfers against density from the side.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.hardTransfersGdp3d.caveat1:Density is from the 2021 census grid; GDP and transfers are for 2024. Transfers are the amounts shared from VAT and the subsidies, in nominal lei per inhabitant by domicile, over the county's municipalities.`,
+      $localize`:Caveat of a correlation example@@templates.hardTransfersGdp3d.caveat2:Counties are places, not people: nothing here says what any one resident receives.`,
+    ],
+  },
+  {
+    id: 'hard-poorer-counties-invest-more',
+    theme: 'hard-questions',
+    title: $localize`:Title of a correlation example@@templates.hardCapitalGdp.title:Do poorer counties build more?`,
+    question: $localize`:Question of a correlation example@@templates.hardCapitalGdp.question:Do the municipalities of counties with a lower GDP per inhabitant spend a larger share of their budgets on investment?`,
+    x: { ref: { datasetId: 'ro-gdp-nuts3', indicatorId: 'gdp_per_inhabitant' }, period: '2024' },
+    y: {
+      ref: {
+        datasetId: 'ro-local-budget-spending-shares',
+        indicatorId: 'capital_expenditure_share',
+      },
+      period: '2024',
+    },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.hardCapitalGdp.lookFor:Whether the counties fall along a descending line, and the richer counties whose municipalities still invest a large share. A share says how a budget is split, not how much is built: compare it with spending per inhabitant in the same counties.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.hardCapitalGdp.caveat1:This is money spent in one year, from the executed budgets, not money allocated: an allocation from a national programme can wait years to be paid, and EU and PNRR projects pay out in waves.`,
+      $localize`:Caveat of a correlation example@@templates.hardCapitalGdp.caveat2:County values cover the county's municipalities, not the county council. Counties are places, not people.`,
+    ],
+  },
+  {
+    id: 'hard-state-tops-up-weak-revenue',
+    theme: 'hard-questions',
+    title: $localize`:Title of a correlation example@@templates.hardTopUp.title:Does the state top up the places that raise least?`,
+    question: $localize`:Question of a correlation example@@templates.hardTopUp.question:Do municipalities with less own revenue per inhabitant receive more from the state and other budgets per inhabitant?`,
+    x: {
+      ref: { datasetId: 'ro-local-budget-per-capita', indicatorId: 'own_revenue_per_capita' },
+      period: '2024',
+    },
+    y: {
+      ref: {
+        datasetId: 'ro-local-budget-transfers-per-capita',
+        indicatorId: 'transfers_per_capita',
+      },
+      period: '2024',
+    },
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.hardTopUp.lookFor:Whether there is a pattern at all, and how far apart the places with the same own revenue are. A few places stretch both axes: switch both to a log scale and compare r with Spearman's ρ. A missing link is a finding too.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.hardTopUp.caveat1:Transfers are the amounts shared from VAT and the subsidies together, in nominal lei, per inhabitant by domicile; the rules that share them weigh more than own revenue, and part of them pays for set services such as schools.`,
+      $localize`:Caveat of a correlation example@@templates.hardTopUp.caveat2:Small communes share fixed costs among few inhabitants, so their values per inhabitant are high on both axes: size the dots by population. Municipalities are places, not people.`,
+    ],
+  },
+  {
+    id: 'hard-doctors-where-the-old-are',
+    theme: 'hard-questions',
+    title: $localize`:Title of a correlation example@@templates.hardDoctorsAge.title:Are the doctors where the older people are?`,
+    question: $localize`:Question of a correlation example@@templates.hardDoctorsAge.question:Do counties with a larger share of residents aged 65 and over have more doctors per 1,000 inhabitants?`,
+    x: {
+      ref: { datasetId: 'ro-population-age-structure', indicatorId: 'share_65_plus' },
+      period: '2024',
+    },
+    y: {
+      ref: { datasetId: 'ro-medical-staff-per-capita', indicatorId: 'doctors_per_1000' },
+      period: '2024',
+    },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.hardDoctorsAge.lookFor:Whether there is a pattern at all, and the counties with many older residents and few doctors. Doctors gather where the medical universities and large hospitals are; try family doctors per 1,000 inhabitants on Y, who work closer to their patients.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.hardDoctorsAge.caveat1:Doctors are counted where they work, not where their patients live; a county with large regional hospitals also treats its neighbours.`,
+      $localize`:Caveat of a correlation example@@templates.hardDoctorsAge.caveat2:The share aged 65 and over is a rough measure of need. Counties are places, not people: it says nothing about the health of any one person.`,
+    ],
+  },
+  {
+    id: 'hard-far-from-hospital-infant-deaths',
+    theme: 'hard-questions',
+    title: $localize`:Title of a correlation example@@templates.hardInfantDistance.title:Far from a hospital, more infant deaths?`,
+    question: $localize`:Question of a correlation example@@templates.hardInfantDistance.question:Do counties where more residents live over 20 km in a straight line from a hospital have a higher infant mortality?`,
+    x: {
+      ref: { datasetId: 'ro-osm-health-distance', indicatorId: 'hospital_beyond_20km_share' },
+      period: '2026',
+    },
+    y: {
+      ref: {
+        datasetId: 'ro-infant-mortality-uat',
+        indicatorId: 'infant_deaths_per_1000_live_births',
+      },
+      period: '2025',
+    },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.hardInfantDistance.lookFor:Move the Y period back a year at a time: infant deaths are few in most counties, so the pattern can change from one year to the next. A pattern that holds over many years says more than any single year.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.hardInfantDistance.caveat1:Distance is in a straight line to the nearest hospital mapped in OpenStreetMap, not travel time, and says nothing about the kind of hospital or whether it has a maternity ward.`,
+      $localize`:Caveat of a correlation example@@templates.hardInfantDistance.caveat2:These are recorded deaths under one year per 1,000 live births of the same year; a few deaths more or fewer move a small county's rate a lot.`,
+      $localize`:Caveat of a correlation example@@templates.hardInfantDistance.caveat3:Counties are places, not people: nothing here says how far any one family lives from a hospital.`,
+    ],
+  },
+  {
+    id: 'hard-old-cars-poorer-counties',
+    theme: 'hard-questions',
+    title: $localize`:Title of a correlation example@@templates.hardOldCars.title:Old cars in poorer counties?`,
+    question: $localize`:Question of a correlation example@@templates.hardOldCars.question:Is the share of passenger cars over 20 years old higher in counties with a lower GDP per inhabitant?`,
+    x: { ref: { datasetId: 'ro-gdp-nuts3', indicatorId: 'gdp_per_inhabitant' }, period: '2023' },
+    y: {
+      ref: { datasetId: 'ro-passenger-cars-age-shares', indicatorId: 'cars_over_20_share' },
+      period: '2023',
+    },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.hardOldCars.lookFor:Compare Pearson r with Spearman's ρ: when they differ, a few counties far from the rest drive r. Look for the poorer counties with a young fleet, and move both periods back a year at a time.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.hardOldCars.caveat1:Cars are counted where they are registered: company and leasing cars are registered where the firm is, which lowers the share of old cars in a few counties.`,
+      $localize`:Caveat of a correlation example@@templates.hardOldCars.caveat2:Counties are places, not people: an old fleet says nothing about who drives the old cars.`,
+    ],
+  },
+  {
+    id: 'hard-domestic-violence-jobs-or-departures-3d',
+    theme: 'hard-questions',
+    title: $localize`:Title of a correlation example@@templates.hardViolence3d.title:Domestic violence: unemployment or departures?`,
+    question: $localize`:Question of a correlation example@@templates.hardViolence3d.question:Does the share of the population away from home at the 2021 census change what unemployment says about the victims of domestic violence reported to the police per 100,000 inhabitants?`,
+    x: {
+      ref: {
+        datasetId: 'ro-census-2021-activity-rates',
+        indicatorId: 'unemployed_share_of_active',
+      },
+      period: '2021',
+    },
+    y: {
+      ref: {
+        datasetId: 'ro-domestic-violence-victims-county',
+        indicatorId: 'domestic_violence_victims_rate',
+      },
+      period: '2021',
+    },
+    z: {
+      ref: { datasetId: 'ro-absent-population-share', indicatorId: 'absent_population_share' },
+      period: '2021',
+    },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.hardViolence3d.lookFor:Compare the partial correlation with r: it compares counties where a similar share of the population was away. Turn the chart to see the victims against the absent share from the side.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.hardViolence3d.caveat1:These are victims reported to the police, not all victims: reporting differs between counties and over time, and much violence is never reported.`,
+      $localize`:Caveat of a correlation example@@templates.hardViolence3d.caveat2:Counties are places, not people: nothing here says who commits or suffers violence, or that an unemployed person, or a family with someone abroad, is more likely to.`,
+      $localize`:Caveat of a correlation example@@templates.hardViolence3d.caveat3:Unemployment and the absent population are from the 2021 census, the victims from the police's count for 2021.`,
+    ],
+  },
+  {
+    id: 'hard-state-money-turnout-age-3d',
+    theme: 'hard-questions',
+    title: $localize`:Title of a correlation example@@templates.hardTurnout3d.title:Do places that live on state money vote more?`,
+    question: $localize`:Question of a correlation example@@templates.hardTurnout3d.question:Does the share of residents aged 65 and over change what transfers per inhabitant say about turnout at the 2024 local elections?`,
+    x: {
+      ref: {
+        datasetId: 'ro-local-budget-transfers-per-capita',
+        indicatorId: 'transfers_per_capita',
+      },
+      period: '2024',
+    },
+    y: { ref: { datasetId: 'ro-turnout-local', indicatorId: 'turnout' }, period: '2024' },
+    z: {
+      ref: { datasetId: 'ro-population-age-structure', indicatorId: 'share_65_plus' },
+      period: '2024',
+    },
+    level: 'lau',
+    lookFor: $localize`:What to look for in a correlation example@@templates.hardTurnout3d.lookFor:Compare the partial correlation with r: it compares places with a similar share of older residents. Look at where the small communes sit: their few inhabitants share fixed costs, which raises transfers per inhabitant. Try a log scale on X.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.hardTurnout3d.caveat1:Turnout is of the voters on the permanent lists, who include people living abroad; transfers are the amounts shared from VAT and the subsidies, in nominal lei per inhabitant by domicile.`,
+      $localize`:Caveat of a correlation example@@templates.hardTurnout3d.caveat2:Places, not people: a commune's turnout says nothing about whether the people who benefit from public money vote, or how.`,
+    ],
+  },
+  {
+    id: 'hard-exam-results-county-wealth',
+    theme: 'hard-questions',
+    title: $localize`:Title of a correlation example@@templates.hardExamWealth.title:A test of the pupils, or of the county?`,
+    question: $localize`:Question of a correlation example@@templates.hardExamWealth.question:Are the 8th-grade National Evaluation averages higher in counties with a higher GDP per inhabitant?`,
+    x: { ref: { datasetId: 'ro-gdp-nuts3', indicatorId: 'gdp_per_inhabitant' }, period: '2024' },
+    y: {
+      ref: { datasetId: 'ro-national-evaluation', indicatorId: 'en_mean_average' },
+      period: '2024',
+    },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.hardExamWealth.lookFor:Whether the counties line up along a rising line, and the poorer counties whose pupils score above the trend. Try the share of candidates with an average of at least 5 on Y, and earlier years.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.hardExamWealth.caveat1:The mean is of the pupils who sat the exam, counted where their school is; pupils who left school earlier, or did not sit it, are not in it.`,
+      $localize`:Caveat of a correlation example@@templates.hardExamWealth.caveat2:Counties are places, not people: a county's mean says nothing about any one pupil or the income of their family.`,
+    ],
+  },
+  {
+    id: 'hard-more-pupils-per-teacher-results-3d',
+    theme: 'hard-questions',
+    title: $localize`:Title of a correlation example@@templates.hardPupilsTeacher3d.title:More pupils per teacher, better results?`,
+    question: $localize`:Question of a correlation example@@templates.hardPupilsTeacher3d.question:Does the county's population-weighted density change what the number of pupils per teacher says about the 8th-grade National Evaluation mean?`,
+    x: {
+      ref: { datasetId: 'ro-pupils-per-teacher-county', indicatorId: 'pupils_per_teacher' },
+      period: '2024',
+    },
+    y: {
+      ref: { datasetId: 'ro-national-evaluation', indicatorId: 'en_mean_average' },
+      period: '2025',
+    },
+    z: {
+      ref: { datasetId: 'ro-population-grid-uat', indicatorId: 'population_weighted_density' },
+      period: '2021',
+    },
+    level: 'nuts3',
+    lookFor: $localize`:What to look for in a correlation example@@templates.hardPupilsTeacher3d.lookFor:Compare the partial correlation with r: it compares counties of a similar density. Turn the chart to see the results against density from the side: crowded classes and strong results can both belong to the towns.`,
+    caveats: [
+      $localize`:Caveat of a correlation example@@templates.hardPupilsTeacher3d.caveat1:Pupils per teacher counts children in kindergarten and pupils of every pre-university level, not the size of 8th-grade classes, in the 2024-2025 school year, which ended with the 2025 exam.`,
+      $localize`:Caveat of a correlation example@@templates.hardPupilsTeacher3d.caveat2:Pupils are counted by INS and teachers by the Ministry of Education, so the two counts do not always cover the same schools.`,
+      $localize`:Caveat of a correlation example@@templates.hardPupilsTeacher3d.caveat3:Counties are places, not people: nothing here says how any one class, teacher or pupil does.`,
+    ],
+  },
 ];

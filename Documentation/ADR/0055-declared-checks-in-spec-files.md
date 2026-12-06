@@ -1,6 +1,6 @@
 # ADR-0055: Declared checks in dataset spec files
 
-**Status:** Proposed (2026-12-05, wave 17 plan `agent-plan-2026-12-05b.md`). Roadmap "Open work: declared checks"
+**Status:** Proposed, implemented in wave 17 (2026-12-05, `Roadmap/history.md` "Wave 17"). Roadmap "Open work: declared checks"
 (old workstream B2); amends ADR-0031.
 
 ## Context
@@ -22,3 +22,11 @@
 ## Consequences
 - The spec schema (`dataset-spec.schema.json`) grows one optional block; existing specs stay valid.
 - The first run lists real source defects; each goes to the build report and the owner sees them on Data operations.
+
+## Implementation (wave 17 K, 2026-12-05)
+- `checks` on `tempo-locality`, `tempo-county`, `eurostat-regional`, `ratio`: `sumsTo`, `range`, `coverage`,
+  `noRepeatedPeriod`, `comments` (reviewers only). `Specs/SpecChecks.cs` runs in `PipelineRunner` after each builder,
+  before publishing; values are never changed. Sums compare only where every part has a value (the rest one info
+  issue); coverage looks only within the level's own span; all-zero periods pass the repeated-period rule.
+- 113 of 114 spec files declare checks; GDP and GVA not to the country (Eurostat's total includes Extra-Regio).
+  First run: 42 warnings in 13 datasets; 5 went published → partial on real source defects (owner question 5).

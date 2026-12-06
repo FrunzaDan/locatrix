@@ -78,6 +78,21 @@ public static class AepElections
 
     public const string Local2012Package = "alegeri-pentru-autoritatile-administratiei-publice-locale-2012";
 
+    /// <summary>
+    /// The 2016 locals of 5 June (data.gov.ro, OGL-ROU-1.0): AEP's package is named "…-2014-t1" but titled "Alegeri pentru
+    /// Autoritățile Administrației Publice Locale 2016 tur 1" (created 2016-07-26).
+    /// </summary>
+    public const string Local2016Package = "alegeri-pentru-autoritatile-administratiei-publice-locale-2014-t1";
+
+    /// <summary>The 2016 package after the mayoral rounds run again on 19 June 2016 ("…-2014-t2", titled "… 2016 tur 2").</summary>
+    public const string Local2016RerunPackage = "alegeri-pentru-autoritatile-administratiei-publice-locale-2014-t2";
+
+    // 2016 locals: the first pages of the reports (exportpvpag1.csv, UTF-8, ','), the circumscription's total row ("Nivel"
+    // CE) of the mayor ballot ("Alegeri" PRIMARI), one per UAT and one per Bucharest sector, with the UAT's or sector's
+    // SIRUTA code; a1 = permanent list, b = voters on every list (AEP's legend alegerilocale2016.txt).
+    private static readonly AepStationLayout Local2016 = new(false, "NumeJudet", "Siruta", "Localitate", "NrCircumscriptie", "a1", "b",
+        [("Nivel", "CE"), ("Alegeri", "PRIMARI")]);
+
     // 2012 parliament: a row per station, chamber and candidate, no SIRUTA (the UAT's name in "Localitate"); the Chamber of
     // Deputies' rows are read, a station once.
     private static readonly AepStationLayout Parliament2012 = new(false, "numeCircumscriptie", null, "Localitate", "numarSectie",
@@ -160,6 +175,8 @@ public static class AepElections
             {
                 MoreFiles = [.. Local2012Files.Skip(1)],
             },
+            new("", "2016", "2016-06-05", "local elections of 5 June 2016 (mayor ballot)", Local2016Package, "exportpvpag1.csv", Local2016,
+                "2016: the mayor ballot's totals per circumscription (one per UAT; Bucharest's sectors added up into Bucharest), by SIRUTA code. The Central Electoral Bureau's 48.17 % divides the voters by every list (permanent, complementary, supplementary, special ballot box: 18,462,456); here, as for the other years, by the permanent lists. The mayoral rounds run again on 19 June 2016 are not merged."),
             new("", "2020", "2020-09-27", "local elections of 27 September 2020 (mayor ballot)", "alegeri-pentru-autoritatile-administratiei-publice-locale-2020", "bd_sectii_27.09.202024.01.2021.csv", Local2020,
                 "Read from the mayor ballot (in Bucharest, the sector mayor's) of each polling station."),
             new("", "2024", "2024-06-09", "local elections of 9 June 2024", null, Prezenta + "locale09062024v2/data/csv/simpv/presence_now.csv", Presence),

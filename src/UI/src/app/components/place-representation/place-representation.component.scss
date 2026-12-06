@@ -6,8 +6,26 @@ h2 {
   font-size: 16px;
 }
 .chamber-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 20px 0 0;
   font-size: 15px;
+}
+.chamber-icon {
+  color: var(--lx-accent);
+}
+/* Party and group as quiet chips (neutral: no party colours, no judgement); rows rise in once, a few at a time. */
+.chip {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: var(--lx-surface-muted);
+  color: var(--lx-text);
+}
+.member {
+  animation: lx-fade-up var(--lx-motion-medium) var(--lx-ease-out) backwards;
+  animation-delay: calc(min(var(--lx-i, 0), 12) * var(--lx-stagger-step));
 }
 .legislature {
   margin: 16px 0 6px;
@@ -53,4 +71,7 @@ tbody th.name {
   margin: 12px 0 0;
   font-size: 12px;
   max-width: 80ch;
+}
+.earlier .member {
+  animation: none;
 }

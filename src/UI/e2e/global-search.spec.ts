@@ -90,6 +90,16 @@ test('/ focuses the search, except while typing in another field', async ({ page
   await expect(filter).toHaveValue('a/');
 });
 
+test('/ pressed before the deferred search has loaded still focuses it', async ({ page }) => {
+  await page.goto('datasets', { waitUntil: 'commit' });
+  // The shell's own listener takes the key at once and loads the box; wait only for the shell, not the box.
+  await expect(page.locator('lx-shell, body')).toBeAttached();
+  await page.waitForFunction(() => document.querySelector('.search-slot') !== null);
+  await page.keyboard.press('/');
+  await expect(box(page)).toBeFocused();
+  await expect(box(page)).toHaveValue('');
+});
+
 test('Escape closes the list, then clears the text', async ({ page }) => {
   const county = uniqueCounty();
   await page.goto('datasets');

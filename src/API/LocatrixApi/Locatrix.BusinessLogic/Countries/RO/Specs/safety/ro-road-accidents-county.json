@@ -51,5 +51,22 @@
       "en": "Light road accidents are recorded from 2005; the data for 1999–2004 were corrected by the Roads Directorate of the General Inspectorate of the Romanian Police (INS note). So the years from 2005 cannot be compared with the earlier ones.",
       "ro": "Accidentele rutiere ușoare sunt înregistrate din 2005; datele pentru 1999–2004 au fost rectificate de Direcția Rutieră a Inspectoratului General al Poliției Române (nota INS). Prin urmare, anii din 2005 încoace nu pot fi comparați cu cei anteriori."
     }
-  ]
+  ],
+  "checks": {
+    "sumsTo": [
+      { "from": "nuts3", "to": "nuts2" },
+      { "from": "nuts3", "to": "country" }
+    ],
+    "range": [
+      { "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts2", "atLeast": 8 },
+      { "level": "nuts3", "atLeast": 42 }
+    ],
+    "noRepeatedPeriod": [
+      { "level": "nuts3" }
+    ]
+  }
 }

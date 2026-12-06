@@ -9,8 +9,8 @@ import {
   output,
   PendingTasks,
   resource,
-  Signal,
   signal,
+  Signal,
   untracked,
   viewChild,
   WritableSignal,
@@ -61,10 +61,18 @@ import {
   templateQueryParams,
 } from '../../utils/correlation-templates';
 import { formatNumber, formatPeriod, formatValue } from '../../utils/format';
-import { readAgreement, readCorrelation, readThreeWay } from '../../utils/correlation-reading';
+import {
+  readAgreement,
+  readCorrelation,
+  readThreeWay,
+  readWithinGroups,
+} from '../../utils/correlation-reading';
+import { ancestorAt, parentLevelOf } from '../../utils/place-groups';
+import { MIN_GROUP_SIZE } from '../../utils/stats';
 import { featuredFirst, filterGroups, groupIndicators } from '../../utils/indicator-groups';
 import {
   isAxisCandidate,
+  isCategorical,
   isForbiddenPair,
   isSensitive,
   mayCombine,
@@ -82,7 +90,14 @@ import {
 } from '../../utils/correlation-gallery';
 import { alphabetical, farthestFromTrend } from '../../utils/correlation-extremes';
 import type { LinearFit } from '../../utils/stats';
-import { CorrelationGalleryComponent, GalleryExample } from './correlation-gallery.component';
+import {
+  CorrelationGalleryComponent,
+  CorrelationGalleryMemory,
+  GalleryExample,
+} from './correlation-gallery.component';
+import { categoryIcon } from '../../utils/data-icons';
+import { STAT_ICONS, themeIcon } from '../../utils/correlation-icons';
+import { CorrelationStatComponent } from './correlation-stat.component';
 import {
   ABOVE_TREND,
   BELOW_TREND,
@@ -139,7 +154,11 @@ import {
   readingSentences,
   strength,
   threeWaySentences,
+  withinGroupsCsvNote,
+  withinGroupsSentence,
+  withinGroupsValue,
 } from './correlation-texts';
+import { CorrelationResidualsComponent } from './correlation-residuals.component';
 import { ImageExportComponent } from '../image-export/image-export.component';
 import { ImageFooter, TitleAxis, titleLabels } from '../../utils/image-credits';
 import { defaultPeriod } from '../../utils/indicator-kind';
@@ -222,6 +241,8 @@ interface PeriodOption {
     MatSort,
     MatSortHeader,
     MatTableModule,
+    CorrelationStatComponent,
+    CorrelationResidualsComponent,
     RouterLink,
     IconComponent,
     IndicatorSelectComponent,
@@ -430,7 +451,11 @@ export class CorrelationPanelComponent {
       // An example shows published values of its own periods: a % change or a lag of the current view is dropped.
       params: { ...NO_COMPUTED_VALUES, ...templateQueryParams(template) },
       levelLabel,
-      axes: axes.map(({ letter, option }) => ({ letter, name: option?.indicator.name ?? '' })),
+      axes: axes.map(({ letter, option }) => ({
+        letter,
+        name: option?.indicator.name ?? '',
+        icon: categoryIcon(option?.dataset.category),
+      })),
       badges: {
         threeD: !!template.z,
         change: !!template.yFrom,
@@ -445,14 +470,25 @@ export class CorrelationPanelComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly pendingTasks = inject(PendingTasks);
-  /** The gallery's theme filter and search; the stepper steps through the same list. */
-  protected readonly galleryTheme = signal<ThemeFilter>(null);
-  protected readonly galleryQuery = signal('');
+  /**
+   * The gallery's theme filter and search; the stepper steps through the same list. Kept across the 2D and 3D tabs
+   * (UX wave 2, {@link CorrelationGalleryMemory}), so a switch keeps the list where it was.
+   */
+  private readonly galleryMemory = inject(CorrelationGalleryMemory);
+  protected readonly galleryQuery = this.galleryMemory.query;
   protected readonly galleryTerms = computed(() => searchTerms(this.galleryQuery()));
   protected readonly galleryThemes = computed(() => themeCounts(this.examples()));
+  /** The chosen theme, or all when this tab has no example of it (chosen on the other tab). */
+  protected readonly galleryTheme = computed<ThemeFilter>(() => {
+    const theme = this.galleryMemory.theme();
+    return theme === null || this.galleryThemes().some((t) => t.id === theme) ? theme : null;
+  });
   protected readonly shownExamples = computed(() =>
     filterGallery(this.examples(), this.galleryTheme(), this.galleryTerms()),
   );
+  protected setGalleryTheme(theme: ThemeFilter): void {
+    this.galleryMemory.theme.set(theme);
+  }
   /**
    * The example the link asks for, read from the link itself: known as soon as a card or a step is taken, before its
    * observations load, so the card, the position and the case's box answer at once.
@@ -811,15 +847,16 @@ export class CorrelationPanelComponent {
 
   // ---- Dot size by population (2D) ----
 
-  /** The deployment's population indicator published at the level (`countryContent.populationIndicators`). */
+  /** The country's population published at the level, for X's period (the catalog's concepts, ADR-0057). */
   protected readonly sizeOption = computed(() => {
     if (this.is3d()) {
       return undefined;
     }
     const ref = populationIndicator(
-      this.config.countryContent.populationIndicators,
       this.catalog.datasets(),
+      this.geography.countryCode,
       this.chosenLevel(),
+      this.xPeriod(),
     );
     return this.catalog.indicatorOption(ref);
   });
@@ -1066,7 +1103,11 @@ export class CorrelationPanelComponent {
     // A % change is compared with the national change (computed alike) whatever the indicator adds up to.
     const reference = indicatorReference(
       values,
-      change ? { direction: option.indicator.direction, aggregation: 'none' } : option.indicator,
+      // A cited target (ADR-0057) colours the maps; the dots keep the national value or the average, whose key
+      // this panel words.
+      change
+        ? { direction: option.indicator.direction, aggregation: 'none' }
+        : { ...option.indicator, reference: undefined },
       { value: national, label: country },
     );
     return reference
@@ -1283,6 +1324,88 @@ export class CorrelationPanelComponent {
       : [];
   });
 
+  // ---- Paradox check and "above or below the trend" (wave 19, agent R) ----
+
+  /**
+   * r inside each parent place (the municipalities of each county), from the points as plotted: the level of the
+   * places' parents comes from the geography, never from a level id. None for a two-source chart.
+   */
+  protected readonly withinGroups = computed(() => {
+    const points = this.plotted();
+    if (this.identity() || points.length < MIN_GROUP_SIZE) {
+      return null;
+    }
+    const entity = (id: string) => this.geography.entity(id);
+    const levels = this.catalog.country()?.levels.map((l) => l.id) ?? [];
+    const parent = parentLevelOf(
+      points.map((p) => p.id),
+      entity,
+      levels,
+    );
+    if (!parent) {
+      return null;
+    }
+    const reading = readWithinGroups(points, (id) => ancestorAt(id, entity, parent));
+    return reading ? { ...reading, level: parent } : null;
+  });
+  /** The chip "Same sign in 18 of 21 counties". */
+  protected readonly withinChip = computed(() => {
+    const w = this.withinGroups();
+    return w ? withinGroupsValue(w.same, this.catalog.levelCount(w.level, w.groups)) : null;
+  });
+  /** The one reading sentence, only when most parent places have the opposite sign. */
+  private readonly withinLines = computed(() => {
+    const w = this.withinGroups();
+    return w?.reversed
+      ? [
+          withinGroupsSentence(
+            w.opposite,
+            lowerFirst(this.catalog.levelPlural(w.level)),
+            this.catalog.levelCount(w.level, w.groups),
+          ),
+        ]
+      : [];
+  });
+
+  /** "Above or below the trend" is open: kept while the next case loads (the section is then re-created). */
+  protected readonly residualsOpen = signal(false);
+  /** What the "Above or below the trend" section needs (2D, a trend line, not two sources); null otherwise. */
+  protected readonly residualView = computed(() => {
+    const reading = this.reading();
+    const level = this.chosenLevel();
+    const xo = this.xOption();
+    const yo = this.yOption();
+    if (this.is3d() || this.identity() || !reading || !level || !xo || !yo) {
+      return null;
+    }
+    const sensitive = isSensitive(xo.indicator) || isSensitive(yo.indicator);
+    return {
+      points: this.points(),
+      fit: reading.fit,
+      logX: this.logOn().x,
+      logY: this.logOn().y,
+      direction: sensitive || isCategorical(yo.indicator) ? undefined : yo.indicator.direction,
+      sensitive,
+      named: [...reading.above, ...reading.below].map((p) => p.id),
+      level,
+      datasets: [xo.dataset, yo.dataset],
+    };
+  });
+  /** The residual CSV's closing lines: the axes' notes, computed values and the credits of X and Y. */
+  protected readonly residualCsvNotes = computed(() => {
+    const axes = [
+      ['x', this.xOption(), this.xValues()],
+      ['y', this.yOption(), this.yValues()],
+    ] as const;
+    return [
+      ...this.axisNotes(),
+      ...axes.flatMap(([key, option, values]) =>
+        option && values.change ? [this.computedCsvNote(key, option, values.change)] : [],
+      ),
+      ...this.creditNotes(axes.map(([, option]) => option)),
+    ];
+  });
+
   // ---- Cases that move (analytics wave) ----
 
   /** The chosen indicators' periods or observations (or the population of the dot size) are loading. */
@@ -1439,6 +1562,7 @@ export class CorrelationPanelComponent {
             yDecimals: ya.decimals,
           })
         : []),
+      ...this.withinLines(),
     ];
   });
   /** The three-way reading (3D): partial correlation of X and Y with Z held fixed, R² of Y on X and on X and Z. */
@@ -1457,6 +1581,7 @@ export class CorrelationPanelComponent {
             name(this.zOption(), this.zChange(), this.zAxis()),
           )
         : []),
+      ...this.withinLines(),
     ];
   });
   protected readonly strengthLabel = computed(() => {
@@ -1993,6 +2118,11 @@ export class CorrelationPanelComponent {
     return o ? `${o.indicator.name} (${o.dataset.title})` : null;
   }
 
+  /** Stat chips' and the case's icons (UX wave 2). */
+  protected readonly statIcons = STAT_ICONS;
+  protected readonly minGroupSize = MIN_GROUP_SIZE;
+  protected readonly themeIcon = themeIcon;
+
   protected fixed(value: number | null, decimals: number): string {
     return formatNumber(value, decimals);
   }
@@ -2069,7 +2199,6 @@ export class CorrelationPanelComponent {
 
   protected exportCsv(): void {
     const c = this.correlation();
-    const level = this.chosenLevel();
     const is3d = this.is3d();
     const points = this.points();
     const axes = (
@@ -2115,21 +2244,6 @@ export class CorrelationPanelComponent {
       ),
       ...(size ? [sizeValues.get(p.id) ?? null] : []),
     ]);
-    // Every axis's sources and licences (a dataset's own one, e.g. ODbL, included) and computed values at the level.
-    const options = [
-      ...axes.map((a) => a.option),
-      ...(size && sizeOption ? [sizeOption] : []),
-    ].filter((o, i, all) => !o || all.findIndex((other) => other?.key === o.key) === i);
-    const parts = options.map((o) =>
-      o
-        ? datasetCredit(o.dataset, this.catalog.sources(o.dataset.sourceIds), {
-            appName: this.appName,
-            indicatorIds: [o.indicator.id],
-            levels: level ? [level] : undefined,
-            levelName: (l: GeoLevel) => this.levelName(l),
-          })
-        : null,
-    );
     const reading = this.reading();
     const three = this.threeWay();
     // Machine numbers (as in the columns); the words follow the page language.
@@ -2178,7 +2292,23 @@ export class CorrelationPanelComponent {
             $localize`:CSV note with R squared of Y on X and on X and Z@@data.correlationPanel.csv.rSquared:R² of Y on X = ${three.rSquaredX.toFixed(4)}:x:; on X and Z = ${machine(three.rSquaredXZ)}:xz:`,
           ]
         : []),
-      ...creditLines(credits(parts, this.appName)),
+      ...(this.withinGroups()
+        ? [
+            withinGroupsCsvNote(
+              this.withinGroups()!.same,
+              this.withinGroups()!.groups,
+              MIN_GROUP_SIZE,
+            ),
+            ...this.withinGroups()!.byGroup.map(
+              (g) =>
+                `${this.geography.entity(g.group)?.name ?? g.group} (${g.group}): n = ${g.n}; r = ${g.r.toFixed(4)}`,
+            ),
+          ]
+        : []),
+      ...this.creditNotes([
+        ...axes.map((a) => a.option),
+        ...(size && sizeOption ? [sizeOption] : []),
+      ]),
     ];
     const suffix = (option: IndicatorOption | undefined, values: AxisValues) =>
       `${option?.indicator.id}${values.change ? '-change' : ''}`;
@@ -2188,6 +2318,25 @@ export class CorrelationPanelComponent {
       rows,
       notes,
     );
+  }
+
+  /** Every option's sources and licences (a dataset's own one, e.g. ODbL, included) at the level, once each. */
+  private creditNotes(list: readonly (IndicatorOption | undefined)[]): string[] {
+    const level = this.chosenLevel();
+    const options = list.filter(
+      (o, i, all) => !o || all.findIndex((other) => other?.key === o.key) === i,
+    );
+    const parts = options.map((o) =>
+      o
+        ? datasetCredit(o.dataset, this.catalog.sources(o.dataset.sourceIds), {
+            appName: this.appName,
+            indicatorIds: [o.indicator.id],
+            levels: level ? [level] : undefined,
+            levelName: (l: GeoLevel) => this.levelName(l),
+          })
+        : null,
+    );
+    return creditLines(credits(parts, this.appName));
   }
 
   /** The CSV note of a computed % change: inputs, formula, periods and the places left out (ADR-0030). */

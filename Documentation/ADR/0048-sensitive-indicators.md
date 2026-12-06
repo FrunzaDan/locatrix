@@ -73,3 +73,14 @@ published (aggregate age bands are fine).
   The web app pairs each with a dark-theme colour (`palette.ts` `OWN_COLOR_DARK`).
 - Alliances (e.g. PSD PNL, USR-PMP), independents and other parties keep neutral slots, limited to orange, pink and
   violet (then one "other" grey) so none looks like one of the five. Labels are still printed everywhere.
+
+## Amendment (2026-12-06, owner): identity × justice is never combined
+- Census identity indicators (ethnicity, mother tongue, religion) are never paired with justice indicators (offences,
+  victims, convictions), in either order, just as justice × civic never is: not in a correlation axis picker, an
+  example, a scene, God's Eye's bivariate map or the build's links scan (ADR-0058). It is the classic stigmatising
+  ecological correlation: a share of a group in a county against a count of police or court activity there says nothing
+  about the people of that group, and reads as if it did.
+- One rule in each layer: `isForbiddenPair` in `utils/indicator-traits.ts` (web) and its C# twin used by the links step.
+- Identity stays pairable with everything else, with the identity note; civic × public money stays allowed.
+- The same day the owner kept the "ask and point" rule for "hard questions": titles may be pointed, results come only
+  from computed readings and chips, never from an authored or generated finding sentence.

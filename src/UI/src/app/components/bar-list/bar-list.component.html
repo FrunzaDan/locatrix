@@ -13,8 +13,10 @@
       } @else {
         <span class="label">{{ item.label }}</span>
       }
-      <span class="value"
-        >{{ item.display }}
+      <span class="value">
+        @for (d of [item.display]; track d) {
+          <span class="text">{{ d }}</span>
+        }
         @for (flag of item.flags ?? []; track flag.code + flag.label) {
           <lx-value-flag [flag]="flag" />
         }
@@ -22,7 +24,7 @@
       <span class="mark">
         @if (item.rating; as rating) {
           @if (rating.icon; as icon) {
-            <lx-icon [name]="icon" [size]="13" [class]="rating.tone" />
+            <lx-icon [name]="icon" [size]="13" [class]="rating.tone" class="verdict" />
           }
           <span class="lx-visually-hidden">{{ rating.text }}</span>
         }

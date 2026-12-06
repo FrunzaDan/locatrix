@@ -211,3 +211,27 @@ details {
     margin-top: 2px;
   }
 }
+
+.kind-icon {
+  margin-right: 6px;
+  vertical-align: middle;
+  color: var(--lx-text-secondary);
+}
+.kind-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--lx-text-secondary);
+}
+.kind-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.kind-legend .kind-icon {
+  margin-right: 0;
+}

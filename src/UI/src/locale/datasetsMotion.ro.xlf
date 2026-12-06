@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "datasetsMotion" area (ADR-0026, ai_docs/i18n.md): ids start with "datasetsMotion.". UX wave 2, agent F (datasets, search, About, Data operations, shell). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="datasetsMotion.list.fresh">
+      <segment>
+        <source>Recently changed</source>
+        <target>Modificat recent</target>
+      </segment>
+    </unit>
+    <unit id="datasetsMotion.about.kindsLabel">
+      <segment>
+        <source>Licence kinds</source>
+        <target>Tipuri de licență</target>
+      </segment>
+    </unit>
+    <unit id="datasetsMotion.about.kindOpen">
+      <segment>
+        <source>open licence: commercial use allowed, keep the attribution</source>
+        <target>licență deschisă: utilizare comercială permisă, păstrați atribuirea</target>
+      </segment>
+    </unit>
+    <unit id="datasetsMotion.about.kindShareAlike">
+      <segment>
+        <source>share-alike: commercial use allowed, copies keep the same licence</source>
+        <target>distribuire în aceleași condiții: utilizare comercială permisă, copiile păstrează aceeași licență</target>
+      </segment>
+    </unit>
+    <unit id="datasetsMotion.about.kindNonCommercial">
+      <segment>
+        <source>non-commercial only: do not use the data commercially</source>
+        <target>doar necomercial: nu folosiți datele în scop comercial</target>
+      </segment>
+    </unit>
+    <unit id="datasetsMotion.about.kindNotStated">
+      <segment>
+        <source>licence not stated: commercial use is unconfirmed</source>
+        <target>licență nespecificată: utilizarea comercială nu este confirmată</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>
