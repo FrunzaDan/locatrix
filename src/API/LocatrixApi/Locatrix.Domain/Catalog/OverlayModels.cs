@@ -1,0 +1,147 @@
+using System.Text.Json.Serialization;
+
+namespace Locatrix.Domain.Catalog;
+
+/// <summary>
+/// A map layer of points or polygons that are not observations of a geographic entity (stations, earthquakes,
+/// protected areas). Published as one GeoJSON file per overlay (ADR-0013), and optionally as vector tiles (ADR-0016).
+/// </summary>
+/// <param name="Geometry">One of <see cref="OverlayGeometry"/> values.</param>
+/// <param name="Period">What the features describe in time, in words (e.g. "2025", "1900–2026").</param>
+/// <param name="Properties">The feature properties shown to users, in display order. Every feature also has <c>name</c>.</param>
+/// <param name="Licence">The licence of the published layer itself, as for <see cref="DatasetInfo.Licence"/> (ADR-0018).</param>
+/// <param name="Time">When set, the features are shown one period at a time by this date property (ADR-0045).</param>
+/// <param name="FormerIds">
+/// The ids the overlay was published under before (ADR-0063: <c>earthquakes</c> before <c>ro-earthquakes</c>): links
+/// naming one still open it, the web app rewriting them to <paramref name="Id"/>. Null (omitted) when it has none.
+/// </param>
+public sealed record OverlayInfo(
+    string Id,
+    string Title,
+    string Description,
+    string Category,
+    string CountryCode,
+    string Geometry,
+    IReadOnlyList<string> SourceIds,
+    string Period,
+    int FeatureCount,
+    string Status,
+    string Version,
+    string Path,
+    IReadOnlyList<OverlayProperty> Properties,
+    OverlayStyle Style,
+    Provenance Provenance,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OverlayTiles? Tiles = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Licence? Licence = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OverlayTime? Time = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? FormerIds = null);
+
+/// <summary>
+/// An overlay shown one period at a time (ADR-0045): <paramref name="Property"/> is one of its <c>date</c> properties;
+/// <paramref name="Resolution"/> is one of <see cref="OverlayTimeResolution"/> values. Tiles carry the period as a
+/// property of the same id, so the filter works on tiled layers.
+/// </summary>
+public sealed record OverlayTime(string Property, string Resolution);
+
+public static class OverlayTimeResolution
+{
+    public const string Year = "year";
+
+    public static readonly IReadOnlyList<string> All = [Year];
+}
+
+/// <summary>
+/// A PMTiles archive of the overlay's features (ADR-0016), drawn instead of the GeoJSON file. Tiles hold one MVT
+/// layer named <paramref name="Layer"/> with <c>id</c>, <c>name</c> and the declared properties that have a value.
+/// </summary>
+public sealed record OverlayTiles(string Path, string Layer, int MinZoom, int MaxZoom);
+
+/// <param name="Kind">One of <see cref="OverlayPropertyKind"/> values.</param>
+/// <param name="Bands">
+/// For a number: how good or bad a value is against a cited reference (a legal limit), as consecutive bands in
+/// ascending order. The source of the reference goes in the overlay's notes.
+/// </param>
+/// <param name="Group">
+/// Properties about one thing (one pollutant of a station) share a group; a feature's card leaves a group out when
+/// none of its properties has a value for that feature.
+/// </param>
+public sealed record OverlayProperty(
+    string Id,
+    string Name,
+    string Kind,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Unit = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Decimals = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<ValueBand>? Bands = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Group = null);
+
+/// <summary>
+/// Values up to and including <paramref name="UpTo"/> (above the previous band's bound) fall in this band; the last
+/// band has no bound. <paramref name="Rating"/> is one of <see cref="BandRating"/> values; <paramref name="Label"/>
+/// says what the band means ("Meets the 2030 EU limit").
+/// </summary>
+public sealed record ValueBand(
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? UpTo,
+    string Rating,
+    string Label);
+
+public static class BandRating
+{
+    public const string Good = "good";
+    /// <summary>Acceptable today, but short of a stricter or later reference.</summary>
+    public const string Fair = "fair";
+    public const string Poor = "poor";
+
+    public static readonly IReadOnlyList<string> All = [Good, Fair, Poor];
+}
+
+/// <summary>
+/// How features differ on the map: by a category property (colour) and/or a numeric property (size).
+/// <paramref name="Measures"/> lists numeric properties the reader may colour features by instead of the categories.
+/// <paramref name="Ordered"/>: the categories are classes from least to most (population density), neither better nor
+/// worse: drawn light → dark on one neutral hue, as a solid layer without outlines (a grid, ADR-0022). Null otherwise.
+/// <paramref name="Hue"/>: a hue the layer's subject calls for, one of <see cref="OverlayHue"/> ("green" for nature):
+/// the web app draws its categories in shades of that hue instead of the categorical colours. Null otherwise.
+/// </summary>
+public sealed record OverlayStyle(
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ColorBy = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OverlayCategory>? Categories = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? SizeBy = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double[]? SizeDomain = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Measures = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Ordered = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Hue = null);
+
+/// <summary>Hues an overlay may ask for (<see cref="OverlayStyle.Hue"/>).</summary>
+public static class OverlayHue
+{
+    /// <summary>Nature: protected areas, forests.</summary>
+    public const string Green = "green";
+
+    public static readonly IReadOnlyList<string> All = [Green];
+}
+
+/// <param name="Severity">
+/// For categories a cited source ranks from less to more severe (IGSU's flood depth classes): 1 (least) to 3 (most). The
+/// web app then draws them on the "worse" ramp with a warning icon instead of neutral colours (ADR-0015). All or none.
+/// </param>
+public sealed record OverlayCategory(
+    string Value,
+    string Label,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Severity = null);
+
+public static class OverlayGeometry
+{
+    public const string Point = "point";
+    public const string Polygon = "polygon";
+    /// <summary>LineString or MultiLineString (rivers, ADR-0045).</summary>
+    public const string Line = "line";
+}
+
+public static class OverlayPropertyKind
+{
+    public const string Text = "text";
+    public const string Number = "number";
+    /// <summary>ISO 8601 date or date-time.</summary>
+    public const string Date = "date";
+    public const string Url = "url";
+}

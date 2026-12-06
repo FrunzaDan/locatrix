@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "local-budget",
+  "id": "ro-local-budget-county-council-revenue",
+  "title": {
+    "en": "County council budget revenue by source",
+    "ro": "Veniturile bugetului consiliului județean pe surse"
+  },
+  "description": {
+    "en": "Every revenue line of the Ministry's table for each county council's own budget, in lei, 2006–2014 and 2024.",
+    "ro": "Fiecare linie de venituri din tabelul ministerului pentru bugetul propriu al fiecărui consiliu județean, în lei, 2006–2014 și 2024."
+  },
+  "category": "public-money",
+  "tags": [
+    "public finance",
+    "local budget",
+    "county council",
+    "revenue"
+  ],
+  "level": "county-council",
+  "view": "revenue"
+}

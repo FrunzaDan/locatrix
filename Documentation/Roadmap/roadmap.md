@@ -23,7 +23,17 @@ needs a key or a proxy (ADR-0053, proposed).
 
 ## Open work
 
-No wave is prepared. Candidates (each needs its licence checked by the agent):
+**Done: the modularity plan** (phases 0–8, waves M1–M6, 2026-12-06; ADRs 0059–0064, see history). Owner may overturn
+M4's layout choices (ADR-0062 amendment), M5's `-points` overlay names (ADR-0063 as built) and phase 8's "not now"
+(ADR-0064, with its revisit triggers). Open from M5: the live layer id `usgs-earthquakes` has no country prefix;
+`content/RO.examples.json` holds both languages (split per language to save ~30 kB on the correlation tabs); the
+catalog's `featured` duplicates the dashboard KPIs (drop in a later contract); generic modules still name
+`ro-osm-health-distance` and `ro-population-grid-uat`. A new data release (`tools/data/pack.sh`) is needed to publish
+contract v4 (the pinned bundle is v3). Phase 3 leftovers: published texts in generic builders still name INS, ANCPI and the
+neighbouring countries; the Wikidata layer is Romania's LMI register; Romanian builders do not declare
+`ICountrySpecific`; `Core/` still uses the `Products/` contracts (allow-listed in `ModuleBoundaryTests`).
+
+Other candidates (each needs its licence checked by the agent):
 - **Data:** Research 11's next (`Research/11-research-07-status.md`: TEMPO ART103B, SCL106B/107B/109B as spec files;
   ANPIS VMG per county; Directive 91/271 agglomerations; CNAIR road traffic lines; RAN archaeological sites); more city
   GTFS feeds (Sibiu, Timișoara, Brașov (ODbL), Ploiești, Galați and others, each licence first; wave 17 G's list); ANM daily climate grids (needs a NetCDF reader, ADR first); CORINE

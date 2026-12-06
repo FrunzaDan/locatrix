@@ -9,6 +9,8 @@ import { GeoLevel } from './geography';
  * older files have only `licence`, or nothing.
  */
 export interface ObservationsArtifact extends Partial<ArtifactCredits> {
+  /** The contract's version (ADR-0063): 4; absent in files of contract 3, which the data source still reads. */
+  readonly schemaVersion?: number;
   readonly datasetId: string;
   readonly version: string;
   readonly columns:
@@ -22,6 +24,8 @@ export interface ObservationsArtifact extends Partial<ArtifactCredits> {
  * of holding the rows. Each part is an observations artifact of that year's rows, without the dataset's version.
  */
 export interface ObservationsManifest extends Partial<ArtifactCredits> {
+  /** The contract's version (ADR-0063): 4; absent in files of contract 3, which the data source still reads. */
+  readonly schemaVersion?: number;
   readonly datasetId: string;
   readonly version: string;
   readonly columns: ObservationsArtifact['columns'];
@@ -42,6 +46,8 @@ export interface ObservationsManifest extends Partial<ArtifactCredits> {
  * dataset's version, so a year whose rows did not change keeps its bytes (ADR-0009, 2026-12-03 amendment).
  */
 export interface ObservationsYearPart extends Partial<ArtifactCredits> {
+  /** The contract's version (ADR-0063): 4; absent in files of contract 3, which the data source still reads. */
+  readonly schemaVersion?: number;
   readonly datasetId: string;
   /** Every period in the file starts with this four-digit year. */
   readonly year: string;

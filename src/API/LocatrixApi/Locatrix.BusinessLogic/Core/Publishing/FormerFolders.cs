@@ -1,0 +1,34 @@
+using Locatrix.BusinessLogic.Core.Abstractions;
+using Locatrix.Domain.Catalog;
+
+namespace Locatrix.BusinessLogic.Core.Publishing;
+
+/// <summary>
+/// The files of a renamed dataset or overlay under its former id (ADR-0063): <c>datasets/&lt;former id&gt;/</c> (and its
+/// <c>years/</c>) and <c>overlays/&lt;former id&gt;/</c>. Deleted once the published catalog lists the entry under its new
+/// id with the former one in <c>formerIds</c>, so a rename leaves no orphan folder; a folder a catalog entry still points
+/// into is never touched. Runs on every build, so a run stopped between the catalog and the deletion is finished by the
+/// next one.
+/// </summary>
+public sealed class FormerFolders(IArtifactStore store)
+{
+    /// <returns>The files deleted, relative to the publish root.</returns>
+    public IReadOnlyList<string> Delete(PublishedCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        var used = catalog.Datasets.Select(d => d.ObservationsPath)
+            .Concat((catalog.Overlays ?? []).SelectMany(o => o.Tiles is { } t ? new[] { o.Path, t.Path } : [o.Path]))
+            .ToList();
+        var folders = catalog.Datasets.SelectMany(d => (d.FormerIds ?? []).SelectMany(f => new[] { $"datasets/{f}/years", $"datasets/{f}" }))
+            .Concat((catalog.Overlays ?? []).SelectMany(o => (o.FormerIds ?? []).Select(f => $"overlays/{f}")))
+            .Where(folder => !used.Any(path => path.StartsWith(folder + "/", StringComparison.Ordinal)));
+        var deleted = new List<string>();
+        foreach (var file in folders.SelectMany(store.List).Distinct(StringComparer.Ordinal).ToList())
+        {
+            store.Delete(file);
+            deleted.Add(file);
+        }
+
+        return deleted;
+    }
+}

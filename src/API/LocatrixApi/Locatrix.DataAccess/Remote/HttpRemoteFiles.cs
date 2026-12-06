@@ -1,5 +1,5 @@
 using System.Net;
-using Locatrix.BusinessLogic.Abstractions;
+using Locatrix.BusinessLogic.Core.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 

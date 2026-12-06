@@ -22,3 +22,7 @@ How the C# artifact records become JSON Schemas and TS interfaces, and how they 
   `build-test.sh`) fails on a stale TS file or a hand-written interface that no longer matches.
 - Wave 16: `catalog.live[]` (`LiveLayerInfo`, checked by `CatalogLive`, issue `live.invalid`; the app translates
   `title`); `timetables/<CC>.json` (`Domain/Timetables`, `timetable.schema.json`), path in `CountryInfo.timetable`.
+- Contract v4 (ADR-0063): every file starts with `schemaVersion` (`ContractVersion.Current` = 4; a GeoJSON after `type`;
+  the schemas require `const 4`). C# readers (`CatalogFiles.Read`, `PublishedFileVersion`, keep check, changelog, build
+  report and inputs) read 4 and the file of contract 3 (catalog 3, own 1, else none) and throw on any other. The web data
+  source checks every file (`core/data/contract-version.ts`); a refused file sets `DataVersionState`, shown by `lx-view-state`.

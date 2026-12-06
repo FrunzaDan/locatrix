@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "mdlpa-local-budgets",
+  "name": "Local budget execution per administrative unit (execuția bugetelor locale)",
+  "publisher": "Ministerul Dezvoltării, Lucrărilor Publice și Administrației (MDLPA) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/politici-fiscale-si-bugetare-locale",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Local budgets: MDLPA, via data.gov.ro (CC BY 4.0)",
+  "checked": "2026-12-03",
+  "comments": [
+    "MDLPA's yearly \"Situația privind execuția veniturilor și cheltuielilor bugetelor locale pe unități administrativ-teritoriale\" (Annex 24) in the data.gov.ro package politici-fiscale-si-bugetare-locale (organisation mdrap), licence CC BY 4.0 as stated on the package (checked on every build; verified 2026-12-03)."
+  ]
+}

@@ -1,0 +1,59 @@
+@if (!holding()) {
+  @for (e of extremesList(); track e) {
+    <section class="extremes" aria-labelledby="correlation-extremes-heading">
+      <h3
+        id="correlation-extremes-heading"
+        class="extremes-heading"
+        i18n="
+          Heading of the places far from the trend line under the correlation
+          chart@@analyticsUx.extremes.heading"
+      >
+        Places far from the line
+      </h3>
+      @for (side of [e.above, e.below]; track $index; let down = $odd) {
+        @if (side.places.length > 0) {
+          <div class="extreme-side" [class.down]="down">
+            <h4>
+              <lx-icon [name]="down ? 'arrow_downward' : 'arrow_upward'" [size]="16" />
+              {{ side.heading }}
+            </h4>
+            @if (e.ranked) {
+              <ol class="extreme-list lx-stagger">
+                @for (p of side.places; track p.id; let i = $index) {
+                  <li [style.--lx-i]="i">
+                    <a [routerLink]="placeCommands(p.id)">{{ p.name }}</a>
+                    <span class="extreme-values lx-muted lx-num"
+                      >X {{ formatX(p.x) }} · Y {{ formatY(p.y) }}</span
+                    >
+                  </li>
+                }
+              </ol>
+            } @else {
+              <ul class="extreme-list lx-stagger">
+                @for (p of side.places; track p.id; let i = $index) {
+                  <li [style.--lx-i]="i">
+                    <a [routerLink]="placeCommands(p.id)">{{ p.name }}</a>
+                    <span class="extreme-values lx-muted lx-num"
+                      >X {{ formatX(p.x) }} · Y {{ formatY(p.y) }}</span
+                    >
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
+      }
+      @if (!e.ranked) {
+        <p
+          class="extremes-note lx-muted"
+          i18n="
+            Under the places far from the trend for sensitive data
+            (ADR-0048)@@analyticsUx.extremes.unranked"
+        >
+          The places the chart names as far from the trend, in alphabetical order: sensitive data is
+          not ranked.
+        </p>
+      }
+    </section>
+  }
+}

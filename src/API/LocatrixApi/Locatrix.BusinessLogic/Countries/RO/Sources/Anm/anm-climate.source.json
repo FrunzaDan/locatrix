@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "anm-climate",
+  "name": "Daily climate data from weather stations",
+  "publisher": "Administrația Națională de Meteorologie (ANM)",
+  "url": "https://data.gov.ro/dataset/climatologie-statii",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Weather: Administrația Națională de Meteorologie (ANM), CC BY 4.0"
+}

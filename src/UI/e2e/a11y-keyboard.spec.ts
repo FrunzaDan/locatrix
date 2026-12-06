@@ -120,7 +120,7 @@ test("God's Eye: the table view lists the map's places and an overlay's points, 
   page,
 }) => {
   const county = published.entity('nuts3', 'Cluj');
-  const stations = published.overlay('weather-stations');
+  const stations = published.overlay('ro-weather-stations');
   const station = published.features(stations.id)[0];
   await page.goto(`gods-eye?layer=${SCHOOLS.dataset}/${SCHOOLS.indicator}&overlays=${stations.id}`);
   await mapReady(page);

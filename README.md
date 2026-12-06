@@ -57,12 +57,12 @@ local-network-discovery); see [ADR-0014](Documentation/ADR/0014-sibling-reposito
 src/
   API/LocatrixApi/          .NET 10 solution (Locatrix.slnx, central package versions)
     Locatrix.Domain/          artifact contract, geo/observation models, build report
-    Locatrix.BusinessLogic/   source clients, parsers, geo matching, dataset/overlay builders, pipeline, publisher, Abstractions/
+    Locatrix.BusinessLogic/   Core/ (engine), Sources/<Provider>/, Products/, Countries/RO/ (pack, Sources/<Publisher>/, Specs/); a README per module
     Locatrix.DataAccess/      download cache (HTTP) and publish folder behind the Abstractions
     Locatrix.Cli/             `build` command (composition root)
     Locatrix.Tests/           xUnit v3 tests, one folder per area
   UI/                       Angular 22 app (standalone, zoneless, signals, Angular Material, MapLibre, ECharts)
-    src/app/                  components/, services/, interfaces/, utils/, constants/, testing/
+    src/app/                  core/, shared/, features/<page>/, shell/, interfaces/, testing/ (ADR-0062)
     public/data/              published artifacts (pipeline output; a bundle outside git, fetched by build.sh/run.sh from data-bundle.json)
 Documentation/              project overview, domain model, ADRs, research, roadmap
 ARCHITECTURE_AND_DESIGN.md  architecture, layers, artifact contract

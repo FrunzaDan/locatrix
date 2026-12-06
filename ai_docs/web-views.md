@@ -10,7 +10,7 @@ per km²), play through time, PNG downloads, the printed place page, `/embed/map
 Change, difference, per inhabitant, per km²: [web-value-views](web-value-views.md). Modelled indicators:
 [indicator-kind](indicator-kind.md).
 
-## Play through time (`components/period-player`, `utils/period-range.ts`)
+## Play through time (`shared/ui/period-player`, `shared/analytics/period-range.ts`)
 
 - Next to the period select: step, play/pause, loop, speed (2/1/0.5 s); Space and ←/→ on the player; polite live
   region. Reduced motion: steps only. Plays oldest → newest from the period shown, only periods where the view holds.
@@ -22,20 +22,20 @@ Change, difference, per inhabitant, per km²: [web-value-views](web-value-views.
 ## Take-away (D7)
 
 - `lx-image-export`: `[target]` offers `exportImage()` (map: read the canvas in a `render` event, no
-  `preserveDrawingBuffer`; line/scatter/3D charts) or is a card element (place page, `utils/card-image.ts`); footer from
-  `utils/image-credits.ts` (`layoutFooter`; `data-footer` test hook); a refused canvas read gives a CORS notice. Images
+  `preserveDrawingBuffer`; line/scatter/3D charts) or is a card element (place page, `shared/export/card-image.ts`); footer from
+  `shared/export/image-credits.ts` (`layoutFooter`; `data-footer` test hook); a refused canvas read gives a CORS notice. Images
   ≤ 4,096 px high (`fitScale`: the scale drops, the footer says so); card columns never below their widest word; drawn
   on the theme's surface (`chartInk(theme)`). `/embed/map?theme=light|dark` (default: the system's; never stored).
 - Place page print (`@media print` in `place-page` and `shell` SCSS): headline values, values by category, gaps,
   sources; a `.print-only` colophon (date, page URL).
-- `/embed/map` (`components/embed-map`, rendered outside the shell by `App`/`isEmbedUrl`): Explore's parameters incl.
+- `/embed/map` (`features/embed`, rendered outside the shell by `App`/`isEmbedUrl`): Explore's parameters incl.
   the value view, map, legend, credits, compact disclaimer, absolute "View on" link; no cookies or tracking. Snippet
-  (`utils/embed.ts`) on About, "Embed a map". Host: only `/<lang>/embed/*` may be framed (roadmap workstream E).
+  (`shared/url/embed.ts`) on About, "Embed a map". Host: only `/<lang>/embed/*` may be framed (roadmap workstream E).
 
 Explore remembers the query it last wrote (`written`, `fromOutside`), so the router's late echo doesn't undo a quicker
 change (N then P); its URL also holds `category` and `tab=uat` (defaults left out, bad values give a notice).
 
-## Dashboard (D10, `components/dashboard`, `utils/dashboard-*.ts`)
+## Dashboard (D10, `features/dashboard`, `dashboard-categories.ts`, `dashboard-newest.ts`; movers in `shared/analytics/dashboard-movers.ts`)
 
 - Category tiles (datasets, indicators, latest period; "Datasets and places" per level; link to `datasets?category=<id>`), biggest
   movers (featured indicators at the coarse map level, `moverPeriods`: latest vs the one before, a month or quarter vs
@@ -45,6 +45,6 @@ change (N then P); its URL also holds `category` and `tab=uat` (defaults left ou
   modelled indicators ([indicator-kind](indicator-kind.md)).
 - UX wave 2: dashboard KPI cards show `categoryIcon` and a grey `changeIcon` arrow; "Recently changed" is a timeline
   (icons per change kind, relative date). Datasets (F): category icons, a "Recently changed" dot (version date ≤ 30 days,
-  `utils/dataset-freshness.ts`), level and period strips (`utils/dataset-strips.ts`); About: licence-kind icons and key
-  (`utils/licence-kind.ts`: open, share-alike by ODbL/-SA/share-alike, non-commercial, not stated); Data operations groups
+  `features/datasets/dataset-freshness.ts`), level and period strips (`features/datasets/dataset-strips.ts`); About: licence-kind icons and key
+  (`features/about/licence-kind.ts`: open, share-alike by ODbL/-SA/share-alike, non-commercial, not stated); Data operations groups
   issues by severity in `.lx-expand` folds; `lx-page-header [icon]` with `navIcon(path)`.

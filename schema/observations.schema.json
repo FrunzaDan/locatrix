@@ -5,7 +5,7 @@
   "$ref": "#/$defs/ObservationsFile",
   "$defs": {
     "ArtifactCredits": {
-      "description": "The credits a published observations file (single file, manifest and every yearly part), an overlay GeoJSON, a boundary GeoJSON and `entities.json` carry as top-level members, before the data (ADR-0025, 2026-12-04 amendments; ADR-0009 note): the same members, shape and English wording as the web app's JSON downloads (`jsonCredits` in `utils/download-credits.ts`). Optional for readers: files published before them have none, and readers ignore members they do not know (RFC 7946 §6.1 foreign members in GeoJSON). Written in English, the catalog's language; the web app localises a download (ADR-0029).",
+      "description": "The credits a published observations file (single file, manifest and every yearly part), an overlay GeoJSON, a boundary GeoJSON and `entities.json` carry as top-level members, before the data (ADR-0025, 2026-12-04 amendments; ADR-0009 note): the same members, shape and English wording as the web app's JSON downloads (`jsonCredits` in `core/data/download-credits.ts`). Optional for readers: files published before them have none, and readers ignore members they do not know (RFC 7946 §6.1 foreign members in GeoJSON). Written in English, the catalog's language; the web app localises a download (ADR-0029).",
       "type": "object",
       "properties": {
         "attribution": {
@@ -254,6 +254,9 @@
       "description": "A dataset's observations in one file.",
       "type": "object",
       "properties": {
+        "schemaVersion": {
+          "$ref": "#/$defs/SchemaVersion"
+        },
         "datasetId": {
           "description": "The dataset's id in the catalog.",
           "type": "string"
@@ -298,6 +301,7 @@
         }
       },
       "required": [
+        "schemaVersion",
         "datasetId",
         "version",
         "attribution",
@@ -313,6 +317,11 @@
       "description": "A period, starting with its four-digit year: `2024` (a year or a snapshot), `2024-Q2` (quarter), `2024-06` (month), `2025-2026` (a school year).",
       "type": "string",
       "pattern": "^[0-9]{4}(-(Q[1-4]|0[1-9]|1[0-2]|[0-9]{4}))?$"
+    },
+    "SchemaVersion": {
+      "description": "The artifact contract's version (ADR-0063), the same in every published file: 4. Readers refuse a version they do not know.",
+      "type": "integer",
+      "const": 4
     },
     "Version": {
       "description": "`yyyyMMdd-<first 8 hex digits of the SHA-256 of the content>` (ADR-0009): unchanged content keeps its version.",

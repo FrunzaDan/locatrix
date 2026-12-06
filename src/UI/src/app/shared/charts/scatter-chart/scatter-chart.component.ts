@@ -1,0 +1,266 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import type { ECharts, EChartsCoreOption } from 'echarts/core';
+import { NgxEchartsDirective } from 'ngx-echarts';
+import { chartSnapshot, ImageSnapshot, ImageTarget } from '../../export/image-credits';
+import { formatAxisNumber, formatValue } from '../../../core/i18n/format';
+import { categoricalColor, themedColor } from '../../../core/theme/palette';
+import { COLOR_THEME } from '../../../core/theme/theme.service';
+import type { LinearFit } from '../../analytics/stats';
+import { chartChrome, chartMotion, echartsThemeName } from '../chart-theme';
+
+export interface ScatterPoint {
+  readonly id: string;
+  readonly name: string;
+  readonly x: number;
+  readonly y: number;
+  /** Rating colour of the point (better/worse, utils/palette.ts); absent: the single neutral series colour. */
+  readonly color?: string;
+  /** What the colour says, in words, added to the tooltip ("Unemployment rate: better than Romania"). */
+  readonly note?: string;
+  /** More lines for the tooltip (a computed value's inputs and flags, the population that sizes the dot). */
+  readonly details?: readonly string[];
+  /** Dot diameter in px when dots are sized by a value; absent: the default size. */
+  readonly size?: number;
+  /** Sized dots only: the place has no sizing value, so it is drawn at the default size with a dashed ring. */
+  readonly unsized?: boolean;
+}
+
+export interface AxisSpec {
+  readonly label: string;
+  readonly unit: string;
+  readonly decimals: number;
+}
+
+/**
+ * Single-series scatter (one hue, or each point in its rating colour with the words in its tooltip), 10px markers with a
+ * white ring (or each its own size), per-point tooltip with both values. Optionally a dashed trend line across the X
+ * range, the names of some places written next to their markers, and log axes (`logX`/`logY`: the trend is then given
+ * in the plotted values, log10 of the data on a log axis, and drawn straight in the plot).
+ */
+@Component({
+  selector: 'lx-scatter-chart',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgxEchartsDirective],
+  templateUrl: './scatter-chart.component.html',
+  styleUrl: './scatter-chart.component.scss',
+})
+export class ScatterChartComponent implements ImageTarget {
+  /** The ECharts instance once drawn (for the image download). */
+  protected readonly chart = signal<ECharts | null>(null);
+  /** The theme drawn (D12): the options and the ECharts theme follow it, so a switch redraws the chart. */
+  private readonly theme = inject(COLOR_THEME);
+  protected readonly echartsTheme = computed(() => echartsThemeName(this.theme()));
+
+  /** The chart as a PNG at twice the pixel ratio ("Download image", wave 11). */
+  exportImage(): Promise<ImageSnapshot> {
+    try {
+      return Promise.resolve(chartSnapshot(this.chart(), this.theme()));
+    } catch (error) {
+      return Promise.reject(error instanceof Error ? error : new Error(String(error)));
+    }
+  }
+
+  readonly points = input.required<readonly ScatterPoint[]>();
+  readonly x = input.required<AxisSpec>();
+  readonly y = input.required<AxisSpec>();
+  readonly height = input(360);
+  /** Least-squares line to draw (null: none). */
+  readonly trend = input<LinearFit | null>(null);
+  /**
+   * Draw the 45° line y = x (dashed, across both axes' range) instead of a trend: the same thing counted by two sources
+   * (template `line: 'identity'`). The trend input is then ignored.
+   */
+  readonly identity = input(false);
+  /** Ids of the points whose name is written on the chart (e.g. the places far from the trend). */
+  readonly labelled = input<readonly string[]>([]);
+  /** Log scale (base 10) on an axis; every value on it must be above 0 (the panel checks). */
+  readonly logX = input(false);
+  readonly logY = input(false);
+
+  protected readonly options = computed<EChartsCoreOption>(() => {
+    const x = this.x();
+    const y = this.y();
+    const points = this.points();
+    const theme = this.theme();
+    const chrome = chartChrome(theme);
+    // The trend line and place labels: secondary ink, so they never compete with the markers.
+    const trendColor = chrome.ink.secondary;
+    // A ring in the opposite ink: light ratings (yellow, light green) need an edge on white, dark ones on #191919.
+    const ring = theme === 'dark' ? 'rgba(239, 239, 239, 0.45)' : 'rgba(25, 25, 25, 0.35)';
+    const unsizedRing = theme === 'dark' ? 'rgba(239, 239, 239, 0.8)' : 'rgba(25, 25, 25, 0.7)';
+    const labelled = new Set(this.labelled());
+    const trend = this.trend();
+    const logX = this.logX();
+    const logY = this.logY();
+    // The trend is a straight line in the plotted values: its ends are taken there and drawn back in data values.
+    const xs = points.map((p) => (logX ? Math.log10(p.x) : p.x));
+    const unplot = (v: number, log: boolean) => (log ? 10 ** v : v);
+    const identityEnds = identityLine(points);
+    const motion = chartMotion();
+    const trendSeries = this.identity()
+      ? identityEnds
+        ? [
+            {
+              type: 'line',
+              silent: true,
+              tooltip: { show: false },
+              symbol: 'none',
+              z: 1,
+              lineStyle: { color: trendColor, width: 1.5, type: 'dashed' },
+              data: identityEnds,
+            },
+          ]
+        : []
+      : trend && points.length > 1
+        ? [
+            {
+              type: 'line',
+              silent: true,
+              tooltip: { show: false },
+              symbol: 'none',
+              z: 1,
+              lineStyle: { color: trendColor, width: 1.5, type: 'dashed' },
+              data: [Math.min(...xs), Math.max(...xs)].map((v) => [
+                unplot(v, logX),
+                unplot(trend.intercept + trend.slope * v, logY),
+              ]),
+            },
+          ]
+        : [];
+    return {
+      textStyle: chrome.textStyle,
+      ...motion,
+      grid: {
+        left: 16,
+        right: 24,
+        top: 24,
+        bottom: 36,
+        outerBoundsMode: 'same',
+        outerBoundsContain: 'axisLabel',
+      },
+      tooltip: {
+        ...chrome.tooltipBase,
+        trigger: 'item',
+        formatter: (p: {
+          data: { name: string; value: [number, number]; note?: string; details?: string[] };
+        }) =>
+          `<strong>${escapeHtml(p.data.name)}</strong><br>${escapeHtml(x.label)}: ${formatValue(p.data.value[0], x.unit, x.decimals)}` +
+          `<br>${escapeHtml(y.label)}: ${formatValue(p.data.value[1], y.unit, y.decimals)}` +
+          (p.data.details ?? []).map((d) => `<br>${escapeHtml(d)}`).join('') +
+          (p.data.note ? `<br>${escapeHtml(p.data.note)}` : ''),
+      },
+      xAxis: {
+        ...chrome.valueAxisBase,
+        ...(logX ? LOG_AXIS : {}),
+        scale: true,
+        name: x.label,
+        nameLocation: 'middle',
+        nameGap: 28,
+        axisLabel: { ...chrome.axisLabel, formatter: formatAxisNumber },
+      },
+      yAxis: {
+        ...chrome.valueAxisBase,
+        ...(logY ? LOG_AXIS : {}),
+        scale: true,
+        name: y.label,
+        nameLocation: 'end',
+        // Starts at the axis and runs right, so a long name is not cut at the chart's left edge.
+        nameTextStyle: { ...chrome.valueAxisBase.nameTextStyle, align: 'left' },
+        axisLabel: { ...chrome.axisLabel, formatter: formatAxisNumber },
+      },
+      series: [
+        {
+          type: 'scatter',
+          symbolSize: 10,
+          itemStyle: {
+            color: categoricalColor(0, theme),
+            borderColor: chrome.ink.surface,
+            borderWidth: 2,
+            opacity: 0.9,
+          },
+          // Hovering a dot enlarges it and fades the others, so the place stands out; dots rise one after another.
+          emphasis: { scale: 1.6, focus: 'self' },
+          // A new case (other indicators, periods or example) moves each place's dot from where it was to where it is
+          // now: keyed by place id (`id`, `groupId`), so a place keeps its dot; places that come or go fade. Only the
+          // positions move: the labels and tooltips show the new values, never one in between. Off under reduced motion.
+          ...(motion['animation']
+            ? {
+                universalTransition: { enabled: true },
+                animationDurationUpdate: MOVE_MS,
+                animationEasingUpdate: 'cubicInOut',
+              }
+            : {}),
+          blur: { itemStyle: { opacity: 0.3 } },
+          animationDelay: (i: number) => Math.min(i, 80) * 8,
+          z: 2,
+          labelLayout: { hideOverlap: true },
+          data: points.map((p) => ({
+            id: p.id,
+            groupId: p.id,
+            name: p.name,
+            value: [p.x, p.y],
+            ...(p.note ? { note: p.note } : {}),
+            ...(p.details?.length ? { details: p.details } : {}),
+            ...(p.size !== undefined ? { symbolSize: p.size } : {}),
+            ...(p.color || p.unsized
+              ? {
+                  itemStyle: {
+                    ...(p.color
+                      ? { color: themedColor(p.color, theme), borderColor: ring, borderWidth: 1 }
+                      : {}),
+                    ...(p.unsized
+                      ? { borderColor: unsizedRing, borderWidth: 1.5, borderType: 'dashed' }
+                      : {}),
+                  },
+                }
+              : {}),
+            ...(labelled.has(p.id)
+              ? {
+                  label: {
+                    show: true,
+                    position: 'right',
+                    formatter: '{b}',
+                    color: trendColor,
+                    fontSize: 11,
+                  },
+                }
+              : {}),
+          })),
+        },
+        ...trendSeries,
+      ],
+    };
+  });
+}
+
+/**
+ * The ends of the line y = x: from the smallest to the largest value on either axis, so it crosses the whole plot.
+ * Null with no points. A straight line y = x stays straight on log axes (the panel allows them only above 0).
+ */
+export function identityLine(
+  points: readonly { readonly x: number; readonly y: number }[],
+): [[number, number], [number, number]] | null {
+  if (points.length === 0) {
+    return null;
+  }
+  const values = points.flatMap((p) => [p.x, p.y]);
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  return [
+    [low, low],
+    [high, high],
+  ];
+}
+
+/** How long the dots take to move to a new case (ms): long enough to follow one place, short enough to wait for. */
+export const MOVE_MS = 700;
+
+/** A log axis (base 10): ECharts takes the data values and spaces them by their logarithm. */
+const LOG_AXIS = { type: 'log', logBase: 10 };
+
+function escapeHtml(text: string): string {
+  return text.replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c,
+  );
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "local-budget",
+  "id": "ro-local-budget-county-council-expenditure-title",
+  "title": {
+    "en": "County council budget expenditure by economic title",
+    "ro": "Cheltuielile bugetului consiliului județean pe titluri economice"
+  },
+  "description": {
+    "en": "Every expenditure line by economic title for each county council's own budget, in lei, 2006–2014 and 2024.",
+    "ro": "Fiecare linie de cheltuieli pe titluri economice pentru bugetul propriu al fiecărui consiliu județean, în lei, 2006–2014 și 2024."
+  },
+  "category": "public-money",
+  "tags": [
+    "public finance",
+    "local budget",
+    "county council",
+    "expenditure"
+  ],
+  "level": "county-council",
+  "view": "titles"
+}

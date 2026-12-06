@@ -15,7 +15,7 @@
       "properties": {
         "schemaVersion": {
           "description": "The changelog's own contract version (ChangelogArtifact.CurrentSchemaVersion).",
-          "type": "integer"
+          "$ref": "#/$defs/SchemaVersion"
         },
         "entries": {
           "description": "Every change recorded so far, newest first; one build's entries by kind, then id.",
@@ -103,6 +103,11 @@
         "dataset",
         "overlay"
       ]
+    },
+    "SchemaVersion": {
+      "description": "The artifact contract's version (ADR-0063), the same in every published file: 4. Readers refuse a version they do not know.",
+      "type": "integer",
+      "const": 4
     },
     "Version": {
       "description": "`yyyyMMdd-<first 8 hex digits of the SHA-256 of the content>` (ADR-0009): unchanged content keeps its version.",

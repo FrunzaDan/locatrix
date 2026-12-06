@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "roadapt-climate",
+  "id": "ro-roadapt-hot-days",
+  "title": {
+    "en": "Days of 35 °C or more, projected (RO-ADAPT)",
+    "ro": "Zile cu 35 °C sau mai mult, proiecție (RO-ADAPT)"
+  },
+  "description": {
+    "en": "Days a year with a maximum air temperature of 35 °C or more (\"zile caniculare\") projected by RO-ADAPT's regional climate models under the scenarios RCP4.5 and RCP8.5: 30-year averages per municipality, county and development region, with the spread of the models.",
+    "ro": "Zilele dintr-un an cu temperatura maximă a aerului de 35 °C sau mai mult („zile caniculare”) proiectate de modelele climatice regionale RO-ADAPT în scenariile RCP4.5 și RCP8.5: medii pe 30 de ani pe localitate, județ și regiune de dezvoltare, cu dispersia modelelor."
+  },
+  "category": "climate",
+  "tags": [
+    "climate",
+    "projections",
+    "RCP4.5",
+    "RCP8.5",
+    "RO-ADAPT",
+    "uat"
+  ],
+  "code": "txge35",
+  "slug": "hot-days",
+  "name": "Days of 35 °C or more",
+  "definition": "The number of days in the year whose maximum air temperature is 35 °C or more (RO-ADAPT code txge35).",
+  "unit": "days",
+  "decimals": 1,
+  "low": {
+    "column": "p10",
+    "label": "10th percentile of the models"
+  },
+  "high": {
+    "column": "p90",
+    "label": "90th percentile of the models"
+  },
+  "bandLabel": {
+    "en": "10th–90th percentile of the models",
+    "ro": "percentilele 10–90 ale modelelor"
+  }
+}

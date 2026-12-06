@@ -6,7 +6,7 @@ namespace Locatrix.Domain.Catalog;
 /// The credits a published observations file (single file, manifest and every yearly part), an overlay GeoJSON, a
 /// boundary GeoJSON and <c>entities.json</c> carry as top-level members, before the data (ADR-0025, 2026-12-04
 /// amendments; ADR-0009 note): the same members, shape and
-/// English wording as the web app's JSON downloads (<c>jsonCredits</c> in <c>utils/download-credits.ts</c>). Optional for
+/// English wording as the web app's JSON downloads (<c>jsonCredits</c> in <c>core/data/download-credits.ts</c>). Optional for
 /// readers: files published before them have none, and readers ignore members they do not know (RFC 7946 §6.1 foreign
 /// members in GeoJSON). Written in English, the catalog's language; the web app localises a download (ADR-0029).
 /// </summary>

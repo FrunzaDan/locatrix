@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "apia",
+  "name": "APIA land parcel identification system (LPIS): reference parcels and declared parcels",
+  "publisher": "Agenția de Plăți și Intervenție pentru Agricultură (APIA) via data.gov.ro",
+  "url": "https://data.gov.ro/organization/agentia-de-plati-si-interventie-pentru-agricultura",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: APIA (Agenția de Plăți și Intervenție pentru Agricultură), LPIS reference parcels and parcels declared by farmers, via data.gov.ro (CC BY 4.0)",
+  "checked": "2026-12-04",
+  "comments": [
+    "APIA (Agenția de Plăți și Intervenție pentru Agricultură) LPIS layers on data.gov.ro, organisation agentia-de-plati-si-interventie-pentru-agricultura: reference parcels (physical blocks) 2025 and 2026 (parcele_de_referinta_blocuri_fizice_apia_<year>) and the parcels declared by farmers 2025 (parcele_agricole_agionline_apia_2025), shapefile zips of 1.0–1.6 GB with the SIRUTA code in every attribute row and no farmer data. Licence quoted from each package on 2026-12-04 (CKAN package_show: license_id \"CC-BY-4.0\", license_title \"Creative Commons Attribution 4.0\"; the package pages' schema:license \"https://creativecommons.org/licenses/by/4.0/\"; re-checked on every build): reuse, also commercial, with attribution. Wave 15, agent L (ADR-0049)."
+  ]
+}

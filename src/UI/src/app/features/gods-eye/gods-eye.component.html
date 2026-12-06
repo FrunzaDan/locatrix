@@ -1,0 +1,597 @@
+<div class="stage">
+  <!-- Live layers (ADR-0050): their states, read once each time one changes, and the summary read on request. -->
+  <p class="lx-visually-hidden" role="status" aria-live="polite">
+    {{ liveState.liveAnnouncement() }}
+  </p>
+  <p class="lx-visually-hidden live-summary-region" role="status" aria-live="polite">
+    {{ liveState.liveSummaryText() }}
+  </p>
+  <!-- Panels come first in the DOM so the tab order follows the page: panel, map, details. -->
+  @if (!panels.panelOpen() || panels.tableOpen()) {
+    <h1 class="lx-visually-hidden">God's Eye</h1>
+  }
+  @if (panels.tableOpen()) {
+    <section
+      class="panel table-panel"
+      animate.enter="lx-enter-left"
+      animate.leave="lx-leave-left"
+      aria-labelledby="gods-eye-table-title"
+    >
+      <header>
+        <h2
+          id="gods-eye-table-title"
+          tabindex="-1"
+          #tableHeading
+          i18n="Heading of the table view of the map@@godsEye.table.heading"
+        >
+          Table of the map
+        </h2>
+        <div class="header-actions">
+          <lx-copy-link />
+          <button
+            matIconButton
+            type="button"
+            aria-label="Close the table"
+            i18n-aria-label="Closes the table view and shows the layer panel@@godsEye.table.close"
+            (click)="closeTable()"
+          >
+            <lx-icon name="close" />
+          </button>
+        </div>
+      </header>
+      @if (choice.option()) {
+        <p class="lx-muted" i18n="Table view intro, after the legend title@@godsEye.table.intro">
+          {{ valueState.legendTitle() }}. Select a place to open its details and show it on the map.
+        </p>
+        @if (bivariate.classes()) {
+          <p
+            class="hint lx-muted"
+            i18n="Bivariate table; “Map colour” is a column heading@@godsEye.table.bivariateHint"
+          >
+            The table lists both indicators; “Map colour” says which third of each a place is in, as
+            the map's 3 × 3 colours do. Ranks follow {{ bivariate.bivariateLabels().x }}.
+          </p>
+        }
+      } @else {
+        <p
+          class="lx-muted"
+          i18n="Table view of the map with no indicator chosen@@godsEye.table.noIndicator"
+        >
+          No indicator is mapped; the table lists the places on the map.
+        </p>
+      }
+      <lx-geo-value-table
+        [rows]="tableView.tableRows()"
+        [rankOrder]="tableView.rankOrder()"
+        [unit]="valueState.unit()"
+        [decimals]="valueState.decimals()"
+        [selectedId]="placeState.selectedId()"
+        [showDetail]="fill.fillLevel() === levels.fineLevel()"
+        entityLabel="places"
+        i18n-entityLabel="
+          Plural noun for the rows of the table of the map (12 places)@@godsEye.table.places"
+        caption="Places on the map"
+        i18n-caption="Caption of the table of the map@@godsEye.table.caption"
+        [exportName]="valueState.tableExportName()"
+        [exportContext]="tableView.tableExportContext()"
+        [exportNotes]="tableView.tableNotes()"
+        [pageSize]="10"
+        [filterable]="true"
+        [reference]="bivariate.classes() ? undefined : valueState.scale().reference"
+        [traits]="choice.option()?.indicator ?? null"
+        [valueLabel]="bivariate.classes() ? bivariate.bivariateLabels().x : tableView.valueLabel"
+        [valueNote]="valueState.viewed()?.label ?? null"
+        [inputColumns]="valueState.viewed()?.csvColumns ?? []"
+        [second]="tableView.tableSecond()"
+        (rowSelected)="selection.goToPlace($event)"
+      />
+      @for (t of tableView.overlayTables(); track t.info.id) {
+        <h3>{{ t.info.title }}</h3>
+        @if (t.tiled) {
+          <p class="lx-muted">
+            <ng-container i18n="Table view, an overlay drawn from vector tiles@@godsEye.table.tiled"
+              >This layer is drawn from map tiles, so its features cannot be listed
+              here.</ng-container
+            >
+            <a
+              [href]="overlayState.overlayDownloadUrl(t.info)"
+              [attr.download]="t.info.id + '.geojson'"
+              i18n="Link that downloads an overlay's whole file@@godsEye.overlay.download"
+              >Download the data (GeoJSON)</a
+            >
+          </p>
+        } @else if (t.rows) {
+          <lx-feature-table
+            [columns]="t.columns"
+            [rows]="t.rows"
+            [entityLabel]="
+              t.info.geometry === 'point' ? tableView.pointsLabel : tableView.areasLabel
+            "
+            [caption]="t.info.title"
+            [selectable]="t.info.geometry === 'point'"
+            [selectedId]="
+              overlayState.selectedFeature()?.layerId === t.info.id
+                ? overlayState.selectedFeature()!.featureId
+                : null
+            "
+            (rowSelected)="selection.selectFeature({ layerId: t.info.id, featureId: $event })"
+          >
+            <span lxFeatureCount>
+              @if (t.info.geometry === 'point') {
+                <ng-container
+                  i18n="
+                    Number of rows of an overlay of points in its table@@godsEye.table.pointCount"
+                  >{t.rows.length, plural,
+                    =1 {1 point}
+                    other {{{ formatCount(t.rows.length) }} points}
+                  }</ng-container
+                >
+              } @else {
+                <ng-container
+                  i18n="Number of rows of an overlay of areas in its table@@godsEye.table.areaCount"
+                  >{t.rows.length, plural,
+                    =1 {1 area}
+                    other {{{ formatCount(t.rows.length) }} areas}
+                  }</ng-container
+                >
+              }
+            </span>
+          </lx-feature-table>
+        }
+      }
+      <lx-timetable-table />
+      @for (t of liveState.liveTables(); track t.info.id) {
+        <!-- Live features (ADR-0050): rows like an overlay's, marked as not checked by Locatrix. -->
+        <h3>{{ t.info.title }}</h3>
+        <p class="lx-muted" i18n="Under a live layer's heading in the table view@@live.table.note">
+          Live · not checked by Locatrix. Rows change as the feed updates.
+        </p>
+        @if (t.rows) {
+          <lx-feature-table
+            class="live-table"
+            [columns]="t.columns"
+            [rows]="t.rows"
+            [entityLabel]="t.rowsLabel"
+            [caption]="t.info.title"
+            [selectable]="false"
+          >
+            <span lxFeatureCount>{{ t.count(t.rows.length) }}</span>
+          </lx-feature-table>
+        }
+      }
+    </section>
+  } @else if (panels.panelOpen()) {
+    <section
+      class="panel layers"
+      animate.enter="lx-enter-left"
+      animate.leave="lx-leave-left"
+      aria-labelledby="gods-eye-title"
+    >
+      <header>
+        <div>
+          <h1 id="gods-eye-title">God's Eye</h1>
+          <p
+            class="lx-muted"
+            i18n="Introduction of the God's Eye page under its name@@godsEye.layers.intro"
+          >
+            Every published indicator on one map. Select an area to see everything the datasets say
+            about it.
+          </p>
+        </div>
+        <button
+          matIconButton
+          type="button"
+          aria-label="Hide the layer panel"
+          i18n-aria-label="Closes the layer panel of the map@@godsEye.layers.hide"
+          (click)="panels.setPanelOpen(false)"
+        >
+          <lx-icon name="close" />
+        </button>
+      </header>
+
+      <lx-link-notice
+        class="link-notice"
+        [notices]="notices.linkNotices()"
+        (dismissed)="notices.dismissNotices()"
+      />
+
+      <lx-gods-eye-scenes
+        class="scenes"
+        [scenes]="sceneState.scenes()"
+        [active]="sceneState.activeScene()"
+        [categories]="sceneState.datasetCategories()"
+        (opened)="sceneState.openScene($event)"
+        (left)="sceneState.leaveScene()"
+      />
+
+      <mat-form-field subscriptSizing="dynamic" class="search">
+        <mat-label i18n="Search field of the map@@godsEye.layers.search">Find a place</mat-label>
+        <lx-icon name="search" matPrefix />
+        <input
+          #search
+          matInput
+          type="search"
+          autocomplete="off"
+          [matAutocomplete]="places"
+          (input)="placeState.query.set(search.value)"
+        />
+        <mat-autocomplete #places (optionSelected)="onSearchSelected($event.option.value, search)">
+          @for (s of placeState.suggestions(); track s.id) {
+            <mat-option [value]="s.id">
+              {{ s.name }} <span class="lx-muted lx-option-detail">{{ s.detail }}</span>
+            </mat-option>
+          }
+        </mat-autocomplete>
+      </mat-form-field>
+      <div class="panel-actions">
+        <button
+          matButton="outlined"
+          type="button"
+          class="show-table"
+          #tableButton
+          (click)="openTable()"
+        >
+          <lx-icon name="table_rows" matButtonIcon />
+          <ng-container i18n="Opens the table view of the map@@godsEye.layers.showTable"
+            >Show as table</ng-container
+          >
+        </button>
+        <lx-copy-link />
+      </div>
+
+      <h2 i18n="Heading of the fill layer choice@@godsEye.layers.colourBy">Colour areas by</h2>
+      <lx-indicator-select
+        class="layer-select"
+        label="Indicator"
+        i18n-label="Label of the indicator choice@@godsEye.layers.indicator"
+        noneLabel="None (basemap only)"
+        i18n-noneLabel="Indicator choice that maps nothing@@godsEye.layers.none"
+        [groups]="choice.indicatorGroups()"
+        [value]="choice.layerSelectValue()"
+        (valueChange)="choice.setLayer($event)"
+      />
+      @if (fill.levelHint(); as hint) {
+        <p class="hint lx-muted">{{ hint }}</p>
+      }
+      @if (fill.fineLoading()) {
+        <lx-view-state kind="loading" [message]="loadingBoundaries(levels.fineLevel())" />
+      }
+      @if (choice.option()) {
+        <mat-form-field>
+          <mat-label i18n="Label of the period choice@@godsEye.layers.period">Period</mat-label>
+          <mat-select
+            [value]="valueState.selectedPeriod()"
+            (valueChange)="valueState.selectedPeriod.set($event)"
+          >
+            @for (p of valueState.periodOptions(); track p.value) {
+              <mat-option [value]="p.value">{{ p.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <lx-period-player
+          [periods]="valueState.periods()"
+          [period]="valueState.selectedPeriod()"
+          [prepare]="valueState.playPrepare()"
+          [busy]="valueState.playBusy()"
+          [disabledReason]="valueState.playDisabled()"
+          (periodChange)="valueState.selectedPeriod.set($event)"
+          (scaleChange)="valueState.scaleRange.set($event)"
+          (playingChange)="onPlaying($event)"
+        />
+        @if (valueState.levelHeldNote(); as note) {
+          <p class="hint lx-muted level-held" role="status">{{ note }}</p>
+        }
+        <lx-value-view-control
+          [options]="valueState.viewOptions()"
+          [view]="valueState.valueView()"
+          [disabledReason]="valueState.viewDisabled()"
+          [unavailable]="valueState.viewed()?.unavailable ?? null"
+          (viewChange)="valueState.valueView.set($event)"
+        />
+        <lx-indicator-select
+          class="compare-select"
+          label="Compare with (bivariate)"
+          i18n-label="
+            Label of the second indicator choice of a bivariate map@@godsEye.layers.compare"
+          noneLabel="Nothing"
+          i18n-noneLabel="No second indicator@@godsEye.layers.compareNone"
+          [groups]="choice.compareGroups()"
+          [value]="choice.compareKey() ?? 'none'"
+          (valueChange)="choice.setCompare($event)"
+        />
+        @if (bivariate.compareHint(); as hint) {
+          <p class="hint lx-muted">{{ hint }}</p>
+        }
+        @if (bivariate.compareIndex.isLoading()) {
+          <lx-view-state
+            kind="loading"
+            message="Loading the second indicator…"
+            i18n-message="
+              Shown while the second indicator of a bivariate map
+              loads@@godsEye.layers.compareLoading"
+          />
+        }
+        @if (bivariate.classes(); as b) {
+          <lx-bivariate-legend
+            class="legend"
+            (classHover)="onBivariateHover($event)"
+            [xLabel]="bivariate.bivariateLegend().x"
+            [yLabel]="bivariate.bivariateLegend().y"
+            [xRanges]="b.xRanges"
+            [yRanges]="b.yRanges"
+            [count]="b.count"
+            [formatX]="bivariate.bivariateLegend().formatX"
+            [formatY]="bivariate.bivariateLegend().formatY"
+          />
+        } @else if (valueState.scale().classes.length > 0) {
+          <lx-map-legend
+            class="legend"
+            (classHover)="legendHighlight.set($event)"
+            [scale]="valueState.scale()"
+            [title]="valueState.legendTitle()"
+            [format]="valueState.formatFn()"
+            [values]="valueState.shownValues()"
+            [places]="fill.fillPlaces()"
+            [selectedId]="placeState.selectedId()"
+            [selectedName]="placeState.selectedEntity()?.name"
+            [direction]="choice.option()?.indicator?.direction"
+          />
+        }
+        @if (choice.option(); as o) {
+          <div class="layer-source">
+            <lx-source-chip
+              [sources]="credits.layerSources()"
+              [datasetId]="o.dataset.id"
+              [indicatorId]="o.indicator.id"
+            />
+            @if (choice.compareOption(); as c) {
+              <lx-source-chip
+                [sources]="credits.compareSources()"
+                [datasetId]="c.dataset.id"
+                [indicatorId]="c.indicator.id"
+              />
+            }
+            @if (credits.layerExploreLink(); as l) {
+              <a
+                class="open-explore"
+                [routerLink]="l.commands"
+                [queryParams]="l.queryParams"
+                i18n="
+                  Link from God's Eye's layer panel to the same indicator, level, period and place
+                  in Explore@@mapUx.layers.openExplore"
+                >Open
+                {{
+                  o.indicator.name // i18n(ph="indicator")
+                }}
+                in Explore</a
+              >
+            }
+          </div>
+        }
+        <label
+          class="slider-label"
+          for="gods-eye-opacity"
+          i18n="Label of the slider for the opacity of the coloured areas@@godsEye.layers.opacity"
+          >Fill opacity</label
+        >
+        <mat-slider
+          [min]="look.minOpacity"
+          [max]="look.maxOpacity"
+          step="0.05"
+          discrete
+          [displayWith]="percent"
+        >
+          <input
+            id="gods-eye-opacity"
+            matSliderThumb
+            [value]="look.fillOpacity()"
+            (input)="look.previewOpacity(+$any($event.target).value)"
+            (valueChange)="look.commitOpacity($event)"
+          />
+        </mat-slider>
+        @if (
+          valueState.outline.isLoading() ||
+          valueState.index.isLoading() ||
+          valueState.viewExtra.isLoading()
+        ) {
+          <lx-view-state
+            kind="loading"
+            message="Loading observations…"
+            i18n-message="Shown while the mapped dataset loads@@godsEye.layers.loadingObservations"
+          />
+        } @else if (valueState.outline.error() || valueState.index.error()) {
+          <lx-view-state
+            kind="error"
+            message="Observations for this dataset could not be loaded."
+            i18n-message="The mapped dataset failed to load@@godsEye.layers.observationsFailed"
+          />
+        }
+      }
+
+      <h2 i18n="Heading of the overlay switches@@godsEye.overlays.heading">Overlays</h2>
+      <mat-slide-toggle
+        [checked]="fill.showBorders()"
+        (change)="fill.showBorders.set($event.checked)"
+        i18n="Switch for the outlines of the boundary levels@@godsEye.overlays.borders"
+      >
+        Borders
+      </mat-slide-toggle>
+      <lx-gods-eye-overlay-list />
+
+      <lx-gods-eye-timetable />
+      @if (liveState.liveLayers().length > 0) {
+        <lx-gods-eye-live
+          [layers]="liveState.liveLayers()"
+          [mode]="liveState.liveMode()"
+          [latestPeriod]="liveState.liveLatestLabel()"
+          [summaryText]="liveState.liveSummaryText()"
+          (toggled)="liveState.toggleLive($event)"
+          (windowChange)="liveState.setLiveWindow($event)"
+          (modeChange)="liveState.setLiveMode($event)"
+          (summary)="liveState.readLiveSummary()"
+        />
+      }
+
+      @if (look.basemaps.length > 1) {
+        <h2 i18n="Heading of the basemap choice@@godsEye.basemap.heading">Basemap</h2>
+        <mat-button-toggle-group
+          [value]="look.basemapId()"
+          (change)="look.basemapId.set($event.value)"
+          aria-label="Basemap"
+          i18n-aria-label="Accessible name of the basemap choice@@godsEye.basemap.label"
+          hideSingleSelectionIndicator
+        >
+          @for (b of look.basemaps; track b.id) {
+            <mat-button-toggle [value]="b.id">{{ b.label }}</mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+        @if (look.basemapOption()?.hint; as hint) {
+          <p class="hint lx-muted">{{ hint }}</p>
+        }
+      }
+
+      @if (credits.sources().length > 0) {
+        <footer>
+          <lx-source-attribution [sources]="credits.sources()" />
+          <lx-image-export
+            [target]="map()"
+            [footer]="credits.imageFooter()"
+            [fileName]="valueState.tableExportName()"
+          />
+        </footer>
+      }
+    </section>
+  } @else {
+    @if (bivariate.classes(); as b) {
+      <lx-bivariate-legend
+        class="floating-legend"
+        (classHover)="onBivariateHover($event)"
+        [xLabel]="bivariate.bivariateLegend().x"
+        [yLabel]="bivariate.bivariateLegend().y"
+        [xRanges]="b.xRanges"
+        [yRanges]="b.yRanges"
+        [count]="b.count"
+        [formatX]="bivariate.bivariateLegend().formatX"
+        [formatY]="bivariate.bivariateLegend().formatY"
+      />
+    }
+    <div class="open-panel" animate.enter="lx-enter-pop" animate.leave="lx-leave-pop">
+      <button matButton="filled" type="button" (click)="panels.setPanelOpen(true)">
+        <lx-icon name="layers" matButtonIcon />
+        <ng-container i18n="Opens the layer panel over the map@@godsEye.page.layers"
+          >Layers</ng-container
+        >
+      </button>
+      <button matButton="filled" type="button" #tableButton (click)="openTable()">
+        <lx-icon name="table_rows" matButtonIcon />
+        <ng-container i18n="Opens the table view of the map@@godsEye.page.table"
+          >Table</ng-container
+        >
+      </button>
+      <lx-copy-link appearance="filled" />
+      <lx-image-export
+        appearance="filled"
+        [target]="map()"
+        [footer]="credits.imageFooter()"
+        [fileName]="valueState.tableExportName()"
+      />
+    </div>
+  }
+
+  @if (fill.boundaryError()) {
+    <lx-view-state
+      kind="error"
+      message="Boundaries could not be loaded."
+      i18n-message="The boundaries of the map failed to load@@godsEye.map.boundariesFailed"
+    />
+  } @else {
+    <lx-choropleth-map
+      class="map"
+      [boundaries]="fill.fillCollection()"
+      [values]="bivariate.mapValues()"
+      [scale]="bivariate.mapScale()"
+      [describePlace]="bivariate.describePlace()"
+      [flagOf]="valueState.flagOf()"
+      [direction]="choice.option()?.indicator?.direction"
+      [placeName]="tableView.placeName"
+      [selectedId]="placeState.selectedId()"
+      [bbox]="levels.bbox()"
+      [initialView]="levels.initialView()"
+      [basemapStyle]="look.basemapStyle()"
+      [fillOpacity]="look.mapOpacity()"
+      [showOutlines]="fill.showBorders()"
+      [outlineColor]="fill.outlineColor()"
+      [outlineWidth]="fill.outlineWidth()"
+      [tintOutlines]="!!choice.layerKey()"
+      [overlay]="fill.overlay()"
+      [rotatable]="true"
+      [showLegend]="!panels.panelOpen() && !panels.tableOpen()"
+      [legendTitle]="valueState.legendTitle()"
+      [valueNote]="valueState.kindNote()"
+      [legendPlaces]="fill.fillPlaces()"
+      [format]="valueState.formatFn()"
+      [attribution]="credits.fillAttribution()"
+      [featureLayers]="featureLayers()"
+      [selectedFeature]="overlayState.selectedFeature()"
+      [ariaLabel]="valueState.mapAriaLabel()"
+      [extraKeys]="liveState.liveKeys()"
+      [highlight]="legendHighlight()"
+      [resetView]="true"
+      (resetRequested)="camera.resetView()"
+      (extraKey)="onMapKey($event)"
+      (entitySelected)="selection.selectPlace($event)"
+      (placeRequested)="selection.goToPlace($event)"
+      (featureSelected)="selection.selectFeature($event)"
+      (selectedFeatureFound)="overlayState.onSelectedFeatureFound($event)"
+      (featureLayerFailed)="overlayState.onFeatureLayerFailed($event)"
+      (boundaryTilesFailed)="fill.onBoundaryTilesFailed($event)"
+      (viewChanged)="levels.currentView.set($event)"
+    />
+  }
+
+  @if (overlayState.selectedFeatureCard(); as card) {
+    <aside
+      class="panel dossier feature-card"
+      animate.enter="lx-enter-pop"
+      animate.leave="lx-leave-pop"
+      aria-label="Map feature details"
+      i18n-aria-label="
+        Accessible name of the panel with a map feature's details@@godsEye.page.featureDetails"
+    >
+      <lx-overlay-feature-card
+        [overlay]="card.overlay"
+        [feature]="card.feature"
+        [sources]="card.sources"
+        [notes]="card.notes"
+        (closed)="overlayState.selectedFeature.set(null)"
+      />
+    </aside>
+  } @else if (placeState.dossierPlace(); as place) {
+    <aside
+      class="panel dossier"
+      animate.enter="lx-enter-right"
+      animate.leave="lx-leave-right"
+      aria-label="Place details"
+      i18n-aria-label="
+        Accessible name of the panel with a place's details@@godsEye.page.placeDetails"
+    >
+      <lx-place-dossier
+        [place]="place"
+        [groups]="dossier.dossierGroups()"
+        [loading]="dossier.dossierLoading()"
+        [failed]="dossier.failedDatasets()"
+        [activeKey]="choice.layerKey()"
+        [bandRanks]="dossier.dossierBandRanks()"
+        [activeNote]="dossier.dossierNote()"
+        (closed)="placeState.selectedId.set(null)"
+        (zoomTo)="selection.zoomToSelected()"
+        (mapIndicator)="choice.layerKey.set($event)"
+        (openParent)="selection.goToPlace($event)"
+      >
+        <lx-timetable-departures [placeId]="place.id" />
+        <lx-live-nearby [box]="liveState.liveBox()" />
+        <lx-nearby-points [box]="dossier.nearbyBox()" [layers]="overlayState.overlayEntries()" />
+      </lx-place-dossier>
+    </aside>
+  }
+</div>

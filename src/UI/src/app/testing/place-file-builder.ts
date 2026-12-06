@@ -36,6 +36,7 @@ export function buildPlaceFile(spec: PlaceFileSpec): PlaceArtifact {
     }
   }
   return {
+    schemaVersion: 4,
     id: spec.placeId,
     name: spec.placeId,
     level: spec.level,

@@ -1,6 +1,7 @@
 using System.Globalization;
-using Locatrix.BusinessLogic.Text;
-using Locatrix.BusinessLogic.Tiles;
+using Locatrix.BusinessLogic.Core.Countries;
+using Locatrix.BusinessLogic.Core.Text;
+using Locatrix.BusinessLogic.Core.Tiles;
 
 namespace Locatrix.BusinessLogic.Basemap;
 
@@ -46,17 +47,17 @@ public sealed record GeoBox(double West, double South, double East, double North
 /// </summary>
 public sealed record BasemapRegion(string CountryCode, string Name, GeoBox Box, int ClipFromZoom, double ClipMarginKm);
 
+/// <summary>The basemap regions of the country packs (<see cref="ICountryPack.Basemap"/>).</summary>
 public static class BasemapRegions
 {
-    /// <summary>
-    /// Romania: the box measured in Documentation/Research/05-gods-eye.md §9.2 (it contains the catalog's country box
-    /// 20.26,43.62,29.72,48.27 with about 5 km to spare).
-    /// </summary>
-    public static readonly BasemapRegion Romania = new("RO", "Romania", new GeoBox(20.2, 43.6, 29.8, 48.3), ClipFromZoom: 10, ClipMarginKm: 25);
-
-    public static IReadOnlyList<BasemapRegion> All { get; } = [Romania];
-
-    public static BasemapRegion Find(string countryCode) =>
-        All.FirstOrDefault(r => string.Equals(r.CountryCode, countryCode, StringComparison.OrdinalIgnoreCase))
-        ?? throw new ArgumentException($"No basemap region for country '{countryCode}'. Known: {string.Join(", ", All.Select(r => r.CountryCode))}.");
+    /// <summary>The region of the pack whose code is <paramref name="countryCode"/> (any case); throws when none has one.</summary>
+    public static BasemapRegion Find(IEnumerable<ICountryPack> packs, string countryCode)
+    {
+        ArgumentNullException.ThrowIfNull(packs);
+        var withBasemap = packs.Where(p => p.Basemap is not null).ToList();
+        var pack = withBasemap.FirstOrDefault(p => string.Equals(p.Code, countryCode, StringComparison.OrdinalIgnoreCase))
+            ?? throw new ArgumentException($"No basemap region for country '{countryCode}'. Known: {string.Join(", ", withBasemap.Select(p => p.Code))}.");
+        var area = pack.Basemap!;
+        return new BasemapRegion(pack.Code, pack.Name, new GeoBox(area.West, area.South, area.East, area.North), area.ClipFromZoom, area.ClipMarginKm);
+    }
 }

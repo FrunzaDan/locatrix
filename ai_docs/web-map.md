@@ -4,11 +4,17 @@
 
 The MapLibre choropleth map, its levels, basemap, tiled boundaries, overlays and map attribution.
 
+## Key files
+- `shared/map/choropleth-map/` (README.md): the component keeps inputs, outputs, lifecycle and `sync()`; one part per
+  file: `place-layers` (fill, gaps, outlines, hover, selection), `boundary-overlay`, `feature-layers` + `feature-style`
+  (overlays), `map-sources` (GeoJSON/PMTiles), `map-pointer`, `map-keyboard`, `map-spots`, `place-text`, `map-setup`,
+  `map-camera`, `map-export`, `fill-fade`; types in `map-types.ts`, re-exported by the component (pages import them there).
+
 ## How it works
 
 - Legend (wave 15): category labels, notes under the title, no strip for categorical indicators. Line chart: `LineSeries.band`
   is a stacked area named like its line, "Shaded band: <label>" under the chart.
-- Level roles (`utils/map-levels.ts`, ADR-0035): the two finest boundary levels are the drill-down pair (`coarse`,
+- Level roles (`shared/map/map-levels.ts`, ADR-0035): the two finest boundary levels are the drill-down pair (`coarse`,
   `fine`); coarser ones are `extra` (development regions), listed and mapped where a dataset has values, never drilled.
   `defaultMapLevel()`: the pair's coarse level if the dataset has it, else its first extra level, else the fine one.
   Explore (toggle per level, disabled without data), God's Eye (fill, county outlines over a region fill), dashboard
@@ -17,7 +23,7 @@ The MapLibre choropleth map, its levels, basemap, tiled boundaries, overlays and
   a notice without WebGL2. Levels from `levels[].hasBoundaries`; never hard-code `'nuts3'`/`'lau'`.
 - Basemap (ADR-0019): `APP_CONFIG.basemaps[].sources` in order (`pmtiles` self-hosted folder `baseUrl`, then a `style`
   URL); `BasemapService.styleOf()` checks each once and the page passes `[basemapStyle]` (null = boundaries only) to the
-  map. Style from `@protomaps/basemaps` in `utils/basemap-style.ts` (3D buildings, credits). Host change = `baseUrl`.
+  map. Style from `@protomaps/basemaps` in `shared/map/basemap-style.ts` (3D buildings, credits). Host change = `baseUrl`.
 - Tiled overlays (`info.tiles`, ADR-0016): drawn from `pmtiles://` (protocol registered with the worker), GeoJSON never
   fetched; `MapFeatureLayer.data` is a collection or `{url, layer}`; tile errors → `featureLayerFailed` → "could not be loaded".
 - `style.ordered` (ADR-0022, the population grid): ordered classes on `SEQUENTIAL_ORANGE` (neutral, no icon) and
@@ -26,21 +32,21 @@ The MapLibre choropleth map, its levels, basemap, tiled boundaries, overlays and
   take a collection or `{url, layer, ids}` (`isTiled`); feature-state uses `sourceLayer`. Places are framed from
   `bounds-<level>.json` (`GeographyStore.bounds`), never from tile geometry; `boundaryTilesFailed` → GeoJSON fallback;
   Explore's export fetches the GeoJSON on click.
-- Overlays: `catalog.overlays` toggles (`?overlays=`, fetched on use), points clickable (`?feature=`), polygons
-  hover-only; `utils/overlay-format.ts`; bivariate `?compare=`; "Colour by" `?measures=<overlay>:<prop>`. A property
-  with `bands` uses `STATUS` colours + icon + label (`utils/value-bands.ts`), else quantiles on `SEQUENTIAL_ORANGE`.
+- Overlays: `catalog.overlays` toggles (`?overlays=`, fetched on use; ids `<cc>-…`, a former id in a link is rewritten by
+  `core/ids/former-ids.guard.ts`, ADR-0063), points clickable (`?feature=`), polygons hover-only; `shared/map/overlay-format.ts`; bivariate `?compare=`; "Colour by" `?measures=<overlay>:<prop>`. A property
+  with `bands` uses `STATUS` colours + icon + label (`features/gods-eye/overlays/value-bands.ts`), else quantiles on `SEQUENTIAL_ORANGE`.
   The card drops a property `group` with no value for the feature (`cardProperties`; ADR-0013 amendment).
-  Every point overlay carries `uat` and `municipality` (wave 13, `UatPlacing`; a point outside every UAT has neither);
+  Every point overlay carries `uat` and `municipality` (wave 13, `LowestLevelPlacing`; a point outside every UAT has neither);
   the card links the municipality row (else the `uat` row) to `/places/<uat>`; layer notes reach the card as an input
   once the catalog details load (ADR-0044).
 - Line overlays (ADR-0045, wave 14): `kind: 'line'` is a MapLibre line layer below the place labels; width from
   `style.sizeBy` over `sizeDomain` (0.75–4 px), else 1.5 px; colour by category; hover and click with 3 px of slack;
-  points and lines open the card (`utils/line-layer.ts`; a tiled layer's card is built from tile properties,
+  points and lines open the card (`shared/map/line-layer.ts`; a tiled layer's card is built from tile properties,
   `MapFeaturePick`). A `feature=` link to a tiled line opens no card until clicked (no GeoJSON loaded).
 - Overlays by year (ADR-0045): an overlay with `time` shows one year (the latest by default) with `lx-overlay-time`
   (year select + period player, `fixesColours=false`), URL `otime=<id>:<year>,…` only for non-latest years (an unknown
   year falls back silently); `MapFeatureLayer.filter` / `shownFilter()` slice the date property in GeoJSON and tiles.
-- Own licence (ADR-0018): `mapAttribution()` (`utils/attribution.ts`) adds the linked "© OpenStreetMap contributors" and
+- Own licence (ADR-0018): `mapAttribution()` (`shared/map/attribution.ts`) adds the linked "© OpenStreetMap contributors" and
   licence to the map attribution for a dataset/overlay with `licence`; overlays offer "Download the data (GeoJSON)".
 - Dark mode (ADR-0040): the self-hosted basemap switches flavor (`DARK_FLAVOR`: white → black, light → dark; same
   archive); the public fallback style stays light. Map colours go through `themedColor`; a switch re-colours in place

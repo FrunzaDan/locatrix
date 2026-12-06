@@ -1,0 +1,116 @@
+using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
+using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Core.Specs;
+using Locatrix.BusinessLogic.Core.Text;
+using Microsoft.Extensions.DependencyInjection;
+using static Locatrix.BusinessLogic.Core.Specs.DatasetSpecLoader;
+
+namespace Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Tempo;
+
+/// <summary>
+/// The <c>tempo-county</c> spec files (wave 14): an INS TEMPO matrix by [category,] county, read into a
+/// <see cref="TempoCountySpec"/> and built by one <see cref="TempoCountyBuilder"/> per file. Indicators as in
+/// <c>tempo-locality</c> (one matrix holds options or one indicator), optional first year and series breaks, and labels
+/// that name no county with the place each stands for.
+/// </summary>
+public sealed partial class TempoCountyKind : SpecKind<TempoCountySpecFile, TempoCountySpec>
+{
+    /// <summary>The <c>kind</c> member of these files.</summary>
+    public const string Name = "tempo-county";
+
+    public override string Kind => Name;
+
+    protected override SpecFileResult Read(TempoCountySpecFile file, SpecFileChecker check)
+    {
+        check.Common(file.Id, file.Category, file.Tags);
+        check.That(file.Indicators.Count > 0, "'indicators' is empty.");
+        check.Unique(file.Indicators.Select(i => i.Id), "indicator id");
+        foreach (var matrix in file.Indicators.GroupBy(i => i.Matrix, StringComparer.Ordinal))
+        {
+            check.That(TempoMatrixRegex().IsMatch(matrix.Key), $"'{matrix.Key}' is not a TEMPO matrix code (such as TRN104F).");
+            var withOption = matrix.Count(i => i.Option is not null);
+            check.That(withOption == 0 ? matrix.Count() == 1 : withOption == matrix.Count(),
+                $"matrix {matrix.Key}: either every indicator names its 'option' (the category), or the matrix has no category and holds one indicator.");
+            check.Unique(matrix.Where(i => i.Option is not null).Select(i => i.Option!), $"option of matrix {matrix.Key}");
+        }
+
+        check.That(file.FirstYear is null or >= 1900 and <= 2100, $"'firstYear' {file.FirstYear} is not a plausible year.");
+        check.That(file.SeriesBreaks is null || file.SeriesBreaks.Count > 0, "'seriesBreaks' is empty.");
+        check.Unique((file.SeriesBreaks ?? []).Select(b => b.Year.ToString(System.Globalization.CultureInfo.InvariantCulture)), "'seriesBreaks' year");
+        var breakLabels = new Dictionary<string, LocalisedText>(StringComparer.Ordinal);
+        foreach (var seriesBreak in file.SeriesBreaks ?? [])
+        {
+            check.That(seriesBreak.Year > (file.FirstYear ?? 1900) && seriesBreak.Year <= 2100,
+                $"'seriesBreaks' year {seriesBreak.Year} must fall after the first year published.");
+            check.That(CodeRegex().IsMatch(seriesBreak.Code), $"'seriesBreaks' code '{seriesBreak.Code}' must be lower_snake_case.");
+            check.That(!breakLabels.TryGetValue(seriesBreak.Code, out var label) || label.ByLanguage.OrderBy(kv => kv.Key, StringComparer.Ordinal).SequenceEqual(seriesBreak.Label.ByLanguage.OrderBy(kv => kv.Key, StringComparer.Ordinal)),
+                $"'seriesBreaks' code '{seriesBreak.Code}' has two labels; one flag code has one label.");
+            breakLabels[seriesBreak.Code] = seriesBreak.Label;
+        }
+
+        check.That(file.Places is null || file.Places.Count > 0, "'places' is empty.");
+        check.Unique((file.Places ?? []).Select(p => NameNormalizer.Key(p.Label)), "'places' label");
+        var country = check.Location().CountryCode;
+        foreach (var place in file.Places ?? [])
+        {
+            check.That(!string.IsNullOrWhiteSpace(place.Label), "a 'places' entry has no 'label'.");
+            check.That(PlaceIdRegex().IsMatch(place.GeoId) && place.GeoId.StartsWith(country, StringComparison.Ordinal),
+                $"'places' geoId '{place.GeoId}' must be a place id of the folder's country (such as {country}32).");
+        }
+
+        var spec = new TempoCountySpec(
+            file.Id, check.Text(file.Title, "title"), check.Text(file.Description, "description"), file.Category, file.Tags,
+            [
+                .. file.Indicators.Select(i => new TempoIndicator(i.Matrix, i.Option,
+                    check.Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = check.IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = check.SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = check.MoneyBasisOf(i.Id, i.MoneyBasis), Concept = check.ConceptOf(i.Id, i.Concept), Reference = check.ReferenceOf(i.Id, i.Reference) })),
+            ],
+            [.. file.Notes.Select((n, index) => check.Text(n, $"notes[{index}]"))],
+            file.FirstYear,
+            file.SeriesBreaks?.Select(b => new SeriesBreak(b.Year, b.Code, check.Text(b.Label, $"seriesBreaks {b.Year} label"))).ToList(),
+            file.Places?.Select(p => new TempoPlaceLabel(p.Label.Trim(), p.GeoId, check.Text(p.Note, $"places '{p.Label}' note"))).ToList());
+        return new SpecFileResult(file.Id, file.Category, spec, [.. spec.Indicators.Select(i => i.Definition)], file.Checks);
+    }
+
+    protected override void AddBuilders(IServiceCollection services, IReadOnlyList<TempoCountySpec> specs)
+    {
+        foreach (var spec in specs)
+        {
+            services.AddSingleton<IDatasetBuilder>(sp => new TempoCountyBuilder(sp.GetRequiredService<TempoClient>(), spec));
+        }
+    }
+
+    /// <summary>A place id of the geography: a country code, then letters, digits or '_' (such as a region or a UAT id).</summary>
+    [GeneratedRegex("^[A-Z]{2}[A-Z0-9_]*$")]
+    private static partial Regex PlaceIdRegex();
+}
+
+/// <summary>
+/// A dataset from INS TEMPO matrices laid out by [category,] county (with INS's development regions and national total
+/// when the matrix has them), per year: <see cref="TempoCountyBuilder"/>.
+/// </summary>
+/// <param name="FirstYear">First year published; absent: every year the matrix gives.</param>
+/// <param name="SeriesBreaks">As for <see cref="TempoLocalitySpecFile"/>: every value of each year gets that break's flag.</param>
+/// <param name="Places">
+/// Labels of the matrix's place dimension that are no county name, each with the place it stands for and a note saying
+/// why (e.g. INS gives Bucharest and Ilfov together as "Mun. Bucuresti -incl. SAI": the development region).
+/// </param>
+public sealed record TempoCountySpecFile(
+    string Kind,
+    string Id,
+    LocalisedText Title,
+    LocalisedText Description,
+    string Category,
+    IReadOnlyList<string> Tags,
+    IReadOnlyList<TempoIndicatorSpecFile> Indicators,
+    IReadOnlyList<LocalisedText> Notes,
+    int? FirstYear = null,
+    IReadOnlyList<SeriesBreakSpecFile>? SeriesBreaks = null,
+    IReadOnlyList<TempoCountyPlaceSpecFile>? Places = null,
+    SpecChecksFile? Checks = null,
+    [property: JsonPropertyName("$schema")] string? Schema = null);
+
+/// <param name="Label">The label as the matrix writes it.</param>
+/// <param name="GeoId">The place its values are published for (a county or a development region).</param>
+/// <param name="Note">Published in the dataset's notes.</param>
+public sealed record TempoCountyPlaceSpecFile(string Label, string GeoId, LocalisedText Note);

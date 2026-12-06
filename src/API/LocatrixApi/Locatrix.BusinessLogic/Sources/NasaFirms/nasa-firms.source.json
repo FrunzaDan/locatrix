@@ -1,0 +1,18 @@
+{
+  "$schema": "../../Core/Sources/source.schema.json",
+  "id": "nasa-firms",
+  "name": "NASA FIRMS active fire detections (VIIRS S-NPP and MODIS, yearly country files)",
+  "publisher": "NASA Fire Information for Resource Management System (FIRMS), LANCE / ESDIS",
+  "url": "https://firms.modaps.eosdis.nasa.gov/",
+  "licence": {
+    "id": "CC0-1.0",
+    "name": "Creative Commons Zero (CC0 1.0), NASA Earthdata data use guidance",
+    "url": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance",
+    "commercialUse": "allowed"
+  },
+  "attribution": "We acknowledge the use of data and/or imagery from NASA's Fire Information for Resource Management System (FIRMS) (https://earthdata.nasa.gov/firms), part of NASA's Earth Science Data and Information System (ESDIS).",
+  "checked": "2026-12-04",
+  "comments": [
+    "NASA FIRMS (LANCE/ESDIS) active-fire detections, the yearly per-country CSV files of VIIRS S-NPP (375 m, 2012+) and MODIS (1 km, Terra and Aqua, 2001+): firms.modaps.eosdis.nasa.gov/data/country/<instrument>/<year>/… (not a documented API; ADR-0045). Licence (NASA Earthdata data use guidance, www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance, quoted in Research 07): \"data provided from a NASA-led mission are licensed as Creative Commons Zero (CC0). While there are no restrictions on the use of these data, data users are very strongly urged to cite the data\". Commercial use allowed (CC0). The acknowledgement FIRMS asks for is the attribution (wave 14 P, checked 2026-12-04)."
+  ]
+}

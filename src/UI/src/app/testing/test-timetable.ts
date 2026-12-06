@@ -6,7 +6,7 @@ import { TimetableArtifact } from '../interfaces/timetable';
  * runs on Mondays 23:50 Alpha → 00:20 Beta the next day.
  */
 export const TEST_TIMETABLE: TimetableArtifact = {
-  schemaVersion: 1,
+  schemaVersion: 4,
   version: '20261205-00000000',
   countryCode: 'XX',
   period: '2026-2027',

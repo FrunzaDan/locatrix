@@ -1,8 +1,11 @@
 using System.Text.Json.Serialization;
+using Locatrix.Domain.Catalog;
 
 namespace Locatrix.Domain.Build;
 
-public sealed record BuildReport(DateTimeOffset GeneratedAt, IReadOnlyList<BuildStepResult> Steps)
+/// <summary><c>build-report.json</c>: one step per geography, boundary level, dataset, overlay and product, with its issues.</summary>
+/// <param name="SchemaVersion">The contract's version (<see cref="ContractVersion.Current"/>, ADR-0063); absent in reports written before it.</param>
+public sealed record BuildReport(int SchemaVersion, DateTimeOffset GeneratedAt, IReadOnlyList<BuildStepResult> Steps)
 {
     /// <summary>What this run was asked to build and what it added (ADR-0034); absent in reports written before it.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

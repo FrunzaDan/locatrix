@@ -1,6 +1,9 @@
-using Locatrix.BusinessLogic.Abstractions;
-using Locatrix.BusinessLogic.Geography;
-using Locatrix.BusinessLogic.Pipeline;
+using Locatrix.BusinessLogic.Core.Abstractions;
+using Locatrix.BusinessLogic.Core.Countries;
+using Locatrix.BusinessLogic.Core.Geography;
+using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Countries.RO.Geography;
+using Locatrix.BusinessLogic.Products.Links;
 using Locatrix.Domain.Catalog;
 
 namespace Locatrix.BusinessLogic.Countries.RO;
@@ -9,14 +12,17 @@ namespace Locatrix.BusinessLogic.Countries.RO;
 /// Romania (ADR-0032): SIRUTA from data.gov.ro for the geography (<see cref="RomanianGeographyLoader"/>, with
 /// <see cref="RomanianGeoAliases"/>, and the development regions of <see cref="DevelopmentRegions"/>), counties from HDX
 /// COD-AB, development regions dissolved from them (ADR-0035) and UATs from ANCPI (with their vector tiles), and the
-/// words and headline indicators of <see cref="RomaniaCatalogContent"/>. The builders of Romanian sources
-/// (<c>Datasets/</c>, <c>Derived/</c>, <c>Overlays/</c>) belong to this pack conceptually and can move here later.
+/// words and headline indicators of <see cref="RomaniaCatalogContent"/>. It also gives the global sources Romania's
+/// values (ADR-0032 amendment 2026-12-06): the UAT polygons, the Geofabrik extract, the FIRMS file name, the basemap box.
+/// Romania's own publishers are under <c>Countries/RO/Sources/</c>.
 /// </summary>
 public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBuilder regions, UatBoundaryBuilder uats) : ICountryPack
 {
     public string Code => SirutaRegister.CountryCode;
 
     public string Name => "Romania";
+
+    public string Adjective => "Romanian";
 
     public string SpecsFolder => "Countries/RO/Specs";
 
@@ -26,12 +32,33 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
 
     public string? ChecksFile => "Countries/RO/checks.json";
 
+    public string? ContentFolder => "Countries/RO/Content";
+
     /// <summary>Counties first: they frame the country (and the regions are dissolved from the same coverage).</summary>
     public IReadOnlyList<IBoundarySource> Boundaries { get; } = [counties, regions, uats];
 
     public FeaturedIndicators Featured => RomaniaCatalogContent.Featured;
 
+    /// <summary>ANCPI's UAT polygons at full resolution (<see cref="UatBoundaryBuilder.LoadAsync"/>).</summary>
+    public ILowestLevelPolygons LowestLevelPolygons => uats;
+
+    public string OsmExtractUrl => "https://download.geofabrik.de/europe/romania-latest.osm.pbf";
+
+    /// <summary>FIRMS's files are cut by its own country borders.</summary>
+    public string FirmsCountryName => "Romania";
+
+    /// <summary>
+    /// The box measured in Documentation/Research/05-gods-eye.md §9.2 (it contains the catalog's country box
+    /// 20.26,43.62,29.72,48.27 with about 5 km to spare).
+    /// </summary>
+    public BasemapArea Basemap { get; } = new(20.2, 43.6, 29.8, 48.3, ClipFromZoom: 10, ClipMarginKm: 25);
+
     public IReadOnlyList<CategoryInfo> Categories => RomaniaCatalogContent.Categories;
+
+    /// <summary>SIRUTA, then the shared schemes (<see cref="RomanianCodes"/>).</summary>
+    public IReadOnlyList<string> CodeSchemes => RomanianCodes.Schemes;
+
+    public string LocalCodeScheme => RomanianCodes.Siruta;
 
     public Task<GeographyReference> LoadGeographyAsync(IRawStore raw, IssueLog issues, CancellationToken ct) =>
         RomanianGeographyLoader.LoadAsync(raw, issues, ct);
@@ -51,9 +78,29 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
     public IReadOnlyList<LiveLayerInfo> LiveLayers { get; } =
     [
         new("usgs-earthquakes", SirutaRegister.CountryCode, "Earthquakes now (USGS)", ["usgs-comcat"],
-            "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_{window}.geojson", "points", 60,
+            "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_{window}.geojson", "points", "usgs-geojson", 60,
             ["hour", "day", "week"], [19.26, 42.61, 30.72, 49.27]),
     ];
+
+    /// <summary>
+    /// Overlays renamed by contract v4 (ADR-0063, wave M5 agent I): every country-scoped id starts with "ro-". The
+    /// OpenStreetMap point layers also end in "-points", apart from the count datasets of the same elements
+    /// (<c>ro-osm-schools</c>). Links that name a former id still open the layer (the web app rewrites them).
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> FormerIds { get; } = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
+    {
+        ["ro-air-quality-stations"] = ["air-quality-stations"],
+        ["ro-earthquakes"] = ["earthquakes"],
+        ["ro-firms-fire-detections"] = ["firms-fire-detections"],
+        ["ro-osm-fuel-charging-points"] = ["osm-fuel-charging"],
+        ["ro-osm-hospitals-points"] = ["osm-hospitals"],
+        ["ro-osm-pharmacies-points"] = ["osm-pharmacies"],
+        ["ro-osm-schools-points"] = ["osm-schools"],
+        ["ro-osm-transport-stops-points"] = ["osm-transport-stops"],
+        ["ro-rail-stations"] = ["rail-stations"],
+        ["ro-weather-stations"] = ["weather-stations"],
+        ["ro-wikidata-monuments"] = ["wikidata-monuments"],
+    };
 
     /// <summary>
     /// The population bands' order of preference (ADR-0037, ADR-0057): INS population by domicile (UATs, counties, every
@@ -73,7 +120,7 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
     /// wave 19 L: the links step's controls (ADR-0058). Size: INS population density (UATs and counties). Wealth: GDP per
     /// inhabitant for counties (Eurostat), own revenue per inhabitant for UATs (local budgets ÷ population by domicile).
     /// </summary>
-    public IReadOnlyList<Analytics.LinkControlRef> LinkControls { get; } =
+    public IReadOnlyList<LinkControlRef> LinkControls { get; } =
     [
         new("size", null, new("ro-population-density", "population_density")),
         new("wealth", Domain.Geography.GeoLevels.Nuts3, new("ro-gdp-nuts3", "gdp_per_inhabitant")),
@@ -88,7 +135,7 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
     /// of the income tax paid on wages, so employees per 1,000 and own revenue per inhabitant are partly one measure
     /// (own revenue without the income-tax shares stays testable against jobs).
     /// </summary>
-    public IReadOnlyList<Analytics.LinkFamily> LinkFamilies { get; } =
+    public IReadOnlyList<LinkFamily> LinkFamilies { get; } =
     [
         new("age-structure",
         [

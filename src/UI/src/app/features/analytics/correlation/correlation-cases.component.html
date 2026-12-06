@@ -1,0 +1,83 @@
+@if (examples().length > 0) {
+  <div
+    class="stepper"
+    role="group"
+    aria-label="Step through the examples"
+    i18n-aria-label="
+      Accessible name of the buttons that step through the example
+      questions@@analyticsUx.stepper.aria"
+  >
+    <button
+      matButton="outlined"
+      type="button"
+      class="step"
+      [disabled]="!previousExample()"
+      (click)="openExample(previousExample())"
+    >
+      <lx-icon name="arrow_upward" matButtonIcon />
+      <span i18n="Button that opens the previous example question@@analyticsUx.stepper.previous"
+        >Previous example</span
+      >
+    </button>
+    <button
+      matButton="outlined"
+      type="button"
+      class="step"
+      [disabled]="!nextExample()"
+      (click)="openExample(nextExample())"
+    >
+      <lx-icon name="arrow_downward" matButtonIcon />
+      <span i18n="Button that opens the next example question@@analyticsUx.stepper.next"
+        >Next example</span
+      >
+    </button>
+    <span class="position lx-muted" aria-live="polite">{{ stepperText() }}</span>
+    <button
+      matButton
+      type="button"
+      class="surprise"
+      [disabled]="!canSurprise()"
+      (click)="surprise()"
+      i18n="Button that opens a random example question@@analyticsUx.stepper.surprise"
+    >
+      Surprise me
+    </button>
+  </div>
+}
+<div class="case-stage" [class.back]="caseTravel().back">
+  @for (t of caseList(); track t.id) {
+    <section
+      class="look-for"
+      animate.enter="case-enter"
+      animate.leave="case-leave"
+      [attr.aria-labelledby]="'correlation-look-for-' + t.id"
+    >
+      <h3 [id]="'correlation-look-for-' + t.id">
+        <lx-icon class="case-icon" [name]="themeIcon(t.theme ?? 'other')" [size]="18" />
+        <span
+          class="lx-muted"
+          i18n="Before the title of the example being shown@@data.correlationPanel.exampleLabel"
+          >Example:</span
+        >
+        {{ t.title }}
+      </h3>
+      <p class="question">{{ t.question }}</p>
+      <p class="look-for-hint">
+        <lx-icon class="hint-icon" name="visibility" [size]="16" />
+        <strong
+          i18n="
+            Heading of the hint on what to look for in an example@@data.correlationPanel.lookFor"
+          >What to look for:</strong
+        >
+        {{ t.lookFor }}
+      </p>
+      @if (t.caveats?.length) {
+        <ul class="template-caveats">
+          @for (c of t.caveats; track c) {
+            <li>{{ c }}</li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</div>

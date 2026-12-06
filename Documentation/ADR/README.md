@@ -1,5 +1,8 @@
 # Architecture Decision Records
 
+Paths moved by ADR-0059 (2026-12-06): ADRs written before it name the old backend folders (`Datasets/`, `Overlays/`,
+`Derived/`, `Places/`, `Pipeline/`, `Publishing/`, …). The current place of each module is in `ai_docs/modules.md`.
+
 | ADR | Title | Status |
 |---|---|---|
 | [0001](0001-staged-architecture-static-data-pipeline.md) | Staged architecture: .NET data pipeline + static artifacts first, API + PostGIS later | Accepted |
@@ -60,5 +63,11 @@
 | [0056](0056-sources-links-and-collapsible-navigation.md) | A source line (`lx-source-chip`) and links onward (`utils/app-links.ts`) on every value; a collapsible icon-rail sidebar remembered in `localStorage` | Proposed (2026-12-05, plan 05c) |
 | [0057](0057-indicator-concepts-and-cited-references.md) | Indicator `concept` (population, area) so value views find denominators in the catalog; a cited `reference` (target or limit) maps compare with, amber before it applies | Proposed (2026-12-05, wave 18) |
 | [0058](0058-links-found-by-the-build.md) | Links found by the build: every allowed indicator pair per level tested, the strongest published in `links.json` with partial ρ under size and wealth controls and a within-group sign check | Proposed (2026-12-06, wave 19) |
+| [0059](0059-pipeline-modules-and-vertical-slices.md) | Pipeline modules: provider folders as vertical slices, a country-neutral `Core/`, `IPipelineModule` and `IPipelineStep`, code hash per module, boundaries as ratchet architecture tests (no country outside its pack, ≤ 600 lines) | Accepted (owner, 2026-12-06) |
+| [0060](0060-spec-kind-registry-and-sources-as-data.md) | Spec-kind registry (`ISpecKind`, `SpecFileChecker`, no default kind) and sources as `*.source.json` data files | Accepted (owner, 2026-12-06) |
+| [0061](0061-generic-table-and-points-kinds.md) | Generic `table` and `points` spec kinds for new data without code, with a closed schema (no expressions or joins; R-14) | Accepted (owner, 2026-12-06) |
+| [0062](0062-web-feature-folders-and-boundaries.md) | Web feature folders (`core/`, `shared/`, `features/`) and import boundaries and file size enforced by ESLint | Accepted (owner, 2026-12-06) |
+| [0063](0063-artifact-contract-v4.md) | Contract v4: geo codes as scheme/value, `schemaVersion` on every artifact, `<cc>-` ids with `formerIds`, country content published as data | Accepted (owner, 2026-12-06) |
+| [0064](0064-data-partitioning-measured.md) | Data partitioning measured: place files stay whole, one bundle; revisit triggers | Accepted (main session under the owner's go, 2026-12-06) |
 
 Template: Context → Options → Decision → Consequences.

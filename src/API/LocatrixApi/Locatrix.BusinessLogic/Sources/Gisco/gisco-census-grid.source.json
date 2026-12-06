@@ -1,0 +1,17 @@
+{
+  "$schema": "../../Core/Sources/source.schema.json",
+  "id": "gisco-census-grid",
+  "name": "Census 2021 population grid (1 km)",
+  "publisher": "Eurostat (GISCO), data from Institutul Național de Statistică (INS)",
+  "url": "https://ec.europa.eu/eurostat/web/gisco/geodata/population-distribution/population-grids",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: Eurostat, Census 2021 population grid (1 km), © European Union, CC BY 4.0; processed by Locatrix",
+  "comments": [
+    "The 2021 census population grid (1 km): INS's figures as published by Eurostat/GISCO. \"EU copyright rules apply, while the licence would be under CC-BY 4.0\"; INS's metadata: no conditions apply to access and use (Research/05 §4.4)."
+  ]
+}

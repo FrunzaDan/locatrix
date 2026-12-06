@@ -45,11 +45,13 @@ public class ArtifactSchemaTests
     }
 
     [Theory]
-    [InlineData("""{"level":"lau","bounds":{"RO_1017":[23.1,45.2,23.3,45.4]}}""", null)]
-    [InlineData("""{"level":"lau","bounds":{"RO_1017":[23.1,45.2,23.3]}}""", "/bounds/RO_1017 has 3 items")]
-    [InlineData("""{"level":"county","bounds":{}}""", "/level is \"county\", expected one of")]
-    [InlineData("""{"level":"lau"}""", "/ lacks the required member 'bounds'")]
-    [InlineData("""{"level":"lau","bounds":{},"extra":1}""", "/extra is not a declared member")]
+    [InlineData("""{"schemaVersion":4,"level":"lau","bounds":{"RO_1017":[23.1,45.2,23.3,45.4]}}""", null)]
+    [InlineData("""{"schemaVersion":4,"level":"lau","bounds":{"RO_1017":[23.1,45.2,23.3]}}""", "/bounds/RO_1017 has 3 items")]
+    [InlineData("""{"schemaVersion":4,"level":"county","bounds":{}}""", "/level is \"county\", expected one of")]
+    [InlineData("""{"schemaVersion":4,"level":"lau"}""", "/ lacks the required member 'bounds'")]
+    [InlineData("""{"schemaVersion":4,"level":"lau","bounds":{},"extra":1}""", "/extra is not a declared member")]
+    [InlineData("""{"level":"lau","bounds":{}}""", "/ lacks the required member 'schemaVersion'")]
+    [InlineData("""{"schemaVersion":3,"level":"lau","bounds":{}}""", "/schemaVersion")]
     public void Validator_reports_each_rule_with_its_pointer(string json, string? error)
     {
         using var schema = JsonDocument.Parse(ArtifactSchemas.Build().Single(s => s.FileName == ArtifactSchemas.Bounds).Text);
@@ -80,7 +82,7 @@ public class ArtifactSchemaTests
     {
         using var schema = JsonDocument.Parse(ArtifactSchemas.Build().Single(s => s.FileName == ArtifactSchemas.ObservationsYear).Text);
         using var instance = JsonDocument.Parse(
-            $$"""{"datasetId":"x","year":"2024","attribution":"a","sources":[],"contents":[],"disclaimer":"d","columns":["indicator","geo","period","value","flag"],"rows":[{{row}}]}""");
+            $$"""{"schemaVersion":4,"datasetId":"x","year":"2024","attribution":"a","sources":[],"contents":[],"disclaimer":"d","columns":["indicator","geo","period","value","flag"],"rows":[{{row}}]}""");
 
         var errors = new JsonSchemaValidator(schema.RootElement).Validate(instance.RootElement);
 

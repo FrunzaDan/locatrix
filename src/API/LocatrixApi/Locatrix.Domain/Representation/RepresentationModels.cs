@@ -24,7 +24,7 @@ public sealed record RepresentationArtifact(
     IReadOnlyList<Legislature> Legislatures,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ArtifactCredits? Credits = null)
 {
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = ContractVersion.Current;
 }
 
 /// <summary>One legislature of one chamber.</summary>

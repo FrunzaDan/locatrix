@@ -1,0 +1,17 @@
+{
+  "$schema": "../../Core/Sources/source.schema.json",
+  "id": "usgs-comcat",
+  "name": "USGS earthquake catalogue (ComCat)",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://earthquake.usgs.gov/earthquakes/search/",
+  "licence": {
+    "id": "us-public-domain",
+    "name": "U.S. Public Domain (USGS-authored data)",
+    "url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Earthquakes: U.S. Geological Survey",
+  "comments": [
+    "USGS-authored data is in the U.S. public domain. ComCat also holds events whose preferred origin comes from other catalogues (e.g. ISC-GEM, CC BY-SA 3.0); those are not published (see EarthquakesOverlayBuilder)."
+  ]
+}

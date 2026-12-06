@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "cnas-providers",
+  "name": "Providers under contract with the health insurance houses (CNAS)",
+  "publisher": "Casa Națională de Asigurări de Sănătate (CNAS) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/lista-furnizori",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: CNAS (Casa Națională de Asigurări de Sănătate), lists of contracted providers, via data.gov.ro (CC BY 4.0)",
+  "checked": "2026-12-04",
+  "comments": [
+    "CNAS's lists of the providers under contract with the health insurance houses on 31 March (packages lista-furnizori and denumire-furnizori-de-servicii-medicale-pe-specialitati-si-judete), CC BY 4.0 (verified 2026-12-04; re-checked on every build). Only counts are published, never names."
+  ]
+}

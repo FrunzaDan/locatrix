@@ -10,7 +10,7 @@
       "properties": {
         "schemaVersion": {
           "description": "The sidecar's own contract version (BuildInputs.CurrentSchemaVersion).",
-          "type": "integer"
+          "$ref": "#/$defs/SchemaVersion"
         },
         "steps": {
           "description": "One entry per report step with a fingerprint, in the report's order.",
@@ -48,6 +48,11 @@
         "sha256"
       ],
       "additionalProperties": false
+    },
+    "SchemaVersion": {
+      "description": "The artifact contract's version (ADR-0063), the same in every published file: 4. Readers refuse a version they do not know.",
+      "type": "integer",
+      "const": 4
     },
     "StepInputFiles": {
       "description": "One step's source files, for the fingerprint its report entry records.",

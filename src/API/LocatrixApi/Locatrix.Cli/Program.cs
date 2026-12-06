@@ -1,6 +1,6 @@
 using System.Text;
 using Locatrix.BusinessLogic;
-using Locatrix.BusinessLogic.Pipeline;
+using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.DataAccess;
 using Locatrix.DataAccess.Configuration;
 using Locatrix.DataAccess.Remote;

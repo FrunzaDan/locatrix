@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Text.Json;
-using Locatrix.BusinessLogic.Abstractions;
+using Locatrix.BusinessLogic.Core.Abstractions;
+using Locatrix.BusinessLogic.Core.Countries;
 using Microsoft.Extensions.Logging;
 using NetTopologySuite.Features;
-using NetTopologySuite.Geometries;
 using NetTopologySuite.IO.Converters;
 using NetTopologySuite.Operation.Union;
 
@@ -59,7 +59,8 @@ public sealed record BasemapManifestArchive(
 /// (zoom 0 to 15 by default: the Detailed view's 3D buildings need zoom 15), fetches the fonts and sprites of the
 /// style, and writes <c>manifest.json</c>. The output folder is git-ignored and served as static files (ADR-0019).
 /// </summary>
-public sealed class BasemapExtract(IRemoteFiles remote, IArtifactStore artifacts, ILogger<BasemapExtract> logger)
+/// <param name="packs">The country packs: the region of <see cref="BasemapOptions.CountryCode"/> is its pack's (<see cref="ICountryPack.Basemap"/>).</param>
+public sealed class BasemapExtract(IRemoteFiles remote, IArtifactStore artifacts, ILogger<BasemapExtract> logger, IEnumerable<ICountryPack> packs)
 {
     public const string ArchiveName = "basemap.pmtiles";
     public const string ManifestName = "manifest.json";
@@ -69,7 +70,7 @@ public sealed class BasemapExtract(IRemoteFiles remote, IArtifactStore artifacts
 
     public async Task<int> RunAsync(BasemapOptions options, CancellationToken ct)
     {
-        var region = BasemapRegions.Find(options.CountryCode);
+        var region = BasemapRegions.Find(packs, options.CountryCode);
         var box = (options.Box ?? region.Box).Validated();
         Directory.CreateDirectory(options.OutDir);
         var manifestPath = Path.Combine(options.OutDir, ManifestName);

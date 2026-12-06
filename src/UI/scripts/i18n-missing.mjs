@@ -5,7 +5,7 @@
 //   - translations whose message no longer exists (stale), ids in the wrong area's file, ids in two files;
 //   - targets identical to their source (fine for names such as "Locatrix", worth a look otherwise).
 //   npm run i18n:missing                         extract, then report everything
-//   node scripts/i18n-missing.mjs [--folder src/app/components/gods-eye] [--xliff] [--strict]
+//   node scripts/i18n-missing.mjs [--folder src/app/features/gods-eye] [--xliff] [--strict]
 //     --folder <prefix>  only messages used under this folder (repeatable)
 //     --xliff            also print the missing units, ready to paste into the area's file and translate
 //     --strict           exit 1 when anything is missing or misplaced (for CI, once every area is translated)

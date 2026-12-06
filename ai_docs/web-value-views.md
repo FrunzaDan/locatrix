@@ -3,7 +3,7 @@
 ## What it is
 
 Values computed in the browser from published ones, offered next to "As published" on Explore, God's Eye and
-`/embed/map`: change, difference, per inhabitant, per km² (`utils/value-view*.ts`). Page context: [web-views](web-views.md).
+`/embed/map`: change, difference, per inhabitant, per km² (`shared/analytics/value-view*.ts`). Page context: [web-views](web-views.md).
 
 ## How it works
 
@@ -29,7 +29,7 @@ Values computed in the browser from published ones, offered next to "As publishe
   the level's population period (same year else the latest earlier); a place without it takes its own latest earlier
   one (`placeDenominators`: note, flag, tooltip `describe`, CSV period); scale 1 / 1,000 / 100,000 so the
   median ≥ 1; no denominator or 0 → left out and counted.
-- Denominators (ADR-0057, `utils/indicator-concepts.ts`): from the catalog's `concept`. `populationsAt(datasets, country,
+- Denominators (ADR-0057, `shared/indicators/indicator-concepts.ts`): from the catalog's `concept`. `populationsAt(datasets, country,
   level, period)`, best first: holds the value's year (else latest earlier), resident before domicile, published before
   partial/stale, catalog order; `areaAt` = `area.km2` (latest period). An indicator with a concept is never divided.
   Explore's drill-down replaces a population the fine level lacks with the level's best one and says so

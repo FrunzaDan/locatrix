@@ -89,16 +89,17 @@ function routeFiles() {
 const EVERYWHERE = [
   /^src\/UI\/src\/(main\.ts|index\.html|styles\.scss|styles\/)/,
   /^src\/UI\/src\/app\/app(\.config|\.routes)?\.ts$/,
-  /^src\/UI\/src\/app\/components\/shell\//,
+  /^src\/UI\/src\/app\/shell\//,
   /^src\/UI\/(angular\.json|package(-lock)?\.json|tsconfig[^/]*\.json)$/,
   /^src\/UI\/public\//,
   /^src\/UI\/e2e\/(?!.*\.spec\.ts$)/,
 ];
 
-/** Content handed to the app through injection (environments/country-content.ts), read by one page only. */
-const READ_BY = {
-  'src/UI/src/environments/correlation-templates.ts': ['analytics'],
-};
+/**
+ * Files handed to one page only through injection; none since the country content is published data (ADR-0063,
+ * `content/<CC>.json`, rebuilt by the pipeline, not a web change).
+ */
+const READ_BY = {};
 
 function affected(files) {
   const ui = files.filter((f) => f.startsWith('src/UI/'));

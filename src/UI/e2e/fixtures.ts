@@ -51,6 +51,8 @@ export interface OverlayEntry {
   path: string;
   sourceIds: string[];
   tiles?: { path: string; layer: string; minZoom: number; maxZoom: number };
+  /** The ids it was published under before (ADR-0063). */
+  formerIds?: string[];
   properties: {
     id: string;
     name: string;

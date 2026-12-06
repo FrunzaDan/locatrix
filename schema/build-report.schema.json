@@ -32,8 +32,13 @@
       "additionalProperties": false
     },
     "BuildReport": {
+      "description": "`build-report.json`: one step per geography, boundary level, dataset, overlay and product, with its issues.",
       "type": "object",
       "properties": {
+        "schemaVersion": {
+          "description": "The contract's version (ContractVersion.Current, ADR-0063); absent in reports written before it.",
+          "$ref": "#/$defs/SchemaVersion"
+        },
         "generatedAt": {
           "type": "string",
           "format": "date-time"
@@ -50,6 +55,7 @@
         }
       },
       "required": [
+        "schemaVersion",
         "generatedAt",
         "steps"
       ],
@@ -194,6 +200,11 @@
         "warning",
         "error"
       ]
+    },
+    "SchemaVersion": {
+      "description": "The artifact contract's version (ADR-0063), the same in every published file: 4. Readers refuse a version they do not know.",
+      "type": "integer",
+      "const": 4
     },
     "SourceCheck": {
       "type": "object",

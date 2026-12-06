@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using Locatrix.BusinessLogic.Abstractions;
+using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.DataAccess.Configuration;
 
 namespace Locatrix.DataAccess.Raw;

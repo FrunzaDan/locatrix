@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "ancpi-uat",
+  "name": "Administrative units (UAT boundaries, RELUAT)",
+  "publisher": "Agenția Națională de Cadastru și Publicitate Imobiliară (ANCPI)",
+  "url": "https://data.gov.ro/dataset/unitati-administrativ-teritoriale-api",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Municipality boundaries: ANCPI (CC BY 4.0)"
+}

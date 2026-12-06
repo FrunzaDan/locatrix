@@ -1,7 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Locatrix.BusinessLogic.Abstractions;
-
+using Locatrix.BusinessLogic.Core.Abstractions;
 namespace Locatrix.BusinessLogic.Sources.Ckan;
 
 public sealed record CkanPackage(

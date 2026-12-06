@@ -158,6 +158,10 @@
       "description": "Everything the published datasets say about one place, in one small file: `places/<CC>/<level>/<id>.json` (ADR-0037). Every value is copied from a published observations file; ranks, percentiles and population bands are worked out by the pipeline from those values only. Credits come first, in the shape of the other observation files (ADR-0025 amendment).",
       "type": "object",
       "properties": {
+        "schemaVersion": {
+          "description": "The contract's version (ContractVersion.Current, ADR-0063).",
+          "$ref": "#/$defs/SchemaVersion"
+        },
         "id": {
           "description": "The place's canonical id (ADR-0023), as in `entities.json`.",
           "type": "string"
@@ -235,6 +239,7 @@
         }
       },
       "required": [
+        "schemaVersion",
         "id",
         "name",
         "level",
@@ -444,6 +449,11 @@
         "count"
       ],
       "additionalProperties": false
+    },
+    "SchemaVersion": {
+      "description": "The artifact contract's version (ADR-0063), the same in every published file: 4. Readers refuse a version they do not know.",
+      "type": "integer",
+      "const": 4
     },
     "Version": {
       "description": "`yyyyMMdd-<first 8 hex digits of the SHA-256 of the content>` (ADR-0009): unchanged content keeps its version.",

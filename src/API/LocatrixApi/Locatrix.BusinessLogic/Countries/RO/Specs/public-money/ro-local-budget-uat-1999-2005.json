@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "local-budget",
+  "id": "ro-local-budget-uat-1999-2005",
+  "title": {
+    "en": "Local budget execution per municipality (UAT), 1999–2005 tables",
+    "ro": "Execuția bugetului local, pe localități (UAT), tabelele din 1999–2005"
+  },
+  "description": {
+    "en": "Every line of the Ministry's 1999–2005 tables (old budget classification) for every municipality, town and commune (UAT): revenue by source, expenditure by economic title and by chapter, converted from old lei to lei for 1999–2004.",
+    "ro": "Fiecare linie a tabelelor ministerului din 1999–2005 (clasificația bugetară veche) pentru fiecare municipiu, oraș și comună (UAT): venituri pe surse, cheltuieli pe titluri economice și pe capitole, convertite din lei vechi în lei pentru 1999–2004."
+  },
+  "category": "public-money",
+  "tags": [
+    "public finance",
+    "local budget",
+    "revenue",
+    "expenditure",
+    "uat",
+    "history"
+  ],
+  "level": "uat",
+  "view": "old"
+}

@@ -1,0 +1,175 @@
+using System.Text.Json.Serialization;
+
+namespace Locatrix.Domain.Content;
+
+// Country content as published data (ADR-0063): what the web app shows about a country that is editorial rather than a
+// value (the dashboard's headline indicators, the words of its levels, the example questions of Analytics). Written by
+// the content step from Countries/<CC>/Content/*.json, every id checked against the build's catalog; an entry with an
+// unknown id is left out and reported. Texts are objects of language code → text ({"en": …, "ro": …}), English always
+// present; the web app shows its build language's text, English otherwise.
+
+/// <summary>
+/// <c>content/&lt;CC&gt;.json</c>: a country's dashboard and level words, read by the dashboard and every page that names
+/// a level. Small: the example questions are in their own file (<see cref="Examples"/>), loaded by Analytics only.
+/// </summary>
+/// <param name="Version">
+/// <c>yyyyMMdd-&lt;first 8 hex digits of the SHA-256 of the content&gt;</c>; unchanged content keeps its version.
+/// </param>
+/// <param name="CountryCode">The country the file belongs to.</param>
+/// <param name="Collation">
+/// BCP 47 locale whose order sorts the country's place names ("ro" puts "Ș" after "S"); null: the default order.
+/// </param>
+/// <param name="LevelPlurals">Level id → its plural ("Counties") for counts and table labels; a level without one uses the catalog's plural.</param>
+/// <param name="CoverageLabels">
+/// Level id → how the dashboard's coverage line counts the level's places ("municipalities (UAT)"); a level without one
+/// uses its plural in lower case.
+/// </param>
+/// <param name="Kpis">The dashboard's stat tiles, in order.</param>
+/// <param name="Rankings">The dashboard's rankings of the coarsest level with boundaries, in order.</param>
+/// <param name="Examples">The country's example questions file (<c>content/&lt;CC&gt;.examples.json</c>); null when none is published.</param>
+public sealed record CountryContentArtifact(
+    int SchemaVersion,
+    string Version,
+    string CountryCode,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Collation,
+    IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> LevelPlurals,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? CoverageLabels,
+    IReadOnlyList<ContentKpi> Kpis,
+    IReadOnlyList<ContentRanking> Rankings,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Examples = null)
+{
+    public const int CurrentSchemaVersion = 4;
+}
+
+/// <summary>
+/// <c>content/&lt;CC&gt;.examples.json</c>: the example questions of Analytics, loaded by the correlation and Groups tabs
+/// only. Each is a starting view of published indicators; the texts ask and point, they never state a result or a number.
+/// </summary>
+/// <param name="Version">As <see cref="CountryContentArtifact.Version"/>.</param>
+/// <param name="CountryCode">The country the file belongs to.</param>
+/// <param name="Correlations">The correlation tabs' examples (2D, or 3D with a third indicator), in gallery order.</param>
+/// <param name="Groups">The Groups tab's examples, in order.</param>
+public sealed record ContentExamplesArtifact(
+    int SchemaVersion,
+    string Version,
+    string CountryCode,
+    IReadOnlyList<CorrelationExample> Correlations,
+    IReadOnlyList<GroupsExample> Groups)
+{
+    public const int CurrentSchemaVersion = 4;
+}
+
+/// <summary>A published indicator of a published dataset.</summary>
+public sealed record ContentIndicator(string DatasetId, string IndicatorId);
+
+/// <summary>An indicator at one of its dataset's periods.</summary>
+public sealed record ContentAxis(ContentIndicator Ref, string Period);
+
+/// <summary>A dashboard stat tile: the national value of an indicator and its change.</summary>
+/// <param name="Label">The tile's title.</param>
+/// <param name="Icon">A Material Symbols name the web app knows; another name shows its generic chart icon.</param>
+/// <param name="Lag">Compare with the value this many periods earlier.</param>
+public sealed record ContentKpi(ContentIndicator Ref, IReadOnlyDictionary<string, string> Label, string Icon, int Lag);
+
+/// <summary>A dashboard ranking.</summary>
+/// <param name="Title">The ranking's title.</param>
+/// <param name="Mode">One of the <c>RankingMode</c> values: value, growth, decline.</param>
+/// <param name="Lag">For growth and decline: the number of periods between the compared values.</param>
+public sealed record ContentRanking(
+    ContentIndicator Ref,
+    IReadOnlyDictionary<string, string> Title,
+    string Mode,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Lag = null);
+
+/// <summary>
+/// A ready-made correlation: opening it sets both axes (a third in 3D), their periods and the level, as a shared link does.
+/// </summary>
+/// <param name="Id">Stable kebab-case id (keys and test names, never shown).</param>
+/// <param name="Theme">What it is about, for the gallery's filter (one of the web app's themes); null: "Other".</param>
+/// <param name="Title">Short title of the card.</param>
+/// <param name="Question">The question the scatter answers, one sentence.</param>
+/// <param name="Z">The third indicator, for the 3D tab; null: a 2D example.</param>
+/// <param name="YFrom">Y shows the % change from this earlier period of its dataset to its own (ADR-0030); null: the published values.</param>
+/// <param name="Line">
+/// <c>identity</c>: X and Y count the same thing from two sources, so the chart draws y = x instead of the trend line;
+/// null: the trend line.
+/// </param>
+/// <param name="Level">The level whose places are correlated.</param>
+/// <param name="LookFor">What to look for in the chart.</param>
+/// <param name="Caveats">Caveats of this pair (the panel adds the general ones); null: none.</param>
+public sealed record CorrelationExample(
+    string Id,
+    IReadOnlyDictionary<string, string> Title,
+    IReadOnlyDictionary<string, string> Question,
+    ContentAxis X,
+    ContentAxis Y,
+    string Level,
+    IReadOnlyDictionary<string, string> LookFor,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Theme = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ContentAxis? Z = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? YFrom = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Line = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<IReadOnlyDictionary<string, string>>? Caveats = null);
+
+/// <summary>
+/// A ready-made view of the Groups tab: one indicator at a period and level, split by a grouping (ask and point, ADR-0048
+/// amendment 2026-12-06: the title may be pointed, the texts never state a result).
+/// </summary>
+/// <param name="Id">Stable kebab-case id.</param>
+/// <param name="Indicator">The indicator split into groups, and its period.</param>
+/// <param name="By"><c>region</c>, <c>size</c>, <c>urban</c>, or <c>indicator</c> (a categorical indicator, <see cref="ByIndicator"/>).</param>
+/// <param name="ByIndicator">The categorical indicator and its period when <see cref="By"/> is <c>indicator</c>; null otherwise.</param>
+/// <param name="PerInhabitant">True: the values are divided by the population (computed in the browser, ADR-0030).</param>
+/// <param name="Within">True: opens with "Compare within the same size band" on.</param>
+public sealed record GroupsExample(
+    string Id,
+    IReadOnlyDictionary<string, string> Title,
+    IReadOnlyDictionary<string, string> Question,
+    ContentAxis Indicator,
+    string Level,
+    string By,
+    IReadOnlyDictionary<string, string> LookFor,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ContentAxis? ByIndicator = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? PerInhabitant = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Within = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<IReadOnlyDictionary<string, string>>? Caveats = null);
+
+/// <summary>The groupings of a <see cref="GroupsExample"/>.</summary>
+public static class GroupsBy
+{
+    /// <summary>The place's region (the level above).</summary>
+    public const string Region = "region";
+
+    /// <summary>Population size bands.</summary>
+    public const string Size = "size";
+
+    /// <summary>Urban or rural.</summary>
+    public const string Urban = "urban";
+
+    /// <summary>A categorical indicator (<see cref="GroupsExample.ByIndicator"/>).</summary>
+    public const string Indicator = "indicator";
+}
+
+/// <summary>The lines a <see cref="CorrelationExample"/> may draw instead of the trend line.</summary>
+public static class CorrelationLines
+{
+    /// <summary>y = x: two sources counting the same thing.</summary>
+    public const string Identity = "identity";
+}
+
+/// <summary>The themes of the correlation examples, in the order the web app's filter shows them (<c>CORRELATION_THEMES</c>).</summary>
+public static class CorrelationThemes
+{
+    public const string People = "people";
+    public const string Health = "health";
+    public const string Education = "education";
+    public const string Economy = "economy";
+    public const string PublicMoney = "public-money";
+    public const string HousingEnvironment = "housing-environment";
+    public const string SafetyJustice = "safety-justice";
+    public const string Civic = "civic";
+    public const string TwoSources = "two-sources";
+
+    /// <summary>Pointed questions about money, need and fairness; the texts ask and point.</summary>
+    public const string HardQuestions = "hard-questions";
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "mipe-projects",
+  "name": "EU projects contracted per programme (MIPE, lista proiectelor contractate)",
+  "publisher": "Ministerul Investițiilor și Proiectelor Europene (MIPE) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/proiecte-contractate",
+  "licence": {
+    "id": "OGL-ROU-1.0",
+    "name": "Open Government Licence Romania 1.0 (OGL-ROU-1.0)",
+    "url": "https://data.gov.ro/pages/licence",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: MIPE (Ministerul Investițiilor și Proiectelor Europene), lista proiectelor contractate, via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)",
+  "checked": "2026-12-04",
+  "comments": [
+    "The Ministry of European Investments and Projects' (MIPE) \"Lista proiectelor contractate\" per 2014–2020 operational programme (POR, POIM, POC, POCU, POCA, POAD, POAT), one XLSX per programme per quarterly cut-off date, package proiecte-contractate on data.gov.ro. Licence as the publisher's page states it (read 2026-12-04): CKAN licence uk-ogl, \"OGL-ROU-1.0\"; the licence page (https://data.gov.ro/pages/licence) summarises it as \"să reutilizeze informația în scop comercial sau necomercial\", on condition of the attribution \"Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0\" and of not suggesting official status. Commercial use allowed; re-checked on every build. Cumulative lists: only the latest cut-off of each programme is read (ADR-0046)."
+  ]
+}

@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Locatrix.BusinessLogic.Abstractions;
+using Locatrix.BusinessLogic.Core.Abstractions;
 using Microsoft.Extensions.Logging;
 
 namespace Locatrix.BusinessLogic.Basemap;

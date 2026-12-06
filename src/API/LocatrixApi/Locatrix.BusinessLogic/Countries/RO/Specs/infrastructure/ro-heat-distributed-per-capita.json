@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
   "kind": "ratio",
   "id": "ro-heat-distributed-per-capita",
   "title": {

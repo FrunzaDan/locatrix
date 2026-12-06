@@ -1,4 +1,4 @@
-using Locatrix.BusinessLogic.Tiles;
+using Locatrix.BusinessLogic.Core.Tiles;
 using NetTopologySuite.Geometries;
 using NetTopologySuite.Geometries.Prepared;
 

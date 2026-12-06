@@ -424,8 +424,9 @@ test('theme chips, cards and the case carry icons next to their words; stats are
   await expect(panel.locator('.look-for:not(.case-leave) h3 lx-icon')).toHaveCount(1);
   await expect(panel.locator('.result:not(.busy) .stat').first()).toBeVisible();
   // Each stat chip: an icon and its words; Pearson r with its place on the scale from −1 to +1.
-  const stats = panel.locator('.stat-chips .stat');
-  expect(await stats.count()).toBeGreaterThanOrEqual(2);
+  // Wait (retrying) for the case's own chips: the previous case may still show, or "Loading", for a moment.
+  const stats = panel.locator('.result:not(.busy) .stat-chips .stat');
+  await expect(stats.nth(1)).toBeVisible();
   await expect(stats.first().locator('.label lx-icon')).toHaveAttribute('aria-hidden', 'true');
   await expect(stats.first().locator('.coefficient-scale')).toHaveAttribute('aria-hidden', 'true');
   const r = Number((await stats.first().locator('.value').textContent())?.replace('−', '-'));

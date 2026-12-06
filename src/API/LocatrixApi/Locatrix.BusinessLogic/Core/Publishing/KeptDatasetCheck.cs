@@ -1,0 +1,106 @@
+using System.Text.Json;
+using Locatrix.BusinessLogic.Core.Abstractions;
+using Locatrix.Domain.Catalog;
+
+namespace Locatrix.BusinessLogic.Core.Publishing;
+
+/// <summary>
+/// Whether a kept dataset's published files can stay as they are (ADR-0038): a step is kept only when its files are
+/// whole and are the catalog entry's.
+/// </summary>
+public sealed class KeptDatasetCheck(IArtifactStore store)
+{
+    /// <summary>
+    /// Why a kept dataset's published files cannot stay as they are, or null when they can: its observations file must
+    /// be whole JSON naming the entry's dataset and version, and every yearly file its manifest lists must exist. The
+    /// yearly files are not read: that would read most of the published data on every plain build. Files are written
+    /// whole (a temporary file, then a rename), and the PublishedData test reads every published file.
+    /// </summary>
+    public string? Problem(DatasetInfo dataset)
+    {
+        ArgumentNullException.ThrowIfNull(dataset);
+        var path = dataset.ObservationsPath;
+        if (store.Read(path) is not { } bytes)
+        {
+            return $"published file missing: {path}";
+        }
+
+        string? id = null;
+        string? version = null;
+        var parts = new List<string>();
+        try
+        {
+            var reader = new Utf8JsonReader(bytes, isFinalBlock: true, state: default);
+            if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject)
+            {
+                return $"published file unreadable (not a JSON object): {path}";
+            }
+
+            while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+            {
+                var name = reader.GetString();
+                reader.Read();
+                switch (name)
+                {
+                    case "datasetId" when reader.TokenType == JsonTokenType.String:
+                        id = reader.GetString();
+                        break;
+                    case "version" when reader.TokenType == JsonTokenType.String:
+                        version = reader.GetString();
+                        break;
+                    case PublishedFileVersion.Member:
+                        PublishedFileVersion.Check(ref reader, path);
+                        break;
+                    case "parts" when reader.TokenType == JsonTokenType.StartArray:
+                        ReadPartPaths(ref reader, parts);
+                        break;
+                    default:
+                        reader.Skip();
+                        break;
+                }
+            }
+
+            // Whole: the object closed and nothing follows it (a cut file fails above or here).
+            if (reader.TokenType != JsonTokenType.EndObject || reader.Read())
+            {
+                return $"published file unreadable (not one whole JSON object): {path}";
+            }
+        }
+        catch (JsonException)
+        {
+            return $"published file unreadable (cut short or not JSON): {path}";
+        }
+        catch (InvalidDataException ex)
+        {
+            return $"published file of another contract: {ex.Message}";
+        }
+
+        if (id != dataset.Id || version != dataset.Version)
+        {
+            return $"published file is not the catalog's: {path} has {id ?? "no id"} version {version ?? "none"}, the catalog {dataset.Id} version {dataset.Version}";
+        }
+
+        return parts.FirstOrDefault(p => !store.Exists(p)) is { } missing ? $"published yearly file missing: {missing}" : null;
+    }
+
+    /// <summary>The <c>path</c> of every part in a manifest's <c>parts</c> array; the reader stops on its end.</summary>
+    private static void ReadPartPaths(ref Utf8JsonReader reader, List<string> paths)
+    {
+        while (reader.Read() && reader.TokenType == JsonTokenType.StartObject)
+        {
+            while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+            {
+                var name = reader.GetString();
+                reader.Read();
+                if (name == "path" && reader.TokenType == JsonTokenType.String)
+                {
+                    paths.Add(reader.GetString()!);
+                }
+                else
+                {
+                    reader.Skip();
+                }
+            }
+        }
+    }
+}

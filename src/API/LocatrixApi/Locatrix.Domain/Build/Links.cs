@@ -18,7 +18,7 @@ public sealed record LinksArtifact(
     IReadOnlyList<LinkLevel> Levels,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ArtifactCredits? Credits = null)
 {
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = ContractVersion.Current;
 }
 
 /// <summary>The scan of one level of one country and the links it kept, strongest first (by |ρ|).</summary>

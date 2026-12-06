@@ -1,0 +1,187 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using Locatrix.BusinessLogic.Core.Formats;
+using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Core.Text;
+using Locatrix.BusinessLogic.Sources.Ckan;
+using Locatrix.Domain.Build;
+
+namespace Locatrix.BusinessLogic.Countries.RO.Sources.Mipe;
+
+/// <summary>Reading the list files: choosing the latest file of each programme, cut-off dates and the XLSX rows.</summary>
+public sealed partial class MipeProjectsBuilder
+{
+    /// <summary>A cut-off date as the list names it: the text ("2025-08-31") and its year-month period ("2025-08").</summary>
+    public sealed record CutOff(string Text, string Period);
+
+    private sealed record Pick(string Url, CutOff CutOff, string Modified);
+
+    public sealed record ProgrammeFile(string Programme, CutOff CutOff, string Url, ProgrammeSheet Sheet);
+
+    /// <summary>One project row of a list.</summary>
+    public sealed record ProjectRow(string Smis, string County, string Locality, double EuFunds, double Paid);
+
+    /// <summary>One list read: its data rows (all rows with a SMIS code), whether it has a locality column, and the file's own cut-off line.</summary>
+    public sealed record ProgrammeSheet(IReadOnlyList<ProjectRow> Rows, bool HasLocality, string? Header, int NonDataRows);
+
+    [GeneratedRegex(@"(?<d>\d{1,2})[\.\s-]+(?<m>\d{1,2})[\.\s-]+(?<y>\d{4})", RegexOptions.CultureInvariant, 200)]
+    private static partial Regex NumericDate();
+
+    [GeneratedRegex(@"(?:(?<d>\d{1,2})[\s-]*)?(?<m>ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie|dececembrie)[\s-]*(?<y>\d{4})", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, 200)]
+    private static partial Regex NamedDate();
+
+    private static readonly string[] MonthPrefixes = ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "noi", "dec"];
+
+    /// <summary>The cut-off date named in a resource's name or file name ("la 30 iunie 2018", "31.12.2018", "31-august-2025", "februarie 2023"), or null.</summary>
+    public static CutOff? ParseCutOff(string text)
+    {
+        var named = NamedDate().Match(text);
+        if (named.Success)
+        {
+            var month = Array.IndexOf(MonthPrefixes, named.Groups["m"].Value[..3].ToLowerInvariant()) + 1;
+            var day = named.Groups["d"].Success ? int.Parse(named.Groups["d"].Value, CultureInfo.InvariantCulture) : 0;
+            return Make(int.Parse(named.Groups["y"].Value, CultureInfo.InvariantCulture), month, day);
+        }
+
+        var numeric = NumericDate().Match(text);
+        return numeric.Success
+            ? Make(int.Parse(numeric.Groups["y"].Value, CultureInfo.InvariantCulture), int.Parse(numeric.Groups["m"].Value, CultureInfo.InvariantCulture), int.Parse(numeric.Groups["d"].Value, CultureInfo.InvariantCulture))
+            : null;
+
+        static CutOff? Make(int year, int month, int day) =>
+            month is >= 1 and <= 12
+                ? new CutOff(day > 0 ? string.Create(CultureInfo.InvariantCulture, $"{year:0000}-{month:00}-{day:00}") : string.Create(CultureInfo.InvariantCulture, $"{year:0000}-{month:00}"), string.Create(CultureInfo.InvariantCulture, $"{year:0000}-{month:00}"))
+                : null;
+    }
+
+    /// <summary>The programme a resource belongs to, from the first word of its name ("POIM – Lista …"), or null.</summary>
+    public static string? ProgrammeOf(string? name)
+    {
+        var first = (name ?? "").Trim().Split([' ', '-', '–', ' '], 2, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.ToUpperInvariant();
+        return first is not null && Programmes.Contains(first) ? first : null;
+    }
+
+    /// <summary>The latest cut-off file of each programme (ties: the later modification). Resources that name no programme or no date are reported.</summary>
+    public static Dictionary<string, (string Url, CutOff CutOff)> ChooseFiles(IReadOnlyList<CkanResource> resources, IssueLog issues)
+    {
+        var best = new Dictionary<string, Pick>(StringComparer.Ordinal);
+        var skipped = new List<string>();
+        foreach (var resource in resources)
+        {
+            if (string.IsNullOrWhiteSpace(resource.Url) || !Path.GetExtension(Uri.UnescapeDataString(resource.Url)).Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
+            {
+                skipped.Add($"'{resource.Name}' has no .xlsx file");
+                continue;
+            }
+
+            var fileName = Uri.UnescapeDataString(resource.Url[(resource.Url.LastIndexOf('/') + 1)..]);
+            var programme = ProgrammeOf(resource.Name) ?? ProgrammeOf(fileName);
+            var cutOff = ParseCutOff(resource.Name ?? "") ?? ParseCutOff(fileName);
+            if (programme is null || cutOff is null)
+            {
+                skipped.Add($"'{resource.Name}' ({fileName}) names no programme or no cut-off date");
+                continue;
+            }
+
+            var pick = new Pick(resource.Url, cutOff, resource.LastModified ?? "");
+            if (!best.TryGetValue(programme, out var current)
+                || string.CompareOrdinal(cutOff.Text, current.CutOff.Text) > 0
+                || (cutOff.Text == current.CutOff.Text && string.CompareOrdinal(pick.Modified, current.Modified) > 0))
+            {
+                best[programme] = pick;
+            }
+        }
+
+        if (skipped.Count > 0)
+        {
+            issues.Info("source.resources_skipped", $"{skipped.Count} resources of the package are not used: {string.Join("; ", skipped)}.", PackageName);
+        }
+
+        return best.ToDictionary(p => p.Key, p => (p.Value.Url, p.Value.CutOff), StringComparer.Ordinal);
+    }
+
+    private static bool IsNumber(string cell, out double value) =>
+        Numbers.TryParseFinite(cell.Trim(), out value);
+
+    /// <summary>
+    /// Reads the data sheet of a list: the sheet whose Romanian header row has a "Județ" column. Columns are found by their
+    /// header text because the layout differs between programmes: SMIS code, county, locality (none in POIM), the first
+    /// "Valoarea eligibilă" column (the EU funds) and the payments column (EU funds paid, the next column the national
+    /// contribution paid). A data row has a SMIS code of 4 digits or more; header, numbering and "total" rows are not data.
+    /// Public for tests.
+    /// </summary>
+    public static ProgrammeSheet ReadWorkbook(string programme, byte[] workbook, IssueLog issues)
+    {
+        foreach (var sheet in XlsReader.ReadSheets(workbook))
+        {
+            if (ReadRows(programme, sheet.Rows, issues) is { } read)
+            {
+                return read;
+            }
+        }
+
+        throw new InvalidDataException($"{programme}: no sheet has a Romanian header row with a 'Județ' column.");
+    }
+
+    /// <summary>Reads the rows of one sheet, or null when it has no header row. Public for tests.</summary>
+    public static ProgrammeSheet? ReadRows(string programme, IReadOnlyList<string[]> rows, IssueLog issues)
+    {
+        var headerAt = -1;
+        for (var i = 0; i < Math.Min(rows.Count, 25) && headerAt < 0; i++)
+        {
+            if (rows[i].Any(c => NameNormalizer.Key(c).StartsWith("JUDET", StringComparison.Ordinal)))
+            {
+                headerAt = i;
+            }
+        }
+
+        if (headerAt < 0)
+        {
+            return null;
+        }
+
+        var keys = rows[headerAt].Select(c => NameNormalizer.Key(c)).ToArray();
+        int Find(Func<string, bool> test) => Array.FindIndex(keys, k => k.Length > 0 && test(k));
+        var county = Find(k => k.StartsWith("JUDET", StringComparison.Ordinal));
+        var locality = Find(k => k.StartsWith("LOCALITATE", StringComparison.Ordinal));
+        var smis = Find(k => k.Contains("SMIS", StringComparison.Ordinal));
+        var eu = Find(k => k.StartsWith("VALOAREA ELIGIBIL", StringComparison.Ordinal));
+        var paid = Find(k => k.StartsWith("PLATI", StringComparison.Ordinal));
+        if (smis < 0 || eu < 0 || paid < 0)
+        {
+            throw new InvalidDataException($"{programme}: the header row lacks a SMIS code, 'Valoarea eligibilă' or 'Plăți' column.");
+        }
+
+        var header = rows.Take(headerAt).SelectMany(r => r).Select(c => c.Trim()).FirstOrDefault(c => c.StartsWith("Raportare cut-off", StringComparison.OrdinalIgnoreCase));
+        var parsedHeader = header is null ? null : ParseCutOff(header)?.Text;
+        var data = new List<ProjectRow>();
+        var nonData = 0;
+        for (var i = headerAt + 1; i < rows.Count; i++)
+        {
+            var cells = rows[i];
+            string Cell(int c) => c >= 0 && c < cells.Length ? cells[c].Trim() : "";
+            var code = Cell(smis);
+            if (code.Length < 4 || !code.All(char.IsAsciiDigit))
+            {
+                nonData += cells.Any(c => c.Trim().Length > 0) ? 1 : 0;
+                continue;
+            }
+
+            var euFunds = IsNumber(Cell(eu), out var e) ? e : 0;
+            var payments = (IsNumber(Cell(paid), out var p1) ? p1 : 0) + (IsNumber(Cell(paid + 1), out var p2) ? p2 : 0);
+            if (!IsNumber(Cell(eu), out _))
+            {
+                issues.Warning(IssueCodes.ValueInvalid, $"{programme}: project {code} has no EU funds value ('{Cell(eu)}'); counted with 0 lei.", code);
+            }
+
+            foreach (var column in new[] { paid, paid + 1 }.Where(c => Numbers.IsNonFinite(Cell(c))))
+            {
+                issues.Warning(IssueCodes.ValueInvalid, $"{programme}: project {code} has a payment value that is not a number ('{Cell(column)}'); counted with 0 lei.", code);
+            }
+
+            data.Add(new ProjectRow(code, Cell(county), Cell(locality), euFunds, payments));
+        }
+
+        return new ProgrammeSheet(data, locality >= 0, parsedHeader, nonData);
+    }
+}

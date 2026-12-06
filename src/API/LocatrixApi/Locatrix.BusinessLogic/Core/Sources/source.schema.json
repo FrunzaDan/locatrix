@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://locatrix.local/schemas/source.schema.json",
+  "title": "Locatrix data source (ADR-0060)",
+  "description": "One data provider with its licence and the attribution text the app shows wherever its data is displayed: <id>.source.json in Sources/<Provider>/ (usable for any country) or Countries/<CC>/Sources/<Provider>/ (a country's own publishers). The pipeline reads it strictly with SourceFiles at start-up; this schema documents the same format for people and editors. SourceSchemaTests keeps the two in step.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "publisher", "url", "licence", "attribution"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Lower-case kebab-case; the file is named <id>.source.json. Datasets and overlays name their sources by this id." },
+    "name": { "type": "string", "minLength": 1 },
+    "publisher": { "type": "string", "minLength": 1 },
+    "url": { "type": "string", "pattern": "^https://", "description": "The publisher's page for the data." },
+    "licence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "url", "commercialUse"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "pattern": "^https://" },
+        "commercialUse": { "enum": ["allowed", "not-allowed", "unconfirmed"] }
+      }
+    },
+    "attribution": { "type": "string", "minLength": 1, "description": "Shown wherever data from the source is displayed." },
+    "checked": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "The date the licence was last read or verified, when the file's notes say so." },
+    "research": { "type": "string", "description": "Where the licence research for this source is written down." },
+    "comments": { "type": "array", "items": { "type": "string" }, "description": "Reviewers' notes (how the licence was checked, owner decisions); never published." }
+  }
+}

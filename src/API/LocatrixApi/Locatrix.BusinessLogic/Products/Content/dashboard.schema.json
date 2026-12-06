@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Locatrix country content: dashboard and level words (ADR-0063)",
+  "description": "A country's Countries/<CC>/Content/dashboard.json: the dashboard's stat tiles and rankings, the plural of its levels, how the coverage line counts a level's places, and the order of its place names. Published in content/<CC>.json. Read strictly by ContentFiles (unknown members, missing required members and nulls fail the file, which is then not published and is reported); every dataset, indicator, level and period is checked by the content step against the build's catalog, and an entry that names one the catalog does not have is left out and reported as an error (content.invalid). This schema documents the same format for people and editors; ContentFilesTests keeps the two in step and validates the committed files against it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "levelPlurals",
+    "kpis",
+    "rankings"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "collation": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+      "description": "BCP 47 locale whose order sorts the country's place names (\"ro\" puts \"Ș\" after \"S\"). Absent: the default order."
+    },
+    "levelPlurals": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "country",
+          "nuts1",
+          "nuts2",
+          "nuts3",
+          "lau",
+          "locality"
+        ]
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/text"
+      },
+      "description": "Level id → its plural (\"Counties\") for counts and table labels; a level without one uses the catalog's plural."
+    },
+    "coverageLabels": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "country",
+          "nuts1",
+          "nuts2",
+          "nuts3",
+          "lau",
+          "locality"
+        ]
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/text"
+      },
+      "description": "Level id → how the dashboard's coverage line counts the level's places (\"municipalities (UAT)\"); a level without one uses its plural in lower case."
+    },
+    "kpis": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/kpi"
+      },
+      "description": "The stat tiles, in order: the national value and its change."
+    },
+    "rankings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ranking"
+      },
+      "description": "The rankings of the coarsest level with boundaries, in order."
+    }
+  },
+  "$defs": {
+    "text": {
+      "description": "A text in English and every catalog language, e.g. {\"en\": \"Counties\", \"ro\": \"Județe\"}.",
+      "type": "object",
+      "required": [
+        "en"
+      ],
+      "propertyNames": {
+        "pattern": "^[a-z]{2}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    },
+    "indicator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "datasetId",
+        "indicatorId"
+      ],
+      "properties": {
+        "datasetId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "description": "A published dataset of the country."
+        },
+        "indicatorId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "description": "One of its indicators."
+        }
+      }
+    },
+    "kpi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "label",
+        "icon",
+        "lag"
+      ],
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/indicator"
+        },
+        "label": {
+          "$ref": "#/$defs/text",
+          "description": "The tile's title."
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "A Material Symbols name the web app knows (group, euro, work…); another shows its generic chart icon."
+        },
+        "lag": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Compare with the value this many periods earlier."
+        }
+      }
+    },
+    "ranking": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "title",
+        "mode"
+      ],
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/indicator"
+        },
+        "title": {
+          "$ref": "#/$defs/text",
+          "description": "The ranking's title."
+        },
+        "mode": {
+          "enum": [
+            "value",
+            "growth",
+            "decline"
+          ],
+          "description": "value: highest values of the latest period; growth, decline: largest change over lag periods."
+        },
+        "lag": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "For growth and decline (required there): periods between the compared values."
+        }
+      }
+    }
+  }
+}

@@ -107,14 +107,14 @@ export class CoverageGapDataSource extends FakeDataSource {
       name,
       level: 'nuts3' as const,
       parentId: 'XX',
-      codes: {},
+      codes: [],
     });
     return of({
       countryCode,
       edition: 'test',
       source: 'test',
       entities: [
-        { id: 'XX', countryCode, name: 'Testland', level: 'country', codes: {} },
+        { id: 'XX', countryCode, name: 'Testland', level: 'country', codes: [] },
         region('XX1', 'North'),
         region('XX2', 'South'),
         region('XX3', 'East'),

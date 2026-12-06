@@ -1,0 +1,41 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "Railway stations and train calls (wave 14): the ro-rail-stations overlay and the ro-rail-service dataset, from the timetables of Informatică Feroviară on data.gov.ro and the station positions of the data.gov.ro GTFS exporter. Operator names stay as data.gov.ro publishes them.",
+  "texts": {
+    "Railway stations with passenger trains": "Gări și halte cu trenuri de călători",
+    "Railway stations and halts where passenger trains are scheduled to stop, from the timetables of the railway operators published by Informatică Feroviară on data.gov.ro, with the trains calling there on an average weekday.": "Gările și haltele în care trenurile de călători au oprire programată, din mersul trenurilor operatorilor feroviari publicat de Informatică Feroviară pe data.gov.ro, cu trenurile care opresc acolo într-o zi lucrătoare medie.",
+    "Train calls per weekday (average)": "Opriri de trenuri pe zi lucrătoare (medie)",
+    "Trains calling in the timetable year": "Trenuri care opresc în anul de mers",
+    "Operators": "Operatori",
+    "Station code (timetable)": "Codul stației (mersul trenurilor)",
+    "trains": "trenuri",
+    "Each station's municipality (UAT) is found by Locatrix in ANCPI's UAT polygons; stations abroad (border and cross-border stations) have none.": "Unitatea administrativ-teritorială (UAT) a fiecărei stații este găsită de Locatrix în poligoanele UAT ale ANCPI; stațiile din străinătate (de frontieră și de dincolo de frontieră) nu au UAT.",
+    "A station is counted when at least one train is scheduled to stop there for passengers (stop type \"C\", or \"A\", which the timetables use only at large stations) or starts or ends there. Technical stops and stations passed without stopping are not counted.": "O stație este numărată când cel puțin un tren are acolo oprire programată pentru călători (tip de oprire „C” sau „A”, pe care mersul trenurilor îl folosește doar în stații mari) ori pleacă sau sosește la capăt de linie acolo. Opririle tehnice și stațiile tranzitate fără oprire nu sunt numărate.",
+    "The calendar's weekdays are read as Monday to Sunday from the lowest bit (Monday) upward; the timetables' own entries of single dates confirm it (Sundays for the Sunday bit, Fridays for the Friday bit). Its other bits are not documented and not used.": "Zilele săptămânii din calendar sunt citite de luni până duminică începând cu bitul cel mai mic (luni); intrările de câte o singură dată din mersul trenurilor confirmă acest lucru (duminici pentru bitul duminicii, vineri pentru bitul vinerii). Ceilalți biți nu sunt documentați și nu sunt folosiți.",
+    "Road vehicles replacing trains (services numbered \"Auto…\") and trains without a usable calendar are not counted; see the build report.": "Autovehiculele care înlocuiesc trenuri (curse numerotate „Auto…”) și trenurile fără un calendar utilizabil nu sunt numărate; vezi raportul de construire.",
+    "Station positions come from the data.gov.ro GTFS exporter by Vasile Coțovanu (https://github.com/vasile/data.gov.ro-gtfs-exporter, MIT License), matched by station code. Stations it does not place, and stretches whose positions disagree with the railway length, are listed in the build report.": "Pozițiile stațiilor provin din exportatorul GTFS data.gov.ro al lui Vasile Coțovanu (https://github.com/vasile/data.gov.ro-gtfs-exporter, licența MIT), potrivite după codul stației. Stațiile pe care nu le poziționează și tronsoanele ale căror poziții nu se potrivesc cu lungimea căii ferate sunt listate în raportul de construire.",
+    "Railway stations and train calls per municipality": "Gări și opriri de trenuri pe unitate administrativ-teritorială",
+    "Railway stations with scheduled passenger trains and the trains stopping there on an average weekday, per municipality (UAT), from the timetables of the railway operators published by Informatică Feroviară on data.gov.ro.": "Gările cu trenuri de călători programate și trenurile care opresc acolo într-o zi lucrătoare medie, pe unitate administrativ-teritorială (UAT), din mersul trenurilor operatorilor feroviari publicat de Informatică Feroviară pe data.gov.ro.",
+    "Yearly (each December's new timetable)": "Anual (noul mers al trenurilor din fiecare decembrie)",
+    "Railway stations and halts in the municipality where at least one passenger train of the timetable year is scheduled to stop (or starts or ends).": "Gările și haltele din UAT în care cel puțin un tren de călători din anul de mers are oprire programată (sau pleacă ori sosește la capăt de linie).",
+    "Train calls per weekday": "Opriri de trenuri pe zi lucrătoare",
+    "Passenger trains stopping at the municipality's stations on an average Monday–Friday of the timetable year, summed over its stations (a train stopping at two of them counts twice).": "Trenurile de călători care opresc în stațiile UAT într-o zi medie de luni–vineri a anului de mers, însumate pe stațiile sale (un tren care oprește în două dintre ele este numărat de două ori).",
+    "train calls": "opriri de trenuri",
+    "Each station is placed in a UAT by Locatrix with ANCPI's UAT polygons; a UAT with no station has 0 (the timetables cover the operators' whole network). County and national values are sums of the UATs (derived by Locatrix).": "Fiecare stație este plasată într-o UAT de Locatrix cu poligoanele UAT ale ANCPI; o UAT fără nicio stație are 0 (mersul trenurilor acoperă întreaga rețea a operatorilor). Valorile pe județ și pe țară sunt sume ale UAT-urilor (calculate de Locatrix).",
+    "Railway passenger timetables (Mers tren), packages under OGL-ROU-1.0": "Mersul trenurilor de călători (Mers tren), pachete sub OGL-ROU-1.0",
+    "Railway passenger timetables (Mers tren), packages under CC BY 4.0": "Mersul trenurilor de călători (Mers tren), pachete sub CC BY 4.0",
+    "S.C. Informatică Feroviară S.A. via data.gov.ro": "S.C. Informatică Feroviară S.A. prin data.gov.ro",
+    "Source: railway timetables of S.C. Informatică Feroviară S.A., via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)": "Sursa: mersul trenurilor, S.C. Informatică Feroviară S.A., prin data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)",
+    "Source: railway timetables of S.C. Informatică Feroviară S.A., via data.gov.ro (CC BY 4.0)": "Sursa: mersul trenurilor, S.C. Informatică Feroviară S.A., prin data.gov.ro (CC BY 4.0)",
+    "Railway station positions (data.gov.ro GTFS exporter, cfr.webgis.ro)": "Pozițiile gărilor (exportatorul GTFS data.gov.ro, cfr.webgis.ro)",
+    "Vasile Coțovanu": "Vasile Coțovanu",
+    "MIT License": "Licența MIT",
+    "Station positions: data.gov.ro GTFS exporter (https://github.com/vasile/data.gov.ro-gtfs-exporter), Copyright (c) 2007-2025 Vasile Coțovanu, MIT License": "Pozițiile stațiilor: exportatorul GTFS data.gov.ro (https://github.com/vasile/data.gov.ro-gtfs-exporter), Copyright (c) 2007-2025 Vasile Coțovanu, licența MIT"
+  },
+  "patterns": {
+    "Timetable {period}, valid from {from} to {to}, of the operators: {operators}. Operators without a timetable for this year on data.gov.ro are not included.": "Mersul trenurilor {period}, valabil între {from} și {to}, al operatorilor: {operators}. Operatorii fără mers al trenurilor pentru acest an pe data.gov.ro nu sunt incluși.",
+    "Train calls per weekday: for each train, the share of the {weekdays:n} Monday–Friday dates of the timetable on which its calendar says it runs, summed over the trains stopping at the station. It is an average weekday: seasonal trains count for the part of the year they run, and public holidays are not treated apart.": "Opriri de trenuri pe zi lucrătoare: pentru fiecare tren, ponderea celor {weekdays:n} zile de luni–vineri ale mersului în care, după calendarul său, circulă, însumată pe trenurile care opresc în stație. Este o zi lucrătoare medie: trenurile sezoniere contează pentru partea din an în care circulă, iar sărbătorile legale nu sunt tratate separat.",
+    "The period {period} is the timetable year.": "Perioada {period} este anul de mers al trenurilor."
+  }
+}

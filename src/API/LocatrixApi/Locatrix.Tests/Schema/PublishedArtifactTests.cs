@@ -34,6 +34,9 @@ public partial class PublishedArtifactTests
         "links.json" => ArtifactSchemas.LinksFile,
         _ when relative.StartsWith("representation/", StringComparison.Ordinal) => ArtifactSchemas.RepresentationFile,
         _ when relative.StartsWith("timetables/", StringComparison.Ordinal) => ArtifactSchemas.TimetableFile,
+        _ when relative.StartsWith("content/", StringComparison.Ordinal) && relative.EndsWith(".examples.json", StringComparison.Ordinal) =>
+            ArtifactSchemas.ContentExamplesFile,
+        _ when relative.StartsWith("content/", StringComparison.Ordinal) => ArtifactSchemas.ContentFile,
         _ when relative.EndsWith(".pmtiles", StringComparison.Ordinal) => null,
         _ when EntitiesPath().IsMatch(relative) => ArtifactSchemas.Entities,
         _ when BoundsPath().IsMatch(relative) => ArtifactSchemas.Bounds,

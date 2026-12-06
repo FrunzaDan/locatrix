@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "roadapt-climate",
+  "id": "ro-roadapt-dry-spells",
+  "title": {
+    "en": "Longest dry spell, projected (RO-ADAPT)",
+    "ro": "Cea mai lungă perioadă fără precipitații, proiecție (RO-ADAPT)"
+  },
+  "description": {
+    "en": "The year's longest run of consecutive days without precipitation projected by RO-ADAPT's regional climate models under the scenarios RCP4.5 and RCP8.5: 30-year averages per municipality, county and development region, with the spread of the models.",
+    "ro": "Cel mai lung șir de zile consecutive fără precipitații al anului proiectat de modelele climatice regionale RO-ADAPT în scenariile RCP4.5 și RCP8.5: medii pe 30 de ani pe localitate, județ și regiune de dezvoltare, cu dispersia modelelor."
+  },
+  "category": "climate",
+  "tags": [
+    "climate",
+    "projections",
+    "RCP4.5",
+    "RCP8.5",
+    "RO-ADAPT",
+    "uat"
+  ],
+  "code": "cdd",
+  "slug": "dry-spells",
+  "name": "Longest dry spell",
+  "definition": "The number of consecutive days with less than 1 mm of precipitation in the year's longest such run (RO-ADAPT code cdd).",
+  "unit": "days",
+  "decimals": 1,
+  "low": {
+    "column": "p10",
+    "label": "10th percentile of the models"
+  },
+  "high": {
+    "column": "p90",
+    "label": "90th percentile of the models"
+  },
+  "bandLabel": {
+    "en": "10th–90th percentile of the models",
+    "ro": "percentilele 10–90 ale modelelor"
+  }
+}

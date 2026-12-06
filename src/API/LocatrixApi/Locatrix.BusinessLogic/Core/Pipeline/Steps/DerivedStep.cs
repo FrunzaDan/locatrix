@@ -1,0 +1,97 @@
+using System.Diagnostics;
+using Locatrix.BusinessLogic.Core.Geography;
+using Locatrix.BusinessLogic.Core.Specs;
+using Locatrix.BusinessLogic.Products.PointCounts;
+using Locatrix.BusinessLogic.Products.Ratios;
+using Microsoft.Extensions.Logging;
+
+namespace Locatrix.BusinessLogic.Core.Pipeline.Steps;
+
+/// <summary>
+/// A derived dataset (ratios, ADR-0012; point counts, ADR-0045), computed from what is published now: this build's
+/// version of each input, else the previous one; a point count reads a published overlay instead. A dependent of its
+/// inputs (ADR-0034), kept when their versions, its code, spec and geography are unchanged (ADR-0038).
+/// </summary>
+public sealed class DerivedStep(IDerivedDatasetBuilder builder, SpecChecks specChecks) : IPipelineStep
+{
+    public string Id => builder.DatasetId;
+
+    public PipelinePhase Phase => PipelinePhase.Derived;
+
+    public bool Active => true;
+
+    public IReadOnlySet<string>? DependsOn(IReadOnlyList<IPipelineStep> steps) => builder.InputDatasetIds.ToHashSet(StringComparer.Ordinal);
+
+    public async Task ExecuteAsync(StepContext context, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        if (!context.Selection.Includes(Id))
+        {
+            return;
+        }
+
+        var geography = context.GeographyOf(builder);
+        var parts = new FingerprintParts(StepCode.HashOf(builder.GetType()), context.GeographyHashes[geography.CountryCode])
+        {
+            Spec = StepFingerprint.SpecHash(Id),
+            Datasets = builder.InputDatasetIds.Distinct(StringComparer.Ordinal).ToDictionary(
+                id => id, id => (builder is IOverlayCountBuilder ? context.CurrentOverlay(id)?.Version : context.CurrentDataset(id)?.Version) ?? "-",
+                StringComparer.Ordinal),
+        };
+        var previousEntry = context.PreviousDataset(Id);
+        var (kept, reason) = await context.Executor.KeepAsync(Id, parts, previousEntry is null ? [] : [previousEntry.ObservationsPath], ct,
+            () => context.PublishedProblem(previousEntry!));
+        context.BuiltIds.Add(Id);
+        if (kept)
+        {
+            context.Datasets.Add(previousEntry!);
+            return;
+        }
+
+        context.RanIds.Add(Id);
+        var issues = new IssueLog();
+        var timer = Stopwatch.StartNew();
+        var rowsRead = 0;
+        context.Logger.LogInformation("Building derived dataset {DatasetId} ({Reason})", Id, reason);
+        var published = await StepExecutor.TryAsync(issues, () =>
+        {
+            var output = Build(context, geography, issues, ref rowsRead);
+            DatasetStep.CheckDeclaredIndicators(Id, builder.IndicatorIds, output.Dataset);
+            specChecks.Run(Id, output.Observations, geography, issues);
+            context.Executor.PublishDataset(Id, output, issues, timer, rowsRead, geography);
+            return Task.CompletedTask;
+        }, ex => context.Logger.LogError(ex, "Derived dataset {DatasetId} failed.", Id), ct);
+        if (!published)
+        {
+            context.Executor.PublishDataset(Id, null, issues, timer, rowsRead, geography);
+        }
+
+        context.Steps[^1] = StepExecutor.WithInputs(context.Steps[^1], parts, null, context.BuildTime);
+    }
+
+    /// <summary>The builder's output from the published overlay it counts, or from its published input datasets.</summary>
+    private DatasetBuildOutput Build(StepContext context, GeographyReference geography, IssueLog issues, ref int rowsRead)
+    {
+        if (builder is IOverlayCountBuilder count)
+        {
+            var overlay = context.CurrentOverlay(count.OverlayId)
+                ?? throw new InvalidDataException($"Overlay {count.OverlayId} is not published; nothing to count.");
+            var features = PointCountOverlayReader.Read(overlay, context.Publisher.ReadArtifact);
+            rowsRead = features.Count;
+            return count.Build(new PublishedOverlay(overlay, features), geography, issues);
+        }
+
+        var inputs = new Dictionary<string, PublishedDataset>(StringComparer.Ordinal);
+        foreach (var id in builder.InputDatasetIds)
+        {
+            if (context.CurrentDataset(id) is { } info)
+            {
+                var observations = context.Publisher.ReadObservations(info);
+                rowsRead += observations.Count;
+                inputs[id] = new PublishedDataset(info, observations);
+            }
+        }
+
+        return builder.Build(inputs, issues);
+    }
+}

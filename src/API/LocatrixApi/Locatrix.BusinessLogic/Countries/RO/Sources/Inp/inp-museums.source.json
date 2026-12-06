@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "inp-museums",
+  "name": "Museum guide of Romania (Ghidul muzeelor)",
+  "publisher": "Institutul Național al Patrimoniului (INP) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/ghidul-muzeelor-din-romania",
+  "licence": {
+    "id": "OGL-ROU-1.0",
+    "name": "Open Government Licence Romania 1.0 (OGL-ROU-1.0)",
+    "url": "https://data.gov.ro/pages/licence",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: INP (Institutul Național al Patrimoniului), museum guide, via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)",
+  "checked": "2026-12-04",
+  "comments": [
+    "The National Heritage Institute's museum guide on data.gov.ro (package ghidul-muzeelor-din-romania, organisation institutul-national-al-patrimoniului): CKAN licence uk-ogl, \"OGL-ROU-1.0\" (verified 2026-12-04 with package_show; the builder re-checks it on every build). Commercial use allowed; the package gives no attribution text, so section C1 of the licence asks for \"Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0\"."
+  ]
+}

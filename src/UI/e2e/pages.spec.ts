@@ -8,23 +8,31 @@ test('dashboard shows data freshness and KPIs', async ({ page }) => {
   await expect(page.locator('lx-kpi-card').nth(2)).toBeVisible();
 });
 
-test('the dashboard lists the newest changes from the changelog, linked to their datasets', async ({
+test('the dashboard lists the newest changes from the changelog, linked to their pages', async ({
   page,
 }) => {
-  const datasets = new Map(published.catalog().datasets.map((d) => [d.id, d]));
-  const newest = published
-    .changelog()
-    .entries.find((e) => e.kind === 'dataset' && datasets.has(e.id));
+  const { datasets, overlays = [] } = published.catalog();
+  const listed = new Map([
+    ...datasets.map((d) => [`dataset/${d.id}`, d.title] as const),
+    ...overlays.map((o) => [`overlay/${o.id}`, o.title] as const),
+  ]);
+  // The card's first line: the newest changelog entry the catalog still lists (datasets and map layers alike).
+  const newest = published.changelog().entries.find((e) => listed.has(`${e.kind}/${e.id}`));
   if (!newest) {
-    throw new Error('The published changelog names no dataset of the catalog');
+    throw new Error('The published changelog names nothing the catalog lists');
   }
   await page.goto('dashboard');
   const card = page.locator('.recent');
   await expect(card.getByRole('heading', { name: 'Recently changed' })).toBeVisible();
   await expect(card.locator(`time[datetime="${newest.date}"]`).first()).toBeVisible();
-  await card.getByRole('link', { name: datasets.get(newest.id)?.title, exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`/datasets/${newest.id}$`));
-  await expect(page.getByText('Last changed', { exact: true })).toBeVisible();
+  const title = listed.get(`${newest.kind}/${newest.id}`);
+  await card.getByRole('link', { name: title, exact: true }).first().click();
+  if (newest.kind === 'dataset') {
+    await expect(page).toHaveURL(new RegExp(`/datasets/${newest.id}$`));
+    await expect(page.getByText('Last changed', { exact: true })).toBeVisible();
+  } else {
+    await expect(page).toHaveURL(new RegExp(`/gods-eye\\?.*overlays=${newest.id}`));
+  }
 });
 
 test('the dashboard has a tile per catalog category with its dataset count', async ({ page }) => {

@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "infofer-timetables",
+  "name": "Railway passenger timetables (Mers tren), packages under OGL-ROU-1.0",
+  "publisher": "S.C. Informatică Feroviară S.A. via data.gov.ro",
+  "url": "https://data.gov.ro/organization/sc-informatica-feroviara-sa",
+  "licence": {
+    "id": "OGL-ROU-1.0",
+    "name": "Open Government Licence Romania 1.0 (OGL-ROU-1.0)",
+    "url": "https://data.gov.ro/pages/licence",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: railway timetables of S.C. Informatică Feroviară S.A., via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)",
+  "checked": "2026-12-04",
+  "comments": [
+    "The yearly passenger timetables (\"Mers tren\") S.C. Informatică Feroviară S.A. publishes on data.gov.ro, one package per railway operator (organisation sc-informatica-feroviara-sa; XML, schema trnIfSchema_v4.xsd). Every package but Ferotrafic's is under OGL-ROU-1.0 (CKAN license_id uk-ogl, shown as \"OGL-ROU-1.0\"; checked 2026-12-04 with package_search; re-checked on every build): the licence allows reuse \"în scop comercial sau necomercial\" (full text https://data.gov.ro/base/images/logoinst/OGL-ROU-1.0.pdf, read 2026-12-02; the portal's licence page: \"Portalul data.gov.ro a integrat Licența pentru o Guvernare Deschisă - OGL ROU 1.0, emisă în 2014 de Secretariatul General al Guvernului\", read 2026-12-04). Attribution sentence of section C1, as for anofm-ogl. Ferotrafic's package is infofer-timetables-ccby."
+  ]
+}

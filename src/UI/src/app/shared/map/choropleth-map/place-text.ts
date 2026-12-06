@@ -1,0 +1,135 @@
+import { computed, Signal } from '@angular/core';
+import { IndicatorDirection } from '../../../interfaces/catalog';
+import {
+  citedNationalText,
+  ColorScale,
+  comparisonWithValue,
+  ScaleReference,
+  verdictOf,
+} from '../../colour/color-scale';
+import { placeRank, PlaceRank, placeSummary, rankedPlaceIds } from '../map-places';
+import { placeIds } from './map-sources';
+import { isTiled, MapBoundaries } from './map-types';
+
+/**
+ * What the map says about a place, in its tooltip and to screen readers: its name, value (or both values), flag,
+ * better/worse and rank; and the order N / P step through the places in.
+ */
+
+/** What the words about places are made from (the map's inputs). */
+export interface PlaceTextInputs {
+  readonly boundaries: Signal<MapBoundaries | undefined>;
+  readonly values: Signal<ReadonlyMap<string, number>>;
+  readonly scale: Signal<ColorScale>;
+  readonly format: Signal<(value: number) => string>;
+  readonly describePlace: Signal<((id: string) => readonly string[]) | null>;
+  readonly flagOf: Signal<((id: string) => string | null) | null>;
+  readonly valueNote: Signal<string | null>;
+  readonly direction: Signal<IndicatorDirection | undefined>;
+  readonly placeName: Signal<((id: string) => string | undefined) | null>;
+}
+
+/** The words about the places of one map. */
+export class PlaceText {
+  /**
+   * Every place in keyboard order: those with a value by rank (rank 1 first), then the others by name. In bivariate
+   * mode (`describePlace`) the values are colour cells, so all places go by name and none has a rank.
+   */
+  readonly keyboardOrder = computed(() => {
+    const boundaries = this.inputs.boundaries();
+    const ranked = this.ranked();
+    const known = new Set(ranked);
+    const rest = (boundaries ? placeIds(boundaries) : []).filter((id) => !known.has(id));
+    const names = new Map(rest.map((id) => [id, this.nameOf(id)]));
+    rest.sort((a, b) => names.get(a)!.localeCompare(names.get(b)!));
+    return [...ranked, ...rest];
+  });
+  private readonly ranked = computed(() => {
+    if (this.inputs.describePlace()) {
+      return [];
+    }
+    // Coverage gaps ("none mapped", ADR-0027) are not measurements: they get no rank.
+    const gaps = this.inputs.scale().gap?.ids;
+    const values = gaps
+      ? new Map([...this.inputs.values()].filter(([id]) => !gaps.has(id)))
+      : this.inputs.values();
+    return rankedPlaceIds(values, this.inputs.direction());
+  });
+
+  constructor(private readonly inputs: PlaceTextInputs) {}
+
+  /** What the tooltip says under a place's name: its value (or both values), flag and better/worse, and the value note. */
+  lines(id: string): readonly string[] {
+    const lines = this.valueLines(id);
+    const note = this.inputs.valueNote();
+    return note && lines.length > 0 ? [...lines, note] : lines;
+  }
+
+  rankOf(id: string): PlaceRank | null {
+    return placeRank(this.ranked(), id, this.inputs.direction());
+  }
+
+  /** "North: 100 people; Worse than Testland (300 people); 2nd highest of 2." */
+  summary(id: string): string {
+    return placeSummary(this.nameOf(id), this.lines(id), this.rankOf(id));
+  }
+
+  /** The page's name for the place, else the one in its GeoJSON feature, else its id. */
+  nameOf(id: string): string {
+    const named = this.inputs.placeName()?.(id);
+    if (named) {
+      return named;
+    }
+    const boundaries = this.inputs.boundaries();
+    const feature =
+      boundaries && !isTiled(boundaries) ? boundaries.features.find((f) => f.id === id) : undefined;
+    return feature?.properties.name ?? id;
+  }
+
+  private valueLines(id: string): readonly string[] {
+    const describe = this.inputs.describePlace();
+    if (describe) {
+      return describe(id);
+    }
+    // With no indicator mapped (empty values), the place is named only. A coverage gap is not compared with the
+    // reference (ADR-0027): its flag says what the value means.
+    const values = this.inputs.values();
+    const scale = this.inputs.scale();
+    return values.size > 0
+      ? valueTooltipLines(
+          values.get(id) ?? null,
+          this.inputs.flagOf()?.(id) ?? null,
+          this.inputs.format(),
+          scale.gap?.ids.has(id) ? undefined : scale.reference,
+        )
+      : [];
+  }
+}
+
+/**
+ * Tooltip lines for a place's value: the value with the source's flag in words ("16,800 EUR (provisional)"), and
+ * better or worse than the scale's reference when it has one.
+ */
+export function valueTooltipLines(
+  value: number | null | undefined,
+  flag: string | null,
+  format: (value: number) => string,
+  reference: ScaleReference | undefined,
+): string[] {
+  if (value === null || value === undefined) {
+    return [$localize`:Tooltip line of a place without a value@@maps.choroplethMap.noData:No data`];
+  }
+  const text = flag ? `${format(value)} (${flag})` : format(value);
+  return reference
+    ? [
+        text,
+        comparisonWithValue(
+          verdictOf(value, reference.value, reference.direction),
+          reference,
+          format,
+        ),
+        // Against a cited target (ADR-0057), the country's value stays in words.
+        ...[citedNationalText(reference, format)].filter((line): line is string => line !== null),
+      ]
+    : [text];
+}

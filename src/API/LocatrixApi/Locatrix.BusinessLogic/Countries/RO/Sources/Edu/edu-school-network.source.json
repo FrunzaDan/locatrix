@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "edu-school-network",
+  "name": "School network (rețeaua școlară)",
+  "publisher": "Ministerul Educației via data.gov.ro",
+  "url": "https://data.gov.ro/organization/ministerul-educatiei",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: Ministry of Education, school network, via data.gov.ro (CC BY 4.0)"
+}

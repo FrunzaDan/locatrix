@@ -1,0 +1,155 @@
+@if (holding()) {
+  <lx-view-state
+    kind="loading"
+    message="Loading observations…"
+    i18n-message="Shown while the correlation tab loads@@data.correlationPanel.loading"
+  />
+} @else if (is3d() && threeWay(); as t) {
+  <!-- Stat chips (UX wave 2): an icon, the name and the value; r and partial r with their scale. -->
+  <div class="stat-chips">
+    <lx-correlation-stat [icon]="statIcons.r" [value]="fixed(t.rxy, 2)" [coefficient]="t.rxy"
+      ><span i18n="Label of r between X and Y on the 3D tab@@data.correlationPanel.rXY"
+        >Pearson r (X, Y)</span
+      ></lx-correlation-stat
+    >
+    @if (t.partial !== null) {
+      <lx-correlation-stat
+        [icon]="statIcons.partial"
+        [value]="fixed(t.partial, 2)"
+        [coefficient]="t.partial"
+        ><span
+          i18n="Label of the partial correlation on the 3D tab@@data.correlationPanel.partialLabel"
+          >Partial r (X, Y with Z fixed)</span
+        ></lx-correlation-stat
+      >
+    }
+    <lx-correlation-stat [icon]="statIcons.r2" [value]="fixed(t.rSquaredX, 2)"
+      ><span i18n="Label of R squared of Y on X@@data.correlationPanel.rSquaredX"
+        >R² from X</span
+      ></lx-correlation-stat
+    >
+    @if (t.rSquaredXZ !== null) {
+      <lx-correlation-stat [icon]="statIcons.r2" [value]="fixed(t.rSquaredXZ, 2)"
+        ><span i18n="Label of R squared of Y on X and Z@@data.correlationPanel.rSquaredXZ"
+          >R² from X and Z</span
+        ></lx-correlation-stat
+      >
+    }
+    <lx-correlation-stat [icon]="statIcons.n" [value]="fixed(t.n, 0)"
+      ><span i18n="Label of the number of places correlated@@data.correlationPanel.placesN"
+        >Places (n)</span
+      ></lx-correlation-stat
+    >
+    @if (withinChip(); as within) {
+      <lx-correlation-stat icon="layers" [value]="within"
+        ><span
+          i18n="
+            Label of the chip counting the parent places (such as counties) inside which r has the
+            same sign as across all places; its value is such as 18 of 21
+            counties@@residuals.within.label"
+          >Same sign in</span
+        ></lx-correlation-stat
+      >
+    }
+  </div>
+} @else if (correlation(); as c) {
+  <div class="stat-chips">
+    <lx-correlation-stat [icon]="statIcons.r" [value]="fixed(c.r, 2)" [coefficient]="c.r"
+      ><span i18n="Label of the Pearson correlation coefficient@@data.correlationPanel.pearsonLabel"
+        >Pearson r</span
+      ></lx-correlation-stat
+    >
+    <!-- A two-source chart has no trend line, so no R²; its reading is agreement (ADR-0042). -->
+    @if (!identity()) {
+      <lx-correlation-stat [icon]="statIcons.r2" [value]="fixed(c.rSquared, 2)"
+        ><span>R²</span></lx-correlation-stat
+      >
+    }
+    @let rho = reading()?.rho ?? null;
+    @if (rho !== null) {
+      <lx-correlation-stat [icon]="statIcons.rho" [value]="fixed(rho, 2)"
+        ><span i18n="Label of the rank correlation coefficient@@data.correlationPanel.spearmanLabel"
+          >Spearman ρ (ranks)</span
+        ></lx-correlation-stat
+      >
+    }
+    <lx-correlation-stat [icon]="statIcons.n" [value]="fixed(c.n, 0)"
+      ><span i18n="Label of the number of places correlated@@data.correlationPanel.placesN"
+        >Places (n)</span
+      ></lx-correlation-stat
+    >
+    @if (withinChip(); as within) {
+      <lx-correlation-stat icon="layers" [value]="within"
+        ><span
+          i18n="
+            Label of the chip counting the parent places (such as counties) inside which r has the
+            same sign as across all places; its value is such as 18 of 21
+            counties@@residuals.within.label"
+          >Same sign in</span
+        ></lx-correlation-stat
+      >
+    }
+  </div>
+  @if (!identity()) {
+    <p
+      class="reading"
+      i18n="
+        Summary of the correlation; strength such as strong positive, places such as 42 places,
+        level such as county@@data.correlationPanel.association"
+    >
+      A <strong>{{ strengthLabel() }}</strong> linear association across {{ placeCount(c.n) }}, by
+      {{ levelNoun() }}.
+    </p>
+  }
+} @else {
+  <p
+    class="reading"
+    i18n="
+      Shown instead of the correlation when it cannot be computed@@data.correlationPanel.undefined"
+  >
+    Correlation is undefined because one of the indicators does not vary across these places.
+  </p>
+}
+<ul class="caveats">
+  @if (is3d()) {
+    <li i18n="Caveat on the 3D tab@@data.correlationPanel.caveat3d">
+      Holding one factor fixed does not hold the others fixed: a fourth factor can still drive all
+      three.
+    </li>
+  } @else {
+    <li i18n="Caveat on the 2D tab@@data.correlationPanel.caveat2d">
+      Correlation is not causation; both indicators may be driven by a third factor.
+    </li>
+  }
+  <li i18n="Caveat of the correlation tabs; level such as county@@data.correlationPanel.ecological">
+    Relationships between places (by {{ levelNoun() }}) do not necessarily hold for individuals or
+    smaller areas (ecological fallacy).
+  </li>
+  @for (line of axisNotes(); track line) {
+    <li class="axis-note">{{ line }}</li>
+  }
+  @if (gapsLeftOut(); as g) {
+    <li>{{ g.text }}</li>
+  }
+  @for (line of changeCaveats(); track line) {
+    <li>{{ line }}</li>
+  }
+  @if (sizeOutline.error() || sizeIndex.error()) {
+    <li
+      i18n="
+        Caveat when the population for the dot size could not be
+        loaded@@data.correlationPanel.sizeError"
+    >
+      The population could not be loaded: the dots keep their default size.
+    </li>
+  }
+  @if (bothTotals()) {
+    <li
+      class="warn"
+      i18n="Warning when both correlated indicators are totals@@data.correlationPanel.bothTotals"
+    >
+      <lx-icon name="warning" [size]="14" /> Both indicators are totals, so the correlation mostly
+      reflects the size of each place. Prefer rates or per-capita indicators.
+    </li>
+  }
+</ul>

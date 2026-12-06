@@ -17,7 +17,7 @@ const toggle = (page: Page, title: string) =>
   panel(page).locator('mat-slide-toggle').filter({ hasText: title }).getByRole('switch');
 
 test('switches an overlay on from the panel and downloads its file only then', async ({ page }) => {
-  const stations = published.overlay('weather-stations');
+  const stations = published.overlay('ro-weather-stations');
   const requests: string[] = [];
   page.on('request', (r) => r.url().includes('/overlays/') && requests.push(r.url()));
 
@@ -50,12 +50,12 @@ test('opens a weather station by clicking it, with the yearly values ANM data gi
   page,
 }) => {
   const station = published
-    .features('weather-stations')
+    .features('ro-weather-stations')
     .find((f) => f.properties['meanTemp'] !== null && f.properties['precipitation'] !== null)!;
   const [lng, lat] = station.geometry.coordinates as [number, number];
 
   // The station is at the centre of the map, clear of the panels.
-  await page.goto(`gods-eye?layer=none&overlays=weather-stations&view=${lng},${lat},9`);
+  await page.goto(`gods-eye?layer=none&overlays=ro-weather-stations&view=${lng},${lat},9`);
   await mapReady(page);
   await expect(panel(page)).toContainText('points');
   const box = (await page.locator('canvas.maplibregl-canvas').boundingBox())!;
@@ -75,20 +75,22 @@ test('opens a weather station by clicking it, with the yearly values ANM data gi
   await expect(card(page)).toContainText(
     `${formatted(Number(station.properties['precipitation']), 0)} mm`,
   );
-  await expect.poll(() => param(page, 'feature')).toBe(`weather-stations/${station.id}`);
+  await expect.poll(() => param(page, 'feature')).toBe(`ro-weather-stations/${station.id}`);
 });
 
 test('links the strongest published earthquake to its USGS page and credits USGS', async ({
   page,
 }) => {
-  const overlay = published.overlay('earthquakes');
+  const overlay = published.overlay('ro-earthquakes');
   const strongest = published
-    .features('earthquakes')
+    .features('ro-earthquakes')
     .reduce((top, f) =>
       Number(f.properties['magnitude']) > Number(top.properties['magnitude']) ? f : top,
     );
 
-  await page.goto(`gods-eye?layer=none&overlays=earthquakes&feature=earthquakes/${strongest.id}`);
+  await page.goto(
+    `gods-eye?layer=none&overlays=ro-earthquakes&feature=ro-earthquakes/${strongest.id}`,
+  );
   await expect(card(page).getByRole('heading', { level: 2 })).toHaveText(
     String(strongest.properties['name']),
   );
@@ -101,10 +103,10 @@ test('links the strongest published earthquake to its USGS page and credits USGS
 
 test('lists what an air-quality station measures', async ({ page }) => {
   const station = published
-    .features('air-quality-stations')
+    .features('ro-air-quality-stations')
     .find((f) => typeof f.properties['pollutants'] === 'string')!;
   await page.goto(
-    `gods-eye?layer=none&overlays=air-quality-stations&feature=air-quality-stations/${station.id}`,
+    `gods-eye?layer=none&overlays=ro-air-quality-stations&feature=ro-air-quality-stations/${station.id}`,
   );
   await expect(card(page)).toContainText(String(station.properties['pollutants']));
   await expect(card(page)).toContainText(String(station.properties['euCode']));
@@ -113,9 +115,9 @@ test('lists what an air-quality station measures', async ({ page }) => {
 test('rates air-quality stations by their PM10 annual mean against the EU limits', async ({
   page,
 }) => {
-  const stations = published.features('air-quality-stations');
+  const stations = published.features('ro-air-quality-stations');
   const bands = published
-    .overlay('air-quality-stations')
+    .overlay('ro-air-quality-stations')
     .properties.find((p) => p.id === 'pm10Mean')!.bands!;
   const bandOf = (v: number) => bands.findIndex((b) => b.upTo === undefined || v <= b.upTo);
   const withMean = stations.filter((f) => typeof f.properties['pm10Mean'] === 'number');
@@ -124,7 +126,7 @@ test('rates air-quality stations by their PM10 annual mean against the EU limits
   );
   const max = Number(top.properties['pm10Mean']);
   await page.goto(
-    `gods-eye?layer=none&overlays=air-quality-stations&measures=air-quality-stations:pm10Mean&feature=air-quality-stations/${top.id}`,
+    `gods-eye?layer=none&overlays=ro-air-quality-stations&measures=ro-air-quality-stations:pm10Mean&feature=ro-air-quality-stations/${top.id}`,
   );
   const legend = panel(page).getByRole('list', { name: 'PM10 annual mean legend' });
   // One entry per published band, each with its station count; stations without a mean are counted apart.
@@ -146,14 +148,14 @@ test('rates air-quality stations by their PM10 annual mean against the EU limits
     `${formatted(Number(top.properties['pm10Capture']), 1)} %`,
   );
   await expect(card(page)).toContainText('90 % of the year');
-  expect(param(page, 'measures')).toBe('air-quality-stations:pm10Mean');
+  expect(param(page, 'measures')).toBe('ro-air-quality-stations:pm10Mean');
 
   // A station below the 90 % data capture rule shows its capture but no mean.
   const short = stations.find(
     (f) => typeof f.properties['pm10Capture'] === 'number' && f.properties['pm10Mean'] === null,
   )!;
   await page.goto(
-    `gods-eye?layer=none&overlays=air-quality-stations&feature=air-quality-stations/${short.id}`,
+    `gods-eye?layer=none&overlays=ro-air-quality-stations&feature=ro-air-quality-stations/${short.id}`,
   );
   const row = card(page).locator('dl > div').filter({ hasText: 'PM10 annual mean' });
   await expect(row).toContainText('Not available');
@@ -165,9 +167,9 @@ test('rates air-quality stations by their PM10 annual mean against the EU limits
 test('rates air-quality stations by their ozone days above the EU target threshold', async ({
   page,
 }) => {
-  const stations = published.features('air-quality-stations');
+  const stations = published.features('ro-air-quality-stations');
   const bands = published
-    .overlay('air-quality-stations')
+    .overlay('ro-air-quality-stations')
     .properties.find((p) => p.id === 'o3DaysAbove120')!.bands!;
   const bandOf = (v: number) => bands.findIndex((b) => b.upTo === undefined || v <= b.upTo);
   const counted = stations.filter((f) => typeof f.properties['o3DaysAbove120'] === 'number');
@@ -177,7 +179,7 @@ test('rates air-quality stations by their ozone days above the EU target thresho
   );
   const days = Number(top.properties['o3DaysAbove120']);
   await page.goto(
-    `gods-eye?layer=none&overlays=air-quality-stations&measures=air-quality-stations:o3DaysAbove120&feature=air-quality-stations/${top.id}`,
+    `gods-eye?layer=none&overlays=ro-air-quality-stations&measures=ro-air-quality-stations:o3DaysAbove120&feature=ro-air-quality-stations/${top.id}`,
   );
   const legend = panel(page).getByRole('list', {
     name: 'Ozone days above 120 µg/m³ (8-hour mean) legend',
@@ -196,14 +198,14 @@ test('rates air-quality stations by their ozone days above the EU target thresho
 test('rates SO2 and CO against the EU limits and shows benzene capture without a mean', async ({
   page,
 }) => {
-  const stations = published.features('air-quality-stations');
-  const overlay = published.overlay('air-quality-stations');
+  const stations = published.features('ro-air-quality-stations');
+  const overlay = published.overlay('ro-air-quality-stations');
   const so2Bands = overlay.properties.find((p) => p.id === 'so2Mean')!.bands!;
   const withSo2 = stations.filter((f) => typeof f.properties['so2Mean'] === 'number');
   expect(withSo2.length).toBeGreaterThan(0);
   const so2BandOf = (v: number) => so2Bands.findIndex((b) => b.upTo === undefined || v <= b.upTo);
   await page.goto(
-    `gods-eye?layer=none&overlays=air-quality-stations&measures=air-quality-stations:so2Mean`,
+    `gods-eye?layer=none&overlays=ro-air-quality-stations&measures=ro-air-quality-stations:so2Mean`,
   );
   const legend = panel(page).getByRole('list', { name: 'SO2 annual mean legend' });
   for (const [i, band] of so2Bands.entries()) {
@@ -221,7 +223,7 @@ test('rates SO2 and CO against the EU limits and shows benzene capture without a
     );
   const co = Number(top.properties['coMax8Hour']);
   await page.goto(
-    `gods-eye?layer=none&overlays=air-quality-stations&feature=air-quality-stations/${top.id}`,
+    `gods-eye?layer=none&overlays=ro-air-quality-stations&feature=ro-air-quality-stations/${top.id}`,
   );
   await expect(card(page)).toContainText(`${formatted(co, 2)} mg/m³`);
   await expect(card(page)).toContainText(
@@ -245,7 +247,7 @@ test('rates SO2 and CO against the EU limits and shows benzene capture without a
     (f) => typeof f.properties['pollutantsWithoutValues'] === 'string',
   )!;
   await page.goto(
-    `gods-eye?layer=none&overlays=air-quality-stations&feature=air-quality-stations/${unreported.id}`,
+    `gods-eye?layer=none&overlays=ro-air-quality-stations&feature=ro-air-quality-stations/${unreported.id}`,
   );
   await expect(card(page).locator('dl > div').filter({ hasText: 'values for' })).toContainText(
     String(unreported.properties['pollutantsWithoutValues']),
@@ -255,7 +257,7 @@ test('rates SO2 and CO against the EU limits and shows benzene capture without a
   const benzene = stations.find((f) => typeof f.properties['c6h6Capture'] === 'number');
   if (benzene) {
     await page.goto(
-      `gods-eye?layer=none&overlays=air-quality-stations&feature=air-quality-stations/${benzene.id}`,
+      `gods-eye?layer=none&overlays=ro-air-quality-stations&feature=ro-air-quality-stations/${benzene.id}`,
     );
     const row = card(page).locator('dl > div').filter({ hasText: 'Benzene annual mean' });
     await expect(row).toContainText(
@@ -272,9 +274,9 @@ test('rates SO2 and CO against the EU limits and shows benzene capture without a
 test('rates benzo(a)pyrene and metals against the EU values and shows time coverage', async ({
   page,
 }) => {
-  const stations = published.features('air-quality-stations');
+  const stations = published.features('ro-air-quality-stations');
   const bands = published
-    .overlay('air-quality-stations')
+    .overlay('ro-air-quality-stations')
     .properties.find((p) => p.id === 'bapMean')!.bands!;
   const bandOf = (v: number) => bands.findIndex((b) => b.upTo === undefined || v <= b.upTo);
   const withMean = stations.filter((f) => typeof f.properties['bapMean'] === 'number');
@@ -284,7 +286,7 @@ test('rates benzo(a)pyrene and metals against the EU values and shows time cover
   );
   const bap = Number(top.properties['bapMean']);
   await page.goto(
-    `gods-eye?layer=none&overlays=air-quality-stations&measures=air-quality-stations:bapMean&feature=air-quality-stations/${top.id}`,
+    `gods-eye?layer=none&overlays=ro-air-quality-stations&measures=ro-air-quality-stations:bapMean&feature=ro-air-quality-stations/${top.id}`,
   );
   const legend = panel(page).getByRole('list', { name: 'Benzo(a)pyrene annual mean legend' });
   for (const [i, band] of bands.entries()) {
@@ -298,7 +300,7 @@ test('rates benzo(a)pyrene and metals against the EU values and shows time cover
     `${formatted(Number(top.properties['bapCoverage']), 1)} %`,
   );
   await expect(card(page)).toContainText('2004/107/EC');
-  expect(param(page, 'measures')).toBe('air-quality-stations:bapMean');
+  expect(param(page, 'measures')).toBe('ro-air-quality-stations:bapMean');
 
   // A metal series short of the minimum time coverage shows its coverage but no mean.
   const short = stations.find(
@@ -306,7 +308,7 @@ test('rates benzo(a)pyrene and metals against the EU values and shows time cover
   );
   if (short) {
     await page.goto(
-      `gods-eye?layer=none&overlays=air-quality-stations&feature=air-quality-stations/${short.id}`,
+      `gods-eye?layer=none&overlays=ro-air-quality-stations&feature=ro-air-quality-stations/${short.id}`,
     );
     const row = card(page).locator('dl > div').filter({ hasText: 'Lead annual mean' });
     await expect(row).toContainText('Not available');

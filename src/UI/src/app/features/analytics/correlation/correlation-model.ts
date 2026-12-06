@@ -1,0 +1,69 @@
+import { Signal } from '@angular/core';
+import { MeasuredValues } from '../../../shared/analytics/coverage-gaps';
+import { ScatterPoint } from '../../../shared/charts/scatter-chart/scatter-chart.component';
+
+/** A scatter needs at least this many places: levels with fewer are not offered. */
+export const MIN_PLACES = 3;
+
+export type AxisKey = 'x' | 'y' | 'z';
+export const AXIS_NAMES: Record<AxisKey, string> = { x: 'X', y: 'Y', z: 'Z' };
+
+/**
+ * The panel's query parameters (its inputs, bound from the URL), as its services read them: indicator keys
+ * (`<dataset>/<indicator>`), periods, the level, the % change starts, the lag, the log scales, the dot size and the tab.
+ */
+export interface CorrelationParams {
+  readonly x: Signal<string | undefined>;
+  readonly xperiod: Signal<string | undefined>;
+  readonly y: Signal<string | undefined>;
+  readonly yperiod: Signal<string | undefined>;
+  readonly level: Signal<string | undefined>;
+  readonly z: Signal<string | undefined>;
+  readonly zperiod: Signal<string | undefined>;
+  readonly xfrom: Signal<string | undefined>;
+  readonly yfrom: Signal<string | undefined>;
+  readonly zfrom: Signal<string | undefined>;
+  readonly lag: Signal<string | undefined>;
+  readonly logx: Signal<string | undefined>;
+  readonly logy: Signal<string | undefined>;
+  readonly logz: Signal<string | undefined>;
+  readonly size: Signal<string | undefined>;
+  readonly mode: Signal<'2d' | '3d'>;
+}
+
+/** The periods of a % change on an axis: the start before the end. */
+export interface ChangePeriods {
+  readonly from: string;
+  readonly to: string;
+}
+
+/** A computed % change on an axis (ADR-0030): its periods and the published values of both, per place. */
+export interface AxisChange extends ChangePeriods {
+  readonly start: ReadonlyMap<string, number>;
+  readonly end: ReadonlyMap<string, number>;
+  readonly missing: number;
+  readonly nonPositiveBase: number;
+}
+
+/** An axis's values as plotted (published, or a % change computed from two periods), with its coverage gaps. */
+export interface AxisValues extends MeasuredValues {
+  readonly change: AxisChange | null;
+}
+
+/** A place with its values on the axes; `z` only means something in 3D mode. */
+export type CorrelationPoint = ScatterPoint & { readonly z: number };
+
+/** A % change when its start is before its end; null otherwise (the axis shows the value of its period). */
+export function changeOf(from: string | undefined, to: string | undefined): ChangePeriods | null {
+  return from && to && from < to ? { from, to } : null;
+}
+
+/** "X", "X and Y", "X, Y and Z". */
+export function andList(items: readonly string[]): string {
+  if (items.length < 2) {
+    return items[0] ?? '';
+  }
+  const head = items.slice(0, -1).join(', ');
+  const last = items.at(-1)!;
+  return $localize`:Joins axis names, such as X and Y@@data.correlationPanel.and:${head}:first: and ${last}:last:`;
+}

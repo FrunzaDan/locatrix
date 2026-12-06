@@ -1,0 +1,195 @@
+@if (!holding() && residualView(); as rv) {
+  <lx-correlation-residuals
+    [points]="rv.points"
+    [fit]="rv.fit"
+    [logX]="rv.logX"
+    [logY]="rv.logY"
+    [direction]="rv.direction"
+    [sensitive]="rv.sensitive"
+    [named]="rv.named"
+    [level]="rv.level"
+    [x]="xAxis()"
+    [y]="yAxis()"
+    [xName]="xAxis().label"
+    [yName]="yAxis().label"
+    [datasets]="rv.datasets"
+    [sources]="sources()"
+    [csvNotes]="residualCsvNotes()"
+    [(open)]="residualsOpen"
+  />
+}
+@if (!holding()) {
+  @let lines = is3d() ? threeWayLines() : readingLines();
+  @if (lines.length > 0) {
+    <section
+      class="reading-block"
+      animate.enter="lx-enter-up"
+      aria-labelledby="correlation-reading-heading"
+    >
+      <h3
+        id="correlation-reading-heading"
+        i18n="
+          Heading of the computed reading of the correlation
+          chart@@data.correlationPanel.readingHeading"
+      >
+        Reading this chart
+      </h3>
+      <ul class="reading-lines">
+        @for (line of lines; track line) {
+          <li>{{ line }}</li>
+        }
+      </ul>
+    </section>
+  }
+  @if (lagTable().length > 0) {
+    <section class="lag-block" aria-labelledby="correlation-lag-heading">
+      <h3
+        id="correlation-lag-heading"
+        i18n="Heading of the table of r for each lag@@data.correlationPanel.lagHeading"
+      >
+        Correlation by lag
+      </h3>
+      <p
+        class="lag-intro lx-muted"
+        i18n="Under the heading of the lag table@@data.correlationPanel.lagIntro"
+      >
+        X keeps its period; Y is taken k years later (or earlier, for a negative k). Pick a row to
+        show it on the chart. A lag shows when two things go together, not that one causes the
+        other.
+      </p>
+      <div class="table-scroll lag-scroll">
+        <table class="lx-table lag-table">
+          <thead>
+            <tr>
+              <th scope="col" i18n="Column of the lag table@@data.correlationPanel.lagColumn">
+                Lag
+              </th>
+              <th scope="col" i18n="Column of the lag table@@data.correlationPanel.lagYPeriod">
+                Y period
+              </th>
+              <th
+                scope="col"
+                class="num"
+                i18n="Column of the lag table@@data.correlationPanel.lagPlaces"
+              >
+                Places (n)
+              </th>
+              <th scope="col" class="num">r</th>
+              <th scope="col" class="num">ρ</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of lagTable(); track row.k) {
+              <tr [class.chosen]="row.chosen">
+                <td>
+                  <button
+                    type="button"
+                    class="lag-pick"
+                    [attr.aria-pressed]="row.chosen"
+                    (click)="setLag(row.k)"
+                  >
+                    {{ row.label }}
+                  </button>
+                </td>
+                <td>{{ row.periodLabel }}</td>
+                <td class="num lx-num">{{ fixed(row.n, 0) }}</td>
+                <td class="num lx-num">{{ fixed(row.r, 2) }}</td>
+                <td class="num lx-num">{{ fixed(row.rho, 2) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+  <details class="explainer">
+    <summary>
+      <lx-icon name="info" [size]="16" />
+      <span i18n="Opens the explanation of the correlation chart@@data.correlationPanel.howToRead"
+        >How to read this chart</span
+      >
+      <lx-icon name="expand_more" class="chevron" [size]="16" />
+    </summary>
+    @if (is3d()) {
+      <ul>
+        <li i18n="Explainer of the 3D correlation chart@@data.correlationPanel.explainer3d.dots">
+          Each dot is a place with three values: X across, Z in depth and Y up. Drag to turn the
+          chart and look at it from the front (X and Y) or from the side (Z and Y).
+        </li>
+        <li i18n="Explainer of the 3D correlation chart@@data.correlationPanel.explainer3d.partial">
+          The partial correlation is the association between X and Y among places with the same Z:
+          what is left of r once Z is held fixed. Close to r: Z does not explain the link. Much
+          closer to 0: part of the link goes with Z.
+        </li>
+        <li
+          i18n="Explainer of the 3D correlation chart@@data.correlationPanel.explainer3d.rSquared"
+        >
+          R² from X and Z is the share of the differences in Y that X and Z account for together;
+          compare it with X alone to see what Z adds.
+        </li>
+        <li i18n="Explainer of the correlation chart@@residuals.within.explainer">
+          "Same sign in" computes r again inside each larger area the places belong to (with at
+          least
+          {{
+            minGroupSize // i18n(ph="min")
+          }}
+          of them) and counts the areas where it has the same sign as r across all places. When most
+          go the other way, the pattern between areas differs from the one inside them.
+        </li>
+        <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.causes">
+          A correlation describes places, not the people in them, and does not show what causes
+          what.
+        </li>
+      </ul>
+    } @else {
+      <ul>
+        <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.dots">
+          Each dot is a place. Its position across is its value on the X axis, its height its value
+          on the Y axis.
+        </li>
+        <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.line">
+          The dashed line is the trend: the straight line that comes closest to all the dots.
+        </li>
+        <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.r">
+          Pearson r runs from −1 to 1. Near 1, places with more X tend to have more Y; near −1,
+          places with more X tend to have less Y; near 0, there is no straight-line pattern.
+        </li>
+        <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.rSquared">
+          R² is the share of the differences in Y between places that the trend line accounts for.
+        </li>
+        <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.rho">
+          Spearman ρ compares the order of the places instead of their values. It is not pulled by a
+          few extreme places and also follows a curved rise or fall. When r and ρ differ a lot, look
+          at the extreme places.
+        </li>
+        <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.outliers">
+          Places far from the line are where something else matters most; their names are written on
+          the chart.
+        </li>
+        <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.log">
+          A log scale spaces values by their ratio: equal steps are equal multiples (10, 100,
+          1,000). It helps when a few large places squeeze the others; it is offered only when every
+          value on the axis is above 0.
+        </li>
+        <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.computed">
+          A % change between two periods is computed by Locatrix from the published values of both
+          periods; it is marked "(computed)" wherever it appears, and the download lists both
+          values.
+        </li>
+        <li i18n="Explainer of the correlation chart@@residuals.within.explainer">
+          "Same sign in" computes r again inside each larger area the places belong to (with at
+          least
+          {{
+            minGroupSize // i18n(ph="min")
+          }}
+          of them) and counts the areas where it has the same sign as r across all places. When most
+          go the other way, the pattern between areas differs from the one inside them.
+        </li>
+        <li i18n="Explainer of the correlation chart@@data.correlationPanel.explainer.causes">
+          A correlation describes places, not the people in them, and does not show what causes
+          what.
+        </li>
+      </ul>
+    }
+  </details>
+}

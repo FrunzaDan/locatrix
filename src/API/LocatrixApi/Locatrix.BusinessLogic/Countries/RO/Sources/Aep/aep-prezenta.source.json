@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "aep-prezenta",
+  "name": "AEP turnout and results site (prezenta.roaep.ro), elections of 2019–2025",
+  "publisher": "Autoritatea Electorală Permanentă (AEP)",
+  "url": "https://prezenta.roaep.ro/",
+  "licence": {
+    "id": "not-stated",
+    "name": "Licence not stated (no terms on prezenta.roaep.ro)",
+    "url": "https://prezenta.roaep.ro/",
+    "commercialUse": "unconfirmed"
+  },
+  "attribution": "Source: Autoritatea Electorală Permanentă, prezenta.roaep.ro (licence not stated)",
+  "checked": "2026-12-04",
+  "comments": [
+    "AEP's turnout and results site prezenta.roaep.ro (elections of 2020–2025: <election>/data/csv/simpv/presence_now.csv per polling station with SIRUTA, voters per age group and sex included; 2019: <election>/data/presence/csv/presence_now.csv, the same layout (wave 16); <election>/data/csv/sicpv/pv_final_cnty_p_<county>.csv per UAT). **Licence not stated**: no licence or terms text on the site or on roaep.ro (checked 2026-12-04, Research 07 discovery §A; checked again 2026-12-05 for the 2019 and 2020 presence files: the site's pages hold no licence or terms text); used on the owner's decision O16 with the gap recorded, commercial use unconfirmed. Official results published by a public authority."
+  ]
+}

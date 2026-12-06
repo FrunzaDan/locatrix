@@ -1,0 +1,78 @@
+@if (!holding() && identity()) {
+  <p class="identity-key lx-muted">
+    <span
+      i18n="
+        Key under a two-source chart; the dashed line is y =
+        x@@templates.correlationPanel.identityKey"
+      >Dashed line at 45°: a place on it has the same value in both sources.</span
+    >
+  </p>
+}
+@if (!holding() && sizeKey(); as key) {
+  <div class="size-key lx-muted">
+    <span i18n="Key of the dot sizes; name such as Population (2024)@@data.correlationPanel.sizeKey"
+      >Dot area:
+      {{
+        key.name // i18n(ph="indicator")
+      }}</span
+    >
+    @for (item of key.items; track item.label) {
+      <span class="size-item">
+        <svg
+          aria-hidden="true"
+          [attr.width]="item.d + 2"
+          [attr.height]="item.d + 2"
+          class="size-circle"
+        >
+          <circle [attr.cx]="item.d / 2 + 1" [attr.cy]="item.d / 2 + 1" [attr.r]="item.d / 2" />
+        </svg>
+        {{ item.label }}
+      </span>
+    }
+    @if (key.unsizedText) {
+      <span class="size-unsized">{{ key.unsizedText }}</span>
+    }
+  </div>
+}
+@if (!holding() && bubbleRating(); as rating) {
+  @if (rating.reference.sense === 'above') {
+    <p
+      class="bubble-key lx-muted"
+      i18n="
+        Key under the correlation chart for an indicator with no better side; the first placeholder
+        is the indicator, the second the reference (a place, e.g. Romania, or the
+        average)@@data.correlationPanel.bubbleKeyAbove"
+    >
+      Dot colour:
+      {{
+        rating.name // i18n(ph="indicator")
+      }}
+      compared with
+      {{
+        rating.reference.label // i18n(ph="reference")
+      }}
+      ({{
+        rating.value  // i18n(ph="value")
+      }}). Green is higher, yellow lower; the deeper the colour, the further from it.
+    </p>
+  } @else {
+    <p
+      class="bubble-key lx-muted"
+      i18n="
+        Key under the correlation chart; the first placeholder is an indicator, the second the
+        reference (a place, e.g. Romania, or the average)@@data.correlationPanel.bubbleKey"
+    >
+      Dot colour:
+      {{
+        rating.name // i18n(ph="indicator")
+      }}
+      compared with
+      {{
+        rating.reference.label // i18n(ph="reference")
+      }}
+      ({{
+        rating.value  // i18n(ph="value")
+      }}). Green is better, yellow about the same, red worse; the darker, the further from it.
+    </p>
+  }
+}

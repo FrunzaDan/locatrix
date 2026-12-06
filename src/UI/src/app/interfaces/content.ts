@@ -1,0 +1,107 @@
+/**
+ * The app's view of src/API/LocatrixApi/Locatrix.Domain/Content/ContentModels.cs (ADR-0063): a country's content as
+ * published data. `content/<CC>.json` holds the dashboard and the words of the levels; `content/<CC>.examples.json` the
+ * example questions of Analytics. Every id was checked by the build against the catalog it published with. Checked
+ * against the artifact JSON Schemas in `contract.ts` (ADR-0033).
+ */
+import type { GeoLevel } from './geography';
+
+/** Themes of the correlation examples, in the order the gallery's filter shows them (the build checks each one). */
+export const CORRELATION_THEMES = [
+  'people',
+  'health',
+  'education',
+  'economy',
+  'public-money',
+  'housing-environment',
+  'safety-justice',
+  'civic',
+  'two-sources',
+  // Wave 19: pointed questions about money, need and fairness; the texts ask and point, results come from the data.
+  'hard-questions',
+] as const;
+export type CorrelationTheme = (typeof CORRELATION_THEMES)[number];
+
+/** A text per language code (`en` always, then the catalog's other languages): `{ "en": "Counties", "ro": "Județe" }`. */
+export type ContentText = Readonly<Record<string, string>>;
+
+export interface CountryContentArtifact {
+  readonly schemaVersion: number;
+  /** `yyyyMMdd-<8 hex>`; unchanged content keeps its version. */
+  readonly version: string;
+  readonly countryCode: string;
+  /** BCP 47 locale whose order sorts the country's place names; absent: the default order. */
+  readonly collation?: string;
+  /** Level id → its plural ("Counties"); a level without one uses the catalog's plural. */
+  readonly levelPlurals: Readonly<Partial<Record<GeoLevel, ContentText>>>;
+  /** Level id → how the dashboard's coverage line counts the level's places ("municipalities (UAT)"). */
+  readonly coverageLabels?: Readonly<Partial<Record<GeoLevel, ContentText>>>;
+  readonly kpis: readonly ContentKpi[];
+  readonly rankings: readonly ContentRanking[];
+  /** Path of the example questions (`content/<CC>.examples.json`); absent when none is published. */
+  readonly examples?: string;
+}
+
+export interface ContentExamplesArtifact {
+  readonly schemaVersion: number;
+  readonly version: string;
+  readonly countryCode: string;
+  readonly correlations: readonly CorrelationExample[];
+  readonly groups: readonly GroupsExample[];
+}
+
+export interface ContentIndicator {
+  readonly datasetId: string;
+  readonly indicatorId: string;
+}
+
+export interface ContentAxis {
+  readonly ref: ContentIndicator;
+  readonly period: string;
+}
+
+export interface ContentKpi {
+  readonly ref: ContentIndicator;
+  readonly label: ContentText;
+  /** A Material Symbols name; one the app does not know shows its generic chart icon. */
+  readonly icon: string;
+  readonly lag: number;
+}
+
+export interface ContentRanking {
+  readonly ref: ContentIndicator;
+  readonly title: ContentText;
+  readonly mode: 'value' | 'growth' | 'decline';
+  readonly lag?: number;
+}
+
+export interface CorrelationExample {
+  readonly id: string;
+  readonly title: ContentText;
+  readonly question: ContentText;
+  readonly x: ContentAxis;
+  readonly y: ContentAxis;
+  readonly level: GeoLevel;
+  readonly lookFor: ContentText;
+  /** What it is about, for the gallery's filter; absent: "Other". */
+  readonly theme?: CorrelationTheme;
+  readonly z?: ContentAxis;
+  readonly yFrom?: string;
+  readonly line?: 'identity';
+  readonly caveats?: readonly ContentText[];
+}
+
+export interface GroupsExample {
+  readonly id: string;
+  readonly title: ContentText;
+  readonly question: ContentText;
+  readonly indicator: ContentAxis;
+  readonly level: GeoLevel;
+  /** `indicator`: by the categorical indicator of `byIndicator`. */
+  readonly by: 'region' | 'size' | 'urban' | 'indicator';
+  readonly lookFor: ContentText;
+  readonly byIndicator?: ContentAxis;
+  readonly perInhabitant?: boolean;
+  readonly within?: boolean;
+  readonly caveats?: readonly ContentText[];
+}

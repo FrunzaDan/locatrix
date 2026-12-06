@@ -9,7 +9,7 @@
       "type": "object",
       "properties": {
         "schemaVersion": {
-          "type": "integer"
+          "$ref": "#/$defs/SchemaVersion"
         },
         "generatedAt": {
           "type": "string",
@@ -46,6 +46,11 @@
         "core",
         "details"
       ]
+    },
+    "SchemaVersion": {
+      "description": "The artifact contract's version (ADR-0063), the same in every published file: 4. Readers refuse a version they do not know.",
+      "type": "integer",
+      "const": 4
     }
   }
 }

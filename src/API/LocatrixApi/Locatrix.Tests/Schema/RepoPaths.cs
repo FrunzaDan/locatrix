@@ -1,4 +1,4 @@
-using Locatrix.BusinessLogic.Publishing;
+using Locatrix.BusinessLogic.Core.Publishing;
 using Locatrix.Cli.Schema;
 using Locatrix.Domain.Catalog;
 

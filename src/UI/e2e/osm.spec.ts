@@ -10,7 +10,7 @@ const card = (page: Page) => page.getByRole('complementary', { name: 'Map featur
 test('shows an OSM pharmacy with its municipality, the ODbL attribution and the whole layer as a download', async ({
   page,
 }) => {
-  const layer = published.overlay('osm-pharmacies');
+  const layer = published.overlay('ro-osm-pharmacies-points');
   const pharmacy = published
     .features(layer.id)
     .find((f) => f.properties['openingHours'] !== null && f.properties['uat'] !== null)!;

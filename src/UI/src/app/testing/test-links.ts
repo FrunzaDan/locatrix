@@ -2,7 +2,7 @@ import { Provider } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { DatasetInfo } from '../interfaces/catalog';
 import { LinksArtifact, IndicatorLink } from '../interfaces/links';
-import { LocatrixDataSource } from '../services/data-source.service';
+import { LocatrixDataSource } from '../core/data/data-source.service';
 import { FakeDataSource, testCatalog, testDataset } from './fake-data-source';
 
 /** One indicator in a test dataset: `xx-<name>/<name>` with the given category and optional sensitivity. */
@@ -81,7 +81,7 @@ const link = (
 
 /** The strongest first: a link that holds everywhere, one a control removes, one that flips, one with a sensitive side. */
 export const TEST_LINKS: LinksArtifact = {
-  schemaVersion: 1,
+  schemaVersion: 4,
   generatedAt: '2026-01-01T00:00:00Z',
   levels: [
     {

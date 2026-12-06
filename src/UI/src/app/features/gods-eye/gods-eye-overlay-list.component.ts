@@ -1,0 +1,150 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { MatIconButton } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { MatSlideToggle } from '@angular/material/slide-toggle';
+import { MatTooltip } from '@angular/material/tooltip';
+import { OverlayInfo } from '../../interfaces/catalog';
+import { COLOR_THEME } from '../../core/theme/theme.service';
+import { categoryIcon } from '../../shared/indicators/data-icons';
+import { formatNumber, formatValue } from '../../core/i18n/format';
+import { lineCount } from '../../shared/map/line-layer';
+import { pluralCategory } from '../../core/i18n/locale';
+import { geometryIcon } from '../../shared/map/map-motion';
+import { OTHER_COLOR } from '../../shared/map/overlay-format';
+import { themedColor } from '../../core/theme/palette';
+import { IconComponent } from '../../shared/ui/icon/icon.component';
+import { NewTabLinkComponent } from '../../shared/ui/new-tab-link/new-tab-link.component';
+import { OverlayTimeComponent } from './overlays/overlay-time/overlay-time.component';
+import { StatusTagComponent } from '../../shared/ui/status-tag/status-tag.component';
+import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
+import { GodsEyeOverlays } from './gods-eye-overlays.service';
+import { OverlayEntry } from './overlay-entry';
+
+/**
+ * The overlay switches of God's Eye's layer panel (ADR-0013): each overlay with its description, and while it is on
+ * its period and size, its year (ADR-0045), status, download and licence, its "Colour by" choice and its legend.
+ * Its host takes no box (`display: contents`), so the switches lay out in the panel as its own children.
+ */
+@Component({
+  selector: 'lx-gods-eye-overlay-list',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    IconComponent,
+    MatFormFieldModule,
+    MatIconButton,
+    MatSelectModule,
+    MatSlideToggle,
+    MatTooltip,
+    NewTabLinkComponent,
+    OverlayTimeComponent,
+    StatusTagComponent,
+    ViewStateComponent,
+  ],
+  templateUrl: './gods-eye-overlay-list.component.html',
+  styleUrl: './gods-eye-overlay-list.component.scss',
+})
+export class GodsEyeOverlayListComponent {
+  protected readonly overlays = inject(GodsEyeOverlays);
+  /** The theme drawn (D12): legend swatches and icons show the colours the map draws. */
+  private readonly colorTheme = inject(COLOR_THEME);
+
+  /** Pictures of an overlay's kind of data and of what it draws (UX wave 2): decoration next to its name. */
+  protected readonly categoryIcon = categoryIcon;
+  protected readonly geometryIcon = geometryIcon;
+  protected readonly otherColor = OTHER_COLOR;
+  /** What a status other than "published" means, next to the overlay's status tag. */
+  protected readonly staleText = $localize`:Overlay status explained, the latest build of the layer failed@@godsEye.overlay.stale:The latest build failed; the previous version is shown.`;
+  protected readonly partialText = $localize`:Overlay status explained, some source records were left out@@godsEye.overlay.partial:Some source records could not be used; see the build report.`;
+
+  protected ink(color: string | null): string | null {
+    return color === null ? null : themedColor(color, this.colorTheme());
+  }
+
+  protected formatCount(n: number): string {
+    return formatNumber(n);
+  }
+
+  /** Accessible name of the button that shows an overlay's description. */
+  protected aboutLabel(title: string): string {
+    return $localize`:Accessible name of the info button next to an overlay@@godsEye.overlay.about:About ${title}:overlay:`;
+  }
+
+  /** Accessible name of an overlay's legend (by its measure or its title). */
+  protected legendLabel(name: string | undefined): string {
+    return $localize`:Accessible name of an overlay's legend list@@godsEye.overlay.legend:${name}:name: legend`;
+  }
+
+  protected loadingOverlay(title: string): string {
+    return $localize`:Shown while an overlay's file loads@@godsEye.overlay.loading:Loading ${title}:overlay:…`;
+  }
+
+  /** The note under a quantile legend, in the plural form of the language for its count of values. */
+  protected quantileNote(n: number): string {
+    const count = formatNumber(n);
+    switch (pluralCategory(n)) {
+      case 'one':
+        return $localize`:Note under an overlay legend in quantiles, plural form "one" (1)@@godsEye.overlay.quantileNoteOne:Each colour holds about the same number of the ${count}:count: values.`;
+      case 'few':
+        return $localize`:Note under an overlay legend in quantiles, plural form "few" (Romanian 0, 2–19; unused in English)@@godsEye.overlay.quantileNoteFew:Each colour holds about the same number of the ${count}:count: values.`;
+      default:
+        return $localize`:Note under an overlay legend in quantiles, plural form "other" (English 0, 2+; Romanian 20+, which takes "de")@@godsEye.overlay.quantileNoteOther:Each colour holds about the same number of the ${count}:count: values.`;
+    }
+  }
+
+  /** "2 points", "120 areas": an overlay's feature count in the plural form of the language. */
+  protected featureCount(info: OverlayInfo): string {
+    const n = info.featureCount;
+    const count = formatNumber(n);
+    if (info.geometry === 'line') {
+      return lineCount(n);
+    }
+    const points = info.geometry === 'point';
+    switch (pluralCategory(n)) {
+      case 'one':
+        return points
+          ? $localize`:Overlay size, plural form "one" (English and Romanian 1)@@godsEye.overlay.pointsOne:${count}:count: point`
+          : $localize`:Overlay size, plural form "one" (English and Romanian 1)@@godsEye.overlay.areasOne:${count}:count: area`;
+      case 'few':
+        return points
+          ? $localize`:Overlay size, plural form "few" (Romanian 0, 2–19; unused in English)@@godsEye.overlay.pointsFew:${count}:count: points`
+          : $localize`:Overlay size, plural form "few" (Romanian 0, 2–19; unused in English)@@godsEye.overlay.areasFew:${count}:count: areas`;
+      default:
+        return points
+          ? $localize`:Overlay size, plural form "other" (English 0, 2+; Romanian 20+, which takes "de")@@godsEye.overlay.pointsOther:${count}:count: points`
+          : $localize`:Overlay size, plural form "other" (English 0, 2+; Romanian 20+, which takes "de")@@godsEye.overlay.areasOther:${count}:count: areas`;
+    }
+  }
+
+  /** "2025 · 7,816 points" or "2025 of 2001–2025": the year shown and, when the file is loaded, its features. */
+  protected yearText(entry: OverlayEntry): string {
+    const year = entry.year ?? '';
+    const range = entry.info.period;
+    if (entry.yearCount === null) {
+      return $localize`:Under an overlay shown one year at a time, drawn from tiles; e.g. "2025 of 2001–2025"@@overlayTime.shownOf:${year}:year: of ${range}:range:`;
+    }
+    const count = formatNumber(entry.yearCount);
+    return $localize`:Under an overlay shown one year at a time; count is its features in that year@@overlayTime.shownCount:${year}:year: · ${count}:count: in this year`;
+  }
+
+  /** The "colour by" choice that shows the overlay's own colours. */
+  protected categoryName(entry: OverlayEntry): string {
+    const colorBy = entry.info.style.colorBy;
+    return entry.categories.length > 0
+      ? (entry.info.properties.find((p) => p.id === colorBy)?.name ??
+          $localize`:Overlay "Colour by" choice, its categories (when the property has no name)@@godsEye.overlay.category:Category`)
+      : $localize`:Overlay "Colour by" choice, its single colour@@godsEye.overlay.oneColour:One colour`;
+  }
+
+  /** Legend text of one class of a measure: "11.8 – 18.2 µg/m³". */
+  protected measureClassLabel(entry: OverlayEntry, from: number, to: number): string {
+    const p = entry.measure;
+    if (!p) {
+      return '';
+    }
+    const decimals = p.decimals ?? 0;
+    return from === to
+      ? formatValue(from, p.unit ?? '', decimals)
+      : `${formatNumber(from, decimals)} – ${formatValue(to, p.unit ?? '', decimals)}`;
+  }
+}

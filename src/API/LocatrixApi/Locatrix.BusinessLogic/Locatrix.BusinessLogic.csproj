@@ -11,11 +11,15 @@
 
     <ItemGroup>
         <!-- Catalog translations (ADR-0029): Localisation/<language>/*.json, read by TextTranslations.Embedded. -->
-        <EmbeddedResource Include="Localisation\**\*.json" LogicalName="Locatrix.BusinessLogic.Localisation.%(RecursiveDir)%(Filename)%(Extension)" />
+        <EmbeddedResource Include="Core\Localisation\**\*.json" LogicalName="Locatrix.BusinessLogic.Localisation.%(RecursiveDir)%(Filename)%(Extension)" />
         <!-- Dataset spec files (ADR-0031): Countries/<CC>/Specs/<category>/<dataset-id>.json, read by DatasetSpecs.Embedded. -->
         <EmbeddedResource Include="Countries\*\Specs\**\*.json" LogicalName="Locatrix.BusinessLogic.%(Identity)" />
+        <!-- Data sources (ADR-0060): Sources/<Provider>/<id>.source.json and Countries/<CC>/Sources/<Provider>/<id>.source.json, read by SourceFiles.Embedded. -->
+        <EmbeddedResource Include="Sources\**\*.source.json;Countries\*\Sources\**\*.source.json" LogicalName="Locatrix.BusinessLogic.%(Identity)" />
         <!-- Country content (ADR-0042, ADR-0043): Countries/<CC>/scenes.json and checks.json, read by CatalogScenes and ChecksStep. -->
         <EmbeddedResource Include="Countries\*\scenes.json;Countries\*\checks.json" LogicalName="Locatrix.BusinessLogic.%(Identity)" />
+        <!-- Country content (ADR-0063): Countries/<CC>/Content/{dashboard,correlations,groups}.json, read by ContentStep. -->
+        <EmbeddedResource Include="Countries\*\Content\*.json" LogicalName="Locatrix.BusinessLogic.%(Identity)" />
     </ItemGroup>
 
     <ItemGroup>
@@ -45,7 +49,7 @@
             </_LocatrixCodeLine>
         </ItemGroup>
         <WriteLinesToFile File="$(_LocatrixCodeHashesFile)" Overwrite="true" WriteOnlyWhenDifferent="true"
-                          Lines="// &lt;auto-generated/&gt; by the LocatrixCodeHashes target (Locatrix.BusinessLogic.csproj, ADR-0038).;namespace Locatrix.BusinessLogic.Pipeline%3B;internal static class CodeHashesGenerated;{;    public static readonly (string Path, string Sha256)[] Files =;    [;@(_LocatrixCodeLine->'        (&quot;%(Relative)&quot;, &quot;%(FileHash)&quot;),');    ]%3B;}" />
+                          Lines="// &lt;auto-generated/&gt; by the LocatrixCodeHashes target (Locatrix.BusinessLogic.csproj, ADR-0038).;namespace Locatrix.BusinessLogic.Core.Pipeline%3B;internal static class CodeHashesGenerated;{;    public static readonly (string Path, string Sha256)[] Files =;    [;@(_LocatrixCodeLine->'        (&quot;%(Relative)&quot;, &quot;%(FileHash)&quot;),');    ]%3B;}" />
         <ItemGroup>
             <Compile Include="$(_LocatrixCodeHashesFile)" />
             <FileWrites Include="$(_LocatrixCodeHashesFile)" />

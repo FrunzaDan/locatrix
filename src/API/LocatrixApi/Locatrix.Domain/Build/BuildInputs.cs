@@ -1,3 +1,5 @@
+using Locatrix.Domain.Catalog;
+
 namespace Locatrix.Domain.Build;
 
 /// <summary>
@@ -10,7 +12,7 @@ namespace Locatrix.Domain.Build;
 /// <param name="Steps">One entry per report step with a fingerprint, in the report's order.</param>
 public sealed record BuildInputs(int SchemaVersion, IReadOnlyList<StepInputFiles> Steps)
 {
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = ContractVersion.Current;
 
     /// <summary>The file name, next to <c>build-report.json</c> in the published data folder.</summary>
     public const string FileName = "build-inputs.json";

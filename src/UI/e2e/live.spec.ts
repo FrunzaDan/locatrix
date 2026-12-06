@@ -87,6 +87,41 @@ test('a feed that cannot be read is said to have failed', async ({ page }) => {
   );
 });
 
+test('a layer of a feed kind this build cannot read is said in the panel, never fetched or drawn', async ({
+  page,
+}) => {
+  // The published catalog with the layer's feed kind changed to one no adapter reads (ADR-0063); still drawn as points.
+  await page.route('**/data/catalog.json', async (route) => {
+    const response = await route.fetch();
+    const catalog = (await response.json()) as { live?: { id: string; feed: string }[] };
+    for (const layer of catalog.live ?? []) {
+      if (layer.id === LAYER.id) {
+        layer.feed = 'gtfs-rt';
+      }
+    }
+    await route.fulfill({ response, json: catalog });
+  });
+  const warnings: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'warning') {
+      warnings.push(m.text());
+    }
+  });
+  const asked = await stubLive(page);
+  await page.goto(`gods-eye?live=${LAYER.id}`);
+  await mapReady(page);
+  await expect(live(page).locator('.unknown-kind')).toContainText(
+    `${LAYER.title} is not shown: this version of Locatrix cannot read its feed (kind "gtfs-rt").`,
+  );
+  await expect(live(page).getByRole('switch', { name: LAYER.title })).toHaveCount(0);
+  await expect(chip(page)).toHaveCount(0);
+  await page.waitForTimeout(1500);
+  expect(asked).toEqual([]);
+  expect(param(page, 'live')).toBeNull();
+  expect(warnings.some((w) => w.includes(`"${LAYER.id}": unknown feed kind "gtfs-rt"`))).toBe(true);
+  await audit(page);
+});
+
 test('live events are rows of the table view', async ({ page }) => {
   await stubLive(page);
   await page.goto(`gods-eye?live=${LAYER.id}&table=1`);
@@ -130,10 +165,11 @@ test('History pauses the live layers and Now resumes them', async ({ page }) => 
 });
 
 test('the live section and the dossier pass axe in light and dark', async ({ page }) => {
+  test.slow(); // the map, the dossier and four axe runs: 47–56 s alone (2026-12-06), so 60 s fails under load
   await stubLive(page);
   const [strongest] = stubEvents();
   // The municipality the strongest event lies in (published with the overlay), so "Around here now" lists it.
-  const uat = published.features('earthquakes').find((f) => f.id === strongest.id)!.properties[
+  const uat = published.features('ro-earthquakes').find((f) => f.id === strongest.id)!.properties[
     'uat'
   ] as string;
   await page.goto(`gods-eye?live=${LAYER.id}&place=${uat}`);

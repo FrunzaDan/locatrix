@@ -1,0 +1,32 @@
+:host {
+  display: block;
+}
+.bubble-key {
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+.identity-key {
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+.size-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+.size-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.size-circle circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+.size-unsized {
+  flex-basis: 100%;
+}

@@ -60,7 +60,7 @@ if (existsSync(dataSource)) {
 }
 
 // The languages' own names and the storage key, from the app's constants (one source for app and root page).
-const constantsFile = readFileSync(join(uiDir, 'src/app/constants/languages.constants.ts'), 'utf8');
+const constantsFile = readFileSync(join(uiDir, 'src/app/core/config/languages.constants.ts'), 'utf8');
 const names = Object.fromEntries(
   [...constantsFile.matchAll(/code: '([^']+)', name: '([^']+)'/g)].map((m) => [m[1], m[2]]),
 );

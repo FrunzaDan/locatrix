@@ -29,7 +29,7 @@ meaningless and optional. Colour and accessibility: [web-colour-a11y](web-colour
 - Disclosures: `.lx-expand` and `details.lx-details` close along the same path they open (ease-in-out, with a fade);
   `.lx-chevron` turns in an open `<details>`'s summary, under `[aria-expanded='true']` or with `.open`, and a summary
   holding one drops the browser triangle.
-- Changed in place: `utils/motion.ts` `settle(el)` (Web Animations, skipped under reduced motion) lets a table's rows
+- Changed in place: `shared/ui/motion.ts` `settle(el)` (Web Animations, skipped under reduced motion) lets a table's rows
   settle after a sort or page change (`lx-geo-value-table`, `lx-feature-table`).
 - Shared components: bars' rating marks pop in once the bar has grown, values fade in when they change; the
   distribution strip's marker (triangle and thick tick, one HTML element) glides to a new place; status tags pop and turn
@@ -37,12 +37,12 @@ meaningless and optional. Colour and accessibility: [web-colour-a11y](web-colour
   `info`) and pop in; the copy check turns in; a composition bar fades the other parts back under the pointer or focus.
 - Data icons: `lx-indicator-select` shows the chosen indicator's category icon in its field (`categoryIcon`,
   `.lx-indicator-select-category`; the magnifier while typing) and each dataset group's icon and category name.
-- Data icons (UX wave 2 phase 0): `utils/data-icons.ts` `categoryIcon(categoryId)` (18 catalog categories, a fallback
+- Data icons (UX wave 2 phase 0): `shared/indicators/data-icons.ts` `categoryIcon(categoryId)` (18 catalog categories, a fallback
   for an unknown id), `LIVE_LAYER_ICON`, `changeIcon` (direction only; better/worse stays with colour and words). Used on
   dataset cards and chips, KPI cards, place section nav, compare, correlation themes and cards, God's Eye overlays,
   scenes and points nearby. Icons sit beside words (`aria-hidden`), never alone.
 - Pages (UX wave 2): correlation examples fold both ways (see [web-correlation](web-correlation.md)); Analytics tabs slide
-  from the side travelled (`utils/compare-motion.ts`); map fills cross-fade on new values (a copy of the last frame faded
-  over 280 ms, `utils/map-motion.ts`; none on the first draw, a level/theme change, a camera move or reduced motion);
+  from the side travelled (`features/analytics/compare/compare-motion.ts`); map fills cross-fade on new values (a copy of the last frame faded
+  over 280 ms, `shared/map/map-motion.ts`; none on the first draw, a level/theme change, a camera move or reduced motion);
   rows, cards and legend entries stagger; meters and sparklines draw once; page headers fade and slide in; live layers
-  pulse a dot while the feed answers. Relative dates: `formatDaysAgo` in `utils/format.ts`.
+  pulse a dot while the feed answers. Relative dates: `formatDaysAgo` in `core/i18n/format.ts`.

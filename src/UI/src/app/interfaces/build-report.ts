@@ -40,6 +40,8 @@ export interface BuildStepResult {
 }
 
 export interface BuildReport {
+  /** The contract's version (ADR-0063): 4; absent in files of contract 3, which the data source still reads. */
+  readonly schemaVersion?: number;
   readonly generatedAt: string;
   readonly steps: readonly BuildStepResult[];
   /** What the run was asked to build and the dependents it added (ADR-0034). */

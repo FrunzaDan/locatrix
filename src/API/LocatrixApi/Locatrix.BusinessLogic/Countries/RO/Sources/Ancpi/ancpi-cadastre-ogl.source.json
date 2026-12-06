@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "ancpi-cadastre-ogl",
+  "name": "ANCPI — properties registered per UAT, packages under OGL-ROU-1.0",
+  "publisher": "Agenția Națională de Cadastru și Publicitate Imobiliară (ANCPI) via data.gov.ro",
+  "url": "https://data.gov.ro/organization/ancpi",
+  "licence": {
+    "id": "OGL-ROU-1.0",
+    "name": "Open Government Licence Romania 1.0 (OGL-ROU-1.0)",
+    "url": "https://data.gov.ro/pages/licence",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: ANCPI, via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)",
+  "checked": "2026-12-04",
+  "comments": [
+    "The same series' 2016–2018 packages, under OGL-ROU-1.0 (CKAN licence id uk-ogl, title \"OGL-ROU-1.0\"; the package pages link \"OGL-ROU-1.0\" to https://data.gov.ro/base/images/logoinst/OGL-ROU-1.0.pdf; checked 2026-12-04). Commercial use allowed (\"în scop comercial sau necomercial\"); section C1 of the licence asks for the sentence \"Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0\" (as for anofm-ogl)."
+  ]
+}

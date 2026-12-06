@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
   "kind": "point-count",
   "id": "ro-wikidata-monuments-count",
   "title": {
@@ -17,7 +17,7 @@
     "wikidata",
     "uat"
   ],
-  "overlay": "wikidata-monuments",
+  "overlay": "ro-wikidata-monuments",
   "snapshotPeriod": "2026",
   "zero": "coverage-gap",
   "zeroLabel": {

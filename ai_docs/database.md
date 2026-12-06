@@ -13,7 +13,7 @@ PostgreSQL + PostGIS arrive in M2 behind `Locatrix.DataAccess`.
   `boundarySources`), sources, `datasets[]`, `overlays[]`, `scenes?` (ADR-0043); optional (ADR-0029): `levels[].plural`/`counts`, `featured`, `categories`. Split off:
   `catalog-details.json` (`{id, sourceUrls, notes}`, datasets also `indicators[{id, description}]`) and
   `catalog-texts/<lang>.json` + `<lang>.details.json` (`{schemaVersion, generatedAt, language, part, texts}`); one build
-  shares `generatedAt`; core written last (`Publishing/CatalogFiles`), read back as one by `CatalogFiles.Read`.
+  shares `generatedAt`; core written last (`Core/Publishing/CatalogFiles`), read back as one by `CatalogFiles.Read`.
   `catalog-descriptions/<datasetId>.json` (every English description, `language: null`) and `<datasetId>.<lang>.json`
   (differing translations, empty when none), `{schemaVersion, generatedAt, datasetId, language, descriptions}`
   (ADR-0044, wave 15); written by `CatalogFiles.Serialize`, not read back (the details keep the descriptions).
@@ -27,20 +27,18 @@ PostgreSQL + PostGIS arrive in M2 behind `Locatrix.DataAccess`.
   in the source's words (ADR-0009 amendment), `seriesBreak` / `coverageGap` (ADR-0027) when set. Readers accept 4 or 5 columns.
 - Over 5 MiB, `observations.json` is a manifest (`parts: [{year, path, observationCount, hash}]`, no `rows`, plus
   `coverage`: indicator → level → periods with a value; `earlier`: indicator → year → places whose last row is
-  before the indicator's last year) and the rows are in `datasets/<id>/years/<yyyy>.json`, without
-  the version (ADR-0009, 2026-12-03 amendments).
+  before the indicator's last year); rows in `datasets/<id>/years/<yyyy>.json`, no version (ADR-0009, 2026-12-03).
 - `overlays/<id>/features.geojson`: RFC 7946, only declared properties. `overlays/<id>/tiles.pmtiles`: vector tiles
-  (ADR-0016), read with HTTP Range (206); warning over 10 MB. A large point overlay: latest year in GeoJSON, every
-  year in PMTiles (FIRMS, ADR-0045).
+  (ADR-0016), HTTP Range (206); warns over 10 MB. Large point overlay: latest year in GeoJSON, all in PMTiles (ADR-0045).
 - `licence` (optional, ADR-0018) on a dataset or overlay: its own licence (ODbL for OSM-derived data: the `ro-osm-*`
-  datasets and ratios, `osm-*` layers, `ro-osm-health-distance`, ADR-0036). Absent: each source's licence applies.
+  datasets and ratios, `ro-osm-*-points` layers, `ro-osm-health-distance`, ADR-0036). Absent: each source's licence applies.
 - Credits (ADR-0025, 2026-12-04 amendments): every observations file, manifest, yearly part, overlay GeoJSON, boundary
   GeoJSON (contents type `boundaries`, id = level) and `entities.json` (type `geography`, id = country) has
-  `attribution`, `licence?`, `sources`, `contents`, `disclaimer` before the data (`Publishing/PublishedCredits`; part of
+  `attribution`, `licence?`, `sources`, `contents`, `disclaimer` before the data (`Core/Publishing/PublishedCredits`; part of
   the version hash); `*.pmtiles` carry `attribution` in their metadata.
 - `build-report.json`: a step per geography, boundary level, dataset and overlay with its issues; `run` (mode,
   requested, dependents), per step `sources`, `freshness`, `inputs` (fingerprint), `keptSince` (ADR-0034).
-- `build-inputs.json` (ADR-0038, `Publishing/PublishedBuildInputs`): each step's source files for its fingerprint, never
+- `build-inputs.json` (ADR-0038, `Core/Publishing/PublishedBuildInputs`): each step's source files for its fingerprint, never
   read by the app; a step without its entry (or another hash) runs once. It travels with the report in the bundle.
 - `changelog.json` (ADR-0034 amendment): `{date, kind, id, change: added|changed|removed, version, previousVersion?,
   counts}`, newest first, appended when the catalog is written (stale or unchanged adds nothing; missing → seeded).
@@ -52,8 +50,9 @@ PostgreSQL + PostGIS arrive in M2 behind `Locatrix.DataAccess`.
 ## How it works
 
 - Status: `published` (clean), `partial` (warnings), `stale` (this build failed; previous version kept), `failed`.
-- Version = `yyyyMMdd-<sha8 of content>` (datasets: credits + rows; overlays: GeoJSON + tiles); unchanged keeps it.
-- Nothing is deleted because a build failed. `--only <ids>` keeps every other catalog entry and report step.
+- Version = `yyyyMMdd-<sha8 of content>` (`ArtifactVersion`; datasets: credits + rows; overlays: GeoJSON + tiles); unchanged keeps it.
+- Nothing is deleted because a build failed. `--only <ids>` keeps every other catalog entry and report step. A renamed
+  entry (`formerIds`, from the pack's `FormerIds`, ADR-0063) drops its old entry and folder once it publishes (`FormerFolders`).
 - Derived datasets read their inputs back from the published observations (this build's or the previous one).
 
 ## Gotchas / conventions

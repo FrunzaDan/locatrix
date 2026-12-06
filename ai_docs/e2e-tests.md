@@ -41,7 +41,9 @@ The Playwright suite in `src/UI/e2e`. Commands and scripts: [build-and-run](buil
 - Report: `npx playwright show-report playwright-report`; failure traces in `test-results/`.
 - `live.spec.ts` stubs the USGS feed (`e2e/live-stub.ts`: published events, times moved near now); `timetable.spec.ts`
   checks a known train at 2027-01-04 23:45 and Sighișoara's departures. No test reaches the network.
-- `nearby.spec.ts` (wave 17): Sighișoara's station via rail-stations in God's Eye (no extra request, keyboard radius,
+- `former-ids.spec.ts` (M5): God's Eye with `overlays=earthquakes` and the embedded map with a lent former dataset id open
+  the layer at the current id and replace the address (ADR-0063).
+- `nearby.spec.ts` (wave 17): Sighișoara's station via ro-rail-stations in God's Eye (no extra request, keyboard radius,
   axe) and on the place page (nothing before the button, exactly the point files + bounds after, axe).
 - `indicator-picker.spec.ts`: search, Escape, recently used, keyboard, axe with the list open, typing latency (main-thread
   time per keystroke < 200 ms; Event Timing logged as `PICKER`, not asserted).

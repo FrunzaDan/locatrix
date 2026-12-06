@@ -230,3 +230,97 @@ The per-wave plans of waves 1–15 were folded in here on 2026-12-05.
   e2e timing 27 passed; e2e desktop 243 passed, 2 skipped, 5 failed under load (two test fixes above, three 60 s
   timeouts: live axe, two place pages), all passing alone (23/23), the new specs 20/20 twice, Analytics axe 10/10.
 - Found: turnout above 100 % in 330 UAT rows, not named by the build report (roadmap, open work).
+
+## Modularity waves M1 and M2 (2026-12-06): spec kinds, sources as data, modules, a country-neutral core
+
+- The owner's modularity plan (ADRs 0059–0063, all accepted): phases 0–4 in two waves, without check-ins (owner:
+  "allow proceeding automatically until phase 4", later extended to phases 5–8). Every change is structural, and
+  each is proved by a full forced build against a baseline of the code before the waves: 216/216 dataset and overlay
+  versions are identical, with the same sources and the same steps and statuses.
+- Phase 0 (main session): ratchet tests in `Locatrix.Tests/Architecture` (`CountryNeutralityTests`, `FileSizeTests`
+  ≤ 600 lines); ESLint import zones per web layer and `max-lines` 600 with a `NOT_YET_SPLIT` list; `ISpecKind`,
+  `SpecFileChecker`.
+- M1, seven agents:
+  - S: 53 `*.source.json` files with a schema; `SourceRegistry` 692 → 81 lines.
+  - K: the seven spec kinds as `ISpecKind` classes next to their builders; loader 821 → 153 lines.
+  - D: census tables, local-budget lines and RO-ADAPT parameters became spec files of three new kinds.
+  - P: `IPipelineStep`, `StepExecutor` and phases; `PipelineRunner` 920 → 212 lines.
+  - Q: `ArtifactPublisher` 826 → 123 lines plus 18 publishing classes.
+  - L and N: the other large files were split. 18 backend files were over 600 lines; one is left (`TempoCountyBuilder`).
+- M2:
+  - Mechanical move (main session): 324 files into `Core/`, `Sources/<Provider>/`, `Products/` and
+    `Countries/RO/{Geography,Text,Sources/<Publisher>}/`; namespaces = folders; tests mirror the tree.
+  - A: `IPipelineModule` and `PipelineModules.All` (37 modules, the pack included); the DI file 220 → 51 lines; spec
+    kinds from modules; the code hash per module (shared + module + declared `Uses`); `ModuleBoundaryTests`.
+  - C (phase 3): `ICountryPack` supplies the adjective, the lowest-level polygons, the OSM extract, the FIRMS country
+    and the basemap area; `LowestLevelPlacing`; `SeriesBreak`, `SchoolYear` and `LevelSums` moved to Core. The country
+    allow-list is empty: no generic file names Romania.
+  - R: 44 module READMEs (each source defect has one home), `ai_docs/modules.md`, and the `pipeline-sources-*` notes
+    turned into indexes.
+- Checks:
+  - M1: `./build-test.sh` gave .NET 1657/1657, web 178 files / 1356 tests, e2e timing 27 and e2e desktop 241 + 2
+    skipped. 7 tests timed out under load; all 7 pass alone.
+  - M2: .NET 1678/1678 and format clean. A plain build after the forced one kept every step (2 s).
+  - Known differences: steps inside a phase run in module order; the place files' internal `format` hash changed once.
+
+## Modularity wave M3 (2026-12-06): generic `table` and `points` kinds, the large web files split
+
+- Phase 5 and the first half of phase 6, seven agents:
+  - T: the `table` kind (`Sources/Tabular`, ADR-0061 amendment). No builder could be re-expressed without logic
+    (PNRR chargers matched 2,298 of 2,299 UAT values but needs Bucharest sectors and partial county sums; teachers by
+    grade and health-unit history need computed values), so the C# stays.
+  - Q: the `points` kind; new overlay `ro-wastewater-plants` (ANAR, Directive 91/271/EEC report 2022, CC BY 4.0, 1,622
+    points; values checked by hand against the file and ANAR's register).
+  - G, K, M, E, P: God's Eye 3,147 → 308 lines, correlation panel 2,422 → 227, choropleth map 2,088 → 514, Explore
+    1,501 → 254, groups panel 1,155 → 424, place page 914 → 591, compare panel 881 → 587, dashboard 785 → 537;
+    `utils/util.spec.ts` split per util. Pattern: page-provided services, pure helpers, children, a folder README
+    (ADR-0062 progress). `NOT_YET_SPLIT` holds only `correlation-templates.ts` (leaves in M5).
+  - Main session: a race in `analytics-gallery.spec.ts` ("carry icons" counted chips before the next case drew).
+- Checks: `./build-test.sh` gave .NET 1754/1754, web 192 files / 1,360 tests, e2e timing 27, e2e desktop 245 + 2
+  skipped. 3 timed out under load (live axe, two place pages) and pass alone in 44–50 s; the pre-M3 code takes the
+  same 43–48 s, so they were slow before. Schemas unchanged. The new overlay was built in the real tree
+  (`build --only ro-wastewater-plants`, version `ba734ef0`).
+
+## Modularity wave M4 (2026-12-06): web feature folders, enforced boundaries, live-feed adapters
+
+- L: `LiveFeedAdapter` registry (a const map keyed by `LiveLayerInfo.kind`); USGS earthquakes is the first adapter and
+  holds every earthquake word (ids kept); an unknown kind is shown in the panel, warned once, never fetched or drawn.
+- F: the move to `core/`, `shared/`, `features/<page>/` and `shell/` as a re-runnable script (scratchpad), run on the
+  real tree after L: 643 files, 1,728 import specifiers, nothing else changed. ESLint zones per ADR-0062's amendment
+  (shared may use all of core; the shell is the root's frame). The phase-0 inline disables are gone.
+- Main session: notes, READMEs, code comments and C# doc comments pointed at the new paths (161 mentions; schema
+  descriptions regenerated); `PublishedCreditsTests` reads `core/data/download-credits.ts`; the three e2e tests that
+  take 43–56 s alone (place pages, live axe) are `test.slow()`, like the existing heavy ones.
+- Checks: `./build-test.sh` gave .NET 1754/1754, web 194 files / 1,368 tests, e2e timing 27, e2e desktop 246 + 2
+  skipped; the 3 slow tests passed alone (before they were marked slow). No data change.
+
+## Modularity wave M5 (2026-12-06): artifact contract v4 (ADR-0063)
+
+- V: one `ContractVersion.Current = 4` on every artifact kind, checked by every C# and web reader (the version before
+  is still read for one release; anything else is refused, and the app says the data is newer or older than it);
+  codes as `[{scheme, value}]` from the pack (`CodeSchemes`, `LocalCodeScheme`); `GeoMatcher.ByCode`.
+- I: 11 overlays renamed to `ro-…` (the five OSM point layers to `ro-osm-<name>-points`, because the plain names are
+  point-count dataset ids); `formerIds`, `StepIdRules`, `FormerFolders`; old links open and are rewritten by a route
+  guard; `LiveLayerInfo.feed` (`usgs-geojson`) picks the live adapter.
+- C: country content as data: `Countries/RO/Content/*.json`, the `content` step (ids checked, bad entries reported),
+  `content/RO.json` and the lazy `content/RO.examples.json`; 419 texts moved from code and XLIFF, all matched; the app
+  holds no dataset id (ESLint `NO_COUNTRY_IDS`), and `NOT_YET_SPLIT` is empty.
+- Main session: merge fixes (test packs, `PREVIOUS_VERSION.newKind` for content); a full forced build compared with
+  the data before: 20,531,860 values in 199 datasets, 63,506 overlay features (old ids mapped), 3,232 entities and
+  codes, 3,232 place files, sources, checks and links all equal; the same step statuses and issue codes (plus the
+  `content` step). The dashboard changelog e2e follows what the card shows (18 map layers changed on 2026-12-06).
+  Performance budgets re-measured: uncompressed data +4–20 % per page (the codes list), compressed +0.3–2 %; the 3D
+  correlation tab +11.6 % compressed data (the examples file holds both languages) against −1.1 % JS.
+- Checks: `./build-test.sh` gave .NET 1821/1821, web 199 files, e2e timing 27; e2e desktop 241 passed, 1 skipped,
+  2 failed (the two above, fixed; 28/28 on rerun) and 10 not run after the serial performance failure (passed on rerun).
+
+## Modularity phase 8 (M6, 2026-12-06): data partitioning measured, not adopted (ADR-0064)
+
+- Place files: 3,233 files, 788 MB; a municipality file holds 119 datasets' versions and series, so a change to one
+  municipality-level dataset rewrites all 3,181 (the `places` step: 20–32 s). A place page reads one file (45 KB gzip);
+  per-dataset shards would cost up to 119 requests per page.
+- Bundle (gzip -6): places 150 MB, datasets 120 MB, overlays 42 MB, core 11 MB (323 MB; the pinned v3 bundle is 307 MB).
+  A typical release touches 87 % of it, so a four-part bundle saves 13 %.
+- Decision: keep place files whole and one bundle; revisit at 1 GB compressed, more than weekly releases, a `places`
+  step over 5 minutes, a place file over 1 MB / 150 KB gzip, or a second country (then split by country first).
+- That closes the modularity plan (phases 0–8, ADRs 0059–0064).

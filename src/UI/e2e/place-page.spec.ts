@@ -105,6 +105,7 @@ test.describe('place page with place files', () => {
   );
 
   test('a county shows its values from its place file', async ({ page }) => {
+    test.slow(); // a ~47k-element page, axe in light and dark: 43–51 s alone (2026-12-06), so 60 s fails under load
     await checkPlace(page, 'nuts3', county().id);
     // Its municipalities are listed and linked.
     const inside = page.locator('lx-place-children-table');
@@ -113,6 +114,7 @@ test.describe('place page with place files', () => {
   });
 
   test('a municipality shows its values and links to its county', async ({ page }) => {
+    test.slow(); // as above: 43–49 s alone
     await checkPlace(page, 'lau', municipality().id);
     await page.locator('.parent a').click();
     await expect(page).toHaveURL(new RegExp(`/places/${county().id}$`));

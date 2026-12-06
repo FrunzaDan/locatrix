@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "roadapt-climate",
+  "id": "ro-roadapt-temperature",
+  "title": {
+    "en": "Mean annual air temperature, projected (RO-ADAPT)",
+    "ro": "Temperatura medie anuală a aerului, proiecție (RO-ADAPT)"
+  },
+  "description": {
+    "en": "Mean annual air temperature projected by RO-ADAPT's regional climate models under the scenarios RCP4.5 and RCP8.5: 30-year averages per municipality, county and development region, with the spread of the models.",
+    "ro": "Temperatura medie anuală a aerului proiectată de modelele climatice regionale RO-ADAPT în scenariile RCP4.5 și RCP8.5: medii pe 30 de ani pe localitate, județ și regiune de dezvoltare, cu dispersia modelelor."
+  },
+  "category": "climate",
+  "tags": [
+    "climate",
+    "projections",
+    "RCP4.5",
+    "RCP8.5",
+    "RO-ADAPT",
+    "uat"
+  ],
+  "code": "tasAdjust",
+  "slug": "temperature",
+  "name": "Mean annual temperature",
+  "definition": "The arithmetic mean of the year's daily mean air temperatures, in °C (RO-ADAPT code tasAdjust).",
+  "unit": "°C",
+  "decimals": 1,
+  "low": {
+    "column": "p25",
+    "label": "25th percentile of the models"
+  },
+  "high": {
+    "column": "p75",
+    "label": "75th percentile of the models"
+  },
+  "bandLabel": {
+    "en": "25th–75th percentile of the models",
+    "ro": "percentilele 25–75 ale modelelor"
+  }
+}

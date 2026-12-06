@@ -1,0 +1,32 @@
+:host {
+  display: block;
+}
+.gallery {
+  margin-bottom: 16px;
+}
+.result {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.attribution {
+  margin-top: 12px;
+}
+@media (max-width: 1100px) {
+  .result {
+    grid-template-columns: 1fr;
+  }
+}
+.chart-block {
+  min-width: 0;
+}
+
+/* While the next case loads, the held chart stays and dims a little: its dots then move to their new places. */
+.result.busy .chart-block {
+  opacity: 0.72;
+  transition: opacity var(--lx-motion-fast) var(--lx-ease-out);
+}
+.result .chart-block {
+  transition: opacity var(--lx-motion-medium) var(--lx-ease-out);
+}

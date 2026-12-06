@@ -1,5 +1,4 @@
-using Locatrix.BusinessLogic.Abstractions;
-
+using Locatrix.BusinessLogic.Core.Abstractions;
 namespace Locatrix.Tests.Common;
 
 /// <summary>

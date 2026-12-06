@@ -1,0 +1,26 @@
+/* The `.stats` column beside the chart. */
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+/* Stat chips (UX wave 2): r, R², ρ and n as small tiles with an icon; a coefficient's tile spans the row with its scale. */
+.stat-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.reading {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+.caveats {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: var(--lx-text-secondary);
+  line-height: 1.5;
+}
+.caveats .warn {
+  color: var(--lx-text);
+}

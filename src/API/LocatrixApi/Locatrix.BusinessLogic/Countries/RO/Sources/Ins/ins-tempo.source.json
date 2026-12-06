@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "ins-tempo",
+  "name": "INS TEMPO-Online",
+  "publisher": "Institutul Național de Statistică (INS)",
+  "url": "https://statistici.insse.ro/tempoins/",
+  "licence": {
+    "id": "ins-attribution",
+    "name": "INS — public statistics, reuse (commercial included) with precise source attribution",
+    "url": "https://insse.ro/cms/en/content/re-use-ess-statistics",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: INS (www.insse.ro), TEMPO-Online",
+  "comments": [
+    "Public statistics, reusable for commercial and non-commercial purposes (Law 179/2022, art. 2) with the source quoted precisely: INS, www.insse.ro, TEMPO-Online, plus the matrix and year, which the app shows with every dataset (INS re-use page). Commercial use set to allowed on 2026-12-02 by the owner's decision; INS's written reply to the reuse request is still awaited (Documentation/Research/06-ins-reuse-request.md, risk R-03)."
+  ]
+}

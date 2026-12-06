@@ -17,6 +17,9 @@
       "description": "Each place's bounding box at one level, so the map can move to a place without downloading its polygon.",
       "type": "object",
       "properties": {
+        "schemaVersion": {
+          "$ref": "#/$defs/SchemaVersion"
+        },
         "level": {
           "$ref": "#/$defs/GeoLevel"
         },
@@ -29,6 +32,7 @@
         }
       },
       "required": [
+        "schemaVersion",
         "level",
         "bounds"
       ],
@@ -43,6 +47,11 @@
         "lau",
         "locality"
       ]
+    },
+    "SchemaVersion": {
+      "description": "The artifact contract's version (ADR-0063), the same in every published file: 4. Readers refuse a version they do not know.",
+      "type": "integer",
+      "const": 4
     }
   }
 }

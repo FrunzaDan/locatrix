@@ -1,6 +1,5 @@
-import { AppConfig } from '../app/constants/app-config.constants';
+import { AppConfig } from '../app/core/config/app-config.constants';
 import { basemapsAt } from './basemaps';
-import { ROMANIA_CONTENT } from './country-content';
 
 /** Production configuration. No secrets: the app only reads public, static data artifacts. */
 export const environment: AppConfig = {
@@ -18,6 +17,4 @@ export const environment: AppConfig = {
    * Missing → public styles, then none.
    */
   basemaps: basemapsAt('../basemap/'),
-  /** Plural level names and dashboard indicators for Romania (not in the catalog yet). */
-  countryContent: ROMANIA_CONTENT,
 };

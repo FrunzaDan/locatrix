@@ -1,0 +1,300 @@
+import {
+  computed,
+  DestroyRef,
+  inject,
+  Injectable,
+  linkedSignal,
+  signal,
+  untracked,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { take } from 'rxjs';
+import { APP_CONFIG } from '../../core/config/app-config.constants';
+import { OverlayCollection, OverlayInfo } from '../../interfaces/catalog';
+import { CatalogStore } from '../../core/stores/catalog-store.service';
+import { LocatrixDataSource } from '../../core/data/data-source.service';
+import { credits, downloadCredits, overlayCredit } from '../../core/data/download-credits';
+import { downloadText } from '../../shared/export/export';
+import { drawOrder, pickedCardFeature } from '../../shared/map/line-layer';
+import { parseOverlayTimes } from '../../shared/map/overlay-time';
+import {
+  MapFeatureLayer,
+  MapFeaturePick,
+  MapFeatureRef,
+} from '../../shared/map/choropleth-map/choropleth-map.component';
+import { GodsEyeLink } from './gods-eye-link.service';
+import { parseFeatureRef, parseMeasureRefs } from './map-url-state';
+import { OverlayEntry, overlayEntry, overlayFeatureLayer, OverlayState } from './overlay-entry';
+
+/**
+ * The map overlays of God's Eye (stations, events, areas; ADR-0013): which are on (`overlays=`), their files (fetched
+ * the first time one is switched on; a tiled one is read tile by tile, ADR-0016), the measure each is coloured by
+ * (`measures=`), the year shown of an overlay by year (`otime=`, ADR-0045), the layers drawn, the selected feature
+ * (`feature=`) and its card, and the whole layer's download.
+ */
+@Injectable()
+export class GodsEyeOverlays {
+  private readonly catalog = inject(CatalogStore);
+  private readonly dataSource = inject(LocatrixDataSource);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly appName = inject(APP_CONFIG).appName;
+  private readonly link = inject(GodsEyeLink);
+
+  readonly activeOverlayIds = linkedSignal({
+    source: () => ({
+      link: { overlays: this.link.query.overlays() },
+      deps: new Set(this.catalog.overlays().map((o) => o.id)),
+    }),
+    computation: this.link.writes.follow<
+      { overlays: string | undefined },
+      ReadonlySet<string>,
+      readonly string[]
+    >(
+      ({ overlays }, known) => [
+        ...new Set((overlays ?? '').split(',').filter((id) => known.has(id))),
+      ],
+      (previous, known) => previous.filter((id) => known.has(id)),
+    ),
+  });
+  /** Overlay files by id, fetched the first time an overlay is switched on. */
+  private readonly overlayFiles = signal<ReadonlyMap<string, OverlayState>>(new Map());
+  /** Overlay id → numeric property it is coloured by (only declared measures). */
+  readonly overlayMeasures = linkedSignal({
+    source: () => ({
+      link: { measures: this.link.query.measures() },
+      deps: new Map(this.catalog.overlays().map((o) => [o.id, o.style.measures ?? []])),
+    }),
+    computation: this.link.writes.follow<
+      { measures: string | undefined },
+      ReadonlyMap<string, readonly string[]>,
+      ReadonlyMap<string, string>
+    >(
+      ({ measures }, declared) =>
+        new Map(
+          [...parseMeasureRefs(measures)].filter(([overlay, property]) =>
+            declared.get(overlay)?.includes(property),
+          ),
+        ),
+    ),
+  });
+
+  /** Overlay id → the year asked for (link or panel); the year shown falls back to the latest (`overlayYear`). */
+  private readonly overlayTimes = linkedSignal({
+    source: () => ({ link: { otime: this.link.query.otime() }, deps: null }),
+    computation: this.link.writes.follow<
+      { otime: string | undefined },
+      null,
+      ReadonlyMap<string, string>
+    >(({ otime }) => parseOverlayTimes(otime)),
+  });
+
+  readonly overlayEntries = computed<OverlayEntry[]>(() => {
+    const all = this.catalog.overlays();
+    const active = this.activeOverlayIds();
+    const files = this.overlayFiles();
+    const chosen = this.overlayMeasures();
+    const times = this.overlayTimes();
+    return all.map((info) =>
+      overlayEntry(info, {
+        all,
+        active,
+        state: files.get(info.id),
+        measureId: chosen.get(info.id),
+        yearAsked: times.get(info.id),
+      }),
+    );
+  });
+
+  /**
+   * Active overlays drawn on the map: areas first, then points, each group in catalog order. A tiled overlay is drawn
+   * from its PMTiles archive (ADR-0016) and its GeoJSON file is never downloaded.
+   */
+  readonly overlayLayers = computed<MapFeatureLayer[]>(() =>
+    this.overlayEntries()
+      .filter(
+        (e) => e.active && e.state !== 'failed' && (e.info.tiles || typeof e.state === 'object'),
+      )
+      .sort((a, b) => drawOrder(a.info.geometry) - drawOrder(b.info.geometry))
+      .map((e) =>
+        overlayFeatureLayer(
+          e,
+          e.info.tiles
+            ? {
+                url: new URL(this.dataSource.artifactUrl(e.info.tiles.path), document.baseURI).href,
+                layer: e.info.tiles.layer,
+              }
+            : (e.state as OverlayCollection),
+          (ids) => this.catalog.sources(ids),
+        ),
+      ),
+  );
+
+  readonly selectedFeature = linkedSignal({
+    source: () => ({
+      link: { feature: this.link.query.feature() },
+      deps: this.activeOverlayIds(),
+    }),
+    computation: this.link.writes.follow<
+      { feature: string | undefined },
+      readonly string[],
+      MapFeatureRef | null
+    >(
+      ({ feature }, active) => {
+        const ref = parseFeatureRef(feature);
+        return ref && active.includes(ref.layerId) ? ref : null;
+      },
+      (previous, active) => (previous && active.includes(previous.layerId) ? previous : null),
+    ),
+  });
+  /** The last feature picked on the map with the properties it was drawn with (a tiled layer has no file loaded). */
+  private readonly pickedFeature = signal<MapFeaturePick | null>(null);
+  readonly selectedFeatureCard = computed(() => {
+    const ref = this.selectedFeature();
+    const entry = this.overlayEntries().find((e) => e.info.id === ref?.layerId);
+    const file = entry?.state;
+    const picked = this.pickedFeature();
+    const feature =
+      typeof file === 'object'
+        ? file.features.find((f) => f.id === ref?.featureId)
+        : picked && picked.layerId === ref?.layerId && picked.featureId === ref.featureId
+          ? pickedCardFeature(picked)
+          : undefined;
+    return entry && feature
+      ? {
+          overlay: entry.info,
+          feature,
+          sources: this.catalog.sources(entry.info.sourceIds),
+          notes: this.catalog.overlayDetails(entry.info.id)?.notes ?? [],
+        }
+      : null;
+  });
+
+  /** Overlay whose download failed (its link shows why). */
+  readonly overlayDownloadFailed = signal<string | null>(null);
+
+  /** Selects a feature picked on the map or chosen in the table (a pick keeps the properties it was drawn with). */
+  selectFeature(ref: MapFeatureRef | MapFeaturePick): void {
+    if ('properties' in ref) {
+      this.pickedFeature.set(ref);
+    }
+    this.selectedFeature.set({ layerId: ref.layerId, featureId: ref.featureId });
+  }
+
+  /**
+   * The map found the selected feature of a tiled layer in its tiles (a `feature=` link): its card can show it now. A
+   * pick of the same feature by a click is kept as it is.
+   */
+  onSelectedFeatureFound(pick: MapFeaturePick): void {
+    const ref = this.selectedFeature();
+    const picked = this.pickedFeature();
+    if (
+      ref?.layerId === pick.layerId &&
+      ref.featureId === pick.featureId &&
+      !(picked?.layerId === pick.layerId && picked.featureId === pick.featureId)
+    ) {
+      this.pickedFeature.set(pick);
+    }
+  }
+
+  toggleOverlay(id: string, on: boolean): void {
+    const order = this.catalog.overlays().map((o) => o.id);
+    this.activeOverlayIds.update((ids) => order.filter((o) => (o === id ? on : ids.includes(o))));
+    if (!on && this.selectedFeature()?.layerId === id) {
+      this.selectedFeature.set(null);
+    }
+  }
+
+  /** Shows another year of an overlay by year (ADR-0045). */
+  setOverlayYear(overlayId: string, year: string): void {
+    this.overlayTimes.update((current) => new Map(current).set(overlayId, year));
+  }
+
+  /** Colours an overlay by one of its measures, or by its categories when `propertyId` is empty. */
+  setOverlayMeasure(overlayId: string, propertyId: string): void {
+    this.overlayMeasures.update((current) => {
+      const next = new Map(current);
+      if (propertyId) {
+        next.set(overlayId, propertyId);
+      } else {
+        next.delete(overlayId);
+      }
+      return next;
+    });
+  }
+
+  /** A tiled overlay whose tiles could not be read: shown as failed in the panel, like a failed file. */
+  onFeatureLayerFailed(id: string): void {
+    if (this.overlayFiles().get(id) !== 'failed') {
+      this.setOverlayFile(id, 'failed');
+    }
+  }
+
+  /** A feature's card shows its layer's notes, which are in the catalog's details (ADR-0044): loaded on first need. */
+  loadCardNotes(): void {
+    if (this.selectedFeature()) {
+      this.catalog.loadDetails();
+    }
+  }
+
+  /**
+   * Fetches each overlay file the first time it is switched on (run in an effect); a failure is shown in the panel.
+   * Tiled overlays are read tile by tile by the map instead.
+   */
+  fetchActiveFiles(): void {
+    const tiled = new Set(
+      this.catalog
+        .overlays()
+        .filter((o) => o.tiles)
+        .map((o) => o.id),
+    );
+    const ids = this.activeOverlayIds().filter((id) => !tiled.has(id));
+    const files = untracked(this.overlayFiles);
+    for (const id of ids.filter((i) => !files.has(i))) {
+      this.setOverlayFile(id, 'loading');
+      this.dataSource
+        .overlay(id)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (data) => this.setOverlayFile(id, data),
+          error: () => this.setOverlayFile(id, 'failed'),
+        });
+    }
+  }
+
+  /** The overlay's published GeoJSON, offered as a download (the whole layer; ODbL 4.6 for OSM layers, ADR-0018). */
+  overlayDownloadUrl(info: OverlayInfo): string {
+    return this.dataSource.artifactUrl(info.path);
+  }
+
+  /**
+   * Downloads the whole layer with its sources, licences and disclaimer as top-level members (RFC 7946 foreign
+   * members): the file's own (ADR-0025, 2026-12-04 amendment) or the app's in the page's language (`downloadCredits`).
+   * The link's own URL (the published file, with its English credits) stays for "save link as".
+   */
+  downloadOverlay(event: Event, info: OverlayInfo): void {
+    event.preventDefault();
+    this.overlayDownloadFailed.set(null);
+    this.dataSource
+      .overlay(info.id)
+      .pipe(take(1))
+      .subscribe({
+        next: (collection) => {
+          const credited = credits(
+            [overlayCredit(info, this.catalog.sources(info.sourceIds))],
+            this.appName,
+          );
+          const file = {
+            type: 'FeatureCollection',
+            ...downloadCredits(collection, credited),
+            features: collection.features,
+          };
+          downloadText(`${info.id}.geojson`, JSON.stringify(file), 'application/geo+json');
+        },
+        error: () => this.overlayDownloadFailed.set(info.id),
+      });
+  }
+
+  private setOverlayFile(id: string, state: OverlayState): void {
+    this.overlayFiles.update((files) => new Map(files).set(id, state));
+  }
+}

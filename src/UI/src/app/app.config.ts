@@ -17,11 +17,11 @@ import {
 import { provideEchartsCore } from 'ngx-echarts';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
-import { APP_CONFIG } from './constants/app-config.constants';
-import { LocatrixDataSource } from './services/data-source.service';
-import { StaticDataSource } from './services/static-data-source.service';
-import { ThemeService } from './services/theme.service';
-import { paletteStyleTokens } from './utils/palette';
+import { APP_CONFIG } from './core/config/app-config.constants';
+import { LocatrixDataSource } from './core/data/data-source.service';
+import { StaticDataSource } from './core/data/static-data-source.service';
+import { ThemeService } from './core/theme/theme.service';
+import { paletteStyleTokens } from './core/theme/palette';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -61,7 +61,7 @@ export const appConfig: ApplicationConfig = {
     },
     // ECharts is loaded lazily, only when a chart is first rendered.
     provideEchartsCore({
-      echarts: () => import('./components/charts/echarts-setup').then((m) => m.echarts),
+      echarts: () => import('./shared/charts/echarts-setup').then((m) => m.echarts),
     }),
   ],
 };

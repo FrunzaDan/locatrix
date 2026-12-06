@@ -1,39 +1,47 @@
 import { Routes } from '@angular/router';
+import { formerIdsGuard } from './core/ids/former-ids.guard';
 
-/** Every page is lazy-loaded; pages never import each other. */
+/**
+ * Every page is lazy-loaded; pages never import each other. Pages whose links name datasets or overlays open a former
+ * id (ADR-0063) at the current one (`formerIdsGuard`, the address rewritten in place).
+ */
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   {
     path: 'dashboard',
     title: $localize`:Browser tab title of the overview page@@core.title.dashboard:Dashboard · Locatrix`,
     loadComponent: () =>
-      import('./components/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+      import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
   },
   {
     path: 'explore',
+    canActivate: [formerIdsGuard],
     title: $localize`:Browser tab title of the Explore page@@core.title.explore:Explore · Locatrix`,
     loadComponent: () =>
-      import('./components/explore/explore.component').then((m) => m.ExploreComponent),
+      import('./features/explore/explore.component').then((m) => m.ExploreComponent),
   },
   {
     path: 'gods-eye',
+    canActivate: [formerIdsGuard],
     title: $localize`:Browser tab title of the full-screen map page@@core.title.godsEye:God's Eye · Locatrix`,
     loadComponent: () =>
-      import('./components/gods-eye/gods-eye.component').then((m) => m.GodsEyeComponent),
+      import('./features/gods-eye/gods-eye.component').then((m) => m.GodsEyeComponent),
   },
   {
     path: 'datasets',
     title: $localize`:Browser tab title of the dataset catalog@@core.title.datasets:Datasets · Locatrix`,
     loadComponent: () =>
-      import('./components/dataset-list/dataset-list.component').then(
+      import('./features/datasets/dataset-list/dataset-list.component').then(
         (m) => m.DatasetListComponent,
       ),
   },
   {
     path: 'datasets/:id',
+    canActivate: [formerIdsGuard],
+    data: { formerIdPath: 'dataset' },
     title: $localize`:Browser tab title of one dataset's page@@core.title.dataset:Dataset · Locatrix`,
     loadComponent: () =>
-      import('./components/dataset-detail/dataset-detail.component').then(
+      import('./features/datasets/dataset-detail/dataset-detail.component').then(
         (m) => m.DatasetDetailComponent,
       ),
   },
@@ -41,30 +49,32 @@ export const routes: Routes = [
     path: 'places/:id',
     title: $localize`:Browser tab title of a place's page until its name is known@@placePage.title.place:Place · Locatrix`,
     loadComponent: () =>
-      import('./components/place-page/place-page.component').then((m) => m.PlacePageComponent),
+      import('./features/place/place-page.component').then((m) => m.PlacePageComponent),
   },
   {
     path: 'analytics',
+    canActivate: [formerIdsGuard],
     title: $localize`:Browser tab title of the Analytics page@@core.title.analytics:Analytics · Locatrix`,
     loadComponent: () =>
-      import('./components/analytics/analytics.component').then((m) => m.AnalyticsComponent),
+      import('./features/analytics/analytics.component').then((m) => m.AnalyticsComponent),
   },
   {
     path: 'about',
     title: $localize`:Browser tab title of the about and methodology page@@about.title.about:About and methodology · Locatrix`,
-    loadComponent: () => import('./components/about/about.component').then((m) => m.AboutComponent),
+    loadComponent: () => import('./features/about/about.component').then((m) => m.AboutComponent),
   },
   {
     path: 'admin',
     title: $localize`:Browser tab title of the build report page@@core.title.admin:Data operations · Locatrix`,
-    loadComponent: () => import('./components/admin/admin.component').then((m) => m.AdminComponent),
+    loadComponent: () => import('./features/admin/admin.component').then((m) => m.AdminComponent),
   },
   {
     // A map for other sites to frame (wave 11, agent Q): rendered without the shell (`App`).
     path: 'embed/map',
+    canActivate: [formerIdsGuard],
     title: $localize`:Browser tab title of the map made to be framed by other sites@@embed.title.map:Map · Locatrix`,
     loadComponent: () =>
-      import('./components/embed-map/embed-map.component').then((m) => m.EmbedMapComponent),
+      import('./features/embed/embed-map.component').then((m) => m.EmbedMapComponent),
   },
   { path: '**', redirectTo: 'dashboard' },
 ];

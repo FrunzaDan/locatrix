@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "cdep-deputies",
+  "name": "Chamber of Deputies: deputies per constituency and parliamentary counters",
+  "publisher": "Camera Deputaților",
+  "url": "https://www.cdep.ro/ords/pls/parlam/structura2015.ce?idl=1",
+  "licence": {
+    "id": "cdep-legal-notice",
+    "name": "Camera Deputaților legal notice: reproduction with the source named (non-commercial in the text; reuse as public information, owner's reading)",
+    "url": "https://www.cdep.ro/ords/pls/dic/site2015.page?id=794",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: Camera Deputaților, cdep.ro",
+  "checked": "2026-12-04",
+  "comments": [
+    "The Chamber of Deputies' own site: the deputies per constituency and each member's page with the official counters (ADR-0048; wave 15 M, checked 2026-12-04). robots.txt disallows only /declaratii/. No open licence. The legal notice (https://www.cdep.ro/ords/pls/dic/site2015.page?id=794) says the site's texts and multimedia are the Chamber's property and \"reproducerea lor nu este autorizată decât în scopuri necomerciale, cu respectarea integrităţii elementelor reproduse şi menţionarea sursei\". The owner's reading (2026-12-04, on legal advice, as for INS; roadmap O12): the lists are public information, reusable with the source named and linked, commercially too; Locatrix is non-commercial for now. Only names, parties, groups, page links and the counters are taken; never a birth date or age, address, photo, CV, declaration or sanction."
+  ]
+}

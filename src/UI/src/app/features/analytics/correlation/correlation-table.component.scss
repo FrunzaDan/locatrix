@@ -1,0 +1,23 @@
+:host {
+  display: block;
+}
+.table-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 20px 0 8px;
+}
+h3 {
+  margin: 0;
+  font-size: 13px;
+  color: var(--lx-text-secondary);
+}
+.table-scroll {
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid var(--lx-border);
+  border-radius: 8px;
+}
+.num {
+  text-align: right;
+}

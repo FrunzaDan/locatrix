@@ -1,0 +1,143 @@
+import { FakeDataSource, testOverlay } from '../../testing/fake-data-source';
+import { FlaggedDataSource } from '../../testing/flagged-data';
+import {
+  OneFeatureDataSource,
+  OverlayDataSource,
+  TiledOverlayDataSource,
+} from '../../testing/gods-eye-overlay-data';
+import { openGodsEye } from '../../testing/gods-eye-page';
+
+// God's Eye table view (GodsEyeTable) and keyboard use.
+
+describe("God's Eye keyboard and table view", () => {
+  const notice = (el: HTMLElement) => el.querySelector('lx-link-notice [role="status"]');
+  const tablePanel = (el: HTMLElement) =>
+    el.querySelector<HTMLElement>('[aria-labelledby="gods-eye-table-title"]');
+  const openTable = async (el: HTMLElement, stable: () => Promise<void>) => {
+    el.querySelector<HTMLButtonElement>('.show-table')!.click();
+    await stable();
+    await stable();
+  };
+  const row = (scope: HTMLElement, name: string) =>
+    [...scope.querySelectorAll('tr')].find((tr) => tr.textContent?.includes(name))!;
+
+  it('lists every place of the map with its value, rank and flag, and keeps a level-one heading', async () => {
+    const { el, stable } = await openGodsEye('/gods-eye', new FlaggedDataSource());
+    await openTable(el, stable);
+    const table = tablePanel(el)!;
+    expect(table.querySelector('h2')?.textContent).toContain('Table of the map');
+    expect(document.activeElement?.id).toBe('gods-eye-table-title');
+    expect(el.querySelector('h1')?.textContent).toContain("God's Eye");
+    expect(el.querySelector('.layers')).toBeNull(); // the table takes the layer panel's place
+    const north = row(table, 'North');
+    expect(north.textContent).toContain('100 people');
+    expect(north.querySelector('lx-value-flag')?.textContent).toContain('provisional');
+    expect(row(table, 'South').querySelector('td')?.textContent?.trim()).toBe('1');
+  });
+
+  it('opens a place chosen in the table, then gives the focus back to the button that opened it', async () => {
+    const { el, router, stable } = await openGodsEye('/gods-eye');
+    await openTable(el, stable);
+    row(tablePanel(el)!, 'North').querySelector<HTMLButtonElement>('button.select')!.click();
+    await stable();
+    expect(router.parseUrl(router.url).queryParamMap.get('place')).toBe('XX1');
+    expect(el.querySelector('[aria-label="Place details"] h2')?.textContent).toContain('North');
+    tablePanel(el)!
+      .querySelector<HTMLButtonElement>('button[aria-label="Close the table"]')!
+      .click();
+    await stable();
+    await stable();
+    expect(tablePanel(el)).toBeNull();
+    expect(document.activeElement?.classList.contains('show-table')).toBe(true);
+  });
+
+  it('lists the points of an active overlay with their tooltip values and opens one from the table', async () => {
+    const { el, router, stable } = await openGodsEye(
+      '/gods-eye?overlays=xx-stations',
+      new OverlayDataSource(),
+    );
+    await openTable(el, stable);
+    const features = tablePanel(el)!.querySelector<HTMLElement>('lx-feature-table')!;
+    expect(features.textContent).toContain('Station type');
+    expect(row(features, 'Hilltop').textContent).toContain('Synoptic');
+    row(features, 'Hilltop').querySelector<HTMLButtonElement>('button.select')!.click();
+    await stable();
+    expect(router.parseUrl(router.url).queryParamMap.get('feature')).toBe('xx-stations/s1');
+    expect(el.querySelector('[aria-label="Map feature details"] h2')?.textContent).toContain(
+      'Hilltop',
+    );
+  });
+
+  const overlayCount = async (source: FakeDataSource) => {
+    const { el, stable } = await openGodsEye('/gods-eye?overlays=xx-stations', source);
+    await openTable(el, stable);
+    const features = tablePanel(el)!.querySelector<HTMLElement>('lx-feature-table')!;
+    return features.querySelector('[lxFeatureCount]')!.textContent!.replace(/\s+/g, ' ').trim();
+  };
+
+  it('counts the rows of an overlay table in the plural form: several points', async () => {
+    expect(await overlayCount(new OverlayDataSource())).toBe('2 points');
+  });
+
+  it('counts the rows of an overlay table in the plural form: one point', async () => {
+    expect(await overlayCount(new OneFeatureDataSource('point'))).toBe('1 point');
+  });
+
+  it('counts the rows of an overlay table in the plural form: one area', async () => {
+    expect(await overlayCount(new OneFeatureDataSource('polygon'))).toBe('1 area');
+  });
+
+  it('keeps the open table in the link', async () => {
+    const { el, router, stable } = await openGodsEye('/gods-eye');
+    expect(router.parseUrl(router.url).queryParamMap.get('table')).toBeNull();
+    await openTable(el, stable);
+    expect(router.parseUrl(router.url).queryParamMap.get('table')).toBe('1');
+    tablePanel(el)!
+      .querySelector<HTMLButtonElement>('button[aria-label="Close the table"]')!
+      .click();
+    await stable();
+    expect(router.parseUrl(router.url).queryParamMap.get('table')).toBeNull();
+  });
+
+  it('opens the table from a link', async () => {
+    const { el } = await openGodsEye('/gods-eye?table=1&place=XX1');
+    expect(tablePanel(el)).not.toBeNull();
+    expect(row(tablePanel(el)!, 'North').textContent).toContain('100 people');
+    expect(notice(el)).toBeNull();
+  });
+
+  it('shows the map for a table setting it cannot use, and says so', async () => {
+    const { el } = await openGodsEye('/gods-eye?table=maybe');
+    expect(tablePanel(el)).toBeNull();
+    expect(notice(el)?.textContent).toContain(
+      '“maybe” is not a table setting (1); showing the map.',
+    );
+  });
+
+  it('offers the download for an overlay drawn from tiles, whose features the app never has', async () => {
+    const { el, stable } = await openGodsEye(
+      '/gods-eye?overlays=xx-areas',
+      new TiledOverlayDataSource(),
+    );
+    await openTable(el, stable);
+    const table = tablePanel(el)!;
+    expect(table.textContent).toContain('drawn from map tiles');
+    expect(table.querySelector('a[download="xx-areas.geojson"]')).not.toBeNull();
+    expect(table.querySelector('lx-feature-table')).toBeNull();
+  });
+
+  it('gives the map the place names and the indicator direction, and selects a place asked for from the keyboard', async () => {
+    const { map, router, stable } = await openGodsEye('/gods-eye');
+    expect(map().placeName()!('XX2')).toBe('South');
+    expect(map().direction()).toBeUndefined();
+    map().placeRequested.emit('XX2');
+    await stable();
+    expect(router.parseUrl(router.url).queryParamMap.get('place')).toBe('XX2');
+  });
+
+  it('describes each overlay to screen readers next to its switch', async () => {
+    const { el } = await openGodsEye('/gods-eye', new OverlayDataSource());
+    const about = el.querySelector('#overlay-about-xx-stations');
+    expect(about?.textContent?.trim()).toBe(testOverlay().description);
+  });
+});

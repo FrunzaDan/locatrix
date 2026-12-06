@@ -1,4 +1,4 @@
-using Locatrix.BusinessLogic.Abstractions;
+using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.DataAccess.Artifacts;
 using Locatrix.DataAccess.Configuration;
 using Locatrix.DataAccess.Raw;

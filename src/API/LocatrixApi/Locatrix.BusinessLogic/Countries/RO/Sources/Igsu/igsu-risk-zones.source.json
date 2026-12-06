@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "igsu-risk-zones",
+  "name": "Natural risk zones (zone de risc natural)",
+  "publisher": "Inspectoratul General pentru Situații de Urgență (IGSU) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/zone-de-risc-natural",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Flood zones: IGSU, natural risk zones, via data.gov.ro (CC BY 4.0)",
+  "comments": [
+    "IGSU's natural risk zones (RORISK schemas extended to INSPIRE), one Esri FileGDB read by Locatrix's own reader (ADR-0017). Licence CC BY 4.0 as stated on the data.gov.ro package, checked on every build."
+  ]
+}

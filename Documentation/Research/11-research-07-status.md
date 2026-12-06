@@ -4,7 +4,7 @@ Research only, written in wave 17 (agent R); no code, no pipeline. Docs only.
 
 Method. The status column is checked against the published catalog (`src/UI/public/data/catalog.json`: 192 datasets,
 17 overlays, 1 live layer, 5 scenes, ids read with `jq`), the spec files under `Locatrix.BusinessLogic/Countries/RO/Specs`
-and the builders under `Datasets/`, `Overlays/` and `Representation/`. "Wave 17" means a wave 17 agent is building it in
+and the builders in the module folders under `Sources/` and `Countries/RO/Sources/`. "Wave 17" means a wave 17 agent is building it in
 parallel (G, B, S, E, K; `Roadmap/history.md` "Wave 17"); it was not in the catalog when this was written. Candidates come from the Research
 07 README ([07-candidate-sources/README.md](07-candidate-sources/README.md)), `inventory.md`, `discovery.md`, the area
 files and the owner's list ([07-candidate-sources-owner-2026-12-04.md](07-candidate-sources-owner-2026-12-04.md)).

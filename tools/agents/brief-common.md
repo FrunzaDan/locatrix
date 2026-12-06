@@ -16,13 +16,12 @@ names (`<the wave's new ADRs>`), then only the notes your task needs (the index 
 
 ## Phase 0 already in your clone (build on it, do not redo it)
 - <shared records and seams added by the main session, and who may edit them>
-- Merge slots (write only directly below your own anchor, keep the blank line after your lines):
-  `Sources/SourceRegistry.cs` `All`: `// wave N <you>: …` (anchors <agents>; your `SourceInfo` fields anywhere
-  after the last existing field); `BusinessLogicDependencyInjection.cs`: `// wave N <you>: …` (<agents>);
-  `Documentation/Research/01-data-sources.md`: `### <you> (wave N)` at the end.
+- Merge slots: a new source is its own module folder (`Sources/<Provider>/` or `Countries/<CC>/Sources/<Publisher>/`:
+  code, `*.source.json`, module class, `README.md`) plus one sorted line in `PipelineModules.All`, so agents rarely
+  share a file; `Documentation/Research/01-data-sources.md`: `### <you> (wave N)` at the end.
 - Translation areas (listed in `angular.json`): <area (agent), …>. Data agents put Romanian in their own
-  `Localisation/ro/<file>.json` or inline in spec files; check a key is not already defined:
-  `grep -rn '"<key>":' src/API/LocatrixApi/Locatrix.BusinessLogic/Localisation/ro/`.
+  `Core/Localisation/ro/<file>.json` or inline in spec files; check a key is not already defined:
+  `grep -rn '"<key>":' src/API/LocatrixApi/Locatrix.BusinessLogic/Core/Localisation/ro/`.
 - Ports: <agent port, …>.
 
 ## Commands (in your clone)
@@ -50,7 +49,7 @@ names (`<the wave's new ADRs>`), then only the notes your task needs (the index 
   Locatrix is free and non-commercial for now.
 - Every value comes from a cited source through the pipeline; never an invented number. Never drop a source problem
   silently (IssueLog → build report): unplaced rows are reported with counts and sums, never spread. No hard-coded
-  country, level id or dataset id in app code. Colours from `utils/palette.ts`; keyboard use and axe must pass. Every
+  country, level id or dataset id in app code. Colours from `core/theme/palette.ts`; keyboard use and axe must pass. Every
   new UI element shows its source (credit line or chip with link and licence).
 - **Personal data (ADR-0048, owner):** no person names except members of parliament in the `representation`
   artifact; nobody's age or birth date anywhere; no addresses, photos, CVs. A registered party name that contains a
@@ -58,7 +57,7 @@ names (`<the wave's new ADRs>`), then only the notes your task needs (the index 
 - Sensitive and categorical indicators: no direction, no rank. Money: every money indicator has `MoneyBasis`.
 - No new npm or NuGet package (stop and report).
 - C#: nullable, warnings are errors; parsers `public static` with tests on small real samples. TS: strict, no `any`,
-  pure functions in `utils/` with unit tests.
+  pure functions in `shared/` or the page's folder, with unit tests.
 - Stay in your owned files (plan table); list anything else under "Outside my files".
 - Do not claim anything works unless built, tested and run. Measure sizes and times you mention.
 - About an hour of wall time; if blocked, report what is done.

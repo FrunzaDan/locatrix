@@ -7,12 +7,13 @@ import type { GeoLevel } from './generated/artifacts';
 
 export type { GeoLevel };
 
-export interface GeoCodes {
-  readonly siruta?: string;
-  readonly nuts?: string;
-  readonly lau?: string;
-  readonly countyCode?: string;
-  readonly ochaPcode?: string;
+/**
+ * One code of a place (ADR-0063): its scheme (the country's local register, declared by its pack, or a shared one such
+ * as `nuts`) and value. A place lists its codes in the pack's order, only the schemes it has a value in.
+ */
+export interface GeoCode {
+  readonly scheme: string;
+  readonly value: string;
 }
 
 export interface GeoEntity {
@@ -22,7 +23,8 @@ export interface GeoEntity {
   readonly level: GeoLevel;
   readonly name: string;
   readonly parentId?: string;
-  readonly codes: GeoCodes;
+  /** Files of contract 3 had an object (`{nuts: …}`); the data source maps it to this list. */
+  readonly codes: readonly GeoCode[];
   readonly kind?: string;
   readonly urban?: boolean;
   /** Ids the place was published under before (ADR-0023); links naming them open the place. */
@@ -34,6 +36,8 @@ export interface GeoEntity {
  * 2026-12-04, contents type `geography`); older files have none.
  */
 export interface GeographyArtifact extends Partial<ArtifactCredits> {
+  /** The contract's version (ADR-0063): 4; absent in files of contract 3, which the data source still reads. */
+  readonly schemaVersion?: number;
   readonly countryCode: string;
   readonly edition: string;
   readonly source: string;
@@ -54,6 +58,8 @@ export interface BoundaryFeature {
  */
 export interface BoundaryCollection extends Partial<ArtifactCredits> {
   readonly type: 'FeatureCollection';
+  /** The contract's version (ADR-0063): 4; absent in files of contract 3, which the data source still reads. */
+  readonly schemaVersion?: number;
   readonly features: readonly BoundaryFeature[];
 }
 
@@ -62,6 +68,8 @@ export type Bounds = readonly [number, number, number, number];
 
 /** Each place's bounding box at a tiled boundary level (`BoundaryTiles.boundsPath`). */
 export interface BoundsArtifact {
+  /** The contract's version (ADR-0063): 4; absent in files of contract 3, which the data source still reads. */
+  readonly schemaVersion?: number;
   readonly level: GeoLevel;
   readonly bounds: Readonly<Record<string, Bounds>>;
 }

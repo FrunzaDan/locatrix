@@ -5,7 +5,7 @@ using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Locatrix.BusinessLogic.Abstractions;
+using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.DataAccess.Configuration;
 using Locatrix.DataAccess.Remote;
 using Microsoft.Extensions.Logging;

@@ -8,9 +8,12 @@ One JSON file per place and level (ADR-0037), built by the `places` step; read b
 
 - `PlaceRankPolicy.IsRanked` (wave 15): sensitive or categorical indicators get no rank, percentile or band rank;
   categorical ones no average; `KeyOf` adds "unranked" for them only.
-- `Places/` (ADR-0037): `PlaceFilesBuilder` (step `places`, after the overlays; a `DependentStep` of every dataset and
+- `Products/Places/` (ADR-0037): `PlaceFilesBuilder` (step `places`, after the overlays; a `DependentStep` of every dataset and
   boundary level), `PublishedValues` (one dataset's observations in compact columns), `RankTable`/`PopulationBands`,
   `PlaceNeighbours` (STR-tree + shared line), `PlaceCredits`; population indicators per country: `ICountryPack.PopulationIndicators`.
+  `PlaceFilesBuilder.Build` only orders the steps; the parts are `PreviousPlaceFiles` (what an incremental run copies),
+  `PlaceNeighbourReader`, `PlaceBandReader`/`BandIndex`, `PlaceDatasetEntries` (one dataset's entries) and `PlaceFileJson`
+  (member order, version member); the records are in `PlaceFilesModels.cs`.
 - `places/<CC>/<level>/<id>.json` (ADR-0037): one per place at every level (catalog `countries[].places`): credits, peers
   (+ population quintile band at levels ≥ 50 places), neighbours, per dataset `periods` + per indicator `values`/`flags?`/
   `latest` (rank 1 = best or highest, gaps left out, ties share, percentile, band rank, country value, peers' mean), `missing`.

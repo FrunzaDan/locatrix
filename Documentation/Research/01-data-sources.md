@@ -420,7 +420,7 @@ marked *Assumption* or *Unverified* were not confirmed and must be checked befor
   share) and `ro-local-budget-county-council-per-capita` (per resident, Eurostat 2014+, and per domicile; no national
   value). No direction (ADR-0015).
 
-- **Wave 7 ratios** (2026-12-04, `Derived/DerivedDatasets.cs`, no direction: no cited reference): `ro-local-budget-education-per-pupil`
+- **Wave 7 ratios** (2026-12-04, `Products/Ratios/`, no direction: no cited reference): `ro-local-budget-education-per-pupil`
   (chapter 65.02 "Învățământ" 2006–2014 + 2024, and 57.02 of the old classification 2000–2005, ÷ kindergarten children +
   pre-university pupils of school year Y−1/Y, SCL103D); `ro-local-budget-health-per-capita` (chapter 66.02 ÷ POP107D);
   `ro-local-budget-transfers-per-capita` (Σ chapter 11.02 VAT lines; subsidies 42.02 + 43.02 where listed; both; ÷ POP107D);
@@ -729,7 +729,7 @@ problem found: the HDX rings of Argeș, Vâlcea, Cluj and Alba touch themselves 
 Centru and Sud-Muntenia are therefore joined with `GeometryFixer` and an overlay union, reported as info. Every region's
 area equals the sum of its counties' (checked with an independent shoelace script, 2026-12-04).
 
-**UAT area** (`ro-uat-area`, 2026-12-04): the full-resolution ANCPI polygons projected to EPSG:3035 (`Geography/Laea3035`)
+**UAT area** (`ro-uat-area`, 2026-12-04): the full-resolution ANCPI polygons projected to EPSG:3035 (`Core/Geography/Laea3035`)
 and measured; period = the layer's `editingInfo.dataLastEditDate` (2026-11-18). Sum of the 3,181 UATs = 238,393.88 km²,
 **+3.17 km² (+0.001 %)** from INS's land fund total for 2014 (TEMPO AGR101B, 23,839,071 ha). Counties: median |difference|
 0.06 %, extremes Ilfov −0.86 %, Gorj −0.52 %, Giurgiu +0.55 %, Bucharest +0.47 %. UATs differ more (Alba, 78 UATs: median
@@ -1003,11 +1003,17 @@ Both read through CKAN `package_show` (licence id re-checked on every build; a c
   Checked 2026-12-04 (`package_show`). Source problems reported in the build report: 5 dam importance classes and
   5 importance categories outside I–V / A–D (shown as not stated), 1 repeated dam id (`CD_1346`), 2 dams outside every
   UAT. The dam holder (`detinator`, sometimes a company or a person) is not published.
+- **ANAR urban wastewater report (Directive 91/271/EEC)**, data.gov.ro package `raportare-directiva-91-271-ec` (wave M3 Q):
+  12 CSVs of the 2022 report; used: the treatment plants file (1,622 rows, plants and collecting systems, some ended
+  in 2021), as the `points` overlay `ro-wastewater-plants`. Licence: CKAN `CC-BY-4.0`, checked 2026-12-06. Units
+  (population equivalents, m³ per year) confirmed on ANAR's register page for a plant. Source problems in the build
+  report: three bytes that are not UTF-8 in one name; 2 border plants outside every UAT. The `uwwState` and
+  `ISCON`/`NOTCON` fields are not published (their meaning could not be verified).
 
 ### W (rail)
 
-Checked 2026-12-04. Built as the `rail-stations` overlay and the `ro-rail-service` dataset (`Sources/RailStations.cs`,
-`Sources/RailTimetable.cs`).
+Checked 2026-12-04. Built as the `rail-stations` overlay and the `ro-rail-service` dataset (`Countries/RO/Sources/Infofer/RailStations.cs`,
+`RailTimetable.cs`).
 
 | Source | URL | Format | Licence (quoted) | Commercial use | Geo codes |
 |---|---|---|---|---|---|
@@ -1235,7 +1241,7 @@ Agricultură (APIA), data.gov.ro organisation `agentia-de-plati-si-interventie-p
 
 Checked 2026-12-04 (CKAN `package_search` of organisation `autoritatea-electorala-permanenta`, 24 packages; prezenta.roaep.ro
 by curl). Built as `ro-turnout-presidential`, `ro-turnout-parliamentary`, `ro-turnout-european`, `ro-turnout-local`,
-`ro-turnout-referendum` and `ro-mayor-party` (`Datasets/Aep*`; ADR-0048, sensitivity `civic`).
+`ro-turnout-referendum` and `ro-mayor-party` (`Countries/RO/Sources/Aep/`; ADR-0048, sensitivity `civic`).
 
 | Source | URL | Format | Licence (quoted) | Commercial use | Geo codes |
 |---|---|---|---|---|---|
@@ -1360,7 +1366,7 @@ permanent lists (18,180,175), as for every year. The age groups add up to LT at 
 ### G (wave 17)
 
 City public transport from static GTFS (ADR-0054): spec `Countries/RO/Specs/transport/ro-city-transit.json` (kind
-`gtfs-static`), one source per feed (ids `gtfs-tpbi`, `gtfs-ro-<city>`; `Sources/GtfsFeedSources.cs`). Checked 2026-12-05.
+`gtfs-static`), one source per feed (ids `gtfs-tpbi`, `gtfs-ro-<city>`; `Sources/Gtfs/GtfsFeedSources.cs`). Checked 2026-12-05.
 
 - **TPBI Bucharest–Ilfov** (`gtfs-tpbi`): https://gtfs.tpbi.ro/regional/BUCHAREST-REGION.zip (8,642,965 bytes,
   Last-Modified 2026-11-04; calendar 2026-10-07 to 2027-01-05; STB, Metrorex, STV, STCM, Regio Serv). **Licence not stated**:

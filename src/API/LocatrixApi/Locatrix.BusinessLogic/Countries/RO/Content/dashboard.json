@@ -1,0 +1,106 @@
+{
+  "$schema": "../../../Products/Content/dashboard.schema.json",
+  "collation": "ro",
+  "levelPlurals": {
+    "nuts3": {
+      "en": "Counties",
+      "ro": "Județe"
+    },
+    "lau": {
+      "en": "Municipalities",
+      "ro": "UAT-uri"
+    }
+  },
+  "coverageLabels": {
+    "lau": {
+      "en": "municipalities (UAT)",
+      "ro": "unități administrativ-teritoriale (UAT)"
+    }
+  },
+  "kpis": [
+    {
+      "ref": {
+        "datasetId": "ro-population-nuts3",
+        "indicatorId": "population"
+      },
+      "label": {
+        "en": "Population",
+        "ro": "Populație"
+      },
+      "icon": "group",
+      "lag": 10
+    },
+    {
+      "ref": {
+        "datasetId": "ro-gdp-nuts3",
+        "indicatorId": "gdp_per_inhabitant"
+      },
+      "label": {
+        "en": "GDP per inhabitant",
+        "ro": "PIB pe locuitor"
+      },
+      "icon": "euro",
+      "lag": 1
+    },
+    {
+      "ref": {
+        "datasetId": "ro-registered-unemployment",
+        "indicatorId": "unemployment_rate"
+      },
+      "label": {
+        "en": "Registered unemployment rate",
+        "ro": "Rata șomajului înregistrat"
+      },
+      "icon": "work",
+      "lag": 12
+    }
+  ],
+  "rankings": [
+    {
+      "ref": {
+        "datasetId": "ro-gdp-nuts3",
+        "indicatorId": "gdp_per_inhabitant"
+      },
+      "title": {
+        "en": "Highest GDP per inhabitant",
+        "ro": "Cel mai mare PIB pe locuitor"
+      },
+      "mode": "value"
+    },
+    {
+      "ref": {
+        "datasetId": "ro-registered-unemployment",
+        "indicatorId": "unemployment_rate"
+      },
+      "title": {
+        "en": "Highest registered unemployment",
+        "ro": "Cel mai mare șomaj înregistrat"
+      },
+      "mode": "value"
+    },
+    {
+      "ref": {
+        "datasetId": "ro-population-nuts3",
+        "indicatorId": "population"
+      },
+      "title": {
+        "en": "Fastest population growth",
+        "ro": "Cea mai rapidă creștere a populației"
+      },
+      "mode": "growth",
+      "lag": 10
+    },
+    {
+      "ref": {
+        "datasetId": "ro-population-nuts3",
+        "indicatorId": "population"
+      },
+      "title": {
+        "en": "Fastest population decline",
+        "ro": "Cea mai rapidă scădere a populației"
+      },
+      "mode": "decline",
+      "lag": 10
+    }
+  ]
+}

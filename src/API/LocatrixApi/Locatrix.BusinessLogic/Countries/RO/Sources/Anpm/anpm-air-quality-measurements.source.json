@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "anpm-air-quality-measurements",
+  "name": "Air-quality measurements (validated primary data, dataflow E1a)",
+  "publisher": "Agenția Națională pentru Protecția Mediului (ANPM) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/calitate-aer-date-de-evaluare-primare-validate-si-date-de-evaluare-primare-actualizate",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Air-quality measurements: ANPM, via data.gov.ro (CC BY 4.0)"
+}

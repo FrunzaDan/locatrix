@@ -1,0 +1,254 @@
+import { ChangeDetectionStrategy, Component, inject, input, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { MatButton } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { MatTabsModule } from '@angular/material/tabs';
+import { APP_CONFIG } from '../../core/config/app-config.constants';
+import { BasemapService } from '../../shared/map/basemap.service';
+import { CatalogStore } from '../../core/stores/catalog-store.service';
+import { GeographyStore } from '../../core/stores/geography-store.service';
+import { GeoLevel } from '../../interfaces/geography';
+import { ChoroplethMapComponent } from '../../shared/map/choropleth-map/choropleth-map.component';
+import { CopyLinkComponent } from '../../shared/ui/copy-link/copy-link.component';
+import { EntityPanelComponent } from './entity-panel/entity-panel.component';
+import { GeoValueTableComponent } from '../../shared/ui/geo-value-table/geo-value-table.component';
+import { IconComponent } from '../../shared/ui/icon/icon.component';
+import { ImageExportComponent } from '../../shared/export/image-export/image-export.component';
+import { IndicatorDescriptionComponent } from '../../shared/indicators/indicator-description/indicator-description.component';
+import { IndicatorSelectComponent } from '../../shared/indicators/indicator-select/indicator-select.component';
+import { LinkNoticeComponent } from '../../shared/ui/link-notice/link-notice.component';
+import { OpenInComponent } from '../../shared/ui/open-in/open-in.component';
+import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
+import { PeriodPlayerComponent } from '../../shared/ui/period-player/period-player.component';
+import { SourceAttributionComponent } from '../../shared/ui/source-attribution/source-attribution.component';
+import { SourceChipComponent } from '../../shared/ui/source-chip/source-chip.component';
+import { ValueFlagComponent } from '../../shared/ui/value-flag/value-flag.component';
+import { ValueViewControlComponent } from '../../shared/ui/value-view-control/value-view-control.component';
+import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
+import { ExploreExport } from './explore-export.service';
+import { ExploreLinkSync } from './explore-link-sync.service';
+import { ExploreMap } from './explore-map.service';
+import { ExplorePlacePanel } from './explore-place-panel.service';
+import { ExploreQuery } from './explore-query.service';
+import { ExploreRankings } from './explore-rankings.service';
+import { ExploreSelection } from './explore-selection.service';
+import { ExploreValues } from './explore-values.service';
+import { ExploreWords } from './explore-words.service';
+
+/**
+ * Map Explorer: pick an indicator and period, map it by the coarse boundary level or, where the dataset and the
+ * boundaries exist, by the fine one or a level above the coarse one (`shared/map/map-levels.ts`, ADR-0035); inspect an
+ * entity's trend and drill into the fine places of a coarse one.
+ * Boundary levels and their names come from the catalog (plurals from the country content, ADR-0063), never from
+ * here. The view is in the query (`shared/url/explore-url-state.ts`): `dataset`, `indicator`, `level`, `period`, `place`;
+ * once the data has loaded the page judges the opening link (a notice for each part it could not use) and rewrites the
+ * URL in place to what it shows, so "Copy link" reopens exactly this view. The main indicator's values are read only
+ * through the value view (`shared/analytics/value-view.ts`, wave 11; `values`, `from`, `pop` in the URL): as published, or
+ * computed and marked.
+ */
+@Component({
+  selector: 'lx-explore-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    CopyLinkComponent,
+    LinkNoticeComponent,
+    RouterLink,
+    MatButton,
+    MatButtonToggleModule,
+    MatFormFieldModule,
+    MatSelectModule,
+    IndicatorSelectComponent,
+    MatTabsModule,
+    IconComponent,
+    PageHeaderComponent,
+    ChoroplethMapComponent,
+    EntityPanelComponent,
+    IndicatorDescriptionComponent,
+    GeoValueTableComponent,
+    SourceAttributionComponent,
+    SourceChipComponent,
+    OpenInComponent,
+    ViewStateComponent,
+    ValueFlagComponent,
+    ValueViewControlComponent,
+    PeriodPlayerComponent,
+    ImageExportComponent,
+  ],
+  providers: [
+    ExploreQuery,
+    ExploreSelection,
+    ExploreValues,
+    ExploreWords,
+    ExploreMap,
+    ExploreRankings,
+    ExplorePlacePanel,
+    ExploreExport,
+    ExploreLinkSync,
+  ],
+  templateUrl: './explore.component.html',
+  styleUrl: './explore.component.scss',
+})
+export class ExploreComponent {
+  private readonly catalog = inject(CatalogStore);
+  private readonly geography = inject(GeographyStore);
+  private readonly defaultBasemap = inject(APP_CONFIG).basemaps[0];
+  /** The default basemap (ADR-0019), or boundaries only. */
+  protected readonly basemapStyle = inject(BasemapService).styleOf(() => this.defaultBasemap);
+
+  // The page's state lives in the feature-local services below (provided per page); this class binds the router's
+  // inputs to them and gives the template its names.
+  private readonly query = inject(ExploreQuery);
+  private readonly selection = inject(ExploreSelection);
+  private readonly valueState = inject(ExploreValues);
+  private readonly words = inject(ExploreWords);
+  private readonly layers = inject(ExploreMap);
+  private readonly rankings = inject(ExploreRankings);
+  private readonly placePanel = inject(ExplorePlacePanel);
+  private readonly exports = inject(ExploreExport);
+  private readonly linkSync = inject(ExploreLinkSync);
+
+  /** Query params (router input binding). */
+  readonly dataset = input<string>();
+  readonly indicator = input<string>();
+  readonly level = input<string>();
+  readonly period = input<string>();
+  readonly place = input<string>();
+  /** The category filter (`category=<id>`) and the drill-down tab (`tab=uat`); named by their query keys. */
+  readonly category = input<string>();
+  readonly tab = input<string>();
+  /** The value view (`shared/url/value-view-url.ts`): `values=published|change|capita|km2`, `from`, `pop`. */
+  readonly values = input<string>();
+  readonly from = input<string>();
+  readonly pop = input<string>();
+
+  protected readonly map = viewChild(ChoroplethMapComponent);
+
+  constructor() {
+    this.query.connect({
+      dataset: this.dataset,
+      indicator: this.indicator,
+      level: this.level,
+      period: this.period,
+      place: this.place,
+      category: this.category,
+      tab: this.tab,
+      values: this.values,
+      from: this.from,
+      pop: this.pop,
+    });
+    this.layers.connect(this.map);
+  }
+
+  // ── What is shown: category, indicator, level, period, place and tab ──
+  protected readonly categories = this.selection.categories;
+  protected readonly categoryShown = this.selection.categoryShown;
+  protected readonly indicatorGroups = this.selection.indicatorGroups;
+  protected readonly indicatorKey = this.selection.indicatorKey;
+  protected readonly option = this.selection.option;
+  protected readonly sources = this.selection.sources;
+  protected readonly levelOptions = this.selection.levelOptions;
+  protected readonly mapLevel = this.selection.mapLevel;
+  protected readonly isFine = this.selection.isFine;
+  protected readonly hasUatData = this.selection.hasUatData;
+  protected readonly outline = this.selection.outline;
+  protected readonly index = this.selection.index;
+  protected readonly periods = this.selection.periods;
+  protected readonly periodOptions = this.selection.periodOptions;
+  protected readonly selectedPeriod = this.selection.selectedPeriod;
+  protected readonly selectedId = this.selection.selectedId;
+  protected readonly tabShown = this.selection.tabShown;
+  protected readonly countryName = this.selection.countryName;
+  protected readonly selectEntity = this.selection.selectEntity.bind(this.selection);
+  protected readonly selectPeriod = this.selection.selectPeriod.bind(this.selection);
+  protected readonly setIndicator = this.selection.setIndicator.bind(this.selection);
+  protected readonly setLevel = this.selection.setLevel.bind(this.selection);
+  protected readonly setCategory = this.selection.setCategory.bind(this.selection);
+
+  // ── The values: value view, colour scale, number format, period player ──
+  protected readonly viewOptions = this.valueState.viewOptions;
+  protected readonly valueView = this.valueState.valueView;
+  protected readonly viewExtra = this.valueState.viewExtra;
+  protected readonly viewed = this.valueState.viewed;
+  protected readonly shownValues = this.valueState.shownValues;
+  protected readonly scale = this.valueState.scale;
+  protected readonly scaleRange = this.valueState.scaleRange;
+  protected readonly unit = this.valueState.unit;
+  protected readonly decimals = this.valueState.decimals;
+  protected readonly formatFn = this.valueState.formatFn;
+  protected readonly nationalValue = this.valueState.nationalValue;
+  protected readonly playBusy = this.valueState.playBusy;
+  protected readonly playPrepare = this.valueState.playPrepare;
+  protected readonly setValueView = this.valueState.setValueView.bind(this.valueState);
+
+  // ── Words: subtitle, labels, level names in a sentence ──
+  protected readonly levelHint = this.words.levelHint;
+  protected readonly periodLabel = this.words.periodLabel;
+  protected readonly rankOrder = this.words.rankOrder;
+  protected readonly tableNote = this.words.tableNote.bind(this.words);
+  protected readonly kindNote = this.words.kindNote;
+  protected readonly legendTitle = this.words.legendTitle;
+  protected readonly valueName = this.words.valueName;
+  protected readonly levelNoun = this.words.levelNoun;
+  protected readonly placesLabel = this.words.placesLabel;
+  protected readonly placesNoun = this.words.placesNoun;
+  protected readonly fineNoun = this.words.fineNoun;
+  protected readonly fineNounOne = this.words.fineNounOne;
+  protected readonly subtitle = this.words.subtitle;
+  protected readonly mapLabel = this.words.mapLabel;
+  protected readonly drillLabel = this.words.drillLabel;
+  protected readonly selectedCountyName = this.words.selectedCountyName;
+  protected readonly indicatorRef = this.words.indicatorRef;
+  protected readonly datasetPage = this.words.datasetPage;
+
+  // ── The map layers and the camera ──
+  protected readonly boundaries = this.layers.boundaries;
+  protected readonly overlay = this.layers.overlay;
+  protected readonly boundaryCollection = this.layers.boundaryCollection;
+  protected readonly loadingMessage = this.layers.loadingMessage;
+  protected readonly bbox = this.layers.bbox;
+  protected readonly boundaryAttribution = this.layers.boundaryAttribution;
+  protected readonly onBoundaryTilesFailed = this.layers.onBoundaryTilesFailed.bind(this.layers);
+  protected readonly selectFromTable = this.layers.selectFromTable.bind(this.layers);
+
+  // ── The tables under the map ──
+  protected readonly rankingRows = this.rankings.rankingRows;
+  protected readonly uatRows = this.rankings.uatRows;
+  protected readonly uatView = this.rankings.uatView;
+  protected readonly uatNotice = this.rankings.uatNotice;
+
+  // ── The selected place's side panel ──
+  protected readonly flagOf = this.placePanel.flagOf;
+  protected readonly nationalFlag = this.placePanel.nationalFlag;
+  protected readonly selectedDetail = this.placePanel.selectedDetail;
+  protected readonly selectedDistribution = this.placePanel.selectedDistribution;
+  protected readonly bandRank = this.placePanel.bandRank;
+
+  // ── Downloads ──
+  protected readonly exporting = this.exports.exporting;
+  protected readonly exportFailed = this.exports.exportFailed;
+  protected readonly exportGeoJson = this.exports.exportGeoJson.bind(this.exports);
+  protected readonly exportContext = this.exports.exportContext;
+  protected readonly exportNotes = this.exports.exportNotes;
+  protected readonly exportName = this.exports.exportName;
+  protected readonly municipalityNotes = this.exports.municipalityNotes;
+  protected readonly imageFooter = this.exports.imageFooter;
+
+  // ── The opening link ──
+  protected readonly linkNotices = this.linkSync.linkNotices;
+  protected readonly dismissNotices = this.linkSync.dismissNotices.bind(this.linkSync);
+
+  protected levelName(level: GeoLevel | null | undefined): string {
+    return this.selection.levelName(level);
+  }
+
+  /** A category's display name in the build's language, from the catalog. */
+  protected categoryName(id: string): string {
+    return this.catalog.categoryName(id);
+  }
+
+  /** A place's name, for what the map says to screen readers. */
+  protected readonly placeName = (id: string): string | undefined =>
+    this.geography.entity(id)?.name;
+}

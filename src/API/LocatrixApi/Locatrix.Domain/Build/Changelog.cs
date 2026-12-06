@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Locatrix.Domain.Catalog;
 
 namespace Locatrix.Domain.Build;
 
@@ -11,7 +12,7 @@ namespace Locatrix.Domain.Build;
 /// <param name="Entries">Every change recorded so far, newest first; one build's entries by kind, then id.</param>
 public sealed record ChangelogArtifact(int SchemaVersion, IReadOnlyList<ChangelogEntry> Entries)
 {
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = ContractVersion.Current;
 }
 
 /// <summary>One dataset or overlay that was added, changed or removed by one build.</summary>

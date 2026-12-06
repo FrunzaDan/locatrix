@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
   "kind": "tempo-county",
   "id": "ro-domestic-violence-victims-county",
   "title": {

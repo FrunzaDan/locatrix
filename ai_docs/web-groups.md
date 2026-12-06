@@ -8,9 +8,10 @@ ADR-0048 amendment of 2026-12-06): only computed numbers, position words and chi
 
 ## Key files
 
-`components/groups-panel/` (panel, `groups-texts.ts` words), `components/charts/strip-chart/` (`stripOptions`),
-`utils/groups.ts` (quantiles, size bands, folding, box overlap, within-band medians, jitter), `utils/groups-url-state.ts`,
-`utils/groups-templates.ts`, `environments/groups-templates.ts` (`CountryContent.groupsTemplates`, optional loader),
+`features/analytics/groups/` (panel, `groups-texts.ts` words), `shared/charts/strip-chart/` (`stripOptions`),
+`shared/analytics/groups.ts` (quantiles, size bands, folding, box overlap, within-band medians, jitter), `features/analytics/groups-url-state.ts`,
+`features/analytics/groups/groups-templates.ts`, examples in `Countries/RO/Content/groups.json` → `content/<CC>.examples.json`
+(`ContentStore.groupsTemplates`, ADR-0063),
 `locale/groups.ro.xlf`, `e2e/analytics-groups.spec.ts`.
 
 ## How it works

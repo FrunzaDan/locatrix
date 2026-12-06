@@ -1,5 +1,5 @@
 {
-  "$schema": "../../Specs/checks.schema.json",
+  "$schema": "../../Core/Specs/checks.schema.json",
   "checks": [
     {
       "id": "ro-schools-ministry-osm",

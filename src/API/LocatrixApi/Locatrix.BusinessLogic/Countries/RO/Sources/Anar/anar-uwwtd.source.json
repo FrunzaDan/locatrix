@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "anar-uwwtd",
+  "name": "Urban waste water treatment: Directive 91/271/EEC reporting (ANAR)",
+  "publisher": "Administrația Națională „Apele Române” (ANAR) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/raportare-directiva-91-271-ec",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: ANAR (Administrația Națională „Apele Române”), Directive 91/271/EEC reporting, via data.gov.ro (CC BY 4.0)",
+  "checked": "2026-12-06",
+  "comments": [
+    "data.gov.ro package raportare-directiva-91-271-ec (organisation Administrația Națională Apele Române, modified 2025-05-07): 12 CSV resources of the UWWTD Art. 15 and Art. 17 reports for 2020 and 2022. CKAN licence CC-BY-4.0, \"Creative Commons Attribution 4.0\" (read with package_show on 2026-12-06; re-checked on every build by the points spec): reuse, also commercial, with attribution.",
+    "Read by the points spec ro-wastewater-plants (resource \"UWWTD Art.15 Statii de epurare 2022\", 1,622 rows, comma-separated, UTF-8 except three stray 0xFF bytes in one name). Units checked on ANAR's register page of plant ROWP_38063_01 (https://epurare-ape-uzate-urbane.rowater.ro/ro/retea/statiiepurare/1510/, 2022 tab): capacity 3,645 l.e. = uwwCapacity, load entering 869 l.e. = uwwLoadEnteringUWWTP, treated 52,004 m³/an = uwwWasteWaterTreated. Research M3 (agent Q)."
+  ]
+}

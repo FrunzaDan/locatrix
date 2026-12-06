@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "mdlpa-programmes-ogl",
+  "name": "PNDL allocation lists (2018) and payment lists (2019–2020) (MDRAP, now MDLPA)",
+  "publisher": "Ministerul Dezvoltării Regionale și Administrației Publice (MDRAP, now MDLPA) via data.gov.ro",
+  "url": "https://data.gov.ro/organization/mdrap",
+  "licence": {
+    "id": "OGL-ROU-1.0",
+    "name": "Open Government Licence Romania 1.0 (OGL-ROU-1.0)",
+    "url": "https://data.gov.ro/pages/licence",
+    "commercialUse": "allowed"
+  },
+  "attribution": "PNDL lists: MDRAP (now MDLPA), via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)",
+  "checked": "2026-12-04",
+  "comments": [
+    "The same organisation's older packages under OGL-ROU-1.0 (CKAN uk-ogl, shown as \"OGL-ROU-1.0\" on the package pages, read 2026-12-04, e.g. https://data.gov.ro/dataset/lista-obiective-de-investitii-si-sume-alocate-prin-pndl-i-2015-2019-la-01-10-2018): the PNDL I (2015–2019) and PNDL II (2017–2020) lists of objectives and allocations at 01.10.2018 and the PNDL payment lists of 2019-11 to 2020-06. Commercial use allowed; the packages give no attribution text, so section C1 of the licence asks for \"Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0\"."
+  ]
+}

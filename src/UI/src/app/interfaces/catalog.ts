@@ -72,6 +72,11 @@ export interface LiveLayerInfo {
   readonly url: string;
   /** How it is drawn: `points` today. */
   readonly kind: string;
+  /**
+   * How its answer is read (ADR-0063): the key of its adapter in `shared/live/` (`usgs-geojson`). A feed kind this
+   * build does not know is named in the panel, never fetched or drawn.
+   */
+  readonly feed: string;
   /** The source's cadence; never polled faster. */
   readonly refreshSeconds: number;
   readonly windows?: readonly string[];
@@ -163,6 +168,8 @@ export interface CountryInfo {
   readonly representation?: string;
   /** Path of the country's `timetables/<CC>.json` (ADR-0051); absent when none is published. */
   readonly timetable?: string;
+  /** Path of the country's `content/<CC>.json` (ADR-0063: dashboard, level words, examples); absent when none is published. */
+  readonly content?: string;
 }
 
 /** Headline indicators chosen by the pipeline; each one's dataset and indicator are in the catalog. */
@@ -294,7 +301,7 @@ export interface IndicatorDefinition {
   readonly scenario?: string;
   /**
    * Identity, civic or justice data (ADR-0048): neutral colours, no direction, never ranked, no movers, KPIs or
-   * stand-outs, a fixed note. Read through `utils/indicator-traits.ts`.
+   * stand-outs, a fixed note. Read through `shared/indicators/indicator-traits.ts`.
    */
   readonly sensitivity?: IndicatorSensitivity;
   /** Makes the indicator categorical (ADR-0048): values are the codes, shown by their labels in a qualitative palette. */
@@ -392,7 +399,7 @@ export type IndicatorDescriptions = Readonly<Record<string, string>>;
 /**
  * `catalog-texts/<language>.json` (part `core`) and `<language>.details.json` (part `details`), ADR-0029 and ADR-0044:
  * English text → translation, only those that differ; any other text is shown in English. Loaded only off English;
- * `utils/catalog-text.ts` applies them, so components only ever see texts in the build's language.
+ * `core/data/catalog-text.ts` applies them, so components only ever see texts in the build's language.
  */
 export interface CatalogTexts {
   readonly schemaVersion: number;
@@ -428,6 +435,8 @@ export interface DatasetInfo {
    * absent when each source's licence applies.
    */
   readonly licence?: Licence;
+  /** The ids it was published under before (ADR-0063); links naming one are rewritten to `id`. Absent when none. */
+  readonly formerIds?: readonly string[];
 }
 
 /** A source status flag ("p" = "provisional"), listed once per code used by the dataset's observations. */
@@ -474,6 +483,8 @@ export interface OverlayInfo {
   readonly licence?: Licence;
   /** Shown one period at a time by this date property (ADR-0045); absent: every feature at once. */
   readonly time?: OverlayTime;
+  /** The ids it was published under before (ADR-0063: `earthquakes`); links naming one are rewritten to `id`. */
+  readonly formerIds?: readonly string[];
 }
 
 /** How an overlay is filtered in time (ADR-0045): a `date` property and the period length. */
@@ -555,6 +566,8 @@ export interface OverlayFeature {
 /** An overlay's GeoJSON; published files carry their credits as RFC 7946 foreign members (ADR-0025 amendment). */
 export interface OverlayCollection extends Partial<ArtifactCredits> {
   readonly type: 'FeatureCollection';
+  /** The contract's version (ADR-0063): 4; absent in files of contract 3, which the data source still reads. */
+  readonly schemaVersion?: number;
   readonly features: readonly OverlayFeature[];
 }
 
@@ -562,6 +575,14 @@ export interface OverlayCollection extends Partial<ArtifactCredits> {
 export interface IndicatorRef {
   readonly datasetId: string;
   readonly indicatorId: string;
+}
+
+/** An indicator together with its dataset, for pickers and labels. */
+export interface IndicatorOption {
+  readonly key: string;
+  readonly ref: IndicatorRef;
+  readonly dataset: DatasetInfo;
+  readonly indicator: IndicatorDefinition;
 }
 
 export function indicatorKey(ref: IndicatorRef): string {

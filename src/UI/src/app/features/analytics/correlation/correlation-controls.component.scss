@@ -1,0 +1,88 @@
+:host {
+  display: block;
+}
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.controls.three {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+fieldset {
+  border: 1px solid var(--lx-border);
+  border-radius: 10px;
+  padding: 10px 14px 14px;
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  gap: 8px;
+  align-items: center;
+}
+legend {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lx-text-secondary);
+  padding: 0 4px;
+}
+fieldset mat-form-field {
+  width: 100%;
+}
+fieldset.levels {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.level-hint {
+  margin: 0;
+  font-size: 12px;
+}
+@media (max-width: 1100px) {
+  .controls,
+  .controls.three {
+    grid-template-columns: 1fr;
+  }
+}
+.axis-options,
+.option-hint {
+  grid-column: 1 / -1;
+}
+.axis-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.from-field {
+  width: 140px;
+}
+.option-hint {
+  margin: 0;
+  font-size: 12px;
+}
+fieldset.options {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+fieldset.options .lag-field {
+  width: 280px;
+}
+fieldset.options .option-hint {
+  flex-basis: 100%;
+}
+.options-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 12px;
+}
+
+.axis-source {
+  margin: -4px 0 8px;
+  font-size: 12px;
+}

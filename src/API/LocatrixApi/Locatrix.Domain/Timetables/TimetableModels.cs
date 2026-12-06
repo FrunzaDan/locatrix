@@ -5,7 +5,7 @@ namespace Locatrix.Domain.Timetables;
 
 /// <summary>
 /// <c>timetables/&lt;CC&gt;.json</c> (ADR-0051): a country's scheduled passenger trains as the operators' published
-/// timetables give them: the stations with the position the <c>rail-stations</c> overlay uses, and per train its
+/// timetables give them: the stations with the position the <c>ro-rail-stations</c> overlay uses, and per train its
 /// operator, number, category, calendar and ordered passenger stops with their times. What the timetable plans, never
 /// where a train is: no delay, no live position. No personal data exists in it.
 /// </summary>
@@ -34,7 +34,7 @@ public sealed record TimetableArtifact(
     IReadOnlyList<TimetableTrain> Trains,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ArtifactCredits? Credits = null)
 {
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = ContractVersion.Current;
 }
 
 /// <summary>A railway operator whose timetable is in the file.</summary>

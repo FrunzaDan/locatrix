@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "seap-contracts",
+  "name": "Public procurement contracts (SEAP/SICAP open data)",
+  "publisher": "Agenția pentru Agenda Digitală a României (ADR), SEAP/SICAP, via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/achizitii-publice-2025",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: SEAP/SICAP open data, Agenția pentru Agenda Digitală a României, via data.gov.ro (CC BY 4.0)",
+  "checked": "2026-12-04",
+  "comments": [
+    "SEAP/SICAP open data, the quarterly \"Contracte\" files (contracts awarded through the electronic procurement system, per contracting authority CUI) in the data.gov.ro packages achizitii-publice-2022 … achizitii-publice-2026 (organisation agentia-pentru-agenda-digitala-a-romaniei). Each package: CKAN license_id \"CC-BY-4.0\", license_title \"Creative Commons Attribution 4.0\" (verified 2026-12-04 with package_show for all five; the builder re-checks every package on every build). Commercial use allowed with attribution. The files name firms and authorities; Locatrix publishes only sums and counts per place (no firm or person names)."
+  ]
+}

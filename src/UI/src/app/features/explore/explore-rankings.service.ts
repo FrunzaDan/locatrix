@@ -1,0 +1,105 @@
+import { computed, inject, Injectable } from '@angular/core';
+import { GeographyStore } from '../../core/stores/geography-store.service';
+import { splitCoverageGaps } from '../../shared/analytics/coverage-gaps';
+import { rankMap, rankValues } from '../../shared/analytics/insights';
+import { isRanked } from '../../shared/indicators/indicator-traits';
+import { valueOf } from '../../core/stores/resource-value';
+import { GeoValueRow } from '../../shared/ui/geo-value-table/geo-value-table.component';
+import { ExploreSelection } from './explore-selection.service';
+import { ExploreValues } from './explore-values.service';
+
+/** The rows of the two tables under the map: the places at the map level, and the fine places of the selected one. */
+@Injectable()
+export class ExploreRankings {
+  private readonly geography = inject(GeographyStore);
+  private readonly selection = inject(ExploreSelection);
+  private readonly values = inject(ExploreValues);
+
+  readonly rankingRows = computed<GeoValueRow[]>(() => {
+    const viewed = this.values.viewed();
+    const option = this.selection.option();
+    if (!viewed || !option || !this.selection.selectedPeriod()) {
+      return [];
+    }
+    // Coverage gaps ("none mapped", ADR-0027) get no rank; sensitive and categorical values none at all (ADR-0048).
+    const rankById = isRanked(option.indicator)
+      ? rankMap(rankValues(this.values.measured().measured, option.indicator.direction))
+      : new Map<string, number>();
+    const fine = this.selection.isFine();
+    return this.selection.places().map((c) => ({
+      id: c.id,
+      name: c.name,
+      detail: fine ? this.placeDetail(c.id) : undefined,
+      value: this.values.shownValues().get(c.id) ?? null,
+      rank: rankById.get(c.id) ?? null,
+      flag: viewed.flag(c.id),
+    }));
+  });
+
+  /** The fine places inside the selected county and their values in the view shown (the drill-down table). */
+  readonly uatViewed = computed(() => {
+    const countyId = this.selection.selectedId();
+    const fine = this.selection.fineLevel();
+    if (!countyId || !this.selection.hasUatData() || !fine) {
+      return null;
+    }
+    const uats = this.geography.children(countyId).filter((e) => e.level === fine);
+    const viewed = this.values.viewedAt(fine, new Set(uats.map((u) => u.id)));
+    return viewed ? { uats, viewed } : null;
+  });
+  readonly uatRows = computed<GeoValueRow[]>(() => {
+    const drill = this.uatViewed();
+    const option = this.selection.option();
+    if (!drill || !option) {
+      return [];
+    }
+    const { uats, viewed } = drill;
+    // Coverage gaps ("none mapped", ADR-0027) get no rank.
+    const measured = splitCoverageGaps(
+      viewed.values(),
+      valueOf(this.selection.index),
+      option.dataset,
+      option.indicator.id,
+      this.selection.selectedPeriod(),
+    ).measured;
+    const rankById = isRanked(option.indicator)
+      ? rankMap(rankValues(measured, option.indicator.direction))
+      : new Map<string, number>();
+    return uats.map((u) => ({
+      id: u.id,
+      name: u.name,
+      detail: this.placeDetail(u.id, false),
+      value: viewed.value(u.id) ?? null,
+      rank: rankById.get(u.id) ?? null,
+      flag: viewed.flag(u.id),
+    }));
+  });
+  /** The drill-down table's computed label and input columns (wave 11). */
+  readonly uatView = computed(() => this.uatViewed()?.viewed ?? null);
+  /**
+   * Why the drill-down table shows other values than asked, or divides by another population than the map (ADR-0057):
+   * the view's reason, else its notice; null for the published values.
+   */
+  readonly uatNotice = computed(() => {
+    const view = this.uatView();
+    return view && this.values.valueView().kind !== 'published'
+      ? (view.unavailable ?? view.notice ?? null)
+      : null;
+  });
+
+  /** "Comună · rural · Cluj" for a municipality (its county when asked). */
+  placeDetail(id: string, withParent = true): string {
+    const e = this.geography.entity(id);
+    if (!e) {
+      return '';
+    }
+    const parent = withParent ? this.geography.entity(e.parentId)?.name : undefined;
+    const area =
+      e.urban === undefined
+        ? undefined
+        : e.urban
+          ? $localize`:A municipality that is a town (urban), in its type column@@places.explore.urban:urban`
+          : $localize`:A municipality that is a commune (rural), in its type column@@places.explore.rural:rural`;
+    return [e.kind, area, parent].filter(Boolean).join(' · ');
+  }
+}

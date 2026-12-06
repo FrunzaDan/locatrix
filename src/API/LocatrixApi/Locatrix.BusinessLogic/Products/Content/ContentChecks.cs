@@ -1,0 +1,175 @@
+using System.Reflection;
+using System.Text.RegularExpressions;
+using Locatrix.Domain.Catalog;
+using Locatrix.Domain.Content;
+
+namespace Locatrix.BusinessLogic.Products.Content;
+
+/// <summary>
+/// What a country's content is checked against: its level ids, the datasets this build publishes and the catalog's
+/// languages (English and the others; every text needs each).
+/// </summary>
+public sealed record ContentCatalog(
+    string CountryCode, IReadOnlyCollection<string> Levels, IReadOnlyList<DatasetInfo> Datasets, IReadOnlyCollection<string> Languages);
+
+/// <summary>
+/// The checks of one content entry (ADR-0063): its shape (ids, words, texts in every language, a known mode, theme,
+/// line or grouping), then every dataset, indicator, level and period against the build's catalog. Each problem in
+/// words; none: the entry is published.
+/// </summary>
+public static partial class ContentChecks
+{
+    private static readonly HashSet<string> Modes = ConstantsOf(typeof(RankingMode));
+    private static readonly HashSet<string> Themes = ConstantsOf(typeof(CorrelationThemes));
+    private static readonly HashSet<string> Lines = ConstantsOf(typeof(CorrelationLines));
+    private static readonly HashSet<string> Groupings = ConstantsOf(typeof(GroupsBy));
+
+    /// <summary>Problems of a text: no English, a language that is not the catalog's, a language missing or blank.</summary>
+    public static IEnumerable<string> TextProblems(string role, IReadOnlyDictionary<string, string> text, ContentCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(catalog);
+        foreach (var language in text.Keys.Where(l => !catalog.Languages.Contains(l)))
+        {
+            yield return $"{role}: '{language}' is not a catalog language";
+        }
+
+        foreach (var language in catalog.Languages.Where(l => string.IsNullOrWhiteSpace(text.GetValueOrDefault(l))))
+        {
+            yield return $"{role} needs its '{language}' text";
+        }
+    }
+
+    /// <summary>Problems of a level's word (a plural or a coverage label).</summary>
+    public static IEnumerable<string> LevelWordProblems(string role, string level, IReadOnlyDictionary<string, string> text, ContentCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        if (!catalog.Levels.Contains(level))
+        {
+            yield return $"{role}: level '{level}' is not a level of {catalog.CountryCode}";
+        }
+
+        foreach (var problem in TextProblems(role, text, catalog))
+        {
+            yield return problem;
+        }
+    }
+
+    public static IEnumerable<string> Problems(ContentKpi kpi, ContentCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(kpi);
+        return TextProblems("label", kpi.Label, catalog)
+            .Concat(That(IconRegex().IsMatch(kpi.Icon), $"icon '{kpi.Icon}' is not an icon name"))
+            .Concat(That(kpi.Lag >= 1, "lag must be at least 1"))
+            .Concat(IndicatorProblems("indicator", kpi.Ref, null, null, catalog));
+    }
+
+    public static IEnumerable<string> Problems(ContentRanking ranking, ContentCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(ranking);
+        return TextProblems("title", ranking.Title, catalog)
+            .Concat(That(Modes.Contains(ranking.Mode), $"unknown mode '{ranking.Mode}'"))
+            .Concat(That(ranking.Lag is null or >= 1, "lag must be at least 1"))
+            .Concat(That(ranking.Mode == RankingMode.Value || ranking.Lag is not null, $"mode '{ranking.Mode}' needs a lag"))
+            .Concat(IndicatorProblems("indicator", ranking.Ref, null, null, catalog));
+    }
+
+    public static IEnumerable<string> Problems(CorrelationExample example, ContentCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(example);
+        ArgumentNullException.ThrowIfNull(catalog);
+        var problems = ExampleTexts(example.Title, example.Question, example.LookFor, example.Caveats, catalog)
+            .Concat(That(example.Theme is null || Themes.Contains(example.Theme), $"unknown theme '{example.Theme}'"))
+            .Concat(That(example.Line is null || Lines.Contains(example.Line), $"unknown line '{example.Line}'"))
+            .Concat(LevelProblems(example.Level, catalog))
+            .Concat(IndicatorProblems("x", example.X.Ref, example.X.Period, example.Level, catalog))
+            .Concat(IndicatorProblems("y", example.Y.Ref, example.Y.Period, example.Level, catalog));
+        if (example.Z is { } z)
+        {
+            problems = problems.Concat(IndicatorProblems("z", z.Ref, z.Period, example.Level, catalog));
+        }
+
+        if (example.YFrom is { } from)
+        {
+            problems = problems.Concat(IndicatorProblems("yFrom", example.Y.Ref, from, null, catalog));
+        }
+
+        return problems;
+    }
+
+    public static IEnumerable<string> Problems(GroupsExample example, ContentCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(example);
+        ArgumentNullException.ThrowIfNull(catalog);
+        var byIndicator = example.By == GroupsBy.Indicator;
+        var problems = ExampleTexts(example.Title, example.Question, example.LookFor, example.Caveats, catalog)
+            .Concat(That(Groupings.Contains(example.By), $"unknown grouping '{example.By}'"))
+            .Concat(That(byIndicator == (example.ByIndicator is not null), "byIndicator is given exactly when 'by' is 'indicator'"))
+            .Concat(LevelProblems(example.Level, catalog))
+            .Concat(IndicatorProblems("indicator", example.Indicator.Ref, example.Indicator.Period, example.Level, catalog));
+        if (example.ByIndicator is { } by)
+        {
+            problems = problems.Concat(IndicatorProblems("byIndicator", by.Ref, by.Period, example.Level, catalog));
+        }
+
+        return problems;
+    }
+
+    /// <summary>Whether an id is lower-case words joined by '-' (an example's id).</summary>
+    public static bool IsId(string id) => IdRegex().IsMatch(id);
+
+    private static IEnumerable<string> ExampleTexts(
+        IReadOnlyDictionary<string, string> title, IReadOnlyDictionary<string, string> question, IReadOnlyDictionary<string, string> lookFor,
+        IReadOnlyList<IReadOnlyDictionary<string, string>>? caveats, ContentCatalog catalog) =>
+        TextProblems("title", title, catalog)
+            .Concat(TextProblems("question", question, catalog))
+            .Concat(TextProblems("lookFor", lookFor, catalog))
+            .Concat(That(caveats is null || caveats.Count > 0, "caveats is empty (leave it out)"))
+            .Concat((caveats ?? []).SelectMany((c, i) => TextProblems($"caveat {i + 1}", c, catalog)));
+
+    private static IEnumerable<string> LevelProblems(string level, ContentCatalog catalog) =>
+        That(catalog.Levels.Contains(level), $"level '{level}' is not a level of {catalog.CountryCode}");
+
+    /// <summary>
+    /// The dataset is published for the country (not failed), has the indicator, is published at the level (when one is
+    /// given) and has the period (when one is given).
+    /// </summary>
+    private static IEnumerable<string> IndicatorProblems(string role, ContentIndicator indicator, string? period, string? level, ContentCatalog catalog)
+    {
+        var dataset = catalog.Datasets.FirstOrDefault(d => d.Id == indicator.DatasetId);
+        if (dataset is null || dataset.CountryCode != catalog.CountryCode || dataset.Status == DatasetStatus.Failed)
+        {
+            yield return $"{role} dataset '{indicator.DatasetId}' is not in the catalog for {catalog.CountryCode}";
+            yield break;
+        }
+
+        if (dataset.Indicators.All(i => i.Id != indicator.IndicatorId))
+        {
+            yield return $"{role} indicator '{indicator.IndicatorId}' is not an indicator of dataset '{dataset.Id}'";
+        }
+
+        if (level is not null && catalog.Levels.Contains(level) && !dataset.GeoLevels.Contains(level))
+        {
+            yield return $"{role} dataset '{dataset.Id}' is not published at level '{level}'";
+        }
+
+        if (period is not null && !dataset.Periods.Contains(period))
+        {
+            yield return $"{role} period '{period}' is not a period of dataset '{dataset.Id}'";
+        }
+    }
+
+    private static IEnumerable<string> That(bool condition, string problem) => condition ? [] : [problem];
+
+    private static HashSet<string> ConstantsOf(Type type) =>
+        type.GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Where(f => f.IsLiteral && f.FieldType == typeof(string))
+            .Select(f => (string)f.GetRawConstantValue()!)
+            .ToHashSet(StringComparer.Ordinal);
+
+    [GeneratedRegex("^[a-z][a-z0-9]*(-[a-z0-9]+)*$")]
+    private static partial Regex IdRegex();
+
+    [GeneratedRegex("^[a-z][a-z0-9_]*$")]
+    private static partial Regex IconRegex();
+}

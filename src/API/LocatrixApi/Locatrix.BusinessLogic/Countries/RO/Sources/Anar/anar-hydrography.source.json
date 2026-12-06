@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "anar-hydrography",
+  "name": "Water cadastre: rivers, lakes and dams (ANAR)",
+  "publisher": "Administrația Națională „Apele Române” (ANAR) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/hidrografie",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: ANAR (Administrația Națională „Apele Române”), water cadastre (hidrografie), via data.gov.ro (CC BY 4.0)",
+  "checked": "2026-12-04",
+  "comments": [
+    "ANAR's water cadastre on data.gov.ro (package hidrografie, organisation Administrația Națională Apele Române): rivers, natural lakes, reservoirs and dams as shapefiles in Stereo70. CKAN licence CC-BY-4.0, \"Creative Commons Attribution 4.0\" (verified 2026-12-04 with package_show; re-checked on every build): reuse, also commercial, with attribution. Wave 14, agent L (ADR-0045)."
+  ]
+}

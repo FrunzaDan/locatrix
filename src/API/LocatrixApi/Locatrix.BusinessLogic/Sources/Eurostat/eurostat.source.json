@@ -1,0 +1,14 @@
+{
+  "$schema": "../../Core/Sources/source.schema.json",
+  "id": "eurostat",
+  "name": "Eurostat",
+  "publisher": "European Commission — Eurostat",
+  "url": "https://ec.europa.eu/eurostat",
+  "licence": {
+    "id": "eurostat-reuse",
+    "name": "Eurostat reuse policy (commercial reuse with acknowledgement)",
+    "url": "https://ec.europa.eu/eurostat/help/copyright-notice",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: Eurostat"
+}

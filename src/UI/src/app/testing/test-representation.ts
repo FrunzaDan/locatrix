@@ -2,7 +2,7 @@ import { RepresentationArtifact } from '../interfaces/representation';
 
 /** `representation/XX.json` of the fictional country of `FakeDataSource`: deputies of North (XX1) in two legislatures and its senators. */
 export const TEST_REPRESENTATION: RepresentationArtifact = {
-  schemaVersion: 1,
+  schemaVersion: 4,
   version: '20260101-00000000',
   countryCode: 'XX',
   readOn: '2026-01-01',

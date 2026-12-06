@@ -203,6 +203,10 @@
         "timetable": {
           "description": "Path of the country's `timetables/<CC>.json` (ADR-0051); absent when none is published.",
           "type": "string"
+        },
+        "content": {
+          "description": "Path of the country's `content/<CC>.json` (ADR-0063: dashboard, level words, examples); absent when none is published.",
+          "type": "string"
         }
       },
       "required": [
@@ -298,6 +302,13 @@
         "licence": {
           "description": "The licence of the published artifact itself, when it is not simply each source's own: a derived database that must be shared under its input's share-alike licence (ODbL for OpenStreetMap data, ADR-0018). Null otherwise.",
           "$ref": "#/$defs/Licence"
+        },
+        "formerIds": {
+          "description": "The ids the dataset was published under before (ADR-0063, as places' former ids in ADR-0023): links naming one still open it, the web app rewriting them to Id. Null (omitted) when it has none.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -655,6 +666,10 @@
           "description": "How it is drawn: `points` (the only kind today).",
           "type": "string"
         },
+        "feed": {
+          "description": "How its answer is read (ADR-0063): the web app's feed adapter of this kind parses it (`usgs-geojson`, the USGS summary GeoJSON). A feed kind the app does not know is named in the panel and never fetched or drawn.",
+          "type": "string"
+        },
         "refreshSeconds": {
           "description": "The source's own cadence; the app never polls faster.",
           "type": "integer"
@@ -681,6 +696,7 @@
         "sourceIds",
         "url",
         "kind",
+        "feed",
         "refreshSeconds"
       ],
       "additionalProperties": false
@@ -820,6 +836,13 @@
         "time": {
           "description": "When set, the features are shown one period at a time by this date property (ADR-0045).",
           "$ref": "#/$defs/OverlayTime"
+        },
+        "formerIds": {
+          "description": "The ids the overlay was published under before (ADR-0063: `earthquakes` before `ro-earthquakes`): links naming one still open it, the web app rewriting them to Id. Null (omitted) when it has none.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -1043,7 +1066,7 @@
       "type": "object",
       "properties": {
         "schemaVersion": {
-          "type": "integer"
+          "$ref": "#/$defs/SchemaVersion"
         },
         "generatedAt": {
           "type": "string",
@@ -1267,6 +1290,11 @@
         "fill"
       ],
       "additionalProperties": false
+    },
+    "SchemaVersion": {
+      "description": "The artifact contract's version (ADR-0063), the same in every published file: 4. Readers refuse a version they do not know.",
+      "type": "integer",
+      "const": 4
     },
     "SourceInfo": {
       "type": "object",

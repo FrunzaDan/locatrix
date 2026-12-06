@@ -38,12 +38,12 @@ export class ProvincesAndParishes extends FakeDataSource {
       edition: 'test',
       source: 'test',
       entities: [
-        { id: 'XX', countryCode, name: 'Testland', level: 'country', codes: {} },
-        { id: 'P1', countryCode, name: 'Upland', level: 'nuts2', parentId: 'XX', codes: {} },
-        { id: 'P2', countryCode, name: 'Lowland', level: 'nuts2', parentId: 'XX', codes: {} },
-        { id: 'X_1', countryCode, name: 'Ash', level: 'lau', parentId: 'P1', codes: {} },
-        { id: 'X_2', countryCode, name: 'Elm', level: 'lau', parentId: 'P1', codes: {} },
-        { id: 'X_3', countryCode, name: 'Ash', level: 'lau', parentId: 'P2', codes: {} },
+        { id: 'XX', countryCode, name: 'Testland', level: 'country', codes: [] },
+        { id: 'P1', countryCode, name: 'Upland', level: 'nuts2', parentId: 'XX', codes: [] },
+        { id: 'P2', countryCode, name: 'Lowland', level: 'nuts2', parentId: 'XX', codes: [] },
+        { id: 'X_1', countryCode, name: 'Ash', level: 'lau', parentId: 'P1', codes: [] },
+        { id: 'X_2', countryCode, name: 'Elm', level: 'lau', parentId: 'P1', codes: [] },
+        { id: 'X_3', countryCode, name: 'Ash', level: 'lau', parentId: 'P2', codes: [] },
       ],
     });
   }
@@ -127,15 +127,15 @@ export class AreasProvincesParishes extends FakeDataSource {
       edition: 'test',
       source: 'test',
       entities: [
-        { id: 'XX', countryCode, name: 'Testland', level: 'country', codes: {} },
-        { id: 'A1', countryCode, name: 'Eastern area', level: 'nuts2', parentId: 'XX', codes: {} },
-        { id: 'A2', countryCode, name: 'Western area', level: 'nuts2', parentId: 'XX', codes: {} },
-        { id: 'P1', countryCode, name: 'Upland', level: 'nuts3', parentId: 'XX', codes: {} },
-        { id: 'P2', countryCode, name: 'Lowland', level: 'nuts3', parentId: 'XX', codes: {} },
-        { id: 'P3', countryCode, name: 'Midland', level: 'nuts3', parentId: 'XX', codes: {} },
-        { id: 'X_1', countryCode, name: 'Ash', level: 'lau', parentId: 'P1', codes: {} },
-        { id: 'X_2', countryCode, name: 'Elm', level: 'lau', parentId: 'P1', codes: {} },
-        { id: 'X_3', countryCode, name: 'Oak', level: 'lau', parentId: 'P2', codes: {} },
+        { id: 'XX', countryCode, name: 'Testland', level: 'country', codes: [] },
+        { id: 'A1', countryCode, name: 'Eastern area', level: 'nuts2', parentId: 'XX', codes: [] },
+        { id: 'A2', countryCode, name: 'Western area', level: 'nuts2', parentId: 'XX', codes: [] },
+        { id: 'P1', countryCode, name: 'Upland', level: 'nuts3', parentId: 'XX', codes: [] },
+        { id: 'P2', countryCode, name: 'Lowland', level: 'nuts3', parentId: 'XX', codes: [] },
+        { id: 'P3', countryCode, name: 'Midland', level: 'nuts3', parentId: 'XX', codes: [] },
+        { id: 'X_1', countryCode, name: 'Ash', level: 'lau', parentId: 'P1', codes: [] },
+        { id: 'X_2', countryCode, name: 'Elm', level: 'lau', parentId: 'P1', codes: [] },
+        { id: 'X_3', countryCode, name: 'Oak', level: 'lau', parentId: 'P2', codes: [] },
       ],
     });
   }

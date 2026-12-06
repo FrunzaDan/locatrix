@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "anmcs-accreditation-ogl",
+  "name": "Hospital accreditation (ANMCS), 2018 list",
+  "publisher": "Autoritatea Națională de Management al Calității în Sănătate (ANMCS) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/acreditarea-unitatilor-sanitare",
+  "licence": {
+    "id": "OGL-ROU-1.0",
+    "name": "Open Government Licence Romania 1.0 (OGL-ROU-1.0)",
+    "url": "https://data.gov.ro/pages/licence",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: ANMCS (Autoritatea Națională de Management al Calității în Sănătate), hospital accreditation, via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)",
+  "checked": "2026-12-04",
+  "comments": [
+    "ANMCS's December 2018 list (package acreditarea-unitatilor-sanitare), under OGL-ROU-1.0 (CKAN uk-ogl, verified 2026-12-04). Attribution sentence of section C1 of the licence, as for drpciv-vehicles."
+  ]
+}

@@ -1,4 +1,4 @@
-using Locatrix.BusinessLogic.Abstractions;
+using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.DataAccess.Configuration;
 
 namespace Locatrix.DataAccess.Artifacts;
@@ -42,7 +42,28 @@ public sealed class ArtifactFileStore(ArtifactStoreOptions options) : IArtifactS
             : [];
     }
 
-    public void Delete(string relativePath) => File.Delete(FullPath(relativePath));
+    /// <summary>
+    /// Deletes a file, then its folder and the folders above it that are left empty (never the publish root), so a
+    /// renamed entry's folder does not linger (ADR-0063).
+    /// </summary>
+    public void Delete(string relativePath)
+    {
+        var path = FullPath(relativePath);
+        if (!File.Exists(path))
+        {
+            return;
+        }
+
+        File.Delete(path);
+        var root = Path.GetFullPath(options.Directory).TrimEnd(Path.DirectorySeparatorChar);
+        for (var folder = Path.GetDirectoryName(Path.GetFullPath(path));
+             folder is not null && folder.Length > root.Length && folder.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal)
+                 && Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any();
+             folder = Path.GetDirectoryName(folder))
+        {
+            Directory.Delete(folder);
+        }
+    }
 
     private string FullPath(string relativePath) =>
         Path.Combine(options.Directory, relativePath.Replace('/', Path.DirectorySeparatorChar));

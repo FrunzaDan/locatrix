@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "mdlpa-programmes",
+  "name": "Anghel Saligny, PNDL and PNRR allocation and payment lists (MDLPA)",
+  "publisher": "Ministerul Dezvoltării, Lucrărilor Publice și Administrației (MDLPA) via data.gov.ro",
+  "url": "https://data.gov.ro/organization/mdrap",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: MDLPA, Anghel Saligny, PNDL and PNRR lists of allocations and payments, via data.gov.ro (CC BY 4.0)",
+  "checked": "2026-12-04",
+  "comments": [
+    "MDLPA's (formerly MDRAP's) programme files on data.gov.ro, organisation mdrap, found by title (package slugs are arbitrary: \"gh\", \"ff\", \"yukk\"): the Anghel Saligny full list of objectives and allocations, and the payment lists of Anghel Saligny (2022–), PNDL (from mid-2020) and PNRR (MDLPA components, 2022–). Licence as the publisher's package pages state it (read 2026-12-04, e.g. https://data.gov.ro/dataset/lista-completa-obiective-investitii-finantate-programul-national-de-investitii-anghel-saligny): \"Creative Commons Attribution 4.0\" (CKAN CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/); CC BY 4.0 allows commercial use with attribution. Re-checked per package on every build."
+  ]
+}

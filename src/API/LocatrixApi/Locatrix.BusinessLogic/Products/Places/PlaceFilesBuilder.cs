@@ -1,0 +1,312 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text.Json;
+using Locatrix.BusinessLogic.Core.Abstractions;
+using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.Domain.Build;
+using Locatrix.Domain.Catalog;
+using Locatrix.Domain.Geography;
+using Locatrix.Domain.Places;
+
+namespace Locatrix.BusinessLogic.Products.Places;
+
+
+/// <summary>
+/// Writes one file per place at every level of a country, <c>places/&lt;CC&gt;/&lt;level&gt;/&lt;id&gt;.json</c> (ADR-0037):
+/// each dataset's series for the place, every indicator's latest value with its rank, percentile, population-band rank,
+/// country value and peers' average, the place's neighbours and the datasets without a value for it. Every value is
+/// copied from the published observations, read one dataset at a time; ranks follow the web app's rules (ADR-0015,
+/// ADR-0027). A file whose content did not change keeps its bytes and version; files of places that no longer exist are
+/// removed. Any error writes nothing, so the previous files stay as they were.
+/// <para>
+/// Incremental (ADR-0037 amendment): with <see cref="PlaceFilesInput.Rebuilt"/>, a dataset not rebuilt whose key
+/// (<see cref="PlaceFilesState.KeyOf"/>) equals the one in the files' state has its entries copied from the published files,
+/// with the population bands and (when the boundaries are unchanged) the neighbours. A changed format, geography or
+/// bands' input, a missing state or files that are not the ones it describes rebuild everything. Credits, the missing
+/// datasets and the header are always worked out again from the catalog, so the output equals a full run byte for byte.
+/// </para>
+/// </summary>
+public sealed class PlaceFilesBuilder(IArtifactStore store)
+{
+    /// <summary>The folder of a country's files, relative to the publish root.</summary>
+    public static string FolderOf(string countryCode) => $"places/{countryCode}";
+
+    /// <summary>The path of a place's file.</summary>
+    public static string PathOf(string countryCode, string level, string id) => $"{FolderOf(countryCode)}/{level}/{id}.json";
+
+    /// <summary>
+    /// Above this, the step warns. The owner accepted the measured 449 MB in git (2026-12-04; ADR-0037), so this only
+    /// guards against runaway growth.
+    /// </summary>
+    public const long WarnBytes = 1024L * 1024 * 1024;
+
+    internal static readonly string[] AllLevels =
+        [GeoLevels.Country, GeoLevels.Nuts1, GeoLevels.Nuts2, GeoLevels.Nuts3, GeoLevels.Lau, GeoLevels.Locality];
+
+    /// <returns>The files published, or null when the step failed (an error in <paramref name="issues"/>; nothing written).</returns>
+    public PlaceFilesResult? Build(PlaceFilesInput input, IssueLog issues, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentNullException.ThrowIfNull(issues);
+        var timer = Stopwatch.StartNew();
+        var geography = input.Geography;
+        var cc = geography.CountryCode;
+        var places = geography.Entities.Where(e => e.CountryCode == cc).ToList();
+        var placeIndex = new Dictionary<string, int>(StringComparer.Ordinal);
+        for (var i = 0; i < places.Count; i++)
+        {
+            if (!placeIndex.TryAdd(places[i].Id, i))
+            {
+                issues.Error("places.duplicate_id", $"The geography lists {places[i].Id} twice; place files not written.");
+                return null;
+            }
+        }
+
+        var levels = places.Select(p => p.Level).Distinct().OrderBy(l => Array.IndexOf(AllLevels, l)).ToList();
+        var levelOf = places.Select(p => p.Level).ToArray();
+        var peersAt = levels.ToDictionary(l => l, l => places.Count(p => p.Level == l), StringComparer.Ordinal);
+        var country = places.FindIndex(p => p.Level == GeoLevels.Country);
+        // Catalog order (category, then id) whatever order the run listed them in, so every run writes the same bytes.
+        var datasets = input.Datasets.Where(d => d.CountryCode == cc)
+            .OrderBy(d => d.Category, StringComparer.Ordinal).ThenBy(d => d.Id, StringComparer.Ordinal).ToList();
+        var registry = input.Sources.ToDictionary(s => s.Id, StringComparer.Ordinal);
+        var paths = places.Select(p => PathOf(cc, p.Level, p.Id)).ToArray();
+
+        // What the files are computed from, for the state and the incremental checks.
+        var format = PlaceFilesState.FormatOf(input.Code);
+        var geographyHash = PlaceFilesState.GeographyOf(places);
+        var bandsHash = PlaceFilesState.BandsOf(input.PopulationIndicators, datasets);
+        var boundaryHashes = input.Boundaries.OrderBy(b => b.Key, StringComparer.Ordinal)
+            .Select(b => new PlaceFilesState.LevelHash(b.Key, store.Read(b.Value) is { } bytes ? PlaceFilesState.Hash(bytes) : "-")).ToList();
+        var keys = datasets.ToDictionary(d => d.Id, d => PlaceFilesState.KeyOf(d, input.BuildTime.Year), StringComparer.Ordinal);
+
+        var readTimer = Stopwatch.StartNew();
+        var previous = PreviousPlaceFiles.Read(store, input, places, paths, datasets, keys, format, geographyHash, bandsHash, out var fullReason);
+        readTimer.Stop();
+
+        // Neighbours: copied when the boundaries they were found in are unchanged.
+        var neighbourIssues = new IssueLog();
+        IReadOnlyList<string>[] neighbours;
+        var neighboursCopied = previous is not null && previous.State.Boundaries.SequenceEqual(boundaryHashes);
+        if (neighboursCopied)
+        {
+            Repeat(neighbourIssues, previous!.State.NeighbourIssues);
+            neighbours = [.. previous.Files.Select(f => f.Neighbours)];
+        }
+        else
+        {
+            var found = new PlaceNeighbourReader(store).Read(input, places, neighbourIssues);
+            if (found is null)
+            {
+                Repeat(issues, neighbourIssues.Issues);
+                return null;
+            }
+
+            neighbours = [.. places.Select(p => found.GetValueOrDefault(p.Level)?.GetValueOrDefault(p.Id) ?? [])];
+        }
+
+        Repeat(issues, neighbourIssues.Issues);
+
+        // Population bands: copied with the files (their inputs are unchanged, or the run would be full).
+        var bandIssues = new IssueLog();
+        BandIndex? bands;
+        if (previous is not null)
+        {
+            bands = new BandIndex(places.Count);
+            for (var i = 0; i < places.Count; i++)
+            {
+                if (previous.Files[i].Band is { } band)
+                {
+                    bands.Set(i, band);
+                }
+            }
+
+            Repeat(bandIssues, previous.State.BandIssues);
+        }
+        else
+        {
+            bands = new PlaceBandReader(store).Read(input, datasets, places, placeIndex, bandIssues);
+        }
+
+        Repeat(issues, bandIssues.Issues);
+        if (bands is null)
+        {
+            return null;
+        }
+
+        // Per place: its datasets' entries (serialized as they come, in catalog order) and their credits.
+        var entriesTime = timer.Elapsed;
+        var entries = places.Select(_ => new List<byte[]>()).ToArray();
+        var contents = places.Select(_ => new List<CreditContent>()).ToArray();
+        var withValues = places.Select(_ => new HashSet<string>(StringComparer.Ordinal)).ToArray();
+        var datasetStates = new List<PlaceFilesState.DatasetState>();
+        var recomputed = new List<string>();
+        var valuesRead = 0;
+        foreach (var dataset in datasets)
+        {
+            ct.ThrowIfCancellationRequested();
+            var contentCache = new Dictionary<string, CreditContent>(StringComparer.Ordinal);
+            if (previous?.Copy.Contains(dataset.Id) == true)
+            {
+                var kept = previous.State.Datasets.First(d => d.Id == dataset.Id);
+                Repeat(issues, kept.Issues);
+                for (var i = 0; i < places.Count; i++)
+                {
+                    if (previous.Files[i].Entries.TryGetValue(dataset.Id, out var entry))
+                    {
+                        entries[i].Add(entry.Bytes);
+                        withValues[i].Add(dataset.Id);
+                        contents[i].Add(PlaceDatasetEntries.ContentOf(dataset, levelOf[i], entry.IndicatorIds, contentCache, input, issues));
+                    }
+                }
+
+                datasetStates.Add(kept);
+                continue;
+            }
+
+            PublishedValues values;
+            try
+            {
+                values = PublishedValues.Read(store, dataset, placeIndex);
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or JsonException or InvalidOperationException or KeyNotFoundException)
+            {
+                issues.Error("places.read_failed", $"{dataset.Id}: {ex.Message}; place files not written.");
+                return null;
+            }
+
+            valuesRead += values.Count;
+            recomputed.Add(dataset.Id);
+            var readIssues = new IssueLog();
+            foreach (var (id, count) in values.UnknownIndicators)
+            {
+                readIssues.Warning("places.unknown_indicator", $"{dataset.Id}: {count} values of indicator '{id}', which the catalog does not list, left out of the place files.");
+            }
+
+            foreach (var (id, count) in values.UnknownPlaces.OrderBy(p => p.Key, StringComparer.Ordinal).Take(20))
+            {
+                readIssues.Warning("places.unknown_place", $"{dataset.Id}: {count} values of '{id}', which the geography does not have, left out of the place files.");
+            }
+
+            Repeat(issues, readIssues.Issues);
+            datasetStates.Add(new PlaceFilesState.DatasetState(dataset.Id, keys[dataset.Id], readIssues.Issues));
+            PlaceDatasetEntries.Add(dataset, values, places, levelOf, country, bands, entries, contents, withValues, contentCache, input, issues);
+        }
+
+        // The files, in the geography's order, composed in parallel a chunk at a time and written in order. Their content
+        // is hashed without the version; an unchanged one keeps it (and its bytes are not even put together).
+        entriesTime = timer.Elapsed - entriesTime;
+        var writeStart = timer.Elapsed;
+        var date = input.BuildTime.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+        int written = 0, unchanged = 0;
+        long total = 0;
+        (string Path, int Bytes) largest = ("", 0);
+        var versions = new List<(string Path, string Version)>(places.Count);
+        const int Chunk = 256;
+        var composed = new (byte[] Content, int VersionAt, string Hash, string? PreviousVersion)[Chunk];
+        for (var from = 0; from < places.Count; from += Chunk)
+        {
+            var to = Math.Min(places.Count, from + Chunk);
+            Parallel.For(from, to, new ParallelOptions { CancellationToken = ct }, i =>
+            {
+                var place = places[i];
+                var missing = datasets.Where(d => d.GeoLevels.Contains(place.Level) && !withValues[i].Contains(d.Id)).Select(d => d.Id).ToList();
+                var credits = PlaceCredits.Of(contents[i], registry);
+                var peers = new PlacePeers(peersAt[place.Level], bands.Band(i));
+                var content = PlaceFileJson.Write(place, credits, peers, neighbours[i], entries[i], missing, out var versionAt);
+                var hash = Convert.ToHexStringLower(SHA256.HashData(content))[..8];
+                var previousVersion = previous is not null ? previous.Files[i].Version : store.Read(paths[i]) is { } old ? PlaceFileJson.VersionOf(old) : null;
+                composed[i - from] = (content, versionAt, hash, previousVersion);
+                entries[i] = [];
+            });
+
+            for (var i = from; i < to; i++)
+            {
+                var (content, versionAt, hash, previousVersion) = composed[i - from];
+                composed[i - from] = default;
+                var path = paths[i];
+                var version = previousVersion?.EndsWith(hash, StringComparison.Ordinal) == true ? previousVersion : $"{date}-{hash}";
+                var member = PlaceFileJson.VersionMember(version);
+                var length = content.Length + member.Length;
+                total += length;
+                versions.Add((path, version));
+                if (length > largest.Bytes)
+                {
+                    largest = (path, length);
+                }
+
+                if (version == previousVersion)
+                {
+                    unchanged++;
+                }
+                else
+                {
+                    store.Write(path, [.. content.AsSpan(0, versionAt), .. member, .. content.AsSpan(versionAt)]);
+                    written++;
+                }
+            }
+        }
+
+        var writeTime = timer.Elapsed - writeStart;
+        // Files of places that no longer exist (or of a level the country no longer has) are removed.
+        var current = paths.ToHashSet(StringComparer.Ordinal);
+        var removed = 0;
+        foreach (var level in AllLevels)
+        {
+            foreach (var path in store.List($"{FolderOf(cc)}/{level}").Where(p => p.EndsWith(".json", StringComparison.Ordinal) && !current.Contains(p)))
+            {
+                store.Delete(path);
+                removed++;
+            }
+        }
+
+        // The state, last: files written but no new state are found out by its files' hash next time.
+        var state = new PlaceFilesState(format, geographyHash, boundaryHashes, bandsHash, PlaceFilesState.FilesOf(versions),
+            neighbourIssues.Issues, bandIssues.Issues, datasetStates).ToBytes();
+        var statePath = PlaceFilesState.PathOf(cc);
+        if (store.Read(statePath) is not { } oldState || !oldState.AsSpan().SequenceEqual(state))
+        {
+            store.Write(statePath, state);
+        }
+
+        var dropped = previous?.State.Datasets.Count(d => !keys.ContainsKey(d.Id)) ?? 0;
+        var mode = new PlaceFilesMode(previous is not null, previous is null ? fullReason : "", recomputed, datasets.Count - recomputed.Count, dropped);
+        issues.Info("places.mode", Describe(mode, neighboursCopied, previous is null ? 0 : places.Count, readTimer.Elapsed, entriesTime, writeTime, timer.Elapsed));
+        return new PlaceFilesResult(new PlaceFiles(FolderOf(cc), levels), written, unchanged, removed, total, valuesRead, largest, mode);
+    }
+
+    /// <summary>The build report's line on how the files were made.</summary>
+    private static string Describe(PlaceFilesMode mode, bool neighboursCopied, int filesRead, TimeSpan read, TimeSpan entries, TimeSpan write, TimeSpan step)
+    {
+        var times = $"entries {entries.TotalSeconds:0.0} s, files composed and written {write.TotalSeconds:0.0} s; step {step.TotalSeconds:0.0} s.";
+        var ids = mode.Recomputed.Count == 0 ? "" : $" ({string.Join(", ", mode.Recomputed.Take(20))}{(mode.Recomputed.Count > 20 ? ", …" : "")})";
+        return mode.Incremental
+            ? $"Incremental: {mode.Recomputed.Count} datasets recomputed{ids}, {mode.Copied} copied from the published place files, " +
+              $"{mode.Dropped} dropped (no longer in the catalog); bands copied, neighbours {(neighboursCopied ? "copied" : "recomputed (boundaries changed)")}; " +
+              $"{filesRead} files read in {read.TotalSeconds:0.0} s, {times}"
+            : $"Full rebuild ({mode.Reason}): {mode.Recomputed.Count} datasets recomputed; {times}";
+    }
+
+
+    /// <summary>Adds issues to a log as they were.</summary>
+    private static void Repeat(IssueLog to, IEnumerable<BuildIssue> issues)
+    {
+        foreach (var issue in issues.ToList())
+        {
+            switch (issue.Severity)
+            {
+                case IssueSeverity.Error:
+                    to.Error(issue.Code, issue.Message, issue.Context);
+                    break;
+                case IssueSeverity.Warning:
+                    to.Warning(issue.Code, issue.Message, issue.Context);
+                    break;
+                default:
+                    to.Info(issue.Code, issue.Message, issue.Context);
+                    break;
+            }
+        }
+    }
+
+}

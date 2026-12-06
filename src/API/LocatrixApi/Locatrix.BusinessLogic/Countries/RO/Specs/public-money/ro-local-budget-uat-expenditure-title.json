@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "local-budget",
+  "id": "ro-local-budget-uat-expenditure-title",
+  "title": {
+    "en": "Local budget expenditure by economic title per municipality (UAT)",
+    "ro": "Cheltuielile bugetului local pe titluri economice, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Every expenditure line by economic title (personnel, goods and services, interest, subsidies, transfers, EU and PNRR projects, social assistance, capital …) for every municipality, town and commune (UAT), in lei, 2006–2014 and 2024.",
+    "ro": "Fiecare linie de cheltuieli pe titluri economice (personal, bunuri și servicii, dobânzi, subvenții, transferuri, proiecte UE și PNRR, asistență socială, capital …) pentru fiecare municipiu, oraș și comună (UAT), în lei, 2006–2014 și 2024."
+  },
+  "category": "public-money",
+  "tags": [
+    "public finance",
+    "local budget",
+    "expenditure",
+    "uat"
+  ],
+  "level": "uat",
+  "view": "titles"
+}

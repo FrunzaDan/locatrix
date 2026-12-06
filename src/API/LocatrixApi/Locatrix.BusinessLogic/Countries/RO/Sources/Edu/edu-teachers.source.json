@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "edu-teachers",
+  "name": "Teachers by didactic grade and county (Ministry of Education)",
+  "publisher": "Ministerul Educației via data.gov.ro",
+  "url": "https://data.gov.ro/organization/ministerul-educatiei",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: Ministerul Educației, teachers by didactic grade and county, via data.gov.ro (CC BY 4.0)",
+  "checked": "2026-12-04",
+  "comments": [
+    "The Ministry of Education's teacher counts by didactic grade and county on data.gov.ro (packages numarul-de-cadre-didactice-per-grad-cu-contracte-de-munca-active-la-18-08-2021, cadre_didactice_24-25, numar-cadre-didactice-preuniversitar-per-grad-didactic-in-anul-scolar-2025-2026; organisation ministerul-educatiei). Licence as the publisher's pages state it (read 2026-12-04): \"LICENȚĂ: Creative Commons Attribution 4.0\" (CKAN CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/); CC BY 4.0 allows commercial use with attribution. Re-checked on every build."
+  ]
+}

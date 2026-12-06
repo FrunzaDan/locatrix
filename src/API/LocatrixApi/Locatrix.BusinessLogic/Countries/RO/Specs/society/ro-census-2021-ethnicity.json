@@ -1,0 +1,389 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "census-table",
+  "id": "ro-census-2021-ethnicity",
+  "title": {
+    "en": "Census 2021: ethnicity per municipality (UAT)",
+    "ro": "Recensământ 2021: etnia pe localități (UAT)"
+  },
+  "description": {
+    "en": "Usually resident population on 1 December 2021 by declared ethnicity: the total and every group INS lists (Romanians, Hungarians, Roma, Ukrainians … other, and information not available), for every municipality, town and commune (UAT), with INS's county and national figures. Counts of what residents declared, not a classification by Locatrix. From the final results of the 2021 Population and Housing Census.",
+    "ro": "Populația rezidentă obișnuită la 1 decembrie 2021 după etnia declarată: totalul și fiecare grup listat de INS (români, maghiari, romi, ucraineni … altă etnie și informație nedisponibilă), pentru fiecare municipiu, oraș și comună (UAT), cu cifrele INS pe județe și pe țară. Numărări ale celor declarate de rezidenți, nu o clasificare făcută de Locatrix. Din rezultatele definitive ale Recensământului populației și locuințelor din 2021."
+  },
+  "category": "society",
+  "tags": [
+    "ethnicity",
+    "census",
+    "identity",
+    "uat"
+  ],
+  "table": "2.02.1",
+  "layout": "county-rows",
+  "headerWords": [
+    "2.2.2",
+    "ETNIA",
+    "Maghiari",
+    "Romi",
+    "Alta etnie",
+    "nedisponibila"
+  ],
+  "xlsxSheet": 1,
+  "oneConfidentialIssue": true,
+  "indicators": [
+    {
+      "id": "ethnicity_total",
+      "name": {
+        "en": "Residents counted by ethnicity (census 2021)",
+        "ro": "Populația rezidentă după etnie (recensământ 2021)"
+      },
+      "description": {
+        "en": "Usually resident population on 1 December 2021, the total of the ethnicity table: every resident is in exactly one of its groups, including those with no information (INS: populația rezidentă total).",
+        "ro": "Populația rezidentă obișnuită la 1 decembrie 2021, totalul tabelului pe etnie: fiecare rezident se află într-un singur grup al său, inclusiv cei fără informații (INS: populația rezidentă total)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_romanian",
+      "name": {
+        "en": "Ethnicity: Romanian (census 2021)",
+        "ro": "Etnie: români (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Romanian ethnicity at the census of 1 December 2021 (INS: Români).",
+        "ro": "Rezidenți care au declarat etnia români la recensământul din 1 decembrie 2021 (INS: Români)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_hungarian",
+      "name": {
+        "en": "Ethnicity: Hungarian (census 2021)",
+        "ro": "Etnie: maghiari (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Hungarian ethnicity at the census of 1 December 2021 (INS: Maghiari).",
+        "ro": "Rezidenți care au declarat etnia maghiari la recensământul din 1 decembrie 2021 (INS: Maghiari)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_roma",
+      "name": {
+        "en": "Ethnicity: Roma (census 2021)",
+        "ro": "Etnie: romi (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Roma ethnicity at the census of 1 December 2021 (INS: Romi).",
+        "ro": "Rezidenți care au declarat etnia romi la recensământul din 1 decembrie 2021 (INS: Romi)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_ukrainian",
+      "name": {
+        "en": "Ethnicity: Ukrainian (census 2021)",
+        "ro": "Etnie: ucraineni (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Ukrainian ethnicity at the census of 1 December 2021 (INS: Ucraineni).",
+        "ro": "Rezidenți care au declarat etnia ucraineni la recensământul din 1 decembrie 2021 (INS: Ucraineni)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_german",
+      "name": {
+        "en": "Ethnicity: German (census 2021)",
+        "ro": "Etnie: germani (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared German ethnicity at the census of 1 December 2021 (INS: Germani).",
+        "ro": "Rezidenți care au declarat etnia germani la recensământul din 1 decembrie 2021 (INS: Germani)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_turkish",
+      "name": {
+        "en": "Ethnicity: Turkish (census 2021)",
+        "ro": "Etnie: turci (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Turkish ethnicity at the census of 1 December 2021 (INS: Turci).",
+        "ro": "Rezidenți care au declarat etnia turci la recensământul din 1 decembrie 2021 (INS: Turci)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_lipovan_russian",
+      "name": {
+        "en": "Ethnicity: Lipovan Russian (census 2021)",
+        "ro": "Etnie: ruși-Lipoveni (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Lipovan Russian ethnicity at the census of 1 December 2021 (INS: Ruși-Lipoveni).",
+        "ro": "Rezidenți care au declarat etnia ruși-Lipoveni la recensământul din 1 decembrie 2021 (INS: Ruși-Lipoveni)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_tatar",
+      "name": {
+        "en": "Ethnicity: Tatar (census 2021)",
+        "ro": "Etnie: tătari (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Tatar ethnicity at the census of 1 December 2021 (INS: Tătari).",
+        "ro": "Rezidenți care au declarat etnia tătari la recensământul din 1 decembrie 2021 (INS: Tătari)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_serbian",
+      "name": {
+        "en": "Ethnicity: Serbian (census 2021)",
+        "ro": "Etnie: sârbi (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Serbian ethnicity at the census of 1 December 2021 (INS: Sârbi).",
+        "ro": "Rezidenți care au declarat etnia sârbi la recensământul din 1 decembrie 2021 (INS: Sârbi)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_slovak",
+      "name": {
+        "en": "Ethnicity: Slovak (census 2021)",
+        "ro": "Etnie: slovaci (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Slovak ethnicity at the census of 1 December 2021 (INS: Slovaci).",
+        "ro": "Rezidenți care au declarat etnia slovaci la recensământul din 1 decembrie 2021 (INS: Slovaci)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_bulgarian",
+      "name": {
+        "en": "Ethnicity: Bulgarian (census 2021)",
+        "ro": "Etnie: bulgari (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Bulgarian ethnicity at the census of 1 December 2021 (INS: Bulgari).",
+        "ro": "Rezidenți care au declarat etnia bulgari la recensământul din 1 decembrie 2021 (INS: Bulgari)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_croatian",
+      "name": {
+        "en": "Ethnicity: Croatian (census 2021)",
+        "ro": "Etnie: croați (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Croatian ethnicity at the census of 1 December 2021 (INS: Croați).",
+        "ro": "Rezidenți care au declarat etnia croați la recensământul din 1 decembrie 2021 (INS: Croați)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_greek",
+      "name": {
+        "en": "Ethnicity: Greek (census 2021)",
+        "ro": "Etnie: greci (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Greek ethnicity at the census of 1 December 2021 (INS: Greci).",
+        "ro": "Rezidenți care au declarat etnia greci la recensământul din 1 decembrie 2021 (INS: Greci)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_italian",
+      "name": {
+        "en": "Ethnicity: Italian (census 2021)",
+        "ro": "Etnie: italieni (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Italian ethnicity at the census of 1 December 2021 (INS: Italieni).",
+        "ro": "Rezidenți care au declarat etnia italieni la recensământul din 1 decembrie 2021 (INS: Italieni)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_jewish",
+      "name": {
+        "en": "Ethnicity: Jewish (census 2021)",
+        "ro": "Etnie: evrei (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Jewish ethnicity at the census of 1 December 2021 (INS: Evrei).",
+        "ro": "Rezidenți care au declarat etnia evrei la recensământul din 1 decembrie 2021 (INS: Evrei)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_czech",
+      "name": {
+        "en": "Ethnicity: Czech (census 2021)",
+        "ro": "Etnie: cehi (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Czech ethnicity at the census of 1 December 2021 (INS: Cehi).",
+        "ro": "Rezidenți care au declarat etnia cehi la recensământul din 1 decembrie 2021 (INS: Cehi)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_polish",
+      "name": {
+        "en": "Ethnicity: Polish (census 2021)",
+        "ro": "Etnie: polonezi (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Polish ethnicity at the census of 1 December 2021 (INS: Polonezi).",
+        "ro": "Rezidenți care au declarat etnia polonezi la recensământul din 1 decembrie 2021 (INS: Polonezi)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_ruthenian",
+      "name": {
+        "en": "Ethnicity: Ruthenian (census 2021)",
+        "ro": "Etnie: ruteni (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Ruthenian ethnicity at the census of 1 December 2021 (INS: Ruteni).",
+        "ro": "Rezidenți care au declarat etnia ruteni la recensământul din 1 decembrie 2021 (INS: Ruteni)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_armenian",
+      "name": {
+        "en": "Ethnicity: Armenian (census 2021)",
+        "ro": "Etnie: armeni (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Armenian ethnicity at the census of 1 December 2021 (INS: Armeni).",
+        "ro": "Rezidenți care au declarat etnia armeni la recensământul din 1 decembrie 2021 (INS: Armeni)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_albanian",
+      "name": {
+        "en": "Ethnicity: Albanian (census 2021)",
+        "ro": "Etnie: albanezi (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Albanian ethnicity at the census of 1 December 2021 (INS: Albanezi).",
+        "ro": "Rezidenți care au declarat etnia albanezi la recensământul din 1 decembrie 2021 (INS: Albanezi)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_macedonian",
+      "name": {
+        "en": "Ethnicity: Macedonian (census 2021)",
+        "ro": "Etnie: macedoneni (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Macedonian ethnicity at the census of 1 December 2021 (INS: Macedoneni).",
+        "ro": "Rezidenți care au declarat etnia macedoneni la recensământul din 1 decembrie 2021 (INS: Macedoneni)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_other",
+      "name": {
+        "en": "Ethnicity: Other ethnicity (census 2021)",
+        "ro": "Etnie: altă etnie (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents whose declared ethnicity is not one of the groups the table lists (INS: altă etnie).",
+        "ro": "Rezidenți a căror etnie declarată nu este printre grupurile listate în tabel (INS: altă etnie)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    },
+    {
+      "id": "ethnicity_unknown",
+      "name": {
+        "en": "Ethnicity: Information not available (census 2021)",
+        "ro": "Etnie: informație nedisponibilă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents for whom the census has no information on ethnicity (INS: informație nedisponibilă).",
+        "ro": "Rezidenți pentru care recensământul nu are informații despre etnie (INS: informație nedisponibilă)."
+      },
+      "sensitivity": "identity",
+      "partOf": "ethnicity_total"
+    }
+  ],
+  "identities": [
+    {
+      "total": "ethnicity_total",
+      "parts": [
+        "ethnicity_romanian",
+        "ethnicity_hungarian",
+        "ethnicity_roma",
+        "ethnicity_ukrainian",
+        "ethnicity_german",
+        "ethnicity_turkish",
+        "ethnicity_lipovan_russian",
+        "ethnicity_tatar",
+        "ethnicity_serbian",
+        "ethnicity_slovak",
+        "ethnicity_bulgarian",
+        "ethnicity_croatian",
+        "ethnicity_greek",
+        "ethnicity_italian",
+        "ethnicity_jewish",
+        "ethnicity_czech",
+        "ethnicity_polish",
+        "ethnicity_ruthenian",
+        "ethnicity_armenian",
+        "ethnicity_albanian",
+        "ethnicity_macedonian",
+        "ethnicity_other",
+        "ethnicity_unknown"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "en": "INS, Recensământul populației și locuințelor din anul 2021 (RPL2021), date definitive: table 2.02, \"Populația rezidentă după etnie\" (sheet 2.2.2, by county and municipality, town and commune; sheet 2.2.1 holds regions and counties only).",
+      "ro": "INS, Recensământul populației și locuințelor din anul 2021 (RPL2021), date definitive: tabelul 2.02, „Populația rezidentă după etnie” (foaia 2.2.2, pe județe și municipii, orașe, comune; foaia 2.2.1 are doar regiunile și județele)."
+    },
+    {
+      "en": "Sensitive data (ADR-0048): counts of what residents declared, shown in neutral colours with no better or worse side and no ranking. Every group INS lists is kept, including \"other\" and \"information not available\"; the shares are computed in the browser from these counts.",
+      "ro": "Date sensibile (ADR-0048): numărări ale celor declarate de rezidenți, afișate în culori neutre, fără o parte mai bună sau mai rea și fără clasament. Fiecare grup listat de INS este păstrat, inclusiv „altă” categorie și „informație nedisponibilă”; ponderile sunt calculate în browser din aceste numărări."
+    },
+    {
+      "en": "The census records what a person declared on 1 December 2021; \"information not available\" are residents with no recorded answer, not a group of their own.",
+      "ro": "Recensământul consemnează ce a declarat o persoană la 1 decembrie 2021; „informație nedisponibilă” sunt rezidenții fără un răspuns înregistrat, nu un grup aparte."
+    }
+  ]
+}

@@ -687,5 +687,23 @@
         <target>Mai mic decât <ph id="0" equiv="reference"/></target>
       </segment>
     </unit>
+    <unit id="core.dataVersion.newer">
+      <notes>
+        <note category="description">Shown with an error when the published data uses a newer format than this version of the app</note>
+      </notes>
+      <segment>
+        <source>The published data is newer than this version of the app. Reload the page to get the latest app.</source>
+        <target>Datele publicate sunt mai noi decât această versiune a aplicației. Reîncărcați pagina pentru a obține cea mai recentă versiune a aplicației.</target>
+      </segment>
+    </unit>
+    <unit id="core.dataVersion.older">
+      <notes>
+        <note category="description">Shown with an error when the published data uses an older format than this version of the app</note>
+      </notes>
+      <segment>
+        <source>The published data is older than this version of the app and cannot be read. Try again after the data is next published.</source>
+        <target>Datele publicate sunt mai vechi decât această versiune a aplicației și nu pot fi citite. Încercați din nou după următoarea publicare a datelor.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

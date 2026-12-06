@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "roadapt-climate",
+  "id": "ro-roadapt-heat-waves",
+  "title": {
+    "en": "Longest heat wave, projected (RO-ADAPT)",
+    "ro": "Cel mai lung val de căldură, proiecție (RO-ADAPT)"
+  },
+  "description": {
+    "en": "The length of the year's longest heat wave projected by RO-ADAPT's regional climate models under the scenarios RCP4.5 and RCP8.5: 30-year averages per municipality, county and development region, with the spread of the models.",
+    "ro": "Durata celui mai lung val de căldură al anului proiectată de modelele climatice regionale RO-ADAPT în scenariile RCP4.5 și RCP8.5: medii pe 30 de ani pe localitate, județ și regiune de dezvoltare, cu dispersia modelelor."
+  },
+  "category": "climate",
+  "tags": [
+    "climate",
+    "projections",
+    "RCP4.5",
+    "RCP8.5",
+    "RO-ADAPT",
+    "uat"
+  ],
+  "code": "hwd",
+  "slug": "heat-waves",
+  "name": "Longest heat wave",
+  "definition": "The number of days of the year's longest heat wave, heat waves defined by the excess heat factor or the 90th percentile of the daily maximum or minimum temperature (RO-ADAPT code hwd).",
+  "unit": "days",
+  "decimals": 1,
+  "low": {
+    "column": "p10",
+    "label": "10th percentile of the models"
+  },
+  "high": {
+    "column": "p90",
+    "label": "90th percentile of the models"
+  },
+  "bandLabel": {
+    "en": "10th–90th percentile of the models",
+    "ro": "percentilele 10–90 ale modelelor"
+  }
+}

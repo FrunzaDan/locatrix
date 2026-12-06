@@ -1,17 +1,18 @@
-# Status (2026-12-06, after wave 19)
+# Status (2026-12-06, after the modularity plan, waves M1–M6)
 
 Current state only. Done work: `Documentation/Roadmap/history.md`. What is next and what waits for the owner:
-`Documentation/Roadmap/roadmap.md`. No wave is running or prepared.
+`Documentation/Roadmap/roadmap.md`. The modularity plan is done (phases 0–8, ADRs 0059–0064); nothing is running.
 
 ## Snapshot
 
-- Pipeline: .NET 10 console, spec files for known kinds (ADR-0031, [spec-kinds](spec-kinds.md)) with declared checks
-  (ADR-0055), country pack `Countries/RO` (ADR-0032), JSON Schemas → generated TS (ADR-0033); a plain `build` skips
-  unchanged steps (ADR-0038).
+- Pipeline: .NET 10 console in modules (ADR-0059, [modules](modules.md)): `Core/`, `Sources/<Provider>/`, `Products/`,
+  `Countries/RO/` (the pack, ADR-0032; generic code names no country); spec files of registered kinds (ADR-0031/0060,
+  [spec-kinds](spec-kinds.md); `table` and `points` need no code, ADR-0061) with declared checks (ADR-0055); sources as `*.source.json`; JSON Schemas → generated TS
+  (ADR-0033); a plain `build` skips unchanged steps, and the code hash is per module (ADR-0038/0059).
 - Data (`src/UI/public/data`, 1.8 GB, 4,979 files; a bundle outside git, ADR-0039): 199 datasets (110 published, 89
-  partial), 1,633 indicators (5 with a cited EU target, 5 with a population/area concept, ADR-0057), 17 overlays, 70 sources (17 of them city GTFS feeds); levels country, 8 regions, 42
+  partial), 1,633 indicators (5 with a cited EU target, 5 with a population/area concept, ADR-0057), 18 overlays, 71 sources (17 of them city GTFS feeds); levels country, 8 regions, 42
   counties, 3,181 UATs; place files (ADR-0037); `changelog.json`; `checks.json`; `links.json` (ADR-0058); `representation/RO.json` (deputies and
-  senators 2008–2024: the only named people); `timetables/RO.json`; one live layer (USGS earthquakes, browser-direct).
+  senators 2008–2024: the only named people); `timetables/RO.json`; one live layer (USGS earthquakes, browser-direct, the first live-feed adapter).
 - Pages: Dashboard, Explore, God's Eye (scenes, overlays by year, lines, live earthquakes, scheduled trains, points
   nearby), Datasets, place pages, Analytics (compare and ranks, correlation 2D/3D with the residual map and paradox check, 78 examples in 10 themes,
   Groups, Links found), About, Data operations;
@@ -20,19 +21,19 @@ Current state only. Done work: `Documentation/Roadmap/history.md`. What is next 
 
 ## Last verified
 
-2026-12-06, after the wave 19 merges: .NET 1602/1602, web 178 files / 1356 tests, i18n 1975/1975, e2e timing 27
-passed; e2e desktop 243 passed, 2 skipped, 5 failed under load (load average ~27–47): two links-spec assumptions and
-an Analytics axe race fixed, three 60 s timeouts (live axe, two place pages) pass alone (23/23). Initial bundle 691.66
-kB (164.46 kB transfer). Pipeline: `build --only links` only (no dataset rebuilt). Note: `Pipeline/` changed, so the next
-plain `build` reruns every step once.
+2026-12-06, after wave M5 (contract v4):
+- Full forced build: every value, feature, code and place file equal to the data before v4 (199 datasets, 20.5 M
+  values; 18 overlays, 11 renamed with `formerIds`); every artifact at `schemaVersion` 4; `content/RO.json` added.
+- `./build-test.sh`: .NET 1821/1821; web 199 files; e2e timing 27; e2e desktop all pass after the changelog test fix
+  and re-measured budgets (254 tests: 251 + 3 former-id tests).
 
 ## Known issues
 
 - Build and size:
   - the local data differs from the pinned bundle (`data-2026-12-05T06-44-53Z`): waves 17 and 18 rebuilt it. A new data
     version needs `tools/data/pack.sh`, a release on `FrunzaDan/locatrix` and a pointer bump (`tools/data/README.md`);
-  - a change in `Datasets/` or `Overlays/` reruns every source step once; a change in shared folders (`Pipeline/`,
-    `Publishing/`, `Geography/`, `Tiles/`, …) rebuilds boundaries once; `--refresh` recomputes floods (~12 min);
+  - a change in a module reruns that module's steps and its users' (`Uses`); a change in `Core/` or the pack reruns
+    every step once; `--refresh` recomputes floods (~12 min);
   - the keep check does not read kept yearly files (a truncated one is caught only by the `PublishedData` test);
   - `RunMemo` keeps the UAT polygons (~470 MB) until memory is short; `--changed` does not notice code changes;
   - `CatalogLocaliserTests` and `Every_ratio_input_is_a_published_indicator` read the published catalog: a new dataset
@@ -63,6 +64,6 @@ plain `build` reruns every step once.
 - UX wave 2: `shell.component.scss` is 8.85 kB (budget warning 6 kB); the 3D quarter turn uses echarts-gl private
   members (no turn if they change); the "Recently changed" dot and relative dates use the browser clock.
 - e2e under full parallel load: long axe runs on big pages (place pages, the live dossier) can pass 60 s; they pass
-  alone. Place pages have ~47.5k elements, mostly source chips.
+  alone in 43–50 s (the same before and after the M3 splits). Place pages have ~47.5k elements, mostly source chips.
 - Hosting: no host chosen (O8); only the `_headers` sample was run (locally); `E2E_BASE_URL` untested.
 - The IGSU flood package expires 2027-02-24: builds warn from 2026-12-26 and fail after.

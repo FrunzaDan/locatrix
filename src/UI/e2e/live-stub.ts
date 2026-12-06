@@ -3,7 +3,7 @@ import { published } from './fixtures';
 
 /**
  * The live layers of the published catalog (ADR-0050) and a stub of their feed, so no test reaches the network. The
- * stub is a USGS summary feed made of the three strongest events of the published `earthquakes` overlay (real ComCat
+ * stub is a USGS summary feed made of the three strongest events of the published `ro-earthquakes` overlay (real ComCat
  * events: id, magnitude, depth, place text, position), with their times moved to minutes and hours before now so the
  * window shows them; nothing else is invented.
  */
@@ -42,7 +42,7 @@ const AGES_MS = [5 * 60_000, 2 * 3_600_000, 20 * 3_600_000];
 /** The stub's events, strongest first. */
 export function stubEvents(now = Date.now()): StubEvent[] {
   return published
-    .features('earthquakes')
+    .features('ro-earthquakes')
     .filter((f) => typeof f.properties['magnitude'] === 'number')
     .sort((a, b) => Number(b.properties['magnitude']) - Number(a.properties['magnitude']))
     .slice(0, AGES_MS.length)

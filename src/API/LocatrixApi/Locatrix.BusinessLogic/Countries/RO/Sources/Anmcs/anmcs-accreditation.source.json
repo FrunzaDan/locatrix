@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "anmcs-accreditation",
+  "name": "Hospital accreditation (ANMCS)",
+  "publisher": "Autoritatea Națională de Management al Calității în Sănătate (ANMCS) via data.gov.ro",
+  "url": "https://data.gov.ro/organization/autoritatea-nationala-de-managament-al-calitatii-in-sanatate",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: ANMCS (Autoritatea Națională de Management al Calității în Sănătate), hospital accreditation, via data.gov.ro (CC BY 4.0)",
+  "checked": "2026-12-04",
+  "comments": [
+    "ANMCS's yearly lists of hospitals and their accreditation status (packages acreditarea-unitatilor-sanitare-YYYY, organisation autoritatea-nationala-de-managament-al-calitatii-in-sanatate), CC BY 4.0 for 2020–2025 (verified 2026-12-04; the builder reads each package's licence from CKAN). The 2018 list is anmcs-accreditation-ogl."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "infofer-timetables-ccby",
+  "name": "Railway passenger timetables (Mers tren), packages under CC BY 4.0",
+  "publisher": "S.C. Informatică Feroviară S.A. via data.gov.ro",
+  "url": "https://data.gov.ro/organization/sc-informatica-feroviara-sa",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: railway timetables of S.C. Informatică Feroviară S.A., via data.gov.ro (CC BY 4.0)",
+  "checked": "2026-12-04",
+  "comments": [
+    "Ferotrafic TFI's timetable package (mers-tren-2024-2025-ferotrafic-tfi) of the same organisation, under CC BY 4.0 (CKAN license_id CC-BY-4.0, \"Creative Commons Attribution 4.0\", checked 2026-12-04)."
+  ]
+}

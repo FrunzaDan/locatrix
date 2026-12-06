@@ -4,7 +4,7 @@
  * the repository root, then `npm run schema:types`. interfaces/contract.ts checks the hand-written interfaces against
  * these types.
  *
- * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), GeographyArtifact (entities.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json), RepresentationArtifact (representation.schema.json), TimetableArtifact (timetable.schema.json).
+ * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json), RepresentationArtifact (representation.schema.json), TimetableArtifact (timetable.schema.json).
  */
 
 /**
@@ -17,7 +17,7 @@ export type Aggregation = 'sum' | 'none';
  * The credits a published observations file (single file, manifest and every yearly part), an overlay GeoJSON, a
  * boundary GeoJSON and `entities.json` carry as top-level members, before the data (ADR-0025, 2026-12-04 amendments;
  * ADR-0009 note): the same members, shape and English wording as the web app's JSON downloads (`jsonCredits` in
- * `utils/download-credits.ts`). Optional for readers: files published before them have none, and readers ignore
+ * `core/data/download-credits.ts`). Optional for readers: files published before them have none, and readers ignore
  * members they do not know (RFC 7946 §6.1 foreign members in GeoJSON). Written in English, the catalog's language;
  * the web app localises a download (ADR-0029).
  */
@@ -52,9 +52,13 @@ export interface BoundaryFeature {
   readonly geometry: PolygonGeometry | MultiPolygonGeometry;
 }
 
-/** The places of one level as polygons, with the level's credits as foreign members before them. */
+/**
+ * The places of one level as polygons, with the contract's version and the level's credits as foreign members before
+ * them.
+ */
 export interface BoundaryFeatureCollection {
   readonly type: 'FeatureCollection';
+  readonly schemaVersion: SchemaVersion;
   /** Every required attribution of the sources, each once, joined with " · ". */
   readonly attribution: string;
   /** The artifact's own licence (ODbL for OpenStreetMap data, ADR-0018); null when each source's applies. */
@@ -87,6 +91,7 @@ export interface BoundaryTiles {
 
 /** Each place's bounding box at one level, so the map can move to a place without downloading its polygon. */
 export interface BoundsFile {
+  readonly schemaVersion: SchemaVersion;
   readonly level: GeoLevel;
   /** Place id → its bounding box, rounded outwards. */
   readonly bounds: Readonly<Record<string, Bbox>>;
@@ -100,7 +105,7 @@ export interface BoundsFile {
  */
 export interface BuildInputs {
   /** The sidecar's own contract version (BuildInputs.CurrentSchemaVersion). */
-  readonly schemaVersion: number;
+  readonly schemaVersion: SchemaVersion;
   /** One entry per report step with a fingerprint, in the report's order. */
   readonly steps: readonly StepInputFiles[];
 }
@@ -112,7 +117,10 @@ export interface BuildIssue {
   readonly context: string | null;
 }
 
+/** `build-report.json`: one step per geography, boundary level, dataset, overlay and product, with its issues. */
 export interface BuildReport {
+  /** The contract's version (ContractVersion.Current, ADR-0063); absent in reports written before it. */
+  readonly schemaVersion: SchemaVersion;
   readonly generatedAt: string;
   readonly steps: readonly BuildStepResult[];
   /** What this run was asked to build and what it added (ADR-0034); absent in reports written before it. */
@@ -171,7 +179,7 @@ export type CalendarDate = string;
  */
 export interface CatalogDescriptions {
   /** The catalog's schema version (PublishedCatalog.CurrentSchemaVersion). */
-  readonly schemaVersion: number;
+  readonly schemaVersion: SchemaVersion;
   readonly generatedAt: string;
   /** The dataset whose indicators these describe. */
   readonly datasetId: string;
@@ -189,7 +197,7 @@ export interface CatalogDescriptions {
  */
 export interface CatalogDetails {
   /** The catalog's schema version (PublishedCatalog.CurrentSchemaVersion). */
-  readonly schemaVersion: number;
+  readonly schemaVersion: SchemaVersion;
   readonly generatedAt: string;
   /** One entry per dataset of the catalog, in the catalog's order. */
   readonly datasets: readonly CatalogEntryDetails[];
@@ -219,7 +227,7 @@ export interface CatalogEntryDetails {
  * (the catalog's language) has none. A text of both files is in the core part only.
  */
 export interface CatalogTexts {
-  readonly schemaVersion: number;
+  readonly schemaVersion: SchemaVersion;
   readonly generatedAt: string;
   /** The language code ("ro"). */
   readonly language: string;
@@ -258,7 +266,7 @@ export interface CategoryInfo {
  */
 export interface ChangelogArtifact {
   /** The changelog's own contract version (ChangelogArtifact.CurrentSchemaVersion). */
-  readonly schemaVersion: number;
+  readonly schemaVersion: SchemaVersion;
   /** Every change recorded so far, newest first; one build's entries by kind, then id. */
   readonly entries: readonly ChangelogEntry[];
 }
@@ -331,7 +339,7 @@ export interface CheckPlace {
  * for the same thing per place. Findings, never values of a place: not ranked, not coloured better or worse.
  */
 export interface ChecksArtifact {
-  readonly schemaVersion: number;
+  readonly schemaVersion: SchemaVersion;
   readonly generatedAt: string;
   readonly findings: readonly CheckFinding[];
   /** The sources of every compared indicator (ADR-0025); null in files written before credits. */
@@ -411,6 +419,138 @@ export interface Constituency {
   readonly members: readonly RepresentationMember[];
 }
 
+/** An indicator at one of its dataset's periods. */
+export interface ContentAxis {
+  readonly ref: ContentIndicator;
+  readonly period: Period;
+}
+
+/**
+ * `content/<CC>.examples.json`: the example questions of Analytics, loaded by the correlation and Groups tabs only.
+ * Each is a starting view of published indicators; the texts ask and point, they never state a result or a number.
+ */
+export interface ContentExamplesArtifact {
+  readonly schemaVersion: number;
+  /** As CountryContentArtifact.Version. */
+  readonly version: Version;
+  /** The country the file belongs to. */
+  readonly countryCode: string;
+  /** The correlation tabs' examples (2D, or 3D with a third indicator), in gallery order. */
+  readonly correlations: readonly CorrelationExample[];
+  /** The Groups tab's examples, in order. */
+  readonly groups: readonly GroupsExample[];
+}
+
+/** A published indicator of a published dataset. */
+export interface ContentIndicator {
+  readonly datasetId: string;
+  readonly indicatorId: string;
+}
+
+/** A dashboard stat tile: the national value of an indicator and its change. */
+export interface ContentKpi {
+  readonly ref: ContentIndicator;
+  /** The tile's title. */
+  readonly label: Readonly<Record<string, string>>;
+  /** A Material Symbols name the web app knows; another name shows its generic chart icon. */
+  readonly icon: string;
+  /** Compare with the value this many periods earlier. */
+  readonly lag: number;
+}
+
+/** A dashboard ranking. */
+export interface ContentRanking {
+  readonly ref: ContentIndicator;
+  /** The ranking's title. */
+  readonly title: Readonly<Record<string, string>>;
+  /** One of the `RankingMode` values: value, growth, decline. */
+  readonly mode: RankingMode;
+  /** For growth and decline: the number of periods between the compared values. */
+  readonly lag?: number;
+}
+
+/**
+ * A ready-made correlation: opening it sets both axes (a third in 3D), their periods and the level, as a shared link
+ * does.
+ */
+export interface CorrelationExample {
+  /** Stable kebab-case id (keys and test names, never shown). */
+  readonly id: string;
+  /** Short title of the card. */
+  readonly title: Readonly<Record<string, string>>;
+  /** The question the scatter answers, one sentence. */
+  readonly question: Readonly<Record<string, string>>;
+  readonly x: ContentAxis;
+  readonly y: ContentAxis;
+  /** The level whose places are correlated. */
+  readonly level: GeoLevel;
+  /** What to look for in the chart. */
+  readonly lookFor: Readonly<Record<string, string>>;
+  /** What it is about, for the gallery's filter (one of the web app's themes); null: "Other". */
+  readonly theme?: CorrelationTheme;
+  /** The third indicator, for the 3D tab; null: a 2D example. */
+  readonly z?: ContentAxis;
+  /** Y shows the % change from this earlier period of its dataset to its own (ADR-0030); null: the published values. */
+  readonly yFrom?: string;
+  /**
+   * `identity`: X and Y count the same thing from two sources, so the chart draws y = x instead of the trend line;
+   * null: the trend line.
+   */
+  readonly line?: CorrelationLine;
+  /** Caveats of this pair (the panel adds the general ones); null: none. */
+  readonly caveats?: readonly Readonly<Record<string, string>>[];
+}
+
+/**
+ * The lines a CorrelationExample may draw instead of the trend line. `identity`: y = x: two sources counting the same
+ * thing.
+ */
+export type CorrelationLine = 'identity';
+
+/**
+ * The themes of the correlation examples, in the order the web app's filter shows them (`CORRELATION_THEMES`).
+ * `hard-questions`: Pointed questions about money, need and fairness; the texts ask and point.
+ */
+export type CorrelationTheme =
+  | 'people'
+  | 'health'
+  | 'education'
+  | 'economy'
+  | 'public-money'
+  | 'housing-environment'
+  | 'safety-justice'
+  | 'civic'
+  | 'two-sources'
+  | 'hard-questions';
+
+/**
+ * `content/<CC>.json`: a country's dashboard and level words, read by the dashboard and every page that names a
+ * level. Small: the example questions are in their own file (CountryContentArtifact.Examples), loaded by Analytics
+ * only.
+ */
+export interface CountryContentArtifact {
+  readonly schemaVersion: number;
+  /** `yyyyMMdd-<first 8 hex digits of the SHA-256 of the content>`; unchanged content keeps its version. */
+  readonly version: Version;
+  /** The country the file belongs to. */
+  readonly countryCode: string;
+  /** BCP 47 locale whose order sorts the country's place names ("ro" puts "Ș" after "S"); null: the default order. */
+  readonly collation?: string;
+  /** Level id → its plural ("Counties") for counts and table labels; a level without one uses the catalog's plural. */
+  readonly levelPlurals: Readonly<Partial<Record<GeoLevel, Readonly<Record<string, string>>>>>;
+  /**
+   * Level id → how the dashboard's coverage line counts the level's places ("municipalities (UAT)"); a level without
+   * one uses its plural in lower case.
+   */
+  readonly coverageLabels?: Readonly<Partial<Record<GeoLevel, Readonly<Record<string, string>>>>>;
+  /** The dashboard's stat tiles, in order. */
+  readonly kpis: readonly ContentKpi[];
+  /** The dashboard's rankings of the coarsest level with boundaries, in order. */
+  readonly rankings: readonly ContentRanking[];
+  /** The country's example questions file (`content/<CC>.examples.json`); null when none is published. */
+  readonly examples?: string;
+}
+
 /** A country of the catalog: its geography edition, levels and the files of its geography. */
 export interface CountryInfo {
   readonly code: string;
@@ -436,6 +576,11 @@ export interface CountryInfo {
   readonly representation?: string;
   /** Path of the country's `timetables/<CC>.json` (ADR-0051); absent when none is published. */
   readonly timetable?: string;
+  /**
+   * Path of the country's `content/<CC>.json` (ADR-0063: dashboard, level words, examples); absent when none is
+   * published.
+   */
+  readonly content?: string;
 }
 
 export interface CreditContent {
@@ -495,6 +640,11 @@ export interface DatasetInfo {
    * must be shared under its input's share-alike licence (ODbL for OpenStreetMap data, ADR-0018). Null otherwise.
    */
   readonly licence?: Licence;
+  /**
+   * The ids the dataset was published under before (ADR-0063, as places' former ids in ADR-0023): links naming one
+   * still open it, the web app rewriting them to Id. Null (omitted) when it has none.
+   */
+  readonly formerIds?: readonly string[];
 }
 
 /**
@@ -531,13 +681,23 @@ export interface FeaturedRanking {
   readonly lag?: number;
 }
 
-export interface GeoCodes {
-  readonly siruta?: string;
-  readonly nuts?: string;
-  readonly lau?: string;
-  readonly countyCode?: string;
-  readonly ochaPcode?: string;
+/**
+ * One code of a place in a named scheme (ADR-0063): `{"scheme": "nuts", "value": "RO121"}`. A place's codes are
+ * listed in the order its country pack declares the schemes (`ICountryPack.CodeSchemes`), only the schemes it has a
+ * value in, each once.
+ */
+export interface GeoCode {
+  /** The code's scheme: the country's own local register (declared by its pack) or a shared one of GeoCodeSchemes. */
+  readonly scheme: GeoCodeScheme;
+  /** The code, as the register writes it. */
+  readonly value: string;
 }
+
+/**
+ * A code scheme id, lower case words joined by hyphens: a shared one (`nuts`, `lau`, `county-code`, `ocha-pcode`) or
+ * the country's local register, declared by its pack (ADR-0063).
+ */
+export type GeoCodeScheme = string;
 
 /**
  * A geographic entity with a canonical id (see ADR-0003): ISO code for countries, NUTS code for NUTS levels,
@@ -549,7 +709,7 @@ export interface GeoEntity {
   readonly level: GeoLevel;
   readonly name: string;
   readonly parentId?: string;
-  readonly codes: GeoCodes;
+  readonly codes: readonly GeoCode[];
   readonly kind?: string;
   readonly urban?: boolean;
   /**
@@ -564,6 +724,8 @@ export interface GeoEntity {
  * entities, in the shape of the other published files (ADR-0025, 2026-12-04 amendments).
  */
 export interface GeographyArtifact {
+  /** The contract's version (ContractVersion.Current, ADR-0063). */
+  readonly schemaVersion: SchemaVersion;
   /** The country's ISO code. */
   readonly countryCode: string;
   /** The edition of the national register the entities come from (e.g. "SIRUTA 2026-S1"). */
@@ -600,6 +762,36 @@ export interface GeoLevelInfo {
    * through PublishedCatalog.Texts because languages have different categories.
    */
   readonly counts?: Readonly<Record<string, Readonly<Partial<Record<PluralCategory, string>>>>>;
+}
+
+/**
+ * The groupings of a GroupsExample. `region`: The place's region (the level above). `size`: Population size bands.
+ * `urban`: Urban or rural. `indicator`: A categorical indicator (GroupsExample.ByIndicator).
+ */
+export type GroupsBy = 'region' | 'size' | 'urban' | 'indicator';
+
+/**
+ * A ready-made view of the Groups tab: one indicator at a period and level, split by a grouping (ask and point,
+ * ADR-0048 amendment 2026-12-06: the title may be pointed, the texts never state a result).
+ */
+export interface GroupsExample {
+  /** Stable kebab-case id. */
+  readonly id: string;
+  readonly title: Readonly<Record<string, string>>;
+  readonly question: Readonly<Record<string, string>>;
+  /** The indicator split into groups, and its period. */
+  readonly indicator: ContentAxis;
+  readonly level: GeoLevel;
+  /** `region`, `size`, `urban`, or `indicator` (a categorical indicator, GroupsExample.ByIndicator). */
+  readonly by: GroupsBy;
+  readonly lookFor: Readonly<Record<string, string>>;
+  /** The categorical indicator and its period when GroupsExample.By is `indicator`; null otherwise. */
+  readonly byIndicator?: ContentAxis;
+  /** True: the values are divided by the population (computed in the browser, ADR-0030). */
+  readonly perInhabitant?: boolean;
+  /** True: opens with "Compare within the same size band" on. */
+  readonly within?: boolean;
+  readonly caveats?: readonly Readonly<Record<string, string>>[];
 }
 
 /** The first 8 hex digits of the SHA-256 of the file's bytes. */
@@ -820,7 +1012,7 @@ export interface LinkLevel {
  * ruled out (justice × civic, justice × identity; ADR-0048) are never tested.
  */
 export interface LinksArtifact {
-  readonly schemaVersion: number;
+  readonly schemaVersion: SchemaVersion;
   readonly generatedAt: string;
   /** One entry per country and level scanned, in the country's level order. */
   readonly levels: readonly LinkLevel[];
@@ -866,6 +1058,11 @@ export interface LiveLayerInfo {
   readonly url: string;
   /** How it is drawn: `points` (the only kind today). */
   readonly kind: string;
+  /**
+   * How its answer is read (ADR-0063): the web app's feed adapter of this kind parses it (`usgs-geojson`, the USGS
+   * summary GeoJSON). A feed kind the app does not know is named in the panel and never fetched or drawn.
+   */
+  readonly feed: string;
   /** The source's own cadence; the app never polls faster. */
   readonly refreshSeconds: number;
   /** The time windows the feed offers, short first (`hour`, `day`, `week`); null when it has one. */
@@ -958,6 +1155,7 @@ export type ObservationRow = readonly [string, string, Period, number, (string |
 
 /** A dataset's observations in one file. */
 export interface ObservationsFile {
+  readonly schemaVersion: SchemaVersion;
   /** The dataset's id in the catalog. */
   readonly datasetId: string;
   readonly version: Version;
@@ -977,6 +1175,7 @@ export interface ObservationsFile {
 
 /** The observations file of a dataset published per year: no rows, the list of its yearly files instead. */
 export interface ObservationsManifest {
+  readonly schemaVersion: SchemaVersion;
   /** The dataset's id in the catalog. */
   readonly datasetId: string;
   readonly version: Version;
@@ -1005,6 +1204,7 @@ export interface ObservationsManifest {
 
 /** One year's rows of a dataset published per year; every period starts with `year`. */
 export interface ObservationsYearPart {
+  readonly schemaVersion: SchemaVersion;
   /** The dataset's id in the catalog. */
   readonly datasetId: string;
   readonly year: Year;
@@ -1054,9 +1254,10 @@ export interface OverlayFeature {
     | MultiPolygonGeometry;
 }
 
-/** An overlay's features, with its credits as foreign members before them. */
+/** An overlay's features, with the contract's version and its credits as foreign members before them. */
 export interface OverlayFeatureCollection {
   readonly type: 'FeatureCollection';
+  readonly schemaVersion: SchemaVersion;
   /** Every required attribution of the sources, each once, joined with " · ". */
   readonly attribution: string;
   /** The artifact's own licence (ODbL for OpenStreetMap data, ADR-0018); null when each source's applies. */
@@ -1104,6 +1305,11 @@ export interface OverlayInfo {
   readonly licence?: Licence;
   /** When set, the features are shown one period at a time by this date property (ADR-0045). */
   readonly time?: OverlayTime;
+  /**
+   * The ids the overlay was published under before (ADR-0063: `earthquakes` before `ro-earthquakes`): links naming
+   * one still open it, the web app rewriting them to Id. Null (omitted) when it has none.
+   */
+  readonly formerIds?: readonly string[];
 }
 
 export interface OverlayProperty {
@@ -1182,6 +1388,8 @@ export type Period = string;
  * (ADR-0025 amendment).
  */
 export interface PlaceArtifact {
+  /** The contract's version (ContractVersion.Current, ADR-0063). */
+  readonly schemaVersion: SchemaVersion;
   /** The place's canonical id (ADR-0023), as in `entities.json`. */
   readonly id: string;
   /** The place's name, as in `entities.json`. */
@@ -1353,7 +1561,7 @@ export interface Provenance {
  * (`catalog-details.json`, CatalogDetails). Every file of one build carries its PublishedCatalog.GeneratedAt.
  */
 export interface PublishedCatalog {
-  readonly schemaVersion: number;
+  readonly schemaVersion: SchemaVersion;
   readonly generatedAt: string;
   readonly countries: readonly CountryInfo[];
   readonly sources: readonly SourceInfo[];
@@ -1375,7 +1583,7 @@ export type RankingMode = 'value' | 'growth' | 'decline';
  * score, rank or "most active". A record of who represents a place, not a measure of anyone.
  */
 export interface RepresentationArtifact {
-  readonly schemaVersion: number;
+  readonly schemaVersion: SchemaVersion;
   /** `yyyyMMdd-<first 8 hex digits of the SHA-256 of the content>`; unchanged content keeps its version. */
   readonly version: Version;
   /** The country the file belongs to. */
@@ -1462,6 +1670,12 @@ export interface SceneView {
   /** How overlays of Overlays are coloured: at most one measure per overlay; null = their default colours. */
   readonly measures?: readonly SceneMeasure[];
 }
+
+/**
+ * The artifact contract's version (ADR-0063), the same in every published file: 4. Readers refuse a version they do
+ * not know.
+ */
+export type SchemaVersion = 4;
 
 export interface SourceCheck {
   readonly kind: string;
@@ -1562,12 +1776,12 @@ export type TemporalResolution = 'annual' | 'quarterly' | 'monthly' | 'snapshot'
 
 /**
  * `timetables/<CC>.json` (ADR-0051): a country's scheduled passenger trains as the operators' published timetables
- * give them: the stations with the position the `rail-stations` overlay uses, and per train its operator, number,
+ * give them: the stations with the position the `ro-rail-stations` overlay uses, and per train its operator, number,
  * category, calendar and ordered passenger stops with their times. What the timetable plans, never where a train is:
  * no delay, no live position. No personal data exists in it.
  */
 export interface TimetableArtifact {
-  readonly schemaVersion: number;
+  readonly schemaVersion: SchemaVersion;
   /** `yyyyMMdd-<first 8 hex digits of the SHA-256 of the content>`; unchanged content keeps its version. */
   readonly version: Version;
   /** The country the file belongs to. */

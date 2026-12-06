@@ -1,0 +1,163 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { LinksArtifact } from '../../../interfaces/links';
+import { PanelUrlReport } from '../analytics-url-state';
+import { LinksUrlState } from '../links-url-state';
+import { provideFakeData } from '../../../testing/fake-data-source';
+import { provideLinks, TEST_LINKS } from '../../../testing/test-links';
+import { LinksPanelComponent } from './links-panel.component';
+
+async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
+  for (let i = 0; i < 4; i++) {
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+}
+
+async function setup(
+  inputs: Record<string, string> = {},
+  links: LinksArtifact | null = TEST_LINKS,
+): Promise<{
+  fixture: ComponentFixture<LinksPanelComponent>;
+  el: HTMLElement;
+  reports: PanelUrlReport<LinksUrlState>[];
+}> {
+  TestBed.resetTestingModule();
+  TestBed.configureTestingModule({
+    providers: [...provideFakeData(), provideLinks(links), provideRouter([])],
+  });
+  const fixture = TestBed.createComponent(LinksPanelComponent);
+  for (const [name, value] of Object.entries(inputs)) {
+    fixture.componentRef.setInput(name, value);
+  }
+  const reports: PanelUrlReport<LinksUrlState>[] = [];
+  fixture.componentInstance.stateChange.subscribe((r) => reports.push(r));
+  await settle(fixture);
+  return { fixture, el: fixture.nativeElement as HTMLElement, reports };
+}
+
+const titles = (el: HTMLElement) =>
+  [...el.querySelectorAll('h4.pair')].map((h) => h.textContent?.replace(/\s+/g, ' ').trim());
+
+describe('LinksPanelComponent', () => {
+  it('shows a calm empty state when no links are published', async () => {
+    const { el, reports } = await setup({}, null);
+    expect(el.textContent).toContain('No links were computed in this build');
+    expect(el.querySelector('.rows')).toBeNull();
+    expect(reports.at(-1)?.notices).toEqual([]);
+  });
+
+  it('starts at the coarsest level of the file', async () => {
+    const { el } = await setup();
+    // The coarsest level (Country) holds no link: an empty list, with its counts line.
+    expect(el.querySelector('.rows')).toBeNull();
+    expect(el.querySelector('.counts')?.textContent).toContain('3 indicators tested');
+  });
+
+  it('lists the links of the chosen level strongest first, with names, periods and the counts line', async () => {
+    const { el } = await setup({ llevel: 'nuts3' });
+    const rows = titles(el);
+    expect(rows).toHaveLength(5);
+    expect(rows[0]).toContain('Doctors');
+    expect(rows[0]).toContain('Income');
+    expect(rows[0]).toContain('2024');
+    const counts = el.querySelector('.counts')?.textContent ?? '';
+    expect(counts).toContain('5 indicators tested');
+    expect(counts).toContain('10 pairs tested');
+    expect(counts).toContain('6 strong pairs');
+    expect(counts).toContain('5 shown');
+    expect(el.textContent).toContain('not causes');
+  });
+
+  it('shows ρ, r, n, a chip per control and the within chip', async () => {
+    const { el } = await setup({ llevel: 'nuts3' });
+    const first = el.querySelector('li.row')!;
+    const stats = [...first.querySelectorAll('lx-correlation-stat .value')].map((v) =>
+      v.textContent?.trim(),
+    );
+    expect(stats).toEqual(['0.92', '0.90', '40']);
+    const chips = [...first.querySelectorAll('.verdict')].map((c) =>
+      c.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(chips[0]).toContain('Size: holds');
+    expect(chips[1]).toContain('Wealth: holds');
+    expect(chips[2]).toContain('Same sign in 3 of 3');
+  });
+
+  it('labels a control that removes or reverses the link', async () => {
+    const { el } = await setup({ llevel: 'nuts3', lsort: 'n' });
+    const text = el.textContent ?? '';
+    expect(text).toContain('Size: vanishes');
+    expect(text).toContain('Size: flips');
+  });
+
+  it('flags a sensitive indicator with its note', async () => {
+    const { el } = await setup({ llevel: 'nuts3' });
+    const row = [...el.querySelectorAll('li.row')].find((r) =>
+      r.textContent?.includes('offences'),
+    )!;
+    expect(row.querySelector('.trait')?.textContent).toContain('Not ranked');
+  });
+
+  it('filters by category (X or Y), and the toggles keep links that hold', async () => {
+    const { el } = await setup({ llevel: 'nuts3', lcat: 'safety' });
+    expect(titles(el)).toHaveLength(1);
+    const all = await setup({ llevel: 'nuts3', lsurvive: '1' });
+    // 0.92 (holds), -0.81 (holds) and 0.55 (holds): the vanishing and flipping ones are gone.
+    expect(titles(all.el)).toHaveLength(3);
+    const within = await setup({ llevel: 'nuts3', lwithin: '1' });
+    // Same sign in at least 2/3: 3 of 3 (twice) and 2 of 3 with one opposite.
+    expect(titles(within.el)).toHaveLength(3);
+  });
+
+  it('opens Correlation 2D and 3D with the right parameters', async () => {
+    const { el } = await setup({ llevel: 'nuts3' });
+    const first = el.querySelector('li.row')!;
+    const links = [...first.querySelectorAll<HTMLAnchorElement>('.actions a')];
+    expect(links.map((a) => a.textContent?.trim())).toEqual([
+      'Open in Correlation (2D)',
+      'Open in 3D with Size',
+      'Open in 3D with Wealth',
+    ]);
+    const two = new URL(links[0].href, 'http://x');
+    expect(two.pathname).toBe('/analytics');
+    expect(Object.fromEntries(two.searchParams)).toEqual({
+      tab: 'correlation',
+      x: 'xx-doctors/doctors',
+      xperiod: '2024',
+      y: 'xx-income/income',
+      yperiod: '2024',
+      level: 'nuts3',
+    });
+    const three = new URL(links[1].href, 'http://x');
+    expect(three.searchParams.get('tab')).toBe('correlation3d');
+    expect(three.searchParams.get('z')).toBe('xx-population/population');
+    expect(three.searchParams.get('zperiod')).toBe('2024');
+  });
+
+  it('reports the choices to the page, and a change of choice with the query it came from', async () => {
+    const { fixture, el, reports } = await setup({ llevel: 'nuts3' });
+    expect(reports.at(-1)?.state).toMatchObject({ level: 'nuts3', survive: false, sort: null });
+    const checkbox = el.querySelector<HTMLInputElement>('mat-checkbox input')!;
+    checkbox.click();
+    await settle(fixture);
+    expect(reports.at(-1)?.state.survive).toBe(true);
+    expect(reports.at(-1)?.query).toMatchObject({ llevel: 'nuts3' });
+  });
+
+  it('says what could not be used and falls back', async () => {
+    const { el, reports } = await setup({ llevel: 'lau', lcat: 'nope', lsort: 'up' });
+    const notices = reports.at(-1)?.notices ?? [];
+    expect(notices.some((n) => n.includes('“lau” is not an available level of places'))).toBe(true);
+    expect(notices.some((n) => n.includes('“nope” is not an available category'))).toBe(true);
+    expect(notices.some((n) => n.includes('“up” is not an available sort order'))).toBe(true);
+    expect(reports.at(-1)?.state).toMatchObject({ level: null, categories: null, sort: null });
+    expect(el.querySelector('.counts')).not.toBeNull();
+  });
+
+  it('leaves other countries out and credits the sources', async () => {
+    const { el } = await setup({ llevel: 'nuts3' });
+    expect(el.querySelector('.credits')?.textContent).toContain('Test statistics');
+    expect(el.querySelector('.credits')?.textContent).toContain('Source: Test office');
+  });
+});

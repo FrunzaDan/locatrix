@@ -1,0 +1,183 @@
+<div class="controls" [class.three]="is3d()">
+  @for (a of axisControls(); track a.key) {
+    <fieldset class="axis">
+      <legend>{{ a.legend }}</legend>
+      <lx-indicator-select
+        [groups]="axisGroups()[a.key]"
+        [value]="a.indicator"
+        (valueChange)="setIndicator(a.key, $event)"
+      />
+      @if (axisOption(a.key); as o) {
+        <lx-source-chip
+          class="axis-source"
+          [sources]="axisSources(a.key)"
+          [datasetId]="o.dataset.id"
+          [indicatorId]="o.indicator.id"
+        />
+      }
+      <mat-form-field>
+        @if (a.change) {
+          <mat-label
+            i18n="Label of the later period of a computed % change@@data.correlationPanel.toPeriod"
+            >To</mat-label
+          >
+        } @else {
+          <mat-label i18n="Label of an axis's period@@data.correlationPanel.period"
+            >Period</mat-label
+          >
+        }
+        <mat-select
+          [value]="a.period"
+          [disabled]="!!a.periodHint"
+          (valueChange)="setPeriod(a.key, $event)"
+        >
+          @for (p of a.periods; track p.value) {
+            <mat-option [value]="p.value">{{ p.label }}</mat-option>
+          }
+        </mat-select>
+        @if (a.periodHint) {
+          <mat-hint>{{ a.periodHint }}</mat-hint>
+        }
+      </mat-form-field>
+      <div class="axis-options">
+        <mat-button-toggle-group
+          class="mode-toggle"
+          [value]="a.change ? 'change' : 'value'"
+          (change)="setChange(a.key, $event.value === 'change')"
+          aria-label="What the axis shows"
+          i18n-aria-label="
+            Accessible name of the switch between a published value and a computed %
+            change@@data.correlationPanel.modeAria"
+          [attr.aria-describedby]="a.changeHint ? 'correlation-change-hint-' + a.key : null"
+          hideSingleSelectionIndicator
+        >
+          <mat-button-toggle
+            value="value"
+            i18n="
+              Switch option; the axis shows the published value of one
+              period@@data.correlationPanel.modeValue"
+            >Value</mat-button-toggle
+          >
+          <mat-button-toggle
+            value="change"
+            [disabled]="!!a.changeHint"
+            i18n="
+              Switch option; the axis shows the % change between two periods, computed by
+              Locatrix@@data.correlationPanel.modeChange"
+            >% change (computed)</mat-button-toggle
+          >
+        </mat-button-toggle-group>
+        @if (a.change) {
+          <mat-form-field class="from-field">
+            <mat-label
+              i18n="
+                Label of the earlier period of a computed % change@@data.correlationPanel.fromPeriod"
+              >From</mat-label
+            >
+            <mat-select [value]="a.from" (valueChange)="setFrom(a.key, $event)">
+              @for (p of a.fromPeriods; track p.value) {
+                <mat-option [value]="p.value">{{ p.label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+        <mat-checkbox
+          [checked]="a.log"
+          [disabled]="!!a.logHint"
+          (change)="setLog(a.key, $event.checked)"
+          [attr.aria-describedby]="a.logHint ? 'correlation-log-hint-' + a.key : null"
+          i18n="
+            Switch of a log scale on one axis of the correlation
+            chart@@data.correlationPanel.logScale"
+          >Log scale</mat-checkbox
+        >
+      </div>
+      @if (a.changeHint) {
+        <p class="option-hint lx-muted" [id]="'correlation-change-hint-' + a.key">
+          {{ a.changeHint }}
+        </p>
+      }
+      @if (a.logHint) {
+        <p class="option-hint lx-muted" [id]="'correlation-log-hint-' + a.key">{{ a.logHint }}</p>
+      }
+    </fieldset>
+  }
+  @if (!is3d()) {
+    <fieldset class="options">
+      <legend i18n="Legend of the 2D chart's extra options@@data.correlationPanel.optionsLegend">
+        Options
+      </legend>
+      <mat-form-field class="lag-field">
+        <mat-label
+          i18n="
+            Label of the lag select; Y's period is X's plus k years@@data.correlationPanel.lagLabel"
+          >Lag (Y's period = X's + k years)</mat-label
+        >
+        <mat-select
+          [value]="lagOn() ? lagK() : null"
+          [disabled]="!!lagReason()"
+          (valueChange)="setLag($event)"
+          [attr.aria-describedby]="lagReason() ? 'correlation-lag-hint' : null"
+        >
+          <mat-option
+            [value]="null"
+            i18n="Lag select option; Y keeps its own period@@data.correlationPanel.lagOff"
+            >Off: Y has its own period</mat-option
+          >
+          @for (o of lagOptions(); track o.k) {
+            <mat-option [value]="o.k">{{ o.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-checkbox
+        [checked]="sizeActive()"
+        [disabled]="!!sizeReason()"
+        (change)="sizeOn.set($event.checked)"
+        [attr.aria-describedby]="sizeReason() ? 'correlation-size-hint' : null"
+        i18n="Switch that sizes the dots by population@@data.correlationPanel.sizeLabel"
+        >Dot size by population</mat-checkbox
+      >
+      @if (lagReason(); as reason) {
+        <p id="correlation-lag-hint" class="option-hint lx-muted">{{ reason }}</p>
+      }
+      @if (sizeReason(); as reason) {
+        <p id="correlation-size-hint" class="option-hint lx-muted">{{ reason }}</p>
+      }
+    </fieldset>
+  } @else {
+    <p
+      class="options-note lx-muted"
+      i18n="Note on the 3D tab about options of the 2D tab@@data.correlationPanel.options2dOnly"
+    >
+      The lag between periods and the dot size by population are on the Correlation (2D) tab only.
+    </p>
+  }
+  @if (levelOptions().length > 1) {
+    <fieldset class="levels">
+      <legend
+        i18n="Legend of the switch of the level of places correlated@@data.correlationPanel.places"
+      >
+        Places
+      </legend>
+      <mat-button-toggle-group
+        class="level-toggle"
+        [value]="chosenLevel()"
+        (change)="chosenLevel.set($event.value)"
+        aria-label="Level of places"
+        i18n-aria-label="
+          Accessible name of the switch of the level of places@@data.correlationPanel.levelAria"
+        [attr.aria-describedby]="levelHint() ? 'correlation-level-hint' : null"
+        hideSingleSelectionIndicator
+      >
+        @for (l of levelOptions(); track l.id) {
+          <mat-button-toggle [value]="l.id" [disabled]="l.disabled">{{
+            l.label
+          }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+      @if (levelHint(); as hint) {
+        <p id="correlation-level-hint" class="level-hint lx-muted">{{ hint }}</p>
+      }
+    </fieldset>
+  }
+</div>

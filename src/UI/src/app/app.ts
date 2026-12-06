@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { ShellComponent } from './components/shell/shell.component';
+import { ShellComponent } from './shell/shell.component';
 
 /** Whether a URL (relative to the base href) is an embedded view, `/embed/…`, shown without the shell. */
 export function isEmbedUrl(url: string): boolean {

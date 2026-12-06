@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "roadapt-climate",
+  "id": "ro-roadapt-heating-degree-days",
+  "title": {
+    "en": "Heating degree days, projected (RO-ADAPT)",
+    "ro": "Grade-zile de încălzire, proiecție (RO-ADAPT)"
+  },
+  "description": {
+    "en": "Heating degree days (base 15.5 °C), a measure of the energy needed to heat buildings, projected by RO-ADAPT's regional climate models under the scenarios RCP4.5 and RCP8.5: 30-year averages per municipality, county and development region, with the spread of the models.",
+    "ro": "Gradele-zile de încălzire (bază 15,5 °C), o măsură a energiei necesare pentru încălzirea clădirilor, proiectate de modelele climatice regionale RO-ADAPT în scenariile RCP4.5 și RCP8.5: medii pe 30 de ani pe localitate, județ și regiune de dezvoltare, cu dispersia modelelor."
+  },
+  "category": "climate",
+  "tags": [
+    "climate",
+    "projections",
+    "RCP4.5",
+    "RCP8.5",
+    "RO-ADAPT",
+    "uat"
+  ],
+  "code": "hddheat15_5",
+  "slug": "heating-degree-days",
+  "name": "Heating degree days",
+  "definition": "The year's sum of the daily differences between 15.5 °C and the daily mean temperature, over the days colder than 15.5 °C (RO-ADAPT code hddheat15_5; the unit is not stated by RO-ADAPT: degree days, °C).",
+  "unit": "degree days",
+  "decimals": 0,
+  "low": {
+    "column": "p10",
+    "label": "10th percentile of the models"
+  },
+  "high": {
+    "column": "p90",
+    "label": "90th percentile of the models"
+  },
+  "bandLabel": {
+    "en": "10th–90th percentile of the models",
+    "ro": "percentilele 10–90 ale modelelor"
+  }
+}

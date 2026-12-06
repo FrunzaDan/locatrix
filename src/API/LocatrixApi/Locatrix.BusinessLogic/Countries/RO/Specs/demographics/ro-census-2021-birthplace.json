@@ -1,0 +1,203 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "census-table",
+  "id": "ro-census-2021-birthplace",
+  "title": {
+    "en": "Census 2021: residents by place of birth per municipality (UAT)",
+    "ro": "Recensământul 2021: rezidenții după locul nașterii, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Usually resident population on 1 December 2021 by place of birth: the municipality where they were enumerated, another one of the same county (urban or rural), another county (urban or rural), or another country (in the EU or outside it), for every municipality, town and commune (UAT), with INS's county and national figures. From the final results of the 2021 Population and Housing Census.",
+    "ro": "Populația rezidentă la 1 decembrie 2021 după locul nașterii: localitatea în care a fost recenzată, o altă localitate din același județ (urbană sau rurală), alt județ (urban sau rural) sau altă țară (din UE sau din afara ei), pentru fiecare municipiu, oraș și comună (UAT), cu cifrele INS pe județe și pe țară. Din rezultatele definitive ale Recensământului Populației și Locuințelor din 2021."
+  },
+  "category": "demographics",
+  "tags": [
+    "population",
+    "migration",
+    "birthplace",
+    "census",
+    "uat"
+  ],
+  "table": "1.06",
+  "sheet": "1 6 2",
+  "layout": "county-rows",
+  "headerWords": [
+    "1.6.2",
+    "LOCUL NASTERII",
+    "LOCALITATEA DE RECENZARE",
+    "ALTA LOCALITATE DIN JUDETUL DE RECENZARE",
+    "ALT JUDET",
+    "ALTA TARA",
+    "Alta tara UE",
+    "Alta tara din afara UE"
+  ],
+  "indicators": [
+    {
+      "id": "resident_population",
+      "name": {
+        "en": "Resident population (census 2021)",
+        "ro": "Populația rezidentă (recensământul 2021)"
+      },
+      "description": {
+        "en": "Usually resident population on 1 December 2021 (census reference moment): people living in the place for at least 12 months, whatever their legal domicile.",
+        "ro": "Populația rezidentă la 1 decembrie 2021 (momentul de referință al recensământului): persoanele care locuiesc în localitate de cel puțin 12 luni, indiferent de domiciliul legal."
+      }
+    },
+    {
+      "id": "born_here",
+      "name": {
+        "en": "Born in the place (census 2021)",
+        "ro": "Născuți în localitate (recensământul 2021)"
+      },
+      "description": {
+        "en": "Residents born in the municipality where the census enumerated them (INS: localitatea de recensământ).",
+        "ro": "Rezidenții născuți în localitatea în care au fost recenzați (INS: localitatea de recensământ)."
+      }
+    },
+    {
+      "id": "born_in_county",
+      "name": {
+        "en": "Born elsewhere in the county (census 2021)",
+        "ro": "Născuți în altă localitate din județ (recensământul 2021)"
+      },
+      "description": {
+        "en": "Residents born in another municipality of the same county (INS: altă localitate din județul de recensământ).",
+        "ro": "Rezidenții născuți în altă localitate din același județ (INS: altă localitate din județul de recensământ)."
+      }
+    },
+    {
+      "id": "born_in_county_urban",
+      "name": {
+        "en": "Born in a town of the county (census 2021)",
+        "ro": "Născuți într-un oraș din județ (recensământul 2021)"
+      },
+      "description": {
+        "en": "Residents born in another municipality of the same county that is urban (a city or town).",
+        "ro": "Rezidenții născuți în altă localitate urbană (municipiu sau oraș) din același județ."
+      }
+    },
+    {
+      "id": "born_in_county_rural",
+      "name": {
+        "en": "Born in a commune of the county (census 2021)",
+        "ro": "Născuți într-o comună din județ (recensământul 2021)"
+      },
+      "description": {
+        "en": "Residents born in another municipality of the same county that is rural (a commune).",
+        "ro": "Rezidenții născuți în altă localitate rurală (comună) din același județ."
+      }
+    },
+    {
+      "id": "born_in_other_county",
+      "name": {
+        "en": "Born in another county (census 2021)",
+        "ro": "Născuți în alt județ (recensământul 2021)"
+      },
+      "description": {
+        "en": "Residents born in another county of Romania, Bucharest included (INS: alt județ).",
+        "ro": "Rezidenții născuți în alt județ al României, inclusiv București (INS: alt județ)."
+      }
+    },
+    {
+      "id": "born_in_other_county_urban",
+      "name": {
+        "en": "Born in a town of another county (census 2021)",
+        "ro": "Născuți într-un oraș din alt județ (recensământul 2021)"
+      },
+      "description": {
+        "en": "Residents born in a city or town of another county.",
+        "ro": "Rezidenții născuți într-un municipiu sau oraș din alt județ."
+      }
+    },
+    {
+      "id": "born_in_other_county_rural",
+      "name": {
+        "en": "Born in a commune of another county (census 2021)",
+        "ro": "Născuți într-o comună din alt județ (recensământul 2021)"
+      },
+      "description": {
+        "en": "Residents born in a commune of another county.",
+        "ro": "Rezidenții născuți într-o comună din alt județ."
+      }
+    },
+    {
+      "id": "born_abroad",
+      "name": {
+        "en": "Born abroad (census 2021)",
+        "ro": "Născuți în străinătate (recensământul 2021)"
+      },
+      "description": {
+        "en": "Residents born in another country (INS: altă țară).",
+        "ro": "Rezidenții născuți în altă țară (INS: altă țară)."
+      }
+    },
+    {
+      "id": "born_in_eu",
+      "name": {
+        "en": "Born in another EU country (census 2021)",
+        "ro": "Născuți în altă țară din UE (recensământul 2021)"
+      },
+      "description": {
+        "en": "Residents born in another country of the European Union (INS: altă țară UE).",
+        "ro": "Rezidenții născuți în altă țară a Uniunii Europene (INS: altă țară UE)."
+      }
+    },
+    {
+      "id": "born_outside_eu",
+      "name": {
+        "en": "Born outside the EU (census 2021)",
+        "ro": "Născuți în afara UE (recensământul 2021)"
+      },
+      "description": {
+        "en": "Residents born in a country outside the European Union (INS: altă țară din afara UE).",
+        "ro": "Rezidenții născuți într-o țară din afara Uniunii Europene (INS: altă țară din afara UE)."
+      }
+    }
+  ],
+  "identities": [
+    {
+      "total": "resident_population",
+      "parts": [
+        "born_here",
+        "born_in_county",
+        "born_in_other_county",
+        "born_abroad"
+      ]
+    },
+    {
+      "total": "born_in_county",
+      "parts": [
+        "born_in_county_urban",
+        "born_in_county_rural"
+      ]
+    },
+    {
+      "total": "born_in_other_county",
+      "parts": [
+        "born_in_other_county_urban",
+        "born_in_other_county_rural"
+      ]
+    },
+    {
+      "total": "born_abroad",
+      "parts": [
+        "born_in_eu",
+        "born_outside_eu"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "en": "INS, Recensământul populației și locuințelor din anul 2021 (RPL2021), date definitive: table 1.06, \"Populația rezidentă după locul nașterii\" (sheet 1.6.2, by county and municipality, town and commune).",
+      "ro": "INS, Recensământul populației și locuințelor din anul 2021 (RPL2021), date definitive: tabelul 1.06, „Populația rezidentă după locul nașterii” (foaia 1.6.2, pe județe și municipii, orașe, comune)."
+    },
+    {
+      "en": "Bucharest has no other municipality in its county, so its \"born elsewhere in the county\" values are \"-\" (none) in the table.",
+      "ro": "Bucureștiul nu are altă localitate în județul său, așa că valorile sale „născuți în altă localitate din județ” sunt „-” (niciunul) în tabel."
+    },
+    {
+      "en": "In 65 names the table lacks the letter I after Ț (\"CERU-BACAINȚ\" for Ceru-Băcăinți); they are matched with the letter restored, only where that gives exactly one municipality of the county, and listed in the build report.",
+      "ro": "În 65 de denumiri, tabelul nu are litera I după Ț („CERU-BACAINȚ” pentru Ceru-Băcăinți); acestea sunt identificate cu litera refăcută, doar acolo unde rezultă exact o localitate din județ, și sunt listate în raportul de construire."
+    }
+  ]
+}

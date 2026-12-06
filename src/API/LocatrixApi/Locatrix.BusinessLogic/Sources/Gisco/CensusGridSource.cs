@@ -1,8 +1,9 @@
 using System.Globalization;
 using System.IO.Compression;
 using System.Text.RegularExpressions;
-using Locatrix.BusinessLogic.Abstractions;
-using Locatrix.BusinessLogic.Pipeline;
+using Locatrix.BusinessLogic.Core.Abstractions;
+using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Core.Sources;
 using Locatrix.Domain.Build;
 
 namespace Locatrix.BusinessLogic.Sources.Gisco;
@@ -16,27 +17,33 @@ public sealed record GridCell(long Easting, long Northing, int Population)
 public sealed record CensusGrid(IReadOnlyList<GridCell> Cells, RawFile File, int RowsRead);
 
 /// <summary>
-/// Romania's 2021 census population grid (1 km, EPSG:3035) as INS reported it to Eurostat, from GISCO's per-country
-/// INSPIRE distribution (CSV, one row per cell and variable). Only the total population (<c>T</c>) is read. Cells shared
-/// with Bulgaria or Hungary hold Romania's residents only, so the cells sum to the census total (19,053,815).
+/// A country's 2021 census population grid (1 km, EPSG:3035) as its statistics office reported it to Eurostat, from
+/// GISCO's per-country INSPIRE distribution (CSV, one row per cell and variable). Only the total population (<c>T</c>)
+/// is read. Romania's file: cells shared with Bulgaria or Hungary hold Romania's residents only, so the cells sum to the
+/// census total (19,053,815).
 /// </summary>
 public static partial class CensusGridSource
 {
-    public const string Url = "https://gisco-services.ec.europa.eu/census/2021/INSPIRE/Data/RO_PD_3035_CSV.zip";
+    /// <summary>GISCO's file of the country (<see cref="Core.Countries.ICountryPack.Code"/>: GISCO names the files by it).</summary>
+    public static string Url(string countryCode) =>
+        $"https://gisco-services.ec.europa.eu/census/2021/INSPIRE/Data/{countryCode}_PD_3035_CSV.zip";
 
     /// <summary>Eurostat's release that this file's population values were checked against (identical on 2026-12-03).</summary>
     public const string ReleaseUrl = "https://gisco-services.ec.europa.eu/census/2021/Eurostat_Census-GRID_2021_V3.zip";
 
-    private const string Entry = "CENSUS_GRID_N_RO_2021.csv";
 
     private static readonly string[] Required = ["STAT", "SPATIAL", "TIME_PERIOD", "OBS_VALUE", "STATUS", "SPECIAL_VALUE", "POPULATED"];
 
-    public static async Task<CensusGrid> LoadAsync(IRawStore raw, IssueLog issues, CancellationToken ct)
+    /// <summary>The grid of the country whose ISO code is <paramref name="countryCode"/>.</summary>
+    public static async Task<CensusGrid> LoadAsync(IRawStore raw, string countryCode, IssueLog issues, CancellationToken ct)
     {
-        var file = await raw.GetAsync(SourceRegistry.GiscoCensusGrid.Id, Url, ct);
+        ArgumentNullException.ThrowIfNull(raw);
+        var url = Url(countryCode);
+        var name = $"CENSUS_GRID_N_{countryCode}_2021.csv";
+        var file = await raw.GetAsync(SourceRegistry.GiscoCensusGrid.Id, url, ct);
         using var zip = ZipFile.OpenRead(file.Path);
-        var entry = zip.Entries.FirstOrDefault(e => e.Name == Entry)
-            ?? throw new InvalidDataException($"{Url} holds no {Entry}; the distribution changed.");
+        var entry = zip.Entries.FirstOrDefault(e => e.Name == name)
+            ?? throw new InvalidDataException($"{url} holds no {name}; the distribution changed.");
         using var reader = new StreamReader(entry.Open());
         var (cells, rows) = Read(reader, issues);
         return new CensusGrid(cells, file, rows);

@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "aep-ogl",
+  "name": "AEP election results per polling station, packages under OGL-ROU-1.0",
+  "publisher": "Autoritatea Electorală Permanentă (AEP) via data.gov.ro",
+  "url": "https://data.gov.ro/organization/autoritatea-electorala-permanenta",
+  "licence": {
+    "id": "OGL-ROU-1.0",
+    "name": "Open Government Licence Romania 1.0 (OGL-ROU-1.0)",
+    "url": "https://data.gov.ro/pages/licence",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: Autoritatea Electorală Permanentă, via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)",
+  "checked": "2026-12-04",
+  "comments": [
+    "The Permanent Electoral Authority's (AEP) election results per polling station on data.gov.ro, packages of 2009–2019 (organisation autoritatea-electorala-permanenta). CKAN licence uk-ogl, shown as \"OGL-ROU-1.0\" (package_search, checked 2026-12-04; each builder re-checks its package). OGL-ROU-1.0 allows reuse \"în scop comercial sau necomercial\"; the packages give no attribution text, so section C1 of the licence asks for the sentence below. Candidate names in the files are never read into published values (ADR-0048)."
+  ]
+}

@@ -13,6 +13,17 @@ import type * as Published from './generated/artifacts';
 import type { BuildIssue, BuildReport, BuildStepResult } from './build-report';
 import type { Changelog, ChangelogEntry } from './changelog';
 import type {
+  ContentAxis,
+  ContentExamplesArtifact,
+  ContentIndicator,
+  ContentKpi,
+  ContentRanking,
+  CorrelationExample,
+  CorrelationTheme,
+  CountryContentArtifact,
+  GroupsExample,
+} from './content';
+import type {
   Constituency,
   Legislature,
   MemberCounters,
@@ -91,7 +102,7 @@ import type {
   BoundaryFeature,
   Bounds,
   BoundsArtifact,
-  GeoCodes,
+  GeoCode,
   GeoEntity,
   GeographyArtifact,
 } from './geography';
@@ -151,7 +162,7 @@ export type ContractChecks = [
   // geo/<CC>/entities.json, boundaries-<level>.geojson, bounds-<level>.json
   Expect<Mirrors<GeographyArtifact, Published.GeographyArtifact>>,
   Expect<Mirrors<GeoEntity, Published.GeoEntity>>,
-  Expect<Mirrors<GeoCodes, Published.GeoCodes>>,
+  Expect<Mirrors<GeoCode, Published.GeoCode>>,
   Expect<Mirrors<BoundaryCollection, Published.BoundaryFeatureCollection>>,
   Expect<Mirrors<BoundaryFeature, Published.BoundaryFeature>>,
   Expect<Mirrors<BoundsArtifact, Published.BoundsFile>>,
@@ -205,4 +216,16 @@ export type ContractChecks = [
   Expect<Mirrors<TimetableTrain, Published.TimetableTrain>>,
   Expect<Mirrors<TimetableCalendar, Published.TimetableCalendar>>,
   Expect<Mirrors<TimetableStop, Published.TimetableStop>>,
+  // content/<CC>.json and content/<CC>.examples.json (ADR-0063)
+  Expect<Mirrors<CountryContentArtifact, Published.CountryContentArtifact>>,
+  Expect<Mirrors<ContentExamplesArtifact, Published.ContentExamplesArtifact>>,
+  Expect<Mirrors<ContentIndicator, Published.ContentIndicator>>,
+  Expect<Mirrors<ContentAxis, Published.ContentAxis>>,
+  Expect<Mirrors<ContentKpi, Published.ContentKpi>>,
+  Expect<Mirrors<ContentRanking, Published.ContentRanking>>,
+  Expect<Mirrors<CorrelationExample, Published.CorrelationExample>>,
+  Expect<Mirrors<GroupsExample, Published.GroupsExample>>,
+  // The build checks a theme against the same list the app filters by.
+  Expect<Fits<Published.CorrelationTheme, CorrelationTheme>>,
+  Expect<Fits<CorrelationTheme, Published.CorrelationTheme>>,
 ];

@@ -1,0 +1,26 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "Locatrix's Romanian for the population by age group (POP107D) and the notes of the census tables 5.29 and 1.06 (wave 9; the tables themselves are spec files of kind census-table). INS terms quoted in the English are INS's own. The Romanian of the datasets defined by spec files (TEMPO locality matrices, ratios) sits next to the English in those files (Countries/<CC>/Specs, ADR-0031).",
+  "texts": {
+    "Population by age group, men and women per municipality (UAT)": "Populația pe grupe de vârstă, bărbați și femei, pe localități (UAT)",
+    "Population by domicile on 1 January in INS's 5-year age groups (0–4 to 85 and over), and the numbers of men and women, for every municipality, town and commune (UAT), from 1992, with INS's county and national totals.": "Populația după domiciliu la 1 ianuarie pe grupele de vârstă de 5 ani ale INS (0–4 până la 85 de ani și peste) și numărul de bărbați și de femei, pentru fiecare municipiu, oraș și comună (UAT), din 1992, cu totalurile INS pe județe și pe țară.",
+    "UATs are joined by the SIRUTA code in TEMPO's locality labels. County and national values are INS's own totals; Locatrix checks that the municipalities add up to them.": "UAT-urile sunt asociate prin codul SIRUTA din denumirile localităților din TEMPO. Valorile pe județe și pe țară sunt totalurile proprii ale INS; Locatrix verifică faptul că localitățile se adună la ele.",
+    "The age groups add up to the population by domicile of dataset ro-population-uat (the matrix's all-ages total), and men and women to the same total.": "Grupele de vârstă se adună la populația după domiciliu din setul de date ro-population-uat (totalul matricei pentru toate vârstele), iar bărbații și femeile la același total.",
+    "TEMPO leaves zero values out of its tables. A missing age group is shown as 0 only when the groups INS gives add up to the place's own total for that year and sex (checked for every place, year and sex); otherwise it has no value.": "TEMPO lasă valorile zero în afara tabelelor. O grupă de vârstă lipsă este afișată ca 0 doar când grupele date de INS se adună la totalul propriu al unității pentru acel an și sex (verificat pentru fiecare unitate, an și sex); altfel nu are valoare.",
+    "UATs created after 1992 have no values for the years before they existed.": "UAT-urile înființate după 1992 nu au valori pentru anii dinainte de înființare.",
+    "INS also gives single years of age and the age groups by sex in this matrix; this dataset publishes the 5-year groups for both sexes together and the totals of men and women.": "INS dă în această matrice și vârstele pe ani și grupele de vârstă pe sexe; acest set de date publică grupele de 5 ani pentru ambele sexe împreună și totalurile bărbaților și ale femeilor.",
+    "Aged 85 and over": "În vârstă de 85 de ani și peste",
+    "Population by domicile on 1 January aged 85 and over, both sexes (INS's age group \"85 ani si peste\").": "Populația după domiciliu la 1 ianuarie în vârstă de 85 de ani și peste, ambele sexe (grupa de vârstă INS „85 ani și peste”).",
+    "Men": "Bărbați",
+    "Women": "Femei",
+    "Men by domicile on 1 January, all ages (INS: Masculin).": "Bărbații după domiciliu la 1 ianuarie, toate vârstele (INS: Masculin).",
+    "Women by domicile on 1 January, all ages (INS: Feminin).": "Femeile după domiciliu la 1 ianuarie, toate vârstele (INS: Feminin).",
+    "Every value is INS's: municipalities from their rows, counties from INS's county rows, the country from the ROMANIA row. Locatrix checks that municipalities add up to their county, counties to the country, and the columns of every row to its totals.": "Fiecare valoare este a INS: localitățile din rândurile lor, județele din rândurile de județ ale INS, țara din rândul ROMANIA. Locatrix verifică faptul că localitățile se adună la județul lor, județele la țară, iar coloanele fiecărui rând la totalurile sale.",
+    "INS hides some small values as confidential (\"*\"); those values are left out, the rest of the row is kept.": "INS ascunde unele valori mici ca fiind confidențiale („*”); aceste valori sunt lăsate deoparte, restul rândului este păstrat."
+  },
+  "patterns": {
+    "Aged {band}": "În vârstă de {band} ani",
+    "Population by domicile on 1 January aged {band} years, both sexes (one of INS's 5-year age groups).": "Populația după domiciliu la 1 ianuarie în vârstă de {band} ani, ambele sexe (una dintre grupele de vârstă de 5 ani ale INS)."
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
   "kind": "point-count",
   "id": "ro-earthquakes-uat",
   "title": {
@@ -17,7 +17,7 @@
     "usgs",
     "uat"
   ],
-  "overlay": "earthquakes",
+  "overlay": "ro-earthquakes",
   "dateProperty": "time",
   "zero": "none-recorded",
   "indicators": [

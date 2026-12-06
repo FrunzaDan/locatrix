@@ -1,0 +1,54 @@
+@if (examples().length > 0) {
+  <lx-correlation-gallery
+    class="gallery"
+    [items]="examples()"
+    [shown]="shownExamples()"
+    [themes]="galleryThemes()"
+    [terms]="galleryTerms()"
+    [currentId]="currentId()"
+    [is3d]="is3d()"
+    [theme]="galleryTheme()"
+    (themeChange)="setGalleryTheme($event)"
+    [(query)]="galleryQuery"
+    (go)="openExample($event)"
+  />
+}
+
+<lx-correlation-controls />
+
+<lx-correlation-cases />
+
+@if (failed()) {
+  <lx-view-state
+    kind="error"
+    message="Observations could not be loaded."
+    i18n-message="Error in the correlation tab@@data.correlationPanel.loadError"
+  />
+} @else if (loading() && !holding()) {
+  <lx-view-state
+    kind="loading"
+    message="Loading observations…"
+    i18n-message="Shown while the correlation tab loads@@data.correlationPanel.loading"
+  />
+} @else if (!holding() && !chosenLevel()) {
+  <lx-view-state kind="empty" [message]="noSharedLevelText()" />
+} @else if (!holding() && points().length < 3) {
+  <lx-view-state kind="empty" [message]="tooFewText()" />
+} @else {
+  <div class="result" [class.busy]="holding()" [attr.aria-busy]="holding()">
+    <lx-correlation-stats />
+    <div class="chart-block">
+      @if (is3d()) {
+        <lx-correlation-chart-3d />
+      } @else {
+        <lx-correlation-chart-2d />
+      }
+      <lx-correlation-dot-key />
+      <lx-correlation-extremes />
+    </div>
+  </div>
+
+  <lx-correlation-reading />
+  <lx-correlation-table />
+}
+<lx-source-attribution class="attribution" [sources]="sources()" />

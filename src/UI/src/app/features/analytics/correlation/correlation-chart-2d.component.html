@@ -1,0 +1,21 @@
+@if (chartFrame(); as f) {
+  <lx-image-export
+    class="image-export"
+    [target]="chart2d"
+    [footer]="holding() ? null : imageFooter()"
+    fileName="correlation"
+  />
+  <lx-scatter-chart
+    #chart2d
+    class="chart"
+    [points]="f.points"
+    [x]="f.x"
+    [y]="f.y"
+    [height]="380"
+    [trend]="f.trend"
+    [identity]="f.identity"
+    [labelled]="f.labelled"
+    [logX]="f.logX"
+    [logY]="f.logY"
+  />
+}

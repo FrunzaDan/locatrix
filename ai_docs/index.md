@@ -15,9 +15,9 @@ UI `src/UI/` (Angular 22, Material, MapLibre, ECharts, SCSS); pipeline `src/API/
 Full tree: [README](../README.md#repository-layout).
 
 ```
-src/API/LocatrixApi/  Locatrix.Domain (artifact contract), .BusinessLogic (Sources/, Datasets/, Overlays/, Tiles/, Pipeline/, Publishing/),
+src/API/LocatrixApi/  Locatrix.Domain (artifact contract), .BusinessLogic (Core/, Sources/<Provider>/, Products/, Countries/<CC>/),
                       .DataAccess (RawStore, ArtifactFileStore), .Cli (Program.cs, `build`), .Tests (xUnit v3, Architecture/ checks layers)
-src/UI/src/app/       components/, services/, interfaces/, utils/, constants/, testing/
+src/UI/src/app/       core/, shared/, features/<page>/, shell/, interfaces/, testing/ (ADR-0062)
 Documentation/ (Project_Overview, ADR/, Research/, Roadmap/, Hosting); tools/agents/ (wave scripts, no CI); build.sh, build-test.sh, run.sh, global.json
 ```
 
@@ -35,16 +35,18 @@ sources (Eurostat, INS TEMPO, data.gov.ro CKAN, HDX, ANCPI, ANM, ANPM, USGS, OSM
 
 Read only the notes the task needs. Pipeline (.NET):
 - [pipeline](pipeline.md) — the .NET projects and layers, key files, the run and its steps.
-- [pipeline-specs](pipeline-specs.md) — adding a dataset, ratio or overlay; spec files; Romanian texts. [spec-kinds](spec-kinds.md) — every spec-file kind and its members; declared checks (ADR-0055).
-- [pipeline-sources](pipeline-sources.md) — source defects: downloads, FileGDB, population grid, Eurostat, USGS, ANPM, ANOFM, OSM, census tables.
-- [pipeline-sources-ins](pipeline-sources-ins.md) — TEMPO matrices, UAT area, local budgets, population. [pipeline-sources-county](pipeline-sources-county.md) — county series, health lists, exams. [pipeline-sources-geo](pipeline-sources-geo.md) — Wikidata, INP, ANAR shapefiles, rail, FIRMS, ANCPI cadastre, PNRR chargers. [pipeline-sources-money](pipeline-sources-money.md) — EU projects and other public money (wave 15). [pipeline-sources-civic](pipeline-sources-civic.md) — elections, justice counts, MPs (sensitive, wave 15).
+- [pipeline-specs](pipeline-specs.md) — adding a dataset, ratio or overlay; spec files; Romanian texts. [spec-kinds](spec-kinds.md) — every spec-file kind and its members; declared checks (ADR-0055); `table` and
+  `points` (new data without code, ADR-0061; first use `ro-wastewater-plants`).
+- [modules](modules.md) — the module map (ADR-0059): `Core/`, `Sources/<Provider>/`, `Products/`, `Countries/<CC>/`; one README per module (what, licence, ids, source defects, how to add); adding a module.
+- [pipeline-sources](pipeline-sources.md) and [ins](pipeline-sources-ins.md), [county](pipeline-sources-county.md), [geo](pipeline-sources-geo.md), [money](pipeline-sources-money.md), [civic](pipeline-sources-civic.md) — indexes: which module README holds each source's defects.
 - [geography](geography.md) — matching, ids, country packs, levels, boundary tiles.
 - [place-files](place-files.md) — the per-place files: builder, contract, rebuild.
 - [database](database.md) — the published artifacts (the app's only data store), versions and statuses, the raw cache.
 - [artifact-contract](artifact-contract.md) — C# records to JSON Schemas to generated TS, and the checks.
 Web (Angular):
 - [web-structure](web-structure.md) — folders, dependency rules, stores and data source, levels, freshness, UI kit, charts, languages.
-- [web-map](web-map.md) — the map, level roles, basemap, tiled boundaries and overlays, attribution.
+- [web-map](web-map.md) — the map, level roles, basemap, tiled boundaries and overlays, attribution. Map parts:
+  `shared/map/choropleth-map/README.md`; the split pages each have a folder README too.
 - [gods-eye](gods-eye.md) — the God's Eye page: fills, outlines, search, URL state, dossier, scenes.
 - [web-views](web-views.md) — play through time, PNG downloads, print, `/embed/map`, dashboard (waves 11–13).
 - [web-value-views](web-value-views.md) — values computed in the browser: change, difference, per inhabitant, per km².
@@ -71,10 +73,11 @@ Working on the repo:
 - **Place file** — `places/<CC>/<level>/<id>.json`: one place's series of every indicator and its latest rank, percentile
   and population-band rank (ADR-0037); read by the place page, the dossier and compare.
 - **Changelog** — `changelog.json`: dataset/overlay versions added, changed or removed per build (ADR-0034 amendment).
+- **Module** — one folder of the pipeline with its module class and README: a provider (`Sources/<P>/`, `Countries/<CC>/Sources/<P>/`), a product (`Products/<P>/`) or a country pack; registered by one line in `PipelineModules.All`; its steps rerun when its code changes (ADR-0059).
 
 ## Gotchas / conventions
 
-- Indicator traits (ADR-0048): read them through `utils/indicator-traits.ts` (`isRanked`, `traitFormat`, `traitNotes`,
+- Indicator traits (ADR-0048): read them through `shared/indicators/indicator-traits.ts` (`isRanked`, `traitFormat`, `traitNotes`,
   `isForbiddenPair` (see below), `offeredInPickers` hides band bounds), never by testing ids; `indicatorScale` returns
   `unranked`, `categorical`, `notes`. `isForbiddenPair`: justice × civic and justice × identity (ADR-0048 amendment 2026-12-06).
 - People: only MPs are named (`representation/<CC>.json`: name, party, group, official link, counters). Nobody's age or
@@ -93,7 +96,8 @@ Working on the repo:
 - Licences: check every new npm/NuGet package (`npm view <pkg> license`); runtime UI deps must be MIT,
   Apache-2.0 or BSD. Data sources need a licence, a commercial-use status and an attribution string.
 - C#: nullable, warnings are errors, `latest-recommended` analyzers, records for models, central package
-  versions. TS: strict, no `any` (`$any` only in templates for DOM events), pure functions in `utils/`.
+  versions. TS: strict, no `any` (`$any` only in templates for DOM events), pure functions in `shared/` or a page's
+  folder (core helpers in `core/`).
 - Romanian texts: one English text has one translation everywhere. Two `Localisation/ro/*.json` files with the same
   key fail loading (even when identical), and a spec unit translated differently ("rooms") fails `catalog-texts`;
   at a merge keep one copy.

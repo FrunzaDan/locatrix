@@ -99,8 +99,8 @@
         <note category="description">Live layer, events shown; window e.g. the last 24 hours</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="INTERPOLATION" disp="{{ eventCount(events.length) }}"/> in <ph id="1" equiv="INTERPOLATION_1" disp="{{ windowText(view.window) }}"/> in the area of the map</source>
-        <target><ph id="0" equiv="INTERPOLATION" disp="{{ eventCount(events.length) }}"/> în <ph id="1" equiv="INTERPOLATION_1" disp="{{ windowText(view.window) }}"/> în zona hărții</target>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ view.adapter.count(events.length) }}"/> in <ph id="1" equiv="INTERPOLATION_1" disp="{{ windowText(view.window) }}"/> in the area of the map</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ view.adapter.count(events.length) }}"/> în <ph id="1" equiv="INTERPOLATION_1" disp="{{ windowText(view.window) }}"/> în zona hărții</target>
       </segment>
     </unit>
     <unit id="live.panel.key">
@@ -110,6 +110,15 @@
       <segment>
         <source> Rings: larger for a stronger earthquake, fainter when older. Not Locatrix data: never ranked, coloured by rating or stored. </source>
         <target> Cercuri: mai mari pentru un cutremur mai puternic, mai estompate când sunt mai vechi. Nu sunt date Locatrix: niciodată clasate, colorate după evaluare sau stocate. </target>
+      </segment>
+    </unit>
+    <unit id="live.kind.unknown">
+      <notes>
+        <note category="description">A live layer whose feed kind this version of the app cannot read; kind is a short code such as &quot;points&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="layer" disp="title"/> is not shown: this version of Locatrix cannot read its feed (kind &quot;<ph id="1" equiv="kind" disp="kind"/>&quot;).</source>
+        <target><ph id="0" equiv="layer" disp="title"/> nu este afișat: această versiune Locatrix nu îi poate citi fluxul (tipul „<ph id="1" equiv="kind" disp="kind"/>”).</target>
       </segment>
     </unit>
     <unit id="live.panel.summary">

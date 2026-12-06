@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "inp-worship",
+  "name": "Places of worship (Lăcașe de cult)",
+  "publisher": "Institutul Național al Patrimoniului (INP) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/lacase-de-cult",
+  "licence": {
+    "id": "OGL-ROU-1.0",
+    "name": "Open Government Licence Romania 1.0 (OGL-ROU-1.0)",
+    "url": "https://data.gov.ro/pages/licence",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: INP (Institutul Național al Patrimoniului), places of worship, via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)",
+  "checked": "2026-12-04",
+  "comments": [
+    "The National Heritage Institute's list of places of worship (\"lăcașe de cult\") on data.gov.ro (package lacase-de-cult), CKAN licence uk-ogl, OGL-ROU-1.0 (verified 2026-12-04; re-checked on every build). Same terms and attribution sentence as inp-museums. A 2014 snapshot."
+  ]
+}

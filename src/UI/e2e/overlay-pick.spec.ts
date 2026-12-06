@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 // Feature cards of tiled overlays and links to their features (wave 15, agent O), and an otime= year the overlay does
 // not cover (said in a notice, not a silent fallback). Every expected value comes from the published data.
 
-const FIRES = 'firms-fire-detections';
+const FIRES = 'ro-firms-fire-detections';
 const RIVERS = 'ro-rivers';
 const card = (page: Page) => page.getByRole('complementary', { name: 'Map feature details' });
 const panel = (page: Page) => page.locator('.layers');

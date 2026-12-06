@@ -8,15 +8,15 @@ sign check. Places, never people; never a cause; no colour or rank.
 
 ## Key files / paths
 
-- `Locatrix.BusinessLogic/Pipeline/LinksStep.cs` — step: levels, reading, controls, groups, credits, fingerprint, issues.
-- `Analytics/LinkFinder.cs` — pair loop (bitsets, ranks re-taken per pair), order, caps, controls, within.
-- `Analytics/LinkStatistics.cs` (ranks, r, ρ, partial), `IndicatorPairs.cs` (tested? pair verdict, C# `isForbiddenPair`),
+- `Locatrix.BusinessLogic/Products/Links/LinksStep.cs` — step: levels, reading, controls, groups, credits, fingerprint, issues.
+- `Products/Links/LinkFinder.cs` — pair loop (bitsets, ranks re-taken per pair), order, caps, controls, within.
+- `Products/Links/LinkStatistics.cs` (ranks, r, ρ, partial), `IndicatorPairs.cs` (tested? pair verdict, C# `isForbiddenPair`),
   `RatioInputMap.cs` (ratio inputs from the spec files), `LatestValues.cs` (reads only what is needed), `LinkControlRef.cs`,
   `LinkFamily.cs` (same-measure families: dataset + indicator patterns, exact or one `*` at an end).
 - `ICountryPack.LinkControls` (RO: `RomaniaPack`): `size` = population density, `wealth` = GDP per inhabitant (nuts3) /
   own revenue per inhabitant (lau). Ids `size`, `wealth` are used by the web tab: keep them. `ICountryPack.LinkFamilies`
   (RO: `age-structure`, `farmland`, `jobs-and-revenue`): pairs true by definition, never tested.
-- Contract `Locatrix.Domain/Build/Links.cs` → `links.schema.json`; tests `Locatrix.Tests/Analytics/`.
+- Contract `Locatrix.Domain/Build/Links.cs` → `links.schema.json`; tests `Locatrix.Tests/Products/Links/`.
 
 ## How it works
 
@@ -32,7 +32,7 @@ sign check. Places, never people; never a cause; no colour or rank.
 - Controls: partial ρ from the three Spearman ρ over places with all three (n ≥ 30); skipped when the control is a side.
 - Within: parent level = most common direct parent below the country (RO lau → nuts3; nuts3 has none, `groupLevel`
   null); r inside each parent with ≥ 8 places; same/opposite sign vs overall r.
-- Fingerprint: `StepCode.LinksHash` (shared + `Analytics/`), geographies, every catalog dataset's version/status,
+- Fingerprint: the Links module's code hash (shared + `Products/Links/` + `Products/Ratios/`), geographies, every catalog dataset's version/status,
   controls, ratio inputs, thresholds. A dependent of every dataset: `--only <dataset>` reruns it.
 - Build report: `links.level` (counts per reason, time), `links.level-skipped`, `links.unreadable` (warning),
   `links.control-missing` (warning), `links.budget` (warning; 10 min per level).

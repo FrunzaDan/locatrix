@@ -1,4 +1,4 @@
-import { BasemapOption } from '../app/constants/app-config.constants';
+import { BasemapOption } from '../app/core/config/app-config.constants';
 
 /**
  * The two basemaps of the app (ADR-0019): the self-hosted archive under `baseUrl` (written by

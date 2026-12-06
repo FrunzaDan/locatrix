@@ -10,7 +10,7 @@
       "properties": {
         "schemaVersion": {
           "description": "The catalog's schema version (PublishedCatalog.CurrentSchemaVersion).",
-          "type": "integer"
+          "$ref": "#/$defs/SchemaVersion"
         },
         "generatedAt": {
           "type": "string",
@@ -94,6 +94,11 @@
         "description"
       ],
       "additionalProperties": false
+    },
+    "SchemaVersion": {
+      "description": "The artifact contract's version (ADR-0063), the same in every published file: 4. Readers refuse a version they do not know.",
+      "type": "integer",
+      "const": 4
     }
   }
 }

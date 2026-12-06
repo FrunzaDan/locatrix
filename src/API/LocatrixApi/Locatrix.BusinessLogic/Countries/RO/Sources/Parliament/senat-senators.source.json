@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "senat-senators",
+  "name": "Senate: senators per constituency",
+  "publisher": "Senatul României",
+  "url": "https://www.senat.ro/FisaSenatori.aspx",
+  "licence": {
+    "id": "senat-legal-notice",
+    "name": "Senatul României legal notice: reproduction with the source named (non-commercial in the text; reuse as public information, owner's reading as for cdep.ro)",
+    "url": "https://www.senat.ro/default.aspx?Sel=460CF816-A7B0-453C-BC46-2AD611A221CE",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: Senatul României, senat.ro",
+  "checked": "2026-12-05",
+  "comments": [
+    "The Senate's own site: the senators per constituency (ADR-0048; wave 16 D, checked 2026-12-05). No robots.txt (404). No open licence. The legal notice (https://www.senat.ro/default.aspx?Sel=460CF816-A7B0-453C-BC46-2AD611A221CE, \"Protecţia drepturilor de autor\") says the site's text and multimedia are the Senate's exclusive property and \"reproducerea lor nu este autorizată decât în scopuri necomerciale, cu respectarea integrităţii elementelor reproduse şi menţionarea sursei\": the same words as the Chamber of Deputies' notice, so the owner's reading for cdep.ro (roadmap O12) applies; Locatrix is non-commercial for now. Only names, groups, parties and page links are taken; never the date of birth each card shows, nor a photo or any other personal detail."
+  ]
+}

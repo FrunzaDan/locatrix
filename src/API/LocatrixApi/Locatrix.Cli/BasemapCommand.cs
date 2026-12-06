@@ -1,4 +1,5 @@
 using System.Globalization;
+using Locatrix.BusinessLogic;
 using Locatrix.BusinessLogic.Basemap;
 using Locatrix.DataAccess;
 using Locatrix.DataAccess.Configuration;
@@ -70,7 +71,8 @@ internal static class BasemapCommand
             .AddDataAccess(
                 new RawStoreOptions { Directory = Path.Combine(repoRoot, "data", "raw") },
                 new ArtifactStoreOptions { Directory = dataDir })
-            .AddRemoteFiles();
+            .AddRemoteFiles()
+            .AddBusinessLogic(); // the country packs: each one's basemap region
 
         using var host = builder.Build();
         using var cts = new CancellationTokenSource();
@@ -92,7 +94,7 @@ internal static class BasemapCommand
             return 130;
         }
         catch (Exception error) when (error is InvalidDataException or IOException or HttpRequestException or ArgumentException or InvalidOperationException
-                                          or Locatrix.BusinessLogic.Abstractions.SourceUnavailableException)
+                                          or Locatrix.BusinessLogic.Core.Abstractions.SourceUnavailableException)
         {
             logger.LogError("Basemap failed: {Message}. Nothing was written under the final name; run again to resume.", error.Message);
             return 1;

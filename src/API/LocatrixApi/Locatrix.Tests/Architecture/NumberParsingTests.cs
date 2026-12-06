@@ -10,7 +10,7 @@ namespace Locatrix.Tests.Architecture;
 /// </summary>
 public partial class NumberParsingTests
 {
-    private const string Helper = "Text/Numbers.cs";
+    private const string Helper = "Core/Text/Numbers.cs";
 
     /// <summary>
     /// Files that may still call the framework parsers directly, each with its reason. Empty: every reader in

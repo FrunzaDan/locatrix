@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "mmap-protected-areas",
+  "name": "Protected natural areas (arii naturale protejate)",
+  "publisher": "Ministerul Mediului, Apelor și Pădurilor via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/arii-naturale-protejate-romania",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Protected areas: Ministry of Environment, Waters and Forests, via data.gov.ro (CC BY 4.0)"
+}

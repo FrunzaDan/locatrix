@@ -124,6 +124,7 @@ export function testPlaceFile(id: string): PlaceArtifact | undefined {
   switch (id) {
     case 'XX':
       return {
+        schemaVersion: 4,
         id: 'XX',
         name: 'Testland',
         level: 'country',
@@ -138,6 +139,7 @@ export function testPlaceFile(id: string): PlaceArtifact | undefined {
       };
     case 'XX1':
       return {
+        schemaVersion: 4,
         id: 'XX1',
         name: 'North',
         level: 'nuts3',
@@ -189,6 +191,7 @@ export function testPlaceFile(id: string): PlaceArtifact | undefined {
       };
     case 'XX2':
       return {
+        schemaVersion: 4,
         id: 'XX2',
         name: 'South',
         level: 'nuts3',

@@ -1,0 +1,100 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "points",
+  "id": "ro-wastewater-plants",
+  "title": {
+    "en": "Urban wastewater treatment plants (2022 report)",
+    "ro": "Stații de epurare a apelor uzate urbane (raportarea 2022)"
+  },
+  "description": {
+    "en": "Treatment plants and collecting systems of urban wastewater as Romania reported them for 2022 under the EU Urban Waste Water Treatment Directive (91/271/EEC), with their design capacity and the load they received, as published by the National Administration \"Romanian Waters\" (ANAR).",
+    "ro": "Stațiile de epurare și sistemele de colectare a apelor uzate urbane, așa cum le-a raportat România pentru 2022 conform Directivei UE privind epurarea apelor uzate urbane (91/271/CEE), cu capacitatea proiectată și încărcarea primită, publicate de Administrația Națională „Apele Române” (ANAR)."
+  },
+  "category": "environment",
+  "source": "anar-uwwtd",
+  "input": {
+    "ckan": {
+      "portal": "https://data.gov.ro",
+      "package": "raportare-directiva-91-271-ec",
+      "resource": "^UWWTD Art\\.15 Statii de epurare 2022$",
+      "licence": "CC-BY-4.0"
+    }
+  },
+  "format": {
+    "type": "csv",
+    "latitude": "uwwLatitude",
+    "longitude": "uwwLongitude"
+  },
+  "idColumn": "uwwCode",
+  "nameColumn": "uwwName",
+  "period": "2022",
+  "coordinateDecimals": 3,
+  "properties": [
+    {
+      "column": "uwwCapacity",
+      "id": "capacity",
+      "name": { "en": "Design capacity", "ro": "Capacitate proiectată" },
+      "type": "number",
+      "unit": { "en": "population equivalent", "ro": "locuitori echivalenți" },
+      "decimals": 0
+    },
+    {
+      "column": "uwwLoadEnteringUWWTP",
+      "id": "loadEntering",
+      "name": { "en": "Load entering in 2022", "ro": "Încărcare intrată în 2022" },
+      "type": "number",
+      "unit": { "en": "population equivalent", "ro": "locuitori echivalenți" },
+      "decimals": 0
+    },
+    {
+      "column": "uwwWasteWaterTreated",
+      "id": "wasteWaterTreated",
+      "name": { "en": "Wastewater treated in 2022", "ro": "Ape uzate epurate în 2022" },
+      "type": "number",
+      "unit": { "en": "m³ per year", "ro": "m³ pe an" },
+      "decimals": 0
+    },
+    {
+      "column": "uwwCode",
+      "id": "code",
+      "name": { "en": "Code in the directive's register", "ro": "Codul din registrul directivei" },
+      "type": "text"
+    },
+    {
+      "column": "aggCode",
+      "id": "agglomeration",
+      "name": { "en": "Agglomeration code", "ro": "Codul aglomerării" },
+      "type": "text"
+    },
+    {
+      "column": "uwwEndLife",
+      "id": "recordEnd",
+      "name": { "en": "Record ended on (as reported)", "ro": "Înregistrare încheiată la (cum a fost raportată)" },
+      "type": "date"
+    },
+    {
+      "column": "uwwHyperlink",
+      "id": "register",
+      "name": { "en": "ANAR register page", "ro": "Pagina din registrul ANAR" },
+      "type": "url"
+    }
+  ],
+  "style": {
+    "sizeBy": "capacity",
+    "sizeDomain": [0, 1000000]
+  },
+  "notes": [
+    {
+      "en": "Every row of ANAR's 2022 file is shown as published: treatment plants and, with codes starting ROCO, collecting systems (their register pages are collecting-system pages), including records the file marks as ended (see 'Record ended on'); 607 rows have no register page.",
+      "ro": "Fiecare rând al fișierului ANAR pentru 2022 este afișat așa cum a fost publicat: stații de epurare și, cu coduri care încep cu ROCO, sisteme de colectare (paginile lor din registru sunt pagini de sisteme de colectare), inclusiv înregistrările pe care fișierul le marchează ca încheiate (vezi „Înregistrare încheiată la”); 607 rânduri nu au pagină în registru."
+    },
+    {
+      "en": "Capacity and load are in population equivalents (one population equivalent is an organic load of 60 g of BOD5 a day, Directive 91/271/EEC, Article 2); the load and the volume treated are those reported for 2022, empty where the file has none.",
+      "ro": "Capacitatea și încărcarea sunt în locuitori echivalenți (un locuitor echivalent este o încărcare organică de 60 g CBO5 pe zi, Directiva 91/271/CEE, articolul 2); încărcarea și volumul epurat sunt cele raportate pentru 2022, goale unde fișierul nu are valori."
+    },
+    {
+      "en": "Coordinates are given to three decimals (about 100 m); each point's municipality (UAT) is found by Locatrix in ANCPI's UAT polygons, so a point near a boundary can fall in the neighbouring municipality.",
+      "ro": "Coordonatele au trei zecimale (circa 100 m); localitatea (UAT) fiecărui punct este găsită de Locatrix în poligoanele UAT ale ANCPI, deci un punct de lângă o limită poate cădea în localitatea vecină."
+    }
+  ]
+}

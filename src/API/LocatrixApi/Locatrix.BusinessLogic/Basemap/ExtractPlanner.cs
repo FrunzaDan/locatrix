@@ -1,7 +1,6 @@
 using System.Security.Cryptography;
-using Locatrix.BusinessLogic.Abstractions;
-using Locatrix.BusinessLogic.Tiles;
-
+using Locatrix.BusinessLogic.Core.Abstractions;
+using Locatrix.BusinessLogic.Core.Tiles;
 namespace Locatrix.BusinessLogic.Basemap;
 
 /// <summary>A remote PMTiles archive: where it is, its header and its metadata.</summary>

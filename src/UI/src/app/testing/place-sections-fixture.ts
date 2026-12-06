@@ -17,7 +17,7 @@ export const LAU_ID = 'XX1A';
 
 /** The municipality's entity, added to the fake geography. */
 export function lauEntity(countryCode = 'XX'): GeoEntity {
-  return { id: LAU_ID, countryCode, name: 'Northville', level: 'lau', parentId: 'XX1', codes: {} };
+  return { id: LAU_ID, countryCode, name: 'Northville', level: 'lau', parentId: 'XX1', codes: [] };
 }
 
 export function sectionDatasets(): DatasetInfo[] {

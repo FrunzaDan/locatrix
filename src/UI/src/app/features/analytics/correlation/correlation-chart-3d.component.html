@@ -1,0 +1,18 @@
+<lx-image-export
+  class="image-export"
+  [target]="chart3d"
+  [footer]="imageFooter()"
+  fileName="correlation-3d"
+/>
+<lx-scatter3d-chart
+  #chart3d
+  class="chart"
+  [points]="chartPoints()"
+  [x]="xAxis()"
+  [y]="yAxis()"
+  [z]="zAxis()"
+  [logX]="logOn().x"
+  [logY]="logOn().y"
+  [logZ]="logOn().z"
+  [height]="420"
+/>

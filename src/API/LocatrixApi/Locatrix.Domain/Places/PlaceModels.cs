@@ -9,6 +9,7 @@ namespace Locatrix.Domain.Places;
 /// ranks, percentiles and population bands are worked out by the pipeline from those values only. Credits come first, in
 /// the shape of the other observation files (ADR-0025 amendment).
 /// </summary>
+/// <param name="SchemaVersion">The contract's version (<see cref="ContractVersion.Current"/>, ADR-0063).</param>
 /// <param name="Id">The place's canonical id (ADR-0023), as in <c>entities.json</c>.</param>
 /// <param name="Name">The place's name, as in <c>entities.json</c>.</param>
 /// <param name="Level">The place's level.</param>
@@ -25,6 +26,7 @@ namespace Locatrix.Domain.Places;
 /// <param name="Datasets">Every dataset with at least one value for this place, in catalog order.</param>
 /// <param name="Missing">Ids of the datasets published at this level that have no value for this place, in catalog order.</param>
 public sealed record PlaceArtifact(
+    int SchemaVersion,
     string Id,
     string Name,
     string Level,

@@ -14,9 +14,9 @@ RCP4.5 and RCP8.5, each with a model band (`Band`: p25/p75 or p10/p90 of the mod
   a scenario on an observed indicator, stops the build at start-up naming the file (`DatasetSpecLoader.IndicatorKindOf`).
 - `IndicatorDefinition.Kind` / `.Scenario` (catalog, `JsonIgnore WhenWritingNull`), enum rule `IndicatorKind`.
 - Place files: a modelled indicator's `latest` is the place's period containing the build year, else the nearest later
-  (`Places/ModelledPeriods.cs`); ranks stay per indicator and period (its scenario); its key adds kind, scenario and
+  (`Products/Places/ModelledPeriods.cs`); ranks stay per indicator and period (its scenario); its key adds kind, scenario and
   the build year, so a new year that moves the period recomputes it.
-- Web: `utils/indicator-kind.ts` (`isModelled`, `kindLabel`, `defaultPeriod`); specs use `testing/modelled-data.ts`.
+- Web: `core/data/indicator-kind.ts` (`isModelled`, `kindLabel`, `defaultPeriod`); specs use `testing/modelled-data.ts`.
 
 ## How it works
 

@@ -93,27 +93,29 @@
       ],
       "additionalProperties": false
     },
-    "GeoCodes": {
+    "GeoCode": {
+      "description": "One code of a place in a named scheme (ADR-0063): `{\"scheme\": \"nuts\", \"value\": \"RO121\"}`. A place's codes are listed in the order its country pack declares the schemes (`ICountryPack.CodeSchemes`), only the schemes it has a value in, each once.",
       "type": "object",
       "properties": {
-        "siruta": {
-          "type": "string"
+        "scheme": {
+          "description": "The code's scheme: the country's own local register (declared by its pack) or a shared one of GeoCodeSchemes.",
+          "$ref": "#/$defs/GeoCodeScheme"
         },
-        "nuts": {
-          "type": "string"
-        },
-        "lau": {
-          "type": "string"
-        },
-        "countyCode": {
-          "type": "string"
-        },
-        "ochaPcode": {
+        "value": {
+          "description": "The code, as the register writes it.",
           "type": "string"
         }
       },
-      "required": [],
+      "required": [
+        "scheme",
+        "value"
+      ],
       "additionalProperties": false
+    },
+    "GeoCodeScheme": {
+      "description": "A code scheme id, lower case words joined by hyphens: a shared one (`nuts`, `lau`, `county-code`, `ocha-pcode`) or the country's local register, declared by its pack (ADR-0063).",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
     },
     "GeoEntity": {
       "description": "A geographic entity with a canonical id (see ADR-0003): ISO code for countries, NUTS code for NUTS levels, \"<CC>_<national code>\" for LAU.",
@@ -135,7 +137,10 @@
           "type": "string"
         },
         "codes": {
-          "$ref": "#/$defs/GeoCodes"
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GeoCode"
+          }
         },
         "kind": {
           "type": "string"
@@ -174,6 +179,10 @@
       "description": "Published geography reference artifact (geo/<CC>/entities.json). Its credits come after the ids and before the entities, in the shape of the other published files (ADR-0025, 2026-12-04 amendments).",
       "type": "object",
       "properties": {
+        "schemaVersion": {
+          "description": "The contract's version (ContractVersion.Current, ADR-0063).",
+          "$ref": "#/$defs/SchemaVersion"
+        },
         "countryCode": {
           "description": "The country's ISO code.",
           "type": "string"
@@ -221,6 +230,7 @@
         }
       },
       "required": [
+        "schemaVersion",
         "countryCode",
         "edition",
         "source",
@@ -277,6 +287,11 @@
         "url"
       ],
       "additionalProperties": false
+    },
+    "SchemaVersion": {
+      "description": "The artifact contract's version (ADR-0063), the same in every published file: 4. Readers refuse a version they do not know.",
+      "type": "integer",
+      "const": 4
     }
   }
 }

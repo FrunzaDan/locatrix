@@ -1,0 +1,17 @@
+{
+  "$schema": "../../Core/Sources/source.schema.json",
+  "id": "osm",
+  "name": "OpenStreetMap (Geofabrik extract)",
+  "publisher": "OpenStreetMap contributors; extract by Geofabrik GmbH",
+  "url": "https://www.openstreetmap.org/copyright",
+  "licence": {
+    "id": "ODbL-1.0",
+    "name": "Open Database License 1.0",
+    "url": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "© OpenStreetMap contributors",
+  "comments": [
+    "OpenStreetMap data, read from Geofabrik's daily Romania extract (download.geofabrik.de; the extract carries no user names or ids). Licensed ODbL 1.0: everything Locatrix derives from it is published as separate ODbL artifacts, never mixed into the CC BY datasets (ADR-0018). Attribution per the OSMF attribution guideline, linking the copyright page (the source URL)."
+  ]
+}

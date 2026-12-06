@@ -1,14 +1,19 @@
-# Handoff (2026-12-06, wave 19)
+# Handoff (2026-12-06, modularity waves)
 
 ## Opening prompt for the next session
 
-> Read CLAUDE.md, ai_docs/index.md, this file and ai_docs/status.md, then wait for what I ask. Git is mine. No wave is
-> prepared; the roadmap lists the candidates.
+> Read CLAUDE.md, ai_docs/index.md, this file and ai_docs/status.md, then wait for what I ask. Git is mine. The
+> modularity plan (phases 0–8) is done; see history and the roadmap's open items.
 
 ## Where it stopped
 
-- Last commit: `d206735` ("more analytics", the owner's). Wave 17, the docs cleanup, wave 18 and UX wave 2 are in the working
-  tree, **not committed**. Remote `origin` = the public GitHub repo `FrunzaDan/locatrix`; `gh` is signed in.
+- The modularity plan (2026-12-06, waves M1–M6, ADRs 0059–0064) is done and merged (contract v4 is live in the local
+  data; the pinned bundle is still v3, which the app reads for one release); phase 8 measured and kept the data whole
+  (ADR-0064). Summary in `history.md`. Not committed. Old paths in ADRs and history are as they were
+  (`Documentation/ADR/README.md` notes this); `ai_docs/modules.md` maps the backend, `web-structure.md` the web app.
+  The local data is a full forced v4 build (2026-12-06), so a plain `build` keeps every step.
+- Last commit: `391f9c3` ("analytics - extra options", the owner's, 2026-12-06). The modularity plan's changes are in the
+  working tree, **not committed**. Remote `origin` = the public GitHub repo `FrunzaDan/locatrix`; `gh` is signed in.
 - Wave 19 (2026-12-06) is done and merged (`history.md`, ADR-0058 proposed, ADR-0048 amended): `links` step and
   `links.json`, Analytics tabs Groups and Links found, residual map and paradox check, "Hard questions" examples.
   Assumptions: roadmap row "Wave 19". Plan deleted, clones deleted. Not committed. Next plain `build` reruns every step

@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "hdx-ancpi",
+  "name": "Administrative boundaries (COD-AB)",
+  "publisher": "ANCPI, published by OCHA on HDX",
+  "url": "https://data.humdata.org/dataset/cod-ab-rou",
+  "licence": {
+    "id": "CC-BY-IGO",
+    "name": "Creative Commons Attribution for Intergovernmental Organisations",
+    "url": "https://creativecommons.org/licenses/by/3.0/igo/legalcode",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Boundaries: ANCPI via OCHA HDX (CC BY-IGO)"
+}

@@ -46,3 +46,16 @@ catalog (ADR-0029), so only the pipeline was in the way.
 − Still global, not per pack: `SourceRegistry` (every source in one list), the translation files, the category ids
   (`Domain.Catalog.Categories`) and `NameNormalizer`'s Romanian prefixes. Split them when a second country needs it.
 − `codes.siruta` keeps its Romanian name in the contract.
+
+## Amendment 2026-12-06 (modularity wave M2, phase 3; ADR-0059)
+- Generic code names no country (`CountryNeutralityTests`: empty allow-list apart from the DI file and the module
+  registry). What global sources took from Romania comes from the pack, read through `BuildContext.Country` and
+  `OverlayContext.Country` (`StepContext.PackOf` picks the builder's pack: its `ICountrySpecific` code, else the first):
+  `Adjective`, `LowestLevelPolygons` (`ILowestLevelPolygons`: the full-resolution lowest-level polygons, their URL and the
+  source ids cited with them), `OsmExtractUrl`, `FirmsCountryName` and `Basemap` (`BasemapArea`, read by the `basemap`
+  command). Shared services (`LowestLevelPlacing`, ex-`UatPlacing`; `OsmPoiSource`) pick the pack by the geography's code.
+- Shared helpers left Romanian classes for Core: `SeriesBreak`, `SpecChecks.SumTolerance`, `SchoolYear.Of`,
+  `LevelSums.Derive`, `LowestLevelLocator`; `GeoCodes.LocalCode()` reads `codes.siruta` until contract v4 (ADR-0063).
+- Still Romanian in generic code: published texts that name Romanian publishers (INS, ANCPI) or neighbours, and the
+  Wikidata layer's LMI property; ids such as `ro-population-grid-uat`. Published bytes unchanged (full forced build).
+

@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "mf-public-entities",
+  "name": "List of public entities (Lista entităților publice)",
+  "publisher": "Ministerul Finanțelor via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/listaentitatipublice",
+  "licence": {
+    "id": "OGL-ROU-1.0",
+    "name": "Open Government Licence Romania 1.0 (OGL-ROU-1.0)",
+    "url": "https://data.gov.ro/pages/licence",
+    "commercialUse": "allowed"
+  },
+  "attribution": "List of public entities: Ministerul Finanțelor, via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)",
+  "checked": "2026-12-04",
+  "comments": [
+    "The Ministry of Finance's monthly \"Lista entităților publice\" (package listaentitatipublice, organisation mfp): every public entity's CUI, county, the UAT it works in and its principal credit ordinator. CKAN license_id \"uk-ogl\", license_title \"OGL-ROU-1.0\" (verified 2026-12-04 with package_show; re-checked on every build). Commercial use allowed; the package gives no attribution text, so section C1 of the licence asks for \"Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0\". Used only as the CUI → UAT bridge."
+  ]
+}

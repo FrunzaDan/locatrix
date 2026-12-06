@@ -9,8 +9,8 @@ import { expect, mapReady, published, test } from './fixtures';
 // page loads the point overlays on a button. Expected names and counts are read from the built data.
 
 const DATA = join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data');
-const RAIL = 'rail-stations';
-/** Sighișoara: a municipality with a station inside its bounding box (rail-stations, uat RO_114514). */
+const RAIL = 'ro-rail-stations';
+/** Sighișoara: a municipality with a station inside its bounding box (ro-rail-stations, uat RO_114514). */
 const PLACE = published.entity('lau', 'Municipiul Sighișoara');
 
 type Box = [number, number, number, number];

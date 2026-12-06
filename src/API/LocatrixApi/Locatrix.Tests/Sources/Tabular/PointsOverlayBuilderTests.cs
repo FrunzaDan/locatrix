@@ -1,0 +1,150 @@
+using System.Text;
+using Locatrix.BusinessLogic.Core.Geography;
+using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Core.Specs;
+using Locatrix.BusinessLogic.Countries.RO.Geography;
+using Locatrix.BusinessLogic.Sources.Tabular;
+using Locatrix.Domain.Build;
+using Locatrix.Domain.Catalog;
+using Locatrix.Domain.Geography;
+using NetTopologySuite.Geometries;
+
+namespace Locatrix.Tests.Sources.Tabular;
+
+/// <summary>Rows of a <c>points</c> file to overlay features (ADR-0061): values as declared, every problem reported.</summary>
+public class PointsOverlayBuilderTests
+{
+    private static readonly GeographyReference Geography = new("AA", "test", "test://AA",
+    [
+        new GeoEntity("AA", "AA", GeoLevels.Country, "AA", null, RomanianCodes.Of()),
+        new GeoEntity("AA1", "AA", GeoLevels.Nuts3, "Province", "AA", RomanianCodes.Of()),
+        new GeoEntity("AA_1", "AA", GeoLevels.Lau, "Town", "AA1", RomanianCodes.Of()),
+    ]);
+
+    /// <summary>The town covers the box 20–30 °E, 40–50 °N.</summary>
+    private static readonly LowestLevelLocator Locator = new(
+        new Dictionary<string, Geometry> { ["AA_1"] = new GeometryFactory().ToGeometry(new Envelope(20, 30, 40, 50)) }, Geography);
+
+    [Fact]
+    public void Real_rows_of_the_wastewater_file_keep_the_published_values()
+    {
+        // Three rows of ANAR's "UWWTD Art.15 Statii de epurare 2022" (data.gov.ro), bytes as downloaded on 2026-12-06.
+        var spec = DatasetSpecs.Embedded.Of<PointsSpec>().Single(s => s.Id == "ro-wastewater-plants");
+        var bytes = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", "anar-uwwtd-plants-2022-sample.csv"));
+        var rows = PointsReader.Read(bytes, spec.Format, [.. spec.Columns.Select(c => c.Column), spec.IdColumn, spec.NameColumn]);
+        var issues = new IssueLog();
+        var features = PointsOverlayBuilder.Features(spec, rows, Locator, Geography, issues);
+
+        var plant = features.Single(f => f.Id == "ROWP_38063_01");
+        Assert.Equal("ROWP MIHAI EMINESCU", plant.Name);
+        Assert.Equal((26.858, 47.798), (plant.Geometry.Coordinate.X, plant.Geometry.Coordinate.Y));
+        // Checked by hand on ANAR's register page of the plant, 2022 tab: 3,645 p.e., 869 p.e., 52,004 m³ a year.
+        Assert.Equal(3645.0, plant.Properties["capacity"]);
+        Assert.Equal(869.0, plant.Properties["loadEntering"]);
+        Assert.Equal(52004.0, plant.Properties["wasteWaterTreated"]);
+        Assert.Equal("ROAG_38063_02", plant.Properties["agglomeration"]);
+        Assert.Null(plant.Properties["recordEnd"]);
+        Assert.Equal("https://epurare-ape-uzate-urbane.rowater.ro/en/retea/statiiepurare/1510", plant.Properties["register"]);
+        Assert.Equal("AA_1", plant.Properties["uat"]);
+
+        // The three 0xFF bytes of one name are not UTF-8: shown as U+FFFD and reported.
+        Assert.Contains(features, f => f.Name.Contains('�', StringComparison.Ordinal));
+        Assert.Contains(issues.Issues, i => i.Code == IssueCodes.ValueInvalid && i.Message.StartsWith("1 points have texts with bytes that are not UTF-8", StringComparison.Ordinal));
+        Assert.Equal(3, features.Count);
+    }
+
+    [Fact]
+    public void Bad_rows_repeated_ids_and_unreadable_values_are_reported_not_dropped_silently()
+    {
+        const string Csv = """
+            code;label;lat;lon;type;size;date
+            A;Alpha;45;25;x;1.5;2024-03-01
+            A;Alpha again;45;25;x;2;2024-03-01
+            B;;46;26;y;big;2023-01-01
+            C;Gamma;;26;y;1;2023-01-01
+            D;Delta;95;26;y;1;2023-01-01
+            E;Epsilon;45;35;y;1;2023-01-01
+            F;Phi;45;25;y;1;not a date
+            G;Gee;45;25
+            """;
+        var spec = Spec();
+        var rows = PointsReader.Read(Encoding.UTF8.GetBytes(Csv), spec.Format, ["code", "label", "type", "size", "date"]);
+        var issues = new IssueLog();
+        var features = PointsOverlayBuilder.Features(spec, rows, Locator, Geography, issues);
+
+        Assert.Equal(["A", "B", "E"], features.Select(f => f.Id));
+        Assert.Equal(1.5, features[0].Properties["size"]);
+        Assert.Equal("B", features[1].Name);
+        Assert.Null(features[1].Properties["size"]);
+        Assert.False(features[2].Properties.ContainsKey("uat"));
+        string[] expected =
+        [
+            "3 rows have no point or no id and are left out: row 4 (no valid latitude and longitude); row 5 (no valid latitude and longitude); row 8 (4 fields, the header has 7).",
+            "1 rows repeat an id; the first row of each id is kept, these are left out: A.",
+            "1 points have no readable 'opened' and are left out: the map shows the layer one year at a time: F.",
+            "1 values of 'size' are not a number and are left empty: B: \"big\".",
+            "1 values of 'date' are not a date and are left empty: F: \"not a date\".",
+        ];
+        Assert.Equal(expected.Order(StringComparer.Ordinal), issues.Issues.Where(i => i.Severity == IssueSeverity.Warning).Select(i => i.Message).Order(StringComparer.Ordinal));
+        Assert.Contains(issues.Issues, i => i.Code == "source.unnamed");
+        Assert.Contains(issues.Issues, i => i.Code == "geo.outside" && i.Message.StartsWith("1 of 3 points", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_file_without_a_single_point_fails_the_step()
+    {
+        var spec = Spec();
+        var rows = PointsReader.Read(Encoding.UTF8.GetBytes("code;label;lat;lon;type;size;date\nA;Alpha;x;y;a;1;2024-01-01\n"), spec.Format, ["code"]);
+        Assert.Throws<InvalidDataException>(() => PointsOverlayBuilder.Features(spec, rows, Locator, Geography, new IssueLog()));
+    }
+
+    [Theory]
+    [InlineData("12.5", OverlayPropertyKind.Number, 12.5)]
+    [InlineData("1,990", OverlayPropertyKind.Number, null)]
+    [InlineData("NaN", OverlayPropertyKind.Number, null)]
+    [InlineData("2024-02-29", OverlayPropertyKind.Date, "2024-02-29")]
+    [InlineData("2024-02-30", OverlayPropertyKind.Date, null)]
+    [InlineData("2024-01-01T10:00:00Z", OverlayPropertyKind.Date, "2024-01-01T10:00:00Z")]
+    [InlineData("01.02.2024", OverlayPropertyKind.Date, null)]
+    [InlineData("https://example.org/a", OverlayPropertyKind.Url, "https://example.org/a")]
+    [InlineData("example.org/a", OverlayPropertyKind.Url, null)]
+    [InlineData("text", OverlayPropertyKind.Text, "text")]
+    public void A_cell_reads_as_its_declared_kind_or_not_at_all(string text, string kind, object? expected) =>
+        Assert.Equal(expected, PointsOverlayBuilder.Value(text, kind));
+
+    [Fact]
+    public void A_geojson_file_gives_its_point_features_and_flags_the_others()
+    {
+        const string Json = """
+            {"type": "FeatureCollection", "features": [
+              {"type": "Feature", "geometry": {"type": "Point", "coordinates": [25.5, 45.25]}, "properties": {"code": "A", "size": 3, "flag": true}},
+              {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[25, 45], [26, 46]]}, "properties": {"code": "B"}},
+              {"type": "Feature", "geometry": null, "properties": {"code": "C", "size": null}}
+            ]}
+            """;
+        var rows = PointsReader.Read(Encoding.UTF8.GetBytes(Json), new PointsFormatSpecFile(PointsKind.GeoJson), ["code", "size"]);
+        Assert.Equal((25.5, 45.25, "3", "true"), (rows[0].Longitude!.Value, rows[0].Latitude!.Value, rows[0].Cells["size"], rows[0].Cells["flag"]));
+        Assert.Equal(["no Point geometry", "no Point geometry"], rows.Skip(1).Select(r => r.Problem));
+        Assert.Null(rows[2].Cells["size"]);
+        Assert.Contains("'missing'", Assert.Throws<InvalidDataException>(() =>
+            PointsReader.Read(Encoding.UTF8.GetBytes(Json), new PointsFormatSpecFile(PointsKind.GeoJson), ["code", "missing"])).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_csv_without_a_declared_column_fails_naming_it()
+    {
+        var ex = Assert.Throws<InvalidDataException>(() =>
+            PointsReader.Read(Encoding.UTF8.GetBytes("﻿code,lat,lon\nA,1,2\n"), new PointsFormatSpecFile(PointsKind.Csv, "lat", "lon"), ["code", "label"]));
+        Assert.Equal("The header has no column 'label'; it has: code, lat, lon.", ex.Message);
+    }
+
+    private static PointsSpec Spec() => new(
+        "aa-stations", "AA", "Stations", "Test stations.", Categories.Environment, "anar-uwwtd",
+        new TabularInputSpecFile(Url: "https://example.org/stations.csv"), new PointsFormatSpecFile(PointsKind.Csv, "lat", "lon", ";"), "code", "label",
+        [
+            new PointsColumn("type", new OverlayProperty("kind", "Kind", OverlayPropertyKind.Text)),
+            new PointsColumn("size", new OverlayProperty("size", "Size", OverlayPropertyKind.Number, Decimals: 1)),
+            new PointsColumn("date", new OverlayProperty("opened", "Opened on", OverlayPropertyKind.Date)),
+        ],
+        new OverlayStyle(), ["A test note."], 4, null, "opened", null);
+}

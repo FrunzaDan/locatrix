@@ -1,0 +1,214 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "census-table",
+  "id": "ro-census-2021-activity",
+  "title": {
+    "en": "Census 2021: active and inactive population per municipality (UAT)",
+    "ro": "Recensământul 2021: populația activă și inactivă, pe localități (UAT)"
+  },
+  "description": {
+    "en": "Usually resident population on 1 December 2021 by economic activity: active (employed and unemployed) and inactive (pupils and students, pensioners, homemakers, dependants and others), for every municipality, town and commune (UAT), with INS's county and national figures. From the final results of the 2021 Population and Housing Census.",
+    "ro": "Populația rezidentă la 1 decembrie 2021 după activitatea economică: activă (ocupată și șomeri) și inactivă (elevi și studenți, pensionari, casnice, întreținuți și alții), pentru fiecare municipiu, oraș și comună (UAT), cu cifrele INS pe județe și pe țară. Din rezultatele definitive ale Recensământului Populației și Locuințelor din 2021."
+  },
+  "category": "labour",
+  "tags": [
+    "labour",
+    "employment",
+    "unemployment",
+    "pensioners",
+    "census",
+    "uat"
+  ],
+  "table": "5.29",
+  "layout": "urban-rural-columns",
+  "headerWords": [
+    "5.29",
+    "POPULATIA ACTIVA",
+    "POPULATIA INACTIVA",
+    "Populatia ocupata",
+    "Someri",
+    "Elevi/Studenti",
+    "Pensionari",
+    "Casnice",
+    "Intretinuti de alte persoane",
+    "Intretinuti de stat sau de organizatii private",
+    "Intretinuti din alte surse",
+    "Alta situatie economica"
+  ],
+  "indicators": [
+    {
+      "id": "resident_population",
+      "name": {
+        "en": "Resident population (census 2021)",
+        "ro": "Populația rezidentă (recensământul 2021)"
+      },
+      "description": {
+        "en": "Usually resident population on 1 December 2021 (census reference moment): people living in the place for at least 12 months, whatever their legal domicile.",
+        "ro": "Populația rezidentă la 1 decembrie 2021 (momentul de referință al recensământului): persoanele care locuiesc în localitate de cel puțin 12 luni, indiferent de domiciliul legal."
+      }
+    },
+    {
+      "id": "active_population",
+      "name": {
+        "en": "Active population (census 2021)",
+        "ro": "Populația activă (recensământul 2021)"
+      },
+      "description": {
+        "en": "Economically active residents on 1 December 2021: the employed and the unemployed (INS: populația activă).",
+        "ro": "Rezidenții activi economic la 1 decembrie 2021: populația ocupată și șomerii (INS: populația activă)."
+      }
+    },
+    {
+      "id": "employed_population",
+      "name": {
+        "en": "Employed population (census 2021)",
+        "ro": "Populația ocupată (recensământul 2021)"
+      },
+      "description": {
+        "en": "Residents in employment on 1 December 2021 (INS: populația ocupată).",
+        "ro": "Rezidenții care aveau un loc de muncă la 1 decembrie 2021 (INS: populația ocupată)."
+      }
+    },
+    {
+      "id": "unemployed",
+      "name": {
+        "en": "Unemployed (census 2021)",
+        "ro": "Șomeri (recensământul 2021)"
+      },
+      "description": {
+        "en": "Unemployed residents on 1 December 2021, as the census recorded them (INS: șomeri); not the unemployed registered with ANOFM.",
+        "ro": "Rezidenții șomeri la 1 decembrie 2021, așa cum i-a înregistrat recensământul (INS: șomeri); nu șomerii înregistrați la ANOFM."
+      }
+    },
+    {
+      "id": "inactive_population",
+      "name": {
+        "en": "Inactive population (census 2021)",
+        "ro": "Populația inactivă (recensământul 2021)"
+      },
+      "description": {
+        "en": "Residents neither employed nor unemployed on 1 December 2021, children included (INS: populația inactivă).",
+        "ro": "Rezidenții care la 1 decembrie 2021 nu erau nici ocupați, nici șomeri, inclusiv copiii (INS: populația inactivă)."
+      }
+    },
+    {
+      "id": "pupils_students",
+      "name": {
+        "en": "Pupils and students (census 2021)",
+        "ro": "Elevi și studenți (recensământul 2021)"
+      },
+      "description": {
+        "en": "Inactive residents in education on 1 December 2021 (INS: elevi/studenți).",
+        "ro": "Rezidenții inactivi aflați în educație la 1 decembrie 2021 (INS: elevi/studenți)."
+      }
+    },
+    {
+      "id": "pensioners",
+      "name": {
+        "en": "Pensioners (census 2021)",
+        "ro": "Pensionari (recensământul 2021)"
+      },
+      "description": {
+        "en": "Inactive residents receiving a pension on 1 December 2021 (INS: pensionari).",
+        "ro": "Rezidenții inactivi care primeau pensie la 1 decembrie 2021 (INS: pensionari)."
+      }
+    },
+    {
+      "id": "homemakers",
+      "name": {
+        "en": "Homemakers (census 2021)",
+        "ro": "Casnice (recensământul 2021)"
+      },
+      "description": {
+        "en": "Inactive residents looking after their own household on 1 December 2021 (INS: casnice).",
+        "ro": "Rezidenții inactivi care se ocupau de propria gospodărie la 1 decembrie 2021 (INS: casnice)."
+      }
+    },
+    {
+      "id": "supported_by_persons",
+      "name": {
+        "en": "Supported by other persons (census 2021)",
+        "ro": "Întreținuți de alte persoane (recensământul 2021)"
+      },
+      "description": {
+        "en": "Inactive residents supported by other persons on 1 December 2021 (INS: întreținuți de alte persoane).",
+        "ro": "Rezidenții inactivi întreținuți de alte persoane la 1 decembrie 2021 (INS: întreținuți de alte persoane)."
+      }
+    },
+    {
+      "id": "supported_by_state",
+      "name": {
+        "en": "Supported by the state or private organisations (census 2021)",
+        "ro": "Întreținuți de stat sau de organizații private (recensământul 2021)"
+      },
+      "description": {
+        "en": "Inactive residents supported by the state or by private organisations on 1 December 2021 (INS: întreținuți de stat sau de organizații private).",
+        "ro": "Rezidenții inactivi întreținuți de stat sau de organizații private la 1 decembrie 2021 (INS: întreținuți de stat sau de organizații private)."
+      }
+    },
+    {
+      "id": "supported_other_sources",
+      "name": {
+        "en": "Supported from other sources (census 2021)",
+        "ro": "Întreținuți din alte surse (recensământul 2021)"
+      },
+      "description": {
+        "en": "Inactive residents living from other sources on 1 December 2021 (INS: întreținuți din alte surse).",
+        "ro": "Rezidenții inactivi care trăiau din alte surse la 1 decembrie 2021 (INS: întreținuți din alte surse)."
+      }
+    },
+    {
+      "id": "other_inactive",
+      "name": {
+        "en": "Other economic situation (census 2021)",
+        "ro": "Altă situație economică (recensământul 2021)"
+      },
+      "description": {
+        "en": "Inactive residents in another economic situation on 1 December 2021 (INS: altă situație economică).",
+        "ro": "Rezidenții inactivi aflați în altă situație economică la 1 decembrie 2021 (INS: altă situație economică)."
+      }
+    }
+  ],
+  "identities": [
+    {
+      "total": "resident_population",
+      "parts": [
+        "active_population",
+        "inactive_population"
+      ]
+    },
+    {
+      "total": "active_population",
+      "parts": [
+        "employed_population",
+        "unemployed"
+      ]
+    },
+    {
+      "total": "inactive_population",
+      "parts": [
+        "pupils_students",
+        "pensioners",
+        "homemakers",
+        "supported_by_persons",
+        "supported_by_state",
+        "supported_other_sources",
+        "other_inactive"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "en": "INS, Recensământul populației și locuințelor din anul 2021 (RPL2021), date definitive: table 5.29, \"Populația rezidentă activă și inactivă pe județe, medii de rezidență și localități, la 1 decembrie 2021\".",
+      "ro": "INS, Recensământul populației și locuințelor din anul 2021 (RPL2021), date definitive: tabelul 5.29, „Populația rezidentă activă și inactivă pe județe, medii de rezidență și localități, la 1 decembrie 2021”."
+    },
+    {
+      "en": "The census's unemployed are not the unemployed registered with ANOFM (dataset ro-registered-unemployment).",
+      "ro": "Șomerii din recensământ nu sunt șomerii înregistrați la ANOFM (setul de date ro-registered-unemployment)."
+    },
+    {
+      "en": "Locatrix also checks INS's urban and rural rows: the towns add up to the urban row and the communes to the rural row of each county.",
+      "ro": "Locatrix verifică și rândurile INS pentru mediul urban și rural: orașele se adună la rândul urban, iar comunele la rândul rural al fiecărui județ."
+    }
+  ]
+}

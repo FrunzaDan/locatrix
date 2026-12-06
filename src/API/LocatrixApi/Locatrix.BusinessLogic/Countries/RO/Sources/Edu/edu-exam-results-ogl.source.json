@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "edu-exam-results-ogl",
+  "name": "National exam results and school networks, packages under OGL-ROU-1.0",
+  "publisher": "Ministerul Educației via data.gov.ro",
+  "url": "https://data.gov.ro/organization/ministerul-educatiei",
+  "licence": {
+    "id": "OGL-ROU-1.0",
+    "name": "Open Government Licence Romania 1.0 (OGL-ROU-1.0)",
+    "url": "https://data.gov.ro/pages/licence",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: Ministry of Education, Evaluarea Națională and Bacalaureat results and school networks, via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)",
+  "checked": "2026-12-03",
+  "comments": [
+    "The Ministry of Education's exam results and school networks published under OGL-ROU-1.0 (uk-ogl on data.gov.ro, checked per package on 2026-12-03): Evaluarea Națională 2014–2017 and 2019, Bacalaureat session 1 2014–2017 and 2019 and session 2 2014–2017, and the school networks 2013-2014 to 2019-2020. The licence asks for the sentence \"Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0\" (as for anofm-ogl)."
+  ]
+}

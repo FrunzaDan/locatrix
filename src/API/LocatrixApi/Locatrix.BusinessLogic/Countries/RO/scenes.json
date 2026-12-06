@@ -1,5 +1,5 @@
 {
-  "$schema": "../../Publishing/scenes.schema.json",
+  "$schema": "../../Core/Publishing/scenes.schema.json",
   "scenes": [
     {
       "id": "waters-edge",
@@ -63,7 +63,7 @@
         "level": "lau",
         "fill": { "datasetId": "ro-osm-health-distance", "indicatorId": "hospital_distance_km", "period": "2026" },
         "compare": { "datasetId": "ro-census-age-shares", "indicatorId": "share_65_plus", "period": "2021" },
-        "overlays": ["osm-hospitals"]
+        "overlays": ["ro-osm-hospitals-points"]
       },
       "scatter": {
         "x": { "datasetId": "ro-osm-health-distance", "indicatorId": "hospital_distance_km", "period": "2026" },
@@ -96,7 +96,7 @@
         "level": "lau",
         "fill": { "datasetId": "ro-school-network", "indicatorId": "education_units", "period": "2025-2026" },
         "compare": { "datasetId": "ro-osm-schools", "indicatorId": "schools", "period": "2026" },
-        "overlays": ["osm-schools"]
+        "overlays": ["ro-osm-schools-points"]
       },
       "scatter": {
         "x": { "datasetId": "ro-school-network", "indicatorId": "education_units", "period": "2025-2026" },
@@ -128,8 +128,8 @@
       "view": {
         "level": "lau",
         "fill": { "datasetId": "ro-population-density", "indicatorId": "population_density", "period": "2024" },
-        "overlays": ["air-quality-stations", "ro-population-grid"],
-        "measures": [{ "overlayId": "air-quality-stations", "property": "pm25Mean" }]
+        "overlays": ["ro-air-quality-stations", "ro-population-grid"],
+        "measures": [{ "overlayId": "ro-air-quality-stations", "property": "pm25Mean" }]
       }
     },
     {

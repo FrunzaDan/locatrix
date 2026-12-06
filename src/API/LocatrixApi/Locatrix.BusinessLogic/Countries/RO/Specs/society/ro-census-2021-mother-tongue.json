@@ -1,0 +1,394 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "census-table",
+  "id": "ro-census-2021-mother-tongue",
+  "title": {
+    "en": "Census 2021: mother tongue per municipality (UAT)",
+    "ro": "Recensământ 2021: limba maternă pe localități (UAT)"
+  },
+  "description": {
+    "en": "Usually resident population on 1 December 2021 by declared mother tongue: the total and every language INS lists (Romanian, Hungarian, Romani, Ukrainian … other, and information not available), for every municipality, town and commune (UAT), with INS's county and national figures. Counts of what residents declared. From the final results of the 2021 Population and Housing Census.",
+    "ro": "Populația rezidentă obișnuită la 1 decembrie 2021 după limba maternă declarată: totalul și fiecare limbă listată de INS (română, maghiară, romani, ucraineană … altă limbă și informație nedisponibilă), pentru fiecare municipiu, oraș și comună (UAT), cu cifrele INS pe județe și pe țară. Numărări ale celor declarate de rezidenți. Din rezultatele definitive ale Recensământului populației și locuințelor din 2021."
+  },
+  "category": "society",
+  "tags": [
+    "language",
+    "census",
+    "identity",
+    "uat"
+  ],
+  "table": "2.03.1",
+  "layout": "county-rows",
+  "headerWords": [
+    "2.3.2",
+    "MATERNA",
+    "Maghiara",
+    "Romani",
+    "Idis",
+    "Alta limba materna",
+    "nedisponibila"
+  ],
+  "xlsxSheet": 1,
+  "oneConfidentialIssue": true,
+  "indicators": [
+    {
+      "id": "mother_tongue_total",
+      "name": {
+        "en": "Residents counted by mother tongue (census 2021)",
+        "ro": "Populația rezidentă după limba maternă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Usually resident population on 1 December 2021, the total of the mother-tongue table: every resident is in exactly one of its groups, including those with no information (INS: populația rezidentă total).",
+        "ro": "Populația rezidentă obișnuită la 1 decembrie 2021, totalul tabelului pe limba maternă: fiecare rezident se află într-un singur grup al său, inclusiv cei fără informații (INS: populația rezidentă total)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_romanian",
+      "name": {
+        "en": "Mother tongue: Romanian (census 2021)",
+        "ro": "Limbă maternă: română (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Romanian as their mother tongue at the census of 1 December 2021 (INS: limba maternă română).",
+        "ro": "Rezidenți care au declarat limba română ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Română)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_hungarian",
+      "name": {
+        "en": "Mother tongue: Hungarian (census 2021)",
+        "ro": "Limbă maternă: maghiară (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Hungarian as their mother tongue at the census of 1 December 2021 (INS: limba maternă maghiară).",
+        "ro": "Rezidenți care au declarat limba maghiară ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Maghiară)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_romani",
+      "name": {
+        "en": "Mother tongue: Romani (census 2021)",
+        "ro": "Limbă maternă: romani (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Romani as their mother tongue at the census of 1 December 2021 (INS: limba maternă romani).",
+        "ro": "Rezidenți care au declarat limba romani ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Romani)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_ukrainian",
+      "name": {
+        "en": "Mother tongue: Ukrainian (census 2021)",
+        "ro": "Limbă maternă: ucraineană (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Ukrainian as their mother tongue at the census of 1 December 2021 (INS: limba maternă ucraineană).",
+        "ro": "Rezidenți care au declarat limba ucraineană ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Ucraineană)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_german",
+      "name": {
+        "en": "Mother tongue: German (census 2021)",
+        "ro": "Limbă maternă: germană (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared German as their mother tongue at the census of 1 December 2021 (INS: limba maternă germană).",
+        "ro": "Rezidenți care au declarat limba germană ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Germană)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_turkish",
+      "name": {
+        "en": "Mother tongue: Turkish (census 2021)",
+        "ro": "Limbă maternă: turcă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Turkish as their mother tongue at the census of 1 December 2021 (INS: limba maternă turcă).",
+        "ro": "Rezidenți care au declarat limba turcă ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Turcă)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_russian",
+      "name": {
+        "en": "Mother tongue: Russian (census 2021)",
+        "ro": "Limbă maternă: rusă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Russian as their mother tongue at the census of 1 December 2021 (INS: limba maternă rusă).",
+        "ro": "Rezidenți care au declarat limba rusă ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Rusă)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_tatar",
+      "name": {
+        "en": "Mother tongue: Tatar (census 2021)",
+        "ro": "Limbă maternă: tătară (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Tatar as their mother tongue at the census of 1 December 2021 (INS: limba maternă tătară).",
+        "ro": "Rezidenți care au declarat limba tătară ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Tătară)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_serbian",
+      "name": {
+        "en": "Mother tongue: Serbian (census 2021)",
+        "ro": "Limbă maternă: sârbă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Serbian as their mother tongue at the census of 1 December 2021 (INS: limba maternă sârbă).",
+        "ro": "Rezidenți care au declarat limba sârbă ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Sârbă)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_slovak",
+      "name": {
+        "en": "Mother tongue: Slovak (census 2021)",
+        "ro": "Limbă maternă: slovacă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Slovak as their mother tongue at the census of 1 December 2021 (INS: limba maternă slovacă).",
+        "ro": "Rezidenți care au declarat limba slovacă ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Slovacă)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_bulgarian",
+      "name": {
+        "en": "Mother tongue: Bulgarian (census 2021)",
+        "ro": "Limbă maternă: bulgară (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Bulgarian as their mother tongue at the census of 1 December 2021 (INS: limba maternă bulgară).",
+        "ro": "Rezidenți care au declarat limba bulgară ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Bulgară)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_croatian",
+      "name": {
+        "en": "Mother tongue: Croatian (census 2021)",
+        "ro": "Limbă maternă: croată (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Croatian as their mother tongue at the census of 1 December 2021 (INS: limba maternă croată).",
+        "ro": "Rezidenți care au declarat limba croată ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Croată)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_italian",
+      "name": {
+        "en": "Mother tongue: Italian (census 2021)",
+        "ro": "Limbă maternă: italiană (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Italian as their mother tongue at the census of 1 December 2021 (INS: limba maternă italiană).",
+        "ro": "Rezidenți care au declarat limba italiană ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Italiană)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_greek",
+      "name": {
+        "en": "Mother tongue: Greek (census 2021)",
+        "ro": "Limbă maternă: greacă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Greek as their mother tongue at the census of 1 December 2021 (INS: limba maternă greacă).",
+        "ro": "Rezidenți care au declarat limba greacă ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Greacă)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_czech",
+      "name": {
+        "en": "Mother tongue: Czech (census 2021)",
+        "ro": "Limbă maternă: cehă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Czech as their mother tongue at the census of 1 December 2021 (INS: limba maternă cehă).",
+        "ro": "Rezidenți care au declarat limba cehă ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Cehă)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_polish",
+      "name": {
+        "en": "Mother tongue: Polish (census 2021)",
+        "ro": "Limbă maternă: poloneză (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Polish as their mother tongue at the census of 1 December 2021 (INS: limba maternă poloneză).",
+        "ro": "Rezidenți care au declarat limba poloneză ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Poloneză)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_ruthenian",
+      "name": {
+        "en": "Mother tongue: Ruthenian (census 2021)",
+        "ro": "Limbă maternă: ruteană (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Ruthenian as their mother tongue at the census of 1 December 2021 (INS: limba maternă ruteană).",
+        "ro": "Rezidenți care au declarat limba ruteană ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Ruteană)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_armenian",
+      "name": {
+        "en": "Mother tongue: Armenian (census 2021)",
+        "ro": "Limbă maternă: armeană (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Armenian as their mother tongue at the census of 1 December 2021 (INS: limba maternă armeană).",
+        "ro": "Rezidenți care au declarat limba armeană ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Armeană)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_albanian",
+      "name": {
+        "en": "Mother tongue: Albanian (census 2021)",
+        "ro": "Limbă maternă: albaneză (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Albanian as their mother tongue at the census of 1 December 2021 (INS: limba maternă albaneză).",
+        "ro": "Rezidenți care au declarat limba albaneză ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Albaneză)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_macedonian",
+      "name": {
+        "en": "Mother tongue: Macedonian (census 2021)",
+        "ro": "Limbă maternă: macedoneană (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Macedonian as their mother tongue at the census of 1 December 2021 (INS: limba maternă macedoneană).",
+        "ro": "Rezidenți care au declarat limba macedoneană ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Macedoneană)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_yiddish",
+      "name": {
+        "en": "Mother tongue: Yiddish (census 2021)",
+        "ro": "Limbă maternă: idiș (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Yiddish as their mother tongue at the census of 1 December 2021 (INS: limba maternă idiș).",
+        "ro": "Rezidenți care au declarat limba idiș ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Idiș)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_other",
+      "name": {
+        "en": "Mother tongue: Other mother tongue (census 2021)",
+        "ro": "Limbă maternă: altă limbă maternă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents whose declared mother tongue is not one of the languages the table lists (INS: altă limbă maternă).",
+        "ro": "Rezidenți a căror limbă maternă declarată nu este printre limbile listate în tabel (INS: altă limbă maternă)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    },
+    {
+      "id": "mother_tongue_unknown",
+      "name": {
+        "en": "Mother tongue: Information not available (census 2021)",
+        "ro": "Limbă maternă: informație nedisponibilă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents for whom the census has no information on mother tongue (INS: informație nedisponibilă).",
+        "ro": "Rezidenți pentru care recensământul nu are informații despre limba maternă (INS: informație nedisponibilă)."
+      },
+      "sensitivity": "identity",
+      "partOf": "mother_tongue_total"
+    }
+  ],
+  "identities": [
+    {
+      "total": "mother_tongue_total",
+      "parts": [
+        "mother_tongue_romanian",
+        "mother_tongue_hungarian",
+        "mother_tongue_romani",
+        "mother_tongue_ukrainian",
+        "mother_tongue_german",
+        "mother_tongue_turkish",
+        "mother_tongue_russian",
+        "mother_tongue_tatar",
+        "mother_tongue_serbian",
+        "mother_tongue_slovak",
+        "mother_tongue_bulgarian",
+        "mother_tongue_croatian",
+        "mother_tongue_italian",
+        "mother_tongue_greek",
+        "mother_tongue_czech",
+        "mother_tongue_polish",
+        "mother_tongue_ruthenian",
+        "mother_tongue_armenian",
+        "mother_tongue_albanian",
+        "mother_tongue_macedonian",
+        "mother_tongue_yiddish",
+        "mother_tongue_other",
+        "mother_tongue_unknown"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "en": "INS, Recensământul populației și locuințelor din anul 2021 (RPL2021), date definitive: table 2.03, \"Populația rezidentă după limba maternă\" (sheet 2.3.2, by county and municipality, town and commune; sheet 2.3.1 holds regions and counties only).",
+      "ro": "INS, Recensământul populației și locuințelor din anul 2021 (RPL2021), date definitive: tabelul 2.03, „Populația rezidentă după limba maternă” (foaia 2.3.2, pe județe și municipii, orașe, comune; foaia 2.3.1 are doar regiunile și județele)."
+    },
+    {
+      "en": "Sensitive data (ADR-0048): counts of what residents declared, shown in neutral colours with no better or worse side and no ranking. Every group INS lists is kept, including \"other\" and \"information not available\"; the shares are computed in the browser from these counts.",
+      "ro": "Date sensibile (ADR-0048): numărări ale celor declarate de rezidenți, afișate în culori neutre, fără o parte mai bună sau mai rea și fără clasament. Fiecare grup listat de INS este păstrat, inclusiv „altă” categorie și „informație nedisponibilă”; ponderile sunt calculate în browser din aceste numărări."
+    },
+    {
+      "en": "The census records what a person declared on 1 December 2021; \"information not available\" are residents with no recorded answer, not a group of their own.",
+      "ro": "Recensământul consemnează ce a declarat o persoană la 1 decembrie 2021; „informație nedisponibilă” sunt rezidenții fără un răspuns înregistrat, nu un grup aparte."
+    },
+    {
+      "en": "In table 2.03 one cell (Țăndărei, Czech) reads \"**\" instead of \"*\"; it is read as confidential like the others.",
+      "ro": "În tabelul 2.03 o celulă (Țăndărei, cehă) are „**” în loc de „*”; este citită ca fiind confidențială, ca celelalte."
+    }
+  ]
+}

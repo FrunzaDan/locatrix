@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 // Overlays by year (ADR-0045): NASA FIRMS fire detections, drawn from vector tiles, one year at a time. Expected years
 // come from the published catalog (the overlay's period), never from literals.
 
-const ID = 'firms-fire-detections';
+const ID = 'ro-firms-fire-detections';
 const panel = (page: Page) => page.locator('.layers');
 const control = (page: Page) => panel(page).locator('lx-overlay-time');
 const yearSelect = (page: Page) => control(page).getByRole('combobox', { name: 'Year shown' });

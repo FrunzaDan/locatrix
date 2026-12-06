@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../Specs/dataset-spec.schema.json",
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
   "kind": "point-count",
   "id": "ro-fire-detections-uat",
   "title": {
@@ -18,7 +18,7 @@
     "nasa-firms",
     "uat"
   ],
-  "overlay": "firms-fire-detections",
+  "overlay": "ro-firms-fire-detections",
   "dateProperty": "date",
   "zero": "none-recorded",
   "indicators": [

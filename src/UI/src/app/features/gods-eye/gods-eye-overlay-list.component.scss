@@ -1,0 +1,148 @@
+:host {
+  // The switches lay out in the layer panel's column as its own children.
+  display: contents;
+}
+
+.overlay-item {
+  // As every child of the layer panel: a full panel scrolls instead of squeezing the switches.
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.overlay-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.overlay-about {
+  --mat-icon-button-state-layer-size: 32px;
+  --mat-icon-button-icon-size: 18px;
+}
+.overlay-status {
+  margin: 0;
+}
+.overlay-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 2px 0 8px 46px;
+  font-size: 12px;
+}
+/* The kind of data and the geometry, next to an overlay's name (decoration: the name and counts say it in words). */
+.overlay-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.overlay-kind {
+  flex: none;
+  color: var(--lx-text-secondary);
+}
+.overlay-geometry {
+  flex: none;
+  color: var(--lx-text-secondary);
+  opacity: 0.8;
+}
+/* An overlay's details fold open and closed (height and fade; clipped only while folding, so focus rings show). */
+.overlay-detail.overlay-unfold,
+.overlay-detail.overlay-fold {
+  overflow: hidden;
+  interpolate-size: allow-keywords;
+}
+.overlay-detail.overlay-unfold {
+  animation: overlay-unfold var(--lx-motion-medium) var(--lx-ease-out) backwards;
+}
+.overlay-detail.overlay-fold {
+  animation: overlay-fold var(--lx-motion-fast) var(--lx-ease-in-out) forwards;
+}
+.overlay-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.overlay-download {
+  font-size: 12px;
+}
+.overlay-color-by {
+  width: 100%;
+  margin: 4px 0 2px;
+}
+.overlay-note {
+  margin: 0;
+}
+.overlay-failed {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  color: var(--lx-danger);
+}
+.overlay-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--lx-text);
+}
+.overlay-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.overlay-legend.sizes {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+.swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--lx-surface);
+  box-shadow: 0 0 0 1px light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.25));
+}
+.swatch.missing {
+  width: 6px;
+  height: 6px;
+  margin: 0 2px;
+}
+.overlay-legend.rated li {
+  align-items: flex-start;
+}
+.overlay-legend.rated .swatch.missing {
+  margin: 5px;
+}
+.swatch.area {
+  width: 14px;
+  height: 10px;
+  border-radius: 2px;
+  opacity: 0.75;
+}
+/* A line overlay (ADR-0045): a short stroke, as the map draws it. */
+.swatch.line {
+  width: 16px;
+  height: 3px;
+  border: none;
+  border-radius: 2px;
+}
+
+/* The detail's height grows from nothing (and back): `interpolate-size` lets `height: auto` animate. */
+@keyframes overlay-unfold {
+  from {
+    height: 0;
+    margin-bottom: 0;
+    opacity: 0;
+  }
+}
+@keyframes overlay-fold {
+  to {
+    height: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    opacity: 0;
+  }
+}
