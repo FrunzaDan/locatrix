@@ -13,7 +13,7 @@ namespace Locatrix.BusinessLogic.Sources.Tabular;
 /// The <c>points</c> spec files (ADR-0061): a point overlay from a CSV with latitude and longitude columns or a GeoJSON
 /// file, one <see cref="PointsOverlayBuilder"/> per file. An overlay spec lives where a dataset spec does,
 /// <c>Countries/&lt;CC&gt;/Specs/&lt;category&gt;/&lt;overlay-id&gt;.json</c>, so the loader's path, id and category checks hold
-/// as they are; its id is unique among datasets and overlays. It declares no indicators and takes no <c>checks</c> block.
+/// as they are; its id is unique among datasets and overlays. It declares no indicators; its optional <c>checks</c> block (ADR-0055 amendment) takes <c>range</c> only, over the number properties.
 /// </summary>
 public sealed partial class PointsKind : SpecKind<PointsSpecFile, PointsSpec>
 {
@@ -58,11 +58,12 @@ public sealed partial class PointsKind : SpecKind<PointsSpecFile, PointsSpec>
                 $"'tiles' needs 0 ≤ minZoom ≤ maxZoom ≤ {MaxTileZoom}.");
         }
 
+        var checks = Checks(file.Checks, file.Id, columns, check);
         var spec = new PointsSpec(
             file.Id, countryCode, check.Text(file.Title, "title"), check.Text(file.Description, "description"), file.Category, file.Source,
             file.Input, file.Format, file.IdColumn, file.NameColumn, columns, Style(file.Style, byId, check),
             [.. file.Notes.Select((n, i) => check.Text(n, $"notes[{i}]"))], file.CoordinateDecimals, file.Period, file.DateProperty,
-            file.Tiles is { } t ? new OverlayTileSpec(t.MinZoom, t.MaxZoom) : null);
+            file.Tiles is { } t ? new OverlayTileSpec(t.MinZoom, t.MaxZoom) : null, checks);
         return new SpecFileResult(file.Id, file.Category, spec, [], null);
     }
 
@@ -72,6 +73,26 @@ public sealed partial class PointsKind : SpecKind<PointsSpecFile, PointsSpec>
         {
             services.AddSingleton<IOverlayBuilder>(sp => new PointsOverlayBuilder(spec, sp.GetRequiredService<LowestLevelPlacing>()));
         }
+    }
+
+    /// <summary>
+    /// The file's <c>checks</c> block: an overlay has no periods, levels or additive indicators, so only <c>range</c> applies, over
+    /// the number properties (named as indicators). The same resolver as a dataset's checks validates it.
+    /// </summary>
+    private static DatasetChecks? Checks(SpecChecksFile? file, string id, IReadOnlyList<PointsColumn> columns, SpecFileChecker check)
+    {
+        if (file is null)
+        {
+            return null;
+        }
+
+        check.That(file.Range is not null && file.SumsTo is null && file.Coverage is null && file.NoRepeatedPeriod is null,
+            "checks: a points file takes 'range' only (an overlay has no periods or levels to sum, cover or repeat).");
+        check.That(file.Range?.All(r => r.Levels is null) ?? true, "checks: 'levels' does not apply to an overlay.");
+        var numbers = columns.Select(c => c.Property).Where(p => p.Kind == OverlayPropertyKind.Number)
+            .Select(p => new IndicatorDefinition(p.Id, p.Name, p.Name, "", Aggregation.None, p.Decimals ?? 0, [])).ToList();
+        check.That(numbers.Count > 0, "checks: the file declares no number property to check.");
+        return numbers.Count > 0 && file.Range is not null ? SpecChecks.Resolve(id, file, numbers, check.Fail) : null;
     }
 
     private static void CheckFormat(PointsFormatSpecFile format, SpecFileChecker check)

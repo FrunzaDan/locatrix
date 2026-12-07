@@ -1,7 +1,11 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { APP_CONFIG } from '../config/app-config.constants';
-import { CorrelationTemplate, GroupsTemplate } from '../config/country-content.constants';
+import {
+  CorrelationTemplate,
+  GapsTemplate,
+  GroupsTemplate,
+} from '../config/country-content.constants';
 import { LocatrixDataSource } from '../data/data-source.service';
 import { nameCompare } from '../i18n/collation';
 import { appLanguage } from '../i18n/locale';
@@ -9,6 +13,7 @@ import { valueOf } from './resource-value';
 import {
   correlationTemplates,
   dashboardContent,
+  gapsTemplates,
   groupsTemplates,
   levelWords,
 } from './country-content';
@@ -63,7 +68,13 @@ export class ContentStore {
     return examples ? groupsTemplates(examples) : this.examplesResource.error() ? [] : undefined;
   });
 
-  /** Loads the example questions once (the correlation and Groups tabs call it). */
+  /** The Gaps examples (wave 21, ADR-0070); undefined until loaded, empty where none are published. */
+  readonly gapsTemplates = computed<readonly GapsTemplate[] | undefined>(() => {
+    const examples = this.examples();
+    return examples ? gapsTemplates(examples) : this.examplesResource.error() ? [] : undefined;
+  });
+
+  /** Loads the example questions once (the correlation, Groups and Gaps tabs call it). */
   loadExamples(): void {
     this.examplesWanted.set(true);
   }

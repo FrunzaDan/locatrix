@@ -29,6 +29,12 @@
   "nameColumn": "uwwName",
   "period": "2022",
   "coordinateDecimals": 3,
+  "checks": {
+    "range": [{ "min": 0 }],
+    "comments": [
+      "Capacity, load and treated volume are never negative (1,622 plants on 2026-12-07: capacity 100–2,000,000, load 2–1,273,890, treated 1–207,853,000)."
+    ]
+  },
   "properties": [
     {
       "column": "uwwCapacity",

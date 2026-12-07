@@ -77,7 +77,7 @@ public sealed class SchoolNetworkBuilder(IRawStore raw) : IDatasetBuilder, IRoma
         var units = ParseUnits(XlsxReader.ReadFirstSheet(file.ReadAllBytes()), context.Issues);
         context.RowsRead = units.Count;
         var observations = Count(units, context.Geography, context.Issues);
-        observations.AddRange(LevelSums.Derive(observations, context.Geography, context.Issues));
+        observations.AddRange(LevelSums.Derive(observations, context.Geography, context.Issues, context.Country.StatisticsOffice));
 
         var draft = new DatasetDraft(
             DatasetId,

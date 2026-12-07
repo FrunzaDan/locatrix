@@ -8,7 +8,7 @@ namespace Locatrix.Tests.Architecture;
 
 /// <summary>
 /// Generic pipeline code names no country (ADR-0032, ADR-0059): a country's codes, registers and names live in its pack,
-/// <c>Countries/&lt;CC&gt;/</c>. A ratchet: the files below still do; the list may only shrink, and a file not on it fails.
+/// <c>Countries/&lt;CC&gt;/</c>. No file is exempt (the ratchet list is empty since wave 21 N).
 /// Since wave 20 M2 the pattern also finds a country's publishers (INS, ANCPI), neighbours, heritage register and
 /// country-prefixed ids (<c>"ro-…"</c>) in code lines: a generic module takes them from the pack. Comments may name
 /// them as an example. Builders under <c>Countries/&lt;CC&gt;/</c> serve that country (<see cref="ICountrySpecific"/>)
@@ -16,21 +16,12 @@ namespace Locatrix.Tests.Architecture;
 /// </summary>
 public partial class CountryNeutralityTests
 {
-    /// <summary>Files (from <c>src/API/LocatrixApi</c>) that still name a country outside its pack; remove a line when it no longer does.</summary>
-    private static readonly HashSet<string> NotYetNeutral = new(StringComparer.Ordinal)
-    {
-        // Its issue texts name INS (the only source with county totals so far); Core files were comments-only in wave
-        // 20a: the fix is a parameter naming the totals' source, given by the caller.
-        "Locatrix.BusinessLogic/Core/Geography/LevelSums.cs",
-    };
-
     [Fact]
     public void Generic_pipeline_code_names_no_country()
     {
         var offenders = SourceFiles.Of("Locatrix.BusinessLogic")
             .Where(f => !f.StartsWith("Locatrix.BusinessLogic/Countries/", StringComparison.Ordinal))
             .Where(f => f != StepCode.ModuleList) // the list of every module, packs included (ADR-0059), by design
-            .Where(f => !NotYetNeutral.Contains(f))
             .SelectMany(f => SourceFiles.CodeLines(f).Where(l => CountryWord().IsMatch(l)).Select(l => $"{f}: {l.Trim()}"))
             .ToList();
 

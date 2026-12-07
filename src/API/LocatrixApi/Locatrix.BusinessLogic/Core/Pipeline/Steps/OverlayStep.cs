@@ -2,8 +2,10 @@ using System.Diagnostics;
 using System.Globalization;
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Overlays;
+using Locatrix.BusinessLogic.Core.Specs;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
+using Locatrix.Domain.Observations;
 using Microsoft.Extensions.Logging;
 
 namespace Locatrix.BusinessLogic.Core.Pipeline.Steps;
@@ -59,9 +61,27 @@ public sealed class OverlayStep(IOverlayBuilder builder) : IPipelineStep
         var timer = Stopwatch.StartNew();
         OverlayInfo? entry = null;
         context.Logger.LogInformation("Building overlay {OverlayId} ({Reason})", Id, reason);
+        var skipped = false;
         var published = await StepExecutor.TryAsync(issues, async () =>
         {
-            var output = await builder.BuildAsync(overlayContext, ct);
+            OverlayBuildOutput output;
+            try
+            {
+                output = await builder.BuildAsync(overlayContext, ct);
+            }
+            catch (OverlaySkippedException skip)
+            {
+                issues.Info(skip.Code, skip.Message);
+                skipped = true;
+                return;
+            }
+
+            // A points file's declared range checks (ADR-0055 amendment): each number property of each feature is one value.
+            if (builder is IDeclaresChecks { Checks: { } declared })
+            {
+                SpecChecks.Run(declared, FeatureValues(output.Features), geography, issues);
+            }
+
             entry = context.Publisher.PublishOverlay(Id, output, issues, geography, context.Previous, context.BuildTime);
         }, ex => context.Logger.LogError(ex, "Overlay {OverlayId} failed.", Id), ct);
         if (!published)
@@ -74,8 +94,20 @@ public sealed class OverlayStep(IOverlayBuilder builder) : IPipelineStep
             context.Overlays.Add(entry);
         }
 
-        var step = new BuildStepResult(Id, "overlay", entry?.Status ?? DatasetStatus.Failed, context.BuildTime, timer.ElapsedMilliseconds,
+        var step = new BuildStepResult(Id, "overlay", entry?.Status ?? (skipped ? DatasetStatus.Published : DatasetStatus.Failed), context.BuildTime, timer.ElapsedMilliseconds,
             overlayContext.RowsRead, entry?.Status is DatasetStatus.Published or DatasetStatus.Partial ? entry.FeatureCount : 0, issues.Issues);
         context.Steps.Add(StepExecutor.WithInputs(StepExecutor.WithSources(step, requests.Log, context.Freshness), parts, requests.Log, context.BuildTime));
+    }
+
+    /// <summary>The number properties of the features as observations (indicator = property id, place = feature id, no period).</summary>
+    public static IReadOnlyList<Observation> FeatureValues(IReadOnlyList<OverlayFeature> features)
+    {
+        ArgumentNullException.ThrowIfNull(features);
+        return
+        [
+            .. features.SelectMany(f => f.Properties
+                .Where(p => p.Value is double or int or long or decimal or float)
+                .Select(p => new Observation(p.Key, f.Id, "", Convert.ToDouble(p.Value, CultureInfo.InvariantCulture)))),
+        ];
     }
 }

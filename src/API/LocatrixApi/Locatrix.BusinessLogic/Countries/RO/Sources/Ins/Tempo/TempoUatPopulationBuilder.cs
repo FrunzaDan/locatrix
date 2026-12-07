@@ -154,7 +154,7 @@ public sealed partial class TempoUatPopulationBuilder(TempoClient tempo) : IData
             }
         }
 
-        observations.AddRange(LevelSums.Derive(observations, geography, context.Issues, insTotals));
+        observations.AddRange(LevelSums.Derive(observations, geography, context.Issues, context.Country.StatisticsOffice, insTotals));
 
         var draft = new DatasetDraft(
             DatasetId,

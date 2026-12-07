@@ -14,6 +14,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
 import { CatalogStore, IndicatorOption } from '../../../core/stores/catalog-store.service';
+import { ContentStore } from '../../../core/stores/content-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { settledFor } from '../../../core/stores/resource-value';
 import {
@@ -43,10 +44,12 @@ import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.com
 import { AnalyticsQuery, PanelUrlReport } from '../analytics-url-state';
 import { GapsUrlState } from '../gaps-url-state';
 import { GapsCatchUp } from './gaps-catch-up.service';
+import { GapsGalleryComponent } from './gaps-gallery.component';
 import { gapsLinkNotices } from './gaps-link-notices';
 import { inUnit, measureDecimals, measureValue } from './gaps-measures';
 import { gapsNotes, spreadCsv } from './gaps-report';
 import { GapsSelection } from './gaps-selection.service';
+import { availableGapsTemplates, gapsCards, matchingGapsTemplate } from './gaps-templates';
 import {
   CATCH_TITLE,
   catchTitleImage,
@@ -68,12 +71,15 @@ import { LorenzChartComponent } from './lorenz-chart.component';
  * held fixed (the links' size control, population density) as chips. Gini, the Lorenz curve, the coefficient of
  * variation and the ratio only for totals and rates with every value ≥ 0 (`ratioBasis`), else the reason is said.
  * Sensitive and categorical indicators are never offered (ADR-0048). Ask and point: no verdict sentence, results only
- * as numbers. State in the URL (`features/analytics/gaps-url-state.ts`).
+ * as numbers. State in the URL (`features/analytics/gaps-url-state.ts`). Wave 21: the country's example questions
+ * (`content/<CC>.examples.<language>.json` `gaps`, ADR-0070) as a gallery above the controls, and "What to look for"
+ * while the view is one of them.
  */
 @Component({
   selector: 'lx-gaps-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    GapsGalleryComponent,
     IconComponent,
     ImageExportComponent,
     IndicatorSelectComponent,
@@ -98,6 +104,7 @@ export class GapsPanelComponent {
   private readonly config = inject(APP_CONFIG);
   private readonly selection = inject(GapsSelection);
   private readonly catchUp = inject(GapsCatchUp);
+  private readonly content = inject(ContentStore);
 
   readonly gapind = input<string>();
   readonly gaplevel = input<string>();
@@ -139,6 +146,7 @@ export class GapsPanelComponent {
       gapfrom: this.gapfrom,
       gapchange: this.gapchange,
     });
+    this.content.loadExamples();
     effect(() => {
       if (!this.ready()) {
         return;
@@ -320,6 +328,28 @@ export class GapsPanelComponent {
       untracked(() => this.lastEmitted),
     );
   }
+
+  // ---- Examples (wave 21, ADR-0070) ----
+
+  /** The examples the catalog can open as they are (`gaps-templates.ts`); none where none are published. */
+  protected readonly examples = computed(() =>
+    availableGapsTemplates(
+      this.content.gapsTemplates() ?? [],
+      this.catalog.datasets(),
+      this.selection.comparableLevels(),
+    ),
+  );
+  protected readonly cards = computed(() =>
+    gapsCards(
+      this.examples(),
+      (t) => this.catalog.indicatorOption(t.indicator)?.indicator,
+      (l) => this.catalog.levelPlural(l),
+    ),
+  );
+  /** The example the view is (also from a shared link); its question and what to look for show under the controls. */
+  protected readonly activeTemplate = computed(() =>
+    matchingGapsTemplate(this.examples(), this.state()),
+  );
 
   // ---- Controls ----
 

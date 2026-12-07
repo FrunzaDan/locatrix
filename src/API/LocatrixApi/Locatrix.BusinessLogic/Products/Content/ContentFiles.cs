@@ -9,10 +9,11 @@ using Locatrix.Domain.Content;
 namespace Locatrix.BusinessLogic.Products.Content;
 
 // The shapes of a country's content files (ADR-0063), read strictly like the spec files (ADR-0031): an unknown member, a
-// missing required member or a null where none is allowed fails the file. dashboard.schema.json, correlations.schema.json
-// and groups.schema.json (this folder) describe the same shapes for people and editors; ContentFilesTests keeps them in
-// step. The dashboard's entries are the published records themselves; an example is kept with its texts in every language
-// ({en, ro}) and published once per language as Domain's CorrelationExample and GroupsExample (ADR-0065).
+// missing required member or a null where none is allowed fails the file. dashboard.schema.json, correlations.schema.json,
+// groups.schema.json and gaps.schema.json (this folder) describe the same shapes for people and editors; ContentStepTests
+// keeps them in step. The dashboard's entries are the published records themselves; an example is kept with its texts in
+// every language ({en, ro}) and published once per language as Domain's CorrelationExample, GroupsExample and GapsExample
+// (ADR-0065; the Gaps list is an additive optional member of contract v4, ADR-0070).
 
 /// <summary><c>Countries/&lt;CC&gt;/Content/dashboard.json</c>: the dashboard and the words of the levels.</summary>
 public sealed record DashboardContentFile(
@@ -77,6 +78,33 @@ public sealed record GroupsEntry(
         Caveats is null ? null : [.. Caveats.Select(c => c[language])]);
 }
 
+/// <summary><c>Countries/&lt;CC&gt;/Content/gaps.json</c>: the Gaps tab's examples, in order (wave 21, ADR-0070).</summary>
+public sealed record GapsContentFile(
+    IReadOnlyList<GapsEntry> Gaps,
+    [property: JsonPropertyName("$schema")] string? Schema = null);
+
+/// <summary>A Gaps example as editors keep it: <see cref="GapsExample"/> with each text in every catalog language.</summary>
+public sealed record GapsEntry(
+    string Id,
+    IReadOnlyDictionary<string, string> Title,
+    IReadOnlyDictionary<string, string> Question,
+    ContentIndicator Indicator,
+    string Level,
+    IReadOnlyDictionary<string, string> LookFor,
+    string? Theme = null,
+    string? Measure = null,
+    string? Period = null,
+    bool? CatchUp = null,
+    string? From = null,
+    string? Change = null,
+    IReadOnlyList<IReadOnlyDictionary<string, string>>? Caveats = null)
+{
+    /// <summary>The published example in <paramref name="language"/>.</summary>
+    public GapsExample In(string language) => new(
+        Id, Title[language], Question[language], Indicator, Level, LookFor[language], Theme, Measure, Period, CatchUp, From, Change,
+        Caveats is null ? null : [.. Caveats.Select(c => c[language])]);
+}
+
 /// <summary>One content file as embedded: the pack's country code, the file's path and its JSON.</summary>
 public sealed record ContentFileText(string CountryCode, string Path, string Json);
 
@@ -91,6 +119,9 @@ public static class ContentFiles
 
     /// <summary>The Groups examples file's name.</summary>
     public const string Groups = "groups.json";
+
+    /// <summary>The Gaps examples file's name (wave 21).</summary>
+    public const string Gaps = "gaps.json";
 
     private const string ResourcePrefix = "Locatrix.BusinessLogic.";
 
@@ -108,7 +139,7 @@ public static class ContentFiles
 
     /// <summary>
     /// The content files of every pack that has a content folder (<see cref="ICountryPack.ContentFolder"/>), as embedded
-    /// (Locatrix.BusinessLogic.csproj), in pack order and then dashboard, correlations, groups. A file a pack does not have
+    /// (Locatrix.BusinessLogic.csproj), in pack order and then dashboard, correlations, groups, gaps. A file a pack does not have
     /// is simply absent: that part of its content is not published.
     /// </summary>
     public static IReadOnlyList<ContentFileText> EmbeddedFiles(IEnumerable<ICountryPack> packs)
@@ -126,7 +157,7 @@ public static class ContentFiles
                 continue;
             }
 
-            foreach (var name in new[] { Dashboard, Correlations, Groups })
+            foreach (var name in new[] { Dashboard, Correlations, Groups, Gaps })
             {
                 if (resources.TryGetValue($"{folder}/{name}", out var resource))
                 {

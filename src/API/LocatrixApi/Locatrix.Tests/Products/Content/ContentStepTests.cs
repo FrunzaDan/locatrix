@@ -37,7 +37,7 @@ public class ContentStepTests
         var files = ContentFiles.EmbeddedFiles([new RomaniaPack(null!, null!, null!)]);
 
         Assert.Equal(
-            ["Countries/RO/Content/dashboard.json", "Countries/RO/Content/correlations.json", "Countries/RO/Content/groups.json"],
+            ["Countries/RO/Content/dashboard.json", "Countries/RO/Content/correlations.json", "Countries/RO/Content/groups.json", "Countries/RO/Content/gaps.json"],
             files.Select(f => f.Path));
         foreach (var file in files)
         {
@@ -50,6 +50,7 @@ public class ContentStepTests
 
         Assert.Equal(78, ContentFiles.Read<CorrelationsContentFile>(files[1]).Correlations.Count);
         Assert.Equal(5, ContentFiles.Read<GroupsContentFile>(files[2]).Groups.Count);
+        Assert.Equal(4, ContentFiles.Read<GapsContentFile>(files[3]).Gaps.Count);
     }
 
     /// <summary>
@@ -64,6 +65,7 @@ public class ContentStepTests
         var files = ContentFiles.EmbeddedFiles([new RomaniaPack(null!, null!, null!)]);
         var all = ContentFiles.Read<CorrelationsContentFile>(files[1]).Correlations;
         var groups = ContentFiles.Read<GroupsContentFile>(files[2]).Groups;
+        var gaps = ContentFiles.Read<GapsContentFile>(files[3]).Gaps;
         var themes = typeof(CorrelationThemes).GetFields().Select(f => (string)f.GetRawConstantValue()!).ToList();
 
         Assert.All(all, e => Assert.Contains(e.Theme, themes));
@@ -78,10 +80,36 @@ public class ContentStepTests
         Assert.Contains(hard, e => e.Z is not null);
         Assert.All(hard, e => Assert.Contains(e.Caveats ?? [], c => c["en"].Contains("places, not people", StringComparison.OrdinalIgnoreCase)));
         var texts = all.SelectMany(e => new[] { e.Title, e.Question, e.LookFor }.Concat(e.Caveats ?? []))
-            .Concat(groups.SelectMany(e => new[] { e.Title, e.Question, e.LookFor }.Concat(e.Caveats ?? [])));
+            .Concat(groups.SelectMany(e => new[] { e.Title, e.Question, e.LookFor }.Concat(e.Caveats ?? [])))
+            .Concat(gaps.SelectMany(e => new[] { e.Title, e.Question, e.LookFor }.Concat(e.Caveats ?? [])));
         Assert.All(texts.SelectMany(t => t.Values), t => Assert.DoesNotMatch(@"(\br|ρ|R²)\s*[=≈<>]|\d\s*%", t));
         Assert.InRange(groups.Count, 4, 6);
         Assert.All(groups.Where(g => g.ByIndicator is not null), g => Assert.Matches(@"^\d{4}", g.ByIndicator!.Period));
+        Assert.All(gaps, e => Assert.Contains(e.Theme, themes));
+        Assert.All(gaps, e => Assert.NotEmpty(e.Caveats ?? []));
+        var gapViews = gaps.Select(e => JsonSerializer.Serialize(new { e.Indicator, e.Level, e.CatchUp, e.Measure, e.Period, e.From, e.Change })).ToList();
+        Assert.Equal(gapViews.Count, gapViews.Distinct(StringComparer.Ordinal).Count());
+    }
+
+    /// <summary>
+    /// Romania's Gaps examples (wave 21) are the four links checked on published data in wave 20: every one names a
+    /// published, ranked indicator at a level its dataset is published at, so the content step keeps them all.
+    /// </summary>
+    [Fact]
+    public void Romanias_gaps_examples_name_published_ranked_indicators()
+    {
+        var files = ContentFiles.EmbeddedFiles([new RomaniaPack(null!, null!, null!)]).Where(f => ContentFiles.NameOf(f) == ContentFiles.Gaps).ToList();
+        var store = new Store();
+
+        var result = new ContentStep(store, [new RomaniaPack(null!, null!, null!)], files).Run(RepoPaths.Catalog.Datasets, BuildTime);
+
+        Assert.Empty(result.Issues);
+        var examples = Read<ContentExamplesArtifact>(store, "content/RO.examples.ro.json");
+        Assert.Equal(
+            ["gdp-per-inhabitant-counties-catch-up", "own-revenue-municipalities-catch-up", "unemployment-counties-catch-up", "gdp-total-counties-spread"],
+            examples.Gaps!.Select(e => e.Id));
+        Assert.Empty(examples.Correlations);
+        Assert.Equal("Recuperează județele mai sărace?", examples.Gaps![0].Title);
     }
 
     public static TheoryData<string, string, Type> Shapes => new()
@@ -95,6 +123,9 @@ public class ContentStepTests
         { "correlations.schema.json", "axis", typeof(ContentAxis) },
         { "groups.schema.json", "", typeof(GroupsContentFile) },
         { "groups.schema.json", "groups", typeof(GroupsEntry) },
+        { "gaps.schema.json", "", typeof(GapsContentFile) },
+        { "gaps.schema.json", "gaps", typeof(GapsEntry) },
+        { "gaps.schema.json", "indicator", typeof(ContentIndicator) },
     };
 
     [Theory]
@@ -184,6 +215,69 @@ public class ContentStepTests
         Assert.Equal(4, content.Rankings.Count);
     }
 
+    /// <summary>
+    /// ADR-0070: <c>gaps</c> is an additive optional member of contract v4. A country with a Gaps file publishes it in every
+    /// language's examples file (texts plain, members left out keep the tab's defaults); a country without one publishes
+    /// the examples file without the member, as before, with the same <c>schemaVersion</c>.
+    /// </summary>
+    [Fact]
+    public void The_gaps_examples_are_an_optional_member_of_the_examples_file()
+    {
+        var with = new Store();
+        StepWithGaps(with, Gaps("ok", "\"catchUp\": true, \"from\": \"2023\", \"change\": \"diff\"")).Run([Dataset("xf-people", "people")], BuildTime);
+        var without = new Store();
+        Step(without, Correlation("ok", "people", "2024")).Run([Dataset("xf-people", "people")], BuildTime);
+
+        var en = Read<ContentExamplesArtifact>(with, "content/XF.examples.en.json");
+        var ro = Read<ContentExamplesArtifact>(with, "content/XF.examples.ro.json");
+        Assert.Equal(ContentExamplesArtifact.CurrentSchemaVersion, ro.SchemaVersion);
+        var example = Assert.Single(ro.Gaps!);
+        Assert.Equal(("ok", "Î?", "nuts3", true, "2023", GapsChanges.Difference), (example.Id, example.Question, example.Level, example.CatchUp, example.From, example.Change));
+        Assert.Equal(("Q?", (string?)null, (string?)null), (Assert.Single(en.Gaps!).Question, example.Measure, example.Period));
+        using var file = JsonDocument.Parse(with.Files["content/XF.examples.en.json"]);
+        var published = file.RootElement.GetProperty("gaps")[0];
+        Assert.False(published.TryGetProperty("measure", out _));
+        Assert.Equal(JsonValueKind.String, published.GetProperty("title").ValueKind);
+        using var old = JsonDocument.Parse(without.Files["content/XF.examples.en.json"]);
+        Assert.False(old.RootElement.TryGetProperty("gaps", out _));
+        Assert.Equal(4, old.RootElement.GetProperty("schemaVersion").GetInt32());
+    }
+
+    [Theory]
+    [InlineData("\"measure\": \"mean\"", "unknown measure 'mean'")]
+    [InlineData("\"change\": \"pct\"", "from and change need catchUp")]
+    [InlineData("\"catchUp\": false", "catchUp is true or left out")]
+    [InlineData("\"catchUp\": true, \"from\": \"2024\"", "from period '2024' is the latest of dataset 'xf-people'")]
+    [InlineData("\"period\": \"2019\"", "indicator period '2019' is not a period of dataset 'xf-people'")]
+    [InlineData("\"theme\": \"sport\"", "unknown theme 'sport'")]
+    public void A_gaps_example_with_a_problem_is_left_out_and_reported(string members, string problem)
+    {
+        var store = new Store();
+
+        var result = StepWithGaps(store, Gaps("ok", "\"measure\": \"gini\""), Gaps("bad", members)).Run([Dataset("xf-people", "people")], BuildTime);
+
+        var issue = Assert.Single(result.Issues);
+        Assert.Contains("Countries/XF/Content/gaps.json: example 'bad' is left out", issue.Message, StringComparison.Ordinal);
+        Assert.Contains(problem, issue.Message, StringComparison.Ordinal);
+        Assert.Equal("ok", Assert.Single(Read<ContentExamplesArtifact>(store, "content/XF.examples.en.json").Gaps!).Id);
+    }
+
+    /// <summary>The Gaps tab never offers a sensitive or categorical indicator (ADR-0048), so no example may name one.</summary>
+    [Fact]
+    public void A_gaps_example_of_a_sensitive_or_categorical_indicator_is_left_out()
+    {
+        var store = new Store();
+        var dataset = Dataset("xf-people", "people") with
+        {
+            Indicators = [new IndicatorDefinition("people", "people", "", "persons", Aggregation.Sum, 0, [], Sensitivity: IndicatorSensitivity.Civic)],
+        };
+
+        var result = StepWithGaps(store, Gaps("bad", "")).Run([dataset], BuildTime);
+
+        Assert.Contains("indicator 'people' is sensitive (civic); places are never ranked by it", Assert.Single(result.Issues).Message, StringComparison.Ordinal);
+        Assert.Empty(Read<ContentExamplesArtifact>(store, "content/XF.examples.en.json").Gaps!);
+    }
+
     [Fact]
     public void Unchanged_content_keeps_its_version()
     {
@@ -252,7 +346,8 @@ public class ContentStepTests
     public void The_published_files_match_the_generated_schemas()
     {
         var store = new Store();
-        Step(store, Correlation("ok", "people", "2024")).Run([Dataset("xf-people", "people")], BuildTime);
+        StepWithGaps(store, Gaps("ok", "\"catchUp\": true, \"change\": \"pct\", \"measure\": \"cv\", \"period\": \"2023\", \"caveats\": [{ \"en\": \"C\", \"ro\": \"C\" }]"))
+            .Run([Dataset("xf-people", "people")], BuildTime);
         var schemas = ArtifactSchemas.Build().ToDictionary(s => s.FileName, s => s.Text);
 
         foreach (var (path, schema) in new[]
@@ -274,6 +369,23 @@ public class ContentStepTests
         new("XF", "Countries/XF/Content/dashboard.json", Dashboard()),
         new("XF", "Countries/XF/Content/correlations.json", $"{{\"correlations\": [{string.Join(", ", correlations)}]}}"),
     ]);
+
+    private static ContentStep StepWithGaps(IArtifactStore store, params string[] gaps) => new(store, [new Pack()],
+    [
+        new("XF", "Countries/XF/Content/dashboard.json", Dashboard()),
+        new("XF", "Countries/XF/Content/correlations.json", $"{{\"correlations\": [{Correlation("c", "people", "2024")}]}}"),
+        new("XF", "Countries/XF/Content/gaps.json", $"{{\"gaps\": [{string.Join(", ", gaps)}]}}"),
+    ]);
+
+    /// <summary>A Gaps example of <c>xf-people/people</c> at nuts3 with the extra <paramref name="members"/> (JSON, without a leading comma).</summary>
+    private static string Gaps(string id, string members) => $$"""
+        {
+          "id": "{{id}}",
+          "title": { "en": "T", "ro": "T" }, "question": { "en": "Q?", "ro": "Î?" },
+          "indicator": { "datasetId": "xf-people", "indicatorId": "people" },
+          "level": "nuts3", "lookFor": { "en": "L", "ro": "L" }{{(members == "" ? "" : ", " + members)}}
+        }
+        """;
 
     private static string Dashboard() => """
         {

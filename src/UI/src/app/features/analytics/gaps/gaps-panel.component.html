@@ -1,3 +1,7 @@
+@if (cards().length > 0) {
+  <lx-gaps-gallery [cards]="cards()" [activeId]="activeTemplate()?.id ?? null" />
+}
+
 <div class="controls">
   <fieldset class="control">
     <legend i18n="Legend of the indicator controls of the Gaps tab@@gaps.panel.indicatorLegend">
@@ -63,6 +67,33 @@
     </fieldset>
   }
 </div>
+
+@if (activeTemplate(); as t) {
+  <section class="look-for" [attr.aria-labelledby]="'gaps-look-for-' + t.id">
+    <h3 [id]="'gaps-look-for-' + t.id">
+      <span
+        class="lx-muted"
+        i18n="Before the title of the Gaps example being shown@@gaps.panel.exampleLabel"
+        >Example:</span
+      >
+      {{ t.title }}
+    </h3>
+    <p class="question">{{ t.question }}</p>
+    <p>
+      <strong i18n="Heading of the hint on what to look for in a Gaps example@@gaps.panel.lookFor"
+        >What to look for:</strong
+      >
+      {{ t.lookFor }}
+    </p>
+    @if (t.caveats?.length) {
+      <ul class="template-caveats">
+        @for (c of t.caveats; track c) {
+          <li>{{ c }}</li>
+        }
+      </ul>
+    }
+  </section>
+}
 
 @if (failed()) {
   <lx-view-state

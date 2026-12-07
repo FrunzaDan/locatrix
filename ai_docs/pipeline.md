@@ -38,6 +38,8 @@ every dataset, boundary level and overlay. Layered like the sibling repos (ADR-0
   60 days before) or `source.expired` (error) replaced on every build, kept steps too (`ValidityCheck`, `TimeProvider`),
   also a `--changed` run that finds nothing changed; a check that throws (flood: package or analysis not cached)
   leaves `source.validity-unknown` (warning) on a published step.
+- Skipped overlay (wave 21): a builder with nothing to build for its country throws `OverlaySkippedException(code,
+  message)`; `OverlayStep` records an info issue and a published step with 0 features (Wikidata: `wikidata.no-register`).
 - A step's publishing is inside its `try`: a throw fails that dataset (`build.failed`), the run still writes its report and
   catalog. Non-finite values are dropped (`observation.non-finite`, error); no rows or features is `build.empty` (error).
 - Kept steps (ADR-0038): `StepFingerprint` decides keep vs run from code hash, geography, spec hash, input dataset

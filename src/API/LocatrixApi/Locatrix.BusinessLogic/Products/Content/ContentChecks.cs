@@ -23,6 +23,8 @@ public static partial class ContentChecks
     private static readonly HashSet<string> Themes = ConstantsOf(typeof(CorrelationThemes));
     private static readonly HashSet<string> Lines = ConstantsOf(typeof(CorrelationLines));
     private static readonly HashSet<string> Groupings = ConstantsOf(typeof(GroupsBy));
+    private static readonly HashSet<string> GapMeasures = ConstantsOf(typeof(GapsMeasures));
+    private static readonly HashSet<string> GapChanges = ConstantsOf(typeof(GapsChanges));
 
     /// <summary>Problems of a text: no English, a language that is not the catalog's, a language missing or blank.</summary>
     public static IEnumerable<string> TextProblems(string role, IReadOnlyDictionary<string, string> text, ContentCatalog catalog)
@@ -115,6 +117,38 @@ public static partial class ContentChecks
         return problems;
     }
 
+    /// <summary>
+    /// A Gaps example (wave 21): its texts, theme, measure and change; the start and the change only with catching up;
+    /// a ranked indicator (never sensitive or categorical, ADR-0048: the tab never offers one) of a dataset published at
+    /// the level; the Lorenz period and the start among the dataset's periods, the start before its latest.
+    /// </summary>
+    public static IEnumerable<string> Problems(GapsEntry example, ContentCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(example);
+        ArgumentNullException.ThrowIfNull(catalog);
+        var catchUp = example.CatchUp == true;
+        var problems = ExampleTexts(example.Title, example.Question, example.LookFor, example.Caveats, catalog)
+            .Concat(That(example.Theme is null || Themes.Contains(example.Theme), $"unknown theme '{example.Theme}'"))
+            .Concat(That(example.Measure is null || GapMeasures.Contains(example.Measure), $"unknown measure '{example.Measure}'"))
+            .Concat(That(example.Change is null || GapChanges.Contains(example.Change), $"unknown change '{example.Change}'"))
+            .Concat(That(example.CatchUp is null or true, "catchUp is true or left out"))
+            .Concat(That(catchUp || (example.From is null && example.Change is null), "from and change need catchUp"))
+            .Concat(LevelProblems(example.Level, catalog))
+            .Concat(IndicatorProblems("indicator", example.Indicator, example.Period, example.Level, catalog))
+            .Concat(RankedProblems(example.Indicator, catalog));
+        if (example.From is { } from)
+        {
+            problems = problems.Concat(IndicatorProblems("from", example.Indicator, from, null, catalog));
+            var dataset = catalog.Datasets.FirstOrDefault(d => d.Id == example.Indicator.DatasetId);
+            if (dataset is not null && dataset.Periods.Count > 0 && dataset.Periods[^1] == from)
+            {
+                problems = problems.Concat([$"from period '{from}' is the latest of dataset '{dataset.Id}' (nothing to catch up to)"]);
+            }
+        }
+
+        return problems;
+    }
+
     /// <summary>Whether an id is lower-case words joined by '-' (an example's id).</summary>
     public static bool IsId(string id) => IdRegex().IsMatch(id);
 
@@ -156,6 +190,21 @@ public static partial class ContentChecks
         if (period is not null && !dataset.Periods.Contains(period))
         {
             yield return $"{role} period '{period}' is not a period of dataset '{dataset.Id}'";
+        }
+    }
+
+    /// <summary>A sensitive or categorical indicator (ADR-0048): never ranked, so no tab that compares places offers it.</summary>
+    private static IEnumerable<string> RankedProblems(ContentIndicator indicator, ContentCatalog catalog)
+    {
+        var definition = catalog.Datasets.FirstOrDefault(d => d.Id == indicator.DatasetId)?.Indicators.FirstOrDefault(i => i.Id == indicator.IndicatorId);
+        if (definition?.Sensitivity is not null)
+        {
+            yield return $"indicator '{indicator.IndicatorId}' is sensitive ({definition.Sensitivity}); places are never ranked by it";
+        }
+
+        if (definition?.Categories is { Count: > 0 })
+        {
+            yield return $"indicator '{indicator.IndicatorId}' is categorical; places are never ranked by it";
         }
     }
 

@@ -37,7 +37,7 @@ The spec-file kinds (ADR-0031): one JSON file per dataset, no C#, read by a gene
   `transit_stops`, `transit_routes`, `transit_departures_weekday` for UATs with a stop only, county/country flagged
   `feed_places_only` unless complete. Average weekday = per trip, its running Mon–Fri dates over the feed's calendar
   span ÷ all Mon–Fri dates of the span; a trip's last call and `pickup_type` 1 are not departures; an expired feed is
-  left out (`gtfs.expired`). Period = the build's year. No `checks` block yet.
+  left out (`gtfs.expired`). Period = the build's year. `checks` (wave 21): `range` min 0, `coverage` lau ≥ 100 in `ro-city-transit` (sums do not hold: partial counties).
   Kinds that were C# lists (ADR-0060; `ISpecKind` classes next to their builders: `CensusTableKind`, `LocalBudgetKind`, `RoAdaptClimateKind`; no `checks`):
   `census-table` (`table`, `sheet`, `layout` `county-rows`/`urban-rural-columns`, `headerWords`, `indicators` = INS columns in
   order, each a count of persons, `identities` by indicator id, `xlsxSheet`, `oneConfidentialIssue`), `local-budget` (`level`
@@ -50,7 +50,7 @@ The spec-file kinds (ADR-0031): one JSON file per dataset, no C#, read by a gene
   `headerRow`, `delimiter`, `encoding`); `geo` (`column`, `scheme` id/local-code/county-code/nuts/name + `parentColumn`,
   `level`, `places` label → id, `sumUp`); `indicators` (`column` + the usual members, `allowNegative`); `notes`, `checks`;
   closed (no expressions, joins, computed columns); rows left out are reported. `points` (overlays, ADR-0061): a CSV with latitude/longitude columns or a GeoJSON file at
-  a dataset spec's path (`<category>/<overlay-id>.json`); shares `input`; members in its README.
+  a dataset spec's path (`<category>/<overlay-id>.json`); shares `input`; members in its README. `checks` (wave 21): `range` only, over the number properties (ids as indicators), run on the features in the overlay step (no periods or levels to sum or cover); the committed files declare 0-100 on the agglomerations' shares except `secondary` (source has -24.31 to 1.2) and min 0 on the plants.
 
 ## Declared checks
 
@@ -60,3 +60,4 @@ The spec-file kinds (ADR-0031): one JSON file per dataset, no C#, read by a gene
   `check.coverage` / `check.repeated-period`, values never changed. Sums compare only where every part has a value
   (the rest: one info issue); coverage looks only between the level's first and last period (a longer national
   series is no gap). Never loosen a check that fails today; say in `comments` why one is not declared.
+- Code-built datasets (wave 21): a builder implements `IDeclaresChecks` (`Core/Specs`; `Checks` null = none) and the dataset step runs the same `SpecChecks.Run` after it. `RangeCheck.NamePlaces` > 0 (code only) makes one issue per dataset: counts per period, the farthest value, that many places by name. The `ro-turnout-*` builders declare 0–100 as a warning (330 values above 100 on 2026-12-07, kept as AEP gives them; cause not stated by AEP).

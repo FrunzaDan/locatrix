@@ -21,6 +21,9 @@ import type {
   CorrelationExample,
   CorrelationTheme,
   CountryContentArtifact,
+  GapsChange,
+  GapsExample,
+  GapsMeasure,
   GroupsExample,
 } from './content';
 import type {
@@ -220,6 +223,12 @@ export type ContractChecks = [
   Expect<Mirrors<ContentRanking, Published.ContentRanking>>,
   Expect<Mirrors<CorrelationExample, Published.CorrelationExample>>,
   Expect<Mirrors<GroupsExample, Published.GroupsExample>>,
+  // Wave 21: the optional `gaps` member (ADR-0070).
+  Expect<Mirrors<GapsExample, Published.GapsExample>>,
+  Expect<Fits<Published.GapsMeasure, GapsMeasure>>,
+  Expect<Fits<GapsMeasure, Published.GapsMeasure>>,
+  Expect<Fits<Published.GapsChange, GapsChange>>,
+  Expect<Fits<GapsChange, Published.GapsChange>>,
   // The build checks a theme against the same list the app filters by.
   Expect<Fits<Published.CorrelationTheme, CorrelationTheme>>,
   Expect<Fits<CorrelationTheme, Published.CorrelationTheme>>,

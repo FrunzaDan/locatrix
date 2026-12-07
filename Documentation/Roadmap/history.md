@@ -358,3 +358,33 @@ Owner: "implement it. go with your recommendations" (plan questions assumed; roa
 - Final gate (2026-12-07): `./build-test.sh` .NET 1885/1885, web 207 files / 1450 tests, e2e 3 failures (place-page axe
   timeout under load, global-search locator bug, datasets data budget); after the locator fix and re-measured budgets
   the e2e rerun gave desktop 264 passed (2 skipped), timing 27 passed.
+
+## Wave 21 (2026-12-07): turnout checks, neutrality leftovers, Gaps examples, climate grids (ADRs 0068, 0070)
+
+Owner: "do wave 21" (plan questions assumed; roadmap row "Wave 21"). One launch, 5 agents in clones (K, N, G, C, L).
+- Checks (K): code builders declare checks through `IDeclaresChecks`, run by `SpecChecks` after the builder (ADR-0055
+  amendment); the five `ro-turnout-*` datasets declare `range` 0–100 (warning): 330 rows above 100 % reported per
+  election year with the 10 highest places (59 / 103 / 27 / 87 / 54, max 233.04), values unchanged; the four that were
+  published are now partial. Catalog note: cause not stated by the source (roaep.ro behind reCAPTCHA); the unsourced
+  "students, holiday places" text removed. `gtfs-static` and `points` have `checks` blocks (points: `range` over number
+  properties, run in the overlay step); `ro-wastewater-agglomerations` `secondary` (−24.31…1.2) not declared.
+- Neutrality (N): `LevelSums.Derive` names the totals' source (`StatisticsOffice`); `NotYetNeutral` removed; an overlay
+  builder may skip (`OverlaySkippedException`, info issue): Wikidata without a register (`wikidata.no-register`); the
+  `wikidata` source is "Wikidata heritage-register codes".
+- Gaps examples (G): `GapsExample`, the optional `gaps` member of `content/<CC>.examples.<lang>.json` (ADR-0070, the
+  first additive member within released v4), `Countries/RO/Content/gaps.json` (the four wave 20 links), a gallery and
+  "What to look for" on the Gaps tab; examples files +3.2 / +3.4 kB raw, Gaps chunk +2.3 kB gzip.
+- Climate (C, ADR-0068 Accepted): PureHDF 2.2.0 (MIT) read the spike year (5.3 s for 3 files, 113 MB); `ro-climate-uat`
+  (modelled, "ANM 1 km", 5 indicators, 1961–2025, 1,047,800 values, 40 MB in 65 yearly files) from 195 grid files
+  (7.7 GiB); first reduction 471 s, a rebuild reads the per-file cache (3.6 s). 2023 changes the grid and the
+  observation day (notes, no series break yet); 393 partial cell-years left out (warning).
+- CORINE (L): the EEA services still answered 503 (ADR-0069 line); nothing built.
+- Main session: ADR-0070; merges N → K → G → C → L (one conflict by hand: `OverlayStep`, N's skip then K's checks);
+  schema and types regenerated; doc lines. Full build of the merged tree: 242 steps (137 published, 105 partial,
+  0 failed), 1,344 s, peak 2.75 GB; against wave 20 only the climate step, the turnout warnings and the flood analysis
+  (recomputed: new cache key) differ. Catalog 209 datasets, 1,753 indicators, 21 overlays, 87 sources; data 2.0 GB.
+- Final gate (2026-12-07): `./build-test.sh` .NET 1922/1922, web 209 files / 1461 tests, e2e desktop 265 passed
+  (2 skipped) + 1 failure, timing 25 + 2 failures; the three failing specs pass alone (desktop 19/19, timing 12/12):
+  load flakes (a 60 s wait in `global-search.spec.ts:93`; 404s from the static server while `dist` was rewritten).
+- Data release (owner's word, 2026-12-07): `data-2026-12-07T15-38-37Z` (5,174 files, 346 MB archive, checked by
+  unpacking it byte-identical to the local data), pointer `data-bundle.json` updated (not committed).

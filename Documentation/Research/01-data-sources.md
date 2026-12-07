@@ -1649,3 +1649,18 @@ register (property P1770, LMI) from the Romanian pack (plan Q3); the request, an
   evening and reduced-attendance county rows do not add up to INS's national and regional rows (reported,
   `check.sums`). Hand-checked against the pivot: Alba 2024 7,376; Cluj 2023 28,536; country 2022 504,991; Bihor 2024
   full-time 13,765.
+
+### C (wave 21)
+
+- **ANM daily climate grids** (`anm-climate-grids`; data.gov.ro package `date-meteorologice-zilnice-gridate`,
+  organisation `administratia-nationala-de-meteorologie`; files at `https://opendata.meteoromania.ro/data/daily/<var>/
+  daily_<var>_<year>.nc`). Licence re-checked 2026-12-07: `package_show` gives `license_id` "CC-BY-4.0" ("Creative
+  Commons Attribution 4.0"), metadata modified 2026-06-16, 198 resources (precipitation, tmin, tmax, 1961–2026); ANM's
+  portal https://opendata.geo.meteoromania.ro/ (read 2026-12-07): "Licență deschisă CC BY 4.0: reutilizare liberă,
+  inclusiv în aplicații comerciale și cercetare, cu menționarea sursei ANM." Commercial use allowed with attribution.
+  NetCDF-4 (HDF5) read with PureHDF 2.2.0 (MIT: nuspec `<license type="expression">MIT</license>`, no dependencies;
+  ADR-0068). 195 files (1961–2025) downloaded, 7.7 GiB. The `history` attribute holds a person's name and e-mail: not
+  copied. Built: `ro-climate-uat` (modelled, 1,047,800 values, 1961–2025; defects in `Countries/RO/Sources/Anm/README.md`:
+  grid and observation-day change in 2023, partial cells in 2023 and 2025, a copied `description`). Hand-checked with
+  h5py + shapely: Cluj-Napoca 2025 tmax 15.98 °C, Moroeni 1961 frost days 147.66, Năsturelu 2000 precipitation
+  334.3 mm, Cluj county 2010 tmin 4.23 °C.

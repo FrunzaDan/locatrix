@@ -50,6 +50,8 @@ describe('ContentStore (ADR-0063)', () => {
       'unpublished',
     ]);
     expect(content.groupsTemplates()).toEqual([]);
+    // TEST_EXAMPLES has no `gaps` member: absent means none (ADR-0070).
+    expect(content.gapsTemplates()).toEqual([]);
   });
 
   it('shows the texts of the build language', async () => {
@@ -83,6 +85,7 @@ describe('ContentStore (ADR-0063)', () => {
     await Promise.resolve();
     expect(content.correlationTemplates()).toEqual([]);
     expect(content.groupsTemplates()).toEqual([]);
+    expect(content.gapsTemplates()).toEqual([]);
   });
 
   it('sorts place names in the collation the content names', async () => {

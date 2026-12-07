@@ -29,6 +29,12 @@
   "nameColumn": "aggName",
   "period": "2022",
   "coordinateDecimals": 3,
+  "checks": {
+    "range": [{ "indicators": ["collected", "individual", "withoutTreatment", "primary", "stringent"], "min": 0, "max": 100 }],
+    "comments": [
+      "Shares of the generated load lie in 0-100 (2,978 agglomerations on 2026-12-07). 'secondary' is not declared: the 2022 report has values from -24.31 to 1.2 there (a source defect, reported rather than widened to fit)."
+    ]
+  },
   "properties": [
     {
       "column": "aggGenerated",

@@ -1,5 +1,6 @@
 using System.Text;
 using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Core.Specs;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Aep;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
@@ -36,6 +37,20 @@ public class AepTurnoutTests
         "1,ALBA,\"COMUNA NOWHERE\",\"NOWHERE\",\"SCOALA\",500,Europarlamentare,100,100,0,50,50,0,0,100,50,50,0,0,0\n";
 
     private static IReadOnlyList<string[]> Rows(string text) => [.. AepTurnout.Rows(Encoding.UTF8.GetBytes(text), xls: false)];
+
+    [Theory]
+    [InlineData("presidential", new[] { "r1_turnout", "r2_turnout" })]
+    [InlineData("local", new[] { "turnout" })]
+    [InlineData("referendum", new[] { "turnout" })]
+    public void A_turnout_dataset_declares_a_warning_range_of_0_to_100_on_its_turnout_indicators(string type, string[] indicators)
+    {
+        var checks = Assert.IsAssignableFrom<IDeclaresChecks>(new AepTurnoutBuilder(type)).Checks!;
+        Assert.Equal($"ro-turnout-{type}", checks.DatasetId);
+        var range = Assert.Single(checks.Ranges);
+        Assert.Equal(indicators, range.Indicators);
+        Assert.Equal((0d, 100d, IssueSeverity.Warning, 10), (range.Min, range.Max, range.Severity, range.NamePlaces));
+        Assert.Empty(checks.SumsTo);
+    }
 
     [Fact]
     public void Adds_up_stations_per_uat_by_siruta_with_bucharest_sectors_and_keeps_stations_abroad_apart()

@@ -262,13 +262,32 @@ public class SpecChecksTests
     }
 
     [Fact]
+    public void A_named_range_is_one_issue_with_counts_per_period_the_farthest_value_and_the_places_by_name()
+    {
+        var checks = Checks(ranges: [new RangeCheck(["n", "r"], 0, 100, null, IssueSeverity.Warning, NamePlaces: 2)]);
+        var issues = Run(checks,
+            new Observation("n", "RO_1", "2020", 150), new Observation("n", "RO_2", "2020", 99), new Observation("n", "RO_3", "2020", 120),
+            new Observation("n", "RO_1", "2021", 205.16), new Observation("r", "RO_2", "2021", 101), new Observation("r", "RO_3", "2021", 100));
+
+        var issue = Assert.Single(issues.Issues);
+        Assert.Equal(SpecChecks.RangeCode, issue.Code);
+        Assert.Equal(IssueSeverity.Warning, issue.Severity);
+        Assert.Contains("4 values outside 0–100", issue.Message, StringComparison.Ordinal);
+        Assert.Contains("n 2020: 2, n 2021: 1, r 2021: 1", issue.Message, StringComparison.Ordinal);
+        Assert.Contains("farthest out: 205.16", issue.Message, StringComparison.Ordinal);
+        Assert.Contains("One 2021 (205.16); One 2020 (150)", issue.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("Three", issue.Message, StringComparison.Ordinal);
+        Assert.Empty(Run(checks, new Observation("n", "RO_1", "2020", 100)).Issues);
+    }
+
+    [Fact]
     public void Every_committed_check_names_indicators_of_its_file()
     {
         // Loading resolves every block; this pins that the committed blocks exist and cover the four kinds.
         var declared = SpecChecks.Embedded.Declared;
         var files = DatasetSpecs.Embedded.Files.Where(f => declared.ContainsKey(f.DatasetId)).Select(f => f.Kind).Distinct().Order(StringComparer.Ordinal);
         Assert.Equal(
-            [EurostatRegionalKind.Name, RatioKind.Name, TempoCountyKind.Name, TempoLocalityKind.Name],
+            [EurostatRegionalKind.Name, "gtfs-static", RatioKind.Name, TempoCountyKind.Name, TempoLocalityKind.Name],
             files);
     }
 }

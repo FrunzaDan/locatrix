@@ -58,9 +58,12 @@ public static class InpCounts
                 return new Observation(indicatorId, uat.Id, period, n, n == 0 ? NoneListedFlag : null);
             })
             .ToList();
-        values.AddRange(LevelSums.Derive(values, geography, issues));
+        values.AddRange(LevelSums.Derive(values, geography, issues, TotalsSource));
         return values;
     }
+
+    /// <summary>How the issue texts of the sums name the national totals' source (Romania's pack: its <c>StatisticsOffice</c>).</summary>
+    private const string TotalsSource = "INS";
 
     public static string Count(int n) => n.ToString("N0", CultureInfo.InvariantCulture);
 }

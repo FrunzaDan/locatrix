@@ -13,7 +13,7 @@ namespace Locatrix.BusinessLogic.Sources.Gtfs;
 /// The <c>gtfs-static</c> spec files (ADR-0054): static public-transport timetables counted per UAT, read into a
 /// <see cref="GtfsStaticSpec"/> and built by one <see cref="GtfsStaticBuilder"/> per file. At least one feed, each with a
 /// unique source id, https URLs, a licence with a known commercial-use value and a note of the licence check; every
-/// text in every catalog language. The builder declares the indicators; no <c>checks</c> block.
+/// text in every catalog language. The builder declares the indicators; the optional <c>checks</c> block (ADR-0055 amendment) is read against them.
 /// </summary>
 public sealed partial class GtfsStaticKind : SpecKind<GtfsStaticSpecFile, GtfsStaticSpec>
 {
@@ -54,7 +54,7 @@ public sealed partial class GtfsStaticKind : SpecKind<GtfsStaticSpecFile, GtfsSt
         var spec = new GtfsStaticSpec(
             file.Id, check.Text(file.Title, "title"), check.Text(file.Description, "description"), file.Category, file.Tags, feeds,
             [.. file.Notes.Select((n, index) => check.Text(n, $"notes[{index}]"))], check.Text(file.PartialLabel, "partialLabel"));
-        return new SpecFileResult(file.Id, file.Category, spec, [], null);
+        return new SpecFileResult(file.Id, file.Category, spec, [GtfsStaticBuilder.Stops, GtfsStaticBuilder.Routes, GtfsStaticBuilder.DeparturesPerWeekday], file.Checks);
     }
 
     protected override void AddBuilders(IServiceCollection services, IReadOnlyList<GtfsStaticSpec> specs)
@@ -88,6 +88,7 @@ public sealed record GtfsStaticSpecFile(
     IReadOnlyList<GtfsFeedSpecFile> Feeds,
     IReadOnlyList<LocalisedText> Notes,
     LocalisedText PartialLabel,
+    SpecChecksFile? Checks = null,
     [property: JsonPropertyName("$schema")] string? Schema = null);
 
 /// <summary>One feed: a source of its own (ADR-0054), published in the catalog's sources with its licence.</summary>

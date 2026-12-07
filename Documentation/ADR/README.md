@@ -59,7 +59,7 @@ Paths moved by ADR-0059 (2026-12-06): ADRs written before it name the old backen
 | [0052](0052-webcam-discovery.md) | Webcam discovery and health check: design and a discovery report only this wave | Proposed (2026-12-05, wave 16) |
 | [0053](0053-proxy-trigger-for-live-sources.md) | A proxy for live sources as an M2 trigger; M2 trigger 3 reworded (proposal for the owner) | Proposed (2026-12-05, wave 16) |
 | [0054](0054-static-gtfs-per-uat.md) | Static GTFS as a spec kind: feeds listed in a spec, stops placed in UATs, stops, routes and weekday departures per UAT; no feed = no data | Proposed (2026-12-05, plan 05b) |
-| [0055](0055-declared-checks-in-spec-files.md) | Declared checks in spec files: sums, ranges, coverage, repeated periods; warnings by default | Proposed (2026-12-05, plan 05b) |
+| [0055](0055-declared-checks-in-spec-files.md) | Declared checks in spec files: sums, ranges, coverage, repeated periods; warnings by default; amended wave 21: code builders declare checks (`IDeclaresChecks`), `gtfs-static` and `points` have them | Proposed (2026-12-05, plan 05b) |
 | [0056](0056-sources-links-and-collapsible-navigation.md) | A source line (`lx-source-chip`) and links onward (`utils/app-links.ts`) on every value; a collapsible icon-rail sidebar remembered in `localStorage` | Proposed (2026-12-05, plan 05c) |
 | [0057](0057-indicator-concepts-and-cited-references.md) | Indicator `concept` (population, area) so value views find denominators in the catalog; a cited `reference` (target or limit) maps compare with, amber before it applies | Proposed (2026-12-05, wave 18) |
 | [0058](0058-links-found-by-the-build.md) | Links found by the build: every allowed indicator pair per level tested, the strongest published in `links.json` with partial ρ under size and wealth controls and a within-group sign check | Proposed (2026-12-06, wave 19) |
@@ -71,7 +71,8 @@ Paths moved by ADR-0059 (2026-12-06): ADRs written before it name the old backen
 | [0064](0064-data-partitioning-measured.md) | Data partitioning measured: place files stay whole, one bundle; revisit triggers | Accepted (main session under the owner's go, 2026-12-06) |
 | [0065](0065-contract-v4-amended-before-release.md) | Contract v4 amended before release: example texts per language, no catalog `featured` (content KPIs instead) | Proposed (2026-12-06, wave 20) |
 | [0066](0066-twins-places-that-started-alike.md) | Twins: a build step finds each place's nearest places at a start year on a pack-declared basis; the place page shows their paths | Proposed (2026-12-06, wave 20b) |
-| [0068](0068-netcdf-reader-anm-climate-grids.md) | ANM daily climate grids (NetCDF-4/HDF5, 198 files, ~5–7 GB) read with the managed MIT reader PureHDF after a one-year spike, reduced to yearly per-UAT values | Proposed (2026-12-06, wave 20b) |
+| [0068](0068-netcdf-reader-anm-climate-grids.md) | ANM daily climate grids (NetCDF-4/HDF5, 198 files, ~5–7 GB) read with the managed MIT reader PureHDF after a one-year spike, reduced to yearly per-UAT values | Accepted (wave 21 C, 2026-12-07: spike passed, `ro-climate-uat` built) |
 | [0069](0069-corine-land-cover-per-uat.md) | CORINE Land Cover shares per UAT from the 100 m raster (own minimal GeoTIFF reader or LibTiff.NET), once the EEA services answer again (503) | Proposed (2026-12-06, wave 20b) |
+| [0070](0070-additive-optional-members-within-a-contract-version.md) | Additive optional members within a released contract version: optional, absence = none, same `schemaVersion`; first use the Gaps examples | Proposed (2026-12-07, wave 21) |
 
 Template: Context → Options → Decision → Consequences.

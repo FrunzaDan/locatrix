@@ -1,6 +1,7 @@
 using System.Text;
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Sources.Ckan;
 using Locatrix.BusinessLogic.Sources.Tabular;
 using Locatrix.Domain.Build;
@@ -71,7 +72,7 @@ public sealed class TableBuilderTests : IDisposable
         });
         var issues = new IssueLog();
 
-        var output = await new TableBuilder(spec).BuildAsync(new BuildContext(raw, TestGeography.Create(), issues), TestContext.Current.CancellationToken);
+        var output = await new TableBuilder(spec).BuildAsync(new BuildContext(raw, TestGeography.Create(), issues, new RomaniaPack(null!, null!, null!)), TestContext.Current.CancellationToken);
 
         var stations = Values(output.Observations, "test_stations");
         Assert.Equal(55, stations["RO121"]); // Aiud 12 + Alba Iulia 43: every UAT of Alba has a value

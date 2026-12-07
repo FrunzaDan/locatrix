@@ -1,22 +1,24 @@
-# Handoff (2026-12-07, wave 20)
+# Handoff (2026-12-07, wave 21)
 
 ## Opening prompt for the next session
 
-> Read CLAUDE.md, ai_docs/index.md, this file and ai_docs/status.md, then wait for what I ask. Git is mine. Wave 20
-> is done; see history and the roadmap's open items and "Wave 20" assumptions.
+> Read CLAUDE.md, ai_docs/index.md, this file and ai_docs/status.md, then wait for what I ask. Git is mine. Wave 21
+> is done; see history and the roadmap's open items and "Wave 21" assumptions.
 
 ## Where it stopped
 
-- Wave 20 (2026-12-06/07, ADRs 0065–0069) is done and merged: the modularity leftovers, the data candidates (local
-  budgets 2015–2023, 11 more GTFS feeds, RAN, CNAIR roads, 91/271 agglomerations, VMG, four TEMPO tables) and the
-  analytics ideas (Gaps tab, correlation matrix, Groups PNG, twins). Summary in `history.md`; every choice taken at the
-  recommendation is in the roadmap row "Wave 20" (the owner may overturn any). Plan deleted.
-- **Not committed.** Last commit: `42776f7` ("refactor", the owner's). Remote `origin` = the public GitHub repo
+- Wave 21 (2026-12-07, ADRs 0068 accepted, 0070 proposed) is done and merged: turnout over 100 % reported (code
+  builders declare checks), `checks` for `gtfs-static` and `points`, the neutrality leftovers (`LevelSums`, Wikidata
+  skip), Gaps examples (optional `gaps` within v4), `ro-climate-uat` from ANM's grids (PureHDF, MIT); CORINE still 503.
+  Summary in `history.md`; choices taken at the recommendation in the roadmap row "Wave 21". Plan and clones deleted.
+- **Not committed.** Last commit: `f4f233d` ("data bundle", the owner's). Remote `origin` = the public GitHub repo
   `FrunzaDan/locatrix`; `gh` is signed in.
-- The local data is a build of the merged tree (2026-12-07; a plain `build` keeps every step). It is the pinned
-  bundle `data-2026-12-07T05-09-48Z` (amended contract v4), released on `FrunzaDan/locatrix` 2026-12-07.
-- Recommended next (owner-led): the IGSU flood package (no newer edition on 2026-12-07; builds warn from 2026-12-26), a host (O8);
-  then the roadmap's open items (ADR-0068 spike, Gaps examples, turnout > 100 % check).
+- The local data is a full build of the merged tree (2026-12-07) and is the bundle `data-2026-12-07T15-38-37Z`
+  (5,174 files, 346 MB archive; notes name the `gaps` member, ADR-0070), released on `FrunzaDan/locatrix` on the
+  owner's word (2026-12-07); `data-bundle.json` points to it (**not committed**). `data/raw` grew by 7.6 GiB (ANM grids)
+  and holds the climate and flood caches.
+- Recommended next (owner-led): commit the pointer with the wave; the IGSU flood package (builds warn from 2026-12-26), a host
+  (O8); then the roadmap's open items (a sourced turnout cause, the 2023 climate break, CORINE retry).
 
 ## Owner rules (standing; newest decisions win)
 

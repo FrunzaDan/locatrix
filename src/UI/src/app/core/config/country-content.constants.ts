@@ -1,5 +1,5 @@
 import { IndicatorRef } from '../../interfaces/catalog';
-import type { CorrelationTheme } from '../../interfaces/content';
+import type { CorrelationTheme, GapsChange, GapsMeasure } from '../../interfaces/content';
 import { GeoLevel } from '../../interfaces/geography';
 import { IconName } from './icons.constants';
 
@@ -68,6 +68,34 @@ export interface GroupsTemplate {
   /** Opens with "Compare within the same size band" on. */
   readonly within?: boolean;
   readonly lookFor: string;
+  readonly caveats?: readonly string[];
+}
+
+/**
+ * A ready-made view of the Gaps tab (wave 21, ADR-0070): one ranked indicator at a level, every period, and optionally
+ * "Did the places behind catch up?". A member left out keeps the tab's default. Ask and point: the texts never state a
+ * result or a number.
+ */
+export interface GapsTemplate {
+  /** Stable kebab-case id (keys and test names, never shown). */
+  readonly id: string;
+  readonly title: string;
+  readonly question: string;
+  readonly indicator: IndicatorRef;
+  readonly level: GeoLevel;
+  readonly lookFor: string;
+  /** What it is about (the correlation examples' themes); absent: "Other". */
+  readonly theme?: CorrelationTheme;
+  /** The measure drawn over time. */
+  readonly measure?: GapsMeasure;
+  /** The Lorenz curve's period. */
+  readonly period?: string;
+  /** Opens with the catching-up scatter open. */
+  readonly catchUp?: boolean;
+  /** The catching-up start period. */
+  readonly from?: string;
+  /** The change to the latest period as a difference or a % change. */
+  readonly change?: GapsChange;
   readonly caveats?: readonly string[];
 }
 

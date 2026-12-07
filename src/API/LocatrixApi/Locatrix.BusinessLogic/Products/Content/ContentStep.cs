@@ -19,7 +19,7 @@ namespace Locatrix.BusinessLogic.Products.Content;
 
 /// <summary>
 /// Country content as published data (ADR-0063): each pack's <see cref="ICountryPack.ContentFolder"/>
-/// (<c>dashboard.json</c>, <c>correlations.json</c>, <c>groups.json</c>), every id checked against this build's catalog
+/// (<c>dashboard.json</c>, <c>correlations.json</c>, <c>groups.json</c>, <c>gaps.json</c>), every id checked against this build's catalog
 /// as scenes are (ADR-0043), written to <c>content/&lt;CC&gt;.json</c> and, per catalog language,
 /// <c>content/&lt;CC&gt;.examples.&lt;language&gt;.json</c> (ADR-0065: plain texts, so a tab reads its language only); the
 /// catalog's country entry names the first, the first names the others. An entry with a problem (an unknown dataset, indicator, level or period, a
@@ -179,6 +179,7 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
         var dashboard = Load<DashboardContentFile>(files, ContentFiles.Dashboard, issues);
         var correlations = Load<CorrelationsContentFile>(files, ContentFiles.Correlations, issues);
         var groups = Load<GroupsContentFile>(files, ContentFiles.Groups, issues);
+        var gaps = Load<GapsContentFile>(files, ContentFiles.Gaps, issues);
         var dashboardPath = $"{files[0].Path[..files[0].Path.LastIndexOf('/')]}/{ContentFiles.Dashboard}";
 
         var plurals = counter.Words(dashboardPath, "level plural", dashboard?.LevelPlurals, catalog);
@@ -190,7 +191,7 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
             collation = null;
         }
 
-        var hasExamples = correlations is not null || groups is not null;
+        var hasExamples = correlations is not null || groups is not null || gaps is not null;
         var content = new CountryContentArtifact(
             CountryContentArtifact.CurrentSchemaVersion, "", code, collation, plurals, coverage.Count == 0 ? null : coverage,
             counter.Keep(dashboardPath, "KPI", dashboard?.Kpis, (k, i) => $"{i + 1} ({k.Ref.DatasetId}/{k.Ref.IndicatorId})", k => ContentChecks.Problems(k, catalog)),
@@ -203,9 +204,14 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
 
         var keptCorrelations = counter.KeepExamples(files, ContentFiles.Correlations, correlations?.Correlations, e => e.Id, e => ContentChecks.Problems(e, catalog));
         var keptGroups = counter.KeepExamples(files, ContentFiles.Groups, groups?.Groups, e => e.Id, e => ContentChecks.Problems(e, catalog));
+        var keptGaps = counter.KeepExamples(files, ContentFiles.Gaps, gaps?.Gaps, e => e.Id, e => ContentChecks.Problems(e, catalog));
+
+        // The Gaps list is an additive optional member of contract v4 (ADR-0070): written when the country has a Gaps
+        // file, left out otherwise, so a country without one publishes the examples file as before.
         var examples = _languages.Select(language => new ContentExamplesArtifact(
             ContentExamplesArtifact.CurrentSchemaVersion, "", code, language,
-            [.. keptCorrelations.Select(e => e.In(language))], [.. keptGroups.Select(e => e.In(language))])).ToList();
+            [.. keptCorrelations.Select(e => e.In(language))], [.. keptGroups.Select(e => e.In(language))],
+            gaps is null ? null : [.. keptGaps.Select(e => e.In(language))])).ToList();
         return (content, examples, counter.Read, counter.Published);
     }
 
@@ -273,7 +279,7 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
     }
 
     private bool HasExamples(string code) =>
-        _files.Any(f => f.CountryCode == code && ContentFiles.NameOf(f) is ContentFiles.Correlations or ContentFiles.Groups);
+        _files.Any(f => f.CountryCode == code && ContentFiles.NameOf(f) is ContentFiles.Correlations or ContentFiles.Groups or ContentFiles.Gaps);
 
     private HashSet<string> InputIds()
     {
@@ -295,6 +301,9 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
                     case ContentFiles.Groups:
                         ids.UnionWith(ContentFiles.Read<GroupsContentFile>(file).Groups
                             .SelectMany(e => new[] { e.Indicator, e.ByIndicator }).OfType<ContentAxis>().Select(a => a.Ref.DatasetId));
+                        break;
+                    case ContentFiles.Gaps:
+                        ids.UnionWith(ContentFiles.Read<GapsContentFile>(file).Gaps.Select(e => e.Indicator.DatasetId));
                         break;
                     default:
                         break;

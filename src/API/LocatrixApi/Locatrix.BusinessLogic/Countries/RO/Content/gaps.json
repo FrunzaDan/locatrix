@@ -1,0 +1,126 @@
+{
+  "$schema": "../../../Products/Content/gaps.schema.json",
+  "gaps": [
+    {
+      "id": "gdp-per-inhabitant-counties-catch-up",
+      "theme": "economy",
+      "title": {
+        "en": "Are the poorer counties catching up?",
+        "ro": "Recuperează județele mai sărace?"
+      },
+      "question": {
+        "en": "Did the counties with the lowest GDP per inhabitant in the first year gain more euros per inhabitant by the latest year than the counties that started highest?",
+        "ro": "Au câștigat județele cu cel mai mic PIB pe locuitor în primul an mai mulți euro pe locuitor până în ultimul an decât județele care au pornit de sus?"
+      },
+      "indicator": {
+        "datasetId": "ro-gdp-nuts3",
+        "indicatorId": "gdp_per_inhabitant"
+      },
+      "level": "nuts3",
+      "catchUp": true,
+      "change": "diff",
+      "lookFor": {
+        "en": "Whether the dots slope down (the counties behind gained more) or up (the counties ahead pulled further away), and whether the sign holds with size held fixed; then whether the line over time narrows or widens.",
+        "ro": "Dacă punctele coboară (județele rămase în urmă au câștigat mai mult) sau urcă (județele din față s-au distanțat), și dacă semnul se păstrează cu mărimea ținută fixă; apoi dacă linia în timp se îngustează sau se lărgește."
+      },
+      "caveats": [
+        {
+          "en": "GDP is counted where it is produced and divided by the people who live there: counties that many people commute into look richer per inhabitant.",
+          "ro": "PIB-ul este numărat acolo unde este produs și împărțit la oamenii care locuiesc acolo: județele în care fac naveta mulți oameni par mai bogate pe locuitor."
+        },
+        {
+          "en": "Euros at current market prices: a change mixes real growth, prices and the exchange rate.",
+          "ro": "Euro la prețurile curente ale pieței: o schimbare amestecă creșterea reală, prețurile și cursul de schimb."
+        }
+      ]
+    },
+    {
+      "id": "own-revenue-municipalities-catch-up",
+      "theme": "public-money",
+      "title": {
+        "en": "Do the municipalities with the least money of their own catch up?",
+        "ro": "Recuperează localitățile cu cei mai puțini bani proprii?"
+      },
+      "question": {
+        "en": "Did the municipalities that collected the least own revenue per inhabitant in the first year raise it faster, as a % change, than those that collected the most?",
+        "ro": "Și-au crescut mai repede, ca schimbare procentuală, veniturile proprii pe locuitor localitățile care au încasat cele mai puține în primul an decât cele care au încasat cele mai multe?"
+      },
+      "indicator": {
+        "datasetId": "ro-local-budget-per-capita",
+        "indicatorId": "own_revenue_per_capita"
+      },
+      "level": "lau",
+      "catchUp": true,
+      "change": "pct",
+      "lookFor": {
+        "en": "Whether the dots slope down and stay that way with size held fixed; how many places sit far above the crowd (a small start makes a large % change easy); then the Gini line over the years.",
+        "ro": "Dacă punctele coboară și rămân așa cu mărimea ținută fixă; câte locuri stau mult deasupra mulțimii (un început mic face ușoară o schimbare procentuală mare); apoi linia Gini de-a lungul anilor."
+      },
+      "caveats": [
+        {
+          "en": "Own revenue includes the municipality's shares of the personal income tax, not only its local taxes and fees.",
+          "ro": "Veniturile proprii includ cotele localității din impozitul pe venit, nu doar taxele și impozitele locale."
+        },
+        {
+          "en": "Lei at current prices, not adjusted for inflation; divided by the population by domicile, which counts people living abroad.",
+          "ro": "Lei la prețuri curente, neajustați cu inflația; împărțiți la populația după domiciliu, care îi numără și pe cei plecați în străinătate."
+        }
+      ]
+    },
+    {
+      "id": "unemployment-counties-catch-up",
+      "theme": "economy",
+      "title": {
+        "en": "Did unemployment fall most where it was highest?",
+        "ro": "A scăzut șomajul cel mai mult acolo unde era cel mai mare?"
+      },
+      "question": {
+        "en": "Did the counties with the highest registered unemployment rate at the start see the largest fall by the latest month?",
+        "ro": "Au avut județele cu cea mai mare rată a șomajului înregistrat la început cea mai mare scădere până în ultima lună?"
+      },
+      "indicator": {
+        "datasetId": "ro-registered-unemployment",
+        "indicatorId": "unemployment_rate"
+      },
+      "level": "nuts3",
+      "catchUp": true,
+      "lookFor": {
+        "en": "Whether the dots slope down (the highest rates fell most) and whether a few counties alone make the slope; then try a start in the same month of the year as the latest, as unemployment moves with the seasons.",
+        "ro": "Dacă punctele coboară (ratele cele mai mari au scăzut cel mai mult) și dacă doar câteva județe fac panta; apoi încercați un început în aceeași lună a anului ca ultima, căci șomajul se mișcă odată cu anotimpurile."
+      },
+      "caveats": [
+        {
+          "en": "Registered unemployment counts the people registered with the employment agency (ANOFM); it is not the labour force survey's unemployment rate.",
+          "ro": "Șomajul înregistrat îi numără pe cei înscriși la agenția de ocupare (ANOFM); nu este rata șomajului din ancheta forței de muncă."
+        }
+      ]
+    },
+    {
+      "id": "gdp-total-counties-spread",
+      "theme": "economy",
+      "title": {
+        "en": "Is the economy spreading out or piling up?",
+        "ro": "Se răspândește economia sau se adună în câteva locuri?"
+      },
+      "question": {
+        "en": "Over the years, is the country's GDP produced more evenly across its counties, or more in the largest county economies?",
+        "ro": "De-a lungul anilor, este PIB-ul țării produs mai uniform între județe sau mai mult în economiile județene cele mai mari?"
+      },
+      "indicator": {
+        "datasetId": "ro-gdp-nuts3",
+        "indicatorId": "gdp_total"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Whether the Gini line rises or falls over the years, and how far the Lorenz curve of the latest year bends below the diagonal compared with the first year's.",
+        "ro": "Dacă linia Gini urcă sau coboară de-a lungul anilor și cât de mult se îndoaie curba Lorenz a ultimului an sub diagonală față de cea a primului an."
+      },
+      "caveats": [
+        {
+          "en": "Totals grow with the number of people: a populous county produces more in all; GDP per inhabitant asks a different question.",
+          "ro": "Totalurile cresc odată cu numărul de oameni: un județ populat produce mai mult în total; PIB-ul pe locuitor pune altă întrebare."
+        }
+      ]
+    }
+  ]
+}

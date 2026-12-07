@@ -54,7 +54,7 @@ Web (Angular):
 - [analytics-links](analytics-links.md) — the `links` step (ADR-0058): pairs tested per level, rules, families, caps, controls, within check, `links.json`.
 - [twins](twins.md) — the twins step (ADR-0066): pack basis, percentile distance, `twins/<CC>/<level>.json`, the place-page section.
 - [two-source-checks](two-source-checks.md) — two sources counting the same thing: the `checks` step, artifact, tile.
-- [web-analytics](web-analytics.md) — Explore and Analytics URLs, compare, correlation 2D/3D, copy link, downloads, About. [web-correlation](web-correlation.md) — correlation tabs, examples, gallery, residual map, paradox check. [web-groups](web-groups.md) — the Groups tab. [web-gaps](web-gaps.md) — the Gaps tab (Gini, CV, fifths, catching up).
+- [web-analytics](web-analytics.md) — Explore and Analytics URLs, compare, correlation 2D/3D, copy link, downloads, About. [web-correlation](web-correlation.md) — correlation tabs, examples, gallery, residual map, paradox check. [web-groups](web-groups.md) — the Groups tab. [web-gaps](web-gaps.md) — the Gaps tab (Gini, CV, fifths, catching up, examples).
 - [web-colour-a11y](web-colour-a11y.md) — rating colours, flags, coverage gaps, accessibility, motion. [web-motion](web-motion.md) — motion tokens, enter/leave classes, skeletons.
 - [place-page-search](place-page-search.md) — place page, place files in the web app, global search, rank words, old ids.
 - [i18n](i18n.md) — languages: one `$localize` build per language (/en/, /ro/), marking conventions and area ids, translation files per agent, locale formats, `i18n:missing`.

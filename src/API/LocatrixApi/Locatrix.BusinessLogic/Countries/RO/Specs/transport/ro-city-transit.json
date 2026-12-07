@@ -2,6 +2,13 @@
   "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
   "kind": "gtfs-static",
   "id": "ro-city-transit",
+  "checks": {
+    "range": [{ "min": 0 }],
+    "coverage": [{ "level": "lau", "atLeast": 100 }],
+    "comments": [
+      "Counts of stops, routes and departures are never negative. 283 UATs had a value on 2026-12-07 (30 feeds): fewer than 100 means feeds were dropped (expired, unreadable) or placing failed. sumsTo is not declared: a county or the country adds up only the UATs with a feed (flagged feed_places_only), so it is no sum of every UAT it holds. noRepeatedPeriod is not declared: one period (the build year)."
+    ]
+  },
   "title": {
     "en": "City public transport per municipality (GTFS timetables)",
     "ro": "Transport public urban pe unitate administrativ-teritorială (mersuri GTFS)"

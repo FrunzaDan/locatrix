@@ -48,3 +48,5 @@ LZW or Deflate (else LibTiff.NET), after the CLMS data policy is quoted and the 
 - Nothing is built or added in this wave. The ADR waits for the EEA services; the owner accepts or changes it then.
 - With option 1 and our own reader, no package is added; with LibTiff.NET, one BSD-3-Clause managed package.
 - Changes between epochs are partly method changes (CLC's own change layers exist); the descriptions will say so.
+
+2026-12-07: retry (one request each, about 0.3-0.7 s): land.copernicus.eu/en/products/corine-land-cover, .../clc2018 and /en/data-policy, image.discomap.eea.europa.eu/arcgis/rest/services and sdi.eea.europa.eu/catalogue/srv/eng/catalog.search all answered 503; retry later.

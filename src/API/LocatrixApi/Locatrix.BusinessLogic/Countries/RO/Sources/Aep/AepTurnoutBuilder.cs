@@ -3,6 +3,7 @@ using System.Text.Json;
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Sources;
+using Locatrix.BusinessLogic.Core.Specs;
 using Locatrix.BusinessLogic.Countries.RO.Geography;
 using Locatrix.BusinessLogic.Sources.Ckan;
 using Locatrix.Domain.Build;
@@ -18,7 +19,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Aep;
 /// polling-station files (<see cref="AepElections.Turnout"/>). Counties and the country are sums of their UATs; stations
 /// abroad and stations that match no UAT are reported, never placed.
 /// </summary>
-public sealed class AepTurnoutBuilder(string type) : IDatasetBuilder, IRomaniaSpecific
+public sealed class AepTurnoutBuilder(string type) : IDatasetBuilder, IDeclaresChecks, IRomaniaSpecific
 {
     public const string ElectionsJson = "https://prezenta.roaep.ro/history/data/json/elections.json";
 
@@ -27,6 +28,18 @@ public sealed class AepTurnoutBuilder(string type) : IDatasetBuilder, IRomaniaSp
     private readonly IReadOnlyList<AepElectionFile> _files = AepElections.Turnout[type];
 
     public string DatasetId => $"ro-turnout-{type}";
+
+    /// <summary>
+    /// Turnout is a percentage of the permanent lists, yet AEP's own definition divides every list's voters by them, so places
+    /// above 100 % are published as AEP's files give them (never capped or dropped): one warning per dataset, ADR-0055 amendment.
+    /// </summary>
+    public DatasetChecks Checks => new(DatasetId, [],
+        [new RangeCheck([.. _files.Select(f => (f.Round.Length > 0 ? f.Round + "_" : "") + "turnout").Distinct(StringComparer.Ordinal)],
+            0, 100, null, IssueSeverity.Warning, NamedPlaces)],
+        [], [], Indicators(type, _files).ToDictionary(i => i.Id, i => i.Decimals, StringComparer.Ordinal));
+
+    /// <summary>How many of the highest places the turnout issue names.</summary>
+    public const int NamedPlaces = 10;
 
     public IReadOnlyCollection<string> IndicatorIds => [.. Indicators(type, _files).Select(i => i.Id)];
 
@@ -54,7 +67,7 @@ public sealed class AepTurnoutBuilder(string type) : IDatasetBuilder, IRomaniaSp
                 "voters", Aggregation.Sum, 0, CountyAndCountry) with
             { Sensitivity = IndicatorSensitivity.Civic });
             list.Add(new IndicatorDefinition(prefix + "turnout", $"Turnout, {what}",
-                $"Turnout as AEP defines it ({what}): voters on every list ÷ voters on the permanent lists × 100. Above 100 % where many voted on supplementary lists (students, holiday places).",
+                $"Turnout as AEP defines it ({what}): voters on every list ÷ voters on the permanent lists × 100.",
                 "%", Aggregation.None, 2, [], "Voters who voted ÷ voters on the permanent lists × 100, from the sums of the place's polling stations (computed by Locatrix).")
                 with
             { Sensitivity = IndicatorSensitivity.Civic });
@@ -72,9 +85,10 @@ public sealed class AepTurnoutBuilder(string type) : IDatasetBuilder, IRomaniaSp
         var retrieved = DateTimeOffset.MinValue;
         var notes = new List<string>
         {
-            "Turnout is AEP's: voters who came to vote, on every list (permanent, supplementary, special ballot box), divided by the voters on the permanent lists of the same polling stations. A place where many vote away from home (students, holiday places) can be above 100 %.",
+            "Turnout is AEP's: voters who came to vote, on every list (permanent, supplementary, special ballot box), divided by the voters on the permanent lists of the same polling stations.",
             "Each place's values are sums of its polling stations, matched to the UAT by SIRUTA code (a village's code to its UAT; Bucharest's sectors to Bucharest), or by name where a file has no codes; county and national values are sums of the UATs (computed by Locatrix).",
             "Stations abroad and postal votes belong to no UAT: they are not in any value here, and the build report gives their counts, so national values are below AEP's national totals.",
+            "Turnout above 100 % is published as AEP's files give it, never capped or dropped; the build report counts it per election year and names the highest places. AEP's files do not state why a place is above 100 %: cause not stated by the source.",
             "Civic data: shown in full, in neutral colours, never ranked or called better or worse (ADR-0048).",
         };
         foreach (var file in _files)

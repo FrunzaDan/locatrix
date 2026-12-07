@@ -76,6 +76,16 @@ public sealed record OverlayDraft(
 public sealed record OverlayBuildOutput(
     OverlayDraft Overlay, IReadOnlyList<OverlayFeature> Features, byte[]? Archive = null, int? FeatureCount = null);
 
+/// <summary>
+/// Thrown by an overlay builder that has nothing to build for its country (its pack lacks a member the layer needs): the
+/// step ends as published with no features and <see cref="Code"/> / the message as an info issue, not as a failure.
+/// </summary>
+public sealed class OverlaySkippedException(string code, string message) : Exception(message)
+{
+    /// <summary>The info issue's code.</summary>
+    public string Code => code;
+}
+
 /// <summary>Builds one map overlay (ADR-0013). Implementations are registered in DI.</summary>
 public interface IOverlayBuilder
 {

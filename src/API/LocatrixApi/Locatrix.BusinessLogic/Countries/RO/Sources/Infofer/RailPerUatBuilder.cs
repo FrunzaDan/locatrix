@@ -52,7 +52,7 @@ public sealed class RailPerUatBuilder(LowestLevelPlacing placing) : IDatasetBuil
         }
 
         var observations = PerUat(placed.Where(p => p.Uat is not null).Select(p => (p.Uat!, p.Station)), context.Geography, network.Period);
-        observations.AddRange(LevelSums.Derive(observations, context.Geography, context.Issues));
+        observations.AddRange(LevelSums.Derive(observations, context.Geography, context.Issues, context.Country.StatisticsOffice));
 
         var draft = new DatasetDraft(
             DatasetId,

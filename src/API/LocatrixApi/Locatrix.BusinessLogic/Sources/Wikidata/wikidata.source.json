@@ -1,16 +1,16 @@
 {
   "$schema": "../../Core/Sources/source.schema.json",
   "id": "wikidata",
-  "name": "Wikidata (Romania LMI code, property P1770)",
+  "name": "Wikidata heritage-register codes",
   "publisher": "Wikimedia Foundation / Wikidata community",
-  "url": "https://www.wikidata.org/wiki/Property:P1770",
+  "url": "https://www.wikidata.org/wiki/Wikidata:Main_Page",
   "licence": {
     "id": "CC0-1.0",
     "name": "Creative Commons CC0 1.0 Universal (public domain dedication)",
     "url": "https://creativecommons.org/publicdomain/zero/1.0/",
     "commercialUse": "allowed"
   },
-  "attribution": "Source: Wikidata (CC0), items with a Romania LMI code (P1770) and coordinates",
+  "attribution": "Source: Wikidata (CC0), items with a heritage-register code and coordinates",
   "comments": [
     "Wikidata, queried through the Wikimedia Query Service (SPARQL, https://query.wikidata.org/sparql). Licence quoted from https://www.wikidata.org/wiki/Wikidata:Licensing on 2026-12-04: \"All structured data from the main, Property, Lexeme, and EntitySchema namespaces is available under the Creative Commons CC0 License\". CC0 allows commercial use and asks for no attribution; Locatrix credits Wikidata all the same. Community-edited, so a subset of any official list."
   ]

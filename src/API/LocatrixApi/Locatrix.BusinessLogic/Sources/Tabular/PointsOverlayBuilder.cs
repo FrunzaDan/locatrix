@@ -4,6 +4,7 @@ using Locatrix.BusinessLogic.Core.Countries;
 using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Overlays;
 using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Core.Specs;
 using Locatrix.BusinessLogic.Core.Text;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
@@ -18,7 +19,7 @@ namespace Locatrix.BusinessLogic.Sources.Tabular;
 /// source's, typed as declared. Rows without a point or an id, repeated ids, values that do not read as their type and
 /// texts with bytes that are not UTF-8 are reported, never dropped silently.
 /// </summary>
-public sealed partial class PointsOverlayBuilder(PointsSpec spec, LowestLevelPlacing placing) : IOverlayBuilder, ICountrySpecific
+public sealed partial class PointsOverlayBuilder(PointsSpec spec, LowestLevelPlacing placing) : IOverlayBuilder, IDeclaresChecks, ICountrySpecific
 {
     public const string MunicipalityId = "municipality";
     public const string UatId = "uat";
@@ -37,6 +38,9 @@ public sealed partial class PointsOverlayBuilder(PointsSpec spec, LowestLevelPla
     public string CountryCode => spec.CountryCode;
 
     public PointsSpec Spec => spec;
+
+    /// <summary>The <c>range</c> checks of the file's <c>checks</c> block, over the number properties (null: none).</summary>
+    public DatasetChecks? Checks => spec.Checks;
 
     public async Task<OverlayBuildOutput> BuildAsync(OverlayContext context, CancellationToken ct)
     {

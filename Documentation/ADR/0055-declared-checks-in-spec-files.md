@@ -30,3 +30,6 @@
   issue); coverage looks only within the level's own span; all-zero periods pass the repeated-period rule.
 - 113 of 114 spec files declare checks; GDP and GVA not to the country (Eurostat's total includes Extra-Regio).
   First run: 42 warnings in 13 datasets; 5 went published → partial on real source defects (owner question 5).
+
+## Amendment (wave 21, 2026-12-07)
+- Code builders may declare the same checks through `IDeclaresChecks` (`Core/Specs`), run by the same `SpecChecks.Run` after the builder; the `ro-turnout-*` builders declare `range` 0-100 (warning, one issue per dataset naming counts per year, the farthest value and the ten farthest places; values stay as AEP publishes them). `gtfs-static` has the full `checks` block; `points` has `range` only, over its number properties, run on the overlay's features (no periods or levels). A declared check that fails today is dropped and reported (`ro-wastewater-agglomerations`: `secondary` has -24.31 to 1.2).

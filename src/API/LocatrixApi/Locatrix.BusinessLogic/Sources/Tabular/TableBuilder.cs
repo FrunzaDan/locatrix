@@ -144,7 +144,7 @@ public sealed class TableBuilder(TableSpec spec) : IDatasetBuilder
         var sums = spec.Indicators.Where(i => i.Definition.Aggregation == Aggregation.Sum).Select(i => i.Definition.Id).ToHashSet(StringComparer.Ordinal);
         var atLevel = observations.Where(o => sums.Contains(o.IndicatorId) && geography.Matcher.ById(o.GeoId)?.Level == spec.Geo.Level).ToList();
         var derived = spec.Geo.Level == GeoLevels.Lau
-            ? [.. LevelSums.Derive(atLevel, geography, context.Issues)]
+            ? [.. LevelSums.Derive(atLevel, geography, context.Issues, context.Country.StatisticsOffice)]
             : CountrySums(atLevel, geography, context.Issues);
         var given = observations.ToDictionary(o => (o.IndicatorId, o.GeoId, o.Period), o => o.Value);
         var result = new List<Observation>();

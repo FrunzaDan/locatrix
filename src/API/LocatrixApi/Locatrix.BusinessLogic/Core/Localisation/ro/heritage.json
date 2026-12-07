@@ -3,9 +3,9 @@
   "origin": "locatrix",
   "about": "Locatrix's Romanian for the heritage layers and datasets of wave 14: historic monuments on Wikidata (LMI), the INP museum guide and the INP list of places of worship. The licence terms quoted in the English stay as the publishers wrote them.",
   "texts": {
-    "Wikidata (Romania LMI code, property P1770)": "Wikidata (codul LMI al României, proprietatea P1770)",
+    "Wikidata heritage-register codes": "Wikidata (coduri din registre ale patrimoniului)",
     "Wikimedia Foundation / Wikidata community": "Fundația Wikimedia / comunitatea Wikidata",
-    "Source: Wikidata (CC0), items with a Romania LMI code (P1770) and coordinates": "Sursa: Wikidata (CC0), elemente cu cod LMI al României (P1770) și coordonate",
+    "Source: Wikidata (CC0), items with a heritage-register code and coordinates": "Sursa: Wikidata (CC0), elemente cu cod dintr-un registru al patrimoniului și coordonate",
     "Creative Commons CC0 1.0 Universal (public domain dedication)": "Creative Commons CC0 1.0 Universal (dedicare în domeniul public)",
     "Museum guide of Romania (Ghidul muzeelor)": "Ghidul muzeelor din România",
     "Institutul Național al Patrimoniului (INP) via data.gov.ro": "Institutul Național al Patrimoniului (INP) prin data.gov.ro",

@@ -4,6 +4,7 @@ import {
   correlationTemplates,
   dashboardContent,
   featuredOf,
+  gapsTemplates,
   groupsTemplates,
   levelWords,
 } from './country-content';
@@ -185,5 +186,62 @@ describe('country content (ADR-0063)', () => {
     expect([groups[0].perInhabitant, groups[0].within]).toEqual([true, true]);
     expect(groups[1].by).toBe('size');
     expect(groups[1].perInhabitant).toBeUndefined();
+  });
+
+  it('gives the Gaps tab its examples; a file without them has none (ADR-0070)', () => {
+    expect(gapsTemplates(EXAMPLES)).toEqual([]);
+    const gaps = gapsTemplates({
+      ...EXAMPLES,
+      gaps: [
+        {
+          id: 'catch-up',
+          theme: 'economy',
+          title: 'Recuperează?',
+          question: 'Î?',
+          indicator: { datasetId: 'xx-gdp', indicatorId: 'gdp' },
+          level: 'nuts3',
+          catchUp: true,
+          change: 'diff',
+          lookFor: 'Priviți',
+          caveats: ['Atenție'],
+        },
+        // Malformed (the build never publishes it): a start without catching up is dropped, not shown.
+        {
+          id: 'spread',
+          title: 'Spread',
+          question: 'Q?',
+          indicator: { datasetId: 'xx-gdp', indicatorId: 'gdp' },
+          level: 'nuts3',
+          measure: 'cv',
+          period: '2020',
+          from: '2010',
+          lookFor: 'Look',
+        },
+      ],
+    });
+    expect(gaps).toEqual([
+      {
+        id: 'catch-up',
+        theme: 'economy',
+        title: 'Recuperează?',
+        question: 'Î?',
+        indicator: { datasetId: 'xx-gdp', indicatorId: 'gdp' },
+        level: 'nuts3',
+        catchUp: true,
+        change: 'diff',
+        lookFor: 'Priviți',
+        caveats: ['Atenție'],
+      },
+      {
+        id: 'spread',
+        title: 'Spread',
+        question: 'Q?',
+        indicator: { datasetId: 'xx-gdp', indicatorId: 'gdp' },
+        level: 'nuts3',
+        measure: 'cv',
+        period: '2020',
+        lookFor: 'Look',
+      },
+    ]);
   });
 });

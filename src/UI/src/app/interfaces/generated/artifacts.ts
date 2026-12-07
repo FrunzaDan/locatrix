@@ -427,8 +427,8 @@ export interface ContentAxis {
 
 /**
  * `content/<CC>.examples.<language>.json`: the example questions of Analytics in one language (ADR-0065), loaded by
- * the correlation and Groups tabs only. Each is a starting view of published indicators; the texts ask and point,
- * they never state a result or a number.
+ * the correlation, Groups and Gaps tabs only. Each is a starting view of published indicators; the texts ask and
+ * point, they never state a result or a number.
  */
 export interface ContentExamplesArtifact {
   readonly schemaVersion: number;
@@ -442,6 +442,11 @@ export interface ContentExamplesArtifact {
   readonly correlations: readonly CorrelationExample[];
   /** The Groups tab's examples, in order. */
   readonly groups: readonly GroupsExample[];
+  /**
+   * The Gaps tab's examples, in order (wave 21): an additive optional member of contract v4 (ADR-0070), so a reader
+   * treats its absence as none; null (left out) when the country has no Gaps examples file.
+   */
+  readonly gaps?: readonly GapsExample[];
 }
 
 /** A published indicator of a published dataset. */
@@ -657,6 +662,60 @@ export interface DatasetInfo {
  * the previously published version is still served.
  */
 export type DatasetStatus = 'published' | 'partial' | 'stale' | 'failed';
+
+/**
+ * How a GapsExample shows the change to the latest period (the web app's `gapchange`). `diff`: The difference. `pct`:
+ * The % change.
+ */
+export type GapsChange = 'diff' | 'pct';
+
+/**
+ * A ready-made view of the Gaps tab (wave 21, ADR-0070): how far apart the places of one level are on one ranked
+ * indicator at every period, and optionally whether the places behind caught up. Opening it sets the tab's state as a
+ * shared link does (`gapind`, `gaplevel`, `gapmeasure`, `gapperiod`, `gapcatch`, `gapfrom`, `gapchange`); a member
+ * left out keeps the tab's default. Ask and point: the texts never state a result or a number.
+ */
+export interface GapsExample {
+  /** Stable kebab-case id (keys and test names, never shown). */
+  readonly id: string;
+  /** Short title of the card; may be pointed, never states a result. */
+  readonly title: string;
+  /** The question the view answers, one sentence. */
+  readonly question: string;
+  /** The indicator (ranked: never sensitive or categorical, ADR-0048); every period of it is read. */
+  readonly indicator: ContentIndicator;
+  /** The level whose places are compared. */
+  readonly level: GeoLevel;
+  /** What to look for in the view. */
+  readonly lookFor: string;
+  /** What it is about (one of CorrelationThemes); null: "Other". */
+  readonly theme?: CorrelationTheme;
+  /** The measure drawn over time (one of GapsMeasures); null: the first the indicator allows. */
+  readonly measure?: GapsMeasure;
+  /** The Lorenz curve's period, one of the dataset's; null: the latest. */
+  readonly period?: Period;
+  /** True: opens with "Did the places behind catch up?" open; null: closed. */
+  readonly catchUp?: boolean;
+  /**
+   * The catching-up start period, one of the dataset's but its latest; only with GapsExample.CatchUp; null: the
+   * earliest.
+   */
+  readonly from?: Period;
+  /**
+   * The change to the latest period (one of GapsChanges); only with GapsExample.CatchUp; null: as the indicator's
+   * change views do.
+   */
+  readonly change?: GapsChange;
+  /** Caveats of this example (the tab adds the general ones); null: none. */
+  readonly caveats?: readonly string[];
+}
+
+/**
+ * The measures a GapsExample may draw over time (the web app's `gapmeasure`). `gini`: The Gini coefficient. `cv`: The
+ * coefficient of variation. `ratio`: The top fifth's mean ÷ the bottom fifth's. `gap`: The top fifth's mean − the
+ * bottom fifth's. `sd`: The standard deviation.
+ */
+export type GapsMeasure = 'gini' | 'cv' | 'ratio' | 'gap' | 'sd';
 
 /**
  * One code of a place in a named scheme (ADR-0063): `{"scheme": "nuts", "value": "RO121"}`. A place's codes are

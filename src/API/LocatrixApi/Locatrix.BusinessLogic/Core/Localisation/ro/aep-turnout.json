@@ -1,0 +1,8 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "Locatrix's Romanian for wave 21 agent K: the catalog note on turnout above 100 % (AEP's turnout datasets).",
+  "texts": {
+    "Turnout above 100 % is published as AEP's files give it, never capped or dropped; the build report counts it per election year and names the highest places. AEP's files do not state why a place is above 100 %: cause not stated by the source.": "Prezența peste 100 % este publicată așa cum o dau fișierele AEP, fără plafonare și fără excluderi; raportul de construire o numără pe ani electorali și numește locurile cu cele mai mari valori. Fișierele AEP nu spun de ce un loc depășește 100 %: cauza nu este menționată de sursă."
+  }
+}

@@ -57,7 +57,7 @@ public sealed class OsmCountBuilder(OsmPoiSource source, OsmCountSpec spec) : ID
             var values = context.Geography.AtLevel(GeoLevels.Lau)
                 .Select(uat => new Observation(indicator.Definition.Id, uat.Id, period, counts.GetValueOrDefault(uat.Id)))
                 .ToList();
-            values.AddRange(LevelSums.Derive(values, context.Geography, context.Issues));
+            values.AddRange(LevelSums.Derive(values, context.Geography, context.Issues, context.Country.StatisticsOffice));
             // A 0 is what was counted, so it stays; the flag says it means "none mapped", not "none there" (ADR-0027).
             values = OsmLayers.FlagNoneMapped(values);
             var uats = values.Count(o => context.Geography.Matcher.ById(o.GeoId)?.Level == GeoLevels.Lau);

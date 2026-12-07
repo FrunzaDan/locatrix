@@ -22,7 +22,8 @@ How places are matched, identified and tiled (ADR-0003), and how a country is ad
   (`BasemapArea`); GISCO's census-grid file is named by the pack's code. A builder serving one country implements
   `ICountrySpecific` (`StepContext.PackOf`); others run against the first pack.
 - Points → lowest-level place: `Core/Geography/LowestLevelPlacing` (one `LowestLevelLocator` per country and build,
-  shared; `AddPlace` writes `municipality` and `uat`). Sums up the levels: `LevelSums.Derive`.
+  shared; `AddPlace` writes `municipality` and `uat`). Sums up the levels: `LevelSums.Derive`
+  (its `totalsSource`, the pack's `StatisticsOffice`, names the totals' source in the issue texts; wave 21).
 - `GeoMatcher`: exact code → normalised name → alias (the pack's) → `?` wildcard → unmatched (reported, never dropped).
 - UAT id = `RO_<SIRUTA code>` (`SirutaRegister.UatId`), never SIRUTA's `LAU` column (malformed for 3 UATs, info
   `geo.lau_code`); `FormerUatIds` keeps ids published before (ADR-0023); a malformed id fails the geography step.

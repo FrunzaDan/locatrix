@@ -96,6 +96,36 @@
       "uniqueItems": true,
       "description": "Indicator ids of the file; absent: every indicator (for sumsTo: every additive one)."
     },
+    "pointsChecks": {
+      "description": "What a points overlay's number properties must satisfy (ADR-0055 amendment, wave 21): 'range' only (an overlay has no indicators, periods or levels, so sums, coverage and repeated periods do not apply). 'indicators' names number properties (absent: every one). A failure is a build-report issue (check.range) of the overlay; values are never changed. A check that fails on today's data is reported, never loosened.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["range"],
+      "properties": {
+        "range": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "anyOf": [{ "required": ["min"] }, { "required": ["max"] }],
+            "properties": {
+              "indicators": { "$ref": "#/$defs/checkIndicators" },
+              "min": { "type": "number" },
+              "max": { "type": "number" },
+              "severity": { "$ref": "#/$defs/severity" }
+            }
+          }
+        },
+        "comments": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "For reviewers, in English, never published."
+        }
+      }
+    },
     "checks": {
       "description": "What the built values must satisfy (ADR-0055), checked by SpecChecks before they are published. A failure is a build-report issue (check.sums, check.range, check.coverage, check.repeated-period); values are never changed. A check that fails on today's data is reported, never loosened.",
       "type": "object",
@@ -518,6 +548,7 @@
       "properties": {
         "$schema": { "type": "string" },
         "kind": { "const": "points" },
+        "checks": { "$ref": "#/$defs/pointsChecks" },
         "id": { "$ref": "#/$defs/datasetId", "description": "The overlay id: the file name, starting with the country code." },
         "title": { "$ref": "#/$defs/text" },
         "description": { "$ref": "#/$defs/text" },
@@ -711,6 +742,7 @@
       "properties": {
         "$schema": { "type": "string" },
         "kind": { "const": "gtfs-static" },
+        "checks": { "$ref": "#/$defs/checks" },
         "id": { "$ref": "#/$defs/datasetId" },
         "title": { "$ref": "#/$defs/text" },
         "description": { "$ref": "#/$defs/text", "description": "Says how the average weekday is computed." },

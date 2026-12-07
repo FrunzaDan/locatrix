@@ -1,7 +1,11 @@
 using System.Text;
 using Locatrix.BusinessLogic.Core.Countries;
+using Locatrix.BusinessLogic.Core.Geography;
+using Locatrix.BusinessLogic.Core.Overlays;
+using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Sources.Wikidata;
+using Locatrix.Tests.Common;
 using Locatrix.Tests.Core.Countries;
 
 namespace Locatrix.Tests.Sources.Wikidata;
@@ -79,5 +83,19 @@ public class WikidataMonumentsTests
         Assert.Equal(("lmi", "LMI code"), (WikidataMonumentsOverlayBuilder.PropertiesOf(register)[0].Id, WikidataMonumentsOverlayBuilder.PropertiesOf(register)[0].Name));
         Assert.DoesNotContain(WikidataMonumentsOverlayBuilder.PropertiesOf(null), p => p.Id == "lmi");
         Assert.Throws<InvalidDataException>(() => CountryTexts.HeritageRegisterOf(new BarePack()));
+    }
+
+    [Fact]
+    public async Task A_pack_without_a_register_skips_the_layer_with_an_info_issue()
+    {
+        var pack = new BarePack();
+        using var placing = new LowestLevelPlacing([pack]);
+        var builder = new WikidataMonumentsOverlayBuilder(placing, pack.Code, ((ICountryPack)pack).HeritageRegister);
+        var context = new OverlayContext(null!, TestGeography.Create(), new IssueLog(), null, DateTimeOffset.UnixEpoch, pack);
+
+        var skipped = await Assert.ThrowsAsync<OverlaySkippedException>(() => builder.BuildAsync(context, CancellationToken.None));
+
+        Assert.Equal("wikidata.no-register", skipped.Code);
+        Assert.Contains("Nowhere has no register", skipped.Message, StringComparison.Ordinal);
     }
 }

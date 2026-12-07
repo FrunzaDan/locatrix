@@ -1,7 +1,13 @@
 using System.Text.Json.Nodes;
+using Locatrix.BusinessLogic.Core.Geography;
+using Locatrix.BusinessLogic.Core.Overlays;
+using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Core.Pipeline.Steps;
 using Locatrix.BusinessLogic.Core.Specs;
 using Locatrix.BusinessLogic.Sources.Tabular;
+using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
+using NetTopologySuite.Geometries;
 
 namespace Locatrix.Tests.Sources.Tabular;
 
@@ -67,6 +73,44 @@ public class PointsKindTests
         json["format"] = JsonNode.Parse("""{"type": "geojson"}""");
         Assert.Equal(PointsKind.GeoJson, Load(json).Of<PointsSpec>().Single().Format.Type);
     }
+
+    [Fact]
+    public void A_range_check_is_read_over_the_number_properties_and_runs_on_the_features()
+    {
+        var json = Valid();
+        json["checks"] = JsonNode.Parse("""{"range": [{"indicators": ["size"], "min": 0, "max": 10}]}""");
+        var spec = Load(json).Of<PointsSpec>().Single();
+        var checks = Assert.IsType<DatasetChecks>(spec.Checks);
+        Assert.Equal("aa-stations", checks.DatasetId);
+        var range = Assert.Single(checks.Ranges);
+        Assert.Equal(["size"], range.Indicators);
+        Assert.Equal((0d, 10d), (range.Min, range.Max));
+        Assert.Equal(IssueSeverity.Warning, range.Severity);
+        var features = new[]
+        {
+            new OverlayFeature("a", "A", new Point(1, 1), new Dictionary<string, object?> { ["size"] = 4.5, ["kind"] = "a" }),
+            new OverlayFeature("b", "B", new Point(2, 2), new Dictionary<string, object?> { ["size"] = 12.0 }),
+        };
+        var issues = new IssueLog();
+        SpecChecks.Run(checks, OverlayStep.FeatureValues(features), DatasetSpecsTestGeography(), issues);
+        var issue = Assert.Single(issues.Issues);
+        Assert.Equal(SpecChecks.RangeCode, issue.Code);
+        Assert.Contains("b  (12)", issue.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("""{"sumsTo": [{"from": "lau", "to": "nuts3"}]}""", "'range' only")]
+    [InlineData("""{"range": [{"min": 0, "levels": ["lau"]}]}""", "does not apply to an overlay")]
+    [InlineData("""{"range": [{"indicators": ["kind"], "min": 0}]}""", "not an indicator of the file")]
+    public void A_points_checks_block_takes_range_over_number_properties_only(string checks, string problem)
+    {
+        var json = Valid();
+        json["checks"] = JsonNode.Parse(checks);
+        Assert.Contains(problem, Assert.Throws<InvalidDataException>(() => Load(json)).Message, StringComparison.Ordinal);
+    }
+
+    private static GeographyReference DatasetSpecsTestGeography() =>
+        new("AA", "TEST", "test://geo", [], new Dictionary<string, string>());
 
     private static DatasetSpecs Load(JsonObject json) => DatasetSpecLoader.Load([(Path, json.ToJsonString())], ["ro"]);
 

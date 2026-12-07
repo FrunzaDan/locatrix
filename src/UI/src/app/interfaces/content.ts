@@ -54,6 +54,11 @@ export interface ContentExamplesArtifact {
   readonly language: string;
   readonly correlations: readonly CorrelationExample[];
   readonly groups: readonly GroupsExample[];
+  /**
+   * The Gaps tab's examples (wave 21): an additive optional member of contract v4 (ADR-0070); absent means none (data
+   * built before it, or a country without them).
+   */
+  readonly gaps?: readonly GapsExample[];
 }
 
 export interface ContentIndicator {
@@ -109,5 +114,35 @@ export interface GroupsExample {
   readonly byIndicator?: ContentAxis;
   readonly perInhabitant?: boolean;
   readonly within?: boolean;
+  readonly caveats?: readonly string[];
+}
+
+/** The measures a Gaps example may draw over time (`gapmeasure`). */
+export type GapsMeasure = 'gini' | 'cv' | 'ratio' | 'gap' | 'sd';
+
+/** How a Gaps example shows the change to the latest period (`gapchange`). */
+export type GapsChange = 'diff' | 'pct';
+
+/**
+ * A ready-made view of the Gaps tab (wave 21, ADR-0070): one ranked indicator at a level, every period; a member left
+ * out keeps the tab's default.
+ */
+export interface GapsExample {
+  readonly id: string;
+  readonly title: string;
+  readonly question: string;
+  readonly indicator: ContentIndicator;
+  readonly level: GeoLevel;
+  readonly lookFor: string;
+  /** What it is about (the correlation examples' themes); absent: "Other". */
+  readonly theme?: CorrelationTheme;
+  readonly measure?: GapsMeasure;
+  /** The Lorenz curve's period; absent: the latest. */
+  readonly period?: string;
+  /** Opens with "Did the places behind catch up?" open. */
+  readonly catchUp?: boolean;
+  /** The catching-up start; absent: the earliest. */
+  readonly from?: string;
+  readonly change?: GapsChange;
   readonly caveats?: readonly string[];
 }

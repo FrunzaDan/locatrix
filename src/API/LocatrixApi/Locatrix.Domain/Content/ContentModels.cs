@@ -48,21 +48,26 @@ public sealed record CountryContentArtifact(
 
 /// <summary>
 /// <c>content/&lt;CC&gt;.examples.&lt;language&gt;.json</c>: the example questions of Analytics in one language (ADR-0065),
-/// loaded by the correlation and Groups tabs only. Each is a starting view of published indicators; the texts ask and
-/// point, they never state a result or a number.
+/// loaded by the correlation, Groups and Gaps tabs only. Each is a starting view of published indicators; the texts ask
+/// and point, they never state a result or a number.
 /// </summary>
 /// <param name="Version">As <see cref="CountryContentArtifact.Version"/>.</param>
 /// <param name="CountryCode">The country the file belongs to.</param>
 /// <param name="Language">The language of every text in the file (a catalog language code: <c>en</c>, <c>ro</c>).</param>
 /// <param name="Correlations">The correlation tabs' examples (2D, or 3D with a third indicator), in gallery order.</param>
 /// <param name="Groups">The Groups tab's examples, in order.</param>
+/// <param name="Gaps">
+/// The Gaps tab's examples, in order (wave 21): an additive optional member of contract v4 (ADR-0070), so a reader treats
+/// its absence as none; null (left out) when the country has no Gaps examples file.
+/// </param>
 public sealed record ContentExamplesArtifact(
     int SchemaVersion,
     string Version,
     string CountryCode,
     string Language,
     IReadOnlyList<CorrelationExample> Correlations,
-    IReadOnlyList<GroupsExample> Groups)
+    IReadOnlyList<GroupsExample> Groups,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<GapsExample>? Gaps = null)
 {
     public const int CurrentSchemaVersion = 4;
 }
@@ -141,6 +146,73 @@ public sealed record GroupsExample(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? PerInhabitant = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Within = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Caveats = null);
+
+/// <summary>
+/// A ready-made view of the Gaps tab (wave 21, ADR-0070): how far apart the places of one level are on one ranked
+/// indicator at every period, and optionally whether the places behind caught up. Opening it sets the tab's state as a
+/// shared link does (<c>gapind</c>, <c>gaplevel</c>, <c>gapmeasure</c>, <c>gapperiod</c>, <c>gapcatch</c>,
+/// <c>gapfrom</c>, <c>gapchange</c>); a member left out keeps the tab's default. Ask and point: the texts never state a
+/// result or a number.
+/// </summary>
+/// <param name="Id">Stable kebab-case id (keys and test names, never shown).</param>
+/// <param name="Title">Short title of the card; may be pointed, never states a result.</param>
+/// <param name="Question">The question the view answers, one sentence.</param>
+/// <param name="Indicator">The indicator (ranked: never sensitive or categorical, ADR-0048); every period of it is read.</param>
+/// <param name="Level">The level whose places are compared.</param>
+/// <param name="LookFor">What to look for in the view.</param>
+/// <param name="Theme">What it is about (one of <see cref="CorrelationThemes"/>); null: "Other".</param>
+/// <param name="Measure">The measure drawn over time (one of <see cref="GapsMeasures"/>); null: the first the indicator allows.</param>
+/// <param name="Period">The Lorenz curve's period, one of the dataset's; null: the latest.</param>
+/// <param name="CatchUp">True: opens with "Did the places behind catch up?" open; null: closed.</param>
+/// <param name="From">The catching-up start period, one of the dataset's but its latest; only with <see cref="CatchUp"/>; null: the earliest.</param>
+/// <param name="Change">
+/// The change to the latest period (one of <see cref="GapsChanges"/>); only with <see cref="CatchUp"/>; null: as the
+/// indicator's change views do.
+/// </param>
+/// <param name="Caveats">Caveats of this example (the tab adds the general ones); null: none.</param>
+public sealed record GapsExample(
+    string Id,
+    string Title,
+    string Question,
+    ContentIndicator Indicator,
+    string Level,
+    string LookFor,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Theme = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Measure = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Period = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? CatchUp = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? From = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Change = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Caveats = null);
+
+/// <summary>The measures a <see cref="GapsExample"/> may draw over time (the web app's <c>gapmeasure</c>).</summary>
+public static class GapsMeasures
+{
+    /// <summary>The Gini coefficient.</summary>
+    public const string Gini = "gini";
+
+    /// <summary>The coefficient of variation.</summary>
+    public const string Cv = "cv";
+
+    /// <summary>The top fifth's mean ÷ the bottom fifth's.</summary>
+    public const string Ratio = "ratio";
+
+    /// <summary>The top fifth's mean − the bottom fifth's.</summary>
+    public const string Gap = "gap";
+
+    /// <summary>The standard deviation.</summary>
+    public const string Sd = "sd";
+}
+
+/// <summary>How a <see cref="GapsExample"/> shows the change to the latest period (the web app's <c>gapchange</c>).</summary>
+public static class GapsChanges
+{
+    /// <summary>The difference.</summary>
+    public const string Difference = "diff";
+
+    /// <summary>The % change.</summary>
+    public const string Percent = "pct";
+}
 
 /// <summary>The groupings of a <see cref="GroupsExample"/>.</summary>
 public static class GroupsBy

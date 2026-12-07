@@ -32,10 +32,10 @@ public sealed record WikidataMonumentList(IReadOnlyList<WikidataMonument> Items,
 /// Wikidata's structured data is CC0 (https://www.wikidata.org/wiki/Wikidata:Licensing, checked 2026-12-04). It is a
 /// community-edited subset of the official list (for Romania about 30,000 entries), so the layer says how many of the
 /// items with a code have coordinates and never claims to be the list. A pack without a register gets no layer: the
-/// step fails, naming the missing register.
+/// step is skipped with the info issue <c>wikidata.no-register</c>.
 /// </summary>
 /// <param name="countryCode">The pack it serves: its id is that country's (<c>ro-wikidata-monuments</c>, ADR-0063).</param>
-/// <param name="register">The pack's register; null when it has none (the build then fails).</param>
+/// <param name="register">The pack's register; null when it has none (the step is skipped with an info issue).</param>
 public sealed partial class WikidataMonumentsOverlayBuilder(LowestLevelPlacing placing, string countryCode, HeritageRegister? register)
     : IOverlayBuilder, IDeclaredOverlayProperties, ICountrySpecific
 {
@@ -74,7 +74,8 @@ public sealed partial class WikidataMonumentsOverlayBuilder(LowestLevelPlacing p
 
     public async Task<OverlayBuildOutput> BuildAsync(OverlayContext context, CancellationToken ct)
     {
-        var register = CountryTexts.HeritageRegisterOf(context.Country);
+        var register = context.Country.HeritageRegister
+            ?? throw new OverlaySkippedException("wikidata.no-register", $"{context.Country.Name} has no register of historic monuments on Wikidata; no monuments layer is built.");
         var url = RequestUrl(register.WikidataProperty, register.LabelLanguage);
         var file = await context.Raw.GetAsync(SourceRegistry.Wikidata.Id, url, ct);
         var list = Parse(file.ReadAllBytes());

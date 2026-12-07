@@ -9,10 +9,11 @@ verdict sentence.
 ## Key files
 
 `features/analytics/gaps/` (panel, `gaps-selection.service.ts` choices and loading, `gaps-catch-up.service.ts`,
-`gaps-measures.ts`, `gaps-report.ts` notes and CSVs, `gaps-link-notices.ts`, `gaps-texts.ts`, `lorenz-chart.component.ts`),
+`gaps-measures.ts`, `gaps-report.ts` notes and CSVs, `gaps-link-notices.ts`, `gaps-texts.ts`, `lorenz-chart.component.ts`,
+wave 21 `gaps-templates.ts` and `gaps-gallery.component.ts`),
 `shared/analytics/inequality.ts` (Gini, Lorenz, CV, fifths, `periodSpread`, `catchUp`, `ratioBasis`),
-`features/analytics/gaps-url-state.ts`, `locale/gaps.ro.xlf`, `e2e/analytics-gaps.spec.ts`. The panel is `@defer`red:
-its own chunk (49 kB, ~13 kB compressed).
+`features/analytics/gaps-url-state.ts`, `locale/gaps.ro.xlf`, `e2e/analytics-gaps.spec.ts`,
+`e2e/analytics-gaps-examples.spec.ts`. The panel is `@defer`red: its own chunk (wave 21: 49.8 kB, 15.9 kB gzip).
 
 ## How it works
 
@@ -36,7 +37,18 @@ its own chunk (49 kB, ~13 kB compressed).
   n changing across periods, coverage gaps, series breaks. CSVs: per period; catching up per place with the chips as
   summary lines; credits of every dataset used. PNGs of the three charts with footers.
 
+- Examples (wave 21, ADR-0070): `Countries/<CC>/Content/gaps.json` (`gaps.schema.json`) → the optional `gaps` member of
+  `content/<CC>.examples.<language>.json` (`GapsExample`: indicator, level, optional theme, measure, Lorenz period,
+  `catchUp`, `from`, `change`, caveats; absent = none). The content step leaves out and reports (`content.invalid`) an
+  unknown id or period, a sensitive or categorical indicator, a start at the latest period, `from`/`change` without
+  `catchUp`. `ContentStore.gapsTemplates` → `availableGapsTemplates` (catalog, ranked, level offered, periods, measure
+  and change the indicator allows) → `lx-gaps-gallery` (`<details>` open at first, cards drawn only while open; links
+  `routerLink="."`, merge, `replaceUrl`, all seven keys, a left-out one cleared; `aria-current` on the view's).
+  "What to look for" shows while `matchingGapsTemplate`: same indicator, level and catching up, and every key the
+  example names. RO: four (GDP per inhabitant and own revenue catch-up, unemployment catch-up, GDP total spread).
+
 ## Gotchas
 
 - `ro-population-density` is one 2.5 MB file: catching up at any level loads it (plus `links.json`, 174 kB).
-- No content kind for Gaps examples yet (`content-examples.schema.json`).
+- Chrome keeps a closed `<details>`'s content rendered-but-skipped: a transition inside never ends (axe's wait hangs),
+  so the gallery draws its cards only while open.

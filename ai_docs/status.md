@@ -1,41 +1,41 @@
-# Status (2026-12-07, after wave 20)
+# Status (2026-12-07, after wave 21)
 
 Current state only. Done work: `Documentation/Roadmap/history.md`. What is next and what waits for the owner:
-`Documentation/Roadmap/roadmap.md`. Wave 20 is done (ADRs 0065–0069); nothing is running.
+`Documentation/Roadmap/roadmap.md`. Wave 21 is done (ADRs 0068 accepted, 0070); nothing is running.
 
 ## Snapshot
 
 - Pipeline: .NET 10 console in modules (ADR-0059, [modules](modules.md)): `Core/`, `Sources/<Provider>/`, `Products/`,
   `Countries/RO/` (the pack, ADR-0032; generic code names no country and takes its words from the pack; `Core/` uses
   no module); spec files of registered kinds (ADR-0031/0060,
-  [spec-kinds](spec-kinds.md); `table` and `points` need no code, ADR-0061) with declared checks (ADR-0055); sources as `*.source.json`; JSON Schemas → generated TS
+  [spec-kinds](spec-kinds.md); `table` and `points` need no code, ADR-0061) with declared checks (ADR-0055; code builders
+  through `IDeclaresChecks`); sources as `*.source.json`; JSON Schemas → generated TS
   (ADR-0033); a plain `build` skips unchanged steps, and the code hash is per module (ADR-0038/0059).
-- Data (`src/UI/public/data`, 1.9 GB, 5,106 files; a bundle outside git, ADR-0039): 208 datasets (116 published, 92
-  partial), 1,748 indicators, 21 overlays, 86 sources (28 city GTFS feeds); levels country, 8 regions, 42 counties,
+- Data (`src/UI/public/data`, 2.0 GB, 5,174 files; a bundle outside git, ADR-0039): 209 datasets (112 published, 97
+  partial), 1,753 indicators, 21 overlays, 87 sources (28 city GTFS feeds; ANM climate grids 1961–2025, ADR-0068); levels country, 8 regions, 42 counties,
   3,181 UATs; place files (ADR-0037); `changelog.json`; `checks.json`; `links.json` (ADR-0058); `twins/RO/<level>.json`
-  (ADR-0066); `content/RO.json` + `RO.examples.{en,ro}.json` (ADR-0065); `representation/RO.json` (deputies and
+  (ADR-0066); `content/RO.json` + `RO.examples.{en,ro}.json` (ADR-0065; optional `gaps`, ADR-0070); `representation/RO.json` (deputies and
   senators 2008–2024: the only named people); `timetables/RO.json`; one live layer (`ro-usgs-earthquakes`, browser-direct).
 - Pages: Dashboard, Explore, God's Eye (scenes, overlays by year, lines, live earthquakes, scheduled trains, points
   nearby), Datasets, place pages (with twins), Analytics (compare and ranks, correlation 2D/3D with the residual map,
-  paradox check and matrix, 78 examples in 10 themes, Groups, Links found, Gaps), About, Data operations;
+  paradox check and matrix, 78 examples in 10 themes, Groups, Links found, Gaps with 4 examples), About, Data operations;
   search in the shell; `/embed/map`.
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian builds.
 
 ## Last verified
 
-2026-12-07, after wave 20:
-- Build of the merged tree: 241 steps (141 published, 100 partial, 0 failed); against the wave 20a data only the 10 new
-  steps and the expected issue counts (new budget years, one GTFS issue) differ.
-- `./build-test.sh`: .NET 1885/1885; web 207 files / 1450 tests; e2e first run 3 failures (a place-page axe timeout
-  under load, a global-search locator bug, the datasets budget after the catalog and build report grew); fixed the
-  locator, re-measured the budgets (God's Eye kept at its larger run); rerun e2e desktop 264 passed (2 skipped),
-  timing 27 passed.
+2026-12-07, after wave 21:
+- Full build of the merged tree: 242 steps (137 published, 105 partial, 0 failed), 1,344 s, peak 2.75 GB; against
+  wave 20 only `ro-climate-uat` (new), the five turnout `check.range` warnings and the recomputed flood analysis differ.
+- `./build-test.sh`: .NET 1922/1922; web 209 files / 1461 tests; e2e desktop 265 passed (2 skipped) + 1 failure, timing
+  25 + 2 failures; the three pass alone (desktop 19/19, timing 12/12): load flakes (`global-search.spec.ts:93` waits
+  60 s for `.search-slot`; the timing run got 404s from the static server while `dist` was rewritten).
 
 ## Known issues
 
 - Build and size:
-  - the pinned bundle is `data-2026-12-07T05-09-48Z` (contract v4 as amended, released 2026-12-07; equal to the local
-    data). A new data version needs `tools/data/pack.sh`, a release on `FrunzaDan/locatrix` and a pointer bump
+  - the pinned bundle is `data-2026-12-07T15-38-37Z` (contract v4 with the optional `gaps`, released 2026-12-07 after
+    wave 21; equal to the local data; the pointer is not committed yet). A new data version needs `tools/data/pack.sh`, a release on `FrunzaDan/locatrix` and a pointer bump
     (`tools/data/README.md`);
   - a change in a module reruns that module's steps and its users' (`Uses`); a change in `Core/` or the pack reruns
     every step once; `--refresh` recomputes floods (~12 min);
@@ -59,7 +59,11 @@ Current state only. Done work: `Documentation/Roadmap/history.md`. What is next 
 - Wave 20 data: RAN positions for 3.5 % of sites (926 points; 110 in another county than the record's); CNAIR lengths
   with decimal slips (3 left out); VMG yearly only 2020–2023 (full years), monthly from 2018 with defective months;
   SCL109B 1994 forms do not add up. Locals 2008 not found (roaep.ro behind reCAPTCHA).
-- Wave 19: turnout above 100 % in 330 UAT rows (max 233 %), not yet named by the build report (roadmap); links:
+- Turnout above 100 % in 330 UAT rows (max 233 %): published as AEP gives them, a `check.range` warning per dataset
+  (the five `ro-turnout-*` are partial); the cause is not stated by the source; names without the county are ambiguous.
+- Climate (`ro-climate-uat`, modelled): ANM changed the grid and the observation day in 2023 (notes, no series-break
+  flag); 393 cell-years with values on some days only left out (warning); 2026 left out until complete.
+- Wave 19: links:
   counties have no within check (their parent is the country); a straight trend can predict impossible values (shown as
   computed), and the residual table prints "%" for percentage points; God's Eye loads 50 or 56 requests run to run
   (budgets from the larger); `npx tsc -p e2e/tsconfig.json` fails in `city-transit.spec.ts` (before the wave).

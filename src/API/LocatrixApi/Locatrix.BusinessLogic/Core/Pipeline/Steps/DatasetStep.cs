@@ -55,6 +55,11 @@ public sealed class DatasetStep(IDatasetBuilder builder, SpecChecks specChecks) 
             CheckDeclaredIndicators(Id, builder.IndicatorIds, output.Dataset);
             // The checks its spec file declares (ADR-0055): issues only, the values are published as built.
             specChecks.Run(Id, output.Observations, buildContext.Geography, issues);
+            // A code builder declares the same checks through IDeclaresChecks, run by the same code (ADR-0055 amendment).
+            if (builder is IDeclaresChecks { Checks: { } declared })
+            {
+                SpecChecks.Run(declared, output.Observations, buildContext.Geography, issues);
+            }
             context.Executor.PublishDataset(Id, output, issues, timer, buildContext.RowsRead, buildContext.Geography);
         }, ex => context.Logger.LogError(ex, "Dataset {DatasetId} failed.", Id), ct);
         if (!published)

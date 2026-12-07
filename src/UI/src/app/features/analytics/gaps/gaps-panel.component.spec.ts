@@ -8,9 +8,11 @@ import { DatasetInfo } from '../../../interfaces/catalog';
 import { GeographyArtifact } from '../../../interfaces/geography';
 import { LinksArtifact } from '../../../interfaces/links';
 import { ObservationsArtifact } from '../../../interfaces/observations';
+import { GapsExample } from '../../../interfaces/content';
 import {
   FakeDataSource,
   TEST_CONFIG,
+  TEST_EXAMPLES,
   testCatalog,
   testDataset,
 } from '../../../testing/fake-data-source';
@@ -184,12 +186,40 @@ interface Internals {
   chips: () => readonly { key: string; value: string }[];
 }
 
-async function open(inputs: Record<string, string>) {
+/** Two published Gaps examples (wave 21, ADR-0070): one opens catching up; one names an indicator not in the catalog. */
+const GAPS_EXAMPLES: GapsExample[] = [
+  {
+    id: 'gdp-catch-up',
+    theme: 'economy',
+    title: 'Are the poorer regions catching up?',
+    question: 'Did the regions behind gain more?',
+    indicator: { datasetId: 'xx-gdp', indicatorId: 'gdp_per_inhabitant' },
+    level: 'nuts3',
+    catchUp: true,
+    change: 'diff',
+    lookFor: 'Whether the dots slope down.',
+    caveats: ['GDP is counted where it is produced.'],
+  },
+  {
+    id: 'rain',
+    title: 'Rain',
+    question: 'Is rain more even?',
+    indicator: { datasetId: 'xx-rain', indicatorId: 'rain' },
+    level: 'nuts3',
+    lookFor: 'Nothing.',
+  },
+];
+
+async function open(inputs: Record<string, string>, gaps?: readonly GapsExample[]) {
+  const source = new Testland();
+  if (gaps) {
+    source.examplesValue = { ...TEST_EXAMPLES, gaps };
+  }
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       { provide: APP_CONFIG, useValue: TEST_CONFIG },
-      { provide: LocatrixDataSource, useValue: new Testland() },
+      { provide: LocatrixDataSource, useValue: source },
       provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) }),
     ],
   });
@@ -300,5 +330,35 @@ describe('GapsPanelComponent (wave 20b, agent A1)', () => {
     const report = reports.at(-1)!;
     expect(report.state.indicator).not.toBe(CRIME);
     expect(report.notices.some((n) => n.includes(CRIME))).toBe(true);
+  });
+
+  it('offers no examples where the examples file has no gaps member (ADR-0070: absent is none)', async () => {
+    const { element } = await open({ gapind: GDP });
+    expect(element.querySelector('lx-gaps-gallery')).toBeNull();
+    expect(element.querySelector('.look-for')).toBeNull();
+  });
+
+  it('shows the examples the catalog can open; closed catching up is not the example yet', async () => {
+    const { element } = await open({ gapind: GDP, gaplevel: 'nuts3' }, GAPS_EXAMPLES);
+    const cards = element.querySelectorAll<HTMLAnchorElement>('lx-gaps-gallery a.example');
+    expect([...cards].map((c) => c.dataset['example'])).toEqual(['gdp-catch-up']);
+    expect(cards[0].textContent).toContain('GDP per inhabitant');
+    // Catching up is closed: not the example yet.
+    expect(element.querySelector('.look-for')).toBeNull();
+    expect(element.querySelector('[aria-current]')).toBeNull();
+  });
+
+  it('shows what to look for when a shared link is an example', async () => {
+    const shared = await open(
+      { gapind: GDP, gaplevel: 'nuts3', gapcatch: '1', gapchange: 'diff' },
+      GAPS_EXAMPLES,
+    );
+    const box = shared.element.querySelector('.look-for');
+    expect(box?.textContent).toContain('Are the poorer regions catching up?');
+    expect(box?.textContent).toContain('Whether the dots slope down.');
+    expect(box?.querySelector('.template-caveats')?.textContent).toContain('where it is produced');
+    expect(
+      shared.element.querySelector('a.example[aria-current="true"]')?.getAttribute('data-example'),
+    ).toBe('gdp-catch-up');
   });
 });

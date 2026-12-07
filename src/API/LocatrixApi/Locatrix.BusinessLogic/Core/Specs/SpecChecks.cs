@@ -20,7 +20,12 @@ public sealed record DatasetChecks(
 
 public sealed record SumsToCheck(string From, string To, IReadOnlyList<string> Indicators, double? Tolerance, string Severity);
 
-public sealed record RangeCheck(IReadOnlyList<string> Indicators, double? Min, double? Max, IReadOnlyList<string>? Levels, string Severity);
+/// <param name="NamePlaces">
+/// Code-declared checks only (never in a spec file): above 0, the failures of all the check's indicators are one issue
+/// with the counts per indicator and period, the extreme value and this many places with the most extreme values, by name.
+/// </param>
+public sealed record RangeCheck(
+    IReadOnlyList<string> Indicators, double? Min, double? Max, IReadOnlyList<string>? Levels, string Severity, int NamePlaces = 0);
 
 public sealed record CoverageCheck(string Level, int AtLeast, IReadOnlyList<string> Indicators, int? FromYear, string Severity);
 
@@ -154,6 +159,12 @@ public sealed class SpecChecks(IReadOnlyDictionary<string, DatasetChecks> declar
 
     private static void Range(RangeCheck check, Dictionary<string, List<Observation>> byIndicator, Places places, IssueLog issues)
     {
+        if (check.NamePlaces > 0)
+        {
+            NamedRange(check, byIndicator, places, issues);
+            return;
+        }
+
         foreach (var indicator in check.Indicators)
         {
             var failures = (byIndicator.GetValueOrDefault(indicator) ?? [])
@@ -168,6 +179,36 @@ public sealed class SpecChecks(IReadOnlyDictionary<string, DatasetChecks> declar
             }
         }
     }
+
+    /// <summary>One issue for the whole check: counts per indicator and period, the most extreme value, the places named.</summary>
+    private static void NamedRange(RangeCheck check, Dictionary<string, List<Observation>> byIndicator, Places places, IssueLog issues)
+    {
+        var failures = check.Indicators
+            .SelectMany(indicator => (byIndicator.GetValueOrDefault(indicator) ?? []).Select(o => (Indicator: indicator, Row: o)))
+            .Where(f => check.Levels is null || check.Levels.Contains(places.LevelOf(f.Row.GeoId) ?? "", StringComparer.Ordinal))
+            .Where(f => f.Row.Value < (check.Min ?? double.NegativeInfinity) || f.Row.Value > (check.Max ?? double.PositiveInfinity))
+            .ToList();
+        if (failures.Count == 0)
+        {
+            return;
+        }
+
+        var severalIndicators = check.Indicators.Count > 1;
+        var perPeriod = failures
+            .GroupBy(f => severalIndicators ? $"{f.Indicator} {f.Row.Period}" : f.Row.Period, StringComparer.Ordinal)
+            .OrderBy(g => g.Key, StringComparer.Ordinal)
+            .Select(g => $"{g.Key}: {g.Count()}");
+        var farthest = failures.OrderByDescending(f => Distance(f.Row.Value, check)).ThenBy(f => f.Row.GeoId, StringComparer.Ordinal).ToList();
+        var named = farthest.Take(check.NamePlaces)
+            .Select(f => $"{places.NameOf(f.Row.GeoId)} {f.Row.Period} ({Format(f.Row.Value)})");
+        Add(issues, check.Severity, RangeCode,
+            $"{string.Join(", ", check.Indicators)}: {failures.Count} values outside {Format(check.Min)}–{Format(check.Max)} (published as the source gives them); "
+            + $"per period: {string.Join(", ", perPeriod)}; the value farthest out: {Format(farthest[0].Row.Value)}; the {Math.Min(check.NamePlaces, failures.Count)} farthest out: {string.Join("; ", named)}.",
+            string.Join(", ", check.Indicators));
+    }
+
+    private static double Distance(double value, RangeCheck check) =>
+        check.Max is { } max && value > max ? value - max : check.Min is { } min && value < min ? min - value : 0;
 
     private static void Coverage(CoverageCheck check, Dictionary<string, List<Observation>> byIndicator, Places places, IssueLog issues)
     {
@@ -376,6 +417,8 @@ public sealed class SpecChecks(IReadOnlyDictionary<string, DatasetChecks> declar
     private sealed class Places(GeographyReference geography)
     {
         private readonly Dictionary<string, GeoEntity> _byId = geography.Entities.ToDictionary(e => e.Id, StringComparer.Ordinal);
+
+        public string NameOf(string geoId) => _byId.TryGetValue(geoId, out var e) ? e.Name : geoId;
 
         public string? LevelOf(string geoId) => _byId.TryGetValue(geoId, out var e) ? e.Level : null;
 

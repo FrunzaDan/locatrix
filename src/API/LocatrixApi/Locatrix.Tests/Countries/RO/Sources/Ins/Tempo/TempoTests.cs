@@ -35,7 +35,7 @@ public class TempoTests
         ];
 
         var issues = new IssueLog();
-        var derived = LevelSums.Derive(uats, geography, issues).ToList();
+        var derived = LevelSums.Derive(uats, geography, issues, "INS").ToList();
 
         Assert.Contains(derived, o => o is { GeoId: "RO121", Period: "2024", Value: 95000 });
         Assert.DoesNotContain(derived, o => o is { GeoId: "RO121", Period: "2025" });
@@ -65,7 +65,7 @@ public class TempoTests
         };
 
         var issues = new IssueLog();
-        var derived = LevelSums.Derive(uats, geography, issues, ins).ToList();
+        var derived = LevelSums.Derive(uats, geography, issues, "INS", ins).ToList();
 
         Assert.Contains(derived, o => o is { GeoId: "RO121", Period: "1992", Value: 100000 });
         Assert.Contains(derived, o => o is { GeoId: "RO", Period: "1992", Value: 22800000 });

@@ -12,13 +12,14 @@ import {
   CorrelationTemplateAxis,
   CorrelationTheme,
   DashboardContent,
+  GapsTemplate,
   GroupsTemplate,
 } from '../config/country-content.constants';
 import { ICONS, IconName } from '../config/icons.constants';
 import { SOURCE_LANGUAGE } from '../i18n/locale';
 
 // Pure functions from the published country content (ADR-0063) to what the pages read: every text in one language,
-// the shapes the dashboard, the correlation gallery and the Groups tab already use. The examples come one file per
+// the shapes the dashboard, the correlation gallery and the Groups and Gaps tabs already use. The examples come one file per
 // language with plain texts (ADR-0065); the dashboard's texts are per language code.
 
 /** A published text in `language`, English when it has none (the build checks every catalog language is there). */
@@ -127,5 +128,30 @@ export function groupsTemplates(examples: ContentExamplesArtifact): GroupsTempla
         ...(e.caveats ? { caveats: [...e.caveats] } : {}),
       },
     ];
+  });
+}
+
+/**
+ * The Gaps examples of one language's file (wave 21). `gaps` is an additive optional member of contract v4 (ADR-0070):
+ * a file without it (data built before it, a country without them) has none.
+ */
+export function gapsTemplates(examples: ContentExamplesArtifact): GapsTemplate[] {
+  return (examples.gaps ?? []).map((e) => {
+    const t = theme(e.theme);
+    return {
+      id: e.id,
+      title: e.title,
+      question: e.question,
+      indicator: { datasetId: e.indicator.datasetId, indicatorId: e.indicator.indicatorId },
+      level: e.level,
+      lookFor: e.lookFor,
+      ...(t ? { theme: t } : {}),
+      ...(e.measure ? { measure: e.measure } : {}),
+      ...(e.period ? { period: e.period } : {}),
+      ...(e.catchUp ? { catchUp: true } : {}),
+      ...(e.catchUp && e.from ? { from: e.from } : {}),
+      ...(e.catchUp && e.change ? { change: e.change } : {}),
+      ...(e.caveats ? { caveats: [...e.caveats] } : {}),
+    };
   });
 }

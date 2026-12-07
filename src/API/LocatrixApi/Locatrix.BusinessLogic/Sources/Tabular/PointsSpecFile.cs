@@ -41,6 +41,7 @@ public sealed record PointsSpecFile(
     string? DateProperty = null,
     PointsStyleSpecFile? Style = null,
     PointsTilesSpecFile? Tiles = null,
+    SpecChecksFile? Checks = null,
     [property: JsonPropertyName("$schema")] string? Schema = null);
 
 /// <summary>
@@ -94,4 +95,5 @@ public sealed record PointsSpec(
     int CoordinateDecimals,
     string? Period,
     string? DateProperty,
-    OverlayTileSpec? Tiles);
+    OverlayTileSpec? Tiles,
+    DatasetChecks? Checks = null);

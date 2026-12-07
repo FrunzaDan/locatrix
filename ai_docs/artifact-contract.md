@@ -28,3 +28,6 @@ How the C# artifact records become JSON Schemas and TS interfaces, and how they 
   source checks every file (`core/data/contract-version.ts`); a refused file sets `DataVersionState`, shown by `lx-view-state`.
 - ADR-0065 (wave 20): v4 amended before release: `content/<CC>.json` `examples` maps language → `content/<CC>.examples.<lang>.json`
   (plain strings, `language`); the catalog has no `featured` (the content's `kpis`/`rankings`); a v3 catalog's is still read.
+- ADR-0070 (wave 21): additive optional members within a released version: a new member whose absence means none,
+  optional in the schema, `schemaVersion` unchanged; readers treat it as absent = none. Added so far: `gaps` in
+  `content/<CC>.examples.<language>.json` (wave 21, `GapsExample`).

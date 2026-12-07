@@ -5,7 +5,8 @@
 An indicator is observed (the default, published without a `kind`) or modelled: a projection under a named scenario
 ("RCP4.5"). Modelled values are never ranked against observations. Modelled data: the six `ro-roadapt-*`
 datasets (wave 15 R): 30-year window means (1971-2000, 2021-2050, 2041-2070, 2071-2100) of RO-ADAPT's model median,
-RCP4.5 and RCP8.5, each with a model band (`Band`: p25/p75 or p10/p90 of the models). Band edges are never ranked
+RCP4.5 and RCP8.5, each with a model band (`Band`: p25/p75 or p10/p90 of the models); and `ro-climate-uat` (wave 21 C,
+ADR-0068): yearly values 1961–2025 from ANM's ~1 km interpolated daily grids, scenario "ANM 1 km", no direction. Band edges are never ranked
 (`PlaceRankPolicy.IsRanked(indicator, datasetIndicators)`) nor offered in pickers (`offeredInPickers`).
 
 ## Key files / paths

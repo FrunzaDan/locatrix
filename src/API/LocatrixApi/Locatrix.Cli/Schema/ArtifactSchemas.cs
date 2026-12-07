@@ -129,7 +129,7 @@ public static class ArtifactSchemas
                 "A country's dashboard (stat tiles, rankings, coverage words: its headline indicators, ADR-0065), the plurals of its levels, the order of its place names and the paths of its example files per language, from Countries/<CC>/Content/dashboard.json; every id checked against the build's catalog, an entry with an unknown one left out and reported (ADR-0063). Texts per language code, English always. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(CountryContentArtifact))),
             Document(ContentExamplesFile, "Locatrix example questions (content/<CC>.examples.<language>.json)",
-                "A country's example questions of Analytics (correlation and Groups tabs) in one language, texts as plain strings (ADR-0065), from Countries/<CC>/Content/correlations.json and groups.json; every id checked against the build's catalog, an entry with an unknown one left out and reported (ADR-0063). They ask and point, never state a result. Nulls left out.",
+                "A country's example questions of Analytics (correlation, Groups and Gaps tabs) in one language, texts as plain strings (ADR-0065), from Countries/<CC>/Content/correlations.json, groups.json and gaps.json (the optional gaps member, ADR-0070: absent means none); every id checked against the build's catalog, an entry with an unknown one left out and reported (ADR-0063). They ask and point, never state a result. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(ContentExamplesArtifact))),
         ];
     }
@@ -216,6 +216,12 @@ public static class ArtifactSchemas
         [(typeof(CorrelationExample), nameof(CorrelationExample.Line))] = Value(b => b.EnumRef("CorrelationLine", typeof(CorrelationLines))),
         [(typeof(GroupsExample), nameof(GroupsExample.Level))] = Value(GeoLevel),
         [(typeof(GroupsExample), nameof(GroupsExample.By))] = Value(b => b.EnumRef(nameof(GroupsBy), typeof(GroupsBy))),
+        [(typeof(GapsExample), nameof(GapsExample.Level))] = Value(GeoLevel),
+        [(typeof(GapsExample), nameof(GapsExample.Theme))] = Value(b => b.EnumRef("CorrelationTheme", typeof(CorrelationThemes))),
+        [(typeof(GapsExample), nameof(GapsExample.Measure))] = Value(b => b.EnumRef("GapsMeasure", typeof(GapsMeasures))),
+        [(typeof(GapsExample), nameof(GapsExample.Change))] = Value(b => b.EnumRef("GapsChange", typeof(GapsChanges))),
+        [(typeof(GapsExample), nameof(GapsExample.Period))] = Value(Period),
+        [(typeof(GapsExample), nameof(GapsExample.From))] = Value(Period),
         [(typeof(OverlayInfo), nameof(OverlayInfo.Geometry))] = Value(b => b.EnumRef(nameof(OverlayGeometry), typeof(OverlayGeometry))),
         [(typeof(OverlayTime), nameof(OverlayTime.Resolution))] = Value(b => b.EnumRef(nameof(OverlayTimeResolution), typeof(OverlayTimeResolution))),
         [(typeof(OverlayInfo), nameof(OverlayInfo.Status))] = Value(Status),

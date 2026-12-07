@@ -1,0 +1,62 @@
+<details class="examples" [open]="open()" (toggle)="onToggle($event)">
+  <summary>
+    <lx-icon name="help" [size]="18" />
+    <span
+      class="summary-title"
+      i18n="Opens the list of the Gaps tab's example questions@@gaps.gallery.summary"
+      >Example questions</span
+    >
+    <span class="summary-count lx-num">{{ cards().length }}</span>
+    <span
+      class="lx-muted summary-hint"
+      i18n="Next to Example questions on the Gaps tab@@gaps.gallery.hint"
+      >Start from a ready-made indicator and level</span
+    >
+    <lx-icon name="expand_more" class="chevron" [size]="18" />
+  </summary>
+  <!-- Drawn only while open: Chrome keeps a closed <details>'s content rendered-but-skipped, so a transition inside it
+       (a card's hover lift) would never end. -->
+  @if (open()) {
+    <ul class="example-list">
+      @for (c of cards(); track c.template.id) {
+        <li>
+          <a
+            class="example lx-hover-lift"
+            [class.active]="c.template.id === activeId()"
+            [attr.aria-current]="c.template.id === activeId() ? 'true' : null"
+            [attr.data-example]="c.template.id"
+            routerLink="."
+            [queryParams]="c.params"
+            queryParamsHandling="merge"
+            [replaceUrl]="true"
+          >
+            <span class="example-top">
+              <span class="example-theme"
+                ><lx-icon [name]="c.themeIcon" [size]="14" />{{ c.themeLabel }}</span
+              >
+              @if (c.template.catchUp) {
+                <span
+                  class="badge"
+                  i18n="
+                    Badge of a Gaps example that opens the catching-up
+                    scatter@@gaps.gallery.badgeCatchUp"
+                  >Catching up</span
+                >
+              }
+            </span>
+            <span class="example-title">{{ c.template.title }}</span>
+            <span class="example-question">{{ c.template.question }}</span>
+            <span class="example-meta lx-muted">
+              <span class="meta"
+                ><lx-icon name="leaderboard" [size]="14" /><span>{{ c.indicatorName }}</span></span
+              >
+              <span class="meta"
+                ><lx-icon name="location_on" [size]="14" /><span>{{ c.levelLabel }}</span></span
+              >
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</details>

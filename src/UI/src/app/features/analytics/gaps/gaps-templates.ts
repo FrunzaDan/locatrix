@@ -1,0 +1,109 @@
+import { GapsTemplate } from '../../../core/config/country-content.constants';
+import { IconName } from '../../../core/config/icons.constants';
+import { DatasetInfo, IndicatorDefinition, indicatorKey } from '../../../interfaces/catalog';
+import { GeoLevel } from '../../../interfaces/geography';
+import { ratioBasis } from '../../../shared/analytics/inequality';
+import { isRanked } from '../../../shared/indicators/indicator-traits';
+import { ON } from '../analytics-url-state.constants';
+import { themeIcon } from '../correlation/correlation-icons';
+import { CORRELATION_THEME_LABELS, OTHER_THEME_LABEL } from '../correlation/correlation-themes';
+import { GapsQuery, GapsUrlState } from '../gaps-url-state';
+import { changeModes, offeredMeasures } from './gaps-measures';
+
+/**
+ * The Gaps tab's examples (wave 21, ADR-0070): which ones the catalog can show, the link of each, the cards of the
+ * gallery and the one the current view is. Pure functions over `ContentStore.gapsTemplates`.
+ */
+
+/** The query parameters an example sets: all of the tab's keys (a key it leaves out is cleared: the tab's default). */
+export function gapsTemplateParams(template: GapsTemplate): Record<keyof GapsQuery, string | null> {
+  const catchUp = !!template.catchUp;
+  return {
+    gapind: indicatorKey(template.indicator),
+    gaplevel: template.level,
+    gapmeasure: template.measure ?? null,
+    gapperiod: template.period ?? null,
+    gapcatch: catchUp ? ON : null,
+    gapfrom: catchUp ? (template.from ?? null) : null,
+    gapchange: catchUp ? (template.change ?? null) : null,
+  };
+}
+
+/**
+ * The examples the tab can open as they are: the indicator is in the catalog and ranked (ADR-0048; the build checks
+ * this too), its dataset is published at the example's level, which is one the tab offers (`levels`), and every
+ * period, measure and change the example names is one the indicator has. Any other is hidden rather than opened with
+ * a fallback.
+ */
+export function availableGapsTemplates(
+  templates: readonly GapsTemplate[],
+  datasets: readonly DatasetInfo[],
+  levels: readonly GeoLevel[],
+): GapsTemplate[] {
+  return templates.filter((t) => {
+    const dataset = datasets.find((d) => d.id === t.indicator.datasetId);
+    const indicator = dataset?.indicators.find((i) => i.id === t.indicator.indicatorId);
+    if (!dataset || !indicator || !isRanked(indicator)) {
+      return false;
+    }
+    const periods = dataset.periods;
+    return (
+      levels.includes(t.level) &&
+      dataset.geoLevels.includes(t.level) &&
+      (!t.period || periods.includes(t.period)) &&
+      (!t.from || (periods.includes(t.from) && periods.at(-1) !== t.from)) &&
+      (!t.measure || offeredMeasures(ratioBasis(indicator)).includes(t.measure)) &&
+      (!t.change || changeModes(indicator).includes(t.change))
+    );
+  });
+}
+
+/**
+ * The example the view is: the same indicator, level and catching up (open or closed), and every other key the
+ * example names (measure, Lorenz period, start, change) as it names it. A key it leaves out may be anything: the example
+ * opened it at the tab's default, and the reader may move it without leaving the example.
+ */
+export function matchingGapsTemplate(
+  templates: readonly GapsTemplate[],
+  state: GapsUrlState,
+): GapsTemplate | undefined {
+  const same = (named: string | undefined, value: string | null) => !named || named === value;
+  return templates.find(
+    (t) =>
+      indicatorKey(t.indicator) === state.indicator &&
+      t.level === state.level &&
+      !!t.catchUp === state.catchUp &&
+      same(t.measure, state.measure) &&
+      same(t.period, state.period) &&
+      same(t.from, state.from) &&
+      same(t.change, state.change),
+  );
+}
+
+/** A card of the gallery: the example, its link and the words around its title. */
+export interface GapsCard {
+  readonly template: GapsTemplate;
+  readonly params: Record<keyof GapsQuery, string | null>;
+  readonly themeLabel: string;
+  readonly themeIcon: IconName;
+  /** The indicator's name in the catalog. */
+  readonly indicatorName: string;
+  /** The level's plural ("Counties"). */
+  readonly levelLabel: string;
+}
+
+/** The gallery's cards, in the examples' order. */
+export function gapsCards(
+  templates: readonly GapsTemplate[],
+  indicatorOf: (template: GapsTemplate) => IndicatorDefinition | undefined,
+  levelLabel: (level: GeoLevel) => string,
+): GapsCard[] {
+  return templates.map((template) => ({
+    template,
+    params: gapsTemplateParams(template),
+    themeLabel: template.theme ? CORRELATION_THEME_LABELS[template.theme] : OTHER_THEME_LABEL,
+    themeIcon: themeIcon(template.theme ?? 'other'),
+    indicatorName: indicatorOf(template)?.name ?? indicatorKey(template.indicator),
+    levelLabel: levelLabel(template.level),
+  }));
+}

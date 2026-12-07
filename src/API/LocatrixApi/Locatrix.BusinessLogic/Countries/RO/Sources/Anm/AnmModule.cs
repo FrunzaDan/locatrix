@@ -1,5 +1,6 @@
 using Locatrix.BusinessLogic.Core.Modules;
 using Locatrix.BusinessLogic.Core.Overlays;
+using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Specs;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Anm.RoAdapt;
 using Microsoft.Extensions.DependencyInjection;
@@ -7,7 +8,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Anm;
 
 /// <summary>
-/// The National Meteorological Administration (ANM): the RoAdapt climate projections (spec kind) and the weather stations overlay.
+/// The National Meteorological Administration (ANM): the RoAdapt climate projections (spec kind), the weather stations overlay
+/// and the yearly climate per UAT from the daily 1 km grids (<see cref="ClimateUatBuilder"/>, ADR-0068).
 /// </summary>
 public sealed class AnmModule : IPipelineModule
 {
@@ -23,5 +25,6 @@ public sealed class AnmModule : IPipelineModule
     {
         SpecKindRegistry.AddBuilders(services, Kinds, specs);
         services.AddSingleton<IOverlayBuilder, WeatherStationsOverlayBuilder>();
+        services.AddSingleton<IDatasetBuilder, ClimateUatBuilder>();
     }
 }

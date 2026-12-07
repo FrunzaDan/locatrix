@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Locatrix country content: Gaps examples (ADR-0063, ADR-0070)",
+  "description": "A country's Countries/<CC>/Content/gaps.json: the example questions of Analytics → Gaps (wave 21). Each opens one ranked indicator at a level, every period (how far apart the places are), and optionally \"Did the places behind catch up?\"; a member left out keeps the tab's default. Ask and point (ADR-0048 amendment 2026-12-06). Published once per catalog language as the optional gaps member of content/<CC>.examples.<language>.json (ADR-0070). Read strictly by ContentFiles (unknown members, missing required members and nulls fail the file, which is then not published and is reported); every dataset, indicator, level and period is checked by the content step against the build's catalog, and an entry that names one the catalog does not have, or a sensitive or categorical indicator, is left out and reported as an error (content.invalid). This schema documents the same format for people and editors; ContentStepTests keeps the two in step and validates the committed files against it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "gaps"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "gaps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/gaps"
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "description": "A text in English and every catalog language, e.g. {\"en\": \"Counties\", \"ro\": \"Județe\"}.",
+      "type": "object",
+      "required": [
+        "en"
+      ],
+      "propertyNames": {
+        "pattern": "^[a-z]{2}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "indicator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "datasetId",
+        "indicatorId"
+      ],
+      "properties": {
+        "datasetId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "description": "A published dataset of the country."
+        },
+        "indicatorId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "description": "One of its indicators."
+        }
+      }
+    },
+    "level": {
+      "enum": [
+        "country",
+        "nuts1",
+        "nuts2",
+        "nuts3",
+        "lau",
+        "locality"
+      ]
+    },
+    "texts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "period": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "One of the dataset's periods (\"2024\", \"2024-12\", \"2025-Q4\")."
+    },
+    "gaps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "question",
+        "indicator",
+        "level",
+        "lookFor"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "Stable and unique (keys and test names, never shown)."
+        },
+        "title": {
+          "$ref": "#/$defs/text",
+          "description": "Short title of the card; may be pointed, never states a result."
+        },
+        "question": {
+          "$ref": "#/$defs/text",
+          "description": "The question the view answers, one sentence."
+        },
+        "indicator": {
+          "$ref": "#/$defs/indicator",
+          "description": "A ranked indicator (never sensitive or categorical); every period of it is read."
+        },
+        "level": {
+          "$ref": "#/$defs/level"
+        },
+        "lookFor": {
+          "$ref": "#/$defs/text",
+          "description": "What to look for: patterns, outliers, what would support or contradict the idea. Never a number."
+        },
+        "theme": {
+          "enum": [
+            "people",
+            "health",
+            "education",
+            "economy",
+            "public-money",
+            "housing-environment",
+            "safety-justice",
+            "civic",
+            "two-sources",
+            "hard-questions"
+          ],
+          "description": "What it is about (the correlation examples' themes); absent: Other."
+        },
+        "measure": {
+          "enum": [
+            "gini",
+            "cv",
+            "ratio",
+            "gap",
+            "sd"
+          ],
+          "description": "The measure drawn over time (gapmeasure); absent: the first the indicator allows."
+        },
+        "period": {
+          "$ref": "#/$defs/period",
+          "description": "The Lorenz curve's period (gapperiod); absent: the latest."
+        },
+        "catchUp": {
+          "const": true,
+          "description": "Opens with \"Did the places behind catch up?\" open (gapcatch=1); absent: closed."
+        },
+        "from": {
+          "$ref": "#/$defs/period",
+          "description": "The catching-up start (gapfrom), not the dataset's latest period; only with catchUp. Absent: the earliest."
+        },
+        "change": {
+          "enum": [
+            "diff",
+            "pct"
+          ],
+          "description": "The change to the latest period as a difference or a % change (gapchange); only with catchUp. Absent: as the indicator's change views do."
+        },
+        "caveats": {
+          "$ref": "#/$defs/texts",
+          "description": "Caveats of this example (the tab adds the general ones)."
+        }
+      }
+    }
+  }
+}

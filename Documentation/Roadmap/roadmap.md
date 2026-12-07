@@ -3,17 +3,17 @@
 What is left to do and what waits for the owner. Done work: [history.md](history.md). Current state and known issues:
 `ai_docs/status.md`. A prepared or running wave: `agent-plan-<date>.md` in this folder.
 
-## Where we are (after wave 20, 2026-12-07)
+## Where we are (after wave 21, 2026-12-07)
 
-Milestone 1 (static data platform) is done and well past its scope: 208 datasets (1,748 indicators), 21 overlays and 86
-cited sources at country, region, county and UAT level (catalog of the wave 20 build); place pages with twins, search, God's Eye,
+Milestone 1 (static data platform) is done and well past its scope: 209 datasets (1,753 indicators), 21 overlays and 87
+cited sources at country, region, county and UAT level (catalog of the wave 21 build); place pages with twins, search, God's Eye,
 Analytics (compare, correlation with a matrix, Groups, Links found, Gaps, "hard questions"), English and
 Romanian, WCAG-checked; live earthquakes and scheduled trains in God's Eye. Still static (ADR-0001): no backend has been needed. Nothing is released yet.
 
 | Milestone | Goal | State |
 |---|---|---|
 | M1 Static data platform | Real Romanian data end to end, every number cited | Done 2026-12-03 |
-| M1.5 Public static release | Host, data out of git, Romanian reviewed | Owner-led; data bundle on (ADR-0039, `data-2026-12-07T05-09-48Z`) |
+| M1.5 Public static release | Host, data out of git, Romanian reviewed | Owner-led; data bundle on (ADR-0039, `data-2026-12-07T15-38-37Z`) |
 | M2 Platform backend | API, PostgreSQL/PostGIS, jobs, geography versioning, auth, a proxy for live feeds | When a trigger holds |
 | M3 Private data, advanced analytics | Uploads, spatial joins, composite indices, a second country | Later |
 
@@ -27,29 +27,30 @@ needs a key or a proxy (ADR-0053, proposed).
 choices (ADR-0062 amendment), M5's `-points` overlay names (ADR-0063 as built) and phase 8's "not now" (ADR-0064, with
 its revisit triggers). Its leftovers were closed in wave 20.
 
-**Done: wave 20** (2026-12-06/07, `history.md`; ADRs 0065–0069). Open from it (the amended v4 data was released as
-`data-2026-12-07T05-09-48Z`): `LevelSums` issue texts still say
-"INS" (Core ratchet line); a pack without a heritage register fails the Wikidata step loudly instead of skipping it;
-`wikidata.source.json` names P1770; no content kind for Gaps examples (four checked links in history); catching up
+**Done: wave 21** (2026-12-07, `history.md`; ADRs 0068 accepted, 0070). Open from it: the local data (climate, turnout
+warnings, Gaps examples) is not released (`pack.sh`, owner's word; its notes name `gaps`, ADR-0070); a sourced cause
+for turnout above 100 % (AEP or the law; roaep.ro behind reCAPTCHA); turnout issue names are ambiguous without the county
+("Bara"); `ro-wastewater-agglomerations` `secondary` runs −24.31…1.2 (a defect or another quantity?); ANM's 2023 grid and
+observation-day change as a series break?; the `ro-climate-uat` 2026 year when complete; the Gaps gallery has no theme
+filter (4 examples); ADR-0070 Proposed.
+
+**Done: wave 20** (2026-12-06/07, `history.md`; ADRs 0065–0069). Open from it: catching up
 loads the 2.5 MB density file (split `ro-population-density` per year?); twins' municipal file is 187 kB gzip; the
 `points` kind has no decimal comma, thousands separator or XML; Ploiești's GTFS calendar (to 2080) is over the kind's
 10-year limit; local budgets 2025 need a new layout; a monthly per-1,000 ratio needs a period rule; SCL109B's full
 levels × forms cross not published.
 
 Other candidates (each needs its licence checked by the agent):
-- **Data:** ANM daily climate grids (ADR-0068 proposed: a one-year spike with PureHDF first); CORINE land cover shares
-  (ADR-0069 proposed: EEA services answered 503, retry); ONRC companies per UAT (DPIA first, O9); Research 11's rest
+- **Data:** CORINE land cover shares
+  (ADR-0069 proposed: EEA services answered 503 on 2026-12-06 and 2026-12-07, retry; the CLMS download login untried); ONRC companies per UAT (DPIA first, O9); Research 11's rest
   (CESTRIN, ANRSC); noise contours of the noise maps (the roads layer holds only the sources).
-- **Pipeline:** a `checks` block for `gtfs-static`; consistency checks for schools, pharmacies and hospitals (Research 11);
+- **Pipeline:** consistency checks for schools, pharmacies and hospitals (Research 11);
   a station-to-place index (so "Show departures" hides where there is no station); a byte size per overlay (for the
   "Points nearby" checkboxes); more cited targets (Romania's national 2030 commitments, if the owner wants them).
-- **Analytics:** Gaps examples in the content (needs a content kind); population-weighted Gini/CV as an option.
-- **Data quality (wave 19):** turnout above 100 % in 330 UAT rows of the five turnout datasets (max 233 %; likely
-  voters on supplementary lists): a declared check (warning with counts) and a catalog note; today the build report
-  does not name it.
+- **Analytics:** population-weighted Gini/CV as an option.
 - **Site:** map questions (guided views that ask and point, never state a result); Explore's category filter in the link (only if the owner wants it).
 - **Release (owner-led):** a host (`Documentation/Hosting.md`, `tools/host/check-host.sh`); the data bundle is on (ADR-0039;
-  `data-2026-12-07T05-09-48Z` pinned); native-speaker review of the Romanian; scheduled `build --changed` and basemap refresh in
+  `data-2026-12-07T15-38-37Z` pinned); native-speaker review of the Romanian; scheduled `build --changed` and basemap refresh in
   the owner's CI; the IGSU flood package expires 2027-02-24 (builds warn from 2026-12-26).
 
 ## Not possible now (and why)
@@ -80,6 +81,7 @@ Other candidates (each needs its licence checked by the agent):
 | O19 | Waves 15–16 questions, **taken at the recommendation, marked "assumed"** | POIM per county; one description file per dataset; no country values on county/UAT pages; no comparison words on sensitive values; `checks.json` on scroll; RO-ADAPT `txge35`, `hwd`, 1971–2000 reference, 2 decimals; misplaced rail stations flagged; SEAP 2026 after Q4; indictment and programme-money notes; person-named parties by abbreviation; USGS live only, no proxy, no webcam layer; scheduled trains from timetables; elections 2012/2019, voters by age and sex (counts and shares, one dataset per election type); minority deputies and the Senate. The owner may overturn any |
 | ADRs | Proposed, waiting for acceptance | 0046–0049 (wave 15, implemented), 0050–0053 (wave 16, implemented), 0054–0055 (wave 17, implemented), 0056 (UX wave, implemented), 0057 (wave 18, implemented), 0058 (wave 19, implemented), 0065–0066 (wave 20, implemented), 0068–0069 (wave 20, nothing built) |
 | Wave 20 | Assumed in the wave (2026-12-06/07; owner: "go with your recommendations") | Contract v4 amended before release (examples per language, no catalog `featured`; ADR-0065) / a v5; live id `ro-usgs-earthquakes` with the old id kept; Wikidata register from the pack / builder moved to `Countries/RO`; Core seams, allow-lists empty; RAN under CC BY-SA 4.0 (the records' statement) / OGL-ROU-1.0 (the package's); RAN's 110 points in another county than their record kept with a note / dropped; local budgets 2015–2023 from dpfbl.mdrap.ro with "licence not stated" (O16); budget totals that break the identity (Buzău communes 2018–2019 expenditure 0) published as printed and reported / left out; VMG yearly = 12-month mean and yearly sum, full years only (2020–2023) / December or partial years; VMG without a sensitivity (no social-assistance value in the contract) / a contract change; CNAIR roads as an overlay only / also km per UAT; Gaps: ranked indicators only, unweighted, fifths by mean / weighted; matrix cells from n ≥ 10 / 30; twins basis (counties: + employees per 1,000, agriculture share, start 2012; municipalities: + floor area per inhabitant, start 2014, no employees per 1,000), 5 twins, tolerance 1 year, municipal file loaded on view / split per county; NetCDF and CORINE as ADRs only; ONRC left out |
+| Wave 21 | Assumed in the wave (2026-12-07; owner: "do wave 21") | Turnout over 100 % published as AEP gives it with a warning per dataset and a catalog note / capped / dropped / info; code builders declare checks (`IDeclaresChecks`) / a bespoke AEP issue; `checks` for `gtfs-static` and `points` (points: range only) / none; `LevelSums` takes the totals' source from the caller / unchanged; Wikidata without a register skips with an info issue / fails; Gaps examples as an optional `gaps` member within v4 (ADR-0070) / contract v5; Gaps unweighted / weighted; ADR-0068 spike then `ro-climate-uat` in full / report only; CORINE: one retry, else a dated line |
 | Wave 16 | Assumed in the wave | National-minority deputies as `Minorități naționale` (no place); senators with party now only; all 21 ends of suspect rail stretches flagged; the train clock not in the URL (wave 17 C); voters by age kept as counts and shares; the live layer's "failed" rule as N read ADR-0050 |
 | Audit fixes | Assumed in the wave (2026-12-05) | Timetable `Zile` bit 7 ("also on holidays"?, undocumented) left unread and reported as info `timetables.holiday-bit` (R 4416, 7035, 7036) / read it (fixes 4416 only); a truncated yearly file not caught by the keep check (atomic writes + `PublishedData` test) / hash every part per build (~1.3 s); polygons released under memory pressure / at a fixed point after the overlays |
 | Wave 17 | Assumed in the wave (2026-12-05) | City GTFS: TPBI's site terms claim IP over site content but name no feed licence: "licence not stated" (O16), counts only / write to TPBI; an expired feed is left out with a warning (its UATs lose values) / the dataset goes stale; "higher is better" on departures and stops per 1,000 / none on stops; declared checks as warnings, 5 datasets published → partial on real source defects / "info" to keep status; GDP and GVA not checked to the country (Extra-Regio); local-budget 2008 capital shares over 100 % only reported / left out at the source; senators' party = last session's, none when that is empty (3–20 per legislature) / an earlier session's; mayor-party raw category codes reshuffle when a year is added (labels and named colours stable) / fixed codes; "nearby" on place pages loads all 11 point overlays (1.65 MB gzip) on one button / a checkbox per layer; nearby distance to the bounding box, not the boundary |
