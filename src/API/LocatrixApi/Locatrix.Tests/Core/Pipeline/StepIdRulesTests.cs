@@ -102,8 +102,6 @@ public class StepIdRulesTests
 
         public IReadOnlyList<IBoundarySource> Boundaries => [];
 
-        public FeaturedIndicators Featured { get; } = new([], []);
-
         public IReadOnlyList<CategoryInfo> Categories => [];
 
         public IReadOnlyDictionary<string, IReadOnlyList<string>> FormerIds =>
@@ -114,7 +112,7 @@ public class StepIdRulesTests
 
         public IReadOnlyList<GeoLevelInfo> Levels(IReadOnlyDictionary<string, string> boundaries) => [];
 
-        public CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries, FeaturedIndicators? featured) =>
+        public CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries) =>
             throw new NotSupportedException();
     }
 }

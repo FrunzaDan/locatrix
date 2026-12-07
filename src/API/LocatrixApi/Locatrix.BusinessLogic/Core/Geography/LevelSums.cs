@@ -14,8 +14,9 @@ public static class LevelSums
 {
     /// <summary>
     /// Sums lowest-level (UAT) values into county and national totals when coverage is complete. <paramref name="sourceTotals"/>
-    /// (the source's own county and national totals, by geo id and period; INS TEMPO's TOTAL rows) are checked against the
-    /// sums and published where the sum is incomplete. The issue texts name INS, the only source that gives totals so far.
+    /// (the source's own county and national totals, by geo id and period; for example Romania's INS TEMPO TOTAL rows) are
+    /// checked against the sums and published where the sum is incomplete. The issue texts still name INS, the only source
+    /// that gives totals so far (a ratchet line in CountryNeutralityTests until they name the source given by the caller).
     /// </summary>
     public static IEnumerable<Observation> Derive(
         IReadOnlyList<Observation> uatObservations, GeographyReference geography, IssueLog issues,

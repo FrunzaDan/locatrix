@@ -21,4 +21,8 @@ public sealed class RatiosModule : IPipelineModule
     {
         SpecKindRegistry.AddBuilders(services, Kinds, specs);
     }
+
+    /// <summary>Every ratio spec's inputs name a buildable dataset and indicator (<see cref="RatioInputCheck"/>).</summary>
+    public void CheckInputs(DatasetSpecs specs, IReadOnlyDictionary<string, IReadOnlyCollection<string>> buildable) =>
+        RatioInputCheck.Check(specs, buildable);
 }

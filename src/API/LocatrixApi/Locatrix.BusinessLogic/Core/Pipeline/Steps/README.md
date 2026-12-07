@@ -12,7 +12,7 @@ run's state (previous build, geographies, boundary levels, datasets, overlays, p
 | `DatasetStep` | Datasets | `IDatasetBuilder` | skipped; its entry is carried over after Derived |
 | `OverlayStep` | Overlays | `IOverlayBuilder` | skipped; carried over after Derived |
 | `DerivedStep` | Derived | `IDerivedDatasetBuilder` (build order) | skipped unless a dependent; carried over |
-| `PlacesStep` | Places | pack | its report step is carried |
+| `PlacesStep` | Places | pack (calls the `IPlaceFilesWriter`) | its report step is carried |
 | `CatalogTextsStep` | CatalogTexts | run | always runs |
 
 Steps with their own module (`Products/Checks/ChecksStep.cs`, `Products/Links/LinksStep.cs`,

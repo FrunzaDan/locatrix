@@ -1,9 +1,9 @@
 import type { Page } from '@playwright/test';
 import { expect, param, test } from './fixtures';
 
-// The correlation tabs' example questions (published `content/<CC>.examples.json`, ADR-0063) are links. Every one must open on
-// the published data exactly as written: no period, indicator or level replaced (no link notice, the URL unchanged),
-// at least three places, and the example's notes shown.
+// The correlation tabs' example questions (published `content/<CC>.examples.<language>.json`, ADR-0063, ADR-0065) are
+// links. Every one must open on the published data exactly as written: no period, indicator or level replaced (no link
+// notice, the URL unchanged), at least three places, and the example's notes shown.
 
 const PARAMS = ['tab', 'x', 'xperiod', 'y', 'yperiod', 'level'] as const;
 

@@ -69,5 +69,9 @@ Paths moved by ADR-0059 (2026-12-06): ADRs written before it name the old backen
 | [0062](0062-web-feature-folders-and-boundaries.md) | Web feature folders (`core/`, `shared/`, `features/`) and import boundaries and file size enforced by ESLint | Accepted (owner, 2026-12-06) |
 | [0063](0063-artifact-contract-v4.md) | Contract v4: geo codes as scheme/value, `schemaVersion` on every artifact, `<cc>-` ids with `formerIds`, country content published as data | Accepted (owner, 2026-12-06) |
 | [0064](0064-data-partitioning-measured.md) | Data partitioning measured: place files stay whole, one bundle; revisit triggers | Accepted (main session under the owner's go, 2026-12-06) |
+| [0065](0065-contract-v4-amended-before-release.md) | Contract v4 amended before release: example texts per language, no catalog `featured` (content KPIs instead) | Proposed (2026-12-06, wave 20) |
+| [0066](0066-twins-places-that-started-alike.md) | Twins: a build step finds each place's nearest places at a start year on a pack-declared basis; the place page shows their paths | Proposed (2026-12-06, wave 20b) |
+| [0068](0068-netcdf-reader-anm-climate-grids.md) | ANM daily climate grids (NetCDF-4/HDF5, 198 files, ~5–7 GB) read with the managed MIT reader PureHDF after a one-year spike, reduced to yearly per-UAT values | Proposed (2026-12-06, wave 20b) |
+| [0069](0069-corine-land-cover-per-uat.md) | CORINE Land Cover shares per UAT from the 100 m raster (own minimal GeoTIFF reader or LibTiff.NET), once the EEA services answer again (503) | Proposed (2026-12-06, wave 20b) |
 
 Template: Context → Options → Decision → Consequences.

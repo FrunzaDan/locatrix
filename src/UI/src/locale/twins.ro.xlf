@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "twins" area (ADR-0026, ai_docs/i18n.md): ids start with "twins.". Wave 20b, agent A2 (places that started alike). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="twins.fromAnalytics">
+      <notes>
+        <note category="description">Link from Analytics to the first compared place&apos;s twins section
+          (ADR-0066)</note>
+      </notes>
+      <segment>
+        <source>Places that started alike as the first place compared, and where they went</source>
+        <target>Locuri care au pornit la fel ca primul loc comparat și încotro au mers</target>
+      </segment>
+    </unit>
+    <unit id="twins.heading">
+      <notes>
+        <note category="description">Heading of the places whose start was most like this place&apos;s (ADR-0066)</note>
+      </notes>
+      <segment>
+        <source> Places that started alike </source>
+        <target> Locuri care au pornit la fel </target>
+      </segment>
+    </unit>
+    <unit id="twins.intro">
+      <notes>
+        <note category="description">What the twins section holds; YEAR is the start year, COUNT the number of published
+        indicators compared</note>
+      </notes>
+      <segment>
+        <source> The places of the same level whose position in <ph id="0" equiv="YEAR" disp="{{
+        startYear() // i18n(ph=&quot;year&quot;)
+      }}"/> was nearest to this one’s on <ph id="1" equiv="COUNT" disp="{{
+        basisCount() // i18n(ph=&quot;count&quot;)
+      }}"/> published indicators. The distance is measured over the places’ percentile ranks: 0 is the same start on every indicator. Where they went from there is below. </source>
+        <target> Locurile de același nivel a căror poziție în <ph id="0" equiv="YEAR"/> a fost cea mai apropiată de a acestuia pe <ph id="1" equiv="COUNT"/> indicatori publicați. Distanța se măsoară pe rangurile percentile ale locurilor: 0 înseamnă același punct de pornire pe fiecare indicator. Încotro au mers de acolo este mai jos. </target>
+      </segment>
+    </unit>
+    <unit id="twins.missing">
+      <notes>
+        <note category="description">The place lacks a start value, so it has no twins</note>
+      </notes>
+      <segment>
+        <source> This place has no value for one of these indicators at the start, so it is not compared. </source>
+        <target> Acest loc nu are o valoare pentru unul dintre acești indicatori la pornire, așa că nu este comparat. </target>
+      </segment>
+    </unit>
+    <unit id="twins.tableCaption">
+      <notes>
+        <note category="description">Caption of the table of a place and its twins</note>
+      </notes>
+      <segment>
+        <source> This place and the places that started alike, nearest first, with their start values </source>
+        <target> Acest loc și locurile care au pornit la fel, cele mai apropiate primele, cu valorile lor de pornire </target>
+      </segment>
+    </unit>
+    <unit id="twins.place">
+      <notes>
+        <note category="description">Column of the place names</note>
+      </notes>
+      <segment>
+        <source>Place</source>
+        <target>Loc</target>
+      </segment>
+    </unit>
+    <unit id="twins.distance">
+      <notes>
+        <note category="description">Column of the distance between two places&apos; starts</note>
+      </notes>
+      <segment>
+        <source> Distance </source>
+        <target> Distanță </target>
+      </segment>
+    </unit>
+    <unit id="twins.thisPlace">
+      <notes>
+        <note category="description">Marks the row of the page&apos;s own place</note>
+      </notes>
+      <segment>
+        <source>(this place)</source>
+        <target>(acest loc)</target>
+      </segment>
+    </unit>
+    <unit id="twins.pathsHeading">
+      <notes>
+        <note category="description">Heading of the time series of the place and its twins</note>
+      </notes>
+      <segment>
+        <source> Their paths </source>
+        <target> Drumurile lor </target>
+      </segment>
+    </unit>
+    <unit id="twins.pathsLoading">
+      <notes>
+        <note category="description">While the twins&apos; time series load</note>
+      </notes>
+      <segment>
+        <source>Loading the paths…</source>
+        <target>Se încarcă drumurile…</target>
+      </segment>
+    </unit>
+    <unit id="twins.pathsError">
+      <notes>
+        <note category="description">The twins&apos; time series failed to load</note>
+      </notes>
+      <segment>
+        <source>The paths could not be loaded.</source>
+        <target>Drumurile nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="twins.endsSummary">
+      <notes>
+        <note category="description">Opens the first and latest value of each line</note>
+      </notes>
+      <segment>
+        <source> First and latest values </source>
+        <target> Prima și cea mai recentă valoare </target>
+      </segment>
+    </unit>
+    <unit id="twins.first">
+      <notes>
+        <note category="description">Column of a line&apos;s first value</note>
+      </notes>
+      <segment>
+        <source>First</source>
+        <target>Prima</target>
+      </segment>
+    </unit>
+    <unit id="twins.latest">
+      <notes>
+        <note category="description">Column of a line&apos;s latest value</note>
+      </notes>
+      <segment>
+        <source>Latest</source>
+        <target>Cea mai recentă</target>
+      </segment>
+    </unit>
+    <unit id="twins.noPaths">
+      <notes>
+        <note category="description">None of the places has a value of the picked indicator</note>
+      </notes>
+      <segment>
+        <source> None of these places has a value of this indicator. </source>
+        <target> Niciunul dintre aceste locuri nu are o valoare a acestui indicator. </target>
+      </segment>
+    </unit>
+    <unit id="twins.compare">
+      <notes>
+        <note category="description">Link to Analytics comparing the place and its twins</note>
+      </notes>
+      <segment>
+        <source>Compare these places in Analytics</source>
+        <target>Compară aceste locuri în Analize</target>
+      </segment>
+    </unit>
+    <unit id="twins.loading">
+      <notes>
+        <note category="description">While the twins file loads</note>
+      </notes>
+      <segment>
+        <source>Loading the places that started alike…</source>
+        <target>Se încarcă locurile care au pornit la fel…</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

@@ -111,8 +111,6 @@ public partial class StepKeepTests
 
         public IReadOnlyList<IBoundarySource> Boundaries => inner.Boundaries;
 
-        public FeaturedIndicators Featured => inner.Featured;
-
         public IReadOnlyList<CategoryInfo> Categories => inner.Categories;
 
         public IReadOnlyDictionary<string, IReadOnlyList<string>> FormerIds => formerIds;
@@ -121,7 +119,7 @@ public partial class StepKeepTests
 
         public IReadOnlyList<GeoLevelInfo> Levels(IReadOnlyDictionary<string, string> boundaries) => inner.Levels(boundaries);
 
-        public CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries, FeaturedIndicators? featured) =>
-            CountryPacks.StandardCountryInfo(this, geography, boundaries, featured);
+        public CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries) =>
+            CountryPacks.StandardCountryInfo(this, geography, boundaries);
     }
 }

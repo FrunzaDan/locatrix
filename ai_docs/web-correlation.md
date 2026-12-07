@@ -58,3 +58,6 @@ downloads: [web-analytics](web-analytics.md).
   with a control as Z: money vs need, doctors vs age, hospital distance vs infant mortality, old cars, domestic
   violence, turnout vs transfers, exams vs GDP and pupils per teacher); pointed titles, each with a "places, not
   people" caveat (unit spec). Money totals (PNDL, Saligny) per inhabitant live in the Groups tab, not here.
+- Wave 20b (A3): matrix sub-view of the 2D tab (`?cview=matrix&mcat=&mind=&mlevel=&mperiod=`): ≤ 12 axis candidates, Spearman
+  ρ and n per pair from n ≥ 10 (`shared/analytics/rank-matrix.ts`), `isForbiddenPair` cells "×" with the reason, blue/orange by
+  sign (never better/worse), `links.json` pairs marked, a cell opens the 2D chart; HTML table, CSV; `correlation/matrix/`.

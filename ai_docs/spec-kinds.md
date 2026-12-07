@@ -23,7 +23,8 @@ The spec-file kinds (ADR-0031): one JSON file per dataset, no C#, read by a gene
   description; `zero` `none-recorded` or `coverage-gap` + `zeroLabel`; a dependent of its overlay; points outside
   every UAT reported). TEMPO limits: `yearOption: "Anul"` reads only the yearly options of a mixed "Perioade" dimension
   (SOM101E: the year's value is December's); without it, a period dimension whose options do not each name one year
-  stops the build. `tempo-county` takes a category right after the place dimension (TFT0522); `eurostat-regional` has
+  stops the build. `tempo-county` takes a category right after the place dimension (TFT0522) and `fixed` (wave 20b: dimension label →
+  one option, for dimensions besides category/places/years/unit; one category dimension per file, R-14); `eurostat-regional` has
   `notes` and per-indicator `seriesBreaks`; ratios have `denominatorPlacesOnly` and the period rule
   `ins-school-year-label` ("2024" → "2024-2025"). Only the first unit option of a matrix is read (LOC108B floor area).
   Every text `{"en": …, "ro": …}`; ratio period rules `same-year`/`next-year`/`year-of-quarter`/`school-year-ending-in`/

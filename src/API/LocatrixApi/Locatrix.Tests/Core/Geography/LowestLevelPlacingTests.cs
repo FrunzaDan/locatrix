@@ -71,8 +71,6 @@ public class LowestLevelPlacingTests
 
         public IReadOnlyList<IBoundarySource> Boundaries => [];
 
-        public FeaturedIndicators Featured { get; } = new([], []);
-
         public IReadOnlyList<CategoryInfo> Categories => [];
 
         public ILowestLevelPolygons? LowestLevelPolygons => WithPolygons ? this : null;
@@ -96,7 +94,7 @@ public class LowestLevelPlacingTests
 
         public IReadOnlyList<GeoLevelInfo> Levels(IReadOnlyDictionary<string, string> boundaries) => [];
 
-        public CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries, FeaturedIndicators? featured) =>
-            CountryPacks.StandardCountryInfo(this, geography, boundaries, featured);
+        public CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries) =>
+            CountryPacks.StandardCountryInfo(this, geography, boundaries);
     }
 }

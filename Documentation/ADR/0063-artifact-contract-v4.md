@@ -51,3 +51,6 @@ ADR-0023, ADR-0033 and ADR-0043.
   (start-up: level plurals, coverage labels, collation, KPIs, rankings) and `content/<CC>.examples.json` (correlation
   and group examples, loaded only on those tabs); the catalog names the first in `countries[].content`. The app holds
   no dataset id (ESLint `NO_COUNTRY_IDS`); the catalog's `featured` stays for v3 readers.
+- Wave 20a (2026-12-06): live layer ids carry the prefix too (`usgs-earthquakes` → `ro-usgs-earthquakes`, optional
+  `LiveLayerInfo.formerIds`, `live=` rewritten by the web's `former-ids.ts`). Amended by ADR-0065: examples per language,
+  no catalog `featured` ("`featured` stays for v3 readers" now means reading v3 files only).

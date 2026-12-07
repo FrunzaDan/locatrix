@@ -26,7 +26,7 @@ public sealed record MuseumAddress(string? Commune, string? Locality, string? Co
 /// 557234"): the UAT is found through the geography's names, by commune then locality within the county; what cannot be
 /// found is reported, not guessed. No geocoding. Only the address is read; museum names and descriptions are not published.
 /// </summary>
-public sealed class InpMuseumsBuilder : IDatasetBuilder
+public sealed class InpMuseumsBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     public const string Organisation = "institutul-national-al-patrimoniului";
     public const string Package = "ghidul-muzeelor-din-romania";

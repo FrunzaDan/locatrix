@@ -17,7 +17,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Infofer;
 /// are sums of the UATs. The timetables cover the whole network of the operators read, so a UAT with no station gets 0.
 /// One period: the timetable year ("2026-2027").
 /// </summary>
-public sealed class RailPerUatBuilder(LowestLevelPlacing placing) : IDatasetBuilder
+public sealed class RailPerUatBuilder(LowestLevelPlacing placing) : IDatasetBuilder, IRomaniaSpecific
 {
     public static readonly IndicatorDefinition Stations = new(
         "rail_stations", "Railway stations with passenger trains",

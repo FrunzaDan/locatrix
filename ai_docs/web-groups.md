@@ -45,3 +45,5 @@ ADR-0048 amendment of 2026-12-06): only computed numbers, position words and chi
 
 - ECharts setup has only line and scatter series: boxes are line series (`stripOptions`); no `echarts-setup.ts` change.
 - The "Every place" table renders only once opened (thousands of rows at LAU).
+- PNG (wave 20b A3): `lx-image-export` on the strip chart; the footer carries the title, notes, every source's attribution
+  and the disclaimer.

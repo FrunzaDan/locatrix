@@ -3,7 +3,6 @@ using Locatrix.BusinessLogic.Core.Countries;
 using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Countries.RO.Geography;
-using Locatrix.BusinessLogic.Products.Links;
 using Locatrix.Domain.Catalog;
 
 namespace Locatrix.BusinessLogic.Countries.RO;
@@ -37,8 +36,6 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
     /// <summary>Counties first: they frame the country (and the regions are dissolved from the same coverage).</summary>
     public IReadOnlyList<IBoundarySource> Boundaries { get; } = [counties, regions, uats];
 
-    public FeaturedIndicators Featured => RomaniaCatalogContent.Featured;
-
     /// <summary>ANCPI's UAT polygons at full resolution (<see cref="UatBoundaryBuilder.LoadAsync"/>).</summary>
     public ILowestLevelPolygons LowestLevelPolygons => uats;
 
@@ -46,6 +43,32 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
 
     /// <summary>FIRMS's files are cut by its own country borders.</summary>
     public string FirmsCountryName => "Romania";
+
+    /// <summary>wave 20 M2: the UAT polygons' publisher in the notes of the global sources (ANCPI, <see cref="UatBoundaryBuilder"/>).</summary>
+    public string LowestLevelPolygonsName => "ANCPI's UAT polygons";
+
+    /// <summary>wave 20 M2: the National Institute of Statistics, which produced the census grid Eurostat publishes.</summary>
+    public string StatisticsOffice => "INS";
+
+    /// <summary>
+    /// wave 20 M2: the countries whose census-grid cells Romania's file shares on the border (GISCO's file holds Romania's
+    /// residents only in them, so the cells sum to the census total; see <c>Sources/Gisco</c>).
+    /// </summary>
+    public IReadOnlyList<string> CensusGridNeighbours { get; } = ["Bulgaria", "Hungary"];
+
+    /// <summary>
+    /// wave 20 M2 (plan Q3): the list of historic monuments (Lista Monumentelor Istorice, LMI) of the National Heritage
+    /// Institute, Wikidata property P1770 "Romania LMI code" (checked 2026-12-04; P1587 is the Slovene register).
+    /// </summary>
+    public HeritageRegister HeritageRegister { get; } = new(
+        "P1770",
+        "ro",
+        "lmi",
+        "LMI code",
+        "an LMI code",
+        "Historic monuments on Wikidata (a subset of the LMI list)",
+        "Historic monuments from the National Heritage Institute's list (LMI) that Wikidata holds with coordinates and an LMI code. A subset of the official list, as entered by Wikidata's community.",
+        "The LMI code is the monument's identifier in the National Heritage Institute's list (Wikidata property P1770); an item with several codes shows them all.");
 
     /// <summary>
     /// The box measured in Documentation/Research/05-gods-eye.md §9.2 (it contains the catalog's country box
@@ -65,21 +88,22 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
 
     public IReadOnlyList<GeoLevelInfo> Levels(IReadOnlyDictionary<string, string> boundaries) => RomaniaCatalogContent.Levels(boundaries);
 
-    public CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries, FeaturedIndicators? featured) =>
-        CountryPacks.StandardCountryInfo(this, geography, boundaries, featured);
+    public CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries) =>
+        CountryPacks.StandardCountryInfo(this, geography, boundaries);
 
     /// <summary>
     /// Live layers (ADR-0050, wave 16 agent N): USGS earthquakes, the only feed today that is CORS-open
     /// (<c>Access-Control-Allow-Origin: *</c>, <c>Cache-Control: public, max-age=60</c>, checked 2026-12-05), needs no key
     /// and is U.S. public domain; the summary feeds are "updated every minute". The box is the catalog's country box
     /// ([20.2631, 43.6195, 29.7153, 48.2654]) widened by one degree on every side and rounded outwards, so felt
-    /// earthquakes just across the border (the Black Sea shelf, the Banat) are kept.
+    /// earthquakes just across the border (the Black Sea shelf, the Banat) are kept. Its id has the country's prefix since
+    /// wave 20 M2 (plan Q2); links with the former id <c>usgs-earthquakes</c> still open it (the web app rewrites them).
     /// </summary>
     public IReadOnlyList<LiveLayerInfo> LiveLayers { get; } =
     [
-        new("usgs-earthquakes", SirutaRegister.CountryCode, "Earthquakes now (USGS)", ["usgs-comcat"],
+        new("ro-usgs-earthquakes", SirutaRegister.CountryCode, "Earthquakes now (USGS)", ["usgs-comcat"],
             "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_{window}.geojson", "points", "usgs-geojson", 60,
-            ["hour", "day", "week"], [19.26, 42.61, 30.72, 49.27]),
+            ["hour", "day", "week"], [19.26, 42.61, 30.72, 49.27], FormerIds: ["usgs-earthquakes"]),
     ];
 
     /// <summary>
@@ -164,4 +188,39 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
             new("ro-local-budget-county-council-per-capita", "council_own_revenue_per_*"),
         ]),
     ];
+
+    /// <summary>
+    /// wave 20b A2: the twins basis (ADR-0066). Both levels: population by domicile (INS, since 1992), density (INS, since
+    /// 2011), the links step's wealth control, the share aged 65 and over and employees per 1,000 inhabitants (INS, since
+    /// 1992); counties add the share of jobs in agriculture (Eurostat, since 2000), UATs the living floor area per
+    /// inhabitant (INS, since 1990). Start years measured on the 2026-12-06 data (most places with every basis value,
+    /// earliest such year): counties 2012, all 42 (GDP per inhabitant starts 2012 at county level); UATs 2014, 3,180 of
+    /// 3,181 (own revenue per inhabitant has 2004–2014 and 2024: 2011 gives 3,162, 2014 the most before the gap).
+    /// One year of tolerance, so a year a source has not published yet does not drop the basis.
+    /// </summary>
+    public IReadOnlyList<TwinBasisLevel> TwinBasis =>
+    [
+        new(Domain.Geography.GeoLevels.Nuts3, 2012, 1,
+        [
+            new("ro-population-uat", "population_domicile"),
+            new("ro-population-density", "population_density"),
+            Wealth(Domain.Geography.GeoLevels.Nuts3),
+            new("ro-population-age-structure", "share_65_plus"),
+            new("ro-employees-per-capita", "employees_per_1000"),
+            new("ro-agriculture-shares-nuts3", "agriculture_employment_share"),
+        ]),
+        new(Domain.Geography.GeoLevels.Lau, 2014, 1,
+        [
+            new("ro-population-uat", "population_domicile"),
+            new("ro-population-density", "population_density"),
+            Wealth(Domain.Geography.GeoLevels.Lau),
+            new("ro-population-age-structure", "share_65_plus"),
+            // Not employees per 1,000: with own revenue (the wealth control here) it is the links' jobs-and-revenue
+            // family, partly one measure (wave 20b, main session).
+            new("ro-housing-space-ratios", "living_floor_area_m2_per_inhabitant"),
+        ]),
+    ];
+
+    /// <summary>The links step's wealth control at a level (one per level), the twins basis's wealth entry.</summary>
+    private IndicatorRef Wealth(string level) => LinkControls.Single(c => c.Id == "wealth" && c.Level == level).Indicator;
 }

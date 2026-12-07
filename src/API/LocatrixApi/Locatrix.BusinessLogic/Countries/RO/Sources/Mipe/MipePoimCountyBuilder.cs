@@ -19,7 +19,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Mipe;
 /// ("RO") are reported with their counts and sums, never spread. County values + reported = the programme's total (an
 /// error otherwise). Published at county and country level only, so municipality pages show it as their county's.
 /// </summary>
-public sealed class MipePoimCountyBuilder : IDatasetBuilder
+public sealed class MipePoimCountyBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     public const string Programme = "POIM";
 

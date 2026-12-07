@@ -254,6 +254,21 @@ describe('GroupsPanelComponent (wave 19, agent G)', () => {
   );
   afterAll(() => vi.unstubAllGlobals());
 
+  it('offers a PNG of the strip chart whose footer carries the title, the notes, the credits and the disclaimer', async () => {
+    const { element, panel } = await open({ gind: MONEY, glevel: 'lau', gby: 'size' });
+    const button = element.querySelector('lx-image-export');
+    expect(button).not.toBeNull();
+    const footer = (
+      panel as unknown as { imageFooter: () => Record<string, unknown> | null }
+    ).imageFooter();
+    expect(footer?.['title']).toContain('Money allocated');
+    expect(footer?.['title']).toContain('by ');
+    expect((footer?.['caveats'] as string[]).join(' ')).toContain('not a person');
+    expect((footer?.['attributions'] as string[]).length).toBeGreaterThan(0);
+    expect(footer?.['disclaimer']).toBeTruthy();
+    expect(footer?.['computed']).toBe(false);
+  });
+
   it("splits money per inhabitant by the mayor's party, largest group first, small parties folded into Other", async () => {
     const { panel, last, element } = await open({
       gind: MONEY,

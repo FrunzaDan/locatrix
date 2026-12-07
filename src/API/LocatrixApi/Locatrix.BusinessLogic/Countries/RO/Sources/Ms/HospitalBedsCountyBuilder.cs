@@ -22,7 +22,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Ms;
 /// row per county with abbreviated names ("Bistriţa-N.", "Caraş-S.", "M.Bucureşti"). Only the totals are read; the
 /// national value is the file's own, checked against the counties.
 /// </summary>
-public sealed partial class HospitalBedsCountyBuilder : IDatasetBuilder
+public sealed partial class HospitalBedsCountyBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     public const string Package = "spitale-unitati-paturi";
 

@@ -15,6 +15,8 @@ export interface LiveLayer {
   windows?: string[];
   refreshSeconds: number;
   sourceIds: string[];
+  /** Ids the layer had before (ADR-0063; `usgs-earthquakes` until wave 20 M2). */
+  formerIds?: string[];
 }
 
 export function liveLayers(): LiveLayer[] {

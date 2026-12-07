@@ -1,4 +1,3 @@
-using Locatrix.BusinessLogic.Products.Ratios;
 namespace Locatrix.BusinessLogic.Core.Pipeline;
 
 /// <summary>

@@ -91,10 +91,10 @@ public class ContentStepTests
         { "dashboard.schema.json", "ranking", typeof(ContentRanking) },
         { "dashboard.schema.json", "indicator", typeof(ContentIndicator) },
         { "correlations.schema.json", "", typeof(CorrelationsContentFile) },
-        { "correlations.schema.json", "correlation", typeof(CorrelationExample) },
+        { "correlations.schema.json", "correlation", typeof(CorrelationEntry) },
         { "correlations.schema.json", "axis", typeof(ContentAxis) },
         { "groups.schema.json", "", typeof(GroupsContentFile) },
-        { "groups.schema.json", "groups", typeof(GroupsExample) },
+        { "groups.schema.json", "groups", typeof(GroupsEntry) },
     };
 
     [Theory]
@@ -126,18 +126,62 @@ public class ContentStepTests
         Assert.Empty(result.Issues);
         Assert.Equal((4, 4), (result.RowsRead, result.RowsPublished));
         var content = Read<CountryContentArtifact>(store, "content/XF.json");
-        Assert.Equal((CountryContentArtifact.CurrentSchemaVersion, "XF", "xf", "content/XF.examples.json"), (content.SchemaVersion, content.CountryCode, content.Collation, content.Examples));
+        Assert.Equal((CountryContentArtifact.CurrentSchemaVersion, "XF", "xf"), (content.SchemaVersion, content.CountryCode, content.Collation));
+        Assert.Equal(new Dictionary<string, string> { ["en"] = "content/XF.examples.en.json", ["ro"] = "content/XF.examples.ro.json" }, content.Examples);
         Assert.StartsWith("20261206-", content.Version, StringComparison.Ordinal);
         Assert.Equal("Provinces", content.LevelPlurals["nuts3"]["en"]);
         Assert.Equal("Provincii", content.LevelPlurals["nuts3"]["ro"]);
         Assert.Equal("people", Assert.Single(content.Kpis).Ref.IndicatorId);
         Assert.Equal(RankingMode.Growth, Assert.Single(content.Rankings).Mode);
-        var examples = Read<ContentExamplesArtifact>(store, "content/XF.examples.json");
+        var examples = Read<ContentExamplesArtifact>(store, "content/XF.examples.en.json");
+        Assert.Equal(("XF", "en"), (examples.CountryCode, examples.Language));
         Assert.Equal("ok", Assert.Single(examples.Correlations).Id);
         Assert.Empty(examples.Groups);
 
         var country = new CountryInfo("XF", "Fictland", "e", [], "geo/XF/entities.json", new Dictionary<string, string>(), new Dictionary<string, string>(), null);
         Assert.Equal("content/XF.json", step.WithCountryFile(country, new BusinessLogic.Core.Publishing.ArtifactPublisher(store)).Content);
+    }
+
+    /// <summary>
+    /// ADR-0065: one examples file per catalog language, each text a plain string of that language, so a tab reads its
+    /// language only; the one-file examples of the contract before are deleted.
+    /// </summary>
+    [Fact]
+    public void The_examples_are_published_once_per_language_with_plain_texts()
+    {
+        var store = new Store();
+        store.Write("content/XF.examples.json", "{}"u8.ToArray());
+        var step = Step(store, Correlation("ok", "people", "2024"));
+
+        step.Run([Dataset("xf-people", "people")], BuildTime);
+
+        Assert.Equal(["content/XF.examples.en.json", "content/XF.examples.ro.json", "content/XF.json"], store.Files.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(["content/XF.json", "content/XF.examples.en.json", "content/XF.examples.ro.json"], step.Files);
+        var en = Assert.Single(Read<ContentExamplesArtifact>(store, "content/XF.examples.en.json").Correlations);
+        var ro = Assert.Single(Read<ContentExamplesArtifact>(store, "content/XF.examples.ro.json").Correlations);
+        Assert.Equal(("Q?", "L", "C"), (en.Question, en.LookFor, Assert.Single(en.Caveats!)));
+        Assert.Equal(("Î?", "L", "C"), (ro.Question, ro.LookFor, Assert.Single(ro.Caveats!)));
+        using var file = JsonDocument.Parse(store.Files["content/XF.examples.ro.json"]);
+        var published = file.RootElement.GetProperty("correlations")[0];
+        Assert.Equal((JsonValueKind.String, "ro"), (published.GetProperty("title").ValueKind, file.RootElement.GetProperty("language").GetString()));
+    }
+
+    /// <summary>
+    /// The headline indicators are the content's (ADR-0065: the catalog no longer carries them): every tile and ranking of
+    /// Romania's dashboard names a dataset and indicator of the published catalog.
+    /// </summary>
+    [Fact]
+    public void Romanias_dashboard_names_published_indicators()
+    {
+        var files = ContentFiles.EmbeddedFiles([new RomaniaPack(null!, null!, null!)]).Where(f => ContentFiles.NameOf(f) == ContentFiles.Dashboard).ToList();
+        var store = new Store();
+
+        var result = new ContentStep(store, [new RomaniaPack(null!, null!, null!)], files).Run(RepoPaths.Catalog.Datasets, BuildTime);
+
+        Assert.Empty(result.Issues);
+        var content = Read<CountryContentArtifact>(store, "content/RO.json");
+        Assert.Equal(3, content.Kpis.Count);
+        Assert.Equal(4, content.Rankings.Count);
     }
 
     [Fact]
@@ -168,7 +212,7 @@ public class ContentStepTests
         Assert.Contains("Countries/XF/Content/correlations.json: example 'bad' is left out", issue.Message, StringComparison.Ordinal);
         Assert.Contains(problem, issue.Message, StringComparison.Ordinal);
         Assert.Equal((5, 4), (result.RowsRead, result.RowsPublished));
-        Assert.Equal("ok", Assert.Single(Read<ContentExamplesArtifact>(store, "content/XF.examples.json").Correlations).Id);
+        Assert.Equal("ok", Assert.Single(Read<ContentExamplesArtifact>(store, "content/XF.examples.ro.json").Correlations).Id);
     }
 
     [Fact]
@@ -211,7 +255,12 @@ public class ContentStepTests
         Step(store, Correlation("ok", "people", "2024")).Run([Dataset("xf-people", "people")], BuildTime);
         var schemas = ArtifactSchemas.Build().ToDictionary(s => s.FileName, s => s.Text);
 
-        foreach (var (path, schema) in new[] { ("content/XF.json", ArtifactSchemas.ContentFile), ("content/XF.examples.json", ArtifactSchemas.ContentExamplesFile) })
+        foreach (var (path, schema) in new[]
+        {
+            ("content/XF.json", ArtifactSchemas.ContentFile),
+            ("content/XF.examples.en.json", ArtifactSchemas.ContentExamplesFile),
+            ("content/XF.examples.ro.json", ArtifactSchemas.ContentExamplesFile),
+        })
         {
             Assert.Equal(schema, PublishedArtifactTests.SchemaFor(path));
             using var document = JsonDocument.Parse(schemas[schema]);
@@ -273,8 +322,6 @@ public class ContentStepTests
 
         public IReadOnlyList<IBoundarySource> Boundaries => [];
 
-        public FeaturedIndicators Featured { get; } = new([], []);
-
         public IReadOnlyList<CategoryInfo> Categories => [];
 
         public Task<GeographyReference> LoadGeographyAsync(IRawStore raw, IssueLog issues, CancellationToken ct) => throw new NotSupportedException();
@@ -282,8 +329,8 @@ public class ContentStepTests
         public IReadOnlyList<GeoLevelInfo> Levels(IReadOnlyDictionary<string, string> boundaries) =>
             [new(GeoLevels.Country, "Country", false), new(GeoLevels.Nuts3, "Province", false), new(GeoLevels.Lau, "Town", false)];
 
-        public CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries, FeaturedIndicators? featured) =>
-            CountryPacks.StandardCountryInfo(this, geography, boundaries, featured);
+        public CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries) =>
+            CountryPacks.StandardCountryInfo(this, geography, boundaries);
     }
 
     private sealed class Store : IArtifactStore
@@ -296,7 +343,8 @@ public class ContentStepTests
 
         public void Write(string relativePath, byte[] bytes) => Files[relativePath] = bytes;
 
-        public IReadOnlyList<string> List(string relativeDirectory) => [];
+        public IReadOnlyList<string> List(string relativeDirectory) =>
+            [.. Files.Keys.Where(k => k.StartsWith($"{relativeDirectory}/", StringComparison.Ordinal) && !k[(relativeDirectory.Length + 1)..].Contains('/', StringComparison.Ordinal))];
 
         public void Delete(string relativePath) => Files.Remove(relativePath);
     }

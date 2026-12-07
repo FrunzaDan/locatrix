@@ -1,7 +1,7 @@
 {
   "language": "ro",
   "origin": "locatrix",
-  "about": "Locatrix's Romanian for the catalog's shared words: country, levels, categories, featured indicators, sources, licences, units, update frequencies, flag labels, and patterns for notes builders write with values in them. Formal Romanian, ș/ț with a comma below, quotes „…”. To be reviewed by a native speaker before release. The Romanian of the datasets defined by spec files (TEMPO locality matrices, Eurostat regional tables, ratios) sits next to the English in those files (Countries/<CC>/Specs, ADR-0031).",
+  "about": "Locatrix's Romanian for the catalog's shared words: country, levels, categories, sources, licences, units, update frequencies, flag labels, and patterns for notes builders write with values in them. Formal Romanian, ș/ț with a comma below, quotes „…”. To be reviewed by a native speaker before release. The Romanian of the datasets defined by spec files (TEMPO locality matrices, Eurostat regional tables, ratios) sits next to the English in those files (Countries/<CC>/Specs, ADR-0031).",
   "number": { "group": ".", "decimal": "," },
   "countLink": { "text": " de", "from": 20 },
   "texts": {
@@ -17,10 +17,6 @@
     "Population": "Populație",
     "GDP per inhabitant": "PIB pe locuitor",
     "Registered unemployment rate": "Rata șomajului înregistrat",
-    "Highest GDP per inhabitant": "Cel mai mare PIB pe locuitor",
-    "Highest registered unemployment": "Cel mai mare șomaj înregistrat",
-    "Fastest population growth": "Cea mai rapidă creștere a populației",
-    "Fastest population decline": "Cea mai rapidă scădere a populației",
     "Demographics": "Demografie",
     "Economy": "Economie",
     "Labour": "Piața muncii",
@@ -103,7 +99,6 @@
     "Yearly": "Anual",
     "Every 10 years (census)": "La fiecare 10 ani (recensământ)",
     "Annual (Eurostat regional statistics)": "Anual (statistici regionale Eurostat)",
-    "Annual (the Ministry has published 1999–2014 and 2024)": "Anual (ministerul a publicat anii 1999–2014 și 2024)",
     "Monthly, published with ~1–2 months delay": "Lunar, publicat cu o întârziere de ~1–2 luni",
     "Not updated (yearbook tables up to 2014)": "Nu se mai actualizează (tabelele anuarului până în 2014)",
     "Quarterly, published a few months after the quarter": "Trimestrial, publicat la câteva luni după încheierea trimestrului",

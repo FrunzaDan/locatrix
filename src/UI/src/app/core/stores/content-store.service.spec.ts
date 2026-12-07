@@ -42,6 +42,8 @@ describe('ContentStore (ADR-0063)', () => {
     TestBed.tick();
     await Promise.resolve();
     expect(examples).toHaveBeenCalledTimes(1);
+    // Only the build language's file (ADR-0065).
+    expect(examples).toHaveBeenCalledWith('XX', 'en');
     expect(content.correlationTemplates()?.map((t) => t.id)).toEqual([
       'doctors-and-people',
       'doctors-people-and-gdp',
@@ -59,6 +61,17 @@ describe('ContentStore (ADR-0063)', () => {
       }),
     );
     expect(content.levelPlurals()).toEqual({ nuts3: 'Județe' });
+  });
+
+  it('asks for the examples of the build language only (ADR-0065)', async () => {
+    $localize.locale = 'ro';
+    const source = withContent(new FakeDataSource(), {}, { language: 'ro' });
+    const { content } = await store(source);
+    content.loadExamples();
+    TestBed.tick();
+    await Promise.resolve();
+    expect(source.examplesLanguages).toEqual(['ro']);
+    expect(content.correlationTemplates()?.[0].title).toBe('Doctors where people live');
   });
 
   it('offers nothing where no content or examples are published', async () => {

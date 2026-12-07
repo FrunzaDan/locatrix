@@ -1,0 +1,65 @@
+:host {
+  display: block;
+}
+.table-wrap {
+  overflow-x: auto;
+  margin-bottom: 8px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+th,
+td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--lx-border);
+  text-align: left;
+  vertical-align: top;
+}
+thead th {
+  font-weight: 600;
+  color: var(--lx-text-secondary);
+}
+tbody th {
+  font-weight: 500;
+}
+td.lx-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+tr.self th,
+tr.self td {
+  font-weight: 600;
+}
+.paths {
+  margin-top: 20px;
+  h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+  }
+  lx-indicator-select {
+    display: block;
+    max-width: 520px;
+  }
+}
+.ends {
+  margin: 8px 0;
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+  }
+}
+.notes {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  li {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+    font-size: 13px;
+    color: var(--lx-text-secondary);
+  }
+}

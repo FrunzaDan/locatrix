@@ -15,7 +15,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Infofer;
 /// checked against OpenStreetMap's stations (<see cref="CheckWithOsm"/>): the result goes to the build report only, and
 /// no OSM coordinate is published (that would make the layer ODbL, ADR-0018).
 /// </summary>
-public sealed class RailStationsOverlayBuilder(LowestLevelPlacing placing, OsmPoiSource osm) : IOverlayBuilder
+public sealed class RailStationsOverlayBuilder(LowestLevelPlacing placing, OsmPoiSource osm) : IOverlayBuilder, IRomaniaSpecific
 {
     /// <summary>An OSM station of the same name farther than this from the exporter's position is not taken as the same station.</summary>
     public const double SameNameWithinKm = 30;

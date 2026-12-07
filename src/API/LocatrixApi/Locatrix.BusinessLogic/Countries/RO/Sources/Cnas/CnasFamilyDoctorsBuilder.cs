@@ -21,7 +21,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Cnas;
 /// and the national house AOPSNAJ, "OPSNAJ" in 2021); a TOTAL row (none in 2022 Q1); footnotes. Some quarters also have
 /// a national-only table (classes as rows), which has no county and is not read.
 /// </summary>
-public sealed class CnasFamilyDoctorsBuilder : IDatasetBuilder
+public sealed class CnasFamilyDoctorsBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     public static readonly IndicatorDefinition Doctors = new(
         "family_doctors_full_quarter", "Family doctors paid for the whole quarter (CNAS)",

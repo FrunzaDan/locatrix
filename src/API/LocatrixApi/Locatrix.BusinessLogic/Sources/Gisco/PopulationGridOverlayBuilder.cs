@@ -82,7 +82,7 @@ public sealed class PopulationGridOverlayBuilder(string countryCode) : IOverlayB
             grid.File.RetrievedAt,
             "2024-07-18",
             [
-                $"INS's census residents per 1 km² cell (ETRS89-LAEA, EPSG:3035), published by Eurostat (GISCO); only inhabited cells are drawn. Cells shared with Bulgaria or Hungary count {context.Country.Name}'s residents only.",
+                $"{context.Country.StatisticsOffice}'s census residents per 1 km² cell (ETRS89-LAEA, EPSG:3035), published by Eurostat (GISCO); only inhabited cells are drawn. Cells shared with {CountryTexts.Neighbours(context.Country, "or")} count {context.Country.Name}'s residents only.",
                 "Cells are drawn as their exact squares, projected by Locatrix to longitude/latitude (corners exact to under a centimetre).",
                 "Density is residents per km² of cell. The classes apply the EU's density thresholds to single cells only (Implementing Regulation (EU) 2019/1130), not its contiguity and minimum-population rules: a dark cell is not by itself an official urban centre.",
                 "The downloadable GeoJSON holds one merged outline per density class (with the class's residents, coordinates to about 10 m), an overview only; use Eurostat's file for the values of each cell.",

@@ -1,8 +1,6 @@
 using System.Diagnostics;
 using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Specs;
-using Locatrix.BusinessLogic.Products.PointCounts;
-using Locatrix.BusinessLogic.Products.Ratios;
 using Microsoft.Extensions.Logging;
 
 namespace Locatrix.BusinessLogic.Core.Pipeline.Steps;
@@ -76,7 +74,7 @@ public sealed class DerivedStep(IDerivedDatasetBuilder builder, SpecChecks specC
         {
             var overlay = context.CurrentOverlay(count.OverlayId)
                 ?? throw new InvalidDataException($"Overlay {count.OverlayId} is not published; nothing to count.");
-            var features = PointCountOverlayReader.Read(overlay, context.Publisher.ReadArtifact);
+            var features = count.ReadFeatures(overlay, context.Publisher.ReadArtifact);
             rowsRead = features.Count;
             return count.Build(new PublishedOverlay(overlay, features), geography, issues);
         }

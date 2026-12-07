@@ -7,6 +7,7 @@ import {
   Catalog,
   CatalogDetails,
   DatasetInfo,
+  FeaturedIndicators,
   IndicatorDescriptions,
   OverlayCollection,
   OverlayInfo,
@@ -64,45 +65,46 @@ export const TEST_CONTENT: CountryContentArtifact = {
       lag: 10,
     },
   ],
-  examples: 'content/XX.examples.json',
+  examples: { en: 'content/XX.examples.en.json' },
 };
 
-/** Test-only example questions of the fictional country (`content/XX.examples.json`). */
+/** Test-only example questions of the fictional country in English (`content/XX.examples.en.json`, ADR-0065). */
 export const TEST_EXAMPLES: ContentExamplesArtifact = {
   schemaVersion: 4,
   version: '20260101-abcdef12',
   countryCode: 'XX',
+  language: 'en',
   correlations: [
     {
       id: 'doctors-and-people',
-      title: { en: 'Doctors where people live' },
-      question: { en: 'Do towns with more people have more doctors?' },
+      title: 'Doctors where people live',
+      question: 'Do towns with more people have more doctors?',
       x: { ref: { datasetId: 'xx-population', indicatorId: 'population' }, period: '2023' },
       y: { ref: { datasetId: 'xx-doctors', indicatorId: 'doctors' }, period: '2024' },
       level: 'lau',
-      lookFor: { en: 'The towns far from the line.' },
-      caveats: [{ en: 'Doctors are counted where they work.' }],
+      lookFor: 'The towns far from the line.',
+      caveats: ['Doctors are counted where they work.'],
     },
     // Three indicators: offered on the 3D tab only.
     {
       id: 'doctors-people-and-gdp',
-      title: { en: 'Doctors, people and GDP' },
-      question: { en: 'Does GDP explain why populous regions have more doctors?' },
+      title: 'Doctors, people and GDP',
+      question: 'Does GDP explain why populous regions have more doctors?',
       x: { ref: { datasetId: 'xx-population', indicatorId: 'population' }, period: '2023' },
       y: { ref: { datasetId: 'xx-doctors', indicatorId: 'doctors' }, period: '2024' },
       z: { ref: { datasetId: 'xx-gdp', indicatorId: 'gdp' }, period: '2023' },
       level: 'nuts3',
-      lookFor: { en: 'The partial correlation.' },
+      lookFor: 'The partial correlation.',
     },
     // Its dataset is not in any test catalog: never shown.
     {
       id: 'unpublished',
-      title: { en: 'Rain and roads' },
-      question: { en: 'Does rain wear the roads?' },
+      title: 'Rain and roads',
+      question: 'Does rain wear the roads?',
       x: { ref: { datasetId: 'xx-rain', indicatorId: 'rain' }, period: '2024' },
       y: { ref: { datasetId: 'xx-population', indicatorId: 'population' }, period: '2024' },
       level: 'nuts3',
-      lookFor: { en: 'Nothing.' },
+      lookFor: 'Nothing.',
     },
   ],
   groups: [],
@@ -145,6 +147,37 @@ export function testDataset(overrides: Partial<DatasetInfo> = {}): DatasetInfo {
   };
 }
 
+/** Test-only headline indicators as a catalog of contract 3 carries them (`countries[].featured`), like {@link TEST_CONTENT}'s. */
+export const TEST_FEATURED: FeaturedIndicators = {
+  kpis: [{ datasetId: 'xx-population', indicatorId: 'population', label: 'Population', lag: 10 }],
+  rankings: [
+    { datasetId: 'xx-income', indicatorId: 'income', title: 'Highest income', mode: 'value' },
+    {
+      datasetId: 'xx-population',
+      indicatorId: 'population',
+      title: 'Fastest population growth',
+      mode: 'growth',
+      lag: 10,
+    },
+  ],
+};
+
+/**
+ * A catalog as contract 3 published it (the pinned bundle, ADR-0065): its headline indicators in the catalog
+ * (`featured`, default {@link TEST_FEATURED}) and no content file. Pair it with `withContent(source, null)`.
+ */
+export function contract3Catalog(
+  catalog: Catalog = testCatalog(),
+  featured: FeaturedIndicators = TEST_FEATURED,
+): Catalog {
+  return {
+    ...catalog,
+    schemaVersion: 3,
+    // No content file: `content` absent.
+    countries: catalog.countries.map((country) => ({ ...country, content: undefined, featured })),
+  };
+}
+
 export function testCatalog(datasets: DatasetInfo[] = [testDataset()]): Catalog {
   return {
     schemaVersion: 4,
@@ -171,26 +204,7 @@ export function testCatalog(datasets: DatasetInfo[] = [testDataset()]): Catalog 
         boundaries: { nuts3: 'geo/XX/boundaries-nuts3.geojson' },
         boundarySources: { nuts3: 'src' },
         bbox: [0, 0, 1, 1],
-        featured: {
-          kpis: [
-            { datasetId: 'xx-population', indicatorId: 'population', label: 'Population', lag: 10 },
-          ],
-          rankings: [
-            {
-              datasetId: 'xx-income',
-              indicatorId: 'income',
-              title: 'Highest income',
-              mode: 'value',
-            },
-            {
-              datasetId: 'xx-population',
-              indicatorId: 'population',
-              title: 'Fastest population growth',
-              mode: 'growth',
-              lag: 10,
-            },
-          ],
-        },
+        content: 'content/XX.json',
       },
     ],
     categories: [{ id: 'environment', name: 'Environment' }],
@@ -463,7 +477,14 @@ export class FakeDataSource extends LocatrixDataSource {
       : throwError(() => new Error(`No content for ${countryCode}`));
   }
 
-  override contentExamples(countryCode: string): Observable<ContentExamplesArtifact> {
+  /** The languages the example files were asked in, in order. */
+  readonly examplesLanguages: string[] = [];
+
+  override contentExamples(
+    countryCode: string,
+    language: string,
+  ): Observable<ContentExamplesArtifact> {
+    this.examplesLanguages.push(language);
     return this.examplesValue && countryCode === this.examplesValue.countryCode
       ? of(this.examplesValue)
       : throwError(() => new Error(`No example questions for ${countryCode}`));
@@ -497,32 +518,17 @@ export function withContent(
   return source;
 }
 
-/** The published form (English texts) of app-shaped examples, for a test that writes its examples as the pages read them. */
+/** The published form (one language's file, ADR-0065) of app-shaped examples, for a test that writes its examples as the pages read them. */
 export function publishedExamples(examples: {
   readonly correlations?: readonly CorrelationTemplate[];
   readonly groups?: readonly GroupsTemplate[];
 }): Partial<ContentExamplesArtifact> {
-  const en = (text: string) => ({ en: text });
-  const caveats = (list: readonly string[] | undefined) => (list ? { caveats: list.map(en) } : {});
   return {
-    correlations: (examples.correlations ?? []).map(
-      ({ title, question, lookFor, caveats: c, ...rest }) => ({
-        ...rest,
-        title: en(title),
-        question: en(question),
-        lookFor: en(lookFor),
-        ...caveats(c),
-      }),
-    ),
-    groups: (examples.groups ?? []).map(
-      ({ title, question, lookFor, caveats: c, by, ...rest }) => ({
-        ...rest,
-        ...(typeof by === 'string' ? { by } : { by: 'indicator' as const, byIndicator: by }),
-        title: en(title),
-        question: en(question),
-        lookFor: en(lookFor),
-        ...caveats(c),
-      }),
+    correlations: examples.correlations ?? [],
+    groups: (examples.groups ?? []).map(({ by, ...rest }) =>
+      typeof by === 'string'
+        ? { ...rest, by }
+        : { ...rest, by: 'indicator' as const, byIndicator: by },
     ),
   };
 }

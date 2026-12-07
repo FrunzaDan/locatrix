@@ -46,12 +46,12 @@ public sealed record LocalBudgetDatasetSpec(
 /// <summary>
 /// Local budget execution from the Ministry of Development, Public Works and Administration (MDLPA, formerly MDRAP):
 /// "Situația privind execuția veniturilor și cheltuielilor bugetelor locale pe unități administrativ-teritoriale", one
-/// workbook per year (1999–2014 and 2024 on data.gov.ro). Ten datasets share one reading of the workbooks
+/// workbook per year (1999–2014 and 2024 on data.gov.ro, 2015–2023 on the Ministry's own site). Ten datasets share one reading of the workbooks
 /// (<see cref="LocalBudgetSource"/>): for the UATs and for the county councils, the main lines, every revenue line, every
 /// expenditure line by economic title and by functional chapter (2006 on), and every line of the 1999–2005 tables.
 /// </summary>
 /// <param name="headlineId">The id of the headline dataset of the same level, where the workbooks' checks are reported in full.</param>
-public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBudgetDatasetSpec spec, string headlineId) : IDatasetBuilder
+public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBudgetDatasetSpec spec, string headlineId) : IDatasetBuilder, IRomaniaSpecific
 {
     private const string Lei = "lei";
 
@@ -66,43 +66,43 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
 
     public static IndicatorDefinition Revenue(LocalBudgetLevel level) => new(
         "local_budget_revenue", "Local budget revenue",
-        "Revenue of the budget collected in the year (execution on 31 December): \"Venituri totale\" in the Ministry's table, own revenue plus amounts shared from income tax and VAT, subsidies, transfers and EU or donor funds. 1999–2014 and 2024.",
+        "Revenue of the budget collected in the year (execution on 31 December): \"Venituri totale\" in the Ministry's table, own revenue plus amounts shared from income tax and VAT, subsidies, transfers and EU or donor funds. 1999–2024.",
         Lei, Aggregation.Sum, 0, DerivedOf(level));
 
     public static IndicatorDefinition OwnRevenue(LocalBudgetLevel level) => new(
         "local_budget_own_revenue", "Own revenue (venituri proprii)",
-        "Own revenue as the Ministry reports it (\"Venituri proprii\"): local taxes and fees, other own revenue, capital revenue, and the shares of income tax the budget receives (cote and sume defalcate), as Law 273/2006 art. 5(1)(a) defines own revenue. 2004–2014 and 2024; the 1999–2003 tables count own revenue without the shares of income and wage tax, so those years are published only in the 1999–2005 dataset (own_revenue_1999_2003).",
+        "Own revenue as the Ministry reports it (\"Venituri proprii\"): local taxes and fees, other own revenue, capital revenue, and the shares of income tax the budget receives (cote and sume defalcate), as Law 273/2006 art. 5(1)(a) defines own revenue. 2004–2024; the 1999–2003 tables count own revenue without the shares of income and wage tax, so those years are published only in the 1999–2005 dataset (own_revenue_1999_2003).",
         Lei, Aggregation.Sum, 0, DerivedOf(level));
 
     public static IndicatorDefinition OwnRevenueExclIncomeTax(LocalBudgetLevel level) => new(
         "local_budget_own_revenue_excl_income_tax", "Own revenue without the income-tax shares",
-        "Own revenue minus the shares and amounts of tax on personal income the table lists within it. 2006–2014 and 2024: every line of budget chapter 04.02, \"Cote și sume defalcate din impozitul pe venit\" (04.02.01 cote defalcate, 04.02.04 amounts for equalisation and, in 2024, 04.02.05–04.02.07 amounts allocated through the county council). 2004–2005 (old classification): 31.02.01 cote defalcate din impozitul pe venit, 31.02.03 amounts the county council allocated for equalisation, and 32.02 cote defalcate din impozitul pe salarii (shares of the tax on wages, a line of its own with small amounts: 2.05 million lei nationwide in 2004); in 2004 the result equals the table's current plus capital revenue (00.02 + 30.00). What is left is mainly the taxes, fees and other revenue the local authority collects itself. 2004–2014 and 2024 (the 1999–2003 tables count own revenue without the shares).",
+        "Own revenue minus the shares and amounts of tax on personal income the table lists within it. 2006–2024: every line of budget chapter 04.02, \"Cote și sume defalcate din impozitul pe venit\" (04.02.01 cote defalcate, 04.02.04 amounts for equalisation and the amounts allocated through the county council the table lists: 04.02.05 from 2019, 04.02.06 from 2023, 04.02.07 in 2024). 2004–2005 (old classification): 31.02.01 cote defalcate din impozitul pe venit, 31.02.03 amounts the county council allocated for equalisation, and 32.02 cote defalcate din impozitul pe salarii (shares of the tax on wages, a line of its own with small amounts: 2.05 million lei nationwide in 2004); in 2004 the result equals the table's current plus capital revenue (00.02 + 30.00). What is left is mainly the taxes, fees and other revenue the local authority collects itself. 2004–2024 (the 1999–2003 tables count own revenue without the shares).",
         Lei, Aggregation.Sum, 0, DerivedOf(level),
         "own revenue − the income-tax lines within it: 04.02.01, 04.02.04, 04.02.05, 04.02.06, 04.02.07 where listed (2006 on); 31.02.01, 31.02.03 and 32.02 (2004–2005)");
 
     public static IndicatorDefinition Expenditure(LocalBudgetLevel level) => new(
         "local_budget_expenditure", "Local budget expenditure",
-        "Expenditure paid from the budget in the year (execution on 31 December), \"Cheltuieli totale\", net of payments of earlier years recovered in the year. 1999–2014 and 2024.",
+        "Expenditure paid from the budget in the year (execution on 31 December), \"Cheltuieli totale\", net of payments of earlier years recovered in the year. 1999–2024.",
         Lei, Aggregation.Sum, 0, DerivedOf(level));
 
     public static IndicatorDefinition Personnel(LocalBudgetLevel level) => new(
         "local_budget_personnel_expenditure", "Personnel expenditure",
-        "Salaries and related contributions paid from the budget in the year: \"Cheltuieli de personal\" (title 10 since 2006). 1999–2014 and 2024.",
+        "Salaries and related contributions paid from the budget in the year: \"Cheltuieli de personal\" (title 10 since 2006). 1999–2024.",
         Lei, Aggregation.Sum, 0, DerivedOf(level));
 
     public static IndicatorDefinition Capital(LocalBudgetLevel level) => new(
         "local_budget_capital_expenditure", "Capital expenditure",
-        "\"Cheltuieli de capital\" (title 70 since 2006): investments paid from the budget. From 2009 projects financed from EU funds (titles 56 and 58) and in 2024 the PNRR (titles 60 and 61) are reported under their own titles, investments included, so they are not in this amount. 1999–2014 and 2024.",
+        "\"Cheltuieli de capital\" (title 70 since 2006): investments paid from the budget. From 2009 projects financed from EU funds (title 56, and from 2016 title 58) and from 2022 the PNRR (titles 60 and 61) are reported under their own titles, investments included, so they are not in this amount. 1999–2024.",
         Lei, Aggregation.Sum, 0, DerivedOf(level));
 
     public static IndicatorDefinition EuProjects(LocalBudgetLevel level) => new(
         "local_budget_eu_projects_expenditure", "Expenditure on projects with non-reimbursable external (EU) funds",
-        "Title 56 \"Proiecte cu finanțare din fonduri externe nerambursabile\" and, in 2024, title 58 (the same for the 2014–2020 financial framework), which did not exist before; the sum of the two titles is made by Locatrix. 2009–2014 and 2024.",
+        "Title 56 \"Proiecte cu finanțare din fonduri externe nerambursabile\" and, from 2016, title 58 (the same for the 2014–2020 financial framework), which the tables do not list before (the 2015 table has title 56 only); the sum of the two titles is made by Locatrix. 2009–2024.",
         Lei, Aggregation.Sum, 0, DerivedOf(level));
 
     public static IndicatorDefinition PnrrProjects(LocalBudgetLevel level) => new(
         "local_budget_pnrr_projects_expenditure", "Expenditure on PNRR projects",
-        "Titles 60 and 61: projects financed from the grant and the loan component of Romania's Recovery and Resilience Plan (PNRR); the sum of the two titles is made by Locatrix. 2024.",
+        "Titles 60 and 61: projects financed from the grant and the loan component of Romania's Recovery and Resilience Plan (PNRR); the sum of the two titles is made by Locatrix. 2022–2024.",
         Lei, Aggregation.Sum, 0, DerivedOf(level));
 
     public static IReadOnlyList<IndicatorDefinition> HeadlineIndicators(LocalBudgetLevel level) =>
@@ -198,15 +198,15 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
         var published = observations.Select(o => o.IndicatorId).ToHashSet(StringComparer.Ordinal);
         var indicators = Candidates(spec).Where(i => published.Contains(i.Id)).ToList();
         var sources = editions.Select(e => e.Source).DistinctBy(s => s.Id).ToList();
-        var packages = sources.Select(s => s.Id == SourceRegistry.MdlpaLocalBudgetsOgl.Id ? LocalBudgetSource.ArchivePackage : LocalBudgetSource.CurrentPackage).ToList();
+        var origins = sources.Select(s => Origin(s.Id)).ToList();
         var draft = new DatasetDraft(
             spec.Id, spec.Title, spec.Description, spec.Category, spec.Tags,
             [.. sources.Select(s => s.Id), .. spec.Level == LocalBudgetLevel.Uat ? new[] { SirutaRegister.Source.Id } : []],
-            TemporalResolution.Annual, "Annual (the Ministry has published 1999–2014 and 2024)",
+            TemporalResolution.Annual, "Annual (the Ministry's tables of 1999–2024)",
             indicators,
-            [.. packages.Select(LocalBudgetSource.PackageUrl), .. editions.Select(e => e.Url)],
+            [.. origins.Select(o => o.Url), .. editions.Select(e => e.Url)],
             editions.Max(e => e.RetrievedAt),
-            packages.Select(p => snapshot.PackagesModified.GetValueOrDefault(p)).Where(m => m is not null).Max(),
+            origins.Select(o => snapshot.PackagesModified.GetValueOrDefault(o.Key)).Where(m => m is not null).Max(),
             Notes(editions));
         return new DatasetBuildOutput(draft, observations);
     }
@@ -298,37 +298,50 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
 
     private List<string> Notes(IReadOnlyList<LocalBudgetEdition> editions)
     {
-        var notes = editions.Select(e =>
-            $"{e.Year}: data.gov.ro resource \"{e.ResourceName}\" (package {(e.Source.Id == SourceRegistry.MdlpaLocalBudgetsOgl.Id ? LocalBudgetSource.ArchivePackage : LocalBudgetSource.CurrentPackage)}, {e.Source.Licence.Name}), table layout {e.Layout.Name}.").ToList();
+        var notes = editions.Select(e => e.Source.Id == LocalBudgetSource.SiteSource.Id
+            ? $"{e.Year}: file \"{e.ResourceName}\" on the Ministry's page {LocalBudgetSource.SitePage} ({e.Source.Licence.Name}), table layout {e.Layout.Name}."
+            : $"{e.Year}: data.gov.ro resource \"{e.ResourceName}\" (package {Origin(e.Source.Id).Key}, {e.Source.Licence.Name}), table layout {e.Layout.Name}.").ToList();
         notes.Add("MDLPA (formerly MDRAP), \"Situația privind execuția veniturilor și cheltuielilor bugetelor locale pe unități administrativ-teritoriale\" (Annex 24; Annex 7 in 1999–2005): amounts executed (collected or paid) from 1 January to 31 December. Nominal amounts, not adjusted for inflation.");
-        notes.Add("The Ministry has published the tables for 1999–2014 (package situatia-venituri-si-cheltuieli-uat-uri-1999-2014, OGL-ROU-1.0) and 2024 (package politici-fiscale-si-bugetare-locale, CC BY 4.0); data.gov.ro holds no table for 2015–2023 (searched 2026-12-03), so those years are missing.");
+        notes.Add("The Ministry publishes the tables for 1999–2014 (data.gov.ro package situatia-venituri-si-cheltuieli-uat-uri-1999-2014, OGL-ROU-1.0) and 2024 (package politici-fiscale-si-bugetare-locale, CC BY 4.0); 2015–2023 are read from its own page \"Venituri și cheltuieli UAT\" (dpfbl.mdrap.ro), which states no licence (its 2014 file is byte-identical to the data.gov.ro one). 2025, on the same page in another workbook form, is not read yet.");
         if (editions.Any(e => e.Scale != 1))
         {
             notes.Add("The 1999–2004 tables are in millions of old lei (ROL, \"în milioane lei cu o zecimală\"). Locatrix converts them to lei (RON) at the legal rate of 10,000 ROL = 1 RON (Law 348/2004 on the denomination of the national currency), i.e. × 100. From 2005 the tables are in lei (RON).");
         }
 
         notes.Add("Column meanings are the Ministry's headings, checked on every build for every sheet against the table layout of the year. A line keeps one indicator across years only under the budget classification in force since 2006 and with the same code and heading; the older classification's lines and the \"other …\" columns (whose content depends on which lines a table lists) have indicators of their own, named with their years. Older columns with no clear 2024 equivalent are not published as a 2024 line.");
-        notes.Add("Every row and subtotal is checked: total revenue = the revenue lines that are not \"of which\" parts of own revenue (in 2024 asset sales, code 39.02, are counted within own revenue), and total expenditure = the sum of the economic titles = the sum of the functional chapters. Differences are reported in the build report.");
+        notes.Add("Every row and subtotal is checked: total revenue = the revenue lines that are not \"of which\" parts of own revenue (in 2023–2024 asset sales, code 39.02, are counted within own revenue), and total expenditure = the sum of the economic titles = the sum of the functional chapters. Differences are reported in the build report.");
         if (spec.View == LocalBudgetView.Headline)
         {
             notes.Add("Own revenue includes the shares of personal income tax passed to the budget (cote defalcate) and amounts allocated from them, as the Ministry reports it (Law 273/2006 art. 5(1)(a)). \"Own revenue without the income-tax shares\" is computed by Locatrix: own revenue minus the lines of budget chapter 04.02 the table lists within it (04.02.01 and 04.02.04; in 2024 also 04.02.05, 04.02.06 and 04.02.07); in 2004–2005 minus 31.02.01 (income-tax shares), 31.02.03 (county council amounts for equalisation) and 32.02 (wage-tax shares), the lines those tables list \"din care\" (of which) within own revenue (checked on every row: own revenue = the sum of its \"of which\" lines in 2004).");
-            notes.Add("The 1999–2003 tables count own revenue without the shares of wage and income tax (they are separate lines added to total revenue), so own revenue is published for 2004 on only; the 1999–2003 amount is in the 1999–2005 dataset. EU-funded projects have their own titles from 2009 and PNRR projects in 2024 only.");
+            notes.Add("The 1999–2003 tables count own revenue without the shares of wage and income tax (they are separate lines added to total revenue), so own revenue is published for 2004 on only; the 1999–2003 amount is in the 1999–2005 dataset. EU-funded projects have their own titles from 2009 and PNRR projects from 2022.");
         }
 
         if (spec.Level == LocalBudgetLevel.Uat)
         {
-            notes.Add("UATs are matched by the SIRUTA code where the sheet gives one (2024; most sheets of 2014), otherwise by name within the county, to today's UATs. Values of a year describe the UAT as it was then: a commune that later gave territory to a new commune covers that territory in earlier years, and UATs founded later have no value before they existed.");
+            notes.Add("UATs are matched by the SIRUTA code where the sheet gives one (2015–2024; most sheets of 2014), otherwise by name within the county, to today's UATs. Values of a year describe the UAT as it was then: a commune that later gave territory to a new commune covers that territory in earlier years, and UATs founded later have no value before they existed.");
             notes.Add("Bucharest is one UAT here: its value is the sum of the general city budget (Municipiul București) and the six sector budgets, the total of the Ministry's Bucharest sheet.");
             notes.Add("County values are the Ministry's subtotals of each county's municipalities, towns and communes (sections B+C+D, checked against the rows), so they include rows that match no UAT of today (reported); the national value is the sum of the 42 counties. County councils' budgets (section A) are in the county council datasets. Transfers between budgets (e.g. from a county council or the Bucharest general budget to a sector) are counted by both the giver and the receiver.");
         }
         else
         {
             notes.Add("Each county's value is its county council's own budget (section A of the county sheet). Bucharest has no county council (in 2000–2006 its section A holds the general city budget, which is in the UAT dataset).");
-            notes.Add("The national value is computed by Locatrix: the sum of the 41 county councils, line by line, published only for a year and line in which every county council has a value (otherwise none, reported in the build report). It is checked against the Ministry's \"total CJ\" row: they are equal in 1999, 2010–2014 and 2024; in 2000–2007 and 2009 the Ministry's row also holds the general budget of the Municipality of Bucharest, which is not a county council, and in 2008 it differs from the county sheets of Maramureș and Olt (both reported).");
+            notes.Add("The national value is computed by Locatrix: the sum of the 41 county councils, line by line, published only for a year and line in which every county council has a value (otherwise none, reported in the build report). It is checked against the Ministry's \"total CJ\" row: they are equal in 1999 and 2010–2024; in 2000–2007 and 2009 the Ministry's row also holds the general budget of the Municipality of Bucharest, which is not a county council, and in 2008 it differs from the county sheets of Maramureș and Olt (both reported).");
         }
 
         notes.Add("Empty cells are read as 0 lei; each row's totals equal the sum of its parts with that reading.");
         return notes;
+    }
+
+    /// <summary>Where a source's years come from: its data.gov.ro package, or the Ministry's page (key and URL).</summary>
+    private static (string Key, string Url) Origin(string sourceId)
+    {
+        if (sourceId == LocalBudgetSource.SiteSource.Id)
+        {
+            return (LocalBudgetSource.SitePage, LocalBudgetSource.SitePage);
+        }
+
+        var package = sourceId == SourceRegistry.MdlpaLocalBudgetsOgl.Id ? LocalBudgetSource.ArchivePackage : LocalBudgetSource.CurrentPackage;
+        return (package, LocalBudgetSource.PackageUrl(package));
     }
 
     /// <summary>

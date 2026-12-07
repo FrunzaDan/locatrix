@@ -20,6 +20,7 @@ public sealed record TempoPlaceLabel(string Label, string GeoId, string Note);
 /// <param name="FirstYear">First year published; null = every year the matrix gives.</param>
 /// <param name="SeriesBreaks">As in <see cref="TempoLocalitySpec.SeriesBreaks"/>: every value of the year gets the flag.</param>
 /// <param name="Places">Labels that are no county name and the place each stands for (<see cref="TempoPlaceLabel"/>).</param>
+/// <param name="Fixed">Other dimensions, each read at one option: dimension label → option label (SCL109B's forms of education).</param>
 /// <remarks>Read from a <c>tempo-county</c> spec file (<see cref="TempoCountySpecFile"/>).</remarks>
 public sealed record TempoCountySpec(
     string DatasetId,
@@ -31,7 +32,8 @@ public sealed record TempoCountySpec(
     IReadOnlyList<string> Notes,
     int? FirstYear = null,
     IReadOnlyList<SeriesBreak>? SeriesBreaks = null,
-    IReadOnlyList<TempoPlaceLabel>? Places = null);
+    IReadOnlyList<TempoPlaceLabel>? Places = null,
+    IReadOnlyDictionary<string, string>? Fixed = null);
 
 /// <summary>
 /// A dataset from INS TEMPO matrices laid out "by [category,] county" per year, the place dimension holding the counties
@@ -51,7 +53,7 @@ public sealed record TempoCountySpec(
 /// part of "Mun. Bucuresti -incl. SAI"). Decimal values (thousand hectares) round, so their sum never proves a 0: a
 /// missing county is left without a value there.
 /// </summary>
-public sealed class TempoCountyBuilder(TempoClient tempo, TempoCountySpec spec) : IDatasetBuilder
+public sealed partial class TempoCountyBuilder(TempoClient tempo, TempoCountySpec spec) : IDatasetBuilder, IRomaniaSpecific
 {
     public string DatasetId => spec.DatasetId;
 
@@ -76,7 +78,7 @@ public sealed class TempoCountyBuilder(TempoClient tempo, TempoCountySpec spec) 
         {
             var code = group.Key;
             var matrix = await tempo.GetMatrixAsync(code, ct);
-            var layout = CountyLayout.Of(code, matrix, group.Any(i => i.Option is not null));
+            var layout = CountyLayout.Of(code, matrix, group.Any(i => i.Option is not null), spec.Fixed);
             var options = Options(code, layout, [.. group]);
             var years = layout.Years.Options
                 .Where(o => NameNormalizer.Key(o.Label).StartsWith("ANUL ", StringComparison.Ordinal) && TempoLocalityBuilder.ParseYear(o.Label) >= firstYear)
@@ -100,13 +102,10 @@ public sealed class TempoCountyBuilder(TempoClient tempo, TempoCountySpec spec) 
             var rows = new List<string[]>();
             foreach (var (chunkPrefix, chunkYears) in TempoLocalityBuilder.Chunks(prefix, layout.Category is not null, places.Count, years))
             {
-                var table = await tempo.QueryAsync(code, matrix,
-                    layout.CategoryAfterPlaces ? [places, .. chunkPrefix, chunkYears, unit] : [.. chunkPrefix, places, chunkYears, unit], ct);
+                var table = await tempo.QueryAsync(code, matrix, layout.Selection(chunkPrefix.FirstOrDefault(), places, chunkYears, unit), ct);
                 retrievedAt = table.RetrievedAt > retrievedAt ? table.RetrievedAt : retrievedAt;
                 context.RowsRead += table.Rows.Count;
-                rows.AddRange(layout.Category is null
-                    ? table.Rows.Select(r => (string[])["", .. r])
-                    : layout.CategoryAfterPlaces ? table.Rows.Select(CategoryFirst) : table.Rows);
+                rows.AddRange(table.Rows.Select(layout.PivotRow));
             }
 
             var result = ReadTable(rows, [.. layout.Places.Options.Select(o => o.Label)], options, additive, context.Geography, spec.Places ?? [], firstYear);
@@ -589,43 +588,6 @@ public sealed class TempoCountyBuilder(TempoClient tempo, TempoCountySpec spec) 
                  ?? throw new InvalidDataException($"{code}: option '{i.Option}' not found in '{layout.Category.Label.Trim()}'."),
             i => i.Definition.Id,
             StringComparer.Ordinal);
-    }
-
-    /// <summary>A pivot row (place, category, period, unit, value) as (category, place, period, unit, value).</summary>
-    public static string[] CategoryFirst(string[] row) =>
-        row is { Length: 5 } ? [row[1], row[0], row[2], row[3], row[4]] : row;
-
-    /// <summary>
-    /// The dimensions of a "by [category,] county" matrix, checked by name: the last three are the places (a label with
-    /// "Judete"), the periods ("Ani" or "Perioade") and the unit; before them at most one category. The category may also
-    /// come right after the places (TFT0522: places, "Sexe", years, unit; <see cref="CategoryAfterPlaces"/>). Any other
-    /// dimension (a locality dimension: the <c>tempo-locality</c> kind) is a layout this kind does not read.
-    /// </summary>
-    public sealed record CountyLayout(TempoDimension? Category, TempoDimension Places, TempoDimension Years, TempoDimension Unit, bool CategoryAfterPlaces = false)
-    {
-        public static CountyLayout Of(string code, TempoMatrix matrix, bool hasCategory)
-        {
-            ArgumentNullException.ThrowIfNull(matrix);
-            var dims = matrix.Dimensions;
-            var expected = hasCategory ? 4 : 3;
-            static bool IsPlaces(TempoDimension dim) => NameNormalizer.Key(dim.Label).Contains("JUDETE", StringComparison.Ordinal);
-            static bool IsLocalities(TempoDimension dim) =>
-                NameNormalizer.Key(dim.Label) is var key && (key.StartsWith("LOCALITATI", StringComparison.Ordinal) || key.StartsWith("MUNICIPII", StringComparison.Ordinal));
-            var after = hasCategory && dims.Count == expected && IsPlaces(dims[0]) && !IsPlaces(dims[1]) && !IsLocalities(dims[1]);
-            var places = dims.Count != expected ? null : after ? dims[0] : dims[^3];
-            if (places is null || !IsPlaces(places))
-            {
-                throw new InvalidDataException(
-                    $"{code}: expected {(hasCategory ? "category, " : "")}counties, years, unit; found {string.Join(", ", dims.Select(d => d.Label.Trim()))}.");
-            }
-
-            TempoDimension Expect(TempoDimension dim, params string[] keywords) =>
-                keywords.Any(k => NameNormalizer.Key(dim.Label).StartsWith(k, StringComparison.Ordinal))
-                    ? dim
-                    : throw new InvalidDataException($"{code}: dimension '{dim.Label.Trim()}' is not the expected '{keywords[0]}'.");
-
-            return new CountyLayout(hasCategory ? (after ? dims[1] : dims[0]) : null, places, Expect(dims[^2], "ANI", "PERIOADE"), Expect(dims[^1], "UM", "UNITATI DE MASURA"), after);
-        }
     }
 
     private static string? Later(string? a, string? b) => string.CompareOrdinal(a, b) >= 0 ? a : b;

@@ -19,7 +19,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Aep;
 /// "&lt;candidate&gt;-&lt;party&gt;-voturi" and only the party (a name from the national file's party columns) is read.
 /// Ties, sector mayors of Bucharest, later rounds and by-elections are reported, not merged.
 /// </summary>
-public sealed partial class AepMayorPartyBuilder : IDatasetBuilder
+public sealed partial class AepMayorPartyBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     public const string Local2020Package = "alegeri-pentru-autoritatile-administratiei-publice-locale-2020";
     public const string Local2020File = "bd_sectii_27.09.202024.01.2021.csv";

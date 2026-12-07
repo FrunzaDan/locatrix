@@ -1,0 +1,186 @@
+@if (view(); as v) {
+  <section class="lx-card" aria-labelledby="place-twins-heading" data-testid="place-twins">
+    <h2
+      id="place-twins-heading"
+      i18n="Heading of the places whose start was most like this place's (ADR-0066)@@twins.heading"
+    >
+      Places that started alike
+    </h2>
+    <p
+      class="lx-card-subtitle"
+      i18n="
+        What the twins section holds; YEAR is the start year, COUNT the number of published
+        indicators compared@@twins.intro"
+    >
+      The places of the same level whose position in
+      {{
+        startYear() // i18n(ph="year")
+      }}
+      was nearest to this one’s on
+      {{
+        basisCount() // i18n(ph="count")
+      }}
+      published indicators. The distance is measured over the places’ percentile ranks: 0 is the
+      same start on every indicator. Where they went from there is below.
+    </p>
+
+    @if (v.kind === 'missing') {
+      <p
+        class="lx-muted"
+        data-testid="twins-missing"
+        i18n="The place lacks a start value, so it has no twins@@twins.missing"
+      >
+        This place has no value for one of these indicators at the start, so it is not compared.
+      </p>
+    } @else {
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="place-twins-heading">
+        <table class="twins-table">
+          <caption
+            class="lx-visually-hidden"
+            i18n="Caption of the table of a place and its twins@@twins.tableCaption"
+          >
+            This place and the places that started alike, nearest first, with their start values
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" i18n="Column of the place names@@twins.place">Place</th>
+              @for (c of columns(); track c.key) {
+                <th scope="col">{{ c.label }}</th>
+              }
+              <th
+                scope="col"
+                i18n="Column of the distance between two places' starts@@twins.distance"
+              >
+                Distance
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rows(); track r.id) {
+              <tr [class.self]="r.self">
+                <th scope="row">
+                  @if (r.self) {
+                    <span
+                      >{{ name(r.id) }}
+                      <span
+                        class="lx-muted"
+                        i18n="Marks the row of the page's own place@@twins.thisPlace"
+                        >(this place)</span
+                      ></span
+                    >
+                  } @else {
+                    <a [routerLink]="link(r.id)">{{ name(r.id) }}</a>
+                  }
+                </th>
+                @for (c of columns(); track c.key; let i = $index) {
+                  <td class="lx-num">{{ cell(r, i) }}</td>
+                }
+                <td class="lx-num">{{ r.self ? '' : distance(r.distance) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <lx-source-chip [sources]="basisSources()" />
+
+    @if (v.kind === 'twins') {
+      <section class="paths" aria-labelledby="place-twins-paths">
+        <h3
+          id="place-twins-paths"
+          i18n="Heading of the time series of the place and its twins@@twins.pathsHeading"
+        >
+          Their paths
+        </h3>
+        <lx-indicator-select
+          [groups]="groups()"
+          [value]="indicatorKey()"
+          (valueChange)="pick($event)"
+        />
+        @if (pathsLoading()) {
+          <lx-view-state
+            kind="loading"
+            message="Loading the paths…"
+            i18n-message="While the twins' time series load@@twins.pathsLoading"
+          />
+        } @else if (pathsFailed()) {
+          <lx-view-state
+            kind="error"
+            message="The paths could not be loaded."
+            i18n-message="The twins' time series failed to load@@twins.pathsError"
+          />
+        } @else if (series().length > 0) {
+          <lx-line-chart
+            [series]="series()"
+            [unit]="option()?.indicator?.unit ?? ''"
+            [decimals]="option()?.indicator?.decimals ?? 0"
+            [height]="300"
+          />
+          <details class="ends">
+            <summary i18n="Opens the first and latest value of each line@@twins.endsSummary">
+              First and latest values
+            </summary>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col" i18n="Column of the place names@@twins.place">Place</th>
+                  <th scope="col" i18n="Column of a line's first value@@twins.first">First</th>
+                  <th scope="col" i18n="Column of a line's latest value@@twins.latest">Latest</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (e of ends(); track e.id) {
+                  <tr>
+                    <th scope="row">{{ e.name }}</th>
+                    <td class="lx-num">{{ e.first }}</td>
+                    <td class="lx-num">{{ e.last }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </details>
+        } @else {
+          <p
+            class="lx-muted"
+            i18n="None of the places has a value of the picked indicator@@twins.noPaths"
+          >
+            None of these places has a value of this indicator.
+          </p>
+        }
+        @if (notes().length > 0) {
+          <ul class="notes">
+            @for (note of notes(); track note) {
+              <li>
+                <lx-icon name="info" [size]="16" />
+                <span>{{ note }}</span>
+              </li>
+            }
+          </ul>
+        }
+        @if (compare(); as c) {
+          <p class="compare">
+            <a
+              [routerLink]="c.commands"
+              [queryParams]="c.queryParams"
+              i18n="Link to Analytics comparing the place and its twins@@twins.compare"
+              >Compare these places in Analytics</a
+            >
+          </p>
+        }
+        @if (option(); as o) {
+          <lx-source-chip
+            [sources]="pathSources()"
+            [datasetId]="o.dataset.id"
+            [indicatorId]="o.indicator.id"
+          />
+        }
+      </section>
+    }
+  </section>
+} @else if (loading()) {
+  <lx-view-state
+    kind="loading"
+    message="Loading the places that started alike…"
+    i18n-message="While the twins file loads@@twins.loading"
+  />
+}

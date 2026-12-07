@@ -6,7 +6,10 @@ using Locatrix.Domain.Catalog;
 
 namespace Locatrix.BusinessLogic.Sources.Osm;
 
-/// <summary>One kind of point in a facility layer: its style value and label, and the <c>osm-count</c> indicator it shows.</summary>
+/// <summary>
+/// One kind of point in a facility layer: its style value and label, and the <c>osm-count</c> indicator it shows (its
+/// dataset's id without the country's prefix, <c>osm-schools</c>).
+/// </summary>
 public sealed record OsmFacilityKind(string Value, string Label, string CountDataset, string CountIndicator);
 
 /// <summary>A published tag of a facility layer: property id, label, OSM key.</summary>
@@ -19,6 +22,9 @@ public sealed record OsmFacilityTag(string Property, string Label, string Key);
 /// <param name="LocalId">
 /// The overlay id without its country's prefix; "-points" keeps it apart from the count dataset of the same elements
 /// (<c>ro-osm-schools</c>): datasets and overlays share one id space.
+/// </param>
+/// <param name="Description">
+/// The layer's description; <c>{counts}</c> stands for the country's id of its count dataset (<c>ro-osm-schools</c>).
 /// </param>
 public sealed record OsmFacilityLayer(
     string LocalId,
@@ -42,21 +48,21 @@ public sealed class OsmFacilities(OsmPoiSource source, OsmFacilityLayer layer, s
     public static readonly IReadOnlyList<OsmFacilityLayer> Layers =
     [
         new("osm-hospitals-points", "Hospitals (OpenStreetMap)",
-            "Hospitals as mapped by OpenStreetMap's volunteers, the elements counted in ro-osm-health-facilities. A separate layer under the Open Database License (ODbL): © OpenStreetMap contributors.",
+            "Hospitals as mapped by OpenStreetMap's volunteers, the elements counted in {counts}. A separate layer under the Open Database License (ODbL): © OpenStreetMap contributors.",
             Categories.Health,
-            [new("hospital", "Hospital", "ro-osm-health-facilities", "hospitals")],
+            [new("hospital", "Hospital", "osm-health-facilities", "hospitals")],
             [Operator, new("emergency", "Emergency department (as tagged)", "emergency"), new("speciality", "Specialities (as tagged)", "healthcare:speciality")],
             "Hospitals are elements tagged amenity=hospital or healthcare=hospital; the emergency tag (yes or no) and the specialities are shown as mapped, often missing."),
         new("osm-schools-points", "Schools and kindergartens (OpenStreetMap)",
-            "Schools and kindergartens as mapped by OpenStreetMap's volunteers, the elements counted in ro-osm-schools. A separate layer under the Open Database License (ODbL): © OpenStreetMap contributors.",
+            "Schools and kindergartens as mapped by OpenStreetMap's volunteers, the elements counted in {counts}. A separate layer under the Open Database License (ODbL): © OpenStreetMap contributors.",
             Categories.Education,
-            [new("school", "School", "ro-osm-schools", "schools"), new("kindergarten", "Kindergarten", "ro-osm-schools", "kindergartens")],
+            [new("school", "School", "osm-schools", "schools"), new("kindergarten", "Kindergarten", "osm-schools", "kindergartens")],
             [Operator],
             "Schools are elements tagged amenity=school, kindergartens amenity=kindergarten."),
         new("osm-fuel-charging-points", "Fuel and EV charging stations (OpenStreetMap)",
-            "Fuel stations and charging stations for electric vehicles as mapped by OpenStreetMap's volunteers, the elements counted in ro-osm-fuel-charging. A separate layer under the Open Database License (ODbL): © OpenStreetMap contributors.",
+            "Fuel stations and charging stations for electric vehicles as mapped by OpenStreetMap's volunteers, the elements counted in {counts}. A separate layer under the Open Database License (ODbL): © OpenStreetMap contributors.",
             Categories.Transport,
-            [new("fuel", "Fuel station", "ro-osm-fuel-charging", "fuel_stations"), new("charging", "EV charging station", "ro-osm-fuel-charging", "ev_charging_stations")],
+            [new("fuel", "Fuel station", "osm-fuel-charging", "fuel_stations"), new("charging", "EV charging station", "osm-fuel-charging", "ev_charging_stations")],
             [new("brand", "Brand", "brand"), Operator, new("openingHours", "Opening hours (OSM syntax)", "opening_hours"), new("capacity", "Vehicles at once (as tagged)", "capacity")],
             "Fuel stations are elements tagged amenity=fuel; EV charging stations amenity=charging_station, except those for bicycles only (motorcar=no) or not open to the public (access=private or access=no)."),
     ];
@@ -72,7 +78,7 @@ public sealed class OsmFacilities(OsmPoiSource source, OsmFacilityLayer layer, s
         context.RowsRead = 0;
         foreach (var kind in layer.Kinds)
         {
-            var spec = DatasetSpecs.Embedded.Spec<OsmCountSpec>(kind.CountDataset);
+            var spec = DatasetSpecs.Embedded.Spec<OsmCountSpec>(CountryIds.Of(countryCode, kind.CountDataset));
             var (counted, matched) = OsmCountBuilder.Count(snapshot, spec.Indicator(kind.CountIndicator), spec.MergeNested, context.Issues, reportBoundaries: points.Count == 0);
             context.RowsRead += matched;
             points.AddRange(counted.Select(p => (p, kind)));
@@ -121,11 +127,11 @@ public sealed class OsmFacilities(OsmPoiSource source, OsmFacilityLayer layer, s
             $"; {OsmLayers.CountText(shown.Count(s => s.Poi.Poi.Area is not null))} of them mapped as areas.",
             snapshot.ExtractUrl);
 
-        var mergeNested = layer.Kinds.Any(k => DatasetSpecs.Embedded.Spec<OsmCountSpec>(k.CountDataset).MergeNested);
+        var mergeNested = layer.Kinds.Any(k => DatasetSpecs.Embedded.Spec<OsmCountSpec>(CountryIds.Of(countryCode, k.CountDataset)).MergeNested);
         var draft = new OverlayDraft(
             OverlayId,
             layer.Title,
-            layer.Description,
+            layer.Description.Replace("{counts}", CountryIds.Of(countryCode, layer.Kinds[0].CountDataset), StringComparison.Ordinal),
             layer.Category,
             OverlayGeometry.Point,
             [SourceRegistry.OpenStreetMap.Id],

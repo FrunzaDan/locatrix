@@ -75,6 +75,19 @@ test('switched on: the chip, the source, the state, the window and the link roun
   expect(asked.at(-1)).toBe(liveUrl(LAYER, 'week'));
 });
 
+test("a link with a live layer's former id opens it, rewritten to its current id", async ({
+  page,
+}) => {
+  const former = LAYER.formerIds?.[0];
+  test.skip(!former, 'the published catalog lists no former live id');
+  const asked = await stubLive(page);
+  await page.goto(`gods-eye?live=${former}`);
+  await mapReady(page);
+  await expect(chip(page)).toContainText(`${LAYER.title} is live.`);
+  await expect.poll(() => param(page, 'live')).toBe(LAYER.id);
+  expect(asked).toEqual([liveUrl(LAYER, 'day')]);
+});
+
 test('a feed that cannot be read is said to have failed', async ({ page }) => {
   await stubLive(page, { fail: true });
   await page.goto(`gods-eye?live=${LAYER.id}`);

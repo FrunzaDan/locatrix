@@ -4,10 +4,11 @@ using Locatrix.Domain.Geography;
 namespace Locatrix.BusinessLogic.Countries.RO;
 
 /// <summary>
-/// Romania's words and headline indicators for the catalog (ADR-0029, status task 4): the name, plural and count forms
-/// of each geographic level, the dashboard's featured indicators and the category names. The web app reads them from
-/// the catalog instead of its deployment configuration. English here; other languages through
-/// <c>Localisation/&lt;language&gt;/*.json</c>, except the count forms, which differ in shape per language.
+/// Romania's words for the catalog (ADR-0029, status task 4): the name, plural and count forms of each geographic level
+/// and the category names. The web app reads them from the catalog instead of its deployment configuration; the
+/// dashboard's headline indicators are in <c>Content/dashboard.json</c> (ADR-0063, ADR-0065). English here; other
+/// languages through <c>Localisation/&lt;language&gt;/*.json</c>, except the count forms, which differ in shape per
+/// language.
 /// </summary>
 public static class RomaniaCatalogContent
 {
@@ -47,24 +48,6 @@ public static class RomaniaCatalogContent
                 ["other"] = romanian.Other,
             },
         };
-
-    /// <summary>
-    /// The dashboard's headline indicators: national values with their change over <c>Lag</c> periods, and county
-    /// rankings. Moved from the web app's <c>environments/country-content.ts</c>; an entry whose dataset or indicator is
-    /// not in the catalog is reported by the pipeline and not shown.
-    /// </summary>
-    public static FeaturedIndicators Featured { get; } = new(
-        [
-            new FeaturedKpi("ro-population-nuts3", "population", "Population", 10),
-            new FeaturedKpi("ro-gdp-nuts3", "gdp_per_inhabitant", "GDP per inhabitant", 1),
-            new FeaturedKpi("ro-registered-unemployment", "unemployment_rate", "Registered unemployment rate", 12),
-        ],
-        [
-            new FeaturedRanking("ro-gdp-nuts3", "gdp_per_inhabitant", "Highest GDP per inhabitant", RankingMode.Value),
-            new FeaturedRanking("ro-registered-unemployment", "unemployment_rate", "Highest registered unemployment", RankingMode.Value),
-            new FeaturedRanking("ro-population-nuts3", "population", "Fastest population growth", RankingMode.Growth, 10),
-            new FeaturedRanking("ro-population-nuts3", "population", "Fastest population decline", RankingMode.Decline, 10),
-        ]);
 
     /// <summary>Level id → its English name ("County"), for the credits' notes on computed levels.</summary>
     public static IReadOnlyDictionary<string, string> LevelNames { get; } =

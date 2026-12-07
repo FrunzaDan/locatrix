@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "cnair-main-roads",
+  "name": "Main roads outside agglomerations, strategic noise maps (CNAIR, Timiș and Bihor county councils, Voluntari)",
+  "publisher": "Ministerul Mediului, Apelor și Pădurilor (MMAP) via data.gov.ro; roads of CNAIR S.A., Consiliul Județean Timiș, Consiliul Județean Bihor and Primăria Voluntari",
+  "url": "https://data.gov.ro/dataset/drumurile-principale-din-romania-din-afara-aglomerarilor-art-7-din-directiva-2002-49-ce",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Main roads: Ministry of Environment, Waters and Forests (MMAP), roads of CNAIR S.A., Timiș County Council, Bihor County Council and Voluntari City Hall, via data.gov.ro (CC BY 4.0); converted and simplified by Locatrix, not the official version",
+  "checked": "2026-12-06",
+  "research": "Documentation/Research/11-research-07-status.md (candidate 5); Documentation/Research/01-data-sources.md (D3, wave 20)",
+  "comments": [
+    "CKAN package_show on 2026-12-06: license_id CC-BY-4.0, license_title \"Creative Commons Attribution 4.0\" (re-checked on every build): reuse, also commercial, with attribution. Organisation: Ministerul Mediului, Apelor și Pădurilor; metadata_modified 2026-03-24.",
+    "The page states: \"Acest set de date reprezintă versiunea oficială a datelor privind drumurile principale din România administrate de CNAIR S.A., Consiliul Județean Timiș, Consiliul Județean Bihor și Primăria Voluntari, pentru care au fost realizate hărți strategice de zgomot aferente etapei a IV-a (termen 30 iunie 2022)\" and \"Utilizatorii au obligația de a indica în mod clar orice modificări aduse datelor și nu trebuie să creeze impresia că seturile de date modificate reprezintă informații oficiale.\" Hence the attribution names the changes (CRS conversion, simplification) and says it is not the official version. \"Setul de date se actualizează în 2027.\"",
+    "File MajorRoadSource299_outsideagg.gpkg, 3,715,072 bytes (resource created 2025-02-05); one feature table MajorRoadSource, 299 LINESTRING rows in EPSG:3035, gpkg_contents last_change 2024-04-12, inspireId_versionId 2024. No person fields. Wave 20b, agent D3."
+  ]
+}

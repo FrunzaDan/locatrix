@@ -1163,8 +1163,8 @@
       },
       "caveats": [
         {
-          "en": "Budgets are published for 2009 to 2014 and for 2024 only: the EU spending of 2015 to 2023 is not in the data, so one year of spending is compared with ten years of change.",
-          "ro": "Bugetele sunt publicate doar pentru 2009-2014 și pentru 2024: cheltuielile europene din 2015-2023 nu sunt în date, deci un an de cheltuieli este comparat cu zece ani de schimbare."
+          "en": "One year of EU spending (2014) is compared with ten years of change; the spending of the years between is in the budget datasets but not in this example.",
+          "ro": "Un singur an de cheltuieli europene (2014) este comparat cu zece ani de schimbare; cheltuielile anilor dintre ei sunt în seturile de date ale bugetelor, dar nu în acest exemplu."
         },
         {
           "en": "Only municipalities with a sewer network are shown; a missing value is not zero. Per 1,000 inhabitants, the ratio also rises when the population falls without any new pipe.",

@@ -74,7 +74,7 @@ public static partial class ContentChecks
             .Concat(IndicatorProblems("indicator", ranking.Ref, null, null, catalog));
     }
 
-    public static IEnumerable<string> Problems(CorrelationExample example, ContentCatalog catalog)
+    public static IEnumerable<string> Problems(CorrelationEntry example, ContentCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(example);
         ArgumentNullException.ThrowIfNull(catalog);
@@ -97,7 +97,7 @@ public static partial class ContentChecks
         return problems;
     }
 
-    public static IEnumerable<string> Problems(GroupsExample example, ContentCatalog catalog)
+    public static IEnumerable<string> Problems(GroupsEntry example, ContentCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(example);
         ArgumentNullException.ThrowIfNull(catalog);

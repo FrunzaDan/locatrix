@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Locatrix.BusinessLogic.Core.Modules;
 using Locatrix.BusinessLogic.Core.Sources;
 using Locatrix.BusinessLogic.Core.Specs;
 using Locatrix.BusinessLogic.Sources.Gtfs;
@@ -60,11 +61,24 @@ public class GtfsStaticTests
         Assert.Contains(spec.Feeds, f => f.Url == "https://external.gtfs.ro/iasi/IASI.zip");
         var all = SourceRegistry.All;
         Assert.Equal(all.Count, all.Select(s => s.Id).Distinct(StringComparer.Ordinal).Count());
+        // Core lists the feeds through the module seam (IPipelineModule.SpecSources), after the source files, in file order.
+        Assert.Equal([.. SourceFiles.Embedded, .. GtfsFeedSources.Of(DatasetSpecs.Embedded)], all);
+        Assert.Equal(["Sources/Gtfs"], PipelineModules.All.Where(m => m.SpecSources(DatasetSpecs.Embedded).Count > 0).Select(m => m.Folder));
         foreach (var feed in spec.Feeds)
         {
             Assert.Same(feed.Source, Assert.Single(all, s => s.Id == feed.Source.Id));
-            Assert.Equal(("not-stated", CommercialUse.Unconfirmed), (feed.Source.Licence.Id, feed.Source.Licence.CommercialUse));
-            Assert.Contains("licence not stated", feed.Source.Attribution, StringComparison.Ordinal);
+            // Wave 20b: the two unofficial feeds built from OpenStreetMap (Brașov, Galați) carry ODbL / CC BY 4.0; every other feed states none.
+            if (feed.Source.Licence.Id is "ODbL-1.0" or "CC-BY-4.0")
+            {
+                Assert.Equal(CommercialUse.Allowed, feed.Source.Licence.CommercialUse);
+                Assert.Contains("ODbL", feed.Source.Attribution, StringComparison.Ordinal);
+            }
+            else
+            {
+                Assert.Equal(("not-stated", CommercialUse.Unconfirmed), (feed.Source.Licence.Id, feed.Source.Licence.CommercialUse));
+                Assert.Contains("licence not stated", feed.Source.Attribution, StringComparison.Ordinal);
+            }
+
             Assert.False(string.IsNullOrWhiteSpace(feed.Source.Publisher));
         }
     }

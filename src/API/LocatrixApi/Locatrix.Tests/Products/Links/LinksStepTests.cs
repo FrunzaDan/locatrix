@@ -187,8 +187,6 @@ public class LinksStepTests
 
         public IReadOnlyList<IBoundarySource> Boundaries => [];
 
-        public FeaturedIndicators Featured { get; } = new([], []);
-
         public IReadOnlyList<CategoryInfo> Categories => [];
 
         public IReadOnlyList<LinkControlRef> LinkControls { get; } =
@@ -202,8 +200,8 @@ public class LinksStepTests
         public IReadOnlyList<GeoLevelInfo> Levels(IReadOnlyDictionary<string, string> boundaries) =>
             [new(GeoLevels.Country, "Country", false), new(GeoLevels.Nuts3, "Province", false), new(GeoLevels.Lau, "Town", false)];
 
-        public CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries, FeaturedIndicators? featured) =>
-            CountryPacks.StandardCountryInfo(this, geography, boundaries, featured);
+        public CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries) =>
+            CountryPacks.StandardCountryInfo(this, geography, boundaries);
     }
 
     private sealed class MemoryStore : IArtifactStore

@@ -32,11 +32,11 @@ public partial class PublishedArtifactTests
         "changelog.json" => ArtifactSchemas.Changelog,
         "checks.json" => ArtifactSchemas.Checks,
         "links.json" => ArtifactSchemas.LinksFile,
+        _ when relative.StartsWith("twins/", StringComparison.Ordinal) => ArtifactSchemas.TwinsFile,
         _ when relative.StartsWith("representation/", StringComparison.Ordinal) => ArtifactSchemas.RepresentationFile,
         _ when relative.StartsWith("timetables/", StringComparison.Ordinal) => ArtifactSchemas.TimetableFile,
-        _ when relative.StartsWith("content/", StringComparison.Ordinal) && relative.EndsWith(".examples.json", StringComparison.Ordinal) =>
-            ArtifactSchemas.ContentExamplesFile,
-        _ when relative.StartsWith("content/", StringComparison.Ordinal) => ArtifactSchemas.ContentFile,
+        _ when ContentExamplesPath().IsMatch(relative) => ArtifactSchemas.ContentExamplesFile,
+        _ when ContentPath().IsMatch(relative) => ArtifactSchemas.ContentFile,
         _ when relative.EndsWith(".pmtiles", StringComparison.Ordinal) => null,
         _ when EntitiesPath().IsMatch(relative) => ArtifactSchemas.Entities,
         _ when BoundsPath().IsMatch(relative) => ArtifactSchemas.Bounds,
@@ -199,6 +199,10 @@ public partial class PublishedArtifactTests
         Assert.Equal(ArtifactSchemas.CatalogDescriptionsFile, SchemaFor("catalog-descriptions/ro-population.json"));
         Assert.Equal(ArtifactSchemas.CatalogDescriptionsFile, SchemaFor("catalog-descriptions/ro-population.ro.json"));
         Assert.Equal(ArtifactSchemas.Place, SchemaFor("places/RO/lau/RO_1017.json"));
+        Assert.Equal(ArtifactSchemas.ContentFile, SchemaFor("content/RO.json"));
+        Assert.Equal(ArtifactSchemas.ContentExamplesFile, SchemaFor("content/RO.examples.ro.json"));
+        // The one-file examples of the contract before ADR-0065 are no longer published.
+        Assert.Throws<InvalidDataException>(() => SchemaFor("content/RO.examples.json"));
         Assert.Throws<InvalidDataException>(() => SchemaFor("datasets/ro-x/extra.json"));
     }
 
@@ -215,6 +219,12 @@ public partial class PublishedArtifactTests
 
     [GeneratedRegex(@"^catalog-descriptions/[a-z0-9-]+(\.[a-z]{2,3}(-[A-Za-z0-9]+)*)?\.json$")]
     private static partial Regex CatalogDescriptionsPath();
+
+    [GeneratedRegex(@"^content/[A-Z]{2}\.json$")]
+    private static partial Regex ContentPath();
+
+    [GeneratedRegex(@"^content/[A-Z]{2}\.examples\.[a-z]{2,3}(-[A-Za-z0-9]+)*\.json$")]
+    private static partial Regex ContentExamplesPath();
 
     [GeneratedRegex(@"^geo/[A-Z]{2}/entities\.json$")]
     private static partial Regex EntitiesPath();

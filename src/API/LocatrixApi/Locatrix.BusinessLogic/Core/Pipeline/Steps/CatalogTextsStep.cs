@@ -10,7 +10,7 @@ namespace Locatrix.BusinessLogic.Core.Pipeline.Steps;
 
 /// <summary>
 /// The catalog and its texts (ADR-0029): each country's entry (with the files of every <see cref="ICountryFileStep"/>),
-/// the featured indicators, category names, God's Eye scenes (ADR-0043), live layers, and every text in the other
+/// category names, God's Eye scenes (ADR-0043), live layers, and every text in the other
 /// languages, over the whole catalog (entries kept from the previous build included). Its own report step; the runner
 /// publishes the catalog it leaves in the context.
 /// </summary>
@@ -37,7 +37,7 @@ public sealed class CatalogTextsStep(IReadOnlyList<ICountryFileStep> countryFile
         var overlays = context.Overlays.Select(o => o with { FormerIds = CountryPacks.FormerIdsOf(packs, o.CountryCode, o.Id) }).ToList();
         var catalog = new PublishedCatalog(
             PublishedCatalog.CurrentSchemaVersion, context.BuildTime,
-            packs.Select(pack => CountryEntry(context, pack, issues)).ToList(),
+            packs.Select(pack => CountryEntry(context, pack)).ToList(),
             ArtifactPublisher.Sources,
             datasets.OrderBy(d => d.Category, StringComparer.Ordinal).ThenBy(d => d.Id, StringComparer.Ordinal).ToList(),
             overlays.Count == 0 ? null : overlays.OrderBy(o => o.Category, StringComparer.Ordinal).ThenBy(o => o.Id, StringComparer.Ordinal).ToList(),
@@ -69,11 +69,13 @@ public sealed class CatalogTextsStep(IReadOnlyList<ICountryFileStep> countryFile
         return Task.CompletedTask;
     }
 
-    /// <summary>A country's catalog entry: its levels, boundaries, featured indicators, place files and per-country files.</summary>
-    private CountryInfo CountryEntry(StepContext context, ICountryPack pack, IssueLog issues)
+    /// <summary>
+    /// A country's catalog entry: its levels, boundaries, place files and per-country files (the headline indicators are
+    /// in its content file, ADR-0065).
+    /// </summary>
+    private CountryInfo CountryEntry(StepContext context, ICountryPack pack)
     {
-        var featured = CountryPacks.PublishedFeatured(pack.Featured, context.Datasets, issues);
-        var country = pack.CountryInfo(context.Geographies[pack.Code], context.BoundariesOf(pack.Code).ToCountryBoundaries(), featured);
+        var country = pack.CountryInfo(context.Geographies[pack.Code], context.BoundariesOf(pack.Code).ToCountryBoundaries());
         var withPlaces = country with { Places = context.PlaceFiles[pack.Code] };
         return countryFiles.Aggregate(withPlaces, (entry, step) => step.WithCountryFile(entry, context.Publisher));
     }

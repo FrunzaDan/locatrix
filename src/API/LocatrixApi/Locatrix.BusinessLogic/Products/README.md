@@ -14,6 +14,7 @@ names no provider and no country; the country's spec and pack files say what to 
 | `PointCounts/` | `point-count` specs: overlay points per UAT | [PointCounts](PointCounts/README.md) |
 | `Places/` | one JSON file per place | [Places](Places/README.md) |
 | `Links/` | strongest pairs of indicators (`links.json`) | [Links](Links/README.md) |
+| `Twins/` | places that started alike (`twins/<CC>/<level>.json`) | [Twins](Twins/README.md) |
 | `Checks/` | two-source checks (`checks.json`) | [Checks](Checks/README.md) |
 
 ## Adding to it

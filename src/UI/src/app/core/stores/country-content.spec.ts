@@ -3,6 +3,7 @@ import {
   contentText,
   correlationTemplates,
   dashboardContent,
+  featuredOf,
   groupsTemplates,
   levelWords,
 } from './country-content';
@@ -42,66 +43,68 @@ const CONTENT: CountryContentArtifact = {
   ],
 };
 
+/** One language's file (ADR-0065): every text is Romanian, plain. */
 const EXAMPLES: ContentExamplesArtifact = {
   schemaVersion: 4,
   version: '20261206-abcdef12',
   countryCode: 'XX',
+  language: 'ro',
   correlations: [
     {
       id: 'same-thing',
       theme: 'two-sources',
-      title: { en: 'Same thing', ro: 'Același lucru' },
-      question: { en: 'Q?', ro: 'Î?' },
+      title: 'Același lucru',
+      question: 'Î?',
       x: { ref: { datasetId: 'xx-a', indicatorId: 'a' }, period: '2024' },
       y: { ref: { datasetId: 'xx-b', indicatorId: 'b' }, period: '2024' },
       line: 'identity',
       level: 'nuts3',
-      lookFor: { en: 'Look', ro: 'Priviți' },
-      caveats: [{ en: 'Careful', ro: 'Atenție' }],
+      lookFor: 'Priviți',
+      caveats: ['Atenție'],
     },
     {
       id: 'three',
-      title: { en: 'Three' },
-      question: { en: 'Q?' },
+      title: 'Three',
+      question: 'Q?',
       x: { ref: { datasetId: 'xx-a', indicatorId: 'a' }, period: '2024' },
       y: { ref: { datasetId: 'xx-b', indicatorId: 'b' }, period: '2024' },
       z: { ref: { datasetId: 'xx-c', indicatorId: 'c' }, period: '2023' },
       yFrom: '2020',
       level: 'lau',
-      lookFor: { en: 'Look' },
+      lookFor: 'Look',
     },
   ],
   groups: [
     {
       id: 'by-party',
-      title: { en: 'By party', ro: 'După partid' },
-      question: { en: 'Q?' },
+      title: 'După partid',
+      question: 'Q?',
       indicator: { ref: { datasetId: 'xx-money', indicatorId: 'money' }, period: '2022' },
       level: 'lau',
       by: 'indicator',
       byIndicator: { ref: { datasetId: 'xx-party', indicatorId: 'party' }, period: '2020' },
       perInhabitant: true,
       within: true,
-      lookFor: { en: 'Look' },
+      lookFor: 'Look',
     },
     {
       id: 'by-size',
-      title: { en: 'By size' },
-      question: { en: 'Q?' },
+      title: 'By size',
+      question: 'Q?',
       indicator: { ref: { datasetId: 'xx-money', indicatorId: 'money' }, period: '2022' },
       level: 'lau',
       by: 'size',
-      lookFor: { en: 'Look' },
+      lookFor: 'Look',
     },
     // Malformed (the build never publishes it): left out rather than shown wrong.
     {
       id: 'by-nothing',
-      title: { en: 'By nothing' },
-      question: { en: 'Q?' },
+      title: 'By nothing',
+      question: 'Q?',
       indicator: { ref: { datasetId: 'xx-money', indicatorId: 'money' }, period: '2022' },
       level: 'lau',
       by: 'indicator',
-      lookFor: { en: 'Look' },
+      lookFor: 'Look',
     },
   ],
 };
@@ -139,8 +142,20 @@ describe('country content (ADR-0063)', () => {
     );
   });
 
+  it('gives the headline indicators of the dashboard to every picker in the catalog shape (ADR-0065)', () => {
+    const featured = featuredOf(dashboardContent(CONTENT, 'ro'));
+    expect(featured.kpis).toEqual([
+      { datasetId: 'xx-people', indicatorId: 'people', label: 'Oameni', lag: 10 },
+      { datasetId: 'xx-people', indicatorId: 'people', label: 'Unknown icon', lag: 1 },
+    ]);
+    expect(featured.rankings).toEqual([
+      { datasetId: 'xx-people', indicatorId: 'people', title: 'Most', mode: 'value' },
+      { datasetId: 'xx-people', indicatorId: 'people', title: 'Growth', mode: 'growth', lag: 5 },
+    ]);
+  });
+
   it('gives the correlation gallery its examples as the tabs read them', () => {
-    const [same, three] = correlationTemplates(EXAMPLES, 'ro');
+    const [same, three] = correlationTemplates(EXAMPLES);
     expect(same).toEqual({
       id: 'same-thing',
       theme: 'two-sources',
@@ -160,7 +175,7 @@ describe('country content (ADR-0063)', () => {
   });
 
   it('gives the Groups tab its examples, an indicator grouping as the indicator itself', () => {
-    const groups = groupsTemplates(EXAMPLES, 'ro');
+    const groups = groupsTemplates(EXAMPLES);
     expect(groups.map((g) => g.id)).toEqual(['by-party', 'by-size']);
     expect(groups[0].title).toBe('După partid');
     expect(groups[0].by).toEqual({

@@ -53,6 +53,7 @@ import { SourceChipComponent } from '../../shared/ui/source-chip/source-chip.com
 import { ValueFlagComponent } from '../../shared/ui/value-flag/value-flag.component';
 import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
 import { PlaceRepresentationComponent } from './representation/place-representation.component';
+import { PlaceTwinsComponent } from './twins/place-twins.component';
 import { PlaceNearbyComponent } from '../../shared/map/nearby-points/place-nearby.component';
 import { ChildPlace, PlaceChildrenTableComponent } from './place-children-table.component';
 import { Crumb, PlaceBreadcrumbsComponent } from './place-breadcrumbs.component';
@@ -92,6 +93,7 @@ import { ImageFooter } from '../../shared/export/image-credits';
     PlaceDatasetComponent,
     PlaceNearbyComponent,
     PlaceRepresentationComponent,
+    PlaceTwinsComponent,
     PlaceSectionNavComponent,
     RevealOnScrollDirective,
     SourceAttributionComponent,
@@ -105,6 +107,8 @@ import { ImageFooter } from '../../shared/export/image-credits';
 export class PlacePageComponent {
   /** Route parameter (router input binding): the place's id, current or former (ADR-0023). */
   readonly id = input.required<string>();
+  /** Query parameter `twins` (router input binding): open "Places that started alike" at once and scroll to it (ADR-0066). */
+  readonly twins = input<string>();
 
   protected readonly catalog = inject(CatalogStore);
   protected readonly geography = inject(GeographyStore);

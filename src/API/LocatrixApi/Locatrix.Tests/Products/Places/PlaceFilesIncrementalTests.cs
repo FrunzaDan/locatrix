@@ -1,4 +1,5 @@
 using Locatrix.BusinessLogic.Core.Geography;
+using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Products.Places;
 using Locatrix.Domain.Catalog;
 using NetTopologySuite.Geometries;

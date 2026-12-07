@@ -20,7 +20,8 @@ namespace Locatrix.BusinessLogic.Sources.Gisco;
 /// EU's density thresholds. Computed by Locatrix in the grid's equal-area projection (EPSG:3035); a cell crossing UAT
 /// borders shares its residents by area (ADR-0022).
 /// </summary>
-public sealed class PopulationGridBuilder : IDatasetBuilder
+/// <param name="countryCode">The pack it serves: its id is that country's (<c>ro-population-grid-uat</c>, ADR-0063).</param>
+public sealed class PopulationGridBuilder(string countryCode) : IDatasetBuilder, ICountrySpecific
 {
     /// <summary>Density thresholds of the grid-based typology, Implementing Regulation (EU) 2019/1130, Annex 1.</summary>
     public const int UrbanClusterDensity = 300;
@@ -61,7 +62,12 @@ public sealed class PopulationGridBuilder : IDatasetBuilder
         "% of residents", Aggregation.None, 1, Derived,
         "residents in 1 km² cells with ≥ 1,500 inhabitants ÷ residents × 100, census grid 2021");
 
-    public string DatasetId => "ro-population-grid-uat";
+    /// <summary>The id without its country's prefix.</summary>
+    public const string LocalId = "population-grid-uat";
+
+    public string DatasetId => CountryIds.Of(countryCode, LocalId);
+
+    public string CountryCode => countryCode;
 
     /// <summary>The indicators of every build's draft.</summary>
     private static IReadOnlyList<IndicatorDefinition> DraftIndicators => [InhabitedArea, InhabitedShare, WeightedDensity, ModerateDensityShare, HighDensityShare];
@@ -98,7 +104,7 @@ public sealed class PopulationGridBuilder : IDatasetBuilder
         var draft = new DatasetDraft(
             DatasetId,
             "Population grid: where people live in each municipality",
-            "How the residents of every municipality (UAT), county and the country are spread over the land, from the 2021 census population grid (1 km² cells): the area of inhabited cells, the population-weighted density and the share of residents in dense cells. Computed by Locatrix from INS's grid published by Eurostat and ANCPI's UAT polygons.",
+            $"How the residents of every municipality (UAT), county and the country are spread over the land, from the 2021 census population grid (1 km² cells): the area of inhabited cells, the population-weighted density and the share of residents in dense cells. Computed by Locatrix from {context.Country.StatisticsOffice}'s grid published by Eurostat and {context.Country.LowestLevelPolygonsName}.",
             Categories.Demographics,
             ["population", "census", "density", "settlement", "grid", "uat"],
             [SourceRegistry.GiscoCensusGrid.Id, .. lowestLevel.SourceIds],
@@ -109,7 +115,7 @@ public sealed class PopulationGridBuilder : IDatasetBuilder
             grid.File.RetrievedAt,
             "2024-07-18",
             [
-                $"Census 2021 (reference date 1 December 2021): INS's population per 1 km² cell, published by Eurostat (GISCO), with {context.Country.Name}'s own figures in cells shared with Bulgaria and Hungary; the cells sum to the census total.",
+                $"Census 2021 (reference date 1 December 2021): {context.Country.StatisticsOffice}'s population per 1 km² cell, published by Eurostat (GISCO), with {context.Country.Name}'s own figures in cells shared with {CountryTexts.Neighbours(context.Country, "and")}; the cells sum to the census total.",
                 $"The population values of GISCO's per-country file are identical to Eurostat's latest release (V3, {CensusGridSource.ReleaseUrl}); V3 changed only the land surface of 127 edge cells, which is not used here.",
                 "UAT polygons are projected to the grid's equal-area projection (ETRS89-LAEA, EPSG:3035) and cut by the 1 km squares, so areas are true km².",
                 $"A cell crossing UAT borders shares its residents between the UATs in proportion to its area in each (residents spread evenly in the cell): an assumption, since the grid says nothing finer. A cell on the national border gives all its residents to the {context.Country.Adjective} UATs it touches.",

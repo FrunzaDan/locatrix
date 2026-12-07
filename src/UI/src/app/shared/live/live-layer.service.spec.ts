@@ -7,7 +7,7 @@ import { USGS_FEED_SAMPLE } from '../../testing/live-feed-sample';
 import { LiveLayerService } from './live-layer.service';
 
 const LAYER: LiveLayerInfo = {
-  id: 'usgs-earthquakes',
+  id: 'ro-usgs-earthquakes',
   countryCode: 'RO',
   title: 'Earthquakes now (USGS)',
   sourceIds: ['usgs-comcat'],
@@ -49,7 +49,7 @@ describe('LiveLayerService', () => {
   });
 
   it('never requests a URL that is not in the catalog: unknown ids and windows are ignored', () => {
-    service.activeIds.set(['evil', 'usgs-earthquakes']);
+    service.activeIds.set(['evil', 'ro-usgs-earthquakes']);
     service.window.set('../../other');
     flush();
     const requests = http.match(() => true);
@@ -58,7 +58,7 @@ describe('LiveLayerService', () => {
   });
 
   it('polls at the layer cadence, never faster, and keeps the events in the box', () => {
-    service.activeIds.set(['usgs-earthquakes']);
+    service.activeIds.set(['ro-usgs-earthquakes']);
     flush();
     http.expectOne(DAY).flush(USGS_FEED_SAMPLE);
     flush();
@@ -73,7 +73,7 @@ describe('LiveLayerService', () => {
   });
 
   it('marks events that arrive with a later answer as fresh', () => {
-    service.activeIds.set(['usgs-earthquakes']);
+    service.activeIds.set(['ro-usgs-earthquakes']);
     flush();
     const [first, ...rest] = USGS_FEED_SAMPLE.features;
     http.expectOne(DAY).flush({ ...USGS_FEED_SAMPLE, features: rest });
@@ -85,7 +85,7 @@ describe('LiveLayerService', () => {
   });
 
   it('is failed when the first answer fails, and stale after 3 periods without success', () => {
-    service.activeIds.set(['usgs-earthquakes']);
+    service.activeIds.set(['ro-usgs-earthquakes']);
     flush();
     http.expectOne(DAY).flush('', { status: 503, statusText: 'Unavailable' });
     expect(service.stateOf(service.views()[0])).toBe('failed');
@@ -100,7 +100,7 @@ describe('LiveLayerService', () => {
   });
 
   it('fetches the other window at once when the window changes', () => {
-    service.activeIds.set(['usgs-earthquakes']);
+    service.activeIds.set(['ro-usgs-earthquakes']);
     flush();
     http.expectOne(DAY).flush(USGS_FEED_SAMPLE);
     service.window.set('week');
@@ -110,7 +110,7 @@ describe('LiveLayerService', () => {
   });
 
   it('pauses while the map shows history and resumes with Now', () => {
-    service.activeIds.set(['usgs-earthquakes']);
+    service.activeIds.set(['ro-usgs-earthquakes']);
     flush();
     http.expectOne(DAY).flush(USGS_FEED_SAMPLE);
     service.history.set(true);
@@ -124,7 +124,7 @@ describe('LiveLayerService', () => {
   });
 
   it('pauses after 10 minutes without interaction until resumed', () => {
-    service.activeIds.set(['usgs-earthquakes']);
+    service.activeIds.set(['ro-usgs-earthquakes']);
     flush();
     http.expectOne(DAY).flush(USGS_FEED_SAMPLE);
     for (let i = 0; i < 9; i++) {
@@ -145,7 +145,7 @@ describe('LiveLayerService', () => {
   });
 
   it('counts a key press as interaction', () => {
-    service.activeIds.set(['usgs-earthquakes']);
+    service.activeIds.set(['ro-usgs-earthquakes']);
     flush();
     http.expectOne(DAY).flush(USGS_FEED_SAMPLE);
     for (let i = 0; i < 12; i++) {
@@ -157,14 +157,14 @@ describe('LiveLayerService', () => {
   });
 
   it('drops a layer switched off: no more requests, its answers forgotten', () => {
-    service.activeIds.set(['usgs-earthquakes']);
+    service.activeIds.set(['ro-usgs-earthquakes']);
     flush();
     http.expectOne(DAY).flush(USGS_FEED_SAMPLE);
     service.activeIds.set([]);
     flush();
     vi.advanceTimersByTime(5 * 60_000);
     http.expectNone(DAY);
-    service.activeIds.set(['usgs-earthquakes']);
+    service.activeIds.set(['ro-usgs-earthquakes']);
     flush();
     expect(service.views()[0].events).toBeNull();
     http.expectOne(DAY).flush(USGS_FEED_SAMPLE);
@@ -189,7 +189,7 @@ describe('LiveLayerService', () => {
   });
 
   it('reads a known feed kind with its adapter', () => {
-    service.activeIds.set(['usgs-earthquakes']);
+    service.activeIds.set(['ro-usgs-earthquakes']);
     flush();
     http.expectOne(DAY).flush(USGS_FEED_SAMPLE);
     expect(service.views()[0].adapter.feed).toBe('usgs-geojson');

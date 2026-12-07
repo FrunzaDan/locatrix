@@ -20,7 +20,7 @@ public sealed class GiscoModule : IPipelineModule
 
     public void Register(IServiceCollection services, DatasetSpecs specs)
     {
-        services.AddSingleton<IDatasetBuilder, PopulationGridBuilder>();
+        services.AddSingleton<IDatasetBuilder>(sp => new PopulationGridBuilder(CountryIds.DefaultCountry(sp)));
         services.AddSingleton<IOverlayBuilder>(sp => new PopulationGridOverlayBuilder(CountryIds.DefaultCountry(sp)));
     }
 }

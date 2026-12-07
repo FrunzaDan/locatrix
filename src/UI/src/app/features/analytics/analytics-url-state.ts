@@ -1,8 +1,15 @@
 import { formatNumber } from '../../core/i18n/format';
 import { pluralCategory } from '../../core/i18n/locale';
 import { ON } from './analytics-url-state.constants';
+import { GapsQuery, GapsUrlState, gapsParams, parseGaps } from './gaps-url-state';
 import { GroupsQuery, GroupsUrlState, groupsParams } from './groups-url-state';
 import { LinksQuery, LinksUrlState, linksParams } from './links-url-state';
+import {
+  MatrixQuery,
+  MatrixUrlState,
+  matrixParams,
+  parseMatrix,
+} from './correlation/matrix/matrix-url-state';
 
 /**
  * Analytics keeps its state in the URL so a comparison or a correlation can be shared:
@@ -16,8 +23,10 @@ import { LinksQuery, LinksUrlState, linksParams } from './links-url-state';
  * the other tab's options through unchanged.
  * Both tabs' parameters stay in the URL, so switching tabs (or sharing a link) restores each one. No `places`
  * means the default (the country); an empty `places=` means the user removed every place.
- * Wave 19: the Groups tab (`g…` keys, `groups-url-state.ts`) and the Links tab (`l…` keys, `links-url-state.ts`); every
+ * Wave 20b: the correlation matrix, a view of the Correlation (2D) tab (`cview=matrix` and `m…` keys,
+ * `correlation/matrix/matrix-url-state.ts`). Wave 19: the Groups tab (`g…` keys, `groups-url-state.ts`) and the Links tab (`l…` keys, `links-url-state.ts`); every
  * tab passes the others' parameters through.
+ * Wave 20b: the Gaps tab (`gap…` keys, `gaps-url-state.ts`).
  */
 export const ANALYTICS_TABS = [
   'compare',
@@ -25,6 +34,7 @@ export const ANALYTICS_TABS = [
   'correlation3d',
   'groups',
   'links',
+  'gaps',
 ] as const;
 export type AnalyticsTab = (typeof ANALYTICS_TABS)[number];
 export const DEFAULT_TAB: AnalyticsTab = 'compare';
@@ -79,7 +89,7 @@ export interface PanelUrlReport<T> {
 }
 
 /** Raw query parameters as bound to the page inputs (absent → undefined). */
-export interface AnalyticsQuery extends GroupsQuery, LinksQuery {
+export interface AnalyticsQuery extends GroupsQuery, LinksQuery, MatrixQuery, GapsQuery {
   readonly tab?: string;
   readonly indicator?: string;
   readonly places?: string;
@@ -170,10 +180,14 @@ export function toQueryParams(
   correlation: CorrelationView,
   groups: GroupsUrlState,
   links: LinksUrlState,
+  matrix: MatrixUrlState = parseMatrix({}),
+  gaps: GapsUrlState = parseGaps({}),
 ): Record<keyof AnalyticsQuery, string | null> {
   return {
+    ...matrixParams(matrix),
     ...groupsParams(groups),
     ...linksParams(links),
+    ...gapsParams(gaps),
     tab,
     indicator: compare.indicator,
     places: formatList(compare.places),

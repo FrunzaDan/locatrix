@@ -1,5 +1,9 @@
 using System.Text;
+using Locatrix.BusinessLogic.Core.Countries;
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Sources.Wikidata;
+using Locatrix.Tests.Core.Countries;
+
 namespace Locatrix.Tests.Sources.Wikidata;
 
 public class WikidataMonumentsTests
@@ -53,9 +57,27 @@ public class WikidataMonumentsTests
     }
 
     [Fact]
-    public void Asks_for_the_romania_lmi_code_property_in_one_request()
+    public void Asks_for_the_register_the_pack_names_in_one_request_as_before()
     {
-        Assert.Contains("wdt:P1770", WikidataMonumentsOverlayBuilder.Query, StringComparison.Ordinal);
-        Assert.StartsWith("https://query.wikidata.org/sparql?format=json&query=", WikidataMonumentsOverlayBuilder.RequestUrl, StringComparison.Ordinal);
+        var register = new RomaniaPack(null!, null!, null!).HeritageRegister;
+
+        // The query of wave 14, byte for byte, so the raw cache of the request is kept (plan 2026-12-06 Q3).
+        Assert.Equal(
+            "SELECT ?item ?code ?coord ?labelRo ?labelEn WHERE { ?item wdt:P1770 ?code . OPTIONAL { ?item wdt:P625 ?coord . } " +
+            "OPTIONAL { ?item rdfs:label ?labelRo . FILTER(LANG(?labelRo) = \"ro\") } " +
+            "OPTIONAL { ?item rdfs:label ?labelEn . FILTER(LANG(?labelEn) = \"en\") } }",
+            WikidataMonumentsOverlayBuilder.Query(register.WikidataProperty, register.LabelLanguage));
+        Assert.StartsWith("https://query.wikidata.org/sparql?format=json&query=",
+            WikidataMonumentsOverlayBuilder.RequestUrl(register.WikidataProperty, register.LabelLanguage), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_layer_declares_the_registers_code_property_and_has_no_code_without_a_register()
+    {
+        var register = new RomaniaPack(null!, null!, null!).HeritageRegister;
+
+        Assert.Equal(("lmi", "LMI code"), (WikidataMonumentsOverlayBuilder.PropertiesOf(register)[0].Id, WikidataMonumentsOverlayBuilder.PropertiesOf(register)[0].Name));
+        Assert.DoesNotContain(WikidataMonumentsOverlayBuilder.PropertiesOf(null), p => p.Id == "lmi");
+        Assert.Throws<InvalidDataException>(() => CountryTexts.HeritageRegisterOf(new BarePack()));
     }
 }

@@ -86,7 +86,10 @@
               "src/locale/analyticsTabs.ro.xlf",
               "src/locale/groups.ro.xlf",
               "src/locale/links.ro.xlf",
-              "src/locale/residuals.ro.xlf"
+              "src/locale/residuals.ro.xlf",
+              "src/locale/gaps.ro.xlf",
+              "src/locale/twins.ro.xlf",
+              "src/locale/matrix.ro.xlf"
             ]
           }
         }

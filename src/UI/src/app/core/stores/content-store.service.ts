@@ -15,10 +15,12 @@ import {
 
 /**
  * The active country's content as the build publishes it (ADR-0063), in the build's language: the dashboard's tiles
- * and rankings, the plurals of the levels and the coverage words, the order of place names (`content/<CC>.json`, small,
- * read on start), and the example questions of Analytics (`content/<CC>.examples.json`, idle until a tab asks with
- * {@link loadExamples}). Nothing here names a dataset: every id comes from the published file. Where no content is
- * published, the pages fall back to the catalog's words and headline indicators, and offer no examples.
+ * and rankings (the headline indicators, read through `CatalogStore.featured()`, ADR-0065), the plurals of the levels
+ * and the coverage words, the order of place names (`content/<CC>.json`, small, read on start), and the example
+ * questions of Analytics in the build's language only (`content/<CC>.examples.<language>.json`, English where the
+ * content names none of that language; idle until a tab asks with {@link loadExamples}). Nothing here names a dataset:
+ * every id comes from the published file. Where no content is published (a catalog of contract 3), the pages fall back
+ * to the catalog's words and headline indicators, and offer no examples.
  */
 @Injectable({ providedIn: 'root' })
 export class ContentStore {
@@ -43,14 +45,14 @@ export class ContentStore {
   private readonly examplesWanted = signal(false);
   readonly examplesResource = rxResource({
     params: () => (this.examplesWanted() ? this.countryCode : undefined),
-    stream: ({ params }) => this.dataSource.contentExamples(params),
+    stream: ({ params }) => this.dataSource.contentExamples(params, appLanguage()),
   });
   private readonly examples = computed(() => valueOf(this.examplesResource));
   /** The correlation examples; undefined until loaded, empty where none are published. */
   readonly correlationTemplates = computed<readonly CorrelationTemplate[] | undefined>(() => {
     const examples = this.examples();
     return examples
-      ? correlationTemplates(examples, appLanguage())
+      ? correlationTemplates(examples)
       : this.examplesResource.error()
         ? []
         : undefined;
@@ -58,11 +60,7 @@ export class ContentStore {
   /** The Groups examples; undefined until loaded, empty where none are published. */
   readonly groupsTemplates = computed<readonly GroupsTemplate[] | undefined>(() => {
     const examples = this.examples();
-    return examples
-      ? groupsTemplates(examples, appLanguage())
-      : this.examplesResource.error()
-        ? []
-        : undefined;
+    return examples ? groupsTemplates(examples) : this.examplesResource.error() ? [] : undefined;
   });
 
   /** Loads the example questions once (the correlation and Groups tabs call it). */

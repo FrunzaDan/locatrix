@@ -20,7 +20,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Ms;
 /// <see cref="Signs"/>): "..." / "…" = data not available (Ilfov up to 1996; crèches in 2014), "-" = not applicable
 /// (three counties' crèches in 1970). Neither is a value: the year gets none for that place, and the build report lists it.
 /// </summary>
-public sealed class HealthUnitsHistoryBuilder : IDatasetBuilder
+public sealed class HealthUnitsHistoryBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     public const string Package = "resurse-unitatipaturi";
 

@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Specs;
 using Locatrix.Domain.Catalog;
 using Microsoft.Extensions.DependencyInjection;

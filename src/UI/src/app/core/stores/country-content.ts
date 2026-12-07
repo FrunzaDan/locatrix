@@ -1,3 +1,4 @@
+import { FeaturedIndicators } from '../../interfaces/catalog';
 import {
   ContentAxis,
   ContentExamplesArtifact,
@@ -17,7 +18,8 @@ import { ICONS, IconName } from '../config/icons.constants';
 import { SOURCE_LANGUAGE } from '../i18n/locale';
 
 // Pure functions from the published country content (ADR-0063) to what the pages read: every text in one language,
-// the shapes the dashboard, the correlation gallery and the Groups tab already use.
+// the shapes the dashboard, the correlation gallery and the Groups tab already use. The examples come one file per
+// language with plain texts (ADR-0065); the dashboard's texts are per language code.
 
 /** A published text in `language`, English when it has none (the build checks every catalog language is there). */
 export function contentText(text: ContentText, language: string): string {
@@ -59,6 +61,22 @@ export function dashboardContent(
   };
 }
 
+/**
+ * The headline indicators of a dashboard in the shape every picker and the place page read (`CatalogStore.featured()`,
+ * ADR-0065): the tiles as KPIs, then the rankings, in order.
+ */
+export function featuredOf(dashboard: DashboardContent): FeaturedIndicators {
+  return {
+    kpis: dashboard.kpis.map(({ ref, label, lag }) => ({ ...ref, label, lag })),
+    rankings: dashboard.rankings.map(({ ref, title, mode, lag }) => ({
+      ...ref,
+      title,
+      mode,
+      ...(lag === undefined ? {} : { lag }),
+    })),
+  };
+}
+
 function axis(a: ContentAxis): CorrelationTemplateAxis {
   return { ref: { datasetId: a.ref.datasetId, indicatorId: a.ref.indicatorId }, period: a.period };
 }
@@ -67,35 +85,29 @@ function theme(id: string | undefined): CorrelationTheme | undefined {
   return CORRELATION_THEMES.find((t) => t === id);
 }
 
-/** The correlation examples in `language`, in gallery order. */
-export function correlationTemplates(
-  examples: ContentExamplesArtifact,
-  language: string,
-): CorrelationTemplate[] {
+/** The correlation examples of one language's file, in gallery order. */
+export function correlationTemplates(examples: ContentExamplesArtifact): CorrelationTemplate[] {
   return examples.correlations.map((e) => {
     const t = theme(e.theme);
     return {
       id: e.id,
       ...(t ? { theme: t } : {}),
-      title: contentText(e.title, language),
-      question: contentText(e.question, language),
+      title: e.title,
+      question: e.question,
       x: axis(e.x),
       y: axis(e.y),
       ...(e.z ? { z: axis(e.z) } : {}),
       ...(e.yFrom ? { yFrom: e.yFrom } : {}),
       ...(e.line ? { line: e.line } : {}),
       level: e.level,
-      lookFor: contentText(e.lookFor, language),
-      ...(e.caveats ? { caveats: e.caveats.map((c) => contentText(c, language)) } : {}),
+      lookFor: e.lookFor,
+      ...(e.caveats ? { caveats: [...e.caveats] } : {}),
     };
   });
 }
 
-/** The Groups examples in `language`; `by: 'indicator'` becomes the indicator itself, as the tab reads it. */
-export function groupsTemplates(
-  examples: ContentExamplesArtifact,
-  language: string,
-): GroupsTemplate[] {
+/** The Groups examples of one language's file; `by: 'indicator'` becomes the indicator itself, as the tab reads it. */
+export function groupsTemplates(examples: ContentExamplesArtifact): GroupsTemplate[] {
   return examples.groups.flatMap((e) => {
     const by = e.by === 'indicator' ? (e.byIndicator ? axis(e.byIndicator) : null) : e.by;
     if (!by) {
@@ -104,15 +116,15 @@ export function groupsTemplates(
     return [
       {
         id: e.id,
-        title: contentText(e.title, language),
-        question: contentText(e.question, language),
+        title: e.title,
+        question: e.question,
         indicator: axis(e.indicator),
         level: e.level,
         by,
         ...(e.perInhabitant ? { perInhabitant: true } : {}),
         ...(e.within ? { within: true } : {}),
-        lookFor: contentText(e.lookFor, language),
-        ...(e.caveats ? { caveats: e.caveats.map((c) => contentText(c, language)) } : {}),
+        lookFor: e.lookFor,
+        ...(e.caveats ? { caveats: [...e.caveats] } : {}),
       },
     ];
   });

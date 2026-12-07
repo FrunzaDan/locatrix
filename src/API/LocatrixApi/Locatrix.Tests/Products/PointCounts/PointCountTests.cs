@@ -262,6 +262,14 @@ public class PointCountTests
         var read = PointCountOverlayReader.FromGeoJson(json);
         Assert.Equal(4.1, read[0]["magnitude"]);
         Assert.Null(read[1]["uat"]);
+
+        // Core's derived step reads through the builder (IOverlayCountBuilder.ReadFeatures): the same features, from the
+        // published file the overlay's catalog entry names.
+        var builder = new PointCountBuilder(Load(Spec()));
+        var overlay = Overlay([]).Info;
+        var viaBuilder = builder.ReadFeatures(overlay, path => path == overlay.Path ? json : null);
+        Assert.Equal(read.Select(f => f["id"]), viaBuilder.Select(f => f["id"]));
+        Assert.Equal(4.1, viaBuilder[0]["magnitude"]);
     }
 
     private static readonly IReadOnlyList<OverlayProperty> Declared =

@@ -23,7 +23,7 @@ public sealed record ApiaPackage(string Year, string Name);
 /// (permanent crops); every other code goes to "other use codes", reported one by one. County and national values are
 /// sums of the UATs. Areas, neither better nor worse.
 /// </summary>
-public abstract class ApiaLandBuilder(IComputeCache? cache) : IDatasetBuilder
+public abstract class ApiaLandBuilder(IComputeCache? cache) : IDatasetBuilder, IRomaniaSpecific
 {
     private static readonly IReadOnlyList<string> CountyAndCountry = [GeoLevels.Nuts3, GeoLevels.Country];
 

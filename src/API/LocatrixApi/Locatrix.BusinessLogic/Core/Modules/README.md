@@ -10,7 +10,9 @@ pack (`Countries/<CC>/`). `PipelineModules.All` lists them, one sorted line each
 | `Folder` | its folder, equal to its namespace; it owns subfolders that are not modules themselves |
 | `Uses` | folders of the other modules whose code its steps run (kept minimal and true) |
 | `Kinds` | its spec kinds; `SpecKindRegistry.All` is every module's, sorted |
-| `Register` | its kind builders (`SpecKindRegistry.AddBuilders`), other builders, sources and steps |
+| `Register` | kind builders (`SpecKindRegistry.AddBuilders`), other builders, sources, steps; Core seams it fills |
+| `CheckInputs` | optional: checks its specs against what the pipeline can build, at start-up (ratios) |
+| `SpecSources` | optional: sources declared in its spec files, listed by `SourceRegistry.All` (GTFS feeds) |
 
 ## Adding a source
 1. A folder with its builders and `<id>.source.json` files, namespace = folder.
@@ -24,5 +26,6 @@ through. The step finds its module from its builder's or its own type. `Pipeline
 line rebuilds nothing else.
 
 ## Rules (`Locatrix.Tests/Architecture/ModuleBoundaryTests`)
-Namespaces follow folders; `Core/` uses no module (a shrinking list of today's exceptions); a module uses only the
-modules in its `Uses`; every module folder and every registered builder belongs to a listed module.
+Namespaces follow folders; `Core/` uses no module (empty ratchet lists since wave 20: Core defines the seams, such as
+`IDerivedDatasetBuilder`, `IOverlayCountBuilder`, `IPlaceFilesWriter`, the link records, and modules implement them); a
+module uses only the modules in its `Uses`; every module folder and every registered builder belongs to a listed module.

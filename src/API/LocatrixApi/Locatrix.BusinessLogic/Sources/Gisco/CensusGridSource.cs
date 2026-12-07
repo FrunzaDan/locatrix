@@ -19,7 +19,8 @@ public sealed record CensusGrid(IReadOnlyList<GridCell> Cells, RawFile File, int
 /// <summary>
 /// A country's 2021 census population grid (1 km, EPSG:3035) as its statistics office reported it to Eurostat, from
 /// GISCO's per-country INSPIRE distribution (CSV, one row per cell and variable). Only the total population (<c>T</c>)
-/// is read. Romania's file: cells shared with Bulgaria or Hungary hold Romania's residents only, so the cells sum to the
+/// is read. A cell on a border holds the country's own residents only (the pack names the neighbours,
+/// <see cref="Core.Countries.ICountryPack.CensusGridNeighbours"/>): for example in Romania's file the cells sum to the
 /// census total (19,053,815).
 /// </summary>
 public static partial class CensusGridSource

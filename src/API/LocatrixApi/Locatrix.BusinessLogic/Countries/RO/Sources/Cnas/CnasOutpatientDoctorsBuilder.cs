@@ -19,7 +19,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Cnas;
 /// counties without diacritics, "BISTRITA", "CARAS", "BUCURESTI", and AOPSNAJ, the health insurance house of the defence,
 /// public order, national security and judiciary staff, which is not a county); a "TOTAL" row; footnotes.
 /// </summary>
-public sealed partial class CnasOutpatientDoctorsBuilder : IDatasetBuilder
+public sealed partial class CnasOutpatientDoctorsBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     public const string Package = "date-statistice-cnas";
 

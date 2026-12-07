@@ -46,7 +46,7 @@ public class PipelineModulesTests
 
             Assert.Equal(ids.Count, ids.Distinct(StringComparer.Ordinal).Count());
             Assert.All(DatasetSpecs.Embedded.Files, f => Assert.Contains(f.DatasetId, ids));
-            Assert.Equal(["checks", "content", "links", "representation", "timetables"], provider.GetServices<IPipelineStep>().Select(s => s.Id).Order(StringComparer.Ordinal));
+            Assert.Equal(["checks", "content", "links", "representation", "timetables", "twins"], provider.GetServices<IPipelineStep>().Select(s => s.Id).Order(StringComparer.Ordinal));
         }
         finally
         {
@@ -98,8 +98,8 @@ public class PipelineModulesTests
         var closure = PipelineModules.Closure(pointCounts, PipelineModules.All);
 
         Assert.Contains("Products/PointCounts", closure);
-        Assert.Contains("Products/Ratios", closure);
         Assert.Contains("Sources/Osm", closure);
+        Assert.DoesNotContain("Products/Ratios", closure); // the derived-builder contract is Core's since wave 20
         Assert.All(PipelineModules.All.Single(m => m.Name == "Osm").Uses, u => Assert.Contains(u, closure)); // through Osm
         Assert.Equal(closure.Order(StringComparer.Ordinal), closure);
     }

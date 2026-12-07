@@ -22,6 +22,7 @@ import { appLanguage, pluralCategory, SOURCE_LANGUAGE } from '../i18n/locale';
 import { APP_CONFIG } from '../config/app-config.constants';
 import { valueOf } from './resource-value';
 import { ContentStore } from './content-store.service';
+import { featuredOf } from './country-content';
 import { lowerFirst } from '../i18n/text';
 
 export type { IndicatorOption } from '../../interfaces/catalog';
@@ -48,8 +49,22 @@ export class CatalogStore {
 
   readonly resource = rxResource({ stream: () => this.dataSource.catalog() });
 
-  readonly catalog = computed(() => valueOf(this.resource));
-  readonly isLoading = this.resource.isLoading;
+  private readonly loaded = computed(() => valueOf(this.resource));
+  /**
+   * The catalog, once the country content it names has arrived or failed (ADR-0065: the headline indicators are there,
+   * so no page picks a default indicator, or loads its values, before them). A catalog without content (contract 3)
+   * is given as soon as it is read.
+   */
+  readonly catalog = computed(() => {
+    const catalog = this.loaded();
+    const namesContent = !!catalog?.countries.find((c) => c.code === this.config.defaultCountry)
+      ?.content;
+    return catalog && (!namesContent || this.content.settled()) ? catalog : undefined;
+  });
+  /** Loading the catalog, or the content it names. */
+  readonly isLoading = computed(
+    () => this.resource.isLoading() || (!!this.loaded() && !this.catalog()),
+  );
   readonly error = this.resource.error;
 
   private readonly detailsWanted = signal(false);
@@ -216,19 +231,28 @@ export class CatalogStore {
     return this.catalog()?.categories?.find((c) => c.id === id)?.name ?? id;
   }
 
-  /** The active country's headline indicators as the catalog publishes them (ADR-0029); undefined in older catalogs. */
-  readonly featured = computed<FeaturedIndicators | undefined>(() => this.country()?.featured);
+  /**
+   * The active country's headline indicators (KPIs, then rankings): the one reader seam for them (ADR-0065; dashboard,
+   * place-page headlines, the Compare, Correlation and Groups default pickers). The country content's tiles and
+   * rankings (`content/<CC>.json`); a catalog of contract 3 has no content and carries its own (`countries[].featured`,
+   * ADR-0029); undefined when neither is published.
+   */
+  readonly featured = computed<FeaturedIndicators | undefined>(() => {
+    const dashboard = this.content.dashboard();
+    return dashboard ? featuredOf(dashboard) : this.country()?.featured;
+  });
 
   /**
    * What the dashboard features: the country content's tiles, rankings and coverage words (ADR-0063); for data without
-   * it, the catalog's headline indicators (ADR-0029) with an icon by category; nothing for a catalog without either.
+   * it (contract 3), the catalog's headline indicators (ADR-0029) with an icon by category; nothing for a catalog
+   * without either.
    */
   readonly dashboard = computed<DashboardContent>(() => {
     const published = this.content.dashboard();
     if (published) {
       return published;
     }
-    const featured = this.featured();
+    const featured = this.country()?.featured;
     if (!featured) {
       return { kpis: [], rankings: [] };
     }

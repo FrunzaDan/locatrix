@@ -1,4 +1,5 @@
-using Locatrix.BusinessLogic.Sources.Gtfs;
+using Locatrix.BusinessLogic.Core.Modules;
+using Locatrix.BusinessLogic.Core.Specs;
 using Locatrix.Domain.Catalog;
 
 namespace Locatrix.BusinessLogic.Core.Sources;
@@ -19,8 +20,12 @@ public static class SourceRegistry
     private static readonly Lazy<IReadOnlyDictionary<string, SourceInfo>> LazyById = new(() =>
         SourceFiles.Embedded.ToDictionary(s => s.Id, StringComparer.Ordinal));
 
-    /// <summary>Every source: the files', then the static GTFS feeds' (declared in their spec files).</summary>
-    public static IReadOnlyList<SourceInfo> All => [.. SourceFiles.Embedded, .. GtfsFeedSources.All];
+    /// <summary>
+    /// Every source: the files', then those the modules declare in their spec files (<see cref="IPipelineModule.SpecSources"/>:
+    /// the static GTFS feeds), in module order.
+    /// </summary>
+    public static IReadOnlyList<SourceInfo> All =>
+        [.. SourceFiles.Embedded, .. PipelineModules.All.SelectMany(m => m.SpecSources(DatasetSpecs.Embedded))];
 
     /// <summary>The source of a file; throws when there is none (a typo in an id).</summary>
     public static SourceInfo ById(string id) =>

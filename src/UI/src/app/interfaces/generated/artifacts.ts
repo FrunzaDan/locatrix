@@ -4,7 +4,7 @@
  * the repository root, then `npm run schema:types`. interfaces/contract.ts checks the hand-written interfaces against
  * these types.
  *
- * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json), RepresentationArtifact (representation.schema.json), TimetableArtifact (timetable.schema.json).
+ * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json), RepresentationArtifact (representation.schema.json), TimetableArtifact (timetable.schema.json), TwinsArtifact (twins.schema.json).
  */
 
 /**
@@ -426,8 +426,9 @@ export interface ContentAxis {
 }
 
 /**
- * `content/<CC>.examples.json`: the example questions of Analytics, loaded by the correlation and Groups tabs only.
- * Each is a starting view of published indicators; the texts ask and point, they never state a result or a number.
+ * `content/<CC>.examples.<language>.json`: the example questions of Analytics in one language (ADR-0065), loaded by
+ * the correlation and Groups tabs only. Each is a starting view of published indicators; the texts ask and point,
+ * they never state a result or a number.
  */
 export interface ContentExamplesArtifact {
   readonly schemaVersion: number;
@@ -435,6 +436,8 @@ export interface ContentExamplesArtifact {
   readonly version: Version;
   /** The country the file belongs to. */
   readonly countryCode: string;
+  /** The language of every text in the file (a catalog language code: `en`, `ro`). */
+  readonly language: string;
   /** The correlation tabs' examples (2D, or 3D with a third indicator), in gallery order. */
   readonly correlations: readonly CorrelationExample[];
   /** The Groups tab's examples, in order. */
@@ -477,15 +480,15 @@ export interface CorrelationExample {
   /** Stable kebab-case id (keys and test names, never shown). */
   readonly id: string;
   /** Short title of the card. */
-  readonly title: Readonly<Record<string, string>>;
+  readonly title: string;
   /** The question the scatter answers, one sentence. */
-  readonly question: Readonly<Record<string, string>>;
+  readonly question: string;
   readonly x: ContentAxis;
   readonly y: ContentAxis;
   /** The level whose places are correlated. */
   readonly level: GeoLevel;
   /** What to look for in the chart. */
-  readonly lookFor: Readonly<Record<string, string>>;
+  readonly lookFor: string;
   /** What it is about, for the gallery's filter (one of the web app's themes); null: "Other". */
   readonly theme?: CorrelationTheme;
   /** The third indicator, for the 3D tab; null: a 2D example. */
@@ -498,7 +501,7 @@ export interface CorrelationExample {
    */
   readonly line?: CorrelationLine;
   /** Caveats of this pair (the panel adds the general ones); null: none. */
-  readonly caveats?: readonly Readonly<Record<string, string>>[];
+  readonly caveats?: readonly string[];
 }
 
 /**
@@ -547,8 +550,12 @@ export interface CountryContentArtifact {
   readonly kpis: readonly ContentKpi[];
   /** The dashboard's rankings of the coarsest level with boundaries, in order. */
   readonly rankings: readonly ContentRanking[];
-  /** The country's example questions file (`content/<CC>.examples.json`); null when none is published. */
-  readonly examples?: string;
+  /**
+   * Language code → the country's example questions in that language (`content/<CC>.examples.<language>.json`,
+   * ADR-0065), one per catalog language, English always; null when none are published. A reader without its
+   * language's file reads the English one.
+   */
+  readonly examples?: Readonly<Record<string, string>>;
 }
 
 /** A country of the catalog: its geography edition, levels and the files of its geography. */
@@ -569,8 +576,6 @@ export interface CountryInfo {
    * entry, and catalogs written before the field existed, are drawn from the GeoJSON in CountryInfo.Boundaries.
    */
   readonly boundaryTiles?: Readonly<Partial<Record<GeoLevel, BoundaryTiles>>>;
-  /** The country's headline indicators for a dashboard (ADR-0029); absent in older catalogs. */
-  readonly featured?: FeaturedIndicators;
   readonly places?: PlaceFiles;
   /** Path of the country's `representation/<CC>.json` (ADR-0048); absent when none is published. */
   readonly representation?: string;
@@ -652,34 +657,6 @@ export interface DatasetInfo {
  * the previously published version is still served.
  */
 export type DatasetStatus = 'published' | 'partial' | 'stale' | 'failed';
-
-/**
- * A country's headline indicators (ADR-0029, status task 4): what a dashboard features, chosen with the country's
- * pipeline configuration rather than in the web app. Labels and titles are catalog texts (translated through
- * PublishedCatalog.Texts); every value shown is still computed from the published observations.
- */
-export interface FeaturedIndicators {
-  readonly kpis: readonly FeaturedKpi[];
-  readonly rankings: readonly FeaturedRanking[];
-}
-
-export interface FeaturedKpi {
-  readonly datasetId: string;
-  readonly indicatorId: string;
-  readonly label: string;
-  /** Compare with the value this many periods earlier (10 years, 12 months…). */
-  readonly lag: number;
-}
-
-export interface FeaturedRanking {
-  readonly datasetId: string;
-  readonly indicatorId: string;
-  readonly title: string;
-  /** One of RankingMode values. */
-  readonly mode: RankingMode;
-  /** For growth and decline: the number of periods between the compared values. */
-  readonly lag?: number;
-}
 
 /**
  * One code of a place in a named scheme (ADR-0063): `{"scheme": "nuts", "value": "RO121"}`. A place's codes are
@@ -777,21 +754,21 @@ export type GroupsBy = 'region' | 'size' | 'urban' | 'indicator';
 export interface GroupsExample {
   /** Stable kebab-case id. */
   readonly id: string;
-  readonly title: Readonly<Record<string, string>>;
-  readonly question: Readonly<Record<string, string>>;
+  readonly title: string;
+  readonly question: string;
   /** The indicator split into groups, and its period. */
   readonly indicator: ContentAxis;
   readonly level: GeoLevel;
   /** `region`, `size`, `urban`, or `indicator` (a categorical indicator, GroupsExample.ByIndicator). */
   readonly by: GroupsBy;
-  readonly lookFor: Readonly<Record<string, string>>;
+  readonly lookFor: string;
   /** The categorical indicator and its period when GroupsExample.By is `indicator`; null otherwise. */
   readonly byIndicator?: ContentAxis;
   /** True: the values are divided by the population (computed in the browser, ADR-0030). */
   readonly perInhabitant?: boolean;
   /** True: opens with "Compare within the same size band" on. */
   readonly within?: boolean;
-  readonly caveats?: readonly Readonly<Record<string, string>>[];
+  readonly caveats?: readonly string[];
 }
 
 /** The first 8 hex digits of the SHA-256 of the file's bytes. */
@@ -1046,7 +1023,7 @@ export interface LinkWithin {
  * storage, and its source is in the registry with its licence.
  */
 export interface LiveLayerInfo {
-  /** Stable id (`usgs-earthquakes`), used in the URL's `live=` list. */
+  /** Stable id (`ro-usgs-earthquakes`, with its country's prefix as ADR-0063), used in the URL's `live=` list. */
   readonly id: string;
   /** The country whose map shows it. */
   readonly countryCode: string;
@@ -1069,6 +1046,11 @@ export interface LiveLayerInfo {
   readonly windows?: readonly string[];
   /** [west, south, east, north] the app keeps features inside; null = the country's box. */
   readonly bbox?: readonly number[];
+  /**
+   * Ids the layer had before (wave 20 M2: `usgs-earthquakes`), as a dataset's former ids (ADR-0063): the web app
+   * rewrites a link's `live=` list that names one. Null when it was never renamed.
+   */
+  readonly formerIds?: readonly string[];
 }
 
 /**
@@ -1573,7 +1555,10 @@ export interface PublishedCatalog {
   readonly live?: readonly LiveLayerInfo[];
 }
 
-/** `value`: The highest values of the latest period. */
+/**
+ * The modes of a dashboard ranking (`ContentRanking.Mode`, ADR-0063). `value`: The highest values of the latest
+ * period.
+ */
 export type RankingMode = 'value' | 'growth' | 'decline';
 
 /**
@@ -1873,6 +1858,63 @@ export interface TimetableTrain {
    * the day the train starts; a train past midnight keeps counting (01:00 the next day is 90,000).
    */
   readonly stops: readonly TimetableStop[];
+}
+
+/** A basis indicator and the published period of it the step used (the one nearest the start year). */
+export interface TwinBasisIndicator {
+  readonly datasetId: string;
+  readonly indicatorId: string;
+  readonly period: Period;
+}
+
+/** One twin of a place. */
+export interface TwinMatch {
+  /** The twin's canonical id. */
+  readonly id: string;
+  /**
+   * The Euclidean distance between the two places' percentile ranks (0–100 per basis indicator), one decimal: 0 is
+   * the same start on every basis indicator.
+   */
+  readonly distance: number;
+}
+
+/** A place's start values and its twins. */
+export interface TwinPlace {
+  /** The place's canonical id (ADR-0023). */
+  readonly id: string;
+  /** The place's value of each basis indicator at its period, as published, in the basis order. */
+  readonly values: readonly number[];
+  /** The nearest places of the level, nearest first (ties by id); at most the step's count. */
+  readonly twins: readonly TwinMatch[];
+}
+
+/**
+ * `twins/<CC>/<level>.json` (ADR-0066): for every place of a level, the places of the same level that started from
+ * the most similar position at the start year, found by the build. The start is the country's basis (population,
+ * density, wealth and a few more published indicators), each at its period nearest the start year; each basis value
+ * becomes a percentile rank among the level's places that have every basis value, and twins are the nearest places by
+ * Euclidean distance over those ranks. A finding about places, never a verdict: no similarity percentage, no rank,
+ * not coloured better or worse.
+ */
+export interface TwinsArtifact {
+  readonly schemaVersion: SchemaVersion;
+  readonly generatedAt: string;
+  /** The country's ISO code. */
+  readonly countryCode: string;
+  /** A level id of the country. */
+  readonly level: GeoLevel;
+  /** The year the basis describes, as the country declares it. */
+  readonly startYear: number;
+  /** How far from the start year a basis indicator's period may be. */
+  readonly toleranceYears: number;
+  /** The basis indicators, in the order of every place's TwinPlace.Values, with the period used. */
+  readonly basis: readonly TwinBasisIndicator[];
+  /** Places of the level missing at least one basis value: they have no twins and are not listed. */
+  readonly placesWithout: number;
+  /** Every place with all basis values, by id. */
+  readonly places: readonly TwinPlace[];
+  /** The sources of the basis indicators (ADR-0025). */
+  readonly credits?: ArtifactCredits;
 }
 
 /**

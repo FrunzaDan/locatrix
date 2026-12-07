@@ -13,7 +13,7 @@ URL state of Explore and Analytics, compare and correlation (2D/3D), copy link, 
   in place (merge, `replaceUrl`) once `ready()` (catalog, places, the indicator's outline and values), also on opening.
 - Analytics URL (`features/analytics/analytics-url-state.ts`): `?tab=compare|correlation|correlation3d&indicator=<ds>/<ind>&places=<id>,…` (≤ 6;
   `places=` = none) `&x=&xperiod=&y=&yperiod=&level=` (+ `&z=&zperiod=` on the 3D tab; the 2D tab passes them through),
-  options `xfrom`/`yfrom`/`zfrom` (start of a % change), `logx`/`logy`/`logz=1`, 2D-only `lag=<k>` and `size=1` (each tab
+  matrix `cview=matrix&mcat=&mind=&mlevel=&mperiod=` (2D tab, [web-correlation](web-correlation.md)), Gaps `tab=gaps&gapind=…` ([web-gaps](web-gaps.md), `@defer`red chunk), options `xfrom`/`yfrom`/`zfrom` (start of a % change), `logx`/`logy`/`logz=1`, 2D-only `lag=<k>` and `size=1` (each tab
   passes the other's through; `CorrelationView` = `CorrelationUrlState` + `CorrelationOptions`). Correlation levels: every
   catalog level with ≥ 3 places that both indicators have, boundaries or not (coarsest by default, toggle for the others;
   never a hard-coded `'nuts3'`). The page owns the URL (`replaceUrl`); each panel resolves its params and

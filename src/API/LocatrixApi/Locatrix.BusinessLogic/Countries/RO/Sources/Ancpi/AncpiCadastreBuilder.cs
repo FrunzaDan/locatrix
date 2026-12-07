@@ -21,7 +21,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Ancpi;
 /// code (counted in their UAT); a UAT row repeated under another county (summed); files that repeat another month's
 /// values and a month far below both neighbours (left out); missing months. Parsing: <see cref="AncpiCadastreFile"/>.
 /// </summary>
-public sealed class AncpiCadastreBuilder : IDatasetBuilder
+public sealed class AncpiCadastreBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     /// <summary>The CKAN package names of the series all start with this (the 2016 one ends "…-la-nivel-uat").</summary>
     public const string PackagePrefix = "volumul-datelor-imobilelor-gestionate-la-nivel";

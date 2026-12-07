@@ -18,7 +18,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Ancpi;
 /// county and national values are sums of the UAT areas. The period is the year ANCPI last edited the polygons. The
 /// national sum is compared with INS's land fund (TEMPO AGR101B) in the build report. ADR-0012 amendment.
 /// </summary>
-public sealed class UatAreaBuilder(UatBoundaryBuilder uats) : IDatasetBuilder
+public sealed class UatAreaBuilder(UatBoundaryBuilder uats) : IDatasetBuilder, IRomaniaSpecific
 {
     private const string RawSource = "ancpi";
 

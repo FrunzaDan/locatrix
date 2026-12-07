@@ -23,7 +23,12 @@ import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { AnalyticsQuery, PanelUrlReport } from '../analytics-url-state';
 import { placeLink } from '../../../shared/url/app-links';
-import { creditLines, credits, datasetCredit } from '../../../core/data/download-credits';
+import {
+  creditLines,
+  credits,
+  dataDisclaimer,
+  datasetCredit,
+} from '../../../core/data/download-credits';
 import { downloadCsv, slug } from '../../../shared/export/export';
 import { formatNumber, formatValue, unitLabel } from '../../../core/i18n/format';
 import { BandCell, BoxOverlap } from '../../../shared/analytics/groups';
@@ -40,6 +45,8 @@ import {
   StripRow,
 } from '../../../shared/charts/strip-chart/strip-chart.component';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { ImageExportComponent } from '../../../shared/export/image-export/image-export.component';
+import type { ImageFooter } from '../../../shared/export/image-credits';
 import { IndicatorSelectComponent } from '../../../shared/indicators/indicator-select/indicator-select.component';
 import { SourceAttributionComponent } from '../../../shared/ui/source-attribution/source-attribution.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
@@ -68,6 +75,7 @@ import { GroupsValues } from './groups-values.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     IconComponent,
+    ImageExportComponent,
     IndicatorSelectComponent,
     MatButton,
     MatButtonToggleModule,
@@ -232,6 +240,34 @@ export class GroupsPanelComponent {
       withinMissing: this.within()?.banding.missing.length ?? 0,
       levelCount: (n) => this.levelCount(n),
     });
+  });
+
+  /**
+   * What a downloaded PNG of the strip chart says under it (like the other charts, wave 11): title (indicator, period,
+   * grouping, level), the notes of the screen, each source's attribution once and the disclaimer's short line.
+   */
+  protected readonly imageFooter = computed<ImageFooter | null>(() => {
+    const by = this.selection.groupingChoices().find((c) => c.value === this.by());
+    if (this.rows().length === 0 || !by) {
+      return null;
+    }
+    const label = this.axis().label;
+    const grouping = by.label;
+    const noun = this.levelNoun();
+    return {
+      title: $localize`:Title in the footer of a downloaded Groups strip chart; the indicator with its period, the grouping, the level such as county@@matrix.groups.imageTitle:${label}:indicator:, by ${grouping}:grouping:, ${noun}:level: places`,
+      computed: this.valueState.computedValues() !== null,
+      notes: [],
+      caveats: this.notes(),
+      attributions: [
+        ...new Set(
+          this.sources()
+            .map((src) => src.attribution)
+            .filter((a) => !!a),
+        ),
+      ],
+      disclaimer: dataDisclaimer(this.config.appName),
+    };
   });
 
   // ---- Examples ----

@@ -1,4 +1,5 @@
 using Locatrix.BusinessLogic.Core.Abstractions;
+using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
 

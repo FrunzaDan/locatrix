@@ -46,7 +46,7 @@ public sealed record PublishedCatalog(
 /// only URLs listed here. Allowed only when the feed is CORS-open, needs no key, its terms allow display without
 /// storage, and its source is in the registry with its licence.
 /// </summary>
-/// <param name="Id">Stable id (<c>usgs-earthquakes</c>), used in the URL's <c>live=</c> list.</param>
+/// <param name="Id">Stable id (<c>ro-usgs-earthquakes</c>, with its country's prefix as ADR-0063), used in the URL's <c>live=</c> list.</param>
 /// <param name="CountryCode">The country whose map shows it.</param>
 /// <param name="Title">English title, translated like every catalog text.</param>
 /// <param name="SourceIds">Registry sources credited in the chip (licence and link come from there).</param>
@@ -59,6 +59,10 @@ public sealed record PublishedCatalog(
 /// <param name="RefreshSeconds">The source's own cadence; the app never polls faster.</param>
 /// <param name="Windows">The time windows the feed offers, short first (<c>hour</c>, <c>day</c>, <c>week</c>); null when it has one.</param>
 /// <param name="Bbox">[west, south, east, north] the app keeps features inside; null = the country's box.</param>
+/// <param name="FormerIds">
+/// Ids the layer had before (wave 20 M2: <c>usgs-earthquakes</c>), as a dataset's former ids (ADR-0063): the web app
+/// rewrites a link's <c>live=</c> list that names one. Null when it was never renamed.
+/// </param>
 public sealed record LiveLayerInfo(
     string Id,
     string CountryCode,
@@ -69,7 +73,8 @@ public sealed record LiveLayerInfo(
     string Feed,
     int RefreshSeconds,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Windows = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double[]? Bbox = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double[]? Bbox = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? FormerIds = null);
 
 /// <summary>
 /// A God's Eye scene (ADR-0043): a stored view of published layers with a question that asks and points, never a
@@ -143,7 +148,6 @@ public sealed record CategoryInfo(
 /// Level id → vector tiles of that level's boundaries (ADR-0016, 2026-12-02 amendment). Optional: a level without
 /// an entry, and catalogs written before the field existed, are drawn from the GeoJSON in <see cref="Boundaries"/>.
 /// </param>
-/// <param name="Featured">The country's headline indicators for a dashboard (ADR-0029); absent in older catalogs.</param>
 /// <param name="Representation">Path of the country's <c>representation/&lt;CC&gt;.json</c> (ADR-0048); absent when none is published.</param>
 /// <param name="Timetable">Path of the country's <c>timetables/&lt;CC&gt;.json</c> (ADR-0051); absent when none is published.</param>
 /// <param name="Content">Path of the country's <c>content/&lt;CC&gt;.json</c> (ADR-0063: dashboard, level words, examples); absent when none is published.</param>
@@ -157,7 +161,6 @@ public sealed record CountryInfo(
     IReadOnlyDictionary<string, string> BoundarySources,
     double[]? Bbox,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, BoundaryTiles>? BoundaryTiles = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FeaturedIndicators? Featured = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Places.PlaceFiles? Places = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Representation = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Timetable = null,
@@ -189,25 +192,7 @@ public sealed record GeoLevelInfo(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Plural = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? Counts = null);
 
-/// <summary>
-/// A country's headline indicators (ADR-0029, status task 4): what a dashboard features, chosen with the country's
-/// pipeline configuration rather than in the web app. Labels and titles are catalog texts (translated through
-/// <see cref="PublishedCatalog.Texts"/>); every value shown is still computed from the published observations.
-/// </summary>
-public sealed record FeaturedIndicators(IReadOnlyList<FeaturedKpi> Kpis, IReadOnlyList<FeaturedRanking> Rankings);
-
-/// <param name="Lag">Compare with the value this many periods earlier (10 years, 12 months…).</param>
-public sealed record FeaturedKpi(string DatasetId, string IndicatorId, string Label, int Lag);
-
-/// <param name="Mode">One of <see cref="RankingMode"/> values.</param>
-/// <param name="Lag">For growth and decline: the number of periods between the compared values.</param>
-public sealed record FeaturedRanking(
-    string DatasetId,
-    string IndicatorId,
-    string Title,
-    string Mode,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Lag = null);
-
+/// <summary>The modes of a dashboard ranking (<c>ContentRanking.Mode</c>, ADR-0063).</summary>
 public static class RankingMode
 {
     /// <summary>The highest values of the latest period.</summary>

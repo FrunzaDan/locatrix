@@ -11,7 +11,8 @@ namespace Locatrix.BusinessLogic.Products.Content;
 // The shapes of a country's content files (ADR-0063), read strictly like the spec files (ADR-0031): an unknown member, a
 // missing required member or a null where none is allowed fails the file. dashboard.schema.json, correlations.schema.json
 // and groups.schema.json (this folder) describe the same shapes for people and editors; ContentFilesTests keeps them in
-// step. The entries are the published records themselves.
+// step. The dashboard's entries are the published records themselves; an example is kept with its texts in every language
+// ({en, ro}) and published once per language as Domain's CorrelationExample and GroupsExample (ADR-0065).
 
 /// <summary><c>Countries/&lt;CC&gt;/Content/dashboard.json</c>: the dashboard and the words of the levels.</summary>
 public sealed record DashboardContentFile(
@@ -24,13 +25,57 @@ public sealed record DashboardContentFile(
 
 /// <summary><c>Countries/&lt;CC&gt;/Content/correlations.json</c>: the correlation tabs' examples, in gallery order.</summary>
 public sealed record CorrelationsContentFile(
-    IReadOnlyList<CorrelationExample> Correlations,
+    IReadOnlyList<CorrelationEntry> Correlations,
     [property: JsonPropertyName("$schema")] string? Schema = null);
 
 /// <summary><c>Countries/&lt;CC&gt;/Content/groups.json</c>: the Groups tab's examples, in order.</summary>
 public sealed record GroupsContentFile(
-    IReadOnlyList<GroupsExample> Groups,
+    IReadOnlyList<GroupsEntry> Groups,
     [property: JsonPropertyName("$schema")] string? Schema = null);
+
+/// <summary>
+/// A correlation example as editors keep it: <see cref="CorrelationExample"/> with each text in every catalog language
+/// (<c>{"en": …, "ro": …}</c>); <see cref="In"/> gives the published example of one language.
+/// </summary>
+public sealed record CorrelationEntry(
+    string Id,
+    IReadOnlyDictionary<string, string> Title,
+    IReadOnlyDictionary<string, string> Question,
+    ContentAxis X,
+    ContentAxis Y,
+    string Level,
+    IReadOnlyDictionary<string, string> LookFor,
+    string? Theme = null,
+    ContentAxis? Z = null,
+    string? YFrom = null,
+    string? Line = null,
+    IReadOnlyList<IReadOnlyDictionary<string, string>>? Caveats = null)
+{
+    /// <summary>The published example in <paramref name="language"/> (the checks made sure every text has it).</summary>
+    public CorrelationExample In(string language) => new(
+        Id, Title[language], Question[language], X, Y, Level, LookFor[language], Theme, Z, YFrom, Line,
+        Caveats is null ? null : [.. Caveats.Select(c => c[language])]);
+}
+
+/// <summary>A Groups example as editors keep it: <see cref="GroupsExample"/> with each text in every catalog language.</summary>
+public sealed record GroupsEntry(
+    string Id,
+    IReadOnlyDictionary<string, string> Title,
+    IReadOnlyDictionary<string, string> Question,
+    ContentAxis Indicator,
+    string Level,
+    string By,
+    IReadOnlyDictionary<string, string> LookFor,
+    ContentAxis? ByIndicator = null,
+    bool? PerInhabitant = null,
+    bool? Within = null,
+    IReadOnlyList<IReadOnlyDictionary<string, string>>? Caveats = null)
+{
+    /// <summary>The published example in <paramref name="language"/>.</summary>
+    public GroupsExample In(string language) => new(
+        Id, Title[language], Question[language], Indicator, Level, By, LookFor[language], ByIndicator, PerInhabitant, Within,
+        Caveats is null ? null : [.. Caveats.Select(c => c[language])]);
+}
 
 /// <summary>One content file as embedded: the pack's country code, the file's path and its JSON.</summary>
 public sealed record ContentFileText(string CountryCode, string Path, string Json);

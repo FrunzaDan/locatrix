@@ -15,7 +15,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Anar;
 /// ANAR's rivers (cadastre watercourses) as a line overlay (ADR-0045): the map draws vector tiles cut from the source
 /// lines; the GeoJSON download is simplified (it would be far above 5 MB at full detail).
 /// </summary>
-public sealed class AnarRiversOverlayBuilder : IOverlayBuilder, IRareStep
+public sealed class AnarRiversOverlayBuilder : IOverlayBuilder, IRomaniaSpecific, IRareStep
 {
     public const string FileName = "cursuriaparauri.zip";
     public const string ShapeName = "CursuriApaRauri";
@@ -123,7 +123,7 @@ public sealed class AnarRiversOverlayBuilder : IOverlayBuilder, IRareStep
 }
 
 /// <summary>ANAR's natural lakes and reservoirs as one polygon overlay, coloured by kind.</summary>
-public sealed class AnarLakesOverlayBuilder : IOverlayBuilder, IRareStep
+public sealed class AnarLakesOverlayBuilder : IOverlayBuilder, IRomaniaSpecific, IRareStep
 {
     public static readonly IReadOnlyList<OverlayCategory> Kinds =
     [
@@ -218,7 +218,7 @@ public sealed class AnarLakesOverlayBuilder : IOverlayBuilder, IRareStep
 }
 
 /// <summary>ANAR's dams as a point overlay, with the municipality (UAT) each lies in.</summary>
-public sealed class AnarDamsOverlayBuilder(LowestLevelPlacing placing) : IOverlayBuilder, IRareStep
+public sealed class AnarDamsOverlayBuilder(LowestLevelPlacing placing) : IOverlayBuilder, IRomaniaSpecific, IRareStep
 {
     public static readonly IReadOnlyList<OverlayCategory> ImportanceCategories =
     [

@@ -1,0 +1,294 @@
+import { computed, inject, Injectable, linkedSignal, Signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { IndicatorRef, parseIndicatorKey } from '../../../interfaces/catalog';
+import { GeoLevel } from '../../../interfaces/geography';
+import { CatalogStore } from '../../../core/stores/catalog-store.service';
+import { GeographyStore } from '../../../core/stores/geography-store.service';
+import { LocatrixDataSource } from '../../../core/data/data-source.service';
+import { ObservationStore } from '../../../shared/analytics/observation-store.service';
+import {
+  DatasetOutline,
+  sameYearsRequest,
+  yearsRequest,
+} from '../../../shared/analytics/dataset-outline';
+import { MIN_INEQUALITY_PLACES, ratioBasis } from '../../../shared/analytics/inequality';
+import { defaultPeriod } from '../../../core/data/indicator-kind';
+import { formatPeriod } from '../../../core/i18n/format';
+import { lowerFirst } from '../../../core/i18n/text';
+import { valueOf } from '../../../core/stores/resource-value';
+import { isDenominator } from '../../../shared/indicators/indicator-concepts';
+import { featuredFirst, groupIndicators } from '../../../shared/indicators/indicator-groups';
+import { isRanked } from '../../../shared/indicators/indicator-traits';
+import { mapLevels } from '../../../shared/map/map-levels';
+import { Choice, ON, resolveChoice } from '../analytics-url-state';
+import { populationPeriod } from '../correlation/correlation-options';
+import { changeModes, offeredMeasures, sizeControl } from './gaps-measures';
+import { periodValues } from './gaps-report';
+import { CATCH_NEEDS_TWO, GapMeasure } from './gaps-texts';
+
+/** The query parameters of the Gaps tab, as the router binds them to the panel's inputs. */
+export interface GapsLink {
+  readonly gapind: Signal<string | undefined>;
+  readonly gaplevel: Signal<string | undefined>;
+  readonly gapmeasure: Signal<string | undefined>;
+  readonly gapperiod: Signal<string | undefined>;
+  readonly gapcatch: Signal<string | undefined>;
+  readonly gapfrom: Signal<string | undefined>;
+  readonly gapchange: Signal<string | undefined>;
+}
+
+/**
+ * What the Gaps tab asks for: the indicator (ranked ones only), the level, the measure drawn over time, the Lorenz
+ * curve's period and the catching-up options, each judged against the link and kept as the reader changes it; the
+ * indicator's observations of every period, and for catching up the size control of the build's links (`links.json`).
+ */
+@Injectable()
+export class GapsSelection {
+  private readonly catalog = inject(CatalogStore);
+  private readonly geography = inject(GeographyStore);
+  private readonly observations = inject(ObservationStore);
+  private readonly dataSource = inject(LocatrixDataSource);
+  private inputs: GapsLink | null = null;
+
+  connect(inputs: GapsLink): void {
+    this.inputs = inputs;
+  }
+
+  get link(): GapsLink {
+    if (!this.inputs) {
+      throw new Error('GapsSelection is read before the panel connected its inputs');
+    }
+    return this.inputs;
+  }
+
+  /** Every catalog level with enough places for fifths, coarse first. */
+  readonly comparableLevels = computed<readonly GeoLevel[]>(() => {
+    const counts = new Map<GeoLevel, number>();
+    for (const e of this.geography.entities()) {
+      counts.set(e.level, (counts.get(e.level) ?? 0) + 1);
+    }
+    return (this.catalog.country()?.levels ?? [])
+      .map((l) => l.id)
+      .filter((l) => (counts.get(l) ?? 0) >= MIN_INEQUALITY_PLACES);
+  });
+  /** Ranked indicators only (ADR-0048): sensitive and categorical ones are never offered. */
+  readonly indicatorGroups = computed(() =>
+    groupIndicators(
+      this.catalog.indicatorOptions().filter((o) => isRanked(o.indicator)),
+      this.comparableLevels(),
+    ),
+  );
+  readonly keys = computed(() =>
+    this.indicatorGroups().flatMap((g) => g.items.map((i) => i.value)),
+  );
+  readonly indicatorChoice = computed(() => {
+    const featured = this.catalog.featured();
+    const ordered = featuredFirst(
+      this.keys(),
+      [...(featured?.kpis ?? []), ...(featured?.rankings ?? [])],
+      (k) => this.catalog.indicatorOption(parseIndicatorKey(k)),
+    );
+    // The gap between places' populations says little about places: the default is the first featured one that is not.
+    const fallback =
+      ordered.find((k) => {
+        const o = this.catalog.indicatorOption(parseIndicatorKey(k));
+        return !!o && !isDenominator(o.indicator);
+      }) ??
+      ordered[0] ??
+      null;
+    return resolveChoice(this.link.gapind(), this.keys(), fallback);
+  });
+  readonly indicatorKey = linkedSignal<string | null>(() => this.indicatorChoice().value);
+  readonly option = computed(() =>
+    this.catalog.indicatorOption(parseIndicatorKey(this.indicatorKey() ?? '')),
+  );
+  readonly indicator = computed(() => this.option()?.indicator);
+  readonly basis = computed(() => ratioBasis(this.indicator()));
+
+  /** Levels the indicator is published at, among those with enough places. */
+  readonly levels = computed(() => {
+    const own = this.option()?.dataset.geoLevels ?? [];
+    return this.comparableLevels().filter((l) => own.includes(l));
+  });
+  readonly levelChoice = computed(() => {
+    const levels = this.levels();
+    const coarse = mapLevels(this.catalog.boundaryLevels()).coarse;
+    return resolveChoice(
+      this.link.gaplevel(),
+      levels,
+      coarse && levels.includes(coarse) ? coarse : (levels[0] ?? null),
+    );
+  });
+  readonly level = linkedSignal<GeoLevel | null>(() => this.levelChoice().value);
+  readonly levelOptions = computed(() =>
+    this.levels().map((id) => ({ id, label: this.catalog.levelName(id) })),
+  );
+  readonly levelNoun = computed(() => lowerFirst(this.catalog.levelName(this.level())));
+  readonly places = computed(() => {
+    const level = this.level();
+    return level ? this.geography.atLevel(level) : [];
+  });
+  readonly placeIds = computed(() => new Set(this.places().map((p) => p.id)));
+
+  // ---- Every period of the indicator ----
+
+  readonly outline = rxResource({
+    params: () => this.option()?.dataset.id,
+    stream: ({ params }) => this.observations.outline(params),
+  });
+  /** The indicator's periods at the level, earliest first. */
+  readonly periods = computed(() => this.periodsOf(valueOf(this.outline), this.option()));
+  readonly request = computed(
+    () => yearsRequest(valueOf(this.outline), this.option()?.dataset.id, this.periods()),
+    { equal: sameYearsRequest },
+  );
+  readonly index = rxResource({
+    params: () => this.request(),
+    stream: ({ params }) => this.observations.request(params),
+  });
+  /** Every period's measured values at the level (coverage gaps apart, ADR-0027), breaks noted. */
+  readonly periodValues = computed(() => {
+    const index = valueOf(this.index);
+    const option = this.option();
+    return index && option && index.datasetId === option.dataset.id
+      ? periodValues(index, option.dataset, option.indicator.id, this.periods(), this.placeIds())
+      : [];
+  });
+  readonly valuesAt = computed(() => new Map(this.periodValues().map((p) => [p.period, p.values])));
+  /** Whether the periods are known (the outline loaded or failed): before, the link's period choices are kept. */
+  private readonly periodsKnown = computed(
+    () => valueOf(this.outline)?.datasetId === this.option()?.dataset.id || !!this.outline.error(),
+  );
+
+  // ---- The measure over time ----
+
+  readonly measureOptions = computed(() => offeredMeasures(this.basis()));
+  readonly measureChoice = computed(() =>
+    this.option()
+      ? resolveChoice<GapMeasure>(
+          this.link.gapmeasure(),
+          this.measureOptions(),
+          this.measureOptions()[0],
+        )
+      : { value: null, rejected: null },
+  );
+  readonly measure = linkedSignal<GapMeasure | null>(() => this.measureChoice().value);
+
+  // ---- The Lorenz curve's period ----
+
+  readonly periodChoice = computed<Choice<string>>(() => {
+    const periods = this.periods();
+    if (!this.periodsKnown() || this.outline.error()) {
+      return { value: this.link.gapperiod() ?? null, rejected: null };
+    }
+    const latestFirst = periods.slice().reverse();
+    return resolveChoice(
+      this.link.gapperiod(),
+      periods,
+      defaultPeriod(latestFirst, this.indicator(), latestFirst[0]) ?? null,
+    );
+  });
+  readonly period = linkedSignal<string | null>(() => this.periodChoice().value);
+  readonly periodOptions = computed(() =>
+    this.periods()
+      .slice()
+      .reverse()
+      .map((p) => ({ value: p, label: formatPeriod(p) })),
+  );
+
+  // ---- Catching up ----
+
+  /** Why the catching-up scatter cannot be opened; null when it can. */
+  readonly catchReason = computed(() =>
+    this.periodsKnown() && this.periods().length < 2 ? CATCH_NEEDS_TWO : null,
+  );
+  readonly catchChoice = computed<Choice<string>>(() => {
+    const raw = this.link.gapcatch();
+    if (!raw) {
+      return { value: null, rejected: null };
+    }
+    return raw === ON && this.catchReason() === null
+      ? { value: ON, rejected: null }
+      : { value: null, rejected: raw };
+  });
+  readonly catchOn = linkedSignal<boolean>(() => this.catchChoice().value === ON);
+  readonly catchActive = computed(() => this.catchOn() && this.catchReason() === null);
+  /** The latest period: the end of every change. */
+  readonly end = computed(() => this.periods().at(-1) ?? null);
+  readonly fromOptions = computed(() => this.periods().slice(0, -1));
+  readonly fromChoice = computed<Choice<string>>(() => {
+    if (!this.periodsKnown()) {
+      return { value: this.link.gapfrom() ?? null, rejected: null };
+    }
+    const options = this.fromOptions();
+    return this.catchOn()
+      ? resolveChoice(this.link.gapfrom(), options, options[0] ?? null)
+      : { value: options[0] ?? null, rejected: null };
+  });
+  readonly from = linkedSignal<string | null>(() => this.fromChoice().value);
+  readonly fromSelectOptions = computed(() =>
+    this.fromOptions().map((p) => ({ value: p, label: formatPeriod(p) })),
+  );
+  readonly changeOptions = computed(() => changeModes(this.indicator()));
+  readonly changeChoice = computed(() => {
+    const options = this.changeOptions();
+    return this.catchOn()
+      ? resolveChoice(this.link.gapchange(), options, options[0] ?? null)
+      : { value: options[0] ?? null, rejected: null };
+  });
+  readonly change = linkedSignal<'diff' | 'pct' | null>(() => this.changeChoice().value);
+
+  /** The build's links, read for their size control once catching up is open. */
+  readonly links = rxResource({
+    params: () => (this.catchActive() ? true : undefined),
+    stream: () => this.dataSource.links(),
+  });
+  readonly controlRef = computed<IndicatorRef | null>(() => {
+    const side = sizeControl(valueOf(this.links), this.geography.countryCode, this.level());
+    return side ? { datasetId: side.datasetId, indicatorId: side.indicatorId } : null;
+  });
+  readonly controlOption = computed(() => this.catalog.indicatorOption(this.controlRef()));
+  readonly controlOutline = rxResource({
+    params: () => (this.catchActive() ? this.controlOption()?.dataset.id : undefined),
+    stream: ({ params }) => this.observations.outline(params),
+  });
+  /** The control's period: the latest at or before the start, else its earliest. */
+  readonly controlPeriod = computed(() =>
+    populationPeriod(
+      this.periodsOf(valueOf(this.controlOutline), this.controlOption()),
+      this.from(),
+    ),
+  );
+  readonly controlRequest = computed(
+    () =>
+      yearsRequest(valueOf(this.controlOutline), this.controlOption()?.dataset.id, [
+        this.controlPeriod(),
+      ]),
+    { equal: sameYearsRequest },
+  );
+  readonly controlIndex = rxResource({
+    params: () => (this.catchActive() ? this.controlRequest() : undefined),
+    stream: ({ params }) => this.observations.request(params),
+  });
+  readonly controlValues = computed<ReadonlyMap<string, number> | null>(() => {
+    const index = valueOf(this.controlIndex);
+    const option = this.controlOption();
+    const period = this.controlPeriod();
+    return index && option && period && index.datasetId === option.dataset.id && index.holds(period)
+      ? index.valuesAt(option.indicator.id, period, this.placeIds())
+      : null;
+  });
+
+  /** The periods an indicator has at the level, earliest first; empty until its outline is loaded. */
+  periodsOf(
+    outline: DatasetOutline | undefined,
+    option:
+      | { readonly dataset: { readonly id: string }; readonly indicator: { readonly id: string } }
+      | undefined,
+  ): string[] {
+    const level = this.level();
+    return outline && option && level && outline.datasetId === option.dataset.id
+      ? [...outline.periods(option.indicator.id, level, this.placeIds())]
+      : [];
+  }
+}

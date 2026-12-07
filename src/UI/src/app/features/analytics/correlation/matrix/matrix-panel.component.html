@@ -1,0 +1,285 @@
+<section class="panel" aria-labelledby="matrix-heading">
+  <h3 id="matrix-heading" i18n="Heading of the correlation matrix@@matrix.panel.heading">
+    Matrix of correlations
+  </h3>
+  <p class="lx-muted intro" i18n="Under the matrix heading; what to do here@@matrix.panel.intro">
+    Pick categories, a level and a year: every pair of up to 12 indicators across the places, as
+    Spearman's ρ with n. Open a cell for the chart of that pair.
+  </p>
+
+  <div class="controls">
+    <fieldset class="control">
+      <legend i18n="Legend of the indicator controls of the matrix@@matrix.panel.indicatorLegend">
+        Indicators
+      </legend>
+      <mat-form-field>
+        <mat-label i18n="Label of the category select of the matrix@@matrix.panel.categories"
+          >Categories</mat-label
+        >
+        <mat-select
+          multiple
+          [value]="categories()"
+          (valueChange)="setCategories($event)"
+          data-testid="matrix-categories"
+        >
+          @for (c of categoryOptions(); track c.id) {
+            <mat-option [value]="c.id" [class.sub]="c.depth > 0">
+              <lx-icon [name]="categoryIcon(c.id)" [size]="16" /> {{ c.name }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n="Label of the indicator select of the matrix@@matrix.panel.indicators"
+          >Indicators ({{ chosenKeys().length }} of {{ candidateCount() }}, at most
+          {{ max }})</mat-label
+        >
+        <mat-select
+          multiple
+          [value]="chosenKeys()"
+          (valueChange)="setIndicators($event)"
+          data-testid="matrix-indicators"
+        >
+          @for (g of candidateGroups(); track g.label) {
+            <mat-optgroup [label]="g.label">
+              @for (i of g.items; track i.value) {
+                <mat-option
+                  [value]="i.value"
+                  [disabled]="chosenKeys().length >= max && !chosenKeys().includes(i.value)"
+                  >{{ i.label }}</mat-option
+                >
+              }
+            </mat-optgroup>
+          }
+        </mat-select>
+      </mat-form-field>
+    </fieldset>
+
+    <fieldset class="control">
+      <legend i18n="Legend of the places controls of the matrix@@matrix.panel.placesLegend">
+        Places and time
+      </legend>
+      <mat-form-field>
+        <mat-label i18n="Label of the level select of the matrix@@matrix.panel.level"
+          >Places</mat-label
+        >
+        <mat-select [value]="level()" (valueChange)="setLevel($event)" data-testid="matrix-level">
+          @for (l of levelOptions(); track l.id) {
+            <mat-option [value]="l.id">{{ l.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n="Label of the year select of the matrix@@matrix.panel.year">Year</mat-label>
+        <mat-select [value]="year()" (valueChange)="setYear($event)" data-testid="matrix-year">
+          <mat-option
+            [value]="null"
+            i18n="Option; each indicator at its latest period@@matrix.panel.latest"
+            >Latest of each indicator</mat-option
+          >
+          @for (y of yearOptions(); track y) {
+            <mat-option [value]="y">{{ yearLabel(y) }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </fieldset>
+  </div>
+
+  @if (failed()) {
+    <lx-view-state
+      kind="error"
+      message="Observations could not be loaded."
+      i18n-message="Error in the matrix@@matrix.panel.loadError"
+    />
+  } @else if (indicators().length < 2) {
+    <lx-view-state
+      kind="empty"
+      message="Choose at least two indicators."
+      i18n-message="Empty state of the matrix; fewer than two indicators@@matrix.panel.tooFew"
+    />
+  } @else if (loading()) {
+    <lx-view-state
+      kind="loading"
+      message="Loading observations…"
+      i18n-message="Shown while the matrix loads@@matrix.panel.loading"
+    />
+  } @else {
+    <div class="table-head">
+      <p class="lx-muted counts" aria-live="polite">
+        <span i18n="Count line of the matrix; places and indicators@@matrix.panel.counts"
+          >{{ indicators().length }} indicators across {{ placeCount() }} places</span
+        >
+      </p>
+      <button matButton="outlined" type="button" (click)="exportCsv()">
+        <lx-icon name="download" matButtonIcon /> CSV
+      </button>
+    </div>
+
+    <div class="matrix-scroll">
+      <table class="matrix" data-testid="matrix-table">
+        <caption
+          class="lx-visually-hidden"
+          i18n="Caption of the matrix table@@matrix.panel.caption"
+        >
+          Spearman's ρ and number of places for every pair of the chosen indicators; each row and
+          column is numbered as in the table of indicators
+        </caption>
+        <thead>
+          <tr>
+            <td></td>
+            @for (name of labels(); track $index) {
+              <th scope="col" class="col-head">
+                <span aria-hidden="true">{{ $index + 1 }}</span>
+                <span class="lx-visually-hidden">{{ name }}</span>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track $index; let i = $index) {
+            <tr>
+              <th scope="row" class="row-head">
+                <span class="idx">{{ i + 1 }}</span> {{ labels()[i] }}
+              </th>
+              @for (cell of row; track $index) {
+                <td
+                  class="cell"
+                  [class]="'cell kind-' + cell.kind"
+                  [style.background-color]="cell.background"
+                  [style.color]="cell.ink"
+                >
+                  @switch (cell.kind) {
+                    @case ('self') {
+                      <span aria-hidden="true">—</span>
+                      <span class="lx-visually-hidden">{{ cell.words }}</span>
+                    }
+                    @case ('rho') {
+                      @if (cell.link; as link) {
+                        <a
+                          class="cell-link"
+                          [routerLink]="['/analytics']"
+                          [queryParams]="link.queryParams"
+                          queryParamsHandling="merge"
+                          ><span class="rho lx-num" aria-hidden="true">{{ cell.text }}</span
+                          ><span class="n lx-num" aria-hidden="true">n {{ cell.n }}</span
+                          ><span class="lx-visually-hidden">{{ cell.words }}</span>
+                          @if (cell.found) {
+                            <lx-icon class="found" name="polyline" [size]="12" />
+                          }
+                        </a>
+                      }
+                    }
+                    @case ('forbidden') {
+                      <span aria-hidden="true">×</span>
+                      <span class="lx-visually-hidden">{{ cell.words }}</span>
+                    }
+                    @default {
+                      <span class="n lx-num" aria-hidden="true">n {{ cell.n }}</span>
+                      <span class="lx-visually-hidden">{{ cell.words }}</span>
+                    }
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <ul
+      class="key"
+      aria-label="Colour key"
+      i18n-aria-label="Accessible name of the colour key of the matrix@@matrix.panel.keyAria"
+    >
+      @for (step of key(); track $index) {
+        <li>
+          <span
+            class="swatch lx-num"
+            [style.background-color]="step.fill.background"
+            [style.color]="step.fill.ink"
+            >{{ step.sign === 'positive' ? '+' : '−' }}</span
+          >
+          {{ step.from }}{{ step.to ? '–' + step.to : '+' }}
+        </li>
+      }
+    </ul>
+    <p
+      class="lx-muted key-words"
+      i18n="Words of the colour key of the matrix@@matrix.panel.keyWords"
+    >
+      Blue: the ranks rise together (ρ above 0). Orange: one rises as the other falls (ρ below 0).
+      The darker, the larger |ρ|; under 0.2 a cell has no colour. Colour never says better or worse.
+    </p>
+    @if (foundMarked()) {
+      <p class="lx-muted key-words">
+        <lx-icon name="polyline" [size]="14" />
+        <span i18n="Key of the mark on matrix cells the build also found@@matrix.panel.foundKey"
+          >Marked cells are also in the links found by the build (period of the build's own
+          scan).</span
+        >
+      </p>
+    }
+
+    <ul class="notes">
+      @for (line of notes(); track line) {
+        <li>{{ line }}</li>
+      }
+    </ul>
+
+    <h3 i18n="Heading of the table of indicators of the matrix@@matrix.panel.indicatorsHeading">
+      Indicators
+    </h3>
+    <div class="matrix-scroll">
+      <table class="lx-table indicators">
+        <caption
+          class="lx-visually-hidden"
+          i18n="Caption of the table of the matrix's indicators@@matrix.panel.indicatorsCaption"
+        >
+          The indicators of the matrix with the period and the number of places of each
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col" class="num">#</th>
+            <th scope="col" i18n="Column of the matrix's indicators@@matrix.panel.colIndicator">
+              Indicator
+            </th>
+            <th scope="col" i18n="Column of the matrix's indicators@@matrix.panel.colPeriod">
+              Period
+            </th>
+            <th
+              scope="col"
+              class="num"
+              i18n="Column of the matrix's indicators@@matrix.panel.colPlaces"
+            >
+              Places (n)
+            </th>
+            <th scope="col" i18n="Column of the matrix's indicators@@matrix.panel.colSource">
+              Source
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (i of indicators(); track i.option.key; let at = $index) {
+            <tr>
+              <td class="num">{{ at + 1 }}</td>
+              <th scope="row">{{ i.option.indicator.name }}</th>
+              <td>{{ periodText(i.period) }}</td>
+              <td class="num lx-num">{{ whole(i.places) }}</td>
+              <td>
+                <lx-source-chip
+                  [sources]="sources()"
+                  [datasetId]="i.option.dataset.id"
+                  [indicatorId]="i.option.indicator.id"
+                />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <lx-source-attribution class="attribution" [sources]="sources()" />
+  @if (foundCredit(); as credit) {
+    <p class="lx-muted credit">{{ credit }}</p>
+  }
+</section>

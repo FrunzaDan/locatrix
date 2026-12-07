@@ -1,31 +1,35 @@
-# Status (2026-12-06, after the modularity plan, waves M1–M6)
+# Status (2026-12-07, after wave 20)
 
 Current state only. Done work: `Documentation/Roadmap/history.md`. What is next and what waits for the owner:
-`Documentation/Roadmap/roadmap.md`. The modularity plan is done (phases 0–8, ADRs 0059–0064); nothing is running.
+`Documentation/Roadmap/roadmap.md`. Wave 20 is done (ADRs 0065–0069); nothing is running.
 
 ## Snapshot
 
 - Pipeline: .NET 10 console in modules (ADR-0059, [modules](modules.md)): `Core/`, `Sources/<Provider>/`, `Products/`,
-  `Countries/RO/` (the pack, ADR-0032; generic code names no country); spec files of registered kinds (ADR-0031/0060,
+  `Countries/RO/` (the pack, ADR-0032; generic code names no country and takes its words from the pack; `Core/` uses
+  no module); spec files of registered kinds (ADR-0031/0060,
   [spec-kinds](spec-kinds.md); `table` and `points` need no code, ADR-0061) with declared checks (ADR-0055); sources as `*.source.json`; JSON Schemas → generated TS
   (ADR-0033); a plain `build` skips unchanged steps, and the code hash is per module (ADR-0038/0059).
-- Data (`src/UI/public/data`, 1.8 GB, 4,979 files; a bundle outside git, ADR-0039): 199 datasets (110 published, 89
-  partial), 1,633 indicators (5 with a cited EU target, 5 with a population/area concept, ADR-0057), 18 overlays, 71 sources (17 of them city GTFS feeds); levels country, 8 regions, 42
-  counties, 3,181 UATs; place files (ADR-0037); `changelog.json`; `checks.json`; `links.json` (ADR-0058); `representation/RO.json` (deputies and
-  senators 2008–2024: the only named people); `timetables/RO.json`; one live layer (USGS earthquakes, browser-direct, the first live-feed adapter).
+- Data (`src/UI/public/data`, 1.9 GB, 5,106 files; a bundle outside git, ADR-0039): 208 datasets (116 published, 92
+  partial), 1,748 indicators, 21 overlays, 86 sources (28 city GTFS feeds); levels country, 8 regions, 42 counties,
+  3,181 UATs; place files (ADR-0037); `changelog.json`; `checks.json`; `links.json` (ADR-0058); `twins/RO/<level>.json`
+  (ADR-0066); `content/RO.json` + `RO.examples.{en,ro}.json` (ADR-0065); `representation/RO.json` (deputies and
+  senators 2008–2024: the only named people); `timetables/RO.json`; one live layer (`ro-usgs-earthquakes`, browser-direct).
 - Pages: Dashboard, Explore, God's Eye (scenes, overlays by year, lines, live earthquakes, scheduled trains, points
-  nearby), Datasets, place pages, Analytics (compare and ranks, correlation 2D/3D with the residual map and paradox check, 78 examples in 10 themes,
-  Groups, Links found), About, Data operations;
+  nearby), Datasets, place pages (with twins), Analytics (compare and ranks, correlation 2D/3D with the residual map,
+  paradox check and matrix, 78 examples in 10 themes, Groups, Links found, Gaps), About, Data operations;
   search in the shell; `/embed/map`.
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian builds.
 
 ## Last verified
 
-2026-12-06, after wave M5 (contract v4):
-- Full forced build: every value, feature, code and place file equal to the data before v4 (199 datasets, 20.5 M
-  values; 18 overlays, 11 renamed with `formerIds`); every artifact at `schemaVersion` 4; `content/RO.json` added.
-- `./build-test.sh`: .NET 1821/1821; web 199 files; e2e timing 27; e2e desktop all pass after the changelog test fix
-  and re-measured budgets (254 tests: 251 + 3 former-id tests).
+2026-12-07, after wave 20:
+- Build of the merged tree: 241 steps (141 published, 100 partial, 0 failed); against the wave 20a data only the 10 new
+  steps and the expected issue counts (new budget years, one GTFS issue) differ.
+- `./build-test.sh`: .NET 1885/1885; web 207 files / 1450 tests; e2e first run 3 failures (a place-page axe timeout
+  under load, a global-search locator bug, the datasets budget after the catalog and build report grew); fixed the
+  locator, re-measured the budgets (God's Eye kept at its larger run); rerun e2e desktop 264 passed (2 skipped),
+  timing 27 passed.
 
 ## Known issues
 
@@ -39,7 +43,8 @@ Current state only. Done work: `Documentation/Roadmap/history.md`. What is next 
   - `CatalogLocaliserTests` and `Every_ratio_input_is_a_published_indicator` read the published catalog: a new dataset
     or text fails them until the data is rebuilt;
   - the 3D tab's echarts-gl chunk is ~450 kB compressed (ADR-0028); the build report is ~5.7 MB.
-- Sources (all in the build report): TEMPO's pivot can hang or answer empty (R-01); local budgets 2015–2023 missing; 647
+- Sources (all in the build report): TEMPO's pivot can hang or answer empty (R-01); local budgets 2015–2023 come from
+  a page with no stated licence (O16; Buzău communes 2018–2019 expenditure total 0, reported); 647
   old UAT names unmatched (kept in totals); CNAS income and Bac 2015 session 2 not published; European 2009 turnout
   file cut at 16,384 rows; SEAP places 21–45 % of a year's lei on UATs; POIM's 228 multi-county projects not spread;
   persons convicted partial; rail positions from a 2024-12-28 exporter commit, 7 stations flagged.
@@ -47,8 +52,12 @@ Current state only. Done work: `Documentation/Roadmap/history.md`. What is next 
   locality (Cernele, Dolj, 1992–1995) unmatched, kept in totals. The R&D 3 % target leaves almost every region red.
 - Declared checks (wave 17): 42 warnings in 13 datasets (e.g. Eurostat regions rounded in 2001–2005, R&D country ≠
   regions, arable land above total area in Târgu Frumos 1993, local-budget capital shares over 100 % in 2008).
-- City GTFS: 17 feeds, licence not stated; Sinaia's calendar ends 2026-12-30 (then left out, `gtfs.expired`); Oradea
-  has 14 stops in Hungary (`geo.outside`). Locals 2008 not found (roaep.ro behind reCAPTCHA).
+- City GTFS: 28 feeds (26 licence not stated, Brașov ODbL and Galați CC BY 4.0 + ODbL from OSM); Sinaia, Odorhei
+  and Transbus end 2026-12-30, Galați Transurb 2026-12-31 (then left out, `gtfs.expired`); Ploiești not read (calendar
+  to 2080, over the 10-year limit); Oradea has 14 stops in Hungary (`geo.outside`).
+- Wave 20 data: RAN positions for 3.5 % of sites (926 points; 110 in another county than the record's); CNAIR lengths
+  with decimal slips (3 left out); VMG yearly only 2020–2023 (full years), monthly from 2018 with defective months;
+  SCL109B 1994 forms do not add up. Locals 2008 not found (roaep.ro behind reCAPTCHA).
 - Wave 19: turnout above 100 % in 330 UAT rows (max 233 %), not yet named by the build report (roadmap); links:
   counties have no within check (their parent is the country); a straight trend can predict impossible values (shown as
   computed), and the residual table prints "%" for percentage points; God's Eye loads 50 or 56 requests run to run

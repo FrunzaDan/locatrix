@@ -357,7 +357,8 @@ marked *Assumption* or *Unverified* were not confirmed and must be checked befor
   with the OGL attribution sentence; licence checked per package on every build), 16 resources "Venituri si cheltuieli -
   anul YYYY" (.xls, metadata_modified 2017-07-07), all read. **2015–2023: searched again 2026-12-03 (data.gov.ro
   `package_search` for "executia bugetelor locale", "bugete locale", "situatia veniturilor", "venituri proprii",
-  "buget local", "executie bugetara" …, and every `mdrap` / `mfp` package): not found.**
+  "buget local", "executie bugetara" …, and every `mdrap` / `mfp` package): not found.** Found on 2026-12-06 on the Ministry's own site
+  (dpfbl.mdrap.ro) and built: see "R (wave 20)" below.
 - Content: Annex 24, "Situația privind execuția veniturilor și cheltuielilor bugetelor locale pe unități
   administrativ-teritoriale", amounts executed in lei, "Perioada: 31.12.2024". Sheets `total TARA`, `total COMUNE`,
   `total ORASE`, `total MUNICIPII`, `total CJ` (one row per county, numbered 1–42) and `1`…`42`, one per county; the
@@ -1479,3 +1480,172 @@ Findings:
   SCL101C counts independent education units (not buildings), so it does not overlap `ro-school-buildings-uat` (SCL105B,
   classrooms) or `ro-school-population` (SCL103D, pupils).
 
+### D1 (wave 20)
+
+- INS TEMPO ART103B/ART103D (performing institutions), SCL106B (school laboratories), SCL107B (school gymnasiums): spec
+  files `ro-performing-institutions-uat` (`tempo-locality`) and `ro-school-labs-gyms-county` (`tempo-county`), no code.
+  Publisher: Institutul National de Statistica. Licence page `https://insse.ro/cms/en/content/re-use-ess-statistics`
+  (re-read 2026-12-06): "NSI Romania can allow the re-use of information produced by itself under the general conditions
+  stipulated by the Law no.109/2007 and the following conditions: the scope of the request for re-use is for creating new
+  information products and services, other than the existing ones; the Source of information has to be very precise
+  quoted ... any distorsion from the original meaning of data is not allowed". No commercial-use rule stated; owner's
+  advice: free reuse with credit, as for the other TEMPO tables. Metadata read from `/tempo-ins/matrix/<code>` 2026-12-06:
+  ART103B 1990-2017, 67 localities (matrix ended; continued by ART103D, 2018-2025, categories Total and basic units, 95
+  localities); SCL106B and SCL107B 10 education levels, 1990-2025, counties and development regions (county level only: no
+  locality dimension). 
+- SCL109B (graduates by level and form of education, 69 levels x 5 forms) is NOT built: it has two category dimensions
+  and the `tempo-county` kind reads one. See the D1 report.
+- ANPIS VMG (`https://data.gov.ro/dataset/vmg`, CKAN licence `uk-ogl` "OGL-ROU-1.0"; checked 2026-12-06; the licence page
+  `https://data.gov.ro/pages/licence` says datasets published earlier under OGL-ROU 1.0 stay under it) is NOT built: the
+  `table` kind cannot read the 72 monthly files (see the D1 report).
+
+### D2 (wave 20)
+
+- `ro-wastewater-agglomerations` (overlay, `points` spec, source `anar-uwwtd`): ANAR, Directive 91/271/EEC Article 15
+  agglomerations 2022, data.gov.ro package `raportare-directiva-91-271-ec` (modified 2025-05-07), CKAN licence
+  `CC-BY-4.0` "Creative Commons Attribution 4.0" (commercial use allowed), checked 2026-12-06. 2,978 points, 1,337 KB
+  (149 KB gzip), no tiles. Generated load is text (thousands comma, the `points` kind reads no thousands separator);
+  compliance (Article 17 file) has no coordinates and needs a join, so it is not shown.
+- RAN archaeological sites: moved to D5 (wave 20b), which built `ro-ran-archaeological-sites` and `ro-ran-sites-uat` from
+  the 2025 EDM XML (the `points` kind reads CSV or GeoJSON only; the CSVs have decimal commas and one row per site,
+  ensemble, complex and object, 29,268 rows, 16,133 sites, 6,447 with coordinates in 2017). See `### D5 (wave 20)`.
+
+### D3 (wave 20)
+
+- `ro-cnair-main-roads` (line overlay, module `Countries/RO/Sources/Cnair`, source `cnair-main-roads`): main roads
+  outside agglomerations of the strategic noise maps (Directive 2002/49/EC art. 7, Law 121/2019), data.gov.ro package
+  `drumurile-principale-din-romania-din-afara-aglomerarilor-art-7-din-directiva-2002-49-ce`, organisation Ministerul
+  Mediului, Apelor și Pădurilor (metadata modified 2026-03-24). CKAN licence `CC-BY-4.0` "Creative Commons Attribution
+  4.0" (commercial use allowed), checked 2026-12-06. Roads of CNAIR S.A., Consiliul Județean Timiș, Consiliul Județean
+  Bihor and Primăria Voluntari: all four credited in the attribution (the file has no owner per section).
+- The page: "Acest set de date reprezintă versiunea oficială [...] pentru care au fost realizate hărți strategice de
+  zgomot aferente etapei a IV-a (termen 30 iunie 2022)"; "Utilizatorii au obligația de a indica în mod clar orice
+  modificări aduse datelor și nu trebuie să creeze impresia că seturile de date modificate reprezintă informații
+  oficiale"; "Setul de date se actualizează în 2027." The attribution says "converted and simplified by Locatrix, not the
+  official version". ATOM feed (geonoise.mmap.ro, "DF1_5 Major Roads Noise Sources", EPSG:3035) and its ISO metadata
+  give no temporal extent: the traffic year is not stated; period shown "Noise maps, stage IV (2022)".
+- File `MajorRoadSource299_outsideagg.gpkg`, 3,715,072 bytes, read with the existing `GeoPackageReader`
+  (`Microsoft.Data.Sqlite`, already a dependency: no new package, no ADR-0067). One feature table `MajorRoadSource`:
+  299 LINESTRING rows (109,395 vertices) in EPSG:3035, `gpkg_contents.last_change` 2024-04-12, `inspireId_versionId`
+  2024. Columns: road id, road number, section name (km range), E-road, `annualTrafficFlow` (vehicles/year, 3.0 to
+  26.8 million), `length` (m). No person fields. Published: 299 sections, 256 KB GeoJSON (72 KB gzip), no tiles.
+- Defects: three stated lengths with a decimal slip (A1, DN6, DN19; left out); three lines over 25 % off a confirmed
+  length (A11, DN3B, DJ691; kept). Details in the module README.
+
+### D4 (wave 20)
+
+City GTFS feeds added to `ro-city-transit` (kind `gtfs-static`), all checked 2026-12-06; the list is the hub
+`https://external.gtfs.ro/metadata/feeds.json`, which names each feed's origin URL. Counts only are published.
+
+- Not stated (owner rule O16, recorded, commercial use unconfirmed): Sibiu (Tursib, `https://tursib.ro/trasee/gtfs`),
+  Timișoara (SMTT/STPT, `https://smtt.ro/transit/gtfs/maps/smtt-timisoara-ro.zip`, valid 2026-12-07 to 2027-03-31),
+  and, from `https://gtfs.opendev.ro/GTFS-<n>.zip` (a community host, root page 404): Reșița 300, Buzău Transbus 301,
+  Târgoviște 306, Suceava 328, Râmnicu Sărat 322, Odorheiu Secuiesc 320, Botoșani 332. No terms text on any page.
+- Brașov (RATBV): unofficial feed generated from OpenStreetMap by osm2gtfs
+  (`https://github.com/szjozsef/osm2gtfs`, code GPL-3.0). openstreetmap.org/copyright: "OpenStreetMap is open data,
+  licensed under the Open Data Commons Open Database License (ODbL) by the OpenStreetMap Foundation (OSMF)." ODbL
+  1.0: attribution and share-alike for a derived database; Locatrix publishes counts only (a produced work) with the
+  attribution; commercial use allowed.
+- Galați (Transurb): unofficial feed of `https://codeberg.org/rapiteanu/public-transport`; its `LICENSE` is "Attribution
+  4.0 International" (CC BY 4.0, commercial use allowed); built with OpenStreetMap data (ODbL). Valid to 2026-12-31.
+- Not added: Ploiești (GTFS-305, calendar to 2080-12-31, more than the ten years the kind accepts), Buzău county coaches
+  and Vrancea county (`cjvrancea.ro/gtfs.zip`) (county, not city), Tegaltrans and Navrom Bac (Galați intercity).
+
+### R (wave 20)
+
+**Local budgets 2015–2023, found and built (2026-12-06).** The Ministry's own page "Venituri și cheltuieli UAT",
+http://www.dpfbl.mdrap.ro/sit_ven_si_chelt_uat.html (MDLPA, Direcția pentru Politici Fiscale și Bugetare Locale), links
+one workbook per year, 1999–2025, of the same Annex 24 table (menu "Evoluție bugete locale"). Not on data.gov.ro (searched
+again 2026-12-06: "executia bugetelor locale", "situatia veniturilor si cheltuielilor", "venituri si cheltuieli uat",
+"bugete locale", "executie bugetara uat"; only `echilibrarea-bugetelor-locale`, equalisation amounts 2007–2014, and
+per-institution execution packages). mfinante.gov.ro was not needed (it refused automated requests in Research 07).
+
+| Source | URL | Format | Licence | Commercial use | Geo key |
+|---|---|---|---|---|---|
+| MDLPA site (`mdlpa-local-budgets-site`, raw `mdlpa-dpfbl`) | `http://www.dpfbl.mdrap.ro/venituri_si_cheltuieli_uat/<file>` (2015–2020 `Venituri_si_cheltuieli_uat_anul_YYYY_(anexa_24).xlsx`, `Centralizator_2021.xlsx`, `Centralizator2022.xlsx`, `centra2023.xlsx`) | XLSX, 47–48 sheets, 2.05–3.07 MB (HEAD 2026-12-06; 2015 2,050,908 B … 2023 3,071,142 B) | **licence not stated** (O16): the site's "Termeni și condiții" (http://www.dpfbl.mdrap.ro/termeni.html) names no licence or reuse terms; footer "Copyright © 2009 - DIRECŢIA PENTRU POLITICI FISCALE ŞI BUGETARE LOCALE - Toate drepturile rezervate" | unconfirmed | SIRUTA per row (every year 2015–2023: no row matched by name) |
+
+- Provenance: the site's 2014 file is byte-identical to the data.gov.ro OGL one (SHA-256 `8c377f92…`); its 2024 file
+  differs in bytes but its 660,822 cells equal the data.gov.ro file's except 34 working cells in row 7 above the summary
+  tables. Years in a data.gov.ro package are always taken from there (licence stated); the site gives only 2015–2023.
+  The site answers over http only (its https certificate is expired, issued by a Fortinet device, checked 2026-12-06).
+- Layouts (headings checked on every sheet): 2015 (36 columns; one EU revenue column coded "45.02+48.02", own line;
+  chapter 70.02 printed as 69.02), 2016–2018 (39; adds 11.02.09, 48.02 EU 2014–2020 and title 58), 2019–2021 (40; adds
+  04.02.05), 2022 (42; adds PNRR titles 60, 61), 2023 (49; the 2024 table without 04.02.07). "Other revenue" and
+  "other chapters" get their own ids per list of lines (2015; 2016–2022; 2023–2024 shares 2024's id).
+- Defects (build report): 2015 summary sheets `totalORASE`, `totalCJ` (no space) and a template sheet `macheta`; 2023
+  "total TARA" and Botoșani insert unnumbered working columns (a check total and its difference) between columns 1 and 2
+  (dropped, reported); period titles naming the previous year (Olt, Bistrița-Năsăud, Maramureș 2019; Cluj 2022); row
+  identities broken: Buzău communes 2018 and 2019 (total expenditure 0 or a few lei while titles and chapters agree,
+  83 warnings each year; 41 UATs get 0 lei expenditure each year as printed), Giurgiu 2017 (51 commune rows), Suceava and
+  Sibiu 2016–2017 (towns with revenue 0), Dâmbovița 2023 (many rows' revenue ≠ Σ lines by small amounts); 2022 Bucharest
+  sector 1 "X" in a VAT cell (no value for that line). Values are published as printed, as for 1999–2014.
+- National county-council value = Σ 41 councils equals the Ministry's "total CJ" row in every year 2015–2023.
+- 2025 (`Anexa24_2025.xlsx`, 3,527,187 B, Last-Modified 2026-08-27) is six stacked sheets (revenue, titles and chapters,
+  county totals and details), not one sheet per county: not read (`source.edition_not_read`), a later layout.
+- Built: all 17 `ro-local-budget-*` datasets now cover 1999–2024 with no gap (detail views 2006–2024). UATs with a
+  value per year: 3,181 in each of 2015–2023 (3,180 in 2014). National UAT revenue (lei): 2015 49,015,021,116; 2016
+  48,151,984,508; 2017 50,751,573,639; 2018 43,866,460,578; 2019 51,894,634,893; 2020 59,322,637,810; 2021
+  65,927,907,984; 2022 74,055,624,677; 2023 89,653,663,703 (2018 is lower in most counties' own subtotals; not explained
+  here). County councils: 42 places per year (41 + national). Every 1999–2014 and 2024 row is unchanged.
+
+### M2 (wave 20a)
+
+No new source. The USGS live layer (above, wave 16) is published as `ro-usgs-earthquakes` since wave 20a (plan Q2),
+with `formerIds: ["usgs-earthquakes"]` so old `live=` links still open it. The Wikidata monuments layer reads its
+register (property P1770, LMI) from the Romanian pack (plan Q3); the request, and so the raw cache, are unchanged.
+
+### D5 (wave 20)
+
+- `ro-ran-archaeological-sites` (overlay, builder `RanSitesOverlayBuilder` in `Countries/RO/Sources/Inp/`, source
+  `inp-ran`): INP, National Archaeological Repertory (RAN), data.gov.ro package `repertoriul-arheologic-national`
+  (modified 2025-11-03), the Europeana EDM XML of 2025-10-14 (71,827,994 bytes, read as a stream), page checked
+  2026-12-06. **Two licence statements:** the CKAN package says `uk-ogl` (OGL-ROU-1.0; data.gov.ro's licence page,
+  2026-12-06: users may "să copieze, publice, distribuie informația; să adapteze informația; să refolosească informația
+  în scop comercial sau necomercial", condition: state the source), but all 27,502 records of the XML say
+  `edm:rights` http://creativecommons.org/licenses/by-sa/4.0/ (CC BY-SA 4.0: share, adapt, "even commercially";
+  attribution and share-alike). The stricter statement is followed: source licence `CC-BY-SA-4.0`, the overlay
+  published under it (like the ODbL layers, ADR-0018), credit "Source: INP ... via data.gov.ro; CC BY-SA 4.0". Locatrix is
+  non-commercial; both allow commercial use. The builder fails if the package licence changes and reports records whose
+  rights differ.
+- Structure: `edm:ProvidedCHO` per site (27,502 sites, one per RAN code, no objects or ensembles), then `ore:Aggregation`
+  (record link `https://ran.cimec.ro/?codran=<code>`, rights). Site fields read: `codul sitului`, `cod LMI 2004`
+  (5,420 sites), first `dc:title`, Romanian `dc:type` and `dcterms:created` (types, periods), `dcterms:spatial` county,
+  commune, locality, longitude/latitude. Never read: descriptions, `dc:creator`, `dc:contributor`, addresses, images.
+- Coordinates: only 949 sites (3.5 %) have both `longitudine:` and `latitudine:` (degrees, minutes, seconds as text, a few
+  with decimal seconds), against 6,447 of 16,133 sites (40 %) in the 2017 CSV: the 2025 XML has far fewer positions. The
+  XML is used (newest; brief). Published: 926 points, 465 KB (63 KB gzip), no tiles (below `ro-dams`, 747 KB). Left out and
+  reported: 20 positions that do not read (seconds or minutes of 60 or more, "45°43200\""), 3 outside the country (2 look
+  like exchanged longitude and latitude, not corrected), 26,553 sites with no position (not placed by locality). 110 of
+  the 926 (12 %) lie in another county than the record's `județ` (reported, published as is).
+- 590 of the 926 have an LMI code, 397 of those are in the Wikidata monuments layer (same property id `lmi`).
+- `ro-ran-sites-uat` (dataset, builder `RanSitesPerUatBuilder`, same file and source `inp-ran`, CC BY-SA 4.0): all 27,502
+  records counted per UAT through the SIRUTA code of the record (`SIRUTA:`, a locality code mapped to its UAT by the
+  pack), period 2025, county and country by sum; all 27,502 placed in 2,567 UATs, none without or with an unknown code.
+  `ro-ran-sites-per-100km2` (ratio spec, scale 100, over `ro-uat-area`).
+
+### D6 (wave 20)
+
+- **ANPIS, "Raport privind ajutorul social - Venitul Minim Garantat"** (`https://data.gov.ro/dataset/vmg`, organisation
+  agentia-nationala-pentru-plati-si-inspectie-sociala, modified 2025-07-24), source `anpis-vmg`, module
+  `Countries/RO/Sources/Anpis`. CKAN `license_id` `uk-ogl`, `license_title` "OGL-ROU-1.0" (package_show 2026-12-06; the
+  build fails if it changes). Licence page `https://data.gov.ro/pages/licence` (read 2026-12-06): "Portalul data.gov.ro a
+  integrat Licența pentru o Guvernare Deschisă - OGL ROU 1.0, emisă în 2014 de Secretariatul General al Guvernului" and
+  "Seturile de date publicate anterior sub licența OGL-ROU 1.0 rămân în continuare sub această licență." OGL-ROU-1.0
+  (PDF downloaded 2026-12-06, 245 KB; its text could not be extracted on this machine, the terms are those quoted above in
+  this file and in Research 06): reuse "în scop comercial sau necomercial", with the sentence "Conține informații publice în
+  baza Licenței pentru Guvernare Deschisă v1.0". Commercial use allowed. County aggregates, no personal data.
+  72 monthly CSV/TXT files (01/2018 – 12/2023, 288 KB in all), 42 county rows each; defects in the module README (two
+  delimiters and number conventions, two encodings, columns by month, 04–07/2018 rows wider than the header, 11/2018 is
+  the child-raising allowance, 04/2019 repeats 04/2018). Built: `ro-minimum-income-monthly` (9,828 values, 70 months),
+  `ro-minimum-income-county` (387 values, 2020–2023: beneficiaries = mean of 12 months, money = sum; 2018 and 2019 lack a
+  month), `ro-minimum-income-per-1000` (ratio over `ro-population-nuts3`, 172 values). No direction, no rank, money basis
+  `paid`. Hand-checked: Alba 2023 mean beneficiaries 3,425.08 and 12,062,336 lei (the 12 files), Alba 2023-12 3,498,
+  national 2022-02 159,753 (= ANPIS's TOTAL row).
+- **INS TEMPO SCL109B** (graduates by level of education, form of education, macroregions, development regions and
+  counties; 69 levels × 5 forms, 1990–2024, metadata read 2026-12-06, last update 31-08-2026). Licence as for the other
+  TEMPO tables (D1 above). The `tempo-county` kind reads it with the new file member `fixed` (one option of a dimension
+  besides the category): `ro-graduates-county` (69 levels at form "Total", 66,997 values) and `ro-graduates-form-county`
+  (4 forms at level "Total", 6,619 values). INS's year Y is the school year Y/Y+1 (INS's note). Source defect: 1994
+  evening and reduced-attendance county rows do not add up to INS's national and regional rows (reported,
+  `check.sums`). Hand-checked against the pivot: Alba 2024 7,376; Cluj 2023 28,536; country 2022 504,991; Bihor 2024
+  full-time 13,765.

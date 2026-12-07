@@ -16,13 +16,22 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Mdlpa.LocalBudgets;
 /// <summary>
 /// Reads MDLPA's local budget workbooks once per build for the ten local-budget datasets: the current package
 /// (<see cref="CurrentPackage"/>, CC BY 4.0, 2024) and the archive package (<see cref="ArchivePackage"/>, OGL-ROU-1.0,
-/// 1999–2014), each package's licence read from CKAN on every build.
+/// 1999–2014), each package's licence read from CKAN on every build; then the years neither package has (2015–2023) from
+/// the Ministry's own page <see cref="SitePage"/> (licence not stated, O16). A year in a package is always taken from it.
 /// </summary>
 public sealed partial class LocalBudgetSource : IDisposable
 {
     public const string CurrentPackage = "politici-fiscale-si-bugetare-locale";
     public const string ArchivePackage = "situatia-venituri-si-cheltuieli-uat-uri-1999-2014";
     public const string RawSource = "data-gov-ro";
+
+    /// <summary>The Ministry's page "Venituri și cheltuieli UAT", which links one workbook per year (dpfbl.mdrap.ro).</summary>
+    public const string SitePage = "http://www.dpfbl.mdrap.ro/sit_ven_si_chelt_uat.html";
+
+    public const string SiteRawSource = "mdlpa-dpfbl";
+
+    /// <summary>The catalog source of the years read from <see cref="SitePage"/>.</summary>
+    public static SourceInfo SiteSource => SourceRegistry.ById("mdlpa-local-budgets-site");
 
     private readonly SemaphoreSlim gate = new(1, 1);
     private (string Key, LocalBudgetSnapshot Snapshot)? cached;
@@ -82,9 +91,41 @@ public sealed partial class LocalBudgetSource : IDisposable
             }
         }
 
+        var page = await context.Raw.GetAsync(SiteRawSource, SitePage, ct);
+        modified[SitePage] = page.LastModified;
+        var site = SiteLinks(System.Text.Encoding.Latin1.GetString(page.ReadAllBytes()), SitePage);
+        if (site.Count == 0)
+        {
+            issues.Warning(IssueCodes.SourceSchemaChanged, "The Ministry's page lists no yearly workbook (its links changed?); only the data.gov.ro years are read.", SitePage);
+        }
+
+        var both = new List<string>();
+        foreach (var (year, name, url) in site)
+        {
+            if (resources.Any(r => r.Year == year))
+            {
+                both.Add(year);
+            }
+            else if (!LocalBudgetLayouts.All.Any(l => l.Years.Contains(year)))
+            {
+                issues.Info("source.edition_not_read",
+                    $"{year} (\"{name}\") is on the Ministry's page but no table layout is defined for that year (see the module README); left out until one is added.", url);
+            }
+            else
+            {
+                resources.Add((year, SiteSource, new CkanResource(name, null, url, null)));
+            }
+        }
+
+        if (both.Count > 0)
+        {
+            issues.Info("source.duplicate_edition",
+                $"{string.Join(", ", both)} are also on the Ministry's page; the data.gov.ro files, whose licence is stated, are used.", SitePage);
+        }
+
         if (resources.Count == 0)
         {
-            throw new InvalidDataException("Local budgets: no budget workbook in either package.");
+            throw new InvalidDataException("Local budgets: no budget workbook in either package or on the Ministry's page.");
         }
 
         var files = new List<(string Year, SourceInfo Source, CkanResource Resource, RawFile File)>();
@@ -439,6 +480,29 @@ public sealed partial class LocalBudgetSource : IDisposable
         }
     }
 
+    /// <summary>
+    /// The yearly workbooks the Ministry's page links: anchors to <c>…/venituri_si_cheltuieli_uat/…</c> whose text names
+    /// "Anul YYYY" ("Situaţia veniturilor şi cheltuielilor - Anul 2023 - lei RON"), each year once (the first link), with
+    /// absolute URLs resolved against the page and the text's HTML entities decoded.
+    /// </summary>
+    public static IReadOnlyList<(string Year, string Name, string Url)> SiteLinks(string html, string pageUrl)
+    {
+        var links = new List<(string Year, string Name, string Url)>();
+        foreach (Match m in SiteLink().Matches(html))
+        {
+            var name = Whitespace().Replace(System.Net.WebUtility.HtmlDecode(Tags().Replace(m.Groups["text"].Value, " ")), " ").Trim();
+            if (SiteYear().Match(name) is not { Success: true } year || links.Any(l => l.Year == year.Groups[1].Value))
+            {
+                continue;
+            }
+
+            var url = new Uri(new Uri(pageUrl), System.Net.WebUtility.HtmlDecode(m.Groups["href"].Value)).AbsoluteUri;
+            links.Add((year.Groups[1].Value, name, url));
+        }
+
+        return [.. links.OrderBy(l => l.Year, StringComparer.Ordinal)];
+    }
+
     internal static IReadOnlyList<double> Section(LocalBudgetSheet sheet, char section, int n) =>
         sheet.Subtotals.TryGetValue(section, out var values) ? values : new double[n];
 
@@ -459,4 +523,16 @@ public sealed partial class LocalBudgetSource : IDisposable
 
     [GeneratedRegex(@"^(?:SITUATIA VENITURILOR SI CHELTUIELILOR (\d{4}) XLSX|VENITURI SI CHELTUIELI ANUL (\d{4}))$")]
     private static partial Regex ResourceName();
+
+    [GeneratedRegex(@"<a\s[^>]*href\s*=\s*""(?<href>[^""]*venituri_si_cheltuieli_uat/[^""]+)""[^>]*>(?<text>.*?)</a>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+    private static partial Regex SiteLink();
+
+    [GeneratedRegex(@"\bAnul\s+((?:19|20)\d{2})\b", RegexOptions.IgnoreCase)]
+    private static partial Regex SiteYear();
+
+    [GeneratedRegex("<[^>]+>")]
+    private static partial Regex Tags();
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex Whitespace();
 }

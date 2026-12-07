@@ -238,8 +238,6 @@ public class ChecksLoaderTests
 
         public IReadOnlyList<IBoundarySource> Boundaries => [];
 
-        public Domain.Catalog.FeaturedIndicators Featured { get; } = new([], []);
-
         public IReadOnlyList<Domain.Catalog.CategoryInfo> Categories => [];
 
         public Task<Locatrix.BusinessLogic.Core.Geography.GeographyReference> LoadGeographyAsync(Locatrix.BusinessLogic.Core.Abstractions.IRawStore raw, Locatrix.BusinessLogic.Core.Pipeline.IssueLog issues, CancellationToken ct) =>
@@ -247,7 +245,7 @@ public class ChecksLoaderTests
 
         public IReadOnlyList<Domain.Catalog.GeoLevelInfo> Levels(IReadOnlyDictionary<string, string> boundaries) => [];
 
-        public Domain.Catalog.CountryInfo CountryInfo(Locatrix.BusinessLogic.Core.Geography.GeographyReference geography, CountryBoundaries boundaries, Domain.Catalog.FeaturedIndicators? featured) =>
+        public Domain.Catalog.CountryInfo CountryInfo(Locatrix.BusinessLogic.Core.Geography.GeographyReference geography, CountryBoundaries boundaries) =>
             throw new NotSupportedException();
     }
 }

@@ -1,4 +1,5 @@
 using Locatrix.BusinessLogic.Core.Specs;
+using Locatrix.Domain.Catalog;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Locatrix.BusinessLogic.Core.Modules;
@@ -37,4 +38,21 @@ public interface IPipelineModule
     /// </summary>
     /// <param name="specs">Every embedded spec file, already loaded and checked.</param>
     void Register(IServiceCollection services, DatasetSpecs specs);
+
+    /// <summary>
+    /// Checks the module's spec files against what the pipeline can build, when the pipeline is put together (the DI
+    /// file, before any download): a ratio input no builder publishes throws <see cref="InvalidDataException"/> naming
+    /// its file, so the CLI stops with exit 2. Nothing by default.
+    /// </summary>
+    /// <param name="specs">Every embedded spec file, already loaded and checked.</param>
+    /// <param name="buildable">Dataset id → the indicator ids its builder can publish (<see cref="Pipeline.PipelineRunner.BuildableIndicators"/>).</param>
+    void CheckInputs(DatasetSpecs specs, IReadOnlyDictionary<string, IReadOnlyCollection<string>> buildable)
+    {
+    }
+
+    /// <summary>
+    /// The sources the module declares in its spec files rather than in <c>*.source.json</c> files (the static GTFS
+    /// feeds, each with its licence): <see cref="Sources.SourceRegistry.All"/> lists them after the files'. None by default.
+    /// </summary>
+    IReadOnlyList<SourceInfo> SpecSources(DatasetSpecs specs) => [];
 }

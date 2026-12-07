@@ -158,7 +158,7 @@ public static partial class OsmLayers
     [
         $"From OpenStreetMap, as in Geofabrik's {snapshot.Country.Name} extract with data up to {snapshot.SnapshotTime} (UTC). OpenStreetMap is mapped by volunteers: coverage differs from place to place, and a missing point does not mean there is none.",
         "© OpenStreetMap contributors. This is a database derived from OpenStreetMap, licensed under the Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/); the whole of it is the downloadable file. Locatrix's other datasets are separate and keep their own licences (ADR-0018).",
-        "Each point's municipality (UAT) is found by Locatrix in ANCPI's UAT polygons; elements mapped as areas or lines are placed at a point inside the area or on the line.",
+        $"Each point's municipality (UAT) is found by Locatrix in {snapshot.Country.LowestLevelPolygonsName}; elements mapped as areas or lines are placed at a point inside the area or on the line.",
         "Only the tags listed here are published: no contact details, notes or descriptions (they can name people).",
     ];
 

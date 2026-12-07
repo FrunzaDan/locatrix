@@ -21,7 +21,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Cnas;
 /// trimestru" per specialty, 43 numbered rows (41 counties, Bucharest and the national house AOPSNAJ) and, in some
 /// quarters, a "total" row and an unlabelled total column. Tables up to 2023 Q1 have specialties as rows and no county.
 /// </summary>
-public sealed partial class CnasOutpatientIncomeBuilder : IDatasetBuilder
+public sealed partial class CnasOutpatientIncomeBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     /// <summary>CNAS's two tables: doctors working 7 hours or more, and doctors working reduced hours.</summary>
     public enum Programme

@@ -19,7 +19,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Tempo;
 /// TOTAL rows. Where some UATs have no value (UATs created after 1992 have none for the years before), INS's TOTAL row
 /// is published instead, and reported.
 /// </summary>
-public sealed partial class TempoUatPopulationBuilder(TempoClient tempo) : IDatasetBuilder
+public sealed partial class TempoUatPopulationBuilder(TempoClient tempo) : IDatasetBuilder, IRomaniaSpecific
 {
     private const string Matrix = "POP107D";
     /// <summary>First year of POP107D (1992–2026, 35 years; checked 2026-12-03). All years are published.</summary>

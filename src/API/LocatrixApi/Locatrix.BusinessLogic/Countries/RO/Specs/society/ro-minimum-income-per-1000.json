@@ -1,0 +1,70 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-minimum-income-per-1000",
+  "title": {
+    "en": "Minimum income beneficiaries per 1,000 residents",
+    "ro": "Beneficiari de venit minim garantat la 1.000 de rezidenți"
+  },
+  "description": {
+    "en": "Beneficiaries of the minimum guaranteed income (families and single persons, the year's monthly average) per 1,000 residents, for every county and the country. Computed by Locatrix from ANPIS's monthly reports and Eurostat's resident population.",
+    "ro": "Beneficiarii de venit minim garantat (familii și persoane singure, media lunară a anului) la 1.000 de rezidenți, pentru fiecare județ și pentru țară. Calculat de Locatrix din rapoartele lunare ANPIS și populația rezidentă Eurostat."
+  },
+  "category": "society",
+  "tags": [
+    "social assistance",
+    "minimum income",
+    "per capita",
+    "county"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "vmg_beneficiaries_per_1000",
+      "name": {
+        "en": "Minimum income beneficiaries per 1,000 residents",
+        "ro": "Beneficiari de venit minim garantat la 1.000 de rezidenți"
+      },
+      "description": {
+        "en": "Families and single persons paid the minimum guaranteed income, the average of the year's 12 months (ANPIS), per 1,000 residents. A beneficiary is a household, not a person, so this is not the share of people receiving it. No direction: no cited reference says which side is better.",
+        "ro": "Familiile și persoanele singure cărora li s-a plătit venitul minim garantat, media celor 12 luni ale anului (ANPIS), la 1.000 de rezidenți. Un beneficiar este o gospodărie, nu o persoană, deci valoarea nu este ponderea persoanelor care îl primesc. Fără sens de evaluare: nicio referință citată nu spune ce valori sunt mai bune."
+      },
+      "unit": {
+        "en": "per 1,000 residents",
+        "ro": "la 1.000 de rezidenți"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "minimum income beneficiaries paid (monthly average of the year) ÷ resident population × 1,000",
+        "ro": "beneficiari de venit minim garantat plătiți (media lunară a anului) ÷ populația rezidentă × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-minimum-income-county",
+        "indicator": "vmg_beneficiaries_paid_mean"
+      },
+      "denominator": {
+        "dataset": "ro-population-nuts3",
+        "indicator": "population"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The monthly average of year Y is divided by the resident population on 1 January of Y (Eurostat); years whose population is not published yet get no value.",
+        "ro": "Media lunară a anului A este împărțită la populația rezidentă de la 1 ianuarie a anului A (Eurostat); anii a căror populație nu este încă publicată nu primesc valoare."
+      }
+    }
+  ],
+  "checks": {
+    "range": [
+      { "min": 0, "max": 1000 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
+}

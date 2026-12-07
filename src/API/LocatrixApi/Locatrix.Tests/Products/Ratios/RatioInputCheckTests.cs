@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Locatrix.BusinessLogic;
+using Locatrix.BusinessLogic.Core.Modules;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Specs;
 using Locatrix.BusinessLogic.Products.Ratios;
@@ -9,7 +10,7 @@ using Locatrix.DataAccess.Remote;
 using Locatrix.Domain.Catalog;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Locatrix.Tests.Core.Specs;
+namespace Locatrix.Tests.Products.Ratios;
 
 /// <summary>Ratio spec inputs are checked when the pipeline is put together, against every builder's dataset and indicator ids.</summary>
 public class RatioInputCheckTests
@@ -88,6 +89,16 @@ public class RatioInputCheckTests
         var plus = Problem(o => o["ratios"]![0]!["numerator"]!["plus"] = new JsonArray("living_floor_area", "rooms"));
         Assert.Contains("numerator indicator 'rooms' not in dataset 'ro-dwelling-stock'", plus, StringComparison.Ordinal);
         Assert.StartsWith($"Dataset spec {RatioPath}:", plus, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_ratios_module_runs_the_check_when_the_pipeline_is_put_together()
+    {
+        var bad = Load(o => o["ratios"]![0]!["denominator"]!["dataset"] = "ro-population-uta");
+        var ratios = Assert.Single(PipelineModules.All.OfType<RatiosModule>());
+        ratios.CheckInputs(Load(), Buildable);
+        Assert.Throws<InvalidDataException>(() => ratios.CheckInputs(bad, Buildable));
+        Assert.All(PipelineModules.All.Where(m => m is not RatiosModule), m => m.CheckInputs(bad, Buildable));
     }
 
     [Fact]

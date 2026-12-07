@@ -21,6 +21,10 @@ inject and the set is fixed at build time, so pure code and tests read it withou
 `unknownKindText` ("… is not shown: this version of Locatrix cannot read its feed (kind "x")"), the `live=` id is
 dropped, and `LiveLayerService` warns once per layer in the console.
 
+**Ids.** A live layer's id has its country's prefix (`ro-usgs-earthquakes`, ADR-0063; renamed in wave 20 M2). A
+renamed layer lists its old ids in `formerIds`, and the route guard rewrites a link's `live=` list with them
+(`core/ids/former-ids.ts`), so `?live=usgs-earthquakes` still opens it.
+
 Imports: only `interfaces/`, `core/i18n/` (format, locale) and this folder (shared/ zone, ADR-0062).
 
 ## Adding a feed kind

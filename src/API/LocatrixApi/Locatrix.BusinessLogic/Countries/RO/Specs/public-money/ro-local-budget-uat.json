@@ -7,8 +7,8 @@
     "ro": "Execuția bugetului local, pe localități (UAT)"
   },
   "description": {
-    "en": "Revenue, own revenue (with and without the income-tax shares) and expenditure (personnel, capital, EU-funded and PNRR projects) executed by the budget of every municipality, town and commune (UAT), in lei, 1999–2014 and 2024, from the Ministry of Development, Public Works and Administration (MDLPA). County and national values are sums of the UAT budgets; county councils' own budgets are in their own dataset.",
-    "ro": "Veniturile, veniturile proprii (cu și fără cotele defalcate din impozitul pe venit) și cheltuielile (de personal, de capital, pentru proiecte cu finanțare UE și PNRR) executate din bugetul fiecărui municipiu, oraș și comună (UAT), în lei, 1999–2014 și 2024, de la Ministerul Dezvoltării, Lucrărilor Publice și Administrației (MDLPA). Valorile județene și cea națională sunt sume ale bugetelor UAT; bugetele proprii ale consiliilor județene se află în setul lor de date."
+    "en": "Revenue, own revenue (with and without the income-tax shares) and expenditure (personnel, capital, EU-funded and PNRR projects) executed by the budget of every municipality, town and commune (UAT), in lei, 1999–2024, from the Ministry of Development, Public Works and Administration (MDLPA). County and national values are sums of the UAT budgets; county councils' own budgets are in their own dataset.",
+    "ro": "Veniturile, veniturile proprii (cu și fără cotele defalcate din impozitul pe venit) și cheltuielile (de personal, de capital, pentru proiecte cu finanțare UE și PNRR) executate din bugetul fiecărui municipiu, oraș și comună (UAT), în lei, 1999–2024, de la Ministerul Dezvoltării, Lucrărilor Publice și Administrației (MDLPA). Valorile județene și cea națională sunt sume ale bugetelor UAT; bugetele proprii ale consiliilor județene se află în setul lor de date."
   },
   "category": "public-money",
   "tags": [

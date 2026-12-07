@@ -1,8 +1,8 @@
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using Locatrix.BusinessLogic.Core.Overlays;
+using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Specs;
-using Locatrix.BusinessLogic.Products.Ratios;
 using Locatrix.Domain.Catalog;
 using Microsoft.Extensions.DependencyInjection;
 using static Locatrix.BusinessLogic.Core.Specs.DatasetSpecLoader;

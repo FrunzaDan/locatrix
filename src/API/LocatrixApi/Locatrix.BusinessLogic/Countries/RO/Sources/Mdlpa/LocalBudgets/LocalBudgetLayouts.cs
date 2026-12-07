@@ -50,7 +50,7 @@ public static class LocalBudgetLayouts
 {
     // ---- Lines of both classifications (same heading every year) ----
     public static readonly BudgetLine Revenue = new("revenue", BudgetGroup.Revenue, "Total revenue", "Venituri totale", "00.01.02 (00.01 before 2006)", "VENITURI;TOTALE");
-    public static readonly BudgetLine OwnRevenue = new("own_revenue", BudgetGroup.Revenue, "Own revenue (venituri proprii)", "Venituri proprii – total", "48.02 (49.90 in 2024)", "VENITURI PROPRII");
+    public static readonly BudgetLine OwnRevenue = new("own_revenue", BudgetGroup.Revenue, "Own revenue (venituri proprii)", "Venituri proprii – total", "48.02 (49.90 in 2023–2024)", "VENITURI PROPRII");
     public static readonly BudgetLine Expenditure = new("expenditure", BudgetGroup.Title, "Total expenditure", "Cheltuieli totale", "50.02", "CHELTUIELI|CHELT;TOTALE");
     public static readonly BudgetLine Personnel = new("personnel", BudgetGroup.Title, "Personnel expenditure", "Cheltuieli de personal", "title 10", "DE PERSONAL");
     public static readonly BudgetLine Capital = new("capital", BudgetGroup.Title, "Capital expenditure", "Cheltuieli de capital", "title 70", "DE CAPITAL");
@@ -71,7 +71,7 @@ public static class LocalBudgetLayouts
     private static readonly BudgetLine VatPrivateEducation = new("vat_private_education", BudgetGroup.Revenue, "VAT amounts for accredited private or denominational education", "Sume defalcate din TVA pentru finanțarea învățământului particular sau confesional acreditat", "11.02.09", "INVATAMANTULUI PARTICULAR");
     private static readonly BudgetLine VoluntaryTransfers = new("voluntary_transfers", BudgetGroup.Revenue, "Voluntary transfers other than subsidies", "Transferuri voluntare, altele decât subvențiile", "37.02", "TRANSFERURI VOLUNTARE");
     private static readonly BudgetLine AssetSales = new("asset_sales", BudgetGroup.Revenue, "Revenue from selling assets", "Venituri din valorificarea unor bunuri", "39.02", "VALORIFICAREA UNOR BUNURI", Within: true);
-    private static readonly BudgetLine StateSubsidies = new("state_subsidies", BudgetGroup.Revenue, "Subsidies from the state budget", "Subvenții de la bugetul de stat (2007–2014: Subvenții)", "42.02", "SUBVENTII");
+    private static readonly BudgetLine StateSubsidies = new("state_subsidies", BudgetGroup.Revenue, "Subsidies from the state budget", "Subvenții de la bugetul de stat (2007–2022: Subvenții)", "42.02", "SUBVENTII");
     private static readonly BudgetLine OtherAdminSubsidies = new("other_administration_subsidies", BudgetGroup.Revenue, "Subsidies from other administrations", "Subvenții de la alte administrații", "43.02", "ALTE ADMINISTRATII");
     private static readonly BudgetLine EuPayments = new("eu_amounts", BudgetGroup.Revenue, "Amounts received from the EU or other donors for payments made and pre-financing", "Sume primite de la UE/alți donatori în contul plăților efectuate și prefinanțări", "45.02", "SUME PRIMITE DE LA UE");
     private static readonly BudgetLine EuOther = new("eu_other_amounts", BudgetGroup.Revenue, "Other amounts received from the EU", "Alte sume primite de la UE", "46.02", "ALTE SUME PRIMITE DE LA UE");
@@ -80,7 +80,14 @@ public static class LocalBudgetLayouts
     private static readonly BudgetLine OtherRevenue2007 = Other("other_revenue_2007_2008", BudgetGroup.Revenue, "2007–2008");
     private static readonly BudgetLine OtherRevenue2009 = Other("other_revenue_2009_2010", BudgetGroup.Revenue, "2009–2010");
     private static readonly BudgetLine OtherRevenue2011 = Other("other_revenue_2011_2014", BudgetGroup.Revenue, "2011–2014");
-    private static readonly BudgetLine OtherRevenue2024 = Other("other_revenue", BudgetGroup.Revenue, "2024");
+    private static readonly BudgetLine OtherRevenue2015 = Other("other_revenue_2015", BudgetGroup.Revenue, "2015");
+    private static readonly BudgetLine OtherRevenue2016 = Other("other_revenue_2016_2022", BudgetGroup.Revenue, "2016–2022");
+
+    // 2023 lists the same lines outside own revenue as 2024 (2024 adds 04.02.07 within own revenue), so "other revenue" is one line.
+    private static readonly BudgetLine OtherRevenue2024 = Other("other_revenue", BudgetGroup.Revenue, "2023–2024");
+
+    // The 2015 table has one EU column headed as 45.02 but coded "45.02+48.02": the 2014–2020 framework's amounts are in it.
+    private static readonly BudgetLine Eu2015 = new("eu_amounts_incl_2014_2020_2015", BudgetGroup.Revenue, "Amounts received from the EU or other donors, the 2014–2020 financial framework included (2015 table)", "Sume primite de la UE/alți donatori în contul plăților efectuate și prefinanțări", "45.02 + 48.02", "SUME PRIMITE DE LA UE");
 
     // ---- Expenditure by economic title, classification since 2006 ----
     private static readonly BudgetLine GoodsServices = new("goods_services", BudgetGroup.Title, "Goods and services", "Bunuri și servicii", "title 20", "BUNURI SI SERVICII");
@@ -95,7 +102,7 @@ public static class LocalBudgetLayouts
     private static readonly BudgetLine PnrrGrant = new("pnrr_grant_projects", BudgetGroup.Title, "PNRR projects, grant component", "Proiecte cu finanțare din sumele reprezentând asistența financiară nerambursabilă aferentă PNRR", "title 60", "PNRR; 60");
     private static readonly BudgetLine PnrrLoan = new("pnrr_loan_projects", BudgetGroup.Title, "PNRR projects, loan component", "Proiecte cu finanțare din sumele aferente componentei de împrumut a PNRR", "title 61", "PNRR|PNNR; 61");
     private static readonly BudgetLine FinancialOperations = new("financial_operations", BudgetGroup.Title, "Financial operations", "Operațiuni financiare", "title 79", "FINANCIARE");
-    private static readonly BudgetLine Recovered = new("recovered_payments", BudgetGroup.Title, "Payments of earlier years recovered in the year (negative)", "Plăți efectuate în anii precedenți și recuperate în anul curent", "title 84 (85 in 2024)", "RECUPERATE");
+    private static readonly BudgetLine Recovered = new("recovered_payments", BudgetGroup.Title, "Payments of earlier years recovered in the year (negative)", "Plăți efectuate în anii precedenți și recuperate în anul curent", "title 84 (85 in 2023–2024)", "RECUPERATE");
     private static readonly BudgetLine OtherExpenditure2006 = new("other_expenditure_2006_2008", BudgetGroup.Title, "Other expenditure (2006–2008 table)", "Alte cheltuieli", null, "ALTE CHELTUIELI");
 
     // ---- Expenditure by functional part and chapter, classification since 2006 ----
@@ -106,7 +113,7 @@ public static class LocalBudgetLayouts
     private static readonly BudgetLine Culture = new("culture_recreation_religion", BudgetGroup.Chapter, "Culture, recreation and religion", "Cultură, recreere și religie", "67.02", "CULTURA");
     private static readonly BudgetLine SocialInsurance = new("social_insurance_assistance", BudgetGroup.Chapter, "Social insurance and assistance", "Asigurări și asistență socială", "68.02", "ASIGURARI SI ASISTENTA SOCIALA");
     private static readonly BudgetLine HousingEnvironment = new("services_housing_environment_2006_2010", BudgetGroup.Chapter, "Public services and development, housing, environment and water (2006–2010)", "Servicii și dezvoltare publică, locuințe, mediu și ape", "69.02", "SERVICII SI DEZVOLTARE PUBLICA;MEDIU");
-    private static readonly BudgetLine Housing = new("services_housing", BudgetGroup.Chapter, "Public services and development, housing", "Servicii și dezvoltare publică, locuințe (headed \"…, mediu și ape\" in 2013, 2014 and 2024, beside a separate environment chapter)", "70.02", "SERVICII SI DEZVOLTARE PUBLICA");
+    private static readonly BudgetLine Housing = new("services_housing", BudgetGroup.Chapter, "Public services and development, housing", "Servicii și dezvoltare publică, locuințe (headed \"…, mediu și ape\" in 2013–2015 and 2023–2024, beside a separate environment chapter; \"Locuințe, servicii și dezvoltare publică\" in 2016–2022)", "70.02 (69.02 in 2015)", "SERVICII SI DEZVOLTARE PUBLICA");
     private static readonly BudgetLine Environment = new("environmental_protection", BudgetGroup.Chapter, "Environmental protection", "Protecția mediului", "74.02", "PROTECTIA MEDIULUI");
     private static readonly BudgetLine EconomicActions2006 = new("economic_actions_2006", BudgetGroup.Chapter, "Economic actions (2006)", "Acțiuni economice", "79.02", "ACTIUNI ECONOMICE");
     private static readonly BudgetLine GeneralEconomic = new("general_economic_affairs", BudgetGroup.Chapter, "General economic, commercial and labour affairs", "Acțiuni generale economice, comerciale și de muncă", "80.02", "ACTIUNI GENERALE ECONOMICE");
@@ -117,6 +124,7 @@ public static class LocalBudgetLayouts
     private static readonly BudgetLine OtherChapters2006 = Other("other_chapters_2006", BudgetGroup.Chapter, "2006");
     private static readonly BudgetLine OtherChapters2007 = Other("other_chapters_2007_2010", BudgetGroup.Chapter, "2007–2010");
     private static readonly BudgetLine OtherChapters2011 = Other("other_chapters_2011_2014", BudgetGroup.Chapter, "2011–2014");
+    private static readonly BudgetLine OtherChapters2015 = Other("other_chapters_2015_2022", BudgetGroup.Chapter, "2015–2022");
 
     // ---- Old classification (1999–2005) ----
     private static readonly BudgetLine OwnRevenueOld = new("own_revenue_1999_2003", BudgetGroup.Revenue, "Own revenue, 1999–2003 table (without the income-tax and wage-tax shares)", "Venituri proprii", "48.02", "VENITURI PROPRII");
@@ -171,6 +179,11 @@ public static class LocalBudgetLayouts
     private static readonly BudgetLine[] TitlesOld = [Expenditure, Personnel, MaterialsServices, SubsidiesTransfers, Capital, OtherExpenditureOld];
     private static readonly BudgetLine[] ChaptersOld = [PublicAuthorities, EducationOld, CultureOld, SocialAssistanceOld, PublicServicesOld, TransportOld, OtherChapters2000];
     private static readonly BudgetLine[] Titles2009 = [Expenditure, Personnel, GoodsServices, Interest, Subsidies, TransfersPublic, OtherTransfers, EuProjects, SocialAssistance, OtherExpenditure, Capital, FinancialOperations, Recovered];
+    private static readonly BudgetLine[] Titles2016 = [Expenditure, Personnel, GoodsServices, Interest, Subsidies, TransfersPublic, OtherTransfers, EuProjects, SocialAssistance, EuProjects20142020, OtherExpenditure, Capital, FinancialOperations, Recovered];
+    private static readonly BudgetLine[] Titles2022 = [Expenditure, Personnel, GoodsServices, Interest, Subsidies, TransfersPublic, OtherTransfers, EuProjects, SocialAssistance, EuProjects20142020, OtherExpenditure, PnrrGrant, PnrrLoan, Capital, FinancialOperations, Recovered];
+    private static readonly BudgetLine[] Chapters2011 = [GeneralServices, Defence, Education, Health, Culture, SocialInsurance, Housing, Environment, Fuel, Transport];
+    private static readonly BudgetLine[] Chapters2023 = [GeneralServices, Defence, Education, Health, Culture, SocialInsurance, Housing, Environment, GeneralEconomic, Fuel, Agriculture, Transport, OtherEconomic];
+    private static readonly BudgetLine[] Vat2016 = [VatCounty, VatLocal, VatRoads, VatEqualisation, VatRural, VatPrivateEducation];
 
     public static IReadOnlyList<BudgetLayout> All { get; } =
     [
@@ -229,14 +242,45 @@ public static class LocalBudgetLayouts
             .. Titles2009,
             GeneralServices, Defence, Education, Health, Culture, SocialInsurance, Housing, Environment, Fuel, Transport, OtherChapters2011,
         ]),
+        new("2015", ["2015"],
+        [
+            Revenue, OwnRevenue, IncomeTaxShares, IncomeTaxEqualisation, VatCounty, VatLocal, VatRoads, VatEqualisation, VatRural, StateSubsidies, Eu2015, OtherRevenue2015,
+            .. Titles2009,
+            .. Chapters2011, OtherChapters2015,
+        ]),
+        new("2016–2018", ["2016", "2017", "2018"],
+        [
+            Revenue, OwnRevenue, IncomeTaxShares, IncomeTaxEqualisation, .. Vat2016, StateSubsidies, EuPayments, Eu20142020, OtherRevenue2016,
+            .. Titles2016,
+            .. Chapters2011, OtherChapters2015,
+        ]),
+        new("2019–2021", ["2019", "2020", "2021"],
+        [
+            Revenue, OwnRevenue, IncomeTaxShares, IncomeTaxEqualisation, CountyFund, .. Vat2016, StateSubsidies, EuPayments, Eu20142020, OtherRevenue2016,
+            .. Titles2016,
+            .. Chapters2011, OtherChapters2015,
+        ]),
+        new("2022", ["2022"],
+        [
+            Revenue, OwnRevenue, IncomeTaxShares, IncomeTaxEqualisation, CountyFund, .. Vat2016, StateSubsidies, EuPayments, Eu20142020, OtherRevenue2016,
+            .. Titles2022,
+            .. Chapters2011, OtherChapters2015,
+        ]),
+        new("2023", ["2023"],
+        [
+            Revenue, OwnRevenue, IncomeTaxShares, IncomeTaxEqualisation, CountyFund, PerformingArts,
+            .. Vat2016, VoluntaryTransfers, AssetSales,
+            StateSubsidies, OtherAdminSubsidies, EuPayments, EuOther, Eu20142020, OtherRevenue2024,
+            .. Titles2022,
+            .. Chapters2023,
+        ]),
         new("2024", ["2024"],
         [
             Revenue, OwnRevenue, IncomeTaxShares, IncomeTaxEqualisation, CountyFund, PerformingArts, IlfovAmounts,
-            VatCounty, VatLocal, VatRoads, VatEqualisation, VatRural, VatPrivateEducation, VoluntaryTransfers, AssetSales,
+            .. Vat2016, VoluntaryTransfers, AssetSales,
             StateSubsidies, OtherAdminSubsidies, EuPayments, EuOther, Eu20142020, OtherRevenue2024,
-            Expenditure, Personnel, GoodsServices, Interest, Subsidies, TransfersPublic, OtherTransfers, EuProjects, SocialAssistance,
-            EuProjects20142020, OtherExpenditure, PnrrGrant, PnrrLoan, Capital, FinancialOperations, Recovered,
-            GeneralServices, Defence, Education, Health, Culture, SocialInsurance, Housing, Environment, GeneralEconomic, Fuel, Agriculture, Transport, OtherEconomic,
+            .. Titles2022,
+            .. Chapters2023,
         ]),
     ];
 

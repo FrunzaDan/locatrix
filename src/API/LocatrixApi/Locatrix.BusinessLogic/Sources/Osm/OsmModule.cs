@@ -24,7 +24,7 @@ public sealed class OsmModule : IPipelineModule
     {
         services.AddSingleton<OsmPoiSource>();
         SpecKindRegistry.AddBuilders(services, Kinds, specs);
-        services.AddSingleton<IDatasetBuilder, OsmHealthDistanceBuilder>();
+        services.AddSingleton<IDatasetBuilder>(sp => new OsmHealthDistanceBuilder(sp.GetRequiredService<OsmPoiSource>(), CountryIds.DefaultCountry(sp)));
         services.AddSingleton<IOverlayBuilder>(sp => new OsmPharmacies(sp.GetRequiredService<OsmPoiSource>(), CountryIds.DefaultCountry(sp)));
         services.AddSingleton<IOverlayBuilder>(sp => ActivatorUtilities.CreateInstance<OsmTransportStops>(sp, CountryIds.DefaultCountry(sp)));
         foreach (var layer in OsmFacilities.Layers)

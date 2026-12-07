@@ -5,8 +5,9 @@ namespace Locatrix.Domain.Content;
 // Country content as published data (ADR-0063): what the web app shows about a country that is editorial rather than a
 // value (the dashboard's headline indicators, the words of its levels, the example questions of Analytics). Written by
 // the content step from Countries/<CC>/Content/*.json, every id checked against the build's catalog; an entry with an
-// unknown id is left out and reported. Texts are objects of language code → text ({"en": …, "ro": …}), English always
-// present; the web app shows its build language's text, English otherwise.
+// unknown id is left out and reported. In content/<CC>.json texts are objects of language code → text ({"en": …, "ro": …}),
+// English always present; the web app shows its build language's text, English otherwise. The example questions are
+// published once per catalog language (content/<CC>.examples.<language>.json, ADR-0065), their texts plain strings.
 
 /// <summary>
 /// <c>content/&lt;CC&gt;.json</c>: a country's dashboard and level words, read by the dashboard and every page that names
@@ -26,7 +27,11 @@ namespace Locatrix.Domain.Content;
 /// </param>
 /// <param name="Kpis">The dashboard's stat tiles, in order.</param>
 /// <param name="Rankings">The dashboard's rankings of the coarsest level with boundaries, in order.</param>
-/// <param name="Examples">The country's example questions file (<c>content/&lt;CC&gt;.examples.json</c>); null when none is published.</param>
+/// <param name="Examples">
+/// Language code → the country's example questions in that language (<c>content/&lt;CC&gt;.examples.&lt;language&gt;.json</c>,
+/// ADR-0065), one per catalog language, English always; null when none are published. A reader without its language's
+/// file reads the English one.
+/// </param>
 public sealed record CountryContentArtifact(
     int SchemaVersion,
     string Version,
@@ -36,23 +41,26 @@ public sealed record CountryContentArtifact(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? CoverageLabels,
     IReadOnlyList<ContentKpi> Kpis,
     IReadOnlyList<ContentRanking> Rankings,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Examples = null)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, string>? Examples = null)
 {
     public const int CurrentSchemaVersion = 4;
 }
 
 /// <summary>
-/// <c>content/&lt;CC&gt;.examples.json</c>: the example questions of Analytics, loaded by the correlation and Groups tabs
-/// only. Each is a starting view of published indicators; the texts ask and point, they never state a result or a number.
+/// <c>content/&lt;CC&gt;.examples.&lt;language&gt;.json</c>: the example questions of Analytics in one language (ADR-0065),
+/// loaded by the correlation and Groups tabs only. Each is a starting view of published indicators; the texts ask and
+/// point, they never state a result or a number.
 /// </summary>
 /// <param name="Version">As <see cref="CountryContentArtifact.Version"/>.</param>
 /// <param name="CountryCode">The country the file belongs to.</param>
+/// <param name="Language">The language of every text in the file (a catalog language code: <c>en</c>, <c>ro</c>).</param>
 /// <param name="Correlations">The correlation tabs' examples (2D, or 3D with a third indicator), in gallery order.</param>
 /// <param name="Groups">The Groups tab's examples, in order.</param>
 public sealed record ContentExamplesArtifact(
     int SchemaVersion,
     string Version,
     string CountryCode,
+    string Language,
     IReadOnlyList<CorrelationExample> Correlations,
     IReadOnlyList<GroupsExample> Groups)
 {
@@ -99,17 +107,17 @@ public sealed record ContentRanking(
 /// <param name="Caveats">Caveats of this pair (the panel adds the general ones); null: none.</param>
 public sealed record CorrelationExample(
     string Id,
-    IReadOnlyDictionary<string, string> Title,
-    IReadOnlyDictionary<string, string> Question,
+    string Title,
+    string Question,
     ContentAxis X,
     ContentAxis Y,
     string Level,
-    IReadOnlyDictionary<string, string> LookFor,
+    string LookFor,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Theme = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ContentAxis? Z = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? YFrom = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Line = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<IReadOnlyDictionary<string, string>>? Caveats = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Caveats = null);
 
 /// <summary>
 /// A ready-made view of the Groups tab: one indicator at a period and level, split by a grouping (ask and point, ADR-0048
@@ -123,16 +131,16 @@ public sealed record CorrelationExample(
 /// <param name="Within">True: opens with "Compare within the same size band" on.</param>
 public sealed record GroupsExample(
     string Id,
-    IReadOnlyDictionary<string, string> Title,
-    IReadOnlyDictionary<string, string> Question,
+    string Title,
+    string Question,
     ContentAxis Indicator,
     string Level,
     string By,
-    IReadOnlyDictionary<string, string> LookFor,
+    string LookFor,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ContentAxis? ByIndicator = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? PerInhabitant = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Within = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<IReadOnlyDictionary<string, string>>? Caveats = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Caveats = null);
 
 /// <summary>The groupings of a <see cref="GroupsExample"/>.</summary>
 public static class GroupsBy

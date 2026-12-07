@@ -21,7 +21,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Drpciv;
 /// which adds electric and hybrid columns), and the passenger-car row "AUTOTURISM" (national category, up to 2019) or
 /// "Autoturisme (M1, M1G)" (EU category, from 2020).
 /// </summary>
-public sealed partial class PassengerCarsByAgeBuilder : IDatasetBuilder
+public sealed partial class PassengerCarsByAgeBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     /// <summary>The summary block is within the first rows of each sheet; the model detail below it is skipped.</summary>
     public const int SummaryRows = 80;

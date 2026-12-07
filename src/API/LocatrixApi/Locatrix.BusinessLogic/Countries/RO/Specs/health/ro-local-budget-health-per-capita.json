@@ -7,8 +7,8 @@
     "ro": "Cheltuielile bugetelor locale cu sănătatea pe locuitor"
   },
   "description": {
-    "en": "Health spending of the budget of every municipality, town and commune (UAT) per inhabitant by domicile, with county and national values, in nominal lei, 2006–2014 and 2024. Computed by Locatrix from MDLPA's local budget execution and INS's population by domicile; local-budget spending only.",
-    "ro": "Cheltuielile cu sănătatea ale bugetului fiecărui municipiu, oraș și comune (UAT) pe locuitor după domiciliu, cu valori pe județe și pe țară, în lei nominali, 2006–2014 și 2024. Calculat de Locatrix din execuția bugetelor locale a MDLPA și din populația după domiciliu a INS; numai cheltuielile bugetelor locale."
+    "en": "Health spending of the budget of every municipality, town and commune (UAT) per inhabitant by domicile, with county and national values, in nominal lei, 2006–2024. Computed by Locatrix from MDLPA's local budget execution and INS's population by domicile; local-budget spending only.",
+    "ro": "Cheltuielile cu sănătatea ale bugetului fiecărui municipiu, oraș și comune (UAT) pe locuitor după domiciliu, cu valori pe județe și pe țară, în lei nominali, 2006–2024. Calculat de Locatrix din execuția bugetelor locale a MDLPA și din populația după domiciliu a INS; numai cheltuielile bugetelor locale."
   },
   "category": "health",
   "tags": [
@@ -31,8 +31,8 @@
         "ro": "Cheltuieli cu sănătatea pe locuitor (buget local)"
       },
       "description": {
-        "en": "Expenditure of the UAT's own budget on chapter 66.02 \"Sănătate\" (health) during the year, per inhabitant by domicile. Local-budget spending only: what the health insurance fund, the state budget or the county council spend on health is not included. County values cover the UATs of the county, not the county council. 2006–2014 and 2024.",
-        "ro": "Cheltuielile din bugetul propriu al UAT la capitolul 66.02 „Sănătate” în cursul anului, pe locuitor după domiciliu. Numai cheltuielile bugetului local: ce cheltuiesc pentru sănătate fondul de asigurări de sănătate, bugetul de stat sau consiliul județean nu este cuprins. Valorile județene acoperă UAT-urile din județ, nu consiliul județean. 2006–2014 și 2024."
+        "en": "Expenditure of the UAT's own budget on chapter 66.02 \"Sănătate\" (health) during the year, per inhabitant by domicile. Local-budget spending only: what the health insurance fund, the state budget or the county council spend on health is not included. County values cover the UATs of the county, not the county council. 2006–2024.",
+        "ro": "Cheltuielile din bugetul propriu al UAT la capitolul 66.02 „Sănătate” în cursul anului, pe locuitor după domiciliu. Numai cheltuielile bugetului local: ce cheltuiesc pentru sănătate fondul de asigurări de sănătate, bugetul de stat sau consiliul județean nu este cuprins. Valorile județene acoperă UAT-urile din județ, nu consiliul județean. 2006–2024."
       },
       "unit": {
         "en": "lei per inhabitant",

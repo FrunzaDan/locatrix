@@ -1,6 +1,7 @@
 using Locatrix.BusinessLogic.Core.Pipeline;
-using Locatrix.BusinessLogic.Products.Ratios;
-namespace Locatrix.BusinessLogic.Core.Specs;
+using Locatrix.BusinessLogic.Core.Specs;
+
+namespace Locatrix.BusinessLogic.Products.Ratios;
 
 /// <summary>
 /// Checks every ratio spec's inputs when the pipeline is put together, before any download (ADR-0031 amendment): each
@@ -8,6 +9,7 @@ namespace Locatrix.BusinessLogic.Core.Specs;
 /// indicator that builder can publish (<see cref="IDatasetBuilder.IndicatorIds"/>). A bad input throws
 /// <see cref="InvalidDataException"/> naming the spec file, like any other spec problem, so the CLI stops with exit 2.
 /// Whether a build actually publishes the indicator (a budget line the tables lack) is still found when the ratio runs.
+/// Run through <see cref="RatiosModule.CheckInputs"/> (<c>IPipelineModule.CheckInputs</c>).
 /// </summary>
 public static class RatioInputCheck
 {

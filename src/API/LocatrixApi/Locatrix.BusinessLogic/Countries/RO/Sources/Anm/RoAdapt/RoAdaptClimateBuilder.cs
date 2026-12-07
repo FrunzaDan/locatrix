@@ -49,7 +49,7 @@ public sealed record RoAdaptParameter(
 /// Bucharest sectors as in mountain UATs spanning 2,000 m (Moroeni 2.26 °C), which a spread across cells could not be.
 /// </para>
 /// </summary>
-public sealed class RoAdaptClimateBuilder(RoAdaptParameter parameter) : IDatasetBuilder
+public sealed class RoAdaptClimateBuilder(RoAdaptParameter parameter) : IDatasetBuilder, IRomaniaSpecific
 {
     /// <summary>The scenarios RO-ADAPT publishes, as written in file names and as Locatrix names them.</summary>
     public static IReadOnlyList<(string File, string Name, string Id)> Scenarios { get; } =

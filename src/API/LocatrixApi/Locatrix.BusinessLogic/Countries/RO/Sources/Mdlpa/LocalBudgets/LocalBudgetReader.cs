@@ -23,11 +23,13 @@ public static partial class LocalBudgetReader
         ["TOTAL JUDETE"] = 'T',
         ["TOTAL TARA PE JUDETE"] = 'T',
         ["TOTAL CJ"] = 'A',
+        ["TOTALCJ"] = 'A',
         ["CONS JUD"] = 'A',
         ["TOTAL CONS JUD"] = 'A',
         ["TOTAL MUNICIPII"] = 'B',
         ["MUNICIPII"] = 'B',
         ["TOTAL ORASE"] = 'C',
+        ["TOTALORASE"] = 'C',
         ["ORASE"] = 'C',
         ["TOTAL COMUNE"] = 'D',
         ["COMUNE"] = 'D',
@@ -40,9 +42,15 @@ public static partial class LocalBudgetReader
         var counties = new List<LocalBudgetSheet>();
         var summaries = new List<LocalBudgetSummary>();
         var remarks = new List<string>();
-        foreach (var sheet in sheets)
+        foreach (var original in sheets)
         {
-            var key = NameNormalizer.Key(sheet.Name);
+            var key = NameNormalizer.Key(original.Name);
+            var (sheet, dropped) = WithoutWorkingColumns(original);
+            if (dropped.Count > 0 && (SummarySections.ContainsKey(key) || SheetNumber().IsMatch(key)))
+            {
+                remarks.Add($"sheet '{sheet.Name}' has {dropped.Count} unnumbered working columns inside the table ({string.Join("; ", dropped.Select(d => d.Length > 0 ? $"'{d}'" : "no heading"))}); they are not read");
+            }
+
             if (SheetNumber().Match(key) is { Success: true } number && HasTable(sheet))
             {
                 counties.Add(ReadCountySheet(sheet, layout, year));
@@ -247,6 +255,41 @@ public static partial class LocalBudgetReader
     }
 
     /// <summary>Reads a national summary sheet: the TOTAL row and one numbered row per county.</summary>
+    /// <summary>
+    /// A sheet without the working columns the Ministry inserted inside its table (2023 "total TARA": "verificare" and
+    /// "totaluri calculate de mine pe fiecare judet" between columns 1 and 2; 2023 Botoșani: a recomputed total and its
+    /// difference, unheaded): columns between the
+    /// column numbered "1" and the one numbered "2" whose number and budget-code cells are empty. Returns the sheet and
+    /// the dropped columns' headings; a sheet without such columns is returned as it is.
+    /// </summary>
+    public static (Worksheet Sheet, IReadOnlyList<string> Dropped) WithoutWorkingColumns(Worksheet sheet)
+    {
+        var rows = sheet.Rows;
+        for (var i = 1; i < Math.Min(rows.Count, 40); i++)
+        {
+            for (var c = 1; c <= 5; c++)
+            {
+                if (Cell(rows[i], c).TrimEnd('.') != "1" || Cell(rows[i], c + 1).Length > 0)
+                {
+                    continue;
+                }
+
+                var next = Enumerable.Range(c + 2, 3).FirstOrDefault(k => Cell(rows[i], k).TrimEnd('.') == "2");
+                if (next == 0 || Enumerable.Range(c + 1, next - c - 1).Any(k => Cell(rows[i - 1], k).Length > 0))
+                {
+                    return (sheet, []);
+                }
+
+                var drop = Enumerable.Range(c + 1, next - c - 1).ToHashSet();
+                var headings = drop.Select(k => string.Join(" ", rows.Take(i).Select(r => Cell(r, k)).Where(t => t.Length > 0))).ToList();
+                var kept = rows.Select(r => r.Where((_, k) => !drop.Contains(k)).ToArray()).ToList();
+                return (sheet with { Rows = kept }, headings);
+            }
+        }
+
+        return (sheet, []);
+    }
+
     public static LocalBudgetSummary ReadSummarySheet(Worksheet sheet, BudgetLayout layout, char section, string year)
     {
         var rows = sheet.Rows;

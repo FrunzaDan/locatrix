@@ -269,6 +269,12 @@
         "tags": { "$ref": "#/$defs/tags" },
         "firstYear": { "$ref": "#/$defs/year", "description": "First year published; absent: every year the matrix gives." },
         "seriesBreaks": { "$ref": "#/$defs/tempoLocality/properties/seriesBreaks" },
+        "fixed": {
+          "type": "object",
+          "minProperties": 1,
+          "description": "Dimensions besides the category, places, years and unit, each read at one option: dimension label → option label (SCL109B: { \"Forme de invatamant\": \"Total\" }). Every matrix of the file must have each dimension named.",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
         "places": {
           "type": "array",
           "minItems": 1,

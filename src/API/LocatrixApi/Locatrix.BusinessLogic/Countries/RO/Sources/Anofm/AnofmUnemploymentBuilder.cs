@@ -19,7 +19,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Anofm;
 /// (all verified): irregular package names, county names instead of codes, damaged diacritics ("CARA?-SEVERIN"),
 /// Romanian number format, a "Total" row, missing months.
 /// </summary>
-public sealed partial class AnofmUnemploymentBuilder : IDatasetBuilder
+public sealed partial class AnofmUnemploymentBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     private const string Organization = "agentia-nationala-pentru-ocuparea-fortei-de-munca";
 

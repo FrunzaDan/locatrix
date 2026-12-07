@@ -11,12 +11,13 @@ no country (the ratchet is `Locatrix.Tests/Architecture/CountryNeutralityTests`)
 | Folder | What |
 |---|---|
 | `Abstractions/` | `IRawStore`, `IArtifactStore`, `IComputeCache`, `IRemoteFiles` (implemented in `Locatrix.DataAccess`) |
-| `Countries/` | `ICountryPack`: what a country gives the engine |
+| `Countries/` | `ICountryPack`: what a country gives the engine (with `LinkControlRef`, `LinkFamily`) |
 | `Formats/` | CSV, ODS, XLS, XLSX, GeoPackage readers; `FileGdb/`, `Shapefile/` |
 | `Geography/` | boundaries, `GeoMatcher`, `LowestLevelPlacing`, projections (`Laea3035`, `ObliqueStereographic`) |
 | `Localisation/` | catalog texts and translations |
 | `Overlays/` | `OverlayBuilder`, overlay tiling |
 | `Pipeline/` | `PipelineRunner`, steps ([README](Pipeline/Steps/README.md)), `StepCode`, fingerprints, caches |
+| | the seams products fill: `IDerivedDatasetBuilder`, `IOverlayCountBuilder`, `IPlaceFilesWriter` |
 | `Publishing/` | writing datasets, overlays, the catalog, the changelog and the build report |
 | `Sources/` | the source registry and the `*.source.json` loader and schema |
 | `Specs/` | spec loader, `ISpecKind`, `SpecFileChecker`, the JSON schemas |

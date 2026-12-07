@@ -8,8 +8,11 @@ Correlation examples) and `groups.json` (Analytics → Groups examples), with te
 strictly; `ContentChecks` checks each entry (texts in every catalog language, known mode, theme, line, grouping, and
 every dataset, indicator, level and period against the build's catalog). An entry with a problem is left out and
 reported as an error (`content.invalid`), naming the file and the entry. The rest is written to `content/<CC>.json`
-(dashboard and level words, named by the catalog's country entry `content`) and `content/<CC>.examples.json` (the
-examples, loaded by Analytics only).
+(dashboard and level words, named by the catalog's country entry `content`; its KPIs and rankings are the country's
+headline indicators, which the catalog no longer carries, ADR-0065) and, once per catalog language,
+`content/<CC>.examples.<language>.json` (the examples with plain texts in that language, loaded by Analytics only;
+`content/<CC>.json`'s `examples` maps each language to its file). An examples file this run did not write (the one-file
+`content/<CC>.examples.json` of before, a language no longer published) is deleted.
 
 ## Sources
 
@@ -18,7 +21,8 @@ None of its own: editorial texts about published indicators. Every value the app
 ## Builds
 
 The report step `content`, a dependent of every dataset an entry names; `content/<CC>.json` and
-`content/<CC>.examples.json`. Unchanged content keeps its version.
+`content/<CC>.examples.<language>.json` (English and every embedded translation's language). Unchanged content keeps its
+version.
 
 ## Known source defects
 

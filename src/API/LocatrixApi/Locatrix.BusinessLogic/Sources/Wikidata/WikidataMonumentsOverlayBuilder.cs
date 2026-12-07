@@ -14,8 +14,8 @@ using NetTopologySuite.Geometries;
 
 namespace Locatrix.BusinessLogic.Sources.Wikidata;
 
-/// <summary>One Wikidata item that has a Romania LMI code (P1770), as read from the SPARQL answer.</summary>
-/// <param name="Codes">The item's LMI codes, in ordinal order (some items have several).</param>
+/// <summary>One Wikidata item that has a code of the country's heritage register (Romania's LMI code, P1770), as read from the SPARQL answer.</summary>
+/// <param name="Codes">The item's register codes, in ordinal order (some items have several).</param>
 /// <param name="Longitude">Null when the item has no coordinates (P625).</param>
 public sealed record WikidataMonument(string Qid, IReadOnlyList<string> Codes, double? Longitude, double? Latitude, string? LabelRo, string? LabelEn);
 
@@ -25,37 +25,45 @@ public sealed record WikidataMonument(string Qid, IReadOnlyList<string> Codes, d
 public sealed record WikidataMonumentList(IReadOnlyList<WikidataMonument> Items, int WithSeveralCoordinates, int Unreadable);
 
 /// <summary>
-/// Historic monuments (Lista Monumentelor Istorice, LMI) that Wikidata holds with coordinates: one SPARQL request to
-/// the Wikimedia Query Service for every item with the property "Romania LMI code" (P1770), its coordinates (P625) and its
-/// Romanian and English labels. Wikidata's structured data is CC0 (https://www.wikidata.org/wiki/Wikidata:Licensing,
-/// checked 2026-12-04). It is a community-edited subset of the official list (about 30,000 entries), so the layer says
-/// how many of the items with a code have coordinates and never claims to be the list.
+/// Historic monuments of a country's heritage register that Wikidata holds with coordinates (plan 2026-12-06 Q3): the
+/// pack names the register (<see cref="ICountryPack.HeritageRegister"/>: its Wikidata property, code label and texts; for
+/// Romania the list of historic monuments, LMI, property P1770). One SPARQL request to the Wikimedia Query Service for every
+/// item with the register's property, its coordinates (P625) and its labels in the country's language and in English.
+/// Wikidata's structured data is CC0 (https://www.wikidata.org/wiki/Wikidata:Licensing, checked 2026-12-04). It is a
+/// community-edited subset of the official list (for Romania about 30,000 entries), so the layer says how many of the
+/// items with a code have coordinates and never claims to be the list. A pack without a register gets no layer: the
+/// step fails, naming the missing register.
 /// </summary>
 /// <param name="countryCode">The pack it serves: its id is that country's (<c>ro-wikidata-monuments</c>, ADR-0063).</param>
-public sealed partial class WikidataMonumentsOverlayBuilder(LowestLevelPlacing placing, string countryCode) : IOverlayBuilder, IDeclaredOverlayProperties, ICountrySpecific
+/// <param name="register">The pack's register; null when it has none (the build then fails).</param>
+public sealed partial class WikidataMonumentsOverlayBuilder(LowestLevelPlacing placing, string countryCode, HeritageRegister? register)
+    : IOverlayBuilder, IDeclaredOverlayProperties, ICountrySpecific
 {
-    /// <summary>The layer's properties, declared before it runs so its point count is checked at start-up (ADR-0045).</summary>
-    public static readonly IReadOnlyList<OverlayProperty> Properties =
+    /// <summary>The layer's properties for a register, declared before it runs so its point count is checked at start-up (ADR-0045).</summary>
+    public static IReadOnlyList<OverlayProperty> PropertiesOf(HeritageRegister? register) =>
     [
-        new OverlayProperty("lmi", "LMI code", OverlayPropertyKind.Text),
+        .. register is null ? Array.Empty<OverlayProperty>() : [new OverlayProperty(register.CodeKey, register.CodeLabel, OverlayPropertyKind.Text)],
         new OverlayProperty("wikidata", "Wikidata item", OverlayPropertyKind.Url),
         OsmLayers.MunicipalityProperty,
         OsmLayers.UatProperty,
     ];
 
-    public IReadOnlyList<OverlayProperty> DeclaredProperties => Properties;
+    public IReadOnlyList<OverlayProperty> DeclaredProperties => PropertiesOf(register);
 
     public const string ServiceUrl = "https://query.wikidata.org/sparql";
 
-    /// <summary>The LMI code property: "Romania LMI code" (checked 2026-12-04; P1587 is the Slovene register).</summary>
-    public const string LmiProperty = "P1770";
-
-    public const string Query =
-        $"SELECT ?item ?code ?coord ?labelRo ?labelEn WHERE {{ ?item wdt:{LmiProperty} ?code . OPTIONAL {{ ?item wdt:P625 ?coord . }} " +
-        "OPTIONAL { ?item rdfs:label ?labelRo . FILTER(LANG(?labelRo) = \"ro\") } " +
+    /// <summary>
+    /// The SPARQL query of a register's property (such as P1770): every item with a code, its coordinates and its labels
+    /// in <paramref name="language"/> (bound as <c>labelRo</c>, the name <see cref="Parse"/> reads, so the request of
+    /// Romania's register is unchanged and its raw cache kept) and in English.
+    /// </summary>
+    public static string Query(string property, string language) =>
+        $"SELECT ?item ?code ?coord ?labelRo ?labelEn WHERE {{ ?item wdt:{property} ?code . OPTIONAL {{ ?item wdt:P625 ?coord . }} " +
+        $"OPTIONAL {{ ?item rdfs:label ?labelRo . FILTER(LANG(?labelRo) = \"{language}\") }} " +
         "OPTIONAL { ?item rdfs:label ?labelEn . FILTER(LANG(?labelEn) = \"en\") } }";
 
-    public static string RequestUrl => $"{ServiceUrl}?format=json&query={Uri.EscapeDataString(Query)}";
+    public static string RequestUrl(string property, string language) =>
+        $"{ServiceUrl}?format=json&query={Uri.EscapeDataString(Query(property, language))}";
 
     /// <summary>The id without its country's prefix.</summary>
     public const string LocalId = "wikidata-monuments";
@@ -66,7 +74,8 @@ public sealed partial class WikidataMonumentsOverlayBuilder(LowestLevelPlacing p
 
     public async Task<OverlayBuildOutput> BuildAsync(OverlayContext context, CancellationToken ct)
     {
-        var url = RequestUrl;
+        var register = CountryTexts.HeritageRegisterOf(context.Country);
+        var url = RequestUrl(register.WikidataProperty, register.LabelLanguage);
         var file = await context.Raw.GetAsync(SourceRegistry.Wikidata.Id, url, ct);
         var list = Parse(file.ReadAllBytes());
         var total = list.Items.Count;
@@ -74,7 +83,7 @@ public sealed partial class WikidataMonumentsOverlayBuilder(LowestLevelPlacing p
         var located = list.Items.Where(m => m.Longitude is not null).ToList();
         if (located.Count == 0)
         {
-            throw new InvalidDataException("No Wikidata item with an LMI code has coordinates in the response.");
+            throw new InvalidDataException($"No Wikidata item with {register.WithCode} has coordinates in the response.");
         }
 
         if (list.WithSeveralCoordinates > 0)
@@ -103,7 +112,7 @@ public sealed partial class WikidataMonumentsOverlayBuilder(LowestLevelPlacing p
                 var point = factory.CreatePoint(new Coordinate(m.Longitude!.Value, m.Latitude!.Value));
                 var properties = new Dictionary<string, object?>
                 {
-                    ["lmi"] = string.Join("; ", m.Codes),
+                    [register.CodeKey] = string.Join("; ", m.Codes),
                     ["wikidata"] = "https://www.wikidata.org/wiki/" + m.Qid,
                 };
                 if (!LowestLevelPlacing.AddPlace(properties, locator, point, context.Geography))
@@ -116,27 +125,27 @@ public sealed partial class WikidataMonumentsOverlayBuilder(LowestLevelPlacing p
             .ToList();
         LowestLevelPlacing.ReportOutside(context.Issues, outside, features.Count, "monuments", CountryPacks.LowestLevelPolygonsOf(context.Country).SourceUrl);
         context.Issues.Info("wikidata.summary",
-            $"{total} Wikidata items have an LMI code; {located.Count} have coordinates and are published.", url);
+            $"{total} Wikidata items have {register.WithCode}; {located.Count} have coordinates and are published.", url);
 
         var draft = new OverlayDraft(
             OverlayId,
-            "Historic monuments on Wikidata (a subset of the LMI list)",
-            "Historic monuments from the National Heritage Institute's list (LMI) that Wikidata holds with coordinates and an LMI code. A subset of the official list, as entered by Wikidata's community.",
+            register.Title,
+            register.Description,
             Categories.Heritage,
             OverlayGeometry.Point,
             [SourceRegistry.Wikidata.Id],
             file.RetrievedAt.Year.ToString(CultureInfo.InvariantCulture),
-            Properties,
+            PropertiesOf(register),
             new OverlayStyle(),
             [url],
             file.RetrievedAt,
             null,
             [
-                $"A subset of the official list of historic monuments: {OsmLayers.CountText(located.Count)} of the {OsmLayers.CountText(total)} Wikidata items with an LMI code have coordinates, and only those are on the map.",
+                $"A subset of the official list of historic monuments: {OsmLayers.CountText(located.Count)} of the {OsmLayers.CountText(total)} Wikidata items with {register.WithCode} have coordinates, and only those are on the map.",
                 "Wikidata is edited by volunteers: the monuments and coordinates are what its community has entered, not the official register, and can be wrong or out of date.",
-                "The LMI code is the monument's identifier in the National Heritage Institute's list (Wikidata property P1770); an item with several codes shows them all.",
+                register.CodeNote,
                 $"Names are Wikidata's {context.Country.Adjective} labels, or English ones when there is no {context.Country.Adjective} label.",
-                "Each monument's municipality (UAT) is found by Locatrix in ANCPI's UAT polygons; points outside every UAT have none.",
+                $"Each monument's municipality (UAT) is found by Locatrix in {context.Country.LowestLevelPolygonsName}; points outside every UAT have none.",
                 .. list.WithSeveralCoordinates > 0
                     ? [$"{OsmLayers.CountText(list.WithSeveralCoordinates)} items have more than one coordinate on Wikidata; the first in text order is shown."]
                     : Array.Empty<string>(),

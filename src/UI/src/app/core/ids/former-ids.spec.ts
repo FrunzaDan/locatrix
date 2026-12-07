@@ -1,6 +1,7 @@
 import { testCatalog, testOverlay } from '../../testing/fake-data-source';
 import {
   currentDatasetId,
+  currentLiveId,
   currentOverlayId,
   formerIds,
   namesIds,
@@ -49,6 +50,8 @@ describe('former ids (ADR-0063)', () => {
           dataset: 'old-people',
           x: 'old-people/a',
           gind: 'old-people/b',
+          gapind: 'old-people/c',
+          mind: 'old-people/d,xx-other/e,old-people/f',
           period: 'quakes',
           place: 'stations',
           scene: 'quakes',
@@ -66,6 +69,8 @@ describe('former ids (ADR-0063)', () => {
       dataset: people,
       x: `${people}/a`,
       gind: `${people}/b`,
+      gapind: `${people}/c`,
+      mind: `${people}/d,xx-other/e,${people}/f`,
     });
   });
 
@@ -80,5 +85,46 @@ describe('former ids (ADR-0063)', () => {
     expect(rewriteQuery({ overlays: 'xx-quakes', layer: 'none' }, ids)).toBeNull();
     expect(namesIds({ overlays: 'quakes' })).toBe(true);
     expect(namesIds({ place: 'XX1', view: '1,2,3' })).toBe(false);
+  });
+
+  describe('live layers (ADR-0050, wave 20 M2)', () => {
+    const live = formerIds({
+      ...catalog,
+      live: [
+        {
+          id: 'xx-usgs-quakes',
+          countryCode: 'XX',
+          title: 'Quakes now',
+          sourceIds: ['usgs'],
+          url: 'https://example.org/all_{window}.geojson',
+          kind: 'points',
+          feed: 'usgs-geojson',
+          refreshSeconds: 60,
+          windows: ['hour', 'day'],
+          formerIds: ['usgs-quakes'],
+        },
+      ],
+    });
+
+    it("maps a live layer's former id, and only in the live= list", () => {
+      expect(currentLiveId(live, 'usgs-quakes')).toBe('xx-usgs-quakes');
+      expect(currentLiveId(live, 'xx-usgs-quakes')).toBe('xx-usgs-quakes');
+      expect(currentOverlayId(live, 'usgs-quakes')).toBe('usgs-quakes');
+      expect(currentLiveId(NO_FORMER_IDS, 'usgs-quakes')).toBe('usgs-quakes');
+      expect(namesIds({ live: 'usgs-quakes' })).toBe(true);
+      expect(
+        rewriteQuery({ live: 'usgs-quakes,other', lwin: 'week', overlays: 'usgs-quakes' }, live),
+      ).toEqual({
+        live: 'xx-usgs-quakes,other',
+      });
+      expect(rewriteQuery({ live: 'xx-usgs-quakes' }, live)).toBeNull();
+    });
+
+    it('reads a catalog without live layers, or ids made before live former ids existed', () => {
+      expect(currentLiveId(ids, 'usgs-quakes')).toBe('usgs-quakes');
+      expect(
+        rewriteQuery({ live: 'usgs-quakes' }, { datasets: new Map(), overlays: new Map() }),
+      ).toBeNull();
+    });
   });
 });

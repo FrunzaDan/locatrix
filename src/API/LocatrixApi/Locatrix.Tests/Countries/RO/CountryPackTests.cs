@@ -54,7 +54,6 @@ public class CountryPackTests
         Assert.Equal("xf-survey", country.BoundarySources[GeoLevels.Nuts3]);
         Assert.Equal([0, 0, 2, 1], country.Bbox!);
         Assert.Equal("geo/XF/boundaries-nuts3.pmtiles", country.BoundaryTiles![GeoLevels.Nuts3].Path);
-        Assert.Null(country.Featured);
         // ADR-0047: a category no dataset or overlay uses is not published (the fictional pack has no datasets).
         Assert.Empty(catalog.Categories!);
 
@@ -139,7 +138,7 @@ public class CountryPackTests
         Assert.Equal([GeoLevels.Nuts3, GeoLevels.Nuts2, GeoLevels.Lau], pack.Boundaries.Select(b => b.Level));
         Assert.Equal([true, false, false], pack.Boundaries.Select(b => b.FramesCountry));
         Assert.Equal(["Country", "Development region", "County", "Municipality (UAT)"], pack.Levels(new Dictionary<string, string>()).Select(l => l.Name));
-        Assert.Equal(RomaniaCatalogContent.Featured, pack.Featured);
+        Assert.Equal("Countries/RO/Content", pack.ContentFolder);
     }
 
     private static PipelineRunner Runner(
@@ -170,8 +169,6 @@ public class CountryPackTests
 
         public IReadOnlyList<IBoundarySource> Boundaries => [new SquareProvinces(code)];
 
-        public FeaturedIndicators Featured { get; } = new([], []);
-
         public IReadOnlyList<CategoryInfo> Categories => [new(Domain.Catalog.Categories.Demographics, "People")];
 
         public Task<GeographyReference> LoadGeographyAsync(IRawStore raw, IssueLog issues, CancellationToken ct)
@@ -196,8 +193,8 @@ public class CountryPackTests
             new(GeoLevels.Nuts3, regionName, boundaries.ContainsKey(GeoLevels.Nuts3)),
         ];
 
-        public CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries, FeaturedIndicators? featured) =>
-            CountryPacks.StandardCountryInfo(this, geography, boundaries, featured);
+        public CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries) =>
+            CountryPacks.StandardCountryInfo(this, geography, boundaries);
     }
 
     private sealed class SquareProvinces(string code) : IBoundarySource

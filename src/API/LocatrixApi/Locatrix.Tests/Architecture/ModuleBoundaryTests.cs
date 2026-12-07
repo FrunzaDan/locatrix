@@ -4,7 +4,6 @@ using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Modules;
 using Locatrix.BusinessLogic.Core.Overlays;
 using Locatrix.BusinessLogic.Core.Pipeline;
-using Locatrix.BusinessLogic.Products.Ratios;
 using Locatrix.DataAccess;
 using Locatrix.DataAccess.Configuration;
 using Locatrix.DataAccess.Remote;
@@ -22,31 +21,18 @@ public partial class ModuleBoundaryTests
     private const string Project = "Locatrix.BusinessLogic/";
 
     /// <summary>
-    /// Files of <c>Core/</c> that still use a module's namespace (file → module folder): the <c>Products/</c> ones remain
-    /// until the derived-dataset and place-file contracts move into Core; the pack names the link records; the source
-    /// registry still lists the GTFS feeds.
+    /// Files of <c>Core/</c> that use a module's namespace (file → module folder): none since wave 20 (ADR-0059
+    /// amendment). Core defines the seams (derived and overlay-count builders, the place-file writer, the link records,
+    /// the modules' start-up checks and spec-declared sources) and the modules implement them. Kept as a ratchet: a new
+    /// use fails.
     /// </summary>
-    private static readonly HashSet<string> CoreUsesToday = new(StringComparer.Ordinal)
-    {
-        "Core/Countries/ICountryPack.cs -> Products/Links",
-        "Core/Pipeline/PipelineRunner.cs -> Products/Places",
-        "Core/Pipeline/PipelineRunner.cs -> Products/Ratios",
-        "Core/Pipeline/StepSelection.cs -> Products/Ratios",
-        "Core/Pipeline/Steps/DerivedStep.cs -> Products/PointCounts",
-        "Core/Pipeline/Steps/DerivedStep.cs -> Products/Ratios",
-        "Core/Pipeline/Steps/PlacesStep.cs -> Products/Places",
-        "Core/Sources/SourceRegistry.cs -> Sources/Gtfs",
-        "Core/Specs/RatioInputCheck.cs -> Products/Ratios",
-    };
+    private static readonly HashSet<string> CoreUsesToday = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// Module uses not declared in <see cref="IPipelineModule.Uses"/> (module → used module): the pack names the link
-    /// records its <c>ICountryPack</c> members return, types only, no code its steps run.
+    /// Module uses not declared in <see cref="IPipelineModule.Uses"/> (module → used module): none since wave 20. Kept as
+    /// a ratchet: a new undeclared use fails.
     /// </summary>
-    private static readonly HashSet<string> UndeclaredUsesToday = new(StringComparer.Ordinal)
-    {
-        "Countries/RO -> Products/Links",
-    };
+    private static readonly HashSet<string> UndeclaredUsesToday = new(StringComparer.Ordinal);
 
     private static readonly IReadOnlyList<IPipelineModule> Modules = PipelineModules.All;
 

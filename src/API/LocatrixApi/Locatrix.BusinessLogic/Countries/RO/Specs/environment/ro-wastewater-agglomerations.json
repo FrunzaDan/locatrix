@@ -1,0 +1,177 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "points",
+  "id": "ro-wastewater-agglomerations",
+  "title": {
+    "en": "Wastewater agglomerations (2022 report)",
+    "ro": "Aglomerări de ape uzate (raportarea 2022)"
+  },
+  "description": {
+    "en": "Agglomerations of urban wastewater as Romania reported them for 2022 under the EU Urban Waste Water Treatment Directive (91/271/EEC, Article 15): the generated load in population equivalents and the shares collected and treated, as published by the National Administration \"Romanian Waters\" (ANAR).",
+    "ro": "Aglomerările de ape uzate urbane, așa cum le-a raportat România pentru 2022 conform Directivei UE privind epurarea apelor uzate urbane (91/271/CEE, articolul 15): încărcarea generată în locuitori echivalenți și ponderile colectate și epurate, publicate de Administrația Națională „Apele Române” (ANAR)."
+  },
+  "category": "environment",
+  "source": "anar-uwwtd",
+  "input": {
+    "ckan": {
+      "portal": "https://data.gov.ro",
+      "package": "raportare-directiva-91-271-ec",
+      "resource": "^UWWTD Art\\.15 Aglomerari 2022\\.csv$",
+      "licence": "CC-BY-4.0"
+    }
+  },
+  "format": {
+    "type": "csv",
+    "latitude": "aggLatitude",
+    "longitude": "aggLongitude"
+  },
+  "idColumn": "aggCode",
+  "nameColumn": "aggName",
+  "period": "2022",
+  "coordinateDecimals": 3,
+  "properties": [
+    {
+      "column": "aggGenerated",
+      "id": "generatedLoad",
+      "name": {
+        "en": "Generated load (population equivalent, as published)",
+        "ro": "Încărcare generată (locuitori echivalenți, cum a fost publicată)"
+      },
+      "type": "text"
+    },
+    {
+      "column": "aggCode",
+      "id": "code",
+      "name": {
+        "en": "Code in the directive's register",
+        "ro": "Codul din registrul directivei"
+      },
+      "type": "text"
+    },
+    {
+      "column": "aggNUTS",
+      "id": "nuts",
+      "name": {
+        "en": "NUTS code (as reported)",
+        "ro": "Cod NUTS (cum a fost raportat)"
+      },
+      "type": "text"
+    },
+    {
+      "column": "aggC1",
+      "id": "collected",
+      "name": {
+        "en": "Collected by collecting systems (C1)",
+        "ro": "Colectată prin sisteme de colectare (C1)"
+      },
+      "type": "number",
+      "unit": {
+        "en": "% of the generated load",
+        "ro": "% din încărcarea generată"
+      },
+      "decimals": 2
+    },
+    {
+      "column": "aggC2",
+      "id": "individual",
+      "name": {
+        "en": "In individual or other appropriate systems (C2)",
+        "ro": "În sisteme individuale sau alte sisteme adecvate (C2)"
+      },
+      "type": "number",
+      "unit": {
+        "en": "% of the generated load",
+        "ro": "% din încărcarea generată"
+      },
+      "decimals": 2
+    },
+    {
+      "column": "aggPercWithoutTreatment",
+      "id": "withoutTreatment",
+      "name": {
+        "en": "Without treatment (as reported)",
+        "ro": "Fără epurare (cum a fost raportat)"
+      },
+      "type": "number",
+      "unit": {
+        "en": "% of the generated load",
+        "ro": "% din încărcarea generată"
+      },
+      "decimals": 2
+    },
+    {
+      "column": "aggPercPrimTreatment",
+      "id": "primary",
+      "name": {
+        "en": "With primary treatment",
+        "ro": "Cu epurare primară"
+      },
+      "type": "number",
+      "unit": {
+        "en": "% of the generated load",
+        "ro": "% din încărcarea generată"
+      },
+      "decimals": 2
+    },
+    {
+      "column": "aggPercSecTreatment",
+      "id": "secondary",
+      "name": {
+        "en": "With secondary treatment",
+        "ro": "Cu epurare secundară"
+      },
+      "type": "number",
+      "unit": {
+        "en": "% of the generated load",
+        "ro": "% din încărcarea generată"
+      },
+      "decimals": 2
+    },
+    {
+      "column": "aggPercStringentTreatment",
+      "id": "stringent",
+      "name": {
+        "en": "With more stringent treatment",
+        "ro": "Cu epurare avansată"
+      },
+      "type": "number",
+      "unit": {
+        "en": "% of the generated load",
+        "ro": "% din încărcarea generată"
+      },
+      "decimals": 2
+    },
+    {
+      "column": "aggEndLife",
+      "id": "recordEnd",
+      "name": {
+        "en": "Record ended on (as reported)",
+        "ro": "Înregistrare încheiată la (cum a fost raportată)"
+      },
+      "type": "date"
+    },
+    {
+      "column": "aggHyperlink",
+      "id": "register",
+      "name": {
+        "en": "ANAR register page",
+        "ro": "Pagina din registrul ANAR"
+      },
+      "type": "url"
+    }
+  ],
+  "notes": [
+    {
+      "en": "Every row of ANAR's 2022 agglomerations file is shown as published, including records the file marks as ended (see 'Record ended on'). Shares are those the operator reported; they are not checked against the Directive's compliance tests, which ANAR publishes in a separate file without coordinates (Article 17).",
+      "ro": "Fiecare rând al fișierului ANAR cu aglomerări pentru 2022 este afișat așa cum a fost publicat, inclusiv înregistrările pe care fișierul le marchează ca încheiate (vezi „Înregistrare încheiată la”). Ponderile sunt cele raportate de operator; nu sunt verificate față de testele de conformitate ale directivei, pe care ANAR le publică într-un fișier separat, fără coordonate (articolul 17)."
+    },
+    {
+      "en": "The generated load is shown as ANAR wrote it: a comma separates the thousands (\"20,599\" is 20 599 population equivalents; one population equivalent is an organic load of 60 g of BOD5 a day, Directive 91/271/EEC, Article 2). It is text, so points are not sized by it.",
+      "ro": "Încărcarea generată este afișată așa cum a scris-o ANAR: o virgulă separă miile („20,599” înseamnă 20 599 de locuitori echivalenți; un locuitor echivalent este o încărcare organică de 60 g CBO5 pe zi, Directiva 91/271/CEE, articolul 2). Este text, deci punctele nu sunt dimensionate după ea."
+    },
+    {
+      "en": "Coordinates are given to three decimals (about 100 m); each point's municipality (UAT) is found by Locatrix in ANCPI's UAT polygons, so a point near a boundary can fall in the neighbouring municipality.",
+      "ro": "Coordonatele au trei zecimale (circa 100 m); localitatea (UAT) fiecărui punct este găsită de Locatrix în poligoanele UAT ale ANCPI, deci un punct de lângă o limită poate cădea în localitatea vecină."
+    }
+  ]
+}

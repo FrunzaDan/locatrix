@@ -92,10 +92,8 @@ public class LocalBudgetTests
     private const string Alba1999 = """
         |JUDEŢUL : ALBA
 
-
         SITUAŢIA VENITURILOR ŞI CHELTUIELILOR REALIZATE
         LA 31 DECEMBRIE 1999, PE COMUNE, ORAŞE, MUNICIPII ŞI LA NIVELUL CONSILIULUI JUDEŢEAN
-
 
         Localitatea||VENITURI TOTALE|Venituri proprii|Cote def.      din imp.        pe salarii|Sume defalcate         din imp.           pe salarii|Sume def.        pt. energie termică|Subv. pt. stingere obligaţii|Subv. pt. investitii din surse externe|Alte venituri|CHELTUIELI   TOTALE|Chelt. de personal|Chelt. mat. şi servicii|Subvenţii|Chelt. de capital|Alte chelt.|NUMĂR POPULAŢIE
         |0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15
@@ -171,7 +169,7 @@ public class LocalBudgetTests
     [Fact]
     public void Every_year_has_one_layout_and_every_line_one_meaning()
     {
-        foreach (var year in new[] { "1999", "2000", "2001", "2002", "2003", "2004", "2005", "2006", "2007", "2008", "2009", "2010", "2011", "2012", "2013", "2014", "2024" })
+        foreach (var year in Enumerable.Range(1999, 26).Select(y => y.ToString(System.Globalization.CultureInfo.InvariantCulture)))
         {
             var layout = LocalBudgetLayouts.ForYear(year);
             Assert.Contains(year, layout.Years);
@@ -182,7 +180,12 @@ public class LocalBudgetTests
         // A line id keeps one heading across the years it appears in; a changed line gets its own id.
         Assert.All(LocalBudgetLayouts.All.SelectMany(l => l.Columns).GroupBy(c => c.Id), g => Assert.Single(g.Select(c => (c.Heading, c.Group, c.Within)).Distinct()));
         Assert.Equal(50, Layout2024.Columns.Count);
-        Assert.Throws<InvalidDataException>(() => LocalBudgetLayouts.ForYear("2018"));
+
+        // Column counts of the Ministry's tables 2015–2023 (dpfbl.mdrap.ro workbooks, sheet "1", read 2026-12-06).
+        Assert.Equal(
+            [36, 39, 39, 39, 40, 40, 40, 42, 49],
+            Enumerable.Range(2015, 9).Select(y => LocalBudgetLayouts.ForYear(y.ToString(System.Globalization.CultureInfo.InvariantCulture)).Columns.Count));
+        Assert.Throws<InvalidDataException>(() => LocalBudgetLayouts.ForYear("2025"));
     }
 
     [Fact]

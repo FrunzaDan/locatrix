@@ -92,16 +92,6 @@ public static class CatalogLocaliser
                     yield return (plural, $"level {level.Id} plural");
                 }
             }
-
-            foreach (var kpi in country.Featured?.Kpis ?? [])
-            {
-                yield return (kpi.Label, $"featured kpi {kpi.DatasetId}/{kpi.IndicatorId}");
-            }
-
-            foreach (var ranking in country.Featured?.Rankings ?? [])
-            {
-                yield return (ranking.Title, $"featured ranking {ranking.DatasetId}/{ranking.IndicatorId}");
-            }
         }
 
         foreach (var category in catalog.Categories ?? [])

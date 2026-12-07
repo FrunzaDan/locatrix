@@ -21,7 +21,7 @@ public sealed record MdlpaPaymentFile(CkanPackage Package, CkanResource Resource
 /// PNRR row by county, beneficiary, sum and date (as many times as the file that lists it most often). Designer and builder
 /// firms in the Saligny files are never read.
 /// </summary>
-public abstract class MdlpaPaymentsBuilder : IDatasetBuilder
+public abstract class MdlpaPaymentsBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     private static readonly string[] NotPayments = ["LISTA", "STADIU", "CERERI", "OBIECTIV", "RESPONSABILI"];
 

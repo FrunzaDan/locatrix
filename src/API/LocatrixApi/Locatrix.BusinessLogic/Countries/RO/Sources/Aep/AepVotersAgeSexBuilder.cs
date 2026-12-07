@@ -15,7 +15,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Aep;
 /// are read: never the files' columns per single year of age, and the files hold no person's row. These are voters, not
 /// turnout: the files count no registered voters by age or sex. Placement and reporting as <see cref="AepTurnoutBuilder"/>.
 /// </summary>
-public sealed class AepVotersAgeSexBuilder(string type) : IDatasetBuilder
+public sealed class AepVotersAgeSexBuilder(string type) : IDatasetBuilder, IRomaniaSpecific
 {
     private static readonly IReadOnlyList<string> CountyAndCountry = [GeoLevels.Nuts3, GeoLevels.Country];
 

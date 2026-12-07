@@ -21,23 +21,38 @@ namespace Locatrix.BusinessLogic.Sources.Osm;
 /// Straight-line distance, never travel time. Residents of a cell crossing UAT borders are shared by area as in
 /// <see cref="PopulationGridBuilder"/> (ADR-0022). Derived from OSM, so ODbL like the counts (ADR-0018).
 /// </summary>
-public sealed class OsmHealthDistanceBuilder(OsmPoiSource source) : IDatasetBuilder
+/// <param name="countryCode">The pack it serves: its id and the count datasets it reads are that country's (<c>ro-…</c>, ADR-0063).</param>
+public sealed class OsmHealthDistanceBuilder(OsmPoiSource source, string countryCode) : IDatasetBuilder, ICountrySpecific
 {
+    /// <summary>The id without its country's prefix.</summary>
+    public const string LocalId = "osm-health-distance";
+
     /// <summary>The thresholds of the "beyond" shares, km. Several, because no cited rule sets one (see the notes).</summary>
     public static readonly IReadOnlyList<int> ThresholdsKm = [5, 10, 20];
 
-    /// <summary>The facilities measured: the counts whose elements they are (the tags are declared there, once).</summary>
+    /// <summary>
+    /// The facilities measured: the counts whose elements they are (the tags are declared there, once), by their ids
+    /// without the country's prefix.
+    /// </summary>
     public static readonly IReadOnlyList<Facility> Facilities =
     [
-        new("hospital", "hospital", "hospitals", "ro-osm-health-facilities", "hospitals"),
-        new("pharmacy", "pharmacy", "pharmacies", "ro-osm-pharmacies", "pharmacies"),
+        new("hospital", "hospital", "hospitals", "osm-health-facilities", "hospitals"),
+        new("pharmacy", "pharmacy", "pharmacies", "osm-pharmacies", "pharmacies"),
     ];
 
-    public string DatasetId => "ro-osm-health-distance";
+    public string DatasetId => CountryIds.Of(countryCode, LocalId);
+
+    public string CountryCode => countryCode;
+
+    /// <summary>The country's id of a facility's count dataset (<c>ro-osm-pharmacies</c>).</summary>
+    private string CountDataset(Facility facility) => CountryIds.Of(countryCode, facility.CountDataset);
 
     public IReadOnlyCollection<string> IndicatorIds => [.. Indicators.Select(i => i.Id)];
 
-    /// <summary>A kind of facility: indicator prefix, English words, and the osm-count dataset and indicator it is taken from.</summary>
+    /// <summary>
+    /// A kind of facility: indicator prefix, English words, and the osm-count dataset (its id without the country's
+    /// prefix) and indicator it is taken from.
+    /// </summary>
     public sealed record Facility(string Prefix, string One, string Other, string CountDataset, string CountIndicator);
 
     public static IReadOnlyList<IndicatorDefinition> Indicators { get; } = [.. Facilities.SelectMany(IndicatorsOf)];
@@ -71,14 +86,14 @@ public sealed class OsmHealthDistanceBuilder(OsmPoiSource source) : IDatasetBuil
         var trees = new List<STRtree<Point>>();
         foreach (var facility in Facilities)
         {
-            var spec = DatasetSpecs.Embedded.Spec<OsmCountSpec>(facility.CountDataset);
+            var spec = DatasetSpecs.Embedded.Spec<OsmCountSpec>(CountDataset(facility));
             var (points, _) = OsmCountBuilder.Count(snapshot, spec.Indicator(facility.CountIndicator), spec.MergeNested, context.Issues, reportBoundaries: trees.Count == 0);
             if (points.Count == 0)
             {
                 throw new InvalidDataException($"No {facility.Other} inside the country in the OpenStreetMap extract: no distance can be measured.");
             }
 
-            context.Issues.Info("osm.summary", $"{OsmLayers.CountText(points.Count)} {facility.Other} (as counted in {facility.CountDataset}) are the targets.", snapshot.ExtractUrl);
+            context.Issues.Info("osm.summary", $"{OsmLayers.CountText(points.Count)} {facility.Other} (as counted in {CountDataset(facility)}) are the targets.", snapshot.ExtractUrl);
             trees.Add(Index(points.Select(p => p.Poi.Location)));
         }
 
@@ -135,8 +150,8 @@ public sealed class OsmHealthDistanceBuilder(OsmPoiSource source) : IDatasetBuil
                 .. OsmLayers.SourceNotes(snapshot),
                 $"The period {period} is the year of the extract ({snapshot.SnapshotDate}).",
                 "Straight-line distance, not travel time: from the centre of each inhabited 1 km census-grid cell to the nearest hospital or pharmacy, measured in the grid's equal-area projection (ETRS89-LAEA, EPSG:3035), within about 0.5 % of the distance on the ground. Roads, rivers, relief, opening hours and the services a hospital offers are not taken into account.",
-                "Residents: the 2021 census population grid (INS, published by Eurostat GISCO, CC BY 4.0; reference date 1 December 2021). All of a cell's residents are taken to live at its centre, so a distance under about 0.5 km means the same cell. A cell crossing UAT borders shares its residents between the UATs in proportion to its area in each, as in ro-population-grid-uat.",
-                "Hospitals are the elements counted as hospitals in ro-osm-health-facilities (amenity=hospital or healthcare=hospital, nested elements merged) and pharmacies those counted in ro-osm-pharmacies (amenity=pharmacy). Only those inside the country's UATs are used: a hospital or pharmacy across the border is not, so places near the border can read farther than they are.",
+                $"Residents: the 2021 census population grid ({context.Country.StatisticsOffice}, published by Eurostat GISCO, CC BY 4.0; reference date 1 December 2021). All of a cell's residents are taken to live at its centre, so a distance under about 0.5 km means the same cell. A cell crossing UAT borders shares its residents between the UATs in proportion to its area in each, as in {CountryIds.Of(countryCode, PopulationGridBuilder.LocalId)}.",
+                $"Hospitals are the elements counted as hospitals in {CountDataset(Facilities[0])} (amenity=hospital or healthcare=hospital, nested elements merged) and pharmacies those counted in {CountDataset(Facilities[1])} (amenity=pharmacy). Only those inside the country's UATs are used: a hospital or pharmacy across the border is not, so places near the border can read farther than they are.",
                 "OpenStreetMap is mapped by volunteers: a hospital or pharmacy that is not mapped makes the distance longer than it is, and an element tagged as a hospital may be a specialised or private one.",
                 $"Shares beyond 5, 10 and 20 km are all published because no {context.Country.Adjective} or EU rule was found that sets a maximum straight-line distance to a hospital or a pharmacy; none of the three is a norm.",
                 "County and national values are weighted by residents over all the cells of their UATs (not averages of the UAT values).",

@@ -37,25 +37,42 @@
         >
         <ng-template matTabContent
           ><h2 class="lx-visually-hidden">{{ tabLabel('correlation') }}</h2>
-          <lx-correlation-panel
-            [class]="enterClass()"
-            [x]="x()"
-            [xperiod]="xperiod()"
-            [y]="y()"
-            [yperiod]="yperiod()"
-            [level]="level()"
-            [z]="z()"
-            [zperiod]="zperiod()"
-            [xfrom]="xfrom()"
-            [yfrom]="yfrom()"
-            [zfrom]="zfrom()"
-            [lag]="lag()"
-            [logx]="logx()"
-            [logy]="logy()"
-            [logz]="logz()"
-            [size]="size()"
-            (stateChange)="onCorrelation($event)"
-        /></ng-template>
+          <lx-matrix-view-switch
+            [matrix]="matrixOn()"
+            (matrixChange)="setCorrelationView($event)"
+          />
+          @if (matrixOn()) {
+            <lx-matrix-panel
+              [class]="enterClass()"
+              [cview]="cview()"
+              [mcat]="mcat()"
+              [mind]="mind()"
+              [mlevel]="mlevel()"
+              [mperiod]="mperiod()"
+              (stateChange)="onMatrix($event)"
+            />
+          } @else {
+            <lx-correlation-panel
+              [class]="enterClass()"
+              [x]="x()"
+              [xperiod]="xperiod()"
+              [y]="y()"
+              [yperiod]="yperiod()"
+              [level]="level()"
+              [z]="z()"
+              [zperiod]="zperiod()"
+              [xfrom]="xfrom()"
+              [yfrom]="yfrom()"
+              [zfrom]="zfrom()"
+              [lag]="lag()"
+              [logx]="logx()"
+              [logy]="logy()"
+              [logz]="logz()"
+              [size]="size()"
+              (stateChange)="onCorrelation($event)"
+            />
+          }
+        </ng-template>
       </mat-tab>
       <mat-tab>
         <ng-template mat-tab-label
@@ -120,6 +137,41 @@
             (stateChange)="onLinks($event)"
         /></ng-template>
       </mat-tab>
+      <!-- Wave 20b: Gaps (agent A1). -->
+      <mat-tab>
+        <ng-template mat-tab-label
+          ><lx-icon name="leaderboard" class="tab-icon" /> {{ tabLabel('gaps') }}</ng-template
+        >
+        <ng-template matTabContent
+          ><h2 class="lx-visually-hidden">{{ tabLabel('gaps') }}</h2>
+          <!-- Its own chunk: the other tabs never load the Gaps code. -->
+          @defer {
+            <lx-gaps-panel
+              [class]="enterClass()"
+              [gapind]="gapind()"
+              [gaplevel]="gaplevel()"
+              [gapmeasure]="gapmeasure()"
+              [gapperiod]="gapperiod()"
+              [gapcatch]="gapcatch()"
+              [gapfrom]="gapfrom()"
+              [gapchange]="gapchange()"
+              (stateChange)="onGaps($event)"
+            />
+          }
+        </ng-template>
+      </mat-tab>
     </mat-tab-group>
   </div>
+  @if (places()?.split(',')?.[0]; as first) {
+    <p class="twins-link">
+      <a
+        [routerLink]="['/places', first]"
+        [queryParams]="{ twins: 1 }"
+        i18n="
+          Link from Analytics to the first compared place's twins section
+          (ADR-0066)@@twins.fromAnalytics"
+        >Places that started alike as the first place compared, and where they went</a
+      >
+    </p>
+  }
 </section>

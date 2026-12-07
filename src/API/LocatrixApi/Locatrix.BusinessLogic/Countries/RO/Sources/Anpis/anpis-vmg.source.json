@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "anpis-vmg",
+  "name": "ANPIS — minimum guaranteed income (social assistance) report",
+  "publisher": "Agenția Națională pentru Plăți și Inspecție Socială via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/vmg",
+  "licence": {
+    "id": "OGL-ROU-1.0",
+    "name": "Open Government Licence Romania 1.0 (OGL-ROU-1.0)",
+    "url": "https://data.gov.ro/pages/licence",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: ANPIS, via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)",
+  "checked": "2026-12-06",
+  "comments": [
+    "Package vmg (\"Raport privind ajutorul social - Venitul Minim Garantat\", organisation agentia-nationala-pentru-plati-si-inspectie-sociala, modified 2025-07-24): CKAN license_id uk-ogl, license_title \"OGL-ROU-1.0\" (package_show 2026-12-06); the builder fails if it changes. 72 monthly resources, 01/2018 – 12/2023.",
+    "Licence page https://data.gov.ro/pages/licence (read 2026-12-06): \"Portalul data.gov.ro a integrat Licența pentru o Guvernare Deschisă - OGL ROU 1.0, emisă în 2014 de Secretariatul General al Guvernului\" and \"Seturile de date publicate anterior sub licența OGL-ROU 1.0 rămân în continuare sub această licență.\" OGL-ROU-1.0 (https://data.gov.ro/base/images/logoinst/OGL-ROU-1.0.pdf, downloaded 2026-12-06, 245 KB; its text could not be extracted here, the terms are those recorded in Documentation/Research/01 and 06): reuse \"în scop comercial sau necomercial\", crediting the source or with the sentence \"Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0\". Commercial use allowed. No personal data: county aggregates only."
+  ]
+}

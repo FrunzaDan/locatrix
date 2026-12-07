@@ -7,8 +7,8 @@
     "ro": "Veniturile bugetului local pe surse, pe localități (UAT)"
   },
   "description": {
-    "en": "Every revenue line of the Ministry's table for every municipality, town and commune (UAT): own revenue, income-tax shares, amounts shared from VAT, subsidies, EU funds and other revenue, in lei, 2006–2014 and 2024 (budget classification in force since 2006).",
-    "ro": "Fiecare linie de venituri din tabelul ministerului pentru fiecare municipiu, oraș și comună (UAT): venituri proprii, cote defalcate din impozitul pe venit, sume defalcate din TVA, subvenții, fonduri UE și alte venituri, în lei, 2006–2014 și 2024 (clasificația bugetară în vigoare din 2006)."
+    "en": "Every revenue line of the Ministry's table for every municipality, town and commune (UAT): own revenue, income-tax shares, amounts shared from VAT, subsidies, EU funds and other revenue, in lei, 2006–2024 (budget classification in force since 2006).",
+    "ro": "Fiecare linie de venituri din tabelul ministerului pentru fiecare municipiu, oraș și comună (UAT): venituri proprii, cote defalcate din impozitul pe venit, sume defalcate din TVA, subvenții, fonduri UE și alte venituri, în lei, 2006–2024 (clasificația bugetară în vigoare din 2006)."
   },
   "category": "public-money",
   "tags": [

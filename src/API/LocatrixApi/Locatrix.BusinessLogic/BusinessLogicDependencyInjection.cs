@@ -17,8 +17,8 @@ public static class BusinessLogicDependencyInjection
     public static IServiceCollection AddBusinessLogic(this IServiceCollection services)
     {
         services.AddSingleton<ArtifactPublisher>();
-        // Putting the pipeline together checks the ratio specs' inputs against every builder's dataset and indicator ids
-        // (ADR-0031 amendment), and every step that declares inputs the same way (the two-source checks, ADR-0042): a bad
+        // Putting the pipeline together checks the modules' spec inputs (the ratio specs', ADR-0031 amendment) against every
+        // builder's dataset and indicator ids, and every step that declares inputs the same way (the two-source checks, ADR-0042): a bad
         // input stops the build here, naming its file, before any download.
         services.AddSingleton(sp =>
         {
@@ -26,7 +26,11 @@ public static class BusinessLogicDependencyInjection
             // Every dataset and overlay id is its country's and names one entry; former ids resolve to one (ADR-0063).
             runner.CheckIds();
             var buildable = runner.BuildableIndicators();
-            RatioInputCheck.Check(DatasetSpecs.Embedded, buildable);
+            foreach (var module in PipelineModules.All)
+            {
+                module.CheckInputs(DatasetSpecs.Embedded, buildable);
+            }
+
             foreach (var step in sp.GetServices<IPipelineStep>().OfType<IInputCheckedStep>())
             {
                 step.CheckInputs(buildable);

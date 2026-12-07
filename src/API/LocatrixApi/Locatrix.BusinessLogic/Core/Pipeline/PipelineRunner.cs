@@ -6,8 +6,6 @@ using Locatrix.BusinessLogic.Core.Overlays;
 using Locatrix.BusinessLogic.Core.Pipeline.Steps;
 using Locatrix.BusinessLogic.Core.Publishing;
 using Locatrix.BusinessLogic.Core.Specs;
-using Locatrix.BusinessLogic.Products.Places;
-using Locatrix.BusinessLogic.Products.Ratios;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Microsoft.Extensions.Logging;
@@ -23,6 +21,7 @@ namespace Locatrix.BusinessLogic.Core.Pipeline;
 /// </summary>
 /// <param name="countries">The country packs, in registration order; the first is the default country of builders.</param>
 /// <param name="steps">The registered steps besides those made from builders and packs (checks, links, representation, timetables).</param>
+/// <param name="placeFiles">The place-file writer the module <c>Products/Places</c> registers; one places step per pack calls it.</param>
 public sealed class PipelineRunner(
     IRawStore raw,
     ArtifactPublisher publisher,
@@ -32,14 +31,14 @@ public sealed class PipelineRunner(
     IEnumerable<IOverlayBuilder> overlayBuilders,
     IEnumerable<IPipelineStep> steps,
     IRemoteFiles remote,
-    PlaceFilesBuilder placeFiles,
+    IPlaceFilesWriter placeFiles,
     SpecChecks specChecks,
     TimeProvider clock,
     ILogger<PipelineRunner> logger)
 {
     /// <summary>
     /// Every dataset the pipeline can build (source and derived builders) with the indicator ids it can publish, known
-    /// before any download: what ratio spec inputs are checked against at start-up (<c>Specs/RatioInputCheck</c>).
+    /// before any download: what the modules' start-up input checks run against (<see cref="Modules.IPipelineModule.CheckInputs"/>: the ratio specs').
     /// </summary>
     public IReadOnlyDictionary<string, IReadOnlyCollection<string>> BuildableIndicators() =>
         builders.Select(b => (b.DatasetId, b.IndicatorIds))

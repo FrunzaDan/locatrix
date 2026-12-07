@@ -40,6 +40,7 @@ export function localiseCatalog(catalog: Catalog, table: TextTable | undefined):
       name: t(l.name),
       ...(l.plural === undefined ? {} : { plural: t(l.plural) }),
     })),
+    // A catalog of contract 3 only (ADR-0065): from contract 4 the headline indicators are in the country content.
     ...(c.featured === undefined
       ? {}
       : {

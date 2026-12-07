@@ -2,7 +2,6 @@ using System.Globalization;
 using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Overlays;
 using Locatrix.BusinessLogic.Core.Pipeline;
-using Locatrix.BusinessLogic.Products.Ratios;
 using Locatrix.Domain.Catalog;
 
 namespace Locatrix.BusinessLogic.Products.PointCounts;
@@ -15,23 +14,6 @@ public interface IDeclaredOverlayProperties
 {
     /// <summary>Every property the overlay's features may carry (the draft's <see cref="OverlayDraft.Properties"/>).</summary>
     IReadOnlyList<OverlayProperty> DeclaredProperties { get; }
-}
-
-/// <summary>An overlay as published by this or an earlier build: its catalog entry and every feature's properties.</summary>
-/// <param name="Features">Each feature's properties (<c>id</c>, <c>name</c> and the declared ones); values are strings, doubles or null.</param>
-public sealed record PublishedOverlay(OverlayInfo Info, IReadOnlyList<IReadOnlyDictionary<string, object?>> Features);
-
-/// <summary>
-/// A derived dataset computed from a published overlay instead of published datasets (ADR-0045). Its
-/// <see cref="IDerivedDatasetBuilder.InputDatasetIds"/> is the overlay id, so <c>--only &lt;overlay&gt;</c> rebuilds it
-/// (ADR-0034) and its fingerprint holds the overlay's version (ADR-0038); the runner calls
-/// <see cref="Build(PublishedOverlay, GeographyReference, IssueLog)"/> after the overlays.
-/// </summary>
-public interface IOverlayCountBuilder : IDerivedDatasetBuilder
-{
-    string OverlayId { get; }
-
-    DatasetBuildOutput Build(PublishedOverlay overlay, GeographyReference geography, IssueLog issues);
 }
 
 /// <summary>The zero rules of a <c>point-count</c> spec (ADR-0045).</summary>

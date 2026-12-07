@@ -25,6 +25,7 @@ import {
 import { PlaceArtifact } from '../../interfaces/place';
 import { RepresentationArtifact } from '../../interfaces/representation';
 import { TimetableArtifact } from '../../interfaces/timetable';
+import { TwinsArtifact } from '../../interfaces/twins';
 
 /**
  * Port for all platform data. Milestone 1 implementation: {@link StaticDataSource} (published JSON files).
@@ -87,6 +88,13 @@ export abstract class LocatrixDataSource {
   representation(countryCode: string): Observable<RepresentationArtifact> {
     return throwError(() => new Error(`${countryCode}: no representation published`));
   }
+  /**
+   * The places that started alike at a level (`twins/<CC>/<level>.json`, ADR-0066); an error where none is published (a
+   * country without a twins basis, or a level it does not compare).
+   */
+  twins(countryCode: string, level: GeoLevel): Observable<TwinsArtifact> {
+    return throwError(() => new Error(`${countryCode}: no twins published for ${level}`));
+  }
   /** The scheduled trains (`timetables/<CC>.json`, ADR-0051); an error where none is published. */
   timetable(countryCode: string): Observable<TimetableArtifact> {
     return throwError(() => new Error(`${countryCode}: no timetable published`));
@@ -98,9 +106,14 @@ export abstract class LocatrixDataSource {
   content(countryCode: string): Observable<CountryContentArtifact> {
     return throwError(() => new Error(`${countryCode}: no content published`));
   }
-  /** The country's example questions of Analytics (`content/<CC>.examples.json`); an error where none is published. */
-  contentExamples(countryCode: string): Observable<ContentExamplesArtifact> {
-    return throwError(() => new Error(`${countryCode}: no example questions published`));
+  /**
+   * The country's example questions of Analytics in `language` (`content/<CC>.examples.<language>.json`, ADR-0065), the
+   * English ones where the content names no file of that language; an error where none is published.
+   */
+  contentExamples(countryCode: string, language: string): Observable<ContentExamplesArtifact> {
+    return throwError(
+      () => new Error(`${countryCode}: no example questions published (${language})`),
+    );
   }
   /** Absolute URL for downloading a published artifact as-is. */
   abstract artifactUrl(relativePath: string): string;

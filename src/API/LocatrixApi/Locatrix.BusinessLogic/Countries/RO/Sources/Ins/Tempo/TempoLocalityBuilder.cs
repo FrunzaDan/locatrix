@@ -59,7 +59,7 @@ public sealed record TempoLocalitySpec(
 /// a county but returns no row for is 0, and is published as 0 only when that county's total equals the sum of the rows
 /// returned; otherwise it is left out and reported. UATs the matrix does not list at all have no value.
 /// </summary>
-public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalitySpec spec) : IDatasetBuilder
+public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalitySpec spec) : IDatasetBuilder, IRomaniaSpecific
 {
     public const int FromYear = 2015;
 

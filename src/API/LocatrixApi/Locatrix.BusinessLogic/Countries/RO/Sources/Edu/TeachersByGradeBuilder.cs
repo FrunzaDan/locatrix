@@ -23,7 +23,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Edu;
 /// contracts), so one person with two contracts may count twice. Other school years' packages (2019–2020: every contract
 /// since 2013) have another layout and are not read.
 /// </summary>
-public sealed class TeachersByGradeBuilder : IDatasetBuilder
+public sealed class TeachersByGradeBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     /// <summary>The packages read: id and the school year (period) each describes, checked against its title and notes.</summary>
     public static IReadOnlyList<(string Package, string Period)> Packages { get; } =

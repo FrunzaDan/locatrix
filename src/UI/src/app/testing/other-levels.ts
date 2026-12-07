@@ -10,8 +10,8 @@ import { FakeDataSource, testCatalog, testDataset } from './fake-data-source';
 export class ProvincesAndParishes extends FakeDataSource {
   constructor() {
     const base = testCatalog([testDataset({ geoLevels: ['country', 'nuts2', 'lau'] })]);
-    // Another deployment's catalog that publishes no headline indicators: the dashboard uses its configured ones.
-    const country = { ...base.countries[0], featured: undefined };
+    // Another deployment's catalog: its headline indicators come from its content (ADR-0065).
+    const country = base.countries[0];
     super({
       ...base,
       countries: [
@@ -98,7 +98,7 @@ export class AreasProvincesParishes extends FakeDataSource {
         observationsPath: 'datasets/xx-area-income/observations.json',
       }),
     ]);
-    const country = { ...base.countries[0], featured: undefined };
+    const country = base.countries[0];
     super({
       ...base,
       countries: [

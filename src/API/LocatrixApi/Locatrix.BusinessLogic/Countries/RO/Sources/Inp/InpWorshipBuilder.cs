@@ -18,7 +18,7 @@ public sealed record InpWorshipRow(string RecordId, string Siruta);
 /// code of its locality, which maps to its UAT. Only the total per UAT is published: no denomination (a later wave, ADR-0048),
 /// and no parish, name or other text of the rows is read. A 2014 snapshot, never a current list.
 /// </summary>
-public sealed class InpWorshipBuilder : IDatasetBuilder
+public sealed class InpWorshipBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     public const string Package = "lacase-de-cult";
 

@@ -93,7 +93,7 @@ test('/ focuses the search, except while typing in another field', async ({ page
 test('/ pressed before the deferred search has loaded still focuses it', async ({ page }) => {
   await page.goto('datasets', { waitUntil: 'commit' });
   // The shell's own listener takes the key at once and loads the box; wait only for the shell, not the box.
-  await expect(page.locator('lx-shell, body')).toBeAttached();
+  await expect(page.locator('lx-shell')).toBeAttached();
   await page.waitForFunction(() => document.querySelector('.search-slot') !== null);
   await page.keyboard.press('/');
   await expect(box(page)).toBeFocused();

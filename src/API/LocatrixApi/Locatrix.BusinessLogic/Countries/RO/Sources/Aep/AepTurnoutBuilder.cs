@@ -18,7 +18,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Aep;
 /// polling-station files (<see cref="AepElections.Turnout"/>). Counties and the country are sums of their UATs; stations
 /// abroad and stations that match no UAT are reported, never placed.
 /// </summary>
-public sealed class AepTurnoutBuilder(string type) : IDatasetBuilder
+public sealed class AepTurnoutBuilder(string type) : IDatasetBuilder, IRomaniaSpecific
 {
     public const string ElectionsJson = "https://prezenta.roaep.ro/history/data/json/elections.json";
 

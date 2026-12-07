@@ -19,7 +19,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Mipe;
 /// location column (POIM has a county only), and villages or other localities that are no UAT are reported with their
 /// counts and sums and never spread over places.
 /// </summary>
-public sealed partial class MipeProjectsBuilder : IDatasetBuilder
+public sealed partial class MipeProjectsBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     public const string PackageName = "proiecte-contractate";
 

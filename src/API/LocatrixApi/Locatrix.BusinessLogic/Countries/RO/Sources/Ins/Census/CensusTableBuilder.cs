@@ -69,7 +69,7 @@ public sealed record CensusTableData(CensusRow National, IReadOnlyList<CensusBlo
 /// up. Places are matched by name within their county (<see cref="UatNameMatcher.Match"/>). <c>*</c> = confidential
 /// (no value, reported), <c>-</c> = none (0).
 /// </summary>
-public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetBuilder
+public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetBuilder, IRomaniaSpecific
 {
     public string DatasetId => spec.DatasetId;
 

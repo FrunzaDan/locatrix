@@ -1,0 +1,744 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "gaps" area (ADR-0026, ai_docs/i18n.md): ids start with "gaps.". Wave 20b, agent A1 (the Gaps tab). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="gaps.analytics.tabGaps">
+      <notes>
+        <note category="description">Analytics tab on how far apart places are on one indicator over time (Gini, top and bottom fifths, catching up)</note>
+      </notes>
+      <segment>
+        <source>Gaps</source>
+        <target>Decalaje</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.indicatorLegend">
+      <notes>
+        <note category="description">Legend of the indicator controls of the Gaps tab</note>
+      </notes>
+      <segment>
+        <source> Indicator </source>
+        <target> Indicator </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.measureLegend">
+      <notes>
+        <note category="description">Legend of the measure controls of the Gaps tab</note>
+      </notes>
+      <segment>
+        <source> Measure over time </source>
+        <target> Măsura în timp </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.measureAria">
+      <notes>
+        <note category="description">Accessible name of the switch of the measure drawn over time</note>
+      </notes>
+      <segment>
+        <source>Measure</source>
+        <target>Măsura</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.places">
+      <notes>
+        <note category="description">Legend of the switch of the level of places of the Gaps tab</note>
+      </notes>
+      <segment>
+        <source> Places </source>
+        <target> Locuri </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.levelAria">
+      <notes>
+        <note category="description">Accessible name of the switch of the level of places</note>
+      </notes>
+      <segment>
+        <source>Level of places</source>
+        <target>Nivelul locurilor</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.loadError">
+      <notes>
+        <note category="description">Error in the Gaps tab</note>
+      </notes>
+      <segment>
+        <source>Observations could not be loaded.</source>
+        <target>Observațiile nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.loading">
+      <notes>
+        <note category="description">Shown while the Gaps tab loads</note>
+      </notes>
+      <segment>
+        <source>Loading observations…</source>
+        <target>Se încarcă observațiile…</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.noLevel">
+      <notes>
+        <note category="description">Empty state of the Gaps tab; no level</note>
+      </notes>
+      <segment>
+        <source>This indicator is not published for a level with enough places.</source>
+        <target>Acest indicator nu este publicat pentru un nivel cu suficiente locuri.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.empty">
+      <notes>
+        <note category="description">Empty state of the Gaps tab; no values</note>
+      </notes>
+      <segment>
+        <source>No place has a value of this indicator.</source>
+        <target>Niciun loc nu are o valoare a acestui indicator.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.tableHeading">
+      <notes>
+        <note category="description">Heading of the table of measures per period</note>
+      </notes>
+      <segment>
+        <source> Every period </source>
+        <target> Fiecare perioadă </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.unitLine">
+      <notes>
+        <note category="description">Above the table of the Gaps tab; the unit of the means</note>
+      </notes>
+      <segment>
+        <source> Means and differences in <ph id="0" equiv="INTERPOLATION" disp="{{ unitText() }}"/>; Gini, the coefficient of variation and the ratio have no unit. </source>
+        <target> Mediile și diferențele în <ph id="0" equiv="INTERPOLATION" disp="{{ unitText() }}"/>; coeficientul Gini, coeficientul de variație și raportul nu au unitate. </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.caption">
+      <notes>
+        <note category="description">Caption of the table of measures per period</note>
+      </notes>
+      <segment>
+        <source> Measures per period </source>
+        <target> Măsuri pe perioadă </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.periodColumn">
+      <notes>
+        <note category="description">Column of the Gaps table</note>
+      </notes>
+      <segment>
+        <source>Period</source>
+        <target>Perioadă</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.nColumn">
+      <notes>
+        <note category="description">Column of the Gaps table</note>
+      </notes>
+      <segment>
+        <source> Places (n) </source>
+        <target> Locuri (n) </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.meanColumn">
+      <notes>
+        <note category="description">Column of the Gaps table</note>
+      </notes>
+      <segment>
+        <source> Mean </source>
+        <target> Medie </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.cvColumn">
+      <notes>
+        <note category="description">Column of the Gaps table</note>
+      </notes>
+      <segment>
+        <source> Coefficient of variation </source>
+        <target> Coeficient de variație </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.giniColumn">
+      <notes>
+        <note category="description">Column of the Gaps table</note>
+      </notes>
+      <segment>
+        <source> Gini </source>
+        <target> Gini </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.sdColumn">
+      <notes>
+        <note category="description">Column of the Gaps table</note>
+      </notes>
+      <segment>
+        <source> Standard deviation </source>
+        <target> Abatere standard </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.bottomColumn">
+      <notes>
+        <note category="description">Column of the Gaps table; mean of the fifth of places with the lowest values</note>
+      </notes>
+      <segment>
+        <source> Bottom fifth (mean) </source>
+        <target> Cincimea de jos (medie) </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.topColumn">
+      <notes>
+        <note category="description">Column of the Gaps table; mean of the fifth of places with the highest values</note>
+      </notes>
+      <segment>
+        <source> Top fifth (mean) </source>
+        <target> Cincimea de sus (medie) </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.ratioColumn">
+      <notes>
+        <note category="description">Column of the Gaps table</note>
+      </notes>
+      <segment>
+        <source> Top ÷ bottom </source>
+        <target> Sus ÷ jos </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.gapColumn">
+      <notes>
+        <note category="description">Column of the Gaps table</note>
+      </notes>
+      <segment>
+        <source> Top − bottom </source>
+        <target> Sus − jos </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.lorenzHeading">
+      <notes>
+        <note category="description">Heading of the Lorenz curve</note>
+      </notes>
+      <segment>
+        <source> Lorenz curve </source>
+        <target> Curba Lorenz </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.period">
+      <notes>
+        <note category="description">Label of the Lorenz curve&apos;s period</note>
+      </notes>
+      <segment>
+        <source>Period</source>
+        <target>Perioadă</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.lorenzKey">
+      <notes>
+        <note category="description">Under the heading of the Lorenz curve</note>
+      </notes>
+      <segment>
+        <source> Places from the smallest value to the largest, across; the share of the total they hold, up. The further the curve bends below the diagonal, the larger Gini (<ph id="0" equiv="INTERPOLATION" disp="{{ ratioText(lorenzGini(), 3) }}"/>). </source>
+        <target> Locurile de la cea mai mică valoare la cea mai mare, pe orizontală; ponderea din total pe care o dețin, pe verticală. Cu cât curba coboară mai mult sub diagonală, cu atât coeficientul Gini este mai mare (<ph id="0" equiv="INTERPOLATION" disp="{{ ratioText(lorenzGini(), 3) }}"/>). </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.noLorenz">
+      <notes>
+        <note category="description">When the Lorenz curve of the period cannot be drawn</note>
+      </notes>
+      <segment>
+        <source> No Lorenz curve for this period: it needs at least two places, values of 0 or more and a total above 0. </source>
+        <target> Nicio curbă Lorenz pentru această perioadă: are nevoie de cel puțin două locuri, valori de 0 sau mai mari și un total peste 0. </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.from">
+      <notes>
+        <note category="description">Label of the start period of the catching-up scatter</note>
+      </notes>
+      <segment>
+        <source>Start</source>
+        <target>Început</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.changeAria">
+      <notes>
+        <note category="description">Accessible name of the switch of how the change is measured</note>
+      </notes>
+      <segment>
+        <source>Change</source>
+        <target>Variație</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.rhoChip">
+      <notes>
+        <note category="description">Stat chip; Spearman&apos;s rank correlation of start value and change</note>
+      </notes>
+      <segment>
+        <source>Spearman ρ (start, change)</source>
+        <target>ρ Spearman (început, variație)</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.catchN">
+      <notes>
+        <note category="description">Stat chip; the number of places in the scatter</note>
+      </notes>
+      <segment>
+        <source>Places (n)</source>
+        <target>Locuri (n)</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.partialChip">
+      <notes>
+        <note category="description">Stat chip; Spearman&apos;s rho with the size control held fixed</note>
+      </notes>
+      <segment>
+        <source>ρ with size held fixed</source>
+        <target>ρ cu mărimea ținută constantă</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.measureGini">
+      <notes>
+        <note category="description">Measure of the Gaps tab; the Gini coefficient</note>
+      </notes>
+      <segment>
+        <source>Gini</source>
+        <target>Gini</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.measureCv">
+      <notes>
+        <note category="description">Measure of the Gaps tab; standard deviation divided by the mean</note>
+      </notes>
+      <segment>
+        <source>Coefficient of variation</source>
+        <target>Coeficient de variație</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.measureRatio">
+      <notes>
+        <note category="description">Measure of the Gaps tab; the mean of the top fifth of places divided by the bottom fifth&apos;s</note>
+      </notes>
+      <segment>
+        <source>Top fifth ÷ bottom fifth</source>
+        <target>Cincimea de sus ÷ cincimea de jos</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.measureGap">
+      <notes>
+        <note category="description">Measure of the Gaps tab; the mean of the top fifth of places minus the bottom fifth&apos;s</note>
+      </notes>
+      <segment>
+        <source>Top fifth − bottom fifth</source>
+        <target>Cincimea de sus − cincimea de jos</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.measureSd">
+      <notes>
+        <note category="description">Measure of the Gaps tab; the standard deviation of the places&apos; values</note>
+      </notes>
+      <segment>
+        <source>Standard deviation</source>
+        <target>Abatere standard</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.hintGini">
+      <notes>
+        <note category="description">Hint under the measure switch of the Gaps tab</note>
+      </notes>
+      <segment>
+        <source>0 when every place has the same value; nearer 1 the more of the total a few places hold.</source>
+        <target>0 când toate locurile au aceeași valoare; mai aproape de 1 cu cât câteva locuri dețin mai mult din total.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.hintCv">
+      <notes>
+        <note category="description">Hint under the measure switch of the Gaps tab</note>
+      </notes>
+      <segment>
+        <source>The standard deviation over the places divided by their mean: the spread relative to the level.</source>
+        <target>Abaterea standard între locuri împărțită la media lor: dispersia raportată la nivel.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.hintRatio">
+      <notes>
+        <note category="description">Hint under the measure switch of the Gaps tab</note>
+      </notes>
+      <segment>
+        <source>The mean of the fifth of places with the highest values divided by the mean of the fifth with the lowest.</source>
+        <target>Media cincimii de locuri cu cele mai mari valori împărțită la media cincimii cu cele mai mici.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.hintGap">
+      <notes>
+        <note category="description">Hint under the measure switch of the Gaps tab</note>
+      </notes>
+      <segment>
+        <source>The mean of the fifth of places with the highest values minus the mean of the fifth with the lowest, in the indicator&apos;s unit.</source>
+        <target>Media cincimii de locuri cu cele mai mari valori minus media cincimii cu cele mai mici, în unitatea indicatorului.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.hintSd">
+      <notes>
+        <note category="description">Hint under the measure switch of the Gaps tab</note>
+      </notes>
+      <segment>
+        <source>How far the places&apos; values lie from their mean, in the indicator&apos;s unit.</source>
+        <target>Cât de departe se află valorile locurilor de media lor, în unitatea indicatorului.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.rankedOnly">
+      <notes>
+        <note category="description">Note under the indicator picker of the Gaps tab</note>
+      </notes>
+      <segment>
+        <source>Only indicators whose places may be ranked are offered: sensitive data (census identity, elections, justice) and categories such as the mayor&apos;s party are not.</source>
+        <target>Sunt oferiți doar indicatorii după care locurile pot fi clasate: datele sensibile (identitatea de la recensământ, alegerile, justiția) și categoriile, cum ar fi partidul primarului, nu sunt.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.indicatorNoun">
+      <notes>
+        <note category="description">Noun in a link notice of the Gaps tab, without an article</note>
+      </notes>
+      <segment>
+        <source>indicator</source>
+        <target>indicator</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.levelNoun">
+      <notes>
+        <note category="description">Noun in a link notice of the Gaps tab, without an article</note>
+      </notes>
+      <segment>
+        <source>level of places</source>
+        <target>nivel al locurilor</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.measureNoun">
+      <notes>
+        <note category="description">Noun in a link notice of the Gaps tab, without an article</note>
+      </notes>
+      <segment>
+        <source>measure</source>
+        <target>măsură</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.periodNoun">
+      <notes>
+        <note category="description">Noun in a link notice of the Gaps tab, without an article; the period of the Lorenz curve</note>
+      </notes>
+      <segment>
+        <source>period of the Lorenz curve</source>
+        <target>perioadă a curbei Lorenz</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.fromNoun">
+      <notes>
+        <note category="description">Noun in a link notice of the Gaps tab, without an article; the start of the catching-up scatter</note>
+      </notes>
+      <segment>
+        <source>start period</source>
+        <target>perioadă de început</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.changeNoun">
+      <notes>
+        <note category="description">Noun in a link notice of the Gaps tab, without an article; how the change is measured</note>
+      </notes>
+      <segment>
+        <source>kind of change</source>
+        <target>tip de variație</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.catchNoun">
+      <notes>
+        <note category="description">Noun in a link notice of the Gaps tab, without an article; the catching-up view</note>
+      </notes>
+      <segment>
+        <source>catching-up view</source>
+        <target>vedere de recuperare</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.changeDiff">
+      <notes>
+        <note category="description">Switch option of the catching-up scatter; the change as a difference</note>
+      </notes>
+      <segment>
+        <source>Difference</source>
+        <target>Diferență</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.changePct">
+      <notes>
+        <note category="description">Switch option of the catching-up scatter; the change in percent</note>
+      </notes>
+      <segment>
+        <source>% change</source>
+        <target>variație %</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.ecological">
+      <notes>
+        <note category="description">Caveat of the Gaps tab; level such as municipality</note>
+      </notes>
+      <segment>
+        <source>Each <ph id="0" equiv="level" disp="level"/> counts once, whatever its population: these are gaps between places, not between people (ecological fallacy).</source>
+        <target>Fiecare <ph id="0" equiv="level" disp="level"/> contează o singură dată, oricare i-ar fi populația: sunt decalaje între locuri, nu între oameni (eroare ecologică).</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.fifths">
+      <notes>
+        <note category="description">Caveat of the Gaps tab</note>
+      </notes>
+      <segment>
+        <source>The top and bottom fifths are the places with the highest and lowest values at each period, so the places in them can change from one period to the next.</source>
+        <target>Cincimile de sus și de jos sunt locurile cu cele mai mari și cele mai mici valori în fiecare perioadă, deci locurile din ele se pot schimba de la o perioadă la alta.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.noRatio">
+      <notes>
+        <note category="description">Reason in the Gaps tab; Gini needs a total or a rate; unit is the indicator&apos;s unit, e.g. years</note>
+      </notes>
+      <segment>
+        <source>Gini, the Lorenz curve, the coefficient of variation and the top ÷ bottom ratio need a total or a rate (a value per something, a percentage); this indicator is in <ph id="0" equiv="unit" disp="u"/>.</source>
+        <target>Coeficientul Gini, curba Lorenz, coeficientul de variație și raportul sus ÷ jos au nevoie de un total sau de o rată (o valoare pe ceva, un procent); acest indicator este în <ph id="0" equiv="unit" disp="u"/>.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.negatives">
+      <notes>
+        <note category="description">Note in the Gaps tab; periods with a value below zero, e.g. 2012, 2013</note>
+      </notes>
+      <segment>
+        <source>Gini, the Lorenz curve, the coefficient of variation and the top ÷ bottom ratio need values of 0 or more: not computed for <ph id="0" equiv="periods" disp="periods"/>.</source>
+        <target>Coeficientul Gini, curba Lorenz, coeficientul de variație și raportul sus ÷ jos au nevoie de valori de 0 sau mai mari: nu sunt calculate pentru <ph id="0" equiv="periods" disp="periods"/>.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.placesChange">
+      <notes>
+        <note category="description">Note in the Gaps tab; the number of places with a value differs between periods</note>
+      </notes>
+      <segment>
+        <source>The number of places with a value goes from <ph id="0" equiv="min" disp="a"/> to <ph id="1" equiv="max" disp="b"/> across the periods: part of a change may come from which places have a value.</source>
+        <target>Numărul locurilor cu o valoare variază de la <ph id="0" equiv="min" disp="a"/> la <ph id="1" equiv="max" disp="b"/> între perioade: o parte dintr-o schimbare poate veni din ce locuri au o valoare.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.gaps">
+      <notes>
+        <note category="description">Note in the Gaps tab; values that are coverage gaps are left out; labels are the source&apos;s words</note>
+      </notes>
+      <segment>
+        <source>Left out, not a measurement (<ph id="0" equiv="labels" disp="labels"/>): <ph id="1" equiv="places" disp="places"/> over all periods.</source>
+        <target>Lăsate deoparte, nu sunt măsurători (<ph id="0" equiv="labels" disp="labels"/>): <ph id="1" equiv="places" disp="places"/> în toate perioadele.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.fewPlaces">
+      <notes>
+        <note category="description">Note in the Gaps tab; periods with fewer than five places</note>
+      </notes>
+      <segment>
+        <source>Fewer than 5 places with a value, no measures: <ph id="0" equiv="periods" disp="periods"/>.</source>
+        <target>Mai puțin de 5 locuri cu o valoare, fără măsuri: <ph id="0" equiv="periods" disp="periods"/>.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.break">
+      <notes>
+        <note category="description">Note in the Gaps tab; periods at which the source marks a break in the series</note>
+      </notes>
+      <segment>
+        <source>The source marks a break in the series at <ph id="0" equiv="periods" disp="periods"/>: values on either side may not compare.</source>
+        <target>Sursa marchează o întrerupere a seriei la <ph id="0" equiv="periods" disp="periods"/>: valorile de o parte și de alta s-ar putea să nu fie comparabile.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.singlePeriod">
+      <notes>
+        <note category="description">Note in the Gaps tab when the indicator has one period only</note>
+      </notes>
+      <segment>
+        <source>This indicator has one period at this level: there is nothing to follow over time.</source>
+        <target>Acest indicator are o singură perioadă la acest nivel: nu există nimic de urmărit în timp.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.catchTitle">
+      <notes>
+        <note category="description">Title and button of the catching-up scatter; a question, never an answer</note>
+      </notes>
+      <segment>
+        <source>Did the places behind catch up?</source>
+        <target>Au recuperat locurile rămase în urmă?</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.catchQuestion">
+      <notes>
+        <note category="description">Question under the catching-up title; indicator name, start and end periods</note>
+      </notes>
+      <segment>
+        <source>Each dot is a place: its <ph id="0" equiv="indicator" disp="indicator"/> in <ph id="1" equiv="from" disp="from"/> across, its change to <ph id="2" equiv="to" disp="to"/> up. Did the places that started low change more?</source>
+        <target>Fiecare punct este un loc: <ph id="0" equiv="indicator" disp="indicator"/> în <ph id="1" equiv="from" disp="from"/> pe orizontală, variația până în <ph id="2" equiv="to" disp="to"/> pe verticală. S-au schimbat mai mult locurile care au pornit de jos?</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.regression">
+      <notes>
+        <note category="description">Caveat of the catching-up scatter</note>
+      </notes>
+      <segment>
+        <source>A start value that is high or low by chance tends to be followed by a more ordinary one (regression to the mean), so places that start low can seem to catch up even when nothing changed.</source>
+        <target>O valoare de început mare sau mică din întâmplare tinde să fie urmată de una mai obișnuită (regresia spre medie), așa că locurile care pornesc de jos pot părea că recuperează chiar și când nimic nu s-a schimbat.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.catchNeedsTwo">
+      <notes>
+        <note category="description">Reason the catching-up scatter is not offered</note>
+      </notes>
+      <segment>
+        <source>Catching up needs at least two periods of the indicator at this level.</source>
+        <target>Recuperarea are nevoie de cel puțin două perioade ale indicatorului la acest nivel.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.pctModelled">
+      <notes>
+        <note category="description">Hint of the catching-up scatter for a modelled indicator</note>
+      </notes>
+      <segment>
+        <source>Modelled values get no % change, only the difference.</source>
+        <target>Valorile modelate nu au variație %, doar diferența.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.pctSums">
+      <notes>
+        <note category="description">Hint of the catching-up scatter for a total</note>
+      </notes>
+      <segment>
+        <source>A total changes in %, as on the maps: a difference would follow the size of the place.</source>
+        <target>Un total variază în %, ca pe hărți: o diferență ar urma mărimea locului.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.baseNotPositive">
+      <notes>
+        <note category="description">Note of the catching-up scatter; places left out of a % change because their start value is 0 or less</note>
+      </notes>
+      <segment>
+        <source>No % change from a start of 0 or less, left out: <ph id="0" equiv="places" disp="places"/>.</source>
+        <target>Nicio variație % de la un început de 0 sau mai mic, lăsate deoparte: <ph id="0" equiv="places" disp="places"/>.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.missingEnd">
+      <notes>
+        <note category="description">Note of the catching-up scatter; places with a value at one end only</note>
+      </notes>
+      <segment>
+        <source>A value at one end only, left out: <ph id="0" equiv="places" disp="places"/>.</source>
+        <target>O valoare doar la un capăt, lăsate deoparte: <ph id="0" equiv="places" disp="places"/>.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.control">
+      <notes>
+        <note category="description">Note of the catching-up scatter; the size control, its period and the start period</note>
+      </notes>
+      <segment>
+        <source>Size held fixed with <ph id="0" equiv="name" disp="name"/> of <ph id="1" equiv="period" disp="p"/> (the nearest period at or before the start, <ph id="2" equiv="from" disp="f"/>, else the earliest), as the Links tab does.</source>
+        <target>Mărimea ținută constantă cu <ph id="0" equiv="name" disp="name"/> din <ph id="1" equiv="period" disp="p"/> (cea mai apropiată perioadă până la început, <ph id="2" equiv="from" disp="f"/>, altfel cea mai veche), ca în fila Legături.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.noControl">
+      <notes>
+        <note category="description">Chip value of the catching-up scatter when no size control is published for the level</note>
+      </notes>
+      <segment>
+        <source>None at this level</source>
+        <target>Niciunul la acest nivel</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.changeAxis">
+      <notes>
+        <note category="description">Axis label of the catching-up scatter; the change between two periods, computed</note>
+      </notes>
+      <segment>
+        <source>Change <ph id="0" equiv="from" disp="a"/>–<ph id="1" equiv="to" disp="b"/> (computed)</source>
+        <target>Variație <ph id="0" equiv="from" disp="a"/>–<ph id="1" equiv="to" disp="b"/> (calculată)</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.overTimeTitle">
+      <notes>
+        <note category="description">Title of the downloaded image of the Gaps tab&apos;s line chart</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="measure" disp="measure"/> of <ph id="1" equiv="indicator" disp="indicator"/> across <ph id="2" equiv="level" disp="level"/></source>
+        <target><ph id="0" equiv="measure" disp="measure"/> pentru <ph id="1" equiv="indicator" disp="indicator"/> între <ph id="2" equiv="level" disp="level"/></target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.lorenzTitle">
+      <notes>
+        <note category="description">Title of the downloaded image of the Lorenz curve</note>
+      </notes>
+      <segment>
+        <source>Lorenz curve of <ph id="0" equiv="indicator" disp="indicator"/>, <ph id="1" equiv="period" disp="p"/>, across <ph id="2" equiv="level" disp="level"/></source>
+        <target>Curba Lorenz pentru <ph id="0" equiv="indicator" disp="indicator"/>, <ph id="1" equiv="period" disp="p"/>, între <ph id="2" equiv="level" disp="level"/></target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.catchImageTitle">
+      <notes>
+        <note category="description">Title of the downloaded image of the catching-up scatter</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="indicator"/>: start <ph id="1" equiv="from" disp="a"/> against change to <ph id="2" equiv="to" disp="b"/></source>
+        <target><ph id="0" equiv="indicator" disp="indicator"/>: începutul <ph id="1" equiv="from" disp="a"/> față de variația până în <ph id="2" equiv="to" disp="b"/></target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.lorenzEqual">
+      <notes>
+        <note category="description">Legend of the Lorenz chart; the diagonal where every place has the same value</note>
+      </notes>
+      <segment>
+        <source>Every place equal</source>
+        <target>Toate locurile egale</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.lorenzCurve">
+      <notes>
+        <note category="description">Legend of the Lorenz chart; the curve of the places&apos; values</note>
+      </notes>
+      <segment>
+        <source>Lorenz curve</source>
+        <target>Curba Lorenz</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.lorenzX">
+      <notes>
+        <note category="description">Axis of the Lorenz chart; share of places from the smallest value</note>
+      </notes>
+      <segment>
+        <source>Share of places, smallest values first</source>
+        <target>Ponderea locurilor, cele mai mici valori întâi</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.lorenzY">
+      <notes>
+        <note category="description">Axis of the Lorenz chart; share of the sum of the values</note>
+      </notes>
+      <segment>
+        <source>Share of the total</source>
+        <target>Ponderea din total</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.lorenzAria">
+      <notes>
+        <note category="description">Accessible name of the Lorenz chart; the table under it has the same numbers</note>
+      </notes>
+      <segment>
+        <source>Lorenz curve; the table of periods has its Gini.</source>
+        <target>Curba Lorenz; tabelul perioadelor conține coeficientul Gini.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.lorenzTooltip">
+      <notes>
+        <note category="description">Tooltip of a point of the Lorenz curve; two percentages</note>
+      </notes>
+      <segment>
+        <source>The <ph id="0" equiv="places" disp="places"/> of places with the smallest values hold <ph id="1" equiv="total" disp="total"/> of the total</source>
+        <target>Cele <ph id="0" equiv="places" disp="places"/> din locuri cu cele mai mici valori dețin <ph id="1" equiv="total" disp="total"/> din total</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.controlFailed">
+      <notes>
+        <note category="description">Chip value of the catching-up scatter when the size control could not be loaded</note>
+      </notes>
+      <segment>
+        <source>Could not be loaded</source>
+        <target>Nu a putut fi încărcat</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

@@ -240,7 +240,19 @@
     }
   </ul>
 
-  <lx-strip-chart class="chart" [rows]="stripRows()" [axis]="axis()" [countLabel]="countShort" />
+  <lx-image-export
+    class="image-export"
+    [target]="strip"
+    [footer]="imageFooter()"
+    fileName="groups"
+  />
+  <lx-strip-chart
+    #strip
+    class="chart"
+    [rows]="stripRows()"
+    [axis]="axis()"
+    [countLabel]="countShort"
+  />
   <p
     class="chart-key lx-muted"
     i18n="Key under the strip chart of the Groups tab@@groups.panel.key"

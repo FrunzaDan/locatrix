@@ -7,8 +7,8 @@
     "ro": "Cheltuielile bugetului local pe capitole funcționale, pe localități (UAT)"
   },
   "description": {
-    "en": "Every expenditure line by functional part and chapter (general public services, public order, education, health, culture, social assistance, housing and public services, environment, transport …) for every municipality, town and commune (UAT), in lei, 2006–2014 and 2024.",
-    "ro": "Fiecare linie de cheltuieli pe părți și capitole funcționale (servicii publice generale, ordine publică, învățământ, sănătate, cultură, asistență socială, locuințe și servicii publice, mediu, transporturi …) pentru fiecare municipiu, oraș și comună (UAT), în lei, 2006–2014 și 2024."
+    "en": "Every expenditure line by functional part and chapter (general public services, public order, education, health, culture, social assistance, housing and public services, environment, transport …) for every municipality, town and commune (UAT), in lei, 2006–2024.",
+    "ro": "Fiecare linie de cheltuieli pe părți și capitole funcționale (servicii publice generale, ordine publică, învățământ, sănătate, cultură, asistență socială, locuințe și servicii publice, mediu, transporturi …) pentru fiecare municipiu, oraș și comună (UAT), în lei, 2006–2024."
   },
   "category": "public-money",
   "tags": [

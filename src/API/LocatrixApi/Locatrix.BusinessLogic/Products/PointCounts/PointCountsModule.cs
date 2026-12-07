@@ -13,7 +13,7 @@ public sealed class PointCountsModule : IPipelineModule
 
     public string Folder => "Products/PointCounts";
 
-    public IReadOnlyList<string> Uses { get; } = ["Products/Ratios", "Sources/Osm"];
+    public IReadOnlyList<string> Uses { get; } = ["Sources/Osm"];
 
     public IReadOnlyList<ISpecKind> Kinds { get; } = [new PointCountKind()];
 

@@ -11,7 +11,6 @@ public class FileSizeTests
     /// <summary>Files (from <c>src/API/LocatrixApi</c>) longer than <see cref="MaxLines"/> today; remove a line once split.</summary>
     private static readonly HashSet<string> NotYetSplit = new(StringComparer.Ordinal)
     {
-        "Locatrix.BusinessLogic/Countries/RO/Sources/Ins/Tempo/TempoCountyBuilder.cs",
     };
 
     [Fact]

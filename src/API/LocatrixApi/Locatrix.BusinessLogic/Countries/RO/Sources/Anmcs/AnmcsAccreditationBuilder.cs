@@ -25,7 +25,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Anmcs;
 /// Only the county and the status are read; names serve the duplicate check and are never published. Addresses are free
 /// text (a third to half without a locality) and the 2023–2025 lists have none, so there is no municipality level.
 /// </summary>
-public sealed partial class AnmcsAccreditationBuilder : IDatasetBuilder
+public sealed partial class AnmcsAccreditationBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     public const string Organisation = "autoritatea-nationala-de-managament-al-calitatii-in-sanatate";
 

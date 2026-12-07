@@ -12,7 +12,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Tempo;
 /// The <c>tempo-county</c> spec files (wave 14): an INS TEMPO matrix by [category,] county, read into a
 /// <see cref="TempoCountySpec"/> and built by one <see cref="TempoCountyBuilder"/> per file. Indicators as in
 /// <c>tempo-locality</c> (one matrix holds options or one indicator), optional first year and series breaks, and labels
-/// that name no county with the place each stands for.
+/// that name no county with the place each stands for, and dimensions read at one fixed option.
 /// </summary>
 public sealed partial class TempoCountyKind : SpecKind<TempoCountySpecFile, TempoCountySpec>
 {
@@ -49,6 +49,13 @@ public sealed partial class TempoCountyKind : SpecKind<TempoCountySpecFile, Temp
             breakLabels[seriesBreak.Code] = seriesBreak.Label;
         }
 
+        check.That(file.Fixed is null || file.Fixed.Count > 0, "'fixed' is empty.");
+        check.Unique((file.Fixed ?? new Dictionary<string, string>()).Keys.Select(NameNormalizer.Key), "'fixed' dimension");
+        foreach (var (dimension, option) in file.Fixed ?? new Dictionary<string, string>())
+        {
+            check.That(!string.IsNullOrWhiteSpace(dimension) && !string.IsNullOrWhiteSpace(option), "a 'fixed' entry needs a dimension label and an option label.");
+        }
+
         check.That(file.Places is null || file.Places.Count > 0, "'places' is empty.");
         check.Unique((file.Places ?? []).Select(p => NameNormalizer.Key(p.Label)), "'places' label");
         var country = check.Location().CountryCode;
@@ -68,7 +75,8 @@ public sealed partial class TempoCountyKind : SpecKind<TempoCountySpecFile, Temp
             [.. file.Notes.Select((n, index) => check.Text(n, $"notes[{index}]"))],
             file.FirstYear,
             file.SeriesBreaks?.Select(b => new SeriesBreak(b.Year, b.Code, check.Text(b.Label, $"seriesBreaks {b.Year} label"))).ToList(),
-            file.Places?.Select(p => new TempoPlaceLabel(p.Label.Trim(), p.GeoId, check.Text(p.Note, $"places '{p.Label}' note"))).ToList());
+            file.Places?.Select(p => new TempoPlaceLabel(p.Label.Trim(), p.GeoId, check.Text(p.Note, $"places '{p.Label}' note"))).ToList(),
+            file.Fixed);
         return new SpecFileResult(file.Id, file.Category, spec, [.. spec.Indicators.Select(i => i.Definition)], file.Checks);
     }
 
@@ -95,6 +103,10 @@ public sealed partial class TempoCountyKind : SpecKind<TempoCountySpecFile, Temp
 /// Labels of the matrix's place dimension that are no county name, each with the place it stands for and a note saying
 /// why (e.g. INS gives Bucharest and Ilfov together as "Mun. Bucuresti -incl. SAI": the development region).
 /// </param>
+/// <param name="Fixed">
+/// Dimensions besides the category, places, years and unit, each read at one option (dimension label → option label; wave
+/// 20b: SCL109B's "Forme de invatamant" at "Total"). Every matrix of the file must have each one.
+/// </param>
 public sealed record TempoCountySpecFile(
     string Kind,
     string Id,
@@ -107,6 +119,7 @@ public sealed record TempoCountySpecFile(
     int? FirstYear = null,
     IReadOnlyList<SeriesBreakSpecFile>? SeriesBreaks = null,
     IReadOnlyList<TempoCountyPlaceSpecFile>? Places = null,
+    IReadOnlyDictionary<string, string>? Fixed = null,
     SpecChecksFile? Checks = null,
     [property: JsonPropertyName("$schema")] string? Schema = null);
 

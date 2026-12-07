@@ -44,6 +44,7 @@ public static class ArtifactSchemas
     public const string Changelog = "changelog.schema.json";
     public const string Checks = "checks.schema.json";
     public const string LinksFile = "links.schema.json";
+    public const string TwinsFile = "twins.schema.json";
     public const string RepresentationFile = "representation.schema.json";
     public const string TimetableFile = "timetable.schema.json";
     public const string ContentFile = "content.schema.json";
@@ -115,6 +116,9 @@ public static class ArtifactSchemas
             Document(LinksFile, "Locatrix links (links.json)",
                 "The strongest associations between published indicators across the places of each level, with both coefficients, the places counted, partial ρ given each control and the within-group sign check (ADR-0058). Findings about places, never causes. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(LinksArtifact))),
+            Document(TwinsFile, "Locatrix twins (twins/<CC>/<level>.json)",
+                "For every place of a level with every basis value, the places of the same level that started most alike at the start year: the basis indicators with the period used, each place's start values and its nearest places with their distance over percentile ranks (ADR-0066). Findings about places, never a verdict. Nulls left out.",
+                omitsNull: true, docs, b => b.Ref(typeof(TwinsArtifact))),
             Document(RepresentationFile, "Locatrix representation (representation/<CC>.json)",
                 "The members of a country's chamber of deputies per legislature and constituency, as the chamber publishes them, with its official counters and credit (ADR-0048). No personal details beyond name and party. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(RepresentationArtifact))),
@@ -122,10 +126,10 @@ public static class ArtifactSchemas
                 "A country's scheduled passenger trains as the operators' timetables give them: stations with positions, trains with calendars and timed stops, and the credits (ADR-0051). Scheduled, never live. Written compact, nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(TimetableArtifact))),
             Document(ContentFile, "Locatrix country content (content/<CC>.json)",
-                "A country's dashboard (stat tiles, rankings, coverage words), the plurals of its levels and the order of its place names, from Countries/<CC>/Content/dashboard.json; every id checked against the build's catalog, an entry with an unknown one left out and reported (ADR-0063). Texts per language code, English always. Nulls left out.",
+                "A country's dashboard (stat tiles, rankings, coverage words: its headline indicators, ADR-0065), the plurals of its levels, the order of its place names and the paths of its example files per language, from Countries/<CC>/Content/dashboard.json; every id checked against the build's catalog, an entry with an unknown one left out and reported (ADR-0063). Texts per language code, English always. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(CountryContentArtifact))),
-            Document(ContentExamplesFile, "Locatrix example questions (content/<CC>.examples.json)",
-                "A country's example questions of Analytics (correlation and Groups tabs), from Countries/<CC>/Content/correlations.json and groups.json; every id checked against the build's catalog, an entry with an unknown one left out and reported (ADR-0063). They ask and point, never state a result. Nulls left out.",
+            Document(ContentExamplesFile, "Locatrix example questions (content/<CC>.examples.<language>.json)",
+                "A country's example questions of Analytics (correlation and Groups tabs) in one language, texts as plain strings (ADR-0065), from Countries/<CC>/Content/correlations.json and groups.json; every id checked against the build's catalog, an entry with an unknown one left out and reported (ADR-0063). They ask and point, never state a result. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(ContentExamplesArtifact))),
         ];
     }
@@ -160,6 +164,9 @@ public static class ArtifactSchemas
         [(typeof(ChangelogArtifact), nameof(ChangelogArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(ChecksArtifact), nameof(ChecksArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(LinksArtifact), nameof(LinksArtifact.SchemaVersion))] = Value(SchemaVersion),
+        [(typeof(TwinsArtifact), nameof(TwinsArtifact.SchemaVersion))] = Value(SchemaVersion),
+        [(typeof(TwinsArtifact), nameof(TwinsArtifact.Level))] = Value(GeoLevel),
+        [(typeof(TwinBasisIndicator), nameof(TwinBasisIndicator.Period))] = Value(Period),
         [(typeof(RepresentationArtifact), nameof(RepresentationArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(TimetableArtifact), nameof(TimetableArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(GeoCode), nameof(GeoCode.Scheme))] = Value(b => b.Ref("GeoCodeScheme", () => new JsonObject
@@ -198,7 +205,6 @@ public static class ArtifactSchemas
         [(typeof(CatalogTexts), nameof(CatalogTexts.Part))] = Value(b => b.EnumRef(nameof(CatalogTextsPart), typeof(CatalogTextsPart))),
         [(typeof(CheckTestResult), nameof(CheckTestResult.Test))] = Value(b => b.EnumRef(nameof(CheckTests), typeof(CheckTests))),
         [(typeof(Licence), nameof(Licence.CommercialUse))] = Value(b => b.EnumRef(nameof(CommercialUse), typeof(CommercialUse))),
-        [(typeof(FeaturedRanking), nameof(FeaturedRanking.Mode))] = Value(b => b.EnumRef(nameof(RankingMode), typeof(RankingMode))),
         [(typeof(ContentRanking), nameof(ContentRanking.Mode))] = Value(b => b.EnumRef(nameof(RankingMode), typeof(RankingMode))),
         [(typeof(CountryContentArtifact), nameof(CountryContentArtifact.Version))] = Value(Version),
         [(typeof(CountryContentArtifact), nameof(CountryContentArtifact.LevelPlurals))] = Keys(GeoLevel),

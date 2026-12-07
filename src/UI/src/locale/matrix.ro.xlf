@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "matrix" area (ADR-0026, ai_docs/i18n.md): ids start with "matrix.". Wave 20b, agent A3 (the correlation matrix and the Groups PNG). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="matrix.model.categoryNoun">
+      <notes>
+        <note category="description">Noun in a link notice; a catalog category</note>
+      </notes>
+      <segment>
+        <source>category</source>
+        <target>categorie</target>
+      </segment>
+    </unit>
+    <unit id="matrix.model.levelNoun">
+      <notes>
+        <note category="description">Noun in a link notice; a level of places</note>
+      </notes>
+      <segment>
+        <source>level of places</source>
+        <target>nivel de localități</target>
+      </segment>
+    </unit>
+    <unit id="matrix.model.indicatorNoun">
+      <notes>
+        <note category="description">Noun in a link notice; an indicator of the matrix</note>
+      </notes>
+      <segment>
+        <source>indicator of these categories</source>
+        <target>indicator al acestor categorii</target>
+      </segment>
+    </unit>
+    <unit id="matrix.model.yearNoun">
+      <notes>
+        <note category="description">Noun in a link notice; a year</note>
+      </notes>
+      <segment>
+        <source>year</source>
+        <target>an</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.heading">
+      <notes>
+        <note category="description">Heading of the correlation matrix</note>
+      </notes>
+      <segment>
+        <source> Matrix of correlations </source>
+        <target>Matricea corelațiilor</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.intro">
+      <notes>
+        <note category="description">Under the matrix heading; what to do here</note>
+      </notes>
+      <segment>
+        <source> Pick categories, a level and a year: every pair of up to 12 indicators across the places, as Spearman&apos;s ρ with n. Open a cell for the chart of that pair. </source>
+        <target>Alegeți categorii, un nivel și un an: fiecare pereche de cel mult 12 indicatori, pe locuri, ca ρ Spearman cu n. Deschideți o celulă pentru graficul perechii.</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.indicatorLegend">
+      <notes>
+        <note category="description">Legend of the indicator controls of the matrix</note>
+      </notes>
+      <segment>
+        <source> Indicators </source>
+        <target>Indicatori</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.categories">
+      <notes>
+        <note category="description">Label of the category select of the matrix</note>
+      </notes>
+      <segment>
+        <source>Categories</source>
+        <target>Categorii</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.indicators">
+      <notes>
+        <note category="description">Label of the indicator select of the matrix</note>
+      </notes>
+      <segment>
+        <source>Indicators (<ph id="0" equiv="INTERPOLATION" disp="{{ chosenKeys().length }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ candidateCount() }}"/>, at most <ph id="2" equiv="INTERPOLATION_2" disp="{{ max }}"/>)</source>
+        <target>Indicatori (<ph id="0" equiv="INTERPOLATION"/> din <ph id="1" equiv="INTERPOLATION_1"/>, cel mult <ph id="2" equiv="INTERPOLATION_2"/>)</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.placesLegend">
+      <notes>
+        <note category="description">Legend of the places controls of the matrix</note>
+      </notes>
+      <segment>
+        <source> Places and time </source>
+        <target>Locuri și timp</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.level">
+      <notes>
+        <note category="description">Label of the level select of the matrix</note>
+      </notes>
+      <segment>
+        <source>Places</source>
+        <target>Locuri</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.year">
+      <notes>
+        <note category="description">Label of the year select of the matrix</note>
+      </notes>
+      <segment>
+        <source>Year</source>
+        <target>An</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.latest">
+      <notes>
+        <note category="description">Option; each indicator at its latest period</note>
+      </notes>
+      <segment>
+        <source>Latest of each indicator</source>
+        <target>Cea mai recentă a fiecărui indicator</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.loadError">
+      <notes>
+        <note category="description">Error in the matrix</note>
+      </notes>
+      <segment>
+        <source>Observations could not be loaded.</source>
+        <target>Observațiile nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.tooFew">
+      <notes>
+        <note category="description">Empty state of the matrix; fewer than two indicators</note>
+      </notes>
+      <segment>
+        <source>Choose at least two indicators.</source>
+        <target>Alegeți cel puțin doi indicatori.</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.loading">
+      <notes>
+        <note category="description">Shown while the matrix loads</note>
+      </notes>
+      <segment>
+        <source>Loading observations…</source>
+        <target>Se încarcă observațiile…</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.counts">
+      <notes>
+        <note category="description">Count line of the matrix; places and indicators</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ indicators().length }}"/> indicators across <ph id="1" equiv="INTERPOLATION_1" disp="{{ placeCount() }}"/> places</source>
+        <target><ph id="0" equiv="INTERPOLATION"/> indicatori pe <ph id="1" equiv="INTERPOLATION_1"/> locuri</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.caption">
+      <notes>
+        <note category="description">Caption of the matrix table</note>
+      </notes>
+      <segment>
+        <source> Spearman&apos;s ρ and number of places for every pair of the chosen indicators; each row and column is numbered as in the table of indicators </source>
+        <target>ρ Spearman și numărul de locuri pentru fiecare pereche dintre indicatorii aleși; fiecare rând și coloană are numărul din tabelul indicatorilor</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.keyAria">
+      <notes>
+        <note category="description">Accessible name of the colour key of the matrix</note>
+      </notes>
+      <segment>
+        <source>Colour key</source>
+        <target>Legenda culorilor</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.keyWords">
+      <notes>
+        <note category="description">Words of the colour key of the matrix</note>
+      </notes>
+      <segment>
+        <source> Blue: the ranks rise together (ρ above 0). Orange: one rises as the other falls (ρ below 0). The darker, the larger |ρ|; under 0.2 a cell has no colour. Colour never says better or worse. </source>
+        <target>Albastru: rangurile cresc împreună (ρ peste 0). Portocaliu: unul crește când celălalt scade (ρ sub 0). Cu cât mai închis, cu atât |ρ| e mai mare; sub 0,2 celula nu are culoare. Culoarea nu spune niciodată mai bine sau mai rău.</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.foundKey">
+      <notes>
+        <note category="description">Key of the mark on matrix cells the build also found</note>
+      </notes>
+      <segment>
+        <source>Marked cells are also in the links found by the build (period of the build&apos;s own scan).</source>
+        <target>Celulele marcate se află și printre legăturile găsite de construcție (perioada propriei ei analize).</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.indicatorsHeading">
+      <notes>
+        <note category="description">Heading of the table of indicators of the matrix</note>
+      </notes>
+      <segment>
+        <source> Indicators </source>
+        <target>Indicatori</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.indicatorsCaption">
+      <notes>
+        <note category="description">Caption of the table of the matrix&apos;s indicators</note>
+      </notes>
+      <segment>
+        <source> The indicators of the matrix with the period and the number of places of each </source>
+        <target>Indicatorii matricei, cu perioada și numărul de locuri ale fiecăruia</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.colIndicator">
+      <notes>
+        <note category="description">Column of the matrix&apos;s indicators</note>
+      </notes>
+      <segment>
+        <source> Indicator </source>
+        <target>Indicator</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.colPeriod">
+      <notes>
+        <note category="description">Column of the matrix&apos;s indicators</note>
+      </notes>
+      <segment>
+        <source> Period </source>
+        <target>Perioadă</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.colPlaces">
+      <notes>
+        <note category="description">Column of the matrix&apos;s indicators</note>
+      </notes>
+      <segment>
+        <source> Places (n) </source>
+        <target>Locuri (n)</target>
+      </segment>
+    </unit>
+    <unit id="matrix.panel.colSource">
+      <notes>
+        <note category="description">Column of the matrix&apos;s indicators</note>
+      </notes>
+      <segment>
+        <source> Source </source>
+        <target>Sursă</target>
+      </segment>
+    </unit>
+    <unit id="matrix.notes.rho">
+      <notes>
+        <note category="description">Note under the correlation matrix; what a cell is</note>
+      </notes>
+      <segment>
+        <source>Each cell is Spearman&apos;s ρ: the places are ranked on each indicator and the ranks compared, so it follows any steady rise or fall. It is computed in the browser from the published values; n is the places that have both.</source>
+        <target>Fiecare celulă este ρ Spearman: locurile sunt ordonate după fiecare indicator și se compară rangurile, deci urmărește orice creștere sau scădere constantă. Se calculează în browser din valorile publicate; n este numărul de locuri care le au pe amândouă.</target>
+      </segment>
+    </unit>
+    <unit id="matrix.notes.ecological">
+      <notes>
+        <note category="description">Note under the correlation matrix; places not people</note>
+      </notes>
+      <segment>
+        <source>Cells describe places, not the people in them: a link across places says nothing about individuals (the ecological fallacy), and no cell says one indicator causes another.</source>
+        <target>Celulele descriu locuri, nu oamenii din ele: o legătură între locuri nu spune nimic despre indivizi (eroarea ecologică), iar nicio celulă nu spune că un indicator îl provoacă pe altul.</target>
+      </segment>
+    </unit>
+    <unit id="matrix.notes.limits">
+      <notes>
+        <note category="description">Note under the correlation matrix; period and size limits</note>
+      </notes>
+      <segment>
+        <source>Each indicator is shown at the period named in the table of indicators; at most <ph id="0" equiv="max" disp="max"/> indicators are compared at once, and a pair needs <ph id="1" equiv="min" disp="min"/> places with both values.</source>
+        <target>Fiecare indicator apare la perioada din tabelul indicatorilor; se compară cel mult <ph id="0" equiv="max"/> indicatori deodată, iar o pereche are nevoie de <ph id="1" equiv="min"/> locuri cu ambele valori.</target>
+      </segment>
+    </unit>
+    <unit id="matrix.notes.forbidden">
+      <notes>
+        <note category="description">Note under the correlation matrix; empty cells</note>
+      </notes>
+      <segment>
+        <source>Cells marked × are left empty: justice indicators are never set against civic or identity ones, in either order.</source>
+        <target>Celulele marcate × sunt lăsate goale: indicatorii de justiție nu sunt niciodată puși față în față cu cei civici sau de identitate, în niciuna dintre ordini.</target>
+      </segment>
+    </unit>
+    <unit id="matrix.cell.forbidden">
+      <notes>
+        <note category="description">Cell of the correlation matrix left empty</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="x" disp="x"/> and <ph id="1" equiv="y" disp="y"/>: never combined (a justice indicator with a civic or identity one)</source>
+        <target><ph id="0" equiv="x"/> și <ph id="1" equiv="y"/>: nu se combină niciodată (un indicator de justiție cu unul civic sau de identitate)</target>
+      </segment>
+    </unit>
+    <unit id="matrix.cell.few">
+      <notes>
+        <note category="description">Cell of the correlation matrix without a value; too few places</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="x" disp="x"/> and <ph id="1" equiv="y" disp="y"/>: too few places with both values (<ph id="2" equiv="n" disp="n"/>)</source>
+        <target><ph id="0" equiv="x"/> și <ph id="1" equiv="y"/>: prea puține locuri cu ambele valori (<ph id="2" equiv="n"/>)</target>
+      </segment>
+    </unit>
+    <unit id="matrix.cell.flat">
+      <notes>
+        <note category="description">Cell of the correlation matrix without a value; one indicator has one value only</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="x" disp="x"/> and <ph id="1" equiv="y" disp="y"/>: no variation in one of them (<ph id="2" equiv="n" disp="n"/> places)</source>
+        <target><ph id="0" equiv="x"/> și <ph id="1" equiv="y"/>: unul dintre ei nu variază (<ph id="2" equiv="n"/> locuri)</target>
+      </segment>
+    </unit>
+    <unit id="matrix.cell.rhoFound">
+      <notes>
+        <note category="description">Cell of the correlation matrix; found by the build too</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="x" disp="x"/> and <ph id="1" equiv="y" disp="y"/>: ρ <ph id="2" equiv="rho" disp="rho"/>, <ph id="3" equiv="n" disp="n"/> places, found by the build. Opens the chart</source>
+        <target><ph id="0" equiv="x"/> și <ph id="1" equiv="y"/>: ρ <ph id="2" equiv="rho"/>, <ph id="3" equiv="n"/> locuri, găsită și de construcție. Deschide graficul</target>
+      </segment>
+    </unit>
+    <unit id="matrix.cell.rho">
+      <notes>
+        <note category="description">Cell of the correlation matrix</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="x" disp="x"/> and <ph id="1" equiv="y" disp="y"/>: ρ <ph id="2" equiv="rho" disp="rho"/>, <ph id="3" equiv="n" disp="n"/> places. Opens the chart</source>
+        <target><ph id="0" equiv="x"/> și <ph id="1" equiv="y"/>: ρ <ph id="2" equiv="rho"/>, <ph id="3" equiv="n"/> locuri. Deschide graficul</target>
+      </segment>
+    </unit>
+    <unit id="matrix.switch.aria">
+      <notes>
+        <note category="description">Accessible name of the switch between the two-indicator chart and the
+        matrix</note>
+      </notes>
+      <segment>
+        <source>Correlation view</source>
+        <target>Vizualizarea corelației</target>
+      </segment>
+    </unit>
+    <unit id="matrix.switch.pair">
+      <notes>
+        <note category="description">Switch option; one pair of indicators as a chart</note>
+      </notes>
+      <segment>
+        <source>Two indicators</source>
+        <target>Doi indicatori</target>
+      </segment>
+    </unit>
+    <unit id="matrix.switch.matrix">
+      <notes>
+        <note category="description">Switch option; many indicators at once as a grid of coefficients</note>
+      </notes>
+      <segment>
+        <source>Matrix of many</source>
+        <target>Matrice cu mai mulți</target>
+      </segment>
+    </unit>
+    <unit id="matrix.groups.imageTitle">
+      <notes>
+        <note category="description">Title in the footer of a downloaded Groups strip chart; the indicator with its period, the grouping, the level such as county</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="label"/>, by <ph id="1" equiv="grouping" disp="grouping"/>, <ph id="2" equiv="level" disp="noun"/> places</source>
+        <target><ph id="0" equiv="indicator"/>, după <ph id="1" equiv="grouping"/>, locuri de tip <ph id="2" equiv="level"/></target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

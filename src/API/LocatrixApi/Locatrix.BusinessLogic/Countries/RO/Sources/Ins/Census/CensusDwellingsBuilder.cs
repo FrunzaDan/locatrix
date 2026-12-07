@@ -22,7 +22,7 @@ public sealed record CensusDwellingsTable(CensusRow National, IReadOnlyList<Cens
 /// nothing, it only checks that the rows add up. The table names places without SIRUTA codes, so UATs are matched by
 /// name within their county (<see cref="UatNameMatcher.Match"/>); anything unmatched is reported.
 /// </summary>
-public sealed class CensusDwellingsBuilder : IDatasetBuilder
+public sealed class CensusDwellingsBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     /// <summary>INS's data columns 1–10 of table 7.12.</summary>
     public const int Columns = 10;

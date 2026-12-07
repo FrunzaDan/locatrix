@@ -26,7 +26,7 @@ public sealed record CensusBlock(CensusRow County, IReadOnlyList<CensusRow> Loca
 /// value is INS's ROMANIA row (sheet 1.03.1); nothing is summed across places. The table names places without SIRUTA
 /// codes, so UATs are matched by name within their county; anything unmatched is reported, never dropped silently.
 /// </summary>
-public sealed partial class CensusAgeBuilder : IDatasetBuilder
+public sealed partial class CensusAgeBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     public const string ResultsPage = "https://www.recensamantromania.ro/rezultate-rpl-2021/rezultate-definitive/";
 

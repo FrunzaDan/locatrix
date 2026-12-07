@@ -25,7 +25,9 @@ files are cached under the portal's host (`data-gov-ro`).
 
 - `table` specs: none yet (`grep -l '"kind": "table"' Countries/*/Specs/*/*.json`). PNRR chargers, teachers by grade and
   health units need logic the kind does not allow, so they stay C# (wave M3).
-- `points` specs: `ro-wastewater-plants` (ANAR, Directive 91/271/EEC report 2022, 1,622 points).
+- `points` specs: `ro-wastewater-plants` (ANAR, Directive 91/271/EEC report 2022, 1,622 points) and
+  `ro-wastewater-agglomerations` (the same report's Art. 15 agglomerations, 2,978 points; load in p.e. as text).
+- `points` limits: '.' decimals only, no thousands separators, CSV/GeoJSON only (no XML), one row per id.
 
 ## Known behaviour
 

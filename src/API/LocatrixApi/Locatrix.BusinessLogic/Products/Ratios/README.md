@@ -4,7 +4,8 @@
 
 The `ratio` spec kind (ADR-0012). A spec names numerator and denominator inputs, each one indicator or a signed sum, and
 the formula shows every term. `RatioDatasetBuilder` builds one dataset per spec file; `RatioKind` reads and checks the
-file; `Core/Specs/RatioInputCheck` checks the inputs against the pipeline's builders and `RatioPeriods` aligns periods.
+file; `RatioInputCheck` checks the inputs against the pipeline's builders at start-up (through
+`RatiosModule.CheckInputs`) and `RatioPeriods` aligns periods.
 
 ## Sources
 

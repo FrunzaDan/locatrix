@@ -4,7 +4,8 @@
 
 The `point-count` spec kind (ADR-0045). A spec names a published overlay, a zero rule, a date property or a snapshot
 period, plausible years and filters. `PointCountBuilder` counts the overlay's points per UAT and year;
-`PointCountOverlayReader` reads the overlay; `PointCountInputs` holds the inputs; `PointCountKind` reads and checks the
+`PointCountOverlayReader` reads the overlay (Core's derived step asks through `IOverlayCountBuilder.ReadFeatures`, a
+Core contract with `IDerivedDatasetBuilder`); `PointCountInputs` holds the inputs; `PointCountKind` reads and checks the
 file. The overlay's properties are checked against its builder when the pipeline is put together.
 
 ## Sources

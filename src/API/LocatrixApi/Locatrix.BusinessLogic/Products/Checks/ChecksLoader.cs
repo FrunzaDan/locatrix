@@ -99,7 +99,7 @@ public static partial class ChecksLoader
 
     /// <summary>
     /// Checks every side against what the pipeline can build, when it is put together (as the ratio inputs,
-    /// <see cref="RatioInputCheck"/>): the dataset is built by some builder and has each indicator. Whether a build
+    /// <c>Ratios/RatioInputCheck</c>): the dataset is built by some builder and has each indicator. Whether a build
     /// actually published it is found when the step runs (a warning, the check skipped).
     /// </summary>
     /// <param name="buildable">Dataset id → the indicator ids its builder can publish.</param>

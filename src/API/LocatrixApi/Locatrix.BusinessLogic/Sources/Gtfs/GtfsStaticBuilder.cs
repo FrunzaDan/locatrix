@@ -14,7 +14,7 @@ public sealed record GtfsPlacedStop(string SourceId, GtfsStopService Stop, strin
 
 /// <summary>
 /// City public transport from the static GTFS feeds a <c>gtfs-static</c> spec lists (ADR-0054). Each feed is read in one
-/// pass (<see cref="GtfsFeed.Read"/>); its served stops are placed in UATs by point-in-polygon on ANCPI's UAT polygons,
+/// pass (<see cref="GtfsFeed.Read"/>); its served stops are placed in UATs by point-in-polygon on the pack's lowest-level polygons (Romania: ANCPI's UAT polygons),
 /// as the railway stations are (<see cref="LowestLevelPlacing"/>). Per UAT: stops, routes and average weekday departures. Only
 /// UATs with at least one placed stop get values: a UAT without a feed has no value, never 0. County and national
 /// values add up those UATs; where not every UAT of the county (or country) has a value they carry a coverage-gap flag

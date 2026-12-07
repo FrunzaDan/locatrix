@@ -324,3 +324,37 @@ The per-wave plans of waves 1–15 were folded in here on 2026-12-05.
 - Decision: keep place files whole and one bundle; revisit at 1 GB compressed, more than weekly releases, a `places`
   step over 5 minutes, a place file over 1 MB / 150 KB gzip, or a second country (then split by country first).
 - That closes the modularity plan (phases 0–8, ADRs 0059–0064).
+
+## Wave 20 (2026-12-06/07): modularity leftovers, data candidates, analytics ideas (ADRs 0065–0069)
+
+Owner: "implement it. go with your recommendations" (plan questions assumed; roadmap row "Wave 20"). Two launches,
+13 agents in clones (20a: M1, M2, M3, D1, D2; 20b: D3, D4, D5, D6, R, A1, A2, A3).
+- Modularity: `Core/` uses no module (seams `IDerivedDatasetBuilder`, `IOverlayCountBuilder`, `IPlaceFilesWriter`,
+  `IPipelineModule.CheckInputs`/`SpecSources`; `ModuleBoundaryTests` allow-lists empty; ADR-0059 amended); generic
+  modules take texts and registers from the pack (`StatisticsOffice`, `HeritageRegister`, …) and ids from
+  `CountryIds.Of`; every `Countries/RO/` builder `IRomaniaSpecific`; live layer `ro-usgs-earthquakes` (old id kept);
+  contract v4 amended before release (ADR-0065): examples per language (3D tab −17.8 kB gzip), no catalog `featured`.
+- Data: local budgets 2015–2023 from MDLPA's dpfbl page (17 datasets now 1999–2024, no gap; licence not stated, O16);
+  `ro-city-transit` 17 → 28 feeds (UATs 172 → 283); `ro-performing-institutions-uat` (ART103B/D),
+  `ro-school-labs-gyms-county` (SCL106B/107B), `ro-graduates-county` and `-form-county` (SCL109B, `tempo-county`
+  `fixed`), `ro-minimum-income-monthly`/`-county`/`-per-1000` (ANPIS VMG, module `Anpis`), `ro-ran-sites-uat` and
+  `-per-100km2`; overlays `ro-wastewater-agglomerations` (2,978), `ro-ran-archaeological-sites` (926 of 27,502 sites
+  have positions; CC BY-SA 4.0), `ro-cnair-main-roads` (299 sections, module `Cnair`). ADR-0068 (NetCDF) and ADR-0069
+  (CORINE) proposed, nothing built.
+- Analytics: Gaps tab (CV, Gini, Lorenz, fifths, "did the places behind catch up?" with ρ and partial ρ;
+  [web-gaps](../../ai_docs/web-gaps.md)); correlation matrix (≤ 12 indicators, ρ and n, `links.json` marks); Groups PNG;
+  twins (ADR-0066: `Products/Twins`, `twins/RO/<level>.json`, place-page section "Places that started alike").
+  Gaps links checked on published data, for future examples (no content kind yet): `tab=gaps&gapind=ro-gdp-nuts3/
+  gdp_per_inhabitant&gaplevel=nuts3&gapcatch=1&gapchange=diff`; `…ro-local-budget-per-capita/own_revenue_per_capita&gaplevel=lau
+  &gapcatch=1&gapchange=pct`; `…ro-registered-unemployment/unemployment_rate&gaplevel=nuts3&gapcatch=1`; `…ro-gdp-nuts3/gdp_total&gaplevel=nuts3`.
+- Main session: merges (5 conflicts by hand: analytics page and URL state, `01-data-sources.md`), former ids for
+  `gapind` and `mind` (`listBeforeSlash`), the municipal twins basis without employees per 1,000, a stale budget caveat,
+  the global-search e2e locator, performance budgets re-measured (catalog +6 %, build report +694 kB on the datasets
+  page; God's Eye kept at the larger run). D6 stalled ~12 h on its own wait loops; resumed.
+- Builds: after 20a a full build (every step reran): 231 steps, only the 3 new ones differ in status or issue counts;
+  after 20b: 241 steps (141 published, 100 partial, 0 failed), only the 10 new steps and the expected budget/GTFS issue
+  counts differ. Catalog: 208 datasets, 1,748 indicators, 21 overlays, 86 sources. 20a gate: .NET 1837, web 1406, e2e
+  desktop 253 + 2 skipped, timing 27.
+- Final gate (2026-12-07): `./build-test.sh` .NET 1885/1885, web 207 files / 1450 tests, e2e 3 failures (place-page axe
+  timeout under load, global-search locator bug, datasets data budget); after the locator fix and re-measured budgets
+  the e2e rerun gave desktop 264 passed (2 skipped), timing 27 passed.

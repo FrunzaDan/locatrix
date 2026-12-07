@@ -38,7 +38,7 @@ public sealed record VehicleRegisterFile(bool HasFuel, IReadOnlyDictionary<strin
 /// JUDET, CATEGORIE_NATIONALA, …, TOTAL (2012, 2013) and VALUE_NAME (the county), RAR_CATEGORY, …, COUNT(*) (2014); their
 /// resources are named "parc_auto_YYYY.csv" and dated only in the description ("parcul auto la 31.12.YYYY").
 /// </summary>
-public sealed partial class RegisteredVehiclesBuilder : IDatasetBuilder
+public sealed partial class RegisteredVehiclesBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     public const string Package = "parc-auto-romania";
 

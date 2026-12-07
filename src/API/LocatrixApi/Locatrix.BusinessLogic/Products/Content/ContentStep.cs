@@ -20,8 +20,9 @@ namespace Locatrix.BusinessLogic.Products.Content;
 /// <summary>
 /// Country content as published data (ADR-0063): each pack's <see cref="ICountryPack.ContentFolder"/>
 /// (<c>dashboard.json</c>, <c>correlations.json</c>, <c>groups.json</c>), every id checked against this build's catalog
-/// as scenes are (ADR-0043), written to <c>content/&lt;CC&gt;.json</c> and <c>content/&lt;CC&gt;.examples.json</c>; the
-/// catalog's country entry names the first. An entry with a problem (an unknown dataset, indicator, level or period, a
+/// as scenes are (ADR-0043), written to <c>content/&lt;CC&gt;.json</c> and, per catalog language,
+/// <c>content/&lt;CC&gt;.examples.&lt;language&gt;.json</c> (ADR-0065: plain texts, so a tab reads its language only); the
+/// catalog's country entry names the first, the first names the others. An entry with a problem (an unknown dataset, indicator, level or period, a
 /// missing text) is left out and reported as an error naming it, never published broken and never dropped silently.
 /// One report step, <c>content</c>: a dependent of the datasets it names (ADR-0034), kept when their versions, the files
 /// and the code are unchanged (ADR-0038).
@@ -43,6 +44,7 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
     private readonly IArtifactStore _store;
     private readonly IReadOnlyList<ICountryPack> _packs;
     private readonly IReadOnlyList<ContentFileText> _files;
+    private readonly IReadOnlyList<string> _languages;
     private readonly string _hash;
 
     public ContentStep(IArtifactStore store, IEnumerable<ICountryPack> packs)
@@ -51,13 +53,19 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
     }
 
     /// <param name="files">The content files (tests give their own).</param>
-    public ContentStep(IArtifactStore store, IEnumerable<ICountryPack> packs, IReadOnlyList<ContentFileText> files)
+    /// <param name="languages">
+    /// The catalog's languages, English first: every text needs each, and the examples are published once per language
+    /// (default: English and the embedded translations' languages, <see cref="TextTranslations.EmbeddedLanguages"/>).
+    /// </param>
+    public ContentStep(
+        IArtifactStore store, IEnumerable<ICountryPack> packs, IReadOnlyList<ContentFileText> files, IReadOnlyList<string>? languages = null)
     {
         ArgumentNullException.ThrowIfNull(packs);
         ArgumentNullException.ThrowIfNull(files);
         _store = store;
         _packs = [.. packs];
         _files = files;
+        _languages = languages ?? [LocalisedText.English, .. TextTranslations.EmbeddedLanguages];
         _hash = ContentFiles.Hash(files);
     }
 
@@ -74,13 +82,15 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
     /// <summary>The published path of a country's content, relative to the data root.</summary>
     public static string FilePath(string countryCode) => $"content/{countryCode}.json";
 
-    /// <summary>The published path of a country's example questions.</summary>
-    public static string ExamplesPath(string countryCode) => $"content/{countryCode}.examples.json";
+    /// <summary>The published path of a country's example questions in one language (ADR-0065).</summary>
+    public static string ExamplesPath(string countryCode, string language) => $"content/{countryCode}.examples.{language}.json";
 
     /// <summary>The files the step publishes (what a kept step must still find).</summary>
     public IReadOnlyList<string> Files =>
     [
-        .. CountryCodes.SelectMany(code => HasExamples(code) ? new[] { FilePath(code), ExamplesPath(code) } : [FilePath(code)]),
+        .. CountryCodes.SelectMany(code => HasExamples(code)
+            ? [FilePath(code), .. _languages.Select(language => ExamplesPath(code, language))]
+            : new[] { FilePath(code) }),
     ];
 
     /// <summary>Every dataset an entry names (ADR-0034): a rebuilt dataset reruns the step.</summary>
@@ -121,7 +131,7 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
     public FingerprintParts Fingerprint(IReadOnlyList<DatasetInfo> datasets)
     {
         ArgumentNullException.ThrowIfNull(datasets);
-        return new FingerprintParts(StepCode.HashOf(typeof(ContentStep)), string.Join(" ", CountryCodes))
+        return new FingerprintParts(StepCode.HashOf(typeof(ContentStep)), $"{string.Join(" ", CountryCodes)} {string.Join(" ", _languages)}")
         {
             Spec = _hash,
             Datasets = InputDatasetIds.ToDictionary(
@@ -140,24 +150,28 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
         foreach (var code in CountryCodes)
         {
             var pack = CountryPacks.Of(_packs, code);
-            var catalog = new ContentCatalog(code, [.. pack.Levels(new Dictionary<string, string>()).Select(l => l.Id)], datasets,
-                [LocalisedText.English, .. TextTranslations.EmbeddedLanguages]);
+            var catalog = new ContentCatalog(code, [.. pack.Levels(new Dictionary<string, string>()).Select(l => l.Id)], datasets, _languages);
             var (content, examples, entries, kept) = Build(code, catalog, issues);
             read += entries;
             published += kept;
             Write(FilePath(code), content, buildTime);
-            if (examples is not null)
+            foreach (var file in examples)
             {
-                Write(ExamplesPath(code), examples, buildTime);
+                Write(ExamplesPath(code, file.Language), file, buildTime);
             }
+
+            RemoveOtherExampleFiles(code, [.. examples.Select(e => ExamplesPath(code, e.Language))]);
         }
 
         var status = issues.HasErrors ? DatasetStatus.Failed : issues.HasWarnings ? DatasetStatus.Partial : DatasetStatus.Published;
         return new BuildStepResult(StepId, StepId, status, buildTime, timer.ElapsedMilliseconds, read, published, issues.Issues);
     }
 
-    /// <summary>One country's content: the entries that pass every check; the count of entries read and published.</summary>
-    private (CountryContentArtifact Content, ContentExamplesArtifact? Examples, int Read, int Published) Build(
+    /// <summary>
+    /// One country's content: the entries that pass every check, the examples once per language (none when the country
+    /// has no example files); the count of entries read and published.
+    /// </summary>
+    private (CountryContentArtifact Content, IReadOnlyList<ContentExamplesArtifact> Examples, int Read, int Published) Build(
         string code, ContentCatalog catalog, IssueLog issues)
     {
         var files = _files.Where(f => f.CountryCode == code).ToList();
@@ -181,13 +195,17 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
             CountryContentArtifact.CurrentSchemaVersion, "", code, collation, plurals, coverage.Count == 0 ? null : coverage,
             counter.Keep(dashboardPath, "KPI", dashboard?.Kpis, (k, i) => $"{i + 1} ({k.Ref.DatasetId}/{k.Ref.IndicatorId})", k => ContentChecks.Problems(k, catalog)),
             counter.Keep(dashboardPath, "ranking", dashboard?.Rankings, (r, i) => $"{i + 1} ({r.Ref.DatasetId}/{r.Ref.IndicatorId})", r => ContentChecks.Problems(r, catalog)),
-            hasExamples ? ExamplesPath(code) : null);
-        var examples = hasExamples
-            ? new ContentExamplesArtifact(
-                ContentExamplesArtifact.CurrentSchemaVersion, "", code,
-                counter.KeepExamples(files, ContentFiles.Correlations, correlations?.Correlations, e => e.Id, e => ContentChecks.Problems(e, catalog)),
-                counter.KeepExamples(files, ContentFiles.Groups, groups?.Groups, e => e.Id, e => ContentChecks.Problems(e, catalog)))
-            : null;
+            hasExamples ? _languages.ToDictionary(l => l, l => ExamplesPath(code, l), StringComparer.Ordinal) : null);
+        if (!hasExamples)
+        {
+            return (content, [], counter.Read, counter.Published);
+        }
+
+        var keptCorrelations = counter.KeepExamples(files, ContentFiles.Correlations, correlations?.Correlations, e => e.Id, e => ContentChecks.Problems(e, catalog));
+        var keptGroups = counter.KeepExamples(files, ContentFiles.Groups, groups?.Groups, e => e.Id, e => ContentChecks.Problems(e, catalog));
+        var examples = _languages.Select(language => new ContentExamplesArtifact(
+            ContentExamplesArtifact.CurrentSchemaVersion, "", code, language,
+            [.. keptCorrelations.Select(e => e.In(language))], [.. keptGroups.Select(e => e.In(language))])).ToList();
         return (content, examples, counter.Read, counter.Published);
     }
 
@@ -239,6 +257,19 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
             _ => throw new ArgumentException($"Not a content artifact: {typeof(T).Name}.", nameof(artifact)),
         };
         _store.Write(path, JsonSerializer.SerializeToUtf8Bytes(versioned, versioned.GetType(), Json));
+    }
+
+    /// <summary>
+    /// Deletes the country's example files this run did not write: the one-file <c>content/&lt;CC&gt;.examples.json</c> of
+    /// the contract before ADR-0065, a language no longer published, all of them when the country has no examples.
+    /// </summary>
+    private void RemoveOtherExampleFiles(string code, IReadOnlyCollection<string> written)
+    {
+        var prefix = $"content/{code}.examples.";
+        foreach (var path in _store.List("content").Where(p => p.StartsWith(prefix, StringComparison.Ordinal) && !written.Contains(p)))
+        {
+            _store.Delete(path);
+        }
     }
 
     private bool HasExamples(string code) =>

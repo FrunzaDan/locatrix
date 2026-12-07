@@ -38,6 +38,7 @@ import {
 } from '../../interfaces/observations';
 import { PlaceArtifact } from '../../interfaces/place';
 import { RepresentationArtifact } from '../../interfaces/representation';
+import { TwinsArtifact } from '../../interfaces/twins';
 import { TimetableArtifact } from '../../interfaces/timetable';
 import { ContentExamplesArtifact, CountryContentArtifact } from '../../interfaces/content';
 import { localiseCatalog, localiseDetails, TextTable } from './catalog-text';
@@ -357,6 +358,10 @@ export class StaticDataSource extends LocatrixDataSource {
     return this.get<LinksArtifact>('links.json', PREVIOUS_VERSION.own);
   }
 
+  override twins(countryCode: string, level: GeoLevel): Observable<TwinsArtifact> {
+    return this.get<TwinsArtifact>(`twins/${countryCode}/${level}.json`, PREVIOUS_VERSION.newKind);
+  }
+
   artifactUrl(relativePath: string): string {
     return `${this.baseUrl}/${relativePath}`;
   }
@@ -391,13 +396,18 @@ export class StaticDataSource extends LocatrixDataSource {
     );
   }
 
-  override contentExamples(countryCode: string): Observable<ContentExamplesArtifact> {
+  override contentExamples(
+    countryCode: string,
+    language: string,
+  ): Observable<ContentExamplesArtifact> {
     return this.content(countryCode).pipe(
-      switchMap((c) =>
-        c.examples
-          ? this.get<ContentExamplesArtifact>(c.examples, PREVIOUS_VERSION.newKind)
-          : throwError(() => new Error(`No example questions published for ${countryCode}`)),
-      ),
+      switchMap((c) => {
+        // The content names each language's file (ADR-0065): a language without one reads English, with no failed request.
+        const path = c.examples?.[language] ?? c.examples?.[SOURCE_LANGUAGE];
+        return path
+          ? this.get<ContentExamplesArtifact>(path, PREVIOUS_VERSION.newKind)
+          : throwError(() => new Error(`No example questions published for ${countryCode}`));
+      }),
     );
   }
 

@@ -1,0 +1,466 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-school-labs-gyms-county",
+  "title": {
+    "en": "School laboratories and gymnasiums per county",
+    "ro": "Laboratoare și săli de gimnastică școlare, pe județe"
+  },
+  "description": {
+    "en": "Number of school laboratories and gymnasiums by level of education, per county, development region and for the country, from 1990, at the start of the school year.",
+    "ro": "Numărul laboratoarelor și sălilor de gimnastică școlare pe niveluri de învățământ, pe județe, regiuni de dezvoltare și pe țară, din 1990, la începutul anului școlar."
+  },
+  "category": "education",
+  "tags": [
+    "education",
+    "schools",
+    "equipment",
+    "county"
+  ],
+  "firstYear": 1990,
+  "places": [
+    {
+      "label": "Mun. Bucuresti -incl. SAI",
+      "geoId": "RO32",
+      "note": {
+        "en": "For the early years INS may give Bucharest and Ilfov county together (\"Mun. Bucuresti -incl. SAI\"); that row is published for the București-Ilfov development region.",
+        "ro": "Pentru primii ani INS poate da municipiul București și județul Ilfov împreună („Mun. Bucuresti -incl. SAI”); acest rând este publicat pentru regiunea de dezvoltare București-Ilfov."
+      }
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS TEMPO, matrices SCL106B (laboratories) and SCL107B (gymnasiums), by level of education, counties and development regions. Counted where the school is; higher-education data is by the location of the faculty.",
+      "ro": "Sursa: INS TEMPO, matricele SCL106B (laboratoare) și SCL107B (săli de gimnastică), pe niveluri de învățământ, județe și regiuni de dezvoltare. Numărate unde se află școala; datele pentru învățământul superior sunt după localitatea facultății."
+    },
+    {
+      "en": "The levels overlap (for example primary and lower secondary is split into mainstream and special; higher education into public and private), so the levels are not summed to the total. For special primary and lower secondary INS estimated the school years 2014/2015 and 2015/2016.",
+      "ro": "Nivelurile se suprapun (de exemplu primar și gimnazial este împărțit în de masă și special; universitarul în public și privat), deci nivelurile nu se însumează la total. Pentru învățământul special primar și gimnazial INS a estimat anii școlari 2014/2015 și 2015/2016."
+    }
+  ],
+  "indicators": [
+    {
+      "matrix": "SCL106B",
+      "option": "Total",
+      "id": "labs_total",
+      "name": {
+        "en": "School laboratories: All levels",
+        "ro": "Laboratoare școlare: Toate nivelurile"
+      },
+      "description": {
+        "en": "School laboratories (rooms of an education unit with equipment for experiments and practical work) of the level, at the start of the school year (INS), counted where the school is.",
+        "ro": "Laboratoare școlare (încăperi ale unității de învățământ dotate pentru experimente și lucrări practice) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "laboratories",
+        "ro": "laboratoare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL106B",
+      "option": "Invatamant primar si gimnazial (inclusiv invatamantul special)",
+      "id": "labs_compulsory",
+      "name": {
+        "en": "School laboratories: Primary and lower secondary (including special)",
+        "ro": "Laboratoare școlare: Primar și gimnazial (inclusiv special)"
+      },
+      "description": {
+        "en": "School laboratories (rooms of an education unit with equipment for experiments and practical work) of the level, at the start of the school year (INS), counted where the school is.",
+        "ro": "Laboratoare școlare (încăperi ale unității de învățământ dotate pentru experimente și lucrări practice) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "laboratories",
+        "ro": "laboratoare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL106B",
+      "option": "Invatamant primar si gimnazial",
+      "id": "labs_compulsory_mass",
+      "name": {
+        "en": "School laboratories: Primary and lower secondary: mainstream",
+        "ro": "Laboratoare școlare: Primar și gimnazial: de masă"
+      },
+      "description": {
+        "en": "School laboratories (rooms of an education unit with equipment for experiments and practical work) of the level, at the start of the school year (INS), counted where the school is.",
+        "ro": "Laboratoare școlare (încăperi ale unității de învățământ dotate pentru experimente și lucrări practice) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "laboratories",
+        "ro": "laboratoare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL106B",
+      "option": "Invatamant special primar si gimnazial",
+      "id": "labs_compulsory_special",
+      "name": {
+        "en": "School laboratories: Primary and lower secondary: special",
+        "ro": "Laboratoare școlare: Primar și gimnazial: special"
+      },
+      "description": {
+        "en": "School laboratories (rooms of an education unit with equipment for experiments and practical work) of the level, at the start of the school year (INS), counted where the school is.",
+        "ro": "Laboratoare școlare (încăperi ale unității de învățământ dotate pentru experimente și lucrări practice) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "laboratories",
+        "ro": "laboratoare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL106B",
+      "option": "Invatamant liceal",
+      "id": "labs_upper",
+      "name": {
+        "en": "School laboratories: Upper secondary (lyceum)",
+        "ro": "Laboratoare școlare: Liceal"
+      },
+      "description": {
+        "en": "School laboratories (rooms of an education unit with equipment for experiments and practical work) of the level, at the start of the school year (INS), counted where the school is.",
+        "ro": "Laboratoare școlare (încăperi ale unității de învățământ dotate pentru experimente și lucrări practice) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "laboratories",
+        "ro": "laboratoare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL106B",
+      "option": "Invatamant profesional",
+      "id": "labs_vocational",
+      "name": {
+        "en": "School laboratories: Vocational",
+        "ro": "Laboratoare școlare: Profesional"
+      },
+      "description": {
+        "en": "School laboratories (rooms of an education unit with equipment for experiments and practical work) of the level, at the start of the school year (INS), counted where the school is.",
+        "ro": "Laboratoare școlare (încăperi ale unității de învățământ dotate pentru experimente și lucrări practice) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "laboratories",
+        "ro": "laboratoare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL106B",
+      "option": "Invatamant postliceal si de maistri",
+      "id": "labs_postsec",
+      "name": {
+        "en": "School laboratories: Post-secondary and foremen",
+        "ro": "Laboratoare școlare: Postliceal și de maiștri"
+      },
+      "description": {
+        "en": "School laboratories (rooms of an education unit with equipment for experiments and practical work) of the level, at the start of the school year (INS), counted where the school is.",
+        "ro": "Laboratoare școlare (încăperi ale unității de învățământ dotate pentru experimente și lucrări practice) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "laboratories",
+        "ro": "laboratoare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL106B",
+      "option": "Invatamant universitar",
+      "id": "labs_univ",
+      "name": {
+        "en": "School laboratories: Higher education",
+        "ro": "Laboratoare școlare: Universitar"
+      },
+      "description": {
+        "en": "School laboratories (rooms of an education unit with equipment for experiments and practical work) of the level, at the start of the school year (INS), counted where the school is.",
+        "ro": "Laboratoare școlare (încăperi ale unității de învățământ dotate pentru experimente și lucrări practice) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "laboratories",
+        "ro": "laboratoare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL106B",
+      "option": "Invatamant universitar-public",
+      "id": "labs_univ_public",
+      "name": {
+        "en": "School laboratories: Higher education: public",
+        "ro": "Laboratoare școlare: Universitar: public"
+      },
+      "description": {
+        "en": "School laboratories (rooms of an education unit with equipment for experiments and practical work) of the level, at the start of the school year (INS), counted where the school is.",
+        "ro": "Laboratoare școlare (încăperi ale unității de învățământ dotate pentru experimente și lucrări practice) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "laboratories",
+        "ro": "laboratoare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL106B",
+      "option": "Invatamant universitar-privat",
+      "id": "labs_univ_private",
+      "name": {
+        "en": "School laboratories: Higher education: private",
+        "ro": "Laboratoare școlare: Universitar: privat"
+      },
+      "description": {
+        "en": "School laboratories (rooms of an education unit with equipment for experiments and practical work) of the level, at the start of the school year (INS), counted where the school is.",
+        "ro": "Laboratoare școlare (încăperi ale unității de învățământ dotate pentru experimente și lucrări practice) din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "laboratories",
+        "ro": "laboratoare"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL107B",
+      "option": "Total",
+      "id": "gyms_total",
+      "name": {
+        "en": "School gymnasiums: All levels",
+        "ro": "Săli de gimnastică școlare: Toate nivelurile"
+      },
+      "description": {
+        "en": "School gymnasiums of the level, at the start of the school year (INS), counted where the school is.",
+        "ro": "Săli de gimnastică școlare din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "gymnasiums",
+        "ro": "săli de gimnastică"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL107B",
+      "option": "Invatamant primar si gimnazial (inclusiv invatamantul special)",
+      "id": "gyms_compulsory",
+      "name": {
+        "en": "School gymnasiums: Primary and lower secondary (including special)",
+        "ro": "Săli de gimnastică școlare: Primar și gimnazial (inclusiv special)"
+      },
+      "description": {
+        "en": "School gymnasiums of the level, at the start of the school year (INS), counted where the school is.",
+        "ro": "Săli de gimnastică școlare din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "gymnasiums",
+        "ro": "săli de gimnastică"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL107B",
+      "option": "Invatamant primar si gimnazial",
+      "id": "gyms_compulsory_mass",
+      "name": {
+        "en": "School gymnasiums: Primary and lower secondary: mainstream",
+        "ro": "Săli de gimnastică școlare: Primar și gimnazial: de masă"
+      },
+      "description": {
+        "en": "School gymnasiums of the level, at the start of the school year (INS), counted where the school is.",
+        "ro": "Săli de gimnastică școlare din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "gymnasiums",
+        "ro": "săli de gimnastică"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL107B",
+      "option": "Invatamant special primar si gimnazial",
+      "id": "gyms_compulsory_special",
+      "name": {
+        "en": "School gymnasiums: Primary and lower secondary: special",
+        "ro": "Săli de gimnastică școlare: Primar și gimnazial: special"
+      },
+      "description": {
+        "en": "School gymnasiums of the level, at the start of the school year (INS), counted where the school is.",
+        "ro": "Săli de gimnastică școlare din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "gymnasiums",
+        "ro": "săli de gimnastică"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL107B",
+      "option": "Invatamant liceal",
+      "id": "gyms_upper",
+      "name": {
+        "en": "School gymnasiums: Upper secondary (lyceum)",
+        "ro": "Săli de gimnastică școlare: Liceal"
+      },
+      "description": {
+        "en": "School gymnasiums of the level, at the start of the school year (INS), counted where the school is.",
+        "ro": "Săli de gimnastică școlare din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "gymnasiums",
+        "ro": "săli de gimnastică"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL107B",
+      "option": "Invatamant profesional",
+      "id": "gyms_vocational",
+      "name": {
+        "en": "School gymnasiums: Vocational",
+        "ro": "Săli de gimnastică școlare: Profesional"
+      },
+      "description": {
+        "en": "School gymnasiums of the level, at the start of the school year (INS), counted where the school is.",
+        "ro": "Săli de gimnastică școlare din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "gymnasiums",
+        "ro": "săli de gimnastică"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL107B",
+      "option": "Invatamant postliceal si de maistri",
+      "id": "gyms_postsec",
+      "name": {
+        "en": "School gymnasiums: Post-secondary and foremen",
+        "ro": "Săli de gimnastică școlare: Postliceal și de maiștri"
+      },
+      "description": {
+        "en": "School gymnasiums of the level, at the start of the school year (INS), counted where the school is.",
+        "ro": "Săli de gimnastică școlare din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "gymnasiums",
+        "ro": "săli de gimnastică"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL107B",
+      "option": "Invatamant universitar",
+      "id": "gyms_univ",
+      "name": {
+        "en": "School gymnasiums: Higher education",
+        "ro": "Săli de gimnastică școlare: Universitar"
+      },
+      "description": {
+        "en": "School gymnasiums of the level, at the start of the school year (INS), counted where the school is.",
+        "ro": "Săli de gimnastică școlare din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "gymnasiums",
+        "ro": "săli de gimnastică"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL107B",
+      "option": "Invatamant universitar-public",
+      "id": "gyms_univ_public",
+      "name": {
+        "en": "School gymnasiums: Higher education: public",
+        "ro": "Săli de gimnastică școlare: Universitar: public"
+      },
+      "description": {
+        "en": "School gymnasiums of the level, at the start of the school year (INS), counted where the school is.",
+        "ro": "Săli de gimnastică școlare din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "gymnasiums",
+        "ro": "săli de gimnastică"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL107B",
+      "option": "Invatamant universitar-privat",
+      "id": "gyms_univ_private",
+      "name": {
+        "en": "School gymnasiums: Higher education: private",
+        "ro": "Săli de gimnastică școlare: Universitar: privat"
+      },
+      "description": {
+        "en": "School gymnasiums of the level, at the start of the school year (INS), counted where the school is.",
+        "ro": "Săli de gimnastică școlare din nivelul respectiv, la începutul anului școlar (INS), numărate unde se află școala."
+      },
+      "unit": {
+        "en": "gymnasiums",
+        "ro": "săli de gimnastică"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "checks": {
+    "sumsTo": [
+      {
+        "from": "nuts3",
+        "to": "nuts2"
+      },
+      {
+        "from": "nuts3",
+        "to": "country"
+      }
+    ],
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 40,
+        "indicators": [
+          "labs_total",
+          "gyms_total"
+        ]
+      }
+    ],
+    "noRepeatedPeriod": [
+      {
+        "level": "nuts3"
+      }
+    ],
+    "comments": [
+      "nuts3 coverage is 40, not 42, before 1996: INS gives Bucharest and Ilfov together (\"Mun. Bucuresti -incl. SAI\", published for the Bucuresti-Ilfov region), so those years have no county value for either. Measured in the first build (1990-1995: 40 counties, 1996 on: 42)."
+    ]
+  }
+}

@@ -353,8 +353,6 @@ public partial class StepKeepTests
 
         public IReadOnlyList<IBoundarySource> Boundaries => [new Squares()];
 
-        public FeaturedIndicators Featured { get; } = new([], []);
-
         public IReadOnlyList<CategoryInfo> Categories => [new(Domain.Catalog.Categories.Demographics, "People")];
 
         public Task<GeographyReference> LoadGeographyAsync(IRawStore raw, IssueLog issues, CancellationToken ct)
@@ -371,8 +369,8 @@ public partial class StepKeepTests
         public IReadOnlyList<GeoLevelInfo> Levels(IReadOnlyDictionary<string, string> boundaries) =>
             [new(GeoLevels.Country, "Country", false), new(GeoLevels.Nuts3, "Province", boundaries.ContainsKey(GeoLevels.Nuts3))];
 
-        public CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries, FeaturedIndicators? featured) =>
-            CountryPacks.StandardCountryInfo(this, geography, boundaries, featured);
+        public CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries) =>
+            CountryPacks.StandardCountryInfo(this, geography, boundaries);
     }
 
     private sealed class Squares : IBoundarySource

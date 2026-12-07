@@ -56,3 +56,19 @@ inside `Locatrix.BusinessLogic`), ADR-0032 (what a country pack owns) and ADR-00
   `CountryNeutralityTests`: the allow-list is empty (phase 3, ADR-0032 amendment).
 - Known difference: steps inside a phase run in module order, not in the old registration order; the published data
   is the same.
+
+## Amendment (wave 20, 2026-12-06)
+- `Core/` uses no module now: the `ModuleBoundaryTests` allow-lists `CoreUsesToday` (9 entries) and
+  `UndeclaredUsesToday` (1) are empty and stay as ratchets. Core defines the seams and the modules implement them:
+  - `Core/Pipeline/IDerivedDatasetBuilder` (with `PublishedDataset`) and `IOverlayCountBuilder` (with
+    `PublishedOverlay`; the builder reads its overlay through `ReadFeatures`), implemented by `Products/Ratios` and
+    `Products/PointCounts`;
+  - `Core/Pipeline/IPlaceFilesWriter` (with `PlaceFilesInput`, `PlaceFilesResult`, `PlaceFilesMode`): the places step
+    calls the writer `Products/Places` registers; its code hash is the writer's module's, as before;
+  - `Core/Countries/LinkControlRef` and `LinkFamily`: the records a pack returns, read by `Products/Links`;
+  - `IPipelineModule.CheckInputs` (start-up checks of a module's specs; `RatioInputCheck` moved to `Products/Ratios`)
+    and `IPipelineModule.SpecSources` (sources declared in spec files; `SourceRegistry.All` lists the GTFS feeds through
+    `GtfsModule`). Both default to nothing.
+- `PointCounts` no longer uses `Products/Ratios` (`Uses` is `Sources/Osm`). Registration is still one line per module.
+- Checked: `build --only ro-population-density,ro-wikidata-monuments-count,links,places` publishes the same bytes as
+  before; only the build report, `build-inputs.json` and the place files' `.state.json` change (code hashes, timings).

@@ -175,11 +175,11 @@ public class BoundaryTileTests
             var sources = new Dictionary<string, string> { [GeoLevels.Lau] = "ancpi-uat" };
             var pack = new RomaniaPack(new CountyBoundaryBuilder(null!), new RegionBoundaryBuilder(new CountyBoundaryBuilder(null!)), new UatBoundaryBuilder(null!));
             var country = pack.CountryInfo(geography, new CountryBoundaries(boundaries, sources, null,
-                new Dictionary<string, BoundaryTiles> { [GeoLevels.Lau] = entry }), null);
+                new Dictionary<string, BoundaryTiles> { [GeoLevels.Lau] = entry }));
             Assert.Equal(entry, country.BoundaryTiles![GeoLevels.Lau]);
 
             // Optional and additive: without tiles the field is left out, and older catalogs read as null.
-            var plain = pack.CountryInfo(geography, new CountryBoundaries(boundaries, sources, null, new Dictionary<string, BoundaryTiles>()), null);
+            var plain = pack.CountryInfo(geography, new CountryBoundaries(boundaries, sources, null, new Dictionary<string, BoundaryTiles>()));
             Assert.Null(plain.BoundaryTiles);
             var web = new JsonSerializerOptions(JsonSerializerDefaults.Web);
             Assert.DoesNotContain("boundaryTiles", JsonSerializer.Serialize(plain, web), StringComparison.Ordinal);

@@ -14,6 +14,8 @@ import {
   resolvePlaces,
   toQueryParams,
 } from './analytics-url-state';
+import { parseMatrix } from './correlation/matrix/matrix-url-state';
+import { parseGaps } from './gaps-url-state';
 import { parseGroups } from './groups-url-state';
 import { parseLinks } from './links-url-state';
 
@@ -22,6 +24,7 @@ describe('Analytics URL state', () => {
     expect(parseTab('compare')).toBe('compare');
     expect(parseTab('correlation')).toBe('correlation');
     expect(parseTab('correlation3d')).toBe('correlation3d');
+    expect(parseTab('gaps')).toBe('gaps');
     expect(parseTab('Correlation')).toBeNull();
     expect(parseTab('map')).toBeNull();
     expect(parseTab(undefined)).toBeNull();
@@ -73,8 +76,32 @@ describe('Analytics URL state', () => {
       within: false,
       sort: 'partial',
     };
-    const params = toQueryParams('correlation3d', compare, correlation, groups, links);
+    const gaps = {
+      indicator: 'xx-gdp/gdp',
+      level: 'nuts3',
+      measure: 'cv',
+      period: '2022',
+      catchUp: true,
+      from: '2012',
+      change: 'pct',
+    };
+    const params = toQueryParams(
+      'correlation3d',
+      compare,
+      correlation,
+      groups,
+      links,
+      parseMatrix({}),
+      gaps,
+    );
     expect(params).toEqual({
+      gapind: 'xx-gdp/gdp',
+      gaplevel: 'nuts3',
+      gapmeasure: 'cv',
+      gapperiod: '2022',
+      gapcatch: '1',
+      gapfrom: '2012',
+      gapchange: 'pct',
       gind: 'xx-money/paid',
       gperiod: '2024',
       glevel: 'lau',
@@ -86,6 +113,11 @@ describe('Analytics URL state', () => {
       lcat: 'health,economy',
       lsurvive: '1',
       lwithin: null,
+      cview: null,
+      mcat: null,
+      mind: null,
+      mlevel: null,
+      mperiod: null,
       lsort: 'partial',
       tab: 'correlation3d',
       indicator: 'xx-population/population',
@@ -114,6 +146,7 @@ describe('Analytics URL state', () => {
     expect(parseCorrelation(query)).toEqual(correlation);
     expect(parseGroups(query)).toEqual(groups);
     expect(parseLinks(query)).toEqual(links);
+    expect(parseGaps(query)).toEqual(gaps);
   });
 
   it('leaves out what is not set, and keeps an explicitly empty place list', () => {
@@ -125,6 +158,13 @@ describe('Analytics URL state', () => {
       parseLinks({}),
     );
     expect(params).toEqual({
+      gapind: null,
+      gaplevel: null,
+      gapmeasure: null,
+      gapperiod: null,
+      gapcatch: null,
+      gapfrom: null,
+      gapchange: null,
       gind: null,
       gperiod: null,
       glevel: null,
@@ -136,6 +176,11 @@ describe('Analytics URL state', () => {
       lcat: null,
       lsurvive: null,
       lwithin: null,
+      cview: null,
+      mcat: null,
+      mind: null,
+      mlevel: null,
+      mperiod: null,
       lsort: null,
       tab: 'compare',
       indicator: null,

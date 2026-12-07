@@ -24,7 +24,7 @@ public sealed record SchoolUnit(string SchoolYear, string UnitId, string Siruta,
 /// is "Unitate de învățământ" (schools, kindergartens, high schools… including attached structures) are counted;
 /// clubs, inspectorates and resource centres are not. County and national values are sums of UAT counts.
 /// </summary>
-public sealed class SchoolNetworkBuilder(IRawStore raw) : IDatasetBuilder
+public sealed class SchoolNetworkBuilder(IRawStore raw) : IDatasetBuilder, IRomaniaSpecific
 {
     private const string Organization = "ministerul-educatiei";
     private const string EducationUnitType = "UNITATE DE INVATAMANT";

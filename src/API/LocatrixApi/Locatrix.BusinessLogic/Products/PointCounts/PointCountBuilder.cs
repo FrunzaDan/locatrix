@@ -3,7 +3,6 @@ using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Overlays;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Specs;
-using Locatrix.BusinessLogic.Products.Ratios;
 using Locatrix.BusinessLogic.Sources.Osm;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
@@ -97,6 +96,10 @@ public sealed class PointCountBuilder : IOverlayCountBuilder
             }
         }
     }
+
+    /// <summary>The overlay's features, from its GeoJSON or its deepest tiles (<see cref="PointCountOverlayReader"/>).</summary>
+    public IReadOnlyList<IReadOnlyDictionary<string, object?>> ReadFeatures(OverlayInfo overlay, Func<string, byte[]?> read) =>
+        PointCountOverlayReader.Read(overlay, read);
 
     public DatasetBuildOutput Build(PublishedOverlay overlay, GeographyReference geography, IssueLog issues)
     {

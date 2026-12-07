@@ -21,6 +21,7 @@ module class and a README. Numbers come from the publisher's file through the pi
 | [Drpciv](Drpciv/README.md) | vehicles | [Ms](Ms/README.md) | hospitals |
 | [Edu](Edu/README.md) | schools, exams | [Parliament](Parliament/README.md) | deputies, senators |
 | [Igsu](Igsu/README.md) | flood zones | [Seap](Seap/README.md) | procurement |
+| [Cnair](Cnair/README.md) | main roads (noise maps) | [Anpis](Anpis/README.md) | minimum income (VMG) |
 
 ## Rules shared by the publishers
 

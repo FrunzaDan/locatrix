@@ -1,0 +1,78 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-ran-sites-per-100km2",
+  "title": {
+    "en": "Archaeological sites in the national repertory (RAN) per 100 km²",
+    "ro": "Situri arheologice din repertoriul național (RAN) la 100 km²"
+  },
+  "description": {
+    "en": "Archaeological sites listed in the National Archaeological Repertory per 100 km² of area for every municipality (UAT), county and the country. Computed by Locatrix from ro-ran-sites-uat and the area of ANCPI's UAT polygons (ro-uat-area).",
+    "ro": "Siturile arheologice din Repertoriul Arheologic Național la 100 km² de suprafață pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din ro-ran-sites-uat și suprafața poligoanelor UAT ale ANCPI (ro-uat-area)."
+  },
+  "category": "heritage",
+  "tags": [
+    "archaeology",
+    "heritage",
+    "sites",
+    "per 100 km²",
+    "uat"
+  ],
+  "temporalResolution": "snapshot",
+  "updateFrequency": {
+    "en": "When the repertory is republished",
+    "ro": "La republicarea repertoriului"
+  },
+  "ratios": [
+    {
+      "id": "ran_sites_per_100km2",
+      "name": {
+        "en": "Archaeological sites (RAN) per 100 km²",
+        "ro": "Situri arheologice (RAN) la 100 km²"
+      },
+      "description": {
+        "en": "Sites listed in the repertory per 100 km² of the place's area. Shows how many sites the repertory lists, which depends on how far an area has been surveyed, not how many there are.",
+        "ro": "Siturile listate în repertoriu la 100 km² din suprafața unității. Arată câte situri listează repertoriul, ceea ce depinde de cât de bine a fost cercetată o zonă, nu câte există."
+      },
+      "unit": {
+        "en": "sites per 100 km²",
+        "ro": "situri la 100 km²"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "sites listed in the repertory ÷ area (km²) × 100",
+        "ro": "situri listate în repertoriu ÷ suprafața (km²) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-ran-sites-uat",
+        "indicator": "ran_sites"
+      },
+      "denominator": {
+        "dataset": "ro-uat-area",
+        "indicator": "area_km2"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The sites of the repertory edition of year Y are divided by the area of today's UAT polygons (the one period of ro-uat-area).",
+        "ro": "Siturile din ediția repertoriului din anul A sunt împărțite la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
+      },
+      "snapshotDenominator": true,
+      "carriedFlags": [
+        "unlisted"
+      ]
+    }
+  ],
+  "checks": {
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      }
+    ]
+  }
+}

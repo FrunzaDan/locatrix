@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "inp-ran",
+  "name": "National Archaeological Repertory (RAN), EDM XML 2025",
+  "publisher": "Institutul Național al Patrimoniului (INP) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/repertoriul-arheologic-national",
+  "licence": {
+    "id": "CC-BY-SA-4.0",
+    "name": "Creative Commons Attribution-ShareAlike 4.0 International",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: INP (Institutul Național al Patrimoniului), Repertoriul Arheologic Național (ran.cimec.ro), via data.gov.ro; CC BY-SA 4.0. Locatrix reads the sites' code, name, type, period, place and position and links each to its RAN record",
+  "checked": "2026-12-06",
+  "comments": [
+    "data.gov.ro package repertoriul-arheologic-national: CKAN licence uk-ogl (OGL-ROU-1.0), but the 2025 EDM XML states edm:rights http://creativecommons.org/licenses/by-sa/4.0/ on every one of its 27,502 records. The stricter statement is followed: the file's licence is CC BY-SA 4.0 (commercial use allowed, share-alike), and the overlay is published under it (ADR-0018 mechanism). Both texts are quoted in Documentation/Research/01-data-sources.md; the builder checks the package licence and the rights of every record on each build."
+  ]
+}

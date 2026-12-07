@@ -15,7 +15,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Igsu;
 /// computed by Locatrix at full resolution from the same pass over the file as the flood overlay (ADR-0017). County and
 /// national values divide summed areas, as for the protected-area share.
 /// </summary>
-public sealed class FloodZoneShareBuilder(FloodZoneAnalysis analysis, FloodValidity validity) : IDatasetBuilder, IRareStep, IValidityChecked
+public sealed class FloodZoneShareBuilder(FloodZoneAnalysis analysis, FloodValidity validity) : IDatasetBuilder, IRomaniaSpecific, IRareStep, IValidityChecked
 {
     private static readonly IReadOnlyList<string> Derived = [GeoLevels.Nuts3, GeoLevels.Country];
 

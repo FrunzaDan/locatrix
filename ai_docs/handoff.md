@@ -1,30 +1,24 @@
-# Handoff (2026-12-06, modularity waves)
+# Handoff (2026-12-07, wave 20)
 
 ## Opening prompt for the next session
 
-> Read CLAUDE.md, ai_docs/index.md, this file and ai_docs/status.md, then wait for what I ask. Git is mine. The
-> modularity plan (phases 0–8) is done; see history and the roadmap's open items.
+> Read CLAUDE.md, ai_docs/index.md, this file and ai_docs/status.md, then wait for what I ask. Git is mine. Wave 20
+> is done; see history and the roadmap's open items and "Wave 20" assumptions.
 
 ## Where it stopped
 
-- The modularity plan (2026-12-06, waves M1–M6, ADRs 0059–0064) is done and merged (contract v4 is live in the local
-  data; the pinned bundle is still v3, which the app reads for one release); phase 8 measured and kept the data whole
-  (ADR-0064). Summary in `history.md`. Not committed. Old paths in ADRs and history are as they were
-  (`Documentation/ADR/README.md` notes this); `ai_docs/modules.md` maps the backend, `web-structure.md` the web app.
-  The local data is a full forced v4 build (2026-12-06), so a plain `build` keeps every step.
-- Last commit: `391f9c3` ("analytics - extra options", the owner's, 2026-12-06). The modularity plan's changes are in the
-  working tree, **not committed**. Remote `origin` = the public GitHub repo `FrunzaDan/locatrix`; `gh` is signed in.
-- Wave 19 (2026-12-06) is done and merged (`history.md`, ADR-0058 proposed, ADR-0048 amended): `links` step and
-  `links.json`, Analytics tabs Groups and Links found, residual map and paradox check, "Hard questions" examples.
-  Assumptions: roadmap row "Wave 19". Plan deleted, clones deleted. Not committed. Next plain `build` reruns every step
-  once (`Pipeline/` changed); the real data was rebuilt with `build --only links` only.
-- UX wave 2 (2026-12-06) is done and merged, web only (`history.md`; open choices: roadmap O21). Not committed.
-- Wave 18 is done and merged (`history.md`; ADR-0057 proposed): cited EU targets, indicator concepts, place-page and
-  UI fixes, three TEMPO tables. Its questions were assumed at the recommendation (roadmap rows "Wave 18" and "Wave 18
-  open"). The plan file is deleted; the clones in the session scratchpad are not needed.
-- The real `public/data` was rebuilt with `build --only` per merge (no full build): it differs from the pinned bundle
-  (`data-2026-12-05T06-44-53Z`); a new data version is the owner's (`tools/data/README.md`).
-- Recommended next (owner-led): commit, publish the data bundle, the IGSU flood package before 2026-12-26, a host (O8).
+- Wave 20 (2026-12-06/07, ADRs 0065–0069) is done and merged: the modularity leftovers, the data candidates (local
+  budgets 2015–2023, 11 more GTFS feeds, RAN, CNAIR roads, 91/271 agglomerations, VMG, four TEMPO tables) and the
+  analytics ideas (Gaps tab, correlation matrix, Groups PNG, twins). Summary in `history.md`; every choice taken at the
+  recommendation is in the roadmap row "Wave 20" (the owner may overturn any). Plan deleted.
+- **Not committed.** Last commit: `42776f7` ("refactor", the owner's). Remote `origin` = the public GitHub repo
+  `FrunzaDan/locatrix`; `gh` is signed in.
+- The local data is a build of the merged tree (2026-12-07; a plain `build` keeps every step). It differs from the
+  pinned bundle (`data-2026-12-05T06-44-53Z`, contract v3): publishing the amended v4 needs `tools/data/pack.sh`, a
+  release and a pointer bump (`tools/data/README.md`), the owner's.
+- Recommended next (owner-led): commit, publish the data bundle, the IGSU flood package before 2026-12-26, a host (O8);
+  then the roadmap's open items (ADR-0068 spike, Gaps examples, turnout > 100 % check).
+
 ## Owner rules (standing; newest decisions win)
 
 - Git and CI are the owner's: never commit, push or add CI files unless the owner asks for that commit or push

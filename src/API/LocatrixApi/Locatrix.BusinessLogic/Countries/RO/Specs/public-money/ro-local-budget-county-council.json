@@ -7,8 +7,8 @@
     "ro": "Execuția bugetului consiliului județean"
   },
   "description": {
-    "en": "Revenue, own revenue (with and without the income-tax shares) and expenditure (personnel, capital, EU-funded and PNRR projects) executed by each county council's own budget, in lei, 1999–2014 and 2024, from MDLPA. The national value is the sum of the 41 county councils, computed by Locatrix.",
-    "ro": "Veniturile, veniturile proprii (cu și fără cotele defalcate din impozitul pe venit) și cheltuielile (de personal, de capital, pentru proiecte cu finanțare UE și PNRR) executate din bugetul propriu al fiecărui consiliu județean, în lei, 1999–2014 și 2024, de la MDLPA. Valoarea națională este suma celor 41 de consilii județene, calculată de Locatrix."
+    "en": "Revenue, own revenue (with and without the income-tax shares) and expenditure (personnel, capital, EU-funded and PNRR projects) executed by each county council's own budget, in lei, 1999–2024, from MDLPA. The national value is the sum of the 41 county councils, computed by Locatrix.",
+    "ro": "Veniturile, veniturile proprii (cu și fără cotele defalcate din impozitul pe venit) și cheltuielile (de personal, de capital, pentru proiecte cu finanțare UE și PNRR) executate din bugetul propriu al fiecărui consiliu județean, în lei, 1999–2024, de la MDLPA. Valoarea națională este suma celor 41 de consilii județene, calculată de Locatrix."
   },
   "category": "public-money",
   "tags": [

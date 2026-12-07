@@ -23,6 +23,8 @@ Kept in the module that reads the source: see [Sources](Sources/README.md).
 
 ## Adding to it
 
-A new publisher: a folder under `Sources/` (module class, `*.source.json`, README, one line in `PipelineModules.All`).
+A new publisher: a folder under `Sources/` (module class, `*.source.json`, README, one line in `PipelineModules.All`);
+its builders implement `IRomaniaSpecific`, so they run against this pack (`CountryNeutralityTests` checks it). The pack
+also gives the global sources Romania's words (ANCPI's UAT polygons, INS, the census-grid neighbours, the LMI register).
 A new dataset of an existing kind: a spec file under `Specs/<category>/`. A new country: a sibling `Countries/<CC>/` with
 its own pack; no file in `Core/` names it.

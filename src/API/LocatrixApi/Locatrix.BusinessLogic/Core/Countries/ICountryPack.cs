@@ -1,7 +1,6 @@
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Pipeline;
-using Locatrix.BusinessLogic.Products.Links;
 using Locatrix.Domain.Catalog;
 
 namespace Locatrix.BusinessLogic.Core.Countries;
@@ -62,14 +61,11 @@ public interface ICountryPack
     /// </summary>
     IReadOnlyList<GeoLevelInfo> Levels(IReadOnlyDictionary<string, string> boundaries);
 
-    /// <summary>The dashboard's headline indicators; entries missing from the catalog are reported and left out.</summary>
-    FeaturedIndicators Featured { get; }
-
     /// <summary>Display names of the category ids the country's datasets use.</summary>
     IReadOnlyList<CategoryInfo> Categories { get; }
 
     /// <summary>The country's catalog entry (<see cref="CountryPacks.StandardCountryInfo"/> unless it needs more).</summary>
-    CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries, FeaturedIndicators? featured);
+    CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries);
 
     /// <summary>
     /// The published population indicators, in order of preference, that cut a level's places into population bands
@@ -144,6 +140,42 @@ public interface ICountryPack
 
     /// <summary>The country's basemap extract (the <c>basemap</c> command, ADR-0019); null: none.</summary>
     BasemapArea? Basemap => null;
+
+    // wave 20 M2: new members (country texts and registers for generic modules) go below this line.
+
+    /// <summary>
+    /// How published texts name <see cref="LowestLevelPolygons"/> ("ANCPI's UAT polygons"): the notes of the global
+    /// sources that place points in them or cut grids by them (OSM, USGS, NASA FIRMS, Wikidata, GISCO).
+    /// </summary>
+    string LowestLevelPolygonsName => "the lowest-level polygons";
+
+    /// <summary>
+    /// How published texts name the national statistics office ("INS"), the producer of the census 1 km grid that Eurostat
+    /// publishes (GISCO).
+    /// </summary>
+    string StatisticsOffice => "the national statistics office";
+
+    /// <summary>
+    /// The neighbouring countries whose census-grid cells on the border the country shares (GISCO's per-country file holds
+    /// only the country's own residents in a shared cell), named in the grid's notes (<see cref="CountryTexts.Neighbours"/>);
+    /// empty: "neighbouring countries".
+    /// </summary>
+    IReadOnlyList<string> CensusGridNeighbours => [];
+
+    /// <summary>
+    /// The country's register of historic monuments as a Wikidata property, with its texts (plan 2026-12-06 Q3): the
+    /// Wikidata monuments layer reads it; null: the country has none, and that layer cannot be built for it.
+    /// </summary>
+    HeritageRegister? HeritageRegister => null;
+
+    // wave 20b A2: the twins basis goes below this line.
+
+    /// <summary>
+    /// The twins step's basis per level (ADR-0066, wave 20b A2): the start year, its tolerance and the indicators places
+    /// are compared by. A census identity, justice, sensitive, modelled or categorical indicator is refused (a build
+    /// warning). Empty: the country has no twins.
+    /// </summary>
+    IReadOnlyList<TwinBasisLevel> TwinBasis => [];
 }
 
 /// <summary>An indicator of a published dataset.</summary>
@@ -192,10 +224,9 @@ public static class CountryPacks
 
     /// <summary>
     /// The usual catalog entry: the pack's code, name and levels, the geography edition, <c>geo/&lt;CC&gt;/entities.json</c>,
-    /// the boundaries published, and the featured indicators that passed <see cref="PublishedFeatured"/>.
+    /// the boundaries published (the headline indicators are in the pack's content, ADR-0065).
     /// </summary>
-    public static CountryInfo StandardCountryInfo(
-        ICountryPack pack, GeographyReference geography, CountryBoundaries boundaries, FeaturedIndicators? featured)
+    public static CountryInfo StandardCountryInfo(ICountryPack pack, GeographyReference geography, CountryBoundaries boundaries)
     {
         ArgumentNullException.ThrowIfNull(pack);
         ArgumentNullException.ThrowIfNull(geography);
@@ -204,8 +235,7 @@ public static class CountryPacks
             geography.CountryCode, pack.Name, geography.Edition,
             pack.Levels(boundaries.Files),
             $"geo/{geography.CountryCode}/entities.json", boundaries.Files, boundaries.Sources, boundaries.Bbox,
-            boundaries.Tiles is { Count: > 0 } ? boundaries.Tiles : null,
-            featured);
+            boundaries.Tiles is { Count: > 0 } ? boundaries.Tiles : null);
     }
 
     /// <summary>The pack registered for <paramref name="countryCode"/>; throws when there is none.</summary>
@@ -253,33 +283,6 @@ public static class CountryPacks
         }
 
         return categories.Where(c => keep.Contains(c.Id)).ToList();
-    }
-
-    /// <summary>
-    /// The featured entries whose dataset and indicator are in the catalog; the others are reported (warning
-    /// <c>catalog.featured_missing</c>) and left out, so the dashboard never names a missing indicator.
-    /// </summary>
-    public static FeaturedIndicators? PublishedFeatured(FeaturedIndicators featured, IReadOnlyList<DatasetInfo> datasets, IssueLog issues)
-    {
-        ArgumentNullException.ThrowIfNull(featured);
-        ArgumentNullException.ThrowIfNull(datasets);
-        ArgumentNullException.ThrowIfNull(issues);
-        bool Known(string datasetId, string indicatorId, string what)
-        {
-            var dataset = datasets.FirstOrDefault(d => d.Id == datasetId && d.Status != DatasetStatus.Failed);
-            if (dataset?.Indicators.Any(i => i.Id == indicatorId) == true)
-            {
-                return true;
-            }
-
-            issues.Warning("catalog.featured_missing",
-                $"The featured {what} {datasetId}/{indicatorId} is not in the catalog; left out of the dashboard.");
-            return false;
-        }
-
-        var kpis = featured.Kpis.Where(k => Known(k.DatasetId, k.IndicatorId, "indicator")).ToList();
-        var rankings = featured.Rankings.Where(r => Known(r.DatasetId, r.IndicatorId, "ranking")).ToList();
-        return kpis.Count + rankings.Count == 0 ? null : new FeaturedIndicators(kpis, rankings);
     }
 }
 

@@ -1,0 +1,470 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  untracked,
+} from '@angular/core';
+import { MatButton } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { APP_CONFIG } from '../../../core/config/app-config.constants';
+import { CatalogStore, IndicatorOption } from '../../../core/stores/catalog-store.service';
+import { GeographyStore } from '../../../core/stores/geography-store.service';
+import { settledFor } from '../../../core/stores/resource-value';
+import {
+  creditLines,
+  credits,
+  dataDisclaimer,
+  datasetCredit,
+} from '../../../core/data/download-credits';
+import { formatNumber, formatPeriod, formatValue, unitLabel } from '../../../core/i18n/format';
+import { lowerFirst } from '../../../core/i18n/text';
+import { CATEGORICAL } from '../../../core/theme/palette';
+import { GeoLevel } from '../../../interfaces/geography';
+import { lorenzCurve, periodSpread } from '../../../shared/analytics/inequality';
+import {
+  LineChartComponent,
+  LineSeries,
+} from '../../../shared/charts/line-chart/line-chart.component';
+import { ScatterChartComponent } from '../../../shared/charts/scatter-chart/scatter-chart.component';
+import { downloadCsv, slug } from '../../../shared/export/export';
+import { ImageExportComponent } from '../../../shared/export/image-export/image-export.component';
+import { ImageFooter } from '../../../shared/export/image-credits';
+import { IndicatorSelectComponent } from '../../../shared/indicators/indicator-select/indicator-select.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { SourceAttributionComponent } from '../../../shared/ui/source-attribution/source-attribution.component';
+import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
+import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
+import { AnalyticsQuery, PanelUrlReport } from '../analytics-url-state';
+import { GapsUrlState } from '../gaps-url-state';
+import { GapsCatchUp } from './gaps-catch-up.service';
+import { gapsLinkNotices } from './gaps-link-notices';
+import { inUnit, measureDecimals, measureValue } from './gaps-measures';
+import { gapsNotes, spreadCsv } from './gaps-report';
+import { GapsSelection } from './gaps-selection.service';
+import {
+  CATCH_TITLE,
+  catchTitleImage,
+  GapMeasure,
+  lorenzTitle,
+  MEASURE_HINTS,
+  MEASURE_LABELS,
+  noRatioReason,
+  overTimeTitle,
+  RANKED_ONLY_NOTE,
+} from './gaps-texts';
+import { LorenzChartComponent } from './lorenz-chart.component';
+
+/**
+ * Analytics "Gaps" tab (wave 20b, agent A1; plan question 6): one ranked indicator at one level, every period. Per
+ * period the coefficient of variation, Gini and the top fifth against the bottom fifth (fifths by value at each period),
+ * a line over time of the measure picked, the Lorenz curve of a picked period, and on one click "Did the places behind
+ * catch up?": each place's start value against its change to the latest period, with Spearman's ρ, n and ρ with size
+ * held fixed (the links' size control, population density) as chips. Gini, the Lorenz curve, the coefficient of
+ * variation and the ratio only for totals and rates with every value ≥ 0 (`ratioBasis`), else the reason is said.
+ * Sensitive and categorical indicators are never offered (ADR-0048). Ask and point: no verdict sentence, results only
+ * as numbers. State in the URL (`features/analytics/gaps-url-state.ts`).
+ */
+@Component({
+  selector: 'lx-gaps-panel',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    IconComponent,
+    ImageExportComponent,
+    IndicatorSelectComponent,
+    LineChartComponent,
+    LorenzChartComponent,
+    MatButton,
+    MatButtonToggleModule,
+    MatFormFieldModule,
+    MatSelectModule,
+    ScatterChartComponent,
+    SourceAttributionComponent,
+    SourceChipComponent,
+    ViewStateComponent,
+  ],
+  providers: [GapsSelection, GapsCatchUp],
+  templateUrl: './gaps-panel.component.html',
+  styleUrl: './gaps-panel.component.scss',
+})
+export class GapsPanelComponent {
+  private readonly catalog = inject(CatalogStore);
+  private readonly geography = inject(GeographyStore);
+  private readonly config = inject(APP_CONFIG);
+  private readonly selection = inject(GapsSelection);
+  private readonly catchUp = inject(GapsCatchUp);
+
+  readonly gapind = input<string>();
+  readonly gaplevel = input<string>();
+  readonly gapmeasure = input<string>();
+  readonly gapperiod = input<string>();
+  readonly gapcatch = input<string>();
+  readonly gapfrom = input<string>();
+  readonly gapchange = input<string>();
+
+  readonly stateChange = output<PanelUrlReport<GapsUrlState>>();
+
+  protected readonly rankedOnly = RANKED_ONLY_NOTE;
+  protected readonly catchTitle = CATCH_TITLE;
+  protected readonly indicatorGroups = this.selection.indicatorGroups;
+  protected readonly indicatorKey = this.selection.indicatorKey;
+  protected readonly option = this.selection.option;
+  protected readonly level = this.selection.level;
+  protected readonly levelOptions = this.selection.levelOptions;
+  protected readonly levelNoun = this.selection.levelNoun;
+  protected readonly basis = this.selection.basis;
+  protected readonly measure = this.selection.measure;
+  protected readonly period = this.selection.period;
+  protected readonly periodOptions = this.selection.periodOptions;
+  protected readonly catchOn = this.selection.catchOn;
+  protected readonly catchActive = this.selection.catchActive;
+  protected readonly catchReason = this.selection.catchReason;
+  protected readonly from = this.selection.from;
+  protected readonly fromOptions = this.selection.fromSelectOptions;
+  protected readonly change = this.selection.change;
+  protected readonly end = this.selection.end;
+
+  constructor() {
+    this.selection.connect({
+      gapind: this.gapind,
+      gaplevel: this.gaplevel,
+      gapmeasure: this.gapmeasure,
+      gapperiod: this.gapperiod,
+      gapcatch: this.gapcatch,
+      gapfrom: this.gapfrom,
+      gapchange: this.gapchange,
+    });
+    effect(() => {
+      if (!this.ready()) {
+        return;
+      }
+      const query: AnalyticsQuery = {
+        gapind: this.gapind(),
+        gaplevel: this.gaplevel(),
+        gapmeasure: this.gapmeasure(),
+        gapperiod: this.gapperiod(),
+        gapcatch: this.gapcatch(),
+        gapfrom: this.gapfrom(),
+        gapchange: this.gapchange(),
+      };
+      const state = this.state();
+      const notices = this.notices();
+      untracked(() => {
+        this.lastEmitted = state;
+        this.stateChange.emit({ state, notices, query });
+      });
+    });
+  }
+
+  // ---- Values and measures ----
+
+  protected readonly periodValues = this.selection.periodValues;
+  private readonly valuesAt = this.selection.valuesAt;
+  protected readonly spreads = computed(() =>
+    this.periodValues().map((p) => periodSpread(p.period, p.values, this.basis())),
+  );
+  protected readonly measureOptions = computed(() =>
+    this.selection.measureOptions().map((m) => ({ value: m, label: MEASURE_LABELS[m] })),
+  );
+  protected readonly measureHint = computed(() => {
+    const m = this.measure();
+    return m ? MEASURE_HINTS[m] : '';
+  });
+  protected readonly noRatio = computed(() => {
+    const indicator = this.option()?.indicator;
+    return !this.basis() && indicator ? noRatioReason(indicator.unit) : null;
+  });
+  /** The measure's line over time. */
+  protected readonly series = computed<LineSeries[]>(() => {
+    const m = this.measure();
+    if (!m) {
+      return [];
+    }
+    const points = this.spreads().flatMap((s) => {
+      const value = measureValue(s, m);
+      return value === null ? [] : [{ period: s.period, value }];
+    });
+    return points.length > 0
+      ? [{ id: m, name: MEASURE_LABELS[m], color: CATEGORICAL[0], points }]
+      : [];
+  });
+  protected readonly lineUnit = computed(() => {
+    const m = this.measure();
+    return m && inUnit(m) ? (this.option()?.indicator.unit ?? '') : '';
+  });
+  protected readonly lineDecimals = computed(() =>
+    measureDecimals(this.measure(), this.option()?.indicator),
+  );
+
+  /** One chip per measure: its value at the first and the latest period with one. */
+  protected readonly chips = computed(() => {
+    const spreads = this.spreads();
+    return this.selection.measureOptions().flatMap((m) => {
+      const valued = spreads.filter((s) => measureValue(s, m) !== null);
+      const first = valued[0];
+      const last = valued.at(-1);
+      if (!first || !last) {
+        return [];
+      }
+      const unit = inUnit(m) ? (this.option()?.indicator.unit ?? '') : '';
+      const decimals = measureDecimals(m, this.option()?.indicator);
+      const text = (v: number | null) => formatValue(v, unit, decimals);
+      return [
+        {
+          key: m,
+          label: MEASURE_LABELS[m],
+          periods:
+            first === last
+              ? formatPeriod(last.period)
+              : `${formatPeriod(first.period)} → ${formatPeriod(last.period)}`,
+          value:
+            first === last
+              ? text(measureValue(last, m))
+              : `${text(measureValue(first, m))} → ${text(measureValue(last, m))}`,
+        },
+      ];
+    });
+  });
+
+  /** The Lorenz curve of the picked period; null without a ratio basis or valid values. */
+  protected readonly lorenz = computed(() => {
+    const period = this.period();
+    const values = period ? this.valuesAt().get(period) : undefined;
+    return this.basis() && values ? lorenzCurve([...values.values()]) : null;
+  });
+  protected readonly lorenzGini = computed(
+    () => this.spreads().find((s) => s.period === this.period())?.gini ?? null,
+  );
+
+  protected readonly notes = computed(() =>
+    gapsNotes({
+      levelNoun: this.levelNoun(),
+      indicator: this.option()?.indicator,
+      basis: this.basis(),
+      periods: this.periodValues(),
+      spreads: this.spreads(),
+      levelCount: (n) => this.levelCount(n),
+    }),
+  );
+
+  // ---- Catching up (gaps-catch-up.service.ts) ----
+
+  protected readonly changeOptions = this.catchUp.changeOptions;
+  protected readonly changeHint = this.catchUp.changeHint;
+  protected readonly catchResult = this.catchUp.result;
+  protected readonly catchQuestionText = this.catchUp.questionText;
+  protected readonly scatter = this.catchUp.scatter;
+  protected readonly catchChips = this.catchUp.chips;
+  protected readonly catchNotesList = this.catchUp.notes;
+
+  // ---- Sources and credits ----
+
+  protected readonly indicatorSources = computed(() =>
+    this.catalog.sources(this.option()?.dataset.sourceIds ?? []),
+  );
+  /** Every dataset used: the indicator, and the size control while catching up is open. */
+  private readonly usedOptions = computed(() => {
+    const list = [
+      this.option(),
+      this.catchResult()?.partial ? this.selection.controlOption() : undefined,
+    ].filter((o): o is IndicatorOption => !!o);
+    return list.filter((o, i) => list.findIndex((other) => other.key === o.key) === i);
+  });
+  protected readonly sources = computed(() =>
+    this.catalog.sources([...new Set(this.usedOptions().flatMap((o) => o.dataset.sourceIds))]),
+  );
+
+  // ---- State and the link ----
+
+  protected readonly state = computed<GapsUrlState>(() => ({
+    indicator: this.indicatorKey(),
+    level: this.level(),
+    measure: this.measure(),
+    period: this.period(),
+    catchUp: this.catchActive(),
+    from: this.catchActive() ? this.from() : null,
+    change: this.catchActive() ? this.change() : null,
+  }));
+
+  protected readonly loading = computed(
+    () =>
+      this.selection.outline.isLoading() ||
+      this.selection.index.isLoading() ||
+      this.selection.links.isLoading() ||
+      this.selection.controlOutline.isLoading() ||
+      this.selection.controlIndex.isLoading(),
+  );
+  protected readonly failed = computed(
+    () => !!this.selection.outline.error() || !!this.selection.index.error(),
+  );
+  private readonly ready = computed(() => {
+    const id = this.option()?.dataset.id;
+    return (
+      !!this.catalog.catalog() &&
+      this.geography.entities().length > 0 &&
+      (!id || settledFor(id, this.selection.outline, this.selection.index))
+    );
+  });
+  private lastEmitted: GapsUrlState | null = null;
+
+  /** Why parts of the link were not used; a value that echoes the panel's own last choice is not reported. */
+  private notices(): string[] {
+    return gapsLinkNotices(
+      this.selection,
+      this.catalog,
+      untracked(() => this.lastEmitted),
+    );
+  }
+
+  // ---- Controls ----
+
+  protected setIndicator(key: string): void {
+    this.indicatorKey.set(key);
+  }
+
+  protected setMeasure(value: GapMeasure): void {
+    this.measure.set(value);
+  }
+
+  protected toggleCatch(): void {
+    this.catchOn.update((on) => !on);
+  }
+
+  // ---- Formatting ----
+
+  private readonly names = computed(
+    () => new Map(this.selection.places().map((p) => [p.id, p.name])),
+  );
+
+  protected fixed(value: number): string {
+    return formatNumber(value);
+  }
+
+  protected num(value: number | null, decimals?: number): string {
+    return formatNumber(value, decimals ?? this.option()?.indicator.decimals ?? 0);
+  }
+
+  protected ratioText(value: number | null, decimals: number): string {
+    return formatNumber(value, decimals);
+  }
+
+  protected periodText(period: string): string {
+    return formatPeriod(period);
+  }
+
+  protected readonly unitText = computed(() => unitLabel(this.option()?.indicator.unit ?? ''));
+
+  protected levelName(level: GeoLevel | null): string {
+    return this.catalog.levelName(level);
+  }
+
+  protected levelCount(n: number): string {
+    return this.catalog.levelCount(this.level(), n);
+  }
+
+  // ---- Downloads ----
+
+  private creditParts() {
+    const level = this.level();
+    return this.usedOptions().map((o) =>
+      datasetCredit(o.dataset, this.catalog.sources(o.dataset.sourceIds), {
+        appName: this.config.appName,
+        indicatorIds: [o.indicator.id],
+        levels: level ? [level] : undefined,
+        levelName: (l: GeoLevel) => this.levelName(l),
+      }),
+    );
+  }
+
+  private footer(title: string, notes: readonly string[]): ImageFooter {
+    return {
+      title,
+      computed: true,
+      notes,
+      attributions: [
+        ...new Set(
+          this.sources()
+            .map((s) => s.attribution)
+            .filter((a) => !!a),
+        ),
+      ],
+      disclaimer: dataDisclaimer(this.config.appName),
+    };
+  }
+
+  protected readonly lineFooter = computed<ImageFooter | null>(() => {
+    const m = this.measure();
+    const o = this.option();
+    return m && o && this.series().length > 0
+      ? this.footer(
+          overTimeTitle(
+            MEASURE_LABELS[m],
+            o.indicator.name,
+            lowerFirst(this.catalog.levelPlural(this.level())),
+          ),
+          this.notes(),
+        )
+      : null;
+  });
+  protected readonly lorenzFooter = computed<ImageFooter | null>(() => {
+    const o = this.option();
+    const period = this.period();
+    return o && period && this.lorenz()
+      ? this.footer(
+          lorenzTitle(o.indicator.name, period, lowerFirst(this.catalog.levelPlural(this.level()))),
+          this.notes(),
+        )
+      : null;
+  });
+  protected readonly catchFooter = computed<ImageFooter | null>(() => {
+    const o = this.option();
+    const chips = this.catchChips();
+    return o && chips && this.from() && this.end()
+      ? this.footer(catchTitleImage(o.indicator.name, this.from()!, this.end()!), [
+          `ρ = ${chips.rho}; n = ${chips.n}`,
+          ...(chips.partialN
+            ? [`ρ (size held fixed) = ${chips.partial}; n = ${chips.partialN}`]
+            : []),
+          ...this.catchNotesList(),
+        ])
+      : null;
+  });
+  protected readonly exportName = computed(() =>
+    slug(`gaps-${this.option()?.indicator.id ?? 'indicator'}-${this.level() ?? ''}`),
+  );
+
+  protected exportCsv(): void {
+    const option = this.option();
+    if (!option) {
+      return;
+    }
+    const { header, rows } = spreadCsv(this.spreads(), option.indicator.unit);
+    downloadCsv(`${this.exportName()}.csv`, header, rows, [
+      ...this.notes(),
+      ...creditLines(credits(this.creditParts(), this.config.appName)),
+    ]);
+  }
+
+  protected exportCatchCsv(): void {
+    const csv = this.catchUp.csv();
+    if (!csv) {
+      return;
+    }
+    downloadCsv(
+      `${this.exportName()}-catching-up-${csv.from}-${csv.to}.csv`,
+      csv.header,
+      csv.rows,
+      [
+        ...csv.summary,
+        ...this.catchNotesList(),
+        ...this.notes(),
+        ...creditLines(credits(this.creditParts(), this.config.appName)),
+      ],
+    );
+  }
+}

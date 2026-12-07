@@ -14,7 +14,7 @@ publishes the layers.
 
 ## Builds
 
-Overlays `ro-rivers`, `ro-lakes`, `ro-dams`; `ro-wastewater-plants` is a `points` spec file citing `anar-uwwtd`.
+Overlays `ro-rivers`, `ro-lakes`, `ro-dams`; `ro-wastewater-plants` and `ro-wastewater-agglomerations` are `points` spec files citing `anar-uwwtd`.
 
 ## Known source defects
 

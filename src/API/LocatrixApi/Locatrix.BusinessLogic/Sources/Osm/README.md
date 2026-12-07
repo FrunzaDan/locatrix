@@ -16,7 +16,7 @@ for every OSM artifact. `OsmLayers` and `OsmFacilities` define the layers (ADR-0
 - Counts: specs of kind `osm-count` (5): `ro-osm-fuel-charging`, `-health-facilities`, `-pharmacies`, `-schools`,
   `-supermarkets`; their `-per-10k` ratios are in `Products/Ratios`.
 - Overlays: `<cc>-osm-fuel-charging-points`, `-hospitals-points`, `-pharmacies-points`, `-schools-points`, `-transport-stops-points` (`ro-…` for Romania; the pack's code, ADR-0063).
-- `ro-osm-health-distance`: straight-line km from inhabited grid cells' centres (EPSG:3035, STR-tree) to the nearest
+- `<cc>-osm-health-distance` (`ro-…`, from the pack's code): straight-line km from inhabited grid cells' centres (EPSG:3035, STR-tree) to the nearest
   hospital or pharmacy; residents of border cells shared by area. Never call it travel time.
 
 ## Known source defects and rules

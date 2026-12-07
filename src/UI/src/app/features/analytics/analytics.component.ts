@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { tabEnterClass, tabTravel } from './compare/compare-motion';
 import { MatTabsModule } from '@angular/material/tabs';
-import { ActivatedRoute, Params, Router } from '@angular/router';
+import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { CopyLinkComponent } from '../../shared/ui/copy-link/copy-link.component';
 import { LinkNoticeComponent } from '../../shared/ui/link-notice/link-notice.component';
@@ -20,8 +20,13 @@ import { ComparePanelComponent } from './compare/compare-panel.component';
 import { CorrelationPanelComponent } from './correlation/correlation-panel.component';
 import { GroupsPanelComponent } from './groups/groups-panel.component';
 import { LinksPanelComponent } from './links/links-panel.component';
+import { GapsPanelComponent } from './gaps/gaps-panel.component';
+import { GapsUrlState, parseGaps } from './gaps-url-state';
 import { GroupsUrlState, parseGroups } from './groups-url-state';
 import { LinksUrlState, parseLinks } from './links-url-state';
+import { MatrixPanelComponent } from './correlation/matrix/matrix-panel.component';
+import { MatrixViewSwitchComponent } from './correlation/matrix/matrix-view-switch.component';
+import { MATRIX_VIEW, MatrixUrlState, parseMatrix } from './correlation/matrix/matrix-url-state';
 import {
   AnalyticsQuery,
   AnalyticsTab,
@@ -43,6 +48,7 @@ const TAB_LABELS: Record<AnalyticsTab, string> = {
   correlation3d: $localize`:Analytics tab with the three-indicator scatter@@data.analytics.tabCorrelation3d:Correlation (3D)`,
   groups: $localize`:Analytics tab that splits the places into groups (region, size, mayor's party) and compares one indicator across them@@analyticsTabs.analytics.tabGroups:Groups`,
   links: $localize`:Analytics tab listing the strongest links between indicators found in the data@@analyticsTabs.analytics.tabLinks:Links found`,
+  gaps: $localize`:Analytics tab on how far apart places are on one indicator over time (Gini, top and bottom fifths, catching up)@@gaps.analytics.tabGaps:Gaps`,
 };
 
 /** "“map” is not a tab of this page; showing Compare over time." */
@@ -69,6 +75,10 @@ function tabNotice(requested: string, shown: string): string {
     CorrelationPanelComponent,
     GroupsPanelComponent,
     LinksPanelComponent,
+    MatrixPanelComponent,
+    MatrixViewSwitchComponent,
+    GapsPanelComponent,
+    RouterLink,
   ],
   templateUrl: './analytics.component.html',
   styleUrl: './analytics.component.scss',
@@ -109,6 +119,20 @@ export class AnalyticsComponent {
   readonly lsurvive = input<string>();
   readonly lwithin = input<string>();
   readonly lsort = input<string>();
+  // Wave 20b: the correlation matrix's keys (correlation/matrix/matrix-url-state.ts).
+  readonly cview = input<string>();
+  readonly mcat = input<string>();
+  readonly mind = input<string>();
+  readonly mlevel = input<string>();
+  readonly mperiod = input<string>();
+  // Wave 20b: the Gaps tab's keys (gaps-url-state.ts).
+  readonly gapind = input<string>();
+  readonly gaplevel = input<string>();
+  readonly gapmeasure = input<string>();
+  readonly gapperiod = input<string>();
+  readonly gapcatch = input<string>();
+  readonly gapfrom = input<string>();
+  readonly gapchange = input<string>();
 
   protected readonly activeTab = linkedSignal<AnalyticsTab>(
     () => parseTab(this.tab()) ?? DEFAULT_TAB,
@@ -121,6 +145,11 @@ export class AnalyticsComponent {
   private readonly correlation3dReport = signal<PanelUrlReport<CorrelationView> | null>(null);
   private readonly groupsReport = signal<PanelUrlReport<GroupsUrlState> | null>(null);
   private readonly linksReport = signal<PanelUrlReport<LinksUrlState> | null>(null);
+  private readonly matrixReport = signal<PanelUrlReport<MatrixUrlState> | null>(null);
+
+  /** Whether the Correlation (2D) tab shows the matrix instead of the two-indicator chart. */
+  protected readonly matrixOn = computed(() => this.cview() === MATRIX_VIEW);
+  private readonly gapsReport = signal<PanelUrlReport<GapsUrlState> | null>(null);
 
   /** Parts of the URL that could not be used, kept until dismissed. */
   protected readonly notices = signal<readonly string[]>([]);
@@ -165,6 +194,18 @@ export class AnalyticsComponent {
         lsurvive: this.lsurvive(),
         lwithin: this.lwithin(),
         lsort: this.lsort(),
+        cview: this.cview(),
+        mcat: this.mcat(),
+        mind: this.mind(),
+        mlevel: this.mlevel(),
+        mperiod: this.mperiod(),
+        gapind: this.gapind(),
+        gaplevel: this.gaplevel(),
+        gapmeasure: this.gapmeasure(),
+        gapperiod: this.gapperiod(),
+        gapcatch: this.gapcatch(),
+        gapfrom: this.gapfrom(),
+        gapchange: this.gapchange(),
       };
       // The visible panel's report must be resolved from the current parameters (after a navigation, wait for
       // the panel to resolve the new ones); the hidden panel's parameters pass through until it is shown.
@@ -174,19 +215,25 @@ export class AnalyticsComponent {
         correlation3d: this.correlation3dReport(),
         groups: this.groupsReport(),
         links: this.linksReport(),
+        gaps: this.gapsReport(),
       };
-      const report = reports[tab];
+      const matrixShown = tab === 'correlation' && this.matrixOn();
+      const report = matrixShown ? this.matrixReport() : reports[tab];
       if (!report || !isCurrent(report.query, query)) {
         return;
       }
       const compare = tab === 'compare' ? reports.compare!.state : parseCompare(query);
       const correlation =
-        tab === 'correlation' || tab === 'correlation3d'
+        (tab === 'correlation' && !matrixShown) || tab === 'correlation3d'
           ? (report as PanelUrlReport<CorrelationView>).state
           : parseCorrelation(query);
       const groups = tab === 'groups' ? reports.groups!.state : parseGroups(query);
       const links = tab === 'links' ? reports.links!.state : parseLinks(query);
-      untracked(() => this.writeUrl(toQueryParams(tab, compare, correlation, groups, links)));
+      const matrix = matrixShown ? this.matrixReport()!.state : parseMatrix(query);
+      const gaps = tab === 'gaps' ? reports.gaps!.state : parseGaps(query);
+      untracked(() =>
+        this.writeUrl(toQueryParams(tab, compare, correlation, groups, links, matrix, gaps)),
+      );
     });
   }
 
@@ -222,9 +269,29 @@ export class AnalyticsComponent {
     this.groupsReport.set(report);
   }
 
+  protected onMatrix(report: PanelUrlReport<MatrixUrlState>): void {
+    this.addNotices(report.notices);
+    this.matrixReport.set(report);
+  }
+
+  /** Switches the Correlation (2D) tab between the chart and the matrix; every other key stays. */
+  protected setCorrelationView(matrix: boolean): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { cview: matrix ? MATRIX_VIEW : null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
   protected onLinks(report: PanelUrlReport<LinksUrlState>): void {
     this.addNotices(report.notices);
     this.linksReport.set(report);
+  }
+
+  protected onGaps(report: PanelUrlReport<GapsUrlState>): void {
+    this.addNotices(report.notices);
+    this.gapsReport.set(report);
   }
 
   protected dismissNotices(): void {

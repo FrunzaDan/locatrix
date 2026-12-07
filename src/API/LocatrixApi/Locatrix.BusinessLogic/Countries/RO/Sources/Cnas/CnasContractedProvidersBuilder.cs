@@ -20,7 +20,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Cnas;
 /// per house and type by its fiscal code (pharmacies have one row per contract kind). Only the house code and the fiscal
 /// code are read: names, which for individual practices are doctors' names, are never read.
 /// </summary>
-public sealed partial class CnasContractedProvidersBuilder : IDatasetBuilder
+public sealed partial class CnasContractedProvidersBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     public static IReadOnlyList<string> Packages { get; } = ["lista-furnizori", "denumire-furnizori-de-servicii-medicale-pe-specialitati-si-judete"];
 

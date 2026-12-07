@@ -72,6 +72,14 @@ public class TempoCountySpecTests
     }
 
     [Fact]
+    public void A_fixed_dimension_reaches_the_builders_spec()
+    {
+        var spec = Assert.Single(Load(Edit(o => o["fixed"] = new JsonObject { ["Forme de invatamant"] = "Total" })).Of<TempoCountySpec>());
+        Assert.Equal("Total", spec.Fixed!["Forme de invatamant"]);
+        Assert.Null(Assert.Single(Load(Spec).Of<TempoCountySpec>()).Fixed);
+    }
+
+    [Fact]
     public void A_bad_file_stops_the_build_naming_the_file()
     {
         Assert.StartsWith($"Dataset spec {Path}:", Problem(Edit(o => o["places"]![0]!["geoId"] = "Bucharest")), StringComparison.Ordinal);
@@ -85,6 +93,8 @@ public class TempoCountySpecTests
         Assert.Contains("year 1999 must fall after the first year published", Problem(Edit(o => o["seriesBreaks"] = new JsonArray(
             new JsonObject { ["year"] = 1999, ["code"] = "a", ["label"] = new JsonObject { ["en"] = "x", ["ro"] = "y" } }))), StringComparison.Ordinal);
         Assert.Contains("needs its 'ro' text", Problem(Edit(o => o["places"]![0]!["note"] = new JsonObject { ["en"] = "Only English." })), StringComparison.Ordinal);
+        Assert.Contains("'fixed' is empty", Problem(Edit(o => o["fixed"] = new JsonObject())), StringComparison.Ordinal);
+        Assert.Contains("needs a dimension label and an option label", Problem(Edit(o => o["fixed"] = new JsonObject { ["Forme de invatamant"] = " " })), StringComparison.Ordinal);
         var twice = Edit(o => o["places"]!.AsArray().Add(o["places"]![0]!.DeepClone()));
         Assert.Contains("'places' label", Problem(twice), StringComparison.Ordinal);
     }

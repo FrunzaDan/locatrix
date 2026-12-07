@@ -82,6 +82,8 @@ export interface LiveLayerInfo {
   readonly windows?: readonly string[];
   /** [west, south, east, north]; absent = the country's box. */
   readonly bbox?: readonly number[];
+  /** Ids it had before (`usgs-earthquakes`, ADR-0063): a link's `live=` list naming one is rewritten (`former-ids.ts`). */
+  readonly formerIds?: readonly string[];
 }
 
 /** A God's Eye scene (ADR-0043): a stored view of published layers with a question that asks, never a result. */
@@ -160,7 +162,7 @@ export interface CountryInfo {
    * catalogs built before the field existed, are drawn from the GeoJSON in `boundaries`.
    */
   readonly boundaryTiles?: Readonly<Partial<Record<GeoLevel, BoundaryTiles>>>;
-  /** The dashboard's headline indicators (ADR-0029); absent in older catalogs. */
+  /** Headline indicators (ADR-0029) of a contract 3 catalog only (ADR-0065); read `CatalogStore.featured()`. */
   readonly featured?: FeaturedIndicators;
   /** Where the place files are (ADR-0037); absent in older catalogs, then a place's values come from the datasets. */
   readonly places?: PlaceFiles;
@@ -172,7 +174,10 @@ export interface CountryInfo {
   readonly content?: string;
 }
 
-/** Headline indicators chosen by the pipeline; each one's dataset and indicator are in the catalog. */
+/**
+ * Headline indicators chosen by the pipeline; each one's dataset and indicator are in the catalog. The shape of a
+ * contract 3 catalog's `featured`, and what `CatalogStore.featured()` gives for either contract (ADR-0065).
+ */
 export interface FeaturedIndicators {
   readonly kpis: readonly FeaturedKpi[];
   readonly rankings: readonly FeaturedRanking[];

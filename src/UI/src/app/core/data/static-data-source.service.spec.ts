@@ -9,7 +9,13 @@ import {
   CatalogDetails,
   CatalogTexts,
 } from '../../interfaces/catalog';
-import { TEST_CONFIG, testCatalog, testDetails } from '../../testing/fake-data-source';
+import {
+  TEST_CONFIG,
+  TEST_CONTENT,
+  TEST_EXAMPLES,
+  testCatalog,
+  testDetails,
+} from '../../testing/fake-data-source';
 import { StaticDataSource } from './static-data-source.service';
 import { DataVersionError, DataVersionState } from './contract-version';
 
@@ -320,5 +326,23 @@ describe('StaticDataSource: contract versions (ADR-0063)', () => {
     const before = firstValueFrom(source.links());
     http.expectOne('data/links.json').flush({ schemaVersion: 1, levels: [] });
     expect((await before).schemaVersion).toBe(1);
+  });
+
+  it('reads the examples of the asked language, the English ones where the content names none (ADR-0065)', async () => {
+    await catalogRead(4);
+    const content = {
+      ...TEST_CONTENT,
+      examples: { en: 'content/XX.examples.en.json', ro: 'content/XX.examples.ro.json' },
+    };
+    const ro = firstValueFrom(source.contentExamples('XX', 'ro'));
+    http.expectOne('data/content/XX.json').flush(content);
+    http.expectOne('data/content/XX.examples.ro.json').flush({ ...TEST_EXAMPLES, language: 'ro' });
+    expect((await ro).language).toBe('ro');
+
+    // A language the content names no file of: English, without a request that fails.
+    const de = firstValueFrom(source.contentExamples('XX', 'de'));
+    http.expectOne('data/content/XX.examples.en.json').flush(TEST_EXAMPLES);
+    expect((await de).language).toBe('en');
+    http.expectNone('data/content/XX.examples.de.json');
   });
 });

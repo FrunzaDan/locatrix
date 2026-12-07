@@ -133,7 +133,9 @@ public class CatalogLiveTests
 
         var layer = Assert.Single(kept!);
         Assert.Empty(issues.Issues);
-        Assert.Equal(("usgs-earthquakes", "RO", "points", "usgs-geojson", 60), (layer.Id, layer.CountryCode, layer.Kind, layer.Feed, layer.RefreshSeconds));
+        Assert.Equal(("ro-usgs-earthquakes", "RO", "points", "usgs-geojson", 60), (layer.Id, layer.CountryCode, layer.Kind, layer.Feed, layer.RefreshSeconds));
+        // The id before wave 20 M2 (plan Q2): old links' live= lists still open the layer.
+        Assert.Equal(["usgs-earthquakes"], layer.FormerIds!);
         Assert.StartsWith("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/", layer.Url, StringComparison.Ordinal);
         Assert.Equal(["hour", "day", "week"], layer.Windows!);
         Assert.Equal([SourceRegistry.UsgsComcat.Id], layer.SourceIds);
@@ -149,7 +151,7 @@ public class CatalogLiveTests
             PublishedCatalog.CurrentSchemaVersion, DateTimeOffset.UnixEpoch, [], [], [],
             Live: new RomaniaPack(null!, null!, null!).LiveLayers);
 
-        Assert.Contains(CatalogLocaliser.CoreTexts(catalog), t => t.Text == "Earthquakes now (USGS)" && t.Where == "live usgs-earthquakes title");
+        Assert.Contains(CatalogLocaliser.CoreTexts(catalog), t => t.Text == "Earthquakes now (USGS)" && t.Where == "live ro-usgs-earthquakes title");
         var localised = CatalogLocaliser.Localise(catalog, TextTranslations.Embedded, new IssueLog());
         Assert.Equal("Cutremure acum (USGS)", localised.Texts!["ro"]["Earthquakes now (USGS)"]);
     }
@@ -174,8 +176,6 @@ public class CatalogLiveTests
 
         public IReadOnlyList<IBoundarySource> Boundaries => [];
 
-        public FeaturedIndicators Featured { get; } = new([], []);
-
         public IReadOnlyList<CategoryInfo> Categories => [];
 
         public Task<GeographyReference> LoadGeographyAsync(IRawStore raw, IssueLog issues, CancellationToken ct) =>
@@ -183,7 +183,7 @@ public class CatalogLiveTests
 
         public IReadOnlyList<GeoLevelInfo> Levels(IReadOnlyDictionary<string, string> boundaries) => [];
 
-        public CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries, FeaturedIndicators? featured) =>
+        public CountryInfo CountryInfo(GeographyReference geography, CountryBoundaries boundaries) =>
             throw new NotSupportedException();
     }
 }

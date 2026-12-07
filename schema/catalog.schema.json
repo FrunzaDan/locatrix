@@ -189,10 +189,6 @@
             "$ref": "#/$defs/GeoLevel"
           }
         },
-        "featured": {
-          "description": "The country's headline indicators for a dashboard (ADR-0029); absent in older catalogs.",
-          "$ref": "#/$defs/FeaturedIndicators"
-        },
         "places": {
           "$ref": "#/$defs/PlaceFiles"
         },
@@ -341,83 +337,6 @@
         "stale",
         "failed"
       ]
-    },
-    "FeaturedIndicators": {
-      "description": "A country's headline indicators (ADR-0029, status task 4): what a dashboard features, chosen with the country's pipeline configuration rather than in the web app. Labels and titles are catalog texts (translated through PublishedCatalog.Texts); every value shown is still computed from the published observations.",
-      "type": "object",
-      "properties": {
-        "kpis": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/FeaturedKpi"
-          }
-        },
-        "rankings": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/FeaturedRanking"
-          }
-        }
-      },
-      "required": [
-        "kpis",
-        "rankings"
-      ],
-      "additionalProperties": false
-    },
-    "FeaturedKpi": {
-      "type": "object",
-      "properties": {
-        "datasetId": {
-          "type": "string"
-        },
-        "indicatorId": {
-          "type": "string"
-        },
-        "label": {
-          "type": "string"
-        },
-        "lag": {
-          "description": "Compare with the value this many periods earlier (10 years, 12 months…).",
-          "type": "integer"
-        }
-      },
-      "required": [
-        "datasetId",
-        "indicatorId",
-        "label",
-        "lag"
-      ],
-      "additionalProperties": false
-    },
-    "FeaturedRanking": {
-      "type": "object",
-      "properties": {
-        "datasetId": {
-          "type": "string"
-        },
-        "indicatorId": {
-          "type": "string"
-        },
-        "title": {
-          "type": "string"
-        },
-        "mode": {
-          "description": "One of RankingMode values.",
-          "$ref": "#/$defs/RankingMode"
-        },
-        "lag": {
-          "description": "For growth and decline: the number of periods between the compared values.",
-          "type": "integer"
-        }
-      },
-      "required": [
-        "datasetId",
-        "indicatorId",
-        "title",
-        "mode"
-      ],
-      "additionalProperties": false
     },
     "GeoLevel": {
       "enum": [
@@ -640,7 +559,7 @@
       "type": "object",
       "properties": {
         "id": {
-          "description": "Stable id (`usgs-earthquakes`), used in the URL's `live=` list.",
+          "description": "Stable id (`ro-usgs-earthquakes`, with its country's prefix as ADR-0063), used in the URL's `live=` list.",
           "type": "string"
         },
         "countryCode": {
@@ -686,6 +605,13 @@
           "type": "array",
           "items": {
             "type": "number"
+          }
+        },
+        "formerIds": {
+          "description": "Ids the layer had before (wave 20 M2: `usgs-earthquakes`), as a dataset's former ids (ADR-0063): the web app rewrites a link's `live=` list that names one. Null when it was never renamed.",
+          "type": "array",
+          "items": {
+            "type": "string"
           }
         }
       },
@@ -1124,14 +1050,6 @@
         "datasets"
       ],
       "additionalProperties": false
-    },
-    "RankingMode": {
-      "description": "`value`: The highest values of the latest period.",
-      "enum": [
-        "value",
-        "growth",
-        "decline"
-      ]
     },
     "SceneIndicator": {
       "type": "object",

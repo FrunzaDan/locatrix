@@ -24,7 +24,7 @@ public sealed record AirQualityStation(
 /// ("dataflow D", INSPIRE/AQD GML; data.gov.ro dataset <c>calitate-aer-metode-de-evaluare</c>, CC BY 4.0). The most
 /// recent year is used. Only station facts are read: the file also names contact persons, which are never published.
 /// </summary>
-public sealed partial class AirQualityStationsOverlayBuilder(LowestLevelPlacing placing) : IOverlayBuilder
+public sealed partial class AirQualityStationsOverlayBuilder(LowestLevelPlacing placing) : IOverlayBuilder, IRomaniaSpecific
 {
     public const string Package = "calitate-aer-metode-de-evaluare";
 

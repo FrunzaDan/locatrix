@@ -9,7 +9,7 @@ public sealed record Worksheet(string Name, IReadOnlyList<string[]> Rows);
 
 /// <summary>
 /// Reads every worksheet of a legacy Excel 97–2003 workbook (.xls, BIFF8) or an .xlsx through ExcelDataReader (MIT).
-/// INS publishes some census tables only as .xls, which <see cref="XlsxReader"/> cannot read. Numbers are written with the
+/// Some publishers give tables only as .xls (for example Romania's INS, some census tables), which <see cref="XlsxReader"/> cannot read. Numbers are written with the
 /// invariant culture ("R" round-trip format), so they parse back exactly; empty cells are empty strings.
 /// </summary>
 public static class XlsReader
@@ -18,7 +18,7 @@ public static class XlsReader
     /// <param name="maxRowsPerSheet">Read at most this many rows of each sheet (the rest is skipped, not kept in memory).</param>
     public static IReadOnlyList<Worksheet> ReadSheets(byte[] workbook, int maxRowsPerSheet = int.MaxValue)
     {
-        // BIFF workbooks name a Windows code page (1252 for INS's); .NET only ships UTF encodings without this provider.
+        // BIFF workbooks name a Windows code page (1252 in Romania's INS files, for example); .NET only ships UTF encodings without this provider.
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
         using var stream = new MemoryStream(workbook, writable: false);

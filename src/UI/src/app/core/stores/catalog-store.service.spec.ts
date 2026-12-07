@@ -3,10 +3,13 @@ import { APP_CONFIG } from '../config/app-config.constants';
 import { Catalog } from '../../interfaces/catalog';
 import { CountryContentArtifact } from '../../interfaces/content';
 import { LocatrixDataSource } from '../data/data-source.service';
+import { Observable, Subject } from 'rxjs';
 import {
+  contract3Catalog,
   FakeDataSource,
   provideFakeData,
   TEST_CONFIG,
+  TEST_CONTENT,
   testCatalog,
   testDataset,
   withContent,
@@ -102,9 +105,32 @@ describe('CatalogStore: words from the catalog (ADR-0029)', () => {
     ]);
   });
 
-  it('features the catalog’s headline indicators where no content is published', async () => {
+  it('reads the headline indicators from the content: KPIs, then rankings (ADR-0065)', async () => {
+    $localize.locale = 'ro';
+    const store = await loadedStore(testCatalog(), {
+      kpis: [
+        {
+          ref: { datasetId: 'xx-population', indicatorId: 'population' },
+          label: { en: 'Population', ro: 'Populație' },
+          icon: 'group',
+          lag: 10,
+        },
+      ],
+    });
+    expect(store.catalog()?.countries[0].featured).toBeUndefined();
+    expect(store.featured()?.kpis).toEqual([
+      { datasetId: 'xx-population', indicatorId: 'population', label: 'Populație', lag: 10 },
+    ]);
+    expect(store.featured()?.rankings.map((r) => [r.datasetId, r.title, r.mode, r.lag])).toEqual([
+      ['xx-income', 'Highest income', 'value', undefined],
+      ['xx-population', 'Fastest population growth', 'growth', 10],
+    ]);
+  });
+
+  it('features the catalog’s headline indicators where no content is published (contract 3)', async () => {
     const income = testDataset({ id: 'xx-income', category: 'economy' });
-    const store = await loadedStore(testCatalog([testDataset(), income]), null);
+    const store = await loadedStore(contract3Catalog(testCatalog([testDataset(), income])), null);
+    expect(store.featured()?.kpis.map((k) => k.datasetId)).toEqual(['xx-population']);
     const dashboard = store.dashboard();
     expect(dashboard.kpis).toEqual([
       {
@@ -126,6 +152,54 @@ describe('CatalogStore: words from the catalog (ADR-0029)', () => {
     const store = await loadedStore({ ...catalog, countries: [country] }, null);
     expect(store.featured()).toBeUndefined();
     expect(store.dashboard()).toEqual({ kpis: [], rankings: [] });
+  });
+});
+
+/** A data source whose content arrives when the test says. */
+class SlowContent extends FakeDataSource {
+  readonly arrives = new Subject<CountryContentArtifact>();
+
+  override content(): Observable<CountryContentArtifact> {
+    return this.arrives;
+  }
+}
+
+describe('CatalogStore: the catalog waits for its content (ADR-0065)', () => {
+  it('gives a catalog that names content only once the content has arrived, so no default is picked before', async () => {
+    const source = new SlowContent();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: APP_CONFIG, useValue: TEST_CONFIG },
+        { provide: LocatrixDataSource, useValue: source },
+      ],
+    });
+    const store = TestBed.inject(CatalogStore);
+    TestBed.tick();
+    await Promise.resolve();
+    expect(store.catalog()).toBeUndefined();
+    expect(store.isLoading()).toBe(true);
+
+    source.arrives.next(TEST_CONTENT);
+    TestBed.tick();
+    await Promise.resolve();
+    expect(store.catalog()).toBeDefined();
+    expect(store.isLoading()).toBe(false);
+    expect(store.featured()?.kpis.map((k) => k.label)).toEqual(['Population']);
+  });
+
+  it('gives a catalog without content (contract 3) at once', async () => {
+    const source = new SlowContent(contract3Catalog());
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: APP_CONFIG, useValue: TEST_CONFIG },
+        { provide: LocatrixDataSource, useValue: source },
+      ],
+    });
+    const store = TestBed.inject(CatalogStore);
+    TestBed.tick();
+    await Promise.resolve();
+    expect(store.catalog()?.schemaVersion).toBe(3);
+    expect(store.featured()?.kpis.map((k) => k.label)).toEqual(['Population']);
   });
 });
 

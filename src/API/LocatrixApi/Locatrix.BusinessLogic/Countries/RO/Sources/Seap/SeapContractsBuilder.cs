@@ -19,7 +19,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Seap;
 /// they fund) as a county indicator. Direct purchases (separate files) are not included. A year is published once the
 /// four quarterly files of its package are read; contracts dated earlier than the first package's year are reported.
 /// </summary>
-public sealed class SeapContractsBuilder : IDatasetBuilder
+public sealed class SeapContractsBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     public const int FirstYear = 2022;
 

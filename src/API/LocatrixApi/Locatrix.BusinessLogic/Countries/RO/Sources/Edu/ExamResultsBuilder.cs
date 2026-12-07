@@ -22,7 +22,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Edu;
 /// <see cref="MinCandidates"/> candidates is withheld and counted in the build report (ADR-0020). County and national
 /// values count every candidate, those of withheld UATs included.
 /// </summary>
-public sealed partial class ExamResultsBuilder(IRawStore raw, ExamSpec spec) : IDatasetBuilder
+public sealed partial class ExamResultsBuilder(IRawStore raw, ExamSpec spec) : IDatasetBuilder, IRomaniaSpecific
 {
     /// <summary>The smallest group of candidates a published value may come from (owner decision 2026-12-03, ADR-0020).</summary>
     public const int MinCandidates = 10;

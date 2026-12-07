@@ -14,6 +14,10 @@ namespace Locatrix.BusinessLogic.Sources.Gtfs;
 /// </summary>
 public static class GtfsFeedSources
 {
-    /// <summary>Every feed of every <c>gtfs-static</c> spec, in file order.</summary>
-    public static IReadOnlyList<SourceInfo> All => [.. DatasetSpecs.Embedded.Of<GtfsStaticSpec>().SelectMany(s => s.Feeds).Select(f => f.Source)];
+    /// <summary>Every feed of every <c>gtfs-static</c> spec, in file order (listed in <c>SourceRegistry.All</c> through <see cref="GtfsModule.SpecSources"/>).</summary>
+    public static IReadOnlyList<SourceInfo> Of(DatasetSpecs specs)
+    {
+        ArgumentNullException.ThrowIfNull(specs);
+        return [.. specs.Of<GtfsStaticSpec>().SelectMany(s => s.Feeds).Select(f => f.Source)];
+    }
 }

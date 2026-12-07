@@ -27,7 +27,7 @@ namespace Locatrix.BusinessLogic.Products.Places;
 /// datasets and the header are always worked out again from the catalog, so the output equals a full run byte for byte.
 /// </para>
 /// </summary>
-public sealed class PlaceFilesBuilder(IArtifactStore store)
+public sealed class PlaceFilesBuilder(IArtifactStore store) : IPlaceFilesWriter
 {
     /// <summary>The folder of a country's files, relative to the publish root.</summary>
     public static string FolderOf(string countryCode) => $"places/{countryCode}";
@@ -40,6 +40,8 @@ public sealed class PlaceFilesBuilder(IArtifactStore store)
     /// guards against runaway growth.
     /// </summary>
     public const long WarnBytes = 1024L * 1024 * 1024;
+
+    long IPlaceFilesWriter.WarnBytes => WarnBytes;
 
     internal static readonly string[] AllLevels =
         [GeoLevels.Country, GeoLevels.Nuts1, GeoLevels.Nuts2, GeoLevels.Nuts3, GeoLevels.Lau, GeoLevels.Locality];

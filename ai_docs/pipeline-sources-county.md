@@ -13,5 +13,6 @@ text lives in the module READMEs. Part 1: [pipeline-sources](pipeline-sources.md
 | Vehicles (DRPCIV) | [Drpciv](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Drpciv/README.md) |
 | Hospitals, health units (MS, INSP; yearbook signs) | [Ms](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Ms/README.md) |
 | Doctors per CAS, contracted providers, income tables | [Cnas](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Cnas/README.md) |
+| Minimum guaranteed income (ANPIS VMG: delimiters, encodings, columns by month, wrong and repeated files) | [Anpis](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Anpis/README.md) |
 | Hospital accreditation | [Anmcs](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Anmcs/README.md) |
 | Exam results (withholding), school network, teachers | [Edu](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Edu/README.md) |

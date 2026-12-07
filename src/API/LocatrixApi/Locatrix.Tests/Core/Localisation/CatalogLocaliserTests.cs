@@ -72,28 +72,4 @@ public class CatalogLocaliserTests
         Assert.Equal("Județe", Romanian.Translate("Counties"));
         Assert.Equal("Localitate (UAT)", Romanian.Translate("Municipality (UAT)"));
     }
-
-    [Fact]
-    public void Leaves_out_and_reports_a_featured_indicator_missing_from_the_catalog()
-    {
-        var issues = new IssueLog();
-        var featured = new FeaturedIndicators(
-            [new FeaturedKpi("ro-population-nuts3", "population", "Population", 10), new FeaturedKpi("ro-nothing", "x", "Nothing", 1)],
-            [new FeaturedRanking("ro-population-nuts3", "population", "Fastest population growth", RankingMode.Growth, 10)]);
-
-        var published = CountryPacks.PublishedFeatured(featured, Published.Value.Datasets, issues);
-
-        Assert.Equal(["population"], published!.Kpis.Select(k => k.IndicatorId));
-        Assert.Single(published.Rankings);
-        Assert.Contains("ro-nothing/x", Assert.Single(issues.Issues, i => i.Code == "catalog.featured_missing").Message, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void Every_featured_indicator_is_in_the_published_catalog()
-    {
-        var issues = new IssueLog();
-        CountryPacks.PublishedFeatured(RomaniaCatalogContent.Featured, Published.Value.Datasets, issues);
-        Assert.Empty(issues.Issues);
-        Assert.NotNull(Assert.Single(Published.Value.Countries).Featured);
-    }
 }

@@ -48,15 +48,15 @@ public static class RatioPeriods
         SameYear(period) is { } year ? (int.Parse(year, CultureInfo.InvariantCulture) + 1).ToString("D4", CultureInfo.InvariantCulture) : null;
 
     /// <summary>
-    /// Calendar year Y → INS's school-year label Y−1 ("2024" → "2023"): SCL103D labels school year Y/Y+1 as Y (its notes:
+    /// Calendar year Y → a school-year label Y−1 ("2024" → "2023"), as Romania's INS writes it: its SCL103D labels school year Y/Y+1 as Y (its notes:
     /// "anul 2019 (anul universitar 2019/2020)"), and school year Y−1/Y runs until August of Y.
     /// </summary>
     public static string? SchoolYearEndingIn(string period) =>
         SameYear(period) is { } year ? (int.Parse(year, CultureInfo.InvariantCulture) - 1).ToString("D4", CultureInfo.InvariantCulture) : null;
 
     /// <summary>
-    /// INS's school-year label Y → the school year "Y-(Y+1)" ("2024" → "2024-2025"): SCL103D and SCL104D label school year
-    /// Y/Y+1 as "Anul Y" (their notes: "Incepand cu anul 2019 (anul universitar 2019/2020)"), so INS's pupils of label Y
+    /// A school-year label Y as Romania's INS writes it → the school year "Y-(Y+1)" ("2024" → "2024-2025"): SCL103D and SCL104D label school year
+    /// Y/Y+1 as "Anul Y" (their notes: "Incepand cu anul 2019 (anul universitar 2019/2020)"), so its pupils of label Y
     /// meet a source that names its school years in full (the Ministry of Education's teachers, "2024-2025").
     /// </summary>
     public static string? InsSchoolYearLabel(string period) =>

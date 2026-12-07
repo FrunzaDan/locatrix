@@ -1,0 +1,29 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "Main roads of the strategic noise maps (CNAIR, Timiș and Bihor county councils, Voluntari; MMAP via data.gov.ro) as a line overlay (wave 20b, agent D3).",
+  "texts": {
+    "Main roads outside agglomerations, strategic noise maps (CNAIR, Timiș and Bihor county councils, Voluntari)": "Drumurile principale din afara aglomerărilor, hărți strategice de zgomot (CNAIR, consiliile județene Timiș și Bihor, Voluntari)",
+    "Ministerul Mediului, Apelor și Pădurilor (MMAP) via data.gov.ro; roads of CNAIR S.A., Consiliul Județean Timiș, Consiliul Județean Bihor and Primăria Voluntari": "Ministerul Mediului, Apelor și Pădurilor (MMAP) prin data.gov.ro; drumuri administrate de CNAIR S.A., Consiliul Județean Timiș, Consiliul Județean Bihor și Primăria Voluntari",
+    "Main roads: Ministry of Environment, Waters and Forests (MMAP), roads of CNAIR S.A., Timiș County Council, Bihor County Council and Voluntari City Hall, via data.gov.ro (CC BY 4.0); converted and simplified by Locatrix, not the official version": "Drumuri principale: Ministerul Mediului, Apelor și Pădurilor (MMAP), drumuri administrate de CNAIR S.A., Consiliul Județean Timiș, Consiliul Județean Bihor și Primăria Voluntari, prin data.gov.ro (CC BY 4.0); convertite și simplificate de Locatrix, nu sunt versiunea oficială",
+    "Main roads with their traffic (noise mapping)": "Drumuri principale și traficul lor (cartarea zgomotului)",
+    "Sections of the main roads outside agglomerations, with their annual traffic, mapped for the strategic noise maps (Directive 2002/49/EC). The roads are those of CNAIR S.A., Timiș County Council, Bihor County Council and Voluntari City Hall; the data is published by the Ministry of Environment, Waters and Forests (MMAP).": "Sectoarele drumurilor principale din afara aglomerărilor, cu traficul lor anual, cartate pentru hărțile strategice de zgomot (Directiva 2002/49/CE). Drumurile sunt administrate de CNAIR S.A., Consiliul Județean Timiș, Consiliul Județean Bihor și Primăria Voluntari; datele sunt publicate de Ministerul Mediului, Apelor și Pădurilor (MMAP).",
+    "Noise maps, stage IV (2022)": "Hărți de zgomot, etapa a IV-a (2022)",
+    "Road number": "Numărul drumului",
+    "Road category (from the road number)": "Categoria drumului (după numărul drumului)",
+    "European route": "Drum european",
+    "Annual traffic flow": "Trafic anual",
+    "Average daily traffic (annual flow / 365)": "Trafic mediu zilnic (traficul anual / 365)",
+    "Section length": "Lungimea sectorului",
+    "Section id (noise mapping)": "Identificatorul sectorului (cartarea zgomotului)",
+    "Motorway (A)": "Autostradă (A)",
+    "National road (DN)": "Drum național (DN)",
+    "County road (DJ)": "Drum județean (DJ)",
+    "Other road code": "Alt cod de drum",
+    "The dataset is the official version of the main roads for the strategic noise maps of stage IV (deadline 30 June 2022), as the ministry states; the year the traffic was counted is not stated. The ministry will update it in 2027.": "Setul de date este versiunea oficială a drumurilor principale pentru hărțile strategice de zgomot din etapa a IV-a (termen 30 iunie 2022), după cum precizează ministerul; anul în care a fost numărat traficul nu este precizat. Ministerul îl va actualiza în 2027.",
+    "The annual traffic flow and the length are the source's figures, as published. The average daily traffic is computed by Locatrix as the annual flow divided by 365.": "Traficul anual și lungimea sunt valorile sursei, așa cum sunt publicate. Traficul mediu zilnic este calculat de Locatrix ca trafic anual împărțit la 365.",
+    "The road category is read by Locatrix from the road number (A motorway, DN national road, DJ county road); other numbers (bypasses VO_, ring roads CB, CORA, C65F) are shown as other. The source does not say which of the four administrators holds each section.": "Categoria drumului este dedusă de Locatrix din numărul drumului (A autostradă, DN drum național, DJ drum județean); celelalte numere (variante ocolitoare VO_, centuri CB, CORA, C65F) apar ca alt cod. Sursa nu precizează care dintre cei patru administratori deține fiecare sector.",
+    "Lines are drawn wider for busier sections.": "Sectoarele mai circulate sunt desenate cu linii mai groase.",
+    "Modified by Locatrix: the source is in ETRS89 / LAEA Europe (EPSG:3035) and Locatrix converts it to longitude and latitude; the lines are simplified to about 10 m. This is not the official version of the data; use the source for it.": "Modificat de Locatrix: sursa este în ETRS89 / LAEA Europe (EPSG:3035), iar Locatrix o convertește în longitudine și latitudine; liniile sunt simplificate la circa 10 m. Aceasta nu este versiunea oficială a datelor; pentru ea folosiți sursa."
+  }
+}

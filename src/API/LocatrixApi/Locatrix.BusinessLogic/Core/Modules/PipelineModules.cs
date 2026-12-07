@@ -5,8 +5,10 @@ using Locatrix.BusinessLogic.Countries.RO.Sources.Ancpi;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Anm;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Anmcs;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Anofm;
+using Locatrix.BusinessLogic.Countries.RO.Sources.Anpis;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Anpm;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Apia;
+using Locatrix.BusinessLogic.Countries.RO.Sources.Cnair;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Cnas;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Drpciv;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Edu;
@@ -28,6 +30,7 @@ using Locatrix.BusinessLogic.Products.Links;
 using Locatrix.BusinessLogic.Products.Places;
 using Locatrix.BusinessLogic.Products.PointCounts;
 using Locatrix.BusinessLogic.Products.Ratios;
+using Locatrix.BusinessLogic.Products.Twins;
 using Locatrix.BusinessLogic.Sources.Ckan;
 using Locatrix.BusinessLogic.Sources.Eurostat;
 using Locatrix.BusinessLogic.Sources.Gisco;
@@ -55,11 +58,13 @@ public static class PipelineModules
         new AnmModule(),
         new AnmcsModule(),
         new AnofmModule(),
+        new AnpisModule(),
         new AnpmModule(),
         new ApiaModule(),
         new CensusModule(),
         new ChecksModule(),
         new CkanModule(),
+        new CnairModule(),
         new CnasModule(),
         new ContentModule(),
         new DrpcivModule(),
@@ -86,6 +91,7 @@ public static class PipelineModules
         new SeapModule(),
         new TabularModule(),
         new TempoModule(),
+        new TwinsModule(),
         new UsgsModule(),
         new WikidataModule(),
     ];

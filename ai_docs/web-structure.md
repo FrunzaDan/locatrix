@@ -38,8 +38,9 @@ folders (ADR-0062, amending ADR-0014). It reads only the published artifacts.
   tells "not loaded" from "no value". Specs use `PerYearDataSource`.
 - Levels: `CatalogStore.boundaryLevels()`, `levelName()`, `levelPlural()` (content, else catalog), `levelCount()` (ADR-0029).
 - Country content (ADR-0063): `ContentStore` reads `content/<CC>.json` on start (dashboard, level plurals, coverage
-  words, `byName()` collation) and `content/<CC>.examples.json` on `loadExamples()` (Analytics only); texts `{en, ro}`
-  → the build's language. No dataset id or `'nuts3'` in the app: ESLint `NO_COUNTRY_IDS` refuses `'ro-…'` strings.
+  words, `byName()` collation) and only the build language's `content/<CC>.examples.<lang>.json` on `loadExamples()`
+  (ADR-0065; plain strings). Headline indicators: `CatalogStore.featured()` = the content's KPIs then rankings (a v3
+  catalog's `featured`); `catalog()` waits for the content a v4 catalog names. No dataset id or `'nuts3'` in the app: ESLint `NO_COUNTRY_IDS` refuses `'ro-…'` strings.
 - Freshness (ADR-0034): `FreshnessStore` (`loadChangelog()`/`loadChecks()`), `whats-new.ts`; [web-views](web-views.md).
 
 ## How it works
@@ -57,4 +58,4 @@ folders (ADR-0062, amending ADR-0014). It reads only the published artifacts.
 - Theme (D12, ADR-0040): `ThemeService` (system/light/dark, `lx-theme`; `data-theme` on `<html>` set before first
   paint; light while printing; `overrideWith` for the embed). Drawing code reads `COLOR_THEME`, colours from
   `core/theme/palette.ts`; CSS colours are `--lx-*` `light-dark()` tokens in `styles.scss`, never a hex.
-- Analytics defaults: axes and compare start from the catalog's `countries[].featured`, then `rankedFirst` (`featuredFirst`).
+- Analytics defaults: axes and compare start from `CatalogStore.featured()`, then `rankedFirst` (`featuredFirst`).

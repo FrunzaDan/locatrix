@@ -4,9 +4,9 @@ using System.Text;
 namespace Locatrix.BusinessLogic.Core.Text;
 
 /// <summary>
-/// Normalizes place names into comparison keys. Handles both Romanian diacritic variants: cedilla (ş ţ,
-/// used by SIRUTA) and comma-below (ș ț, used by ANCPI/HDX). Both decompose under NFD into a base letter plus
-/// a combining mark, which is removed.
+/// Normalizes place names into comparison keys. Handles both variants of the Romanian diacritics, for example: cedilla
+/// (ş ţ, used by Romania's SIRUTA) and comma-below (ș ț, used by its ANCPI and by HDX). Both decompose under NFD into a
+/// base letter plus a combining mark, which is removed.
 /// </summary>
 public static class NameNormalizer
 {

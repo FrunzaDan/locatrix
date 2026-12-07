@@ -295,9 +295,46 @@ public sealed class TempoCountyTests : IDisposable
         Assert.Equal("Macroregiuni, regiuni de dezvoltare si judete", victims.Places.Label);
         Assert.Equal(["Feminin", "Cluj", "Anul 2024", "Persoane la 100000 locuitori", "151.2"],
             TempoCountyBuilder.CategoryFirst(["Cluj", "Feminin", "Anul 2024", "Persoane la 100000 locuitori", "151.2"]));
+        Assert.Equal(["Feminin", "Cluj", "Anul 2024", "Persoane la 100000 locuitori", "151.2"],
+            victims.PivotRow(["Cluj", "Feminin", "Anul 2024", "Persoane la 100000 locuitori", "151.2"]));
+        Assert.Equal([[1], [2], [3], [4]], victims.Selection([2], [1], [3], [4]));
+        Assert.Equal([[2], [1], [3], [4]], pensions.Selection([2], [1], [3], [4]));
+        Assert.Equal([[1], [3], [4]], accidents.Selection(null, [1], [3], [4]));
+        Assert.Equal(["", "Cluj", "Anul 2024", "Numar", "7"], accidents.PivotRow(["Cluj", "Anul 2024", "Numar", "7"]));
 
         Assert.Throws<InvalidDataException>(() => TempoCountyBuilder.CountyLayout.Of("X", Matrix("Sexe", "Varste", "Judete", "Ani", "UM: Numar"), true));
         Assert.Throws<InvalidDataException>(() => TempoCountyBuilder.CountyLayout.Of("X", Matrix("Judete", "Localitati", "Ani", "UM: Numar"), true));
+    }
+
+    [Fact]
+    public void Reads_a_matrix_with_a_fixed_dimension_and_queries_it_in_the_matrix_order()
+    {
+        // SCL109B (TEMPO metadata, 2026-12-06): levels, forms of education, places, years, unit; options cut.
+        static TempoDimension Dim(int code, string label, params (string Label, int Id)[] options) => new(code, label, [.. options.Select(o => new TempoOption(o.Label, o.Id, null))]);
+        var matrix = new TempoMatrix("SCL109B", null,
+        [
+            Dim(1, "Niveluri de educatie", ("Total ", 23575), ("Invatamant preuniversitar ", 23576)),
+            Dim(2, "Forme de invatamant", ("Total ", 8454), ("Invatamant la distanta ", 10167)),
+            Dim(3, "Macroregiuni, regiuni de dezvoltare si judete", ("TOTAL", 112), ("Alba", 3064)),
+            Dim(4, "Ani", ("Anul 2024", 4893)),
+            Dim(5, "UM: Numar persoane", ("Numar persoane", 9685)),
+        ], new TempoDetails(5, 0, 3));
+
+        var levels = TempoCountyBuilder.CountyLayout.Of("SCL109B", matrix, true, new Dictionary<string, string> { ["Forme de invatamant"] = "Total" });
+        Assert.Equal("Niveluri de educatie", levels.Category!.Label);
+        Assert.Equal([[23575, 23576], [8454], [112, 3064], [4893], [9685]], levels.Selection([23575, 23576], [112, 3064], [4893], [9685]));
+        Assert.Equal(["Total", "Alba", "Anul 2024", "Numar persoane", "8043"],
+            levels.PivotRow(["Total", "Total", "Alba", "Anul 2024", "Numar persoane", "8043"]));
+        Assert.Empty(levels.PivotRow(["Total", "Alba", "Anul 2024", "Numar persoane", "8043"]));
+
+        var forms = TempoCountyBuilder.CountyLayout.Of("SCL109B", matrix, true, new Dictionary<string, string> { ["Niveluri de educatie"] = "Total" });
+        Assert.Equal("Forme de invatamant", forms.Category!.Label);
+        Assert.Equal([[23575], [10167], [112, 3064], [4893], [9685]], forms.Selection([10167], [112, 3064], [4893], [9685]));
+
+        // Without the fixed dimension the layout is refused, as before; a fixed dimension or option the matrix lacks stops the build.
+        Assert.Throws<InvalidDataException>(() => TempoCountyBuilder.CountyLayout.Of("SCL109B", matrix, true));
+        Assert.Contains("not a dimension", Assert.Throws<InvalidDataException>(() => TempoCountyBuilder.CountyLayout.Of("SCL109B", matrix, true, new Dictionary<string, string> { ["Sexe"] = "Total" })).Message, StringComparison.Ordinal);
+        Assert.Contains("option 'Seral' not found", Assert.Throws<InvalidDataException>(() => TempoCountyBuilder.CountyLayout.Of("SCL109B", matrix, true, new Dictionary<string, string> { ["Forme de invatamant"] = "Seral" })).Message, StringComparison.Ordinal);
     }
 
     [Fact]

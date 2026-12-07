@@ -1,10 +1,10 @@
-using Locatrix.BusinessLogic.Core.Countries;
-namespace Locatrix.BusinessLogic.Products.Links;
+namespace Locatrix.BusinessLogic.Core.Countries;
 
 /// <summary>
 /// A same-measure family the country pack declares for the links step (<see cref="ICountryPack.LinkFamilies"/>):
 /// indicators that are one measure seen twice or are linked by definition (population age shares and voters' age shares,
-/// APIA farmland and land-use shares). A pair whose two sides are in one family is left out and counted.
+/// APIA farmland and land-use shares). A pair whose two sides are in one family is left out and counted. A Core record,
+/// so a pack declares its families without using the <c>Products/Links</c> module that reads them.
 /// </summary>
 /// <param name="Id">Kebab-case key, for the build report ("age-structure").</param>
 public sealed record LinkFamily(string Id, IReadOnlyList<LinkFamilyMember> Members)

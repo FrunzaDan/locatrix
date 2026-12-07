@@ -13,6 +13,7 @@ import {
   provideFakeData,
   testCatalog,
   testDataset,
+  withContent,
 } from '../../testing/fake-data-source';
 import { ImageExportComponent } from '../../shared/export/image-export/image-export.component';
 import { AnalyticsComponent } from './analytics.component';
@@ -178,31 +179,15 @@ describe('Correlation axis notes', () => {
   });
 
   it("opens the 3D tab on the country's featured indicators, never on a justice one first (wave 16)", async () => {
-    const featured = new NotedDataSource((c) => ({
-      ...c,
-      countries: [
-        {
-          ...c.countries[0],
-          featured: {
-            kpis: [{ datasetId: 'xx-grants', indicatorId: 'grants', label: 'Grants', lag: 1 }],
-            rankings: [
-              {
-                datasetId: 'xx-offences',
-                indicatorId: 'offences',
-                title: 'Offences',
-                mode: 'value',
-              },
-              {
-                datasetId: 'xx-population',
-                indicatorId: 'population',
-                title: 'People',
-                mode: 'value',
-              },
-            ],
-          },
-        },
+    // The headline indicators are the country content's (ADR-0065).
+    const ref = (datasetId: string, indicatorId: string) => ({ datasetId, indicatorId });
+    const featured = withContent(new NotedDataSource(), {
+      kpis: [{ ref: ref('xx-grants', 'grants'), label: { en: 'Grants' }, icon: 'euro', lag: 1 }],
+      rankings: [
+        { ref: ref('xx-offences', 'offences'), title: { en: 'Offences' }, mode: 'value' },
+        { ref: ref('xx-population', 'population'), title: { en: 'People' }, mode: 'value' },
       ],
-    }));
+    });
     await open('/analytics?tab=correlation3d', featured);
     const router = TestBed.inject(Router);
     const param = (name: string) => router.parseUrl(router.url).queryParamMap.get(name);

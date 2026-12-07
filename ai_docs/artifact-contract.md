@@ -26,3 +26,5 @@ How the C# artifact records become JSON Schemas and TS interfaces, and how they 
   the schemas require `const 4`). C# readers (`CatalogFiles.Read`, `PublishedFileVersion`, keep check, changelog, build
   report and inputs) read 4 and the file of contract 3 (catalog 3, own 1, else none) and throw on any other. The web data
   source checks every file (`core/data/contract-version.ts`); a refused file sets `DataVersionState`, shown by `lx-view-state`.
+- ADR-0065 (wave 20): v4 amended before release: `content/<CC>.json` `examples` maps language → `content/<CC>.examples.<lang>.json`
+  (plain strings, `language`); the catalog has no `featured` (the content's `kpis`/`rankings`); a v3 catalog's is still read.

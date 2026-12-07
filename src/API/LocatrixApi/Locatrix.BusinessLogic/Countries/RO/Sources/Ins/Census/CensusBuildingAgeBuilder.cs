@@ -34,7 +34,7 @@ public sealed record BuildingAgeRow(
 /// <see cref="Derived"/>). Locatrix checks that the periods and the types each add up to the total, and the counties to
 /// the national row; it never corrects a difference.
 /// </summary>
-public sealed class CensusBuildingAgeBuilder : IDatasetBuilder
+public sealed class CensusBuildingAgeBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     public const string Period = "2021";
 

@@ -1,8 +1,9 @@
 /**
  * The app's view of src/API/LocatrixApi/Locatrix.Domain/Content/ContentModels.cs (ADR-0063): a country's content as
- * published data. `content/<CC>.json` holds the dashboard and the words of the levels; `content/<CC>.examples.json` the
- * example questions of Analytics. Every id was checked by the build against the catalog it published with. Checked
- * against the artifact JSON Schemas in `contract.ts` (ADR-0033).
+ * published data. `content/<CC>.json` holds the dashboard (the country's headline indicators, ADR-0065) and the words of
+ * the levels; `content/<CC>.examples.<language>.json` the example questions of Analytics in one language, texts as plain
+ * strings (ADR-0065). Every id was checked by the build against the catalog it published with. Checked against the
+ * artifact JSON Schemas in `contract.ts` (ADR-0033).
  */
 import type { GeoLevel } from './geography';
 
@@ -38,14 +39,19 @@ export interface CountryContentArtifact {
   readonly coverageLabels?: Readonly<Partial<Record<GeoLevel, ContentText>>>;
   readonly kpis: readonly ContentKpi[];
   readonly rankings: readonly ContentRanking[];
-  /** Path of the example questions (`content/<CC>.examples.json`); absent when none is published. */
-  readonly examples?: string;
+  /**
+   * Language code → path of the example questions in that language (`content/<CC>.examples.<language>.json`,
+   * ADR-0065), English always; absent when none is published.
+   */
+  readonly examples?: Readonly<Record<string, string>>;
 }
 
+/** One language's example questions: every text is in `language`. */
 export interface ContentExamplesArtifact {
   readonly schemaVersion: number;
   readonly version: string;
   readonly countryCode: string;
+  readonly language: string;
   readonly correlations: readonly CorrelationExample[];
   readonly groups: readonly GroupsExample[];
 }
@@ -77,31 +83,31 @@ export interface ContentRanking {
 
 export interface CorrelationExample {
   readonly id: string;
-  readonly title: ContentText;
-  readonly question: ContentText;
+  readonly title: string;
+  readonly question: string;
   readonly x: ContentAxis;
   readonly y: ContentAxis;
   readonly level: GeoLevel;
-  readonly lookFor: ContentText;
+  readonly lookFor: string;
   /** What it is about, for the gallery's filter; absent: "Other". */
   readonly theme?: CorrelationTheme;
   readonly z?: ContentAxis;
   readonly yFrom?: string;
   readonly line?: 'identity';
-  readonly caveats?: readonly ContentText[];
+  readonly caveats?: readonly string[];
 }
 
 export interface GroupsExample {
   readonly id: string;
-  readonly title: ContentText;
-  readonly question: ContentText;
+  readonly title: string;
+  readonly question: string;
   readonly indicator: ContentAxis;
   readonly level: GeoLevel;
   /** `indicator`: by the categorical indicator of `byIndicator`. */
   readonly by: 'region' | 'size' | 'urban' | 'indicator';
-  readonly lookFor: ContentText;
+  readonly lookFor: string;
   readonly byIndicator?: ContentAxis;
   readonly perInhabitant?: boolean;
   readonly within?: boolean;
-  readonly caveats?: readonly ContentText[];
+  readonly caveats?: readonly string[];
 }

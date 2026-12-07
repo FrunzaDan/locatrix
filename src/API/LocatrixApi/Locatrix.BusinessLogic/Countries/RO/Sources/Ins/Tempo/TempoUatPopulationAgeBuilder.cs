@@ -74,7 +74,7 @@ public sealed record PopulationAgeLayout(
 /// no row at all in a year did not exist yet and has no value. Every query asks for all 19 × 3 age and sex cells, so the
 /// age groups by sex can be published from the same cached answers (<see cref="AgeGroupsBySex"/>).
 /// </summary>
-public sealed partial class TempoUatPopulationAgeBuilder(TempoClient tempo, string datasetId, IReadOnlyList<TempoUatPopulationAgeBuilder.Cell> cells) : IDatasetBuilder
+public sealed partial class TempoUatPopulationAgeBuilder(TempoClient tempo, string datasetId, IReadOnlyList<TempoUatPopulationAgeBuilder.Cell> cells) : IDatasetBuilder, IRomaniaSpecific
 {
     private const string Matrix = "POP107D";
 

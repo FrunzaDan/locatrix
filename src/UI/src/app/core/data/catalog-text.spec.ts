@@ -1,5 +1,11 @@
 import { Catalog } from '../../interfaces/catalog';
-import { testCatalog, testDataset, testDetails, testOverlay } from '../../testing/fake-data-source';
+import {
+  contract3Catalog,
+  testCatalog,
+  testDataset,
+  testDetails,
+  testOverlay,
+} from '../../testing/fake-data-source';
 import { localiseCatalog, localiseDetails, TextTable } from './catalog-text';
 
 /** A catalog as the pipeline publishes it for a two-language app (English texts; the Romanian table in `RO`). */
@@ -79,8 +85,11 @@ describe('localiseCatalog (ADR-0029)', () => {
     expect(country.levels[1]).toEqual(
       expect.objectContaining({ id: 'nuts3', name: 'Regiune', plural: 'Regiuni' }),
     );
-    expect(country.featured?.kpis[0].label).toBe('Populație');
-    expect(country.featured?.rankings.map((r) => r.title)).toEqual([
+    // A catalog of contract 3 carries its headline indicators (ADR-0065): translated like the rest.
+    const v3 = localiseCatalog(contract3Catalog(bilingualCatalog()), RO).countries[0];
+    expect(v3.featured?.kpis[0].label).toBe('Populație');
+    expect(country.featured).toBeUndefined();
+    expect(v3.featured?.rankings.map((r) => r.title)).toEqual([
       'Highest income',
       'Cea mai rapidă creștere a populației',
     ]);

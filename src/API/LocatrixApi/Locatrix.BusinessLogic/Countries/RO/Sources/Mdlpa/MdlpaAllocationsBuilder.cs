@@ -109,7 +109,7 @@ public static class MdlpaAllocationLists
 /// Anghel Saligny", CC BY 4.0; one sheet per county; 4,541 objectives). The package also holds a later extract of three
 /// counties; the workbook with the most county sheets is the list used, and its upload month is the snapshot period.
 /// </summary>
-public sealed class MdlpaSalignyAllocationsBuilder : IDatasetBuilder
+public sealed class MdlpaSalignyAllocationsBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     public static readonly MdlpaAllocationIndicators Indicators =
         MdlpaAllocationIndicators.Create("saligny", "Anghel Saligny programme", "2022–2028");
@@ -188,7 +188,7 @@ public sealed class MdlpaSalignyAllocationsBuilder : IDatasetBuilder
 /// of PNDL I (2015–2019) and PNDL II (2017–2020) at 01.10.2018 (two packages, OGL-ROU-1.0; one sheet per county and per
 /// Bucharest sector). Each list is its own pair of indicators; the snapshot period is the lists' date.
 /// </summary>
-public sealed partial class MdlpaPndlAllocationsBuilder : IDatasetBuilder
+public sealed partial class MdlpaPndlAllocationsBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     public static readonly MdlpaAllocationIndicators Pndl1 = MdlpaAllocationIndicators.Create("pndl1", "PNDL I", "2015–2019, state at 01.10.2018");
 

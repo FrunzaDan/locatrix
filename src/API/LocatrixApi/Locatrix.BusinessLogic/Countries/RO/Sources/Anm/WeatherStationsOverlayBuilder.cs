@@ -30,7 +30,7 @@ public sealed record ClimateYear(int DaysInYear, int TemperatureDays, int Precip
 /// quality-controlled; CC BY 4.0, data.gov.ro dataset <c>climatologie-statii</c>). Station positions come from
 /// ANM's EDR API; daily values from its bulk download, one zip of monthly CSV files per station and year.
 /// </summary>
-public sealed partial class WeatherStationsOverlayBuilder(LowestLevelPlacing placing) : IOverlayBuilder
+public sealed partial class WeatherStationsOverlayBuilder(LowestLevelPlacing placing) : IOverlayBuilder, IRomaniaSpecific
 {
     public const string LocationsUrl = "https://odp.meteoromania.ro/edrapi/collections/observations/locations";
     public const string BulkUrl = "https://odp.meteoromania.ro/station_data_series/climate/daily";

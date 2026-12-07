@@ -3,7 +3,20 @@ using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Places;
 
-namespace Locatrix.BusinessLogic.Products.Places;
+namespace Locatrix.BusinessLogic.Core.Pipeline;
+
+/// <summary>
+/// Writes a country's place files (ADR-0037): the seam between Core's places step (<c>Steps/PlacesStep</c>, one per
+/// pack) and the module that writes them (<c>Products/Places</c>), which registers its writer (ADR-0059 amendment, wave 20).
+/// </summary>
+public interface IPlaceFilesWriter
+{
+    /// <summary>Above this total size of the place files, the step warns.</summary>
+    long WarnBytes { get; }
+
+    /// <returns>The files published, or null when the step failed (an error in <paramref name="issues"/>; nothing written).</returns>
+    PlaceFilesResult? Build(PlaceFilesInput input, IssueLog issues, CancellationToken ct = default);
+}
 
 /// <summary>What the place step needs of one country (ADR-0037).</summary>
 /// <param name="Datasets">The catalog's datasets, in any order (written in catalog order; other countries' are skipped).</param>

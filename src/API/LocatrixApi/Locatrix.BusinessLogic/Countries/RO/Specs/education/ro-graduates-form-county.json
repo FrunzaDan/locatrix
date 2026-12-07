@@ -1,0 +1,153 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-graduates-form-county",
+  "title": {
+    "en": "Graduates by form of education per county",
+    "ro": "Absolvenți pe forme de învățământ, pe județe"
+  },
+  "description": {
+    "en": "Number of graduates of all levels by form of education (full-time, evening, reduced attendance, distance), per county, development region and for the country, from 1990, at the end of the school or university year (INS).",
+    "ro": "Numărul absolvenților tuturor nivelurilor pe forme de învățământ (cu frecvență, seral, frecvență redusă, la distanță), pe județe, regiuni de dezvoltare și pe țară, din 1990, la sfârșitul anului școlar sau universitar (INS)."
+  },
+  "category": "education",
+  "tags": [
+    "education",
+    "graduates",
+    "county"
+  ],
+  "fixed": {
+    "Niveluri de educatie": "Total"
+  },
+  "places": [
+    {
+      "label": "Mun. Bucuresti -incl. SAI",
+      "geoId": "RO32",
+      "note": {
+        "en": "For the early years INS may give Bucharest and Ilfov county together (\"Mun. Bucuresti -incl. SAI\"); that row is published for the București-Ilfov development region.",
+        "ro": "Pentru primii ani INS poate da municipiul București și județul Ilfov împreună („Mun. Bucuresti -incl. SAI”); acest rând este publicat pentru regiunea de dezvoltare București-Ilfov."
+      }
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS TEMPO, matrix SCL109B, read for all levels of education together (level \"Total\"); the total of all forms is in ro-graduates-county (graduates_total).",
+      "ro": "Sursa: INS TEMPO, matricea SCL109B, citită pentru toate nivelurile de educație împreună (nivelul „Total”); totalul tuturor formelor este în ro-graduates-county (graduates_total)."
+    },
+    {
+      "en": "INS's year Y is the school or university year Y/Y+1 (INS: \"from the year 2011 (the university year 2011/2012)\"); graduates are counted at its end, after the autumn re-sit exams.",
+      "ro": "Anul Y al INS este anul școlar sau universitar Y/Y+1 (INS: „începând din anul 2011 (anul universitar 2011/2012)”); absolvenții sunt numărați la sfârșitul lui, după examenele de corigență."
+    }
+  ],
+  "indicators": [
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant de zi/Invatamant cu frecventa - program de zi/Invatamant cu frecventa (invatamant superior)",
+      "id": "graduates_full_time",
+      "name": {
+        "en": "Graduates: Full-time (day courses)",
+        "ro": "Absolvenți: Cu frecvență, program de zi"
+      },
+      "description": {
+        "en": "Graduates of every level who studied in this form of education, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty.",
+        "ro": "Absolvenții tuturor nivelurilor care au studiat în această formă de învățământ, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant seral/cu frecventa - program seral",
+      "id": "graduates_evening",
+      "name": {
+        "en": "Graduates: Evening courses",
+        "ro": "Absolvenți: Program seral"
+      },
+      "description": {
+        "en": "Graduates of every level who studied in this form of education, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty.",
+        "ro": "Absolvenții tuturor nivelurilor care au studiat în această formă de învățământ, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant cu frecventa redusa",
+      "id": "graduates_reduced_attendance",
+      "name": {
+        "en": "Graduates: Reduced attendance",
+        "ro": "Absolvenți: Frecvență redusă"
+      },
+      "description": {
+        "en": "Graduates of every level who studied in this form of education, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty.",
+        "ro": "Absolvenții tuturor nivelurilor care au studiat în această formă de învățământ, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant la distanta",
+      "id": "graduates_distance",
+      "name": {
+        "en": "Graduates: Distance learning",
+        "ro": "Absolvenți: La distanță"
+      },
+      "description": {
+        "en": "Graduates of every level who studied in this form of education, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty.",
+        "ro": "Absolvenții tuturor nivelurilor care au studiat în această formă de învățământ, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "checks": {
+    "sumsTo": [
+      {
+        "from": "nuts3",
+        "to": "nuts2"
+      },
+      {
+        "from": "nuts3",
+        "to": "country"
+      }
+    ],
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1,
+        "indicators": [
+          "graduates_full_time"
+        ]
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8,
+        "indicators": [
+          "graduates_full_time"
+        ]
+      }
+    ]
+  }
+}

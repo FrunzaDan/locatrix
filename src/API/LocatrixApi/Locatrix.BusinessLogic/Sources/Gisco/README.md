@@ -2,7 +2,8 @@
 
 ## What it is
 
-INS's 2021 census on a 1 km grid, as GISCO publishes it per country. `CensusGridSource` reads the CSV;
+A statistics office's 2021 census on a 1 km grid, as GISCO publishes it per country (Romania: INS). The texts name the
+office and the census-grid neighbours the pack gives (`StatisticsOffice`, `CensusGridNeighbours`). `CensusGridSource` reads the CSV;
 `PopulationGridBuilder` cuts every UAT by the squares and shares border cells by area (ADR-0022);
 `PopulationGridOverlayBuilder` draws the inhabited cells as tiles.
 
@@ -12,7 +13,7 @@ INS's 2021 census on a 1 km grid, as GISCO publishes it per country. `CensusGrid
 
 ## Builds
 
-- `ro-population-grid-uat`: UATs projected with `Core/Geography/Laea3035` (EPSG:3035), inhabited area,
+- `<cc>-population-grid-uat` (`ro-…`, the id made from the pack's code): UATs projected with `Core/Geography/Laea3035` (EPSG:3035), inhabited area,
   population-weighted density, residents in cells of at least 300 and at least 1,500 inhabitants.
 - `ro-population-grid` (overlay): inhabited cells as tiles z6-10 with five density classes (`style.ordered`); the
   GeoJSON is one merged outline per class.

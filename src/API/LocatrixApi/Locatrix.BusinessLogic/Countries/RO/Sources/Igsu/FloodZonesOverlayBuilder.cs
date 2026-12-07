@@ -15,7 +15,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Igsu;
 /// most detailed); the GeoJSON file holds only a generalised outline per depth class. The other hazards of the file are reported
 /// and left out.
 /// </summary>
-public sealed class FloodZonesOverlayBuilder(FloodZoneAnalysis analysis, FloodValidity validity) : IOverlayBuilder, IRareStep, IValidityChecked
+public sealed class FloodZonesOverlayBuilder(FloodZoneAnalysis analysis, FloodValidity validity) : IOverlayBuilder, IRomaniaSpecific, IRareStep, IValidityChecked
 {
     public const string OverlayIdValue = FloodTileProperties.Layer;
 

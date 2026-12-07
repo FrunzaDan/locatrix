@@ -1,0 +1,378 @@
+<div class="controls">
+  <fieldset class="control">
+    <legend i18n="Legend of the indicator controls of the Gaps tab@@gaps.panel.indicatorLegend">
+      Indicator
+    </legend>
+    <lx-indicator-select
+      [groups]="indicatorGroups()"
+      [value]="indicatorKey()"
+      (valueChange)="setIndicator($event)"
+    />
+    @if (option(); as o) {
+      <lx-source-chip
+        class="source"
+        [sources]="indicatorSources()"
+        [datasetId]="o.dataset.id"
+        [indicatorId]="o.indicator.id"
+      />
+    }
+    <p class="hint lx-muted">{{ rankedOnly }}</p>
+  </fieldset>
+
+  <fieldset class="control">
+    <legend i18n="Legend of the measure controls of the Gaps tab@@gaps.panel.measureLegend">
+      Measure over time
+    </legend>
+    <mat-button-toggle-group
+      class="measure-toggle"
+      [value]="measure()"
+      (change)="setMeasure($event.value)"
+      aria-label="Measure"
+      i18n-aria-label="
+        Accessible name of the switch of the measure drawn over time@@gaps.panel.measureAria"
+      aria-describedby="gaps-measure-hint"
+      hideSingleSelectionIndicator
+    >
+      @for (m of measureOptions(); track m.value) {
+        <mat-button-toggle [value]="m.value">{{ m.label }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+    <p id="gaps-measure-hint" class="hint lx-muted">{{ measureHint() }}</p>
+    @if (noRatio(); as reason) {
+      <p class="hint lx-muted">{{ reason }}</p>
+    }
+  </fieldset>
+
+  @if (levelOptions().length > 1) {
+    <fieldset class="control">
+      <legend i18n="Legend of the switch of the level of places of the Gaps tab@@gaps.panel.places">
+        Places
+      </legend>
+      <mat-button-toggle-group
+        class="level-toggle"
+        [value]="level()"
+        (change)="level.set($event.value)"
+        aria-label="Level of places"
+        i18n-aria-label="Accessible name of the switch of the level of places@@gaps.panel.levelAria"
+        hideSingleSelectionIndicator
+      >
+        @for (l of levelOptions(); track l.id) {
+          <mat-button-toggle [value]="l.id">{{ l.label }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    </fieldset>
+  }
+</div>
+
+@if (failed()) {
+  <lx-view-state
+    kind="error"
+    message="Observations could not be loaded."
+    i18n-message="Error in the Gaps tab@@gaps.panel.loadError"
+  />
+} @else if (loading() && spreads().length === 0) {
+  <lx-view-state
+    kind="loading"
+    message="Loading observations…"
+    i18n-message="Shown while the Gaps tab loads@@gaps.panel.loading"
+  />
+} @else if (!level()) {
+  <lx-view-state
+    kind="empty"
+    message="This indicator is not published for a level with enough places."
+    i18n-message="Empty state of the Gaps tab; no level@@gaps.panel.noLevel"
+  />
+} @else if (spreads().length === 0) {
+  <lx-view-state
+    kind="empty"
+    message="No place has a value of this indicator."
+    i18n-message="Empty state of the Gaps tab; no values@@gaps.panel.empty"
+  />
+} @else {
+  <div class="stat-chips" aria-live="polite">
+    @for (c of chips(); track c.key) {
+      <div class="chip">
+        <span class="chip-label"
+          ><lx-icon name="leaderboard" [size]="16" /><span
+            >{{ c.label }}, {{ c.periods }}</span
+          ></span
+        >
+        <span class="chip-value lx-num">{{ c.value }}</span>
+      </div>
+    }
+  </div>
+
+  <ul class="caveats">
+    @for (line of notes(); track line) {
+      <li>{{ line }}</li>
+    }
+  </ul>
+
+  @if (series().length > 0) {
+    <div class="chart-head">
+      <h3 id="gaps-line-heading">{{ series()[0].name }}</h3>
+      <lx-image-export
+        class="image-export"
+        [target]="lineChart"
+        [footer]="lineFooter()"
+        [fileName]="exportName()"
+      />
+    </div>
+    <lx-line-chart
+      #lineChart
+      class="chart"
+      [series]="series()"
+      [unit]="lineUnit()"
+      [decimals]="lineDecimals()"
+      [height]="280"
+    />
+  }
+
+  <div class="table-head">
+    <h3 i18n="Heading of the table of measures per period@@gaps.panel.tableHeading">
+      Every period
+    </h3>
+    <button matButton="outlined" type="button" (click)="exportCsv()">
+      <lx-icon name="download" matButtonIcon /> CSV
+    </button>
+  </div>
+  <p
+    class="unit-line lx-muted"
+    i18n="Above the table of the Gaps tab; the unit of the means@@gaps.panel.unitLine"
+  >
+    Means and differences in {{ unitText() }}; Gini, the coefficient of variation and the ratio have
+    no unit.
+  </p>
+  <div class="table-scroll">
+    <table class="lx-table gaps-table">
+      <caption
+        class="lx-visually-hidden"
+        i18n="Caption of the table of measures per period@@gaps.panel.caption"
+      >
+        Measures per period
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col" i18n="Column of the Gaps table@@gaps.panel.periodColumn">Period</th>
+          <th scope="col" class="num" i18n="Column of the Gaps table@@gaps.panel.nColumn">
+            Places (n)
+          </th>
+          <th scope="col" class="num" i18n="Column of the Gaps table@@gaps.panel.meanColumn">
+            Mean
+          </th>
+          @if (basis()) {
+            <th scope="col" class="num" i18n="Column of the Gaps table@@gaps.panel.cvColumn">
+              Coefficient of variation
+            </th>
+            <th scope="col" class="num" i18n="Column of the Gaps table@@gaps.panel.giniColumn">
+              Gini
+            </th>
+          } @else {
+            <th scope="col" class="num" i18n="Column of the Gaps table@@gaps.panel.sdColumn">
+              Standard deviation
+            </th>
+          }
+          <th
+            scope="col"
+            class="num"
+            i18n="
+              Column of the Gaps table; mean of the fifth of places with the lowest
+              values@@gaps.panel.bottomColumn"
+          >
+            Bottom fifth (mean)
+          </th>
+          <th
+            scope="col"
+            class="num"
+            i18n="
+              Column of the Gaps table; mean of the fifth of places with the highest
+              values@@gaps.panel.topColumn"
+          >
+            Top fifth (mean)
+          </th>
+          @if (basis()) {
+            <th scope="col" class="num" i18n="Column of the Gaps table@@gaps.panel.ratioColumn">
+              Top ÷ bottom
+            </th>
+          }
+          <th scope="col" class="num" i18n="Column of the Gaps table@@gaps.panel.gapColumn">
+            Top − bottom
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of spreads(); track s.period) {
+          <tr>
+            <th scope="row">{{ periodText(s.period) }}</th>
+            <td class="num lx-num">{{ fixed(s.n) }}</td>
+            <td class="num lx-num">{{ num(s.n > 0 ? s.mean : null) }}</td>
+            @if (basis()) {
+              <td class="num lx-num">{{ ratioText(s.cv, 3) }}</td>
+              <td class="num lx-num">{{ ratioText(s.gini, 3) }}</td>
+            } @else {
+              <td class="num lx-num">{{ num(s.n > 1 ? s.sd : null) }}</td>
+            }
+            <td class="num lx-num">{{ num(s.bottom?.mean ?? null) }}</td>
+            <td class="num lx-num">{{ num(s.top?.mean ?? null) }}</td>
+            @if (basis()) {
+              <td class="num lx-num">{{ ratioText(s.ratio, 2) }}</td>
+            }
+            <td class="num lx-num">{{ num(s.gap) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (basis()) {
+    <section class="lorenz" aria-labelledby="gaps-lorenz-heading">
+      <div class="chart-head">
+        <h3 id="gaps-lorenz-heading" i18n="Heading of the Lorenz curve@@gaps.panel.lorenzHeading">
+          Lorenz curve
+        </h3>
+        <mat-form-field class="period-field" subscriptSizing="dynamic">
+          <mat-label i18n="Label of the Lorenz curve's period@@gaps.panel.period">Period</mat-label>
+          <mat-select [value]="period()" (valueChange)="period.set($event)">
+            @for (p of periodOptions(); track p.value) {
+              <mat-option [value]="p.value">{{ p.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      @if (lorenz(); as points) {
+        <lx-image-export
+          class="image-export"
+          [target]="lorenzChart"
+          [footer]="lorenzFooter()"
+          [fileName]="exportName() + '-lorenz'"
+        />
+        <p class="lx-muted key" i18n="Under the heading of the Lorenz curve@@gaps.panel.lorenzKey">
+          Places from the smallest value to the largest, across; the share of the total they hold,
+          up. The further the curve bends below the diagonal, the larger Gini ({{
+            ratioText(lorenzGini(), 3)
+          }}).
+        </p>
+        <lx-lorenz-chart #lorenzChart [points]="points" />
+      } @else {
+        <p
+          class="lx-muted key"
+          i18n="When the Lorenz curve of the period cannot be drawn@@gaps.panel.noLorenz"
+        >
+          No Lorenz curve for this period: it needs at least two places, values of 0 or more and a
+          total above 0.
+        </p>
+      }
+    </section>
+  }
+
+  <section class="catch" aria-labelledby="gaps-catch-heading">
+    <h3 id="gaps-catch-heading" class="catch-heading">
+      <button
+        matButton="outlined"
+        type="button"
+        class="catch-toggle"
+        [attr.aria-expanded]="catchActive()"
+        aria-controls="gaps-catch-body"
+        [disabled]="!!catchReason()"
+        [attr.aria-describedby]="catchReason() ? 'gaps-catch-reason' : null"
+        (click)="toggleCatch()"
+      >
+        <lx-icon name="scatter_plot" matButtonIcon /> {{ catchTitle }}
+      </button>
+    </h3>
+    @if (catchReason(); as reason) {
+      <p id="gaps-catch-reason" class="hint lx-muted">{{ reason }}</p>
+    }
+    <div id="gaps-catch-body">
+      @if (catchActive()) {
+        <p class="question">{{ catchQuestionText() }}</p>
+        <div class="catch-controls">
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label i18n="Label of the start period of the catching-up scatter@@gaps.panel.from"
+              >Start</mat-label
+            >
+            <mat-select [value]="from()" (valueChange)="from.set($event)">
+              @for (p of fromOptions(); track p.value) {
+                <mat-option [value]="p.value">{{ p.label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-button-toggle-group
+            [value]="change()"
+            (change)="change.set($event.value)"
+            aria-label="Change"
+            i18n-aria-label="
+              Accessible name of the switch of how the change is measured@@gaps.panel.changeAria"
+            hideSingleSelectionIndicator
+          >
+            @for (c of changeOptions(); track c.value) {
+              <mat-button-toggle [value]="c.value">{{ c.label }}</mat-button-toggle>
+            }
+          </mat-button-toggle-group>
+          @if (changeHint(); as hint) {
+            <p class="hint lx-muted">{{ hint }}</p>
+          }
+        </div>
+        @if (catchChips(); as c) {
+          <div class="stat-chips" aria-live="polite">
+            <div class="chip">
+              <span class="chip-label"
+                ><lx-icon name="trending_up" [size]="16" /><span
+                  i18n="
+                    Stat chip; Spearman's rank correlation of start value and
+                    change@@gaps.panel.rhoChip"
+                  >Spearman ρ (start, change)</span
+                ></span
+              >
+              <span class="chip-value lx-num">{{ c.rho }}</span>
+            </div>
+            <div class="chip">
+              <span class="chip-label"
+                ><lx-icon name="location_on" [size]="16" /><span
+                  i18n="Stat chip; the number of places in the scatter@@gaps.panel.catchN"
+                  >Places (n)</span
+                ></span
+              >
+              <span class="chip-value lx-num">{{ c.n }}</span>
+            </div>
+            <div class="chip">
+              <span class="chip-label"
+                ><lx-icon name="tune" [size]="16" /><span
+                  i18n="
+                    Stat chip; Spearman's rho with the size control held
+                    fixed@@gaps.panel.partialChip"
+                  >ρ with size held fixed</span
+                ></span
+              >
+              <span class="chip-value lx-num">{{ c.partial }}</span>
+              @if (c.partialN && c.control) {
+                <span class="chip-sub lx-muted">{{ c.control }}, n = {{ c.partialN }}</span>
+              }
+            </div>
+          </div>
+        }
+        @if (scatter(); as sc) {
+          <div class="chart-head">
+            <span></span>
+            <lx-image-export
+              class="image-export"
+              [target]="catchChart"
+              [footer]="catchFooter()"
+              [fileName]="exportName() + '-catching-up'"
+            />
+            <button matButton="outlined" type="button" (click)="exportCatchCsv()">
+              <lx-icon name="download" matButtonIcon /> CSV
+            </button>
+          </div>
+          <lx-scatter-chart #catchChart [points]="sc.points" [x]="sc.x" [y]="sc.y" [height]="360" />
+        }
+        <ul class="caveats">
+          @for (line of catchNotesList(); track line) {
+            <li>{{ line }}</li>
+          }
+        </ul>
+      }
+    </div>
+  </section>
+}
+<lx-source-attribution class="attribution" [sources]="sources()" />

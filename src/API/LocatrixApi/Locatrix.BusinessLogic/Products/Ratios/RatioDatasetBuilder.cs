@@ -4,25 +4,6 @@ using Locatrix.Domain.Observations;
 
 namespace Locatrix.BusinessLogic.Products.Ratios;
 
-/// <summary>A dataset as published by this or an earlier build, used as the input of a derived dataset.</summary>
-public sealed record PublishedDataset(DatasetInfo Info, IReadOnlyList<Observation> Observations);
-
-/// <summary>
-/// Builds a dataset from other published datasets instead of from a source. Runs after every source dataset, so
-/// its inputs are the versions published in the same build (or the previous version when an input is stale).
-/// </summary>
-public interface IDerivedDatasetBuilder
-{
-    string DatasetId { get; }
-
-    /// <summary>Every indicator id the builder publishes (see <see cref="IDatasetBuilder.IndicatorIds"/>).</summary>
-    IReadOnlyCollection<string> IndicatorIds { get; }
-
-    IReadOnlyList<string> InputDatasetIds { get; }
-
-    DatasetBuildOutput Build(IReadOnlyDictionary<string, PublishedDataset> inputs, IssueLog issues);
-}
-
 /// <summary>
 /// One indicator of a published dataset, or the sum of several indicators of it (<paramref name="Plus"/>): for each
 /// period, the sum is published only for places that have <paramref name="IndicatorId"/> and every <paramref name="Plus"/>

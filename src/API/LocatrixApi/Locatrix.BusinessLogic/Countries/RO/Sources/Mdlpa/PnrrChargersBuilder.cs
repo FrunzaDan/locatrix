@@ -22,7 +22,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Mdlpa;
 /// its county; Bucharest's six sector rows are added up into the municipality. County councils are not UATs: their stations
 /// are a county-level indicator. A row that matches no UAT and is no county council is reported with its stations.
 /// </summary>
-public sealed class PnrrChargersBuilder : IDatasetBuilder
+public sealed class PnrrChargersBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     public const string PackageName = "statii-reincarcare-vehicule-electrice-finantate-prin-pnrr";
 
