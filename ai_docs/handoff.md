@@ -13,10 +13,9 @@
   recommendation is in the roadmap row "Wave 20" (the owner may overturn any). Plan deleted.
 - **Not committed.** Last commit: `42776f7` ("refactor", the owner's). Remote `origin` = the public GitHub repo
   `FrunzaDan/locatrix`; `gh` is signed in.
-- The local data is a build of the merged tree (2026-12-07; a plain `build` keeps every step). It differs from the
-  pinned bundle (`data-2026-12-05T06-44-53Z`, contract v3): publishing the amended v4 needs `tools/data/pack.sh`, a
-  release and a pointer bump (`tools/data/README.md`), the owner's.
-- Recommended next (owner-led): commit, publish the data bundle, the IGSU flood package before 2026-12-26, a host (O8);
+- The local data is a build of the merged tree (2026-12-07; a plain `build` keeps every step). It is the pinned
+  bundle `data-2026-12-07T05-09-48Z` (amended contract v4), released on `FrunzaDan/locatrix` 2026-12-07.
+- Recommended next (owner-led): the IGSU flood package (no newer edition on 2026-12-07; builds warn from 2026-12-26), a host (O8);
   then the roadmap's open items (ADR-0068 spike, Gaps examples, turnout > 100 % check).
 
 ## Owner rules (standing; newest decisions win)

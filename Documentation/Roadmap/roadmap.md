@@ -13,7 +13,7 @@ Romanian, WCAG-checked; live earthquakes and scheduled trains in God's Eye. Stil
 | Milestone | Goal | State |
 |---|---|---|
 | M1 Static data platform | Real Romanian data end to end, every number cited | Done 2026-12-03 |
-| M1.5 Public static release | Host, data out of git, Romanian reviewed | Owner-led; data bundle being switched on (ADR-0039) |
+| M1.5 Public static release | Host, data out of git, Romanian reviewed | Owner-led; data bundle on (ADR-0039, `data-2026-12-07T05-09-48Z`) |
 | M2 Platform backend | API, PostgreSQL/PostGIS, jobs, geography versioning, auth, a proxy for live feeds | When a trigger holds |
 | M3 Private data, advanced analytics | Uploads, spatial joins, composite indices, a second country | Later |
 
@@ -27,8 +27,8 @@ needs a key or a proxy (ADR-0053, proposed).
 choices (ADR-0062 amendment), M5's `-points` overlay names (ADR-0063 as built) and phase 8's "not now" (ADR-0064, with
 its revisit triggers). Its leftovers were closed in wave 20.
 
-**Done: wave 20** (2026-12-06/07, `history.md`; ADRs 0065–0069). Open from it: a new data release
-(`tools/data/pack.sh`) publishes the amended contract v4 (the pinned bundle is v3); `LevelSums` issue texts still say
+**Done: wave 20** (2026-12-06/07, `history.md`; ADRs 0065–0069). Open from it (the amended v4 data was released as
+`data-2026-12-07T05-09-48Z`): `LevelSums` issue texts still say
 "INS" (Core ratchet line); a pack without a heritage register fails the Wikidata step loudly instead of skipping it;
 `wikidata.source.json` names P1770; no content kind for Gaps examples (four checked links in history); catching up
 loads the 2.5 MB density file (split `ro-population-density` per year?); twins' municipal file is 187 kB gzip; the
@@ -48,8 +48,8 @@ Other candidates (each needs its licence checked by the agent):
   voters on supplementary lists): a declared check (warning with counts) and a catalog note; today the build report
   does not name it.
 - **Site:** map questions (guided views that ask and point, never state a result); Explore's category filter in the link (only if the owner wants it).
-- **Release (owner-led):** a host (`Documentation/Hosting.md`, `tools/host/check-host.sh`); the data bundle's release and the
-  two git steps (ADR-0039, `tools/data/`; the code side is done); native-speaker review of the Romanian; scheduled `build --changed` and basemap refresh in
+- **Release (owner-led):** a host (`Documentation/Hosting.md`, `tools/host/check-host.sh`); the data bundle is on (ADR-0039;
+  `data-2026-12-07T05-09-48Z` pinned); native-speaker review of the Romanian; scheduled `build --changed` and basemap refresh in
   the owner's CI; the IGSU flood package expires 2027-02-24 (builds warn from 2026-12-26).
 
 ## Not possible now (and why)

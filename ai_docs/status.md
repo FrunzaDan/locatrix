@@ -34,8 +34,9 @@ Current state only. Done work: `Documentation/Roadmap/history.md`. What is next 
 ## Known issues
 
 - Build and size:
-  - the local data differs from the pinned bundle (`data-2026-12-05T06-44-53Z`): waves 17 and 18 rebuilt it. A new data
-    version needs `tools/data/pack.sh`, a release on `FrunzaDan/locatrix` and a pointer bump (`tools/data/README.md`);
+  - the pinned bundle is `data-2026-12-07T05-09-48Z` (contract v4 as amended, released 2026-12-07; equal to the local
+    data). A new data version needs `tools/data/pack.sh`, a release on `FrunzaDan/locatrix` and a pointer bump
+    (`tools/data/README.md`);
   - a change in a module reruns that module's steps and its users' (`Uses`); a change in `Core/` or the pack reruns
     every step once; `--refresh` recomputes floods (~12 min);
   - the keep check does not read kept yearly files (a truncated one is caught only by the `PublishedData` test);
@@ -75,4 +76,6 @@ Current state only. Done work: `Documentation/Roadmap/history.md`. What is next 
 - e2e under full parallel load: long axe runs on big pages (place pages, the live dossier) can pass 60 s; they pass
   alone in 43–50 s (the same before and after the M3 splits). Place pages have ~47.5k elements, mostly source chips.
 - Hosting: no host chosen (O8); only the `_headers` sample was run (locally); `E2E_BASE_URL` untested.
-- The IGSU flood package expires 2027-02-24: builds warn from 2026-12-26 and fail after.
+- The IGSU flood package expires 2027-02-24: builds warn from 2026-12-26 and fail after. Checked 2026-12-07: data.gov.ro
+  `zone-de-risc-natural` still has only the 2025-03-25 `NZ.gdb.zip` (the one cached; package metadata touched
+  2026-11-27), so there is no newer edition to take yet.
