@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<!-- Romanian translations of the "gaps" area (ADR-0026, ai_docs/i18n.md): ids start with "gaps.". Wave 20b, agent A1 (the Gaps tab); wave 21, agent G (its examples). -->
+<!-- Romanian translations of the "gaps" area (ADR-0026, ai_docs/i18n.md): ids start with "gaps.". Wave 20b, agent A1 (the Gaps tab); wave 21, agent G (its examples); wave 22, agent W (weight by population). -->
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
   <file id="ngi18n" original="ng.template">
     <unit id="gaps.analytics.tabGaps">
@@ -783,6 +783,186 @@
       <segment>
         <source>What to look for:</source>
         <target>Ce să urmăriți:</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.weightLabel">
+      <notes>
+        <note category="description">Switch that weights Gini and the other measures of the Gaps tab by population</note>
+      </notes>
+      <segment>
+        <source>Weight by population</source>
+        <target>Ponderare după populație</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.withoutWeightColumn">
+      <notes>
+        <note category="description">Column of the Gaps table weighted by population; places with a value but no population</note>
+      </notes>
+      <segment>
+        <source> Without population </source>
+        <target> Fără populație </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.meanWeightedColumn">
+      <notes>
+        <note category="description">Column of the Gaps table weighted by population</note>
+      </notes>
+      <segment>
+        <source> Mean (by population) </source>
+        <target> Medie (după populație) </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.cvWeightedColumn">
+      <notes>
+        <note category="description">Column of the Gaps table weighted by population</note>
+      </notes>
+      <segment>
+        <source> Coefficient of variation (by population) </source>
+        <target> Coeficient de variație (după populație) </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.giniWeightedColumn">
+      <notes>
+        <note category="description">Column of the Gaps table weighted by population</note>
+      </notes>
+      <segment>
+        <source> Gini (by population) </source>
+        <target> Gini (după populație) </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.lorenzKeyWeighted">
+      <notes>
+        <note category="description">Under the heading of the Lorenz curve weighted by population</note>
+      </notes>
+      <segment>
+        <source> The population, by its place&apos;s value from the smallest to the largest, across; the share of the total (value × population) it holds, up. The further the curve bends below the diagonal, the larger Gini by population (<ph id="0" equiv="INTERPOLATION" disp="{{ ratioText(lorenzGini(), 3) }}"/>). </source>
+        <target> Populația, după valoarea locului său de la cea mai mică la cea mai mare, pe orizontală; ponderea din total (valoare × populație) pe care o deține, pe verticală. Cu cât curba coboară mai mult sub diagonală, cu atât coeficientul Gini după populație este mai mare (<ph id="0" equiv="INTERPOLATION"/>). </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.noLorenzWeighted">
+      <notes>
+        <note category="description">When the Lorenz curve weighted by population has no population of the period&apos;s year</note>
+      </notes>
+      <segment>
+        <source> No population of this period&apos;s year at this level: no Lorenz curve by population. </source>
+        <target> Nicio populație din anul acestei perioade la acest nivel: nicio curbă Lorenz după populație. </target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.weightNoun">
+      <notes>
+        <note category="description">Noun in a link notice of the Gaps tab, without an article; the weighting by population</note>
+      </notes>
+      <segment>
+        <source>weighting by population</source>
+        <target>ponderare după populație</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.weightRatesOnly">
+      <notes>
+        <note category="description">Reason the weighting by population is not offered in the Gaps tab</note>
+      </notes>
+      <segment>
+        <source>Weighting by population is for rates (a value per something, a percentage): a total already grows with the population.</source>
+        <target>Ponderarea după populație este pentru rate (o valoare pe ceva, un procent): un total crește deja odată cu populația.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.weightNoPopulation">
+      <notes>
+        <note category="description">Reason the weighting by population is not offered in the Gaps tab</note>
+      </notes>
+      <segment>
+        <source>No population of the same year as this indicator&apos;s periods is published at this level, so there is nothing to weight by.</source>
+        <target>La acest nivel nu este publicată nicio populație din același an cu perioadele acestui indicator, deci nu există după ce pondera.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.weightHint">
+      <notes>
+        <note category="description">Hint under the switch that weights the Gaps tab by population</note>
+      </notes>
+      <segment>
+        <source>Each place counts by its population of the same year in Gini, the coefficient of variation, the mean and the Lorenz curve; the fifths still count places.</source>
+        <target>Fiecare loc contează după populația sa din același an în coeficientul Gini, coeficientul de variație, medie și curba Lorenz; cincimile numără în continuare locurile.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.weightedLabel">
+      <notes>
+        <note category="description">A measure of the Gaps tab weighted by population, e.g. Gini (by population)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="measure" disp="label"/> (by population)</source>
+        <target><ph id="0" equiv="measure"/> (după populație)</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.weightedNote">
+      <notes>
+        <note category="description">Caveat of the Gaps tab weighted by population; level such as municipality</note>
+      </notes>
+      <segment>
+        <source>Weighted by population: each <ph id="0" equiv="level" disp="level"/> counts by its inhabitants in Gini, the coefficient of variation, the mean and the Lorenz curve, and everyone in it gets its value, so the gaps inside a place stay hidden (ecological fallacy). The fifths, their ratio and their gap still count each place once.</source>
+        <target>Ponderat după populație: fiecare <ph id="0" equiv="level"/> contează după locuitorii săi în coeficientul Gini, coeficientul de variație, medie și curba Lorenz, iar toți cei din el primesc valoarea sa, deci decalajele din interiorul unui loc rămân ascunse (eroare ecologică). Cincimile, raportul și diferența lor numără în continuare fiecare loc o singură dată.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.weightBase">
+      <notes>
+        <note category="description">Caveat of the Gaps tab weighted by population</note>
+      </notes>
+      <segment>
+        <source>The weights are the whole population, which may not be the indicator&apos;s own base (workers, pupils, households).</source>
+        <target>Ponderile sunt întreaga populație, care poate să nu fie baza proprie a indicatorului (lucrători, elevi, gospodării).</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.weightSource">
+      <notes>
+        <note category="description">Note of the Gaps tab weighted by population; the population indicator, its dataset and the periods it weights</note>
+      </notes>
+      <segment>
+        <source>Weights: <ph id="0" equiv="population" disp="population"/> (<ph id="1" equiv="dataset" disp="dataset"/>) of the same year, for <ph id="2" equiv="periods" disp="periods"/>.</source>
+        <target>Ponderi: <ph id="0" equiv="population"/> (<ph id="1" equiv="dataset"/>) din același an, pentru <ph id="2" equiv="periods"/>.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.noWeightPeriods">
+      <notes>
+        <note category="description">Note of the Gaps tab weighted by population; periods without a population of the same year</note>
+      </notes>
+      <segment>
+        <source>No population of the same year at this level, no weighted measures: <ph id="0" equiv="periods" disp="periods"/>.</source>
+        <target>Nicio populație din același an la acest nivel, nicio măsură ponderată: <ph id="0" equiv="periods"/>.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.withoutWeight">
+      <notes>
+        <note category="description">Note of the Gaps tab weighted by population; places with a value but no population above 0, over all periods</note>
+      </notes>
+      <segment>
+        <source>A value but no population above 0, left out of the weighted measures: <ph id="0" equiv="places" disp="places"/> over all periods.</source>
+        <target>O valoare, dar nicio populație peste 0, lăsate deoparte din măsurile ponderate: <ph id="0" equiv="places"/> în toate perioadele.</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.lorenzXWeighted">
+      <notes>
+        <note category="description">Axis of the Lorenz chart weighted by population; share of the people, those in places with the smallest values first</note>
+      </notes>
+      <segment>
+        <source>Share of the population, smallest values first</source>
+        <target>Ponderea populației, cele mai mici valori întâi</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.lorenzTooltipWeighted">
+      <notes>
+        <note category="description">Tooltip of a point of the Lorenz curve weighted by population; two percentages</note>
+      </notes>
+      <segment>
+        <source>The <ph id="0" equiv="people" disp="people"/> of the population in the places with the smallest values hold <ph id="1" equiv="total" disp="total"/> of the total</source>
+        <target>Cei <ph id="0" equiv="people"/> din populație aflați în locurile cu cele mai mici valori dețin <ph id="1" equiv="total"/> din total</target>
+      </segment>
+    </unit>
+    <unit id="gaps.panel.weightFailed">
+      <notes>
+        <note category="description">Hint of the Gaps tab when the population for the weighting could not be loaded</note>
+      </notes>
+      <segment>
+        <source>The population could not be loaded: the measures count each place once.</source>
+        <target>Populația nu a putut fi încărcată: măsurile numără fiecare loc o singură dată.</target>
       </segment>
     </unit>
   </file>

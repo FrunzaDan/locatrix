@@ -105,4 +105,28 @@ public class PipelineOptionsTests
         Assert.False(plain.Force);
         Assert.True(PipelineOptions.FromArgs(["build", "--force"]).Force);
     }
+
+    [Fact]
+    public void Keep_takes_comma_separated_and_repeated_ids()
+    {
+        var options = PipelineOptions.FromArgs(["build", "--keep", "ro-flood-zones, ro-flood-zone-share", "--keep", "ro-climate-uat", "--only", "ro-earthquakes"]);
+
+        Assert.Equal(["ro-climate-uat", "ro-flood-zone-share", "ro-flood-zones"], options.KeepIds!.Order(StringComparer.Ordinal));
+        Assert.True(options.KeepsByRequest("ro-flood-zones"));
+        Assert.False(options.KeepsByRequest("ro-earthquakes"));
+        Assert.False(PipelineOptions.FromArgs(["build"]).KeepsByRequest("ro-flood-zones"));
+    }
+
+    [Theory]
+    [InlineData("build --keep ro-flood-zones --force", "--force")]
+    [InlineData("build --force --keep ro-flood-zones", "--force")]
+    [InlineData("build --only ro-flood-zones,ro-earthquakes --keep ro-flood-zones", "ro-flood-zones")]
+    [InlineData("build --keep ,", "needs step ids")]
+    [InlineData("build --keep", "needs a value")]
+    public void Keep_is_refused_with_force_for_an_id_also_in_only_and_without_ids(string line, string said)
+    {
+        var ex = Assert.Throws<InvalidDataException>(() => PipelineOptions.FromArgs(line.Split(' ')));
+
+        Assert.Contains(said, ex.Message, StringComparison.Ordinal);
+    }
 }

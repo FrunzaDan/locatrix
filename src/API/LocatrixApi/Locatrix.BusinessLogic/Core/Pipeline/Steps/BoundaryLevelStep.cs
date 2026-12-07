@@ -36,7 +36,8 @@ public sealed class BoundaryLevelStep(ICountryPack pack, IBoundarySource source,
         // Unchanged code, geography and source files: keep the published files (ADR-0034); the fallback below lists them.
         if (await BoundaryInputs.UnchangedAsync(context.PreviousReport?.Steps.FirstOrDefault(s => s.Id == Id),
                 context.Options.Force || context.Options.OnlyIds?.Contains(Id) == true,
-                geography, level, previousCountry, context.Raw, publisher.Exists, context.BuildTime, ct) is { } unchanged)
+                geography, level, previousCountry, context.Raw, publisher.Exists, context.BuildTime, ct,
+                keepByRequest: context.Options.KeepsByRequest(Id)) is { } unchanged)
         {
             context.Steps.Add(unchanged);
             context.Logger.LogInformation("Boundaries {StepId} unchanged: published files kept", Id);

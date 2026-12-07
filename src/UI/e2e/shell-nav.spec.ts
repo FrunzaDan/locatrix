@@ -45,23 +45,25 @@ test('the sidebar collapses to an icon rail, is remembered after a reload, and p
   expect(await page.evaluate(() => localStorage.getItem('lx-nav'))).toBe('full');
 });
 
-test('the keys: ? opens the shortcuts sheet, Escape closes it, g then e goes to Explore', async ({
-  page,
-}) => {
-  await page.goto('datasets');
-  await expect(page.getByRole('heading', { level: 1, name: 'Datasets' })).toBeVisible();
-  await page.keyboard.press('?');
-  const sheet = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
-  await expect(sheet).toBeVisible();
-  await expect(sheet).toBeFocused();
-  await audit(page);
-  await page.keyboard.press('Escape');
-  await expect(sheet).toBeHidden();
+test(
+  'the keys: ? opens the shortcuts sheet, Escape closes it, g then e goes to Explore',
+  { tag: '@smoke' },
+  async ({ page }) => {
+    await page.goto('datasets');
+    await expect(page.getByRole('heading', { level: 1, name: 'Datasets' })).toBeVisible();
+    await page.keyboard.press('?');
+    const sheet = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+    await expect(sheet).toBeVisible();
+    await expect(sheet).toBeFocused();
+    await audit(page);
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
 
-  await page.keyboard.press('g');
-  await page.keyboard.press('e');
-  await expect(page).toHaveURL(/\/en\/explore/);
-});
+    await page.keyboard.press('g');
+    await page.keyboard.press('e');
+    await expect(page).toHaveURL(/\/en\/explore/);
+  },
+);
 
 test('/ focuses the search, and a chosen place is offered again as a recent one', async ({
   page,

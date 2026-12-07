@@ -68,34 +68,35 @@ public sealed class FloodZoneAnalysis(UatBoundaryBuilder uatBoundaries, ILogger<
     /// <summary>The disk cache's area (one entry: the analysis of the current zip).</summary>
     public const string CacheArea = "flood-analysis";
 
+    /// <summary>The disk cache's area of the UAT polygons' hash each stored analysis was computed from (one entry).</summary>
+    public const string PolygonsArea = "flood-analysis-polygons";
+
     /// <summary>
-    /// The code the analysis runs (and the files it reads through), relative to the solution folder: a change in any of
-    /// them computes the analysis again; a change elsewhere (the overlay's notes, the share dataset) reuses the cache.
+    /// The analysis's version in its cache key (ADR-0071): bump it in the same change as anything that may change its result
+    /// (and add the new pinned hash in <c>FloodGoldenTests</c>, which fails until then).
+    /// </summary>
+    public const int AnalysisVersion = 1;
+
+    /// <summary>
+    /// The analysis's own code, relative to the solution folder (ADR-0071): a change in any of them computes it again. Its
+    /// other inputs are keyed by what they are, not by the code that made them: the zip by its SHA-256, the geography by
+    /// its hash, and the UAT polygons by the hash of the polygons themselves (<see cref="PolygonsHash"/>).
     /// </summary>
     public static readonly IReadOnlyList<string> CodePaths =
     [
-        "Directory.Packages.props",
-        "Locatrix.BusinessLogic/Locatrix.BusinessLogic.csproj",
         "Locatrix.BusinessLogic/Countries/RO/Sources/Igsu/FloodResultFile.cs",
         "Locatrix.BusinessLogic/Countries/RO/Sources/Igsu/FloodShare.cs",
         "Locatrix.BusinessLogic/Countries/RO/Sources/Igsu/FloodTileProperties.cs",
         "Locatrix.BusinessLogic/Countries/RO/Sources/Igsu/FloodTiler.cs",
         "Locatrix.BusinessLogic/Countries/RO/Sources/Igsu/FloodZoneAnalysis.cs",
         "Locatrix.BusinessLogic/Countries/RO/Sources/Igsu/FloodZonesSource.cs",
-        "Locatrix.BusinessLogic/Countries/RO/Geography/",
-        "Locatrix.BusinessLogic/Countries/RO/Text/",
-        "Locatrix.BusinessLogic/Countries/RO/RomaniaPack.cs",
-        "Locatrix.BusinessLogic/Core/Abstractions/",
-        "Locatrix.BusinessLogic/Core/Countries/",
-        "Locatrix.BusinessLogic/Core/Formats/",
-        "Locatrix.BusinessLogic/Core/Geography/",
-        "Locatrix.BusinessLogic/Core/Pipeline/BuildContext.cs",
-        "Locatrix.BusinessLogic/Core/Sources/",
-        "Locatrix.BusinessLogic/Core/Text/",
-        "Locatrix.BusinessLogic/Core/Tiles/",
-        "Locatrix.BusinessLogic/Sources/Ckan/",
-        "Locatrix.Domain/Geography/",
+        "Locatrix.BusinessLogic/Core/Formats/FileGdb/",
+        "Locatrix.BusinessLogic/Core/Tiles/MvtEncoder.cs",
+        "Locatrix.BusinessLogic/Core/Tiles/TileMath.cs",
     ];
+
+    /// <summary>The packages the analysis computes with (their versions from <c>Directory.Packages.props</c> are in the key).</summary>
+    public static readonly IReadOnlyList<string> Packages = ["NetTopologySuite"];
 
     /// <summary>
     /// Zoom 9 is the most detailed level: one tile unit is about 13 m on the ground in Romania, and the archive stays
@@ -104,14 +105,17 @@ public sealed class FloodZoneAnalysis(UatBoundaryBuilder uatBoundaries, ILogger<
     /// </summary>
     public static readonly FloodTileSpec DefaultSpec = new(PartitionZoom: 8, MaxZoom: 9, BandPoints: 8_000_000);
 
-    private static readonly string CodeHash = StepCode.Hash(CodePaths);
+    private static readonly string CodeHash = StepCode.AnalysisHash(AnalysisVersion, CodePaths, Packages);
 
     private readonly SemaphoreSlim _gate = new(1, 1);
     private (string Key, FloodZoneResult Result, IReadOnlyList<RawRequest> Requests)? _cached;
 
     public FloodTileSpec Spec { get; init; } = DefaultSpec;
 
-    /// <summary>The disk cache key: SHA-256 of the analysis code, the tile spec, the zip and the geography (hex, 64 characters).</summary>
+    /// <summary>
+    /// The disk cache key: SHA-256 of the analysis code (<see cref="StepCode.AnalysisHash"/>), the tile spec, the zip and the
+    /// geography (hex, 64 characters). The UAT polygons are checked beside it (<see cref="PolygonsArea"/>).
+    /// </summary>
     public static string CacheKey(string codeHash, FloodTileSpec spec, string zipSha256, string geographyHash)
     {
         ArgumentNullException.ThrowIfNull(spec);
@@ -144,24 +148,32 @@ public sealed class FloodZoneAnalysis(UatBoundaryBuilder uatBoundaries, ILogger<
                 return (file, cached.Result);
             }
 
-            if (await ReadStoredAsync(raw, key, ct) is { } stored)
+            // A stored analysis is used only for the same UAT polygons (by their own hash, ADR-0071): loading them costs
+            // seconds (once per run, shared with the other steps that read them), computing the analysis minutes.
+            var stored = await ReadStoredAsync(raw, key, ct);
+            IReadOnlyDictionary<string, Geometry>? polygons = null;
+            if (stored is not null)
+            {
+                polygons = await LoadPolygonsAsync(geography, ct);
+                if (!SamePolygons(key, polygons))
+                {
+                    logger.LogInformation("Flood analysis disk cache not used: the UAT polygons differ from those it was computed from.");
+                    stored = null;
+                }
+            }
+
+            if (stored is { } reused)
             {
                 issues.Info(IssueCodes.CacheReused,
-                    $"Flood analysis read from the disk cache: computed {stored.Stored.ComputedAt.UtcDateTime:yyyy-MM-dd HH:mm} UTC in {stored.Stored.Result.Elapsed.TotalSeconds:F0} s from the same zip, " +
-                    $"UAT polygons ({stored.Requests.Count} files), geography, tile spec and analysis code (key {key[..12]}); --refresh computes it again (ADR-0038).");
-                RawRequestLog.Current?.AddShared(stored.Requests);
-                _cached = (key, stored.Stored.Result, stored.Requests);
-                return (file, stored.Stored.Result);
+                    $"Flood analysis read from the disk cache: computed {reused.Stored.ComputedAt.UtcDateTime:yyyy-MM-dd HH:mm} UTC in {reused.Stored.Result.Elapsed.TotalSeconds:F0} s from the same zip, " +
+                    $"UAT polygons ({reused.Requests.Count} files), geography, tile spec and analysis code (key {key[..12]}); --refresh computes it again (ADR-0038).");
+                RawRequestLog.Current?.AddShared(reused.Requests);
+                _cached = (key, reused.Stored.Result, reused.Requests);
+                return (file, reused.Stored.Result);
             }
 
             var mark = RawRequestLog.Current?.Count ?? 0;
-            var uatIssues = new IssueLog();
-            var polygons = await uatBoundaries.LoadAsync(geography, uatIssues, ct);
-            if (uatIssues.HasErrors)
-            {
-                throw new InvalidDataException("UAT polygons could not be loaded: " + string.Join("; ", uatIssues.Issues.Select(i => i.Message)));
-            }
-
+            polygons ??= await LoadPolygonsAsync(geography, ct);
             issues.Info("geo.boundaries", $"{polygons.Count} UAT polygons at full resolution (their own problems are reported under boundaries-lau).", UatBoundaryBuilder.ServiceUrl);
             var computedAt = DateTimeOffset.UtcNow;
             var result = await Task.Run(() => Run(file.Path, polygons, Spec, ct, message => logger.LogInformation("Flood zones: {Message}", message)), ct);
@@ -171,6 +183,8 @@ public sealed class FloodZoneAnalysis(UatBoundaryBuilder uatBoundaries, ILogger<
             {
                 var inputs = requests.Select(r => new InputFile(r.SourceId, r.Url, r.File.Sha256, r.Body)).DistinctBy(f => (f.Source, f.Url, f.Body)).ToList();
                 cache.Write(CacheArea, key, stream => FloodResultFile.Write(stream, result, computedAt, inputs));
+                var polygonsHash = System.Text.Encoding.UTF8.GetBytes(PolygonsHash(polygons));
+                cache.Write(PolygonsArea, key, stream => stream.Write(polygonsHash));
                 issues.Info(IssueCodes.CacheReused, $"Flood analysis written to the disk cache (key {key[..12]}) for the next builds (ADR-0038).");
             }
 
@@ -180,6 +194,46 @@ public sealed class FloodZoneAnalysis(UatBoundaryBuilder uatBoundaries, ILogger<
         {
             _gate.Release();
         }
+    }
+
+    /// <summary>The full-resolution UAT polygons; a problem loading them throws.</summary>
+    private async Task<IReadOnlyDictionary<string, Geometry>> LoadPolygonsAsync(GeographyReference geography, CancellationToken ct)
+    {
+        var uatIssues = new IssueLog();
+        var polygons = await uatBoundaries.LoadAsync(geography, uatIssues, ct);
+        return uatIssues.HasErrors
+            ? throw new InvalidDataException("UAT polygons could not be loaded: " + string.Join("; ", uatIssues.Issues.Select(i => i.Message)))
+            : polygons;
+    }
+
+    /// <summary>Whether the stored analysis of <paramref name="key"/> was computed from these UAT polygons.</summary>
+    private bool SamePolygons(string key, IReadOnlyDictionary<string, Geometry> polygons)
+    {
+        if (cache?.OpenRead(PolygonsArea, key) is not { } stream)
+        {
+            return false;
+        }
+
+        using (stream)
+        using (var reader = new StreamReader(stream))
+        {
+            return reader.ReadToEnd() == PolygonsHash(polygons);
+        }
+    }
+
+    /// <summary>SHA-256 of the UAT polygons (each id and its WKB, by id): what the analysis measured, whatever code read them.</summary>
+    public static string PolygonsHash(IReadOnlyDictionary<string, Geometry> polygons)
+    {
+        ArgumentNullException.ThrowIfNull(polygons);
+        using var sha = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
+        var writer = new NetTopologySuite.IO.WKBWriter();
+        foreach (var (id, polygon) in polygons.OrderBy(p => p.Key, StringComparer.Ordinal))
+        {
+            sha.AppendData(System.Text.Encoding.UTF8.GetBytes(id + "\n"));
+            sha.AppendData(writer.Write(polygon));
+        }
+
+        return Convert.ToHexStringLower(sha.GetHashAndReset());
     }
 
     /// <summary>The stored analysis of <paramref name="key"/> when its UAT polygon files are still the cached ones; else null.</summary>

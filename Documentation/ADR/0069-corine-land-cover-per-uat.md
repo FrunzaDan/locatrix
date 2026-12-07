@@ -50,3 +50,5 @@ LZW or Deflate (else LibTiff.NET), after the CLMS data policy is quoted and the 
 - Changes between epochs are partly method changes (CLC's own change layers exist); the descriptions will say so.
 
 2026-12-07: retry (one request each, about 0.3-0.7 s): land.copernicus.eu/en/products/corine-land-cover, .../clc2018 and /en/data-policy, image.discomap.eea.europa.eu/arcgis/rest/services and sdi.eea.europa.eu/catalogue/srv/eng/catalog.search all answered 503; retry later.
+
+2026-12-07 (wave 22 Q, later): the same five URLs, one request each, 2 s apart: all 503 again; no build; retry in a later wave.

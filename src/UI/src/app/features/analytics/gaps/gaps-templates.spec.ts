@@ -78,6 +78,7 @@ function state(overrides: Partial<GapsUrlState>): GapsUrlState {
     catchUp: false,
     from: null,
     change: null,
+    weighted: false,
     ...overrides,
   };
 }
@@ -92,6 +93,8 @@ describe('Gaps examples (wave 21, ADR-0070)', () => {
       gapcatch: '1',
       gapfrom: null,
       gapchange: 'diff',
+      // Examples are unweighted (wave 22).
+      gapw: null,
     });
     expect(
       gapsTemplateParams({ ...SPREAD, measure: 'cv', period: '2017', from: '2012', change: 'pct' }),
@@ -104,6 +107,7 @@ describe('Gaps examples (wave 21, ADR-0070)', () => {
       // A start or a change without catching up means nothing: never set.
       gapfrom: null,
       gapchange: null,
+      gapw: null,
     });
   });
 
@@ -146,6 +150,8 @@ describe('Gaps examples (wave 21, ADR-0070)', () => {
     expect(matchingGapsTemplate(templates, { ...catching, change: 'pct' })).toBeUndefined();
     expect(matchingGapsTemplate(templates, state({}))).toBeUndefined();
     expect(matchingGapsTemplate(templates, { ...catching, level: 'lau' })).toBeUndefined();
+    // Weighted by population (wave 22): no example.
+    expect(matchingGapsTemplate(templates, { ...catching, weighted: true })).toBeUndefined();
     expect(
       matchingGapsTemplate(templates, state({ indicator: 'xx-gdp/gdp_total', measure: 'ratio' }))
         ?.id,

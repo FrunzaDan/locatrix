@@ -6,7 +6,8 @@
  * `&gapperiod=<period>` (the Lorenz curve's period; absent: the latest)
  * `&gapcatch=1` (the "catching up" scatter is open) `&gapfrom=<period>` (its start; absent: the earliest)
  * `&gapchange=diff|pct` (the change to the latest period as a difference or a % change; absent: as the indicator's
- * change views do). The page binds the keys as inputs; the panel resolves them against the data.
+ * change views do). Wave 22: `&gapw=1` (Gini, the coefficient of variation, the mean and the Lorenz curve weighted by
+ * population; absent: each place once). The page binds the keys as inputs; the panel resolves them against the data.
  */
 import { ON } from './analytics-url-state.constants';
 
@@ -18,6 +19,7 @@ export interface GapsQuery {
   readonly gapcatch?: string;
   readonly gapfrom?: string;
   readonly gapchange?: string;
+  readonly gapw?: string;
 }
 
 export interface GapsUrlState {
@@ -32,6 +34,8 @@ export interface GapsUrlState {
   readonly from: string | null;
   /** `diff` or `pct`; null: the default. */
   readonly change: string | null;
+  /** Weighted by population (wave 22). */
+  readonly weighted: boolean;
 }
 
 export const GAPS_KEYS = [
@@ -42,6 +46,7 @@ export const GAPS_KEYS = [
   'gapcatch',
   'gapfrom',
   'gapchange',
+  'gapw',
 ] as const satisfies readonly (keyof GapsQuery)[];
 
 export function parseGaps(query: GapsQuery): GapsUrlState {
@@ -53,6 +58,7 @@ export function parseGaps(query: GapsQuery): GapsUrlState {
     catchUp: query.gapcatch === ON,
     from: query.gapfrom || null,
     change: query.gapchange || null,
+    weighted: query.gapw === ON,
   };
 }
 
@@ -65,5 +71,6 @@ export function gapsParams(state: GapsUrlState): Record<keyof GapsQuery, string 
     gapcatch: state.catchUp ? ON : null,
     gapfrom: state.catchUp ? state.from : null,
     gapchange: state.catchUp ? state.change : null,
+    gapw: state.weighted ? ON : null,
   };
 }

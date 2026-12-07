@@ -1,3 +1,5 @@
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = Number(process.env['E2E_PORT'] ?? 4400);
@@ -9,6 +11,42 @@ const REMOTE = process.env['E2E_BASE_URL']?.replace(/\/*$/, '/');
  */
 const TIMING = /(gods-eye-response|indicator-picker|analytics-gallery)\.spec\.ts$/;
 const DESKTOP = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } };
+
+/**
+ * The dist write lock (ADR-0072, scripts/dist-lock.mjs): no run starts while `npm run build` writes dist/ (a live
+ * process id in dist/.build-lock), and the run marks dist/.e2e-running so a build refuses to start under it. Only the
+ * runner's own process (workers load this file too) and only against the local build.
+ */
+function holdDist(): void {
+  const dist = join(__dirname, '..', 'dist');
+  const alive = (file: string): number | null => {
+    const pid = existsSync(file) ? Number(readFileSync(file, 'utf8').trim()) : NaN;
+    if (!Number.isInteger(pid) || pid <= 0 || pid === process.pid) return null;
+    try {
+      process.kill(pid, 0);
+      return pid;
+    } catch (error) {
+      return (error as NodeJS.ErrnoException).code === 'EPERM' ? pid : null;
+    }
+  };
+  const writer = alive(join(dist, '.build-lock'));
+  if (writer) {
+    throw new Error(
+      `The production build (process ${writer}) is writing dist/: run the e2e tests after it ends.`,
+    );
+  }
+  const marker = join(dist, '.e2e-running');
+  mkdirSync(dist, { recursive: true });
+  writeFileSync(marker, String(process.pid));
+  process.on('exit', () => {
+    if (existsSync(marker) && readFileSync(marker, 'utf8').trim() === String(process.pid)) {
+      rmSync(marker, { force: true });
+    }
+  });
+}
+if (!REMOTE && process.env['TEST_WORKER_INDEX'] === undefined) {
+  holdDist();
+}
 
 /**
  * End-to-end suite: runs against the production build (`npm run build`) and the data it ships with, in Chromium
@@ -32,6 +70,10 @@ export default defineConfig({
   reporter: [
     ['list'],
     ['html', { outputFolder: process.env['E2E_REPORT'] ?? '../playwright-report', open: 'never' }],
+    // E2E_JSON=<file>: also a JSON report (per-test durations for timing the suite, ADR-0072).
+    ...(process.env['E2E_JSON']
+      ? [['json', { outputFile: process.env['E2E_JSON'] }] as ['json', { outputFile: string }]]
+      : []),
   ],
   use: {
     baseURL: `${REMOTE ?? `http://localhost:${PORT}/`}en/`,

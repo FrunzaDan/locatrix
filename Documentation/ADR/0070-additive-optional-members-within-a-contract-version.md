@@ -1,6 +1,7 @@
 # ADR-0070: Additive optional members within a released contract version
 
-**Status:** Proposed (wave 21, 2026-12-07; owner's go "do wave 21", plan question 6 assumed). Builds on ADR-0063
+**Status:** Accepted (wave 22 plan question 15, owner's go "do wave 22", 2026-12-07). Proposed in wave 21
+(2026-12-07, plan question 6 assumed). Builds on ADR-0063
 (contract v4) and ADR-0065 (v4 amended before release).
 
 ## Context

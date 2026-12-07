@@ -54,12 +54,12 @@ Web (Angular):
 - [analytics-links](analytics-links.md) — the `links` step (ADR-0058): pairs tested per level, rules, families, caps, controls, within check, `links.json`.
 - [twins](twins.md) — the twins step (ADR-0066): pack basis, percentile distance, `twins/<CC>/<level>.json`, the place-page section.
 - [two-source-checks](two-source-checks.md) — two sources counting the same thing: the `checks` step, artifact, tile.
-- [web-analytics](web-analytics.md) — Explore and Analytics URLs, compare, correlation 2D/3D, copy link, downloads, About. [web-correlation](web-correlation.md) — correlation tabs, examples, gallery, residual map, paradox check. [web-groups](web-groups.md) — the Groups tab. [web-gaps](web-gaps.md) — the Gaps tab (Gini, CV, fifths, catching up, examples).
+- [web-analytics](web-analytics.md) — Explore and Analytics URLs, compare, correlation 2D/3D, copy link, downloads, About. [web-correlation](web-correlation.md) — correlation tabs, examples, gallery, residual map, paradox check. [web-groups](web-groups.md) — the Groups tab. [web-gaps](web-gaps.md) — the Gaps tab (Gini, CV, fifths, catching up, examples, weight by population).
 - [web-colour-a11y](web-colour-a11y.md) — rating colours, flags, coverage gaps, accessibility, motion. [web-motion](web-motion.md) — motion tokens, enter/leave classes, skeletons.
 - [place-page-search](place-page-search.md) — place page, place files in the web app, global search, rank words, old ids.
 - [i18n](i18n.md) — languages: one `$localize` build per language (/en/, /ro/), marking conventions and area ids, translation files per agent, locale formats, `i18n:missing`.
 Working on the repo:
-- [build-and-run](build-and-run.md) — `build.sh`, `build-test.sh`, `run.sh`, npm/dotnet commands, pipeline CLI, basemap, shell gotchas. [e2e-tests](e2e-tests.md) — the Playwright suite.
+- [build-and-run](build-and-run.md) — `build.sh`, `build-test.sh`, `run.sh`, npm/dotnet commands, pipeline CLI, basemap, shell gotchas. [e2e-tests](e2e-tests.md) — the Playwright suite: smoke, affected and full tiers (ADR-0072), the `dist` lock.
 - [agent-waves](agent-waves.md) — parallel agents in APFS clones: the plan file, phase 0, scripts, locks, rules, report, merge steps.
 - [status](status.md) — current state, last checks, known issues (done work: `Documentation/Roadmap/history.md`; open work and owner decisions: `Documentation/Roadmap/roadmap.md`).
 - [handoff](handoff.md) — where the last session stopped, the owner's standing rules, an opening prompt. [learning_approach](learning_approach.md) — how notes are written.

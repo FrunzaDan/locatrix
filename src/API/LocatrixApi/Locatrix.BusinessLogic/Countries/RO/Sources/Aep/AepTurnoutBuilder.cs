@@ -89,6 +89,7 @@ public sealed class AepTurnoutBuilder(string type) : IDatasetBuilder, IDeclaresC
             "Each place's values are sums of its polling stations, matched to the UAT by SIRUTA code (a village's code to its UAT; Bucharest's sectors to Bucharest), or by name where a file has no codes; county and national values are sums of the UATs (computed by Locatrix).",
             "Stations abroad and postal votes belong to no UAT: they are not in any value here, and the build report gives their counts, so national values are below AEP's national totals.",
             "Turnout above 100 % is published as AEP's files give it, never capped or dropped; the build report counts it per election year and names the highest places. AEP's files do not state why a place is above 100 %: cause not stated by the source.",
+            "What the law allows (not a cause of any place's value): under Law 208/2015 on electing the Senate and the Chamber of Deputies, a voter may vote at any polling station of the constituency where they have their domicile or residence (Article 84(1)), a voter missing from the permanent list of the station can be entered on its supplementary list (Article 84(4)), and a station's electoral bureau may take a special ballot box to a voter who cannot travel for illness or disability (Article 85(10)) (legislatie.just.ro, consolidated text read 2026-12-07).",
             "Civic data: shown in full, in neutral colours, never ranked or called better or worse (ADR-0048).",
         };
         foreach (var file in _files)

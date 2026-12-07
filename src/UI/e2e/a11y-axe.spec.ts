@@ -6,7 +6,7 @@ import { audit } from './axe';
 // what a map canvas draws; ADR-0024 covers the map's keyboard and table alternatives. Runs in English; the Romanian
 // build is audited in i18n.spec.ts.
 
-test('Dashboard', async ({ page }) => {
+test('Dashboard', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('lx-kpi-card').first()).toBeVisible();
   await expect(page.locator('.rankings article').first()).toBeVisible();
@@ -23,7 +23,7 @@ test('Explore, by county and by municipality', async ({ page }) => {
   await audit(page);
 });
 
-test("God's Eye, map and table view", async ({ page }) => {
+test("God's Eye, map and table view", { tag: '@smoke' }, async ({ page }) => {
   await page.goto('gods-eye');
   await mapReady(page);
   await audit(page);
@@ -40,7 +40,7 @@ test("God's Eye, map and table view", async ({ page }) => {
   await audit(page);
 });
 
-test('Datasets list and a dataset', async ({ page }) => {
+test('Datasets list and a dataset', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('datasets');
   await expect(page.locator('a[href*="/datasets/"]').first()).toBeVisible();
   await audit(page);

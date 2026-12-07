@@ -73,6 +73,8 @@ Paths moved by ADR-0059 (2026-12-06): ADRs written before it name the old backen
 | [0066](0066-twins-places-that-started-alike.md) | Twins: a build step finds each place's nearest places at a start year on a pack-declared basis; the place page shows their paths | Proposed (2026-12-06, wave 20b) |
 | [0068](0068-netcdf-reader-anm-climate-grids.md) | ANM daily climate grids (NetCDF-4/HDF5, 198 files, ~5–7 GB) read with the managed MIT reader PureHDF after a one-year spike, reduced to yearly per-UAT values | Accepted (wave 21 C, 2026-12-07: spike passed, `ro-climate-uat` built) |
 | [0069](0069-corine-land-cover-per-uat.md) | CORINE Land Cover shares per UAT from the 100 m raster (own minimal GeoTIFF reader or LibTiff.NET), once the EEA services answer again (503) | Proposed (2026-12-06, wave 20b) |
-| [0070](0070-additive-optional-members-within-a-contract-version.md) | Additive optional members within a released contract version: optional, absence = none, same `schemaVersion`; first use the Gaps examples | Proposed (2026-12-07, wave 21) |
+| [0070](0070-additive-optional-members-within-a-contract-version.md) | Additive optional members within a released contract version: optional, absence = none, same `schemaVersion`; first use the Gaps examples | Accepted (owner's go for wave 22, 2026-12-07) |
+| [0071](0071-build-speed-cache-keys-keep-and-comment-insensitive-hashes.md) | Build speed: compute caches keyed by analysis version, own files and used packages (golden tests); `build --keep`; comment-insensitive code hashes | Proposed (2026-12-07, wave 22) |
+| [0072](0072-tiered-e2e-gate.md) | Tiered e2e gate: smoke + affected (data via `changelog.json`) by default, `--full` before a release or deploy | Proposed (2026-12-07, wave 22) |
 
 Template: Context → Options → Decision → Consequences.

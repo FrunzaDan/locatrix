@@ -84,6 +84,7 @@ describe('Analytics URL state', () => {
       catchUp: true,
       from: '2012',
       change: 'pct',
+      weighted: true,
     };
     const params = toQueryParams(
       'correlation3d',
@@ -102,6 +103,7 @@ describe('Analytics URL state', () => {
       gapcatch: '1',
       gapfrom: '2012',
       gapchange: 'pct',
+      gapw: '1',
       gind: 'xx-money/paid',
       gperiod: '2024',
       glevel: 'lau',
@@ -165,6 +167,7 @@ describe('Analytics URL state', () => {
       gapcatch: null,
       gapfrom: null,
       gapchange: null,
+      gapw: null,
       gind: null,
       gperiod: null,
       glevel: null,

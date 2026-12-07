@@ -7,6 +7,19 @@ namespace Locatrix.BusinessLogic.Core.Pipeline;
 /// </param>
 public sealed record PipelineOptions(IReadOnlySet<string>? OnlyIds)
 {
+    /// <summary>The warning on a step kept by <c>--keep</c> (ADR-0071); <c>tools/data/pack.sh</c> refuses a report holding it.</summary>
+    public const string KeptByRequestCode = "build.kept-by-request";
+
+    /// <summary>
+    /// <c>--keep &lt;ids&gt;</c> (ADR-0071): steps that keep their published files and report entry whatever changed (code,
+    /// spec, inputs), for local work ("skip the floods"); each gets the warning <see cref="KeptByRequestCode"/> and its
+    /// dependents see it unchanged. Never with <c>--force</c> or for an id also given to <c>--only</c>; null keeps none.
+    /// </summary>
+    public IReadOnlySet<string>? KeepIds { get; init; }
+
+    /// <summary>Whether <paramref name="stepId"/> was named in <c>--keep</c>.</summary>
+    public bool KeepsByRequest(string stepId) => KeepIds?.Contains(stepId) == true;
+
     /// <summary>Also rebuild the derived datasets that read a rebuilt dataset, transitively (default; ADR-0034).</summary>
     public bool WithDependents { get; init; } = true;
 
@@ -38,7 +51,8 @@ public sealed record PipelineOptions(IReadOnlySet<string>? OnlyIds)
 
     /// <summary>
     /// Reads <c>--only a,b --only c</c> from the command line: {a, b, c}; without <c>--only</c>, everything. Also
-    /// <c>--no-dependents</c> (<c>--with-dependents</c> is the default), <c>--changed[=strict]</c>, <c>--force</c> and <c>--dry-run</c>.
+    /// <c>--no-dependents</c> (<c>--with-dependents</c> is the default), <c>--changed[=strict]</c>, <c>--force</c>, <c>--dry-run</c>
+    /// and <c>--keep a,b</c> (repeatable; refused with <c>--force</c> and for an id also in <c>--only</c>).
     /// <c>--refresh</c>, <c>--out &lt;dir&gt;</c> and <c>--raw &lt;dir&gt;</c> are read by the CLI. Anything else (a mistyped
     /// option, a stray word) and an option missing its value (<c>--out</c> last, or followed by another option) throw
     /// <see cref="InvalidDataException"/>: a typo must not run a real build into the published data.
@@ -47,6 +61,7 @@ public sealed record PipelineOptions(IReadOnlySet<string>? OnlyIds)
     {
         ArgumentNullException.ThrowIfNull(args);
         HashSet<string>? ids = null;
+        HashSet<string>? keep = null;
         var withDependents = true;
         var changed = ChangedMode.Off;
         var dryRun = false;
@@ -58,6 +73,10 @@ public sealed record PipelineOptions(IReadOnlySet<string>? OnlyIds)
                 case "--only":
                     ids ??= new HashSet<string>(StringComparer.Ordinal);
                     ids.UnionWith(ValueOf(args, i++).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+                    break;
+                case "--keep":
+                    keep ??= new HashSet<string>(StringComparer.Ordinal);
+                    keep.UnionWith(ValueOf(args, i++).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
                     break;
                 case "--out" or "--raw":
                     ValueOf(args, i++);
@@ -85,7 +104,25 @@ public sealed record PipelineOptions(IReadOnlySet<string>? OnlyIds)
                 default:
                     throw new InvalidDataException(
                         $"Unknown build option '{args[i]}'. Options: --only <ids>, --no-dependents, --with-dependents, " +
-                        "--changed[=strict], --force, --dry-run, --refresh, --out <dir>, --raw <dir> (see 'locatrix --help').");
+                        "--changed[=strict], --force, --dry-run, --keep <ids>, --refresh, --out <dir>, --raw <dir> (see 'locatrix --help').");
+            }
+        }
+
+        if (keep is not null)
+        {
+            if (keep.Count == 0)
+            {
+                throw new InvalidDataException("--keep needs step ids.");
+            }
+
+            if (force)
+            {
+                throw new InvalidDataException("--keep cannot be used with --force: --force runs every step, --keep keeps some.");
+            }
+
+            if (ids?.Intersect(keep, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList() is { Count: > 0 } both)
+            {
+                throw new InvalidDataException($"--only and --keep name the same step(s): {string.Join(", ", both)}.");
             }
         }
 
@@ -95,6 +132,7 @@ public sealed record PipelineOptions(IReadOnlySet<string>? OnlyIds)
             Changed = changed,
             DryRun = dryRun,
             Force = force,
+            KeepIds = keep,
         };
     }
 

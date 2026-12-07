@@ -45,6 +45,33 @@ public static class PipelineLog
     }
 
     /// <summary>
+    /// The dry run's code check (ADR-0071): of the previous report's steps with a recorded code hash, how many have code
+    /// that is no longer any current module's (so a plain build runs them) and how many have the same code (kept if their
+    /// spec, geography, inputs and source files are unchanged too); the boundary levels follow the shared code. Steps named
+    /// in <c>--keep</c> are counted apart. Returns the ids whose code changed.
+    /// </summary>
+    public static IReadOnlyList<string> CodeCheck(ILogger logger, BuildReport? previous, IReadOnlySet<string> currentHashes, IReadOnlySet<string>? keep)
+    {
+        ArgumentNullException.ThrowIfNull(logger);
+        ArgumentNullException.ThrowIfNull(currentHashes);
+        if (previous is null)
+        {
+            logger.LogInformation("Code check: no previous build report, every step runs.");
+            return [];
+        }
+
+        var recorded = previous.Steps.Where(s => s.Inputs?.Code is not null).ToList();
+        var changed = recorded.Where(s => !currentHashes.Contains(s.Inputs!.Code!)).Select(s => s.Id).ToList();
+        var kept = changed.Where(id => keep?.Contains(id) == true).ToList();
+        var runs = changed.Except(kept, StringComparer.Ordinal).ToList();
+        logger.LogInformation(
+            "Code check: {Changed} of {Recorded} step(s) have changed code and run in a plain build{Sample}{Kept}; {Same} have the same code (kept if nothing else changed)",
+            runs.Count, recorded.Count, runs.Count == 0 ? "" : " (" + string.Join(", ", runs.Take(12)) + (runs.Count > 12 ? $" and {runs.Count - 12} more" : "") + ")",
+            kept.Count == 0 ? "" : $"; {kept.Count} more kept by --keep", recorded.Count - changed.Count);
+        return changed;
+    }
+
+    /// <summary>
     /// The CLI's last lines: each step's status and counts, how many steps ran, were kept by their fingerprint and were not
     /// selected (<c>--only</c>), the wall time, and the slowest steps with their status (from the report's steps).
     /// </summary>

@@ -72,15 +72,21 @@ public static class BoundaryInputs
     /// </summary>
     /// <param name="previous">The level's step in the previous build report.</param>
     /// <param name="forced">The level's step id was named in <c>--only</c>.</param>
+    /// <param name="keepByRequest">The level's step id was named in <c>--keep</c> (ADR-0071): kept whatever changed when it can be.</param>
     public static Task<BuildStepResult?> UnchangedAsync(
         BuildStepResult? previous, bool forced, GeographyReference geography, string level, CountryInfo? previousCountry,
-        IRawStore raw, Func<string, bool> exists, DateTimeOffset buildTime, CancellationToken ct)
+        IRawStore raw, Func<string, bool> exists, DateTimeOffset buildTime, CancellationToken ct, bool keepByRequest = false)
     {
         ArgumentNullException.ThrowIfNull(level);
         var tiles = previousCountry?.BoundaryTiles?.GetValueOrDefault(level);
         string[] published = previousCountry?.Boundaries.GetValueOrDefault(level) is { } file
             ? [file, .. tiles is null ? [] : new[] { tiles.Path, tiles.BoundsPath }]
             : [];
+        if (keepByRequest && StepFingerprint.KeepByRequest(previous, published, exists, buildTime).Kept is { } kept)
+        {
+            return Task.FromResult<BuildStepResult?>(kept);
+        }
+
         return UnchangedAsync(previous, forced, CodeVersion, GeographyHash(geography), raw, published, exists, buildTime, ct);
     }
 

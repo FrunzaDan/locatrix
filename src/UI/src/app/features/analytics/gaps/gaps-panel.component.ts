@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
@@ -60,7 +61,10 @@ import {
   noRatioReason,
   overTimeTitle,
   RANKED_ONLY_NOTE,
+  weightedLabel,
 } from './gaps-texts';
+import { GapsWeighting } from './gaps-weighting.service';
+import { applyWeighting } from './gaps-weights';
 import { LorenzChartComponent } from './lorenz-chart.component';
 
 /**
@@ -73,7 +77,9 @@ import { LorenzChartComponent } from './lorenz-chart.component';
  * Sensitive and categorical indicators are never offered (ADR-0048). Ask and point: no verdict sentence, results only
  * as numbers. State in the URL (`features/analytics/gaps-url-state.ts`). Wave 21: the country's example questions
  * (`content/<CC>.examples.<language>.json` `gaps`, ADR-0070) as a gallery above the controls, and "What to look for"
- * while the view is one of them.
+ * while the view is one of them. Wave 22: "Weight by population" (`gapw=1`, rates only): Gini, the coefficient of
+ * variation, the mean and the Lorenz curve with each place counted by its population of the same year
+ * (`gaps-weights.ts`); the fifths, their ratio and gap still count places.
  */
 @Component({
   selector: 'lx-gaps-panel',
@@ -87,6 +93,7 @@ import { LorenzChartComponent } from './lorenz-chart.component';
     LorenzChartComponent,
     MatButton,
     MatButtonToggleModule,
+    MatCheckboxModule,
     MatFormFieldModule,
     MatSelectModule,
     ScatterChartComponent,
@@ -94,7 +101,7 @@ import { LorenzChartComponent } from './lorenz-chart.component';
     SourceChipComponent,
     ViewStateComponent,
   ],
-  providers: [GapsSelection, GapsCatchUp],
+  providers: [GapsSelection, GapsCatchUp, GapsWeighting],
   templateUrl: './gaps-panel.component.html',
   styleUrl: './gaps-panel.component.scss',
 })
@@ -104,6 +111,7 @@ export class GapsPanelComponent {
   private readonly config = inject(APP_CONFIG);
   private readonly selection = inject(GapsSelection);
   private readonly catchUp = inject(GapsCatchUp);
+  private readonly weighting = inject(GapsWeighting);
   private readonly content = inject(ContentStore);
 
   readonly gapind = input<string>();
@@ -113,6 +121,7 @@ export class GapsPanelComponent {
   readonly gapcatch = input<string>();
   readonly gapfrom = input<string>();
   readonly gapchange = input<string>();
+  readonly gapw = input<string>();
 
   readonly stateChange = output<PanelUrlReport<GapsUrlState>>();
 
@@ -145,6 +154,7 @@ export class GapsPanelComponent {
       gapcatch: this.gapcatch,
       gapfrom: this.gapfrom,
       gapchange: this.gapchange,
+      gapw: this.gapw,
     });
     this.content.loadExamples();
     effect(() => {
@@ -159,6 +169,7 @@ export class GapsPanelComponent {
         gapcatch: this.gapcatch(),
         gapfrom: this.gapfrom(),
         gapchange: this.gapchange(),
+        gapw: this.gapw(),
       };
       const state = this.state();
       const notices = this.notices();
@@ -173,9 +184,33 @@ export class GapsPanelComponent {
 
   protected readonly periodValues = this.selection.periodValues;
   private readonly valuesAt = this.selection.valuesAt;
-  protected readonly spreads = computed(() =>
+  /** Each place once, as published (the CSV's columns). */
+  private readonly placeSpreads = computed(() =>
     this.periodValues().map((p) => periodSpread(p.period, p.values, this.basis())),
   );
+
+  // ---- Weight by population (wave 22, gaps-weighting.service.ts) ----
+
+  protected readonly weightActive = this.weighting.active;
+  protected readonly weightReason = this.weighting.reason;
+  protected readonly weighted = this.weighting.weighted;
+  protected readonly weightHint = this.weighting.hint;
+  protected readonly weightings = this.weighting.periods;
+  protected readonly weightChips = this.weighting.chips;
+
+  /** The measures shown: Gini and the coefficient of variation weighted while weighted. */
+  protected readonly spreads = computed(() => {
+    const weightings = this.weightings();
+    return weightings.length > 0
+      ? this.placeSpreads().map((s, i) => applyWeighting(s, weightings[i]))
+      : this.placeSpreads();
+  });
+  /** A measure's label, "(by population)" for Gini and the coefficient of variation while weighted. */
+  private label(m: GapMeasure): string {
+    return this.weighted() && (m === 'gini' || m === 'cv')
+      ? weightedLabel(MEASURE_LABELS[m])
+      : MEASURE_LABELS[m];
+  }
   protected readonly measureOptions = computed(() =>
     this.selection.measureOptions().map((m) => ({ value: m, label: MEASURE_LABELS[m] })),
   );
@@ -197,9 +232,7 @@ export class GapsPanelComponent {
       const value = measureValue(s, m);
       return value === null ? [] : [{ period: s.period, value }];
     });
-    return points.length > 0
-      ? [{ id: m, name: MEASURE_LABELS[m], color: CATEGORICAL[0], points }]
-      : [];
+    return points.length > 0 ? [{ id: m, name: this.label(m), color: CATEGORICAL[0], points }] : [];
   });
   protected readonly lineUnit = computed(() => {
     const m = this.measure();
@@ -225,7 +258,7 @@ export class GapsPanelComponent {
       return [
         {
           key: m,
-          label: MEASURE_LABELS[m],
+          label: this.label(m),
           periods:
             first === last
               ? formatPeriod(last.period)
@@ -239,12 +272,21 @@ export class GapsPanelComponent {
     });
   });
 
-  /** The Lorenz curve of the picked period; null without a ratio basis or valid values. */
+  /** The Lorenz curve of the picked period (weighted while weighted); null without a ratio basis or valid values. */
   protected readonly lorenz = computed(() => {
     const period = this.period();
     const values = period ? this.valuesAt().get(period) : undefined;
-    return this.basis() && values ? lorenzCurve([...values.values()]) : null;
+    if (!this.basis() || !values) {
+      return null;
+    }
+    return this.weighted()
+      ? this.weighting.lorenz(period!, values)
+      : lorenzCurve([...values.values()]);
   });
+  /** Weighted, and the picked period has no population of its year. */
+  protected readonly lorenzNoPopulation = computed(() =>
+    this.weighting.noPopulation(this.period()),
+  );
   protected readonly lorenzGini = computed(
     () => this.spreads().find((s) => s.period === this.period())?.gini ?? null,
   );
@@ -257,6 +299,7 @@ export class GapsPanelComponent {
       periods: this.periodValues(),
       spreads: this.spreads(),
       levelCount: (n) => this.levelCount(n),
+      weighting: this.weighting.notesInput(),
     }),
   );
 
@@ -275,10 +318,11 @@ export class GapsPanelComponent {
   protected readonly indicatorSources = computed(() =>
     this.catalog.sources(this.option()?.dataset.sourceIds ?? []),
   );
-  /** Every dataset used: the indicator, and the size control while catching up is open. */
+  /** Every dataset used: the indicator, the populations while weighted, the size control while catching up is open. */
   private readonly usedOptions = computed(() => {
     const list = [
       this.option(),
+      ...this.weighting.options(),
       this.catchResult()?.partial ? this.selection.controlOption() : undefined,
     ].filter((o): o is IndicatorOption => !!o);
     return list.filter((o, i) => list.findIndex((other) => other.key === o.key) === i);
@@ -297,6 +341,7 @@ export class GapsPanelComponent {
     catchUp: this.catchActive(),
     from: this.catchActive() ? this.from() : null,
     change: this.catchActive() ? this.change() : null,
+    weighted: this.weightActive(),
   }));
 
   protected readonly loading = computed(
@@ -305,7 +350,8 @@ export class GapsPanelComponent {
       this.selection.index.isLoading() ||
       this.selection.links.isLoading() ||
       this.selection.controlOutline.isLoading() ||
-      this.selection.controlIndex.isLoading(),
+      this.selection.controlIndex.isLoading() ||
+      this.weighting.loading(),
   );
   protected readonly failed = computed(
     () => !!this.selection.outline.error() || !!this.selection.index.error(),
@@ -315,7 +361,8 @@ export class GapsPanelComponent {
     return (
       !!this.catalog.catalog() &&
       this.geography.entities().length > 0 &&
-      (!id || settledFor(id, this.selection.outline, this.selection.index))
+      (!id || settledFor(id, this.selection.outline, this.selection.index)) &&
+      !this.weighting.loading()
     );
   });
   private lastEmitted: GapsUrlState | null = null;
@@ -359,6 +406,10 @@ export class GapsPanelComponent {
 
   protected setMeasure(value: GapMeasure): void {
     this.measure.set(value);
+  }
+
+  protected setWeighted(on: boolean): void {
+    this.weighting.on.set(on);
   }
 
   protected toggleCatch(): void {
@@ -433,7 +484,7 @@ export class GapsPanelComponent {
     return m && o && this.series().length > 0
       ? this.footer(
           overTimeTitle(
-            MEASURE_LABELS[m],
+            this.label(m),
             o.indicator.name,
             lowerFirst(this.catalog.levelPlural(this.level())),
           ),
@@ -473,7 +524,11 @@ export class GapsPanelComponent {
     if (!option) {
       return;
     }
-    const { header, rows } = spreadCsv(this.spreads(), option.indicator.unit);
+    const { header, rows } = spreadCsv(
+      this.placeSpreads(),
+      option.indicator.unit,
+      this.weighting.csvInput(),
+    );
     downloadCsv(`${this.exportName()}.csv`, header, rows, [
       ...this.notes(),
       ...creditLines(credits(this.creditParts(), this.config.appName)),

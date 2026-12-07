@@ -1,24 +1,26 @@
-# Handoff (2026-12-07, wave 21)
+# Handoff (2026-12-07, wave 22)
 
 ## Opening prompt for the next session
 
-> Read CLAUDE.md, ai_docs/index.md, this file and ai_docs/status.md, then wait for what I ask. Git is mine. Wave 21
-> is done; see history and the roadmap's open items and "Wave 21" assumptions.
+> Read CLAUDE.md, ai_docs/index.md, this file and ai_docs/status.md, then wait for what I ask. Git is mine. Wave 22
+> is done; see history and the roadmap's open items and "Wave 22" assumptions.
 
 ## Where it stopped
 
-- Wave 21 (2026-12-07, ADRs 0068 accepted, 0070 proposed) is done and merged: turnout over 100 % reported (code
-  builders declare checks), `checks` for `gtfs-static` and `points`, the neutrality leftovers (`LevelSums`, Wikidata
-  skip), Gaps examples (optional `gaps` within v4), `ro-climate-uat` from ANM's grids (PureHDF, MIT); CORINE still 503.
-  Summary in `history.md`; choices taken at the recommendation in the roadmap row "Wave 21". Plan and clones deleted.
-- **Not committed.** Last commit: `f4f233d` ("data bundle", the owner's). Remote `origin` = the public GitHub repo
-  `FrunzaDan/locatrix`; `gh` is signed in.
-- The local data is a full build of the merged tree (2026-12-07) and is the bundle `data-2026-12-07T15-38-37Z`
-  (5,174 files, 346 MB archive; notes name the `gaps` member, ADR-0070), released on `FrunzaDan/locatrix` on the
-  owner's word (2026-12-07); `data-bundle.json` points to it (**not committed**). `data/raw` grew by 7.6 GiB (ANM grids)
-  and holds the climate and flood caches.
-- Recommended next (owner-led): commit the pointer with the wave; the IGSU flood package (builds warn from 2026-12-26), a host
-  (O8); then the roadmap's open items (a sourced turnout cause, the 2023 climate break, CORINE retry).
+- Wave 22 (2026-12-07, ADR-0070 accepted, ADRs 0071–0072 proposed) is done and merged: build speed (flood and climate
+  caches keyed by what they compute, `build --keep`, comment-insensitive code hashes; full build 621 s), a tiered e2e
+  gate (`./build-test.sh` = smoke + affected, `--full` before a release), climate 2023 break, check names with the
+  county, weighted Gini/CV on the Gaps tab. Summary in `history.md`; choices in the roadmap row "Wave 22". Plan and
+  clones deleted.
+- **Not committed.** Last commit: `327d5f2` (the owner's, wave 21).
+- The local data is a full build of the wave 22 tree, newer than the pinned bundle `data-2026-12-07T15-38-37Z`
+  (released after wave 21; `data-bundle.json` points to it, committed): it adds the climate 2023 flag and notes. A
+  release only on the owner's word (`./build-test.sh --full` passed on it). `data/raw` holds the ANM grids (7.6 GiB)
+  and the flood and climate caches under their new keys.
+- Working faster: `./build-test.sh` (smoke + affected, minutes) while working, `--full` before a release;
+  `build --keep ro-flood-zones,…` to skip steps locally; `build --dry-run` shows what would run and why.
+- Recommended next (owner-led): accept ADR-0071/0072 or overturn; the IGSU flood package (builds warn from
+  2026-12-26; unchanged on 2026-12-07), a host (O8); then the roadmap's open items.
 
 ## Owner rules (standing; newest decisions win)
 

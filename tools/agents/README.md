@@ -12,6 +12,8 @@ All scripts are zsh for macOS.
   in the clone, holding `pipeline.lock` (a pipeline peaks at ~3 GB; 8 GB machine).
 - `run-locked.sh e2e <clone> <command…>`: `<command…>` in `<clone>/src/UI` holding `e2e.lock`; for `npm run build`
   and `npm run e2e`, with your own `E2E_PORT`. The web unit suite and `dotnet build/test` need no lock.
+  The two kinds exclude each other (wave 22): an e2e run starts only while no pipeline runs, and a pipeline waits
+  while an e2e run is running (`e2e.lock/running`); `LOCATRIX_EXCLUSIVE=0` turns it off.
   Locks are `mkdir` dirs in `$LOCATRIX_LOCK_DIR` (default `$TMPDIR/locatrix-locks`) with `pid` and `who`; a dead pid
   is a stale lock and is removed; the wait is printed every minute; the exit code is the command's.
   `run-pipeline-locked.sh` and `run-ui-locked.sh` are thin wrappers (older plans).

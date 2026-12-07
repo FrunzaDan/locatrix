@@ -48,12 +48,26 @@ The Playwright suite in `src/UI/e2e`. Commands and scripts: [build-and-run](buil
 - `indicator-picker.spec.ts`: search, Escape, recently used, keyboard, axe with the list open, typing latency (main-thread
   time per keystroke < 200 ms; Event Timing logged as `PICKER`, not asserted).
 - Projects: `desktop` (parallel, 4 workers) and `timing` (specs asserting ms after a click/key: `gods-eye-response`,
-  `indicator-picker`, `analytics-gallery`; 1 worker). `build-test.sh` runs `--project=desktop`, then `--project=timing`
-  (report `playwright-report-timing/`, traces `test-results/e2e-timing/`). Add a new timing spec to `TIMING` in the config.
-- While working: `npm run e2e:changed` (or `./build-test.sh --changed`) runs only the specs the uncommitted files can
-  affect (`e2e/affected.mjs`: changed app file → its importers up to the pages → specs that open them; shell, styles,
-  config, helpers, data → all; xlf → i18n; `READ_BY` for injected content). On the current build; the full suite at
-  the end. Long loops are split into parallel parts (`correlation-templates`: 6 + 2 parts by position).
+  `indicator-picker`, `analytics-gallery`; 1 worker), run after desktop when affected or `--full` (report
+  `playwright-report-timing/`, traces `test-results/e2e-timing/`). A new timing spec goes in `TIMING` in the config
+  and in `affected.mjs`.
+- **Tiers (ADR-0072):** `./build-test.sh` runs the smoke tests (`{ tag: '@smoke' }`: `smoke.spec.ts` opens every route
+  of `app.routes.ts`; the shell keys, search, `/ro/`, axe on three pages) plus the affected specs (`e2e/affected.mjs
+  --run`; `npm run e2e:changed`). Code: changes since `--base <ref>` (default `HEAD`); a changed app file → its importers
+  up to the pages → specs that open them; shell, styles, config, `public/`, e2e helpers → all; xlf → i18n. Data: since
+  the last passing run (`test-results/e2e-data-stamp.json`): `changelog.json` ids → specs that **name the id**; another
+  published file → pages whose code calls its `dataSource.<method>(` (`DATA_READERS`), catalog members per
+  `CATALOG_PARTS`; content, geo, countries → all; no stamp or a new bundle → all. `--full` runs everything (desktop,
+  then timing) and writes `e2e-full-pass.json`: before a data release or deploy. `node e2e/affected.mjs --explain`
+  prints the choice and why; `node --test e2e/affected-tests.mjs` tests it.
+- New specs: tag a test `@smoke` only if it is a page-opens/shell check (keep smoke ≤ 2 min); name the dataset and
+  overlay ids a spec depends on literally (`'ro-city-transit'`), so a data change selects it.
+- Exhaustive loops live in unit tests over `public/data` (`correlation-examples.published.spec.ts`: every example
+  offered with ≥ 3 places; `/// <reference types="node" />` for `node:fs`); the browser keeps one case per kind
+  (correlation examples, scenes by kind of layer). `audit(page, part…)` (e2e/axe.ts) audits only those parts: specs
+  about one part of the place page use it; the whole page is audited by place-page.spec and dark-mode.spec.
+- Dist lock: `npm run build` (`scripts/build.mjs`) holds `dist/.build-lock` (its pid); the e2e config refuses to start
+  while it is live and writes `dist/.e2e-running`, under which a build refuses (`scripts/dist-lock.mjs`).
 - Wave 19: `analytics-links.spec.ts` (tab lists rows and counts from `links.json`, filters in the URL, a row opens 2D and
   3D with the `wealth` control), `analytics-groups.spec.ts` (example keys, urban/rural counts, within toggle, bad grouping
   notice, axe), `correlation-residuals.spec.ts` (residual map at county and UAT level, keyboard, axe, CSV, sensitive

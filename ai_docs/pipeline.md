@@ -44,7 +44,8 @@ every dataset, boundary level and overlay. Layered like the sibling repos (ADR-0
   catalog. Non-finite values are dropped (`observation.non-finite`, error); no rows or features is `build.empty` (error).
 - Kept steps (ADR-0038): `StepFingerprint` decides keep vs run from code hash, geography, spec hash, input dataset
   versions, other inputs and source file SHAs (`KeepDecision` + reason). `StepCode`: per-file code hashes compiled in
-  (`CodeHashes.g.cs`, an MSBuild target in the BusinessLogic csproj); a step's hash (`StepCode.HashOf(type)`) = shared
+  (`CodeHashes.g.cs`, the `LocatrixCodeHash` inline task in the BusinessLogic csproj; `.cs` files without blank lines and
+  whole-line `//` comments, `StepCodeText`, ADR-0071; also the package versions by name); a step's hash (`StepCode.HashOf(type)`) = shared
   code (`Core/`, Domain, DataAccess, props, DI file, the packs and the modules they use) + its module + the modules it
   `Uses` (`Core/Modules`, ADR-0059): editing a module reruns its steps and its users'. Boundaries: `StepCode.SharedHash`
   and the NTS version, so a clone in another folder keeps them (not the MVID).
@@ -54,8 +55,10 @@ every dataset, boundary level and overlay. Layered like the sibling repos (ADR-0
   and the protected areas; requests are made on every call (fingerprints unchanged), issues replayed; let go under memory pressure.
 - `IRareStep` marks steps whose sources change rarely (flood zones, protected areas); `--changed` probes their packages.
   `IComputeCache` (Abstractions) / `DiskComputeCache` (DataAccess): `data/raw/_computed/<area>/<key>.bin`, atomic,
-  cleared by `--refresh`. The flood analysis is cached by its code hash, tile spec, zip SHA and geography
-  (`FloodResultFile`); reuse is reported as `cache.reused`.
+  cleared by `--refresh`. Compute caches are keyed by what they compute (ADR-0071): `StepCode.AnalysisHash` (an
+  `AnalysisVersion` bumped by hand + own files + used package versions) + inputs; golden tests pin each result's hash
+  (Igsu, Anm READMEs). Reuse is reported as `cache.reused`. `build --keep <ids>` keeps steps whatever changed (warning
+  `build.kept-by-request`, `StepFingerprint.KeepByRequest`; `pack.sh` refuses such a report); `--dry-run` adds a code check.
 - Step order (wave 14): datasets → overlays → derived (ratios, point counts) → places → checks → catalog-texts; a
   point count's fingerprint includes its overlay's version (`PublishedOverlay`, `IOverlayCountBuilder`).
 - `Locatrix.Cli/Program.cs`: arguments, `AddBusinessLogic()` + `AddDataAccess()`, runs the pipeline.

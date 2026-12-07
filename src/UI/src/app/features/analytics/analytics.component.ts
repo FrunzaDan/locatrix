@@ -133,6 +133,7 @@ export class AnalyticsComponent {
   readonly gapcatch = input<string>();
   readonly gapfrom = input<string>();
   readonly gapchange = input<string>();
+  readonly gapw = input<string>();
 
   protected readonly activeTab = linkedSignal<AnalyticsTab>(
     () => parseTab(this.tab()) ?? DEFAULT_TAB,
@@ -206,6 +207,7 @@ export class AnalyticsComponent {
         gapcatch: this.gapcatch(),
         gapfrom: this.gapfrom(),
         gapchange: this.gapchange(),
+        gapw: this.gapw(),
       };
       // The visible panel's report must be resolved from the current parameters (after a navigation, wait for
       // the panel to resolve the new ones); the hidden panel's parameters pass through until it is shown.

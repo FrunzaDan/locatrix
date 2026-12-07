@@ -8,7 +8,8 @@ namespace Locatrix.BusinessLogic.Core.Pipeline;
 /// The code a build step's files are made from (ADR-0038, per module since ADR-0059): the SHA-256 of every source file
 /// of the shared code and of the step's module with the modules it uses, embedded at compile time
 /// (<c>LocatrixCodeHashes</c> in the BusinessLogic project file), plus the .NET runtime version. Editing a module
-/// rebuilds its steps and those of the modules that use it; editing shared code rebuilds every step once.
+/// rebuilds its steps and those of the modules that use it; editing shared code rebuilds every step once. A C# file is
+/// hashed without blank lines and whole-line comments (<see cref="StepCodeText"/>, ADR-0071): a comment edit reruns nothing.
 /// </summary>
 public static class StepCode
 {
@@ -41,6 +42,55 @@ public static class StepCode
     public static IReadOnlyList<(string Path, string Sha256)> Files { get; } =
         [.. CodeHashesGenerated.Files.OrderBy(f => f.Path, StringComparer.Ordinal)];
 
+    /// <summary>The central package versions (<c>Directory.Packages.props</c>) by package name, as compiled into this build.</summary>
+    public static IReadOnlyDictionary<string, string> Packages { get; } =
+        CodeHashesGenerated.Packages.ToDictionary(p => p.Name, p => p.Version, StringComparer.Ordinal);
+
+    /// <summary>
+    /// The code part of an expensive compute cache's key (ADR-0071: the flood analysis, the climate reduction): the
+    /// analysis's own <paramref name="version"/> (bumped by hand when its result may change; a golden test on a small real
+    /// fixture fails until it is), the hashes of its own files (<paramref name="paths"/>, as <see cref="Covered"/>), the
+    /// versions of the packages it computes with (<paramref name="packages"/>, by name) and the runtime's major.minor
+    /// version. Nothing else: an edit elsewhere in <c>Core/</c> or a new package line does not recompute it.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">A path covers no file or a package is not in the central versions (a typo).</exception>
+    public static string AnalysisHash(int version, IReadOnlyList<string> paths, IReadOnlyList<string> packages) =>
+        AnalysisHash(version, paths, packages, Files, Packages, $"{Environment.Version.Major}.{Environment.Version.Minor}");
+
+    public static string AnalysisHash(
+        int version, IReadOnlyList<string> paths, IReadOnlyList<string> packages, IReadOnlyList<(string Path, string Sha256)> files,
+        IReadOnlyDictionary<string, string> packageVersions, string runtime)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+        ArgumentNullException.ThrowIfNull(packages);
+        ArgumentNullException.ThrowIfNull(files);
+        ArgumentNullException.ThrowIfNull(packageVersions);
+        var text = new StringBuilder().Append("analysis ").Append(version.ToString(System.Globalization.CultureInfo.InvariantCulture))
+            .Append("\nruntime ").Append(runtime).Append('\n');
+        foreach (var path in paths)
+        {
+            var covered = files.Where(f => IsCovered(f.Path, [path])).ToList();
+            if (covered.Count == 0)
+            {
+                throw new InvalidOperationException($"The analysis code path '{path}' covers no hashed file.");
+            }
+        }
+
+        foreach (var (path, sha) in files.Where(f => IsCovered(f.Path, paths)).OrderBy(f => f.Path, StringComparer.Ordinal))
+        {
+            text.Append(path).Append('\t').Append(sha).Append('\n');
+        }
+
+        foreach (var name in packages.Order(StringComparer.Ordinal))
+        {
+            var packageVersion = packageVersions.GetValueOrDefault(name)
+                ?? throw new InvalidOperationException($"The package '{name}' is not in Directory.Packages.props.");
+            text.Append("package ").Append(name).Append(' ').Append(packageVersion).Append('\n');
+        }
+
+        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString())));
+    }
+
     /// <summary>
     /// The shared code alone: the code of boundary levels (ADR-0034: their builders are in the country packs, the
     /// coverage, GeoJSON and tiling code in <c>Core/</c>) and of a builder outside every module (a test's).
@@ -49,6 +99,9 @@ public static class StepCode
 
     private static readonly IReadOnlyDictionary<string, string> ByModule =
         ModuleHashes(Files, PipelineModules.All, Environment.Version.ToString());
+
+    /// <summary>Every code hash a step can record now: each module's and <see cref="SharedHash"/> (for the dry run's code check).</summary>
+    public static IReadOnlySet<string> CurrentHashes() => ByModule.Values.Append(SharedHash).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>
     /// The code hash of the steps of <paramref name="type"/>'s module (a builder or a step class; namespace = folder,

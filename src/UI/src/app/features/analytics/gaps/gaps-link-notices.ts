@@ -18,6 +18,8 @@ import {
   MEASURE_LABELS,
   MEASURE_NOUN,
   PERIOD_NOUN,
+  WEIGHT_NOUN,
+  WEIGHT_REASONS,
 } from './gaps-texts';
 
 /**
@@ -64,5 +66,14 @@ export function gapsLinkNotices(
   push(s.changeChoice(), last?.change, CHANGE_NOUN, (v) =>
     lowerFirst(CHANGE_LABELS[v as ChangeMode]),
   );
+  const weightChoice = s.weightChoice();
+  if (weightChoice.rejected && !(weightChoice.rejected === ON && last?.weighted)) {
+    const reason = s.weightReason();
+    notices.push(
+      weightChoice.rejected === ON && reason
+        ? WEIGHT_REASONS[reason]
+        : choiceNotice(WEIGHT_NOUN, weightChoice.rejected, null),
+    );
+  }
   return notices;
 }

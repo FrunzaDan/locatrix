@@ -387,4 +387,28 @@ Owner: "do wave 21" (plan questions assumed; roadmap row "Wave 21"). One launch,
   (2 skipped) + 1 failure, timing 25 + 2 failures; the three failing specs pass alone (desktop 19/19, timing 12/12):
   load flakes (a 60 s wait in `global-search.spec.ts:93`; 404s from the static server while `dist` was rewritten).
 - Data release (owner's word, 2026-12-07): `data-2026-12-07T15-38-37Z` (5,174 files, 346 MB archive, checked by
-  unpacking it byte-identical to the local data), pointer `data-bundle.json` updated (not committed).
+  unpacking it byte-identical to the local data), pointer `data-bundle.json` updated (committed by the owner in `327d5f2`).
+
+## Wave 22 (2026-12-07): build speed, a tiered e2e gate, data notes, weighted Gaps (ADRs 0071, 0072)
+
+Owner: "find a solution not to build the whole thing e2e anymore or jump over some steps (for example the floods, etc),
+it just takes too long"; "do wave 22" (plan questions assumed; roadmap row "Wave 22"). 4 agents in clones (P, Q, E, W).
+- Pipeline (P, ADR-0071): the flood analysis and the climate reduction are keyed by `AnalysisVersion` + their own files
+  + the versions of the packages they use (+ inputs, geography, UAT polygons), guarded by golden tests; `StepCode`
+  hashes C# without whole-line comments and blank lines (MSBuild inline task, no package); `build --keep <ids>`
+  (`build.kept-by-request`, refused by `pack.sh`); `--dry-run` shows the code check. A doc comment in `Core/` now reruns
+  nothing (was 240 steps + the flood analysis); a package line or a `Core/Geography` edit reuse both caches.
+- e2e (E, ADR-0072): `./build-test.sh` = 16 `@smoke` tests + the specs affected since `--base` (data since the last
+  passing run, through `changelog.json` and a stamp), `--full` before a release (`pack.sh` reminds); the 78 correlation
+  examples checked by a unit test over `public/data`; axe scoped to each spec's part (`audit(page, …parts)`); a `dist`
+  write lock; the global-search race fixed. Full desktop 837 → 615 s alone; default 25 s (no change), 263 s (one file).
+- Data (Q): `ro-climate-uat` 2023 series break (`grid_and_day_changed`, 16,120 values); check issues name repeated places
+  with their parent; the turnout note quotes what Law 208/2015 art. 84–85 allow (not a cause); wastewater `secondary`
+  note; CORINE still 503.
+- Gaps (W): "Weight by population" (`gapw=1`, rates only): Gini, CV, mean and Lorenz weighted by the catalog's
+  population of the same year; fifths, ratio and gap per place; county GDP per inhabitant Gini 0.259 (2012) → 0.283 (2024).
+- Main session: ADR-0070 accepted; merges P → Q → W → E (no conflicts); `run-locked.sh` makes pipeline and e2e runs
+  exclusive after an e2e run beside the flood pipeline swapped 9 GB (the owner approved stopping it); the `pack.sh`
+  e2e reminder. Full build 621 s (wave 21: 1,344 s; flood and climate from cache), 242 steps, 0 failed.
+- Final gate (2026-12-07): `./build-test.sh --full` 952 s (wave 21: 1,217 s): .NET 1941/1941, web 211 files / 1477
+  tests, e2e desktop 268 passed (2 skipped) in 11.8 min, timing 27 in 2.2 min, no failures.

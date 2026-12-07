@@ -10,7 +10,7 @@ import { isAxisCandidate, mayCombine } from '../../../shared/indicators/indicato
 /**
  * The templates the catalog can show: every indicator (two, or three for a 3D template) published, each period among its dataset's periods, and the
  * level one with boundaries that both datasets publish. Order is kept. Whether the period has values at that level is
- * checked against the published data by the e2e suite. A template with a categorical axis, or pairing justice with
+ * checked against the published data by `correlation-examples.published.spec.ts`. A template with a categorical axis, or pairing justice with
  * civic data (ADR-0048), is never shown.
  */
 export function availableTemplates(

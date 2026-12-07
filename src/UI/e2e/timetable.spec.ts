@@ -91,21 +91,19 @@ test('the dossier lists the next three scheduled departures of a place with a st
   await expect(dossier(page)).toContainText('not live');
 });
 
-test('the time slider works from the keyboard and says its value as text', async ({ page }) => {
+// One page load for both (wave 22, ADR-0072: the clock's setup is the slow part).
+test('the time slider works from the keyboard and says its value as text; the trains panel passes axe', async ({
+  page,
+}) => {
   await openClock(page);
   await setTime(page, 8 * 3600);
+  await audit(page);
   await slider(page).focus();
   await page.keyboard.press('ArrowRight');
   await expect(panel(page).getByTestId('timetable-time')).toHaveText('08:01');
   await expect(slider(page)).toHaveAttribute('aria-valuetext', '08:01');
   await page.keyboard.press('Home');
   await expect(panel(page).getByTestId('timetable-time')).toHaveText('00:00');
-});
-
-test('the scheduled trains panel passes axe', async ({ page }) => {
-  await openClock(page);
-  await setTime(page, 8 * 3600);
-  await audit(page);
 });
 
 test('the trains switch is kept in the link, across a reload and the language switch, and is off on another page', async ({

@@ -217,7 +217,12 @@ test.describe('place-page sections', () => {
     await expect(row.locator('td').nth(3)).toHaveText('–');
 
     await checkTwoSources(page, 'lau', uat.id);
-    await audit(page);
+    // The section with the county's value and Two sources; the whole page: place-page.spec.ts and dark-mode.spec.ts.
+    await audit(
+      page,
+      page.locator('section.values > section.lx-card').filter({ has: table }),
+      page.locator('section[aria-labelledby="place-two-sources"]'),
+    );
 
     // Keyboard: from the dataset's link, Tab reaches the county's link and Enter opens the county's page.
     const link = row.locator('.from a');
@@ -244,7 +249,12 @@ test.describe('place-page sections', () => {
     // The country is the reference, not an ancestor whose values are shown.
     await expect(page.locator('.values-table .from')).toHaveCount(0);
     await checkTwoSources(page, 'nuts3', place.id);
-    await audit(page);
+    // The first section and Two sources; the whole page: place-page.spec.ts and dark-mode.spec.ts.
+    await audit(
+      page,
+      page.locator('section.values > section.lx-card').first(),
+      page.locator('section[aria-labelledby="place-two-sources"]'),
+    );
   });
 
   test('parts of a whole make one full bar, with the section’s note once (catalog served with a census table)', async ({
@@ -302,6 +312,7 @@ test.describe('place-page sections', () => {
         table.locator('tbody th .indicator-name', { hasText: exactly(part.name) }),
       ).toHaveCount(0);
     }
-    await audit(page);
+    // The section with the bar; the whole page: place-page.spec.ts and dark-mode.spec.ts.
+    await audit(page, section);
   });
 });

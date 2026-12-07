@@ -22,9 +22,15 @@ import {
   negativesNote,
   noRatioReason,
   placesChangeNote,
+  noWeightPeriodsNote,
   REGRESSION_NOTE,
   SINGLE_PERIOD_NOTE,
+  WEIGHT_BASE_NOTE,
+  weightedNote,
+  weightSourceNote,
+  withoutWeightNote,
 } from './gaps-texts';
+import { PeriodWeighting, periodRuns, weightRuns, WeightSource } from './gaps-weights';
 
 /** One period's measured values (coverage gaps apart) and what was left out. */
 export interface PeriodValues {
@@ -68,20 +74,55 @@ export interface GapsNotesInput {
   readonly spreads: readonly PeriodSpread[];
   /** "3 municipalities", from the catalog's level names. */
   readonly levelCount: (n: number) => string;
+  /** Weighted by population (wave 22): each period's population and what was left out; absent: unweighted. */
+  readonly weighting?: {
+    readonly sources: ReadonlyMap<string, WeightSource>;
+    readonly periods: readonly PeriodWeighting[];
+    /** Places with a value but no population above 0 at one period at least. */
+    readonly withoutWeight: number;
+  };
+}
+
+/** "2010–2013, 2015": periods of `all` as runs. */
+function runsText(all: readonly string[], some: readonly string[]): string {
+  return periodRuns(all, some)
+    .map((r) => r.map(formatPeriod).join('–'))
+    .join(', ');
 }
 
 /** The notes of the tab: how to read it, the indicator's traits, and what was left out and why. */
 export function gapsNotes(input: GapsNotesInput): string[] {
   const { periods, spreads, basis, indicator, levelCount } = input;
   const list = (ps: readonly string[]) => ps.map(formatPeriod).join(', ');
+  const weighting = input.weighting;
   const lines = [
-    ecologicalNote(input.levelNoun),
+    weighting ? weightedNote(input.levelNoun) : ecologicalNote(input.levelNoun),
     FIFTHS_NOTE,
     ...traitNotes(indicator),
     ...(kindLabel(indicator) ? [kindLabel(indicator)!] : []),
   ];
   if (!basis && indicator) {
     lines.push(noRatioReason(indicator.unit));
+  }
+  if (weighting) {
+    const all = periods.map((p) => p.period);
+    for (const run of weightRuns(all, weighting.sources)) {
+      lines.push(
+        weightSourceNote(
+          run.population.indicator.name,
+          run.population.dataset.title,
+          runsText(all, run.periods),
+        ),
+      );
+    }
+    lines.push(WEIGHT_BASE_NOTE);
+    const none = weighting.periods.filter((w) => !w.hasPopulation).map((w) => w.period);
+    if (none.length > 0) {
+      lines.push(noWeightPeriodsNote(runsText(all, none)));
+    }
+    if (weighting.withoutWeight > 0) {
+      lines.push(withoutWeightNote(levelCount(weighting.withoutWeight)));
+    }
   }
   if (periods.length === 1) {
     lines.push(SINGLE_PERIOD_NOTE);
@@ -123,10 +164,17 @@ export function catchNotes(result: CatchUp, levelCount: (n: number) => string): 
 
 type Cell = string | number | null;
 
-/** The CSV of the measures: one row per period (machine numbers, English headers). */
+/**
+ * The CSV of the measures: one row per period (machine numbers, English headers). Weighted (wave 22): the weighted
+ * mean, CV and Gini, the places counted and left out, and the population of each period as more columns.
+ */
 export function spreadCsv(
   spreads: readonly PeriodSpread[],
   unit: string,
+  weighting?: {
+    readonly periods: readonly PeriodWeighting[];
+    readonly sources: ReadonlyMap<string, WeightSource>;
+  },
 ): { header: string[]; rows: Cell[][] } {
   const header = [
     'period',
@@ -143,6 +191,18 @@ export function spreadCsv(
     `top_fifth_median [${unit}]`,
     'top_bottom_ratio',
     `top_minus_bottom [${unit}]`,
+    ...(weighting
+      ? [
+          'places_weighted',
+          'places_without_population',
+          `weighted_mean [${unit}]`,
+          'weighted_coefficient_of_variation',
+          'weighted_gini',
+          'population_dataset',
+          'population_indicator',
+          'population_period',
+        ]
+      : []),
   ];
   const rows = spreads.map((s) => [
     s.period,
@@ -159,8 +219,30 @@ export function spreadCsv(
     s.top?.median ?? null,
     s.ratio,
     s.gap,
+    ...(weighting ? weightedCells(s.period, weighting) : []),
   ]);
   return { header, rows };
+}
+
+function weightedCells(
+  period: string,
+  weighting: {
+    readonly periods: readonly PeriodWeighting[];
+    readonly sources: ReadonlyMap<string, WeightSource>;
+  },
+): Cell[] {
+  const w = weighting.periods.find((p) => p.period === period);
+  const source = weighting.sources.get(period);
+  return [
+    w?.hasPopulation ? w.n : null,
+    w ? w.withoutWeight : null,
+    w?.mean ?? null,
+    w?.cv ?? null,
+    w?.gini ?? null,
+    source?.population.ref.datasetId ?? null,
+    source?.population.ref.indicatorId ?? null,
+    source?.period ?? null,
+  ];
 }
 
 /** The CSV of the catching-up scatter: one row per place, the summary as note lines. */

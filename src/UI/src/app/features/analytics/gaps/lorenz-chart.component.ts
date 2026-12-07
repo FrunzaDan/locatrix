@@ -12,14 +12,17 @@ import {
   LORENZ_CURVE,
   LORENZ_EQUAL,
   LORENZ_X,
+  LORENZ_X_WEIGHTED,
   LORENZ_Y,
   lorenzTooltip,
+  lorenzTooltipWeighted,
 } from './gaps-texts';
 
 /**
  * The Lorenz curve of one period (wave 20b, the Gaps tab): the places from the smallest value on, the share of places
  * across and the share of the total they hold up; the dashed diagonal is every place equal. One colour, the diagonal in
- * secondary ink; percentages on both axes. Its numbers are in the tab's table (Gini per period).
+ * secondary ink; percentages on both axes. Its numbers are in the tab's table (Gini per period). Wave 22: `weighted`,
+ * the share of the population across (the places' populations as weights).
  */
 @Component({
   selector: 'lx-lorenz-chart',
@@ -45,6 +48,8 @@ export class LorenzChartComponent implements ImageTarget {
 
   readonly points = input.required<readonly LorenzPoint[]>();
   readonly height = input(320);
+  /** Weighted by population: the share of the population across, not of the places. */
+  readonly weighted = input(false);
 
   /** The chart as a PNG at twice the pixel ratio ("Download image"). */
   exportImage(): Promise<ImageSnapshot> {
@@ -67,6 +72,8 @@ export class LorenzChartComponent implements ImageTarget {
       axisLabel: { ...chrome.axisLabel, formatter: (v: number) => formatPercent(v) },
     });
     const color = categoricalColor(0, theme);
+    const weighted = this.weighted();
+    const tooltip = weighted ? lorenzTooltipWeighted : lorenzTooltip;
     return {
       textStyle: chrome.textStyle,
       ...chartMotion(),
@@ -89,10 +96,14 @@ export class LorenzChartComponent implements ImageTarget {
         trigger: 'item',
         formatter: (p: { seriesIndex: number; value: [number, number] }) =>
           p.seriesIndex === 0
-            ? lorenzTooltip(formatPercent(p.value[0], 1), formatPercent(p.value[1], 1))
+            ? tooltip(formatPercent(p.value[0], 1), formatPercent(p.value[1], 1))
             : LORENZ_EQUAL,
       },
-      xAxis: { ...percentAxis(LORENZ_X), nameLocation: 'middle', nameGap: 28 },
+      xAxis: {
+        ...percentAxis(weighted ? LORENZ_X_WEIGHTED : LORENZ_X),
+        nameLocation: 'middle',
+        nameGap: 28,
+      },
       yAxis: {
         ...percentAxis(LORENZ_Y),
         nameLocation: 'end',

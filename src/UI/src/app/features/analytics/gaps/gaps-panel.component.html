@@ -45,6 +45,26 @@
     @if (noRatio(); as reason) {
       <p class="hint lx-muted">{{ reason }}</p>
     }
+    <mat-checkbox
+      class="weight-toggle"
+      [checked]="weightActive()"
+      [disabled]="!!weightReason()"
+      (change)="setWeighted($event.checked)"
+      aria-describedby="gaps-weight-hint"
+      i18n="
+        Switch that weights Gini and the other measures of the Gaps tab by
+        population@@gaps.panel.weightLabel"
+      >Weight by population</mat-checkbox
+    >
+    <p id="gaps-weight-hint" class="hint lx-muted">{{ weightHint() }}</p>
+    @for (c of weightChips(); track c.key) {
+      <lx-source-chip
+        class="source weight-source"
+        [sources]="c.sources"
+        [datasetId]="c.datasetId"
+        [indicatorId]="c.indicatorId"
+      />
+    }
   </fieldset>
 
   @if (levelOptions().length > 1) {
@@ -188,10 +208,44 @@
           <th scope="col" class="num" i18n="Column of the Gaps table@@gaps.panel.nColumn">
             Places (n)
           </th>
-          <th scope="col" class="num" i18n="Column of the Gaps table@@gaps.panel.meanColumn">
-            Mean
-          </th>
-          @if (basis()) {
+          @if (weighted()) {
+            <th
+              scope="col"
+              class="num"
+              i18n="
+                Column of the Gaps table weighted by population; places with a value but no
+                population@@gaps.panel.withoutWeightColumn"
+            >
+              Without population
+            </th>
+            <th
+              scope="col"
+              class="num"
+              i18n="Column of the Gaps table weighted by population@@gaps.panel.meanWeightedColumn"
+            >
+              Mean (by population)
+            </th>
+          } @else {
+            <th scope="col" class="num" i18n="Column of the Gaps table@@gaps.panel.meanColumn">
+              Mean
+            </th>
+          }
+          @if (basis() && weighted()) {
+            <th
+              scope="col"
+              class="num"
+              i18n="Column of the Gaps table weighted by population@@gaps.panel.cvWeightedColumn"
+            >
+              Coefficient of variation (by population)
+            </th>
+            <th
+              scope="col"
+              class="num"
+              i18n="Column of the Gaps table weighted by population@@gaps.panel.giniWeightedColumn"
+            >
+              Gini (by population)
+            </th>
+          } @else if (basis()) {
             <th scope="col" class="num" i18n="Column of the Gaps table@@gaps.panel.cvColumn">
               Coefficient of variation
             </th>
@@ -232,11 +286,16 @@
         </tr>
       </thead>
       <tbody>
-        @for (s of spreads(); track s.period) {
+        @for (s of spreads(); track s.period; let i = $index) {
           <tr>
             <th scope="row">{{ periodText(s.period) }}</th>
             <td class="num lx-num">{{ fixed(s.n) }}</td>
-            <td class="num lx-num">{{ num(s.n > 0 ? s.mean : null) }}</td>
+            @if (weightings()[i]; as w) {
+              <td class="num lx-num">{{ w.hasPopulation ? fixed(w.withoutWeight) : '–' }}</td>
+              <td class="num lx-num">{{ num(w.mean) }}</td>
+            } @else {
+              <td class="num lx-num">{{ num(s.n > 0 ? s.mean : null) }}</td>
+            }
             @if (basis()) {
               <td class="num lx-num">{{ ratioText(s.cv, 3) }}</td>
               <td class="num lx-num">{{ ratioText(s.gini, 3) }}</td>
@@ -277,13 +336,38 @@
           [footer]="lorenzFooter()"
           [fileName]="exportName() + '-lorenz'"
         />
-        <p class="lx-muted key" i18n="Under the heading of the Lorenz curve@@gaps.panel.lorenzKey">
-          Places from the smallest value to the largest, across; the share of the total they hold,
-          up. The further the curve bends below the diagonal, the larger Gini ({{
-            ratioText(lorenzGini(), 3)
-          }}).
+        @if (weighted()) {
+          <p
+            class="lx-muted key"
+            i18n="
+              Under the heading of the Lorenz curve weighted by
+              population@@gaps.panel.lorenzKeyWeighted"
+          >
+            The population, by its place's value from the smallest to the largest, across; the share
+            of the total (value × population) it holds, up. The further the curve bends below the
+            diagonal, the larger Gini by population ({{ ratioText(lorenzGini(), 3) }}).
+          </p>
+        } @else {
+          <p
+            class="lx-muted key"
+            i18n="Under the heading of the Lorenz curve@@gaps.panel.lorenzKey"
+          >
+            Places from the smallest value to the largest, across; the share of the total they hold,
+            up. The further the curve bends below the diagonal, the larger Gini ({{
+              ratioText(lorenzGini(), 3)
+            }}).
+          </p>
+        }
+        <lx-lorenz-chart #lorenzChart [points]="points" [weighted]="weighted()" />
+      } @else if (lorenzNoPopulation()) {
+        <p
+          class="lx-muted key"
+          i18n="
+            When the Lorenz curve weighted by population has no population of the period's
+            year@@gaps.panel.noLorenzWeighted"
+        >
+          No population of this period's year at this level: no Lorenz curve by population.
         </p>
-        <lx-lorenz-chart #lorenzChart [points]="points" />
       } @else {
         <p
           class="lx-muted key"

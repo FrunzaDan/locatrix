@@ -185,6 +185,39 @@ public static class StepFingerprint
         return new KeepDecision(kept, $"kept (unchanged since {since} UTC)");
     }
 
+    /// <summary>
+    /// A step named in <c>--keep</c> (ADR-0071): its previous entry and published files are kept whatever changed, with the
+    /// warning <see cref="PipelineOptions.KeptByRequestCode"/>; its recorded fingerprint stays, so the next build without
+    /// <c>--keep</c> runs it when anything changed. It cannot be kept when it never published, its last build failed or a
+    /// published file is missing or unreadable: then it runs (the reason says why).
+    /// </summary>
+    public static KeepDecision KeepByRequest(
+        BuildStepResult? previous, IReadOnlyList<string> publishedFiles, Func<string, bool> exists, DateTimeOffset buildTime,
+        Func<string?>? publishedProblem = null)
+    {
+        ArgumentNullException.ThrowIfNull(publishedFiles);
+        ArgumentNullException.ThrowIfNull(exists);
+        var problem = previous is null ? "not built before"
+            : previous.Status is not (DatasetStatus.Published or DatasetStatus.Partial) ? $"its last build was {previous.Status}"
+            : publishedFiles.Count == 0 ? "no published files listed"
+            : publishedFiles.FirstOrDefault(f => !exists(f)) is { } missing ? $"published file missing: {missing}"
+            : publishedProblem?.Invoke();
+        if (problem is not null)
+        {
+            return new KeepDecision(null, $"--keep could not keep it: {problem}");
+        }
+
+        var since = previous!.KeptSince ?? previous.Inputs?.BuiltAt ?? previous.StartedAt;
+        var sinceText = since.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+        var issues = previous.Issues.Where(i => i.Code is not (IssueCodes.BuildUnchanged or PipelineOptions.KeptByRequestCode)).ToList();
+        issues.Add(new BuildIssue(IssueSeverity.Warning, PipelineOptions.KeptByRequestCode,
+            $"Kept by request (--keep): the published files of {sinceText} UTC were kept without checking whether its code, spec, " +
+            "geography, input datasets or source files changed. A build without --keep rebuilds it if they did; a data release " +
+            "never holds such a step (tools/data/pack.sh refuses it, ADR-0071)."));
+        var kept = previous with { StartedAt = buildTime, DurationMs = 0, Issues = issues, KeptSince = since };
+        return new KeepDecision(kept, $"kept by request (--keep; published {sinceText} UTC)");
+    }
+
     /// <summary>Which recorded part differs from the current one, in words.</summary>
     public static string Difference(StepInputs recorded, FingerprintParts current)
     {

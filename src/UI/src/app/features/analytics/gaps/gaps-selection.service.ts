@@ -16,6 +16,7 @@ import { defaultPeriod } from '../../../core/data/indicator-kind';
 import { formatPeriod } from '../../../core/i18n/format';
 import { lowerFirst } from '../../../core/i18n/text';
 import { valueOf } from '../../../core/stores/resource-value';
+import { splitCoverageGaps } from '../../../shared/analytics/coverage-gaps';
 import { isDenominator } from '../../../shared/indicators/indicator-concepts';
 import { featuredFirst, groupIndicators } from '../../../shared/indicators/indicator-groups';
 import { isRanked } from '../../../shared/indicators/indicator-traits';
@@ -25,6 +26,7 @@ import { populationPeriod } from '../correlation/correlation-options';
 import { changeModes, offeredMeasures, sizeControl } from './gaps-measures';
 import { periodValues } from './gaps-report';
 import { CATCH_NEEDS_TWO, GapMeasure } from './gaps-texts';
+import { weightNeeds, weightReason, weightSources } from './gaps-weights';
 
 /** The query parameters of the Gaps tab, as the router binds them to the panel's inputs. */
 export interface GapsLink {
@@ -35,6 +37,7 @@ export interface GapsLink {
   readonly gapcatch: Signal<string | undefined>;
   readonly gapfrom: Signal<string | undefined>;
   readonly gapchange: Signal<string | undefined>;
+  readonly gapw: Signal<string | undefined>;
 }
 
 /**
@@ -277,6 +280,67 @@ export class GapsSelection {
     return index && option && period && index.datasetId === option.dataset.id && index.holds(period)
       ? index.valuesAt(option.indicator.id, period, this.placeIds())
       : null;
+  });
+
+  // ---- Weight by population (wave 22) ----
+
+  /** The population of each period's year at the level (`weightSources`); empty until the periods are known. */
+  readonly weightSources = computed(() =>
+    weightSources(
+      this.catalog.datasets(),
+      this.geography.countryCode,
+      this.level(),
+      this.periods(),
+    ),
+  );
+  /** Why the weighting is not offered; null when it is. */
+  readonly weightReason = computed(() =>
+    this.option() ? weightReason(this.basis(), this.weightSources(), this.periodsKnown()) : null,
+  );
+  readonly weightChoice = computed<Choice<string>>(() => {
+    const raw = this.link.gapw();
+    if (!raw) {
+      return { value: null, rejected: null };
+    }
+    return raw === ON && this.weightReason() === null
+      ? { value: ON, rejected: null }
+      : { value: null, rejected: raw };
+  });
+  readonly weightOn = linkedSignal<boolean>(() => this.weightChoice().value === ON);
+  readonly weightActive = computed(() => this.weightOn() && this.weightReason() === null);
+  private readonly weightRequest = computed(
+    () => (this.weightActive() ? weightNeeds(this.weightSources()) : undefined),
+    { equal: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
+  );
+  /** The populations' observations, by dataset id, once the weighting is on. */
+  readonly weightIndexes = rxResource({
+    params: () => this.weightRequest(),
+    stream: ({ params }) => this.observations.viewInputs(params),
+  });
+  /** Each period's populations at the level (coverage gaps left out); null for a period with no population of its year. */
+  readonly weightsAt = computed(() => {
+    const indexes = valueOf(this.weightIndexes);
+    const result = new Map<string, ReadonlyMap<string, number> | null>();
+    if (!indexes || !this.weightActive()) {
+      return result;
+    }
+    for (const period of this.periods()) {
+      const source = this.weightSources().get(period);
+      const index = source ? indexes.get(source.population.dataset.id) : undefined;
+      result.set(
+        period,
+        source && index
+          ? splitCoverageGaps(
+              index.valuesAt(source.population.indicator.id, source.period, this.placeIds()),
+              index,
+              source.population.dataset,
+              source.population.indicator.id,
+              source.period,
+            ).measured
+          : null,
+      );
+    }
+    return result;
   });
 
   /** The periods an indicator has at the level, earliest first; empty until its outline is loaded. */

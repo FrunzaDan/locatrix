@@ -418,7 +418,24 @@ public sealed class SpecChecks(IReadOnlyDictionary<string, DatasetChecks> declar
     {
         private readonly Dictionary<string, GeoEntity> _byId = geography.Entities.ToDictionary(e => e.Id, StringComparer.Ordinal);
 
-        public string NameOf(string geoId) => _byId.TryGetValue(geoId, out var e) ? e.Name : geoId;
+        private readonly Lazy<HashSet<(string Level, string Name)>> _repeated = new(() => geography.Entities
+            .GroupBy(e => (e.Level, e.Name))
+            .Where(g => g.Count() > 1)
+            .Select(g => g.Key)
+            .ToHashSet());
+
+        /// <summary>The place's name; when the level has several places of that name, the parent's name follows: "Bara (Timiș)".</summary>
+        public string NameOf(string geoId)
+        {
+            if (!_byId.TryGetValue(geoId, out var e))
+            {
+                return geoId;
+            }
+
+            return _repeated.Value.Contains((e.Level, e.Name)) && e.ParentId is { } parent && _byId.TryGetValue(parent, out var p)
+                ? $"{e.Name} ({p.Name})"
+                : e.Name;
+        }
 
         public string? LevelOf(string geoId) => _byId.TryGetValue(geoId, out var e) ? e.Level : null;
 

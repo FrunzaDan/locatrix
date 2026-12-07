@@ -10,15 +10,15 @@ verdict sentence.
 
 `features/analytics/gaps/` (panel, `gaps-selection.service.ts` choices and loading, `gaps-catch-up.service.ts`,
 `gaps-measures.ts`, `gaps-report.ts` notes and CSVs, `gaps-link-notices.ts`, `gaps-texts.ts`, `lorenz-chart.component.ts`,
-wave 21 `gaps-templates.ts` and `gaps-gallery.component.ts`),
+wave 21 `gaps-templates.ts` and `gaps-gallery.component.ts`, wave 22 `gaps-weights.ts` and `gaps-weighting.service.ts`),
 `shared/analytics/inequality.ts` (Gini, Lorenz, CV, fifths, `periodSpread`, `catchUp`, `ratioBasis`),
 `features/analytics/gaps-url-state.ts`, `locale/gaps.ro.xlf`, `e2e/analytics-gaps.spec.ts`,
-`e2e/analytics-gaps-examples.spec.ts`. The panel is `@defer`red: its own chunk (wave 21: 49.8 kB, 15.9 kB gzip).
+`e2e/analytics-gaps-examples.spec.ts`, `e2e/analytics-gaps-weighted.spec.ts`. The panel is `@defer`red: its own chunk (wave 21: 49.8 kB, 15.9 kB gzip).
 
 ## How it works
 
 - URL: `?tab=gaps&gapind=<ds>/<ind>&gaplevel=&gapmeasure=gini|cv|ratio|gap|sd&gapperiod=` (Lorenz period)
-  `&gapcatch=1&gapfrom=&gapchange=diff|pct`; each key resolves like the other tabs (`resolveChoice`, notice + fallback).
+  `&gapcatch=1&gapfrom=&gapchange=diff|pct&gapw=1`; each key resolves like the other tabs (`resolveChoice`, notice + fallback).
 - Indicators: `isRanked` only (sensitive and categorical never offered; the picker says so); default the first featured
   one that is not a population. Levels: catalog levels with ≥ 5 places the dataset publishes; default the coarse map level.
 - Every period of the indicator at the level is loaded (`yearsRequest` of all periods); coverage gaps left out and counted.
@@ -29,6 +29,13 @@ wave 21 `gaps-templates.ts` and `gaps-gallery.component.ts`),
   said. A period with a negative value: no Gini/CV/ratio there (noted).
 - Line chart of the measure picked over time; table of every period; Lorenz curve of a picked period (own chart,
   dashed diagonal "every place equal").
+- Weight by population (wave 22, `gapw=1`, checkbox, default off; `gaps-weights.ts`): rates only (a total already
+  grows with the population). Weights: the catalog's population `concept` (ADR-0057) at the level, **same year** as each
+  period (`weightSources`: the one holding most years, then `populationsAt` order; a missing year takes the next). None
+  → disabled, reason said (a `gapw=1` link gets a notice). Weighted: Gini, CV, mean, Lorenz (x = share of population);
+  fifths, ratio, gap still count places. Column "Without population"; notes name each population and its periods,
+  periods without one, places left out (counted once). Chip per population by the switch; credits, PNGs, CSV
+  (`weighted_*`, `population_*`). Examples are unweighted: their links clear `gapw`; a weighted view is no example.
 - Catching up (one click, `aria-expanded`): x = start value (`gapfrom`, default the earliest), y = change to the latest
   period, as the value views offer it (sum → % change; none → difference or %; modelled → difference). Chips: Spearman
   ρ, n, partial ρ with the links' `size` control (`links.json`, population density) at its period nearest at or before

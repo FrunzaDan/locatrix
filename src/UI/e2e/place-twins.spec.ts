@@ -59,7 +59,8 @@ test('a county page lists its twins nearest first with their distance and links;
   // The paths of the default indicator are drawn.
   await expect(section.locator('lx-line-chart')).toBeVisible();
   await expect(section.locator('.ends tbody tr')).toHaveCount(own.twins.length + 1);
-  await audit(page);
+  // The whole place page is audited by place-page.spec.ts (light) and dark-mode.spec.ts (dark).
+  await audit(page, section);
 
   // Keyboard: the first twin's link is reachable with Tab and opens its page.
   const first = rows.nth(1).getByRole('link');

@@ -29,6 +29,8 @@ import { GapsPanelComponent } from './gaps-panel.component';
 const IDS = ['XX1', 'XX2', 'XX3', 'XX4', 'XX5', 'XX6'];
 const GDP_2012 = [5300, 5400, 8600, 5600, 7700, 17400];
 const GDP_2022 = [11600, 8800, 21800, 11500, 14900, 42800];
+/** Made-up populations for the weighting (wave 22): Region 6 has none in 2012. */
+const POP = [100, 200, 300, 100, 100, 200];
 const GDP = 'xx-gdp/gdp_per_inhabitant';
 const TEMP = 'xx-temp/temperature';
 const CRIME = 'xx-crime/offences';
@@ -101,6 +103,26 @@ const DATASETS: DatasetInfo[] = [
   }),
 ];
 
+/** The population the weighting reads (wave 22): found by its concept, never by its id. */
+const POPULATION: DatasetInfo = testDataset({
+  id: 'xx-pop',
+  title: 'Population by region',
+  geoLevels: ['nuts3'],
+  periods: ['2012', '2022'],
+  sourceIds: ['src'],
+  indicators: [
+    {
+      id: 'population',
+      name: 'Population',
+      unit: 'persons',
+      aggregation: 'sum',
+      decimals: 0,
+      derivedLevels: [],
+      concept: 'population.resident',
+    },
+  ],
+});
+
 const LINKS: LinksArtifact = {
   schemaVersion: 4,
   generatedAt: '2026-01-01T00:00:00Z',
@@ -123,8 +145,8 @@ const LINKS: LinksArtifact = {
 };
 
 class Testland extends FakeDataSource {
-  constructor() {
-    super(testCatalog(DATASETS));
+  constructor(withPopulation = false) {
+    super(testCatalog(withPopulation ? [...DATASETS, POPULATION] : DATASETS));
   }
 
   override geography(countryCode: string): Observable<GeographyArtifact> {
@@ -160,6 +182,11 @@ class Testland extends FakeDataSource {
         rows.push(['offences', id, '2022', i + 1]);
       } else if (datasetId === 'xx-density') {
         rows.push(['density', id, '2011', [3, 1, 2, 6, 5, 4][i]], ['density', id, '2024', 1]);
+      } else if (datasetId === 'xx-pop') {
+        rows.push(['population', id, '2022', POP[i]]);
+        if (i < 5) {
+          rows.push(['population', id, '2012', POP[i]]);
+        }
       }
     });
     return of({
@@ -210,8 +237,12 @@ const GAPS_EXAMPLES: GapsExample[] = [
   },
 ];
 
-async function open(inputs: Record<string, string>, gaps?: readonly GapsExample[]) {
-  const source = new Testland();
+async function open(
+  inputs: Record<string, string>,
+  gaps?: readonly GapsExample[],
+  withPopulation = false,
+) {
+  const source = new Testland(withPopulation);
   if (gaps) {
     source.examplesValue = { ...TEST_EXAMPLES, gaps };
   }
@@ -279,6 +310,7 @@ describe('GapsPanelComponent (wave 20b, agent A1)', () => {
       catchUp: false,
       from: null,
       change: null,
+      weighted: false,
     });
     expect(element.querySelectorAll('.gaps-table tbody tr')).toHaveLength(2);
     expect(element.querySelector('lx-source-attribution')?.textContent).toContain('Test');
@@ -360,5 +392,53 @@ describe('GapsPanelComponent (wave 20b, agent A1)', () => {
     expect(
       shared.element.querySelector('a.example[aria-current="true"]')?.getAttribute('data-example'),
     ).toBe('gdp-catch-up');
+  });
+
+  describe('Weight by population (wave 22)', () => {
+    it('weights Gini, the CV, the mean and the Lorenz curve by the population of the same year', async () => {
+      const { panel, reports, element } = await open({ gapind: GDP, gapw: '1' }, undefined, true);
+      const [first, last] = panel.spreads();
+      // Σᵢ Σⱼ wᵢwⱼ|xᵢ − xⱼ| / (2 W² μ) over the six regions in 2022: 0.30639; the five with a population in 2012: 0.11504.
+      expect(last.gini).toBeCloseTo(0.306389, 5);
+      expect(last.cv).toBeCloseTo(0.585802, 5);
+      expect(first.gini).toBeCloseTo(0.115036, 5);
+      // The fifths still count places.
+      expect(last.ratio).toBeCloseTo(42800 / 8800, 10);
+      expect(panel.chips().find((c) => c.key === 'gini')?.value).toBe('0.115 → 0.306');
+      expect(reports.at(-1)!.state.weighted).toBe(true);
+      expect(panel.lorenz()?.[1].places).toBeCloseTo(200 / 1000, 12);
+      // Region 6 has no population in 2012: left out and counted, on screen and in the notes.
+      const rows = element.querySelectorAll('.gaps-table tbody tr');
+      expect(rows[0].querySelectorAll('td')[1].textContent?.trim()).toBe('1');
+      expect(rows[0].querySelectorAll('td')[2].textContent?.trim()).toBe('6,900');
+      expect(panel.notes().some((n) => n.includes('no population above 0'))).toBe(true);
+      expect(
+        panel.notes().some((n) => n.startsWith('Weights: Population (Population by region)')),
+      ).toBe(true);
+      // The population's source is credited next to the switch.
+      expect(element.querySelector('.weight-source')).not.toBeNull();
+      expect(element.querySelector('#gaps-weight-hint')?.textContent).toContain('fifths');
+    });
+
+    it('stays off by default and when the link has no gapw', async () => {
+      const { panel, reports } = await open({ gapind: GDP }, undefined, true);
+      expect(reports.at(-1)!.state.weighted).toBe(false);
+      expect(panel.spreads().at(-1)!.gini).toBeCloseTo(0.3055, 4);
+    });
+
+    it('is not offered for an indicator without a rate, nor without a population, and says why', async () => {
+      const total = await open({ gapind: TEMP, gapw: '1' }, undefined, true);
+      expect(total.reports.at(-1)!.state.weighted).toBe(false);
+      expect(total.reports.at(-1)!.notices.some((n) => n.includes('for rates'))).toBe(true);
+      TestBed.resetTestingModule();
+      const none = await open({ gapind: GDP, gapw: '1' });
+      expect(none.reports.at(-1)!.state.weighted).toBe(false);
+      expect(
+        none.reports.at(-1)!.notices.some((n) => n.includes('No population of the same year')),
+      ).toBe(true);
+      expect(none.element.querySelector<HTMLInputElement>('.weight-toggle input')?.disabled).toBe(
+        true,
+      );
+    });
   });
 });

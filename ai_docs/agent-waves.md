@@ -28,6 +28,7 @@ How a wave of parallel agents runs. The main session plans, merges and verifies;
 - Pipeline only via `run-locked.sh pipeline <clone> build --only <ids>`; `npm run build` and e2e only via
   `run-locked.sh e2e <clone> npm run e2e -- e2e/<spec>.ts` with the agent's `E2E_PORT` (a bare `npx playwright test`
   fails with "Invalid URL"). Web unit tests and `dotnet build/test` need no lock.
+  A pipeline and an e2e run never overlap (wave 22: together they swapped 9 GB); time e2e only with no pipeline running.
 - `wave-status.sh <wave-dir>`: changed files per clone, lock holders. Briefs: `tools/agents/brief-common.md` (template)
   + one short brief per agent from the plan.
 

@@ -38,26 +38,30 @@ function roNumber(value: number, decimals: number): string {
   });
 }
 
-test('serves the Romanian build under /ro/ with Romanian texts and numbers', async ({ page }) => {
-  await page.goto('/ro/dashboard');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'ro');
-  await expect(page.getByRole('link', { name: ro('core.nav.datasets') })).toBeVisible();
-  await expect(page).toHaveTitle(ro('core.title.dashboard'));
-  // Thousands grouped with a dot: the municipality count of the coverage card.
-  const municipalities = roNumber(published.count('lau'), 0);
-  expect(municipalities).toContain('.');
-  await expect(page.locator('lx-kpi-card').filter({ hasText: municipalities })).toHaveCount(1);
-  // The build date in the sidebar: day, Romanian month abbreviation, year.
-  const built = new Date(
-    JSON.parse(
-      readFileSync(
-        join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data', 'catalog.json'),
-        'utf8',
-      ),
-    ).generatedAt,
-  ).toLocaleDateString('ro', { day: '2-digit', month: 'short', year: 'numeric' });
-  await expect(page.locator('aside .footer')).toContainText(built);
-});
+test(
+  'serves the Romanian build under /ro/ with Romanian texts and numbers',
+  { tag: '@smoke' },
+  async ({ page }) => {
+    await page.goto('/ro/dashboard');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ro');
+    await expect(page.getByRole('link', { name: ro('core.nav.datasets') })).toBeVisible();
+    await expect(page).toHaveTitle(ro('core.title.dashboard'));
+    // Thousands grouped with a dot: the municipality count of the coverage card.
+    const municipalities = roNumber(published.count('lau'), 0);
+    expect(municipalities).toContain('.');
+    await expect(page.locator('lx-kpi-card').filter({ hasText: municipalities })).toHaveCount(1);
+    // The build date in the sidebar: day, Romanian month abbreviation, year.
+    const built = new Date(
+      JSON.parse(
+        readFileSync(
+          join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data', 'catalog.json'),
+          'utf8',
+        ),
+      ).generatedAt,
+    ).toLocaleDateString('ro', { day: '2-digit', month: 'short', year: 'numeric' });
+    await expect(page.locator('aside .footer')).toContainText(built);
+  },
+);
 
 test('shows decimal commas and translated verdicts on the Romanian map', async ({ page }) => {
   const dataset = published.dataset('ro-registered-unemployment');

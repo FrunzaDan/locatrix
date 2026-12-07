@@ -1,7 +1,7 @@
-# Status (2026-12-07, after wave 21)
+# Status (2026-12-07, after wave 22)
 
 Current state only. Done work: `Documentation/Roadmap/history.md`. What is next and what waits for the owner:
-`Documentation/Roadmap/roadmap.md`. Wave 21 is done (ADRs 0068 accepted, 0070); nothing is running.
+`Documentation/Roadmap/roadmap.md`. Wave 22 is done (ADRs 0070 accepted, 0071, 0072); nothing is running.
 
 ## Snapshot
 
@@ -10,7 +10,8 @@ Current state only. Done work: `Documentation/Roadmap/history.md`. What is next 
   no module); spec files of registered kinds (ADR-0031/0060,
   [spec-kinds](spec-kinds.md); `table` and `points` need no code, ADR-0061) with declared checks (ADR-0055; code builders
   through `IDeclaresChecks`); sources as `*.source.json`; JSON Schemas → generated TS
-  (ADR-0033); a plain `build` skips unchanged steps, and the code hash is per module (ADR-0038/0059).
+  (ADR-0033); a plain `build` skips unchanged steps, and the code hash is per module and ignores
+  whole-line comments (ADR-0038/0059/0071); `build --keep <ids>` for local work (`pack.sh` refuses it).
 - Data (`src/UI/public/data`, 2.0 GB, 5,174 files; a bundle outside git, ADR-0039): 209 datasets (112 published, 97
   partial), 1,753 indicators, 21 overlays, 87 sources (28 city GTFS feeds; ANM climate grids 1961–2025, ADR-0068); levels country, 8 regions, 42 counties,
   3,181 UATs; place files (ADR-0037); `changelog.json`; `checks.json`; `links.json` (ADR-0058); `twins/RO/<level>.json`
@@ -18,27 +19,29 @@ Current state only. Done work: `Documentation/Roadmap/history.md`. What is next 
   senators 2008–2024: the only named people); `timetables/RO.json`; one live layer (`ro-usgs-earthquakes`, browser-direct).
 - Pages: Dashboard, Explore, God's Eye (scenes, overlays by year, lines, live earthquakes, scheduled trains, points
   nearby), Datasets, place pages (with twins), Analytics (compare and ranks, correlation 2D/3D with the residual map,
-  paradox check and matrix, 78 examples in 10 themes, Groups, Links found, Gaps with 4 examples), About, Data operations;
+  paradox check and matrix, 78 examples in 10 themes, Groups, Links found, Gaps with 4 examples and population weighting), About, Data operations;
   search in the shell; `/embed/map`.
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian builds.
 
 ## Last verified
 
-2026-12-07, after wave 21:
-- Full build of the merged tree: 242 steps (137 published, 105 partial, 0 failed), 1,344 s, peak 2.75 GB; against
-  wave 20 only `ro-climate-uat` (new), the five turnout `check.range` warnings and the recomputed flood analysis differ.
-- `./build-test.sh`: .NET 1922/1922; web 209 files / 1461 tests; e2e desktop 265 passed (2 skipped) + 1 failure, timing
-  25 + 2 failures; the three pass alone (desktop 19/19, timing 12/12): load flakes (`global-search.spec.ts:93` waits
-  60 s for `.search-slot`; the timing run got 404s from the static server while `dist` was rewritten).
+2026-12-07, after wave 22:
+- Full build of the merged tree: 242 steps (137 published, 105 partial, 0 failed), **621 s** (wave 21: 1,344 s), peak
+  2.66 GB; flood analysis and climate from their caches; against the wave 22 base only the climate 2023 break flag,
+  parent names in check issues and cache lines differ.
+- `./build-test.sh --full` 952 s (wave 21: 1,217 s): .NET 1941/1941; web 211 files / 1477 tests; e2e desktop 268
+  passed (2 skipped) in 11.8 min, timing 27 passed in 2.2 min; no failures. The default tier (smoke + affected,
+  ADR-0072) took 25 s with no change and 263 s for one Analytics file (agent E, measured alone).
 
 ## Known issues
 
 - Build and size:
   - the pinned bundle is `data-2026-12-07T15-38-37Z` (contract v4 with the optional `gaps`, released 2026-12-07 after
-    wave 21; equal to the local data; the pointer is not committed yet). A new data version needs `tools/data/pack.sh`, a release on `FrunzaDan/locatrix` and a pointer bump
+    wave 21; equal to the local data; pointer committed in `327d5f2`). A new data version needs `tools/data/pack.sh`, a release on `FrunzaDan/locatrix` and a pointer bump
     (`tools/data/README.md`);
   - a change in a module reruns that module's steps and its users' (`Uses`); a change in `Core/` or the pack reruns
-    every step once; `--refresh` recomputes floods (~12 min);
+    every step once (621 s with the caches); the flood analysis and the climate reduction recompute only for their
+    own code, packages, inputs or geography (`AnalysisVersion` + golden tests, ADR-0071) or `--refresh` (~12 min);
   - the keep check does not read kept yearly files (a truncated one is caught only by the `PublishedData` test);
   - `RunMemo` keeps the UAT polygons (~470 MB) until memory is short; `--changed` does not notice code changes;
   - `CatalogLocaliserTests` and `Every_ratio_input_is_a_published_indicator` read the published catalog: a new dataset
@@ -60,9 +63,13 @@ Current state only. Done work: `Documentation/Roadmap/history.md`. What is next 
   with decimal slips (3 left out); VMG yearly only 2020–2023 (full years), monthly from 2018 with defective months;
   SCL109B 1994 forms do not add up. Locals 2008 not found (roaep.ro behind reCAPTCHA).
 - Turnout above 100 % in 330 UAT rows (max 233 %): published as AEP gives them, a `check.range` warning per dataset
-  (the five `ro-turnout-*` are partial); the cause is not stated by the source; names without the county are ambiguous.
-- Climate (`ro-climate-uat`, modelled): ANM changed the grid and the observation day in 2023 (notes, no series-break
-  flag); 393 cell-years with values on some days only left out (warning); 2026 left out until complete.
+  (the five `ro-turnout-*` are partial); the cause is not stated by the source (a note quotes what Law 208/2015
+  art. 84 and 85 allow, not a cause); repeated names carry their county ("Cireșu (Mehedinți)").
+- Climate (`ro-climate-uat`, modelled): ANM changed the grid and the observation day in 2023 (series-break flag
+  `grid_and_day_changed` on all 16,120 values of 2023); 393 cell-years with values on some days only left out
+  (warning); 2026 left out until complete. `ro-wastewater-agglomerations` `secondary` −24.31…1.2: a note, as published.
+- e2e: the full desktop suite is 615 s alone (target 480 s not met; next: timetable, place-page, dark-mode, live,
+  nearby); the place page's whole-page axe takes 40–60 s per run.
 - Wave 19: links:
   counties have no within check (their parent is the country); a straight trend can predict impossible values (shown as
   computed), and the residual table prints "%" for percentage points; God's Eye loads 50 or 56 requests run to run

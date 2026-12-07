@@ -75,15 +75,15 @@ public sealed class PipelineRunner(
             return 2;
         }
 
-        // An --only id that names nothing is a typo: fail before any work instead of publishing an empty run. Every run
-        // loads the geography and writes the catalog texts, so those are not ids to ask for.
-        if (options.OnlyIds is { } only)
+        // An --only or --keep id that names nothing is a typo: fail before any work instead of publishing an empty run.
+        // Every run loads the geography and writes the catalog texts, so those are not ids to ask for.
+        var known = all.Where(s => s.Phase is not (PipelinePhase.Geography or PipelinePhase.CatalogTexts)).Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var (option, ids) in new[] { ("--only", options.OnlyIds), ("--keep", options.KeepIds) })
         {
-            var known = all.Where(s => s.Phase is not (PipelinePhase.Geography or PipelinePhase.CatalogTexts)).Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
-            var unknown = only.Where(id => !known.Contains(id)).Order(StringComparer.Ordinal).ToList();
-            if (only.Count == 0 || unknown.Count > 0)
+            var unknown = ids?.Where(id => !known.Contains(id)).Order(StringComparer.Ordinal).ToList();
+            if (ids is not null && (ids.Count == 0 || unknown!.Count > 0))
             {
-                logger.LogError("--only needs known dataset, overlay or boundary step ids; unknown: {Ids}", unknown.Count == 0 ? "(none given)" : string.Join(", ", unknown));
+                logger.LogError("{Option} needs known dataset, overlay or boundary step ids; unknown: {Ids}", option, unknown!.Count == 0 ? "(none given)" : string.Join(", ", unknown));
                 return 2;
             }
         }
@@ -108,6 +108,10 @@ public sealed class PipelineRunner(
         PipelineLog.Selection(logger, options, selection, freshness);
         if (options.DryRun)
         {
+            // What a build would rerun for its code alone, and whether the cached analyses behind the steps that state a
+            // "valid until" date are there for this code (ADR-0071); spec, input and source changes show only in a real build.
+            PipelineLog.CodeCheck(logger, previousReport, StepCode.CurrentHashes(), options.KeepIds);
+            await ProbeCachedAnalysesAsync(packs, ct);
             return 0;
         }
 
@@ -198,6 +202,28 @@ public sealed class PipelineRunner(
             if (context.Aborted)
             {
                 return;
+            }
+        }
+    }
+
+    /// <summary>
+    /// The dry run's look at the cached analyses: the "valid until" check of each step that states one reads it from the
+    /// analysis stored for the current code, source file and geography (the flood analysis), so a failure here means the
+    /// next build computes it again. Nothing is downloaded or written.
+    /// </summary>
+    private async Task ProbeCachedAnalysesAsync(List<ICountryPack> packs, CancellationToken ct)
+    {
+        var geographyOf = CachedGeographies(packs, ct);
+        foreach (var (id, builder) in ValidityChecked())
+        {
+            try
+            {
+                var validity = await builder.ValidUntilAsync(raw, await geographyOf(builder), ct);
+                logger.LogInformation("{Id}: its cached analysis is there for this code (valid until {Until})", id, validity?.Until.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) ?? "-");
+            }
+            catch (Exception ex) when (!ct.IsCancellationRequested)
+            {
+                logger.LogWarning("{Id}: no cached analysis for this code, source and geography, a build computes it again ({Reason})", id, ex.Message);
             }
         }
     }

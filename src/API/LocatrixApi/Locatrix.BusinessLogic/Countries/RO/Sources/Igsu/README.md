@@ -6,6 +6,11 @@ The emergency inspectorate's flood-risk zones, a File Geodatabase (ADR-0017). `F
 `Core/Formats/FileGdb`; `FloodZoneAnalysis` runs once per source file and feeds both builders, so the zones are not read
 twice (`FloodTiler`, `FloodShare`, `FloodValidity`, `FloodResultFile`, `FloodTileProperties` are its parts).
 
+- Cache (`data/raw/_computed/flood-analysis/`, ADR-0071): key = `AnalysisVersion` + its own files (`CodePaths`: the
+  flood files, `Core/Formats/FileGdb/`, `Core/Tiles/MvtEncoder.cs`, `TileMath.cs`) + the NetTopologySuite version + tile
+  spec + zip SHA-256 + geography hash; the UAT polygons' own hash sits beside it (`flood-analysis-polygons/`). An edit
+  that may change the result: bump `AnalysisVersion` and pin the new hash in `FloodGoldenTests` (it fails until then).
+
 ## Sources
 
 - `igsu-risk-zones` - IGSU via data.gov.ro - CC-BY-4.0 (commercial use allowed).

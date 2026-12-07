@@ -83,14 +83,30 @@ public sealed class ClimateCellYear(ClimateGrid grid, int year, ClimateVariable 
 /// </summary>
 public static class ClimateGridReader
 {
-    /// <summary>The code that reduces the files (with <see cref="ClimateCellTable"/> and <see cref="ClimateYearReduction"/>), for cache keys.</summary>
+    /// <summary>
+    /// The reduction's version in its cache keys (ADR-0071): bump it in the same change as anything that may change a
+    /// reduced year or a cell → UAT table (and add the new pinned hash in <c>ClimateGoldenTests</c>, which fails until then).
+    /// </summary>
+    public const int AnalysisVersion = 1;
+
+    /// <summary>
+    /// The reduction's own code (with <see cref="ClimateCellTable"/>, <see cref="ClimateYearReduction"/> and the locator
+    /// that gives a cell its UAT), for cache keys. The inputs are keyed by what they are: each file by its SHA-256, the grid
+    /// by its signature and the UAT polygons by their hash.
+    /// </summary>
     public static readonly IReadOnlyList<string> CodePaths =
     [
-        "Directory.Packages.props",
         "Locatrix.BusinessLogic/Countries/RO/Sources/Anm/ClimateGridReader.cs",
         "Locatrix.BusinessLogic/Countries/RO/Sources/Anm/ClimateCellTable.cs",
         "Locatrix.BusinessLogic/Countries/RO/Sources/Anm/ClimateYearReduction.cs",
+        "Locatrix.BusinessLogic/Core/Geography/LowestLevelLocator.cs",
     ];
+
+    /// <summary>The packages the reduction computes with (their versions from <c>Directory.Packages.props</c> are in the key).</summary>
+    public static readonly IReadOnlyList<string> Packages = ["NetTopologySuite", "PureHDF"];
+
+    /// <summary>The code part of the reduction's cache keys (<see cref="Core.Pipeline.StepCode.AnalysisHash"/>).</summary>
+    public static string CodeHash { get; } = Core.Pipeline.StepCode.AnalysisHash(AnalysisVersion, CodePaths, Packages);
 
     /// <summary>The variable's name inside ANM's files.</summary>
     public static string DatasetName(ClimateVariable variable) => variable switch

@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 // Locatrix data pipeline.
 // Composition root: BusinessLogic (pipeline and builders) plus DataAccess (download cache, publish folder).
 //   dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build [--refresh] [--only <id>[,<id>...]] [--no-dependents]
-//       [--changed[=strict]] [--force] [--dry-run] [--out <dir>] [--raw <dir>]   (ADR-0034, ADR-0038)
+//       [--changed[=strict]] [--force] [--keep <id>[,<id>...]] [--dry-run] [--out <dir>] [--raw <dir>]   (ADR-0034, ADR-0038, ADR-0071)
 //   dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- basemap [--maxzoom 15] [--bbox w,s,e,n] [--dry-run] (BasemapCommand.cs)
 //   dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- schema [--check]   (ADR-0033, Schema/SchemaCommand.cs)
 
@@ -42,7 +42,7 @@ if (args.Length == 0 || args[0] is "-h" or "--help" || args[0] != "build")
                              since its last build ("kept"; ADR-0038)
           --force            Run every step, even an unchanged one
           --refresh          Ignore the raw download cache and fetch every source again (and compute
-                             the flood analysis again)
+                             the flood analysis and the climate reduction again)
           --only <ids>       Build only these datasets, overlays or boundary steps (comma-separated, or
                              --only repeated), plus the derived datasets that read them, directly or
                              through another one; everything else keeps its published version.
@@ -55,7 +55,14 @@ if (args.Length == 0 || args[0] is "-h" or "--help" || args[0] != "build")
                              (CKAN, Eurostat, INS TEMPO, HTTP Last-Modified) and build only the ones
                              that changed since their last build, or that cannot be checked
           --changed=strict   The same, but a step that cannot be checked is not built
-          --dry-run          Say what would be built (with --changed: what each source says); write nothing
+          --keep <ids>       Keep these steps' published files whatever changed (code, spec, source
+                             files), for local work such as skipping the flood analysis; each gets the
+                             warning build.kept-by-request and the steps that read it see it unchanged.
+                             Not with --force, nor for an id also given to --only; a data release
+                             (tools/data/pack.sh) refuses a report holding such a step
+          --dry-run          Say what would be built (with --changed: what each source says), how many
+                             steps a plain build would rerun for changed code, and whether the cached
+                             analyses (the flood analysis) are there for this code; write nothing
           --out <dir>        Output directory   (default: <repo>/src/UI/public/data)
           --raw <dir>        Raw cache directory (default: <repo>/data/raw)
         """);

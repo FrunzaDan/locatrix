@@ -15,7 +15,10 @@ import { changeModes, offeredMeasures } from './gaps-measures';
  * gallery and the one the current view is. Pure functions over `ContentStore.gapsTemplates`.
  */
 
-/** The query parameters an example sets: all of the tab's keys (a key it leaves out is cleared: the tab's default). */
+/**
+ * The query parameters an example sets: all of the tab's keys (a key it leaves out is cleared: the tab's default). An
+ * example is unweighted (each place once): it clears `gapw` (wave 22).
+ */
 export function gapsTemplateParams(template: GapsTemplate): Record<keyof GapsQuery, string | null> {
   const catchUp = !!template.catchUp;
   return {
@@ -26,6 +29,7 @@ export function gapsTemplateParams(template: GapsTemplate): Record<keyof GapsQue
     gapcatch: catchUp ? ON : null,
     gapfrom: catchUp ? (template.from ?? null) : null,
     gapchange: catchUp ? (template.change ?? null) : null,
+    gapw: null,
   };
 }
 
@@ -61,7 +65,8 @@ export function availableGapsTemplates(
 /**
  * The example the view is: the same indicator, level and catching up (open or closed), and every other key the
  * example names (measure, Lorenz period, start, change) as it names it. A key it leaves out may be anything: the example
- * opened it at the tab's default, and the reader may move it without leaving the example.
+ * opened it at the tab's default, and the reader may move it without leaving the example. Weighted by population, the
+ * view is no example: what to look for was written for each place counted once.
  */
 export function matchingGapsTemplate(
   templates: readonly GapsTemplate[],
@@ -72,6 +77,7 @@ export function matchingGapsTemplate(
     (t) =>
       indicatorKey(t.indicator) === state.indicator &&
       t.level === state.level &&
+      !state.weighted &&
       !!t.catchUp === state.catchUp &&
       same(t.measure, state.measure) &&
       same(t.period, state.period) &&

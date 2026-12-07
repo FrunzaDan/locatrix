@@ -9,6 +9,7 @@ using Locatrix.BusinessLogic.Core.Countries;
 using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Sources;
+using Locatrix.BusinessLogic.Core.Specs;
 using Locatrix.BusinessLogic.Sources.Ckan;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
@@ -45,7 +46,7 @@ public sealed partial class ClimateUatBuilder(TimeProvider clock, IComputeCache?
     /// <summary>Files reduced at once: each holds about 15 MB of cell sums, PureHDF a day's chunk (8 GB machine).</summary>
     private const int Parallelism = 2;
 
-    private static readonly string CodeHash = StepCode.Hash(ClimateGridReader.CodePaths);
+    private static readonly string CodeHash = ClimateGridReader.CodeHash;
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -77,6 +78,10 @@ public sealed partial class ClimateUatBuilder(TimeProvider clock, IComputeCache?
         "The year in progress is left out until it is complete.",
         "Neither better nor worse: a climate value has no direction here.",
     ];
+
+    /// <summary>The break ANM's files show (build report: grid and day window by year): 2023 is the first year of the new series (ADR-0009 amendment).</summary>
+    public static SeriesBreak GridBreak { get; } = new(2023, "grid_and_day_changed",
+        "break in series: from 2023 ANM's files use another grid and another observation day (06–18 UTC for the maximum, 18–06 UTC for the minimum, 06–06 UTC for precipitation, from 18–18 UTC)");
 
     public string DatasetId => Id;
 
@@ -199,7 +204,9 @@ public sealed partial class ClimateUatBuilder(TimeProvider clock, IComputeCache?
             $"{files.Count} grid files: {fromCache} read from the disk cache, {files.Count - fromCache} reduced in {timer.Elapsed.TotalSeconds:F0} s ({tablesBuilt.Count} cell → UAT tables built: {string.Join("; ", tablesBuilt)}) (ADR-0068)."), Id);
         Report([.. results.Values], context);
 
-        var observations = Observations([.. results.Values], context);
+        var observations = FlagSeriesBreak(Observations([.. results.Values], context), GridBreak);
+        context.Issues.Info("value.series_break",
+            $"{observations.Count(o => o.Flag == GridBreak.Code)} values of {GridBreak.Year} carry the flag '{GridBreak.Code}' ({GridBreak.Label}).", Id);
         var draft = new DatasetDraft(
             Id,
             "Climate by year: temperature and precipitation (ANM 1 km grid)",
@@ -213,8 +220,19 @@ public sealed partial class ClimateUatBuilder(TimeProvider clock, IComputeCache?
             [DatasetUrl, PackageUrl, lowestLevel.SourceUrl],
             files.Count == 0 ? DateTimeOffset.UtcNow : files.Max(f => f.File.RetrievedAt),
             package.MetadataModified is { Length: >= 10 } modified ? modified[..10] : null,
-            Notes);
+            Notes,
+            FlagLabels: new Dictionary<string, string>(StringComparer.Ordinal) { [GridBreak.Code] = GridBreak.Label },
+            SeriesBreakFlags: [GridBreak.Code]);
         return new DatasetBuildOutput(draft, observations);
+    }
+
+    /// <summary>Marks every value of the break's year with its flag (as TEMPO builders do).</summary>
+    public static List<Observation> FlagSeriesBreak(IEnumerable<Observation> observations, SeriesBreak seriesBreak)
+    {
+        ArgumentNullException.ThrowIfNull(observations);
+        ArgumentNullException.ThrowIfNull(seriesBreak);
+        var period = Periods.Annual(seriesBreak.Year);
+        return [.. observations.Select(o => o.Period == period ? o with { Flag = seriesBreak.Code } : o)];
     }
 
     /// <summary>The data.gov.ro page of the package, and its API record.</summary>

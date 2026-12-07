@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { audit } from './axe';
 import { expect, published, test } from './fixtures';
@@ -22,22 +24,26 @@ function uniqueCounty() {
   return county;
 }
 
-test('finds a county by name and opens its place page with the keyboard', async ({ page }) => {
-  const county = uniqueCounty();
-  await page.goto('datasets');
-  await box(page).fill(county.name);
-  const places = page.getByRole('group', { name: 'Places' });
-  const first = places.getByRole('option').first();
-  await expect(first).toHaveAccessibleName(new RegExp(`^${escape(county.name)},`));
-  // The first result is active (aria-activedescendant), so Enter chooses it.
-  await expect(box(page)).toHaveAttribute(
-    'aria-activedescendant',
-    (await first.getAttribute('id'))!,
-  );
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(new RegExp(`/en/places/${county.id}$`));
-  await expect(box(page)).toHaveValue('');
-});
+test(
+  'finds a county by name and opens its place page with the keyboard',
+  { tag: '@smoke' },
+  async ({ page }) => {
+    const county = uniqueCounty();
+    await page.goto('datasets');
+    await box(page).fill(county.name);
+    const places = page.getByRole('group', { name: 'Places' });
+    const first = places.getByRole('option').first();
+    await expect(first).toHaveAccessibleName(new RegExp(`^${escape(county.name)},`));
+    // The first result is active (aria-activedescendant), so Enter chooses it.
+    await expect(box(page)).toHaveAttribute(
+      'aria-activedescendant',
+      (await first.getAttribute('id'))!,
+    );
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`/en/places/${county.id}$`));
+    await expect(box(page)).toHaveValue('');
+  },
+);
 
 test('opens a dataset page and an indicator in Explore', async ({ page }) => {
   // A dataset whose title is its own, and an indicator whose name no other indicator has (results are capped).
@@ -91,11 +97,22 @@ test('/ focuses the search, except while typing in another field', async ({ page
 });
 
 test('/ pressed before the deferred search has loaded still focuses it', async ({ page }) => {
-  await page.goto('datasets', { waitUntil: 'commit' });
-  // The shell's own listener takes the key at once and loads the box; wait only for the shell, not the box.
-  await expect(page.locator('lx-shell')).toBeAttached();
-  await page.waitForFunction(() => document.querySelector('.search-slot') !== null);
+  // The search's chunk is held until the key is pressed, so the box is certainly not loaded yet. (Waiting for the
+  // placeholder instead raced the shell's `@defer (on idle)`: under load the box could load first and the wait hung
+  // for 60 s, wave 21.)
+  const chunk = searchChunk();
+  let release: () => void = () => undefined;
+  const pressed = new Promise<void>((resolve) => (release = resolve));
+  await page.route(`**/${chunk}`, async (route) => {
+    await pressed;
+    await route.continue();
+  });
+  await page.goto('datasets');
+  await expect(page.getByRole('heading', { level: 1, name: 'Datasets' })).toBeVisible();
+  await expect(page.locator('.search-slot')).toBeAttached();
+  await expect(page.locator('#lx-global-search-input')).toHaveCount(0);
   await page.keyboard.press('/');
+  release();
   await expect(box(page)).toBeFocused();
   await expect(box(page)).toHaveValue('');
 });
@@ -133,6 +150,21 @@ test('passes axe with the results open', async ({ page }) => {
   await expect(page.locator('.status[aria-live="polite"]')).toHaveText(/\d+ results?/);
   await audit(page);
 });
+
+/** The built chunk that defines the deferred search component (`lx-global-search`), from the English build. */
+function searchChunk(): string {
+  const dir = join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'en');
+  const found = readdirSync(dir).filter(
+    (f) =>
+      f.startsWith('chunk-') &&
+      f.endsWith('.js') &&
+      readFileSync(join(dir, f), 'utf8').includes('selectors:[[`lx-global-search`]]'),
+  );
+  if (found.length !== 1) {
+    throw new Error(`Expected one chunk defining lx-global-search, found ${found.length}`);
+  }
+  return found[0];
+}
 
 /** A text as a literal inside a regular expression. */
 function escape(text: string): string {

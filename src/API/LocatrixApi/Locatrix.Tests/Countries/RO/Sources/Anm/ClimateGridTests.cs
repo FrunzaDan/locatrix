@@ -189,6 +189,19 @@ public sealed class ClimateGridTests
         Assert.All(observations, o => Assert.Equal("2025", o.Period));
     }
 
+    [Fact]
+    public void The_first_year_of_the_new_grid_carries_the_series_break_flag()
+    {
+        Locatrix.Domain.Observations.Observation[] observations = [new("tmax_mean", "RO", "2022", 9.0), new("tmax_mean", "RO", "2023", 10.0), new("tmax_mean", "RO", "2024", 10.5)];
+
+        var flagged = ClimateUatBuilder.FlagSeriesBreak(observations, ClimateUatBuilder.GridBreak);
+
+        Assert.Equal(2023, ClimateUatBuilder.GridBreak.Year);
+        Assert.Null(flagged[0].Flag);
+        Assert.Equal(ClimateUatBuilder.GridBreak.Code, flagged[1].Flag);
+        Assert.Null(flagged[2].Flag);
+    }
+
     private static Polygon Box(GeometryFactory factory, double x0, double y0, double x1, double y1) =>
         factory.CreatePolygon([new(x0, y0), new(x1, y0), new(x1, y1), new(x0, y1), new(x0, y0)]);
 

@@ -35,16 +35,20 @@ public sealed class FloodCacheTests : IDisposable
         Assert.NotEqual(key, FloodZoneAnalysis.CacheKey("code", spec, "zip2", "geo"));
         Assert.NotEqual(key, FloodZoneAnalysis.CacheKey("code", spec, "zip", "geo2"));
 
-        // The analysis code covers the flood folder and what it reads through, not the overlay's notes or the share dataset.
+        // ADR-0071: the analysis code is its own files, not the overlay's notes, the share dataset, Core/ at large or the
+        // code that reads its inputs (the UAT polygons are keyed by their own hash, the zip by its SHA-256).
         var covered = StepCode.Covered(FloodZoneAnalysis.CodePaths).Select(f => f.Path).ToList();
         Assert.Contains("Locatrix.BusinessLogic/Countries/RO/Sources/Igsu/FloodShare.cs", covered);
         Assert.Contains("Locatrix.BusinessLogic/Countries/RO/Sources/Igsu/FloodTileProperties.cs", covered);
         Assert.Contains("Locatrix.BusinessLogic/Core/Formats/FileGdb/FileGdbArchive.cs", covered);
-        Assert.Contains("Locatrix.BusinessLogic/Countries/RO/Geography/UatBoundaryBuilder.cs", covered);
-        Assert.Contains("Locatrix.BusinessLogic/Sources/Ckan/CkanClient.cs", covered); // the zip is fetched with it
+        Assert.Contains("Locatrix.BusinessLogic/Core/Tiles/MvtEncoder.cs", covered);
+        Assert.DoesNotContain("Locatrix.BusinessLogic/Countries/RO/Geography/UatBoundaryBuilder.cs", covered);
+        Assert.DoesNotContain("Locatrix.BusinessLogic/Core/Geography/LevelSums.cs", covered);
+        Assert.DoesNotContain("Directory.Packages.props", covered);
         Assert.DoesNotContain("Locatrix.BusinessLogic/Countries/RO/Sources/Igsu/FloodZonesOverlayBuilder.cs", covered);
         Assert.DoesNotContain("Locatrix.BusinessLogic/Countries/RO/Sources/Igsu/FloodZoneShareBuilder.cs", covered);
         Assert.DoesNotContain("Locatrix.BusinessLogic/Core/Pipeline/PipelineRunner.cs", covered);
+        Assert.Equal(["NetTopologySuite"], FloodZoneAnalysis.Packages);
     }
 
     [Fact]
@@ -82,8 +86,10 @@ public sealed class FloodCacheTests : IDisposable
         var geography = TestGeography.Create();
         using var analysis = new FloodZoneAnalysis(new UatBoundaryBuilder(raw), NullLogger<FloodZoneAnalysis>.Instance, cache);
         var result = Analyse();
-        cache.Write(FloodZoneAnalysis.CacheArea, analysis.CacheKeyOf(FloodRawStore.ZipSha, geography),
+        var key = analysis.CacheKeyOf(FloodRawStore.ZipSha, geography);
+        cache.Write(FloodZoneAnalysis.CacheArea, key,
             s => FloodResultFile.Write(s, result, DateTimeOffset.UnixEpoch, [new InputFile("ancpi", UatUrl, FloodRawStore.UatSha)]));
+        WritePolygonsHash(cache, key, FloodRawStore.PolygonsHash(geography));
         var issues = new IssueLog();
 
         using var requests = RawRequestLog.Begin();
@@ -91,7 +97,6 @@ public sealed class FloodCacheTests : IDisposable
 
         Assert.Equal(FloodRawStore.ZipSha, file.Sha256);
         Assert.Equal(result.Tiles.Keys, reused.Tiles.Keys);
-        Assert.Equal(0, raw.UatDownloads);
         Assert.Contains(issues.Issues, i => i.Code == IssueCodes.CacheReused && i.Message.Contains("read from the disk cache", StringComparison.Ordinal));
         // The step's fingerprint gets the UAT file the stored analysis was computed from.
         Assert.Equal([UatUrl], requests.Log.Shared.Select(r => r.Url));
@@ -114,15 +119,40 @@ public sealed class FloodCacheTests : IDisposable
         var key = analysis.CacheKeyOf(FloodRawStore.ZipSha, geography);
         cache.Write(FloodZoneAnalysis.CacheArea, key, s => FloodResultFile.Write(s, result, DateTimeOffset.UnixEpoch, [new InputFile("ancpi", UatUrl, "an older page")]));
 
-        // The UAT polygons it was computed from are no longer the cached ones: computed again (the offline store refuses).
-        await Assert.ThrowsAsync<InvalidOperationException>(() => analysis.GetAsync(raw, geography, new IssueLog(), ct));
-        Assert.Equal(1, raw.UatDownloads);
+        // The UAT polygon files it was computed from are no longer the cached ones: computed again.
+        WritePolygonsHash(cache, key, FloodRawStore.PolygonsHash(geography));
+        var issues = new IssueLog();
+        await analysis.GetAsync(raw, geography, issues, ct);
+        Assert.Contains(issues.Issues, i => i.Code == IssueCodes.CacheReused && i.Message.Contains("written to the disk cache", StringComparison.Ordinal));
 
         // --refresh: the area is cleared on first use, so nothing stored is read.
         cache.Write(FloodZoneAnalysis.CacheArea, key, s => FloodResultFile.Write(s, result, DateTimeOffset.UnixEpoch, []));
         var refreshing = new DiskComputeCache(new RawStoreOptions { Directory = _dir, Refresh = true });
         Assert.Null(refreshing.OpenRead(FloodZoneAnalysis.CacheArea, key));
         Assert.False(Directory.EnumerateFiles(Path.Combine(_dir, DiskComputeCache.Folder, FloodZoneAnalysis.CacheArea)).Any());
+    }
+
+    [Fact]
+    public async Task Other_UAT_polygons_from_the_same_files_compute_it_again()
+    {
+        // ADR-0071: the key does not hash the code that reads the UAT polygons; the polygons' own hash, stored beside the
+        // analysis, stands for them. Same files, other polygons (that code changed): computed again, and the hash replaced.
+        var ct = TestContext.Current.CancellationToken;
+        var raw = new FloodRawStore(_dir);
+        var geography = TestGeography.Create();
+        var cache = new DiskComputeCache(new RawStoreOptions { Directory = _dir });
+        using var analysis = new FloodZoneAnalysis(new UatBoundaryBuilder(raw), NullLogger<FloodZoneAnalysis>.Instance, cache);
+        var key = analysis.CacheKeyOf(FloodRawStore.ZipSha, geography);
+        cache.Write(FloodZoneAnalysis.CacheArea, key, s => FloodResultFile.Write(s, Analyse(), DateTimeOffset.UnixEpoch, [new InputFile("ancpi", UatUrl, FloodRawStore.UatSha)]));
+        WritePolygonsHash(cache, key, "polygons read by older code");
+
+        var issues = new IssueLog();
+        await analysis.GetAsync(raw, geography, issues, ct);
+
+        Assert.Contains(issues.Issues, i => i.Message.Contains("written to the disk cache", StringComparison.Ordinal));
+        Assert.DoesNotContain(issues.Issues, i => i.Message.Contains("read from the disk cache", StringComparison.Ordinal));
+        using var stored = cache.OpenRead(FloodZoneAnalysis.PolygonsArea, key)!;
+        Assert.Equal(FloodRawStore.PolygonsHash(geography), new StreamReader(stored).ReadToEnd());
     }
 
     [Fact]
@@ -152,6 +182,9 @@ public sealed class FloodCacheTests : IDisposable
     private static Polygon Box(double x0, double y0, double x1, double y1) =>
         Factory.CreatePolygon([new(x0, y0), new(x1, y0), new(x1, y1), new(x0, y1), new(x0, y0)]);
 
+    private static void WritePolygonsHash(DiskComputeCache cache, string key, string hash) =>
+        cache.Write(FloodZoneAnalysis.PolygonsArea, key, s => s.Write(System.Text.Encoding.UTF8.GetBytes(hash)));
+
     private static byte[] Write(FloodZoneResult result, DateTimeOffset computedAt, IReadOnlyList<InputFile> inputs)
     {
         using var stream = new MemoryStream();
@@ -159,13 +192,14 @@ public sealed class FloodCacheTests : IDisposable
         return stream.ToArray();
     }
 
-    /// <summary>The CKAN package and the zip (the real sample), one cached UAT page; any UAT download is refused.</summary>
+    /// <summary>
+    /// The CKAN package and the zip (the real sample); the UAT service's count and one page with a box for each test UAT
+    /// (the polygons a stored analysis is checked against); its cached files for the stored inputs' check.
+    /// </summary>
     private sealed class FloodRawStore(string dir) : IRawStore
     {
         public const string ZipSha = "zip-sha";
         public const string UatSha = "uat-sha";
-
-        public int UatDownloads { get; private set; }
 
         public Task<RawFile> GetAsync(string sourceId, string url, CancellationToken ct)
         {
@@ -183,15 +217,35 @@ public sealed class FloodCacheTests : IDisposable
             {
                 file = new RawFile(url, FileGdbTests.Sample, ZipSha, DateTimeOffset.UnixEpoch, true);
             }
+            else if (url.StartsWith(UatBoundaryBuilder.ServiceUrl, StringComparison.Ordinal))
+            {
+                var count = url.Contains("returnCountOnly", StringComparison.Ordinal);
+                var path = Path.Combine(dir, count ? "uat-count.json" : "uat-page.json");
+                File.WriteAllText(path, count ? "{\"count\":3}" : UatPage);
+                file = new RawFile(url, path, count ? "count-sha" : "page-sha", DateTimeOffset.UnixEpoch, true);
+            }
             else
             {
-                UatDownloads++;
                 throw new InvalidOperationException($"No downloads in this test: {url}");
             }
 
             RawRequestLog.Current?.Add(new RawRequest(sourceId, url, null, file));
             return Task.FromResult(file);
         }
+
+        /// <summary>The hash of the polygons the page gives for <paramref name="geography"/> (the test UATs).</summary>
+        public static string PolygonsHash(Locatrix.BusinessLogic.Core.Geography.GeographyReference geography)
+        {
+            var features = UatBoundaryBuilder.ParsePage(System.Text.Encoding.UTF8.GetBytes(UatPage)).ToList();
+            return FloodZoneAnalysis.PolygonsHash(UatBoundaryBuilder.MatchAndMerge(features, geography, new IssueLog()));
+        }
+
+        private const string UatPage = """
+            {"type":"FeatureCollection","features":[
+             {"type":"Feature","properties":{"nationalCode":"1017"},"geometry":{"type":"Polygon","coordinates":[[[24.6,43.69],[24.8,43.69],[24.8,43.73],[24.6,43.73],[24.6,43.69]]]}},
+             {"type":"Feature","properties":{"nationalCode":"1213"},"geometry":{"type":"Polygon","coordinates":[[[23.6,46.3],[23.8,46.3],[23.8,46.4],[23.6,46.4],[23.6,46.3]]]}},
+             {"type":"Feature","properties":{"nationalCode":"179132"},"geometry":{"type":"Polygon","coordinates":[[[26.0,44.4],[26.2,44.4],[26.2,44.5],[26.0,44.5],[26.0,44.4]]]}}]}
+            """;
 
         public Task<RawFile> PostJsonAsync(string sourceId, string url, string jsonBody, CancellationToken ct) => throw new NotSupportedException();
 

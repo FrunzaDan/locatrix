@@ -281,6 +281,29 @@ public class SpecChecksTests
     }
 
     [Fact]
+    public void A_name_that_repeats_at_its_level_is_followed_by_the_parents_name()
+    {
+        GeoEntity[] entities =
+        [
+            new("RO", "RO", GeoLevels.Country, "Testland", null, RomanianCodes.Of(nuts: "RO")),
+            new("ROA11", "RO", GeoLevels.Nuts3, "County A", "RO", RomanianCodes.Of(siruta: "10", nuts: "ROA11", countyCode: "1")),
+            new("ROA12", "RO", GeoLevels.Nuts3, "County B", "RO", RomanianCodes.Of(siruta: "20", nuts: "ROA12", countyCode: "2")),
+            new("RO_1", "RO", GeoLevels.Lau, "Bara", "ROA11", RomanianCodes.Of(siruta: "1", lau: "RO_1")),
+            new("RO_2", "RO", GeoLevels.Lau, "Bara", "ROA12", RomanianCodes.Of(siruta: "2", lau: "RO_2")),
+            new("RO_3", "RO", GeoLevels.Lau, "Unique", "ROA12", RomanianCodes.Of(siruta: "3", lau: "RO_3")),
+        ];
+        var geography = new GeographyReference("RO", "TEST", "test://siruta", entities, new Dictionary<string, string>(), RomanianGeoAliases.Create(), codeSchemes: RomanianCodes.Schemes, localCodeScheme: RomanianCodes.Siruta);
+        var issues = new IssueLog();
+
+        SpecChecks.Run(Checks(ranges: [new RangeCheck(["n"], 0, 100, null, IssueSeverity.Warning, NamePlaces: 3)]), [new("n", "RO_1", "2020", 150), new("n", "RO_2", "2020", 140), new("n", "RO_3", "2020", 130)], geography, issues);
+
+        var message = Assert.Single(issues.Issues).Message;
+        Assert.Contains("Bara (County A) 2020 (150)", message, StringComparison.Ordinal);
+        Assert.Contains("Bara (County B) 2020 (140)", message, StringComparison.Ordinal);
+        Assert.Contains("Unique 2020 (130)", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Every_committed_check_names_indicators_of_its_file()
     {
         // Loading resolves every block; this pins that the committed blocks exist and cover the four kinds.

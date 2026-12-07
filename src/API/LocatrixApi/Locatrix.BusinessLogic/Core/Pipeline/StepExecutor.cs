@@ -17,11 +17,26 @@ public sealed class StepExecutor(StepContext run)
 {
     /// <summary>
     /// Whether a selected step whose inputs are unchanged keeps its published files and report entry (then added to the
-    /// report), unless <c>--force</c> or it was asked for by name. The reason is what the log says either way.
+    /// report), unless <c>--force</c> or it was asked for by name; a step named in <c>--keep</c> keeps them whatever changed
+    /// (<see cref="StepFingerprint.KeepByRequest"/>, ADR-0071). The reason is what the log says either way.
     /// </summary>
     public async Task<(bool Kept, string Reason)> KeepAsync(
         string id, FingerprintParts parts, IReadOnlyList<string> publishedFiles, CancellationToken ct, Func<string?>? publishedProblem = null)
     {
+        if (run.Options.KeepsByRequest(id))
+        {
+            var byRequest = StepFingerprint.KeepByRequest(
+                run.PreviousReport?.Steps.FirstOrDefault(s => s.Id == id), publishedFiles, run.Publisher.Exists, run.BuildTime, publishedProblem);
+            if (byRequest.Kept is { } keptByRequest)
+            {
+                run.Steps.Add(WithFreshness(keptByRequest, run.Freshness));
+                run.Logger.LogWarning("{Id} {Reason}", id, byRequest.Reason);
+                return (true, byRequest.Reason);
+            }
+
+            run.Logger.LogWarning("{Id}: {Reason}; it runs as usual.", id, byRequest.Reason);
+        }
+
         if (!run.Options.MayKeep(run.Selection, id))
         {
             return (false, run.Options.Force ? "--force" : "asked for");

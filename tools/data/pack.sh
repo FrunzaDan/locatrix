@@ -27,6 +27,18 @@ out="$(cd "$out" && pwd)"
 source_dir="$(cd "$source_dir" && pwd)"
 case "$out/" in "$root"/*) echo "pack.sh: --out must be outside the repository ($root)" >&2; exit 2 ;; esac
 
+# A release is a real build (ADR-0071): a step kept by `build --keep` was not checked against its code, spec or sources.
+kept_by_request="$(jq -r '[.steps[]? | select(any(.issues[]?; .code == "build.kept-by-request")) | .id] | join(", ")' "$source_dir/build-report.json")"
+[[ -z "$kept_by_request" ]] || {
+  echo "pack.sh: the build report holds steps kept by request (build --keep): $kept_by_request. Run a build without --keep first." >&2; exit 1; }
+
+# Before a release the whole browser suite should have passed on this data (ADR-0072): a reminder, not a refusal.
+full_pass="$root/src/UI/test-results/e2e-full-pass.json"
+catalog_at="$(jq -r '.generatedAt' "$source_dir/catalog.json")"
+if [[ ! -f "$full_pass" || "$(jq -r '.catalogGeneratedAt' "$full_pass")" != "$catalog_at" ]]; then
+  echo "pack.sh: reminder: no full e2e pass on this build (run ./build-test.sh --full before releasing)." >&2
+fi
+
 generated_at="$(jq -r '.generatedAt' "$source_dir/build-report.json")"
 [[ -n "$generated_at" && "$generated_at" != "null" ]] || { echo "pack.sh: no generatedAt in build-report.json" >&2; exit 1; }
 # 2026-12-04T12:50:20.998023+00:00 -> 2026-12-04T12-50-20Z (file-name safe, UTC)

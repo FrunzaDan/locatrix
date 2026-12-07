@@ -13,19 +13,45 @@ UI_DIR="$ROOT_DIR/src/UI"
 
 SKIP_TESTS=0
 SKIP_E2E=0
-CHANGED=0
-for arg in "$@"; do
-  case "$arg" in
+FULL=0
+BASE=HEAD
+usage() { echo "Usage: $0 [--full | --base <git ref>] [--skip-tests] [--skip-e2e] [--changed]" >&2; }
+while [[ $# -gt 0 ]]; do
+  case "$1" in
     --skip-tests) SKIP_TESTS=1 ;;
     --skip-e2e) SKIP_E2E=1 ;;
-    --changed) CHANGED=1 ;;
+    --full) FULL=1 ;;
+    --changed) ;; # the default tier (before wave 22 it was the opt-in; kept so old commands still work)
+    --base)
+      if [[ $# -lt 2 ]]; then
+        echo "--base needs a git ref" >&2
+        usage
+        exit 1
+      fi
+      BASE="$2"
+      shift
+      ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
     *)
-      echo "Unknown option: $arg" >&2
-      echo "Usage: $0 [--skip-tests] [--skip-e2e] [--changed]" >&2
+      echo "Unknown option: $1" >&2
+      usage
       exit 1
       ;;
   esac
+  shift
 done
+if [[ "$FULL" -eq 1 && "$BASE" != HEAD ]]; then
+  echo "--full runs every spec: --base does not apply" >&2
+  usage
+  exit 1
+fi
+if ! git -C "$ROOT_DIR" rev-parse --verify --quiet "$BASE^{commit}" >/dev/null; then
+  echo "--base $BASE is not a commit" >&2
+  exit 1
+fi
 
 echo "==> [1/6] Building everything (build.sh)"
 "$ROOT_DIR/build.sh"
@@ -60,6 +86,8 @@ else
   (
     cd "$UI_DIR"
     npm test -- --watch=false
+    # The browser-test selection (e2e/affected.mjs): node's own test runner, no package.
+    node --test e2e/affected-tests.mjs
   )
 fi
 
@@ -71,16 +99,14 @@ else
     cd "$UI_DIR"
     # Downloads Playwright's Chromium once (into the user's cache); later runs find it and do nothing.
     npx playwright install chromium
-    # Everything else in parallel, then the response-time specs one at a time (project "timing"), so the other
-    # workers' load does not decide their result. Both always run; the step fails if either does.
-    if [[ "$CHANGED" -eq 1 ]]; then
-      node e2e/affected.mjs --run
-      exit
+    # The tier (e2e/affected.mjs --run): smoke + affected, or every spec with --full. The response-time specs (project
+    # "timing") run after the rest, one at a time, so the other workers' load does not decide their result. A passing
+    # run records the data it ran on (test-results/e2e-data-stamp.json; --full also e2e-full-pass.json).
+    if [[ "$FULL" -eq 1 ]]; then
+      node e2e/affected.mjs --run --full
+    else
+      node e2e/affected.mjs --run --base "$BASE"
     fi
-    status=0
-    npm run e2e -- --project=desktop || status=1
-    E2E_REPORT=../playwright-report-timing npm run e2e -- --project=timing || status=1
-    exit "$status"
   )
 fi
 

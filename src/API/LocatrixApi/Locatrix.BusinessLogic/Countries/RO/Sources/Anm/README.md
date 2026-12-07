@@ -6,7 +6,10 @@ The national meteorological service. `WeatherStationsOverlayBuilder` publishes t
 from quality-controlled daily data. `RoAdapt/` builds climate-projection indicators per UAT (`RoAdaptCsv` streams the
 yearly tables; spec kind `roadapt-climate`). `ClimateUatBuilder` reads the daily 1 km grids (NetCDF-4, PureHDF;
 ADR-0068): `ClimateGridReader` one day per read, `ClimateCellTable` cell centre → UAT, `ClimateYearReduction` per UAT;
-both cached under `data/raw/_computed/ro-climate-uat-*` (per file by its SHA-256).
+both cached under `data/raw/_computed/ro-climate-uat-*` (per file by its SHA-256). Cache keys (ADR-0071):
+`ClimateGridReader.AnalysisVersion` + its own files (`CodePaths`: reader, cell table, reduction, `LowestLevelLocator`) +
+the NetTopologySuite and PureHDF versions + file SHA-256, grid signature and UAT polygons' hash. An edit that may change
+a result: bump `AnalysisVersion` and pin the new hash in `ClimateGoldenTests` (it fails until then).
 
 ## Sources
 

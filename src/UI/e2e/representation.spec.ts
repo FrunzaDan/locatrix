@@ -98,7 +98,8 @@ test.describe('deputies per county', () => {
     await expect(source).toContainText('pages read on');
     await expect(source).toContainText(file.readOn.slice(0, 4));
 
-    await audit(page);
+    // The whole place page is audited by place-page.spec.ts (light) and dark-mode.spec.ts (dark).
+    await audit(page, page.locator('lx-place-representation'));
   });
 
   test('keyboard: Tab reaches the members’ links and Enter opens the earlier legislatures', async ({
@@ -118,7 +119,8 @@ test.describe('deputies per county', () => {
     await page.keyboard.press('Enter');
     await expect(earlier).toHaveAttribute('open', '');
     await expect(earlier.locator('h4').first()).toBeVisible();
-    await audit(page);
+    // The whole place page is audited by place-page.spec.ts (light) and dark-mode.spec.ts (dark).
+    await audit(page, page.locator('lx-place-representation'));
   });
 
   test('a municipality page shows its county’s deputies, headed as the county’s', async ({
@@ -142,7 +144,8 @@ test.describe('deputies per county', () => {
     await expect(card.getByTestId('representation-source-senate')).toContainText(
       'Senatul României',
     );
-    await audit(page);
+    // The whole place page is audited by place-page.spec.ts (light) and dark-mode.spec.ts (dark).
+    await audit(page, page.locator('lx-place-representation'));
   });
 
   test('a county page lists its senators in a second group, with the Senate’s credit', async ({
@@ -174,7 +177,8 @@ test.describe('deputies per county', () => {
     await expect(source.getByRole('link', { name: 'Senatul României, senat.ro' })).toBeVisible();
     // Neither a birth date nor an age is on the page.
     await expect(card).not.toContainText(/\d+ (de )?ani|\bn\. |Data nasterii/);
-    await audit(page);
+    // The whole place page is audited by place-page.spec.ts (light) and dark-mode.spec.ts (dark).
+    await audit(page, page.locator('lx-place-representation'));
   });
 
   test('the senators of an earlier legislature open under the Senate, from the site’s form posts', async ({
@@ -208,6 +212,7 @@ test.describe('deputies per county', () => {
       ].sort((a, b) => a.localeCompare(b, 'en')),
     );
     await expect(senate).not.toContainText(/\d+ (de )?ani|\bn\. |Data nasterii/);
-    await audit(page);
+    // The whole place page is audited by place-page.spec.ts (light) and dark-mode.spec.ts (dark).
+    await audit(page, page.locator('lx-place-representation'));
   });
 });

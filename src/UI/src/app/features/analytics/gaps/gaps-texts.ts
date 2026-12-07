@@ -136,3 +136,49 @@ export const LORENZ_ARIA = $localize`:Accessible name of the Lorenz chart; the t
 export function lorenzTooltip(places: string, total: string): string {
   return $localize`:Tooltip of a point of the Lorenz curve; two percentages@@gaps.panel.lorenzTooltip:The ${places}:places: of places with the smallest values hold ${total}:total: of the total`;
 }
+
+// ---- Weight by population (wave 22) ----
+
+export const WEIGHT_NOUN = $localize`:Noun in a link notice of the Gaps tab, without an article; the weighting by population@@gaps.panel.weightNoun:weighting by population`;
+
+/** Why "Weight by population" is not offered, by `WeightReason`. */
+export const WEIGHT_REASONS: Record<'rates-only' | 'no-population', string> = {
+  'rates-only': $localize`:Reason the weighting by population is not offered in the Gaps tab@@gaps.panel.weightRatesOnly:Weighting by population is for rates (a value per something, a percentage): a total already grows with the population.`,
+  'no-population': $localize`:Reason the weighting by population is not offered in the Gaps tab@@gaps.panel.weightNoPopulation:No population of the same year as this indicator's periods is published at this level, so there is nothing to weight by.`,
+};
+
+export const WEIGHT_HINT = $localize`:Hint under the switch that weights the Gaps tab by population@@gaps.panel.weightHint:Each place counts by its population of the same year in Gini, the coefficient of variation, the mean and the Lorenz curve; the fifths still count places.`;
+
+/** "Gini (by population)": a measure's label while it is weighted. */
+export function weightedLabel(label: string): string {
+  return $localize`:A measure of the Gaps tab weighted by population, e.g. Gini (by population)@@gaps.panel.weightedLabel:${label}:measure: (by population)`;
+}
+
+/** The weighted view's caveat with the level's noun (instead of "each place counts once"). */
+export function weightedNote(level: string): string {
+  return $localize`:Caveat of the Gaps tab weighted by population; level such as municipality@@gaps.panel.weightedNote:Weighted by population: each ${level}:level: counts by its inhabitants in Gini, the coefficient of variation, the mean and the Lorenz curve, and everyone in it gets its value, so the gaps inside a place stay hidden (ecological fallacy). The fifths, their ratio and their gap still count each place once.`;
+}
+
+export const WEIGHT_BASE_NOTE = $localize`:Caveat of the Gaps tab weighted by population@@gaps.panel.weightBase:The weights are the whole population, which may not be the indicator's own base (workers, pupils, households).`;
+
+/** Which population weights which periods. */
+export function weightSourceNote(population: string, dataset: string, periods: string): string {
+  return $localize`:Note of the Gaps tab weighted by population; the population indicator, its dataset and the periods it weights@@gaps.panel.weightSource:Weights: ${population}:population: (${dataset}:dataset:) of the same year, for ${periods}:periods:.`;
+}
+
+export function noWeightPeriodsNote(periods: string): string {
+  return $localize`:Note of the Gaps tab weighted by population; periods without a population of the same year@@gaps.panel.noWeightPeriods:No population of the same year at this level, no weighted measures: ${periods}:periods:.`;
+}
+
+export function withoutWeightNote(places: string): string {
+  return $localize`:Note of the Gaps tab weighted by population; places with a value but no population above 0, over all periods@@gaps.panel.withoutWeight:A value but no population above 0, left out of the weighted measures: ${places}:places: over all periods.`;
+}
+
+export const LORENZ_X_WEIGHTED = $localize`:Axis of the Lorenz chart weighted by population; share of the people, those in places with the smallest values first@@gaps.panel.lorenzXWeighted:Share of the population, smallest values first`;
+
+/** "The 20 % of the population in the places with the smallest values hold 4 % of the total" (weighted tooltip). */
+export function lorenzTooltipWeighted(people: string, total: string): string {
+  return $localize`:Tooltip of a point of the Lorenz curve weighted by population; two percentages@@gaps.panel.lorenzTooltipWeighted:The ${people}:people: of the population in the places with the smallest values hold ${total}:total: of the total`;
+}
+
+export const WEIGHT_FAILED = $localize`:Hint of the Gaps tab when the population for the weighting could not be loaded@@gaps.panel.weightFailed:The population could not be loaded: the measures count each place once.`;

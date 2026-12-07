@@ -27,10 +27,60 @@
         <ProjectReference Include="..\Locatrix.Domain\Locatrix.Domain.csproj" />
     </ItemGroup>
 
-    <!-- Code hashes of the pipeline's source files (ADR-0038): every .cs file of BusinessLogic, Domain and DataAccess, the
+    <!-- Code hashes of the pipeline's source files (ADR-0038, ADR-0071): every .cs file of BusinessLogic, Domain and DataAccess, the
          project files and the central package versions, as SHA-256, written into Pipeline/CodeHashes at compile time. A
-         build step's fingerprint hashes the files of its code group (Pipeline/StepCode.cs). Spec and translation JSON files
-         are not here: a step's spec file is hashed on its own, and the catalog texts are written on every build. -->
+         .cs file is hashed without its blank lines and whole-line comments (trimmed line starting with "//"), so a comment
+         edit reruns nothing; other files as they are (Pipeline/StepCodeText.cs is the same rule in C#, and a test checks the
+         two agree on every file). The package versions (@(PackageVersion), by name) are written too, for the compute caches
+         keyed by the packages they use (StepCode.AnalysisHash). A build step's fingerprint hashes the files of its code group
+         (Pipeline/StepCode.cs). Spec and translation JSON files are not here: a step's spec file is hashed on its own, and the
+         catalog texts are written on every build. -->
+    <UsingTask TaskName="LocatrixCodeHash" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+        <ParameterGroup>
+            <Files ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+            <Hashed ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+        </ParameterGroup>
+        <Task>
+            <Using Namespace="System.Security.Cryptography" />
+            <Using Namespace="System.Text" />
+            <Code Type="Fragment" Language="cs"><![CDATA[
+            var hashed = new List<ITaskItem>();
+            using (var sha = SHA256.Create())
+            {
+                foreach (var file in Files)
+                {
+                    var path = file.GetMetadata("FullPath");
+                    byte[] bytes;
+                    if (path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var kept = new StringBuilder();
+                        foreach (var raw in File.ReadAllText(path).Split('\n'))
+                        {
+                            var line = raw.EndsWith("\r", StringComparison.Ordinal) ? raw.Substring(0, raw.Length - 1) : raw;
+                            var trimmed = line.Trim();
+                            if (trimmed.Length > 0 && !trimmed.StartsWith("//", StringComparison.Ordinal))
+                            {
+                                kept.Append(line).Append('\n');
+                            }
+                        }
+
+                        bytes = Encoding.UTF8.GetBytes(kept.ToString());
+                    }
+                    else
+                    {
+                        bytes = File.ReadAllBytes(path);
+                    }
+
+                    var item = new TaskItem(file);
+                    item.SetMetadata("FileHash", BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant());
+                    hashed.Add(item);
+                }
+            }
+
+            Hashed = hashed.ToArray();
+            ]]></Code>
+        </Task>
+    </UsingTask>
     <Target Name="LocatrixCodeHashes" BeforeTargets="BeforeCompile;CoreCompile">
         <PropertyGroup>
             <_LocatrixApiDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '..'))</_LocatrixApiDir>
@@ -41,16 +91,16 @@
                                Exclude="$(_LocatrixApiDir)*/bin/**;$(_LocatrixApiDir)*/obj/**" />
             <_LocatrixCodeFile Include="$(_LocatrixApiDir)Directory.Packages.props;$(_LocatrixApiDir)Directory.Build.props;$(_LocatrixApiDir)Locatrix.BusinessLogic/Locatrix.BusinessLogic.csproj;$(_LocatrixApiDir)Locatrix.Domain/Locatrix.Domain.csproj;$(_LocatrixApiDir)Locatrix.DataAccess/Locatrix.DataAccess.csproj" />
         </ItemGroup>
-        <GetFileHash Files="@(_LocatrixCodeFile)" Algorithm="SHA256" HashEncoding="hex">
-            <Output TaskParameter="Items" ItemName="_LocatrixCodeHashed" />
-        </GetFileHash>
+        <LocatrixCodeHash Files="@(_LocatrixCodeFile)">
+            <Output TaskParameter="Hashed" ItemName="_LocatrixCodeHashed" />
+        </LocatrixCodeHash>
         <ItemGroup>
             <_LocatrixCodeLine Include="@(_LocatrixCodeHashed)">
                 <Relative>$([MSBuild]::MakeRelative('$(_LocatrixApiDir)', '%(FullPath)').Replace('\', '/'))</Relative>
             </_LocatrixCodeLine>
         </ItemGroup>
         <WriteLinesToFile File="$(_LocatrixCodeHashesFile)" Overwrite="true" WriteOnlyWhenDifferent="true"
-                          Lines="// &lt;auto-generated/&gt; by the LocatrixCodeHashes target (Locatrix.BusinessLogic.csproj, ADR-0038).;namespace Locatrix.BusinessLogic.Core.Pipeline%3B;internal static class CodeHashesGenerated;{;    public static readonly (string Path, string Sha256)[] Files =;    [;@(_LocatrixCodeLine->'        (&quot;%(Relative)&quot;, &quot;%(FileHash)&quot;),');    ]%3B;}" />
+                          Lines="// &lt;auto-generated/&gt; by the LocatrixCodeHashes target (Locatrix.BusinessLogic.csproj, ADR-0038, ADR-0071).;namespace Locatrix.BusinessLogic.Core.Pipeline%3B;internal static class CodeHashesGenerated;{;    public static readonly (string Path, string Sha256)[] Files =;    [;@(_LocatrixCodeLine->'        (&quot;%(Relative)&quot;, &quot;%(FileHash)&quot;),');    ]%3B;    public static readonly (string Name, string Version)[] Packages =;    [;@(PackageVersion->'        (&quot;%(Identity)&quot;, &quot;%(Version)&quot;),');    ]%3B;}" />
         <ItemGroup>
             <Compile Include="$(_LocatrixCodeHashesFile)" />
             <FileWrites Include="$(_LocatrixCodeHashesFile)" />

@@ -5,7 +5,7 @@
     "ng": "ng",
     "start": "ng serve",
     "start:ro": "ng serve --configuration ro",
-    "build": "ng build && node scripts/finish-build.mjs",
+    "build": "node scripts/build.mjs",
     "serve:dist": "node e2e/static-server.mjs dist/locatrix-web/browser 4213",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",

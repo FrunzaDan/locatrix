@@ -2,8 +2,9 @@ import type { Page } from '@playwright/test';
 import { expect, param, test } from './fixtures';
 
 // The correlation tabs' example questions (published `content/<CC>.examples.<language>.json`, ADR-0063, ADR-0065) are
-// links. Every one must open on the published data exactly as written: no period, indicator or level replaced (no link
-// notice, the URL unchanged), at least three places, and the example's notes shown.
+// links. Each kind opens on the published data exactly as written: no period, indicator or level replaced (no link
+// notice, the URL unchanged), at least three places, and the example's notes shown. Every example against the
+// published files: src/app/features/analytics/correlation/correlation-examples.published.spec.ts.
 
 const PARAMS = ['tab', 'x', 'xperiod', 'y', 'yperiod', 'level'] as const;
 
@@ -58,33 +59,23 @@ async function opensAsWritten(page: Page, title: string, search: string): Promis
   }
 }
 
-// Every example opens as written. The list is read from the page, so the examples are split into parts by position
-// (every PARTS-th one): the parts run in parallel on the workers, and a failure names its example in the step.
-const PARTS = { correlation: 6, correlation3d: 2 } as const;
-
-test('the example lists have the expected size and two-source examples', async ({ page }) => {
+// One example of each kind opens as written in the browser: a two-indicator one with a trend line, a two-source one
+// (45° line), one with Y's % change (`yfrom`) when published, and a three-indicator one. That every published example
+// is offered and has at least three places is checked over the published files by the unit test
+// correlation-examples.published.spec.ts (ADR-0072: exhaustive loops leave the browser).
+test('one example of each kind opens as written, with its notes', async ({ page }) => {
   const two = await examplesOf(page, 'correlation');
-  expect(two.length).toBeGreaterThanOrEqual(50);
-  expect(two.filter((e) => TWO_SOURCES.test(e.title))).toHaveLength(8);
-  expect((await examplesOf(page, 'correlation3d')).length).toBeGreaterThanOrEqual(10);
-});
-
-for (const [tab, parts] of Object.entries(PARTS)) {
-  const kind = tab === 'correlation' ? 'two-indicator' : 'three-indicator';
-  for (let part = 0; part < parts; part++) {
-    test(`${kind} example questions open as written, with their notes (part ${part + 1} of ${parts})`, async ({
-      page,
-    }) => {
-      test.setTimeout(180_000);
-      const mine = (await examplesOf(page, tab)).filter((_, i) => i % parts === part);
-      expect(mine.length).toBeGreaterThan(0);
-      for (const { title, search } of mine) {
-        expect(new URLSearchParams(search).get('tab')).toBe(tab);
-        await test.step(title, () => opensAsWritten(page, title, search));
-      }
-    });
+  const kinds = [
+    two.find((e) => !TWO_SOURCES.test(e.title) && !new URLSearchParams(e.search).has('yfrom')),
+    two.find((e) => TWO_SOURCES.test(e.title)),
+    two.find((e) => new URLSearchParams(e.search).has('yfrom')),
+    (await examplesOf(page, 'correlation3d'))[0],
+  ].filter((e) => e !== undefined);
+  expect(kinds.length).toBeGreaterThanOrEqual(3);
+  for (const { title, search } of kinds) {
+    await test.step(title, () => opensAsWritten(page, title, search));
   }
-}
+});
 
 // Wave 19: the "Hard questions" theme has examples on both tabs, under its own chip.
 test('the hard questions have their own theme chip on both tabs', async ({ page }) => {
