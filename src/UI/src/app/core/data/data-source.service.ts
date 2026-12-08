@@ -25,6 +25,8 @@ import {
 import { PlaceArtifact } from '../../interfaces/place';
 import { RepresentationArtifact } from '../../interfaces/representation';
 import { TimetableArtifact } from '../../interfaces/timetable';
+import { TransitFeedArtifact, TransitIndexArtifact } from '../../interfaces/transit';
+import { SearchIndexArtifact } from '../../interfaces/search-index';
 import { TwinsArtifact } from '../../interfaces/twins';
 
 /**
@@ -98,6 +100,18 @@ export abstract class LocatrixDataSource {
   /** The scheduled trains (`timetables/<CC>.json`, ADR-0051); an error where none is published. */
   timetable(countryCode: string): Observable<TimetableArtifact> {
     return throwError(() => new Error(`${countryCode}: no timetable published`));
+  }
+  /** The city transit feeds (`transit/<CC>/index.json`, ADR-0074); an error where none is published. */
+  transitIndex(countryCode: string): Observable<TransitIndexArtifact> {
+    return throwError(() => new Error(`${countryCode}: no city transit published`));
+  }
+  /** One city's scheduled trips, by the `path` its index entry gives (ADR-0074). */
+  transitFeed(path: string): Observable<TransitFeedArtifact> {
+    return throwError(() => new Error(`${path}: no city transit published`));
+  }
+  /** The named features of the country's point overlays (`search/<CC>/features.json`, ADR-0075); an error where none is published. */
+  searchIndex(countryCode: string): Observable<SearchIndexArtifact> {
+    return throwError(() => new Error(`${countryCode}: no search index published`));
   }
   /**
    * The country's dashboard and level words (`content/<CC>.json`, ADR-0063); an error where none is published, and the

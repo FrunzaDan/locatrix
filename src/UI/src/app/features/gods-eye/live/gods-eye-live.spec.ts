@@ -13,6 +13,7 @@ import { USGS_FEED_SAMPLE } from '../../../testing/live-feed-sample';
 import { sceneMapQuery } from '../scenes/scene-url';
 import { ChoroplethMapComponent } from '../../../shared/map/choropleth-map/choropleth-map.component';
 import { GodsEyeComponent } from '../gods-eye.component';
+import { GodsEyeViewport } from '../gods-eye-viewport.service';
 
 const LAYER: LiveLayerInfo = {
   id: 'quakes',
@@ -114,6 +115,7 @@ async function open(url: string, live: readonly LiveLayerInfo[] = [LAYER]) {
     http: TestBed.inject(HttpTestingController),
     router: TestBed.inject(Router),
     stable,
+    viewport: () => harness.routeDebugElement!.injector.get(GodsEyeViewport),
     map: () =>
       harness.fixture.debugElement.query(By.directive(ChoroplethMapComponent))
         .componentInstance as ChoroplethMapComponent,
@@ -122,6 +124,9 @@ async function open(url: string, live: readonly LiveLayerInfo[] = [LAYER]) {
 
 const query = (router: Router) => router.parseUrl(router.url).queryParamMap;
 const liveSection = (el: HTMLElement) => el.querySelector('lx-gods-eye-live') as HTMLElement;
+/** The live section of the timeline bar (wave B, ADR-0074): History | Now and the window. */
+const liveTime = (el: HTMLElement) =>
+  el.querySelector('lx-gods-eye-timeline [data-testid="timeline-live"]') as HTMLElement;
 
 describe("God's Eye live layers (ADR-0050)", () => {
   afterEach(() => TestBed.inject(HttpTestingController).verify());
@@ -134,6 +139,8 @@ describe("God's Eye live layers (ADR-0050)", () => {
     expect(section.textContent).not.toContain('not checked by Locatrix');
     http.expectNone(() => true);
     expect(query(router).get('live')).toBeNull();
+    // The timeline has no live section while no live layer is on.
+    expect(liveTime(el)).toBeNull();
   });
 
   it('ignores an id the catalog does not list and never fetches it', async () => {
@@ -172,16 +179,36 @@ describe("God's Eye live layers (ADR-0050)", () => {
       map()
         .extraKeys()
         .map((k) => k.keys[0]),
-    ).toEqual(['h', 'l']);
+    ).toEqual(['h', 'l', '/', 'm']);
     // The states region says it once; the attribution credits the source.
     expect(el.querySelector('.stage > [role="status"]')?.textContent).toContain('is live.');
+  });
+
+  it("shows the live layer's events in the map view, and nothing before the view is known", async () => {
+    const { el, http, stable, viewport: getViewport } = await open('/gods-eye?live=quakes');
+    http.expectOne(DAY).flush(USGS_FEED_SAMPLE);
+    await stable();
+    expect(liveSection(el).querySelector('.in-view')).toBeNull();
+    const viewport = getViewport();
+    viewport.box.set([-180, -90, 180, 90]);
+    await stable();
+    expect(liveSection(el).querySelector('.in-view')?.textContent).toContain(
+      '2 earthquakes in view',
+    );
+    viewport.box.set([0, 0, 1, 1]);
+    await stable();
+    expect(liveSection(el).querySelector('.in-view')?.textContent).toContain(
+      '0 earthquakes in view',
+    );
   });
 
   it('fetches the other window and keeps it in the link', async () => {
     const { el, http, router, stable } = await open('/gods-eye?live=quakes');
     http.expectOne(DAY).flush(USGS_FEED_SAMPLE);
     await stable();
-    const week = [...liveSection(el).querySelectorAll('.windows button')].find(
+    // One window choice, in the timeline bar; the panel has none.
+    expect(liveSection(el).querySelector('.windows')).toBeNull();
+    const week = [...liveTime(el).querySelectorAll('.windows button')].find(
       (b) => b.textContent?.trim() === '7 d',
     ) as HTMLButtonElement;
     week.click();
@@ -190,6 +217,11 @@ describe("God's Eye live layers (ADR-0050)", () => {
     await stable();
     expect(query(router).get('lwin')).toBe('week');
     expect(liveSection(el).textContent).toContain('in the last 7 days');
+    expect(
+      liveTime(el)
+        .querySelector('.windows [aria-pressed="true"], .windows .mat-button-toggle-checked')
+        ?.textContent?.trim(),
+    ).toBe('7 d');
   });
 
   it('says the layer failed when the feed cannot be read', async () => {
@@ -219,10 +251,11 @@ describe("God's Eye live layers (ADR-0050)", () => {
     http.expectOne(DAY).flush(USGS_FEED_SAMPLE);
     await stable();
     const toggle = (label: string) =>
-      [...liveSection(el).querySelectorAll('.mode button')].find(
+      [...liveTime(el).querySelectorAll('.mode button')].find(
         (b) => b.textContent?.trim() === label,
       ) as HTMLButtonElement;
-    expect(liveSection(el).textContent).toContain('Latest published: 2024');
+    expect(liveSection(el).querySelector('.mode')).toBeNull();
+    expect(liveTime(el).textContent).toContain('Latest published: 2024');
     toggle('History').click();
     await stable();
     expect(liveSection(el).textContent).toContain('paused while the map shows history');

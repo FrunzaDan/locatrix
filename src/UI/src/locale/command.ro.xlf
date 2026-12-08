@@ -1,0 +1,701 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "command" area (ADR-0026, ai_docs/i18n.md): ids start with "command.". Wave A (God's Eye console, ADR-0073), agent A5. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="command.words.go">
+      <notes>
+        <note category="description">Words that start the command box&apos;s go-to-a-place command, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>go, go to, find, fly to, place</source>
+        <target>mergi la, mergi, du-te la, caută, zboară la, loc</target>
+      </segment>
+    </unit>
+    <unit id="command.words.layer">
+      <notes>
+        <note category="description">Words that start the command box&apos;s command turning a map layer on or off, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>layer, overlay</source>
+        <target>strat, stratul</target>
+      </segment>
+    </unit>
+    <unit id="command.words.colour">
+      <notes>
+        <note category="description">Words that start the command box&apos;s command choosing the indicator that colours the areas, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>colour by, color by, colour, color, indicator, fill</source>
+        <target>colorează după, colorează, indicator, umple</target>
+      </segment>
+    </unit>
+    <unit id="command.words.period">
+      <notes>
+        <note category="description">Words that start the command box&apos;s command choosing the period shown, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>year, period</source>
+        <target>anul, an, perioada</target>
+      </segment>
+    </unit>
+    <unit id="command.words.live">
+      <notes>
+        <note category="description">Words that start the command box&apos;s command turning live layers on or off, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>live</source>
+        <target>în direct, live</target>
+      </segment>
+    </unit>
+    <unit id="command.words.trains">
+      <notes>
+        <note category="description">Words that start the command box&apos;s scheduled trains command, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>trains, train</source>
+        <target>trenuri, trenurile, tren</target>
+      </segment>
+    </unit>
+    <unit id="command.words.panel">
+      <notes>
+        <note category="description">Words that start the command box&apos;s command showing or hiding the layer panel, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>panel</source>
+        <target>panou, panoul</target>
+      </segment>
+    </unit>
+    <unit id="command.words.table">
+      <notes>
+        <note category="description">Words that start the command box&apos;s command opening the table of the map, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>table</source>
+        <target>tabel, tabelul</target>
+      </segment>
+    </unit>
+    <unit id="command.words.reset">
+      <notes>
+        <note category="description">Words of the command box&apos;s command resetting the view, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>reset, reset view, home</source>
+        <target>resetează, resetare, acasă</target>
+      </segment>
+    </unit>
+    <unit id="command.words.help">
+      <notes>
+        <note category="description">Words of the command box&apos;s command listing the commands, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>help, commands, ?</source>
+        <target>ajutor, comenzi, ?</target>
+      </segment>
+    </unit>
+    <unit id="command.words.on">
+      <notes>
+        <note category="description">Words after a command that switch something on or show it, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>on, show, open</source>
+        <target>pornit, pornește, arată, afișează, deschide</target>
+      </segment>
+    </unit>
+    <unit id="command.words.off">
+      <notes>
+        <note category="description">Words after a command that switch something off or hide it, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>off, hide, close</source>
+        <target>oprit, oprește, ascunde, închide</target>
+      </segment>
+    </unit>
+    <unit id="command.usage.go">
+      <notes>
+        <note category="description">Command box help, what follows the go command (place name or coordinates in decimal degrees)</note>
+      </notes>
+      <segment>
+        <source>‹place or lat, lng›</source>
+        <target>‹loc sau lat, lng›</target>
+      </segment>
+    </unit>
+    <unit id="command.usage.layer">
+      <notes>
+        <note category="description">Command box help, what follows the layer command; onOff is the on and off words</note>
+      </notes>
+      <segment>
+        <source>‹layer› [<ph id="0" equiv="onOff" disp="onOff"/>]</source>
+        <target>‹strat› [<ph id="0" equiv="onOff" disp="onOff"/>]</target>
+      </segment>
+    </unit>
+    <unit id="command.usage.colour">
+      <notes>
+        <note category="description">Command box help, what follows the colour by command</note>
+      </notes>
+      <segment>
+        <source>‹indicator›</source>
+        <target>‹indicator›</target>
+      </segment>
+    </unit>
+    <unit id="command.usage.period">
+      <notes>
+        <note category="description">Command box help, what follows the period command</note>
+      </notes>
+      <segment>
+        <source>‹period›</source>
+        <target>‹perioadă›</target>
+      </segment>
+    </unit>
+    <unit id="command.usage.live">
+      <notes>
+        <note category="description">Command box help, what follows the live command; onOff is the on and off words</note>
+      </notes>
+      <segment>
+        <source>[<ph id="0" equiv="onOff" disp="onOff"/>|‹layer›]</source>
+        <target>[<ph id="0" equiv="onOff" disp="onOff"/>|‹strat›]</target>
+      </segment>
+    </unit>
+    <unit id="command.usage.trains">
+      <notes>
+        <note category="description">Command box help, what follows the trains command; onOff is the on and off words; hh and mm are the hour and minutes of a time of day</note>
+      </notes>
+      <segment>
+        <source>[<ph id="0" equiv="onOff" disp="onOff"/>|hh:mm]</source>
+        <target>[<ph id="0" equiv="onOff" disp="onOff"/>|hh:mm]</target>
+      </segment>
+    </unit>
+    <unit id="command.does.go">
+      <notes>
+        <note category="description">Command box help, what the go command does</note>
+      </notes>
+      <segment>
+        <source>Go to a place or a point</source>
+        <target>Mergeți la un loc sau la un punct</target>
+      </segment>
+    </unit>
+    <unit id="command.does.layer">
+      <notes>
+        <note category="description">Command box help, what the layer command does</note>
+      </notes>
+      <segment>
+        <source>Turn a map layer on or off</source>
+        <target>Porniți sau opriți un strat al hărții</target>
+      </segment>
+    </unit>
+    <unit id="command.does.colour">
+      <notes>
+        <note category="description">Command box help, what the colour by command does</note>
+      </notes>
+      <segment>
+        <source>Colour the areas by an indicator</source>
+        <target>Colorați zonele după un indicator</target>
+      </segment>
+    </unit>
+    <unit id="command.does.period">
+      <notes>
+        <note category="description">Command box help, what the period command does</note>
+      </notes>
+      <segment>
+        <source>Show another period</source>
+        <target>Afișați altă perioadă</target>
+      </segment>
+    </unit>
+    <unit id="command.does.live">
+      <notes>
+        <note category="description">Command box help, what the live command does</note>
+      </notes>
+      <segment>
+        <source>Turn live layers on or off</source>
+        <target>Porniți sau opriți straturile în direct</target>
+      </segment>
+    </unit>
+    <unit id="command.does.trains">
+      <notes>
+        <note category="description">Command box help, what the trains command does</note>
+      </notes>
+      <segment>
+        <source>Scheduled trains on or off, or at a time of day</source>
+        <target>Trenurile programate pornite sau oprite, sau la o oră anume</target>
+      </segment>
+    </unit>
+    <unit id="command.does.panel">
+      <notes>
+        <note category="description">Command box help, what the panel command does</note>
+      </notes>
+      <segment>
+        <source>Show or hide the layer panel</source>
+        <target>Afișați sau ascundeți panoul de straturi</target>
+      </segment>
+    </unit>
+    <unit id="command.does.table">
+      <notes>
+        <note category="description">Command box help, what the table command does</note>
+      </notes>
+      <segment>
+        <source>Open or close the table of the map</source>
+        <target>Deschideți sau închideți tabelul hărții</target>
+      </segment>
+    </unit>
+    <unit id="command.does.reset">
+      <notes>
+        <note category="description">Command box help, what the reset command does</note>
+      </notes>
+      <segment>
+        <source>Show the whole map again</source>
+        <target>Afișați din nou toată harta</target>
+      </segment>
+    </unit>
+    <unit id="command.does.help">
+      <notes>
+        <note category="description">Command box help, what the help command does</note>
+      </notes>
+      <segment>
+        <source>List the commands</source>
+        <target>Listați comenzile</target>
+      </segment>
+    </unit>
+    <unit id="command.line.place">
+      <notes>
+        <note category="description">Command box line, go to a place; name is the place&apos;s name</note>
+      </notes>
+      <segment>
+        <source>Go to <ph id="0" equiv="name" disp="action.place.name"/></source>
+        <target>Mergeți la <ph id="0" equiv="name" disp="action.place.name"/></target>
+      </segment>
+    </unit>
+    <unit id="command.line.point">
+      <notes>
+        <note category="description">Command box and place search line, fly to a point; point is its coordinates (45.75000° N, 21.23000° E)</note>
+      </notes>
+      <segment>
+        <source>Go to <ph id="0" equiv="point" disp="coordinateText(action.point)"/></source>
+        <target>Mergeți la <ph id="0" equiv="point" disp="coordinateText(action.point)"/></target>
+      </segment>
+    </unit>
+    <unit id="command.line.outside">
+      <notes>
+        <note category="description">A typed point lies outside the map&apos;s country; country is its name</note>
+      </notes>
+      <segment>
+        <source>Outside the map of <ph id="0" equiv="country" disp="countryName"/></source>
+        <target>În afara hărții țării <ph id="0" equiv="country" disp="countryName"/></target>
+      </segment>
+    </unit>
+    <unit id="command.line.overlayOn">
+      <notes>
+        <note category="description">Command box line; layer is a map layer&apos;s title</note>
+      </notes>
+      <segment>
+        <source>Turn on the layer <ph id="0" equiv="layer" disp="action.title"/></source>
+        <target>Porniți stratul <ph id="0" equiv="layer" disp="action.title"/></target>
+      </segment>
+    </unit>
+    <unit id="command.line.overlayOff">
+      <notes>
+        <note category="description">Command box line; layer is a map layer&apos;s title</note>
+      </notes>
+      <segment>
+        <source>Turn off the layer <ph id="0" equiv="layer" disp="action.title"/></source>
+        <target>Opriți stratul <ph id="0" equiv="layer" disp="action.title"/></target>
+      </segment>
+    </unit>
+    <unit id="command.line.indicator">
+      <notes>
+        <note category="description">Command box line; indicator is the indicator&apos;s name</note>
+      </notes>
+      <segment>
+        <source>Colour the areas by <ph id="0" equiv="indicator" disp="action.label"/></source>
+        <target>Colorați zonele după <ph id="0" equiv="indicator" disp="action.label"/></target>
+      </segment>
+    </unit>
+    <unit id="command.line.period">
+      <notes>
+        <note category="description">Command box line; period is a period of the map&apos;s indicator (2019)</note>
+      </notes>
+      <segment>
+        <source>Show <ph id="0" equiv="period" disp="action.label"/></source>
+        <target>Afișați <ph id="0" equiv="period" disp="action.label"/></target>
+      </segment>
+    </unit>
+    <unit id="command.line.liveOn">
+      <notes>
+        <note category="description">Command box line, every live layer</note>
+      </notes>
+      <segment>
+        <source>Turn the live layers on</source>
+        <target>Porniți straturile în direct</target>
+      </segment>
+    </unit>
+    <unit id="command.line.liveOff">
+      <notes>
+        <note category="description">Command box line, every live layer</note>
+      </notes>
+      <segment>
+        <source>Turn the live layers off</source>
+        <target>Opriți straturile în direct</target>
+      </segment>
+    </unit>
+    <unit id="command.line.liveLayerOn">
+      <notes>
+        <note category="description">Command box line; layer is a live layer&apos;s title</note>
+      </notes>
+      <segment>
+        <source>Turn on the live layer <ph id="0" equiv="layer" disp="action.title"/></source>
+        <target>Porniți stratul în direct <ph id="0" equiv="layer" disp="action.title"/></target>
+      </segment>
+    </unit>
+    <unit id="command.line.liveLayerOff">
+      <notes>
+        <note category="description">Command box line; layer is a live layer&apos;s title</note>
+      </notes>
+      <segment>
+        <source>Turn off the live layer <ph id="0" equiv="layer" disp="action.title"/></source>
+        <target>Opriți stratul în direct <ph id="0" equiv="layer" disp="action.title"/></target>
+      </segment>
+    </unit>
+    <unit id="command.line.trainsOn">
+      <notes>
+        <note category="description">Command box line</note>
+      </notes>
+      <segment>
+        <source>Turn the scheduled trains on</source>
+        <target>Porniți trenurile programate</target>
+      </segment>
+    </unit>
+    <unit id="command.line.trainsOff">
+      <notes>
+        <note category="description">Command box line</note>
+      </notes>
+      <segment>
+        <source>Turn the scheduled trains off</source>
+        <target>Opriți trenurile programate</target>
+      </segment>
+    </unit>
+    <unit id="command.line.trainsTime">
+      <notes>
+        <note category="description">Command box line; time is a time of day, hours and minutes</note>
+      </notes>
+      <segment>
+        <source>Show the scheduled trains at <ph id="0" equiv="time" disp="clockText(action.seconds)"/></source>
+        <target>Afișați trenurile programate la ora <ph id="0" equiv="time" disp="clockText(action.seconds)"/></target>
+      </segment>
+    </unit>
+    <unit id="command.line.panelShow">
+      <notes>
+        <note category="description">Command box line</note>
+      </notes>
+      <segment>
+        <source>Show the layer panel</source>
+        <target>Afișați panoul de straturi</target>
+      </segment>
+    </unit>
+    <unit id="command.line.panelHide">
+      <notes>
+        <note category="description">Command box line</note>
+      </notes>
+      <segment>
+        <source>Hide the layer panel</source>
+        <target>Ascundeți panoul de straturi</target>
+      </segment>
+    </unit>
+    <unit id="command.line.tableOpen">
+      <notes>
+        <note category="description">Command box line</note>
+      </notes>
+      <segment>
+        <source>Open the table of the map</source>
+        <target>Deschideți tabelul hărții</target>
+      </segment>
+    </unit>
+    <unit id="command.line.tableClose">
+      <notes>
+        <note category="description">Command box line</note>
+      </notes>
+      <segment>
+        <source>Close the table of the map</source>
+        <target>Închideți tabelul hărții</target>
+      </segment>
+    </unit>
+    <unit id="command.line.reset">
+      <notes>
+        <note category="description">Command box line</note>
+      </notes>
+      <segment>
+        <source>Reset the view</source>
+        <target>Resetați vederea</target>
+      </segment>
+    </unit>
+    <unit id="command.line.help">
+      <notes>
+        <note category="description">Command box line</note>
+      </notes>
+      <segment>
+        <source>List the commands</source>
+        <target>Listați comenzile</target>
+      </segment>
+    </unit>
+    <unit id="command.problem.unknown">
+      <notes>
+        <note category="description">Command box, typed text is no command; text is what was typed, command the nearest command word</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="text" disp="problem.text"/>” is not a command. Closest: “<ph id="1" equiv="command" disp="words[problem.closest][0]"/>”.</source>
+        <target>„<ph id="0" equiv="text" disp="problem.text"/>” nu este o comandă. Cea mai apropiată: „<ph id="1" equiv="command" disp="words[problem.closest][0]"/>”.</target>
+      </segment>
+    </unit>
+    <unit id="command.problem.noMatch">
+      <notes>
+        <note category="description">Command box, a command&apos;s argument matches nothing; text is what was typed after the command</note>
+      </notes>
+      <segment>
+        <source>Nothing matches “<ph id="0" equiv="text" disp="problem.text"/>”.</source>
+        <target>Nimic nu se potrivește cu „<ph id="0" equiv="text" disp="problem.text"/>”.</target>
+      </segment>
+    </unit>
+    <unit id="command.problem.expecting">
+      <notes>
+        <note category="description">Command box, the go command typed without a place yet</note>
+      </notes>
+      <segment>
+        <source>Type a place name, or coordinates as lat, lng.</source>
+        <target>Tastați numele unui loc sau coordonate ca lat, lng.</target>
+      </segment>
+    </unit>
+    <unit id="command.problem.unavailable">
+      <notes>
+        <note category="description">Command box, a command with nothing to act on in this view; command is its word</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="command" disp="words[problem.command][0]"/>” has nothing to act on in this view.</source>
+        <target>„<ph id="0" equiv="command" disp="words[problem.command][0]"/>” nu are pe ce acționa în această vedere.</target>
+      </segment>
+    </unit>
+    <unit id="command.coordinates.north">
+      <notes>
+        <note category="description">Letter for north after a latitude (45.75° N)</note>
+      </notes>
+      <segment>
+        <source>N</source>
+        <target>N</target>
+      </segment>
+    </unit>
+    <unit id="command.coordinates.south">
+      <notes>
+        <note category="description">Letter for south after a latitude (45.75° S)</note>
+      </notes>
+      <segment>
+        <source>S</source>
+        <target>S</target>
+      </segment>
+    </unit>
+    <unit id="command.coordinates.east">
+      <notes>
+        <note category="description">Letter for east after a longitude (21.23° E)</note>
+      </notes>
+      <segment>
+        <source>E</source>
+        <target>E</target>
+      </segment>
+    </unit>
+    <unit id="command.coordinates.west">
+      <notes>
+        <note category="description">Letter for west after a longitude (21.23° W)</note>
+      </notes>
+      <segment>
+        <source>W</source>
+        <target>V</target>
+      </segment>
+    </unit>
+    <unit id="command.box.heading">
+      <notes>
+        <note category="description">Heading of God&apos;s Eye&apos;s command box (opened with Ctrl K or slash)</note>
+      </notes>
+      <segment>
+        <source> Commands </source>
+        <target> Comenzi </target>
+      </segment>
+    </unit>
+    <unit id="command.box.close">
+      <notes>
+        <note category="description">Closes God&apos;s Eye&apos;s command box</note>
+      </notes>
+      <segment>
+        <source>Close the command box</source>
+        <target>Închideți caseta de comenzi</target>
+      </segment>
+    </unit>
+    <unit id="command.box.inputLabel">
+      <notes>
+        <note category="description">Accessible name of the command box&apos;s input</note>
+      </notes>
+      <segment>
+        <source>Command</source>
+        <target>Comandă</target>
+      </segment>
+    </unit>
+    <unit id="command.box.placeholder">
+      <notes>
+        <note category="description">Placeholder of the command box&apos;s input; help is the first word of the help
+          command</note>
+      </notes>
+      <segment>
+        <source>Type a command, or “help”</source>
+        <target>Tastați o comandă sau „ajutor”</target>
+      </segment>
+    </unit>
+    <unit id="command.box.listLabel">
+      <notes>
+        <note category="description">Accessible name of the command box&apos;s list of commands</note>
+      </notes>
+      <segment>
+        <source>Matching commands</source>
+        <target>Comenzi potrivite</target>
+      </segment>
+    </unit>
+    <unit id="command.box.keys">
+      <notes>
+        <note category="description">Keys of the command box, under its list</note>
+      </notes>
+      <segment>
+        <source> ↑ ↓ choose · Enter runs · Esc closes </source>
+        <target> ↑ ↓ alegeți · Enter execută · Esc închide </target>
+      </segment>
+    </unit>
+    <unit id="command.box.done">
+      <notes>
+        <note category="description">Said by a screen reader after a command of the command box ran; line is what it did</note>
+      </notes>
+      <segment>
+        <source>Done: <ph id="0" equiv="line" disp="line"/></source>
+        <target>Gata: <ph id="0" equiv="line" disp="line"/></target>
+      </segment>
+    </unit>
+    <unit id="command.search.placeholder">
+      <notes>
+        <note category="description">Placeholder of the map&apos;s place search; lat, lng are decimal coordinates it also
+            takes</note>
+      </notes>
+      <segment>
+        <source>Name, or lat, lng</source>
+        <target>Nume sau lat, lng</target>
+      </segment>
+    </unit>
+    <unit id="command.keys.trainsOn">
+      <notes>
+        <note category="description">Said by a screen reader after the T key</note>
+      </notes>
+      <segment>
+        <source>Scheduled trains on</source>
+        <target>Trenurile programate sunt pornite</target>
+      </segment>
+    </unit>
+    <unit id="command.keys.trainsOff">
+      <notes>
+        <note category="description">Said by a screen reader after the T key</note>
+      </notes>
+      <segment>
+        <source>Scheduled trains off</source>
+        <target>Trenurile programate sunt oprite</target>
+      </segment>
+    </unit>
+    <unit id="command.keys.period">
+      <notes>
+        <note category="description">Said by a screen reader after the period keys; period is the period now shown</note>
+      </notes>
+      <segment>
+        <source>Period <ph id="0" equiv="period" disp="period"/></source>
+        <target>Perioada <ph id="0" equiv="period" disp="period"/></target>
+      </segment>
+    </unit>
+    <unit id="command.keys.latest">
+      <notes>
+        <note category="description">Said by a screen reader when ] is pressed on the latest period</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="period" disp="period"/> is the latest period</source>
+        <target><ph id="0" equiv="period" disp="period"/> este cea mai recentă perioadă</target>
+      </segment>
+    </unit>
+    <unit id="command.keys.earliest">
+      <notes>
+        <note category="description">Said by a screen reader when [ is pressed on the earliest period</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="period" disp="period"/> is the earliest period</source>
+        <target><ph id="0" equiv="period" disp="period"/> este cea mai veche perioadă</target>
+      </segment>
+    </unit>
+    <unit id="command.mapKeys.periodPreviousDoes">
+      <notes>
+        <note category="description">One line of the map&apos;s list of keys, what the key does</note>
+      </notes>
+      <segment>
+        <source>Show the period before</source>
+        <target>Afișați perioada anterioară</target>
+      </segment>
+    </unit>
+    <unit id="command.mapKeys.periodPreviousSentence">
+      <notes>
+        <note category="description">A sentence of the map&apos;s screen reader description of its keys (capitalised by the app)</note>
+      </notes>
+      <segment>
+        <source>left square bracket shows the period before</source>
+        <target>paranteza dreaptă deschisă afișează perioada anterioară</target>
+      </segment>
+    </unit>
+    <unit id="command.mapKeys.periodNextDoes">
+      <notes>
+        <note category="description">One line of the map&apos;s list of keys, what the key does</note>
+      </notes>
+      <segment>
+        <source>Show the period after</source>
+        <target>Afișați perioada următoare</target>
+      </segment>
+    </unit>
+    <unit id="command.mapKeys.periodNextSentence">
+      <notes>
+        <note category="description">A sentence of the map&apos;s screen reader description of its keys (capitalised by the app)</note>
+      </notes>
+      <segment>
+        <source>right square bracket shows the period after</source>
+        <target>paranteza dreaptă închisă afișează perioada următoare</target>
+      </segment>
+    </unit>
+    <unit id="command.mapKeys.trainsDoes">
+      <notes>
+        <note category="description">One line of the map&apos;s list of keys, what the key does</note>
+      </notes>
+      <segment>
+        <source>Turn the scheduled trains on or off</source>
+        <target>Porniți sau opriți trenurile programate</target>
+      </segment>
+    </unit>
+    <unit id="command.mapKeys.trainsSentence">
+      <notes>
+        <note category="description">A sentence of the map&apos;s screen reader description of its keys (capitalised by the app)</note>
+      </notes>
+      <segment>
+        <source>T turns the scheduled trains on or off</source>
+        <target>T pornește sau oprește trenurile programate</target>
+      </segment>
+    </unit>
+    <unit id="command.mapKeys.commandDoes">
+      <notes>
+        <note category="description">One line of the map&apos;s list of keys, what the key does; Ctrl K and ⌘ K are key names</note>
+      </notes>
+      <segment>
+        <source>Open the command box (also Ctrl K or ⌘ K)</source>
+        <target>Deschideți caseta de comenzi (și Ctrl K sau ⌘ K)</target>
+      </segment>
+    </unit>
+    <unit id="command.mapKeys.commandSentence">
+      <notes>
+        <note category="description">A sentence of the map&apos;s screen reader description of its keys (capitalised by the app)</note>
+      </notes>
+      <segment>
+        <source>slash opens the command box</source>
+        <target>bara oblică deschide caseta de comenzi</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

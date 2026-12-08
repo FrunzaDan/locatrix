@@ -1,0 +1,953 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "analyst" area (ADR-0026, ai_docs/i18n.md): ids start with "analyst.". Wave C (ADR-0075), agent C3. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="analyst.card.label">
+      <notes>
+        <note category="description">Accessible name of the answer to a question of the command box</note>
+      </notes>
+      <segment>
+        <source>Answer</source>
+        <target>Răspuns</target>
+      </segment>
+    </unit>
+    <unit id="analyst.card.show">
+      <notes>
+        <note category="description">Button of an answer of the command box, shows the answer&apos;s place, layer or point on
+                the map</note>
+      </notes>
+      <segment>
+        <source>Show on map</source>
+        <target>Arătați pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="analyst.card.loading">
+      <notes>
+        <note category="description">Shown while the command box loads the data a question needs</note>
+      </notes>
+      <segment>
+        <source>Loading the data…</source>
+        <target>Se încarcă datele…</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.computed">
+      <notes>
+        <note category="description">Under an answer of the command box whose figures were computed on the reader&apos;s device; sources are the data sources&apos; names</note>
+      </notes>
+      <segment>
+        <source>Computed in the browser from <ph id="0" equiv="sources" disp="names"/>.</source>
+        <target>Calculat în browser din <ph id="0" equiv="sources"/>.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.pointsOne">
+      <notes>
+        <note category="description">A count of one map point (a station, a fire) in an answer of the command box</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> point</source>
+        <target><ph id="0" equiv="count"/> punct</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.pointsFew">
+      <notes>
+        <note category="description">A count of a few map points (Romanian 2–19) in an answer of the command box</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> points</source>
+        <target><ph id="0" equiv="count"/> puncte</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.pointsOther">
+      <notes>
+        <note category="description">A count of map points in an answer of the command box</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> points</source>
+        <target><ph id="0" equiv="count"/> de puncte</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.km">
+      <notes>
+        <note category="description">A straight-line distance in kilometres in an answer of the command box</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="distance" disp="n"/> km</source>
+        <target><ph id="0" equiv="distance"/> km</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.countView">
+      <notes>
+        <note category="description">Answer of the command box; points is a count (3 points), layer a map layer&apos;s title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="points" disp="points"/> of <ph id="1" equiv="layer" disp="layer.title"/> in view.</source>
+        <target><ph id="0" equiv="points"/> din <ph id="1" equiv="layer"/> în zona vizibilă.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.countPlace">
+      <notes>
+        <note category="description">Answer of the command box; points is a count (3 points), layer a map layer&apos;s title, place a place&apos;s name</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="points" disp="points"/> of <ph id="1" equiv="layer" disp="layer.title"/> in <ph id="2" equiv="place" disp="where.name"/>.</source>
+        <target><ph id="0" equiv="points"/> din <ph id="1" equiv="layer"/> în <ph id="2" equiv="place"/>.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.byBox">
+      <notes>
+        <note category="description">Note of a count in a place whose outline the map draws from tiles; place is its name</note>
+      </notes>
+      <segment>
+        <source>Counted inside the bounding box of <ph id="0" equiv="place" disp="where.name"/>: its outline is drawn from map tiles, so points just outside it may count.</source>
+        <target>Numărate în dreptunghiul care încadrează <ph id="0" equiv="place"/>: conturul său este desenat din dale de hartă, deci pot fi numărate și puncte aflate puțin în afara lui.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.viewBox">
+      <notes>
+        <note category="description">Note of a count in the part of the map shown on screen</note>
+      </notes>
+      <segment>
+        <source>Counted inside the rectangle the map shows.</source>
+        <target>Numărate în dreptunghiul afișat de hartă.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.year">
+      <notes>
+        <note category="description">Note of a count of a layer shown one year at a time; year is the year counted</note>
+      </notes>
+      <segment>
+        <source>Points of <ph id="0" equiv="year" disp="year"/> only.</source>
+        <target>Doar punctele din <ph id="0" equiv="year"/>.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.inView">
+      <notes>
+        <note category="description">Row label of a count in the part of the map shown on screen</note>
+      </notes>
+      <segment>
+        <source>In view</source>
+        <target>În zona vizibilă</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.unplaced">
+      <notes>
+        <note category="description">Note of an answer; count is how many points of the layer have no coordinates</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> without coordinates left out.</source>
+        <target><ph id="0" equiv="count"/> fără coordonate, lăsate deoparte.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.switchedOn">
+      <notes>
+        <note category="description">Note of an answer that switched a map layer on to load it; layer is its title</note>
+      </notes>
+      <segment>
+        <source>The layer <ph id="0" equiv="layer" disp="title"/> was switched on to load it.</source>
+        <target>Stratul <ph id="0" equiv="layer"/> a fost pornit pentru a-l încărca.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.tiles">
+      <notes>
+        <note category="description">Answer of the command box for a layer drawn from map tiles; layer is its title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="layer" disp="layer.title"/>: not counted (map tiles). The browser does not download a tiled layer&apos;s features.</source>
+        <target><ph id="0" equiv="layer"/>: nenumărat (dale de hartă). Browserul nu descarcă elementele unui strat desenat din dale.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.notPoints">
+      <notes>
+        <note category="description">Answer of the command box for a layer of lines or areas; layer is its title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="layer" disp="layer.title"/> has lines or areas: only point layers are counted and measured.</source>
+        <target><ph id="0" equiv="layer"/> are linii sau suprafețe: se numără și se măsoară doar straturile de puncte.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.noValues">
+      <notes>
+        <note category="description">Answer of the command box when no place has a value; indicator is its name, places a level&apos;s plural, period a period</note>
+      </notes>
+      <segment>
+        <source>No <ph id="0" equiv="places" disp="input.places"/> have a value of <ph id="1" equiv="indicator" disp="indicator.name"/> in <ph id="2" equiv="period" disp="period"/>.</source>
+        <target>Nu există <ph id="0" equiv="places"/> cu o valoare pentru <ph id="1" equiv="indicator"/> în <ph id="2" equiv="period"/>.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.top">
+      <notes>
+        <note category="description">Answer of the command box listing the first places of a ranking; count is how many, places a level&apos;s plural, order best or highest</note>
+      </notes>
+      <segment>
+        <source>The first <ph id="0" equiv="count" disp="k"/> <ph id="1" equiv="places" disp="input.places"/> by <ph id="2" equiv="indicator" disp="indicator.name"/>, <ph id="3" equiv="period" disp="period"/> (rank 1 = <ph id="4" equiv="order" disp="order"/>): <ph id="5" equiv="names" disp="listInWords(list.map((p) =&gt; input.name(p.id)))"/>.</source>
+        <target>Primele <ph id="0" equiv="count"/> <ph id="1" equiv="places"/> după <ph id="2" equiv="indicator"/>, <ph id="3" equiv="period"/> (locul 1 = <ph id="4" equiv="order"/>): <ph id="5" equiv="names"/>.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.bottom">
+      <notes>
+        <note category="description">Answer of the command box listing the last places of a ranking, the last first; count is how many, places a level&apos;s plural, order best or highest</note>
+      </notes>
+      <segment>
+        <source>The last <ph id="0" equiv="count" disp="k"/> <ph id="1" equiv="places" disp="input.places"/> by <ph id="2" equiv="indicator" disp="indicator.name"/>, <ph id="3" equiv="period" disp="period"/> (rank 1 = <ph id="4" equiv="order" disp="order"/>): <ph id="5" equiv="names" disp="listInWords(list.map((p) =&gt; input.name(p.id)))"/>.</source>
+        <target>Ultimele <ph id="0" equiv="count"/> <ph id="1" equiv="places"/> după <ph id="2" equiv="indicator"/>, <ph id="3" equiv="period"/> (locul 1 = <ph id="4" equiv="order"/>): <ph id="5" equiv="names"/>.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.rankedAmong">
+      <notes>
+        <note category="description">Note of a ranking answer; count is how many places have a value, places a level&apos;s plural</note>
+      </notes>
+      <segment>
+        <source>Ranked among <ph id="0" equiv="count" disp="formatNumber(input.values.size)"/> <ph id="1" equiv="places" disp="input.places"/> with a value, ties sharing the better rank.</source>
+        <target>Clasament între <ph id="0" equiv="count"/> <ph id="1" equiv="places"/> cu o valoare; la egalitate se acordă locul mai bun.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.rank">
+      <notes>
+        <note category="description">Rank of a place in a ranking answer (rank 3)</note>
+      </notes>
+      <segment>
+        <source>rank <ph id="0" equiv="rank" disp="formatNumber(p.rank)"/></source>
+        <target>locul <ph id="0" equiv="rank"/></target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.gapsWhy">
+      <notes>
+        <note category="description">Note of an answer; count is how many places hold a coverage gap, why the gap&apos;s label (none mapped in OpenStreetMap)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> coverage gaps left out (<ph id="1" equiv="why" disp="why"/>).</source>
+        <target>Lipsuri de acoperire lăsate deoparte: <ph id="0" equiv="count"/> (<ph id="1" equiv="why"/>).</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.gaps">
+      <notes>
+        <note category="description">Note of an answer; count is how many places hold a coverage gap</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> coverage gaps left out.</source>
+        <target>Lipsuri de acoperire lăsate deoparte: <ph id="0" equiv="count"/>.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.notRanked">
+      <notes>
+        <note category="description">Answer of the command box for an indicator the app never ranks (sensitive or categorical data); indicator is its name</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="indicator.name"/> is not ranked.</source>
+        <target><ph id="0" equiv="indicator"/> nu se clasează.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.noValue">
+      <notes>
+        <note category="description">Answer of the command box when a place has no value; place is its name, indicator the indicator&apos;s name, period a period</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="place" disp="place.name"/> has no value of <ph id="1" equiv="indicator" disp="indicator.name"/> in <ph id="2" equiv="period" disp="period"/>.</source>
+        <target><ph id="0" equiv="place"/> nu are o valoare pentru <ph id="1" equiv="indicator"/> în <ph id="2" equiv="period"/>.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.value">
+      <notes>
+        <note category="description">Answer of the command box with a published value; indicator is its name, place a place&apos;s name, period a period, value the value with its unit</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="indicator.name"/> of <ph id="1" equiv="place" disp="place.name"/>, <ph id="2" equiv="period" disp="period"/>: <ph id="3" equiv="value" disp="value"/>.</source>
+        <target><ph id="0" equiv="indicator"/> în <ph id="1" equiv="place"/>, <ph id="2" equiv="period"/>: <ph id="3" equiv="value"/>.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.compareNone">
+      <notes>
+        <note category="description">Answer of the command box when neither place compared has a value; first and second are places&apos; names</note>
+      </notes>
+      <segment>
+        <source>Neither <ph id="0" equiv="first" disp="a.name"/> nor <ph id="1" equiv="second" disp="b.name"/> has a value of <ph id="2" equiv="indicator" disp="indicator.name"/> in <ph id="3" equiv="period" disp="period"/>.</source>
+        <target>Nici <ph id="0" equiv="first"/>, nici <ph id="1" equiv="second"/> nu are o valoare pentru <ph id="2" equiv="indicator"/> în <ph id="3" equiv="period"/>.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.difference">
+      <notes>
+        <note category="description">Row of a comparison answer, the first place&apos;s value minus the second&apos;s</note>
+      </notes>
+      <segment>
+        <source>Difference</source>
+        <target>Diferență</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.compare">
+      <notes>
+        <note category="description">Answer of the command box comparing two places; first and second are places&apos; names and their values follow them</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="indicator.name"/>, <ph id="1" equiv="period" disp="period"/>: <ph id="2" equiv="first" disp="a.name"/> <ph id="3" equiv="firstValue" disp="shown(a)"/>, <ph id="4" equiv="second" disp="b.name"/> <ph id="5" equiv="secondValue" disp="shown(b)"/>.</source>
+        <target><ph id="0" equiv="indicator"/>, <ph id="1" equiv="period"/>: <ph id="2" equiv="first"/> <ph id="3" equiv="firstValue"/>, <ph id="4" equiv="second"/> <ph id="5" equiv="secondValue"/>.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.none">
+      <notes>
+        <note category="description">A place without a value in a comparison answer</note>
+      </notes>
+      <segment>
+        <source>no value</source>
+        <target>fără valoare</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.fromView">
+      <notes>
+        <note category="description">The point distances are measured from in a nearest answer, the middle of the map shown</note>
+      </notes>
+      <segment>
+        <source>the centre of the view</source>
+        <target>centrul zonei vizibile</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.noPoints">
+      <notes>
+        <note category="description">Answer of the command box when a layer has no point with coordinates; layer is its title</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="layer" disp="layer.title"/> has no point with coordinates.</source>
+        <target><ph id="0" equiv="layer"/> nu are niciun punct cu coordonate.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.straightView">
+      <notes>
+        <note category="description">Note of a nearest answer measured from the middle of the map shown</note>
+      </notes>
+      <segment>
+        <source>Straight-line distances from the centre of the view.</source>
+        <target>Distanțe în linie dreaptă de la centrul zonei vizibile.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.straightCentroid">
+      <notes>
+        <note category="description">Note of a nearest answer measured from a place&apos;s centroid; place is its name</note>
+      </notes>
+      <segment>
+        <source>Straight-line distances from the centroid of <ph id="0" equiv="place" disp="from.name"/>.</source>
+        <target>Distanțe în linie dreaptă de la centrul geometric al <ph id="0" equiv="place"/>.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.straightBox">
+      <notes>
+        <note category="description">Note of a nearest answer measured from the middle of a place&apos;s bounding box (its outline is drawn from map tiles); place is its name</note>
+      </notes>
+      <segment>
+        <source>Straight-line distances from the centre of the bounding box of <ph id="0" equiv="place" disp="from.name"/> (its outline is drawn from map tiles).</source>
+        <target>Distanțe în linie dreaptă de la centrul dreptunghiului care încadrează <ph id="0" equiv="place"/> (conturul este desenat din dale de hartă).</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.nearestYear">
+      <notes>
+        <note category="description">Note of a nearest answer for a layer shown one year at a time; year is the year searched</note>
+      </notes>
+      <segment>
+        <source>Points of <ph id="0" equiv="year" disp="input.year"/> only.</source>
+        <target>Doar punctele din <ph id="0" equiv="year"/>.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.nearest">
+      <notes>
+        <note category="description">Answer of the command box naming the nearest point; layer is a map layer&apos;s title, from a place or the centre of the view, name the point&apos;s name, distance in km</note>
+      </notes>
+      <segment>
+        <source>The nearest point of <ph id="0" equiv="layer" disp="layer.title"/> to <ph id="1" equiv="from" disp="fromText"/> is <ph id="2" equiv="name" disp="first.name"/>, <ph id="3" equiv="distance" disp="kmText(first.km)"/> in a straight line.</source>
+        <target>Cel mai apropiat punct din <ph id="0" equiv="layer"/> de <ph id="1" equiv="from"/> este <ph id="2" equiv="name"/>, la <ph id="3" equiv="distance"/> în linie dreaptă.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.noYear">
+      <notes>
+        <note category="description">Answer of the command box when the year asked has no values; name is an indicator or layer, span the periods it has (2019–2024)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name" disp="name"/> has no values in <ph id="1" equiv="year" disp="year"/>; it has <ph id="2" equiv="span" disp="periodSpan(periods)"/>.</source>
+        <target><ph id="0" equiv="name"/> nu are valori în <ph id="1" equiv="year"/>; are <ph id="2" equiv="span"/>.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.noPeriods">
+      <notes>
+        <note category="description">Answer of the command box when an indicator has no period at the level asked; name is the indicator</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name" disp="name"/> has no values here.</source>
+        <target><ph id="0" equiv="name"/> nu are valori aici.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.notAtLevel">
+      <notes>
+        <note category="description">Answer of the command box when an indicator is not published at a level; level and levels are lower-case level names</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="indicator"/> is not published by <ph id="1" equiv="level" disp="lowerFirst(level)"/>; it is published by <ph id="2" equiv="levels" disp="published"/>.</source>
+        <target><ph id="0" equiv="indicator"/> nu este publicat la nivel de <ph id="1" equiv="level"/>; este publicat la nivel de <ph id="2" equiv="levels"/>.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.noView">
+      <notes>
+        <note category="description">Answer of the command box when the map has not reported what it shows yet</note>
+      </notes>
+      <segment>
+        <source>The map has not reported its view yet; try again in a moment.</source>
+        <target>Harta nu a raportat încă zona afișată; încercați din nou peste câteva clipe.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.failed">
+      <notes>
+        <note category="description">Answer of the command box when a data file could not be loaded</note>
+      </notes>
+      <segment>
+        <source>The data could not be loaded. Check the connection and ask again.</source>
+        <target>Datele nu au putut fi încărcate. Verificați conexiunea și întrebați din nou.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.words.in">
+      <notes>
+        <note category="description">Words in a question of the command box before the place or the view a layer is counted in (count stations in Cluj), comma-separated</note>
+      </notes>
+      <segment>
+        <source>in, inside, within</source>
+        <target>în, din, înăuntrul</target>
+      </segment>
+    </unit>
+    <unit id="analyst.words.of">
+      <notes>
+        <note category="description">Words in a question of the command box between an indicator and its place (population of Cluj), comma-separated</note>
+      </notes>
+      <segment>
+        <source>of, in, for, at</source>
+        <target>din, în, pentru, la</target>
+      </segment>
+    </unit>
+    <unit id="analyst.words.by">
+      <notes>
+        <note category="description">Words in a question of the command box before the indicator places are ranked or compared by (top 5 counties by population), comma-separated</note>
+      </notes>
+      <segment>
+        <source>by</source>
+        <target>după</target>
+      </segment>
+    </unit>
+    <unit id="analyst.words.to">
+      <notes>
+        <note category="description">Words in a question of the command box before the place the nearest feature is measured from (nearest hospital to Cluj), comma-separated</note>
+      </notes>
+      <segment>
+        <source>to, from, near</source>
+        <target>de, față de, lângă</target>
+      </segment>
+    </unit>
+    <unit id="analyst.words.and">
+      <notes>
+        <note category="description">Words in a question of the command box between the two places compared (compare Cluj and Iași), comma-separated</note>
+      </notes>
+      <segment>
+        <source>and, with, vs, &amp;</source>
+        <target>și, cu, vs, &amp;</target>
+      </segment>
+    </unit>
+    <unit id="analyst.words.view">
+      <notes>
+        <note category="description">Words in a question of the command box naming the part of the map shown on screen (count stations in view, nearest station to here), comma-separated</note>
+      </notes>
+      <segment>
+        <source>view, the view, here, this view</source>
+        <target>zona vizibilă, aici, vedere</target>
+      </segment>
+    </unit>
+    <unit id="analyst.words.circle">
+      <notes>
+        <note category="description">Words after the command box&apos;s draw command for a circle, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>circle, radius</source>
+        <target>cerc, rază</target>
+      </segment>
+    </unit>
+    <unit id="analyst.words.polygon">
+      <notes>
+        <note category="description">Words after the command box&apos;s draw command for a polygon, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>polygon, shape, area</source>
+        <target>poligon, formă, zonă</target>
+      </segment>
+    </unit>
+    <unit id="analyst.words.clear">
+      <notes>
+        <note category="description">Words after the command box&apos;s pins command that empty the watch list, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>clear, empty, remove all</source>
+        <target>golește, șterge tot</target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.countView">
+      <notes>
+        <note category="description">Command box line, a question counting a layer&apos;s points in the map shown; layer is its title</note>
+      </notes>
+      <segment>
+        <source>Count <ph id="0" equiv="layer" disp="layer"/> in view</source>
+        <target>Numărați <ph id="0" equiv="layer"/> în zona vizibilă</target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.countPlace">
+      <notes>
+        <note category="description">Command box line, a question counting a layer&apos;s points in a place; layer is its title, place the place&apos;s name</note>
+      </notes>
+      <segment>
+        <source>Count <ph id="0" equiv="layer" disp="layer"/> in <ph id="1" equiv="place" disp="question.where.place.name"/></source>
+        <target>Numărați <ph id="0" equiv="layer"/> în <ph id="1" equiv="place"/></target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.top">
+      <notes>
+        <note category="description">Command box line, a question listing the first places of a ranking; n is how many, places a level&apos;s plural (counties)</note>
+      </notes>
+      <segment>
+        <source>Top <ph id="0" equiv="n" disp="n"/> <ph id="1" equiv="places" disp="places"/> by <ph id="2" equiv="indicator" disp="indicator"/></source>
+        <target>Primele <ph id="0" equiv="n"/> <ph id="1" equiv="places"/> după <ph id="2" equiv="indicator"/></target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.bottom">
+      <notes>
+        <note category="description">Command box line, a question listing the last places of a ranking; n is how many, places a level&apos;s plural (counties)</note>
+      </notes>
+      <segment>
+        <source>Bottom <ph id="0" equiv="n" disp="n"/> <ph id="1" equiv="places" disp="places"/> by <ph id="2" equiv="indicator" disp="indicator"/></source>
+        <target>Ultimele <ph id="0" equiv="n"/> <ph id="1" equiv="places"/> după <ph id="2" equiv="indicator"/></target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.value">
+      <notes>
+        <note category="description">Command box line, a question asking an indicator&apos;s value in a place</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="question.indicator.label"/> of <ph id="1" equiv="place" disp="question.place.name"/></source>
+        <target><ph id="0" equiv="indicator"/> în <ph id="1" equiv="place"/></target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.nearestView">
+      <notes>
+        <note category="description">Command box line, a question finding a layer&apos;s points nearest to the middle of the map shown; layer is its title</note>
+      </notes>
+      <segment>
+        <source>Nearest <ph id="0" equiv="layer" disp="question.layer.title"/> to the centre of the view</source>
+        <target>Cel mai apropiat punct din <ph id="0" equiv="layer"/> de centrul zonei vizibile</target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.nearestPlace">
+      <notes>
+        <note category="description">Command box line, a question finding a layer&apos;s points nearest to a place; layer is its title</note>
+      </notes>
+      <segment>
+        <source>Nearest <ph id="0" equiv="layer" disp="question.layer.title"/> to <ph id="1" equiv="place" disp="question.from.place.name"/></source>
+        <target>Cel mai apropiat punct din <ph id="0" equiv="layer"/> de <ph id="1" equiv="place"/></target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.compare">
+      <notes>
+        <note category="description">Command box line, a question comparing two places by an indicator; first and second are places&apos; names</note>
+      </notes>
+      <segment>
+        <source>Compare <ph id="0" equiv="first" disp="a.name"/> and <ph id="1" equiv="second" disp="b.name"/> by <ph id="2" equiv="indicator" disp="question.indicator.label"/></source>
+        <target>Comparați <ph id="0" equiv="first"/> și <ph id="1" equiv="second"/> după <ph id="2" equiv="indicator"/></target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.places">
+      <notes>
+        <note category="description">In a command box line when a ranking question names no level (Top 5 places by Population)</note>
+      </notes>
+      <segment>
+        <source>places</source>
+        <target>locuri</target>
+      </segment>
+    </unit>
+    <unit id="analyst.problem.expecting">
+      <notes>
+        <note category="description">Command box, a question typed without its subject yet; how is the question&apos;s form (count ‹layer› [in ‹place›])</note>
+      </notes>
+      <segment>
+        <source>Ask it as: <ph id="0" equiv="how" disp="how"/></source>
+        <target>Întrebați astfel: <ph id="0" equiv="how"/></target>
+      </segment>
+    </unit>
+    <unit id="analyst.problem.layer">
+      <notes>
+        <note category="description">Command box, a question names a map layer that matches nothing; text is what was typed</note>
+      </notes>
+      <segment>
+        <source>No layer named “<ph id="0" equiv="text" disp="text"/>”.</source>
+        <target>Niciun strat numit „<ph id="0" equiv="text"/>”.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.problem.indicator">
+      <notes>
+        <note category="description">Command box, a question names an indicator that matches nothing; text is what was typed</note>
+      </notes>
+      <segment>
+        <source>No indicator named “<ph id="0" equiv="text" disp="text"/>”.</source>
+        <target>Niciun indicator numit „<ph id="0" equiv="text"/>”.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.problem.place">
+      <notes>
+        <note category="description">Command box, a question names a place that matches nothing; text is what was typed</note>
+      </notes>
+      <segment>
+        <source>No place named “<ph id="0" equiv="text" disp="text"/>”.</source>
+        <target>Niciun loc numit „<ph id="0" equiv="text"/>”.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.problem.level">
+      <notes>
+        <note category="description">Command box, a ranking question names a level that matches nothing; text is what was typed</note>
+      </notes>
+      <segment>
+        <source>No level named “<ph id="0" equiv="text" disp="text"/>”.</source>
+        <target>Niciun nivel numit „<ph id="0" equiv="text"/>”.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.problem.closest">
+      <notes>
+        <note category="description">Command box, after a name that matches nothing; names are the closest names, quoted and comma-separated</note>
+      </notes>
+      <segment>
+        <source>Closest: <ph id="0" equiv="names" disp="closest"/>.</source>
+        <target>Cele mai apropiate: <ph id="0" equiv="names"/>.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.words.count">
+      <notes>
+        <note category="description">Words that start the command box&apos;s question counting a layer&apos;s points in a place or the view, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>count, how many</source>
+        <target>numără, câte, câți</target>
+      </segment>
+    </unit>
+    <unit id="analyst.words.top">
+      <notes>
+        <note category="description">Words that start the command box&apos;s question listing the first places of a ranking, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>top, first</source>
+        <target>primele, top</target>
+      </segment>
+    </unit>
+    <unit id="analyst.words.bottom">
+      <notes>
+        <note category="description">Words that start the command box&apos;s question listing the last places of a ranking, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>bottom, last</source>
+        <target>ultimele</target>
+      </segment>
+    </unit>
+    <unit id="analyst.words.value">
+      <notes>
+        <note category="description">Words that start the command box&apos;s question asking an indicator&apos;s value in a place, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>value, what is</source>
+        <target>valoarea, cât este</target>
+      </segment>
+    </unit>
+    <unit id="analyst.words.nearest">
+      <notes>
+        <note category="description">Words that start the command box&apos;s question finding a layer&apos;s nearest points, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>nearest, closest</source>
+        <target>cel mai apropiat, cea mai apropiată, cele mai apropiate, cei mai apropiați</target>
+      </segment>
+    </unit>
+    <unit id="analyst.words.compare">
+      <notes>
+        <note category="description">Words that start the command box&apos;s question comparing two places by an indicator, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>compare</source>
+        <target>compară</target>
+      </segment>
+    </unit>
+    <unit id="analyst.words.draw">
+      <notes>
+        <note category="description">Words that start the command box&apos;s command drawing an area on the map, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>draw</source>
+        <target>desenează</target>
+      </segment>
+    </unit>
+    <unit id="analyst.words.measure">
+      <notes>
+        <note category="description">Words that start the command box&apos;s command measuring a distance on the map, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>measure, distance</source>
+        <target>măsoară, distanța</target>
+      </segment>
+    </unit>
+    <unit id="analyst.words.clearArea">
+      <notes>
+        <note category="description">Words of the command box&apos;s command removing the drawn area or measured line, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>clear area, clear</source>
+        <target>șterge zona, șterge</target>
+      </segment>
+    </unit>
+    <unit id="analyst.words.pin">
+      <notes>
+        <note category="description">Words of the command box&apos;s command pinning the selected place or feature to the watch list, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>pin, watch</source>
+        <target>fixează, urmărește</target>
+      </segment>
+    </unit>
+    <unit id="analyst.words.pins">
+      <notes>
+        <note category="description">Words that start the command box&apos;s command acting on the watch list, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>pins, watch list</source>
+        <target>fixate, lista de urmărire</target>
+      </segment>
+    </unit>
+    <unit id="analyst.usage.count">
+      <notes>
+        <note category="description">Command box help, what follows the count question; in and view are words of the question (in, view)</note>
+      </notes>
+      <segment>
+        <source>‹layer› [<ph id="0" equiv="in" disp="inWord"/> ‹place›|<ph id="1" equiv="in" disp="inWord"/> <ph id="2" equiv="view" disp="view"/>] [year]</source>
+        <target>‹strat› [<ph id="0" equiv="in"/> ‹loc›|<ph id="1" equiv="in"/> <ph id="2" equiv="view"/>] [an]</target>
+      </segment>
+    </unit>
+    <unit id="analyst.usage.rank">
+      <notes>
+        <note category="description">Command box help, what follows the top and bottom questions; by is a word of the question (by)</note>
+      </notes>
+      <segment>
+        <source>[N] [‹level›] <ph id="0" equiv="by" disp="analyst.by[0]"/> ‹indicator› [year]</source>
+        <target>[N] [‹nivel›] <ph id="0" equiv="by"/> ‹indicator› [an]</target>
+      </segment>
+    </unit>
+    <unit id="analyst.usage.value">
+      <notes>
+        <note category="description">Command box help, what follows the value question (the first word may be left out); of is a word of the question (of)</note>
+      </notes>
+      <segment>
+        <source>‹indicator› <ph id="0" equiv="of" disp="analyst.of[0]"/> ‹place› [year]</source>
+        <target>‹indicator› <ph id="0" equiv="of"/> ‹loc› [an]</target>
+      </segment>
+    </unit>
+    <unit id="analyst.usage.nearest">
+      <notes>
+        <note category="description">Command box help, what follows the nearest question; to and here are words of the question</note>
+      </notes>
+      <segment>
+        <source>‹layer› [<ph id="0" equiv="to" disp="analyst.to[0]"/> ‹place›|<ph id="1" equiv="to" disp="analyst.to[0]"/> <ph id="2" equiv="here" disp="analyst.view.find((w) =&gt; w !== view &amp;&amp; !w.includes(&apos; &apos;)) ?? view"/>]</source>
+        <target>‹strat› [<ph id="0" equiv="to"/> ‹loc›|<ph id="1" equiv="to"/> <ph id="2" equiv="here"/>]</target>
+      </segment>
+    </unit>
+    <unit id="analyst.usage.compare">
+      <notes>
+        <note category="description">Command box help, what follows the compare question; and and by are words of the question</note>
+      </notes>
+      <segment>
+        <source>‹place› <ph id="0" equiv="and" disp="analyst.and[0]"/> ‹place› <ph id="1" equiv="by" disp="analyst.by[0]"/> ‹indicator› [year]</source>
+        <target>‹loc› <ph id="0" equiv="and"/> ‹loc› <ph id="1" equiv="by"/> ‹indicator› [an]</target>
+      </segment>
+    </unit>
+    <unit id="analyst.does.count">
+      <notes>
+        <note category="description">Command box help, what the count question does</note>
+      </notes>
+      <segment>
+        <source>Count a layer&apos;s points in a place or in view</source>
+        <target>Numărați punctele unui strat într-un loc sau în zona vizibilă</target>
+      </segment>
+    </unit>
+    <unit id="analyst.does.top">
+      <notes>
+        <note category="description">Command box help, what the top question does</note>
+      </notes>
+      <segment>
+        <source>The first places by an indicator</source>
+        <target>Primele locuri după un indicator</target>
+      </segment>
+    </unit>
+    <unit id="analyst.does.bottom">
+      <notes>
+        <note category="description">Command box help, what the bottom question does</note>
+      </notes>
+      <segment>
+        <source>The last places by an indicator</source>
+        <target>Ultimele locuri după un indicator</target>
+      </segment>
+    </unit>
+    <unit id="analyst.does.value">
+      <notes>
+        <note category="description">Command box help, what the value question does</note>
+      </notes>
+      <segment>
+        <source>An indicator&apos;s value in a place</source>
+        <target>Valoarea unui indicator într-un loc</target>
+      </segment>
+    </unit>
+    <unit id="analyst.does.nearest">
+      <notes>
+        <note category="description">Command box help, what the nearest question does</note>
+      </notes>
+      <segment>
+        <source>A layer&apos;s nearest points, in a straight line</source>
+        <target>Cele mai apropiate puncte ale unui strat, în linie dreaptă</target>
+      </segment>
+    </unit>
+    <unit id="analyst.does.compare">
+      <notes>
+        <note category="description">Command box help, what the compare question does</note>
+      </notes>
+      <segment>
+        <source>Two places&apos; values of an indicator</source>
+        <target>Valorile a două locuri pentru un indicator</target>
+      </segment>
+    </unit>
+    <unit id="analyst.does.draw">
+      <notes>
+        <note category="description">Command box help, what the draw command does</note>
+      </notes>
+      <segment>
+        <source>Draw an area on the map and get its report</source>
+        <target>Desenați o zonă pe hartă și primiți raportul ei</target>
+      </segment>
+    </unit>
+    <unit id="analyst.does.measure">
+      <notes>
+        <note category="description">Command box help, what the measure command does</note>
+      </notes>
+      <segment>
+        <source>Measure a straight-line distance on the map</source>
+        <target>Măsurați o distanță în linie dreaptă pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="analyst.does.clear">
+      <notes>
+        <note category="description">Command box help, what the clear command does</note>
+      </notes>
+      <segment>
+        <source>Remove the area or the measured line</source>
+        <target>Ștergeți zona sau linia măsurată</target>
+      </segment>
+    </unit>
+    <unit id="analyst.does.pin">
+      <notes>
+        <note category="description">Command box help, what the pin command does</note>
+      </notes>
+      <segment>
+        <source>Pin the selected place or feature to the watch list</source>
+        <target>Fixați locul sau elementul selectat în lista de urmărire</target>
+      </segment>
+    </unit>
+    <unit id="analyst.does.pins">
+      <notes>
+        <note category="description">Command box help, what the pins command does</note>
+      </notes>
+      <segment>
+        <source>Empty the watch list</source>
+        <target>Goliți lista de urmărire</target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.drawCircle">
+      <notes>
+        <note category="description">Command box line, starts drawing a circle on the map</note>
+      </notes>
+      <segment>
+        <source>Draw a circle on the map</source>
+        <target>Desenați un cerc pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.drawPolygon">
+      <notes>
+        <note category="description">Command box line, starts drawing a polygon on the map</note>
+      </notes>
+      <segment>
+        <source>Draw a polygon on the map</source>
+        <target>Desenați un poligon pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.drawKeys">
+      <notes>
+        <note category="description">Detail of the draw lines, what follows once the box closes</note>
+      </notes>
+      <segment>
+        <source>Then draw on the map</source>
+        <target>Apoi desenați pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.measure">
+      <notes>
+        <note category="description">Command box line, starts measuring a distance on the map</note>
+      </notes>
+      <segment>
+        <source>Measure a distance on the map</source>
+        <target>Măsurați o distanță pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.clearArea">
+      <notes>
+        <note category="description">Command box line, removes the drawn area or measured line</note>
+      </notes>
+      <segment>
+        <source>Remove the area or the measured line</source>
+        <target>Ștergeți zona sau linia măsurată</target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.pin">
+      <notes>
+        <note category="description">Command box line; name is the selected place&apos;s or feature&apos;s name</note>
+      </notes>
+      <segment>
+        <source>Pin <ph id="0" equiv="name" disp="action.name"/> to the watch list</source>
+        <target>Fixați <ph id="0" equiv="name"/> în lista de urmărire</target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.unpin">
+      <notes>
+        <note category="description">Command box line; name is the selected place&apos;s or feature&apos;s name</note>
+      </notes>
+      <segment>
+        <source>Unpin <ph id="0" equiv="name" disp="action.name"/> from the watch list</source>
+        <target>Scoateți <ph id="0" equiv="name"/> din lista de urmărire</target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.pinsClear">
+      <notes>
+        <note category="description">Command box line; count is how many places and features are pinned</note>
+      </notes>
+      <segment>
+        <source>Empty the watch list (<ph id="0" equiv="count" disp="action.count"/>)</source>
+        <target>Goliți lista de urmărire (<ph id="0" equiv="count"/>)</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.noBoundary">
+      <notes>
+        <note category="description">Answer of the command box when a place has no outline to count or measure in; place is its name</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="place" disp="name"/> has no outline on this map to count or measure in.</source>
+        <target><ph id="0" equiv="place"/> nu are pe această hartă un contur în care să se numere sau să se măsoare.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.categorical">
+      <notes>
+        <note category="description">Why a categorical indicator (the mayor&apos;s party) is not ranked</note>
+      </notes>
+      <segment>
+        <source>Its values are categories.</source>
+        <target>Valorile sale sunt categorii.</target>
+      </segment>
+    </unit>
+
+  </file>
+</xliff>

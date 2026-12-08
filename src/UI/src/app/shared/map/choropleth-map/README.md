@@ -17,8 +17,8 @@ outputs. Concepts: `ai_docs/web-map.md`; layout rules: ADR-0062.
 - `feature-layers.ts`: Overlay layers (points, lines, polygons, by year): add, keep, new data, rebuild; hit test; tiled selection.
 - `feature-style.ts`: Pure MapLibre expressions of a feature layer: colour, radius, opacity, order, year filter, theme.
 - `map-spots.ts`: What is at a screen point: tooltip and its sentence, the feature that opens a card, the place.
-- `map-pointer.ts`: Mouse: hover, tooltip, click to select.
-- `map-keyboard.ts`: Keyboard and the live region: centre mark, Enter/Space, N/P, Escape, ?, page keys.
+- `map-pointer.ts`: Mouse: hover, tooltip, click to select; while `drawing`, a click is `mapClicked` (crosshair, no selection, no double-click zoom).
+- `map-keyboard.ts`: Keyboard and the live region: centre mark, Enter/Space, N/P, Escape, ?, page keys (a page key that claims a map key, e.g. Enter while drawing, replaces it).
 - `place-text.ts`: Words about a place (value, flag, better/worse, rank) and the N/P order.
 - `map-camera.ts`: Camera flights and the reported view.
 - `map-export.ts`: PNG of the map with its credits; the pulse ring of a live event.

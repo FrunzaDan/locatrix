@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "transit" area (ADR-0026, ai_docs/i18n.md): ids start with "transit.". Wave B (ADR-0074), agent B2. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="transit.table.heading">
+      <notes>
+        <note category="description">Heading of the scheduled city transit in the table view</note>
+      </notes>
+      <segment>
+        <source> Scheduled city transit </source>
+        <target>Transport urban programat</target>
+      </segment>
+    </unit>
+    <unit id="transit.table.city">
+      <notes>
+        <note category="description">Column header, the city and operator of a bus or tram</note>
+      </notes>
+      <segment>
+        <source>City</source>
+        <target>Oraș</target>
+      </segment>
+    </unit>
+    <unit id="transit.table.where">
+      <notes>
+        <note category="description">Column header, where the timetable places the bus or tram</note>
+      </notes>
+      <segment>
+        <source>Scheduled position</source>
+        <target>Poziție programată</target>
+      </segment>
+    </unit>
+    <unit id="transit.table.destination">
+      <notes>
+        <note category="description">Column header, where the bus or tram is going</note>
+      </notes>
+      <segment>
+        <source>Destination</source>
+        <target>Destinație</target>
+      </segment>
+    </unit>
+    <unit id="transit.table.caption">
+      <notes>
+        <note category="description">Caption of the table of scheduled city transit</note>
+      </notes>
+      <segment>
+        <source>Scheduled city buses and trams in view</source>
+        <target>Autobuze și tramvaie urbane programate în zona vizibilă</target>
+      </segment>
+    </unit>
+    <unit id="transit.table.vehicles">
+      <notes>
+        <note category="description">Plural noun for the rows of the table of scheduled city transit</note>
+      </notes>
+      <segment>
+        <source>vehicles</source>
+        <target>vehicule</target>
+      </segment>
+    </unit>
+    <unit id="transit.table.when">
+      <notes>
+        <note category="description">Under the heading of the scheduled city transit table; date and time of the clock</note>
+      </notes>
+      <segment>
+        <source>Scheduled under way on <ph id="0" equiv="date" disp="formatUtcDate(this.transit.date() ?? &apos;&apos;)"/> at <ph id="1" equiv="time" disp="this.transit.timeText()"/> in the cities in view, from the timetables, not live.</source>
+        <target>Vehicule programate în mers pe <ph id="0" equiv="date" disp="formatUtcDate(this.transit.date() ?? &apos;&apos;)"/>, ora <ph id="1" equiv="time" disp="this.transit.timeText()"/>, în orașele din zona vizibilă, din mersul vehiculelor, nu în timp real.</target>
+      </segment>
+    </unit>
+    <unit id="transit.table.countOne">
+      <notes>
+        <note category="description">Count of scheduled city vehicles, plural form &quot;one&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="text"/> vehicle</source>
+        <target><ph id="0" equiv="count" disp="text"/> vehicul</target>
+      </segment>
+    </unit>
+    <unit id="transit.table.countFew">
+      <notes>
+        <note category="description">Count of scheduled city vehicles, plural form &quot;few&quot; (Romanian 0, 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="text"/> vehicles</source>
+        <target><ph id="0" equiv="count" disp="text"/> vehicule</target>
+      </segment>
+    </unit>
+    <unit id="transit.table.countOther">
+      <notes>
+        <note category="description">Count of scheduled city vehicles, plural form &quot;other&quot; (English 0, 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="text"/> vehicles</source>
+        <target><ph id="0" equiv="count" disp="text"/> de vehicule</target>
+      </segment>
+    </unit>
+    <unit id="transit.panel.toggle">
+      <notes>
+        <note category="description">Switch of the scheduled city buses and trams in the overlays</note>
+      </notes>
+      <segment>
+        <source> Scheduled city transit </source>
+        <target>Transport urban programat</target>
+      </segment>
+    </unit>
+    <unit id="transit.panel.about">
+      <notes>
+        <note category="description">Description of the scheduled city transit switch</note>
+      </notes>
+      <segment>
+        <source>Where the cities&apos; published bus and tram timetables place each vehicle at the time of the trains&apos; clock.</source>
+        <target>Unde plasează fiecare vehicul mersul autobuzelor și tramvaielor publicat de orașe, la ora ceasului trenurilor.</target>
+      </segment>
+    </unit>
+    <unit id="transit.panel.chip">
+      <notes>
+        <note category="description">Chip of the scheduled city transit: it is not live</note>
+      </notes>
+      <segment>
+        <source>Scheduled, not live</source>
+        <target>Programat, nu în timp real</target>
+      </segment>
+    </unit>
+    <unit id="transit.panel.loading">
+      <notes>
+        <note category="description">Shown while the index of city transit loads</note>
+      </notes>
+      <segment>
+        <source>Loading the city timetables…</source>
+        <target>Se încarcă mersul transportului urban…</target>
+      </segment>
+    </unit>
+    <unit id="transit.panel.failed">
+      <notes>
+        <note category="description">The index of city transit failed to load</note>
+      </notes>
+      <segment>
+        <source>The city timetables could not be loaded.</source>
+        <target>Mersul transportului urban nu a putut fi încărcat.</target>
+      </segment>
+    </unit>
+    <unit id="transit.panel.legendSegment">
+      <notes>
+        <note category="description">Legend of the scheduled city transit, the dashed line</note>
+      </notes>
+      <segment>
+        <source>Straight line between its two stops, not the route (when zoomed in)</source>
+        <target>Linie dreaptă între cele două opriri, nu traseul (la apropiere)</target>
+      </segment>
+    </unit>
+    <unit id="transit.panel.when">
+      <notes>
+        <note category="description">Under the city transit switch; the date and time of the trains&apos; clock it follows</note>
+      </notes>
+      <segment>
+        <source>Scheduled on <ph id="0" equiv="date" disp="formatUtcDate(date)"/> at <ph id="1" equiv="time" disp="this.transit.timeText()"/>, on the trains&apos; clock</source>
+        <target>Programat pentru <ph id="0" equiv="date" disp="formatUtcDate(date)"/>, ora <ph id="1" equiv="time" disp="this.transit.timeText()"/>, după ceasul trenurilor</target>
+      </segment>
+    </unit>
+    <unit id="transit.panel.noneInView">
+      <notes>
+        <note category="description">Under the city transit switch when no city with a timetable is in the map view</note>
+      </notes>
+      <segment>
+        <source>No city with a timetable is in view; move the map over one (cities with a timetable: <ph id="0" equiv="count" disp="formatNumber(this.transit.cities().length)"/>).</source>
+        <target>Niciun oraș cu mers al transportului nu este în zona vizibilă; mutați harta peste unul (orașe cu mers al transportului: <ph id="0" equiv="count" disp="formatNumber(this.transit.cities().length)"/>).</target>
+      </segment>
+    </unit>
+    <unit id="transit.panel.loaded">
+      <notes>
+        <note category="description">How many cities&apos; timetable files are loaded (each loads when it first comes into view)</note>
+      </notes>
+      <segment>
+        <source>City timetables loaded: <ph id="0" equiv="loaded" disp="formatNumber(loaded)"/> of <ph id="1" equiv="total" disp="formatNumber(cities.length)"/></source>
+        <target>Mersuri urbane încărcate: <ph id="0" equiv="loaded" disp="formatNumber(loaded)"/> din <ph id="1" equiv="total" disp="formatNumber(cities.length)"/></target>
+      </segment>
+    </unit>
+    <unit id="transit.panel.cityLoading">
+      <notes>
+        <note category="description">A city&apos;s timetable file is loading</note>
+      </notes>
+      <segment>
+        <source>loading…</source>
+        <target>se încarcă…</target>
+      </segment>
+    </unit>
+    <unit id="transit.panel.cityFailed">
+      <notes>
+        <note category="description">A city&apos;s timetable file failed to load</note>
+      </notes>
+      <segment>
+        <source>could not be loaded</source>
+        <target>nu a putut fi încărcat</target>
+      </segment>
+    </unit>
+    <unit id="transit.panel.cityOutside">
+      <notes>
+        <note category="description">The clock&apos;s date is outside a city&apos;s timetable validity</note>
+      </notes>
+      <segment>
+        <source>no timetable on this date (valid <ph id="0" equiv="from" disp="formatUtcDate(city.entry.validFrom)"/> – <ph id="1" equiv="to" disp="formatUtcDate(city.entry.validTo)"/>)</source>
+        <target>fără mers al transportului la această dată (valabil <ph id="0" equiv="from" disp="formatUtcDate(city.entry.validFrom)"/> – <ph id="1" equiv="to" disp="formatUtcDate(city.entry.validTo)"/>)</target>
+      </segment>
+    </unit>
+    <unit id="transit.panel.vehiclesOne">
+      <notes>
+        <note category="description">Vehicles a city&apos;s timetable has under way now, plural form &quot;one&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="text"/> vehicle under way</source>
+        <target><ph id="0" equiv="count" disp="text"/> vehicul în mers</target>
+      </segment>
+    </unit>
+    <unit id="transit.panel.vehiclesFew">
+      <notes>
+        <note category="description">Vehicles a city&apos;s timetable has under way now, plural form &quot;few&quot; (Romanian 0, 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="text"/> vehicles under way</source>
+        <target><ph id="0" equiv="count" disp="text"/> vehicule în mers</target>
+      </segment>
+    </unit>
+    <unit id="transit.panel.vehiclesOther">
+      <notes>
+        <note category="description">Vehicles a city&apos;s timetable has under way now, plural form &quot;other&quot; (English 0, 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="text"/> vehicles under way</source>
+        <target><ph id="0" equiv="count" disp="text"/> de vehicule în mers</target>
+      </segment>
+    </unit>
+    <unit id="transit.map.notLive">
+      <notes>
+        <note category="description">Map tooltip line of a scheduled bus or tram</note>
+      </notes>
+      <segment>
+        <source>Scheduled position from the timetable, not live</source>
+        <target>Poziție programată din mersul vehiculelor, nu în timp real</target>
+      </segment>
+    </unit>
+    <unit id="transit.map.destination">
+      <notes>
+        <note category="description">Map tooltip, where a scheduled bus or tram is going (its headsign or last stop)</note>
+      </notes>
+      <segment>
+        <source>→ <ph id="0" equiv="stop" disp="p[&apos;destination&apos;]"/></source>
+        <target>→ <ph id="0" equiv="stop" disp="p[&apos;destination&apos;]"/></target>
+      </segment>
+    </unit>
+    <unit id="transit.map.atStop">
+      <notes>
+        <note category="description">Map tooltip, a scheduled bus or tram at a stop</note>
+      </notes>
+      <segment>
+        <source>Scheduled at <ph id="0" equiv="stop" disp="p[&apos;from&apos;]"/></source>
+        <target>Programat la <ph id="0" equiv="stop" disp="p[&apos;from&apos;]"/></target>
+      </segment>
+    </unit>
+    <unit id="transit.map.betweenStops">
+      <notes>
+        <note category="description">Map tooltip, a scheduled bus or tram between two stops</note>
+      </notes>
+      <segment>
+        <source>Scheduled between <ph id="0" equiv="from" disp="p[&apos;from&apos;]"/> and <ph id="1" equiv="to" disp="p[&apos;to&apos;]"/></source>
+        <target>Programat între <ph id="0" equiv="from" disp="p[&apos;from&apos;]"/> și <ph id="1" equiv="to" disp="p[&apos;to&apos;]"/></target>
+      </segment>
+    </unit>
+    <unit id="transit.map.segment">
+      <notes>
+        <note category="description">Map tooltip of the straight dashed line between two stops of a bus or tram</note>
+      </notes>
+      <segment>
+        <source>Straight line between <ph id="0" equiv="from" disp="p[&apos;from&apos;]"/> and <ph id="1" equiv="to" disp="p[&apos;to&apos;]"/>, not the route</source>
+        <target>Linie dreaptă între <ph id="0" equiv="from" disp="p[&apos;from&apos;]"/> și <ph id="1" equiv="to" disp="p[&apos;to&apos;]"/>, nu traseul</target>
+      </segment>
+    </unit>
+    <unit id="transit.table.atStop">
+      <notes>
+        <note category="description">Table cell, a scheduled bus or tram at a stop</note>
+      </notes>
+      <segment>
+        <source>At <ph id="0" equiv="stop" disp="from"/></source>
+        <target>La <ph id="0" equiv="stop" disp="from"/></target>
+      </segment>
+    </unit>
+    <unit id="transit.table.betweenStops">
+      <notes>
+        <note category="description">Table cell, a scheduled bus or tram between two stops</note>
+      </notes>
+      <segment>
+        <source>Between <ph id="0" equiv="from" disp="from"/> and <ph id="1" equiv="to" disp="to"/></source>
+        <target>Între <ph id="0" equiv="from" disp="from"/> și <ph id="1" equiv="to" disp="to"/></target>
+      </segment>
+    </unit>
+    <unit id="transit.mode.bus">
+      <notes>
+        <note category="description">A city transit mode, as in &quot;Bus 33&quot;</note>
+      </notes>
+      <segment>
+        <source>Bus</source>
+        <target>Autobuz</target>
+      </segment>
+    </unit>
+    <unit id="transit.mode.tram">
+      <notes>
+        <note category="description">A city transit mode, as in &quot;Tram 1&quot;</note>
+      </notes>
+      <segment>
+        <source>Tram</source>
+        <target>Tramvai</target>
+      </segment>
+    </unit>
+    <unit id="transit.mode.trolleybus">
+      <notes>
+        <note category="description">A city transit mode, as in &quot;Trolleybus 5&quot;</note>
+      </notes>
+      <segment>
+        <source>Trolleybus</source>
+        <target>Troleibuz</target>
+      </segment>
+    </unit>
+    <unit id="transit.mode.metro">
+      <notes>
+        <note category="description">A city transit mode, as in &quot;Metro M2&quot;</note>
+      </notes>
+      <segment>
+        <source>Metro</source>
+        <target>Metrou</target>
+      </segment>
+    </unit>
+    <unit id="transit.mode.rail">
+      <notes>
+        <note category="description">A city transit mode (suburban rail in a city feed), as in &quot;Train R1&quot;</note>
+      </notes>
+      <segment>
+        <source>Train</source>
+        <target>Tren</target>
+      </segment>
+    </unit>
+    <unit id="transit.mode.ferry">
+      <notes>
+        <note category="description">A city transit mode, as in &quot;Ferry 1&quot;</note>
+      </notes>
+      <segment>
+        <source>Ferry</source>
+        <target>Bac</target>
+      </segment>
+    </unit>
+    <unit id="transit.mode.cable">
+      <notes>
+        <note category="description">A city transit mode (cable car, gondola, funicular), as in &quot;Cable car 1&quot;</note>
+      </notes>
+      <segment>
+        <source>Cable car</source>
+        <target>Telecabină</target>
+      </segment>
+    </unit>
+    <unit id="transit.mode.other">
+      <notes>
+        <note category="description">A city transit mode the feed does not name, as in &quot;Vehicle 7&quot;</note>
+      </notes>
+      <segment>
+        <source>Vehicle</source>
+        <target>Vehicul</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

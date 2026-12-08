@@ -1,0 +1,61 @@
+<section
+  class="answer"
+  aria-label="Answer"
+  i18n-aria-label="
+    Accessible name of the answer to a question of the command box@@analyst.card.label"
+  [attr.aria-busy]="state().answer ? null : true"
+>
+  @if (state().answer; as answer) {
+    <p class="sentence" [class.unanswered]="!answer.answered">{{ answer.sentence }}</p>
+    @if (answer.rows.length > 0) {
+      <table class="rows">
+        <tbody>
+          @for (row of answer.rows; track $index) {
+            <tr>
+              <th scope="row">{{ row.label }}</th>
+              <td class="value">{{ row.value }}</td>
+              <td class="detail lx-muted">{{ row.detail ?? '' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+    @for (note of answer.notes; track $index) {
+      <p class="note lx-muted">{{ note }}</p>
+    }
+    @if (answer.computed) {
+      <p class="note computed lx-muted">{{ answer.computed }}</p>
+    }
+    @if (answer.sources.length > 0 || answer.show) {
+      <div class="foot">
+        @if (answer.sources.length > 0) {
+          <lx-source-chip
+            [sources]="answer.sources"
+            [datasetId]="answer.datasetId"
+            [indicatorId]="answer.indicatorId"
+            [compact]="true"
+          />
+        }
+        @if (answer.show; as target) {
+          <button matButton="outlined" type="button" class="show" (click)="show.emit(target)">
+            <lx-icon name="map" matButtonIcon />
+            <ng-container
+              i18n="
+                Button of an answer of the command box, shows the answer's place, layer or point on
+                the map@@analyst.card.show"
+              >Show on map</ng-container
+            >
+          </button>
+        }
+      </div>
+    }
+  } @else {
+    <p class="loading lx-muted">
+      <span class="spinner" aria-hidden="true"></span>
+      <ng-container
+        i18n="Shown while the command box loads the data a question needs@@analyst.card.loading"
+        >Loading the data…</ng-container
+      >
+    </p>
+  }
+</section>

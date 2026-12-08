@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
@@ -18,6 +18,9 @@ import { NewTabLinkComponent } from '../../shared/ui/new-tab-link/new-tab-link.c
 import { OverlayTimeComponent } from './overlays/overlay-time/overlay-time.component';
 import { StatusTagComponent } from '../../shared/ui/status-tag/status-tag.component';
 import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
+import { CatalogStore } from '../../core/stores/catalog-store.service';
+import { GodsEyeViewport } from './gods-eye-viewport.service';
+import { groupOverlays } from './overlay-groups';
 import { GodsEyeOverlays } from './gods-eye-overlays.service';
 import { OverlayEntry } from './overlay-entry';
 
@@ -46,6 +49,15 @@ import { OverlayEntry } from './overlay-entry';
 })
 export class GodsEyeOverlayListComponent {
   protected readonly overlays = inject(GodsEyeOverlays);
+  private readonly catalog = inject(CatalogStore);
+  private readonly viewport = inject(GodsEyeViewport);
+
+  /** The switches under their catalog category, in the catalog's order. */
+  protected readonly groups = computed(() =>
+    groupOverlays(this.overlays.overlayEntries(), this.catalog.categoryInfos(), (id) =>
+      this.catalog.categoryName(id),
+    ),
+  );
   /** The theme drawn (D12): legend swatches and icons show the colours the map draws. */
   private readonly colorTheme = inject(COLOR_THEME);
 
@@ -63,6 +75,33 @@ export class GodsEyeOverlayListComponent {
 
   protected formatCount(n: number): string {
     return formatNumber(n);
+  }
+
+  /** A group header's "2 on": how many of its overlays are shown. */
+  protected groupOn(n: number): string {
+    const count = formatNumber(n);
+    return pluralCategory(n) === 'one'
+      ? $localize`:Layer group header, how many of its layers are on, plural form "one" (1)@@layerGroups.on.one:${count}:count: on`
+      : $localize`:Layer group header, how many of its layers are on, plural forms "few" and "other"@@layerGroups.on.other:${count}:count: on`;
+  }
+
+  /**
+   * An overlay's features in the map view ("1,204 in view"); null while its file loads (nothing to say yet). A layer
+   * drawn from tiles cannot be counted in the browser: it says so, never 0. Counted in the browser from the file loaded.
+   */
+  protected viewCount(id: string): string | null {
+    const counts = this.viewport.countsInView();
+    if (!counts.has(id)) {
+      return null;
+    }
+    const n = counts.get(id) ?? null;
+    if (n !== null) {
+      return $localize`:An overlay's features in the map view, counted in the browser@@layerGroups.inView:${formatNumber(n)}:count: in view`;
+    }
+    // No box yet (the map has not reported its view): not a tiled layer, so nothing is said.
+    return this.viewport.box() === null
+      ? null
+      : $localize`:An overlay drawn from map tiles has no count in view@@layerGroups.notCounted:not counted (map tiles)`;
   }
 
   /** Accessible name of the button that shows an overlay's description. */

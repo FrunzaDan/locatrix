@@ -176,6 +176,15 @@ public interface ICountryPack
     /// warning). Empty: the country has no twins.
     /// </summary>
     IReadOnlyList<TwinBasisLevel> TwinBasis => [];
+
+    // wave C (ADR-0075): the search index's left-out overlays go below this line.
+
+    /// <summary>
+    /// Point overlays the search index (<c>search/&lt;CC&gt;/features.json</c>, ADR-0075) leaves out, with why in English:
+    /// a layer whose names may be private persons' names (no person names, the people policy). Every other point layer
+    /// with distinctive names is indexed. Empty: none left out.
+    /// </summary>
+    IReadOnlyDictionary<string, string> SearchIndexLeftOut => CountryPacks.NoneLeftOut;
 }
 
 /// <summary>An indicator of a published dataset.</summary>
@@ -210,6 +219,9 @@ public static class CountryPacks
     /// <summary>A pack with no renamed dataset or overlay (<see cref="ICountryPack.FormerIds"/>).</summary>
     public static IReadOnlyDictionary<string, IReadOnlyList<string>> NoFormerIds { get; } =
         new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+
+    /// <summary>A pack whose search index leaves no point overlay out (<see cref="ICountryPack.SearchIndexLeftOut"/>).</summary>
+    public static IReadOnlyDictionary<string, string> NoneLeftOut { get; } = new Dictionary<string, string>(StringComparer.Ordinal);
 
     /// <summary>
     /// The former ids of a dataset or overlay of <paramref name="countryCode"/>, as its catalog entry carries them

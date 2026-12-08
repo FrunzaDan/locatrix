@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
@@ -46,7 +47,8 @@ public sealed partial class TextTranslations
 {
     private readonly Dictionary<string, (string Text, string Origin)> _exact;
     private readonly List<Pattern> _patterns;
-    private readonly Dictionary<string, (string? Text, string? Origin)> _memo = new(StringComparer.Ordinal);
+    // Shared through Embedded by steps and tests that run in parallel: a plain Dictionary written from two threads breaks.
+    private readonly ConcurrentDictionary<string, (string? Text, string? Origin)> _memo = new(StringComparer.Ordinal);
 
     private TextTranslations(
         string language, Dictionary<string, (string, string)> exact, List<Pattern> patterns, (string Group, string Decimal) number)

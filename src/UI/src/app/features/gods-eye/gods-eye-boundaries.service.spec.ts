@@ -141,7 +141,8 @@ describe("God's Eye with tiled municipalities", () => {
     expect([...map().values().keys()].sort()).toEqual(['XX_11', 'XX_12', 'XX_21']);
     // County borders over the municipalities still come from the county GeoJSON.
     expect(isTiled(map().overlay()!.boundaries)).toBe(false);
-    expect(source.requested).toEqual(['boundaries-nuts3']);
+    // The view summary (wave A) counts the municipalities in view from their bounds file.
+    expect(source.requested).toEqual(['boundaries-nuts3', 'bounds-lau']);
   });
 
   it('draws municipality outlines from the tiles over a county-only layer', async () => {

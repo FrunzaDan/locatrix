@@ -4,6 +4,7 @@ import { GeographyStore } from '../../core/stores/geography-store.service';
 import { formatPeriod } from '../../core/i18n/format';
 import { overlayTimeProblems } from './overlays/overlay-link';
 import { valueViewNotice } from '../../shared/url/value-view-url';
+import { GodsEyeArea } from './area/gods-eye-area.service';
 import { GodsEyeBasemap } from './gods-eye-basemap.service';
 import { GodsEyeLayerChoice } from './gods-eye-layer-choice.service';
 import { GodsEyeLink } from './gods-eye-link.service';
@@ -37,6 +38,7 @@ export class GodsEyeLinkNotices {
   private readonly overlays = inject(GodsEyeOverlays);
   private readonly scenes = inject(GodsEyeSceneState);
   private readonly url = inject(GodsEyeUrl);
+  private readonly area = inject(GodsEyeArea);
 
   readonly linkNotices = signal<readonly string[]>([]);
   private linkChecked = false;
@@ -167,6 +169,13 @@ export class GodsEyeLinkNotices {
     if (feature && !this.overlays.selectedFeature()) {
       notices.push(
         $localize`:Link notice; the selected feature from the link is unknown@@godsEye.link.badFeature:${quoted(feature)}:feature: is not a feature of an overlay shown on this map.`,
+      );
+    }
+    // Wave C (ADR-0075, agent C1): an area that is not a circle or a polygon is left out.
+    const area = this.area.linkProblem();
+    if (area) {
+      notices.push(
+        $localize`:Link notice; the area from the link is not a circle or a polygon@@area.link.badArea:${quoted(area)}:area: is not an area (a circle c:longitude,latitude,radius km or a polygon p:longitude latitude;… of 3 to 50 corners); no area is drawn.`,
       );
     }
     const values = option

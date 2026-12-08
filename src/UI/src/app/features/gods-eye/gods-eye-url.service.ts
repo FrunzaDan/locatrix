@@ -19,6 +19,9 @@ import { GodsEyePanels } from './gods-eye-panels.service';
 import { GodsEyePlace } from './gods-eye-place.service';
 import { GodsEyeSceneState } from './gods-eye-scene-state.service';
 import { GodsEyeTrains } from './gods-eye-trains.service';
+import { GodsEyeTransit } from './transit/gods-eye-transit.service';
+import { GodsEyeArea } from './area/gods-eye-area.service';
+import { GodsEyePins } from './pins/gods-eye-pins.service';
 import { GodsEyeValues } from './gods-eye-values.service';
 import {
   DEFAULT_OPACITY,
@@ -52,6 +55,9 @@ export class GodsEyeUrl {
   private readonly overlays = inject(GodsEyeOverlays);
   private readonly live = inject(GodsEyeLiveLayers);
   private readonly trains = inject(GodsEyeTrains);
+  private readonly transit = inject(GodsEyeTransit);
+  private readonly area = inject(GodsEyeArea);
+  private readonly pins = inject(GodsEyePins);
   private readonly scenes = inject(GodsEyeSceneState);
 
   /** All data needed before the URL may be rewritten, so a deep link is not cut short while loading. */
@@ -123,6 +129,9 @@ export class GodsEyeUrl {
       live: liveIds.length > 0 ? liveIds.join(',') : null,
       lwin: liveIds.length > 0 ? this.live.liveWindowParam() : null,
       ...this.trains.params(),
+      ...this.transit.params(),
+      ...this.area.params(),
+      ...this.pins.params(),
       ...valueViewQuery(layerKey ? this.values.valueView() : PUBLISHED),
     };
     // A scene's link is on its way: write nothing until it lands (this effect runs again then).

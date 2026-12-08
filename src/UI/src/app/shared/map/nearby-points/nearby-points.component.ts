@@ -8,6 +8,7 @@ import {
   Injector,
   input,
   linkedSignal,
+  output,
   signal,
 } from '@angular/core';
 import { MatButton } from '@angular/material/button';
@@ -32,6 +33,7 @@ import { SourceChipComponent } from '../../ui/source-chip/source-chip.component'
 import { IconComponent } from '../../ui/icon/icon.component';
 import { IconName } from '../../../core/config/icons.constants';
 import { categoryIcon } from '../../indicators/data-icons';
+import { MapFeatureRef } from '../choropleth-map/map-types';
 
 /** One layer's block: its points within the radius, or why it has none listed. */
 interface LayerView {
@@ -79,6 +81,13 @@ export class NearbyPointsComponent {
   readonly heading = input(true);
   /** The level of each layer's title: below the component's heading (4 in the dossier, 3 on a page). */
   readonly layerLevel = input(4);
+  /** Measured from a place's bounding box (the dossier) or from one point (a selected feature's card). */
+  readonly from = input<'place' | 'point'>('place');
+  /** A feature left out of its own layer's list (the selected one, when measuring from its point). */
+  readonly exclude = input<MapFeatureRef | null>(null);
+  /** The points can be chosen: each is a button that emits its feature (God's Eye opens its card). */
+  readonly selectable = input(false);
+  readonly pointSelected = output<MapFeatureRef>();
 
   protected readonly radii = NEARBY_RADII_KM;
   protected readonly radius = signal(DEFAULT_NEARBY_KM);
@@ -118,7 +127,15 @@ export class NearbyPointsComponent {
           const state = l.state === 'failed' ? 'failed' : 'loading';
           return { ...base, state, points: [], total: 0, hidden: 0, unplaced: 0 };
         }
-        const near = pointsNear(l.info, l.state, box, km, yearFilter(l.info, l.year));
+        const exclude = this.exclude();
+        const near = pointsNear(
+          l.info,
+          l.state,
+          box,
+          km,
+          yearFilter(l.info, l.year),
+          exclude?.layerId === l.info.id ? exclude.featureId : undefined,
+        );
         const shown = shownCount(near.points.length, mores.get(l.info.id) ?? 0);
         return {
           ...base,
@@ -136,6 +153,10 @@ export class NearbyPointsComponent {
   /** How far a point is within the radius chosen (0–1), for the small bar beside its distance. */
   protected reach(km: number): number {
     return Math.min(Math.max(km / this.radius(), 0), 1);
+  }
+
+  protected choose(layerId: string, featureId: string): void {
+    this.pointSelected.emit({ layerId, featureId });
   }
 
   protected setRadius(km: number): void {
@@ -167,6 +188,9 @@ export class NearbyPointsComponent {
 
   /** "2.3 km straight-line" or "inside the place's bounding box". */
   protected distance(km: number): string {
+    if (km === 0 && this.from() === 'point') {
+      return $localize`:A point at the same position as the selected point@@nearbyFeature.points.samePosition:at the same position`;
+    }
     if (km === 0) {
       return $localize`:A point inside the bounding box of the place@@nearby.points.inside:inside the place's bounding box`;
     }
@@ -202,6 +226,8 @@ export class NearbyPointsComponent {
     const n = formatNumber(unplaced);
     return $localize`:Features of a layer that have no point position, so no distance@@nearby.points.unplaced:${n}:count: without a position, so not measured.`;
   }
+
+  protected readonly howPoint = $localize`:How the points near a selected point are measured and ordered@@nearbyFeature.points.how:Straight-line distance from the selected point, nearest first; not the distance by road.`;
 
   protected tiledText(titles: readonly string[]): string {
     const list = titles.join(', ');

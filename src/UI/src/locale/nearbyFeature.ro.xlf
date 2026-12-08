@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "nearbyFeature" area (ADR-0026, ai_docs/i18n.md): ids start with "nearbyFeature.". Wave A (God's Eye console, ADR-0073), agent A4. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="nearbyFeature.points.samePosition">
+      <notes>
+        <note category="description">A point at the same position as the selected point</note>
+      </notes>
+      <segment>
+        <source>at the same position</source>
+        <target>în aceeași poziție</target>
+      </segment>
+    </unit>
+    <unit id="nearbyFeature.points.how">
+      <notes>
+        <note category="description">How the points near a selected point are measured and ordered</note>
+      </notes>
+      <segment>
+        <source>Straight-line distance from the selected point, nearest first; not the distance by road.</source>
+        <target>Distanța în linie dreaptă de la punctul ales, cele mai apropiate primele; nu distanța pe drum.</target>
+      </segment>
+    </unit>
+    <unit id="nearbyFeature.card.noPosition">
+      <notes>
+        <note category="description">A selected point has no position the app can measure from (drawn from map tiles)</note>
+      </notes>
+      <segment>
+        <source> Points nearby are not listed: this feature&apos;s position is not available (it is drawn from map tiles). </source>
+        <target> Punctele din apropiere nu sunt listate: poziția acestui element nu este disponibilă (este desenat din plăcile hărții). </target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

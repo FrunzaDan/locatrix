@@ -1,0 +1,85 @@
+import { TestBed } from '@angular/core/testing';
+import { FakeDataSource, testCatalog, testOverlay } from '../../testing/fake-data-source';
+import { OverlayDataSource, TiledOverlayDataSource } from '../../testing/gods-eye-overlay-data';
+import { openGodsEye } from '../../testing/gods-eye-page';
+import { GodsEyeViewport } from './gods-eye-viewport.service';
+
+// The layer panel's grouped overlay rows with their count in view (wave A, ADR-0073).
+
+const list = (el: HTMLElement) => el.querySelector('lx-gods-eye-overlay-list') as HTMLElement;
+
+describe("God's Eye overlay list", () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('groups the switches under their catalog category, with how many are on', async () => {
+    const { el } = await openGodsEye('/gods-eye?overlays=xx-stations', new OverlayDataSource());
+    const heads = list(el).querySelectorAll('h3.overlay-group-head');
+    expect(heads.length).toBe(1);
+    expect(heads[0].textContent).toContain('Environment');
+    expect(heads[0].textContent).toContain('1 on');
+    expect(list(el).querySelectorAll('section.overlay-group mat-slide-toggle').length).toBe(2);
+  });
+
+  it('says nothing of "on" while a group has no layer on', async () => {
+    const { el } = await openGodsEye('/gods-eye', new OverlayDataSource());
+    expect(list(el).querySelector('.overlay-group-on')).toBeNull();
+  });
+
+  it('orders the groups as the catalog orders its categories', async () => {
+    const base = testCatalog();
+    const source = new FakeDataSource({
+      ...base,
+      categories: [
+        { id: 'other', name: 'Other things' },
+        { id: 'environment', name: 'Environment' },
+      ],
+      overlays: [
+        testOverlay(),
+        testOverlay({ id: 'xx-other', title: 'Other layer', category: 'other' }),
+      ],
+    });
+    const { el } = await openGodsEye('/gods-eye', source);
+    const names = [...list(el).querySelectorAll('.overlay-group-name')].map((n) => n.textContent);
+    expect(names).toEqual(['Other things', 'Environment']);
+  });
+
+  it('shows the count in view, the total, the period and the status on one line', async () => {
+    const { el, state, stable } = await openGodsEye(
+      '/gods-eye?overlays=xx-quakes',
+      new OverlayDataSource(),
+    );
+    state(GodsEyeViewport).box.set([0, 0, 1, 1]);
+    await stable();
+    const meta = list(el).querySelector('.overlay-meta')!;
+    expect(meta.textContent).toContain('2 in view');
+    expect(meta.textContent).toContain('2 points');
+    expect(meta.textContent).toContain('1973–2026');
+    expect(meta.querySelector('lx-status-tag')?.textContent).toContain('Partial');
+  });
+
+  it('counts only the features in the view', async () => {
+    const { el, state, stable } = await openGodsEye(
+      '/gods-eye?overlays=xx-stations',
+      new OverlayDataSource(),
+    );
+    state(GodsEyeViewport).box.set([0.5, 0, 1, 0.5]);
+    await stable();
+    expect(list(el).querySelector('.overlay-in-view')?.textContent).toBe('1 in view');
+  });
+
+  it('says a tiled layer is not counted, never 0', async () => {
+    const { el, state, stable } = await openGodsEye(
+      '/gods-eye?overlays=xx-areas',
+      new TiledOverlayDataSource(),
+    );
+    state(GodsEyeViewport).box.set([0, 0, 1, 1]);
+    await stable();
+    const text = list(el).querySelector('.overlay-in-view')?.textContent;
+    expect(text).toBe('not counted (map tiles)');
+  });
+
+  it('shows no count while the map has not reported its view', async () => {
+    const { el } = await openGodsEye('/gods-eye?overlays=xx-stations', new OverlayDataSource());
+    expect(list(el).querySelector('.overlay-in-view')).toBeNull();
+  });
+});

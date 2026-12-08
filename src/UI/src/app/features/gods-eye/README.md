@@ -28,6 +28,18 @@ by the page (`providers`), so it lives and dies with the page; children inject t
 | `gods-eye-selection.service.ts`                    | Selecting a place or a feature (one at a time)                                          |
 | `gods-eye-url.service.ts`                          | Writing the state back to the link once ready                                           |
 | `gods-eye-link-notices.service.ts`                 | Parts of the opening link that could not be used                                        |
+| `gods-eye-viewport.service.ts`                     | Wave A (ADR-0073): feature layers drawn, box in view, pointer, counts in view           |
+| `overlay-groups.ts`                                | Overlay switches grouped by catalog category (pure)                                     |
+| `view-summary/`                                    | What the view holds while nothing is selected; fold remembered per tab                  |
+| `status-strip/`                                    | Text strip along the map's bottom: pointer, zoom, readout, live answers, data built     |
+| `command/`                                         | Command box (Ctrl+K or /): commands, analyst questions (wave C), coordinates, keys      |
+| `transit/`                                         | Wave B (ADR-0074): scheduled city transit: dates, positions, layers, panel, table       |
+| `timeline/`                                        | Timeline bar: period, scheduled clock (play ×60/×300), live window                      |
+| `events/`                                          | Event feed: the view summary's Events tab (live, dated overlays, data updates)          |
+| `follow/`                                          | Vehicle card and following a train or city vehicle; its trail                           |
+| `area/`                                            | Wave C (ADR-0075): draw a circle or polygon → area report; measure                      |
+| `pins/`                                            | Watch list (`pins=`): pin button, list with values now                                  |
+| `feature-search.ts`                                | Overlay features by name from the search index (pure)                                   |
 
 Services depend only on those above them in their constructor (no cycles); signals stay lazy, so the page binds its
 inputs (`GodsEyeLink.bind`) and map (`GodsEyeCamera.bind`) first thing in its constructor. The page's effects are

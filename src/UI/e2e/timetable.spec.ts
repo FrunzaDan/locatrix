@@ -29,13 +29,15 @@ const SIGHISOARA = '31217';
 const panel = (page: Page) => page.locator('.layers');
 const dossier = (page: Page) => page.getByRole('complementary', { name: 'Place details' });
 const slider = (page: Page) => page.locator('#timetable-time');
+/** The timeline bar (wave B, ADR-0074): the clock's date, slider and time are there, not in the panel. */
+const timeline = (page: Page) => page.locator('lx-gods-eye-timeline');
 
 async function openClock(page: Page, address = 'gods-eye'): Promise<void> {
   await page.goto(address);
   await mapReady(page);
   await panel(page).getByRole('switch', { name: 'Scheduled trains' }).click();
   await expect(panel(page)).toContainText('Scheduled positions from the timetable, not live');
-  const date = panel(page).getByTestId('timetable-date');
+  const date = timeline(page).getByTestId('timetable-date');
   await expect(date).toHaveAttribute('min', TIMETABLE.validFrom);
   await expect(date).toHaveAttribute('max', TIMETABLE.validTo);
   await date.fill(DATE);
@@ -57,7 +59,7 @@ test('places a known train on the straight line between its two stops at a fixed
   await openClock(page);
   // IR-N 1644 (CFR Călători) leaves Sighișoara at 23:39 (OraP 85140) and reaches Vânători at 00:01 (OraS 86460).
   await setTime(page, 23 * 3600 + 45 * 60);
-  await expect(panel(page).getByTestId('timetable-time')).toHaveText('23:45');
+  await expect(timeline(page).getByTestId('timetable-time')).toHaveText('23:45');
   await expect(panel(page).getByTestId('timetable-count')).toContainText(
     'Trains scheduled under way',
   );
@@ -100,10 +102,10 @@ test('the time slider works from the keyboard and says its value as text; the tr
   await audit(page);
   await slider(page).focus();
   await page.keyboard.press('ArrowRight');
-  await expect(panel(page).getByTestId('timetable-time')).toHaveText('08:01');
+  await expect(timeline(page).getByTestId('timetable-time')).toHaveText('08:01');
   await expect(slider(page)).toHaveAttribute('aria-valuetext', '08:01');
   await page.keyboard.press('Home');
-  await expect(panel(page).getByTestId('timetable-time')).toHaveText('00:00');
+  await expect(timeline(page).getByTestId('timetable-time')).toHaveText('00:00');
 });
 
 test('the trains switch is kept in the link, across a reload and the language switch, and is off on another page', async ({
@@ -141,8 +143,8 @@ test('the clock is kept in the link (trains, tdate, ttime), restored on reload a
 }) => {
   await page.goto(`gods-eye?trains=1&tdate=${DATE}&ttime=2345`);
   await mapReady(page);
-  await expect(panel(page).getByTestId('timetable-date')).toHaveValue(DATE);
-  await expect(panel(page).getByTestId('timetable-time')).toHaveText('23:45');
+  await expect(timeline(page).getByTestId('timetable-date')).toHaveValue(DATE);
+  await expect(timeline(page).getByTestId('timetable-time')).toHaveText('23:45');
 
   await setTime(page, 8 * 3600 + 5 * 60);
   await expect.poll(() => param(page, 'ttime')).toBe('0805');
@@ -150,8 +152,8 @@ test('the clock is kept in the link (trains, tdate, ttime), restored on reload a
   expect(param(page, 'trains')).toBe('1');
   await page.reload();
   await mapReady(page);
-  await expect(panel(page).getByTestId('timetable-time')).toHaveText('08:05');
-  await expect(panel(page).getByTestId('timetable-date')).toHaveValue(DATE);
+  await expect(timeline(page).getByTestId('timetable-time')).toHaveText('08:05');
+  await expect(timeline(page).getByTestId('timetable-date')).toHaveValue(DATE);
 
   await panel(page).getByRole('button', { name: 'Now' }).click();
   await expect.poll(() => param(page, 'ttime')).toBeNull();

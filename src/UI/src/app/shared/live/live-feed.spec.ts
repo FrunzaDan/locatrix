@@ -5,6 +5,7 @@ import {
   ageOpacity,
   byNewest,
   inBox,
+  liveRequestUrl,
   liveUrl,
   liveWindow,
   newEventIds,
@@ -38,6 +39,23 @@ describe('live-feed', () => {
       liveUrl({ ...LAYER, url: 'https://example.org/fixed.json', windows: undefined }, null),
     ).toBe('https://example.org/fixed.json');
     expect(liveUrl({ ...LAYER, url: 'https://example.org/fixed.json' }, 'day')).toBeNull();
+  });
+
+  it('keeps {start} in the URL and fills it in per request with the window start, to the minute', () => {
+    const emsc = { ...LAYER, url: 'https://example.org/query?starttime={start}' };
+    const url = liveUrl(emsc, 'hour')!;
+    expect(url).toBe('https://example.org/query?starttime={start}');
+    const now = Date.UTC(2026, 11, 8, 7, 31, 42);
+    expect(liveRequestUrl(url, 'hour', now)).toBe(
+      'https://example.org/query?starttime=2026-12-08T06:31:00',
+    );
+    expect(liveRequestUrl(url, 'week', now)).toBe(
+      'https://example.org/query?starttime=2026-12-01T07:31:00',
+    );
+    expect(liveUrl(emsc, 'month')).toBeNull(); // not one of the layer's windows
+    expect(liveUrl({ ...emsc, windows: ['decade'] }, 'decade')).toBeNull(); // no known length
+    expect(liveUrl({ ...emsc, windows: undefined }, null)).toBeNull();
+    expect(liveRequestUrl(liveUrl(LAYER, 'day')!, 'day', now)).toBe(liveUrl(LAYER, 'day'));
   });
 
   it('takes the asked window when offered, else a day, else the first', () => {

@@ -1,0 +1,257 @@
+import { TestBed } from '@angular/core/testing';
+import { Observable, of } from 'rxjs';
+import { OverlayCollection } from '../../../interfaces/catalog';
+import { BoundaryCollection } from '../../../interfaces/geography';
+import { ObservationsArtifact } from '../../../interfaces/observations';
+import { openGodsEye } from '../../../testing/gods-eye-page';
+import { OverlayDataSource } from '../../../testing/gods-eye-overlay-data';
+import { GodsEyeOverlays } from '../gods-eye-overlays.service';
+import { GodsEyePlace } from '../gods-eye-place.service';
+import { GodsEyeValues } from '../gods-eye-values.service';
+import { GodsEyeViewport } from '../gods-eye-viewport.service';
+import { GodsEyePins } from '../pins/gods-eye-pins.service';
+import { GodsEyeArea } from '../area/gods-eye-area.service';
+
+// The command box's analyst questions on the page (wave C, ADR-0075): answered from Testland's files, with the answer
+// card, its sources and "Show on map".
+
+/** Testland (box 0–1°): North 0–0.4° E, South 0.6–1° E; three stations; population 2022–2024. */
+class AnalystDataSource extends OverlayDataSource {
+  overlayRequests = 0;
+
+  override boundaries(): Observable<BoundaryCollection> {
+    const square = (id: string, name: string, x0: number) => ({
+      type: 'Feature' as const,
+      id,
+      properties: { id, name },
+      geometry: {
+        type: 'Polygon' as const,
+        coordinates: [
+          [
+            [x0, 0],
+            [x0 + 0.4, 0],
+            [x0 + 0.4, 1],
+            [x0, 1],
+            [x0, 0],
+          ],
+        ],
+      },
+    });
+    return of({
+      type: 'FeatureCollection',
+      features: [square('XX1', 'North', 0), square('XX2', 'South', 0.6)],
+    });
+  }
+
+  override overlay(overlayId: string): Observable<OverlayCollection> {
+    this.overlayRequests++;
+    const station = (id: string, name: string, lng: number, lat: number) => ({
+      type: 'Feature' as const,
+      id,
+      properties: { id, name },
+      geometry: { type: 'Point' as const, coordinates: [lng, lat] },
+    });
+    return overlayId === 'xx-stations'
+      ? of({
+          type: 'FeatureCollection',
+          features: [
+            station('s1', 'Hilltop', 0.2, 0.8),
+            station('s2', 'Valley', 0.7, 0.3),
+            station('s3', 'Ridge', 0.1, 0.1),
+          ],
+        })
+      : super.overlay(overlayId);
+  }
+
+  override observations(datasetId: string): Observable<ObservationsArtifact> {
+    return of({
+      datasetId,
+      version: 'test',
+      columns: ['indicator', 'geo', 'period', 'value'],
+      rows: ['2022', '2023', '2024'].flatMap((p, i): ObservationsArtifact['rows'] => [
+        ['population', 'XX1', p, 100 + i],
+        ['population', 'XX2', p, 200 + i],
+      ]),
+    });
+  }
+}
+
+async function open(data = new AnalystDataSource()) {
+  const page = await openGodsEye('/gods-eye?layer=xx-population/population', data);
+  const input = () => page.el.querySelector<HTMLInputElement>('lx-gods-eye-command input');
+  const lines = () =>
+    [...page.el.querySelectorAll('lx-gods-eye-command [role="option"] .text')].map((o) =>
+      o.textContent?.trim(),
+    );
+  const card = () => page.el.querySelector<HTMLElement>('lx-analyst-answer');
+  const sentence = () => card()?.querySelector('.sentence')?.textContent?.trim() ?? '';
+  const rows = () =>
+    [...(card()?.querySelectorAll('tr') ?? [])].map((r) =>
+      [...r.querySelectorAll('th, td')].map((c) => c.textContent?.trim()).filter(Boolean),
+    );
+  const said = () =>
+    page.el.querySelector('lx-gods-eye-command [role="status"]')?.textContent?.trim() ?? '';
+  const key = async (target: EventTarget, init: KeyboardEventInit) => {
+    target.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }),
+    );
+    await page.stable();
+  };
+  const ask = async (text: string) => {
+    await key(document.body, { key: 'k', ctrlKey: true });
+    input()!.value = text;
+    input()!.dispatchEvent(new Event('input'));
+    await page.stable();
+    const offered = lines();
+    await key(input()!, { key: 'Enter' });
+    vi.advanceTimersByTime(100);
+    await page.stable();
+    return offered;
+  };
+  return { ...page, data, input, lines, card, sentence, rows, said, key, ask };
+}
+
+describe("God's Eye command box: analyst questions", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    sessionStorage.clear();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    TestBed.resetTestingModule();
+  });
+
+  it('counts a layer’s points inside a county’s polygon, loading the layer and saying so once', async () => {
+    const box = await open();
+    const offered = await box.ask('count weather stations in north');
+    expect(offered[0]).toBe('Count Weather stations in North');
+    // The box stays open with the answer card under the list.
+    expect(box.input()).not.toBeNull();
+    expect(box.sentence()).toBe('2 points of Weather stations in North.');
+    expect(box.rows()).toEqual([['North', '2']]);
+    expect(box.card()!.textContent).toContain(
+      'The layer Weather stations was switched on to load it.',
+    );
+    expect(box.card()!.textContent).toContain('Computed in the browser from Test statistics.');
+    expect(box.card()!.querySelector('lx-source-chip')).not.toBeNull();
+    expect(box.state(GodsEyeOverlays).activeOverlayIds()).toEqual(['xx-stations']);
+    expect(box.said()).toBe('2 points of Weather stations in North.');
+    // The page's own fetch of the layer switched on and the answer's share one request (the data source caches by
+    // URL); asking again reads the loaded file.
+    const before = box.data.overlayRequests;
+    await box.key(box.input()!, { key: 'Enter' });
+    expect(box.data.overlayRequests).toBe(before);
+    expect(box.card()!.textContent).not.toContain('was switched on');
+
+    // A new text drops the answer.
+    box.input()!.value = 'count';
+    box.input()!.dispatchEvent(new Event('input'));
+    await box.stable();
+    expect(box.card()).toBeNull();
+    expect(box.el.querySelector('#lx-command-problem')?.textContent).toContain(
+      'Ask it as: count ‹layer› [in ‹place›|in view] [year]',
+    );
+  });
+
+  it('counts in view from the box the map reports, and says when it has none yet', async () => {
+    const box = await open();
+    await box.ask('count weather stations in view');
+    expect(box.sentence()).toBe('The map has not reported its view yet; try again in a moment.');
+    expect(box.rows()).toEqual([]);
+
+    box.state(GodsEyeViewport).box.set([0, 0, 0.5, 1]);
+    await box.key(box.input()!, { key: 'Enter' });
+    expect(box.sentence()).toBe('2 points of Weather stations in view.');
+  });
+
+  it('lists the top places by an indicator and shows the first on the map', async () => {
+    const box = await open();
+    const offered = await box.ask('top 2 regions by population 2023');
+    expect(offered[0]).toBe('Top 2 regions by Population, 2023');
+    expect(box.sentence()).toBe(
+      'The first 2 regions by Population, 2023 (rank 1 = highest): South and North.',
+    );
+    expect(box.rows()).toEqual([
+      ['South', '201 people', 'rank 1'],
+      ['North', '101 people', 'rank 2'],
+    ]);
+    const show = box.card()!.querySelector<HTMLButtonElement>('button.show')!;
+    expect(show.textContent).toContain('Show on map');
+    show.click();
+    vi.advanceTimersByTime(100);
+    await box.stable();
+    expect(box.input()).toBeNull();
+    expect(box.state(GodsEyePlace).selectedId()).toBe('XX2');
+    expect(box.state(GodsEyeValues).selectedPeriod()).toBe('2023');
+    expect(box.said()).toContain('Done: The first 2 regions');
+  });
+
+  it('gives a published value without its first word, and says a missing year', async () => {
+    const box = await open();
+    await box.ask('population of south 2022');
+    expect(box.sentence()).toBe('Population of South, 2022: 200 people.');
+    expect(box.card()!.textContent).not.toContain('Computed in the browser');
+
+    await box.key(box.input()!, { key: 'Escape' });
+    await box.ask('population of south 2015');
+    expect(box.sentence()).toBe('Population has no values in 2015; it has 2022–2024.');
+  });
+
+  it('compares two places, the difference computed in the browser', async () => {
+    const box = await open();
+    await box.ask('compare north and south by population');
+    expect(box.sentence()).toBe('Population, 2024: North 102 people, South 202 people.');
+    expect(box.rows().at(-1)).toEqual(['Difference', '-100 people', 'North − South']);
+  });
+
+  it('finds the nearest point to a place’s centroid and selects it on the map', async () => {
+    const box = await open();
+    await box.ask('nearest weather station to south');
+    // South's centroid (0.8° E, 0.5° N) to Valley (0.7° E, 0.3° N): about 24.9 km.
+    expect(box.sentence()).toBe(
+      'The nearest point of Weather stations to South is Valley, 25 km in a straight line.',
+    );
+    expect(box.card()!.textContent).toContain(
+      'Straight-line distances from the centroid of South.',
+    );
+    box.card()!.querySelector<HTMLButtonElement>('button.show')!.click();
+    await box.stable();
+    expect(box.state(GodsEyeOverlays).selectedFeature()).toEqual({
+      layerId: 'xx-stations',
+      featureId: 's2',
+    });
+  });
+
+  it('says why a question cannot be answered, with the closest names', async () => {
+    const box = await open();
+    await box.key(document.body, { key: 'k', ctrlKey: true });
+    box.input()!.value = 'top 5 by populashun qq';
+    box.input()!.dispatchEvent(new Event('input'));
+    await box.stable();
+    expect(box.lines()).toEqual([]);
+    expect(box.el.querySelector('#lx-command-problem')?.textContent).toBe(
+      'No indicator named “populashun qq”. Closest: “Population”.',
+    );
+  });
+
+  it('runs the area and watch-list commands through their services', async () => {
+    const box = await open();
+    await box.ask('draw circle');
+    expect(box.state(GodsEyeArea).tool()).toBe('circle');
+    await box.ask('measure');
+    expect(box.state(GodsEyeArea).tool()).toBe('measure');
+    await box.ask('clear area');
+    expect(box.state(GodsEyeArea).tool()).toBeNull();
+
+    box.state(GodsEyePlace).selectedId.set('XX1');
+    await box.stable();
+    const offered = await box.ask('pin');
+    expect(offered).toEqual(['Pin North to the watch list']);
+    expect(box.state(GodsEyePins).pins()).toEqual([{ kind: 'place', id: 'XX1' }]);
+    expect((await box.ask('pin'))[0]).toBe('Unpin North from the watch list');
+    expect(box.state(GodsEyePins).pins()).toEqual([]);
+    await box.ask('pin');
+    await box.ask('pins clear');
+    expect(box.state(GodsEyePins).pins()).toEqual([]);
+  });
+});

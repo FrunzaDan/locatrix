@@ -9,6 +9,8 @@ import { liveLayers, liveUrl, stubEvents, stubLive } from './live-stub';
 
 const [LAYER] = liveLayers();
 const live = (page: Page) => page.locator('lx-gods-eye-live');
+/** The live section of the timeline bar (wave B, ADR-0074): History | Now and the window. */
+const liveTime = (page: Page) => page.locator('lx-gods-eye-timeline [data-testid="timeline-live"]');
 const chip = (page: Page) => live(page).locator('.chip');
 const source = () =>
   (
@@ -58,7 +60,7 @@ test('switched on: the chip, the source, the state, the window and the link roun
   await expect.poll(() => param(page, 'live')).toBe(LAYER.id);
 
   // Another window: its own catalog URL, kept in the link.
-  await live(page).getByRole('radio', { name: '7 d' }).click();
+  await liveTime(page).getByRole('radio', { name: '7 d' }).click();
   await expect.poll(() => param(page, 'lwin')).toBe('week');
   await expect(live(page)).toContainText('in the last 7 days');
   // Only the catalog's URLs were asked, never faster than the layer's cadence (one per window here).
@@ -68,7 +70,7 @@ test('switched on: the chip, the source, the state, the window and the link roun
   await page.reload();
   await mapReady(page);
   await expect(chip(page)).toContainText(`${LAYER.title} is live.`);
-  await expect(live(page).getByRole('radio', { name: '7 d' })).toHaveAttribute(
+  await expect(liveTime(page).getByRole('radio', { name: '7 d' })).toHaveAttribute(
     'aria-checked',
     'true',
   );
@@ -169,11 +171,11 @@ test('History pauses the live layers and Now resumes them', async ({ page }) => 
   await page.goto(`gods-eye?live=${LAYER.id}`);
   await mapReady(page);
   await expect(chip(page)).toContainText('is live.');
-  await live(page).getByRole('radio', { name: 'History' }).click();
+  await liveTime(page).getByRole('radio', { name: 'History' }).click();
   await expect(chip(page)).toContainText('paused while the map shows history');
-  await live(page).getByRole('radio', { name: 'Now' }).click();
+  await liveTime(page).getByRole('radio', { name: 'Now' }).click();
   await expect(chip(page)).toContainText('is live.');
-  await expect(live(page)).toContainText('Latest published:');
+  await expect(liveTime(page)).toContainText('Latest published:');
   expect(asked.every((url) => url === liveUrl(LAYER, 'day'))).toBe(true);
 });
 

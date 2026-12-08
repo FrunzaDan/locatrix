@@ -29,19 +29,21 @@ import { IconComponent } from '../../ui/icon/icon.component';
 import { MapLegendComponent } from '../map-legend/map-legend.component';
 import { BoundaryOverlay } from './boundary-overlay';
 import { FeatureLayers } from './feature-layers';
-import { currentView, fitBox, flyToView } from './map-camera';
+import { currentBounds, currentView, fitBox, flyToView, roundedPosition } from './map-camera';
 import { mapImage, pulseRing } from './map-export';
 import { MapKeyboard } from './map-keyboard';
-import { MapSelection, mapPopup, registerPointer } from './map-pointer';
+import { drawingMode, MapSelection, mapPopup, registerPointer, unlessDrawing } from './map-pointer';
 import { addControls, applyFallbackTheme, createMap, fallbackStyle } from './map-setup';
 import { MapSpots } from './map-spots';
 import {
   FitPadding,
   MapBoundaries,
+  MapBounds,
   MapFeaturePick,
   MapFeatureLayer,
   MapFeatureRef,
   MapOverlay,
+  MapPosition,
   MapView,
 } from './map-types';
 import { PlaceLayers } from './place-layers';
@@ -52,10 +54,12 @@ export type {
   FitPadding,
   MapBand,
   MapBoundaries,
+  MapBounds,
   MapFeatureLayer,
   MapFeaturePick,
   MapFeatureRef,
   MapOverlay,
+  MapPosition,
   MapTileBoundaries,
   MapTileSource,
   MapView,
@@ -159,6 +163,19 @@ export class ChoroplethMapComponent implements ImageTarget {
   readonly boundaryTilesFailed = output<string>();
   /** Emitted after every camera move (user or programmatic). */
   readonly viewChanged = output<MapView>();
+  /** What the camera shows, once the map has loaded and after every camera move (wave A, God's Eye's counts in view). */
+  readonly boundsChanged = output<MapBounds>();
+  /**
+   * The mouse position on the map, at most once per frame; null when the pointer leaves the map (wave A, God's Eye's
+   * status strip). Mouse only: touch and keyboard never report one.
+   */
+  readonly pointerMoved = output<MapPosition | null>();
+  /**
+   * A click's position on the map while `drawing` is on (wave C, God's Eye's area and measure tools); a click then
+   * selects nothing (nor do Enter and Space on the focused map), the cursor is a crosshair and a double-click does not
+   * zoom (it is the drawing's second click at the same point).
+   */
+  readonly mapClicked = output<MapPosition>();
   /** A place chosen from the keyboard (N / P): the page selects it and brings it into view. */
   readonly placeRequested = output<string>();
   /**
@@ -176,6 +193,8 @@ export class ChoroplethMapComponent implements ImageTarget {
   protected readonly legendHover = signal<MapHighlight>(null);
   /** Shows a "Reset view" control under the zoom buttons; the page frames the whole map on `resetRequested`. */
   readonly resetView = input(false);
+  /** Clicks draw (`mapClicked`) instead of selecting a place or a feature (wave C). */
+  readonly drawing = input(false);
   readonly resetRequested = output<void>();
 
   private readonly mapNumber = nextMapId++;
@@ -230,12 +249,14 @@ export class ChoroplethMapComponent implements ImageTarget {
     theme: this.theme,
   });
   private readonly spots = new MapSpots(this.places, this.features, this.text);
-  private readonly selected: MapSelection = {
+  /** While drawing, nothing is selected from the map (a click is `mapClicked`; Enter and Space do nothing). */
+  private readonly selected: MapSelection = unlessDrawing(this.drawing, {
     feature: (pick) => this.featureSelected.emit(pick),
     place: (id) => this.entitySelected.emit(id),
-  };
+  });
   private readonly keyboard = new MapKeyboard({
     selectedId: this.selectedId,
+    drawing: this.drawing,
     extraKeys: this.extraKeys,
     ariaLabel: this.ariaLabel,
     instructionsId: this.instructionsId,
@@ -298,7 +319,12 @@ export class ChoroplethMapComponent implements ImageTarget {
         this.resetControl()?.nativeElement,
         this.keysControl()?.nativeElement,
       ]);
-      map.on('moveend', () => this.viewChanged.emit(currentView(map)));
+      map.on('moveend', () => {
+        this.viewChanged.emit(currentView(map));
+        this.boundsChanged.emit(currentBounds(map));
+      });
+      map.once('load', () => this.boundsChanged.emit(currentBounds(map)));
+      this.reportPointer(map);
       // A still cannot follow the camera: a move ends the cross-fade at once.
       map.on('movestart', () => this.places.endFade());
       map.on('error', (event) => this.onError(map, event));
@@ -316,7 +342,10 @@ export class ChoroplethMapComponent implements ImageTarget {
         }
       });
       const popup = mapPopup();
-      registerPointer(map, popup, this.spots, this.places, this.selected);
+      registerPointer(map, popup, this.spots, this.places, this.selected, {
+        active: () => this.drawing(),
+        clicked: (position) => this.mapClicked.emit(position),
+      });
       this.keyboard.register(map, popup);
       this.map = map;
 
@@ -347,6 +376,9 @@ export class ChoroplethMapComponent implements ImageTarget {
       this.legendHover();
       this.sync();
     });
+
+    // Drawing (wave C): a crosshair at once, and no zoom on a double-click (it finishes a polygon or a measure).
+    effect(() => drawingMode(this.map, this.drawing()));
 
     // The canvas is the map's tab stop; its name follows the mapped indicator.
     effect(() => {
@@ -396,6 +428,36 @@ export class ChoroplethMapComponent implements ImageTarget {
    * Moves the camera to a [minLon, minLat, maxLon, maxLat] box; returns false before the map exists. With `minZoom`,
    * a box that would need less zoom is centred at that zoom instead (a God's Eye scene drawn at the finer level).
    */
+  /**
+   * Puts a position at the centre at once, keeping zoom, pitch and bearing (wave B: the camera following a scheduled
+   * vehicle while the clock plays, called each frame, or once a second under reduced motion). False before the map.
+   */
+  centerOn(position: MapPosition): boolean {
+    if (!this.map) {
+      return false;
+    }
+    this.map.jumpTo({ center: [position[0], position[1]] });
+    return true;
+  }
+
+  /**
+   * The place drawn at a position once the map has settled (after any flight, its tiles loaded): what a click there
+   * would select. Undefined when no place is drawn there or before the map exists (wave A: "go to" coordinates on a
+   * level drawn from tiles, whose polygons the page never holds).
+   */
+  placeAtPosition(position: MapPosition): Promise<string | undefined> {
+    const map = this.map;
+    if (!map) {
+      return Promise.resolve(undefined);
+    }
+    const read = (): string | undefined =>
+      this.spots.placeAt(map, map.project([position[0], position[1]]));
+    if (!map.isMoving() && map.loaded() && map.areTilesLoaded()) {
+      return Promise.resolve(read());
+    }
+    return new Promise((resolve) => map.once('idle', () => resolve(read())));
+  }
+
   fitBox(
     bounds: readonly [number, number, number, number],
     padding: number | FitPadding = 48,
@@ -457,6 +519,27 @@ export class ChoroplethMapComponent implements ImageTarget {
    * A map error: a feature layer's or a boundary archive's tiles that could not be read are reported to the page (not
    * only in the console); an unreachable basemap (no SLA, risk R-06) falls back to boundaries-only rendering.
    */
+  /** `pointerMoved`: the mouse position at most once per animation frame, null when it leaves the map. */
+  private reportPointer(map: MapLibreMap): void {
+    let frame: number | null = null;
+    let last: MapPosition | null = null;
+    map.on('mousemove', (e) => {
+      last = roundedPosition(e.lngLat.lng, e.lngLat.lat);
+      frame ??= requestAnimationFrame(() => {
+        frame = null;
+        this.pointerMoved.emit(last);
+      });
+    });
+    map.on('mouseout', () => {
+      if (frame !== null) {
+        cancelAnimationFrame(frame);
+        frame = null;
+      }
+      last = null;
+      this.pointerMoved.emit(null);
+    });
+  }
+
   private onError(map: MapLibreMap, event: unknown): void {
     // Source errors carry the source id (MapLibre adds it to the event object at runtime).
     const sourceId = (event as { sourceId?: unknown }).sourceId;

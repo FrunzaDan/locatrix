@@ -4,33 +4,7 @@
 >
   Live
 </h2>
-<mat-button-toggle-group
-  class="mode"
-  [value]="mode()"
-  (change)="modeChange.emit($event.value)"
-  aria-label="Time shown on the map"
-  i18n-aria-label="Accessible name of the History or Now switch@@live.mode.label"
-  hideSingleSelectionIndicator
->
-  <mat-button-toggle value="history" i18n="Switch: the map shows a chosen period@@live.mode.history"
-    >History</mat-button-toggle
-  >
-  <mat-button-toggle
-    value="now"
-    i18n="Switch: the map shows the latest period and live layers@@live.mode.now"
-    >Now</mat-button-toggle
-  >
-</mat-button-toggle-group>
-@if (mode() === 'now') {
-  @if (latestPeriod(); as period) {
-    <p
-      class="hint lx-muted latest"
-      i18n="Under the Now switch, the fill's period@@live.mode.latest"
-    >
-      Latest published: {{ period }}
-    </p>
-  }
-} @else if (anyOn()) {
+@if (mode() === 'history' && anyOn()) {
   <p
     class="hint lx-muted"
     i18n="Under the History switch while live layers are on@@live.mode.paused"
@@ -115,19 +89,6 @@
             </button>
           }
         </div>
-        @if ((e.info.windows ?? []).length > 1) {
-          <mat-button-toggle-group
-            class="windows"
-            [value]="view.window"
-            (change)="windowChange.emit($event.value)"
-            [attr.aria-label]="windowsLabel(e.info.title)"
-            hideSingleSelectionIndicator
-          >
-            @for (w of e.info.windows; track w) {
-              <mat-button-toggle [value]="w">{{ windowLabel(w) }}</mat-button-toggle>
-            }
-          </mat-button-toggle-group>
-        }
         @if (view.events; as events) {
           <p class="lx-muted count">
             <ng-container
@@ -136,6 +97,9 @@
               of the map</ng-container
             >
           </p>
+        }
+        @if (inView(view); as text) {
+          <p class="lx-muted count in-view">{{ text }}</p>
         }
         <p class="hint lx-muted">{{ view.adapter.mapKey }}</p>
       }

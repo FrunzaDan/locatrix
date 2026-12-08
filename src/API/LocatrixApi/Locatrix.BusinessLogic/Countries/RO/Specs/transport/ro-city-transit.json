@@ -51,8 +51,8 @@
       "ro": "Stațiile din fluxuri diferite sunt numărate separat, chiar în același loc. Autocarele județene, trenurile și orașele ale căror fluxuri nu sunt listate în surse nu sunt incluse."
     },
     {
-      "en": "Most feeds state no licence: TPBI's (gtfs.tpbi.ro), those hosted on external.gtfs.ro or gtfs.opendev.ro, and those of Sibiu and Timișoara are recorded as \"licence not stated\". The feeds of Brașov and Galați are unofficial ones built from OpenStreetMap (ODbL; Galați's also CC BY 4.0): their attribution is shown. Locatrix publishes only counts per place, never the feeds.",
-      "ro": "Majoritatea fluxurilor nu menționează o licență: cel al TPBI (gtfs.tpbi.ro), cele găzduite pe external.gtfs.ro sau gtfs.opendev.ro, cele din Sibiu și Timișoara sunt înregistrate cu „licență nemenționată”. Fluxurile din Brașov și Galați sunt neoficiale, construite din OpenStreetMap (ODbL; cel din Galați și CC BY 4.0): atribuirea lor este afișată. Locatrix publică doar numărători pe loc, niciodată fluxurile."
+      "en": "Most feeds state no licence: TPBI's (gtfs.tpbi.ro), those hosted on external.gtfs.ro or gtfs.opendev.ro, and those of Sibiu and Timișoara are recorded as \"licence not stated\". The feeds of Brașov and Galați are unofficial ones built from OpenStreetMap (ODbL; Galați's also CC BY 4.0): their attribution is shown. Locatrix publishes the counts per place and, for the map, the feeds' scheduled trips (stops and timetabled times, never live positions).",
+      "ro": "Majoritatea fluxurilor nu menționează o licență: cel al TPBI (gtfs.tpbi.ro), cele găzduite pe external.gtfs.ro sau gtfs.opendev.ro, cele din Sibiu și Timișoara sunt înregistrate cu „licență nemenționată”. Fluxurile din Brașov și Galați sunt neoficiale, construite din OpenStreetMap (ODbL; cel din Galați și CC BY 4.0): atribuirea lor este afișată. Locatrix publică numărătorile pe loc și, pentru hartă, cursele programate din fluxuri (stațiile și orele din mers, niciodată poziții în timp real)."
     }
   ],
   "feeds": [

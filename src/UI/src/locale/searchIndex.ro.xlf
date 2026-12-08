@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "searchIndex" area (ADR-0026, ai_docs/i18n.md): ids start with "searchIndex.". Wave C (ADR-0075), agent C4. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="searchIndex.loading">
+      <notes>
+        <note category="description">Line of the map&apos;s search while the names of the map layers&apos; features load (the first search)</note>
+      </notes>
+      <segment>
+        <source> Looking up the map layers&apos; features… </source>
+        <target>Se caută elementele straturilor de hartă…</target>
+      </segment>
+    </unit>
+    <unit id="searchIndex.failed">
+      <notes>
+        <note category="description">Line of the map&apos;s search when the names of the map layers&apos; features could not be loaded</note>
+      </notes>
+      <segment>
+        <source> The map layers&apos; features could not be loaded; places are still found. </source>
+        <target>Elementele straturilor de hartă nu au putut fi încărcate; locurile sunt găsite în continuare.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

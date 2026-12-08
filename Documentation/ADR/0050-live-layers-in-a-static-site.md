@@ -45,3 +45,14 @@ ADR 1 (`gods-eye-design.md` §1, §4–6; `live-transport.md`; `live-webcams.md`
 - States: stale after 3 × refresh without success; failed when the first attempt fails or after 10 × refresh with the
   last attempt failed (this ADR names the states, not the rule).
 - e2e `live.spec.ts` with a stubbed feed (no network); performance case `gods-eye-live`.
+
+## Amendment (2026-12-08): EMSC as a second layer and a start-time token
+- Owner: "EMSC as a separate layer, skip the rest for now" (Research note 12 §2.2). `ro-emsc-earthquakes` (feed
+  `emsc-fdsn-geojson`, drawn as `points`; 60 s; hour, day, week; the USGS box) beside `ro-usgs-earthquakes`, never
+  merged: one earthquake can show in both, each with its own chip and credit. Source `emsc-seismicportal` (CC BY 4.0,
+  commercial use allowed, terms read 2026-12-08; CORS `*`, no key). Over the 30 days before 2026-12-08 the box held 14
+  EMSC events and 1 USGS event.
+- A URL may carry `{start}` instead of `{window}`: the browser fills in the window's start (UTC, to the minute) at each
+  request; the URL with `{start}` unfilled stays the feed's key. The pipeline keeps it only with windows of a known
+  length (hour, day, week, month). Still only the catalog's https template is fetched.
+- Open-Meteo, satellite passes, ANM warnings and Copernicus EMS: not now (owner).

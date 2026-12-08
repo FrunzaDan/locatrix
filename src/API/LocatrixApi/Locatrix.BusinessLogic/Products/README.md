@@ -16,6 +16,7 @@ names no provider and no country; the country's spec and pack files say what to 
 | `Links/` | strongest pairs of indicators (`links.json`) | [Links](Links/README.md) |
 | `Twins/` | places that started alike (`twins/<CC>/<level>.json`) | [Twins](Twins/README.md) |
 | `Checks/` | two-source checks (`checks.json`) | [Checks](Checks/README.md) |
+| `SearchIndex/` | named features of the point overlays (`search/<CC>/features.json`) | [SearchIndex](SearchIndex/README.md) |
 
 ## Adding to it
 

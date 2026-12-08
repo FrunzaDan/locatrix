@@ -7,12 +7,17 @@
         Points nearby
       </h3>
     }
-    <p
-      class="lx-muted how"
-      i18n="How the points near a place are measured and ordered@@nearby.points.how"
-    >
-      Straight-line distance from the place's bounding box, nearest first; not the distance by road.
-    </p>
+    @if (from() === 'point') {
+      <p class="lx-muted how">{{ howPoint }}</p>
+    } @else {
+      <p
+        class="lx-muted how"
+        i18n="How the points near a place are measured and ordered@@nearby.points.how"
+      >
+        Straight-line distance from the place's bounding box, nearest first; not the distance by
+        road.
+      </p>
+    }
     @if (views().length > 0) {
       <mat-button-toggle-group
         class="radii"
@@ -51,7 +56,13 @@
               <ul tabindex="-1" class="lx-stagger">
                 @for (p of v.points; track p.id) {
                   <li [style.--lx-i]="$index">
-                    <span class="name">{{ p.name }}</span>
+                    @if (selectable()) {
+                      <button type="button" class="name pick" (click)="choose(v.id, p.id)">
+                        {{ p.name }}
+                      </button>
+                    } @else {
+                      <span class="name">{{ p.name }}</span>
+                    }
                     @if (p.detail) {
                       <span class="lx-muted"> · {{ p.detail }}</span>
                     }

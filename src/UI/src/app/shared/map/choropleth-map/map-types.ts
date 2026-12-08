@@ -113,6 +113,11 @@ export interface MapFeatureRef {
  */
 export interface MapFeaturePick extends MapFeatureRef {
   readonly properties: Readonly<Record<string, OverlayValue>>;
+  /**
+   * A point feature's [lng, lat] as the map drew it (wave A: "Points nearby" from a point of a tiled layer, whose GeoJSON
+   * is never downloaded); absent for lines and areas.
+   */
+  readonly position?: MapPosition;
 }
 
 /** Camera position, as reported by `viewChanged` and accepted by `initialView`. */
@@ -122,6 +127,15 @@ export interface MapView {
   readonly pitch: number;
   readonly bearing: number;
 }
+
+/**
+ * What the camera shows, as [west, south, east, north] in degrees (rounded like `MapView`), reported by
+ * `boundsChanged` after every move (wave A: counts "in view" on God's Eye).
+ */
+export type MapBounds = readonly [number, number, number, number];
+
+/** A position on the map as [longitude, latitude], rounded to 5 decimals (about a metre). */
+export type MapPosition = readonly [number, number];
 
 export interface FitPadding {
   readonly top: number;

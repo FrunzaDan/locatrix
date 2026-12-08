@@ -40,6 +40,8 @@ import { PlaceArtifact } from '../../interfaces/place';
 import { RepresentationArtifact } from '../../interfaces/representation';
 import { TwinsArtifact } from '../../interfaces/twins';
 import { TimetableArtifact } from '../../interfaces/timetable';
+import { TransitFeedArtifact, TransitIndexArtifact } from '../../interfaces/transit';
+import { SearchIndexArtifact } from '../../interfaces/search-index';
 import { ContentExamplesArtifact, CountryContentArtifact } from '../../interfaces/content';
 import { localiseCatalog, localiseDetails, TextTable } from './catalog-text';
 import { appLanguage, SOURCE_LANGUAGE } from '../i18n/locale';
@@ -382,6 +384,30 @@ export class StaticDataSource extends LocatrixDataSource {
         c.timetable
           ? this.get<TimetableArtifact>(c.timetable, PREVIOUS_VERSION.own)
           : throwError(() => new Error(`No timetable published for ${countryCode}`)),
+      ),
+    );
+  }
+
+  override transitIndex(countryCode: string): Observable<TransitIndexArtifact> {
+    return this.country(countryCode).pipe(
+      switchMap((c) =>
+        c.transit
+          ? this.get<TransitIndexArtifact>(c.transit, PREVIOUS_VERSION.newKind)
+          : throwError(() => new Error(`No city transit published for ${countryCode}`)),
+      ),
+    );
+  }
+
+  override transitFeed(path: string): Observable<TransitFeedArtifact> {
+    return this.get<TransitFeedArtifact>(path, PREVIOUS_VERSION.newKind);
+  }
+
+  override searchIndex(countryCode: string): Observable<SearchIndexArtifact> {
+    return this.country(countryCode).pipe(
+      switchMap((c) =>
+        c.searchIndex
+          ? this.get<SearchIndexArtifact>(c.searchIndex, PREVIOUS_VERSION.newKind)
+          : throwError(() => new Error(`No search index published for ${countryCode}`)),
       ),
     );
   }

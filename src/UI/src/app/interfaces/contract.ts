@@ -42,6 +42,16 @@ import type {
   TimetableTrain,
 } from './timetable';
 import type {
+  TransitFeedArtifact,
+  TransitFeedEntry,
+  TransitIndexArtifact,
+  TransitRoute,
+  TransitService,
+  TransitStop,
+  TransitTrip,
+} from './transit';
+import type { SearchIndexArtifact, SearchIndexFeature, SearchIndexLayer } from './search-index';
+import type {
   IndicatorLink,
   LinkControl,
   LinkControlResult,
@@ -214,6 +224,18 @@ export type ContractChecks = [
   Expect<Mirrors<TimetableTrain, Published.TimetableTrain>>,
   Expect<Mirrors<TimetableCalendar, Published.TimetableCalendar>>,
   Expect<Mirrors<TimetableStop, Published.TimetableStop>>,
+  // transit/<CC>/index.json and transit/<CC>/<feed>.json (ADR-0074)
+  Expect<Mirrors<TransitIndexArtifact, Published.TransitIndexArtifact>>,
+  Expect<Mirrors<TransitFeedEntry, Published.TransitFeedEntry>>,
+  Expect<Mirrors<TransitFeedArtifact, Published.TransitFeedArtifact>>,
+  Expect<Mirrors<TransitRoute, Published.TransitRoute>>,
+  Expect<Mirrors<TransitService, Published.TransitService>>,
+  Expect<Mirrors<TransitStop, Published.TransitStop>>,
+  Expect<Mirrors<TransitTrip, Published.TransitTrip>>,
+  // search/<CC>/features.json (ADR-0075)
+  Expect<Mirrors<SearchIndexArtifact, Published.SearchIndexArtifact>>,
+  Expect<Mirrors<SearchIndexLayer, Published.SearchIndexLayer>>,
+  Expect<Mirrors<SearchIndexFeature, Published.SearchIndexFeature>>,
   // content/<CC>.json and content/<CC>.examples.json (ADR-0063)
   Expect<Mirrors<CountryContentArtifact, Published.CountryContentArtifact>>,
   Expect<Mirrors<ContentExamplesArtifact, Published.ContentExamplesArtifact>>,

@@ -1,12 +1,27 @@
-# Handoff (2026-12-07, wave 22)
+# Handoff (2026-12-08, waves B and C)
 
 ## Opening prompt for the next session
 
-> Read CLAUDE.md, ai_docs/index.md, this file and ai_docs/status.md, then wait for what I ask. Git is mine. Wave 22
-> is done; see history and the roadmap's open items and "Wave 22" assumptions.
+> Read CLAUDE.md, ai_docs/index.md, this file and ai_docs/status.md, then wait for what I ask. Git is mine. Waves A,
+> B and C (God's Eye console; time and city transit; area and analyst) are done; see history and the roadmap rows.
 
 ## Where it stopped
 
+- Wave B (2026-12-07, after wave A; ADR-0074 proposed; owner: "B, then C", smooth follow, skip e2e, all 28 feeds)
+  is done and merged: timeline bar, event feed, scheduled city transit (pipeline step `transit`, `transit/RO/`), train
+  and city vehicle card with Follow (`ai_docs/gods-eye-time.md`). Gate `--skip-e2e` passed; **not opened in a browser,
+  no e2e** (several e2e locators were moved to the timeline bar without running). Owner answered 2026-12-08: the metro
+  is interpolated (transit rebuilt). Not committed.
+- Wave C (2026-12-08; ADR-0075 proposed; chained after B) is done and merged: draw an area → report (`area=`), measure,
+  watch list (`pins=`), fixed-grammar questions in the command box, overlay feature search from `search/RO/features.json`
+  (pipeline step `search-index`), research note 12 on keyless live sources (`ai_docs/gods-eye-analyst.md`). Gate
+  `--skip-e2e` passed; **not opened in a browser, no e2e**. Owner questions in the roadmap row "Wave C". Not committed.
+- Recommended next: `./run.sh` and look at God's Eye (timeline, transit, follow, draw, pins, questions), then
+  `./build-test.sh --full` (several e2e locators moved to the timeline bar); no owner questions open from waves B and C.
+- Wave A (2026-12-07, after wave 22; ADR-0073 proposed; UI only) is done and merged: God's Eye counts in view, view
+  summary, grouped layer rows, status strip, command box and keys, coordinates in the search, nearby from a point
+  (`ai_docs/gods-eye-console.md`). Gate `./build-test.sh --skip-e2e` (owner: no e2e) passed; **not opened in a browser
+  and no e2e run**: run `./run.sh` and look, then `./build-test.sh` (smoke + affected) when convenient. Not committed.
 - Wave 22 (2026-12-07, ADR-0070 accepted, ADRs 0071–0072 proposed) is done and merged: build speed (flood and climate
   caches keyed by what they compute, `build --keep`, comment-insensitive code hashes; full build 621 s), a tiered e2e
   gate (`./build-test.sh` = smoke + affected, `--full` before a release), climate 2023 break, check names with the

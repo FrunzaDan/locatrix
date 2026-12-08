@@ -203,6 +203,14 @@
         "content": {
           "description": "Path of the country's `content/<CC>.json` (ADR-0063: dashboard, level words, examples); absent when none is published.",
           "type": "string"
+        },
+        "transit": {
+          "description": "Path of the country's `transit/<CC>/index.json` (ADR-0074: scheduled city transit, one file per feed); absent when none is published (an additive optional member, ADR-0070).",
+          "type": "string"
+        },
+        "searchIndex": {
+          "description": "Path of the country's `search/<CC>/features.json` (ADR-0075: the named features of its point overlays); absent when none is published (an additive optional member, ADR-0070).",
+          "type": "string"
         }
       },
       "required": [
@@ -578,7 +586,7 @@
           }
         },
         "url": {
-          "description": "The feed URL; `{window}` is replaced by one of Windows.",
+          "description": "The feed URL; `{window}` is replaced by one of Windows, `{start}` by that window's start (UTC, to the minute, `2026-12-08T07:31:00`) at each request.",
           "type": "string"
         },
         "kind": {
@@ -586,7 +594,7 @@
           "type": "string"
         },
         "feed": {
-          "description": "How its answer is read (ADR-0063): the web app's feed adapter of this kind parses it (`usgs-geojson`, the USGS summary GeoJSON). A feed kind the app does not know is named in the panel and never fetched or drawn.",
+          "description": "How its answer is read (ADR-0063): the web app's feed adapter of this kind parses it (`usgs-geojson`, the USGS summary GeoJSON; `emsc-fdsn-geojson`, EMSC's FDSN event service as GeoJSON). A feed kind the app does not know is named in the panel and never fetched or drawn.",
           "type": "string"
         },
         "refreshSeconds": {

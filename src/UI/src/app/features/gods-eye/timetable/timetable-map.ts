@@ -4,7 +4,13 @@
  * track: no OpenStreetMap line is used), and the same trains as table rows. Scheduled, never live.
  */
 import type { OverlayCollection, OverlayFeature } from '../../../interfaces/catalog';
-import type { TimetableArtifact, TimetableStation } from '../../../interfaces/timetable';
+import type {
+  TimetableArtifact,
+  TimetableStation,
+  TimetableTrain,
+} from '../../../interfaces/timetable';
+import type { MapPosition } from '../../../shared/map/choropleth-map/map-types';
+import type { ScheduledVehicle, ScheduledVehicleStop } from './scheduled-vehicle';
 import {
   hasPosition,
   runningTrains,
@@ -25,6 +31,8 @@ export interface ScheduledTrain {
   readonly destination: TimetableStation;
   /** Null when a stop's station is unknown. */
   readonly position: ScheduledPosition | null;
+  /** The timetable's train (its stops, for the follow card). */
+  readonly train: TimetableTrain;
 }
 
 /** The trains scheduled at `seconds` on `date`, by label. */
@@ -49,6 +57,7 @@ export function scheduledTrains(
       origin,
       destination,
       position: scheduledPosition(train, time, stations),
+      train,
     });
   }
   return trains.sort(
@@ -111,6 +120,60 @@ export function trainSegments(trains: readonly ScheduledTrain[]): OverlayCollect
     });
   }
   return { type: 'FeatureCollection', features };
+}
+
+/**
+ * The trains as vehicles for the follow card (`ScheduledVehicle`, wave B): label, operator, destination, where the
+ * timetable puts each and, read on first use only (the clock can tick every frame), its stops with their times. A stop
+ * time is its arrival, else its departure (the first stop). `layerId` is the map layer the trains are drawn in.
+ */
+export function trainVehicles(
+  trains: readonly ScheduledTrain[],
+  timetable: TimetableArtifact,
+  layerId: string,
+): ScheduledVehicle[] {
+  const stations = stationIndex(timetable);
+  const sources = new Map(timetable.operators.map((o) => [o.name, o.sourceId]));
+  return trains.map((t) => {
+    let stops: readonly ScheduledVehicleStop[] | undefined;
+    const lonLat = t.position?.lonLat;
+    return {
+      id: t.id,
+      layerId,
+      kind: 'train',
+      label: t.label,
+      operator: t.operator,
+      mode: 'train',
+      destination: t.destination.name,
+      position: lonLat ? ([round(lonLat[0]), round(lonLat[1])] as MapPosition) : null,
+      get stops(): readonly ScheduledVehicleStop[] {
+        stops ??= trainStops(t.train, stations);
+        return stops;
+      },
+      sourceId: sources.get(t.operator) ?? '',
+    };
+  });
+}
+
+function trainStops(
+  train: TimetableTrain,
+  stations: ReadonlyMap<string, TimetableStation>,
+): ScheduledVehicleStop[] {
+  const stops: ScheduledVehicleStop[] = [];
+  for (const stop of train.stops) {
+    const station = stations.get(stop.station);
+    if (!station) {
+      continue;
+    }
+    stops.push({
+      name: station.name,
+      position: hasPosition(station)
+        ? ([round(station.longitude), round(station.latitude)] as MapPosition)
+        : null,
+      time: stop.arrival ?? stop.departure ?? 0,
+    });
+  }
+  return stops;
 }
 
 function round(value: number): number {

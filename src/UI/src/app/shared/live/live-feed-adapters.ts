@@ -1,4 +1,5 @@
 import { LiveFeedAdapter } from './live-feed-adapter';
+import { EMSC_EARTHQUAKES } from './emsc-earthquakes.adapter';
 import { USGS_EARTHQUAKES } from './usgs-earthquakes.adapter';
 
 /**
@@ -8,7 +9,7 @@ import { USGS_EARTHQUAKES } from './usgs-earthquakes.adapter';
  * so pure code and tests read it without TestBed. Add a feed kind here, one line per adapter.
  */
 export const LIVE_FEED_ADAPTERS: ReadonlyMap<string, LiveFeedAdapter> = new Map(
-  [USGS_EARTHQUAKES].map((adapter) => [adapter.feed, adapter]),
+  [USGS_EARTHQUAKES, EMSC_EARTHQUAKES].map((adapter) => [adapter.feed, adapter]),
 );
 
 /**

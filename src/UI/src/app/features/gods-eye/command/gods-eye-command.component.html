@@ -1,0 +1,93 @@
+<p class="lx-visually-hidden" role="status" aria-live="polite">{{ said() }}</p>
+@if (isOpen()) {
+  <div class="backdrop" aria-hidden="true" (click)="close()"></div>
+  <section
+    class="command-box"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lx-command-title"
+    #box
+    (keydown)="keepFocusIn($event, box)"
+    animate.enter="lx-enter-pop"
+  >
+    <header>
+      <h2
+        id="lx-command-title"
+        i18n="Heading of God's Eye's command box (opened with Ctrl K or slash)@@command.box.heading"
+      >
+        Commands
+      </h2>
+      <button
+        matIconButton
+        type="button"
+        aria-label="Close the command box"
+        i18n-aria-label="Closes God's Eye's command box@@command.box.close"
+        (click)="close()"
+      >
+        <lx-icon name="close" />
+      </button>
+    </header>
+    <div class="field">
+      <lx-icon name="search" [size]="20" />
+      <input
+        #input
+        type="text"
+        role="combobox"
+        autocomplete="off"
+        spellcheck="false"
+        aria-autocomplete="list"
+        aria-controls="lx-command-list"
+        aria-describedby="lx-command-problem lx-command-keys"
+        [attr.aria-expanded]="lines().length > 0"
+        [attr.aria-activedescendant]="activeId()"
+        aria-label="Command"
+        i18n-aria-label="Accessible name of the command box's input@@command.box.inputLabel"
+        placeholder="Type a command, or “help”"
+        i18n-placeholder="
+          Placeholder of the command box's input; help is the first word of the help
+          command@@command.box.placeholder"
+        [value]="text()"
+        (input)="onInput($any($event.target).value)"
+        (keydown)="onKey($event)"
+      />
+    </div>
+    <ul
+      id="lx-command-list"
+      role="listbox"
+      aria-label="Matching commands"
+      i18n-aria-label="Accessible name of the command box's list of commands@@command.box.listLabel"
+    >
+      <!-- Focus stays in the input (aria-activedescendant); a click picks a line without taking it. -->
+      @for (line of lines(); track $index) {
+        <li
+          role="option"
+          [id]="'lx-command-option-' + $index"
+          [class.active]="$index === active()"
+          [attr.aria-selected]="$index === active()"
+          [attr.aria-disabled]="line.disabled || null"
+          tabindex="-1"
+          (pointerenter)="active.set($index)"
+          (mousedown)="$event.preventDefault()"
+          (click)="pick($index)"
+          (keydown.enter)="pick($index)"
+        >
+          <span class="text">{{ line.text }}</span>
+          @if (line.detail) {
+            <span class="detail lx-muted">{{ line.detail }}</span>
+          }
+        </li>
+      }
+    </ul>
+    @if (analyst.state(); as state) {
+      <lx-analyst-answer [state]="state" (show)="showOnMap($event)" />
+    }
+    <p id="lx-command-problem" class="problem">{{ problem() }}</p>
+    <p
+      id="lx-command-keys"
+      class="keys lx-muted"
+      i18n="Keys of the command box, under its list@@command.box.keys"
+    >
+      ↑ ↓ choose · Enter runs · Esc closes
+    </p>
+  </section>
+}

@@ -1,0 +1,229 @@
+import {
+  computed,
+  effect,
+  inject,
+  Injectable,
+  linkedSignal,
+  signal,
+  untracked,
+} from '@angular/core';
+import { CATEGORICAL } from '../../../core/theme/palette';
+import type {
+  MapFeatureLayer,
+  MapFeatureRef,
+  MapPosition,
+  MapView,
+} from '../../../shared/map/choropleth-map/choropleth-map.component';
+import { reducedMotion } from '../../../shared/ui/motion';
+import { GodsEyeCamera } from '../gods-eye-camera.service';
+import { GodsEyeLevels } from '../gods-eye-levels.service';
+import type { ScheduledVehicle } from '../timetable/scheduled-vehicle';
+import { TIMETABLE_TRAINS_LAYER, TimetableClock } from '../timetable/timetable-clock.service';
+import { GodsEyeTransit } from '../transit/gods-eye-transit.service';
+import { TRANSIT_VEHICLES_LAYER } from '../transit/transit-map';
+import { trailOf, vehicleProgress } from './vehicle-progress';
+
+/** Map layer of the followed vehicle's trail. */
+export const FOLLOW_TRAIL_LAYER = 'follow-trail';
+
+/** How many centred positions are remembered to tell the camera's own moves from the reader's. */
+const REMEMBERED = 8;
+
+/** Said in the trail's tooltip. */
+const TRAIL_TEXT = $localize`:Map tooltip of the dashed line through the stops a followed vehicle has passed@@follow.trail.describe:Stops passed, joined by straight lines, not the route`;
+const NOT_LIVE = $localize`:Map tooltip line of a scheduled vehicle's trail@@follow.trail.notLive:Scheduled by the timetable, not live`;
+
+/**
+ * Wave B (ADR-0074), agent B5: a scheduled train or city vehicle picked on God's Eye, its card, and the camera that
+ * follows it while the clock moves: every clock change puts the vehicle at the centre (once a second under reduced
+ * motion, as the clock itself steps), the first time with a short flight. The reader dragging or zooming the map stops
+ * it. While followed, a dashed trail joins the stops already passed.
+ */
+@Injectable()
+export class GodsEyeFollow {
+  private readonly clock = inject(TimetableClock);
+  private readonly transit = inject(GodsEyeTransit);
+  private readonly camera = inject(GodsEyeCamera);
+  private readonly levels = inject(GodsEyeLevels);
+
+  /** The vehicle picked on the map (its layer and id). */
+  readonly picked = signal<MapFeatureRef | null>(null);
+  /** The camera follows the picked vehicle. */
+  readonly following = signal(false);
+
+  /** The picked vehicle under way now: a train from the clock, a city vehicle looked up alone (not the whole list). */
+  private readonly found = computed<ScheduledVehicle | null>(() => {
+    const ref = this.picked();
+    if (!ref) {
+      return null;
+    }
+    if (ref.layerId === TRANSIT_VEHICLES_LAYER) {
+      return this.transit.vehicle(ref.featureId);
+    }
+    return (
+      this.clock.vehicles().find((v) => v.layerId === ref.layerId && v.id === ref.featureId) ?? null
+    );
+  });
+
+  /**
+   * The picked vehicle as the clock has it now; once it no longer runs, the one last seen (the card says it is not
+   * running) so the card does not vanish; null when none is picked.
+   */
+  readonly selected = linkedSignal<
+    { ref: MapFeatureRef | null; found: ScheduledVehicle | null },
+    ScheduledVehicle | null
+  >({
+    source: () => ({ ref: this.picked(), found: this.found() }),
+    computation: ({ ref, found }, previous) => {
+      if (!ref) {
+        return null;
+      }
+      if (found) {
+        return found;
+      }
+      const last = previous?.value ?? null;
+      return last && last.layerId === ref.layerId && last.id === ref.featureId ? last : null;
+    },
+  });
+  /** The picked vehicle is under way at the clock's time. */
+  readonly running = computed(() => this.found() !== null);
+  /** Where the timetable puts it now (stops passed, next stop); null when it does not run. */
+  readonly progress = computed(() => {
+    const vehicle = this.found();
+    return vehicle ? vehicleProgress(vehicle, this.clock.seconds()) : null;
+  });
+
+  /** The trail of stops passed while following; its geometry is rebuilt only when it changes. */
+  private readonly trail = computed(
+    () => {
+      const vehicle = this.found();
+      const progress = this.progress();
+      return this.following() && vehicle && progress
+        ? trailOf(progress.passed, vehicle.id, vehicle.label)
+        : null;
+    },
+    { equal: (a, b) => a === b || (!!a && !!b && JSON.stringify(a) === JSON.stringify(b)) },
+  );
+
+  /** The map layer of the trail, in the colour of the vehicle's own layer; empty unless followed. */
+  readonly layers = computed<MapFeatureLayer[]>(() => {
+    const data = this.trail();
+    const vehicle = this.found();
+    if (!data || !vehicle || data.features.length === 0) {
+      return [];
+    }
+    const own = [...this.clock.layers(), ...this.transit.layers()].find(
+      (l) => l.id === vehicle.layerId,
+    );
+    return [
+      {
+        id: FOLLOW_TRAIL_LAYER,
+        kind: 'line',
+        data,
+        color: own?.color ?? CATEGORICAL[6],
+        describe: () => [TRAIL_TEXT, NOT_LIVE],
+        dashed: true,
+        noCard: true,
+      },
+    ];
+  });
+
+  // The positions the camera was sent to, newest last (the reader's moves end elsewhere).
+  private readonly sent: MapPosition[] = [];
+  /** The view reported before following began: not the reader's move away from the vehicle. */
+  private startView: MapView | null = null;
+  private easing = false;
+  private eased = false;
+
+  constructor() {
+    // Each clock change puts the followed vehicle at the centre.
+    const target = computed(() =>
+      this.following() && this.running() ? (this.selected()?.position ?? null) : null,
+    );
+    effect(() => {
+      const position = target();
+      if (position) {
+        untracked(() => this.centre(position));
+      } else if (!this.following()) {
+        this.easing = false;
+        this.eased = false;
+      }
+    });
+    // A move that ended away from every position sent was the reader's: stop following.
+    effect(() => {
+      const view = this.levels.currentView();
+      if (!view) {
+        return;
+      }
+      untracked(() => {
+        if (!this.following() || this.sent.length === 0 || view === this.startView) {
+          return;
+        }
+        const tolerance = Math.max(0.0002, 5.6 / 2 ** view.zoom);
+        const ours = this.sent.some(
+          (p) =>
+            Math.abs(p[0] - view.center[0]) <= tolerance &&
+            Math.abs(p[1] - view.center[1]) <= tolerance,
+        );
+        if (ours) {
+          this.easing = false;
+        } else {
+          this.following.set(false);
+        }
+      });
+    });
+  }
+
+  /** Whether a map layer's features are scheduled vehicles this service selects (the page routes their clicks here). */
+  owns(layerId: string): boolean {
+    return layerId === TIMETABLE_TRAINS_LAYER || layerId === TRANSIT_VEHICLES_LAYER;
+  }
+
+  select(ref: MapFeatureRef): void {
+    const current = this.picked();
+    if (current?.layerId !== ref.layerId || current.featureId !== ref.featureId) {
+      this.following.set(false);
+    }
+    this.picked.set(ref);
+  }
+
+  clear(): void {
+    this.following.set(false);
+    this.picked.set(null);
+  }
+
+  /** "Follow" on or off. */
+  toggleFollow(): void {
+    this.sent.length = 0;
+    this.startView = this.levels.currentView();
+    this.following.update((on) => !on);
+  }
+
+  private centre(position: MapPosition): void {
+    const map = this.camera.map();
+    if (!map) {
+      return;
+    }
+    if (this.easing) {
+      return;
+    }
+    this.remember(position);
+    const view = this.levels.currentView();
+    if (!this.eased) {
+      this.eased = true;
+      if (view && !reducedMotion()) {
+        this.easing = true;
+        map.flyToView({ ...view, center: position });
+        return;
+      }
+    }
+    map.centerOn(position);
+  }
+
+  private remember(position: MapPosition): void {
+    this.sent.push(position);
+    if (this.sent.length > REMEMBERED) {
+      this.sent.shift();
+    }
+  }
+}

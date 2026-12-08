@@ -1,0 +1,126 @@
+// The host takes no box: the bar places itself in the page's `.stage` (position: relative), above the status strip.
+:host {
+  display: contents;
+}
+
+/*
+ * Along the bottom of the map, just above the status strip (24 px): centred in the room left between the layer panel
+ * (or the table view, or the floating legend) and the right column, never over the map's credits (a licence
+ * requirement) and controls on the right. At most 640 px; a narrow room wraps its controls.
+ */
+.bar {
+  --lx-timeline-left: 12px;
+  position: absolute;
+  z-index: 1;
+  bottom: 28px;
+  left: var(--lx-timeline-left);
+  // Clears the right column (360 px at 56 px from the edge) and the attribution under it.
+  right: 428px;
+  width: fit-content;
+  max-width: 640px;
+  margin-inline: auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--lx-panel-solid);
+  box-shadow:
+    0 1px 3px var(--lx-shadow),
+    0 4px 16px var(--lx-shadow);
+  font-size: 13px;
+}
+:host(.beside-panel) .bar {
+  --lx-timeline-left: 324px;
+}
+:host(.beside-table) .bar {
+  --lx-timeline-left: 544px;
+}
+:host(.beside-legend) .bar {
+  --lx-timeline-left: 344px;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.section {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  &[hidden] {
+    display: none;
+  }
+}
+
+.value,
+.time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.period lx-period-player {
+  flex: 1 1 auto;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 1px 8px;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.date input {
+  font: inherit;
+  color: var(--lx-text);
+  background: transparent;
+  border: 1px solid var(--lx-border);
+  border-radius: 6px;
+  padding: 2px 4px;
+  &:focus-visible {
+    outline: 2px solid var(--lx-accent);
+    outline-offset: 1px;
+  }
+}
+
+.slider {
+  flex: 1 1 140px;
+  min-width: 120px;
+  margin: 0;
+}
+
+.note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12px;
+  color: var(--lx-text-secondary);
+}
+
+// Narrow screens: the full width above the status strip, compact.
+@media (max-width: 960px) {
+  .bar,
+  :host(.beside-panel) .bar,
+  :host(.beside-table) .bar,
+  :host(.beside-legend) .bar {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-width: none;
+    padding: 4px 8px;
+  }
+  .chip {
+    padding: 0 6px;
+  }
+  .slider {
+    flex-basis: 100px;
+  }
+}

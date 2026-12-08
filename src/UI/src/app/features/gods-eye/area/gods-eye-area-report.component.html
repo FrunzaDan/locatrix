@@ -1,0 +1,342 @@
+@if (area.shape()) {
+  <header>
+    <div>
+      <div class="kind">{{ kindLine() }}</div>
+      <h2 i18n="Heading of God's Eye's area report@@area.report.heading">Area report</h2>
+    </div>
+    <button
+      matIconButton
+      type="button"
+      aria-label="Close the report (the area stays on the map)"
+      i18n-aria-label="
+        Close button of God's Eye's area report; the area stays drawn@@area.report.close"
+      (click)="area.closeReport()"
+    >
+      <lx-icon name="close" />
+    </button>
+  </header>
+
+  <p class="size">
+    <ng-container i18n="Area report of God's Eye, the area's size@@area.report.size"
+      >Area: {{ size() }}</ng-container
+    >
+  </p>
+  <p class="note lx-muted">
+    <ng-container
+      i18n="Area report of God's Eye, how every number of it is computed@@area.report.computed"
+      >Computed in your browser from the files loaded.</ng-container
+    >
+  </p>
+
+  <div class="actions">
+    <button matButton="outlined" type="button" (click)="zoomTo()">
+      <lx-icon name="my_location" [size]="18" matButtonIcon />
+      <ng-container i18n="Area report of God's Eye, frames the area on the map@@area.report.zoom"
+        >Zoom to area</ng-container
+      >
+    </button>
+    <button matButton type="button" (click)="area.clear()">
+      <lx-icon name="delete" [size]="18" matButtonIcon />
+      <ng-container
+        i18n="Area report of God's Eye, removes the area and closes the report@@area.report.clear"
+        >Clear</ng-container
+      >
+    </button>
+  </div>
+  <p class="note lx-muted">
+    <ng-container i18n="Area report of God's Eye, what closing it does@@area.report.closeNote"
+      >Closing the report keeps the area on the map and in the link; Report in the layer panel opens
+      it again.</ng-container
+    >
+  </p>
+
+  @if (overlayRows().length > 0) {
+    <section aria-labelledby="area-report-layers">
+      <h3 id="area-report-layers" i18n="Area report of God's Eye, heading@@area.report.layers">
+        Layers in the area
+      </h3>
+      <ul class="rows">
+        @for (row of overlayRows(); track row.id) {
+          <li>
+            <div class="line">
+              <span class="title"
+                >{{ row.title }}
+                @if (row.year) {
+                  <span class="lx-muted"> · {{ row.year }}</span>
+                }
+              </span>
+              @switch (row.status) {
+                @case ('counted') {
+                  <span class="count" data-testid="area-layer-count">
+                    @if (row.points) {
+                      <ng-container
+                        i18n="
+                          Area report of God's Eye, the points of a layer inside the area, e.g. 12
+                          inside@@area.report.pointsInside"
+                        >{{ formatCount(row.count) }} inside</ng-container
+                      >
+                    } @else {
+                      <ng-container
+                        i18n="
+                          Area report of God's Eye, the lines or areas of a layer in or crossing the
+                          area, e.g. 12 in or crossing@@area.report.inOrCrossing"
+                        >{{ formatCount(row.count) }} in or crossing</ng-container
+                      >
+                    }
+                  </span>
+                }
+                @case ('tiled') {
+                  <span class="count lx-muted">
+                    <ng-container
+                      i18n="
+                        Area report of God's Eye, a layer drawn from map tiles has no
+                        count@@area.report.tiled"
+                      >not counted (map tiles)</ng-container
+                    >
+                  </span>
+                }
+                @case ('failed') {
+                  <span class="count lx-muted">
+                    <ng-container
+                      i18n="
+                        Area report of God's Eye, a layer whose file could not be
+                        loaded@@area.report.failed"
+                      >not loaded</ng-container
+                    >
+                  </span>
+                }
+                @default {
+                  <span class="count lx-muted">
+                    <ng-container
+                      i18n="
+                        Area report of God's Eye, a layer whose file is loading@@area.report.loading"
+                      >loading…</ng-container
+                    >
+                  </span>
+                }
+              }
+            </div>
+            <lx-source-chip [compact]="true" [sources]="row.sources" />
+          </li>
+        }
+      </ul>
+      <p class="note lx-muted">
+        <ng-container
+          i18n="
+            Area report of God's Eye, how the layers' features are counted@@area.report.layersNote"
+          >Points inside the area; lines and areas whose box meets it.</ng-container
+        >
+      </p>
+    </section>
+  }
+
+  <section aria-labelledby="area-report-places">
+    <h3 id="area-report-places">{{ levelPlural() }}</h3>
+    @if (indicatorLine(); as line) {
+      <p class="lx-muted">{{ line }}</p>
+    }
+    @if (byBounds()) {
+      <p class="note lx-muted">
+        <ng-container
+          i18n="
+            Area report of God's Eye, places of a level drawn from map tiles are judged by their
+            boxes@@area.report.byBounds"
+          >By bounds: these outlines come from map tiles, so each place is judged by its
+          box.</ng-container
+        >
+      </p>
+    }
+    @if (placesUnknown()) {
+      <p class="lx-muted">
+        <ng-container
+          i18n="
+            Area report of God's Eye, the places' boxes are not loaded (yet or at
+            all)@@area.report.placesUnknown"
+          >Not counted: the places' boxes are not loaded.</ng-container
+        >
+      </p>
+    } @else {
+      @if (total(); as t) {
+        <div class="total">
+          <p class="line">
+            <span
+              i18n="
+                Area report of God's Eye, the sum of the indicator over the places wholly
+                inside@@area.report.total"
+              >Total, places wholly inside</span
+            >
+            <span class="value" data-testid="area-total">{{ t.text }}</span>
+          </p>
+          <p class="note lx-muted">{{ totalSource() }}</p>
+          @if (t.missing > 0) {
+            <p class="note lx-muted">
+              <ng-container
+                i18n="
+                  Area report of God's Eye, places wholly inside without a value are not in the
+                  total@@area.report.totalMissing"
+                >{t.missing, plural,
+                  =1 {1 place without a value is not in the total.}
+                  other {{{ formatCount(t.missing) }} places without a value are not in the total.}
+                }</ng-container
+              >
+            </p>
+          }
+        </div>
+      }
+
+      @if (extremes(); as x) {
+        <div class="extremes">
+          <h4
+            i18n="Area report of God's Eye, the places with the highest values@@area.report.highest"
+          >
+            Highest in the area
+          </h4>
+          <ol>
+            @for (e of x.highest; track e.id) {
+              <li>
+                <button type="button" class="place" (click)="goTo(e.id)">
+                  <span class="name">{{ placeName(e.id) }}</span>
+                  <span class="value">{{ valueText(e.value) }}</span>
+                </button>
+              </li>
+            }
+          </ol>
+          @if (x.lowest.length > 0) {
+            <h4
+              i18n="Area report of God's Eye, the places with the lowest values@@area.report.lowest"
+            >
+              Lowest in the area
+            </h4>
+            <ol>
+              @for (e of x.lowest; track e.id) {
+                <li>
+                  <button type="button" class="place" (click)="goTo(e.id)">
+                    <span class="name">{{ placeName(e.id) }}</span>
+                    <span class="value">{{ valueText(e.value) }}</span>
+                  </button>
+                </li>
+              }
+            </ol>
+          }
+        </div>
+      } @else if (notRanked() === 'sensitive') {
+        <p class="note lx-muted">
+          <ng-container
+            i18n="
+              Area report of God's Eye, why a sensitive indicator gets no highest and lowest
+              lists@@area.report.sensitive"
+            >No highest or lowest list: this indicator is sensitive data and is not
+            ranked.</ng-container
+          >
+        </p>
+      }
+
+      <h4>
+        <ng-container
+          i18n="
+            Area report of God's Eye, heading of the places wholly inside, with their
+            number@@area.report.insideHeading"
+          >Wholly inside ({{ formatCount(inside().length) }})</ng-container
+        >
+      </h4>
+      @if (inside().length > 0) {
+        <ul class="places" data-testid="area-inside">
+          @for (p of insideShown(); track p.id) {
+            <li>
+              <button type="button" class="place" (click)="goTo(p.id)">
+                <span class="name">{{ placeName(p.id) }}</span>
+                @if (option()) {
+                  <span class="value" [class.lx-muted]="p.value === null">{{
+                    valueText(p.value)
+                  }}</span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+        @if (insideShown().length < inside().length) {
+          <button matButton type="button" (click)="insideMores.set(insideMores() + 1)">
+            <ng-container
+              i18n="Area report of God's Eye, shows more places of a list@@area.report.moreInside"
+              >Show more</ng-container
+            >
+          </button>
+        }
+      }
+      <h4>
+        <ng-container
+          i18n="
+            Area report of God's Eye, heading of the places partly inside, with their
+            number@@area.report.partlyHeading"
+          >Partly inside ({{ formatCount(partly().length) }})</ng-container
+        >
+      </h4>
+      @if (partly().length > 0) {
+        <ul class="places" data-testid="area-partly">
+          @for (p of partlyShown(); track p.id) {
+            <li>
+              <button type="button" class="place" (click)="goTo(p.id)">
+                <span class="name">{{ placeName(p.id) }}</span>
+                @if (option()) {
+                  <span class="value" [class.lx-muted]="p.value === null">{{
+                    valueText(p.value)
+                  }}</span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+        @if (partlyShown().length < partly().length) {
+          <button matButton type="button" (click)="partlyMores.set(partlyMores() + 1)">
+            <ng-container
+              i18n="Area report of God's Eye, shows more places of a list@@area.report.morePartly"
+              >Show more</ng-container
+            >
+          </button>
+        }
+      }
+      @if (unknownCount() > 0) {
+        <p class="note lx-muted">
+          <ng-container
+            i18n="
+              Area report of God's Eye, places with no known outline or box are not
+              judged@@area.report.unknown"
+            >{unknownCount(), plural,
+              =1 {1 place has no known outline and is left out.}
+              other {
+                {{ formatCount(unknownCount()) }} places have no known outline and are left out.
+              }
+            }</ng-container
+          >
+        </p>
+      }
+      @if (option(); as o) {
+        <lx-source-chip
+          [compact]="true"
+          [sources]="credits.layerSources()"
+          [datasetId]="o.dataset.id"
+          [indicatorId]="o.indicator.id"
+        />
+      }
+    }
+  </section>
+
+  @if (liveRows().length > 0) {
+    <section aria-labelledby="area-report-live">
+      <h3 id="area-report-live" i18n="Area report of God's Eye, heading@@area.report.live">
+        Live events in the area
+      </h3>
+      <ul class="rows">
+        @for (row of liveRows(); track row.id) {
+          <li>
+            <div class="line">
+              <span class="title">{{ row.title }}</span>
+              <span class="count" data-testid="area-live-count">{{ row.count }}</span>
+            </div>
+            <lx-source-chip [compact]="true" [sources]="row.sources" />
+          </li>
+        }
+      </ul>
+    </section>
+  }
+}

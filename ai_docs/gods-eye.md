@@ -2,7 +2,8 @@
 
 ## What it is
 
-The full-screen map page `features/gods-eye` with the place dossier. Map base: [web-map](web-map.md). Code: one
+The full-screen map page `features/gods-eye` with the place dossier. Console readouts (wave A): [gods-eye-console](gods-eye-console.md).
+Map base: [web-map](web-map.md). Code: one
 feature-local service per concern, provided by the page (map in the folder `README.md`, ADR-0062).
 
 ## How it works
@@ -48,7 +49,7 @@ feature-local service per concern, provided by the page (map in the folder `READ
 - Live layers (ADR-0050): `LiveLayerService` (page) polls only `liveUrl(layer, window)` at `refreshSeconds`; paused when
   hidden, in History, after 10 min idle, on `saveData`. Panel `lx-gods-eye-live`, table `.live-table`, dossier
   `lx-live-nearby` (100 km); `live=`, `lwin=` (never from scenes). Feed parsing, ring size, event words: the adapter of
-  the layer's feed kind `feed` (`usgs-geojson`; `kind` is the drawing, `points`; `src/app/shared/live/README.md`); an unknown feed kind is said in the panel, never drawn.
+  the layer's feed kind `feed` (`usgs-geojson`, `emsc-fdsn-geojson`: two quake layers, never merged; `kind` is the drawing, `points`; `src/app/shared/live/README.md`); an unknown feed kind is said in the panel, never drawn.
 
 ## UX waves (2026-12-05, agents G and E)
 

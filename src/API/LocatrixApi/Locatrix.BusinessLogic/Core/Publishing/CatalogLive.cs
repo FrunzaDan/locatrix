@@ -15,6 +15,18 @@ public static class CatalogLive
     /// <summary>Issue code of a live layer left out.</summary>
     public const string LiveInvalid = "live.invalid";
 
+    /// <summary>Replaced by the browser with one of the layer's windows (<c>all_{window}.geojson</c>).</summary>
+    public const string WindowToken = "{window}";
+
+    /// <summary>
+    /// Replaced by the browser, at each request, with the window's start in UTC to the minute (<c>2026-12-08T07:31:00</c>),
+    /// for a feed that takes a start time rather than a named window (EMSC's <c>starttime</c>).
+    /// </summary>
+    public const string StartToken = "{start}";
+
+    /// <summary>The windows whose length the web app knows, so <see cref="StartToken"/> can be filled in.</summary>
+    public static readonly IReadOnlyList<string> StartWindows = ["hour", "day", "week", "month"];
+
     /// <summary>The live layers to publish, or null when there are none.</summary>
     public static IReadOnlyList<LiveLayerInfo>? Published(
         IEnumerable<ICountryPack> packs, IReadOnlyList<SourceInfo> sources, IssueLog issues)
@@ -34,7 +46,8 @@ public static class CatalogLive
                 continue;
             }
 
-            if (!Uri.TryCreate(layer.Url.Replace("{window}", "x", StringComparison.Ordinal), UriKind.Absolute, out var uri)
+            if (!Uri.TryCreate(layer.Url.Replace(WindowToken, "x", StringComparison.Ordinal).Replace(StartToken, "x", StringComparison.Ordinal),
+                    UriKind.Absolute, out var uri)
                 || uri.Scheme != Uri.UriSchemeHttps)
             {
                 issues.Error(LiveInvalid, $"Live layer {layer.Id}: the URL is not an absolute https URL; left out.");
@@ -47,9 +60,16 @@ public static class CatalogLive
                 continue;
             }
 
-            if (layer.Url.Contains("{window}", StringComparison.Ordinal) != layer.Windows is { Count: > 0 })
+            var timed = layer.Url.Contains(WindowToken, StringComparison.Ordinal) || layer.Url.Contains(StartToken, StringComparison.Ordinal);
+            if (timed != layer.Windows is { Count: > 0 })
             {
-                issues.Error(LiveInvalid, $"Live layer {layer.Id}: {{window}} in the URL and the windows list must come together; left out.");
+                issues.Error(LiveInvalid, $"Live layer {layer.Id}: {{window}} or {{start}} in the URL and the windows list must come together; left out.");
+                continue;
+            }
+
+            if (layer.Url.Contains(StartToken, StringComparison.Ordinal) && layer.Windows!.FirstOrDefault(w => !StartWindows.Contains(w)) is { } odd)
+            {
+                issues.Error(LiveInvalid, $"Live layer {layer.Id}: {{start}} needs windows of a known length ({string.Join(", ", StartWindows)}), not \"{odd}\"; left out.");
                 continue;
             }
 

@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "follow" area (ADR-0026, ai_docs/i18n.md): ids start with "follow.". Wave B (ADR-0074), agent B5. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="follow.page.vehicleDetails">
+      <notes>
+        <note category="description">Accessible name of the panel with a scheduled train's or bus's details</note>
+      </notes>
+      <segment>
+        <source>Scheduled vehicle details</source>
+        <target>Detaliile vehiculului programat</target>
+      </segment>
+    </unit>
+    <unit id="follow.trail.describe">
+      <notes>
+        <note category="description">Map tooltip of the dashed line through the stops a followed vehicle has passed</note>
+      </notes>
+      <segment>
+        <source>Stops passed, joined by straight lines, not the route</source>
+        <target>Opririle parcurse, unite prin linii drepte, nu traseul</target>
+      </segment>
+    </unit>
+    <unit id="follow.trail.notLive">
+      <notes>
+        <note category="description">Map tooltip line of a scheduled vehicle&apos;s trail</note>
+      </notes>
+      <segment>
+        <source>Scheduled by the timetable, not live</source>
+        <target>Programat de orar, nu în timp real</target>
+      </segment>
+    </unit>
+    <unit id="follow.card.close">
+      <notes>
+        <note category="description">Close button of a scheduled vehicle&apos;s card</note>
+      </notes>
+      <segment>
+        <source>Close vehicle details</source>
+        <target>Închide detaliile vehiculului</target>
+      </segment>
+    </unit>
+    <unit id="follow.card.chip">
+      <notes>
+        <note category="description">Chip of a scheduled vehicle: it is not live</note>
+      </notes>
+      <segment>
+        <source>Scheduled, not live</source>
+        <target>Programat, nu în timp real</target>
+      </segment>
+    </unit>
+    <unit id="follow.card.where">
+      <notes>
+        <note category="description">Vehicle card, where the timetable puts the vehicle</note>
+      </notes>
+      <segment>
+        <source>Timetable puts it</source>
+        <target>Orarul îl plasează</target>
+      </segment>
+    </unit>
+    <unit id="follow.card.destination">
+      <notes>
+        <note category="description">Vehicle card, the vehicle&apos;s destination</note>
+      </notes>
+      <segment>
+        <source>To</source>
+        <target>Spre</target>
+      </segment>
+    </unit>
+    <unit id="follow.card.next">
+      <notes>
+        <note category="description">Vehicle card, the next stop and its scheduled time</note>
+      </notes>
+      <segment>
+        <source>Next stop</source>
+        <target>Următoarea oprire</target>
+      </segment>
+    </unit>
+    <unit id="follow.card.unplaced">
+      <notes>
+        <note category="description">Vehicle card, a stop of the vehicle has no position so the map cannot place it</note>
+      </notes>
+      <segment>
+        <source>A stop of this run has no known position, so the map cannot place it.</source>
+        <target>O oprire a acestei curse nu are poziție cunoscută, deci harta nu îl poate plasa.</target>
+      </segment>
+    </unit>
+    <unit id="follow.card.following">
+      <notes>
+        <note category="description">Vehicle card, stop following the vehicle</note>
+      </notes>
+      <segment>
+        <source>Following (stop)</source>
+        <target>Se urmărește (oprește)</target>
+      </segment>
+    </unit>
+    <unit id="follow.card.follow">
+      <notes>
+        <note category="description">Vehicle card, follow the vehicle with the camera</note>
+      </notes>
+      <segment>
+        <source>Follow</source>
+        <target>Urmărește</target>
+      </segment>
+    </unit>
+    <unit id="follow.card.stops">
+      <notes>
+        <note category="description">Accessible name of a scheduled vehicle&apos;s list of stops</note>
+      </notes>
+      <segment>
+        <source>Stops</source>
+        <target>Opriri</target>
+      </segment>
+    </unit>
+    <unit id="follow.card.stopPassed">
+      <notes>
+        <note category="description">Vehicle card, a stop the timetable has the vehicle past already</note>
+      </notes>
+      <segment>
+        <source>(passed)</source>
+        <target>(trecută)</target>
+      </segment>
+    </unit>
+    <unit id="follow.card.source">
+      <notes>
+        <note category="description">Accessible name of the source of a scheduled vehicle</note>
+      </notes>
+      <segment>
+        <source>Source</source>
+        <target>Sursa</target>
+      </segment>
+    </unit>
+    <unit id="follow.card.about">
+      <notes>
+        <note category="description">Vehicle card, what the times are</note>
+      </notes>
+      <segment>
+        <source>Times as the published timetable plans them; the position is on a straight line between two stops, not the route, and the vehicle is not tracked.</source>
+        <target>Ore așa cum le planifică orarul publicat; poziția este pe o linie dreaptă între două opriri, nu pe traseu, iar vehiculul nu este urmărit.</target>
+      </segment>
+    </unit>
+    <unit id="follow.card.notRunning">
+      <notes>
+        <note category="description">Vehicle card, the vehicle&apos;s timetable has it not running at the clock&apos;s time</note>
+      </notes>
+      <segment>
+        <source>Not running at this time</source>
+        <target>Nu circulă în acest moment</target>
+      </segment>
+    </unit>
+    <unit id="follow.card.at">
+      <notes>
+        <note category="description">Vehicle card, a scheduled vehicle standing at a stop</note>
+      </notes>
+      <segment>
+        <source>At <ph id="0" equiv="stop" disp="where.stop.name"/></source>
+        <target>La <ph id="0" equiv="stop" disp="where.stop.name"/></target>
+      </segment>
+    </unit>
+    <unit id="follow.card.between">
+      <notes>
+        <note category="description">Vehicle card, a scheduled vehicle between two stops</note>
+      </notes>
+      <segment>
+        <source>Between <ph id="0" equiv="from" disp="where.from.name"/> and <ph id="1" equiv="to" disp="where.to.name"/></source>
+        <target>Între <ph id="0" equiv="from" disp="where.from.name"/> și <ph id="1" equiv="to" disp="where.to.name"/></target>
+      </segment>
+    </unit>
+    <unit id="follow.card.modeTrain">
+      <notes>
+        <note category="description">Vehicle card, the mode of a scheduled train</note>
+      </notes>
+      <segment>
+        <source>Train</source>
+        <target>Tren</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

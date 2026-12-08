@@ -8,7 +8,9 @@ using Locatrix.Domain.Geography;
 using Locatrix.Domain.Observations;
 using Locatrix.Domain.Places;
 using Locatrix.Domain.Representation;
+using Locatrix.Domain.Search;
 using Locatrix.Domain.Timetables;
+using Locatrix.Domain.Transit;
 
 namespace Locatrix.Cli.Schema;
 
@@ -47,6 +49,9 @@ public static class ArtifactSchemas
     public const string TwinsFile = "twins.schema.json";
     public const string RepresentationFile = "representation.schema.json";
     public const string TimetableFile = "timetable.schema.json";
+    public const string TransitIndexFile = "transit-index.schema.json";
+    public const string TransitFeedFile = "transit-feed.schema.json";
+    public const string SearchIndexFile = "search-index.schema.json";
     public const string ContentFile = "content.schema.json";
     public const string ContentExamplesFile = "content-examples.schema.json";
 
@@ -125,6 +130,15 @@ public static class ArtifactSchemas
             Document(TimetableFile, "Locatrix timetable (timetables/<CC>.json)",
                 "A country's scheduled passenger trains as the operators' timetables give them: stations with positions, trains with calendars and timed stops, and the credits (ADR-0051). Scheduled, never live. Written compact, nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(TimetableArtifact))),
+            Document(TransitIndexFile, "Locatrix city transit index (transit/<CC>/index.json)",
+                "A country's city transit feeds whose scheduled trips are published, one file each, with their extent, validity and credits (ADR-0074). Scheduled, never live. Nulls left out.",
+                omitsNull: true, docs, b => b.Ref(typeof(TransitIndexArtifact))),
+            Document(TransitFeedFile, "Locatrix city transit feed (transit/<CC>/<feed>.json)",
+                "One city's scheduled trips from its static GTFS feed: routes, stops with positions, service calendars and trips with timed stops by index (ADR-0074). Scheduled, never live. Written compact, nulls left out.",
+                omitsNull: true, docs, b => b.Ref(typeof(TransitFeedArtifact))),
+            Document(SearchIndexFile, "Locatrix search index (search/<CC>/features.json)",
+                "The named features of a country's point overlays, each with its layer, id, name, position and place, so the web app can find one by name (ADR-0075). Only what the overlays publish; layers whose names may be persons' names are left out. Nulls left out.",
+                omitsNull: true, docs, b => b.Ref(typeof(SearchIndexArtifact))),
             Document(ContentFile, "Locatrix country content (content/<CC>.json)",
                 "A country's dashboard (stat tiles, rankings, coverage words: its headline indicators, ADR-0065), the plurals of its levels, the order of its place names and the paths of its example files per language, from Countries/<CC>/Content/dashboard.json; every id checked against the build's catalog, an entry with an unknown one left out and reported (ADR-0063). Texts per language code, English always. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(CountryContentArtifact))),
@@ -169,6 +183,9 @@ public static class ArtifactSchemas
         [(typeof(TwinBasisIndicator), nameof(TwinBasisIndicator.Period))] = Value(Period),
         [(typeof(RepresentationArtifact), nameof(RepresentationArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(TimetableArtifact), nameof(TimetableArtifact.SchemaVersion))] = Value(SchemaVersion),
+        [(typeof(TransitIndexArtifact), nameof(TransitIndexArtifact.SchemaVersion))] = Value(SchemaVersion),
+        [(typeof(TransitFeedArtifact), nameof(TransitFeedArtifact.SchemaVersion))] = Value(SchemaVersion),
+        [(typeof(SearchIndexArtifact), nameof(SearchIndexArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(GeoCode), nameof(GeoCode.Scheme))] = Value(b => b.Ref("GeoCodeScheme", () => new JsonObject
         {
             ["description"] = "A code scheme id, lower case words joined by hyphens: a shared one (`nuts`, `lau`, `county-code`, `ocha-pcode`) or the country's local register, declared by its pack (ADR-0063).",
@@ -256,6 +273,15 @@ public static class ArtifactSchemas
         [(typeof(TimetableArtifact), nameof(TimetableArtifact.Version))] = Value(Version),
         [(typeof(TimetableArtifact), nameof(TimetableArtifact.ValidFrom))] = Value(CalendarDate),
         [(typeof(TimetableArtifact), nameof(TimetableArtifact.ValidTo))] = Value(CalendarDate),
+        [(typeof(TransitIndexArtifact), nameof(TransitIndexArtifact.Version))] = Value(Version),
+        [(typeof(TransitFeedArtifact), nameof(TransitFeedArtifact.Version))] = Value(Version),
+        [(typeof(SearchIndexArtifact), nameof(SearchIndexArtifact.Version))] = Value(Version),
+        [(typeof(SearchIndexLayer), nameof(SearchIndexLayer.OverlayVersion))] = Value(Version),
+        [(typeof(SearchIndexFeature), nameof(SearchIndexFeature.Position))] = (_, s) => { s["minItems"] = 2; s["maxItems"] = 2; return s; },
+        [(typeof(TransitFeedArtifact), nameof(TransitFeedArtifact.ValidFrom))] = Value(CalendarDate),
+        [(typeof(TransitFeedArtifact), nameof(TransitFeedArtifact.ValidTo))] = Value(CalendarDate),
+        [(typeof(TransitFeedEntry), nameof(TransitFeedEntry.ValidFrom))] = Value(CalendarDate),
+        [(typeof(TransitFeedEntry), nameof(TransitFeedEntry.ValidTo))] = Value(CalendarDate),
         [(typeof(TimetableCalendar), nameof(TimetableCalendar.From))] = Value(CalendarDate),
         [(typeof(TimetableCalendar), nameof(TimetableCalendar.To))] = Value(CalendarDate),
         [(typeof(Legislature), nameof(Legislature.Id))] = Value(Year),

@@ -10,7 +10,8 @@ namespace Locatrix.BusinessLogic.Sources.Gtfs;
 /// none ("Conținutul … este proprietatea TPBI sau a părții care îl furnizează și este protejat de legislația privind
 /// proprietatea intelectuală"); external.gtfs.ro (the GTFS Inspector that hosts the other cities' feeds) and gtfs.ro
 /// show no licence or terms text. Each is recorded as "licence not stated" and used on the owner's rule O16, commercial
-/// use unconfirmed (Locatrix is non-commercial for now); only counts per place are published, never the feeds.
+/// use unconfirmed (Locatrix is non-commercial for now). Counts per place are published (<see cref="GtfsStaticBuilder"/>)
+/// and, since ADR-0074 (owner, 2026-12-07: all 28 feeds), each feed's scheduled trips (<see cref="TransitStep"/>).
 /// </summary>
 public static class GtfsFeedSources
 {

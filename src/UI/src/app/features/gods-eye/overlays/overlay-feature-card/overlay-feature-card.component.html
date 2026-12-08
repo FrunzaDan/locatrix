@@ -63,3 +63,25 @@
   <lx-source-chip [sources]="sources()" />
   <lx-source-attribution [sources]="sources()" />
 </section>
+@if (nearbyBox(); as box) {
+  <lx-nearby-points
+    [box]="box"
+    [layers]="layers()"
+    from="point"
+    [exclude]="self()"
+    [selectable]="true"
+    [layerLevel]="3"
+    (pointSelected)="pointSelected.emit($event)"
+  />
+} @else if (unlocated()) {
+  <p
+    class="lx-muted"
+    data-testid="nearby-unlocated"
+    i18n="
+      A selected point has no position the app can measure from (drawn from map
+      tiles)@@nearbyFeature.card.noPosition"
+  >
+    Points nearby are not listed: this feature's position is not available (it is drawn from map
+    tiles).
+  </p>
+}

@@ -214,9 +214,9 @@ public static class GtfsFeed
         return stops;
     }
 
-    private sealed record CalendarRow(string ServiceId, bool[] Days, DateOnly Start, DateOnly End);
+    internal sealed record CalendarRow(string ServiceId, bool[] Days, DateOnly Start, DateOnly End);
 
-    private static List<CalendarRow> ReadCalendar(ZipArchive archive)
+    internal static List<CalendarRow> ReadCalendar(ZipArchive archive)
     {
         string[] days = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
         var rows = new List<CalendarRow>();
@@ -230,7 +230,7 @@ public static class GtfsFeed
     }
 
     /// <summary><c>calendar_dates.txt</c> by service: dates added (type 1) and removed (type 2).</summary>
-    private static Dictionary<string, List<(DateOnly Date, bool Added)>> ReadCalendarDates(ZipArchive archive)
+    internal static Dictionary<string, List<(DateOnly Date, bool Added)>> ReadCalendarDates(ZipArchive archive)
     {
         var byService = new Dictionary<string, List<(DateOnly, bool)>>(StringComparer.Ordinal);
         foreach (var row in Rows(archive, "calendar_dates.txt", isRequired: false, "service_id", "date", "exception_type"))
@@ -252,7 +252,7 @@ public static class GtfsFeed
         return byService;
     }
 
-    private static (DateOnly From, DateOnly To) Span(List<CalendarRow> calendars, Dictionary<string, List<(DateOnly Date, bool Added)>> exceptions)
+    internal static (DateOnly From, DateOnly To) Span(List<CalendarRow> calendars, Dictionary<string, List<(DateOnly Date, bool Added)>> exceptions)
     {
         var dates = calendars.SelectMany(c => new[] { c.Start, c.End }).Concat(exceptions.Values.SelectMany(l => l.Select(e => e.Date))).ToList();
         var (from, to) = (dates.Min(), dates.Max());
@@ -264,7 +264,7 @@ public static class GtfsFeed
         return (from, to);
     }
 
-    private static HashSet<DateOnly> ServiceDates(
+    internal static HashSet<DateOnly> ServiceDates(
         string serviceId, List<CalendarRow> calendars, Dictionary<string, List<(DateOnly Date, bool Added)>> exceptions, DateOnly from, DateOnly to)
     {
         var dates = new HashSet<DateOnly>();
@@ -314,7 +314,7 @@ public static class GtfsFeed
             : throw new InvalidDataException($"'{text}' is not a GTFS date (YYYYMMDD).");
     }
 
-    private static int Integer(string text, string what) =>
+    internal static int Integer(string text, string what) =>
         int.TryParse(text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var value)
             ? value
             : throw new InvalidDataException($"{what} '{text}' is not a whole number.");

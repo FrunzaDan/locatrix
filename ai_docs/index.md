@@ -47,7 +47,10 @@ Web (Angular):
 - [web-structure](web-structure.md) — folders, dependency rules, stores and data source, levels, freshness, UI kit, charts, languages.
 - [web-map](web-map.md) — the map, level roles, basemap, tiled boundaries and overlays, attribution. Map parts:
   `shared/map/choropleth-map/README.md`; the split pages each have a folder README too.
-- [gods-eye](gods-eye.md) — the God's Eye page: fills, outlines, search, URL state, dossier, scenes.
+- [gods-eye](gods-eye.md) — the God's Eye page: fills, outlines, search, URL state, dossier, scenes. [gods-eye-console](gods-eye-console.md) —
+  wave A (ADR-0073): counts in view, view summary, grouped layer rows, status strip, command box and keys, nearby from a point.
+  [gods-eye-time](gods-eye-time.md) — wave B (ADR-0074): timeline bar, event feed, scheduled city transit (`transit/`), following a vehicle.
+  [gods-eye-analyst](gods-eye-analyst.md) — wave C (ADR-0075): draw an area → report, measure, watch list, questions, feature search index.
 - [web-views](web-views.md) — play through time, PNG downloads, print, `/embed/map`, dashboard (waves 11–13).
 - [web-value-views](web-value-views.md) — values computed in the browser: change, difference, per inhabitant, per km².
 - [indicator-kind](indicator-kind.md) — observed vs modelled indicators: specs, place files, labels, what skips them.

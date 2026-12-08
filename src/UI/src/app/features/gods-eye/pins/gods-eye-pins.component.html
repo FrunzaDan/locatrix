@@ -1,0 +1,115 @@
+<section class="pins" aria-labelledby="pins-heading" data-testid="pins">
+  <h2 id="pins-heading">
+    <ng-container
+      i18n="Heading of the watch list in the layer panel; n is the number of pins@@pins.heading"
+      >Watch list ({{ countText() }})</ng-container
+    >
+  </h2>
+  @if (list().length === 0) {
+    <p class="hint lx-muted" data-testid="pins-hint">
+      <ng-container i18n="Hint under the empty watch list@@pins.hint"
+        >Pin places or features from their card.</ng-container
+      >
+    </p>
+  } @else {
+    <ul class="rows">
+      @for (row of list(); track row.key) {
+        <li class="row" [attr.data-testid]="'pin-row'">
+          <button
+            type="button"
+            class="open"
+            [attr.aria-current]="isSelected(row.pin) ? 'true' : null"
+            (click)="open(row)"
+          >
+            <span class="name">{{ row.name }}</span>
+            @if (row.chip) {
+              <span class="chip">{{ row.chip }}</span>
+            }
+            @if (row.value; as value) {
+              <span class="line" data-testid="pin-value">{{ valueText(value) }}</span>
+            }
+            @if (row.pin.kind === 'feature' && row.layerOff) {
+              <span class="line lx-muted" data-testid="pin-layer-off">
+                <ng-container
+                  i18n="
+                    Watch list row of a feature whose layer is switched off; choosing it switches
+                    the layer on@@pins.row.layerOff"
+                  >Layer is off; choosing it switches it on</ng-container
+                >
+              </span>
+            }
+            @if (row.view === 'in') {
+              <span class="line lx-muted" data-testid="pin-view">
+                <ng-container
+                  i18n="Watch list row: the pin is in the visible part of the map@@pins.row.inView"
+                  >in view</ng-container
+                >
+              </span>
+            } @else if (row.view === 'out') {
+              <span class="line lx-muted" data-testid="pin-view">
+                <ng-container
+                  i18n="
+                    Watch list row: the pin is outside the visible part of the map@@pins.row.outView"
+                  >outside the view</ng-container
+                >
+              </span>
+            } @else {
+              <span class="line lx-muted" data-testid="pin-view">
+                <ng-container
+                  i18n="
+                    Watch list row: the pin's position is not known in the
+                    browser@@pins.row.noPosition"
+                  >position not known</ng-container
+                >
+              </span>
+            }
+          </button>
+          <button
+            matIconButton
+            type="button"
+            class="remove"
+            aria-label="Remove {{ row.name }} from the watch list"
+            i18n-aria-label="
+              Name of the button removing a pin; the name is the pin's@@pins.row.remove"
+            (click)="pins.remove(row.pin)"
+          >
+            <lx-icon name="close" />
+          </button>
+        </li>
+      }
+    </ul>
+    <div class="actions">
+      <button matButton="outlined" type="button" [disabled]="!fit()" (click)="showAll()">
+        <lx-icon name="map" matButtonIcon />
+        <ng-container i18n="Button of the watch list: fit the map to the pins@@pins.showAll"
+          >Show all</ng-container
+        >
+      </button>
+      <button matButton type="button" (click)="pins.clear()">
+        <lx-icon name="delete" matButtonIcon />
+        <ng-container i18n="Button of the watch list: remove every pin@@pins.clear"
+          >Clear all</ng-container
+        >
+      </button>
+    </div>
+    @if (unplaced() > 0) {
+      <p class="note lx-muted" data-testid="pins-unplaced">
+        <ng-container
+          i18n="
+            Under the watch list: pins with no known position are left out of Show all (a feature of
+            a layer drawn from map tiles has none in the browser); n is their number@@pins.unplaced"
+          >{unplaced(), plural,
+            =1 {
+              1 pin has no known position (map tiles or not loaded yet) and is left out of "Show
+              all".
+            }
+            other {
+              {{ unplaced() }} pins have no known position (map tiles or not loaded yet) and are
+              left out of "Show all".
+            }
+          }</ng-container
+        >
+      </p>
+    }
+  }
+</section>

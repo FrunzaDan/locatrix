@@ -1,5 +1,5 @@
 import { LngLatBoundsLike, Map as MapLibreMap } from 'maplibre-gl';
-import { FitPadding, MapView } from './map-types';
+import { FitPadding, MapBounds, MapPosition, MapView } from './map-types';
 
 /** Moving the camera and reading where it is. */
 
@@ -60,6 +60,22 @@ export function currentView(map: MapLibreMap): MapView {
     pitch: Math.round(map.getPitch()),
     bearing: Math.round(map.getBearing()),
   };
+}
+
+/** What the camera shows, [west, south, east, north], rounded to 4 decimals as the view is. */
+export function currentBounds(map: MapLibreMap): MapBounds {
+  const b = map.getBounds();
+  return [
+    round(b.getWest(), 4),
+    round(b.getSouth(), 4),
+    round(b.getEast(), 4),
+    round(b.getNorth(), 4),
+  ];
+}
+
+/** A pointer position as [longitude, latitude], rounded to 5 decimals. */
+export function roundedPosition(lng: number, lat: number): MapPosition {
+  return [round(lng, 5), round(lat, 5)];
 }
 
 function round(value: number, decimals: number): number {

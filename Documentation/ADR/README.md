@@ -76,5 +76,8 @@ Paths moved by ADR-0059 (2026-12-06): ADRs written before it name the old backen
 | [0070](0070-additive-optional-members-within-a-contract-version.md) | Additive optional members within a released contract version: optional, absence = none, same `schemaVersion`; first use the Gaps examples | Accepted (owner's go for wave 22, 2026-12-07) |
 | [0071](0071-build-speed-cache-keys-keep-and-comment-insensitive-hashes.md) | Build speed: compute caches keyed by analysis version, own files and used packages (golden tests); `build --keep`; comment-insensitive code hashes | Proposed (2026-12-07, wave 22) |
 | [0072](0072-tiered-e2e-gate.md) | Tiered e2e gate: smoke + affected (data via `changelog.json`) by default, `--full` before a release or deploy | Proposed (2026-12-07, wave 22) |
+| [0073](0073-gods-eye-console.md) | God's Eye as a console: map bounds and pointer outputs, counts in view, view summary, grouped layer rows, status strip, command box, nearby from a feature | Proposed (2026-12-07, wave A) |
+| [0074](0074-gods-eye-time-transit-follow.md) | God's Eye time: one timeline bar, an event feed, scheduled city transit (`transit/<CC>/`), following a vehicle with smooth motion (amends ADR-0051) | Proposed (2026-12-07, wave B) |
+| [0075](0075-gods-eye-area-pins-analyst.md) | God's Eye area and analyst: area report, measure, watch list (`pins=`), analyst questions in the command box, a search index of overlay features (`search/<CC>/`) | Proposed (2026-12-07, wave C) |
 
 Template: Context → Options → Decision → Consequences.

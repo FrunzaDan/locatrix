@@ -1,0 +1,556 @@
+import { DestroyRef, inject, signal } from '@angular/core';
+import { forkJoin, map, Observable, of, Subscription, switchMap, take } from 'rxjs';
+import { formatValue } from '../../../core/i18n/format';
+import { lowerFirst } from '../../../core/i18n/text';
+import { LocatrixDataSource } from '../../../core/data/data-source.service';
+import { CatalogStore, IndicatorOption } from '../../../core/stores/catalog-store.service';
+import { GeographyStore } from '../../../core/stores/geography-store.service';
+import {
+  OverlayCollection,
+  OverlayInfo,
+  parseIndicatorKey,
+  SourceInfo,
+} from '../../../interfaces/catalog';
+import { GeoLevel } from '../../../interfaces/geography';
+import { splitCoverageGaps } from '../../../shared/analytics/coverage-gaps';
+import { valueFlag } from '../../../shared/analytics/flags';
+import { ObservationIndex } from '../../../shared/analytics/observation-index';
+import { ObservationStore } from '../../../shared/analytics/observation-store.service';
+import {
+  isCategorical,
+  isRanked,
+  sensitivityNote,
+  traitFormat,
+} from '../../../shared/indicators/indicator-traits';
+import { overlayYears, YearFilter, yearFilter } from '../../../shared/map/overlay-time';
+import { GodsEyeBoundaries } from '../gods-eye-boundaries.service';
+import { GodsEyeCamera } from '../gods-eye-camera.service';
+import { GodsEyeLayerChoice } from '../gods-eye-layer-choice.service';
+import { DETAIL_ZOOM, GodsEyeLevels } from '../gods-eye-levels.service';
+import { GodsEyeOverlays } from '../gods-eye-overlays.service';
+import { GodsEyePanels } from '../gods-eye-panels.service';
+import { GodsEyeSelection } from '../gods-eye-selection.service';
+import { GodsEyeValues } from '../gods-eye-values.service';
+import { GodsEyeViewport } from '../gods-eye-viewport.service';
+import {
+  AnalystAnswer,
+  compareAnswer,
+  countAnswer,
+  layerNotCounted,
+  loadFailed,
+  nearestAnswer,
+  noPeriod,
+  notAtLevel,
+  notRanked,
+  noView,
+  rankAnswer,
+  ShowOnMap,
+  unanswered,
+  valueAnswer,
+} from './analyst-answer';
+import {
+  boxCentre,
+  CountRegion,
+  countPoints,
+  nearestPoints,
+  pickPeriod,
+  polygonCentroid,
+} from './analyst-geometry';
+import { AnalystQuestion, AnalystWhere } from './analyst-parser';
+
+/** The question asked and its answer: null while the data loads. */
+export interface AnalystState {
+  readonly question: AnalystQuestion;
+  readonly answer: AnalystAnswer | null;
+}
+
+/** A place's region: its polygon (a level from GeoJSON) or its bounding box (a level read from tiles). */
+interface PlaceRegion {
+  readonly region: CountRegion | null;
+  readonly level: GeoLevel;
+}
+
+/**
+ * Answers the command box's analyst questions (wave C, ADR-0075) from what the page has loaded or can load: an
+ * overlay's GeoJSON (switching the layer on, said so), a level's boundaries or a tiled level's bounds, a dataset's
+ * outline and the observations of one period. One question at a time (asking again drops the previous load). The
+ * figures are computed by `analyst-answer.ts`. Create it in an injection context under the page.
+ */
+export class GodsEyeAnalyst {
+  private readonly catalog = inject(CatalogStore);
+  private readonly geography = inject(GeographyStore);
+  private readonly observations = inject(ObservationStore);
+  private readonly dataSource = inject(LocatrixDataSource);
+  private readonly overlays = inject(GodsEyeOverlays);
+  private readonly viewport = inject(GodsEyeViewport);
+  private readonly boundaries = inject(GodsEyeBoundaries);
+  private readonly levels = inject(GodsEyeLevels);
+  private readonly choice = inject(GodsEyeLayerChoice);
+  private readonly values = inject(GodsEyeValues);
+  private readonly selection = inject(GodsEyeSelection);
+  private readonly camera = inject(GodsEyeCamera);
+  private readonly panels = inject(GodsEyePanels);
+  private loading: Subscription | null = null;
+
+  /** The question being answered and its answer; null before a question (or after `clear`). */
+  readonly state = signal<AnalystState | null>(null);
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.loading?.unsubscribe());
+  }
+
+  /** Answers a question; `done` gets the answer once it is shown (to say it once). */
+  ask(question: AnalystQuestion, done: (answer: AnalystAnswer) => void = () => undefined): void {
+    this.clear();
+    this.state.set({ question, answer: null });
+    this.loading = this.answer(question)
+      .pipe(take(1))
+      .subscribe({
+        next: (answer) => {
+          this.state.set({ question, answer });
+          done(answer);
+        },
+        error: () => {
+          const answer = loadFailed();
+          this.state.set({ question, answer });
+          done(answer);
+        },
+      });
+  }
+
+  clear(): void {
+    this.loading?.unsubscribe();
+    this.loading = null;
+    this.state.set(null);
+  }
+
+  /** "Show on map": the place (coloured by the indicator), the layer, or the feature the answer names. */
+  show(target: ShowOnMap): void {
+    switch (target.kind) {
+      case 'overlay':
+        this.overlays.toggleOverlay(target.overlayId, true);
+        break;
+      case 'place':
+        if (target.overlayId) {
+          this.overlays.toggleOverlay(target.overlayId, true);
+        }
+        if (target.indicatorKey) {
+          this.choice.setLayer(target.indicatorKey);
+        }
+        if (target.period) {
+          this.values.selectedPeriod.set(target.period);
+        }
+        this.selection.goToPlace(target.placeId);
+        break;
+      case 'feature': {
+        this.overlays.toggleOverlay(target.layerId, true);
+        this.selection.selectFeature({ layerId: target.layerId, featureId: target.featureId });
+        const [lng, lat] = target.position;
+        const zoom = Math.max(this.levels.currentView()?.zoom ?? 0, DETAIL_ZOOM + 1);
+        this.camera.map()?.fitBox([lng, lat, lng, lat], this.panels.fitPadding(), zoom, zoom);
+        break;
+      }
+    }
+  }
+
+  private answer(question: AnalystQuestion): Observable<AnalystAnswer> {
+    switch (question.kind) {
+      case 'count':
+        return this.count(question);
+      case 'nearest':
+        return this.nearest(question);
+      case 'rank':
+        return this.rank(question);
+      case 'value':
+        return this.value(question);
+      case 'compare':
+        return this.compare(question);
+    }
+  }
+
+  // ── Layers ──
+
+  /**
+   * A point layer's GeoJSON (the loaded file, or one fetch, switching the layer on), its year filter, and why it
+   * cannot be read (a tiled layer, lines or areas, a year it lacks).
+   */
+  private layerData(
+    id: string,
+    year: string | null,
+  ):
+    | {
+        readonly info: OverlayInfo;
+        readonly file: Observable<OverlayCollection>;
+        readonly filter: YearFilter | undefined;
+        readonly switchedOn: boolean;
+      }
+    | AnalystAnswer {
+    const entry = this.overlays.overlayEntries().find((e) => e.info.id === id);
+    if (!entry) {
+      return loadFailed();
+    }
+    const info = entry.info;
+    const sources = this.catalog.sources(info.sourceIds);
+    if (info.geometry !== 'point') {
+      return layerNotCounted(info, 'notPoints', sources);
+    }
+    if (info.tiles) {
+      return layerNotCounted(info, 'tiles', sources);
+    }
+    const years = overlayYears(info);
+    if (year && years.length > 0 && !years.includes(year)) {
+      return noPeriod(info.title, year, years, sources);
+    }
+    const shownYear = year && years.includes(year) ? year : entry.year;
+    const switchedOn = !entry.active;
+    if (switchedOn) {
+      this.overlays.toggleOverlay(id, true);
+    }
+    const state = entry.state;
+    return {
+      info,
+      file: typeof state === 'object' ? of(state) : this.dataSource.overlay(id),
+      filter: yearFilter(info, shownYear),
+      switchedOn,
+    };
+  }
+
+  /** A place's polygon, or its box at a level read from tiles; null when the boundaries do not hold it. */
+  private placeRegion(placeId: string): Observable<PlaceRegion | null> {
+    const level = this.geography.entity(placeId)?.level;
+    if (!level) {
+      return of(null);
+    }
+    return this.catalog.boundaryTiles(level)
+      ? this.geography.bounds(level).pipe(
+          map((file) => {
+            const box = file.bounds[placeId];
+            return { level, region: box ? { kind: 'box' as const, box } : null };
+          }),
+        )
+      : this.geography.boundaries(level).pipe(
+          map((file) => {
+            const feature = file.features.find((f) => f.id === placeId);
+            return { level, region: feature ? { kind: 'polygon' as const, feature } : null };
+          }),
+        );
+  }
+
+  private count(q: Extract<AnalystQuestion, { kind: 'count' }>): Observable<AnalystAnswer> {
+    const data = this.layerData(q.layer.id, q.year);
+    if ('answered' in data) {
+      return of(data);
+    }
+    const { info, filter, switchedOn } = data;
+    const layerSources = this.catalog.sources(info.sourceIds);
+    const year = filter?.prefix ?? null;
+    if (q.where.kind === 'view') {
+      const box = this.viewport.box();
+      if (!box) {
+        return of(noView());
+      }
+      return data.file.pipe(
+        map((file) =>
+          countAnswer({
+            layer: info,
+            ...countPoints(file, { kind: 'box', box }, filter),
+            where: { kind: 'view' },
+            year,
+            sources: layerSources,
+            switchedOn,
+          }),
+        ),
+      );
+    }
+    const place = q.where.place;
+    return forkJoin([data.file, this.placeRegion(place.id)]).pipe(
+      map(([file, placed]) => {
+        if (!placed?.region) {
+          return this.noBoundary(place.name);
+        }
+        const sources = this.withBoundarySource(layerSources, placed.level);
+        return countAnswer({
+          layer: info,
+          ...countPoints(file, placed.region, filter),
+          where: {
+            kind: 'place',
+            id: place.id,
+            name: place.name,
+            byBox: placed.region.kind === 'box',
+          },
+          year,
+          sources,
+          switchedOn,
+        });
+      }),
+    );
+  }
+
+  private nearest(q: Extract<AnalystQuestion, { kind: 'nearest' }>): Observable<AnalystAnswer> {
+    const data = this.layerData(q.layer.id, null);
+    if ('answered' in data) {
+      return of(data);
+    }
+    const { info, filter, switchedOn } = data;
+    const layerSources = this.catalog.sources(info.sourceIds);
+    const year = filter?.prefix ?? null;
+    const from: AnalystWhere = q.from;
+    if (from.kind === 'view') {
+      const box = this.viewport.box();
+      if (!box) {
+        return of(noView());
+      }
+      return data.file.pipe(
+        map((file) =>
+          nearestAnswer({
+            layer: info,
+            from: { kind: 'view' },
+            ...nearestPoints(file, boxCentre(box), filter),
+            year,
+            sources: layerSources,
+            switchedOn,
+          }),
+        ),
+      );
+    }
+    const place = from.place;
+    return forkJoin([data.file, this.placeRegion(place.id)]).pipe(
+      map(([file, placed]) => {
+        const region = placed?.region;
+        const centre = !region
+          ? null
+          : region.kind === 'box'
+            ? boxCentre(region.box)
+            : polygonCentroid(region.feature);
+        if (!placed || !region || !centre) {
+          return this.noBoundary(place.name);
+        }
+        return nearestAnswer({
+          layer: info,
+          from: {
+            kind: 'place',
+            name: place.name,
+            how: region.kind === 'box' ? 'box' : 'centroid',
+          },
+          ...nearestPoints(file, centre, filter),
+          year,
+          sources: this.withBoundarySource(layerSources, placed.level),
+          switchedOn,
+        });
+      }),
+    );
+  }
+
+  private noBoundary(name: string): AnalystAnswer {
+    return unanswered(
+      $localize`:Answer of the command box when a place has no outline to count or measure in; place is its name@@analyst.answer.noBoundary:${name}:place: has no outline on this map to count or measure in.`,
+    );
+  }
+
+  /** The layer's sources and the boundaries' (the polygon or box counted in). */
+  private withBoundarySource(sources: readonly SourceInfo[], level: GeoLevel): SourceInfo[] {
+    const boundary = this.catalog.boundarySource(level);
+    return boundary && !sources.some((s) => s.id === boundary.id)
+      ? [...sources, boundary]
+      : [...sources];
+  }
+
+  // ── Indicators ──
+
+  private option(key: string): IndicatorOption | undefined {
+    return this.catalog.indicatorOption(parseIndicatorKey(key));
+  }
+
+  /** How the app prints the indicator's values (unit, decimals, a category's label). */
+  private format(option: IndicatorOption): (value: number) => string {
+    const { unit, decimals } = option.indicator;
+    return traitFormat(option.indicator, (v: number) => formatValue(v, unit, decimals));
+  }
+
+  /** The indicator's periods at a level (sorted), then the observations of the period the question means. */
+  private periodValues(
+    option: IndicatorOption,
+    level: GeoLevel,
+    places: ReadonlySet<string>,
+    year: string | null,
+  ): Observable<{ period: string; index: ObservationIndex } | AnalystAnswer> {
+    const sources = this.catalog.sources(option.dataset.sourceIds);
+    return this.observations.outline(option.dataset.id).pipe(
+      take(1),
+      switchMap((outline) => {
+        const periods = outline.periods(option.indicator.id, level, places);
+        const period = pickPeriod(periods, year, option.indicator);
+        if (!period) {
+          return of(noPeriod(option.indicator.name, year ?? '', periods, sources));
+        }
+        return this.observations
+          .years(option.dataset.id, [period])
+          .pipe(map((index) => ({ period, index })));
+      }),
+    );
+  }
+
+  private unknownIndicator(): Observable<AnalystAnswer> {
+    return of(loadFailed());
+  }
+
+  private rank(q: Extract<AnalystQuestion, { kind: 'rank' }>): Observable<AnalystAnswer> {
+    const option = this.option(q.indicator.key);
+    if (!option) {
+      return this.unknownIndicator();
+    }
+    const { dataset, indicator } = option;
+    const sources = this.catalog.sources(dataset.sourceIds);
+    if (!isRanked(indicator)) {
+      const why = isCategorical(indicator)
+        ? $localize`:Why a categorical indicator (the mayor's party) is not ranked@@analyst.answer.categorical:Its values are categories.`
+        : sensitivityNote(indicator);
+      return of(notRanked(indicator, why, sources));
+    }
+    const fill = this.boundaries.fillLevel();
+    const asked = this.levels.boundaryLevels().find((l) => l === q.level?.id);
+    const level =
+      asked ??
+      (fill && dataset.geoLevels.includes(fill)
+        ? fill
+        : this.levels.boundaryLevels().find((l) => dataset.geoLevels.includes(l)));
+    if (!level || !dataset.geoLevels.includes(level)) {
+      return of(this.notAtLevel(option, this.catalog.levelName(level ?? fill), sources));
+    }
+    const ids = new Set(this.geography.atLevel(level).map((e) => e.id));
+    return this.periodValues(option, level, ids, q.year).pipe(
+      map((loaded) => {
+        if ('answered' in loaded) {
+          return loaded;
+        }
+        const { period, index } = loaded;
+        const split = splitCoverageGaps(
+          index.valuesAt(indicator.id, period, ids),
+          index,
+          dataset,
+          indicator.id,
+          period,
+        );
+        return rankAnswer({
+          key: option.key,
+          datasetId: dataset.id,
+          indicator,
+          period,
+          format: this.format(option),
+          sources,
+          end: q.end,
+          n: q.n,
+          direction: indicator.direction,
+          places: lowerFirst(this.catalog.levelPlural(level)),
+          values: split.measured,
+          gaps: split.gaps.size,
+          gapLabels: split.labels,
+          name: (id) => this.geography.name(id),
+        });
+      }),
+    );
+  }
+
+  private notAtLevel(
+    option: IndicatorOption,
+    levelName: string,
+    sources: readonly SourceInfo[],
+  ): AnalystAnswer {
+    return notAtLevel(
+      option.indicator.name,
+      levelName,
+      option.dataset.geoLevels
+        .filter((l) => this.levels.boundaryLevels().includes(l))
+        .map((l) => this.catalog.levelName(l)),
+      sources,
+    );
+  }
+
+  /** The value's flag in words, or null. */
+  private flagText(
+    option: IndicatorOption,
+    index: ObservationIndex,
+    id: string,
+    period: string,
+  ): string | null {
+    return valueFlag(option.dataset, index.flag(option.indicator.id, id, period))?.label ?? null;
+  }
+
+  private value(q: Extract<AnalystQuestion, { kind: 'value' }>): Observable<AnalystAnswer> {
+    const option = this.option(q.indicator.key);
+    const level = this.geography.entity(q.place.id)?.level;
+    if (!option || !level) {
+      return this.unknownIndicator();
+    }
+    const sources = this.catalog.sources(option.dataset.sourceIds);
+    if (!option.dataset.geoLevels.includes(level)) {
+      return of(this.notAtLevel(option, this.catalog.levelName(level), sources));
+    }
+    return this.periodValues(option, level, new Set([q.place.id]), q.year).pipe(
+      map((loaded) =>
+        'answered' in loaded
+          ? loaded
+          : valueAnswer({
+              key: option.key,
+              datasetId: option.dataset.id,
+              indicator: option.indicator,
+              period: loaded.period,
+              format: this.format(option),
+              sources,
+              place: { id: q.place.id, name: q.place.name },
+              value: loaded.index.value(option.indicator.id, q.place.id, loaded.period),
+              flag: this.flagText(option, loaded.index, q.place.id, loaded.period),
+            }),
+      ),
+    );
+  }
+
+  private compare(q: Extract<AnalystQuestion, { kind: 'compare' }>): Observable<AnalystAnswer> {
+    const option = this.option(q.indicator.key);
+    const [a, b] = q.places;
+    const levelA = this.geography.entity(a.id)?.level;
+    const levelB = this.geography.entity(b.id)?.level;
+    if (!option || !levelA || !levelB) {
+      return this.unknownIndicator();
+    }
+    const sources = this.catalog.sources(option.dataset.sourceIds);
+    const missing = [levelA, levelB].find((l) => !option.dataset.geoLevels.includes(l));
+    if (missing) {
+      return of(this.notAtLevel(option, this.catalog.levelName(missing), sources));
+    }
+    const { dataset, indicator } = option;
+    return this.observations.outline(dataset.id).pipe(
+      take(1),
+      switchMap((outline) => {
+        // The periods both places' levels have; the latest of them (or of the year asked).
+        const first = outline.periods(indicator.id, levelA, new Set([a.id]));
+        const second = new Set(outline.periods(indicator.id, levelB, new Set([b.id])));
+        const common = first.filter((p) => second.has(p));
+        const period = pickPeriod(common, q.year, indicator);
+        if (!period) {
+          return of(noPeriod(indicator.name, q.year ?? '', common, sources));
+        }
+        return this.observations.years(dataset.id, [period]).pipe(
+          map((index) => {
+            const place = (p: { id: string; name: string }) => ({
+              id: p.id,
+              name: p.name,
+              value: index.value(indicator.id, p.id, period),
+              flag: this.flagText(option, index, p.id, period),
+            });
+            return compareAnswer({
+              key: option.key,
+              datasetId: dataset.id,
+              indicator,
+              period,
+              format: this.format(option),
+              sources,
+              places: [place(a), place(b)],
+              difference: isCategorical(indicator) ? null : this.format(option),
+            });
+          }),
+        );
+      }),
+    );
+  }
+}

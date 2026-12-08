@@ -21,14 +21,22 @@ function periods(level: string): string[] {
   return manifest.coverage[INDICATOR][level];
 }
 
-/** Steps three periods forward; after each, the period select, the legend and the URL follow. */
-async function stepThree(page: Page, scope: Locator, from: string[]): Promise<void> {
+/**
+ * Steps three periods forward; after each, the period select, the legend and the URL follow. `player` holds the period
+ * player when it is not beside the select (God's Eye's timeline bar, wave B).
+ */
+async function stepThree(
+  page: Page,
+  scope: Locator,
+  from: string[],
+  player: Locator = scope,
+): Promise<void> {
   for (const period of from.slice(1, 4)) {
-    await scope.getByRole('button', { name: 'Next period' }).click();
+    await player.getByRole('button', { name: 'Next period' }).click();
     await expect(scope.getByRole('combobox', { name: 'Period' })).toContainText(period);
     await expect(scope.locator('lx-map-legend').first()).toContainText(`, ${period}`);
     await expect.poll(() => param(page, 'period')).toBe(period);
-    await expect(scope.locator('lx-period-player .announcement')).toHaveText(period);
+    await expect(player.locator('lx-period-player .announcement')).toHaveText(period);
   }
 }
 
@@ -69,7 +77,7 @@ test('steps through three periods on God’s Eye', async ({ page }) => {
   await mapReady(page);
   const panel = page.locator('.layers');
   await expect(panel.locator('lx-map-legend')).toContainText(`, ${from[0]}, by county`);
-  await stepThree(page, panel, from);
+  await stepThree(page, panel, from, page.locator('lx-gods-eye-timeline'));
   await expect(panel.locator('lx-map-legend')).toContainText(`, ${from[3]}, by county`);
 });
 
@@ -79,15 +87,16 @@ test('plays a per km² view on God’s Eye on one fixed colour scale', async ({ 
   await mapReady(page);
   const panel = page.locator('.layers');
   const legend = panel.locator('lx-map-legend');
+  const bar = page.locator('lx-gods-eye-timeline');
   await expect(panel.getByRole('combobox', { name: 'Values' })).toContainText('Per km²');
   await expect(legend).toContainText('per km²');
   await expect(legend).toContainText('(computed)');
 
-  await panel.getByRole('combobox', { name: 'Speed' }).click();
+  await bar.getByRole('combobox', { name: 'Speed' }).click();
   await page.getByRole('option', { name: 'Fast' }).click();
-  await panel.getByRole('button', { name: 'Play through the periods' }).click();
+  await bar.getByRole('button', { name: 'Play through the periods' }).click();
   // Three frames on one scale: the legend says the colours are fixed, the view stays per km².
-  await expect(panel.locator('lx-period-player .status')).toContainText(`Played to ${from[2]}.`, {
+  await expect(bar.locator('lx-period-player .status')).toContainText(`Played to ${from[2]}.`, {
     timeout: 30_000,
   });
   await expect(legend).toContainText(`colours fixed over ${from[0]}–${from[2]}`);
@@ -105,12 +114,14 @@ test('holds the level on God’s Eye while it plays: zooming in keeps counties u
   await mapReady(page);
   const panel = page.locator('.layers');
   const legend = panel.locator('lx-map-legend');
-  const status = panel.locator('lx-period-player .status');
+  // The player and its level-held note are in the timeline bar (wave B, ADR-0074).
+  const bar = page.locator('lx-gods-eye-timeline');
+  const status = bar.locator('lx-period-player .status');
   await expect(legend).toContainText(', by county');
 
-  await panel.getByRole('combobox', { name: 'Speed' }).click();
+  await bar.getByRole('combobox', { name: 'Speed' }).click();
   await page.getByRole('option', { name: 'Slow' }).click();
-  await panel.getByRole('button', { name: 'Play through the periods' }).click();
+  await bar.getByRole('button', { name: 'Play through the periods' }).click();
   await expect(legend).toContainText('colours fixed over');
 
   // Zoom in past the municipality level while it plays: the map zooms, the level stays, and the panel says why.
@@ -122,7 +133,7 @@ test('holds the level on God’s Eye while it plays: zooming in keeps counties u
       return zoomOf(page);
     })
     .toBeGreaterThanOrEqual(8);
-  await expect(panel.locator('.level-held')).toContainText(
+  await expect(bar.locator('.level-held')).toContainText(
     'The map stays by county while it plays; pause or stop to see it by municipality (UAT).',
   );
   await expect(legend).toContainText(', by county');
@@ -131,7 +142,7 @@ test('holds the level on God’s Eye while it plays: zooming in keeps counties u
 
   // At the end of the play the level follows the zoom again, and the map reads as before.
   await expect(legend).toContainText('by municipality (UAT)', { timeout: 30_000 });
-  await expect(panel.locator('.level-held')).toHaveCount(0);
+  await expect(bar.locator('.level-held')).toHaveCount(0);
   await expect(legend).not.toContainText('colours fixed');
 });
 

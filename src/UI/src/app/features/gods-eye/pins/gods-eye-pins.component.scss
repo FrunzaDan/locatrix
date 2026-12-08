@@ -1,0 +1,68 @@
+:host {
+  // As every child of the layer panel: a full panel scrolls instead of squeezing the list.
+  display: block;
+  flex-shrink: 0;
+  margin-top: 8px;
+}
+h2 {
+  margin: 0 0 4px;
+}
+p {
+  margin: 0;
+  font-size: 12px;
+}
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+.open {
+  all: unset;
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 4px;
+  font-size: 12px;
+  cursor: pointer;
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 1px;
+  }
+  &[aria-current='true'] .name {
+    text-decoration: underline;
+  }
+}
+.name {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.chip {
+  align-self: flex-start;
+  padding: 0 8px;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: 12px;
+}
+.remove {
+  --mat-icon-button-state-layer-size: 32px;
+  --mat-icon-button-icon-size: 18px;
+  flex: none;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.note {
+  margin-top: 6px;
+}

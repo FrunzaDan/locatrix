@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "timeline" area (ADR-0026, ai_docs/i18n.md): ids start with "timeline.". Wave B (ADR-0074), agent B3. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="timeline.bar.name">
+      <notes>
+        <note category="description">Accessible name of the timeline bar along the bottom of the map</note>
+      </notes>
+      <segment>
+        <source>Time on the map</source>
+        <target>Timpul de pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="timeline.bar.sections">
+      <notes>
+        <note category="description">Accessible name of the choice between the timeline&apos;s sections (period, scheduled clock, live)</note>
+      </notes>
+      <segment>
+        <source>Time shown in the timeline</source>
+        <target>Timpul afișat în cronologie</target>
+      </segment>
+    </unit>
+    <unit id="timeline.section.period">
+      <notes>
+        <note category="description">Timeline bar section, the periods of the indicator colouring the map</note>
+      </notes>
+      <segment>
+        <source>Period</source>
+        <target>Perioadă</target>
+      </segment>
+    </unit>
+    <unit id="timeline.section.clock">
+      <notes>
+        <note category="description">Timeline bar section, the clock of the scheduled trains and city transit</note>
+      </notes>
+      <segment>
+        <source>Scheduled clock</source>
+        <target>Ceas programat</target>
+      </segment>
+    </unit>
+    <unit id="timeline.section.live">
+      <notes>
+        <note category="description">Timeline bar section, the live layers&apos; time window</note>
+      </notes>
+      <segment>
+        <source>Live</source>
+        <target>Live</target>
+      </segment>
+    </unit>
+    <unit id="timeline.clock.chip">
+      <notes>
+        <note category="description">Chip of the timeline&apos;s scheduled clock: the trains and buses are where the timetable places them</note>
+      </notes>
+      <segment>
+        <source>Scheduled, not live</source>
+        <target>Programat, nu în timp real</target>
+      </segment>
+    </unit>
+    <unit id="timeline.clock.speed">
+      <notes>
+        <note category="description">Accessible name of the speed choice of the timeline&apos;s scheduled clock</note>
+      </notes>
+      <segment>
+        <source>Speed of the scheduled clock</source>
+        <target>Viteza ceasului programat</target>
+      </segment>
+    </unit>
+    <unit id="timeline.clock.speed60">
+      <notes>
+        <note category="description">Meaning of the scheduled clock&apos;s speed ×60</note>
+      </notes>
+      <segment>
+        <source>One hour of the timetable each minute</source>
+        <target>O oră din mersul programat în fiecare minut</target>
+      </segment>
+    </unit>
+    <unit id="timeline.clock.speed300">
+      <notes>
+        <note category="description">Meaning of the scheduled clock&apos;s speed ×300</note>
+      </notes>
+      <segment>
+        <source>Five hours of the timetable each minute</source>
+        <target>Cinci ore din mersul programat în fiecare minut</target>
+      </segment>
+    </unit>
+    <unit id="timeline.clock.reducedMotion">
+      <notes>
+        <note category="description">Under the scheduled clock when the system asks for reduced motion: vehicles jump once a second</note>
+      </notes>
+      <segment>
+        <source> Reduced motion: while it plays, vehicles move once a second. </source>
+        <target> Mișcare redusă: în timpul redării, vehiculele se mută o dată pe secundă. </target>
+      </segment>
+    </unit>
+    <unit id="timeline.clock.loading">
+      <notes>
+        <note category="description">Shown in the timeline while the timetable file loads</note>
+      </notes>
+      <segment>
+        <source>Loading the timetable…</source>
+        <target>Se încarcă mersul programat…</target>
+      </segment>
+    </unit>
+    <unit id="timeline.clock.pause">
+      <notes>
+        <note category="description">Timeline bar button that pauses the scheduled clock</note>
+      </notes>
+      <segment>
+        <source>Pause the scheduled clock</source>
+        <target>Opriți ceasul programat</target>
+      </segment>
+    </unit>
+    <unit id="timeline.live.window">
+      <notes>
+        <note category="description">Accessible name of the time window choice of the live layers in the timeline</note>
+      </notes>
+      <segment>
+        <source>Time window of the live layers</source>
+        <target>Intervalul de timp al straturilor live</target>
+      </segment>
+    </unit>
+    <unit id="timeline.clock.play">
+      <notes>
+        <note category="description">Timeline bar button that plays the scheduled clock; speed is e.g. ×60</note>
+      </notes>
+      <segment>
+        <source>Play the scheduled clock at <ph id="0" equiv="speed" disp="this.speedText(this.speed())"/></source>
+        <target>Porniți ceasul programat la <ph id="0" equiv="speed"/></target>
+      </segment>
+    </unit>
+    <unit id="timeline.clock.started">
+      <notes>
+        <note category="description">Said by a screen reader when the scheduled clock starts; speed is e.g. ×60</note>
+      </notes>
+      <segment>
+        <source>Scheduled clock playing at <ph id="0" equiv="speed" disp="this.speedText(this.clock.speed())"/></source>
+        <target>Ceasul programat rulează la <ph id="0" equiv="speed"/></target>
+      </segment>
+    </unit>
+    <unit id="timeline.clock.stopped">
+      <notes>
+        <note category="description">Said by a screen reader when the scheduled clock stops, with the date and time it shows</note>
+      </notes>
+      <segment>
+        <source>Scheduled clock paused at <ph id="0" equiv="date" disp="this.dateText()"/>, <ph id="1" equiv="time" disp="this.clock.timeText()"/></source>
+        <target>Ceasul programat oprit la <ph id="0" equiv="date"/>, <ph id="1" equiv="time"/></target>
+      </segment>
+    </unit>
+    <unit id="timeline.panel.when">
+      <notes>
+        <note category="description">Under the scheduled trains switch; the date and time shown, set in the timeline bar along the bottom of the map</note>
+      </notes>
+      <segment>
+        <source> Shown at <ph id="0" equiv="DATE" disp="{{ dateText() // i18n(ph=&quot;date&quot;) }}"/>, <ph id="1" equiv="TIME" disp="{{ clock.timeText() // i18n(ph=&quot;time&quot;) }}"/>; set the date and time, or play the clock, in the timeline along the bottom of the map. </source>
+        <target> Afișat la <ph id="0" equiv="DATE"/>, <ph id="1" equiv="TIME"/>; alegeți data și ora sau porniți ceasul în cronologia din partea de jos a hărții. </target>
+      </segment>
+    </unit>
+    <unit id="timeline.clock.keys">
+      <notes>
+        <note category="description">Said to screen readers about the keys of the timeline&apos;s scheduled clock</note>
+      </notes>
+      <segment>
+        <source>Space on the time slider plays or pauses the clock.</source>
+        <target>Tasta Spațiu pe glisorul orei pornește sau oprește ceasul.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

@@ -1,0 +1,93 @@
+:host {
+  display: block;
+}
+.events {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+p {
+  margin: 0;
+}
+.total {
+  font-weight: 600;
+}
+.note {
+  font-size: 12px;
+}
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rows li + li {
+  border-top: 1px solid var(--lx-divider);
+}
+
+/* One event: time and layer chip on a line, then what and where. */
+.event {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--lx-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  &:hover {
+    background: var(--lx-row-hover);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--lx-accent);
+    outline-offset: 1px;
+  }
+  .what {
+    font-weight: 600;
+  }
+  .where,
+  .chip {
+    grid-column: 2;
+  }
+}
+.time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--lx-text-secondary);
+}
+.chip {
+  justify-self: start;
+  margin-top: 2px;
+  padding: 0 8px;
+  border: 1px solid var(--lx-border);
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--lx-text-secondary);
+}
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--lx-border);
+  padding-top: 10px;
+}
+h3 {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lx-text-secondary);
+}
+.update {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 10px;
+  padding: 6px 8px;
+  .where {
+    grid-column: 2;
+  }
+}

@@ -94,7 +94,8 @@ export function lineCount(n: number): string {
 export function pickedCardFeature(pick: {
   readonly featureId: string;
   readonly properties: Readonly<Record<string, OverlayValue>>;
-}): Pick<OverlayFeature, 'id' | 'properties'> {
+  readonly position?: readonly [number, number];
+}): Pick<OverlayFeature, 'id' | 'properties'> & { readonly geometry?: OverlayFeature['geometry'] } {
   const name = pick.properties['name'];
   return {
     id: pick.featureId,
@@ -103,5 +104,7 @@ export function pickedCardFeature(pick: {
       id: pick.featureId,
       name: typeof name === 'string' ? name : pick.featureId,
     },
+    // A point drawn from tiles keeps the position it was drawn at (wave A: its "Points nearby").
+    ...(pick.position ? { geometry: { type: 'Point', coordinates: [...pick.position] } } : {}),
   };
 }

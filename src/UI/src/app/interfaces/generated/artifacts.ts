@@ -4,7 +4,7 @@
  * the repository root, then `npm run schema:types`. interfaces/contract.ts checks the hand-written interfaces against
  * these types.
  *
- * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json), RepresentationArtifact (representation.schema.json), TimetableArtifact (timetable.schema.json), TwinsArtifact (twins.schema.json).
+ * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json), RepresentationArtifact (representation.schema.json), SearchIndexArtifact (search-index.schema.json), TimetableArtifact (timetable.schema.json), TransitFeedArtifact (transit-feed.schema.json), TransitIndexArtifact (transit-index.schema.json), TwinsArtifact (twins.schema.json).
  */
 
 /**
@@ -591,6 +591,16 @@ export interface CountryInfo {
    * published.
    */
   readonly content?: string;
+  /**
+   * Path of the country's `transit/<CC>/index.json` (ADR-0074: scheduled city transit, one file per feed); absent
+   * when none is published (an additive optional member, ADR-0070).
+   */
+  readonly transit?: string;
+  /**
+   * Path of the country's `search/<CC>/features.json` (ADR-0075: the named features of its point overlays); absent
+   * when none is published (an additive optional member, ADR-0070).
+   */
+  readonly searchIndex?: string;
 }
 
 export interface CreditContent {
@@ -1090,13 +1100,17 @@ export interface LiveLayerInfo {
   readonly title: string;
   /** Registry sources credited in the chip (licence and link come from there). */
   readonly sourceIds: readonly string[];
-  /** The feed URL; `{window}` is replaced by one of Windows. */
+  /**
+   * The feed URL; `{window}` is replaced by one of Windows, `{start}` by that window's start (UTC, to the minute,
+   * `2026-12-08T07:31:00`) at each request.
+   */
   readonly url: string;
   /** How it is drawn: `points` (the only kind today). */
   readonly kind: string;
   /**
    * How its answer is read (ADR-0063): the web app's feed adapter of this kind parses it (`usgs-geojson`, the USGS
-   * summary GeoJSON). A feed kind the app does not know is named in the panel and never fetched or drawn.
+   * summary GeoJSON; `emsc-fdsn-geojson`, EMSC's FDSN event service as GeoJSON). A feed kind the app does not know is
+   * named in the panel and never fetched or drawn.
    */
   readonly feed: string;
   /** The source's own cadence; the app never polls faster. */
@@ -1721,6 +1735,46 @@ export interface SceneView {
  */
 export type SchemaVersion = 4;
 
+/**
+ * `search/<CC>/features.json` (ADR-0075): the named features of a country's point overlays, so the app can find a
+ * station, a dam or a monument by name without loading its layer. Only what the overlays already publish: each
+ * feature's id, name and position as its layer gives them. A layer whose names may be private persons' names is left
+ * out (the country pack says which), so is a layer without distinctive names.
+ */
+export interface SearchIndexArtifact {
+  readonly schemaVersion: SchemaVersion;
+  /** `yyyyMMdd-<first 8 hex digits of the SHA-256 of the content>`; unchanged content keeps its version. */
+  readonly version: Version;
+  /** The country whose overlays are indexed. */
+  readonly countryCode: string;
+  /** Each indexed overlay with its named features, by overlay id. */
+  readonly layers: readonly SearchIndexLayer[];
+  /** The overlays' sources and licences (ADR-0025): an entry of the index stays under its layer's licence. */
+  readonly credits?: ArtifactCredits;
+}
+
+/** A named point of an overlay. */
+export interface SearchIndexFeature {
+  /** The feature's id as the overlay publishes it (`feature=` of a God's Eye link). */
+  readonly id: string;
+  /** Its name as the overlay publishes it. */
+  readonly name: string;
+  /** [longitude, latitude] in degrees, 5 decimals (about a metre). */
+  readonly position: readonly [number, number];
+  /** The id of the lowest-level place holding it, when its layer gives one; absent otherwise. */
+  readonly place?: string;
+}
+
+/** One overlay's named features in the search index. */
+export interface SearchIndexLayer {
+  /** The overlay's id in the catalog (`overlays=` of a God's Eye link). */
+  readonly overlayId: string;
+  /** The version of the overlay file the features were read from. */
+  readonly overlayVersion: Version;
+  /** Its features with a name, in the order the overlay publishes them. */
+  readonly features: readonly SearchIndexFeature[];
+}
+
 export interface SourceCheck {
   readonly kind: string;
   readonly id: string;
@@ -1917,6 +1971,126 @@ export interface TimetableTrain {
    * the day the train starts; a train past midnight keeps counting (01:00 the next day is 90,000).
    */
   readonly stops: readonly TimetableStop[];
+}
+
+/**
+ * `transit/<CC>/<feed>.json` (ADR-0074): one city's scheduled trips from its static GTFS feed, compact: stops and
+ * routes listed once, trips refer to them by index. Every trip runs on the dates of its service; its times are
+ * seconds from midnight of the service date (past 86,400 after midnight). No personal data exists in it.
+ */
+export interface TransitFeedArtifact {
+  readonly schemaVersion: SchemaVersion;
+  /** See TransitIndexArtifact.Version. */
+  readonly version: Version;
+  /** The feed's source registry id. */
+  readonly id: string;
+  /** The city and operator as shown. */
+  readonly name: string;
+  /** The source registry id of the feed's licence. */
+  readonly sourceId: string;
+  /** The IANA time zone of the times. */
+  readonly timeZone: string;
+  /** The first day of the calendar, `yyyy-MM-dd`. */
+  readonly validFrom: CalendarDate;
+  /** The last day of the calendar, `yyyy-MM-dd`. */
+  readonly validTo: CalendarDate;
+  /** The routes trips refer to by index. */
+  readonly routes: readonly TransitRoute[];
+  /** The stops with a position, referred to by index; stops without one are left out (reported). */
+  readonly stops: readonly TransitStop[];
+  /** The service calendars trips refer to by index. */
+  readonly services: readonly TransitService[];
+  /** The trips, each with its stops in order and their times. */
+  readonly trips: readonly TransitTrip[];
+  /** The feed's credits (ADR-0025). */
+  readonly credits?: ArtifactCredits;
+}
+
+/** One city transit feed in the index. */
+export interface TransitFeedEntry {
+  /** The feed's source registry id ("gtfs-ro-timisoara"). */
+  readonly id: string;
+  /** The city and operator as shown ("Timișoara · STPT"). */
+  readonly name: string;
+  /** The source registry id of the feed's licence (in TransitIndexArtifact.Credits). */
+  readonly sourceId: string;
+  /** The feed's file, relative to the data root (`transit/RO/gtfs-ro-timisoara.json`). */
+  readonly path: string;
+  /** [west, south, east, north] of the feed's published stops. */
+  readonly bbox: readonly number[];
+  /** The first day of the feed's calendar, `yyyy-MM-dd`. */
+  readonly validFrom: CalendarDate;
+  /** The last day of the feed's calendar, `yyyy-MM-dd`. */
+  readonly validTo: CalendarDate;
+  /** How many stops the file holds. */
+  readonly stops: number;
+  /** How many trips the file holds. */
+  readonly trips: number;
+  /** The route modes it has ("bus", "tram", "trolleybus", …), sorted. */
+  readonly modes: readonly string[];
+}
+
+/**
+ * `transit/<CC>/index.json` (ADR-0074): the country's city transit feeds whose scheduled trips are published, one
+ * file each, so the app loads only the cities in view. What the operators' static GTFS timetables plan, never where a
+ * vehicle is: no delay, no live position.
+ */
+export interface TransitIndexArtifact {
+  readonly schemaVersion: SchemaVersion;
+  /** `yyyyMMdd-<first 8 hex digits of the SHA-256 of the content>`; unchanged content keeps its version. */
+  readonly version: Version;
+  /** The country the files belong to. */
+  readonly countryCode: string;
+  /** The IANA time zone the feeds' times are in ("Europe/Bucharest"). */
+  readonly timeZone: string;
+  /** Each feed published, with its file, extent and validity. */
+  readonly feeds: readonly TransitFeedEntry[];
+  /** The sources' credits (ADR-0025): every feed's source and licence. */
+  readonly credits?: ArtifactCredits;
+}
+
+/** A route (a line) as the feed names it. */
+export interface TransitRoute {
+  /** The short name the public knows ("33"), else the long name. */
+  readonly name: string;
+  /** "bus", "tram", "trolleybus", "metro", "rail", "ferry", "cable" or "other" (from GTFS `route_type`). */
+  readonly mode: string;
+  /** The feed's route colour as `#RRGGBB`, when it gives one. */
+  readonly color?: string;
+}
+
+/**
+ * The dates a service runs: any date a calendar covers on its days (bit 0 Monday … bit 6 Sunday), plus the added
+ * dates, minus the removed ones (GTFS `calendar_dates` types 1 and 2), all `yyyy-MM-dd`.
+ */
+export interface TransitService {
+  readonly calendars: readonly TimetableCalendar[];
+  readonly added: readonly string[];
+  readonly removed: readonly string[];
+}
+
+/** A stop with its position (WGS 84) as the feed gives it. */
+export interface TransitStop {
+  readonly name: string;
+  readonly longitude: number;
+  readonly latitude: number;
+}
+
+/** One trip of a route. */
+export interface TransitTrip {
+  /** Index into TransitFeedArtifact.Routes. */
+  readonly route: number;
+  /** Index into TransitFeedArtifact.Services. */
+  readonly service: number;
+  /** Where it is bound, as the vehicle shows it; null when the feed gives none. */
+  readonly headsign?: string;
+  /** Indexes into TransitFeedArtifact.Stops, in order (at least two). */
+  readonly stops: readonly number[];
+  /**
+   * One time per stop, seconds from midnight of the service date: the departure, the arrival at the last stop; never
+   * decreasing.
+   */
+  readonly times: readonly number[];
 }
 
 /** A basis indicator and the published period of it the step used (the one nearest the start year). */

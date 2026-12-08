@@ -7,7 +7,9 @@ import {
   isListable,
   NEARBY_FIRST,
   NEARBY_MORE,
+  NEARBY_RADII_KM,
   nearbyRadius,
+  pointBox,
   pointDetail,
   pointPosition,
   pointsNear,
@@ -151,6 +153,32 @@ describe('nearby helpers', () => {
   it('gives no detail for a point without a category', () => {
     expect(pointDetail(testOverlay(), point('a', 24, 46, { kind: null }))).toBeNull();
     expect(pointDetail(testOverlay(), point('a', 24, 46, { kind: 'synoptic' }))).toBe('Synoptic');
+  });
+
+  it('offers 5, 10, 25, 50 and 100 km, 10 by default', () => {
+    expect(NEARBY_RADII_KM).toEqual([5, 10, 25, 50, 100]);
+    expect(DEFAULT_NEARBY_KM).toBe(10);
+    expect(nearbyRadius(100)).toBe(100);
+    expect(nearbyRadius(50)).toBe(50);
+  });
+
+  it('measures from a point (a box of zero size) and leaves the selected feature out', () => {
+    const origin = pointBox([24, 46]);
+    expect(origin).toEqual([24, 46, 24, 46]);
+    const features = collection(
+      point('self', 24, 46),
+      point('near', 24, 46.05), // ~5.6 km
+      point('far', 24, 46.2), // ~22 km
+    );
+    const all = pointsNear(testOverlay(), features, origin, 10);
+    expect(all.points.map((p) => p.id)).toEqual(['self', 'near']);
+    expect(all.points[0].km).toBe(0);
+    expect(all.points[1].km).toBeCloseTo(distanceKm(46, 24, 46.05, 24), 6);
+    const others = pointsNear(testOverlay(), features, origin, 10, undefined, 'self');
+    expect(others.points.map((p) => p.id)).toEqual(['near']);
+    expect(pointsNear(testOverlay(), features, origin, 25, undefined, 'self').points).toHaveLength(
+      2,
+    );
   });
 
   it('falls back to the default radius for one not offered', () => {

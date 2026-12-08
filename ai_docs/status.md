@@ -1,7 +1,8 @@
-# Status (2026-12-07, after wave 22)
+# Status (2026-12-08, after wave C)
 
 Current state only. Done work: `Documentation/Roadmap/history.md`. What is next and what waits for the owner:
-`Documentation/Roadmap/roadmap.md`. Wave 22 is done (ADRs 0070 accepted, 0071, 0072); nothing is running.
+`Documentation/Roadmap/roadmap.md`. Waves A (God's Eye console, ADR-0073), B (time and city transit, ADR-0074) and C (area and analyst, ADR-0075) are done
+after wave 22; nothing is running.
 
 ## Snapshot
 
@@ -16,14 +17,36 @@ Current state only. Done work: `Documentation/Roadmap/history.md`. What is next 
   partial), 1,753 indicators, 21 overlays, 87 sources (28 city GTFS feeds; ANM climate grids 1961–2025, ADR-0068); levels country, 8 regions, 42 counties,
   3,181 UATs; place files (ADR-0037); `changelog.json`; `checks.json`; `links.json` (ADR-0058); `twins/RO/<level>.json`
   (ADR-0066); `content/RO.json` + `RO.examples.{en,ro}.json` (ADR-0065; optional `gaps`, ADR-0070); `representation/RO.json` (deputies and
-  senators 2008–2024: the only named people); `timetables/RO.json`; one live layer (`ro-usgs-earthquakes`, browser-direct).
+  senators 2008–2024: the only named people); `timetables/RO.json`; `transit/RO/` (28 city feeds' scheduled trips, 46.5 MB raw / 4.75 MB gzip; wave B); `search/RO/features.json` (37,042
+  named overlay features, 834 kB gzip; wave C); two live layers (`ro-usgs-earthquakes`, `ro-emsc-earthquakes`, browser-direct).
 - Pages: Dashboard, Explore, God's Eye (scenes, overlays by year, lines, live earthquakes, scheduled trains, points
-  nearby), Datasets, place pages (with twins), Analytics (compare and ranks, correlation 2D/3D with the residual map,
+  nearby; wave A console: view summary, counts in view, status strip, command box, nearby from a point; wave B: timeline bar,
+  event feed, scheduled city transit, following a vehicle; wave C: area report, measure, watch list, questions in the
+  command box, feature search), Datasets, place pages (with twins), Analytics (compare and ranks, correlation 2D/3D with the residual map,
   paradox check and matrix, 78 examples in 10 themes, Groups, Links found, Gaps with 4 examples and population weighting), About, Data operations;
   search in the shell; `/embed/map`.
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian builds.
 
 ## Last verified
+
+2026-12-08, EMSC live layer (owner): catalog rebuilt (two live layers); `./build-test.sh --skip-e2e`: .NET
+1993/1993; web 247 files; clean. The translation cache (`TextTranslations`) is now thread-safe: parallel tests broke
+it once. Not opened in a browser; e2e not run (the live stub now answers per feed kind).
+
+2026-12-08, metro interpolated (owner): `build --only transit` (28 feeds, 173,104 trips, partial: 38 issues;
+2,620 TPBI metro trips interpolated, 185 M4 left out); `./build-test.sh --skip-e2e`: .NET 1990/1990; web
+1763 tests; clean. Not opened in a browser; e2e not run.
+
+2026-12-08, after wave C: `build --only search-index` (37,042 features, 17 issues); `./build-test.sh --skip-e2e`:
+.NET 1989/1989; web 246 files / 1763 tests; format, lint, translations (2154) clean; initial bundle 699.15 kB. Not
+opened in a browser; e2e not run. The next plain build reruns every step (`CountryInfo` and `ICountryPack` changed).
+
+2026-12-07, after wave B: `build --only ro-city-transit,transit` (28 feeds, 170,484 trips, partial: 38 issues);
+`./build-test.sh --skip-e2e` (owner: no e2e): .NET 1980/1980; web 234 files / 1653 tests; format, lint, translations
+clean; initial bundle 698.88 kB (the 695 kB warning predates the waves). Not opened in a browser; e2e not run.
+
+2026-12-07, after wave A (UI only, no data change): `./build-test.sh --skip-e2e` (owner: no e2e): .NET 1941/1941;
+web 223 files / 1586 tests; initial bundle 698.48 kB, as before the wave (the 695 kB warning predates it). Not opened in a browser; e2e not run.
 
 2026-12-07, after wave 22:
 - Full build of the merged tree: 242 steps (137 published, 105 partial, 0 failed), **621 s** (wave 21: 1,344 s), peak

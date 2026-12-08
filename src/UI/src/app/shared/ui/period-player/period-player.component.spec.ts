@@ -189,6 +189,22 @@ describe('PeriodPlayerComponent', () => {
     expect(view.button('play')!.getAttribute('aria-label')).toBe('Play through the periods');
   });
 
+  it('says only the start and the period paused at when each period is not to be said (God’s Eye)', () => {
+    vi.useFakeTimers();
+    const view = render({ period: '2022' });
+    view.fixture.componentRef.setInput('announceEachPeriod', false);
+    view.click('play');
+    expect(view.said()).toBe('Loading the years to play…');
+    view.ready(['2022', '2023', '2024']);
+    view.tick(NORMAL);
+    expect(view.shown).toEqual(['2023']);
+    expect(view.said()).toBe('Loading the years to play…'); // no frame said while it plays
+    view.click('play'); // pause
+    expect(view.said()).toBe('2023');
+    view.click('forward'); // a step is always said
+    expect(view.said()).toBe('2024');
+  });
+
   it('plays from the oldest period when the latest is shown, and loops when asked', () => {
     vi.useFakeTimers();
     const view = render({ period: '2024' });

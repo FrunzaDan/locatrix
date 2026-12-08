@@ -1,0 +1,165 @@
+// The host takes no box: the panel and the button place themselves in the page's `.stage` (position: relative).
+:host {
+  display: contents;
+}
+
+/* Where the dossier goes, with the look of the page's `.panel`. */
+.summary {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  // Clears the zoom/compass controls in the top-right corner.
+  right: 56px;
+  // Keeps the map attribution (a licence requirement) visible below the panel.
+  bottom: 40px;
+  width: 360px;
+  overflow: auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--lx-panel-solid);
+  border-radius: 12px;
+  box-shadow:
+    0 1px 3px var(--lx-shadow),
+    0 4px 16px var(--lx-shadow);
+  font-size: 13px;
+}
+
+/* Folded: a small button left of the map controls. */
+.unfold {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 56px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+h2 {
+  margin: 2px 0 0;
+  font-size: 20px;
+}
+.context {
+  margin: 4px 0 0;
+}
+p {
+  margin: 0;
+}
+.places {
+  font-weight: 600;
+}
+.note {
+  font-size: 12px;
+}
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--lx-border);
+  padding-top: 10px;
+}
+h3 {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lx-text-secondary);
+}
+ol,
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* A place of the highest or lowest list: a full-width button, name left and value right. */
+.place {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--lx-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  &:hover {
+    background: var(--lx-row-hover);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--lx-accent);
+    outline-offset: 1px;
+  }
+}
+.value,
+.count {
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.layers li {
+  padding: 4px 0;
+}
+.layers li + li {
+  border-top: 1px solid var(--lx-divider);
+}
+.layer-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.live p .title {
+  font-weight: 600;
+}
+
+/* Tabs "In view" | "Events"; the panel under them is laid out like the summary itself. */
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--lx-border);
+  button {
+    padding: 6px 12px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--lx-text-secondary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    &[aria-selected='true'] {
+      color: var(--lx-text);
+      border-bottom-color: var(--lx-accent);
+    }
+    &:hover {
+      background: var(--lx-row-hover);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--lx-accent);
+      outline-offset: -2px;
+    }
+  }
+}
+.tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* No room beside the map on a narrow screen: the component renders nothing there (GodsEyePanels.narrow). */
+@media (max-width: 960px) {
+  .summary,
+  .unfold {
+    display: none;
+  }
+}

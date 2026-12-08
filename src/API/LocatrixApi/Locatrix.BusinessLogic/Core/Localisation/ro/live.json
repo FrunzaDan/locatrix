@@ -3,6 +3,7 @@
   "origin": "locatrix",
   "about": "Live layers of God's Eye (ADR-0050, wave 16 agent N): their titles. The texts of the chip, states and summary are app texts (area live).",
   "texts": {
+    "Earthquakes now (EMSC)": "Cutremure acum (EMSC)",
     "Earthquakes now (USGS)": "Cutremure acum (USGS)"
   }
 }

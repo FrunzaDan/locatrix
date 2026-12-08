@@ -28,6 +28,12 @@ export interface GodsEyeQuery {
   readonly trains: Signal<string | undefined>;
   readonly tdate: Signal<string | undefined>;
   readonly ttime: Signal<string | undefined>;
+  /** "1" when the scheduled city transit is on (wave B, ADR-0074). */
+  readonly transit: Signal<string | undefined>;
+  /** The area of interest drawn (wave C, ADR-0075). */
+  readonly area: Signal<string | undefined>;
+  /** The watch list's pins (wave C, ADR-0075). */
+  readonly pins: Signal<string | undefined>;
 }
 
 /**

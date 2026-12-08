@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "pins" area (ADR-0026, ai_docs/i18n.md): ids start with "pins.". Wave C (ADR-0075), agent C2. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="pins.button.label">
+      <notes>
+        <note category="description">Toggle button on a place or feature: pin it to the watch list</note>
+      </notes>
+      <segment>
+        <source>Pin to watch list</source>
+        <target>Fixează în lista de urmărire</target>
+      </segment>
+    </unit>
+    <unit id="pins.button.full">
+      <notes>
+        <note category="description">Under the pin button when the watch list is full; n is the limit</note>
+      </notes>
+      <segment>
+        <source>The watch list is full (<ph id="0" equiv="INTERPOLATION" disp="{{ limit }}"/> pins). Unpin one to add this.</source>
+        <target>Lista de urmărire este plină (<ph id="0" equiv="INTERPOLATION"/> de elemente). Elimină un element pentru a adăuga acesta.</target>
+      </segment>
+    </unit>
+    <unit id="pins.heading">
+      <notes>
+        <note category="description">Heading of the watch list in the layer panel; n is the number of pins</note>
+      </notes>
+      <segment>
+        <source>Watch list (<ph id="0" equiv="INTERPOLATION" disp="{{ countText() }}"/>)</source>
+        <target>Lista de urmărire (<ph id="0" equiv="INTERPOLATION"/>)</target>
+      </segment>
+    </unit>
+    <unit id="pins.hint">
+      <notes>
+        <note category="description">Hint under the empty watch list</note>
+      </notes>
+      <segment>
+        <source>Pin places or features from their card.</source>
+        <target>Fixează locuri sau elemente din fișa lor.</target>
+      </segment>
+    </unit>
+    <unit id="pins.row.layerOff">
+      <notes>
+        <note category="description">Watch list row of a feature whose layer is switched off; choosing it switches the layer on</note>
+      </notes>
+      <segment>
+        <source>Layer is off; choosing it switches it on</source>
+        <target>Stratul este oprit; la alegere se pornește</target>
+      </segment>
+    </unit>
+    <unit id="pins.row.inView">
+      <notes>
+        <note category="description">Watch list row: the pin is in the visible part of the map</note>
+      </notes>
+      <segment>
+        <source>in view</source>
+        <target>în zona vizibilă</target>
+      </segment>
+    </unit>
+    <unit id="pins.row.outView">
+      <notes>
+        <note category="description">Watch list row: the pin is outside the visible part of the map</note>
+      </notes>
+      <segment>
+        <source>outside the view</source>
+        <target>în afara zonei vizibile</target>
+      </segment>
+    </unit>
+    <unit id="pins.row.noPosition">
+      <notes>
+        <note category="description">Watch list row: the pin&apos;s position is not known in the browser</note>
+      </notes>
+      <segment>
+        <source>position not known</source>
+        <target>poziție necunoscută</target>
+      </segment>
+    </unit>
+    <unit id="pins.row.remove">
+      <notes>
+        <note category="description">Name of the button removing a pin; the name is the pin&apos;s</note>
+      </notes>
+      <segment>
+        <source>Remove <ph id="0" equiv="INTERPOLATION" disp="{{ row.name }}"/> from the watch list</source>
+        <target>Elimină <ph id="0" equiv="INTERPOLATION"/> din lista de urmărire</target>
+      </segment>
+    </unit>
+    <unit id="pins.showAll">
+      <notes>
+        <note category="description">Button of the watch list: fit the map to the pins</note>
+      </notes>
+      <segment>
+        <source>Show all</source>
+        <target>Arată tot</target>
+      </segment>
+    </unit>
+    <unit id="pins.clear">
+      <notes>
+        <note category="description">Button of the watch list: remove every pin</note>
+      </notes>
+      <segment>
+        <source>Clear all</source>
+        <target>Șterge tot</target>
+      </segment>
+    </unit>
+    <unit id="pins.unplaced">
+      <notes>
+        <note category="description">Under the watch list: pins with no known position are left out of Show all (a feature of a layer drawn from map tiles has none in the browser); n is their number</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 pin has no known position (map tiles or not loaded yet) and is left out of &quot;Show all&quot;. } other {<ph id="0" equiv="INTERPOLATION"/> pins have no known position (map tiles or not loaded yet) and are left out of &quot;Show all&quot;. }}</source>
+        <target>{VAR_PLURAL, plural, =1 {Un element nu are o poziție cunoscută (dale de hartă sau încă neîncărcat) și este lăsat în afara opțiunii „Arată tot”.} few {<ph id="0" equiv="INTERPOLATION"/> elemente nu au o poziție cunoscută (dale de hartă sau încă neîncărcate) și sunt lăsate în afara opțiunii „Arată tot”.} other {<ph id="0" equiv="INTERPOLATION"/> de elemente nu au o poziție cunoscută (dale de hartă sau încă neîncărcate) și sunt lăsate în afara opțiunii „Arată tot”.}}</target>
+      </segment>
+    </unit>
+    <unit id="pins.row.value">
+      <notes>
+        <note category="description">A watch list row, the fill indicator&apos;s value of a place now; the period is e.g. 2024</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="indicator"/>: <ph id="1" equiv="value" disp="value.text"/> (<ph id="2" equiv="period" disp="value.period"/>)</source>
+        <target><ph id="0" equiv="indicator"/>: <ph id="1" equiv="value"/> (<ph id="2" equiv="period"/>)</target>
+      </segment>
+    </unit>
+    <unit id="pins.row.gap">
+      <notes>
+        <note category="description">A watch list row, the place&apos;s value is a coverage gap; reason is the source&apos;s flag</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="indicator"/>: no value (<ph id="1" equiv="reason" disp="value.reason"/>)</source>
+        <target><ph id="0" equiv="indicator"/>: fără valoare (<ph id="1" equiv="reason"/>)</target>
+      </segment>
+    </unit>
+    <unit id="pins.row.gapPlain">
+      <notes>
+        <note category="description">A watch list row, the place&apos;s value is a coverage gap</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="indicator"/>: no value</source>
+        <target><ph id="0" equiv="indicator"/>: fără valoare</target>
+      </segment>
+    </unit>
+    <unit id="pins.row.none">
+      <notes>
+        <note category="description">A watch list row, the place has no value of the fill indicator at the level shown</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="indicator"/>: no value at the level shown</source>
+        <target><ph id="0" equiv="indicator"/>: fără valoare la nivelul afișat</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

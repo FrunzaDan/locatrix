@@ -1,0 +1,111 @@
+// The command box (wave A, ADR-0073): a small dialog over the top of the map, in the app's surface and tokens.
+:host {
+  display: contents;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: var(--lx-veil);
+}
+
+.command-box {
+  position: absolute;
+  z-index: 31;
+  top: 56px;
+  // Centred without a transform, which the enter animation (a scale) would replace while it runs.
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: min(560px, calc(100% - 16px));
+  max-height: calc(100% - 72px);
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--lx-border);
+  background: var(--lx-surface);
+  color: var(--lx-text);
+  box-shadow:
+    0 1px 3px var(--lx-shadow),
+    0 8px 24px var(--lx-shadow);
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  h2 {
+    margin: 0;
+    font-size: 15px;
+  }
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--lx-border);
+  border-radius: 8px;
+  background: var(--lx-surface-muted);
+
+  &:focus-within {
+    outline: 2px solid var(--lx-accent);
+    outline-offset: 1px;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 15px;
+  }
+}
+
+ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  overflow: auto;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+
+  &.active {
+    background: var(--lx-accent-soft);
+    box-shadow: inset 3px 0 0 var(--lx-accent);
+  }
+  &[aria-disabled='true'] {
+    cursor: default;
+  }
+  .detail {
+    font-size: 13px;
+  }
+}
+
+.problem {
+  margin: 6px 0 0;
+  font-size: 13px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.keys {
+  margin: 6px 0 0;
+  font-size: 12px;
+}

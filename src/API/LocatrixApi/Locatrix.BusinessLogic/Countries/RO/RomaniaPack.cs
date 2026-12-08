@@ -104,6 +104,11 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
         new("ro-usgs-earthquakes", SirutaRegister.CountryCode, "Earthquakes now (USGS)", ["usgs-comcat"],
             "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_{window}.geojson", "points", "usgs-geojson", 60,
             ["hour", "day", "week"], [19.26, 42.61, 30.72, 49.27], FormerIds: ["usgs-earthquakes"]),
+        // EMSC as a second layer beside USGS, never merged (owner, 2026-12-08): it lists the small Vrancea events too.
+        // {start} is the window's start, filled in by the browser at each request (ADR-0050 amendment).
+        new("ro-emsc-earthquakes", SirutaRegister.CountryCode, "Earthquakes now (EMSC)", ["emsc-seismicportal"],
+            "https://www.seismicportal.eu/fdsnws/event/1/query?format=json&minlat=42.61&maxlat=49.27&minlon=19.26&maxlon=30.72&orderby=time&limit=1000&starttime={start}",
+            "points", "emsc-fdsn-geojson", 60, ["hour", "day", "week"], [19.26, 42.61, 30.72, 49.27]),
     ];
 
     /// <summary>
@@ -220,6 +225,18 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
             new("ro-housing-space-ratios", "living_floor_area_m2_per_inhabitant"),
         ]),
     ];
+
+    /// <summary>
+    /// The search index's left-out point layers (ADR-0075, wave C): OpenStreetMap names of pharmacies, fuel and charging
+    /// stations and hospitals include owners' and doctors' names ("Farmacia Florina", "Cabinet Medical …", "Dr. …"),
+    /// read on the 2026-12-07 data; no person names outside MPs.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> SearchIndexLeftOut { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["ro-osm-pharmacies-points"] = "OpenStreetMap pharmacy names include owners' names.",
+        ["ro-osm-fuel-charging-points"] = "OpenStreetMap fuel and charging station names include owners' names.",
+        ["ro-osm-hospitals-points"] = "OpenStreetMap hospital points include private practices named after their doctors.",
+    };
 
     /// <summary>The links step's wealth control at a level (one per level), the twins basis's wealth entry.</summary>
     private IndicatorRef Wealth(string level) => LinkControls.Single(c => c.Id == "wealth" && c.Level == level).Indicator;

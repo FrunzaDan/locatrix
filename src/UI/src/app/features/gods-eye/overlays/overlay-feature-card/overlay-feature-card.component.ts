@@ -9,6 +9,9 @@ import { StatusTagComponent } from '../../../../shared/ui/status-tag/status-tag.
 import { SourceChipComponent } from '../../../../shared/ui/source-chip/source-chip.component';
 import { placeLink } from '../../../../shared/url/app-links';
 import { cardProperties, overlayValueText } from '../../../../shared/map/overlay-format';
+import { NearbyPointsComponent } from '../../../../shared/map/nearby-points/nearby-points.component';
+import { MapFeatureRef } from '../../../../shared/map/choropleth-map/map-types';
+import { NearbyLayerInput, pointBox, pointPosition } from '../../../../shared/map/nearby';
 import { BAND_STYLE, bandOf } from '../value-bands';
 import { themedColor } from '../../../../core/theme/palette';
 import { COLOR_THEME } from '../../../../core/theme/theme.service';
@@ -36,6 +39,7 @@ const PLACE_NAME_PROPERTY = 'municipality';
     IconComponent,
     SourceAttributionComponent,
     StatusTagComponent,
+    NearbyPointsComponent,
   ],
   templateUrl: './overlay-feature-card.component.html',
   styleUrl: './overlay-feature-card.component.scss',
@@ -50,13 +54,40 @@ export class OverlayFeatureCardComponent {
 
   readonly overlay = input.required<OverlayInfo>();
   /** The feature's id and properties (from its GeoJSON file, or from the tile it was picked on). */
-  readonly feature = input.required<Pick<OverlayFeature, 'id' | 'properties'>>();
+  readonly feature = input.required<
+    Pick<OverlayFeature, 'id' | 'properties'> & { readonly geometry?: OverlayFeature['geometry'] }
+  >();
+  /** The page's overlay entries, for "Points nearby" (only the active ones are listed). */
+  readonly layers = input<readonly NearbyLayerInput[]>([]);
+  /** A point chosen in "Points nearby": the page selects it, its card opens. */
+  readonly pointSelected = output<MapFeatureRef>();
   readonly sources = input.required<readonly SourceInfo[]>();
   /** The address of a place's page (`placeLink`). */
   protected readonly placeLink = placeLink;
   /** The layer's notes, from the catalog's details (ADR-0044); none until they are loaded. */
   readonly notes = input<readonly string[]>([]);
   readonly closed = output<void>();
+
+  /**
+   * The feature's [lng, lat] when it is a point: from its loaded file, or as the map drew it for a feature picked on a
+   * tiled layer (`MapFeaturePick.position`); null for another geometry or a pick that carries no position.
+   */
+  protected readonly origin = computed(() => {
+    const geometry = this.feature().geometry;
+    return geometry ? pointPosition({ ...this.feature(), type: 'Feature', geometry }) : null;
+  });
+  protected readonly nearbyBox = computed(() => {
+    const position = this.origin();
+    return position ? pointBox(position) : null;
+  });
+  protected readonly self = computed<MapFeatureRef>(() => ({
+    layerId: this.overlay().id,
+    featureId: this.feature().properties.id,
+  }));
+  /** Whether to say why no list is offered: a point layer whose feature has no usable position. */
+  protected readonly unlocated = computed(
+    () => this.overlay().geometry === 'point' && this.nearbyBox() === null,
+  );
 
   protected readonly rows = computed(() => {
     const overlay = this.overlay();

@@ -89,7 +89,20 @@
               "src/locale/residuals.ro.xlf",
               "src/locale/gaps.ro.xlf",
               "src/locale/twins.ro.xlf",
-              "src/locale/matrix.ro.xlf"
+              "src/locale/matrix.ro.xlf",
+              "src/locale/viewSummary.ro.xlf",
+              "src/locale/layerGroups.ro.xlf",
+              "src/locale/statusStrip.ro.xlf",
+              "src/locale/nearbyFeature.ro.xlf",
+              "src/locale/command.ro.xlf",
+              "src/locale/transit.ro.xlf",
+              "src/locale/timeline.ro.xlf",
+              "src/locale/events.ro.xlf",
+              "src/locale/follow.ro.xlf",
+              "src/locale/area.ro.xlf",
+              "src/locale/pins.ro.xlf",
+              "src/locale/analyst.ro.xlf",
+              "src/locale/searchIndex.ro.xlf"
             ]
           }
         }

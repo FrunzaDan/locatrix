@@ -5,7 +5,15 @@ import { Subscription } from 'rxjs';
 import { LiveLayerInfo } from '../../interfaces/catalog';
 import { LiveFeedAdapter } from './live-feed-adapter';
 import { liveFeedAdapter } from './live-feed-adapters';
-import { byNewest, inBox, LiveEvent, liveUrl, liveWindow, newEventIds } from './live-feed';
+import {
+  byNewest,
+  inBox,
+  LiveEvent,
+  liveRequestUrl,
+  liveUrl,
+  liveWindow,
+  newEventIds,
+} from './live-feed';
 import {
   IDLE_PAUSE_MS,
   isDue,
@@ -256,7 +264,7 @@ export class LiveLayerService {
     const previous = this.feeds().get(id);
     const base: FeedEntry = previous?.url === url ? previous : { ...EMPTY, url };
     this.setEntry(id, { ...base, lastAttempt: now });
-    const request = this.http.get<unknown>(url).subscribe({
+    const request = this.http.get<unknown>(liveRequestUrl(url, view.window, now)).subscribe({
       next: (json) => {
         this.requests.delete(id);
         const feed = view.adapter.parse(json);

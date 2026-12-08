@@ -1,0 +1,133 @@
+<div class="events">
+  @if (hasView()) {
+    <p class="total">
+      <ng-container
+        i18n="
+          Event feed of God's Eye, how many of the events in view are listed, e.g. 50 of
+          312@@events.count"
+        >Events shown: {{ formatCount(shown().rows.length) }} of
+        {{ formatCount(shown().total) }}</ng-container
+      >
+    </p>
+  }
+  @if (shown().rows.length > 0) {
+    <ul class="rows">
+      @for (e of shown().rows; track e.key) {
+        <li>
+          <button type="button" class="event" (click)="select(e)">
+            <span class="time">{{ timeText(e) }}</span>
+            <span class="what">{{ e.what }}</span>
+            @if (e.where) {
+              <span class="where lx-muted">{{ e.where }}</span>
+            }
+            <span class="chip">{{ e.layerTitle }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+    @if (shown().more) {
+      <button matButton="outlined" type="button" (click)="showMore()">
+        <ng-container i18n="Button listing more events in God's Eye's event feed@@events.more"
+          >Show more</ng-container
+        >
+      </button>
+    }
+    @for (s of layerSources(); track s.title) {
+      <lx-source-chip [compact]="true" [sources]="s.sources" />
+    }
+  } @else if (hasView()) {
+    <p class="lx-muted">
+      <ng-container
+        i18n="Event feed of God's Eye when nothing in view has happened or is dated@@events.none"
+        >No events in view.</ng-container
+      >
+    </p>
+  }
+
+  @if (!anyLive() && !anyDated() && tiled().length === 0) {
+    <p class="note lx-muted">
+      <ng-container
+        i18n="
+          Event feed of God's Eye, how to get events: switch on a live layer or a layer shown by
+          year@@events.hint"
+        >Switch on a live layer or a layer shown by year to list its events.</ng-container
+      >
+    </p>
+  }
+  @if (anyLive()) {
+    <p class="note lx-muted">
+      <ng-container i18n="Event feed of God's Eye, under live events@@events.live.note"
+        >Live events: times from the feed, not checked by Locatrix.</ng-container
+      >
+    </p>
+  }
+  @if (anyDated()) {
+    <p class="note lx-muted">
+      <ng-container
+        i18n="
+          Event feed of God's Eye, under the dated features of layers shown by
+          year@@events.dated.note"
+        >Layers shown by year: the year shown only, features dated in it, counted from the files
+        loaded.</ng-container
+      >
+    </p>
+  }
+  @for (o of tiled(); track o.id) {
+    <p class="note lx-muted">
+      <ng-container
+        i18n="
+          Event feed of God's Eye, a layer shown by year that is drawn from map tiles has no list of
+          its features@@events.tiled"
+        >{{ o.title }}: not listed (map tiles)</ng-container
+      >
+    </p>
+  }
+
+  <section aria-labelledby="events-updates">
+    <h3
+      id="events-updates"
+      i18n="Event feed of God's Eye, heading of the latest data updates@@events.updates.heading"
+    >
+      Data updates
+    </h3>
+    @if (updates(); as list) {
+      @if (list.length > 0) {
+        <ul class="rows">
+          @for (u of list; track u.key) {
+            <li class="update">
+              <span class="time">{{ u.date }}</span>
+              @if (u.link) {
+                <a [routerLink]="u.link">{{ u.title }}</a>
+              } @else {
+                <span class="what">{{ u.title }}</span>
+              }
+              <span class="where lx-muted">{{ u.what }}</span>
+            </li>
+          }
+        </ul>
+        <p class="note lx-muted">
+          <ng-container
+            i18n="
+              Event feed of God's Eye, under the data updates: where they come from, not filtered by
+              the view@@events.updates.note"
+            >From Locatrix's changelog, the latest ten; not limited to the view.</ng-container
+          >
+        </p>
+      } @else {
+        <p class="lx-muted">
+          <ng-container
+            i18n="Event feed of God's Eye, no data updates are recorded@@events.updates.none"
+            >No data updates are recorded.</ng-container
+          >
+        </p>
+      }
+    } @else {
+      <p class="lx-muted">
+        <ng-container
+          i18n="Event feed of God's Eye, while the changelog loads@@events.updates.loading"
+          >Loading data updates…</ng-container
+        >
+      </p>
+    }
+  </section>
+</div>

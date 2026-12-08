@@ -8,6 +8,13 @@ import { GodsEyeCamera } from './gods-eye-camera.service';
 import { LIVE_LAYER_PREFIX } from './gods-eye-live-layers.service';
 import { GodsEyeOverlays } from './gods-eye-overlays.service';
 import { GodsEyePlace } from './gods-eye-place.service';
+import { GodsEyeFollow } from './follow/gods-eye-follow.service';
+import { GodsEyeLevels } from './gods-eye-levels.service';
+import { GodsEyePanels } from './gods-eye-panels.service';
+import { FeatureSuggestion } from './gods-eye-place.service';
+
+/** The zoom a feature found by the search is shown at (or closer): streets and stops tell apart. */
+const FEATURE_ZOOM = 12;
 
 /**
  * What the reader selects on God's Eye: a place (on the map, from the search, the dossier or the table) or an overlay's
@@ -19,9 +26,13 @@ export class GodsEyeSelection {
   private readonly overlays = inject(GodsEyeOverlays);
   private readonly boundaries = inject(GodsEyeBoundaries);
   private readonly camera = inject(GodsEyeCamera);
+  private readonly follow = inject(GodsEyeFollow);
+  private readonly levels = inject(GodsEyeLevels);
+  private readonly panels = inject(GodsEyePanels);
 
   /** A place clicked on the map: selected, or unselected when it already was. */
   selectPlace(id: string): void {
+    this.follow.clear();
     this.boundaries.releaseHold(id);
     this.overlays.selectedFeature.set(null);
     this.place.selectedId.update((current) => (current === id ? null : id));
@@ -29,10 +40,25 @@ export class GodsEyeSelection {
 
   /** Selects a place (from the search, the dossier or the table) and moves the camera to it. */
   goToPlace(id: string): void {
+    this.follow.clear();
     this.boundaries.releaseHold(id);
     this.overlays.selectedFeature.set(null);
     this.place.selectedId.set(id);
     this.camera.fitTo(id);
+  }
+
+  /**
+   * A feature found by the search (ADR-0075): its overlay switched on if it was off, the feature selected (its card) and
+   * the camera moved to it.
+   */
+  goToFeature(feature: Pick<FeatureSuggestion, 'layerId' | 'id' | 'position'>): void {
+    if (!this.overlays.activeOverlayIds().includes(feature.layerId)) {
+      this.overlays.toggleOverlay(feature.layerId, true);
+    }
+    this.selectFeature({ layerId: feature.layerId, featureId: feature.id });
+    const [lng, lat] = feature.position;
+    const zoom = Math.max(this.levels.currentView()?.zoom ?? 0, FEATURE_ZOOM);
+    this.camera.map()?.fitBox([lng, lat, lng, lat], this.panels.fitPadding(), zoom, zoom);
   }
 
   zoomToSelected(): void {
@@ -44,6 +70,14 @@ export class GodsEyeSelection {
       // A live point is not a published feature: its tooltip, the table and the summary say what it is.
       return;
     }
+    if (this.follow.owns(ref.layerId)) {
+      // A scheduled train or city vehicle (wave B): its own card, one selection at a time.
+      this.place.selectedId.set(null);
+      this.overlays.selectedFeature.set(null);
+      this.follow.select({ layerId: ref.layerId, featureId: ref.featureId });
+      return;
+    }
+    this.follow.clear();
     this.place.selectedId.set(null);
     this.overlays.selectFeature(ref);
   }

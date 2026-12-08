@@ -157,10 +157,7 @@ export interface CountryInfo {
   readonly boundarySources?: Readonly<Partial<Record<GeoLevel, string>>>;
   /** [minLon, minLat, maxLon, maxLat] */
   readonly bbox: readonly [number, number, number, number] | null;
-  /**
-   * Level id → vector tiles of that level's boundaries (ADR-0016, 2026-12-02 amendment). A level without an entry, and
-   * catalogs built before the field existed, are drawn from the GeoJSON in `boundaries`.
-   */
+  /** Level id → vector tiles of its boundaries (ADR-0016); a level without one is drawn from `boundaries`' GeoJSON. */
   readonly boundaryTiles?: Readonly<Partial<Record<GeoLevel, BoundaryTiles>>>;
   /** Headline indicators (ADR-0029) of a contract 3 catalog only (ADR-0065); read `CatalogStore.featured()`. */
   readonly featured?: FeaturedIndicators;
@@ -170,6 +167,9 @@ export interface CountryInfo {
   readonly representation?: string;
   /** Path of the country's `timetables/<CC>.json` (ADR-0051); absent when none is published. */
   readonly timetable?: string;
+  /** Path of the country's `transit/<CC>/index.json` (ADR-0074, scheduled city transit); absent when none is published. */
+  readonly transit?: string;
+  readonly searchIndex?: string; // Path of `search/<CC>/features.json` (ADR-0075, overlay feature names), if published.
   /** Path of the country's `content/<CC>.json` (ADR-0063: dashboard, level words, examples); absent when none is published. */
   readonly content?: string;
 }

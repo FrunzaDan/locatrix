@@ -54,6 +54,8 @@ describe('TimetableClock', () => {
       true,
     ]);
     expect(points.id).toBe(TIMETABLE_TRAINS_LAYER);
+    // The train points are clickable (the follow card), the segments are not.
+    expect(points.noCard).toBeUndefined();
     expect('features' in points.data && points.data.features.length).toBe(1);
     expect(
       points.describe(('features' in points.data ? points.data.features[0] : null)!.properties),
@@ -73,5 +75,46 @@ describe('TimetableClock', () => {
     c.chosenSeconds.set(100);
     c.resetToNow();
     expect([c.chosenDate(), c.chosenSeconds()]).toEqual([null, null]);
+  });
+
+  it('plays across midnight into the next date and stops at the validity end (wave B)', async () => {
+    const c = await clock();
+    c.want();
+    TestBed.tick();
+    c.chosenDate.set('2026-12-13');
+    c.chosenSeconds.set(86000);
+    c.advance(800);
+    expect(c.date()).toBe('2026-12-14');
+    expect(c.seconds()).toBe(400);
+    c.chosenDate.set('2027-12-11');
+    c.chosenSeconds.set(86000);
+    c.speed.set(60);
+    c.advance(1000);
+    expect(c.date()).toBe('2027-12-11');
+    expect(c.seconds()).toBe(86399);
+    expect(c.playing()).toBe(false);
+  });
+
+  it('plays from the time shown and pauses (stepped under reduced motion)', async () => {
+    vi.useFakeTimers();
+    try {
+      const c = await clock();
+      c.want();
+      TestBed.tick();
+      c.stepped.set(true);
+      c.chosenDate.set('2026-12-13');
+      c.chosenSeconds.set(3600);
+      c.play(60);
+      expect(c.playing()).toBe(true);
+      vi.advanceTimersByTime(2000);
+      expect(c.seconds()).toBeGreaterThanOrEqual(3600 + 60);
+      c.pause();
+      const at = c.seconds();
+      vi.advanceTimersByTime(5000);
+      expect(c.seconds()).toBe(at);
+      expect(c.playing()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

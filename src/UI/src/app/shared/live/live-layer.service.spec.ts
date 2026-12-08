@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { LiveLayerInfo } from '../../interfaces/catalog';
-import { USGS_FEED_SAMPLE } from '../../testing/live-feed-sample';
+import { EMSC_FEED_SAMPLE, USGS_FEED_SAMPLE } from '../../testing/live-feed-sample';
 import { LiveLayerService } from './live-layer.service';
 
 const LAYER: LiveLayerInfo = {
@@ -55,6 +55,34 @@ describe('LiveLayerService', () => {
     const requests = http.match(() => true);
     expect(requests.map((r) => r.request.url)).toEqual([DAY]);
     requests[0].flush(USGS_FEED_SAMPLE);
+  });
+
+  it('fills in the start of an EMSC window at each request and keeps the layer live between polls', () => {
+    const emsc: LiveLayerInfo = {
+      ...LAYER,
+      id: 'ro-emsc-earthquakes',
+      title: 'Earthquakes now (EMSC)',
+      sourceIds: ['emsc-seismicportal'],
+      url: 'https://www.seismicportal.eu/fdsnws/event/1/query?format=json&starttime={start}',
+      feed: 'emsc-fdsn-geojson',
+    };
+    const at = (start: string) =>
+      `https://www.seismicportal.eu/fdsnws/event/1/query?format=json&starttime=${start}`;
+    service.layers.set([emsc]);
+    service.activeIds.set(['ro-emsc-earthquakes']);
+    flush();
+    // A day before 2026-12-05T00:00:16Z, to the minute.
+    http.expectOne(at('2026-12-04T00:00:00')).flush(EMSC_FEED_SAMPLE);
+    flush();
+    expect(service.views()[0].events!.map((e) => e.id)).toEqual([
+      '20261207_0000016',
+      '20261118_0000012',
+      '20261117_0000359',
+    ]);
+    vi.advanceTimersByTime(60_000);
+    expect(service.stateOf(service.views()[0])).toBe('live');
+    http.expectOne(at('2026-12-04T00:01:00')).flush(EMSC_FEED_SAMPLE);
+    expect(service.views()[0].answers).toBe(2);
   });
 
   it('polls at the layer cadence, never faster, and keeps the events in the box', () => {

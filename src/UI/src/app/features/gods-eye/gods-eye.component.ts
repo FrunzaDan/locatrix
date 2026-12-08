@@ -25,12 +25,17 @@ import { GeoLevel } from '../../interfaces/geography';
 import { LiveLayerService } from '../../shared/live/live-layer.service';
 import { formatNumber, formatPercent } from '../../core/i18n/format';
 import { bivariateHighlight, MapHighlight } from '../../shared/map/map-highlight';
-import { PANEL_KEY } from '../../shared/map/map-keys';
-import { BivariateLegendComponent } from './bivariate-legend/bivariate-legend.component';
 import {
-  ChoroplethMapComponent,
-  MapFeatureLayer,
-} from '../../shared/map/choropleth-map/choropleth-map.component';
+  COMMAND_KEY,
+  godsEyeKeys,
+  PANEL_KEY,
+  PERIOD_NEXT_KEY,
+  PERIOD_PREVIOUS_KEY,
+  TRAINS_KEY,
+} from '../../shared/map/map-keys';
+import { LIVE_SUMMARY_KEY } from '../../shared/live/live-summary';
+import { BivariateLegendComponent } from './bivariate-legend/bivariate-legend.component';
+import { ChoroplethMapComponent } from '../../shared/map/choropleth-map/choropleth-map.component';
 import { CopyLinkComponent } from '../../shared/ui/copy-link/copy-link.component';
 import { FeatureTableComponent } from './feature-table/feature-table.component';
 import { GeoValueTableComponent } from '../../shared/ui/geo-value-table/geo-value-table.component';
@@ -45,7 +50,6 @@ import { LinkNoticeComponent } from '../../shared/ui/link-notice/link-notice.com
 import { MapLegendComponent } from '../../shared/map/map-legend/map-legend.component';
 import { NearbyPointsComponent } from '../../shared/map/nearby-points/nearby-points.component';
 import { OverlayFeatureCardComponent } from './overlays/overlay-feature-card/overlay-feature-card.component';
-import { PeriodPlayerComponent } from '../../shared/ui/period-player/period-player.component';
 import { PlaceDossierComponent } from './dossier/place-dossier.component';
 import { SourceAttributionComponent } from '../../shared/ui/source-attribution/source-attribution.component';
 import { SourceChipComponent } from '../../shared/ui/source-chip/source-chip.component';
@@ -67,13 +71,31 @@ import { GodsEyeLiveLayers } from './gods-eye-live-layers.service';
 import { GodsEyeOverlayListComponent } from './gods-eye-overlay-list.component';
 import { GodsEyeOverlays } from './gods-eye-overlays.service';
 import { GodsEyePanels } from './gods-eye-panels.service';
-import { GodsEyePlace } from './gods-eye-place.service';
+import { FeatureSuggestion, GodsEyePlace } from './gods-eye-place.service';
 import { GodsEyeSceneState } from './gods-eye-scene-state.service';
 import { GodsEyeSelection } from './gods-eye-selection.service';
 import { GodsEyeTable } from './gods-eye-table.service';
 import { GodsEyeTrains } from './gods-eye-trains.service';
 import { GodsEyeUrl } from './gods-eye-url.service';
 import { GodsEyeValues } from './gods-eye-values.service';
+import { GodsEyeViewport } from './gods-eye-viewport.service';
+import { GodsEyeFollow } from './follow/gods-eye-follow.service';
+import { GodsEyeVehicleCardComponent } from './follow/gods-eye-vehicle-card.component';
+import { GodsEyeTimelineComponent } from './timeline/gods-eye-timeline.component';
+import { GodsEyeTransit } from './transit/gods-eye-transit.service';
+import { GodsEyeArea } from './area/gods-eye-area.service';
+import { GodsEyeAreaReportComponent } from './area/gods-eye-area-report.component';
+import { GodsEyeAreaToolsComponent } from './area/gods-eye-area-tools.component';
+import { GodsEyePinButtonComponent } from './pins/gods-eye-pin-button.component';
+import { GodsEyePins } from './pins/gods-eye-pins.service';
+import { GodsEyePinsComponent } from './pins/gods-eye-pins.component';
+import { GodsEyeTransitComponent } from './transit/gods-eye-transit.component';
+import { GodsEyeTransitTableComponent } from './transit/gods-eye-transit-table.component';
+import { GodsEyeCommandComponent } from './command/gods-eye-command.component';
+import { GodsEyeCommands } from './command/gods-eye-commands';
+import { CoordinatePoint } from './command/coordinates';
+import { GodsEyeStatusStripComponent } from './status-strip/gods-eye-status-strip.component';
+import { GodsEyeViewSummaryComponent } from './view-summary/gods-eye-view-summary.component';
 
 /**
  * God's Eye (Documentation/Research/05-gods-eye.md): one zoomable OpenStreetMap-based map with every published indicator as
@@ -94,10 +116,21 @@ import { GodsEyeValues } from './gods-eye-values.service';
     CopyLinkComponent,
     FeatureTableComponent,
     GeoValueTableComponent,
+    GodsEyeCommandComponent,
     GodsEyeLiveComponent,
     GodsEyeOverlayListComponent,
     GodsEyeScenesComponent,
+    GodsEyeStatusStripComponent,
+    GodsEyeTimelineComponent,
     GodsEyeTimetableComponent,
+    GodsEyeTransitComponent,
+    GodsEyeTransitTableComponent,
+    GodsEyeAreaToolsComponent,
+    GodsEyeAreaReportComponent,
+    GodsEyePinsComponent,
+    GodsEyePinButtonComponent,
+    GodsEyeVehicleCardComponent,
+    GodsEyeViewSummaryComponent,
     IconComponent,
     ImageExportComponent,
     IndicatorSelectComponent,
@@ -115,7 +148,6 @@ import { GodsEyeValues } from './gods-eye-values.service';
     MatSliderModule,
     NearbyPointsComponent,
     OverlayFeatureCardComponent,
-    PeriodPlayerComponent,
     PlaceDossierComponent,
     RouterLink,
     SourceAttributionComponent,
@@ -141,6 +173,11 @@ import { GodsEyeValues } from './gods-eye-values.service';
     GodsEyeOverlays,
     GodsEyeLiveLayers,
     GodsEyeTrains,
+    GodsEyeTransit,
+    GodsEyeViewport,
+    GodsEyeFollow,
+    GodsEyeArea,
+    GodsEyePins,
     GodsEyeSceneState,
     GodsEyeDossier,
     GodsEyeTable,
@@ -188,6 +225,12 @@ export class GodsEyeComponent {
   /** The scheduled trains' clock date `yyyy-MM-dd` and time `HHMM`, when chosen (ADR-0051, wave 17 C). */
   readonly tdate = input<string>();
   readonly ttime = input<string>();
+  /** "1" when the scheduled city transit is on (wave B, ADR-0074). */
+  readonly transit = input<string>();
+  /** The area of interest drawn (wave C, ADR-0075). */
+  readonly area = input<string>();
+  /** The watch list's pins (wave C, ADR-0075). */
+  readonly pins = input<string>();
 
   // ── The page's state, one concern per service (named apart from the inputs above) ──
   private readonly link = inject(GodsEyeLink);
@@ -203,6 +246,14 @@ export class GodsEyeComponent {
   protected readonly overlayState = inject(GodsEyeOverlays);
   protected readonly liveState = inject(GodsEyeLiveLayers);
   private readonly trainState = inject(GodsEyeTrains);
+  /** The feature layers drawn, the box in view and the pointer (wave A, ADR-0073). */
+  protected readonly viewport = inject(GodsEyeViewport);
+  /** Scheduled city transit and the followed vehicle (wave B, ADR-0074). */
+  private readonly transitState = inject(GodsEyeTransit);
+  /** The area drawn and its report, the measure, and the watch list (wave C, ADR-0075). */
+  protected readonly areaState = inject(GodsEyeArea);
+  private readonly pinState = inject(GodsEyePins);
+  protected readonly follow = inject(GodsEyeFollow);
   protected readonly sceneState = inject(GodsEyeSceneState);
   protected readonly dossier = inject(GodsEyeDossier);
   protected readonly tableView = inject(GodsEyeTable);
@@ -214,19 +265,22 @@ export class GodsEyeComponent {
   private readonly injector = inject(Injector);
 
   protected readonly map = viewChild(ChoroplethMapComponent);
+  /** The command box (wave A, ADR-0073), its actions and the page keys they share with the map. */
+  private readonly commandBox = viewChild(GodsEyeCommandComponent);
+  private readonly commands = new GodsEyeCommands();
+  /** The map's page keys: `H`, `L` while live layers are on, then `[` `]` with periods, `T` with a timetable, `/`. */
+  protected readonly pageKeys = computed(() => [
+    ...this.liveState.liveKeys(),
+    ...godsEyeKeys({
+      periods: this.valueState.periods().length > 1,
+      trains: this.commands.trainsAvailable(),
+    }),
+    // Wave C (ADR-0075, agent C1): M measures; A, Enter, Backspace, Escape while drawing.
+    ...this.areaState.keys(),
+  ]);
   private readonly tableHeading = viewChild<ElementRef<HTMLElement>>('tableHeading');
   private readonly tableButton = viewChild('tableButton', { read: ElementRef });
   protected readonly percent = (value: number): string => formatPercent(value);
-
-  /**
-   * The overlays, then the scheduled trains (ADR-0051), which change alone while the clock is scrubbed, then the live
-   * layers (ADR-0050), which change once a minute.
-   */
-  protected readonly featureLayers = computed<MapFeatureLayer[]>(() => [
-    ...this.overlayState.overlayLayers(),
-    ...this.trainState.layers(),
-    ...this.liveState.liveFeatureLayers(),
-  ]);
 
   // ── Legend hover (UX wave): the places of the legend entry pointed at stay, the others dim ──
   protected readonly legendHighlight = signal<MapHighlight>(null);
@@ -239,6 +293,9 @@ export class GodsEyeComponent {
     // The scheduled trains follow the link (`trains=1`) and are switched off when the page goes (the clock is shared).
     effect(() => this.trainState.followSwitch());
     effect(() => this.trainState.followClock());
+    effect(() => this.transitState.followSwitch());
+    effect(() => this.areaState.followLink());
+    effect(() => this.pinState.followLink());
     this.destroyRef.onDestroy(() => this.trainState.switchOff());
     // A feature's card shows its layer's notes, which are in the catalog's details (ADR-0044): load them on first need.
     effect(() => this.overlayState.loadCardNotes());
@@ -272,26 +329,75 @@ export class GodsEyeComponent {
     this.legendHighlight.set(bivariateHighlight(cell));
   }
 
-  /** The player started (true) or paused or stopped (false): holds the level filled now (History), or releases it. */
+  /** The timeline's period player started (true) or paused or stopped (false): holds the level filled (History), or not. */
   protected onPlaying(playing: boolean): void {
     this.fill.hold(playing);
     this.liveState.livePlaying.set(playing);
   }
 
-  /** The page's keys handed back by the focused map: `L` reads the live summary, `H` hides or shows the panel. */
+  /**
+   * The page's keys handed back by the focused map: `H` hides or shows the panel, `L` reads the live summary, `[` and
+   * `]` step the period, `T` switches the scheduled trains, `/` opens the command box. What a key changed is said once.
+   */
   protected onMapKey(key: string): void {
-    if (key === PANEL_KEY.keys[0]) {
-      this.panels.setPanelOpen(!this.panels.panelOpen());
-    } else {
-      this.liveState.readLiveSummary();
+    switch (key) {
+      case PANEL_KEY.keys[0]:
+        this.panels.setPanelOpen(!this.panels.panelOpen());
+        break;
+      case LIVE_SUMMARY_KEY.keys[0]:
+        this.liveState.readLiveSummary();
+        break;
+      case PERIOD_PREVIOUS_KEY.keys[0]:
+      case PERIOD_NEXT_KEY.keys[0]:
+        this.stepPeriod(key === PERIOD_NEXT_KEY.keys[0]);
+        break;
+      case TRAINS_KEY.keys[0]:
+        this.commandBox()?.say(
+          this.commands.toggleTrains()
+            ? $localize`:Said by a screen reader after the T key@@command.keys.trainsOn:Scheduled trains on`
+            : $localize`:Said by a screen reader after the T key@@command.keys.trainsOff:Scheduled trains off`,
+        );
+        break;
+      case COMMAND_KEY.keys[0]:
+        this.commandBox()?.open();
+        break;
+      default:
+        // Wave C (ADR-0075, agent C1): the drawing keys.
+        this.areaState.onKey(key);
     }
   }
 
-  protected onSearchSelected(id: string, input: HTMLInputElement): void {
+  /** `[` or `]` on the map: the period before or after, said once; at either end, that there is none. */
+  private stepPeriod(later: boolean): void {
+    const moved = this.commands.stepPeriod(later);
+    const period = this.commands.periodLabel();
+    this.commandBox()?.say(
+      moved
+        ? $localize`:Said by a screen reader after the period keys; period is the period now shown@@command.keys.period:Period ${period}:period:`
+        : later
+          ? $localize`:Said by a screen reader when ] is pressed on the latest period@@command.keys.latest:${period}:period: is the latest period`
+          : $localize`:Said by a screen reader when [ is pressed on the earliest period@@command.keys.earliest:${period}:period: is the earliest period`,
+    );
+  }
+
+  /**
+   * A line of the place search: a place (its id), typed coordinates (fly there, select the place holding it), or an
+   * overlay's feature (switch its layer on, select it, fly there; ADR-0075).
+   */
+  protected onSearchSelected(
+    value: string | CoordinatePoint | FeatureSuggestion,
+    input: HTMLInputElement,
+  ): void {
     input.value = '';
     this.placeState.query.set('');
     input.blur();
-    this.selection.goToPlace(id);
+    if (typeof value === 'string') {
+      this.selection.goToPlace(value);
+    } else if ('kind' in value) {
+      this.selection.goToFeature(value);
+    } else {
+      this.commands.goToPoint(value);
+    }
   }
 
   protected openTable(): void {

@@ -1,0 +1,84 @@
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { MatSlideToggle } from '@angular/material/slide-toggle';
+import { COLOR_THEME } from '../../../core/theme/theme.service';
+import { themedColor } from '../../../core/theme/palette';
+import { formatNumber, formatUtcDate } from '../../../core/i18n/format';
+import { pluralCategory } from '../../../core/i18n/locale';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { SourceAttributionComponent } from '../../../shared/ui/source-attribution/source-attribution.component';
+import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
+import { GodsEyeTransit, TransitCity } from './gods-eye-transit.service';
+import { modeColors, modeName } from './transit-map';
+
+/**
+ * "Scheduled city transit" in God's Eye's overlays (wave B, ADR-0074): a switch, and while on the chip "Scheduled, not
+ * live", the trains' clock's date and time it follows, the cities in view with the vehicles their timetables have under
+ * way now (or why not: loading, failed, a date outside the feed's validity), how many city files are loaded, the modes'
+ * legend and each city's source with its licence ("not stated" for most). The clock itself is the timeline's.
+ */
+@Component({
+  selector: 'lx-gods-eye-transit',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MatSlideToggle, IconComponent, SourceAttributionComponent, ViewStateComponent],
+  templateUrl: './gods-eye-transit.component.html',
+  styleUrl: './gods-eye-transit.component.scss',
+})
+export class GodsEyeTransitComponent {
+  protected readonly transit = inject(GodsEyeTransit);
+  private readonly theme = inject(COLOR_THEME);
+
+  protected readonly inView = computed(() => this.transit.cities().filter((c) => c.inView));
+
+  protected readonly when = computed(() => {
+    const date = this.transit.date();
+    return date
+      ? $localize`:Under the city transit switch; the date and time of the trains' clock it follows@@transit.panel.when:Scheduled on ${formatUtcDate(date)}:date: at ${this.transit.timeText()}:time:, on the trains' clock`
+      : '';
+  });
+
+  protected readonly noneInView = computed(
+    () =>
+      $localize`:Under the city transit switch when no city with a timetable is in the map view@@transit.panel.noneInView:No city with a timetable is in view; move the map over one (cities with a timetable: ${formatNumber(this.transit.cities().length)}:count:).`,
+  );
+
+  protected readonly loadedText = computed(() => {
+    const cities = this.transit.cities();
+    const loaded = cities.filter((c) => c.state?.status === 'ready').length;
+    return $localize`:How many cities' timetable files are loaded (each loads when it first comes into view)@@transit.panel.loaded:City timetables loaded: ${formatNumber(loaded)}:loaded: of ${formatNumber(cities.length)}:total:`;
+  });
+
+  /** Each mode of the index with its colour in the page's theme. */
+  protected readonly legend = computed(() => {
+    const modes = this.transit.modes();
+    const colors = modeColors(modes);
+    const theme = this.theme();
+    return modes.map((mode) => ({
+      mode,
+      name: modeName(mode),
+      color: themedColor(colors[mode], theme),
+    }));
+  });
+
+  protected cityStatus(city: TransitCity): string {
+    const state = city.state;
+    if (!state || state.status === 'loading') {
+      return $localize`:A city's timetable file is loading@@transit.panel.cityLoading:loading…`;
+    }
+    if (state.status === 'failed') {
+      return $localize`:A city's timetable file failed to load@@transit.panel.cityFailed:could not be loaded`;
+    }
+    if (city.outside) {
+      return $localize`:The clock's date is outside a city's timetable validity@@transit.panel.cityOutside:no timetable on this date (valid ${formatUtcDate(city.entry.validFrom)}:from: – ${formatUtcDate(city.entry.validTo)}:to:)`;
+    }
+    const n = city.vehicles ?? 0;
+    const text = formatNumber(n);
+    switch (pluralCategory(n)) {
+      case 'one':
+        return $localize`:Vehicles a city's timetable has under way now, plural form "one"@@transit.panel.vehiclesOne:${text}:count: vehicle under way`;
+      case 'few':
+        return $localize`:Vehicles a city's timetable has under way now, plural form "few" (Romanian 0, 2–19; unused in English)@@transit.panel.vehiclesFew:${text}:count: vehicles under way`;
+      default:
+        return $localize`:Vehicles a city's timetable has under way now, plural form "other" (English 0, 2+; Romanian 20+, which takes "de")@@transit.panel.vehiclesOther:${text}:count: vehicles under way`;
+    }
+  }
+}

@@ -187,6 +187,10 @@ export class GodsEyeLiveLayers {
     const id = this.place.dossierPlace()?.id;
     return id && this.service.views().length > 0 ? this.boundaries.placeBounds(id) : null;
   });
+  /** Each live layer on and when its feed last answered well (null before the first answer), for the status strip. */
+  readonly liveAnswers = computed(() =>
+    this.service.views().map((v) => ({ title: v.info.title, lastSuccess: v.lastSuccess })),
+  );
   /** Feed URL → the answers whose new events have already grown their ring. */
   private readonly livePulsed = new Map<string, number>();
 

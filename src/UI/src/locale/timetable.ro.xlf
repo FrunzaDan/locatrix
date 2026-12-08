@@ -65,15 +65,6 @@
         <target>Data</target>
       </segment>
     </unit>
-    <unit id="timetable.panel.time">
-      <notes>
-        <note category="description">Label of the time slider of the scheduled trains</note>
-      </notes>
-      <segment>
-        <source>Time</source>
-        <target>Ora</target>
-      </segment>
-    </unit>
     <unit id="timetable.panel.now">
       <notes>
         <note category="description">Button that sets the scheduled trains to the current date and

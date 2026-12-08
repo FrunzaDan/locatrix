@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { MatButton } from '@angular/material/button';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { LiveLayerInfo, SourceInfo } from '../../../interfaces/catalog';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
@@ -13,9 +12,9 @@ import {
   stateText,
   unknownKindText,
   updatedText,
-  windowLabel,
   windowText,
 } from '../../../shared/live/live-summary';
+import { LIVE_LAYER_PREFIX } from '../gods-eye-live-layers.service';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { NewTabLinkComponent } from '../../../shared/ui/new-tab-link/new-tab-link.component';
 
@@ -32,16 +31,17 @@ interface LiveEntry {
 }
 
 /**
- * The "Live" section of God's Eye's layer panel (ADR-0050): the History | Now switch, one switch per live layer of the
- * catalog (all off by default), and for each layer on its chip "Live · not checked by Locatrix" with the source, its
- * licence link and "updated HH:MM (n s ago)", its state in words, the window (1 h / 24 h / 7 d), Resume after the idle
- * pause and Start when the browser asks to save data; and the "Live summary" button (key L on the map). The page owns
- * the link and the map; the polling is the page's `LiveLayerService`.
+ * The "Live" section of God's Eye's layer panel (ADR-0050): one switch per live layer of the catalog (all off by
+ * default), and for each layer on its chip "Live · not checked by Locatrix" with the source, its licence link and
+ * "updated HH:MM (n s ago)", its state in words, its events in the window and in view, Resume after the idle pause and
+ * Start when the browser asks to save data; and the "Live summary" button (key L on the map). History | Now and the
+ * window (1 h / 24 h / 7 d) are in the timeline bar (`lx-gods-eye-timeline`, wave B, ADR-0074); this section says
+ * when History pauses the layers. The page owns the link and the map; the polling is the page's `LiveLayerService`.
  */
 @Component({
   selector: 'lx-gods-eye-live',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButton, MatButtonToggleModule, MatSlideToggle, IconComponent, NewTabLinkComponent],
+  imports: [MatButton, MatSlideToggle, IconComponent, NewTabLinkComponent],
   templateUrl: './gods-eye-live.component.html',
   styleUrl: './gods-eye-live.component.scss',
 })
@@ -52,14 +52,13 @@ export class GodsEyeLiveComponent {
   /** The country's live layers, in catalog order. */
   readonly layers = input.required<readonly LiveLayerInfo[]>();
   readonly mode = input.required<LiveMode>();
-  /** "2024": the latest published period of the fill, shown under Now; null without a fill. */
-  readonly latestPeriod = input<string | null>(null);
   /** The last summary asked for, shown under its button (the page's polite region reads it). */
   readonly summaryText = input('');
 
+  /** Each drawn layer's features in the map view, by map layer id (`GodsEyeViewport.countsInView`; wave A). */
+  readonly countsInView = input<ReadonlyMap<string, number | null>>(new Map());
+
   readonly toggled = output<{ readonly id: string; readonly on: boolean }>();
-  readonly windowChange = output<string>();
-  readonly modeChange = output<LiveMode>();
   readonly summary = output<void>();
 
   protected readonly entries = computed<readonly LiveEntry[]>(() => {
@@ -73,11 +72,20 @@ export class GodsEyeLiveComponent {
   });
   protected readonly anyOn = computed(() => this.entries().some((e) => e.view));
 
-  protected readonly windowLabel = windowLabel;
   protected readonly windowText = windowText;
   protected readonly unknownKindText = unknownKindText;
   /** A sensor feed's picture next to each live layer's name (UX wave 2). */
   protected readonly liveIcon = LIVE_LAYER_ICON;
+
+  /** A live layer on: its events in the map view ("3 earthquakes in view"); null while there is nothing to say. */
+  protected inView(view: LiveLayerView): string | null {
+    const n = this.countsInView().get(LIVE_LAYER_PREFIX + view.info.id);
+    if (n === undefined || n === null) {
+      return null;
+    }
+    const count = view.adapter.count(n);
+    return $localize`:A live layer's events in the map view, counted in the browser@@layerGroups.live.inView:${count}:count: in view`;
+  }
 
   protected state(view: LiveLayerView): LiveState {
     return this.live.stateOf(view);
@@ -94,10 +102,5 @@ export class GodsEyeLiveComponent {
   /** Accessible name of a layer's chip. */
   protected chipLabel(title: string): string {
     return $localize`:Accessible name of the chip of a live layer@@live.chip.label:${title}:layer:, live source`;
-  }
-
-  /** Accessible name of a layer's window choice. */
-  protected windowsLabel(title: string): string {
-    return $localize`:Accessible name of the time window choice of a live layer@@live.window.label:Time window of ${title}:layer:`;
   }
 }

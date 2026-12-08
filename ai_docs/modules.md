@@ -27,6 +27,7 @@ module boundaries). Paths below are under `src/API/LocatrixApi/Locatrix.Business
 | | [Products/PointCounts](../src/API/LocatrixApi/Locatrix.BusinessLogic/Products/PointCounts/README.md) | `point-count` specs |
 | | [Products/Places](../src/API/LocatrixApi/Locatrix.BusinessLogic/Products/Places/README.md) | one file per place |
 | | [Products/Links](../src/API/LocatrixApi/Locatrix.BusinessLogic/Products/Links/README.md) | `links.json` |
+| | [Products/SearchIndex](../src/API/LocatrixApi/Locatrix.BusinessLogic/Products/SearchIndex/README.md) | `search/<CC>/features.json` (wave C) |
 | | [Products/Twins](../src/API/LocatrixApi/Locatrix.BusinessLogic/Products/Twins/README.md) | `twins/<CC>/<level>.json` |
 | | [Products/Checks](../src/API/LocatrixApi/Locatrix.BusinessLogic/Products/Checks/README.md) | `checks.json` |
 | | [Products/Content](../src/API/LocatrixApi/Locatrix.BusinessLogic/Products/Content/README.md) | `content/<CC>.json`, examples (ADR-0063) |

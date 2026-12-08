@@ -57,15 +57,18 @@ export class GodsEyeTrains {
 
   /** The trains' part of the page's link: `trains`, and the clock the reader chose while they are on. */
   params(): { trains: string | null; tdate: string | null; ttime: string | null } {
+    // While the clock plays (wave B) the link keeps the time it had: it is written once, when the clock pauses.
+    const read = () => ({
+      date: this.timetable.chosenDate(),
+      seconds: this.timetable.chosenSeconds(),
+    });
+    const clock = this.timetable.playing() ? untracked(read) : read();
     return {
       // Whether the scheduled trains are on, never the clock's date and time (ADR-0051).
       trains: this.timetable.enabled() && this.timetable.available() ? '1' : null,
       // The clock the reader chose, only while the trains are on; scenes never write these.
-      tdate: this.trainsOn() ? this.timetable.chosenDate() : null,
-      ttime:
-        this.trainsOn() && this.timetable.chosenSeconds() !== null
-          ? formatClockTime(this.timetable.chosenSeconds()!)
-          : null,
+      tdate: this.trainsOn() ? clock.date : null,
+      ttime: this.trainsOn() && clock.seconds !== null ? formatClockTime(clock.seconds) : null,
     };
   }
 

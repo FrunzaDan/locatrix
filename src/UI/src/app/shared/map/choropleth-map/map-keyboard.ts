@@ -18,6 +18,8 @@ const NO_PLACE_AT_CENTRE = $localize`:Said by a screen reader when no place is u
 /** What the keyboard reads and where its choices go (the map's inputs, outputs and parts). */
 export interface MapKeyboardHost {
   readonly selectedId: Signal<string | null>;
+  /** Clicks draw (wave C): Enter and Space then select nothing (the page's drawing keys take over). */
+  readonly drawing: Signal<boolean>;
   readonly extraKeys: Signal<readonly MapKeyBinding[]>;
   readonly ariaLabel: Signal<string>;
   /** The id of the element that lists the keys in words (`aria-describedby`). */
@@ -171,7 +173,7 @@ export class MapKeyboard {
         return true;
       }
       case 'select':
-        if (map) {
+        if (map && !this.host.drawing()) {
           this.selectAtCentre(map);
         }
         return true;

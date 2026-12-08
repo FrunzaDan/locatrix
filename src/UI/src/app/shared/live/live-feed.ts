@@ -44,22 +44,47 @@ export function liveWindow(layer: LiveLayerInfo, asked: string | null | undefine
   return windows.includes('day') ? 'day' : windows[0];
 }
 
+/** Replaced by one of the layer's windows (`all_{window}.geojson`). */
+const WINDOW_TOKEN = '{window}';
+/** Replaced at each request by the window's start, UTC to the minute (EMSC's `starttime`; owner, 2026-12-08). */
+const START_TOKEN = '{start}';
+/** The windows whose length `windowMillis` knows: only these can fill in `{start}`. */
+const MEASURED_WINDOWS: readonly string[] = ['hour', 'day', 'week', 'month'];
+
 /**
- * The URL to fetch for a layer and window, or null: only the catalog's https template, with `{window}` replaced by a
- * window the layer lists (a layer without windows has one fixed URL). Never a URL from anywhere else.
+ * The URL of a layer and window, or null: only the catalog's https template, with `{window}` replaced by a window the
+ * layer lists (a layer without windows has one fixed URL). A `{start}` stays in it (the URL is the feed's key while its
+ * window is shown) and is filled in per request by `liveRequestUrl`. Never a URL from anywhere else.
  */
 export function liveUrl(layer: LiveLayerInfo, window: string | null): string | null {
   if (!layer.url.startsWith('https://')) {
     return null;
   }
-  const templated = layer.url.includes('{window}');
+  const started = layer.url.includes(START_TOKEN);
+  const templated = layer.url.includes(WINDOW_TOKEN) || started;
   if (!templated) {
     return (layer.windows ?? []).length === 0 ? layer.url : null;
   }
   if (!window || !(layer.windows ?? []).includes(window)) {
     return null;
   }
-  return layer.url.split('{window}').join(encodeURIComponent(window));
+  if (started && !MEASURED_WINDOWS.includes(window)) {
+    return null;
+  }
+  return layer.url.split(WINDOW_TOKEN).join(encodeURIComponent(window));
+}
+
+/**
+ * The URL requested at `now`: `liveUrl`'s, with `{start}` (if any) replaced by the start of the window ending now, in
+ * UTC and rounded down to the minute (`2026-12-08T07:31:00`), so polls within a minute ask the same thing.
+ */
+export function liveRequestUrl(url: string, window: string | null, now: number): string {
+  if (!url.includes(START_TOKEN)) {
+    return url;
+  }
+  const minute = Math.floor((now - windowMillis(window)) / 60_000) * 60_000;
+  const start = new Date(minute).toISOString().slice(0, 16) + ':00';
+  return url.split(START_TOKEN).join(start);
 }
 
 /** The events inside a [west, south, east, north] box (edges included); all of them when there is no box. */

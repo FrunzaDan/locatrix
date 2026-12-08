@@ -35,6 +35,9 @@ public partial class PublishedArtifactTests
         _ when relative.StartsWith("twins/", StringComparison.Ordinal) => ArtifactSchemas.TwinsFile,
         _ when relative.StartsWith("representation/", StringComparison.Ordinal) => ArtifactSchemas.RepresentationFile,
         _ when relative.StartsWith("timetables/", StringComparison.Ordinal) => ArtifactSchemas.TimetableFile,
+        _ when relative.StartsWith("transit/", StringComparison.Ordinal) && relative.EndsWith("/index.json", StringComparison.Ordinal) => ArtifactSchemas.TransitIndexFile,
+        _ when relative.StartsWith("transit/", StringComparison.Ordinal) => ArtifactSchemas.TransitFeedFile,
+        _ when relative.StartsWith("search/", StringComparison.Ordinal) => ArtifactSchemas.SearchIndexFile,
         _ when ContentExamplesPath().IsMatch(relative) => ArtifactSchemas.ContentExamplesFile,
         _ when ContentPath().IsMatch(relative) => ArtifactSchemas.ContentFile,
         _ when relative.EndsWith(".pmtiles", StringComparison.Ordinal) => null,
@@ -201,6 +204,7 @@ public partial class PublishedArtifactTests
         Assert.Equal(ArtifactSchemas.Place, SchemaFor("places/RO/lau/RO_1017.json"));
         Assert.Equal(ArtifactSchemas.ContentFile, SchemaFor("content/RO.json"));
         Assert.Equal(ArtifactSchemas.ContentExamplesFile, SchemaFor("content/RO.examples.ro.json"));
+        Assert.Equal(ArtifactSchemas.SearchIndexFile, SchemaFor("search/RO/features.json"));
         // The one-file examples of the contract before ADR-0065 are no longer published.
         Assert.Throws<InvalidDataException>(() => SchemaFor("content/RO.examples.json"));
         Assert.Throws<InvalidDataException>(() => SchemaFor("datasets/ro-x/extra.json"));

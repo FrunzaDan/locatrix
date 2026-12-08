@@ -30,6 +30,7 @@ using Locatrix.BusinessLogic.Products.Links;
 using Locatrix.BusinessLogic.Products.Places;
 using Locatrix.BusinessLogic.Products.PointCounts;
 using Locatrix.BusinessLogic.Products.Ratios;
+using Locatrix.BusinessLogic.Products.SearchIndex;
 using Locatrix.BusinessLogic.Products.Twins;
 using Locatrix.BusinessLogic.Sources.Ckan;
 using Locatrix.BusinessLogic.Sources.Eurostat;
@@ -89,6 +90,7 @@ public static class PipelineModules
         new RatiosModule(),
         new RomaniaModule(),
         new SeapModule(),
+        new SearchIndexModule(),
         new TabularModule(),
         new TempoModule(),
         new TwinsModule(),

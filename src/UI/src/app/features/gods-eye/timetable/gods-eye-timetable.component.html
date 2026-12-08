@@ -46,47 +46,30 @@
               Today is outside the timetable's validity: the date starts at its nearest day.
             </p>
           }
-          <label class="field">
-            <span i18n="Label of the date of the scheduled trains@@timetable.panel.date">Date</span>
-            <input
-              type="date"
-              data-testid="timetable-date"
-              [min]="t.validFrom"
-              [max]="t.validTo"
-              [value]="clock.date()"
-              (change)="onDate($any($event.target).value)"
-            />
-          </label>
-          <label class="field" for="timetable-time">
-            <span i18n="Label of the time slider of the scheduled trains@@timetable.panel.time"
-              >Time</span
-            >
-            <output class="time" aria-live="off" data-testid="timetable-time">{{
-              clock.timeText()
-            }}</output>
-          </label>
-          <mat-slider [min]="0" [max]="maxSeconds" [step]="step" [displayWith]="clockText">
-            <input
-              id="timetable-time"
-              matSliderThumb
-              [attr.aria-label]="sliderLabel"
-              [attr.aria-valuetext]="clock.timeText()"
-              [value]="clock.seconds()"
-              (valueChange)="clock.chosenSeconds.set($event)"
-            />
-          </mat-slider>
-          <div class="actions">
-            <button matButton type="button" (click)="clock.resetToNow()">
-              <lx-icon name="schedule" matButtonIcon />
-              <ng-container
-                i18n="
-                  Button that sets the scheduled trains to the current date and
-                  time@@timetable.panel.now"
-                >Now</ng-container
-              >
-            </button>
-          </div>
-          <p class="lx-muted" role="status" data-testid="timetable-count">{{ countText() }}</p>
+          <p
+            class="lx-muted when"
+            data-testid="timetable-when"
+            i18n="
+              Under the scheduled trains switch; the date and time shown, set in the timeline bar
+              along the bottom of the map@@timeline.panel.when"
+          >
+            Shown at
+            {{
+              dateText()  // i18n(ph="date")
+            }},
+            {{
+              clock.timeText()  // i18n(ph="time")
+            }}; set the date and time, or play the clock, in the timeline along the bottom of the
+            map.
+          </p>
+          <!-- Read when the time is set, never while the clock plays (it would change every minute). -->
+          <p
+            class="lx-muted"
+            data-testid="timetable-count"
+            [attr.aria-live]="clock.playing() ? 'off' : 'polite'"
+          >
+            {{ countText() }}
+          </p>
           <ul class="legend lx-muted">
             <li>
               <span class="swatch dot" [style.background]="trainColor()"></span>

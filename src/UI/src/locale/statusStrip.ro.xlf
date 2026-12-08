@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "statusStrip" area (ADR-0026, ai_docs/i18n.md): ids start with "statusStrip.". Wave A (God's Eye console, ADR-0073), agent A3. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="statusStrip.name">
+      <notes>
+        <note category="description">Accessible name of the line of text along the bottom of the map</note>
+      </notes>
+      <segment>
+        <source>Map status</source>
+        <target>Stare hartă</target>
+      </segment>
+    </unit>
+    <unit id="statusStrip.built.title">
+      <notes>
+        <note category="description">Tooltip of the data-built link in the status strip</note>
+      </notes>
+      <segment>
+        <source>Open the data operations page</source>
+        <target>Deschideți pagina operațiunilor cu date</target>
+      </segment>
+    </unit>
+    <unit id="statusStrip.compass.north">
+      <notes>
+        <note category="description">Compass letter after a latitude north of the equator</note>
+      </notes>
+      <segment>
+        <source>N</source>
+        <target>N</target>
+      </segment>
+    </unit>
+    <unit id="statusStrip.compass.south">
+      <notes>
+        <note category="description">Compass letter after a latitude south of the equator</note>
+      </notes>
+      <segment>
+        <source>S</source>
+        <target>S</target>
+      </segment>
+    </unit>
+    <unit id="statusStrip.compass.east">
+      <notes>
+        <note category="description">Compass letter after a longitude east of Greenwich</note>
+      </notes>
+      <segment>
+        <source>E</source>
+        <target>E</target>
+      </segment>
+    </unit>
+    <unit id="statusStrip.compass.west">
+      <notes>
+        <note category="description">Compass letter after a longitude west of Greenwich</note>
+      </notes>
+      <segment>
+        <source>W</source>
+        <target>V</target>
+      </segment>
+    </unit>
+    <unit id="statusStrip.zoom">
+      <notes>
+        <note category="description">Zoom level of the map in the status strip</note>
+      </notes>
+      <segment>
+        <source>Zoom <ph id="0" equiv="zoom" disp="n"/></source>
+        <target>Zoom <ph id="0" equiv="zoom"/></target>
+      </segment>
+    </unit>
+    <unit id="statusStrip.layers.one">
+      <notes>
+        <note category="description">Number of map layers drawn, plural form &quot;one&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> map layer</source>
+        <target><ph id="0" equiv="count"/> strat pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="statusStrip.layers.few">
+      <notes>
+        <note category="description">Number of map layers drawn, plural form &quot;few&quot; (Romanian 0, 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> map layers</source>
+        <target><ph id="0" equiv="count"/> straturi pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="statusStrip.layers.other">
+      <notes>
+        <note category="description">Number of map layers drawn, plural form &quot;other&quot; (English 0, 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> map layers</source>
+        <target><ph id="0" equiv="count"/> de straturi pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="statusStrip.inView.one">
+      <notes>
+        <note category="description">Features counted in the view, plural form &quot;one&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> feature in or crossing the view</source>
+        <target><ph id="0" equiv="count"/> element în zona vizibilă sau care o traversează</target>
+      </segment>
+    </unit>
+    <unit id="statusStrip.inView.few">
+      <notes>
+        <note category="description">Features counted in the view, plural form &quot;few&quot; (Romanian 0, 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> features in or crossing the view</source>
+        <target><ph id="0" equiv="count"/> elemente în zona vizibilă sau care o traversează</target>
+      </segment>
+    </unit>
+    <unit id="statusStrip.inView.other">
+      <notes>
+        <note category="description">Features counted in the view, plural form &quot;other&quot; (English 0, 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> features in or crossing the view</source>
+        <target><ph id="0" equiv="count"/> de elemente în zona vizibilă sau care o traversează</target>
+      </segment>
+    </unit>
+    <unit id="statusStrip.layers.none">
+      <notes>
+        <note category="description">Status strip when no map layer is drawn</note>
+      </notes>
+      <segment>
+        <source>no map layers</source>
+        <target>niciun strat pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="statusStrip.inView.withTiled">
+      <notes>
+        <note category="description">Features in view followed by a note that layers from map tiles are not counted</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="features" disp="text"/> (+ tiled layers not counted)</source>
+        <target><ph id="0" equiv="features"/> (+ straturile din dale nu sunt numărate)</target>
+      </segment>
+    </unit>
+    <unit id="statusStrip.inView.notCounted">
+      <notes>
+        <note category="description">Status strip when every layer comes from map tiles</note>
+      </notes>
+      <segment>
+        <source>not counted (map tiles)</source>
+        <target>nenumărat (dale de hartă)</target>
+      </segment>
+    </unit>
+    <unit id="statusStrip.live.waiting">
+      <notes>
+        <note category="description">A live layer that has not answered yet in the status strip</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="title" disp="a.title"/> waiting</source>
+        <target><ph id="0" equiv="title"/> în așteptare</target>
+      </segment>
+    </unit>
+    <unit id="statusStrip.live.prefix">
+      <notes>
+        <note category="description">Live feeds in the status strip, followed by each layer and when it last answered</note>
+      </notes>
+      <segment>
+        <source>Live: <ph id="0" equiv="layers" disp="list"/></source>
+        <target>Live: <ph id="0" equiv="layers"/></target>
+      </segment>
+    </unit>
+    <unit id="statusStrip.built">
+      <notes>
+        <note category="description">Status strip, when the published data was built</note>
+      </notes>
+      <segment>
+        <source>Data built <ph id="0" equiv="date" disp="date"/></source>
+        <target>Date generate la <ph id="0" equiv="date"/></target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

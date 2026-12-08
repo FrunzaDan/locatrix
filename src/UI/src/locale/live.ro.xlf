@@ -139,15 +139,6 @@
         <target><ph id="0" equiv="layer" disp="title"/>, sursă live</target>
       </segment>
     </unit>
-    <unit id="live.window.label">
-      <notes>
-        <note category="description">Accessible name of the time window choice of a live layer</note>
-      </notes>
-      <segment>
-        <source>Time window of <ph id="0" equiv="layer" disp="title"/></source>
-        <target>Intervalul de timp pentru <ph id="0" equiv="layer" disp="title"/></target>
-      </segment>
-    </unit>
     <unit id="live.nearby.heading">
       <notes>
         <note category="description">Heading in a place&apos;s details, live events near it</note>

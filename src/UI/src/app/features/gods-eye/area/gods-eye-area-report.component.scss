@@ -1,0 +1,111 @@
+// The page's `.panel.dossier` places and frames the report; this lays out its content like the vehicle card.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.kind {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lx-text-secondary);
+}
+h2 {
+  margin: 2px 0 0;
+  font-size: 20px;
+}
+h3 {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lx-text-secondary);
+}
+h4 {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+p {
+  margin: 0;
+}
+.size {
+  font-weight: 600;
+}
+.note {
+  font-size: 12px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--lx-border);
+  padding-top: 10px;
+}
+ol,
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rows li {
+  padding: 4px 0;
+}
+.rows li + li {
+  border-top: 1px solid var(--lx-divider);
+}
+.line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.value,
+.count {
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.total .line {
+  font-weight: 600;
+}
+/* A place of a list: a full-width button, name left and value right. */
+.place {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--lx-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  &:hover {
+    background: var(--lx-row-hover);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--lx-accent);
+    outline-offset: 1px;
+  }
+}
+.places {
+  max-height: 280px;
+  overflow-y: auto;
+}

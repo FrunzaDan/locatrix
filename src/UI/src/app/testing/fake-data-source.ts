@@ -28,6 +28,10 @@ import { RepresentationArtifact } from '../interfaces/representation';
 import { TEST_REPRESENTATION } from './test-representation';
 import { TimetableArtifact } from '../interfaces/timetable';
 import { TEST_TIMETABLE } from './test-timetable';
+import { TransitFeedArtifact, TransitIndexArtifact } from '../interfaces/transit';
+import { TEST_TRANSIT_FEED, TEST_TRANSIT_INDEX } from './test-transit';
+import { SearchIndexArtifact } from '../interfaces/search-index';
+import { TEST_SEARCH_INDEX } from './test-search-index';
 import { testPlaceFile } from './place-fixture';
 
 /** Test-only configuration for a fictional country, so tests never depend on the published Romanian data. */
@@ -461,6 +465,25 @@ export class FakeDataSource extends LocatrixDataSource {
     return countryCode === TEST_TIMETABLE.countryCode
       ? of(TEST_TIMETABLE)
       : throwError(() => new Error(`No timetable for ${countryCode}`));
+  }
+
+  override transitIndex(countryCode: string): Observable<TransitIndexArtifact> {
+    return countryCode === TEST_TRANSIT_INDEX.countryCode
+      ? of(TEST_TRANSIT_INDEX)
+      : throwError(() => new Error(`No city transit for ${countryCode}`));
+  }
+
+  override transitFeed(path: string): Observable<TransitFeedArtifact> {
+    return path === TEST_TRANSIT_INDEX.feeds[0].path
+      ? of(TEST_TRANSIT_FEED)
+      : throwError(() => new Error(`No city transit file ${path}`));
+  }
+
+  /** The test search index (ADR-0075) for Testland; the app asks only when the catalog's country names one. */
+  override searchIndex(countryCode: string): Observable<SearchIndexArtifact> {
+    return countryCode === TEST_SEARCH_INDEX.countryCode
+      ? of(TEST_SEARCH_INDEX)
+      : throwError(() => new Error(`No search index for ${countryCode}`));
   }
 
   /**

@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "events" area (ADR-0026, ai_docs/i18n.md): ids start with "events.". Wave B (ADR-0074), agent B4. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="events.count">
+      <notes>
+        <note category="description">Event feed of God&apos;s Eye, how many of the events in view are listed, e.g. 50 of
+          312</note>
+      </notes>
+      <segment>
+        <source>Events shown: <ph id="0" equiv="INTERPOLATION" disp="{{ formatCount(shown().rows.length) }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ formatCount(shown().total) }}"/></source>
+        <target>Evenimente afișate: <ph id="0" equiv="INTERPOLATION"/> din <ph id="1" equiv="INTERPOLATION_1"/></target>
+      </segment>
+    </unit>
+    <unit id="events.more">
+      <notes>
+        <note category="description">Button listing more events in God&apos;s Eye&apos;s event feed</note>
+      </notes>
+      <segment>
+        <source>Show more</source>
+        <target>Afișează mai multe</target>
+      </segment>
+    </unit>
+    <unit id="events.none">
+      <notes>
+        <note category="description">Event feed of God&apos;s Eye when nothing in view has happened or is dated</note>
+      </notes>
+      <segment>
+        <source>No events in view.</source>
+        <target>Niciun eveniment în zona vizibilă.</target>
+      </segment>
+    </unit>
+    <unit id="events.hint">
+      <notes>
+        <note category="description">Event feed of God&apos;s Eye, how to get events: switch on a live layer or a layer shown by
+          year</note>
+      </notes>
+      <segment>
+        <source>Switch on a live layer or a layer shown by year to list its events.</source>
+        <target>Activați un strat în direct sau un strat afișat pe ani pentru a-i lista evenimentele.</target>
+      </segment>
+    </unit>
+    <unit id="events.live.note">
+      <notes>
+        <note category="description">Event feed of God&apos;s Eye, under live events</note>
+      </notes>
+      <segment>
+        <source>Live events: times from the feed, not checked by Locatrix.</source>
+        <target>Evenimente în direct: orele provin din flux și nu sunt verificate de Locatrix.</target>
+      </segment>
+    </unit>
+    <unit id="events.dated.note">
+      <notes>
+        <note category="description">Event feed of God&apos;s Eye, under the dated features of layers shown by
+          year</note>
+      </notes>
+      <segment>
+        <source>Layers shown by year: the year shown only, features dated in it, counted from the files loaded.</source>
+        <target>Straturi afișate pe ani: doar anul afișat, elementele datate în el, numărate din fișierele încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="events.tiled">
+      <notes>
+        <note category="description">Event feed of God&apos;s Eye, a layer shown by year that is drawn from map tiles has no list of
+          its features</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ o.title }}"/>: not listed (map tiles)</source>
+        <target><ph id="0" equiv="INTERPOLATION"/>: nu este listat (dale de hartă)</target>
+      </segment>
+    </unit>
+    <unit id="events.updates.heading">
+      <notes>
+        <note category="description">Event feed of God&apos;s Eye, heading of the latest data updates</note>
+      </notes>
+      <segment>
+        <source> Data updates </source>
+        <target> Actualizări de date </target>
+      </segment>
+    </unit>
+    <unit id="events.updates.note">
+      <notes>
+        <note category="description">Event feed of God&apos;s Eye, under the data updates: where they come from, not filtered by
+              the view</note>
+      </notes>
+      <segment>
+        <source>From Locatrix&apos;s changelog, the latest ten; not limited to the view.</source>
+        <target>Din jurnalul de modificări Locatrix, ultimele zece; nu sunt limitate la zona vizibilă.</target>
+      </segment>
+    </unit>
+    <unit id="events.updates.none">
+      <notes>
+        <note category="description">Event feed of God&apos;s Eye, no data updates are recorded</note>
+      </notes>
+      <segment>
+        <source>No data updates are recorded.</source>
+        <target>Nu este înregistrată nicio actualizare de date.</target>
+      </segment>
+    </unit>
+    <unit id="events.updates.loading">
+      <notes>
+        <note category="description">Event feed of God&apos;s Eye, while the changelog loads</note>
+      </notes>
+      <segment>
+        <source>Loading data updates…</source>
+        <target>Se încarcă actualizările de date…</target>
+      </segment>
+    </unit>
+    <unit id="events.update.added">
+      <notes>
+        <note category="description">An event of the feed, a dataset or layer was added to the data</note>
+      </notes>
+      <segment>
+        <source>added</source>
+        <target>adăugat</target>
+      </segment>
+    </unit>
+    <unit id="events.update.changed">
+      <notes>
+        <note category="description">An event of the feed, a dataset or layer got a new version</note>
+      </notes>
+      <segment>
+        <source>new version</source>
+        <target>versiune nouă</target>
+      </segment>
+    </unit>
+    <unit id="events.update.removed">
+      <notes>
+        <note category="description">An event of the feed, a dataset or layer was removed from the data</note>
+      </notes>
+      <segment>
+        <source>removed</source>
+        <target>eliminat</target>
+      </segment>
+    </unit>
+    <unit id="events.update.current">
+      <notes>
+        <note category="description">An event of the feed, a dataset or layer published on this date</note>
+      </notes>
+      <segment>
+        <source>published</source>
+        <target>publicat</target>
+      </segment>
+    </unit>
+    <unit id="events.tabs.label">
+      <notes>
+        <note category="description">Name of the tabs of God&apos;s Eye&apos;s view summary</note>
+      </notes>
+      <segment>
+        <source>View summary</source>
+        <target>Rezumatul zonei vizibile</target>
+      </segment>
+    </unit>
+    <unit id="events.tabs.view">
+      <notes>
+        <note category="description">Tab of God&apos;s Eye&apos;s view summary: what the view holds</note>
+      </notes>
+      <segment>
+        <source>In view</source>
+        <target>În zona vizibilă</target>
+      </segment>
+    </unit>
+    <unit id="events.tabs.events">
+      <notes>
+        <note category="description">Tab of God&apos;s Eye&apos;s view summary: the event feed</note>
+      </notes>
+      <segment>
+        <source>Events</source>
+        <target>Evenimente</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

@@ -111,7 +111,14 @@ export function mapKeysFor(
   rotatable: boolean,
   extra: readonly MapKeyBinding[] = [],
 ): readonly MapKeyBinding[] {
-  return [...MAP_KEYS.filter((b) => rotatable || !b.rotatableOnly), ...extra];
+  // A page key that claims one of the map's own keys replaces that binding (wave C: Enter finishes a drawing).
+  const claimed = new Set(extra.flatMap((b) => b.keys));
+  return [
+    ...MAP_KEYS.filter(
+      (b) => (rotatable || !b.rotatableOnly) && !b.keys.some((k) => claimed.has(k)),
+    ),
+    ...extra,
+  ];
 }
 
 /** The action of a key without Alt, Ctrl or Cmd, or null when the map does not use it. */
@@ -123,8 +130,9 @@ export function mapKeyAction(
     return null;
   }
   const lower = event.key.toLowerCase();
+  // The page's keys first: one that claims a key of the map's own replaces it (wave C, drawing on God's Eye).
   return (
-    [...MAP_KEYS, ...extra].find((b) => b.keys.includes(event.key) || b.keys.includes(lower))
+    [...extra, ...MAP_KEYS].find((b) => b.keys.includes(event.key) || b.keys.includes(lower))
       ?.action ?? null
   );
 }
@@ -137,4 +145,112 @@ export function mapKeysDescription(
   return mapKeysFor(rotatable, extra)
     .map((b) => `${b.sentence.charAt(0).toUpperCase()}${b.sentence.slice(1)}.`)
     .join(' ');
+}
+
+/**
+ * God's Eye's page keys of wave A (ADR-0073), handed to its map like `PANEL_KEY`: `[` and `]` step the period shown,
+ * `T` switches the scheduled trains, `/` opens the command box (which `Ctrl+K` and `/` outside a text field also open).
+ */
+export const PERIOD_PREVIOUS_KEY: MapKeyBinding = {
+  action: 'extra',
+  keys: ['['],
+  labels: ['['],
+  does: $localize`:One line of the map's list of keys, what the key does@@command.mapKeys.periodPreviousDoes:Show the period before`,
+  sentence: $localize`:A sentence of the map's screen reader description of its keys (capitalised by the app)@@command.mapKeys.periodPreviousSentence:left square bracket shows the period before`,
+};
+
+export const PERIOD_NEXT_KEY: MapKeyBinding = {
+  action: 'extra',
+  keys: [']'],
+  labels: [']'],
+  does: $localize`:One line of the map's list of keys, what the key does@@command.mapKeys.periodNextDoes:Show the period after`,
+  sentence: $localize`:A sentence of the map's screen reader description of its keys (capitalised by the app)@@command.mapKeys.periodNextSentence:right square bracket shows the period after`,
+};
+
+export const TRAINS_KEY: MapKeyBinding = {
+  action: 'extra',
+  keys: ['t'],
+  labels: ['T'],
+  does: $localize`:One line of the map's list of keys, what the key does@@command.mapKeys.trainsDoes:Turn the scheduled trains on or off`,
+  sentence: $localize`:A sentence of the map's screen reader description of its keys (capitalised by the app)@@command.mapKeys.trainsSentence:T turns the scheduled trains on or off`,
+};
+
+export const COMMAND_KEY: MapKeyBinding = {
+  action: 'extra',
+  keys: ['/'],
+  labels: ['/'],
+  does: $localize`:One line of the map's list of keys, what the key does; Ctrl K and ⌘ K are key names@@command.mapKeys.commandDoes:Open the command box (also Ctrl K or ⌘ K)`,
+  sentence: $localize`:A sentence of the map's screen reader description of its keys (capitalised by the app)@@command.mapKeys.commandSentence:slash opens the command box`,
+};
+
+/**
+ * The page keys of God's Eye after the live ones (`PANEL_KEY`, `L`): the period keys only while a fill has more than
+ * one period, `T` only where the country has a timetable, and `/` always.
+ */
+export function godsEyeKeys(options: {
+  readonly periods: boolean;
+  readonly trains: boolean;
+}): readonly MapKeyBinding[] {
+  return [
+    ...(options.periods ? [PERIOD_PREVIOUS_KEY, PERIOD_NEXT_KEY] : []),
+    ...(options.trains ? [TRAINS_KEY] : []),
+    COMMAND_KEY,
+  ];
+}
+
+/**
+ * God's Eye's drawing keys (wave C, ADR-0075), handed to its map like the keys above: `M` switches measuring on or off;
+ * while a drawing tool is on, `A` adds the centre of the map as the next point (the keyboard's click), Enter finishes,
+ * Backspace removes the last point and Escape stops drawing. Enter and Escape then replace the map's own bindings.
+ */
+export const MEASURE_KEY: MapKeyBinding = {
+  action: 'extra',
+  keys: ['m'],
+  labels: ['M'],
+  does: $localize`:One line of the map's list of keys, what the key does@@area.mapKeys.measureDoes:Measure a straight-line distance, or stop measuring`,
+  sentence: $localize`:A sentence of the map's screen reader description of its keys (capitalised by the app)@@area.mapKeys.measureSentence:M measures a straight-line distance`,
+};
+
+export const DRAW_ADD_KEY: MapKeyBinding = {
+  action: 'extra',
+  keys: ['a'],
+  labels: ['A'],
+  does: $localize`:One line of the map's list of keys, what the key does@@area.mapKeys.addDoes:Add the centre of the map as the next point`,
+  sentence: $localize`:A sentence of the map's screen reader description of its keys (capitalised by the app)@@area.mapKeys.addSentence:A adds the centre of the map as the next point`,
+  hint: $localize`:Short hint shown on the focused map after the key (A)@@area.mapKeys.addHint:add the centre`,
+};
+
+export const DRAW_FINISH_KEY: MapKeyBinding = {
+  action: 'extra',
+  keys: ['enter'],
+  labels: ['Enter'],
+  does: $localize`:One line of the map's list of keys, what the key does@@area.mapKeys.finishDoes:Finish the drawing`,
+  sentence: $localize`:A sentence of the map's screen reader description of its keys (capitalised by the app)@@area.mapKeys.finishSentence:Enter finishes the drawing`,
+  hint: $localize`:Short hint shown on the focused map after the key (Enter)@@area.mapKeys.finishHint:finish`,
+};
+
+export const DRAW_UNDO_KEY: MapKeyBinding = {
+  action: 'extra',
+  keys: ['backspace'],
+  labels: [
+    $localize`:Name of the Backspace key, shown on a key cap in the map's list of keys@@area.mapKeys.backspaceKey:Backspace`,
+  ],
+  does: $localize`:One line of the map's list of keys, what the key does@@area.mapKeys.undoDoes:Remove the last point`,
+  sentence: $localize`:A sentence of the map's screen reader description of its keys (capitalised by the app)@@area.mapKeys.undoSentence:Backspace removes the last point`,
+};
+
+export const DRAW_STOP_KEY: MapKeyBinding = {
+  action: 'extra',
+  keys: ['escape'],
+  labels: ['Esc'],
+  does: $localize`:One line of the map's list of keys, what the key does@@area.mapKeys.stopDoes:Stop drawing`,
+  sentence: $localize`:A sentence of the map's screen reader description of its keys (capitalised by the app)@@area.mapKeys.stopSentence:Escape stops drawing`,
+  hint: $localize`:Short hint shown on the focused map after the key (Esc)@@area.mapKeys.stopHint:stop`,
+};
+
+/** The drawing keys of God's Eye: `M` always; the others only while a tool is on. */
+export function areaKeys(drawing: boolean): readonly MapKeyBinding[] {
+  return drawing
+    ? [DRAW_ADD_KEY, DRAW_FINISH_KEY, DRAW_UNDO_KEY, DRAW_STOP_KEY, MEASURE_KEY]
+    : [MEASURE_KEY];
 }

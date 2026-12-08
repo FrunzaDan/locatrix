@@ -7,6 +7,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { PinRef } from './pins/gods-eye-pins.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { take } from 'rxjs';
 import { APP_CONFIG } from '../../core/config/app-config.constants';
@@ -159,12 +160,14 @@ export class GodsEyeOverlays {
         : picked && picked.layerId === ref?.layerId && picked.featureId === ref.featureId
           ? pickedCardFeature(picked)
           : undefined;
-    return entry && feature
+    return ref && entry && feature
       ? {
           overlay: entry.info,
           feature,
           sources: this.catalog.sources(entry.info.sourceIds),
           notes: this.catalog.overlayDetails(entry.info.id)?.notes ?? [],
+          // The watch list's reference to it (wave C, ADR-0075).
+          pin: { kind: 'feature', layerId: ref.layerId, id: ref.featureId } satisfies PinRef,
         }
       : null;
   });

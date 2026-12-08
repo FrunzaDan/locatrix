@@ -103,6 +103,27 @@ public class CatalogLiveTests
         Assert.Contains("{window}", Assert.Single(issues.Issues).Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void A_start_placeholder_with_windows_of_a_known_length_is_kept()
+    {
+        var (kept, issues) = Publish(Layer(url: "https://example.org/query?format=json&starttime={start}", windows: ["hour", "day", "week"]));
+
+        Assert.Single(kept!);
+        Assert.Empty(issues.Issues);
+    }
+
+    [Fact]
+    public void A_start_placeholder_without_windows_or_with_a_window_of_unknown_length_is_left_out()
+    {
+        var (none, noneIssues) = Publish(Layer(url: "https://example.org/query?starttime={start}") with { Windows = null });
+        var (odd, oddIssues) = Publish(Layer(url: "https://example.org/query?starttime={start}", windows: ["day", "decade"]));
+
+        Assert.Null(none);
+        Assert.Contains("{start}", Assert.Single(noneIssues.Issues).Message, StringComparison.Ordinal);
+        Assert.Null(odd);
+        Assert.Contains("decade", Assert.Single(oddIssues.Issues).Message, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData(" ")]
@@ -131,7 +152,8 @@ public class CatalogLiveTests
 
         var kept = CatalogLive.Published([pack], SourceRegistry.All, issues);
 
-        var layer = Assert.Single(kept!);
+        Assert.Equal(["ro-usgs-earthquakes", "ro-emsc-earthquakes"], kept!.Select(l => l.Id));
+        var layer = kept![0];
         Assert.Empty(issues.Issues);
         Assert.Equal(("ro-usgs-earthquakes", "RO", "points", "usgs-geojson", 60), (layer.Id, layer.CountryCode, layer.Kind, layer.Feed, layer.RefreshSeconds));
         // The id before wave 20 M2 (plan Q2): old links' live= lists still open the layer.
@@ -145,6 +167,22 @@ public class CatalogLiveTests
     }
 
     [Fact]
+    public void Romania_lists_emsc_as_a_second_layer_with_the_same_box_and_a_start_time()
+    {
+        var layers = CatalogLive.Published([new RomaniaPack(null!, null!, null!)], SourceRegistry.All, new IssueLog())!;
+        var (usgs, emsc) = (layers[0], layers[1]);
+
+        Assert.Equal(("RO", "points", "emsc-fdsn-geojson", 60), (emsc.CountryCode, emsc.Kind, emsc.Feed, emsc.RefreshSeconds));
+        Assert.Equal(["emsc-seismicportal"], emsc.SourceIds);
+        Assert.StartsWith("https://www.seismicportal.eu/fdsnws/event/1/query?format=json&", emsc.Url, StringComparison.Ordinal);
+        Assert.EndsWith("&starttime={start}", emsc.Url, StringComparison.Ordinal);
+        Assert.Equal(usgs.Windows!, emsc.Windows!);
+        Assert.Equal(usgs.Bbox!, emsc.Bbox!);
+        Assert.Contains("minlat=42.61&maxlat=49.27&minlon=19.26&maxlon=30.72", emsc.Url, StringComparison.Ordinal);
+        Assert.Equal("CC-BY-4.0", SourceRegistry.ById("emsc-seismicportal").Licence.Id);
+    }
+
+    [Fact]
     public void The_live_title_is_a_catalog_text_with_its_romanian_translation()
     {
         var catalog = new PublishedCatalog(
@@ -154,6 +192,7 @@ public class CatalogLiveTests
         Assert.Contains(CatalogLocaliser.CoreTexts(catalog), t => t.Text == "Earthquakes now (USGS)" && t.Where == "live ro-usgs-earthquakes title");
         var localised = CatalogLocaliser.Localise(catalog, TextTranslations.Embedded, new IssueLog());
         Assert.Equal("Cutremure acum (USGS)", localised.Texts!["ro"]["Earthquakes now (USGS)"]);
+        Assert.Equal("Cutremure acum (EMSC)", localised.Texts!["ro"]["Earthquakes now (EMSC)"]);
     }
 
     private sealed class LivePack(IReadOnlyList<LiveLayerInfo> layers) : ICountryPack

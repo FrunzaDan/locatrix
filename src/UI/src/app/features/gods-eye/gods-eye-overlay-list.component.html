@@ -1,204 +1,225 @@
 <!-- The overlay switches of the layer panel, each with its details and legend while it is on (ADR-0013). -->
-@for (o of overlays.overlayEntries(); track o.info.id) {
-  <div class="overlay-item">
-    <div class="overlay-head">
-      <mat-slide-toggle
-        [checked]="o.active"
-        (change)="overlays.toggleOverlay(o.info.id, $event.checked)"
-        [aria-describedby]="'overlay-about-' + o.info.id"
-      >
-        <!-- What kind of data (its category) and what is drawn (points, lines, areas): pictures next to the name. -->
-        <span class="overlay-name">
-          <lx-icon class="overlay-kind" [name]="categoryIcon(o.info.category)" [size]="16" />
-          {{ o.info.title }}
-          <lx-icon class="overlay-geometry" [name]="geometryIcon(o.info.geometry)" [size]="14" />
-        </span>
-      </mat-slide-toggle>
-      <!-- The description on hover, keyboard focus and tap (not in a title, which only a mouse shows). -->
-      <button
-        matIconButton
-        type="button"
-        class="overlay-about"
-        [attr.aria-label]="aboutLabel(o.info.title)"
-        [matTooltip]="o.info.description"
-        #about="matTooltip"
-        (click)="about.toggle()"
-      >
-        <lx-icon name="info" [size]="18" />
-      </button>
-    </div>
-    <span class="lx-visually-hidden" [id]="'overlay-about-' + o.info.id">{{
-      o.info.description
-    }}</span>
-    @if (o.active) {
-      <div class="overlay-detail" animate.enter="overlay-unfold" animate.leave="overlay-fold">
-        <div class="overlay-meta lx-muted">
-          {{ o.info.period }} · {{ featureCount(o.info) }}
-          @if (o.info.status !== 'published') {
-            <lx-status-tag [status]="o.info.status" />
-          }
-        </div>
-        @if (o.year; as year) {
-          <!-- An overlay by year (ADR-0045): one year on the map, chosen here or played. -->
-          <lx-overlay-time
-            [title]="o.info.title"
-            [years]="o.years"
-            [year]="year"
-            (yearChange)="overlays.setOverlayYear(o.info.id, $event)"
-          />
-          <p class="overlay-year lx-muted" role="status">{{ yearText(o) }}</p>
-        }
-        @if (o.info.status !== 'published') {
-          <!-- What the status means, in words next to it (it was in a hover-only title). -->
-          <p class="overlay-status lx-muted">
-            {{ o.info.status === 'stale' ? staleText : partialText }}
-          </p>
-        }
-        <div class="overlay-download lx-muted">
-          <a
-            [href]="overlays.overlayDownloadUrl(o.info)"
-            [attr.download]="o.info.id + '.geojson'"
-            (click)="overlays.downloadOverlay($event, o.info)"
-            i18n="Link that downloads an overlay's whole file@@godsEye.overlay.download"
-            >Download the data (GeoJSON)</a
+@for (g of groups(); track g.id) {
+  <section class="overlay-group" [attr.aria-labelledby]="'overlay-group-' + g.id">
+    <h3 class="overlay-group-head" [id]="'overlay-group-' + g.id">
+      <lx-icon class="overlay-kind" [name]="categoryIcon(g.id)" [size]="16" />
+      <span class="overlay-group-name">{{ g.name }}</span>
+      @if (g.on > 0) {
+        <span class="overlay-group-on lx-muted">{{ groupOn(g.on) }}</span>
+      }
+    </h3>
+    @for (o of g.entries; track o.info.id) {
+      <div class="overlay-item">
+        <div class="overlay-head">
+          <mat-slide-toggle
+            [checked]="o.active"
+            (change)="overlays.toggleOverlay(o.info.id, $event.checked)"
+            [aria-describedby]="'overlay-about-' + o.info.id"
           >
-          @if (o.info.licence; as licence) {
-            ·
-            <ng-container i18n="Before an overlay licence name@@godsEye.overlay.licence"
-              >licence</ng-container
-            >
-            <a lxNewTab [href]="licence.url">{{ licence.name }}</a>
-          }
-          @if (overlays.overlayDownloadFailed() === o.info.id) {
-            <span
-              class="overlay-download-failed"
-              role="alert"
-              i18n="The overlay's download failed@@godsEye.overlay.downloadFailed"
-              >The data could not be downloaded.</span
-            >
-          }
-        </div>
-        @if (o.state === 'loading') {
-          <lx-view-state kind="loading" [message]="loadingOverlay(o.info.title)" />
-        } @else if (o.state === 'failed') {
-          <p class="overlay-failed" role="alert">
-            <lx-icon name="warning" />
-            <ng-container i18n="An overlay's file or tiles failed to load@@godsEye.overlay.failed"
-              >{{ o.info.title }} could not be loaded.</ng-container
-            >
-          </p>
-        }
-        @if (o.measures.length > 0) {
-          <mat-form-field subscriptSizing="dynamic" class="overlay-color-by">
-            <mat-label i18n="Label of an overlay colour choice@@godsEye.overlay.colourBy"
-              >Colour by</mat-label
-            >
-            <mat-select
-              [value]="o.measure?.id ?? ''"
-              (valueChange)="overlays.setOverlayMeasure(o.info.id, $event)"
-            >
-              <mat-option value="">{{ categoryName(o) }}</mat-option>
-              @for (m of o.measures; track m.id) {
-                <mat-option [value]="m.id">{{ m.name }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-        }
-        @if (o.measureBands; as bands) {
-          <ul class="overlay-legend rated" [attr.aria-label]="legendLabel(o.measure?.name)">
-            @for (b of bands; track b.label) {
-              <li>
-                <lx-icon [name]="b.icon" [size]="16" [style.color]="ink(b.color)" />
-                <span>
-                  {{ b.label }}
-                  <span class="lx-muted">· {{ b.range }} ({{ formatCount(b.count) }})</span>
-                </span>
-              </li>
-            }
-            @if (o.measureMissing > 0) {
-              <li>
-                <span class="swatch missing" [style.background]="ink(otherColor)"></span>
-                <ng-container
-                  i18n="Legend entry for features without a value@@godsEye.overlay.noValue"
-                  >No value ({{ formatCount(o.measureMissing) }})</ng-container
-                >
-              </li>
-            }
-          </ul>
-          <p
-            class="overlay-note lx-muted"
-            i18n="Note under the legend of rated bands (stations)@@godsEye.overlay.ratedNote"
-          >
-            Worse values are drawn larger. Open a station for the limits and their sources.
-          </p>
-        } @else if (o.measureScale; as scale) {
-          <ul class="overlay-legend" [attr.aria-label]="legendLabel(o.measure?.name)">
-            @for (c of scale.classes; track $index) {
-              <li>
-                <span class="swatch" [style.background]="ink(c.color)"></span>
-                {{ measureClassLabel(o, c.from, c.to) }}
-              </li>
-            }
-            @if (o.measureMissing > 0) {
-              <li>
-                <span class="swatch missing" [style.background]="ink(otherColor)"></span>
-                <ng-container
-                  i18n="Legend entry for features without a value@@godsEye.overlay.noValue"
-                  >No value ({{ formatCount(o.measureMissing) }})</ng-container
-                >
-              </li>
-            }
-          </ul>
-          @if (scale.classes.length > 1) {
-            <p class="overlay-note lx-muted">{{ quantileNote(o.measureCount) }}</p>
-          }
-        } @else if (o.categories.length > 0) {
-          <ul
-            class="overlay-legend"
-            [attr.aria-label]="legendLabel(o.year ? o.info.title + ', ' + o.year : o.info.title)"
-          >
-            @for (c of o.categories; track c.label) {
-              <li>
-                <span
-                  class="swatch"
-                  [class.area]="o.info.geometry === 'polygon'"
-                  [class.line]="o.info.geometry === 'line'"
-                  [style.background]="ink(c.color)"
-                ></span>
-                @if (c.icon) {
-                  <lx-icon [name]="c.icon" [size]="16" [style.color]="ink(c.color)" />
-                }
-                {{ c.label }}
-              </li>
-            }
-          </ul>
-        } @else if (o.sizes.length > 0) {
-          <ul class="overlay-legend sizes" [attr.aria-label]="legendLabel(o.info.title)">
-            @for (size of o.sizes; track size.label) {
-              <li>
-                <span
-                  class="swatch dot"
-                  [style.background]="ink(o.color)"
-                  [style.width.px]="size.diameter"
-                  [style.height.px]="size.diameter"
-                ></span>
-                {{ size.label }}
-              </li>
-            }
-          </ul>
-        } @else if (o.color) {
-          <ul class="overlay-legend" [attr.aria-label]="legendLabel(o.info.title)">
-            <li>
-              <span
-                class="swatch dot"
-                [class.line]="o.info.geometry === 'line'"
-                [style.background]="ink(o.color)"
-              ></span>
+            <!-- What kind of data (its category) and what is drawn (points, lines, areas): pictures next to the name. -->
+            <span class="overlay-name">
+              <lx-icon class="overlay-kind" [name]="categoryIcon(o.info.category)" [size]="16" />
               {{ o.info.title }}
-            </li>
-          </ul>
+              <lx-icon
+                class="overlay-geometry"
+                [name]="geometryIcon(o.info.geometry)"
+                [size]="14"
+              />
+            </span>
+          </mat-slide-toggle>
+          <!-- The description on hover, keyboard focus and tap (not in a title, which only a mouse shows). -->
+          <button
+            matIconButton
+            type="button"
+            class="overlay-about"
+            [attr.aria-label]="aboutLabel(o.info.title)"
+            [matTooltip]="o.info.description"
+            #about="matTooltip"
+            (click)="about.toggle()"
+          >
+            <lx-icon name="info" [size]="18" />
+          </button>
+        </div>
+        <span class="lx-visually-hidden" [id]="'overlay-about-' + o.info.id">{{
+          o.info.description
+        }}</span>
+        @if (o.active) {
+          <div class="overlay-detail" animate.enter="overlay-unfold" animate.leave="overlay-fold">
+            <div class="overlay-meta lx-muted">
+              {{ o.info.period }} · {{ featureCount(o.info) }}
+              @if (viewCount(o.info.id); as inView) {
+                · <span class="overlay-in-view">{{ inView }}</span>
+              }
+              @if (o.info.status !== 'published') {
+                <lx-status-tag [status]="o.info.status" />
+              }
+            </div>
+            @if (o.year; as year) {
+              <!-- An overlay by year (ADR-0045): one year on the map, chosen here or played. -->
+              <lx-overlay-time
+                [title]="o.info.title"
+                [years]="o.years"
+                [year]="year"
+                (yearChange)="overlays.setOverlayYear(o.info.id, $event)"
+              />
+              <p class="overlay-year lx-muted" role="status">{{ yearText(o) }}</p>
+            }
+            @if (o.info.status !== 'published') {
+              <!-- What the status means, in words next to it (it was in a hover-only title). -->
+              <p class="overlay-status lx-muted">
+                {{ o.info.status === 'stale' ? staleText : partialText }}
+              </p>
+            }
+            <div class="overlay-download lx-muted">
+              <a
+                [href]="overlays.overlayDownloadUrl(o.info)"
+                [attr.download]="o.info.id + '.geojson'"
+                (click)="overlays.downloadOverlay($event, o.info)"
+                i18n="Link that downloads an overlay's whole file@@godsEye.overlay.download"
+                >Download the data (GeoJSON)</a
+              >
+              @if (o.info.licence; as licence) {
+                ·
+                <ng-container i18n="Before an overlay licence name@@godsEye.overlay.licence"
+                  >licence</ng-container
+                >
+                <a lxNewTab [href]="licence.url">{{ licence.name }}</a>
+              }
+              @if (overlays.overlayDownloadFailed() === o.info.id) {
+                <span
+                  class="overlay-download-failed"
+                  role="alert"
+                  i18n="The overlay's download failed@@godsEye.overlay.downloadFailed"
+                  >The data could not be downloaded.</span
+                >
+              }
+            </div>
+            @if (o.state === 'loading') {
+              <lx-view-state kind="loading" [message]="loadingOverlay(o.info.title)" />
+            } @else if (o.state === 'failed') {
+              <p class="overlay-failed" role="alert">
+                <lx-icon name="warning" />
+                <ng-container
+                  i18n="An overlay's file or tiles failed to load@@godsEye.overlay.failed"
+                  >{{ o.info.title }} could not be loaded.</ng-container
+                >
+              </p>
+            }
+            @if (o.measures.length > 0) {
+              <mat-form-field subscriptSizing="dynamic" class="overlay-color-by">
+                <mat-label i18n="Label of an overlay colour choice@@godsEye.overlay.colourBy"
+                  >Colour by</mat-label
+                >
+                <mat-select
+                  [value]="o.measure?.id ?? ''"
+                  (valueChange)="overlays.setOverlayMeasure(o.info.id, $event)"
+                >
+                  <mat-option value="">{{ categoryName(o) }}</mat-option>
+                  @for (m of o.measures; track m.id) {
+                    <mat-option [value]="m.id">{{ m.name }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            }
+            @if (o.measureBands; as bands) {
+              <ul class="overlay-legend rated" [attr.aria-label]="legendLabel(o.measure?.name)">
+                @for (b of bands; track b.label) {
+                  <li>
+                    <lx-icon [name]="b.icon" [size]="16" [style.color]="ink(b.color)" />
+                    <span>
+                      {{ b.label }}
+                      <span class="lx-muted">· {{ b.range }} ({{ formatCount(b.count) }})</span>
+                    </span>
+                  </li>
+                }
+                @if (o.measureMissing > 0) {
+                  <li>
+                    <span class="swatch missing" [style.background]="ink(otherColor)"></span>
+                    <ng-container
+                      i18n="Legend entry for features without a value@@godsEye.overlay.noValue"
+                      >No value ({{ formatCount(o.measureMissing) }})</ng-container
+                    >
+                  </li>
+                }
+              </ul>
+              <p
+                class="overlay-note lx-muted"
+                i18n="Note under the legend of rated bands (stations)@@godsEye.overlay.ratedNote"
+              >
+                Worse values are drawn larger. Open a station for the limits and their sources.
+              </p>
+            } @else if (o.measureScale; as scale) {
+              <ul class="overlay-legend" [attr.aria-label]="legendLabel(o.measure?.name)">
+                @for (c of scale.classes; track $index) {
+                  <li>
+                    <span class="swatch" [style.background]="ink(c.color)"></span>
+                    {{ measureClassLabel(o, c.from, c.to) }}
+                  </li>
+                }
+                @if (o.measureMissing > 0) {
+                  <li>
+                    <span class="swatch missing" [style.background]="ink(otherColor)"></span>
+                    <ng-container
+                      i18n="Legend entry for features without a value@@godsEye.overlay.noValue"
+                      >No value ({{ formatCount(o.measureMissing) }})</ng-container
+                    >
+                  </li>
+                }
+              </ul>
+              @if (scale.classes.length > 1) {
+                <p class="overlay-note lx-muted">{{ quantileNote(o.measureCount) }}</p>
+              }
+            } @else if (o.categories.length > 0) {
+              <ul
+                class="overlay-legend"
+                [attr.aria-label]="
+                  legendLabel(o.year ? o.info.title + ', ' + o.year : o.info.title)
+                "
+              >
+                @for (c of o.categories; track c.label) {
+                  <li>
+                    <span
+                      class="swatch"
+                      [class.area]="o.info.geometry === 'polygon'"
+                      [class.line]="o.info.geometry === 'line'"
+                      [style.background]="ink(c.color)"
+                    ></span>
+                    @if (c.icon) {
+                      <lx-icon [name]="c.icon" [size]="16" [style.color]="ink(c.color)" />
+                    }
+                    {{ c.label }}
+                  </li>
+                }
+              </ul>
+            } @else if (o.sizes.length > 0) {
+              <ul class="overlay-legend sizes" [attr.aria-label]="legendLabel(o.info.title)">
+                @for (size of o.sizes; track size.label) {
+                  <li>
+                    <span
+                      class="swatch dot"
+                      [style.background]="ink(o.color)"
+                      [style.width.px]="size.diameter"
+                      [style.height.px]="size.diameter"
+                    ></span>
+                    {{ size.label }}
+                  </li>
+                }
+              </ul>
+            } @else if (o.color) {
+              <ul class="overlay-legend" [attr.aria-label]="legendLabel(o.info.title)">
+                <li>
+                  <span
+                    class="swatch dot"
+                    [class.line]="o.info.geometry === 'line'"
+                    [style.background]="ink(o.color)"
+                  ></span>
+                  {{ o.info.title }}
+                </li>
+              </ul>
+            }
+          </div>
         }
       </div>
     }
-  </div>
+  </section>
 }

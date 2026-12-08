@@ -1,0 +1,112 @@
+@if (vehicle(); as v) {
+  <header>
+    <div>
+      <div class="level">
+        <lx-icon [name]="modeIcon()" [size]="14" />
+        {{ modeText() }} · {{ v.operator }}
+      </div>
+      <h2>{{ v.label }}</h2>
+    </div>
+    <button
+      matIconButton
+      type="button"
+      aria-label="Close vehicle details"
+      i18n-aria-label="Close button of a scheduled vehicle's card@@follow.card.close"
+      (click)="follow.clear()"
+    >
+      <lx-icon name="close" />
+    </button>
+  </header>
+  <p class="chip" role="note">
+    <lx-icon name="schedule" [size]="16" />
+    <ng-container i18n="Chip of a scheduled vehicle: it is not live@@follow.card.chip"
+      >Scheduled, not live</ng-container
+    >
+  </p>
+  <dl>
+    <div>
+      <dt i18n="Vehicle card, where the timetable puts the vehicle@@follow.card.where">
+        Timetable puts it
+      </dt>
+      <dd [class.missing]="!follow.running()" data-testid="vehicle-where">{{ where() }}</dd>
+    </div>
+    <div>
+      <dt i18n="Vehicle card, the vehicle's destination@@follow.card.destination">To</dt>
+      <dd>{{ v.destination }}</dd>
+    </div>
+    @if (next(); as n) {
+      <div>
+        <dt i18n="Vehicle card, the next stop and its scheduled time@@follow.card.next">
+          Next stop
+        </dt>
+        <dd data-testid="vehicle-next">{{ n }}</dd>
+      </div>
+    }
+  </dl>
+  @if (unplaced()) {
+    <p class="lx-muted" data-testid="vehicle-unplaced">
+      <ng-container
+        i18n="
+          Vehicle card, a stop of the vehicle has no position so the map cannot place
+          it@@follow.card.unplaced"
+        >A stop of this run has no known position, so the map cannot place it.</ng-container
+      >
+    </p>
+  }
+  <button
+    matButton="outlined"
+    type="button"
+    class="follow"
+    [attr.aria-pressed]="follow.following()"
+    [disabled]="!follow.running()"
+    (click)="follow.toggleFollow()"
+  >
+    <lx-icon name="my_location" [size]="18" />
+    @if (follow.following()) {
+      <ng-container i18n="Vehicle card, stop following the vehicle@@follow.card.following"
+        >Following (stop)</ng-container
+      >
+    } @else {
+      <ng-container i18n="Vehicle card, follow the vehicle with the camera@@follow.card.follow"
+        >Follow</ng-container
+      >
+    }
+  </button>
+  <section
+    aria-label="Stops"
+    i18n-aria-label="Accessible name of a scheduled vehicle's list of stops@@follow.card.stops"
+  >
+    <ol>
+      @for (stop of stops(); track $index) {
+        <li [class.passed]="stop.passed">
+          <span
+            >{{ stop.name }}
+            @if (stop.passed) {
+              <span
+                class="lx-visually-hidden"
+                i18n="
+                  Vehicle card, a stop the timetable has the vehicle past
+                  already@@follow.card.stopPassed"
+                >(passed)</span
+              >
+            }
+          </span>
+          <time>{{ stop.time }}</time>
+        </li>
+      }
+    </ol>
+  </section>
+  <section
+    aria-label="Source"
+    i18n-aria-label="Accessible name of the source of a scheduled vehicle@@follow.card.source"
+  >
+    <p class="lx-muted">
+      <ng-container i18n="Vehicle card, what the times are@@follow.card.about"
+        >Times as the published timetable plans them; the position is on a straight line between two
+        stops, not the route, and the vehicle is not tracked.</ng-container
+      >
+    </p>
+    <lx-source-chip [sources]="sources()" />
+    <lx-source-attribution [sources]="sources()" />
+  </section>
+}

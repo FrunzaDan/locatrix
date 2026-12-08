@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "viewSummary" area (ADR-0026, ai_docs/i18n.md): ids start with "viewSummary.". Wave A (God's Eye console, ADR-0073), agent A1. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="viewSummary.panel.unfold">
+      <notes>
+        <note category="description">Button over God&apos;s Eye that opens the folded view summary</note>
+      </notes>
+      <segment>
+        <source>In view</source>
+        <target>Zona vizibilă</target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.panel.heading">
+      <notes>
+        <note category="description">Heading of God&apos;s Eye&apos;s view summary, what the map shows now</note>
+      </notes>
+      <segment>
+        <source> In view </source>
+        <target> Zona vizibilă </target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.panel.fold">
+      <notes>
+        <note category="description">Folds God&apos;s Eye&apos;s view summary to a small button</note>
+      </notes>
+      <segment>
+        <source>Fold the view summary</source>
+        <target>Restrângeți rezumatul zonei vizibile</target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.places.tiled">
+      <notes>
+        <note category="description">View summary of God&apos;s Eye, places of a level drawn from map tiles whose boxes are not
+              loaded</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ fillPlural() }}"/> in view: not counted (map tiles)</source>
+        <target><ph id="0" equiv="INTERPOLATION"/> din zona vizibilă: nenumărate (dale de hartă)</target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.places.unboxed">
+      <notes>
+        <note category="description">View summary of God&apos;s Eye, places with no known outline box, left out of the
+              count</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 place has no known outline and is not counted.} other {<ph id="0" equiv="INTERPOLATION"/> places have no known outline and are not counted.}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 loc nu are un contur cunoscut și nu este numărat.} few {<ph id="0" equiv="INTERPOLATION"/> locuri nu au un contur cunoscut și nu sunt numărate.} other {<ph id="0" equiv="INTERPOLATION"/> de locuri nu au un contur cunoscut și nu sunt numărate.}}</target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.ranked.sensitive">
+      <notes>
+        <note category="description">View summary of God&apos;s Eye, why a sensitive indicator gets no highest and lowest
+                lists (ADR-0048)</note>
+      </notes>
+      <segment>
+        <source>No highest or lowest list: this indicator is sensitive data and is not ranked.</source>
+        <target>Nicio listă a celor mai mari sau mai mici valori: acest indicator conține date sensibile și nu este clasificat.</target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.ranked.categorical">
+      <notes>
+        <note category="description">View summary of God&apos;s Eye, why a categorical indicator gets no highest and lowest
+                lists</note>
+      </notes>
+      <segment>
+        <source>No highest or lowest list: this indicator&apos;s values are categories.</source>
+        <target>Nicio listă a celor mai mari sau mai mici valori: valorile acestui indicator sunt categorii.</target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.ranked.highest">
+      <notes>
+        <note category="description">View summary of God&apos;s Eye, heading of the places in view with the highest values of
+                the mapped indicator</note>
+      </notes>
+      <segment>
+        <source> Highest in view </source>
+        <target> Cele mai mari valori din zona vizibilă </target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.ranked.lowest">
+      <notes>
+        <note category="description">View summary of God&apos;s Eye, heading of the places in view with the lowest values of
+                  the mapped indicator</note>
+      </notes>
+      <segment>
+        <source> Lowest in view </source>
+        <target> Cele mai mici valori din zona vizibilă </target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.ranked.gaps">
+      <notes>
+        <note category="description">View summary of God&apos;s Eye, places in view whose value is a coverage gap are not
+                    in the lists (ADR-0027)</note>
+      </notes>
+      <segment>
+        <source>Places whose value is a coverage gap are left out.</source>
+        <target>Locurile a căror valoare este o lacună de acoperire sunt omise.</target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.layers.heading">
+      <notes>
+        <note category="description">View summary of God&apos;s Eye, heading of the drawn layers</note>
+      </notes>
+      <segment>
+        <source> Layers on the map </source>
+        <target> Straturi pe hartă </target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.layers.count">
+      <notes>
+        <note category="description">View summary of God&apos;s Eye, a layer&apos;s features in view out of those drawn,
+                          e.g. 312 of 16,855</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ formatCount(row.inView) }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ formatCount(row.drawn) }}"/></source>
+        <target><ph id="0" equiv="INTERPOLATION"/> din <ph id="1" equiv="INTERPOLATION_1"/></target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.layers.tiled">
+      <notes>
+        <note category="description">View summary of God&apos;s Eye, a layer drawn from map tiles has no count in
+                          view</note>
+      </notes>
+      <segment>
+        <source>not counted (map tiles)</source>
+        <target>nenumărat (dale de hartă)</target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.layers.note">
+      <notes>
+        <note category="description">View summary of God&apos;s Eye, how the layers&apos; features in view are
+                counted</note>
+      </notes>
+      <segment>
+        <source>Points inside the view; lines and areas in or crossing it. Counted in your browser from the files loaded.</source>
+        <target>Punctele din zona vizibilă; liniile și suprafețele din ea sau care o traversează. Numărate în browserul dumneavoastră din fișierele încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.live.heading">
+      <notes>
+        <note category="description">View summary of God&apos;s Eye, heading of the live events in
+              view</note>
+      </notes>
+      <segment>
+        <source> Live in view </source>
+        <target> În timp real în zona vizibilă </target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.live.note">
+      <notes>
+        <note category="description">View summary of God&apos;s Eye, under the live events in view</note>
+      </notes>
+      <segment>
+        <source>Live feed, not checked by Locatrix.</source>
+        <target>Flux în timp real, neverificat de Locatrix.</target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.layers.trains">
+      <notes>
+        <note category="description">View summary of God&apos;s Eye, the scheduled trains layer&apos;s name</note>
+      </notes>
+      <segment>
+        <source>Scheduled trains</source>
+        <target>Trenuri programate</target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.layers.trainsDetail">
+      <notes>
+        <note category="description">View summary of God&apos;s Eye, after the scheduled trains layer&apos;s name</note>
+      </notes>
+      <segment>
+        <source>scheduled, not live</source>
+        <target>programate, nu în timp real</target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.context.none">
+      <notes>
+        <note category="description">View summary of God&apos;s Eye, its context line when no indicator is mapped (lower-case level name)</note>
+      </notes>
+      <segment>
+        <source>No indicator, places by <ph id="0" equiv="level" disp="level"/></source>
+        <target>Niciun indicator, locuri la nivel de <ph id="0" equiv="level"/></target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.places.count">
+      <notes>
+        <note category="description">View summary of God&apos;s Eye, how many places of the level filled are in view, e.g. &quot;12 counties in or crossing the view, of 42&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="places" disp="inView"/> in or crossing the view, of <ph id="1" equiv="total" disp="total"/></source>
+        <target><ph id="0" equiv="places"/> în zona vizibilă sau la marginea ei, din <ph id="1" equiv="total"/></target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.live.none">
+      <notes>
+        <note category="description">View summary of God&apos;s Eye, a live layer&apos;s events in view, none (the count is in words, e.g. &quot;0 earthquakes&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> in view</source>
+        <target><ph id="0" equiv="count"/> în zona vizibilă</target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.live.count">
+      <notes>
+        <note category="description">View summary of God&apos;s Eye, a live layer&apos;s events in view and when the newest happened, e.g. &quot;3 earthquakes in view, newest at TIME (3 min ago)&quot; where TIME is the clock time</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> in view, newest at <ph id="1" equiv="time" disp="clock"/> (<ph id="2" equiv="age" disp="age"/>)</source>
+        <target><ph id="0" equiv="count"/> în zona vizibilă, cel mai recent la <ph id="1" equiv="time"/> (<ph id="2" equiv="age"/>)</target>
+      </segment>
+    </unit>
+    <unit id="viewSummary.layers.transit">
+      <notes>
+        <note category="description">View summary of God&apos;s Eye, the scheduled city transit vehicles layer&apos;s name</note>
+      </notes>
+      <segment>
+        <source>Scheduled city transit</source>
+        <target>Transport urban programat</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

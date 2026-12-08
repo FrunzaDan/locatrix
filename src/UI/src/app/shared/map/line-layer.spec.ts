@@ -68,4 +68,14 @@ describe('line overlays', () => {
     });
     expect(pickedCardFeature({ featureId: 'x', properties: {} }).properties.name).toBe('x');
   });
+
+  it('keeps a tiled point pick at the position it was drawn (wave A, nearby from a point)', () => {
+    const feature = pickedCardFeature({
+      featureId: 'f1',
+      properties: { id: 'f1', name: 'Fire' },
+      position: [26.1, 44.43],
+    });
+    expect(feature.geometry).toEqual({ type: 'Point', coordinates: [26.1, 44.43] });
+    expect(pickedCardFeature({ featureId: 'x', properties: {} }).geometry).toBeUndefined();
+  });
 });

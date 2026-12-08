@@ -1,4 +1,6 @@
 <div class="stage">
+  <!-- Wave A (ADR-0073, agent A5): the command box (Ctrl+K or /), a dialog over the page while open. -->
+  <lx-gods-eye-command (tableOpened)="openTable()" (tableClosed)="closeTable()" />
   <!-- Live layers (ADR-0050): their states, read once each time one changes, and the summary read on request. -->
   <p class="lx-visually-hidden" role="status" aria-live="polite">
     {{ liveState.liveAnnouncement() }}
@@ -140,6 +142,7 @@
         }
       }
       <lx-timetable-table />
+      <lx-gods-eye-transit-table />
       @for (t of liveState.liveTables(); track t.info.id) {
         <!-- Live features (ADR-0050): rows like an overlay's, marked as not checked by Locatrix. -->
         <h3>{{ t.info.title }}</h3>
@@ -212,14 +215,54 @@
           matInput
           type="search"
           autocomplete="off"
+          placeholder="Name, or lat, lng"
+          i18n-placeholder="
+            Placeholder of the map's place search; lat, lng are decimal coordinates it also
+            takes@@command.search.placeholder"
           [matAutocomplete]="places"
-          (input)="placeState.query.set(search.value)"
+          (input)="placeState.search(search.value)"
         />
         <mat-autocomplete #places (optionSelected)="onSearchSelected($event.option.value, search)">
+          @if (placeState.pointSuggestion(); as p) {
+            <mat-option [value]="p.point" [disabled]="p.disabled">
+              {{ p.text }}
+              @if (p.detail) {
+                <span class="lx-muted lx-option-detail">{{ p.detail }}</span>
+              }
+            </mat-option>
+          }
           @for (s of placeState.suggestions(); track s.id) {
             <mat-option [value]="s.id">
               {{ s.name }} <span class="lx-muted lx-option-detail">{{ s.detail }}</span>
             </mat-option>
+          }
+          <!-- Named overlay features (ADR-0075), after the places: chosen, the layer is switched on and the feature selected. -->
+          @for (f of placeState.featureSuggestions(); track f.layerId + ' ' + f.id) {
+            <mat-option [value]="f">
+              <lx-icon [name]="f.icon" [size]="16" />
+              {{ f.name }} <span class="lx-muted lx-option-detail">{{ f.detail }}</span>
+            </mat-option>
+          }
+          @if (placeState.query().trim()) {
+            @if (placeState.featuresLoading()) {
+              <mat-option
+                disabled
+                i18n="
+                  Line of the map's search while the names of the map layers' features load (the
+                  first search)@@searchIndex.loading"
+              >
+                Looking up the map layers' features…
+              </mat-option>
+            } @else if (placeState.featuresFailed()) {
+              <mat-option
+                disabled
+                i18n="
+                  Line of the map's search when the names of the map layers' features could not be
+                  loaded@@searchIndex.failed"
+              >
+                The map layers' features could not be loaded; places are still found.
+              </mat-option>
+            }
           }
         </mat-autocomplete>
       </mat-form-field>
@@ -268,19 +311,7 @@
             }
           </mat-select>
         </mat-form-field>
-        <lx-period-player
-          [periods]="valueState.periods()"
-          [period]="valueState.selectedPeriod()"
-          [prepare]="valueState.playPrepare()"
-          [busy]="valueState.playBusy()"
-          [disabledReason]="valueState.playDisabled()"
-          (periodChange)="valueState.selectedPeriod.set($event)"
-          (scaleChange)="valueState.scaleRange.set($event)"
-          (playingChange)="onPlaying($event)"
-        />
-        @if (valueState.levelHeldNote(); as note) {
-          <p class="hint lx-muted level-held" role="status">{{ note }}</p>
-        }
+        <!-- Wave B (ADR-0074, agent B3): the period player and its level-held note are in the timeline bar. -->
         <lx-value-view-control
           [options]="valueState.viewOptions()"
           [view]="valueState.valueView()"
@@ -419,18 +450,21 @@
       <lx-gods-eye-overlay-list />
 
       <lx-gods-eye-timetable />
+      <!-- Wave B (ADR-0074, agent B2): scheduled city transit. -->
+      <lx-gods-eye-transit />
       @if (liveState.liveLayers().length > 0) {
         <lx-gods-eye-live
           [layers]="liveState.liveLayers()"
+          [countsInView]="viewport.countsInView()"
           [mode]="liveState.liveMode()"
-          [latestPeriod]="liveState.liveLatestLabel()"
           [summaryText]="liveState.liveSummaryText()"
           (toggled)="liveState.toggleLive($event)"
-          (windowChange)="liveState.setLiveWindow($event)"
-          (modeChange)="liveState.setLiveMode($event)"
           (summary)="liveState.readLiveSummary()"
         />
       }
+      <!-- Wave C (ADR-0075): drawing tools (agent C1) and the watch list (agent C2). -->
+      <lx-gods-eye-area-tools />
+      <lx-gods-eye-pins />
 
       @if (look.basemaps.length > 1) {
         <h2 i18n="Heading of the basemap choice@@godsEye.basemap.heading">Basemap</h2>
@@ -531,10 +565,10 @@
       [legendPlaces]="fill.fillPlaces()"
       [format]="valueState.formatFn()"
       [attribution]="credits.fillAttribution()"
-      [featureLayers]="featureLayers()"
+      [featureLayers]="viewport.featureLayers()"
       [selectedFeature]="overlayState.selectedFeature()"
       [ariaLabel]="valueState.mapAriaLabel()"
-      [extraKeys]="liveState.liveKeys()"
+      [extraKeys]="pageKeys()"
       [highlight]="legendHighlight()"
       [resetView]="true"
       (resetRequested)="camera.resetView()"
@@ -546,10 +580,38 @@
       (featureLayerFailed)="overlayState.onFeatureLayerFailed($event)"
       (boundaryTilesFailed)="fill.onBoundaryTilesFailed($event)"
       (viewChanged)="levels.currentView.set($event)"
+      (boundsChanged)="viewport.box.set($event)"
+      (pointerMoved)="viewport.cursor.set($event)"
+      [drawing]="areaState.drawing()"
+      (mapClicked)="areaState.mapClick($event)"
     />
   }
 
-  @if (overlayState.selectedFeatureCard(); as card) {
+  @if (follow.selected(); as vehicle) {
+    <!-- Wave B (ADR-0074, agent B5): a scheduled train or city vehicle, followed by the camera. -->
+    <aside
+      class="panel dossier vehicle-card"
+      animate.enter="lx-enter-pop"
+      animate.leave="lx-leave-pop"
+      aria-label="Scheduled vehicle details"
+      i18n-aria-label="
+        Accessible name of the panel with a scheduled train's or bus's
+        details@@follow.page.vehicleDetails"
+    >
+      <lx-gods-eye-vehicle-card />
+    </aside>
+  } @else if (areaState.reportOpen()) {
+    <!-- Wave C (ADR-0075, agent C1): the report of the area drawn. -->
+    <aside
+      class="panel dossier area-report"
+      animate.enter="lx-enter-pop"
+      animate.leave="lx-leave-pop"
+      aria-label="Area report"
+      i18n-aria-label="Accessible name of the panel with the drawn area's report@@area.page.report"
+    >
+      <lx-gods-eye-area-report />
+    </aside>
+  } @else if (overlayState.selectedFeatureCard(); as card) {
     <aside
       class="panel dossier feature-card"
       animate.enter="lx-enter-pop"
@@ -558,11 +620,15 @@
       i18n-aria-label="
         Accessible name of the panel with a map feature's details@@godsEye.page.featureDetails"
     >
+      <!-- Wave C (ADR-0075, agent C2): pin the feature to the watch list. -->
+      <lx-gods-eye-pin-button [pin]="card.pin" />
       <lx-overlay-feature-card
         [overlay]="card.overlay"
         [feature]="card.feature"
         [sources]="card.sources"
         [notes]="card.notes"
+        [layers]="overlayState.overlayEntries()"
+        (pointSelected)="selection.selectFeature($event)"
         (closed)="overlayState.selectedFeature.set(null)"
       />
     </aside>
@@ -588,10 +654,21 @@
         (mapIndicator)="choice.layerKey.set($event)"
         (openParent)="selection.goToPlace($event)"
       >
+        <!-- Wave C (ADR-0075, agent C2): pin the place to the watch list. -->
+        <lx-gods-eye-pin-button [pin]="{ kind: 'place', id: place.id }" />
         <lx-timetable-departures [placeId]="place.id" />
         <lx-live-nearby [box]="liveState.liveBox()" />
         <lx-nearby-points [box]="dossier.nearbyBox()" [layers]="overlayState.overlayEntries()" />
       </lx-place-dossier>
     </aside>
+  } @else {
+    <!-- Wave A (ADR-0073, agent A1): what the view holds, while nothing is selected. -->
+    <lx-gods-eye-view-summary />
   }
+
+  <!-- Wave B (ADR-0074, agent B3): one timeline bar for every kind of time on the map. -->
+  <lx-gods-eye-timeline (periodPlaying)="onPlaying($event)" />
+
+  <!-- Wave A (ADR-0073, agent A3): the status strip along the map's bottom edge. -->
+  <lx-gods-eye-status-strip />
 </div>

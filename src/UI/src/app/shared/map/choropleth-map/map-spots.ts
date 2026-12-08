@@ -72,6 +72,7 @@ export function featurePick(hit: FeatureHit): MapFeaturePick {
     layerId: hit.layer.id,
     featureId: String(hit.properties['id']),
     properties: hit.properties,
+    ...(hit.position ? { position: hit.position } : {}),
   };
 }
 

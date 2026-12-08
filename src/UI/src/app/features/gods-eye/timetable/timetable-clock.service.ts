@@ -6,13 +6,16 @@ import type { FeatureTableRow } from '../feature-table/feature-table.component';
 import type { OverlayValue } from '../../../interfaces/catalog';
 import type { TimetableArtifact } from '../../../interfaces/timetable';
 import { CATEGORICAL } from '../../../core/theme/palette';
-import { clampDate, clockText, zonedNow } from './timetable-clock';
+import type { ScheduledVehicle } from './scheduled-vehicle';
+import { addDays, clampDate, clockText, zonedNow } from './timetable-clock';
+import { reducedMotion } from '../../../shared/ui/motion';
 import {
   isDrawn,
   scheduledTrains,
   ScheduledTrain,
   trainPoints,
   trainSegments,
+  trainVehicles,
 } from './timetable-map';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
@@ -141,9 +144,17 @@ export class TimetableClock {
         data: trainPoints(trains),
         color: TRAIN_COLOR,
         describe: describeTrain,
-        noCard: true,
       },
     ];
+  });
+
+  /**
+   * The trains as vehicles for the follow card (stops are read when the card asks). Clicking a train point selects it
+   * (`GodsEyeFollow`), so its layer has no feature card.
+   */
+  readonly vehicles = computed<ScheduledVehicle[]>(() => {
+    const t = this.timetable();
+    return t ? trainVehicles(this.trains(), t, TIMETABLE_TRAINS_LAYER) : [];
   });
 
   /** The trains as table rows: train, operator, where the timetable puts it, destination. */
@@ -175,12 +186,95 @@ export class TimetableClock {
     if (on) {
       this.want();
       this.now.set(new Date());
+    } else {
+      this.pause();
     }
     this.enabled.set(on);
   }
 
+  // ── Playing the clock (wave B, ADR-0074): the trains and the city transit move while it runs ──
+
+  /** Schedule seconds per real second while playing; 0 = paused. */
+  readonly speed = signal(0);
+  readonly playing = computed(() => this.speed() > 0);
+  /** Under reduced motion the clock moves once a second (positions jump), else every frame (they glide). */
+  readonly stepped = signal(reducedMotion());
+  private frame: number | null = null;
+  private timer: ReturnType<typeof setInterval> | null = null;
+
+  /**
+   * Runs the clock from the time shown at `speed` (×60: an hour a minute). Past midnight it goes on into the next date
+   * while the timetable is valid, then stops at its last day's end. Stops by itself when nothing shows the trains or the
+   * transit (`pause`).
+   */
+  play(speed = 60): void {
+    this.stop();
+    if (!this.timetable() || speed <= 0) {
+      return;
+    }
+    this.chosenDate.set(this.date());
+    this.chosenSeconds.set(this.seconds());
+    this.speed.set(speed);
+    let last = performance.now();
+    const advance = (now: number): void => {
+      this.advance(((now - last) / 1000) * this.speed());
+      last = now;
+    };
+    if (this.stepped()) {
+      this.timer = setInterval(() => advance(performance.now()), 1000);
+    } else {
+      const tick = (now: number): void => {
+        advance(now);
+        if (this.playing()) {
+          this.frame = requestAnimationFrame(tick);
+        }
+      };
+      this.frame = requestAnimationFrame(tick);
+    }
+  }
+
+  pause(): void {
+    this.stop();
+    this.speed.set(0);
+  }
+
+  /** Moves the clock by schedule seconds (from the date and time shown), across midnight; stops at the validity's end. */
+  advance(by: number): void {
+    const t = this.timetable();
+    const date = this.date();
+    if (!t || !date || by <= 0) {
+      return;
+    }
+    let seconds = this.seconds() + by;
+    let day = date;
+    while (seconds >= 86400) {
+      const next = addDays(day, 1);
+      if (next > t.validTo) {
+        this.chosenSeconds.set(86399);
+        this.pause();
+        return;
+      }
+      day = next;
+      seconds -= 86400;
+    }
+    this.chosenDate.set(day);
+    this.chosenSeconds.set(seconds);
+  }
+
+  private stop(): void {
+    if (this.frame !== null) {
+      cancelAnimationFrame(this.frame);
+      this.frame = null;
+    }
+    if (this.timer !== null) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+  }
+
   /** Back to the current date and time. */
   resetToNow(): void {
+    this.pause();
     this.now.set(new Date());
     this.chosenDate.set(null);
     this.chosenSeconds.set(null);

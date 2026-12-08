@@ -27,7 +27,8 @@ every dataset, boundary level and overlay. Layered like the sibling repos (ADR-0
   catalog; `StepContext` is the run's state; `StepExecutor` keeps or runs by fingerprint, turns a throw into `build.failed`,
   publishes datasets, records inputs, checks validity. `Core/Pipeline/Steps/`: steps made from packs and builders (geography,
   boundary level, dataset, overlay, derived, places, catalog texts); checks, links, representation and timetables are
-  registered `IPipelineStep` services (the last two also `ICountryFileStep`: their file in the country's catalog entry).
+  registered `IPipelineStep` services (the last two also `ICountryFileStep`: their file in the country's catalog entry); wave B adds `transit` (`Sources/Gtfs/TransitStep`,
+  phase Timetables, `ICountryFileStep` → `CountryInfo.Transit`; [gods-eye-time](gods-eye-time.md)).
 - Wave 13: `Products/Checks/` ([two-source-checks](two-source-checks.md)); `Core/Publishing/CatalogScenes` +
   `SceneFiles` (scenes, [gods-eye](gods-eye.md)); `Core/Publishing/CatalogFiles` (the split catalog, [database](database.md)).
 - `Locatrix.DataAccess/`: `Raw/RawStore` (streams to disk; records requests in `RawRequestLog`), `Remote/HttpRemoteFiles`

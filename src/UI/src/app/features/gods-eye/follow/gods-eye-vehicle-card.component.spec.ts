@@ -1,0 +1,81 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideFakeData } from '../../../testing/fake-data-source';
+import { timetableCatalog } from '../../../testing/test-timetable-catalog';
+import { GodsEyeCamera } from '../gods-eye-camera.service';
+import { GodsEyeLevels } from '../gods-eye-levels.service';
+import { TIMETABLE_TRAINS_LAYER, TimetableClock } from '../timetable/timetable-clock.service';
+import { GodsEyeTransit } from '../transit/gods-eye-transit.service';
+
+/** City transit off: these specs follow trains (the transit service has its own specs). */
+const NO_TRANSIT = { vehicles: () => [], vehicle: () => null, layers: () => [] };
+import { GodsEyeFollow } from './gods-eye-follow.service';
+import { GodsEyeVehicleCardComponent } from './gods-eye-vehicle-card.component';
+
+describe('GodsEyeVehicleCardComponent', () => {
+  async function open() {
+    TestBed.configureTestingModule({
+      providers: [
+        ...provideFakeData(timetableCatalog()),
+        provideRouter([]),
+        GodsEyeFollow,
+        { provide: GodsEyeTransit, useValue: NO_TRANSIT },
+        { provide: GodsEyeCamera, useValue: { map: () => undefined } },
+        { provide: GodsEyeLevels, useValue: { currentView: signal(null) } },
+      ],
+    });
+    const clock = TestBed.inject(TimetableClock);
+    clock.setEnabled(true);
+    clock.chosenDate.set('2026-12-14');
+    clock.chosenSeconds.set(5400);
+    TestBed.tick();
+    await new Promise((r) => setTimeout(r));
+    TestBed.tick();
+    const follow = TestBed.inject(GodsEyeFollow);
+    follow.select({ layerId: TIMETABLE_TRAINS_LAYER, featureId: 'Rail One|100|2026-12-14' });
+    const fixture = TestBed.createComponent(GodsEyeVehicleCardComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    return { fixture, el, clock, follow };
+  }
+
+  it('says where the timetable puts the train, its next stop, stops and "not live"', async () => {
+    const { el } = await open();
+    expect(el.querySelector('h2')?.textContent).toContain('R 100');
+    expect(el.textContent).toContain('Scheduled, not live');
+    expect(el.querySelector('[data-testid="vehicle-where"]')?.textContent).toContain(
+      'Between Alpha and Beta',
+    );
+    expect(el.querySelector('[data-testid="vehicle-next"]')?.textContent).toContain('Beta, 02:00');
+    const stops = [...el.querySelectorAll('li')].map((li) =>
+      li.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(stops).toEqual(['Alpha (passed)01:00', 'Beta 02:00', 'Gamma 02:30']);
+    expect(el.querySelectorAll('li.passed').length).toBe(1);
+  });
+
+  it('toggles Follow with aria-pressed and closes', async () => {
+    const { fixture, el, follow } = await open();
+    const toggle = el.querySelector<HTMLButtonElement>('button.follow')!;
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    toggle.click();
+    fixture.detectChanges();
+    expect(follow.following()).toBe(true);
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    el.querySelector<HTMLButtonElement>('header button')!.click();
+    expect(follow.selected()).toBeNull();
+  });
+
+  it('shows "Not running at this time" with Follow disabled when the clock leaves the run', async () => {
+    const { fixture, el, clock } = await open();
+    clock.chosenSeconds.set(80000);
+    TestBed.tick();
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="vehicle-where"]')?.textContent).toContain(
+      'Not running at this time',
+    );
+    expect(el.querySelector<HTMLButtonElement>('button.follow')!.disabled).toBe(true);
+    expect(el.querySelector('header button')).not.toBeNull();
+  });
+});

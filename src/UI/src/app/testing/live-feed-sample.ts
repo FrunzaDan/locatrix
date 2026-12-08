@@ -75,3 +75,86 @@ export const USGS_FEED_SAMPLE = {
     },
   ],
 } as const;
+
+/**
+ * An EMSC FDSN event answer for the live-layer tests (owner, 2026-12-08), real values only: three features of the query
+ * for the Romanian box (19.26–30.72 E, 42.61–49.27 N) over the 30 days before 2026-12-08, as fetched: the latest
+ * (Vrancea area, ML 2.5), the strongest (Mw 5.3, 2026-11-18) and one in Hungary.
+ */
+export const EMSC_FEED_SAMPLE = {
+  type: 'FeatureCollection',
+  metadata: {
+    count: 3,
+  },
+  features: [
+    {
+      type: 'Feature',
+      geometry: {
+        type: 'Point',
+        coordinates: [26.9626, 46.2099, -14.6],
+      },
+      id: '20261207_0000016',
+      properties: {
+        source_id: '2100779',
+        source_catalog: 'EMSC-RTS',
+        lastupdate: '2026-12-07T02:34:28.339568Z',
+        time: '2026-12-07T00:51:40.88Z',
+        flynn_region: 'ROMANIA',
+        lat: 46.2099,
+        lon: 26.9626,
+        depth: 14.6,
+        evtype: 'ke',
+        auth: 'EMSC',
+        mag: 2.5,
+        magtype: 'ml',
+        unid: '20261207_0000016',
+      },
+    },
+    {
+      type: 'Feature',
+      geometry: {
+        type: 'Point',
+        coordinates: [26.5612, 45.6687, -120.8],
+      },
+      id: '20261118_0000012',
+      properties: {
+        source_id: '2091371',
+        source_catalog: 'EMSC-RTS',
+        lastupdate: '2026-11-20T07:45:07.443128Z',
+        time: '2026-11-18T00:48:55.31Z',
+        flynn_region: 'ROMANIA',
+        lat: 45.6687,
+        lon: 26.5612,
+        depth: 120.8,
+        evtype: 'ke',
+        auth: 'EMSC',
+        mag: 5.3,
+        magtype: 'mw',
+        unid: '20261118_0000012',
+      },
+    },
+    {
+      type: 'Feature',
+      geometry: {
+        type: 'Point',
+        coordinates: [20.36, 48.03, -4.0],
+      },
+      id: '20261117_0000359',
+      properties: {
+        source_id: '2091347',
+        source_catalog: 'EMSC-RTS',
+        lastupdate: '2026-11-18T00:06:33.457133Z',
+        time: '2026-11-17T23:36:17.3Z',
+        flynn_region: 'HUNGARY',
+        lat: 48.03,
+        lon: 20.36,
+        depth: 4.0,
+        evtype: 'ke',
+        auth: 'BUD',
+        mag: 2.5,
+        magtype: 'm',
+        unid: '20261117_0000359',
+      },
+    },
+  ],
+} as const;

@@ -1,0 +1,299 @@
+@if (shown()) {
+  @if (folded()) {
+    <div class="unfold" animate.enter="lx-enter-pop" animate.leave="lx-leave-pop">
+      <button
+        matButton="filled"
+        type="button"
+        #unfoldButton
+        aria-controls="view-summary"
+        aria-expanded="false"
+        (click)="setFolded(false)"
+      >
+        <lx-icon name="visibility" matButtonIcon />
+        <ng-container
+          i18n="Button over God's Eye that opens the folded view summary@@viewSummary.panel.unfold"
+          >In view</ng-container
+        >
+      </button>
+    </div>
+  } @else {
+    <aside
+      id="view-summary"
+      class="summary"
+      animate.enter="lx-enter-right"
+      animate.leave="lx-leave-right"
+      aria-labelledby="view-summary-title"
+    >
+      <header>
+        <div>
+          <h2
+            id="view-summary-title"
+            i18n="
+              Heading of God's Eye's view summary, what the map shows now@@viewSummary.panel.heading"
+          >
+            In view
+          </h2>
+          <p class="context lx-muted">{{ context() }}</p>
+        </div>
+        <button
+          matIconButton
+          type="button"
+          #foldButton
+          aria-controls="view-summary"
+          aria-expanded="true"
+          aria-label="Fold the view summary"
+          i18n-aria-label="Folds God's Eye's view summary to a small button@@viewSummary.panel.fold"
+          (click)="setFolded(true)"
+        >
+          <lx-icon name="chevron_right" />
+        </button>
+      </header>
+
+      <div
+        class="tabs"
+        role="tablist"
+        aria-label="View summary"
+        i18n-aria-label="Name of the tabs of God's Eye's view summary@@events.tabs.label"
+      >
+        <button
+          type="button"
+          role="tab"
+          id="view-summary-tab-view"
+          aria-controls="view-summary-panel-view"
+          [attr.aria-selected]="tab() === 'view'"
+          [attr.tabindex]="tab() === 'view' ? 0 : -1"
+          (click)="setTab('view')"
+          (keydown)="onTabKey($event)"
+        >
+          <ng-container
+            i18n="Tab of God's Eye's view summary: what the view holds@@events.tabs.view"
+            >In view</ng-container
+          >
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="view-summary-tab-events"
+          aria-controls="view-summary-panel-events"
+          [attr.aria-selected]="tab() === 'events'"
+          [attr.tabindex]="tab() === 'events' ? 0 : -1"
+          (click)="setTab('events')"
+          (keydown)="onTabKey($event)"
+        >
+          <ng-container i18n="Tab of God's Eye's view summary: the event feed@@events.tabs.events"
+            >Events</ng-container
+          >
+        </button>
+      </div>
+      @if (tab() === 'view') {
+        <div
+          class="tab-panel"
+          role="tabpanel"
+          id="view-summary-panel-view"
+          aria-labelledby="view-summary-tab-view"
+        >
+          @if (placesLine(); as line) {
+            <p class="places">{{ line }}</p>
+          } @else if (placesUncounted()) {
+            <p class="places lx-muted">
+              <ng-container
+                i18n="
+                  View summary of God's Eye, places of a level drawn from map tiles whose boxes are
+                  not loaded@@viewSummary.places.tiled"
+                >{{ fillPlural() }} in view: not counted (map tiles)</ng-container
+              >
+            </p>
+          }
+          @if (placesUnboxed(); as n) {
+            <p class="note lx-muted">
+              <ng-container
+                i18n="
+                  View summary of God's Eye, places with no known outline box, left out of the
+                  count@@viewSummary.places.unboxed"
+                >{n, plural,
+                  =1 {1 place has no known outline and is not counted.}
+                  other {{{ formatCount(n) }} places have no known outline and are not counted.}
+                }</ng-container
+              >
+            </p>
+          }
+
+          @if (choice()) {
+            @if (notRanked() === 'sensitive') {
+              <p class="note lx-muted">
+                <ng-container
+                  i18n="
+                    View summary of God's Eye, why a sensitive indicator gets no highest and lowest
+                    lists (ADR-0048)@@viewSummary.ranked.sensitive"
+                  >No highest or lowest list: this indicator is sensitive data and is not
+                  ranked.</ng-container
+                >
+              </p>
+            } @else if (notRanked() === 'categorical') {
+              <p class="note lx-muted">
+                <ng-container
+                  i18n="
+                    View summary of God's Eye, why a categorical indicator gets no highest and
+                    lowest lists@@viewSummary.ranked.categorical"
+                  >No highest or lowest list: this indicator's values are categories.</ng-container
+                >
+              </p>
+            } @else if (extremes(); as x) {
+              <section class="ranked" aria-labelledby="view-summary-highest">
+                <h3
+                  id="view-summary-highest"
+                  i18n="
+                    View summary of God's Eye, heading of the places in view with the highest values
+                    of the mapped indicator@@viewSummary.ranked.highest"
+                >
+                  Highest in view
+                </h3>
+                <ol>
+                  @for (e of x.highest; track e.id) {
+                    <li>
+                      <button type="button" class="place" (click)="goTo(e.id)">
+                        <span class="name">{{ placeName(e.id) }}</span>
+                        <span class="value">{{ formatValue(e) }}</span>
+                      </button>
+                    </li>
+                  }
+                </ol>
+                @if (x.lowest.length > 0) {
+                  <h3
+                    i18n="
+                      View summary of God's Eye, heading of the places in view with the lowest
+                      values of the mapped indicator@@viewSummary.ranked.lowest"
+                  >
+                    Lowest in view
+                  </h3>
+                  <ol>
+                    @for (e of x.lowest; track e.id) {
+                      <li>
+                        <button type="button" class="place" (click)="goTo(e.id)">
+                          <span class="name">{{ placeName(e.id) }}</span>
+                          <span class="value">{{ formatValue(e) }}</span>
+                        </button>
+                      </li>
+                    }
+                  </ol>
+                }
+                @if (gapsLeftOut() > 0) {
+                  <p class="note lx-muted">
+                    <ng-container
+                      i18n="
+                        View summary of God's Eye, places in view whose value is a coverage gap are
+                        not in the lists (ADR-0027)@@viewSummary.ranked.gaps"
+                      >Places whose value is a coverage gap are left out.</ng-container
+                    >
+                  </p>
+                }
+                @if (choice(); as o) {
+                  <lx-source-chip
+                    [compact]="true"
+                    [sources]="credits.layerSources()"
+                    [datasetId]="o.dataset.id"
+                    [indicatorId]="o.indicator.id"
+                  />
+                }
+              </section>
+            }
+          }
+
+          @if (layers().length > 0) {
+            <section aria-labelledby="view-summary-layers">
+              <h3
+                id="view-summary-layers"
+                i18n="
+                  View summary of God's Eye, heading of the drawn layers@@viewSummary.layers.heading"
+              >
+                Layers on the map
+              </h3>
+              <ul class="layers">
+                @for (row of layers(); track row.id) {
+                  <li>
+                    <div class="layer-line">
+                      <span class="title"
+                        >{{ row.title }}
+                        @if (row.detail) {
+                          <span class="lx-muted"> · {{ row.detail }}</span>
+                        }
+                      </span>
+                      @if (row.inView !== null) {
+                        <span class="count"
+                          ><ng-container
+                            i18n="
+                              View summary of God's Eye, a layer's features in view out of those
+                              drawn, e.g. 312 of 16,855@@viewSummary.layers.count"
+                            >{{ formatCount(row.inView) }} of
+                            {{ formatCount(row.drawn) }}</ng-container
+                          ></span
+                        >
+                      } @else {
+                        <span class="count lx-muted">
+                          <ng-container
+                            i18n="
+                              View summary of God's Eye, a layer drawn from map tiles has no count
+                              in view@@viewSummary.layers.tiled"
+                            >not counted (map tiles)</ng-container
+                          >
+                        </span>
+                      }
+                    </div>
+                    <lx-source-chip [compact]="true" [sources]="row.sources" />
+                  </li>
+                }
+              </ul>
+              <p class="note lx-muted">
+                <ng-container
+                  i18n="
+                    View summary of God's Eye, how the layers' features in view are
+                    counted@@viewSummary.layers.note"
+                  >Points inside the view; lines and areas in or crossing it. Counted in your
+                  browser from the files loaded.</ng-container
+                >
+              </p>
+            </section>
+          }
+
+          @if (liveRows().length > 0) {
+            <section aria-labelledby="view-summary-live">
+              <h3
+                id="view-summary-live"
+                i18n="
+                  View summary of God's Eye, heading of the live events in
+                  view@@viewSummary.live.heading"
+              >
+                Live in view
+              </h3>
+              @for (l of liveRows(); track l.id) {
+                <div class="live">
+                  <p>
+                    <span class="title">{{ l.title }}</span>&ngsp;
+                    <span class="count">{{ liveLine(l.count, l.newest) }}</span>
+                  </p>
+                  <lx-source-chip [compact]="true" [sources]="l.sources" />
+                </div>
+              }
+              <p class="note lx-muted">
+                <ng-container
+                  i18n="
+                    View summary of God's Eye, under the live events in view@@viewSummary.live.note"
+                  >Live feed, not checked by Locatrix.</ng-container
+                >
+              </p>
+            </section>
+          }
+        </div>
+      } @else {
+        <div
+          class="tab-panel"
+          role="tabpanel"
+          id="view-summary-panel-events"
+          aria-labelledby="view-summary-tab-events"
+        >
+          <lx-gods-eye-events />
+        </div>
+      }
+    </aside>
+  }
+}

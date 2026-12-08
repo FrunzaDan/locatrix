@@ -1,4 +1,4 @@
-import { onlyFeaturesChanged } from './feature-layers';
+import { drawnPosition, onlyFeaturesChanged } from './feature-layers';
 import { MapFeatureLayer } from './map-types';
 
 describe('feature layers kept or rebuilt', () => {
@@ -28,5 +28,21 @@ describe('feature layers kept or rebuilt', () => {
     const a = geo('stations');
     expect(onlyFeaturesChanged([a], [a, geo('quakes')])).toBe(false);
     expect(onlyFeaturesChanged([], [a])).toBe(false);
+  });
+});
+
+describe("a drawn point's position (wave A)", () => {
+  it('reads a point and rounds it like the pointer', () => {
+    expect(drawnPosition({ geometry: { type: 'Point', coordinates: [26.1234567, 44.4] } })).toEqual(
+      [26.12346, 44.4],
+    );
+  });
+
+  it('gives none for lines, missing or broken coordinates', () => {
+    expect(
+      drawnPosition({ geometry: { type: 'LineString', coordinates: [[0, 0]] } }),
+    ).toBeUndefined();
+    expect(drawnPosition({ geometry: null })).toBeUndefined();
+    expect(drawnPosition({ geometry: { type: 'Point', coordinates: ['a', 1] } })).toBeUndefined();
   });
 });

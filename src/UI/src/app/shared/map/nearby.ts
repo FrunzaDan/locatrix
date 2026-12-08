@@ -10,14 +10,19 @@ import { inYear, YearFilter } from './overlay-time';
  */
 
 /** The radii the reader chooses from, in kilometres. */
-export const NEARBY_RADII_KM: readonly number[] = [5, 10, 25];
+export const NEARBY_RADII_KM: readonly number[] = [5, 10, 25, 50, 100];
 export const DEFAULT_NEARBY_KM = 10;
 /** Points listed per layer before "Show more", and how many more each press adds. */
 export const NEARBY_FIRST = 10;
 export const NEARBY_MORE = 50;
 
-/** A place's [west, south, east, north]. */
+/** A place's [west, south, east, north]; a point is a box of zero size ({@link pointBox}). */
 export type Box = readonly [number, number, number, number];
+
+/** The box of zero size at a point, to measure from a point the same way as from a place. */
+export function pointBox(position: readonly [number, number]): Box {
+  return [position[0], position[1], position[0], position[1]];
+}
 
 /**
  * One overlay as the nearby list reads it. God's Eye passes its layer panel's entries as they are (only the active
@@ -36,7 +41,7 @@ export interface NearbyLayerInput {
 export interface NearbyPoint {
   readonly id: string;
   readonly name: string;
-  /** Straight-line distance from the place's box in kilometres; 0 inside it. */
+  /** Straight-line distance from the place's box (or the point) in kilometres; 0 inside it. */
   readonly km: number;
   /** The point's category (its colour property's label) and, for an overlay by year, its date; null without. */
   readonly detail: string | null;
@@ -72,7 +77,8 @@ export function pointPosition(feature: OverlayFeature): readonly [number, number
 
 /**
  * The features within `km` of the box, nearest first (ties by name, then id, so the order never depends on the file's).
- * A year filter keeps only the year the map shows (ADR-0045).
+ * A year filter keeps only the year the map shows (ADR-0045). `excludeId` leaves one feature out (the selected one, in
+ * its own layer's list).
  */
 export function pointsNear(
   info: OverlayInfo,
@@ -80,11 +86,15 @@ export function pointsNear(
   box: Box,
   km: number,
   filter?: YearFilter,
+  excludeId?: string,
 ): NearbyResult {
   const points: NearbyPoint[] = [];
   let unplaced = 0;
   for (const feature of collection.features) {
-    if (!inYear(feature, filter)) {
+    if (
+      !inYear(feature, filter) ||
+      (excludeId !== undefined && feature.properties.id === excludeId)
+    ) {
       continue;
     }
     const position = pointPosition(feature);

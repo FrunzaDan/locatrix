@@ -1,0 +1,809 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "area" area (ADR-0026, ai_docs/i18n.md): ids start with "area.". Wave C (ADR-0075), agent C1. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="area.text.km">
+      <notes>
+        <note category="description">A straight-line distance in kilometres, e.g. &quot;12.4 km&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="km" disp="formatNumber(km, decimals)"/> km</source>
+        <target><ph id="0" equiv="km"/> km</target>
+      </segment>
+    </unit>
+    <unit id="area.text.km2">
+      <notes>
+        <note category="description">An area in square kilometres, e.g. &quot;452.3 km²&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="km2" disp="formatNumber(km2, decimals)"/> km²</source>
+        <target><ph id="0" equiv="km2"/> km²</target>
+      </segment>
+    </unit>
+    <unit id="area.map.areaName">
+      <notes>
+        <note category="description">Tooltip title of the area drawn on God&apos;s Eye&apos;s map</note>
+      </notes>
+      <segment>
+        <source>Drawn area</source>
+        <target>Zonă desenată</target>
+      </segment>
+    </unit>
+    <unit id="area.map.lineName">
+      <notes>
+        <note category="description">Tooltip title of a line drawn on God&apos;s Eye&apos;s map (a polygon&apos;s sides or a measured leg)</note>
+      </notes>
+      <segment>
+        <source>Drawn line</source>
+        <target>Linie desenată</target>
+      </segment>
+    </unit>
+    <unit id="area.map.straight">
+      <notes>
+        <note category="description">Said after a distance on God&apos;s Eye&apos;s map, as it is not by road</note>
+      </notes>
+      <segment>
+        <source>straight-line distance</source>
+        <target>distanță în linie dreaptă</target>
+      </segment>
+    </unit>
+    <unit id="area.map.centre">
+      <notes>
+        <note category="description">Tooltip title of the centre clicked for a circle on God&apos;s Eye&apos;s map</note>
+      </notes>
+      <segment>
+        <source>Centre</source>
+        <target>Centru</target>
+      </segment>
+    </unit>
+    <unit id="area.map.corner">
+      <notes>
+        <note category="description">Tooltip title of a corner clicked for a polygon on God&apos;s Eye&apos;s map, e.g. &quot;Corner 3&quot;</note>
+      </notes>
+      <segment>
+        <source>Corner <ph id="0" equiv="n" disp="formatNumber(n)"/></source>
+        <target>Colțul <ph id="0" equiv="n"/></target>
+      </segment>
+    </unit>
+    <unit id="area.map.point">
+      <notes>
+        <note category="description">Tooltip title of a point clicked to measure on God&apos;s Eye&apos;s map, e.g. &quot;Point 3&quot;</note>
+      </notes>
+      <segment>
+        <source>Point <ph id="0" equiv="n" disp="formatNumber(n)"/></source>
+        <target>Punctul <ph id="0" equiv="n"/></target>
+      </segment>
+    </unit>
+    <unit id="area.report.heading">
+      <notes>
+        <note category="description">Heading of God&apos;s Eye&apos;s area report</note>
+      </notes>
+      <segment>
+        <source>Area report</source>
+        <target>Raportul zonei</target>
+      </segment>
+    </unit>
+    <unit id="area.report.close">
+      <notes>
+        <note category="description">Close button of God&apos;s Eye&apos;s area report; the area stays drawn</note>
+      </notes>
+      <segment>
+        <source>Close the report (the area stays on the map)</source>
+        <target>Închideți raportul (zona rămâne pe hartă)</target>
+      </segment>
+    </unit>
+    <unit id="area.report.size">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, the area&apos;s size</note>
+      </notes>
+      <segment>
+        <source>Area: <ph id="0" equiv="INTERPOLATION" disp="{{ size() }}"/></source>
+        <target>Suprafață: <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="area.report.computed">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, how every number of it is computed</note>
+      </notes>
+      <segment>
+        <source>Computed in your browser from the files loaded.</source>
+        <target>Calculat în browserul dumneavoastră din fișierele încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="area.report.zoom">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, frames the area on the map</note>
+      </notes>
+      <segment>
+        <source>Zoom to area</source>
+        <target>Mergeți la zonă</target>
+      </segment>
+    </unit>
+    <unit id="area.report.clear">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, removes the area and closes the report</note>
+      </notes>
+      <segment>
+        <source>Clear</source>
+        <target>Ștergeți</target>
+      </segment>
+    </unit>
+    <unit id="area.report.closeNote">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, what closing it does</note>
+      </notes>
+      <segment>
+        <source>Closing the report keeps the area on the map and in the link; Report in the layer panel opens it again.</source>
+        <target>Închiderea raportului păstrează zona pe hartă și în link; butonul Raport din panoul de straturi îl redeschide.</target>
+      </segment>
+    </unit>
+    <unit id="area.report.layers">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, heading</note>
+      </notes>
+      <segment>
+        <source> Layers in the area </source>
+        <target> Straturi în zonă </target>
+      </segment>
+    </unit>
+    <unit id="area.report.pointsInside">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, the points of a layer inside the area, e.g. 12
+                          inside</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ formatCount(row.count) }}"/> inside</source>
+        <target><ph id="0" equiv="INTERPOLATION"/> în interior</target>
+      </segment>
+    </unit>
+    <unit id="area.report.inOrCrossing">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, the lines or areas of a layer in or crossing the
+                          area, e.g. 12 in or crossing</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ formatCount(row.count) }}"/> in or crossing</source>
+        <target><ph id="0" equiv="INTERPOLATION"/> în interior sau care o traversează</target>
+      </segment>
+    </unit>
+    <unit id="area.report.tiled">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, a layer drawn from map tiles has no
+                        count</note>
+      </notes>
+      <segment>
+        <source>not counted (map tiles)</source>
+        <target>nenumărate (dale de hartă)</target>
+      </segment>
+    </unit>
+    <unit id="area.report.failed">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, a layer whose file could not be
+                        loaded</note>
+      </notes>
+      <segment>
+        <source>not loaded</source>
+        <target>neîncărcat</target>
+      </segment>
+    </unit>
+    <unit id="area.report.loading">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, a layer whose file is loading</note>
+      </notes>
+      <segment>
+        <source>loading…</source>
+        <target>se încarcă…</target>
+      </segment>
+    </unit>
+    <unit id="area.report.layersNote">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, how the layers&apos; features are counted</note>
+      </notes>
+      <segment>
+        <source>Points inside the area; lines and areas whose box meets it.</source>
+        <target>Punctele din interiorul zonei; liniile și suprafețele al căror dreptunghi de încadrare o atinge.</target>
+      </segment>
+    </unit>
+    <unit id="area.report.byBounds">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, places of a level drawn from map tiles are judged by their
+            boxes</note>
+      </notes>
+      <segment>
+        <source>By bounds: these outlines come from map tiles, so each place is judged by its box.</source>
+        <target>După încadrare: aceste contururi vin din dale de hartă, așa că fiecare loc este judecat după dreptunghiul său de încadrare.</target>
+      </segment>
+    </unit>
+    <unit id="area.report.placesUnknown">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, the places&apos; boxes are not loaded (yet or at
+            all)</note>
+      </notes>
+      <segment>
+        <source>Not counted: the places&apos; boxes are not loaded.</source>
+        <target>Nenumărate: dreptunghiurile de încadrare ale locurilor nu sunt încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="area.report.total">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, the sum of the indicator over the places wholly
+                inside</note>
+      </notes>
+      <segment>
+        <source>Total, places wholly inside</source>
+        <target>Total, locurile aflate în întregime în interior</target>
+      </segment>
+    </unit>
+    <unit id="area.report.totalMissing">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, places wholly inside without a value are not in the
+                  total</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 place without a value is not in the total.} other {<ph id="0" equiv="INTERPOLATION"/> places without a value are not in the total.}}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 loc fără valoare nu este inclus în total.} one {<ph id="0" equiv="INTERPOLATION"/> loc fără valoare nu este inclus în total.} few {<ph id="0" equiv="INTERPOLATION"/> locuri fără valoare nu sunt incluse în total.} other {<ph id="0" equiv="INTERPOLATION"/> de locuri fără valoare nu sunt incluse în total.}}</target>
+      </segment>
+    </unit>
+    <unit id="area.report.highest">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, the places with the highest values</note>
+      </notes>
+      <segment>
+        <source> Highest in the area </source>
+        <target> Cele mai mari valori din zonă </target>
+      </segment>
+    </unit>
+    <unit id="area.report.lowest">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, the places with the lowest values</note>
+      </notes>
+      <segment>
+        <source> Lowest in the area </source>
+        <target> Cele mai mici valori din zonă </target>
+      </segment>
+    </unit>
+    <unit id="area.report.sensitive">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, why a sensitive indicator gets no highest and lowest
+              lists</note>
+      </notes>
+      <segment>
+        <source>No highest or lowest list: this indicator is sensitive data and is not ranked.</source>
+        <target>Nicio listă a celor mai mari sau mai mici valori: acest indicator conține date sensibile și nu este clasat.</target>
+      </segment>
+    </unit>
+    <unit id="area.report.insideHeading">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, heading of the places wholly inside, with their
+            number</note>
+      </notes>
+      <segment>
+        <source>Wholly inside (<ph id="0" equiv="INTERPOLATION" disp="{{ formatCount(inside().length) }}"/>)</source>
+        <target>În întregime în interior (<ph id="0" equiv="INTERPOLATION"/>)</target>
+      </segment>
+    </unit>
+    <unit id="area.report.moreInside">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, shows more places of a list</note>
+      </notes>
+      <segment>
+        <source>Show more</source>
+        <target>Afișați mai multe</target>
+      </segment>
+    </unit>
+    <unit id="area.report.partlyHeading">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, heading of the places partly inside, with their
+            number</note>
+      </notes>
+      <segment>
+        <source>Partly inside (<ph id="0" equiv="INTERPOLATION" disp="{{ formatCount(partly().length) }}"/>)</source>
+        <target>Parțial în interior (<ph id="0" equiv="INTERPOLATION"/>)</target>
+      </segment>
+    </unit>
+    <unit id="area.report.morePartly">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, shows more places of a list</note>
+      </notes>
+      <segment>
+        <source>Show more</source>
+        <target>Afișați mai multe</target>
+      </segment>
+    </unit>
+    <unit id="area.report.unknown">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, places with no known outline or box are not
+              judged</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 place has no known outline and is left out.} other {<ph id="0" equiv="INTERPOLATION"/> places have no known outline and are left out.
+              }}</source>
+        <target>{VAR_PLURAL, plural, =1 {1 loc nu are un contur cunoscut și este omis.} one {<ph id="0" equiv="INTERPOLATION"/> loc nu are un contur cunoscut și este omis.} few {<ph id="0" equiv="INTERPOLATION"/> locuri nu au un contur cunoscut și sunt omise.} other {<ph id="0" equiv="INTERPOLATION"/> de locuri nu au un contur cunoscut și sunt omise.}}</target>
+      </segment>
+    </unit>
+    <unit id="area.report.live">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, heading</note>
+      </notes>
+      <segment>
+        <source> Live events in the area </source>
+        <target> Evenimente live în zonă </target>
+      </segment>
+    </unit>
+    <unit id="area.report.circle">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, the circle drawn, e.g. &quot;Circle, radius 12.4 km (straight line)&quot;</note>
+      </notes>
+      <segment>
+        <source>Circle, radius <ph id="0" equiv="radius" disp="kmText(shape.radiusKm)"/> (straight line)</source>
+        <target>Cerc, rază <ph id="0" equiv="radius"/> (în linie dreaptă)</target>
+      </segment>
+    </unit>
+    <unit id="area.report.polygon">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, the polygon drawn, e.g. &quot;Polygon, 5 corners&quot;</note>
+      </notes>
+      <segment>
+        <source>Polygon, <ph id="0" equiv="corners" disp="formatNumber(shape.ring.length)"/> corners</source>
+        <target>Poligon, <ph id="0" equiv="corners"/> colțuri</target>
+      </segment>
+    </unit>
+    <unit id="area.report.totalNote">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, how its total is made; the source is the indicator&apos;s source names</note>
+      </notes>
+      <segment>
+        <source>Computed in the browser from <ph id="0" equiv="source" disp="names"/>, places wholly inside.</source>
+        <target>Calculat în browser din <ph id="0" equiv="source"/>, locurile aflate în întregime în interior.</target>
+      </segment>
+    </unit>
+    <unit id="area.report.noValue">
+      <notes>
+        <note category="description">Area report of God&apos;s Eye, a place without a value of the indicator</note>
+      </notes>
+      <segment>
+        <source>no value</source>
+        <target>fără valoare</target>
+      </segment>
+    </unit>
+    <unit id="area.tools.heading">
+      <notes>
+        <note category="description">Heading of God&apos;s Eye&apos;s drawing tools in the layer panel</note>
+      </notes>
+      <segment>
+        <source> Draw and measure
+</source>
+        <target> Desenați și măsurați
+</target>
+      </segment>
+    </unit>
+    <unit id="area.tools.clear">
+      <notes>
+        <note category="description">Button of God&apos;s Eye&apos;s drawing tools, removes what is drawn</note>
+      </notes>
+      <segment>
+        <source>Clear</source>
+        <target>Ștergeți</target>
+      </segment>
+    </unit>
+    <unit id="area.hint.radius">
+      <notes>
+        <note category="description">God&apos;s Eye&apos;s circle tool, the radius to the mouse pointer while the edge is
+          chosen</note>
+      </notes>
+      <segment>
+        <source>Radius <ph id="0" equiv="INTERPOLATION" disp="{{ r }}"/> (straight line)</source>
+        <target>Rază <ph id="0" equiv="INTERPOLATION"/> (în linie dreaptă)</target>
+      </segment>
+    </unit>
+    <unit id="area.hint.keyboard">
+      <notes>
+        <note category="description">God&apos;s Eye&apos;s drawing tools, the keyboard&apos;s way to draw; A and Esc are key
+        names</note>
+      </notes>
+      <segment>
+        <source>On the focused map, A adds its centre as a point and Esc stops.</source>
+        <target>Pe harta selectată cu tastatura, A adaugă centrul ei ca punct, iar Esc oprește desenarea.</target>
+      </segment>
+    </unit>
+    <unit id="area.tools.addCentre">
+      <notes>
+        <note category="description">Button of God&apos;s Eye&apos;s drawing tools, adds the map&apos;s centre as a
+          point</note>
+      </notes>
+      <segment>
+        <source>Add the map&apos;s centre</source>
+        <target>Adăugați centrul hărții</target>
+      </segment>
+    </unit>
+    <unit id="area.tools.finish">
+      <notes>
+        <note category="description">Button of God&apos;s Eye&apos;s drawing tools, finishes the polygon or measure</note>
+      </notes>
+      <segment>
+        <source>Finish</source>
+        <target>Terminați</target>
+      </segment>
+    </unit>
+    <unit id="area.tools.undo">
+      <notes>
+        <note category="description">Button of God&apos;s Eye&apos;s drawing tools, removes the last point clicked</note>
+      </notes>
+      <segment>
+        <source>Remove the last point</source>
+        <target>Eliminați ultimul punct</target>
+      </segment>
+    </unit>
+    <unit id="area.tools.stop">
+      <notes>
+        <note category="description">Button of God&apos;s Eye&apos;s drawing tools, stops drawing</note>
+      </notes>
+      <segment>
+        <source>Stop</source>
+        <target>Opriți</target>
+      </segment>
+    </unit>
+    <unit id="area.measure.heading">
+      <notes>
+        <note category="description">Heading of the measured distance in God&apos;s Eye&apos;s drawing tools</note>
+      </notes>
+      <segment>
+        <source> Measured </source>
+        <target> Măsurat </target>
+      </segment>
+    </unit>
+    <unit id="area.measure.leg">
+      <notes>
+        <note category="description">God&apos;s Eye&apos;s measured distance, one leg between two points clicked, e.g. Leg
+                2</note>
+      </notes>
+      <segment>
+        <source>Leg <ph id="0" equiv="INTERPOLATION" disp="{{ $index + 1 }}"/></source>
+        <target>Segmentul <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="area.measure.total">
+      <notes>
+        <note category="description">God&apos;s Eye&apos;s measured distance, the total of the legs</note>
+      </notes>
+      <segment>
+        <source>Total</source>
+        <target>Total</target>
+      </segment>
+    </unit>
+    <unit id="area.measure.straight">
+      <notes>
+        <note category="description">God&apos;s Eye&apos;s measured distance is a straight line, not a road</note>
+      </notes>
+      <segment>
+        <source>Straight-line (great-circle) distance, not by road.</source>
+        <target>Distanță în linie dreaptă (pe arc de cerc mare), nu pe drum.</target>
+      </segment>
+    </unit>
+    <unit id="area.tools.report">
+      <notes>
+        <note category="description">Button of God&apos;s Eye&apos;s drawing tools, opens the report of the area
+            drawn</note>
+      </notes>
+      <segment>
+        <source>Report</source>
+        <target>Raport</target>
+      </segment>
+    </unit>
+    <unit id="area.tools.circle">
+      <notes>
+        <note category="description">Button of God&apos;s Eye&apos;s drawing tools, draws a circle on the map</note>
+      </notes>
+      <segment>
+        <source>Circle</source>
+        <target>Cerc</target>
+      </segment>
+    </unit>
+    <unit id="area.tools.polygon">
+      <notes>
+        <note category="description">Button of God&apos;s Eye&apos;s drawing tools, draws a polygon on the map</note>
+      </notes>
+      <segment>
+        <source>Polygon</source>
+        <target>Poligon</target>
+      </segment>
+    </unit>
+    <unit id="area.tools.measure">
+      <notes>
+        <note category="description">Button of God&apos;s Eye&apos;s drawing tools, measures a straight-line distance on the map</note>
+      </notes>
+      <segment>
+        <source>Measure</source>
+        <target>Măsurare</target>
+      </segment>
+    </unit>
+    <unit id="area.hint.circleCentre">
+      <notes>
+        <note category="description">Hint of the circle tool before its centre is set</note>
+      </notes>
+      <segment>
+        <source>Click the centre, then a point on the edge.</source>
+        <target>Faceți clic pe centru, apoi pe un punct de pe margine.</target>
+      </segment>
+    </unit>
+    <unit id="area.hint.circleEdge">
+      <notes>
+        <note category="description">Hint of the circle tool after its centre is set</note>
+      </notes>
+      <segment>
+        <source>Click a point on the edge to set the radius.</source>
+        <target>Faceți clic pe un punct de pe margine pentru a stabili raza.</target>
+      </segment>
+    </unit>
+    <unit id="area.hint.polygon">
+      <notes>
+        <note category="description">Hint of the polygon tool</note>
+      </notes>
+      <segment>
+        <source>Click each corner; click the first corner, double-click or press Enter to finish (3 corners at least). Backspace removes the last.</source>
+        <target>Faceți clic pe fiecare colț; faceți clic pe primul colț, dublu clic sau apăsați Enter pentru a termina (cel puțin 3 colțuri). Backspace elimină ultimul colț.</target>
+      </segment>
+    </unit>
+    <unit id="area.hint.measure">
+      <notes>
+        <note category="description">Hint of the measure tool</note>
+      </notes>
+      <segment>
+        <source>Click each point; double-click or press Enter to finish.</source>
+        <target>Faceți clic pe fiecare punct; dublu clic sau Enter pentru a termina.</target>
+      </segment>
+    </unit>
+    <unit id="area.tools.circleDrawn">
+      <notes>
+        <note category="description">God&apos;s Eye&apos;s drawing tools, the circle drawn and its area, e.g. &quot;Circle, radius 12.4 km · 482.9 km²&quot;</note>
+      </notes>
+      <segment>
+        <source>Circle, radius <ph id="0" equiv="radius" disp="kmText(shape.radiusKm)"/> · <ph id="1" equiv="area" disp="size"/></source>
+        <target>Cerc, rază <ph id="0" equiv="radius"/> · <ph id="1" equiv="area"/></target>
+      </segment>
+    </unit>
+    <unit id="area.tools.polygonDrawn">
+      <notes>
+        <note category="description">God&apos;s Eye&apos;s drawing tools, the polygon drawn and its area, e.g. &quot;Polygon, 5 corners · 482.9 km²&quot;</note>
+      </notes>
+      <segment>
+        <source>Polygon, <ph id="0" equiv="corners" disp="formatNumber(shape.ring.length)"/> corners · <ph id="1" equiv="area" disp="size"/></source>
+        <target>Poligon, <ph id="0" equiv="corners"/> colțuri · <ph id="1" equiv="area"/></target>
+      </segment>
+    </unit>
+    <unit id="area.said.drawn">
+      <notes>
+        <note category="description">Said by a screen reader when an area is drawn on God&apos;s Eye&apos;s map, e.g. &quot;Area drawn, 452 km²; its report is open&quot;</note>
+      </notes>
+      <segment>
+        <source>Area drawn, <ph id="0" equiv="area" disp="km2Text(areaKm2(shape))"/>; its report is open</source>
+        <target>Zonă desenată, <ph id="0" equiv="area"/>; raportul ei este deschis</target>
+      </segment>
+    </unit>
+    <unit id="area.said.cleared">
+      <notes>
+        <note category="description">Said by a screen reader when the drawing on God&apos;s Eye&apos;s map is cleared</note>
+      </notes>
+      <segment>
+        <source>Drawing cleared</source>
+        <target>Desenul a fost șters</target>
+      </segment>
+    </unit>
+    <unit id="area.said.stopped">
+      <notes>
+        <note category="description">Said by a screen reader when drawing on God&apos;s Eye&apos;s map stops</note>
+      </notes>
+      <segment>
+        <source>Drawing stopped</source>
+        <target>Desenarea s-a oprit</target>
+      </segment>
+    </unit>
+    <unit id="area.said.threeCorners">
+      <notes>
+        <note category="description">Said by a screen reader when a polygon is finished with fewer than 3 corners</note>
+      </notes>
+      <segment>
+        <source>A polygon needs at least 3 corners, not all on one line</source>
+        <target>Un poligon are nevoie de cel puțin 3 colțuri, care să nu fie toate pe aceeași linie</target>
+      </segment>
+    </unit>
+    <unit id="area.said.circleCentre">
+      <notes>
+        <note category="description">Said by a screen reader, the next step of drawing a circle</note>
+      </notes>
+      <segment>
+        <source>Add the circle&apos;s centre first</source>
+        <target>Adăugați mai întâi centrul cercului</target>
+      </segment>
+    </unit>
+    <unit id="area.said.circleEdge">
+      <notes>
+        <note category="description">Said by a screen reader, the next step of drawing a circle after its centre</note>
+      </notes>
+      <segment>
+        <source>Centre set; now add a point on the edge</source>
+        <target>Centrul este stabilit; adăugați acum un punct de pe margine</target>
+      </segment>
+    </unit>
+    <unit id="area.said.full">
+      <notes>
+        <note category="description">Said by a screen reader when no more points can be added to a drawing, e.g. &quot;(50 at most)&quot;</note>
+      </notes>
+      <segment>
+        <source>No more points can be added (<ph id="0" equiv="max" disp="formatNumber(MAX_VERTICES)"/> at most)</source>
+        <target>Nu se mai pot adăuga puncte (cel mult <ph id="0" equiv="max"/>)</target>
+      </segment>
+    </unit>
+    <unit id="area.said.corner">
+      <notes>
+        <note category="description">Said by a screen reader when a polygon&apos;s corner is added, e.g. &quot;Corner 3 added&quot;</note>
+      </notes>
+      <segment>
+        <source>Corner <ph id="0" equiv="n" disp="formatNumber(n)"/> added</source>
+        <target>Colțul <ph id="0" equiv="n"/> a fost adăugat</target>
+      </segment>
+    </unit>
+    <unit id="area.said.point">
+      <notes>
+        <note category="description">Said by a screen reader when a measuring point is added, e.g. &quot;Point 1 added&quot;</note>
+      </notes>
+      <segment>
+        <source>Point <ph id="0" equiv="n" disp="formatNumber(n)"/> added</source>
+        <target>Punctul <ph id="0" equiv="n"/> a fost adăugat</target>
+      </segment>
+    </unit>
+    <unit id="area.said.measured">
+      <notes>
+        <note category="description">Said by a screen reader, the measured length, e.g. &quot;12.4 km in a straight line&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="distance" disp="kmText(km)"/> in a straight line</source>
+        <target><ph id="0" equiv="distance"/> în linie dreaptă</target>
+      </segment>
+    </unit>
+    <unit id="area.link.badArea">
+      <notes>
+        <note category="description">Link notice; the area from the link is not a circle or a polygon</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="area" disp="quoted(area)"/> is not an area (a circle c:longitude,latitude,radius km or a polygon p:longitude latitude;… of 3 to 50 corners); no area is drawn.</source>
+        <target><ph id="0" equiv="area"/> nu este o zonă (un cerc c:longitudine,latitudine,rază km sau un poligon p:longitudine latitudine;… cu 3 până la 50 de colțuri); nu se desenează nicio zonă.</target>
+      </segment>
+    </unit>
+    <unit id="area.mapKeys.measureDoes">
+      <notes>
+        <note category="description">One line of the map&apos;s list of keys, what the key does</note>
+      </notes>
+      <segment>
+        <source>Measure a straight-line distance, or stop measuring</source>
+        <target>Măsurați o distanță în linie dreaptă sau opriți măsurarea</target>
+      </segment>
+    </unit>
+    <unit id="area.mapKeys.measureSentence">
+      <notes>
+        <note category="description">A sentence of the map&apos;s screen reader description of its keys (capitalised by the app)</note>
+      </notes>
+      <segment>
+        <source>M measures a straight-line distance</source>
+        <target>M măsoară o distanță în linie dreaptă</target>
+      </segment>
+    </unit>
+    <unit id="area.mapKeys.addDoes">
+      <notes>
+        <note category="description">One line of the map&apos;s list of keys, what the key does</note>
+      </notes>
+      <segment>
+        <source>Add the centre of the map as the next point</source>
+        <target>Adăugați centrul hărții ca punct următor</target>
+      </segment>
+    </unit>
+    <unit id="area.mapKeys.addSentence">
+      <notes>
+        <note category="description">A sentence of the map&apos;s screen reader description of its keys (capitalised by the app)</note>
+      </notes>
+      <segment>
+        <source>A adds the centre of the map as the next point</source>
+        <target>A adaugă centrul hărții ca punct următor</target>
+      </segment>
+    </unit>
+    <unit id="area.mapKeys.addHint">
+      <notes>
+        <note category="description">Short hint shown on the focused map after the key (A)</note>
+      </notes>
+      <segment>
+        <source>add the centre</source>
+        <target>adăugați centrul</target>
+      </segment>
+    </unit>
+    <unit id="area.mapKeys.finishDoes">
+      <notes>
+        <note category="description">One line of the map&apos;s list of keys, what the key does</note>
+      </notes>
+      <segment>
+        <source>Finish the drawing</source>
+        <target>Terminați desenul</target>
+      </segment>
+    </unit>
+    <unit id="area.mapKeys.finishSentence">
+      <notes>
+        <note category="description">A sentence of the map&apos;s screen reader description of its keys (capitalised by the app)</note>
+      </notes>
+      <segment>
+        <source>Enter finishes the drawing</source>
+        <target>Enter termină desenul</target>
+      </segment>
+    </unit>
+    <unit id="area.mapKeys.finishHint">
+      <notes>
+        <note category="description">Short hint shown on the focused map after the key (Enter)</note>
+      </notes>
+      <segment>
+        <source>finish</source>
+        <target>terminați</target>
+      </segment>
+    </unit>
+    <unit id="area.mapKeys.backspaceKey">
+      <notes>
+        <note category="description">Name of the Backspace key, shown on a key cap in the map&apos;s list of keys</note>
+      </notes>
+      <segment>
+        <source>Backspace</source>
+        <target>Backspace</target>
+      </segment>
+    </unit>
+    <unit id="area.mapKeys.undoDoes">
+      <notes>
+        <note category="description">One line of the map&apos;s list of keys, what the key does</note>
+      </notes>
+      <segment>
+        <source>Remove the last point</source>
+        <target>Eliminați ultimul punct</target>
+      </segment>
+    </unit>
+    <unit id="area.mapKeys.undoSentence">
+      <notes>
+        <note category="description">A sentence of the map&apos;s screen reader description of its keys (capitalised by the app)</note>
+      </notes>
+      <segment>
+        <source>Backspace removes the last point</source>
+        <target>Backspace elimină ultimul punct</target>
+      </segment>
+    </unit>
+    <unit id="area.mapKeys.stopDoes">
+      <notes>
+        <note category="description">One line of the map&apos;s list of keys, what the key does</note>
+      </notes>
+      <segment>
+        <source>Stop drawing</source>
+        <target>Opriți desenarea</target>
+      </segment>
+    </unit>
+    <unit id="area.mapKeys.stopSentence">
+      <notes>
+        <note category="description">A sentence of the map&apos;s screen reader description of its keys (capitalised by the app)</note>
+      </notes>
+      <segment>
+        <source>Escape stops drawing</source>
+        <target>Escape oprește desenarea</target>
+      </segment>
+    </unit>
+    <unit id="area.mapKeys.stopHint">
+      <notes>
+        <note category="description">Short hint shown on the focused map after the key (Esc)</note>
+      </notes>
+      <segment>
+        <source>stop</source>
+        <target>opriți</target>
+      </segment>
+    </unit>
+    <unit id="area.page.report">
+      <notes>
+        <note category="description">Accessible name of the panel with the drawn area&apos;s report</note>
+      </notes>
+      <segment>
+        <source>Area report</source>
+        <target>Raportul zonei</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

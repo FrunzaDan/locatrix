@@ -1,0 +1,20 @@
+{
+  "$schema": "../../Core/Sources/source.schema.json",
+  "id": "emsc-seismicportal",
+  "name": "EMSC SeismicPortal earthquake parameters (FDSN event service)",
+  "publisher": "Euro-Mediterranean Seismological Centre (EMSC-CSEM)",
+  "url": "https://www.seismicportal.eu/fdsn-wsevent.html",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Credit: EMSC-CSEM SeismicPortal, https://www.seismicportal.eu (CC BY 4.0)",
+  "checked": "2026-12-08",
+  "research": "Documentation/Research/12-keyless-live-sources.md §2.2",
+  "comments": [
+    "Live layer only (ADR-0050): the reader's browser fetches the FDSN event service itself (CORS *, no key, max-age=15); nothing is published or stored by Locatrix.",
+    "fdsn-wsevent.html: \"The data provided by this service is distributed under the Creative Commons Attribution 4.0 International (CC BY 4.0) license.\" terms.html (read 2026-12-08): datasets from the data services are CC BY 4.0, \"which permits reuse, including commercial use, as long as there is attribution\", credit example \"Credit: EMSC-CSEM SeismicPortal, https://www.seismicportal.eu\"; the website, services and databases as such stay protected (no mirroring or bulk copying)."
+  ]
+}

@@ -6,7 +6,26 @@
 .overlay-item {
   // As every child of the layer panel: a full panel scrolls instead of squeezing the switches.
   flex-shrink: 0;
-  margin-top: 4px;
+  margin-top: 0;
+}
+/* A category's switches under a small sub-heading (wave A): dense, never under 12 px. */
+.overlay-group {
+  flex-shrink: 0;
+  margin-top: 6px;
+}
+.overlay-group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--lx-text-secondary);
+}
+.overlay-group-on {
+  margin-left: auto;
+  font-weight: 400;
 }
 .overlay-head {
   display: flex;
@@ -24,7 +43,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin: 2px 0 8px 46px;
+  margin: 0 0 6px 46px;
   font-size: 12px;
 }
 /* The kind of data and the geometry, next to an overlay's name (decoration: the name and counts say it in words). */

@@ -412,3 +412,69 @@ it just takes too long"; "do wave 22" (plan questions assumed; roadmap row "Wave
   e2e reminder. Full build 621 s (wave 21: 1,344 s; flood and climate from cache), 242 steps, 0 failed.
 - Final gate (2026-12-07): `./build-test.sh --full` 952 s (wave 21: 1,217 s): .NET 1941/1941, web 211 files / 1477
   tests, e2e desktop 268 passed (2 skipped) in 11.8 min, timing 27 in 2.2 min, no failures.
+
+## Wave A (2026-12-07): God's Eye as a console (ADR-0073)
+
+Owner: a brainstorm on making God's Eye resemble gods-eye-view (MIT) "without the fancy graphics", then "do wave A,
+don't do e2e tests, they take too long" (plan questions assumed; roadmap row "Wave A"). 5 agents in clones (A1–A5).
+UI only: no pipeline or data change. Concepts: `ai_docs/gods-eye-console.md`.
+- Phase 0 (main session): map outputs `boundsChanged`, `pointerMoved`; `shared/map/in-view.ts`; `GodsEyeViewport`
+  (layers drawn, box, pointer, counts in view; tiled layers uncounted, never 0); stub slots; 5 translation areas.
+- A1 view summary (right column while nothing is selected: places, highest/lowest 3, layers "N of M", live events in
+  view; folds); A2 overlay switches grouped by catalog category with "N in view" per row, live rows too; A3 status
+  strip (pointer, zoom, templated readout, live answers, "Data built"); A4 nearby from a selected point (5–100 km,
+  everywhere), a listed point opens its card; A5 command box (`Ctrl+K` or `/`, fixed rules in the build's language),
+  page keys `[` `]` `T` `/`, coordinates and `geo:` in the search.
+- Main session: merges A4 → A3 → A2 → A1 → A5 (no conflicts); a tiled point's pick carries its drawn position (a FIRMS
+  fire lists nearby hospitals); "go to" coordinates then selects the place the map draws there (municipalities are
+  tiled); one Romanian term for "in view" ("în zona vizibilă"); the command box's CDK focus trap replaced by a
+  10-line Tab wrap, as the CDK code had joined the first download (+8.9 kB): initial bundle back to 698.48 kB, as
+  before the wave (the 695 kB warning predates it).
+- Final gate (2026-12-07): `./build-test.sh --skip-e2e` (owner: no e2e): .NET 1941/1941; web 223 files / 1586
+  tests; format, lint, translations clean. Not opened in a browser; no e2e run.
+
+## Wave B (2026-12-07): God's Eye time, scheduled city transit, following a vehicle (ADR-0074)
+
+Owner: "you have my go" for waves B then C, chained; following a vehicle with smooth animation (none under reduced
+motion); skip e2e; all 28 city GTFS feeds drawn, those without a stated licence credited "licence not stated"
+(overturns wave 17's "counts only"). 5 agents in clones (B1–B5). Concepts: `ai_docs/gods-eye-time.md`.
+- Phase 0 (main session): transit records and two schemas, `CountryInfo.transit`, data source methods, fixture; the
+  shared clock gets `play`/`pause`/`advance` and `stepped`; `ScheduledVehicle`; stubs and 4 translation areas.
+- B1 pipeline step `transit`: 28 feed files + index, 170,484 of 173,415 trips (left out and reported: 2,805 TPBI trips
+  with blank times, 56 frequency trips, 51 one-stop trips, 19 with no day), 45.8 MB raw / 4.66 MB gzip, no split needed;
+  3 trips hand-checked against `stop_times.txt`. B2 city transit on the map (loaded per city in view, 0.73 ms per tick
+  for 50k trips). B3 timeline bar (period, scheduled clock with Play ×60/×300, live window; moved out of the panel).
+  B4 Events tab in the view summary. B5 clickable trains and city vehicles, vehicle card, Follow, trail.
+- Main session: merges B4 → B5 → B2 → B3 → B1 (no conflicts); trail layer wired into the viewport; a picked city
+  vehicle looked up alone (not the whole list each tick); translated mode on the card; the view summary labels city
+  transit; 2 stale translation units removed.
+- Final gate (2026-12-07): `./build-test.sh --skip-e2e`: .NET 1980/1980; web 234 files / 1653 tests; format, lint,
+  translations clean; initial bundle 698.88 kB. Not opened in a browser; no e2e run.
+
+## Wave C (2026-12-08): God's Eye area and analyst (ADR-0075)
+
+Chained after wave B (owner: "B, then C", skip e2e). 5 agents in clones (C1–C5). Concepts: `ai_docs/gods-eye-analyst.md`.
+- Phase 0 (main session): `GodsEyeArea` and `GodsEyePins` stubs and their four components placed; link `area`, `pins`;
+  the map's `drawing` / `mapClicked`; the feature card's `pin`; 4 translation areas; ADR-0075.
+- C1 drawing tools (circle, polygon, measure; keyboard path) and the area report (counts inside, places wholly/partly
+  inside, additive totals, live events; 3,200 places × 200 corners in 6–35 ms). C2 watch list (`pins=`, cap 20).
+  C3 fixed-grammar questions in the command box (count, top/bottom, value, nearest, compare) and draw/measure/pin
+  commands. C4 search index (step `search-index`, 37,042 named features in 11 overlays, 834 kB gzip; OSM pharmacies,
+  fuel and hospitals left out for person names) and feature search in God's Eye. C5 research note 12 (keyless live
+  sources: EMSC and Open-Meteo browser-direct; ANM warnings and Copernicus EMS need a proxy or snapshot).
+- Main session: merges C5 → C2 → C4 → C3 → C1 (no conflicts); schemas and types regenerated; search index built;
+  ADR-0075 aligned with the area totals built (indicators that add up, not a grid).
+- Final gate (2026-12-08): `./build-test.sh --skip-e2e`: .NET 1989/1989; web 246 files / 1763 tests; format, lint,
+  translations clean; initial bundle 699.15 kB. Not opened in a browser; no e2e run.
+
+## Owner answers to waves B and C (2026-12-08)
+
+- "Interpolate the metro": the `transit` step now interpolates blank station times between timed calls whether or not
+  the feed marks them `timepoint=0` (`transit.interpolated-unmarked`, 2,620 TPBI metro trips). TPBI's M4 has timed
+  ends 1 minute to 10 hours apart: trips whose times give under 5 or over 150 km/h are left out and reported
+  (`transit.trip-implausible-speed`, 185). 173,104 trips, 46.5 MB raw / 4.75 MB gzip. ADR-0074 amended.
+- OSM pharmacies, fuel/charging and hospitals stay out of the search index; area totals for every `sum` indicator stay
+  (ADR-0075 notes both).
+- EMSC earthquakes as a second live layer (`ro-emsc-earthquakes`, never merged with USGS; source `emsc-seismicportal`,
+  CC BY 4.0): EMSC adapter, a `{start}` URL token filled in per request (ADR-0050 amendment), e2e stub per feed kind
+  (not run). Open-Meteo, satellite passes, ANM warnings and Copernicus EMS skipped for now (owner).

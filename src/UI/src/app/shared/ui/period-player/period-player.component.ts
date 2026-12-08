@@ -73,6 +73,11 @@ export class PeriodPlayerComponent {
   readonly disabledReason = input<string | null>(null);
   /** Whether a play fixes the colours (and says so under the buttons); false for an overlay by year (ADR-0045). */
   readonly fixesColours = input(true);
+  /**
+   * Whether each period a play shows is said to screen readers (true), or only the start, the end and the period where
+   * the reader pauses (false: God's Eye's timeline, where nothing chatters while it plays). Steps are always said.
+   */
+  readonly announceEachPeriod = input(true);
   readonly periodChange = output<string>();
   /** The colour scale over the range played; null when the page's own classes apply again. */
   readonly scaleChange = output<PlayScale | null>();
@@ -272,6 +277,9 @@ export class PeriodPlayerComponent {
     this.clearTimer();
     if (this.mode() === 'playing') {
       this.mode.set('paused');
+      if (!this.announceEachPeriod()) {
+        this.announcement.set(formatPeriod(this.emitted ?? this.period()));
+      }
     } else if (this.mode() === 'loading') {
       this.loading?.unsubscribe();
       this.progress.set(null);
@@ -394,7 +402,9 @@ export class PeriodPlayerComponent {
   /** Shows a period and says it. */
   private show(period: string): void {
     this.emitted = period;
-    this.announcement.set(formatPeriod(period));
+    if (this.announceEachPeriod() || this.mode() !== 'playing') {
+      this.announcement.set(formatPeriod(period));
+    }
     if (period !== this.period()) {
       this.periodChange.emit(period);
     }

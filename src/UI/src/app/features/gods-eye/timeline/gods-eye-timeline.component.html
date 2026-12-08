@@ -1,0 +1,212 @@
+@if (open(); as section) {
+  <div
+    class="bar"
+    role="group"
+    aria-label="Time on the map"
+    i18n-aria-label="
+      Accessible name of the timeline bar along the bottom of the map@@timeline.bar.name"
+  >
+    @if (applicable().length > 1) {
+      <mat-button-toggle-group
+        class="tabs"
+        [value]="section"
+        (change)="choose($event.value)"
+        aria-label="Time shown in the timeline"
+        i18n-aria-label="
+          Accessible name of the choice between the timeline's sections (period, scheduled clock,
+          live)@@timeline.bar.sections"
+        hideSingleSelectionIndicator
+      >
+        @for (s of applicable(); track s) {
+          <mat-button-toggle [value]="s">{{ sectionLabels[s] }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    } @else {
+      <span class="label">{{ sectionLabels[section] }}</span>
+    }
+
+    @if (applicable().includes('period')) {
+      <!-- Hidden, not removed, while another section shows: a play under way goes on. -->
+      <div class="section period" data-testid="timeline-period" [hidden]="section !== 'period'">
+        <span class="value">{{ periodText() }}</span>
+        <lx-period-player
+          [periods]="values.periods()"
+          [period]="values.selectedPeriod()"
+          [prepare]="values.playPrepare()"
+          [busy]="values.playBusy()"
+          [disabledReason]="values.playDisabled()"
+          [announceEachPeriod]="false"
+          (periodChange)="values.selectedPeriod.set($event)"
+          (scaleChange)="values.scaleRange.set($event)"
+          (playingChange)="onPeriodPlaying($event)"
+        />
+        @if (values.levelHeldNote(); as note) {
+          <p class="note level-held" role="status">{{ note }}</p>
+        }
+      </div>
+    }
+
+    @if (applicable().includes('clock')) {
+      <div
+        class="section clock"
+        role="group"
+        data-testid="timeline-clock"
+        [attr.aria-label]="sectionLabels.clock"
+        aria-describedby="lx-timeline-clock-keys"
+        [hidden]="section !== 'clock'"
+        (keydown)="onClockKey($event)"
+      >
+        <span
+          class="lx-visually-hidden"
+          id="lx-timeline-clock-keys"
+          i18n="
+            Said to screen readers about the keys of the timeline's scheduled
+            clock@@timeline.clock.keys"
+          >Space on the time slider plays or pauses the clock.</span
+        >
+        @if (clock.timetable(); as t) {
+          <p class="chip">
+            <lx-icon name="schedule" [size]="16" />
+            <ng-container
+              i18n="
+                Chip of the timeline's scheduled clock: the trains and buses are where the timetable
+                places them@@timeline.clock.chip"
+              >Scheduled, not live</ng-container
+            >
+          </p>
+          <output class="time" aria-live="off" data-testid="timetable-time">{{
+            clock.timeText()
+          }}</output>
+          <label class="date">
+            <span
+              class="lx-visually-hidden"
+              i18n="Label of the date of the scheduled trains@@timetable.panel.date"
+              >Date</span
+            >
+            <input
+              type="date"
+              data-testid="timetable-date"
+              [min]="t.validFrom"
+              [max]="t.validTo"
+              [value]="clock.date()"
+              (change)="onDate($any($event.target).value)"
+            />
+          </label>
+          <mat-slider class="slider" [min]="0" [max]="maxSeconds" [step]="step">
+            <input
+              id="timetable-time"
+              matSliderThumb
+              [attr.aria-label]="sliderLabel"
+              [attr.aria-valuetext]="clock.timeText()"
+              [value]="clock.seconds()"
+              (valueChange)="onTime($event)"
+            />
+          </mat-slider>
+          <button
+            matIconButton
+            type="button"
+            class="play"
+            data-testid="timeline-clock-play"
+            [attr.aria-label]="playLabel()"
+            (click)="togglePlay()"
+          >
+            @for (icon of [playIcon()]; track icon) {
+              <lx-icon [name]="icon" class="lx-enter-pop" />
+            }
+          </button>
+          <mat-button-toggle-group
+            class="speeds"
+            [value]="speedShown()"
+            (change)="setSpeed($event.value)"
+            aria-label="Speed of the scheduled clock"
+            i18n-aria-label="
+              Accessible name of the speed choice of the timeline's scheduled
+              clock@@timeline.clock.speed"
+            hideSingleSelectionIndicator
+          >
+            @for (s of speeds; track s) {
+              <mat-button-toggle
+                [value]="s"
+                [title]="speedLabel(s)"
+                [aria-label]="speedText(s) + ', ' + speedLabel(s)"
+                >{{ speedText(s) }}</mat-button-toggle
+              >
+            }
+          </mat-button-toggle-group>
+          <button matButton type="button" class="now" (click)="now()">
+            <ng-container
+              i18n="
+                Button that sets the scheduled trains to the current date and
+                time@@timetable.panel.now"
+              >Now</ng-container
+            >
+          </button>
+          @if (clock.stepped()) {
+            <p
+              class="note"
+              i18n="
+                Under the scheduled clock when the system asks for reduced motion: vehicles jump
+                once a second@@timeline.clock.reducedMotion"
+            >
+              Reduced motion: while it plays, vehicles move once a second.
+            </p>
+          }
+        } @else {
+          <span
+            class="note"
+            i18n="Shown in the timeline while the timetable file loads@@timeline.clock.loading"
+            >Loading the timetable…</span
+          >
+        }
+      </div>
+    }
+
+    @if (applicable().includes('live')) {
+      <div class="section live" data-testid="timeline-live" [hidden]="section !== 'live'">
+        <mat-button-toggle-group
+          class="mode"
+          [value]="liveLayers.liveMode()"
+          (change)="setMode($event.value)"
+          aria-label="Time shown on the map"
+          i18n-aria-label="Accessible name of the History or Now switch@@live.mode.label"
+          hideSingleSelectionIndicator
+        >
+          <mat-button-toggle
+            value="history"
+            i18n="Switch: the map shows a chosen period@@live.mode.history"
+            >History</mat-button-toggle
+          >
+          <mat-button-toggle
+            value="now"
+            i18n="Switch: the map shows the latest period and live layers@@live.mode.now"
+            >Now</mat-button-toggle
+          >
+        </mat-button-toggle-group>
+        @if (windows().length > 1) {
+          <mat-button-toggle-group
+            class="windows"
+            [value]="liveWindow()"
+            (change)="setWindow($event.value)"
+            aria-label="Time window of the live layers"
+            i18n-aria-label="
+              Accessible name of the time window choice of the live layers in the
+              timeline@@timeline.live.window"
+            hideSingleSelectionIndicator
+          >
+            @for (w of windows(); track w) {
+              <mat-button-toggle [value]="w">{{ windowLabel(w) }}</mat-button-toggle>
+            }
+          </mat-button-toggle-group>
+        }
+        @if (liveLayers.liveMode() === 'now') {
+          @if (liveLayers.liveLatestLabel(); as period) {
+            <p class="note latest" i18n="Under the Now switch, the fill's period@@live.mode.latest">
+              Latest published: {{ period }}
+            </p>
+          }
+        }
+      </div>
+    }
+  </div>
+}
+<p class="lx-visually-hidden" role="status" aria-live="polite">{{ announcement() }}</p>

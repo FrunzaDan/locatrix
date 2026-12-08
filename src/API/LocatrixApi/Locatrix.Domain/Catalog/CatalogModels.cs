@@ -50,11 +50,14 @@ public sealed record PublishedCatalog(
 /// <param name="CountryCode">The country whose map shows it.</param>
 /// <param name="Title">English title, translated like every catalog text.</param>
 /// <param name="SourceIds">Registry sources credited in the chip (licence and link come from there).</param>
-/// <param name="Url">The feed URL; <c>{window}</c> is replaced by one of <paramref name="Windows"/>.</param>
+/// <param name="Url">
+/// The feed URL; <c>{window}</c> is replaced by one of <paramref name="Windows"/>, <c>{start}</c> by that window's start
+/// (UTC, to the minute, <c>2026-12-08T07:31:00</c>) at each request.
+/// </param>
 /// <param name="Kind">How it is drawn: <c>points</c> (the only kind today).</param>
 /// <param name="Feed">
 /// How its answer is read (ADR-0063): the web app's feed adapter of this kind parses it (<c>usgs-geojson</c>, the USGS
-/// summary GeoJSON). A feed kind the app does not know is named in the panel and never fetched or drawn.
+/// summary GeoJSON; <c>emsc-fdsn-geojson</c>, EMSC's FDSN event service as GeoJSON). A feed kind the app does not know is named in the panel and never fetched or drawn.
 /// </param>
 /// <param name="RefreshSeconds">The source's own cadence; the app never polls faster.</param>
 /// <param name="Windows">The time windows the feed offers, short first (<c>hour</c>, <c>day</c>, <c>week</c>); null when it has one.</param>
@@ -151,6 +154,14 @@ public sealed record CategoryInfo(
 /// <param name="Representation">Path of the country's <c>representation/&lt;CC&gt;.json</c> (ADR-0048); absent when none is published.</param>
 /// <param name="Timetable">Path of the country's <c>timetables/&lt;CC&gt;.json</c> (ADR-0051); absent when none is published.</param>
 /// <param name="Content">Path of the country's <c>content/&lt;CC&gt;.json</c> (ADR-0063: dashboard, level words, examples); absent when none is published.</param>
+/// <param name="Transit">
+/// Path of the country's <c>transit/&lt;CC&gt;/index.json</c> (ADR-0074: scheduled city transit, one file per feed); absent
+/// when none is published (an additive optional member, ADR-0070).
+/// </param>
+/// <param name="SearchIndex">
+/// Path of the country's <c>search/&lt;CC&gt;/features.json</c> (ADR-0075: the named features of its point overlays);
+/// absent when none is published (an additive optional member, ADR-0070).
+/// </param>
 public sealed record CountryInfo(
     string Code,
     string Name,
@@ -164,7 +175,9 @@ public sealed record CountryInfo(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Places.PlaceFiles? Places = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Representation = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Timetable = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Content = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Content = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Transit = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? SearchIndex = null);
 
 /// <summary>
 /// A PMTiles archive of one boundary level (ADR-0016, 2026-12-02 amendment), drawn instead of the level's GeoJSON. Its

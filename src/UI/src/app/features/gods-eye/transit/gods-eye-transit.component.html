@@ -1,0 +1,76 @@
+@if (transit.available()) {
+  <div class="overlay-item">
+    <mat-slide-toggle
+      [checked]="transit.enabled()"
+      (change)="transit.setEnabled($event.checked)"
+      aria-describedby="transit-about"
+      i18n="Switch of the scheduled city buses and trams in the overlays@@transit.panel.toggle"
+    >
+      Scheduled city transit
+    </mat-slide-toggle>
+    <span
+      class="lx-visually-hidden"
+      id="transit-about"
+      i18n="Description of the scheduled city transit switch@@transit.panel.about"
+      >Where the cities' published bus and tram timetables place each vehicle at the time of the
+      trains' clock.</span
+    >
+    @if (transit.enabled()) {
+      <div class="detail" animate.enter="lx-enter-down">
+        <p class="chip" role="note">
+          <lx-icon name="schedule" [size]="16" />
+          <ng-container
+            i18n="Chip of the scheduled city transit: it is not live@@transit.panel.chip"
+            >Scheduled, not live</ng-container
+          >
+        </p>
+        @if (transit.loading()) {
+          <lx-view-state
+            kind="loading"
+            message="Loading the city timetables…"
+            i18n-message="Shown while the index of city transit loads@@transit.panel.loading"
+          />
+        } @else if (transit.failed()) {
+          <p class="failed" role="alert">
+            <lx-icon name="warning" />
+            <ng-container i18n="The index of city transit failed to load@@transit.panel.failed"
+              >The city timetables could not be loaded.</ng-container
+            >
+          </p>
+        } @else if (transit.index()) {
+          <p class="lx-muted" data-testid="transit-when">{{ when() }}</p>
+          @if (inView().length === 0) {
+            <p class="lx-muted" data-testid="transit-none-in-view">{{ noneInView() }}</p>
+          } @else {
+            <ul class="cities" data-testid="transit-cities">
+              @for (c of inView(); track c.entry.id) {
+                <li>
+                  <span class="city">{{ c.entry.name }}</span>
+                  <span class="lx-muted">{{ cityStatus(c) }}</span>
+                </li>
+              }
+            </ul>
+          }
+          <p class="lx-muted" data-testid="transit-loaded">{{ loadedText() }}</p>
+          <ul class="legend lx-muted">
+            @for (m of legend(); track m.mode) {
+              <li>
+                <span class="swatch dot" [style.background]="m.color"></span>
+                {{ m.name }}
+              </li>
+            }
+            <li>
+              <span class="swatch dashed"></span>
+              <ng-container
+                i18n="
+                  Legend of the scheduled city transit, the dashed line@@transit.panel.legendSegment"
+                >Straight line between its two stops, not the route (when zoomed in)</ng-container
+              >
+            </li>
+          </ul>
+          <lx-source-attribution [sources]="transit.sourcesInView()" />
+        }
+      </div>
+    }
+  </div>
+}

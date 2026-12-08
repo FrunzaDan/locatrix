@@ -18,7 +18,14 @@ import {
   themedExpression,
 } from './feature-style';
 import { firstSymbolLayer } from './map-sources';
-import { MapFeatureLayer, MapFeaturePick, MapFeatureRef, MapTileSource } from './map-types';
+import { roundedPosition } from './map-camera';
+import {
+  MapFeatureLayer,
+  MapFeaturePick,
+  MapFeatureRef,
+  MapPosition,
+  MapTileSource,
+} from './map-types';
 
 /**
  * The feature layers (overlays: points, lines, polygons, by year; ADR-0045) drawn above the fill, each from its own
@@ -42,6 +49,25 @@ export interface FeatureLayerInputs {
 export interface FeatureHit {
   readonly layer: MapFeatureLayer;
   readonly properties: Record<string, OverlayValue>;
+  /** A point's [lng, lat] as drawn; absent for lines and areas. */
+  readonly position?: MapPosition;
+}
+
+/** A drawn point's [lng, lat] (rounded like the pointer); undefined for any other geometry. */
+export function drawnPosition(feature: {
+  readonly geometry?: { readonly type: string; readonly coordinates?: unknown } | null;
+}): MapPosition | undefined {
+  const geometry = feature.geometry;
+  if (geometry?.type !== 'Point' || !Array.isArray(geometry.coordinates)) {
+    return undefined;
+  }
+  const [lng, lat] = geometry.coordinates as unknown[];
+  return typeof lng === 'number' &&
+    typeof lat === 'number' &&
+    Number.isFinite(lng) &&
+    Number.isFinite(lat)
+    ? roundedPosition(lng, lat)
+    : undefined;
 }
 
 /** The feature layers on one map. */
@@ -121,7 +147,11 @@ export class FeatureLayers {
       // A few pixels of slack make small points and thin lines easy to hit.
       const feature = map.queryRenderedFeatures(hitBox(layer.kind, point), { layers: [main] })[0];
       if (feature) {
-        return { layer, properties: (feature.properties ?? {}) as Record<string, OverlayValue> };
+        return {
+          layer,
+          properties: (feature.properties ?? {}) as Record<string, OverlayValue>,
+          position: drawnPosition(feature),
+        };
       }
     }
     return null;
@@ -160,6 +190,7 @@ export class FeatureLayers {
       layerId: selected.layerId,
       featureId: selected.featureId,
       properties: (feature.properties ?? {}) as Record<string, OverlayValue>,
+      position: drawnPosition(feature),
     };
   }
 
