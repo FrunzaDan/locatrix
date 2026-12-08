@@ -1,0 +1,164 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "points",
+  "id": "ro-cestrin-fuel",
+  "title": {
+    "en": "Fuel stations along national roads and motorways (CESTRIN, 2020 snapshot)",
+    "ro": "Benzinării de pe drumurile naționale și autostrăzi (CESTRIN, instantaneu 2020)"
+  },
+  "description": {
+    "en": "Fuel stations beside national roads with the road, kilometre position, the brand group, whether they sell LPG, offer electric charging and whether a vignette or toll payment point is there, as CESTRIN published them for CNAIR. 493 points, not updated since April 2020.",
+    "ro": "Benzinăriile de lângă drumurile naționale, cu drumul, poziția kilometrică, grupul de marcă, dacă vând GPL, oferă încărcare electrică și dacă există punct de plată a rovinietei sau a peajului, așa cum le-a publicat CESTRIN pentru CNAIR. 493 de puncte, neactualizate din aprilie 2020."
+  },
+  "category": "transport",
+  "source": "cestrin-roadside",
+  "input": {
+    "url": "https://services9.arcgis.com/HV2pGmqrtzvagcSy/arcgis/rest/services/BezinariiPublic/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson"
+  },
+  "format": {
+    "type": "geojson"
+  },
+  "idColumn": "objectid",
+  "nameColumn": "indicativ",
+  "period": "2020",
+  "coordinateDecimals": 5,
+  "properties": [
+    {
+      "column": "indicativ",
+      "id": "road",
+      "name": {
+        "en": "Road",
+        "ro": "Drum"
+      },
+      "type": "text"
+    },
+    {
+      "column": "km",
+      "id": "kmText",
+      "name": {
+        "en": "Position (km+m)",
+        "ro": "Poziția (km+m)"
+      },
+      "type": "text"
+    },
+    {
+      "column": "pozkm_1",
+      "id": "km",
+      "name": {
+        "en": "Position on the road",
+        "ro": "Poziția pe drum"
+      },
+      "type": "number",
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "decimals": 3
+    },
+    {
+      "column": "simbol",
+      "id": "brand",
+      "name": {
+        "en": "Brand group",
+        "ro": "Grupul de marcă"
+      },
+      "type": "text"
+    },
+    {
+      "column": "peco_gpl",
+      "id": "lpg",
+      "name": {
+        "en": "Sells LPG (1 yes, 0 no)",
+        "ro": "Vinde GPL (1 da, 0 nu)"
+      },
+      "type": "text"
+    },
+    {
+      "column": "incarcare_electrica",
+      "id": "evCharging",
+      "name": {
+        "en": "Electric charging (DA/NU)",
+        "ro": "Încărcare electrică (DA/NU)"
+      },
+      "type": "text"
+    },
+    {
+      "column": "punct_plata_rovinieta",
+      "id": "vignettePoint",
+      "name": {
+        "en": "Vignette payment point (DA/NU)",
+        "ro": "Punct de plată a rovinietei (DA/NU)"
+      },
+      "type": "text"
+    },
+    {
+      "column": "punct_plata_peaj",
+      "id": "tollPoint",
+      "name": {
+        "en": "Toll payment point (DA/NU)",
+        "ro": "Punct de plată a peajului (DA/NU)"
+      },
+      "type": "text"
+    },
+    {
+      "column": "acostament",
+      "id": "carriageway",
+      "name": {
+        "en": "Carriageway (shoulder)",
+        "ro": "Calea (acostament)"
+      },
+      "type": "text"
+    },
+    {
+      "column": "judet",
+      "id": "county",
+      "name": {
+        "en": "County",
+        "ro": "Județ"
+      },
+      "type": "text"
+    },
+    {
+      "column": "observatii",
+      "id": "remark",
+      "name": {
+        "en": "Remark (as published)",
+        "ro": "Observații (cum au fost publicate)"
+      },
+      "type": "text"
+    },
+    {
+      "column": "culoar_tranzit",
+      "id": "corridor",
+      "name": {
+        "en": "Transit corridor",
+        "ro": "Culoarul de tranzit"
+      },
+      "type": "text"
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "comments": [
+      "Fuel stations: 493 on 2026-12-08. Position and area are never negative."
+    ]
+  },
+  "notes": [
+    {
+      "en": "Snapshot: layer 'BezinariiPublic' last edited 2020-04-23 (the layer's editing information on CESTRIN's ArcGIS server). the layer has not been edited since, so roads and facilities opened or closed after that date are missing or still shown. Values are as published; texts are in capitals without diacritics.",
+      "ro": "Instantaneu: stratul „BezinariiPublic” editat ultima dată la 2020-04-23 (informațiile de editare ale stratului de pe serverul ArcGIS al CESTRIN). stratul nu a mai fost editat de atunci, deci drumurile și facilitățile deschise sau închise după această dată lipsesc sau sunt încă afișate. Valorile sunt cele publicate; textele sunt cu majuscule, fără diacritice."
+    },
+    {
+      "en": "Name = the road's designation; the brand group is 'Brand group' (ALTE CATEGORII = other). The layer was published as 'BezinariiPublic' (a misspelling that the search by owner finds; 'BenzinariiPublic' answers 'Invalid URL'). 'Remark' is the published text and marks 22 rows 'DEZAFECTATA' (decommissioned), 37 'DOAR GPL' (LPG only) and 12 'DOAR DIESEL' (diesel only); the decommissioned ones are still shown. Not published: the station's trade name and operator company (some are people's names), and the permit references.",
+      "ro": "Numele = denumirea drumului; grupul de marcă este „Grupul de marcă” (ALTE CATEGORII = altele). Stratul a fost publicat ca „BezinariiPublic” (o greșeală de scriere pe care o găsește căutarea după proprietar; „BenzinariiPublic” răspunde „Invalid URL”). „Observații” este textul publicat și marchează 22 de rânduri „DEZAFECTATA”, 37 „DOAR GPL” și 12 „DOAR DIESEL”; cele dezafectate sunt totuși afișate. Nu sunt publicate: denumirea comercială a stației și firma operatoare (unele sunt nume de persoane) și referințele autorizațiilor."
+    },
+    {
+      "en": "Each point's municipality (UAT) is found by Locatrix in ANCPI's UAT polygons, so a point near a boundary can fall in the neighbouring municipality; the layer's own county and locality names are shown as published.",
+      "ro": "Localitatea (UAT) fiecărui punct este găsită de Locatrix în poligoanele UAT ale ANCPI, deci un punct de lângă o limită poate cădea în localitatea vecină; județul și localitatea din strat sunt afișate așa cum au fost publicate."
+    }
+  ]
+}

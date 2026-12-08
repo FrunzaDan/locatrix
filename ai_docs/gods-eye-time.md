@@ -35,7 +35,8 @@ or its time shows. Console readouts: [gods-eye-console](gods-eye-console.md); pa
   Colours by mode (categorical slots, never the trains' violet or red); dashed segments only with ≤ 150 in view.
 - **Timeline bar** (bottom of the map, above the status strip): sections Period, Scheduled clock (date, 24 h slider,
   Now, Play ×60 / ×300) and Live (window, History | Now), shown when they apply, one at a time (`sessionStorage`
-  `lx-gods-eye-timeline`). These controls moved out of the panel; the panel keeps the Period select and the switches.
+  `lx-gods-eye-timeline`); the fill's period appearing alone never takes the bar from a clock or live section open or
+  remembered (a link's live layer loads before or after the indicator; `openSection`). These controls moved out of the panel; the panel keeps the Period select and the switches.
   Announces the clock's start and stop and the period on pause only (`announceEachPeriod=false`).
 - **Event feed:** an "Events" tab in the view summary (`lx-gods-eye-summary-tab`): live events and dated features of
   overlays shown by year, in view, newest first, 50 then "Show more"; tiled dated layers "not listed (map tiles)"; the

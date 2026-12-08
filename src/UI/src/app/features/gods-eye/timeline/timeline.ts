@@ -31,9 +31,10 @@ export function applicableSections(state: TimelineState): TimelineSection[] {
 
 /**
  * The section open after the sections that apply change: one that has just appeared (the reader switched its layer on;
- * the preferred one first when several appear at once), else the one open before while it still applies, else the last
- * that applies (the most specific: the live window or the clock a link switched on, before the fill's period). Null
- * when none applies and nothing was open.
+ * the preferred one first when several appear at once; the fill's period alone never replaces a clock or live section
+ * that is open or remembered), else the one open before while it still applies, else the last that applies (the most
+ * specific: the live window or the clock a link switched on, before the fill's period). Null when none applies and
+ * nothing was open. The result may be a section that does not apply yet; the bar then shows the last that applies.
  *
  * @param applicable the sections that apply now
  * @param before the sections that applied before (null on the first call: nothing counts as new then)
@@ -49,7 +50,16 @@ export function openSection(
   }
   const added = before === null ? [] : applicable.filter((s) => !before.includes(s));
   if (added.length > 0) {
-    return current && added.includes(current) ? current : added[added.length - 1];
+    if (current && added.includes(current)) {
+      return current;
+    }
+    const switchedOn = added.filter((s) => s !== 'period');
+    if (switchedOn.length > 0) {
+      return switchedOn[switchedOn.length - 1];
+    }
+    // Only the fill's period appeared (it comes with every indicator, often after a link's live layer or clock): it
+    // does not take the bar from a clock or live window that is open or remembered and may still be loading.
+    return current && current !== 'period' ? current : added[added.length - 1];
   }
   return current && applicable.includes(current) ? current : applicable[applicable.length - 1];
 }

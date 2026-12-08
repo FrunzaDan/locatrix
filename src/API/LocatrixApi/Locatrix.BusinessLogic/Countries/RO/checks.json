@@ -99,6 +99,21 @@
       "a": { "datasetId": "ro-population-uat", "indicatorId": "population_domicile" },
       "b": { "datasetId": "ro-census-2021-uat", "indicatorId": "resident_population" },
       "tests": ["b-above-a"]
+    },
+    {
+      "id": "ro-accommodation-ins-situr",
+      "title": {
+        "en": "Accommodation units per county: INS and the SITUR register",
+        "ro": "Unități de cazare pe județ: INS și registrul SITUR"
+      },
+      "description": {
+        "en": "INS (TEMPO TUR101C) counts the tourist accommodation units with at least 5 bed places that existed in the year, from its tourism survey; SITUR, the tourism authority's register, lists every unit with a valid classification certificate on the day of its export, here only those whose entry gives at least 5 bed places. The two sources differ here: scope (a statistical survey against a register of certificates: a certificate does not show that a unit is open, and a unit without one is not in the register), date (INS's year against the day of the export) and how bed places are counted. Where the register counts many more, units may be classified but not reporting to INS, or may have opened since INS's year.",
+        "ro": "INS (TEMPO TUR101C) numără structurile de primire turistică cu funcțiuni de cazare de cel puțin 5 locuri existente în an, din cercetarea sa statistică de turism; SITUR, registrul autorității pentru turism, cuprinde toate unitățile cu certificat de clasificare valabil în ziua exportului, aici doar cele a căror înregistrare dă cel puțin 5 locuri. Cele două surse diferă aici prin acoperire (o cercetare statistică față de un registru de certificate: un certificat nu arată că o unitate este deschisă, iar o unitate fără certificat nu este în registru), dată (anul INS față de ziua exportului) și felul în care sunt numărate locurile. Unde registrul numără mult mai multe, este posibil ca unele unități să fie clasificate, dar să nu raporteze la INS, sau să se fi deschis după anul INS."
+      },
+      "level": "nuts3",
+      "a": { "datasetId": "ro-accommodation-uat", "indicatorId": "accommodation_units_total" },
+      "b": { "datasetId": "ro-situr-accommodation", "indicatorId": "accommodation_units_5_places" },
+      "tests": ["b-above-a", "a-only"]
     }
   ]
 }

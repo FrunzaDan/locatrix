@@ -3,7 +3,7 @@
 ## What it is
 
 Where two published sources count the same thing (schools: ministry vs OSM; pharmacies: INS vs OSM; hospitals, beds,
-family doctors, population), the build compares them per place and reports where they disagree. A finding is never a
+family doctors, population; accommodation: INS TUR101C vs SITUR, wave 23), the build compares them per place and reports where they disagree. A finding is never a
 value or a rank: it is a source problem, shown on Data operations and the dashboard.
 
 ## Key files / paths

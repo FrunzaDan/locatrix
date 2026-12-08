@@ -21,6 +21,9 @@ Page basics: [gods-eye](gods-eye.md); map: [web-map](web-map.md).
 
 - **Counts:** computed in the browser from loaded files on each camera move; a tiled layer says "not counted (map
   tiles)", never 0; nothing before the map has reported its box. No `aria-live` on any count or the pointer.
+- **Right column and timeline clear the map controls:** `MapControlsClearanceDirective` on the stage measures the
+  top-right control column (labelled "Reset view", "Keyboard") and sets `--lx-map-controls-right`; the summary, its
+  button, the dossier and the timeline bar are placed by it (2026-12-08: the summary covered "Keyboard" and "Now").
 - **View summary** (`lx-gods-eye-view-summary`, right column, only while nothing is selected, wide screens): context
   line, places of the filled level in or crossing the view (boxes from polygons, or `bounds-<level>.json` for a tiled
   level, fetched while it shows), highest and lowest 3 in view (ranked indicators only, gaps left out, buttons go to

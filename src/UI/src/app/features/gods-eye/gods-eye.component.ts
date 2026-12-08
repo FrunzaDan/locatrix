@@ -95,6 +95,7 @@ import { GodsEyeCommandComponent } from './command/gods-eye-command.component';
 import { GodsEyeCommands } from './command/gods-eye-commands';
 import { CoordinatePoint } from './command/coordinates';
 import { GodsEyeStatusStripComponent } from './status-strip/gods-eye-status-strip.component';
+import { MapControlsClearanceDirective } from './map-controls-clearance.directive';
 import { GodsEyeViewSummaryComponent } from './view-summary/gods-eye-view-summary.component';
 
 /**
@@ -111,6 +112,7 @@ import { GodsEyeViewSummaryComponent } from './view-summary/gods-eye-view-summar
   selector: 'lx-gods-eye-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MapControlsClearanceDirective,
     BivariateLegendComponent,
     ChoroplethMapComponent,
     CopyLinkComponent,

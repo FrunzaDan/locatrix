@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "situr-tourism",
+  "name": "SITUR open data: classified accommodation, food service units, travel agencies, information centres, tourist guides, ski slopes and resorts (lists of the tourism authority)",
+  "publisher": "Ministerul Economiei, Antreprenoriatului și Turismului (MEAT), Autoritatea pentru Turism, SITUR (se.situr.gov.ro)",
+  "url": "https://se.situr.gov.ro/OpenData/OpenDataMain",
+  "licence": {
+    "id": "not-stated",
+    "name": "Licence not stated (no licence or terms on the SITUR open-data pages); public information, reusable with credit (Law 179/2022)",
+    "url": "https://se.situr.gov.ro/OpenData/OpenDataMain",
+    "commercialUse": "unconfirmed"
+  },
+  "attribution": "Tourism registers: Ministry of Economy, Entrepreneurship and Tourism, SITUR open data, se.situr.gov.ro (licence not stated; public information, reusable with credit (Law 179/2022))",
+  "checked": "2026-12-08",
+  "research": "Documentation/Research/07-candidate-sources/discovery.md (Tourism capacity: SITUR)",
+  "comments": [
+    "Phase 0 of wave 23 (main session, 2026-12-08): OpenDataMain links ExportToExcel?type= listaCazari, listaCazariRadiate, listaCazariRetrase, listaAlimentatie (+Radiate, +Retrase), listaAgentii (+Radiate, +Retrase), listaCentreInformare, listaGhizi, listaPartii, listaStatiuni, rootaccounts; listaCazari answered 200, 3,933,344 bytes XLSX. The lists hold e-mails and names of sole traders and guides: only counts per place are published. Used with \"licence not stated\" after an INS statistician confirmed by phone (2026-12-08) that Romanian public-institution data is free to use with the source given and the data unaltered (Research 06). Agent S completes this entry.",
+    "Agent S (wave 23, 2026-12-08): read OpenDataMain and every OpenDataList page title: no licence, terms of use or reuse text anywhere; the only dates are \"Ultimul update: 08.12.2026\" per list and the titles \"... - ACTUALIZATA LA 08.12.2026\" (also the first row of each XLSX). The 13 exports (2026-12-08): listaCazari 32,394 rows (3,933,344 bytes), listaCazariRadiate 4,932, listaCazariRetrase 20, listaAlimentatie 9,077, listaAlimentatieRadiate 2,471, listaAlimentatieRetrase 14, listaAgentii 3,109, listaAgentiiRadiate 140, listaAgentiiRetrase 19, listaCentreInformare 117, listaGhizi 9,395 (name, certificate, date, type: no county or locality, so guides are not counted per place), listaPartii 237, listaStatiuni 201. rootaccounts is a login page (/CMS/Login?type=rootaccounts), not a list. The page also links two static XLSX files not read: the register of cross-border agency operators (11 foreign firms with their foreign addresses) and the list of persons working temporarily as guides (9 people from other EU states, no Romanian place). Rows are placed on UATs by county and locality names (ADR-0076); only counts and sums per place are published (datasets ro-situr-*)."
+  ]
+}

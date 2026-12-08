@@ -3,9 +3,9 @@
 What is left to do and what waits for the owner. Done work: [history.md](history.md). Current state and known issues:
 `ai_docs/status.md`. A prepared or running wave: `agent-plan-<date>.md` in this folder.
 
-## Where we are (after wave 22, 2026-12-07)
+## Where we are (after wave 23, 2026-12-08)
 
-Milestone 1 (static data platform) is done and well past its scope: 209 datasets (1,753 indicators), 21 overlays and 87
+Milestone 1 (static data platform) is done and well past its scope: 218 datasets (1,834 indicators), 26 overlays and 91
 cited sources at country, region, county and UAT level (catalog of the wave 21 build); place pages with twins, search, God's Eye,
 Analytics (compare, correlation with a matrix, Groups, Links found, Gaps, "hard questions"), English and
 Romanian, WCAG-checked; live earthquakes and scheduled trains in God's Eye. Still static (ADR-0001): no backend has been needed. Nothing is released yet.
@@ -27,6 +27,14 @@ needs a key or a proxy (ADR-0053, proposed).
 choices (ADR-0062 amendment), M5's `-points` overlay names (ADR-0063 as built) and phase 8's "not now" (ADR-0064, with
 its revisit triggers). Its leftovers were closed in wave 20.
 
+**Done: wave 23** (2026-12-08, `history.md`; ADR-0076 proposed): CESTRIN road programme and roadside points,
+SITUR registers. Open, **assumed** until the owner says: CESTRIN km opened per year not published (31 of 83
+sections in use have no read year; month-and-year texts such as "SEPTEMBRIE 2020" could be read); a road drawn twice
+in one stage counted once (137 km); place files +21 MB from 25 road indicators (fewer stage × class pairs possible);
+SITUR zeros unflagged; no guides count (no place column; national only?); 17 ski slopes and 11 resorts named only by
+an area left unplaced; the accommodation file is 4.9 MB raw (404 KB gzip). **Next (owner, 2026-12-08):** fix the 13
+God's Eye e2e tests failing since waves A–C.
+
 **Done: wave 22** (2026-12-07, `history.md`; ADR-0070 accepted, ADRs 0071–0072 proposed). Open from it: the local
 data (climate break flag, notes) is not released (owner's word; `pack.sh` refuses `--keep` builds, reminds without a
 full e2e pass); full desktop e2e 615 s vs the 480 s target (timetable, place-page, dark-mode, live, nearby; the place
@@ -46,8 +54,7 @@ levels × forms cross not published.
 
 Other candidates (each needs its licence checked by the agent):
 - **Data:** CORINE land cover shares
-  (ADR-0069 proposed: EEA services answered 503 on 2026-12-06 and twice on 2026-12-07, retry; the CLMS download login untried); ONRC companies per UAT (DPIA first, O9); Research 11's rest
-  (CESTRIN, ANRSC); noise contours of the noise maps (the roads layer holds only the sources).
+  (ADR-0069 proposed: EEA services answered 503 on 2026-12-06 and twice on 2026-12-07, retry; the CLMS download login untried); ONRC companies per UAT (DPIA first, O9); Research 11's rest (ANRSC); noise contours of the noise maps (the roads layer holds only the sources).
 - **Pipeline:** consistency checks for schools, pharmacies and hospitals (Research 11);
   a station-to-place index (so "Show departures" hides where there is no station); a byte size per overlay (for the
   "Points nearby" checkboxes); more cited targets (Romania's national 2030 commitments, if the owner wants them).

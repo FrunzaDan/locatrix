@@ -1,0 +1,76 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-road-programme-density",
+  "title": {
+    "en": "Motorways and expressways in use per 1,000 km²",
+    "ro": "Autostrăzi și drumuri expres în folosință la 1.000 km²"
+  },
+  "description": {
+    "en": "Km of motorways and expressways in use per 1,000 km² of area for every municipality (UAT), county and the country. Computed by Locatrix from ro-road-programme-km (CESTRIN's road construction programme) and the area of ANCPI's UAT polygons (ro-uat-area).",
+    "ro": "Km de autostrăzi și drumuri expres în folosință la 1.000 km² de suprafață pentru fiecare unitate administrativ-teritorială (UAT), județ și pentru țară. Calculat de Locatrix din ro-road-programme-km (programul de construcție a drumurilor al CESTRIN) și suprafața poligoanelor UAT ale ANCPI (ro-uat-area)."
+  },
+  "category": "transport",
+  "tags": [
+    "roads",
+    "motorways",
+    "expressways",
+    "per 1,000 km²",
+    "uat",
+    "county"
+  ],
+  "temporalResolution": "snapshot",
+  "updateFrequency": {
+    "en": "Each build (CESTRIN edits the programme continuously)",
+    "ro": "La fiecare construire (CESTRIN actualizează programul continuu)"
+  },
+  "ratios": [
+    {
+      "id": "motorway_expressway_km_per_1000km2",
+      "name": {
+        "en": "Motorways and expressways in use per 1,000 km²",
+        "ro": "Autostrăzi și drumuri expres în folosință la 1.000 km²"
+      },
+      "description": {
+        "en": "Km of motorways and expressways in use inside the place per 1,000 km² of its area. A UAT crossed by a motorway gets a high value from a few km; neither better nor worse: a road brings access and also noise and land take.",
+        "ro": "Km de autostrăzi și drumuri expres în folosință din interiorul unității la 1.000 km² din suprafața sa. Un UAT traversat de o autostradă are o valoare mare de la câțiva km; nici mai bine, nici mai rău: un drum aduce acces, dar și zgomot și teren ocupat."
+      },
+      "unit": {
+        "en": "km per 1,000 km²",
+        "ro": "km la 1.000 km²"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "km of motorways and expressways in use ÷ area (km²) × 1,000",
+        "ro": "km de autostrăzi și drumuri expres în folosință ÷ suprafața (km²) × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-road-programme-km",
+        "indicator": "in_use_motorway_km",
+        "plus": [
+          "in_use_expressway_km"
+        ]
+      },
+      "denominator": {
+        "dataset": "ro-uat-area",
+        "indicator": "area_km2"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The km of the programme downloaded in year Y are divided by the area of today's UAT polygons (the one period of ro-uat-area).",
+        "ro": "Km din programul descărcat în anul A sunt împărțiți la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
+      },
+      "snapshotDenominator": true
+    }
+  ],
+  "checks": {
+    "range": [
+      { "indicators": ["motorway_expressway_km_per_1000km2"], "min": 0 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
+}

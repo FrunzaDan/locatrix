@@ -155,7 +155,8 @@ test('the clock is kept in the link (trains, tdate, ttime), restored on reload a
   await expect(timeline(page).getByTestId('timetable-time')).toHaveText('08:05');
   await expect(timeline(page).getByTestId('timetable-date')).toHaveValue(DATE);
 
-  await panel(page).getByRole('button', { name: 'Now' }).click();
+  // "Now" moved from the layer panel to the timeline's clock (wave B, ADR-0074).
+  await timeline(page).getByTestId('timeline-clock').getByRole('button', { name: 'Now' }).click();
   await expect.poll(() => param(page, 'ttime')).toBeNull();
   expect(param(page, 'tdate')).toBeNull();
   expect(param(page, 'trains')).toBe('1');

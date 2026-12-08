@@ -116,9 +116,14 @@ test('shows the name of the area under the cursor', async ({ page }) => {
   await page.goto(`gods-eye?layer=${SCHOOLS}`);
   await mapReady(page);
   const box = (await page.locator('canvas.maplibregl-canvas').boundingBox())!;
+  // Hover the map where no panel covers it: between the layer panel and the view summary (each when shown).
+  const panelBox = await page.locator('.layers').boundingBox();
+  const summaryBox = await page.locator('#view-summary').boundingBox();
+  const left = panelBox ? panelBox.x + panelBox.width : box.x;
+  const right = summaryBox ? summaryBox.x : box.x + box.width;
   await expect
     .poll(async () => {
-      await page.mouse.move(box.x + box.width * 0.62, box.y + box.height * 0.5);
+      await page.mouse.move((left + right) / 2, box.y + box.height * 0.5);
       return page.locator('.lx-map-popup').count();
     })
     .toBeGreaterThan(0);

@@ -69,7 +69,7 @@ so those rows only point there.
 | Wastewater agglomerations, Directive 91/271 (inventory 3.10) | Not requested yet | Candidate 4 |
 | CNAIR traffic sections, noise-map GPKG (transport-infra 1) | Not requested yet; reference year to confirm | Candidate 5 |
 | Archaeological repertoire RAN (inventory 3.4) | Columns were never opened; now read, see below | Candidate 6 |
-| CESTRIN road programme (228 polylines) and parking points | ArcGIS item has an empty licence field; no terms found | Ask CESTRIN or skip; owner choice |
+| CESTRIN road programme (228 polylines) and parking points | ArcGIS item has an empty licence field; no terms found | Owner (2026-12-08): use it, credited "licence not stated; public information, reusable with credit (Law 179/2022)" (Research 06); next wave |
 | ANM 1 km daily grid, CORINE, GHSL (README 2) | Needs raster tooling and the C6 ADR; land.copernicus.eu answered 503 on 2026-12-04 | ADR first |
 | Copernicus Urban Atlas, ANCOM, ANRE, Transelectrica | See Research 10 (cities only, licence blank, county only) | Per Research 10 |
 | ANRSC operator licences (inventory 3.9) | Files not opened; operator and area are free text | Needs a column check first |

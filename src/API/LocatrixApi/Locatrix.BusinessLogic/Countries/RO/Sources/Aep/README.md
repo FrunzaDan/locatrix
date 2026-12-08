@@ -8,7 +8,7 @@ named (a test greps 3,449 names). MPs: [Parliament](../Parliament/README.md).
 
 ## Sources
 
-- `aep-ogl` (OGL-ROU-1.0) and `aep` (CC-BY-4.0, 2020 packages): AEP via data.gov.ro; `aep-prezenta`: AEP, licence not stated.
+- `aep-ogl` (OGL-ROU-1.0) and `aep` (CC-BY-4.0, 2020 packages): AEP via data.gov.ro; `aep-prezenta`: AEP, licence not stated; the credit adds "public information, reusable with credit (Law 179/2022)" (INS by phone, 2026-12-08, Research 06).
 
 ## Builds
 

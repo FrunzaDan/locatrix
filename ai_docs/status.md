@@ -1,8 +1,8 @@
-# Status (2026-12-08, after wave C)
+# Status (2026-12-08, after wave 23)
 
 Current state only. Done work: `Documentation/Roadmap/history.md`. What is next and what waits for the owner:
 `Documentation/Roadmap/roadmap.md`. Waves A (God's Eye console, ADR-0073), B (time and city transit, ADR-0074) and C (area and analyst, ADR-0075) are done
-after wave 22; nothing is running.
+after wave 22; wave 23 (CESTRIN and SITUR, ADR-0076) is done; nothing is running.
 
 ## Snapshot
 
@@ -13,8 +13,8 @@ after wave 22; nothing is running.
   through `IDeclaresChecks`); sources as `*.source.json`; JSON Schemas → generated TS
   (ADR-0033); a plain `build` skips unchanged steps, and the code hash is per module and ignores
   whole-line comments (ADR-0038/0059/0071); `build --keep <ids>` for local work (`pack.sh` refuses it).
-- Data (`src/UI/public/data`, 2.0 GB, 5,174 files; a bundle outside git, ADR-0039): 209 datasets (112 published, 97
-  partial), 1,753 indicators, 21 overlays, 87 sources (28 city GTFS feeds; ANM climate grids 1961–2025, ADR-0068); levels country, 8 regions, 42 counties,
+- Data (`src/UI/public/data`, 2.1 GB, 5,236 files; a bundle outside git, ADR-0039): 218 datasets, 1,834 indicators, 26 overlays, 91 sources (wave 23: CESTRIN road programme and roadside points,
+  SITUR registers; 28 city GTFS feeds; ANM climate grids 1961–2025, ADR-0068); levels country, 8 regions, 42 counties,
   3,181 UATs; place files (ADR-0037); `changelog.json`; `checks.json`; `links.json` (ADR-0058); `twins/RO/<level>.json`
   (ADR-0066); `content/RO.json` + `RO.examples.{en,ro}.json` (ADR-0065; optional `gaps`, ADR-0070); `representation/RO.json` (deputies and
   senators 2008–2024: the only named people); `timetables/RO.json`; `transit/RO/` (28 city feeds' scheduled trips, 46.5 MB raw / 4.75 MB gzip; wave B); `search/RO/features.json` (37,042
@@ -28,6 +28,11 @@ after wave 22; nothing is running.
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian builds.
 
 ## Last verified
+
+2026-12-08, after wave 23: `build --only` of the CESTRIN and SITUR ids (+ places, links, search index, checks);
+`./build-test.sh --skip-e2e`: .NET 2082/2082; web 247 files; format, lint, translations clean. Not opened in a
+browser; e2e not run. The full run before the wave (credit change) had 13 God's Eye e2e failures from waves A–C
+(stale selectors); fixing them is next (owner).
 
 2026-12-08, EMSC live layer (owner): catalog rebuilt (two live layers); `./build-test.sh --skip-e2e`: .NET
 1993/1993; web 247 files; clean. The translation cache (`TextTranslations`) is now thread-safe: parallel tests broke

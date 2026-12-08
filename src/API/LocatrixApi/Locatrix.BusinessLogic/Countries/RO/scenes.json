@@ -162,6 +162,42 @@
         "y": { "datasetId": "ro-local-budget-per-capita", "indicatorId": "expenditure_per_capita", "period": "2024" },
         "level": "lau"
       }
+    },
+    {
+      "id": "roads-being-built",
+      "title": { "en": "Roads being built", "ro": "Drumuri în construcție" },
+      "question": {
+        "en": "Where are motorways and expressways in use, being built or planned, and how many cars per person do those counties already have?",
+        "ro": "Unde sunt autostrăzile și drumurile expres în folosință, în construcție sau planificate și câte autoturisme pe persoană au deja acele județe?"
+      },
+      "lookFor": {
+        "en": "The lines coloured by stage across the counties, and counties with many cars per person far from any road in use or being built.",
+        "ro": "Liniile colorate după stadiu peste județe și județele cu multe autoturisme pe persoană departe de orice drum în folosință sau în construcție."
+      },
+      "caveats": [
+        {
+          "en": "The road programme is CESTRIN's snapshot of 2026 (downloaded with each build); the cars are those registered on 31 December 2025 per 1,000 residents.",
+          "ro": "Programul de drumuri este instantaneul CESTRIN din 2026 (descărcat la fiecare construire); autoturismele sunt cele înmatriculate la 31 decembrie 2025 la 1.000 de rezidenți."
+        },
+        {
+          "en": "Lines of roads not yet built are often schematic routes, not the final alignment; stages are read from the programme's categories.",
+          "ro": "Liniile drumurilor neconstruite încă sunt adesea trasee schematice, nu traseul final; stadiile sunt citite din categoriile programului."
+        },
+        {
+          "en": "Cars are counted in their county of registration, which for company fleets can be far from where they are driven.",
+          "ro": "Autoturismele sunt numărate în județul de înmatriculare, care pentru flotele firmelor poate fi departe de locul unde circulă."
+        }
+      ],
+      "view": {
+        "level": "nuts3",
+        "fill": { "datasetId": "ro-registered-vehicles-ratios", "indicatorId": "passenger_cars_per_1000", "period": "2025" },
+        "overlays": ["ro-road-programme"]
+      },
+      "scatter": {
+        "x": { "datasetId": "ro-road-programme-density", "indicatorId": "motorway_expressway_km_per_1000km2", "period": "2026" },
+        "y": { "datasetId": "ro-registered-vehicles-ratios", "indicatorId": "passenger_cars_per_1000", "period": "2025" },
+        "level": "nuts3"
+      }
     }
   ]
 }

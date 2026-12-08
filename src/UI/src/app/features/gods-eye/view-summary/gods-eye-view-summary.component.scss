@@ -8,8 +8,8 @@
   position: absolute;
   z-index: 2;
   top: 12px;
-  // Clears the zoom/compass controls in the top-right corner.
-  right: 56px;
+  // Clears the map's top-right controls (measured: `MapControlsClearanceDirective`).
+  right: var(--lx-map-controls-right, 56px);
   // Keeps the map attribution (a licence requirement) visible below the panel.
   bottom: 40px;
   width: 360px;
@@ -31,7 +31,7 @@
   position: absolute;
   z-index: 2;
   top: 12px;
-  right: 56px;
+  right: var(--lx-map-controls-right, 56px);
 }
 
 header {
@@ -107,10 +107,10 @@ ul {
   font-variant-numeric: tabular-nums;
 }
 
-.layers li {
+.drawn-layers li {
   padding: 4px 0;
 }
-.layers li + li {
+.drawn-layers li + li {
   border-top: 1px solid var(--lx-divider);
 }
 .layer-line {

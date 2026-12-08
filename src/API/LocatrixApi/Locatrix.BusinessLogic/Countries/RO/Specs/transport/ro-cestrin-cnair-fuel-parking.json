@@ -1,0 +1,123 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "points",
+  "id": "ro-cestrin-cnair-fuel-parking",
+  "title": {
+    "en": "Fuel stations and parking areas on CNAIR roads (CESTRIN, 2020 snapshot)",
+    "ro": "Benzinării și parcări pe drumurile CNAIR (CESTRIN, instantaneu 2020)"
+  },
+  "description": {
+    "en": "Fuel stations and parking areas on roads managed by CNAIR, with the road, the position and the side of the road, as CESTRIN published them. 76 points, not updated since September 2020.",
+    "ro": "Benzinării și parcări pe drumurile administrate de CNAIR, cu drumul, poziția și partea drumului, așa cum le-a publicat CESTRIN. 76 de puncte, neactualizate din septembrie 2020."
+  },
+  "category": "transport",
+  "source": "cestrin-roadside",
+  "input": {
+    "url": "https://services9.arcgis.com/HV2pGmqrtzvagcSy/arcgis/rest/services/BenzinariiParcariCNAIRPublic/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson"
+  },
+  "format": {
+    "type": "geojson"
+  },
+  "idColumn": "objectid",
+  "nameColumn": "indicativ",
+  "period": "2020",
+  "coordinateDecimals": 5,
+  "properties": [
+    {
+      "column": "indicativ",
+      "id": "road",
+      "name": {
+        "en": "Road",
+        "ro": "Drum"
+      },
+      "type": "text"
+    },
+    {
+      "column": "categorie",
+      "id": "type",
+      "name": {
+        "en": "Type",
+        "ro": "Tipul"
+      },
+      "type": "text"
+    },
+    {
+      "column": "poz_km_text",
+      "id": "kmText",
+      "name": {
+        "en": "Position (km+m)",
+        "ro": "Poziția (km+m)"
+      },
+      "type": "text"
+    },
+    {
+      "column": "amplasament",
+      "id": "side",
+      "name": {
+        "en": "Side of the road",
+        "ro": "Partea drumului"
+      },
+      "type": "text"
+    },
+    {
+      "column": "judetul",
+      "id": "county",
+      "name": {
+        "en": "County",
+        "ro": "Județ"
+      },
+      "type": "text"
+    },
+    {
+      "column": "observatii",
+      "id": "remark",
+      "name": {
+        "en": "Remark (as published)",
+        "ro": "Observații (cum au fost publicate)"
+      },
+      "type": "text"
+    },
+    {
+      "column": "culoar_tranzit",
+      "id": "corridor",
+      "name": {
+        "en": "Transit corridor",
+        "ro": "Culoarul de tranzit"
+      },
+      "type": "text"
+    }
+  ],
+  "style": {
+    "colorBy": "type",
+    "categories": [
+      {
+        "value": "BENZINARIE",
+        "label": {
+          "en": "Fuel station",
+          "ro": "Stație de carburant"
+        }
+      },
+      {
+        "value": "PARCARE",
+        "label": {
+          "en": "Parking",
+          "ro": "Parcare"
+        }
+      }
+    ]
+  },
+  "notes": [
+    {
+      "en": "Snapshot: layer 'BenzinariiParcariCNAIRPublic' last edited 2020-09-07 (the layer's editing information on CESTRIN's ArcGIS server). the layer has not been edited since, so roads and facilities opened or closed after that date are missing or still shown. Values are as published; texts are in capitals without diacritics.",
+      "ro": "Instantaneu: stratul „BenzinariiParcariCNAIRPublic” editat ultima dată la 2020-09-07 (informațiile de editare ale stratului de pe serverul ArcGIS al CESTRIN). stratul nu a mai fost editat de atunci, deci drumurile și facilitățile deschise sau închise după această dată lipsesc sau sunt încă afișate. Valorile sunt cele publicate; textele sunt cu majuscule, fără diacritice."
+    },
+    {
+      "en": "Name = the road's designation. 'Side of the road' is as published (left/right, or the carriageway), empty on 14 rows. 'Remark' is the published text: the fuel brand, a locality, or the border crossing.",
+      "ro": "Numele = denumirea drumului. „Partea drumului” este cea publicată (stânga/dreapta sau calea), goală la 14 rânduri. „Observații” este textul publicat: marca de carburant, o localitate sau punctul de frontieră."
+    },
+    {
+      "en": "Each point's municipality (UAT) is found by Locatrix in ANCPI's UAT polygons, so a point near a boundary can fall in the neighbouring municipality; the layer's own county and locality names are shown as published.",
+      "ro": "Localitatea (UAT) fiecărui punct este găsită de Locatrix în poligoanele UAT ale ANCPI, deci un punct de lângă o limită poate cădea în localitatea vecină; județul și localitatea din strat sunt afișate așa cum au fost publicate."
+    }
+  ]
+}

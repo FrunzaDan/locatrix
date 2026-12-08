@@ -1,0 +1,170 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "points",
+  "id": "ro-cestrin-parking",
+  "title": {
+    "en": "Roadside parking areas and service spaces on national roads (CESTRIN, 2020 snapshot)",
+    "ro": "Parcări și spații de servicii de pe drumurile naționale (CESTRIN, instantaneu 2020)"
+  },
+  "description": {
+    "en": "Shelters (refugii) and service spaces beside national roads and motorways with their road, kilometre position, locality, area and facilities, as CESTRIN published them for CNAIR. 927 points, not updated since April 2020.",
+    "ro": "Refugii și spații de servicii de lângă drumurile naționale și autostrăzi, cu drumul, poziția kilometrică, localitatea, suprafața și facilitățile, așa cum le-a publicat CESTRIN pentru CNAIR. 927 de puncte, neactualizate din aprilie 2020."
+  },
+  "category": "transport",
+  "source": "cestrin-roadside",
+  "input": {
+    "url": "https://services9.arcgis.com/HV2pGmqrtzvagcSy/arcgis/rest/services/ParcariPublic/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson"
+  },
+  "format": {
+    "type": "geojson"
+  },
+  "idColumn": "objectid",
+  "nameColumn": "localitate_invecinata",
+  "period": "2020",
+  "coordinateDecimals": 5,
+  "properties": [
+    {
+      "column": "indicativ_gis",
+      "id": "road",
+      "name": {
+        "en": "Road",
+        "ro": "Drum"
+      },
+      "type": "text"
+    },
+    {
+      "column": "dr_euro",
+      "id": "euroRoad",
+      "name": {
+        "en": "European road",
+        "ro": "Drumul european"
+      },
+      "type": "text"
+    },
+    {
+      "column": "pozitie_km",
+      "id": "km",
+      "name": {
+        "en": "Position on the road",
+        "ro": "Poziția pe drum"
+      },
+      "type": "number",
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "decimals": 3
+    },
+    {
+      "column": "pozitie",
+      "id": "position",
+      "name": {
+        "en": "Position (km+m)",
+        "ro": "Poziția (km+m)"
+      },
+      "type": "text"
+    },
+    {
+      "column": "acostament",
+      "id": "carriageway",
+      "name": {
+        "en": "Carriageway (shoulder)",
+        "ro": "Calea (acostament)"
+      },
+      "type": "text"
+    },
+    {
+      "column": "judetul",
+      "id": "county",
+      "name": {
+        "en": "County",
+        "ro": "Județ"
+      },
+      "type": "text"
+    },
+    {
+      "column": "categorie",
+      "id": "type",
+      "name": {
+        "en": "Type",
+        "ro": "Tipul"
+      },
+      "type": "text"
+    },
+    {
+      "column": "suprafata",
+      "id": "area",
+      "name": {
+        "en": "Surface of the parking",
+        "ro": "Suprafața parcării"
+      },
+      "type": "number",
+      "unit": {
+        "en": "m²",
+        "ro": "m²"
+      },
+      "decimals": 0
+    },
+    {
+      "column": "facilitati",
+      "id": "facilities",
+      "name": {
+        "en": "Facilities or remarks",
+        "ro": "Facilități sau observații"
+      },
+      "type": "text"
+    },
+    {
+      "column": "culoar_tranzit",
+      "id": "corridor",
+      "name": {
+        "en": "Transit corridor",
+        "ro": "Culoarul de tranzit"
+      },
+      "type": "text"
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "comments": [
+      "Parking areas: shelters 855, service spaces 72 on 2026-12-08. Position and area are never negative."
+    ]
+  },
+  "style": {
+    "colorBy": "type",
+    "categories": [
+      {
+        "value": "REFUGIU",
+        "label": {
+          "en": "Shelter (refugiu)",
+          "ro": "Refugiu"
+        }
+      },
+      {
+        "value": "SPATIU SERVICII",
+        "label": {
+          "en": "Service space",
+          "ro": "Spațiu de servicii"
+        }
+      }
+    ]
+  },
+  "notes": [
+    {
+      "en": "Snapshot: layer 'ParcariPublic' last edited 2020-04-09 (the layer's editing information on CESTRIN's ArcGIS server). the layer has not been edited since, so roads and facilities opened or closed after that date are missing or still shown. Values are as published; texts are in capitals without diacritics.",
+      "ro": "Instantaneu: stratul „ParcariPublic” editat ultima dată la 2020-04-09 (informațiile de editare ale stratului de pe serverul ArcGIS al CESTRIN). stratul nu a mai fost editat de atunci, deci drumurile și facilitățile deschise sau închise după această dată lipsesc sau sunt încă afișate. Valorile sunt cele publicate; textele sunt cu majuscule, fără diacritice."
+    },
+    {
+      "en": "Name = the adjoining locality (\"localitate invecinata\"). 'Area' is the published parking area; 'Position' is the published kilometre mark (e.g. 106+504 = km 106, 504 m). Not published here: the constant columns 'intersectie_culoar' and the 2-row 'opriri'.",
+      "ro": "Numele = localitatea învecinată. „Suprafața” este suprafața publicată a parcării; „Poziția” este borna kilometrică publicată (de ex. 106+504 = km 106, 504 m). Nu sunt publicate aici coloanele constante „intersectie_culoar” și „opriri” (2 rânduri)."
+    },
+    {
+      "en": "Each point's municipality (UAT) is found by Locatrix in ANCPI's UAT polygons, so a point near a boundary can fall in the neighbouring municipality; the layer's own county and locality names are shown as published.",
+      "ro": "Localitatea (UAT) fiecărui punct este găsită de Locatrix în poligoanele UAT ale ANCPI, deci un punct de lângă o limită poate cădea în localitatea vecină; județul și localitatea din strat sunt afișate așa cum au fost publicate."
+    }
+  ]
+}

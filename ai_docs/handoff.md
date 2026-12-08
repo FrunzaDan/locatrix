@@ -1,4 +1,4 @@
-# Handoff (2026-12-08, waves B and C)
+# Handoff (2026-12-08, wave 23)
 
 ## Opening prompt for the next session
 
@@ -7,6 +7,14 @@
 
 ## Where it stopped
 
+- Credits (owner, 2026-12-08, after an INS statistician's call, Research 06): `aep-prezenta`,
+  `mdlpa-local-budgets-site`, `gtfs-tpbi` add "public information, reusable with credit (Law 179/2022)"; 27 datasets
+  and `transit` rebuilt. The full `./build-test.sh` then: 13 of 270 God's Eye e2e failed (stale selectors from waves
+  A–C: `.layers` matches 2 elements, the live timeline's "7 d" radio). **Next (owner): fix those 13.**
+- Wave 23 (2026-12-08; ADR-0076 proposed; owner's go, e2e skipped) is done and merged: CESTRIN road programme
+  (overlay, km per place, density, scene `roads-being-built`), CESTRIN roadside points (4 overlays, 2020), SITUR
+  registers (7 datasets, counts only) and an INS–SITUR two-source check. Gate `--skip-e2e` passed (.NET 2082); **not
+  opened in a browser**. Assumed choices in the roadmap ("Done: wave 23"). Plan and clones deleted. Not committed.
 - Wave B (2026-12-07, after wave A; ADR-0074 proposed; owner: "B, then C", smooth follow, skip e2e, all 28 feeds)
   is done and merged: timeline bar, event feed, scheduled city transit (pipeline step `transit`, `transit/RO/`), train
   and city vehicle card with Follow (`ai_docs/gods-eye-time.md`). Gate `--skip-e2e` passed; **not opened in a browser,
@@ -49,7 +57,9 @@
 - Locatrix is free and non-commercial for now (the owner will say when that changes): non-commercial-only sources are
   allowed with their terms recorded. Check every new dependency's and source's licence.
 - INS (TEMPO, census) is public data, used unaltered, commercial use allowed: "Source: INS (www.insse.ro),
-  TEMPO-Online". cdep.ro is public information, reusable with credit.
+  TEMPO-Online". cdep.ro is public information, reusable with credit. An INS statistician confirmed this by phone
+  (2026-12-08). She also said other Romanian public-institution data is public and free to use with the source given and
+  the data unaltered (Research 06).
 - People: only MPs are named (name, party, group, official link, official counters). Nobody's age, birth date,
   address, photo or CV. A party name that contains a person's name is shown by its abbreviation.
 - Identity × justice and justice × civic are never combined (ADR-0048 amendment, 2026-12-06). "Hard questions" stay

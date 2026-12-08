@@ -11,7 +11,7 @@ per year range; `LocalBudgetBuilder` builds specs of kind `local-budget` (`Local
 
 - `mdlpa-local-budgets` - MDLPA via data.gov.ro - CC-BY-4.0; `mdlpa-local-budgets-ogl` - MDRAP - OGL-ROU-1.0;
   `mdlpa-local-budgets-site` - MDLPA's page http://www.dpfbl.mdrap.ro/sit_ven_si_chelt_uat.html (raw source `mdlpa-dpfbl`) -
-  licence not stated (O16; site terms name no licence, footer "Toate drepturile rezervate"), used only for the years
+  licence not stated (O16; site terms name no licence, footer "Toate drepturile rezervate"; the credit adds "public information, reusable with credit (Law 179/2022)", INS by phone 2026-12-08, Research 06), used only for the years
   data.gov.ro lacks (2015-2023). The site answers over http only (its https certificate is expired).
 
 ## Builds

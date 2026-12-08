@@ -36,7 +36,8 @@ position are dropped (the trip runs straight past). Each case is a `transit.*` i
 The feeds are declared, each with its licence, in the spec file: 28 (wave 20b; was 17): TPBI (Bucharest), 16 city feeds
 from external.gtfs.ro, 9 from gtfs.opendev.ro or the operators' own sites and 2 community feeds from OpenStreetMap
 data. Licence: not stated for all but two (open question O16), so recorded as such; drawn on the owner's decision of
-2026-12-07 (ADR-0074; dropped if a publisher objects; the ODbL feeds keep their share-alike terms). Checked 2026-12-06.
+2026-12-07 (ADR-0074; dropped if a publisher objects; the ODbL feeds keep their share-alike terms). Checked 2026-12-06. TPBI's credit also adds "public information, reusable with credit (Law 179/2022)": it is an
+association of public authorities (INS by phone, 2026-12-08, Research 06); the operators' feeds hosted by companies do not.
 
 | Source id | Operator | Host | Licence | Calendar |
 |---|---|---|---|---|

@@ -22,6 +22,7 @@ module map is [modules](modules.md). More indexes: [ins](pipeline-sources-ins.md
 | Weather stations, RO-ADAPT climate | [Anm](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Anm/README.md) |
 | Unemployment (ANOFM) | [Anofm](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Anofm/README.md) |
 | Census 2021 tables, building age | [Ins/Census](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Ins/Census/README.md) |
+| SITUR tourism registers (localities by name, unplaced rows, ski areas) | [Situr](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Situr/README.md) |
 | UAT name matching (ADR-0046) | [Geography](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Geography/README.md) |
 
 ## Gotchas / conventions

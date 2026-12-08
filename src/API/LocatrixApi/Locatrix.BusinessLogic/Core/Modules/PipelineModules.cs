@@ -8,6 +8,7 @@ using Locatrix.BusinessLogic.Countries.RO.Sources.Anofm;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Anpis;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Anpm;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Apia;
+using Locatrix.BusinessLogic.Countries.RO.Sources.Cestrin;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Cnair;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Cnas;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Drpciv;
@@ -24,6 +25,7 @@ using Locatrix.BusinessLogic.Countries.RO.Sources.Mmap;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Ms;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Parliament;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Seap;
+using Locatrix.BusinessLogic.Countries.RO.Sources.Situr;
 using Locatrix.BusinessLogic.Products.Checks;
 using Locatrix.BusinessLogic.Products.Content;
 using Locatrix.BusinessLogic.Products.Links;
@@ -63,6 +65,7 @@ public static class PipelineModules
         new AnpmModule(),
         new ApiaModule(),
         new CensusModule(),
+        new CestrinModule(),
         new ChecksModule(),
         new CkanModule(),
         new CnairModule(),
@@ -91,6 +94,7 @@ public static class PipelineModules
         new RomaniaModule(),
         new SeapModule(),
         new SearchIndexModule(),
+        new SiturModule(),
         new TabularModule(),
         new TempoModule(),
         new TwinsModule(),

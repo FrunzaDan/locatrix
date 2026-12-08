@@ -31,6 +31,17 @@ describe('timeline sections', () => {
     expect(openSection(['period', 'clock', 'live'], ['period'], 'clock')).toBe('clock');
   });
 
+  it('does not let the fill period alone replace a clock or live section open or remembered', () => {
+    // A link with a live layer: the live window is remembered (or appeared first); the indicator's period loads after.
+    expect(openSection(['period'], [], 'live')).toBe('live');
+    expect(openSection(['period', 'live'], ['live'], 'live')).toBe('live');
+    expect(openSection(['period', 'clock'], ['clock'], 'clock')).toBe('clock');
+    // Nothing more specific open or remembered: the period opens.
+    expect(openSection(['period'], [], null)).toBe('period');
+    // A clock or live layer switched on still opens over the period.
+    expect(openSection(['period', 'live'], ['period'], 'period')).toBe('live');
+  });
+
   it('keeps the open section while it applies, else falls back to the most specific', () => {
     expect(openSection(['period', 'clock'], ['period', 'clock'], 'period')).toBe('period');
     expect(openSection(['period'], ['period', 'clock'], 'clock')).toBe('period');

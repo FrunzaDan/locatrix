@@ -478,3 +478,27 @@ Chained after wave B (owner: "B, then C", skip e2e). 5 agents in clones (C1–C5
 - EMSC earthquakes as a second live layer (`ro-emsc-earthquakes`, never merged with USGS; source `emsc-seismicportal`,
   CC BY 4.0): EMSC adapter, a `{start}` URL token filled in per request (ADR-0050 amendment), e2e stub per feed kind
   (not run). Open-Meteo, satellite passes, ANM warnings and Copernicus EMS skipped for now (owner).
+
+## Public-information credits (2026-12-08)
+
+- An INS statistician confirmed by phone that TEMPO and other Romanian public-institution data are free to use with the
+  source given and the data unaltered (Research 06). The credits of `aep-prezenta`, `mdlpa-local-budgets-site` and
+  `gtfs-tpbi` add "public information, reusable with credit (Law 179/2022)" (Romanian too); the licence stays "not stated" and commercial use
+  "unconfirmed". The 27 datasets citing them were rebuilt. CESTRIN and SITUR were added as next-wave candidates.
+
+## Wave 23 (2026-12-08): CESTRIN and SITUR (ADR-0076)
+
+Owner: "start the next wave with CESTRIN and SITUR" (after INS's phone confirmation, Research 06); three agents, e2e
+skipped. Both sources: "licence not stated; public information, reusable with credit (Law 179/2022)".
+- R: `ro-road-programme` (225 CESTRIN sections by stage, 636 KB), `ro-road-programme-km` (25 indicators per UAT,
+  county, country; in use 1,379.2 km motorway, 145.1 km expressway), `ro-road-programme-density`, scene
+  `roads-being-built`. Lengths on the ellipsoid; a road drawn twice in one stage counted once; opening-year texts read
+  only when clear, the rest reported. Hand-checked against a Python re-measure (Timiș 110.54 vs 110.37 km).
+- P: four `points` overlays from CESTRIN's 2020 layers (parking 927, service areas 74, CNAIR fuel/parking 76, fuel
+  493; the fuel layer moved to `BezinariiPublic`). No code.
+- S: seven `ro-situr-*` datasets (accommodation 31 indicators, food service, agencies, delisted, information centres,
+  ski slopes, resorts), counts only, placed by county and locality name (accommodation 32,292 of 32,394); two-source
+  check `ro-accommodation-ins-situr` (42 counties, r 0.991, SITUR higher in 36).
+- Merge: "Road" translated "Drum" (R) vs "Drumul" (P) stopped `catalog-texts`; aligned. Gate `./build-test.sh
+  --skip-e2e`: .NET 2082/2082, web 247 files, clean. Catalog: 218 datasets, 1,834 indicators, 26 overlays, 91 sources.
+

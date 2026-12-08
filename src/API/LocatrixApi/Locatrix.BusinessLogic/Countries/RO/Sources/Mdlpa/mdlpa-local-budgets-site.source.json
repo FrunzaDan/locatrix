@@ -6,14 +6,15 @@
   "url": "https://www.mdlpa.ro/",
   "licence": {
     "id": "not-stated",
-    "name": "Licence not stated (dpfbl.mdrap.ro gives no reuse licence)",
+    "name": "Licence not stated (dpfbl.mdrap.ro gives no reuse licence); public information, reusable with credit (Law 179/2022)",
     "url": "https://www.mdlpa.ro/",
     "commercialUse": "unconfirmed"
   },
-  "attribution": "Local budgets 2015–2023: MDLPA, Direcția pentru Politici Fiscale și Bugetare Locale, dpfbl.mdrap.ro (licence not stated)",
+  "attribution": "Local budgets 2015–2023: MDLPA, Direcția pentru Politici Fiscale și Bugetare Locale, dpfbl.mdrap.ro (licence not stated; public information, reusable with credit (Law 179/2022))",
   "checked": "2026-12-06",
   "comments": [
     "The Ministry's own page \"Venituri și cheltuieli UAT\" (http://www.dpfbl.mdrap.ro/sit_ven_si_chelt_uat.html) links one workbook per year, 1999–2025, of the same Annex 24 table the data.gov.ro packages hold for 1999–2014 (OGL-ROU-1.0) and 2024 (CC BY 4.0). The site answers over http only (its https certificate is expired, checked 2026-12-06), so the links here are to the Ministry's https home page and the page is cited in the dataset notes. Locatrix reads from it only the years data.gov.ro does not have (2015–2023; 2025 has another workbook form and is not read yet). The 2014 file there is byte-identical to the data.gov.ro one (SHA-256 8c377f92…, checked 2026-12-06).",
-    "**Licence not stated** (checked 2026-12-06): the site's \"Termeni și condiții\" page (http://www.dpfbl.mdrap.ro/termeni.html) says the site gives local authorities assistance and that its legal content is informative; it names no licence and no reuse terms for the files. The footer reads \"Copyright © 2009 - DIRECŢIA PENTRU POLITICI FISCALE ŞI BUGETARE LOCALE - Toate drepturile rezervate\" (a site notice; the same Ministry publishes the same table for other years under OGL-ROU-1.0 and CC BY 4.0). Used on the owner's decision O16 with the gap recorded; commercial use unconfirmed. Official budget execution of public authorities, no personal data."
+    "**Licence not stated** (checked 2026-12-06): the site's \"Termeni și condiții\" page (http://www.dpfbl.mdrap.ro/termeni.html) says the site gives local authorities assistance and that its legal content is informative; it names no licence and no reuse terms for the files. The footer reads \"Copyright © 2009 - DIRECŢIA PENTRU POLITICI FISCALE ŞI BUGETARE LOCALE - Toate drepturile rezervate\" (a site notice; the same Ministry publishes the same table for other years under OGL-ROU-1.0 and CC BY 4.0). Used on the owner's decision O16 with the gap recorded; commercial use unconfirmed. Official budget execution of public authorities, no personal data.",
+    "2026-12-08: an INS statistician told the owner by phone that Romanian public-institution data is public and free to use with the source given and the original data unaltered; Law 179/2022 art. 2 allows reuse of public-sector documents for commercial or non-commercial purposes (Research 06). The licence stays recorded as not stated, because the site still states none, and commercial use stays unconfirmed, because the confirmation was verbal."
   ]
 }

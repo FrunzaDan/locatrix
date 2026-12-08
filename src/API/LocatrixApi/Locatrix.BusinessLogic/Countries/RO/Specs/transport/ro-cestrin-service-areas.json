@@ -1,0 +1,164 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "points",
+  "id": "ro-cestrin-service-areas",
+  "title": {
+    "en": "Service areas on motorways (CESTRIN, 2020 snapshot)",
+    "ro": "Spații de servicii pe autostrăzi (CESTRIN, instantaneu 2020)"
+  },
+  "description": {
+    "en": "Service areas along Romanian motorways with their kilometre position and what each offers (parking, fuel, toilets, restaurant, toll), as CESTRIN published them for CNAIR. 74 points, not updated since March 2020.",
+    "ro": "Spațiile de servicii de pe autostrăzile din România, cu poziția kilometrică și ce oferă fiecare (parcare, carburant, toalete, restaurant, taxă), așa cum le-a publicat CESTRIN pentru CNAIR. 74 de puncte, neactualizate din martie 2020."
+  },
+  "category": "transport",
+  "source": "cestrin-roadside",
+  "input": {
+    "url": "https://services9.arcgis.com/HV2pGmqrtzvagcSy/arcgis/rest/services/SpatiiServiciiPublic/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson"
+  },
+  "format": {
+    "type": "geojson"
+  },
+  "idColumn": "objectid",
+  "nameColumn": "indicativ",
+  "period": "2020",
+  "coordinateDecimals": 5,
+  "properties": [
+    {
+      "column": "indicativ",
+      "id": "road",
+      "name": {
+        "en": "Motorway",
+        "ro": "Autostrada"
+      },
+      "type": "text"
+    },
+    {
+      "column": "poz_km",
+      "id": "km",
+      "name": {
+        "en": "Position on the road",
+        "ro": "Poziția pe drum"
+      },
+      "type": "number",
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "decimals": 3
+    },
+    {
+      "column": "pozitie",
+      "id": "position",
+      "name": {
+        "en": "Position (km+m)",
+        "ro": "Poziția (km+m)"
+      },
+      "type": "text"
+    },
+    {
+      "column": "acostament",
+      "id": "carriageway",
+      "name": {
+        "en": "Carriageway (shoulder)",
+        "ro": "Calea (acostament)"
+      },
+      "type": "text"
+    },
+    {
+      "column": "judet",
+      "id": "county",
+      "name": {
+        "en": "County",
+        "ro": "Județ"
+      },
+      "type": "text"
+    },
+    {
+      "column": "parcare",
+      "id": "parking",
+      "name": {
+        "en": "Parking (1 present, 0 absent)",
+        "ro": "Parcare (1 există, 0 nu)"
+      },
+      "type": "text"
+    },
+    {
+      "column": "benzinarie",
+      "id": "fuel",
+      "name": {
+        "en": "Fuel station (1 present, 0 absent)",
+        "ro": "Benzinărie (1 există, 0 nu)"
+      },
+      "type": "text"
+    },
+    {
+      "column": "toalete",
+      "id": "toilets",
+      "name": {
+        "en": "Toilets (1 present, 0 absent)",
+        "ro": "Toalete (1 există, 0 nu)"
+      },
+      "type": "text"
+    },
+    {
+      "column": "restaurant",
+      "id": "restaurant",
+      "name": {
+        "en": "Restaurant (1 present, 0 absent)",
+        "ro": "Restaurant (1 există, 0 nu)"
+      },
+      "type": "text"
+    },
+    {
+      "column": "taxa",
+      "id": "fee",
+      "name": {
+        "en": "Fee (1 present, 0 absent)",
+        "ro": "Taxă (1 există, 0 nu)"
+      },
+      "type": "text"
+    },
+    {
+      "column": "incarcare_electrica",
+      "id": "evCharging",
+      "name": {
+        "en": "Electric charging (DA/NU)",
+        "ro": "Încărcare electrică (DA/NU)"
+      },
+      "type": "text"
+    },
+    {
+      "column": "observatii",
+      "id": "remark",
+      "name": {
+        "en": "Remark",
+        "ro": "Observații"
+      },
+      "type": "text"
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "comments": [
+      "Service areas: 74 on 2026-12-08. Position and area are never negative."
+    ]
+  },
+  "notes": [
+    {
+      "en": "Snapshot: layer 'SpatiiServiciiPublic' last edited 2020-03-24 (the layer's editing information on CESTRIN's ArcGIS server). the layer has not been edited since, so roads and facilities opened or closed after that date are missing or still shown. Values are as published; texts are in capitals without diacritics.",
+      "ro": "Instantaneu: stratul „SpatiiServiciiPublic” editat ultima dată la 2020-03-24 (informațiile de editare ale stratului de pe serverul ArcGIS al CESTRIN). stratul nu a mai fost editat de atunci, deci drumurile și facilitățile deschise sau închise după această dată lipsesc sau sunt încă afișate. Valorile sunt cele publicate; textele sunt cu majuscule, fără diacritice."
+    },
+    {
+      "en": "Name = the motorway's designation. The facility columns are published as 1/0 text; the layer has no legend, so 1 is read as present and 0 as absent; every row says 'NU' for electric charging. 'Remark' holds the published text: 'IN CONSTRUCTIE' (5 rows, under construction), 'VAMA', 'PLATA PEAJ', one restaurant name, or '0' for none.",
+      "ro": "Numele = denumirea autostrăzii. Coloanele de facilități sunt publicate ca text 1/0; stratul nu are legendă, deci 1 este citit ca există și 0 ca nu există; toate rândurile spun „NU” la încărcarea electrică. „Observații” conține textul publicat: „IN CONSTRUCTIE” (5 rânduri, în construcție), „VAMA”, „PLATA PEAJ”, un nume de restaurant sau „0” pentru nimic."
+    },
+    {
+      "en": "Each point's municipality (UAT) is found by Locatrix in ANCPI's UAT polygons, so a point near a boundary can fall in the neighbouring municipality; the layer's own county and locality names are shown as published.",
+      "ro": "Localitatea (UAT) fiecărui punct este găsită de Locatrix în poligoanele UAT ale ANCPI, deci un punct de lângă o limită poate cădea în localitatea vecină; județul și localitatea din strat sunt afișate așa cum au fost publicate."
+    }
+  ]
+}

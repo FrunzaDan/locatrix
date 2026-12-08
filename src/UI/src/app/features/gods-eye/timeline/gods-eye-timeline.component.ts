@@ -23,7 +23,7 @@ import { GodsEyeLiveLayers } from '../gods-eye-live-layers.service';
 import { GodsEyePanels } from '../gods-eye-panels.service';
 import { GodsEyeValues } from '../gods-eye-values.service';
 import { TimetableClock } from '../timetable/timetable-clock.service';
-import { DAY_SECONDS } from '../timetable/timetable-clock';
+import { clockText, DAY_SECONDS } from '../timetable/timetable-clock';
 import { GodsEyeTransit } from '../transit/gods-eye-transit.service';
 import {
   applicableSections,
@@ -122,9 +122,14 @@ export class GodsEyeTimelineComponent {
         previous ? previous.value : storedSection(),
       ),
   });
+  /** The chosen section while it applies; until then (a remembered or linked one still loading) the most specific. */
   protected readonly open = computed(() => {
     const chosen = this.chosen();
-    return chosen && this.applicable().includes(chosen) ? chosen : null;
+    const applicable = this.applicable();
+    if (chosen && applicable.includes(chosen)) {
+      return chosen;
+    }
+    return applicable.length > 0 ? applicable[applicable.length - 1] : null;
   });
 
   /** What the bar keeps clear of on the left: the layer panel, the table view, or the floating legend. */
@@ -163,6 +168,8 @@ export class GodsEyeTimelineComponent {
     const date = this.clock.date();
     return date ? formatUtcDate(date) : '';
   });
+  /** The slider's value as a time of day ("08:01"): Material sets `aria-valuetext` from it, not from the input's attribute. */
+  protected readonly clockText = clockText;
   protected readonly sliderLabel = $localize`:Accessible name of the time slider of the scheduled trains@@timetable.panel.timeLabel:Time of day of the scheduled trains`;
   protected readonly playIcon = computed<IconName>(() =>
     this.clock.playing() ? 'pause' : 'play_arrow',

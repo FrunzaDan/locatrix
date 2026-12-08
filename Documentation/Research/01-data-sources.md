@@ -1664,3 +1664,72 @@ register (property P1770, LMI) from the Romanian pack (plan Q3); the request, an
   grid and observation-day change in 2023, partial cells in 2023 and 2025, a copied `description`). Hand-checked with
   h5py + shapely: Cluj-Napoca 2025 tmax 15.98 °C, Moroeni 1961 frost days 147.66, Năsturelu 2000 precipitation
   334.3 mm, Cluj county 2010 tmin 4.23 °C.
+
+### R (wave 23)
+
+- `ro-road-programme` (line overlay) and `ro-road-programme-km` (km per UAT, county, country; module
+  `Countries/RO/Sources/Cestrin`, source `cestrin-road-programme`): CESTRIN's road construction programme for CNAIR,
+  FeatureServer `https://services9.arcgis.com/HV2pGmqrtzvagcSy/arcgis/rest/services/ProgramConstructie/FeatureServer/0`
+  (keyless; `query?where=1=1&outFields=*&outSR=4326&f=geojson`, paged by `resultOffset`/`resultRecordCount` 1,000,
+  ordered by `objectid`; the count from `returnCountOnly` must match). Checked 2026-12-08.
+- Licence: web-map item `210f9dcdbeaf48349e3ed19e92ee2f19` ("Transparență", owner `cestrin`, public):
+  `"licenseInfo": null`, `"accessInformation": null`; feature-service item `c9936c41e2ae4440880efeecfeafd9f3`:
+  `"licenseInfo": ""`, `"accessInformation": ""`; layer and service `copyrightText` empty. No terms anywhere: kept as
+  "licence not stated", commercial use "unconfirmed", credit "public information, reusable with credit (Law 179/2022)"
+  (owner's decision, INS by phone, Research 06).
+- Layer: 225 polylines (206 LineString, 19 MultiLineString; 204,747 vertices; 7.7 MB GeoJSON), `editingInfo.lastEditDate`
+  2026-12-07 08:41 UTC; every feature's created/edited date is the same (the layer was reloaded), so no date per
+  section. 16 categories (`categorie_drum`) mapped to six stages, 8 ranks (`rang_drum`) to six classes (tables in
+  `RoadProgrammeSource`). Not published: `created_user`, `last_edit_user` (accounts) and `sursa_geometrie` (names the
+  people who sent each drawing); `observatii`, `detalii_procedura`, `antreprenor` scanned: companies and public bodies
+  only.
+- Defects (build report): `an_deschidere` free text (60 blank, 119 years, 8 dates, 11 "ESTIMAT", 27 unread in 24
+  texts: months, stages, several dates); 31 of 83 sections in use have no read year, so no series of km opened per
+  year; 64 of 197 sections drawn over 10 % off their published length (schematic lines of planned projects, also some in
+  use, e.g. A3 object 8291: 15.691 km stated, 3.22 km drawn); 28 lengths blank or text; 18 km beyond the border or the
+  coast (Prut bridge at Ungheni, Mangalia and Sighetu Marmației bypasses); old whole-road lines (objects 1, 57, 66–70)
+  drawn under newer per-section lines: 137 km of the same stage counted once.
+- Published 2026-12-08: overlay 225 sections, 636 KB (175 KB gzip; 14,836 vertices after 10 m simplification);
+  km dataset 25 indicators × 3,224 places, 3.9 MB; ratio `ro-road-programme-density` (motorways and expressways in use
+  per 1,000 km², with `ro-uat-area`), 196 KB. In use: 1,379.2 km of motorway, 145.1 km of expressway.
+
+### P (wave 23)
+
+- **CESTRIN roadside layers** (`cestrin-roadside`; ArcGIS Online items of owner `cestrin`, found with
+  `https://www.arcgis.com/sharing/rest/search?q=owner:cestrin&num=100&f=json`, 43 items, read 2026-12-08; data from
+  `https://services9.arcgis.com/HV2pGmqrtzvagcSy/arcgis/rest/services/<Layer>/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson`).
+  Licence: `sharing/rest/content/items/<id>?f=json` of the four items gives `licenseInfo` "" (empty) and
+  `accessInformation` "" on all four, `access` "public"; so "licence not stated", commercial use "unconfirmed", credit
+  "public information, reusable with credit (Law 179/2022)" (owner's decision, Research 06). Layer last-edit dates
+  (`editingInfo.lastEditDate`): `ParcariPublic` 2020-04-09 (927 points), `SpatiiServiciiPublic` 2020-03-24 (74),
+  `BenzinariiParcariCNAIRPublic` 2020-09-07 (76), `BezinariiPublic` 2020-04-23 (493). The fuel layer is
+  `BezinariiPublic` (misspelled; `BenzinariiPublic` answers 400 "Invalid URL"); its 493 stations carry LPG, electric
+  charging, vignette and toll flags. Built as `points` overlays `ro-cestrin-parking`, `ro-cestrin-service-areas`,
+  `ro-cestrin-cnair-fuel-parking`, `ro-cestrin-fuel` (no code; ADR-0061), period 2020, each with "Snapshot: layer last
+  edited <date>" in its notes. Not published: `descriere`, `beneficiar` (operator companies, some named after a
+  person) and `avizate_neavizate` (permit references) of the fuel layer; the constant `intersectie_culoar` and the
+  two-row `opriri`. The layers have no legend: the 1/0 flags of the service areas are read as present/absent (stated
+  in the notes). Source defects reported in the notes: 22 fuel stations marked `DEZAFECTATA` (decommissioned) are
+  still in the layer; the placed UAT's county differs from the layer's own county for 29 parking points and 2 fuel
+  stations (boundary points or the layer's county is wrong; both shown as published). Hand-checked on the service:
+  parking 4365 (PLOSCA, DN6 km 106+504, 400 m², Teleorman), service area 1 (A1 km 056+035, Dâmbovița, parking 1, fuel
+  0), fuel 28964 (DN2 383+490, Suceava, LPG 0, vignette DA).
+
+### S (wave 23)
+
+- **SITUR registers** (`situr-tourism`, `Countries/RO/Sources/Situr/`, ADR-0076). Open-data page
+  https://se.situr.gov.ro/OpenData/OpenDataMain ("Structuri autorizate"), exports
+  `https://se.situr.gov.ro/OpenData/ExportToExcel?type=<list>` (XLSX, one sheet: title "… - ACTUALIZATĂ LA 08.12.2026",
+  header, rows). Licence: **none stated** — read 2026-12-08: no licence, terms of use or reuse text on OpenDataMain or
+  on any OpenDataList page; each card says only "Ultimul update: 08.12.2026". Used as public information, reusable with
+  credit (Law 179/2022; INS by phone 2026-12-08, Research 06); commercial use unconfirmed. 13 lists (2026-12-08):
+  `listaCazari` 32,394 rows, `…Radiate` 4,932, `…Retrase` 20; `listaAlimentatie` 9,077, `…Radiate` 2,471, `…Retrase`
+  14; `listaAgentii` 3,109, `…Radiate` 140, `…Retrase` 19; `listaCentreInformare` 117; `listaGhizi` 9,395 (no county
+  or locality: not counted); `listaPartii` 237; `listaStatiuni` 201. `rootaccounts` is a login page. Two static XLSX
+  on the page are not read (cross-border agency operators: 11 foreign firms; temporary guides: 9 people from other EU
+  states). Rows are placed by county + locality names through `UatNameMatcher` (accommodation: 32,292 of 32,394
+  placed). Built: `ro-situr-accommodation` (31 indicators), `ro-situr-food-service`, `ro-situr-travel-agencies`,
+  `ro-situr-delisted`, `ro-situr-information-centres`, `ro-situr-ski-slopes`, `ro-situr-resorts`; two-source check
+  `ro-accommodation-ins-situr` (TEMPO TUR101C vs SITUR units with ≥ 5 bed places, per county). Hand-checked against
+  the XLSX: Brașov county 3,116 units (3,120 rows, 4 on no place) and 52,647 bed places; Bucharest 894 agencies;
+  Mangalia 6 resorts. Defects: `Countries/RO/Sources/Situr/README.md`.

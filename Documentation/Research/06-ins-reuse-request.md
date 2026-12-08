@@ -25,10 +25,21 @@ asks. (Compacted 2026-12-05; the full note with the request text is in git histo
   2019-09 – 2020-05). The builder reads each package's licence; the dataset lists `anofm` (CC BY 4.0) and `anofm-ogl`
   (OGL-ROU-1.0, with the C1 sentence). Done 2026-12-02.
 - Values are published unaltered; derived values show their formula (ADR-0012).
+- After the phone call (2026-12-08) the public-institution sources with a blank licence keep "licence not stated" and
+  commercial use "unconfirmed", and their credit adds "public information, reusable with credit (Law 179/2022)": `aep-prezenta`, `mdlpa-local-budgets-site`, `gtfs-tpbi`.
+  CESTRIN and SITUR join the next wave on the same terms.
+
+## Confirmed by INS by phone (2026-12-08)
+An INS statistician phoned the owner about the reuse request. She said TEMPO-Online is free to use as long as the
+original data is not altered. Speaking as an expert in national statistics, she said the other Romanian public-institution
+data Locatrix uses is also public data, free to use with the source given and the original data not altered. This was
+a phone call, so there is no written text. It agrees with INS's reuse page and Law 179/2022 quoted above. If INS sends
+a written reply, store it outside the repo.
 
 ## Sources
-- The owner's evidence (2026-12-02): an AI search summary that INS public data may be reused free of charge, commercial
-  use included, with exact citation; not a primary source, kept as the reason for the decision.
+- INS statistician, phone call to the owner, 2026-12-08 (above): the main evidence for the decision.
+- The owner's earlier evidence (2026-12-02): an AI search summary that INS public data may be reused free of charge,
+  commercial use included, with exact citation. It is not a primary source, and the phone call has replaced it.
 - INS packages: https://data.gov.ro/api/3/action/package_show?id=baza-de-date-statistice-tempo (verified 2026-12-02).
 - ANOFM licences: https://data.gov.ro/api/3/action/package_search?fq=organization:agentia-nationala-pentru-ocuparea-fortei-de-munca.
 - CC BY 4.0: https://creativecommons.org/licenses/by/4.0/legalcode.en.

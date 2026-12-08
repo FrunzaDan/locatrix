@@ -14,8 +14,8 @@
   z-index: 1;
   bottom: 28px;
   left: var(--lx-timeline-left);
-  // Clears the right column (360 px at 56 px from the edge) and the attribution under it.
-  right: 428px;
+  // Clears the right column (360 px, placed by the measured controls offset) and the attribution under it.
+  right: calc(var(--lx-map-controls-right, 56px) + 372px);
   width: fit-content;
   max-width: 640px;
   margin-inline: auto;

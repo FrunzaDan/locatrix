@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "cestrin-roadside",
+  "name": "Parking areas, rest and service areas and fuel stations along national roads and motorways (CESTRIN for CNAIR)",
+  "publisher": "Centrul de Studii Tehnice Rutiere și Informatică (CESTRIN), Compania Națională de Administrare a Infrastructurii Rutiere (CNAIR S.A.)",
+  "url": "https://www.arcgis.com/home/item.html?id=4fe4bd26db9d4cfb8f169744e12e0139",
+  "licence": {
+    "id": "not-stated",
+    "name": "Licence not stated (empty licence field on the ArcGIS items); public information, reusable with credit (Law 179/2022)",
+    "url": "https://www.arcgis.com/home/item.html?id=4fe4bd26db9d4cfb8f169744e12e0139",
+    "commercialUse": "unconfirmed"
+  },
+  "attribution": "Parking and roadside services: CESTRIN / CNAIR S.A., ArcGIS (licence not stated; public information, reusable with credit (Law 179/2022))",
+  "checked": "2026-12-08",
+  "research": "Documentation/Research/07-candidate-sources/transport-infra.md (§1, recommendation 3)",
+  "comments": [
+    "Phase 0 of wave 23 (main session, 2026-12-08): ParcariPublic 927, SpatiiServiciiPublic 74, BenzinariiParcariCNAIRPublic 76 features on services9.arcgis.com/HV2pGmqrtzvagcSy (returnCountOnly); BenzinariiPublic answered 400 \"Invalid URL\" (moved or renamed; search owner:cestrin). Items last changed around 2020 (Research 07). Licence as for cestrin-road-programme. Agent P completes this entry.",
+    "Agent P (2026-12-08): read four public FeatureServers on services9.arcgis.com/HV2pGmqrtzvagcSy as GeoJSON (query where=1=1, outSR=4326, f=geojson): ParcariPublic (item 50643234c15341bebef05a9e38a7d863, 927 points, last edited 2020-04-09), SpatiiServiciiPublic (8f05fa9c32044b66b835ad810b02ff02, 74, 2020-03-24), BenzinariiParcariCNAIRPublic (ca7bd75e0d6f4cdb838d03d1ff37eaaf, 76, 2020-09-07) and BezinariiPublic (9497aa7df3ae4b958fad8f80ccd35756, 493, 2020-04-23; found by arcgis.com/sharing/rest/search?q=owner:cestrin; the name is misspelled, 'BenzinariiPublic' answers 400 Invalid URL). The date is each layer's editingInfo.lastEditDate.",
+    "Licence read on the four items (sharing/rest/content/items/<id>?f=json, 2026-12-08): licenseInfo is empty and accessInformation empty on all four, access 'public'; so the licence stays 'not stated' with the Law 179/2022 credit line.",
+    "Not published from the fuel layer: descriere (trade name, some are people's names), beneficiar (operating company, some sole traders named after a person) and avizate_neavizate (permit references)."
+  ]
+}

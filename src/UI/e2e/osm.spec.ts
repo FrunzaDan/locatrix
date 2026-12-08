@@ -34,10 +34,12 @@ test('shows an OSM pharmacy with its municipality, the ODbL attribution and the 
     new RegExp(`/places/${String(pharmacy.properties['uat'])}$`),
   );
   await expect(card(page)).toContainText('© OpenStreetMap contributors');
-  await expect(card(page).getByRole('link', { name: 'Open Database License 1.0' })).toHaveAttribute(
-    'href',
-    'https://opendatacommons.org/licenses/odbl/1-0/',
-  );
+  // The layer's own credit (the nearby-points list under the card credits its points too, wave A).
+  await expect(
+    card(page)
+      .getByRole('region', { name: 'About this layer' })
+      .getByRole('link', { name: 'Open Database License 1.0' }),
+  ).toHaveAttribute('href', 'https://opendatacommons.org/licenses/odbl/1-0/');
 
   // The map's attribution control names OSM, linked to the copyright page, while the layer is on.
   await expect(

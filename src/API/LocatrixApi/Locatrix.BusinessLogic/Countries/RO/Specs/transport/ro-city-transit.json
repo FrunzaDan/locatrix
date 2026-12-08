@@ -71,17 +71,17 @@
       "licence": {
         "id": "not-stated",
         "name": {
-          "en": "Licence not stated (no licence for the feed on gtfs.tpbi.ro or tpbi.ro)",
-          "ro": "Licență nemenționată (nicio licență pentru flux pe gtfs.tpbi.ro sau tpbi.ro)"
+          "en": "Licence not stated (no licence for the feed on gtfs.tpbi.ro or tpbi.ro); public information, reusable with credit (Law 179/2022)",
+          "ro": "Licență nemenționată (nicio licență pentru flux pe gtfs.tpbi.ro sau tpbi.ro); informație publică, reutilizabilă cu menționarea sursei (Legea 179/2022)"
         },
         "url": "https://tpbi.ro/termeni-si-conditii/",
         "commercialUse": "unconfirmed"
       },
       "attribution": {
-        "en": "Source: TPBI public transport timetable (GTFS), gtfs.tpbi.ro (licence not stated)",
-        "ro": "Sursa: mersul transportului public TPBI (GTFS), gtfs.tpbi.ro (licență nemenționată)"
+        "en": "Source: TPBI public transport timetable (GTFS), gtfs.tpbi.ro (licence not stated; public information, reusable with credit (Law 179/2022))",
+        "ro": "Sursa: mersul transportului public TPBI (GTFS), gtfs.tpbi.ro (licență nemenționată; informație publică, reutilizabilă cu menționarea sursei (Legea 179/2022))"
       },
-      "checked": "2026-12-05: gtfs.tpbi.ro's index page names only the association (\"Asociaia de Dezvoltare Intercomunitara pentru Transport Public Bucuresti-Ilfov\"), no licence; tpbi.ro has no open-data page, and its \"Termeni și Condiții\" grant no licence (\"Conținutul ... este proprietatea TPBI sau a părții care îl furnizează și este protejat de legislația privind proprietatea intelectuală\"). The feed itself is not mentioned; inside it, feed_info.txt names FlashWeb IT as publisher and attributions.txt ADTPBI as authority, with no licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published."
+      "checked": "2026-12-05: gtfs.tpbi.ro's index page names only the association (\"Asociaia de Dezvoltare Intercomunitara pentru Transport Public Bucuresti-Ilfov\"), no licence; tpbi.ro has no open-data page, and its \"Termeni și Condiții\" grant no licence (\"Conținutul ... este proprietatea TPBI sau a părții care îl furnizează și este protejat de legislația privind proprietatea intelectuală\"). The feed itself is not mentioned; inside it, feed_info.txt names FlashWeb IT as publisher and attributions.txt ADTPBI as authority, with no licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published. 2026-12-08: TPBI is an association of the Bucharest and Ilfov public authorities; an INS statistician told the owner by phone that Romanian public-institution data is public and free to use with the source given and the data unaltered, so the credit adds \"public information, reusable with credit (Law 179/2022)\" (Research 06); licence still not stated, commercial use unconfirmed."
     },
     {
       "source": "gtfs-ro-arad",

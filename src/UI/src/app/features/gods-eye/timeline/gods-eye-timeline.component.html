@@ -92,7 +92,13 @@
               (change)="onDate($any($event.target).value)"
             />
           </label>
-          <mat-slider class="slider" [min]="0" [max]="maxSeconds" [step]="step">
+          <mat-slider
+            class="slider"
+            [min]="0"
+            [max]="maxSeconds"
+            [step]="step"
+            [displayWith]="clockText"
+          >
             <input
               id="timetable-time"
               matSliderThumb

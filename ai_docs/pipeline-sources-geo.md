@@ -22,4 +22,5 @@ lives in the module READMEs. Part 1: [pipeline-sources](pipeline-sources.md); co
 | PNRR chargers | [Mdlpa](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Mdlpa/README.md) |
 | UWWTD agglomerations (91/271) `points` spec | [Anar](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Anar/README.md) |
 | Main roads of the noise maps (EPSG:3035 GPKG, length slips) | [Cnair](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Cnair/README.md) |
+| CESTRIN road programme (stages, opening-year text, lines drawn twice, length vs published) and roadside points (2020) | [Cestrin](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Cestrin/README.md) |
 | City GTFS feeds | [Gtfs](../src/API/LocatrixApi/Locatrix.BusinessLogic/Sources/Gtfs/README.md) |
