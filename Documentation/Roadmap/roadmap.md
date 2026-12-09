@@ -32,15 +32,15 @@ SITUR registers. Open, **assumed** until the owner says: CESTRIN km opened per y
 sections in use have no read year; month-and-year texts such as "SEPTEMBRIE 2020" could be read); a road drawn twice
 in one stage counted once (137 km); place files +21 MB from 25 road indicators (fewer stage × class pairs possible);
 SITUR zeros unflagged; no guides count (no place column; national only?); 17 ski slopes and 11 resorts named only by
-an area left unplaced; the accommodation file is 4.9 MB raw (404 KB gzip). **Next (owner, 2026-12-08):** fix the 13
-God's Eye e2e tests failing since waves A–C.
+an area left unplaced; the accommodation file is 4.9 MB raw (404 KB gzip). The 13 God's Eye e2e tests failing since
+waves A–C pass again (full run 2026-12-09 after scoping two axe checks: 269 passed, 0 failed).
 
 **Done: wave 22** (2026-12-07, `history.md`; ADR-0070 accepted, ADRs 0071–0072 proposed). Open from it: the local
 data (climate break flag, notes) is not released (owner's word; `pack.sh` refuses `--keep` builds, reminds without a
 full e2e pass); full desktop e2e 615 s vs the 480 s target (timetable, place-page, dark-mode, live, nearby; the place
 page's whole-page axe); per-step reachability hashing of `Core/` (ADR-0071 option 3) if a `Core/` edit's 621 s full
-build is still too long; `TIMING` defined twice (`playwright.config.ts`, `affected.mjs`); Gaps weighting covers rates
-only, percentages weighted by the whole population (notes say so); `e2e-tests.md` 74 lines (split the wave history).
+build is still too long; Gaps weighting covers rates
+only, percentages weighted by the whole population (notes say so).
 
 **Done: wave 21** (2026-12-07, `history.md`; ADRs 0068 accepted, 0070). Open from it: a sourced cause for turnout above
 100 % (the law note says only what is allowed); the `ro-climate-uat` 2026 year when complete; the Gaps gallery has no

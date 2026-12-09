@@ -73,3 +73,13 @@ plan questions 5–8 assumed).
   tests). Per spec: correlation-templates 259 → 35 s, representation 454 → 68 s, place-sections 258 → 95 s,
   place-twins 124 → 53 s, scenes 181 → 124 s; smoke.spec +26 s. The ≤ 8 min target is not met: next are timetable
   (163 s), place-page (152 s), dark-mode (141 s), live (120 s), nearby (106 s).
+
+## Amendment (2026-12-09, owner): the dark place page and the God's Eye dossier are audited by part
+
+Under a full parallel run, the whole-page axe pass in `dark-mode.spec.ts` (the place page) and in `change-map.spec.ts`
+(God's Eye with a place's dossier, which lists every dataset of the place, ~48k elements) went past the 60 s test
+timeout. Both now use `audit(page, ...within)`: dark mode audits each kind of place-page part once (header, facts,
+breadcrumbs, section nav, headlines, stand-out, the first value section, Two sources, representation, twins,
+neighbours, nearby, children, gaps, sources, downloads); change-map audits the layer panel, the table and the
+dossier's header, actions and mapped dataset. The whole place page stays audited in light by `place-page.spec.ts`;
+the whole of God's Eye by `a11y-axe.spec.ts` and `dark-mode.spec.ts` (without a place selected).

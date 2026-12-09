@@ -10,32 +10,34 @@
 - Credits (owner, 2026-12-08, after an INS statistician's call, Research 06): `aep-prezenta`,
   `mdlpa-local-budgets-site`, `gtfs-tpbi` add "public information, reusable with credit (Law 179/2022)"; 27 datasets
   and `transit` rebuilt. The full `./build-test.sh` then: 13 of 270 God's Eye e2e failed (stale selectors from waves
-  A–C: `.layers` matches 2 elements, the live timeline's "7 d" radio). **Next (owner): fix those 13.**
+  A–C: `.layers` matches 2 elements, the live timeline's "7 d" radio). Fixed in the specs of `d0b4970` and `6e1f4ed`:
+  a full e2e run after `6e1f4ed` had 268 passed and 1 failed (`dark-mode` place-page axe timeout under load; passes
+  alone), timing 27 passed.
 - Wave 23 (2026-12-08; ADR-0076 proposed; owner's go, e2e skipped) is done and merged: CESTRIN road programme
   (overlay, km per place, density, scene `roads-being-built`), CESTRIN roadside points (4 overlays, 2020), SITUR
   registers (7 datasets, counts only) and an INS–SITUR two-source check. Gate `--skip-e2e` passed (.NET 2082); **not
-  opened in a browser**. Assumed choices in the roadmap ("Done: wave 23"). Plan and clones deleted. Not committed.
+  opened in a browser**. Assumed choices in the roadmap ("Done: wave 23"). Plan and clones deleted. Committed (`6e1f4ed`).
 - Wave B (2026-12-07, after wave A; ADR-0074 proposed; owner: "B, then C", smooth follow, skip e2e, all 28 feeds)
   is done and merged: timeline bar, event feed, scheduled city transit (pipeline step `transit`, `transit/RO/`), train
   and city vehicle card with Follow (`ai_docs/gods-eye-time.md`). Gate `--skip-e2e` passed; **not opened in a browser,
   no e2e** (several e2e locators were moved to the timeline bar without running). Owner answered 2026-12-08: the metro
-  is interpolated (transit rebuilt). Not committed.
+  is interpolated (transit rebuilt). Committed.
 - Wave C (2026-12-08; ADR-0075 proposed; chained after B) is done and merged: draw an area → report (`area=`), measure,
   watch list (`pins=`), fixed-grammar questions in the command box, overlay feature search from `search/RO/features.json`
   (pipeline step `search-index`), research note 12 on keyless live sources (`ai_docs/gods-eye-analyst.md`). Gate
-  `--skip-e2e` passed; **not opened in a browser, no e2e**. Owner questions in the roadmap row "Wave C". Not committed.
+  `--skip-e2e` passed; **not opened in a browser, no e2e**. Owner questions in the roadmap row "Wave C". Committed.
 - Recommended next: `./run.sh` and look at God's Eye (timeline, transit, follow, draw, pins, questions), then
   `./build-test.sh --full` (several e2e locators moved to the timeline bar); no owner questions open from waves B and C.
 - Wave A (2026-12-07, after wave 22; ADR-0073 proposed; UI only) is done and merged: God's Eye counts in view, view
   summary, grouped layer rows, status strip, command box and keys, coordinates in the search, nearby from a point
   (`ai_docs/gods-eye-console.md`). Gate `./build-test.sh --skip-e2e` (owner: no e2e) passed; **not opened in a browser
-  and no e2e run**: run `./run.sh` and look, then `./build-test.sh` (smoke + affected) when convenient. Not committed.
+  and no e2e run**: run `./run.sh` and look, then `./build-test.sh` (smoke + affected) when convenient. Committed.
 - Wave 22 (2026-12-07, ADR-0070 accepted, ADRs 0071–0072 proposed) is done and merged: build speed (flood and climate
   caches keyed by what they compute, `build --keep`, comment-insensitive code hashes; full build 621 s), a tiered e2e
   gate (`./build-test.sh` = smoke + affected, `--full` before a release), climate 2023 break, check names with the
   county, weighted Gini/CV on the Gaps tab. Summary in `history.md`; choices in the roadmap row "Wave 22". Plan and
   clones deleted.
-- **Not committed.** Last commit: `327d5f2` (the owner's, wave 21).
+- Committed by the owner up to `6e1f4ed` (wave 23).
 - The local data is a full build of the wave 22 tree, newer than the pinned bundle `data-2026-12-07T15-38-37Z`
   (released after wave 21; `data-bundle.json` points to it, committed): it adds the climate 2023 flag and notes. A
   release only on the owner's word (`./build-test.sh --full` passed on it). `data/raw` holds the ANM grids (7.6 GiB)

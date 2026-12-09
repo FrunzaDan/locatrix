@@ -29,10 +29,24 @@ after wave 22; wave 23 (CESTRIN and SITUR, ADR-0076) is done; nothing is running
 
 ## Last verified
 
+2026-12-09, e2e type check in the gate (`build-test.sh` step 4: `tsc -p e2e/tsconfig.json`; `TIMING` in
+`e2e/projects.mjs`; e2e `tsc` errors in pages and city-transit fixed): `./build-test.sh --skip-e2e` passed: .NET
+2082/2082; web 248 files; format, lint, e2e types, schema, translations clean. e2e not run in the gate (the three
+touched specs passed alone, 18 tests).
+
+2026-12-09, axe scoped by part in `dark-mode` (place page) and `change-map` (God's Eye dossier) (ADR-0072
+amendment): full desktop e2e 269 passed, 2 skipped, 0 failed in 10.1 min (same dist). Alone: dark place page
+30 → 20 s, change-map God's Eye 35 → 16 s; 4 parallel copies each all pass. Timing project not rerun (no change).
+
+2026-12-08, e2e after commit `6e1f4ed` (dist of 22:01, no app change since): full desktop 268 passed, 1 failed, 2
+skipped (11.1 min); timing 27 passed (2.2 min). The 13 God's Eye failures from waves A–C are gone (fixed in the specs
+of `d0b4970` and `6e1f4ed`). The one failure is `dark-mode` "a place page passes axe in dark" (60 s timeout under
+load; passes alone in 30 s; a God's Eye `change-map` test did the same once). Not opened in a browser.
+
 2026-12-08, after wave 23: `build --only` of the CESTRIN and SITUR ids (+ places, links, search index, checks);
 `./build-test.sh --skip-e2e`: .NET 2082/2082; web 247 files; format, lint, translations clean. Not opened in a
 browser; e2e not run. The full run before the wave (credit change) had 13 God's Eye e2e failures from waves A–C
-(stale selectors); fixing them is next (owner).
+(stale selectors); fixed since (entry above).
 
 2026-12-08, EMSC live layer (owner): catalog rebuilt (two live layers); `./build-test.sh --skip-e2e`: .NET
 1993/1993; web 247 files; clean. The translation cache (`TextTranslations`) is now thread-safe: parallel tests broke
@@ -101,7 +115,7 @@ web 223 files / 1586 tests; initial bundle 698.48 kB, as before the wave (the 69
 - Wave 19: links:
   counties have no within check (their parent is the country); a straight trend can predict impossible values (shown as
   computed), and the residual table prints "%" for percentage points; God's Eye loads 50 or 56 requests run to run
-  (budgets from the larger); `npx tsc -p e2e/tsconfig.json` fails in `city-transit.spec.ts` (before the wave).
+  (budgets from the larger).
 - Data notes: population by domicile includes emigrants; UAT areas differ from INS's land fund by a median 0.46 %;
   OSM coverage is uneven; development-region boundaries are Locatrix's unions of counties.
 - Map and UI:
@@ -113,7 +127,7 @@ web 223 files / 1586 tests; initial bundle 698.48 kB, as before the wave (the 69
 - UX wave 2: `shell.component.scss` is 8.85 kB (budget warning 6 kB); the 3D quarter turn uses echarts-gl private
   members (no turn if they change); the "Recently changed" dot and relative dates use the browser clock.
 - e2e under full parallel load: long axe runs on big pages (place pages, the live dossier) can pass 60 s; they pass
-  alone in 43–50 s (the same before and after the M3 splits). Place pages have ~47.5k elements, mostly source chips.
+  alone in 30–50 s (`dark-mode` place page and `change-map` God's Eye now audit parts, 2026-12-09) (the same before and after the M3 splits). Place pages have ~47.5k elements, mostly source chips.
 - Hosting: no host chosen (O8); only the `_headers` sample was run (locally); `E2E_BASE_URL` untested.
 - The IGSU flood package expires 2027-02-24: builds warn from 2026-12-26 and fail after. Checked 2026-12-07: data.gov.ro
   `zone-de-risc-natural` still has only the 2025-03-25 `NZ.gdb.zip` (the one cached; package metadata touched

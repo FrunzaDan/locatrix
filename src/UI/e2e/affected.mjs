@@ -29,6 +29,7 @@ import {
 } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { TIMING } from './projects.mjs';
 
 const UI = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = resolve(UI, '../..');
@@ -39,8 +40,8 @@ export const DATA_STAMP = join(RESULTS, 'e2e-data-stamp.json');
 export const FULL_PASS = join(RESULTS, 'e2e-full-pass.json');
 /** The tag of the smoke tests (`test('…', { tag: '@smoke' }, …)`): they run in every tier. */
 export const SMOKE = '@smoke';
-/** Specs of the "timing" project (playwright.config.ts `TIMING`): one worker, after the rest. */
-export const TIMING = /(gods-eye-response|indicator-picker|analytics-gallery)\.spec\.ts$/;
+/** Specs of the "timing" project (projects.mjs): one worker, after the rest. Re-exported for affected-tests.mjs. */
+export { TIMING };
 
 /** The data the e2e run reads: the production build's copy, else the pipeline's output. */
 export function dataDir() {

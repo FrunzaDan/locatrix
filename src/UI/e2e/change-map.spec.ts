@@ -148,15 +148,24 @@ test("God's Eye maps the % change, with the inputs in the table, the CSV and the
   await table.getByPlaceholder('Filter by name').fill(c.county.name);
   await expect(table.locator('tr', { hasText: c.county.name }).first()).toContainText(c.change);
   expectInputs(await csvOf(page, table), c);
-  await audit(page);
+  // The parts this test reads; the dossier holds every dataset of the place (~48k elements, 9 s of axe): only its head
+  // and the mapped dataset. The whole of God's Eye: a11y-axe.spec.ts (light) and dark-mode.spec.ts (dark).
+  const dossierPart = (css: string) => dossier.locator(`lx-place-dossier > ${css}`);
+  await audit(
+    page,
+    layers,
+    table,
+    dossierPart('header'),
+    dossierPart('.actions'),
+    dossierPart('section').filter({ has: page.locator('.active-note') }),
+  );
 });
 
 test('a change map at municipality level loads only the two years it compares', async ({
   page,
 }) => {
   const dataset = published.dataset('ro-dwelling-stock');
-  // The catalog lists every period; the fixture's type leaves them out.
-  const { periods } = dataset as typeof dataset & { periods: string[] };
+  const { periods } = dataset;
   const [from, to] = [periods.at(-11)!, periods.at(-1)!];
   const loaded: { file: string; size: number }[] = [];
   page.on('response', async (response) => {

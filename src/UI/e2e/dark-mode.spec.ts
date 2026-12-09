@@ -99,7 +99,28 @@ test('a place page passes axe in dark and prints light', async ({ page }) => {
   await page.goto(`places/${county.id}`);
   await expect(page.getByRole('heading', { level: 2, name: 'Values by category' })).toBeVisible();
   expect(await theme(page)).toEqual({ attribute: 'dark', background: DARK_BG });
-  await audit(page);
+  // Every kind of part once: axe over the whole ~47k-element page passed 60 s under load. The other value sections
+  // repeat the first one's components; the whole page in light: place-page.spec.ts.
+  const section = (heading: string) => page.locator(`section[aria-labelledby="${heading}"]`);
+  await audit(
+    page,
+    page.locator('lx-page-header'),
+    page.getByTestId('place-hero-facts'),
+    page.locator('lx-place-breadcrumbs'),
+    page.locator('lx-section-nav'),
+    section('place-headlines'),
+    section('place-stand-out'),
+    page.locator('section.values > section.lx-card').first(),
+    section('place-two-sources'),
+    page.locator('lx-place-representation'),
+    page.locator('lx-place-twins'),
+    section('place-neighbours'),
+    page.locator('lx-place-nearby'),
+    section('place-children'),
+    section('place-gaps'),
+    section('place-sources'),
+    section('place-downloads'),
+  );
 
   await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
   await expect.poll(() => theme(page)).toEqual({ attribute: 'light', background: LIGHT_BG });

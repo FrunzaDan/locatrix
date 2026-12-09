@@ -1,15 +1,11 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
+import { TIMING } from './projects.mjs';
 
 const PORT = Number(process.env['E2E_PORT'] ?? 4400);
 /** E2E_BASE_URL (e.g. https://example.org/) runs the suite against that host instead of the local server. */
 const REMOTE = process.env['E2E_BASE_URL']?.replace(/\/*$/, '/');
-/**
- * Specs that assert on response times (ms after a click or key). They run in their own project, one at a time:
- * `./build-test.sh` runs them after the rest, so the other workers' load does not decide the result.
- */
-const TIMING = /(gods-eye-response|indicator-picker|analytics-gallery)\.spec\.ts$/;
 const DESKTOP = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } };
 
 /**

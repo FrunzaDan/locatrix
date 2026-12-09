@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds everything (./build.sh), then checks and tests it: .NET format check and tests, the
-# Angular app's Prettier check, lint and tests, and the end-to-end suite in a real browser against
+# Angular app's Prettier check, lint, e2e type check and tests, and the end-to-end suite in a real browser against
 # the production build. It does not download data: ./run.sh --rebuild-data runs the pipeline.
 # Pass --skip-tests to skip all test steps, or --skip-e2e to skip only the browser tests. While working, --changed
 # runs only the browser tests the uncommitted changes can affect (src/UI/e2e/affected.mjs); before a commit or at the
@@ -68,11 +68,13 @@ else
   (cd "$ROOT_DIR" && dotnet test --solution "$SLN" --no-build --configuration Debug)
 fi
 
-echo "==> [4/6] Checking formatting, linting and translations of the Angular app"
+echo "==> [4/6] Checking formatting, linting, e2e types and translations of the Angular app"
 (
   cd "$UI_DIR"
   npm run format:check
   npm run lint
+  # The e2e specs and helpers type-check: Playwright only strips their types, and the app build does not read them.
+  npx tsc --noEmit -p e2e/tsconfig.json
   # The artifact types generated from schema/ are current and the hand-written interfaces mirror them (ADR-0033).
   npm run schema:check
   # Every message translated, none stale or in the wrong area file (ADR-0026).

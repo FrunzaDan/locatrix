@@ -12,7 +12,8 @@ test('the dashboard lists the newest changes from the changelog, linked to their
   page,
 }) => {
   const { datasets, overlays = [] } = published.catalog();
-  const listed = new Map([
+  // Keyed by "<kind>/<id>": changelog entries carry their kind as a plain string.
+  const listed = new Map<string, string>([
     ...datasets.map((d) => [`dataset/${d.id}`, d.title] as const),
     ...overlays.map((o) => [`overlay/${o.id}`, o.title] as const),
   ]);

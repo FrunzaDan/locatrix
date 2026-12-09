@@ -11,10 +11,11 @@ everything, `build-test.sh` builds and checks/tests everything, `run.sh` starts 
   `public/data/places` is missing (ADR-0037); in `src/UI`: npm ci, production build. Renames
   node_modules before deleting it (`npm ci` hits ENOTEMPTY when Finder writes a .DS_Store mid-delete).
 - `build-test.sh [--full | --base <ref>] [--skip-tests] [--skip-e2e]`: `build.sh`, then .NET format and tests,
-  format:check, lint, web tests (+ `node --test e2e/affected-tests.mjs`), e2e. Browser tiers (ADR-0072,
-  [e2e-tests](e2e-tests.md)): default smoke + the specs affected by code since `--base` (default `HEAD`) and data since
-  the last passing run; a wave's gate passes `--base <wave base>`; `--full` everything, before a data release or
-  deploy. `--changed` is an alias of the default. Neither script runs the pipeline.
+  format:check, lint, `tsc -p e2e/tsconfig.json` (Playwright only strips types), web tests (+ `node --test
+  e2e/affected-tests.mjs`), e2e. Browser tiers (ADR-0072, [e2e-tests](e2e-tests.md)): default smoke + the specs
+  affected by code since `--base` (default `HEAD`) and data since the last passing run; a wave's gate passes
+  `--base <wave base>`; `--full` everything, before a data release or deploy. `--changed` is an alias of the default.
+  Neither script runs the pipeline.
 - `run.sh [--lang en|ro|all] [--rebuild-data|--refresh-data] [--fetch-basemap]`: data from the bundle when missing (else
   the pipeline), the basemap server on 4211 (`BASEMAP_PORT`), then `npm start` (`/en/` on 4210; `ro`: 4212; `all`: both,
   so the switch works); each `ng serve` proxies `/basemap` and the other language (`proxy*.conf.mjs`).

@@ -21,6 +21,8 @@ interface DatasetEntry {
   sourceIds: string[];
   status: string;
   geoLevels: string[];
+  /** Every period the dataset publishes, oldest first (the catalog's `periods`). */
+  periods: string[];
   observationsPath: string;
   indicators: {
     id: string;

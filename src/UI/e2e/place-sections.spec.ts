@@ -217,7 +217,7 @@ test.describe('place-page sections', () => {
     await expect(row.locator('td').nth(3)).toHaveText('–');
 
     await checkTwoSources(page, 'lau', uat.id);
-    // The section with the county's value and Two sources; the whole page: place-page.spec.ts and dark-mode.spec.ts.
+    // The section with the county's value and Two sources; the whole page: place-page.spec.ts (dark: dark-mode.spec.ts).
     await audit(
       page,
       page.locator('section.values > section.lx-card').filter({ has: table }),
@@ -249,7 +249,7 @@ test.describe('place-page sections', () => {
     // The country is the reference, not an ancestor whose values are shown.
     await expect(page.locator('.values-table .from')).toHaveCount(0);
     await checkTwoSources(page, 'nuts3', place.id);
-    // The first section and Two sources; the whole page: place-page.spec.ts and dark-mode.spec.ts.
+    // The first section and Two sources; the whole page: place-page.spec.ts (dark: dark-mode.spec.ts).
     await audit(
       page,
       page.locator('section.values > section.lx-card').first(),
@@ -312,7 +312,7 @@ test.describe('place-page sections', () => {
         table.locator('tbody th .indicator-name', { hasText: exactly(part.name) }),
       ).toHaveCount(0);
     }
-    // The section with the bar; the whole page: place-page.spec.ts and dark-mode.spec.ts.
+    // The section with the bar; the whole page: place-page.spec.ts (dark: dark-mode.spec.ts).
     await audit(page, section);
   });
 });
