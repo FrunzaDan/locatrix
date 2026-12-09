@@ -3309,6 +3309,508 @@
           "ro": "Județele sunt locuri, nu persoane: nimic de aici nu spune cum se descurcă vreo clasă, vreun profesor sau vreun elev anume."
         }
       ]
+    },
+    {
+      "id": "firms-and-local-money",
+      "theme": "economy",
+      "title": {
+        "en": "More firms, more local money?",
+        "ro": "Mai multe firme, mai mulți bani locali?"
+      },
+      "question": {
+        "en": "Do municipalities with more firms in operation per 1,000 inhabitants also collect more own revenue per inhabitant?",
+        "ro": "Încasează localitățile cu mai multe firme în funcțiune la 1.000 de locuitori și venituri proprii mai mari pe locuitor?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-local-budget-per-capita",
+          "indicatorId": "own_revenue_per_capita"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-onrc-firms-per-1000",
+          "indicatorId": "firms_operating_per_1000"
+        },
+        "period": "2026"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether the dots rise together, the places with many firms but little own revenue (and the reverse), and whether the pattern holds inside each county.",
+        "ro": "Dacă punctele urcă împreună, localitățile cu multe firme, dar cu venituri proprii mici (și invers), și dacă tiparul se păstrează în interiorul fiecărui județ."
+      },
+      "caveats": [
+        {
+          "en": "Firms are counted at their seat, not where they work: Bucharest, Ilfov and county seats hold the seats of firms active elsewhere.",
+          "ro": "Firmele sunt numărate la sediul lor, nu acolo unde lucrează: Bucureștiul, Ilfovul și reședințele de județ găzduiesc sediile unor firme active în alte locuri."
+        },
+        {
+          "en": "Firms in operation are those of the trade register on its date in 2026; own revenue is for 2024 and includes the municipality's shares of the income tax on wages.",
+          "ro": "Firmele în funcțiune sunt cele din registrul comerțului la data lui din 2026; veniturile proprii sunt pentru 2024 și includ cotele localității din impozitul pe venitul din salarii."
+        }
+      ]
+    },
+    {
+      "id": "new-firms-and-unemployment",
+      "theme": "economy",
+      "title": {
+        "en": "New firms where jobs are scarce?",
+        "ro": "Firme noi acolo unde locurile de muncă sunt puține?"
+      },
+      "question": {
+        "en": "Are fewer firms registered per 1,000 inhabitants in the counties with a higher registered unemployment rate?",
+        "ro": "Se înregistrează mai puține firme la 1.000 de locuitori în județele cu o rată mai mare a șomajului înregistrat?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-registered-unemployment",
+          "indicatorId": "unemployment_rate"
+        },
+        "period": "2025-12"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-onrc-registrations-per-1000",
+          "indicatorId": "registrations_per_1000"
+        },
+        "period": "2025"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Which way the dots slope, where Bucharest and Ilfov sit, and the counties that register many firms despite high unemployment (or few despite low unemployment).",
+        "ro": "Încotro se înclină punctele, unde se află Bucureștiul și Ilfovul și județele care înregistrează multe firme deși au șomaj mare (sau puține deși au șomaj mic)."
+      },
+      "caveats": [
+        {
+          "en": "Firms are counted at their seat, not where they work: Bucharest, Ilfov and county seats hold the seats of firms active elsewhere.",
+          "ro": "Firmele sunt numărate la sediul lor, nu acolo unde lucrează: Bucureștiul, Ilfovul și reședințele de județ găzduiesc sediile unor firme active în alte locuri."
+        },
+        {
+          "en": "Registrations are the firms registered in 2025 at today's seat, those removed since included; unemployment is ANOFM's registered rate for December 2025, which leaves out people who do not register.",
+          "ro": "Înregistrările sunt firmele înregistrate în 2025, la sediul de azi, inclusiv cele radiate între timp; șomajul este rata înregistrată a ANOFM din decembrie 2025, care îi lasă deoparte pe cei care nu se înregistrează."
+        }
+      ]
+    },
+    {
+      "id": "sole-traders-and-density",
+      "theme": "economy",
+      "title": {
+        "en": "Sole traders: a countryside way of working?",
+        "ro": "Persoanele fizice autorizate: un mod de lucru de la țară?"
+      },
+      "question": {
+        "en": "Is the share of sole traders and family businesses among the firms in operation higher in the less densely populated municipalities?",
+        "ro": "Este ponderea persoanelor fizice autorizate și a întreprinderilor individuale și familiale în firmele în funcțiune mai mare în localitățile mai puțin dens populate?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-population-density",
+          "indicatorId": "population_density"
+        },
+        "period": "2026"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-onrc-sole-trader-share",
+          "indicatorId": "sole_trader_share"
+        },
+        "period": "2026"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether the share falls as density rises, how widely the sparsely populated communes spread, and the towns that keep a high share.",
+        "ro": "Dacă ponderea scade când densitatea crește, cât de mult se împrăștie comunele slab populate și orașele care păstrează o pondere mare."
+      },
+      "caveats": [
+        {
+          "en": "The share is of the firms in operation in the trade register on its date in 2026, at their seat; a sole trader's seat is often the owner's home.",
+          "ro": "Ponderea este din firmele în funcțiune din registrul comerțului la data lui din 2026, la sediul lor; sediul unei persoane fizice autorizate este adesea locuința titularului."
+        },
+        {
+          "en": "Density is the population by domicile per km² of the municipality; a few dense cities stretch the X axis, so try the log scale.",
+          "ro": "Densitatea este populația după domiciliu pe km² al localității; câteva orașe dense lungesc axa X, așa că încercați scara logaritmică."
+        }
+      ]
+    },
+    {
+      "id": "sole-traders-older-places",
+      "theme": "economy",
+      "title": {
+        "en": "Older places, more sole traders?",
+        "ro": "Localități mai îmbătrânite, mai multe persoane fizice autorizate?"
+      },
+      "question": {
+        "en": "Is the share of sole traders and family businesses higher where more of the people are 65 or older, and does that hold once population density is taken into account?",
+        "ro": "Este ponderea persoanelor fizice autorizate și a întreprinderilor individuale și familiale mai mare acolo unde mai mulți oameni au 65 de ani sau peste și se păstrează asta când se ține seama de densitatea populației?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-population-age-structure",
+          "indicatorId": "share_65_plus"
+        },
+        "period": "2026"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-onrc-sole-trader-share",
+          "indicatorId": "sole_trader_share"
+        },
+        "period": "2026"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-population-density",
+          "indicatorId": "population_density"
+        },
+        "period": "2026"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "How the link between age and the sole traders' share changes once density is the third axis (the partial correlation in the reading), and the communes far from the cloud.",
+        "ro": "Cum se schimbă legătura dintre vârstă și ponderea persoanelor fizice autorizate când densitatea este a treia axă (corelația parțială din interpretare) și comunele aflate departe de nor."
+      },
+      "caveats": [
+        {
+          "en": "The share is of the firms in operation in the trade register on its date in 2026, at their seat; the age shares and density are for 1 January 2026, by domicile.",
+          "ro": "Ponderea este din firmele în funcțiune din registrul comerțului la data lui din 2026, la sediul lor; ponderile de vârstă și densitatea sunt la 1 ianuarie 2026, după domiciliu."
+        },
+        {
+          "en": "Places, not people: an older place with many sole traders does not show that older people run them.",
+          "ro": "Locuri, nu oameni: o localitate îmbătrânită cu multe persoane fizice autorizate nu arată că oamenii în vârstă le conduc."
+        }
+      ]
+    },
+    {
+      "id": "firm-age-and-population-change",
+      "theme": "economy",
+      "title": {
+        "en": "Old firms, shrinking places?",
+        "ro": "Firme vechi, localități care se micșorează?"
+      },
+      "question": {
+        "en": "Did the municipalities whose firms in operation are older, by median years since registration, lose more of their population since 2011?",
+        "ro": "Au pierdut mai mult din populație din 2011 încoace localitățile ale căror firme în funcțiune sunt mai vechi, după numărul median de ani de la înregistrare?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-onrc-firm-age",
+          "indicatorId": "onrc_median_age"
+        },
+        "period": "2026"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-population-uat",
+          "indicatorId": "population_domicile"
+        },
+        "period": "2026"
+      },
+      "yFrom": "2011",
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether the places with young firms are the ones that grew (look around the large cities), the places with old firms and a falling population, and how widely small communes with few firms scatter.",
+        "ro": "Dacă localitățile cu firme tinere sunt cele care au crescut (priviți în jurul orașelor mari), localitățile cu firme vechi și populație în scădere și cât de mult se împrăștie comunele mici, cu puține firme."
+      },
+      "caveats": [
+        {
+          "en": "The median age is of the firms still in operation on the register's date in 2026: firms that closed are not in it, so it says how old the survivors are, not how long firms last.",
+          "ro": "Vârsta mediană este a firmelor încă în funcțiune la data registrului din 2026: firmele închise nu intră în ea, deci arată cât de vechi sunt cele rămase, nu cât durează firmele."
+        },
+        {
+          "en": "The population is by domicile, which counts people living abroad; firms are counted at their seat.",
+          "ro": "Populația este după domiciliu, care îi numără și pe cei plecați în străinătate; firmele sunt numărate la sediul lor."
+        }
+      ]
+    },
+    {
+      "id": "turnover-per-employee-and-motorways",
+      "theme": "economy",
+      "title": {
+        "en": "Motorways and productive firms?",
+        "ro": "Autostrăzi și firme mai productive?"
+      },
+      "question": {
+        "en": "Is the net turnover per employee of the firms seated in a county higher where there are more kilometres of motorway and expressway in use per 1,000 km²?",
+        "ro": "Este cifra de afaceri netă pe salariat a firmelor cu sediul într-un județ mai mare acolo unde sunt mai mulți kilometri de autostradă și drum expres în folosință la 1.000 km²?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-road-programme-density",
+          "indicatorId": "motorway_expressway_km_per_1000km2"
+        },
+        "period": "2026"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-mf-statements-ratios",
+          "indicatorId": "mf_turnover_per_employee"
+        },
+        "period": "2024"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "The counties with no motorway at all, whether the trend holds without Bucharest and Ilfov, and the counties far above or below it.",
+        "ro": "Județele fără nicio autostradă, dacă tendința se păstrează fără București și Ilfov și județele aflate mult deasupra sau dedesubtul ei."
+      },
+      "caveats": [
+        {
+          "en": "Turnover and employees are counted at the firm's seat, not where the work is done: Bucharest, Ilfov and county seats carry the turnover and employees of firms active across the country.",
+          "ro": "Cifra de afaceri și salariații sunt numărați la sediul firmei, nu acolo unde se lucrează: Bucureștiul, Ilfovul și reședințele de județ poartă cifra de afaceri și salariații unor firme active în toată țara."
+        },
+        {
+          "en": "Turnover is for 2024 in lei at current prices, from the financial statements firms file with the Ministry of Finance; the roads are CESTRIN's programme of 2026, roads in use only.",
+          "ro": "Cifra de afaceri este pentru 2024, în lei la prețuri curente, din situațiile financiare depuse de firme la Ministerul Finanțelor; drumurile sunt programul CESTRIN din 2026, doar cele în folosință."
+        }
+      ]
+    },
+    {
+      "id": "loss-making-firms-and-unemployment",
+      "theme": "economy",
+      "title": {
+        "en": "Do firms lose money where work is scarce?",
+        "ro": "Pierd firmele bani acolo unde munca e puțină?"
+      },
+      "question": {
+        "en": "Is the share of firms reporting a net loss for 2021 higher in the counties where more of the active population was unemployed at the 2021 census?",
+        "ro": "Este ponderea firmelor care raportează pierdere netă pentru 2021 mai mare în județele în care o parte mai mare din populația activă era șomeră la recensământul din 2021?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-census-2021-activity-rates",
+          "indicatorId": "unemployed_share_of_active"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-mf-statements-ratios",
+          "indicatorId": "mf_loss_making_share"
+        },
+        "period": "2021"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Which way the dots slope, and the counties around the large cities, where many young firms file their first statements.",
+        "ro": "Încotro se înclină punctele și județele din jurul orașelor mari, unde multe firme tinere își depun primele situații financiare."
+      },
+      "caveats": [
+        {
+          "en": "The share counts every firm that filed statements for 2021, at its seat, including firms with little or no activity.",
+          "ro": "Ponderea numără fiecare firmă care a depus situații financiare pentru 2021, la sediul ei, inclusiv firmele cu activitate mică sau deloc."
+        },
+        {
+          "en": "Census unemployment is what residents declared on 1 December 2021, not the registered unemployment rate.",
+          "ro": "Șomajul de la recensământ este cel declarat de rezidenți la 1 decembrie 2021, nu rata șomajului înregistrat."
+        }
+      ]
+    },
+    {
+      "id": "firm-seats-and-workplaces",
+      "theme": "economy",
+      "title": {
+        "en": "Where firms are registered, where they work",
+        "ro": "Unde sunt înregistrate firmele, unde lucrează"
+      },
+      "question": {
+        "en": "Do the counties with more active local units (workplaces) per 1,000 inhabitants also hold more firms in operation on the trade register per 1,000 inhabitants?",
+        "ro": "Au județele cu mai multe unități locale active (locuri de muncă) la 1.000 de locuitori și mai multe firme în funcțiune în registrul comerțului la 1.000 de locuitori?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-ins-business-per-1000",
+          "indicatorId": "local_units_per_1000"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-onrc-firms-per-1000",
+          "indicatorId": "firms_operating_per_1000"
+        },
+        "period": "2026"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Counties above the trend hold more firm seats than their workplaces suggest (find Bucharest and Ilfov); counties below it may host workplaces of firms seated elsewhere.",
+        "ro": "Județele de deasupra tendinței găzduiesc mai multe sedii de firme decât sugerează locurile lor de muncă (căutați Bucureștiul și Ilfovul); cele de dedesubt pot găzdui locuri de muncă ale unor firme cu sediul în altă parte."
+      },
+      "caveats": [
+        {
+          "en": "INS counts the active local units of 2024 where they are, from its statistics; the trade register counts firms in operation on its date in 2026 at their seat, sole traders and firms that do no business included.",
+          "ro": "INS numără unitățile locale active din 2024 acolo unde se află, din statisticile sale; registrul comerțului numără firmele în funcțiune la data lui din 2026, la sediu, inclusiv persoanele fizice autorizate și firmele fără activitate."
+        },
+        {
+          "en": "Both are divided by the population by domicile.",
+          "ro": "Ambele sunt împărțite la populația după domiciliu."
+        }
+      ]
+    },
+    {
+      "id": "new-firms-where-people-arrive",
+      "theme": "economy",
+      "title": {
+        "en": "New firms where newcomers settle?",
+        "ro": "Firme noi acolo unde se stabilesc oameni noi?"
+      },
+      "question": {
+        "en": "Were more firms registered per 1,000 inhabitants in 2025 in the municipalities that more people moved their domicile to that year?",
+        "ro": "S-au înregistrat în 2025 mai multe firme la 1.000 de locuitori în localitățile în care și-au mutat domiciliul mai mulți oameni în acel an?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-domicile-migration-rates",
+          "indicatorId": "domicile_arrivals_per_1000"
+        },
+        "period": "2025"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-onrc-registrations-per-1000",
+          "indicatorId": "registrations_per_1000"
+        },
+        "period": "2025"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "The communes around the large cities, the small places where a handful of registrations make a high rate, and whether the pattern holds inside each county.",
+        "ro": "Comunele din jurul orașelor mari, localitățile mici în care câteva înregistrări dau o rată mare și dacă tiparul se păstrează în interiorul fiecărui județ."
+      },
+      "caveats": [
+        {
+          "en": "Firms are counted at their seat, not where they work: Bucharest, Ilfov and county seats hold the seats of firms active elsewhere.",
+          "ro": "Firmele sunt numărate la sediul lor, nu acolo unde lucrează: Bucureștiul, Ilfovul și reședințele de județ găzduiesc sediile unor firme active în alte locuri."
+        },
+        {
+          "en": "Registrations are counted at today's seat, so a firm registered in 2025 that moved since counts where it is now; a change of domicile is an official change of address, not always a move.",
+          "ro": "Înregistrările sunt numărate la sediul de azi, așa că o firmă înregistrată în 2025 care s-a mutat între timp contează acolo unde este acum; o schimbare de domiciliu este o schimbare oficială de adresă, nu întotdeauna o mutare."
+        }
+      ]
+    },
+    {
+      "id": "richer-counties-more-new-firms",
+      "theme": "economy",
+      "title": {
+        "en": "Richer counties, more new firms?",
+        "ro": "Județe mai bogate, mai multe firme noi?"
+      },
+      "question": {
+        "en": "Are more firms registered per 1,000 inhabitants in the counties with a higher GDP per inhabitant?",
+        "ro": "Se înregistrează mai multe firme la 1.000 de locuitori în județele cu un PIB pe locuitor mai mare?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-gdp-nuts3",
+          "indicatorId": "gdp_per_inhabitant"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-onrc-registrations-per-1000",
+          "indicatorId": "registrations_per_1000"
+        },
+        "period": "2024"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "How tight the trend is, whether it holds without Bucharest and Ilfov, and whether it is older: move the Y period back a few years.",
+        "ro": "Cât de strânsă este tendința, dacă se păstrează fără București și Ilfov și dacă e mai veche: mutați perioada axei Y câțiva ani înapoi."
+      },
+      "caveats": [
+        {
+          "en": "Firms are counted at their seat, not where they work: Bucharest, Ilfov and county seats hold the seats of firms active elsewhere.",
+          "ro": "Firmele sunt numărate la sediul lor, nu acolo unde lucrează: Bucureștiul, Ilfovul și reședințele de județ găzduiesc sediile unor firme active în alte locuri."
+        },
+        {
+          "en": "GDP is counted where it is produced and divided by the people who live there; registrations include the firms removed since.",
+          "ro": "PIB-ul este numărat acolo unde este produs și împărțit la oamenii care locuiesc acolo; înregistrările includ firmele radiate între timp."
+        }
+      ]
+    },
+    {
+      "id": "employees-ins-and-mf-municipalities",
+      "theme": "two-sources",
+      "title": {
+        "en": "Employees per 1,000: INS and the firms' statements",
+        "ro": "Salariați la 1.000 de locuitori: INS și situațiile financiare ale firmelor"
+      },
+      "question": {
+        "en": "Do INS's employees per 1,000 inhabitants and the average employees firms report in their financial statements agree, municipality by municipality?",
+        "ro": "Se potrivesc salariații la 1.000 de locuitori ai INS și numărul mediu de salariați raportat de firme în situațiile financiare, localitate cu localitate?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-employees-per-capita",
+          "indicatorId": "employees_per_1000"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-mf-statements-ratios",
+          "indicatorId": "mf_employees_per_1000"
+        },
+        "period": "2024"
+      },
+      "line": "identity",
+      "level": "lau",
+      "lookFor": {
+        "en": "Places on the dashed line have the same value in both. Above it, the firms seated there report more employees than INS counts working there; below it, more people work there than the firms seated there report.",
+        "ro": "Localitățile de pe linia punctată au aceeași valoare în ambele surse. Deasupra liniei, firmele cu sediul acolo raportează mai mulți salariați decât numără INS lucrând acolo; dedesubt, acolo lucrează mai mulți oameni decât raportează firmele cu sediul acolo."
+      },
+      "caveats": [
+        {
+          "en": "The two are not the same thing: INS counts every employee where they work, public institutions included; the financial statements count only the firms that file them, at their seat.",
+          "ro": "Cele două nu sunt același lucru: INS numără fiecare salariat acolo unde lucrează, inclusiv în instituțiile publice; situațiile financiare numără doar firmele care le depun, la sediul lor."
+        },
+        {
+          "en": "Both are for 2024 and divided by the population by domicile.",
+          "ro": "Ambele sunt pentru 2024 și împărțite la populația după domiciliu."
+        }
+      ]
+    },
+    {
+      "id": "staff-ins-and-mf-employees-counties",
+      "theme": "two-sources",
+      "title": {
+        "en": "Firms' staff per county: INS and the financial statements",
+        "ro": "Personalul firmelor pe județe: INS și situațiile financiare"
+      },
+      "question": {
+        "en": "Do INS's staff of active local units per 1,000 inhabitants and the employees firms report in their financial statements agree, county by county?",
+        "ro": "Se potrivesc personalul unităților locale active la 1.000 de locuitori al INS și salariații raportați de firme în situațiile financiare, județ cu județ?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-ins-business-per-1000",
+          "indicatorId": "staff_per_1000"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-mf-statements-ratios",
+          "indicatorId": "mf_employees_per_1000"
+        },
+        "period": "2024"
+      },
+      "line": "identity",
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Counties on the dashed line agree. Above it, the firms seated in the county report more employees than INS counts in its local units; below it, the county hosts workplaces of firms seated elsewhere.",
+        "ro": "Județele de pe linia punctată se potrivesc. Deasupra liniei, firmele cu sediul în județ raportează mai mulți salariați decât numără INS în unitățile sale locale; dedesubt, județul găzduiește locuri de muncă ale unor firme cu sediul în altă parte."
+      },
+      "caveats": [
+        {
+          "en": "The two are not the same thing: INS counts the staff of active local units in industry, construction, trade and other services where they work; the financial statements give the average employees of every filing firm, every activity, at its seat.",
+          "ro": "Cele două nu sunt același lucru: INS numără personalul unităților locale active din industrie, construcții, comerț și alte servicii acolo unde lucrează; situațiile financiare dau numărul mediu de salariați al fiecărei firme care le depune, din orice activitate, la sediul ei."
+        },
+        {
+          "en": "Both are for 2024 and divided by the population by domicile.",
+          "ro": "Ambele sunt pentru 2024 și împărțite la populația după domiciliu."
+        }
+      ]
     }
   ]
 }

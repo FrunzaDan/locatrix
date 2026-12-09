@@ -1,0 +1,142 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-mf-statements-ratios",
+  "title": {
+    "en": "Firms' turnover per employee, employees per 1,000 inhabitants and loss-making share (MF statements)",
+    "ro": "Cifra de afaceri pe salariat, salariați la 1.000 de locuitori și ponderea firmelor cu pierdere (situații financiare MF)"
+  },
+  "description": {
+    "en": "Ratios of the Ministry of Finance's annual financial statements per place (ro-mf-statements): net turnover per average employee, average employees per 1,000 inhabitants by domicile and the share of filing firms that report a net loss, for every municipality (UAT), county and the country, 2008–2025. Firms count at their seat, not where they work. Computed by Locatrix.",
+    "ro": "Rapoarte din situațiile financiare anuale ale Ministerului Finanțelor pe localități (ro-mf-statements): cifra de afaceri netă pe salariat mediu, salariații medii la 1.000 de locuitori după domiciliu și ponderea firmelor raportoare care au pierdere netă, pentru fiecare localitate (UAT), județ și pentru țară, 2008–2025. Firmele sunt numărate la sediu, nu unde lucrează. Calculat de Locatrix."
+  },
+  "category": "economy",
+  "tags": [
+    "economy",
+    "firms",
+    "financial statements",
+    "turnover",
+    "employees",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Yearly, with the statements",
+    "ro": "Anual, odată cu situațiile financiare"
+  },
+  "ratios": [
+    {
+      "id": "mf_turnover_per_employee",
+      "name": {
+        "en": "Net turnover per employee of firms seated here (MF statements)",
+        "ro": "Cifra de afaceri netă pe salariat a firmelor cu sediul aici (situații financiare MF)"
+      },
+      "description": {
+        "en": "Net turnover of the filing firms seated in the place divided by their average number of employees, in lei at current prices (nominal). Firms without employees add turnover and no employees; a seat is not where a firm works.",
+        "ro": "Cifra de afaceri netă a firmelor raportoare cu sediul în localitate împărțită la numărul lor mediu de salariați, în lei, prețuri curente (nominal). Firmele fără salariați adaugă cifră de afaceri, nu salariați; sediul nu este locul în care lucrează firma."
+      },
+      "unit": {
+        "en": "lei per employee, current prices",
+        "ro": "lei pe salariat, prețuri curente"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "net turnover ÷ average number of employees",
+        "ro": "cifra de afaceri netă ÷ numărul mediu de salariați"
+      },
+      "numerator": {
+        "dataset": "ro-mf-statements",
+        "indicator": "mf_net_turnover"
+      },
+      "denominator": {
+        "dataset": "ro-mf-statements",
+        "indicator": "mf_employees"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both from the statements of year Y.",
+        "ro": "Ambele din situațiile financiare ale anului A."
+      },
+      "allowNegative": true
+    },
+    {
+      "id": "mf_employees_per_1000",
+      "name": {
+        "en": "Employees of firms seated here per 1,000 inhabitants (MF statements)",
+        "ro": "Salariații firmelor cu sediul aici la 1.000 de locuitori (situații financiare MF)"
+      },
+      "description": {
+        "en": "Average number of employees of the filing firms seated in the place per 1,000 inhabitants by domicile. Employees count where their firm's seat is, not where they live or work: a commune next to a city or a firm's head office can show more employees than inhabitants.",
+        "ro": "Numărul mediu de salariați ai firmelor raportoare cu sediul în localitate la 1.000 de locuitori după domiciliu. Salariații sunt numărați la sediul firmei, nu unde locuiesc sau lucrează: o comună de lângă un oraș sau sediul unei firme mari pot avea mai mulți salariați decât locuitori."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "average number of employees ÷ population by domicile × 1,000",
+        "ro": "numărul mediu de salariați ÷ populația după domiciliu × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-mf-statements",
+        "indicator": "mf_employees"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Employees of the statements of year Y are divided by the population by domicile on 1 January of Y.",
+        "ro": "Salariații din situațiile anului A sunt împărțiți la populația după domiciliu de la 1 ianuarie a anului A."
+      }
+    },
+    {
+      "id": "mf_loss_making_share",
+      "name": {
+        "en": "Share of filing firms with a net loss (MF statements)",
+        "ro": "Ponderea firmelor raportoare cu pierdere netă (situații financiare MF)"
+      },
+      "description": {
+        "en": "Filing firms seated in the place whose statement reports a net loss, as a share of all filing firms seated there.",
+        "ro": "Firmele raportoare cu sediul în localitate a căror situație financiară raportează pierdere netă, ca pondere din toate firmele raportoare cu sediul acolo."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "firms reporting a net loss ÷ filing firms × 100",
+        "ro": "firme care raportează pierdere netă ÷ firme raportoare × 100"
+      },
+      "numerator": {
+        "dataset": "ro-mf-statements",
+        "indicator": "mf_filers_net_loss"
+      },
+      "denominator": {
+        "dataset": "ro-mf-statements",
+        "indicator": "mf_filers"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both from the statements of year Y.",
+        "ro": "Ambele din situațiile financiare ale anului A."
+      }
+    }
+  ],
+  "checks": {
+    "range": [
+      { "indicators": ["mf_loss_making_share"], "min": 0, "max": 100, "severity": "error" },
+      { "indicators": ["mf_employees_per_1000"], "min": 0, "severity": "error" }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
+}

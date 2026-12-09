@@ -121,6 +121,72 @@
           "ro": "Totalurile cresc odată cu numărul de oameni: un județ populat produce mai mult în total; PIB-ul pe locuitor pune altă întrebare."
         }
       ]
+    },
+    {
+      "id": "firms-per-1000-municipalities-spread",
+      "theme": "economy",
+      "title": {
+        "en": "Are firms spread evenly across the municipalities?",
+        "ro": "Sunt firmele răspândite uniform între localități?"
+      },
+      "question": {
+        "en": "How far apart are the municipalities in firms in operation per 1,000 inhabitants: do a few places hold most of the firms for their size?",
+        "ro": "Cât de departe sunt localitățile una de alta la firme în funcțiune la 1.000 de locuitori: au câteva locuri cele mai multe firme pentru mărimea lor?"
+      },
+      "indicator": {
+        "datasetId": "ro-onrc-firms-per-1000",
+        "indicatorId": "firms_operating_per_1000"
+      },
+      "level": "lau",
+      "measure": "gini",
+      "lookFor": {
+        "en": "How far the Lorenz curve bends below the diagonal, and how the top fifth of the municipalities compares with the bottom fifth.",
+        "ro": "Cât de mult se îndoaie curba Lorenz sub diagonală și cum se compară cincimea de sus a localităților cu cincimea de jos."
+      },
+      "caveats": [
+        {
+          "en": "Firms are counted at their seat, not where they work: Bucharest, Ilfov and county seats hold the seats of firms active elsewhere.",
+          "ro": "Firmele sunt numărate la sediul lor, nu acolo unde lucrează: Bucureștiul, Ilfovul și reședințele de județ găzduiesc sediile unor firme active în alte locuri."
+        },
+        {
+          "en": "One date only: the trade register on its date in 2026, so there is no line over the years; each municipality counts once, whatever its population.",
+          "ro": "O singură dată: registrul comerțului la data lui din 2026, deci nu există o linie de-a lungul anilor; fiecare localitate contează o dată, oricare i-ar fi populația."
+        }
+      ]
+    },
+    {
+      "id": "firms-staff-counties-catch-up",
+      "theme": "economy",
+      "title": {
+        "en": "Did the counties with the fewest firm jobs catch up?",
+        "ro": "Au recuperat județele cu cele mai puține locuri de muncă în firme?"
+      },
+      "question": {
+        "en": "Did the counties with the fewest staff of active local units per 1,000 inhabitants in 2008 gain more by the latest year than the counties that started highest?",
+        "ro": "Au câștigat județele cu cel mai puțin personal al unităților locale active la 1.000 de locuitori în 2008 mai mult până în ultimul an decât județele care au pornit de sus?"
+      },
+      "indicator": {
+        "datasetId": "ro-ins-business-per-1000",
+        "indicatorId": "staff_per_1000"
+      },
+      "level": "nuts3",
+      "catchUp": true,
+      "from": "2008",
+      "change": "diff",
+      "lookFor": {
+        "en": "Whether the dots slope down (the counties behind gained more) or up (the counties ahead pulled further away), whether the sign holds with size held fixed, and whether the Gini line narrows over the years.",
+        "ro": "Dacă punctele coboară (județele rămase în urmă au câștigat mai mult) sau urcă (județele din față s-au distanțat), dacă semnul se păstrează cu mărimea ținută fixă și dacă linia Gini se îngustează de-a lungul anilor."
+      },
+      "caveats": [
+        {
+          "en": "INS counts the staff of active local units in industry, construction, trade and other services where they work, not at the firm's seat; agriculture, finance and public administration are not included.",
+          "ro": "INS numără personalul unităților locale active din industrie, construcții, comerț și alte servicii acolo unde lucrează, nu la sediul firmei; agricultura, finanțele și administrația publică nu sunt incluse."
+        },
+        {
+          "en": "Divided by the population by domicile, which counts people living abroad: a county that lost people can gain per 1,000 inhabitants without gaining jobs.",
+          "ro": "Împărțit la populația după domiciliu, care îi numără și pe cei plecați în străinătate: un județ care a pierdut oameni poate câștiga la 1.000 de locuitori fără să câștige locuri de muncă."
+        }
+      ]
     }
   ]
 }

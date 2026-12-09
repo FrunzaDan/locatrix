@@ -163,6 +163,18 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
     /// reference-parcel shares and the land-use shares of the same land. Jobs and revenue: own revenue includes the shares
     /// of the income tax paid on wages, so employees per 1,000 and own revenue per inhabitant are partly one measure
     /// (own revenue without the income-tax shares stays testable against jobs).
+    /// <para>
+    /// wave 24 W: employees per 1,000 is one measure from three sources (INS employees where they work, INS staff of local
+    /// units, MF filers' average employees at the seat), so INS's staff and MF's employees per 1,000 join jobs and revenue.
+    /// Firms (ADR-0077): counts of one population of firms from the registers and the business statistics (ONRC
+    /// registrations, states, age bands, foreign parents, closures and the register's stock from the yearly snapshots; MF filers and every summed line, per CAEN section; INS
+    /// enterprises, local units, staff, turnover, investment; Eurostat's active, born, dead and high-growth enterprises)
+    /// and their densities per 1,000 inhabitants. Different measures stay out and testable: turnover per employee
+    /// (productivity), the loss-making share (profitability), the median age and the sole traders' share (the make-up of
+    /// the firms, not how many there are), and Eurostat's birth, death, survival and high-growth rates (shares of the
+    /// active enterprises; likewise ONRC's closures per 100 firms). Today every one of these is in the catalog's economy category, which the links step already
+    /// leaves out with itself; the family keeps them apart if a category changes.
+    /// </para>
     /// </summary>
     public IReadOnlyList<LinkFamily> LinkFamilies { get; } =
     [
@@ -191,6 +203,27 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
             new("ro-employees-per-capita", "employees_per_1000"),
             new("ro-local-budget-per-capita", "own_revenue_per_capita"),
             new("ro-local-budget-county-council-per-capita", "council_own_revenue_per_*"),
+            new("ro-ins-business-per-1000", "staff_per_1000"),
+            new("ro-mf-statements-ratios", "mf_employees_per_1000"),
+        ]),
+        new("firms",
+        [
+            new("ro-onrc-registrations", "*"),
+            new("ro-onrc-registrations-per-1000", "registrations_per_1000"),
+            new("ro-onrc-firms-by-state", "*"),
+            new("ro-onrc-firms-per-1000", "firms_operating_per_1000"),
+            new("ro-onrc-firm-age", "onrc_age_*"),
+            new("ro-onrc-foreign-parent", "*"),
+            new("ro-onrc-closures", "*"),
+            new("ro-onrc-closures-per-1000", "closures_per_1000"),
+            new("ro-onrc-register-stock", "*"),
+            new("ro-mf-statements", "*"),
+            new("ro-mf-statements-caen", "*"),
+            new("ro-mf-statements-ratios", "mf_employees_per_1000"),
+            new("ro-ins-int10*", "*"),
+            new("ro-ins-business-per-1000", "*"),
+            new("ro-eurostat-bd-nuts3", "enterprises_*"),
+            new("ro-eurostat-bd-size-*", "*"),
         ]),
     ];
 

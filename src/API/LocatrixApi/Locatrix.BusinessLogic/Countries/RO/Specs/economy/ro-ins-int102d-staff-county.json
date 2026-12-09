@@ -1,0 +1,424 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-ins-int102d-staff-county",
+  "title": {
+    "en": "Staff of active local units by activity per county",
+    "ro": "Personalul unităților locale active pe activități, pe județe"
+  },
+  "description": {
+    "en": "Staff of active local units by CAEN Rev.2 activity (all size classes) per county, development region and for the country, from 2008 (INS).",
+    "ro": "Personalul unităților locale active pe activități CAEN Rev.2 (toate clasele de mărime), pe județe, regiuni de dezvoltare și pe țară, din 2008 (INS)."
+  },
+  "category": "economy",
+  "tags": [
+    "employment",
+    "staff",
+    "local units",
+    "CAEN",
+    "county"
+  ],
+  "fixed": {
+    "Clase de marime": "Total"
+  },
+  "indicators": [
+    {
+      "matrix": "INT102D",
+      "option": "TOTAL",
+      "id": "staff_total",
+      "name": {
+        "en": "Staff of active local units: All activities",
+        "ro": "Personalul unităților locale active: Toate activitățile"
+      },
+      "description": {
+        "en": "Number of persons working in active local units in the year (INS), all size classes. Activity: All activities.",
+        "ro": "Numărul persoanelor care lucrează în unitățile locale active în cursul anului (INS), toate clasele de mărime. Activitatea: Toate activitățile."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT102D",
+      "option": "01 Agricultura, vanatoare si servicii anexe",
+      "id": "staff_a01",
+      "name": {
+        "en": "Staff of active local units: Crop and animal production, hunting (NACE 01)",
+        "ro": "Personalul unităților locale active: Agricultură, vânătoare și servicii anexe (CAEN 01)"
+      },
+      "description": {
+        "en": "Number of persons working in active local units in the year (INS), all size classes. Activity: Crop and animal production, hunting (NACE 01).",
+        "ro": "Numărul persoanelor care lucrează în unitățile locale active în cursul anului (INS), toate clasele de mărime. Activitatea: Agricultură, vânătoare și servicii anexe (CAEN 01)."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT102D",
+      "option": "02 Silvicultura si exploatare forestiera",
+      "id": "staff_a02",
+      "name": {
+        "en": "Staff of active local units: Forestry and logging (NACE 02)",
+        "ro": "Personalul unităților locale active: Silvicultură și exploatare forestieră (CAEN 02)"
+      },
+      "description": {
+        "en": "Number of persons working in active local units in the year (INS), all size classes. Activity: Forestry and logging (NACE 02).",
+        "ro": "Numărul persoanelor care lucrează în unitățile locale active în cursul anului (INS), toate clasele de mărime. Activitatea: Silvicultură și exploatare forestieră (CAEN 02)."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT102D",
+      "option": "03 Pescuitul si acvacultura",
+      "id": "staff_a03",
+      "name": {
+        "en": "Staff of active local units: Fishing and aquaculture (NACE 03)",
+        "ro": "Personalul unităților locale active: Pescuit și acvacultură (CAEN 03)"
+      },
+      "description": {
+        "en": "Number of persons working in active local units in the year (INS), all size classes. Activity: Fishing and aquaculture (NACE 03).",
+        "ro": "Numărul persoanelor care lucrează în unitățile locale active în cursul anului (INS), toate clasele de mărime. Activitatea: Pescuit și acvacultură (CAEN 03)."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT102D",
+      "option": "Total industrie, constructii, comert si alte servicii",
+      "id": "staff_bs_aggregate",
+      "name": {
+        "en": "Staff of active local units: Industry, construction, trade and other services (INS aggregate)",
+        "ro": "Personalul unităților locale active: Industrie, construcții, comerț și alte servicii (agregat INS)"
+      },
+      "description": {
+        "en": "Number of persons working in active local units in the year (INS), all size classes. Activity: Industry, construction, trade and other services (INS aggregate).",
+        "ro": "Numărul persoanelor care lucrează în unitățile locale active în cursul anului (INS), toate clasele de mărime. Activitatea: Industrie, construcții, comerț și alte servicii (agregat INS)."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT102D",
+      "option": "B  INDUSTRIA EXTRACTIVA",
+      "id": "staff_b",
+      "name": {
+        "en": "Staff of active local units: Mining and quarrying",
+        "ro": "Personalul unităților locale active: Industria extractivă"
+      },
+      "description": {
+        "en": "Number of persons working in active local units in the year (INS), all size classes. Activity: Mining and quarrying.",
+        "ro": "Numărul persoanelor care lucrează în unitățile locale active în cursul anului (INS), toate clasele de mărime. Activitatea: Industria extractivă."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT102D",
+      "option": "C  INDUSTRIA PRELUCRATOARE",
+      "id": "staff_c",
+      "name": {
+        "en": "Staff of active local units: Manufacturing",
+        "ro": "Personalul unităților locale active: Industria prelucrătoare"
+      },
+      "description": {
+        "en": "Number of persons working in active local units in the year (INS), all size classes. Activity: Manufacturing.",
+        "ro": "Numărul persoanelor care lucrează în unitățile locale active în cursul anului (INS), toate clasele de mărime. Activitatea: Industria prelucrătoare."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT102D",
+      "option": "D  PRODUCTIA SI FURNIZAREA DE ENERGIE ELECTRICA SI TERMICA, GAZE, APA CALDA SI AER CONDITIONAT",
+      "id": "staff_d",
+      "name": {
+        "en": "Staff of active local units: Electricity, gas, steam and air conditioning supply",
+        "ro": "Personalul unităților locale active: Producția și furnizarea de energie electrică și termică, gaze, apă caldă și aer condiționat"
+      },
+      "description": {
+        "en": "Number of persons working in active local units in the year (INS), all size classes. Activity: Electricity, gas, steam and air conditioning supply.",
+        "ro": "Numărul persoanelor care lucrează în unitățile locale active în cursul anului (INS), toate clasele de mărime. Activitatea: Producția și furnizarea de energie electrică și termică, gaze, apă caldă și aer condiționat."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT102D",
+      "option": "E  DISTRIBUTIA APEI; SALUBRITATE, GESTIONAREA DESEURILOR, ACTIVITATI DE DECONTAMINARE",
+      "id": "staff_e",
+      "name": {
+        "en": "Staff of active local units: Water supply; sewerage, waste management",
+        "ro": "Personalul unităților locale active: Distribuția apei; salubritate, gestionarea deșeurilor, activități de decontaminare"
+      },
+      "description": {
+        "en": "Number of persons working in active local units in the year (INS), all size classes. Activity: Water supply; sewerage, waste management.",
+        "ro": "Numărul persoanelor care lucrează în unitățile locale active în cursul anului (INS), toate clasele de mărime. Activitatea: Distribuția apei; salubritate, gestionarea deșeurilor, activități de decontaminare."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT102D",
+      "option": "F  CONSTRUCTII",
+      "id": "staff_f",
+      "name": {
+        "en": "Staff of active local units: Construction",
+        "ro": "Personalul unităților locale active: Construcții"
+      },
+      "description": {
+        "en": "Number of persons working in active local units in the year (INS), all size classes. Activity: Construction.",
+        "ro": "Numărul persoanelor care lucrează în unitățile locale active în cursul anului (INS), toate clasele de mărime. Activitatea: Construcții."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT102D",
+      "option": "G  COMERT CU RIDICATA SI CU AMANUNTUL; REPARAREA AUTOVEHICULELOR SI MOTOCICLETELOR",
+      "id": "staff_g",
+      "name": {
+        "en": "Staff of active local units: Wholesale and retail trade; repair of motor vehicles",
+        "ro": "Personalul unităților locale active: Comerț cu ridicata și cu amănuntul; repararea autovehiculelor și motocicletelor"
+      },
+      "description": {
+        "en": "Number of persons working in active local units in the year (INS), all size classes. Activity: Wholesale and retail trade; repair of motor vehicles.",
+        "ro": "Numărul persoanelor care lucrează în unitățile locale active în cursul anului (INS), toate clasele de mărime. Activitatea: Comerț cu ridicata și cu amănuntul; repararea autovehiculelor și motocicletelor."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT102D",
+      "option": "H  TRANSPORT SI DEPOZITARE",
+      "id": "staff_h",
+      "name": {
+        "en": "Staff of active local units: Transportation and storage",
+        "ro": "Personalul unităților locale active: Transport și depozitare"
+      },
+      "description": {
+        "en": "Number of persons working in active local units in the year (INS), all size classes. Activity: Transportation and storage.",
+        "ro": "Numărul persoanelor care lucrează în unitățile locale active în cursul anului (INS), toate clasele de mărime. Activitatea: Transport și depozitare."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT102D",
+      "option": "I  HOTELURI SI RESTAURANTE",
+      "id": "staff_i",
+      "name": {
+        "en": "Staff of active local units: Accommodation and food service",
+        "ro": "Personalul unităților locale active: Hoteluri și restaurante"
+      },
+      "description": {
+        "en": "Number of persons working in active local units in the year (INS), all size classes. Activity: Accommodation and food service.",
+        "ro": "Numărul persoanelor care lucrează în unitățile locale active în cursul anului (INS), toate clasele de mărime. Activitatea: Hoteluri și restaurante."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT102D",
+      "option": "J  INFORMATII SI COMUNICATII",
+      "id": "staff_j",
+      "name": {
+        "en": "Staff of active local units: Information and communication",
+        "ro": "Personalul unităților locale active: Informații și comunicații"
+      },
+      "description": {
+        "en": "Number of persons working in active local units in the year (INS), all size classes. Activity: Information and communication.",
+        "ro": "Numărul persoanelor care lucrează în unitățile locale active în cursul anului (INS), toate clasele de mărime. Activitatea: Informații și comunicații."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT102D",
+      "option": "TRANZACTII IMOBILIARE, INCHIRIERI SI ACTIVITATI DE SERVICII PRESTATE IN PRINCIPAL INTREPRINDERILOR  (activitati profesionale, stiintifice si tehnice, activitati de servicii administrative si activitati de servicii suport )",
+      "id": "staff_lmn",
+      "name": {
+        "en": "Staff of active local units: Real estate, rental and business services (INS: real estate, professional, scientific and technical, administrative and support services)",
+        "ro": "Personalul unităților locale active: Tranzacții imobiliare, închirieri și activități de servicii prestate în principal întreprinderilor (imobiliare, profesionale, științifice și tehnice, servicii administrative și suport)"
+      },
+      "description": {
+        "en": "Number of persons working in active local units in the year (INS), all size classes. Activity: Real estate, rental and business services (INS: real estate, professional, scientific and technical, administrative and support services).",
+        "ro": "Numărul persoanelor care lucrează în unitățile locale active în cursul anului (INS), toate clasele de mărime. Activitatea: Tranzacții imobiliare, închirieri și activități de servicii prestate în principal întreprinderilor (imobiliare, profesionale, științifice și tehnice, servicii administrative și suport)."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT102D",
+      "option": "P  INVATAMANT",
+      "id": "staff_p",
+      "name": {
+        "en": "Staff of active local units: Education",
+        "ro": "Personalul unităților locale active: Învățământ"
+      },
+      "description": {
+        "en": "Number of persons working in active local units in the year (INS), all size classes. Activity: Education.",
+        "ro": "Numărul persoanelor care lucrează în unitățile locale active în cursul anului (INS), toate clasele de mărime. Activitatea: Învățământ."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT102D",
+      "option": "Q  SANATATE SI ASISTENTA SOCIALA",
+      "id": "staff_q",
+      "name": {
+        "en": "Staff of active local units: Human health and social work",
+        "ro": "Personalul unităților locale active: Sănătate și asistență socială"
+      },
+      "description": {
+        "en": "Number of persons working in active local units in the year (INS), all size classes. Activity: Human health and social work.",
+        "ro": "Numărul persoanelor care lucrează în unitățile locale active în cursul anului (INS), toate clasele de mărime. Activitatea: Sănătate și asistență socială."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT102D",
+      "option": "R+S ALTE ACTIVITATI DE SERVICII COLECTIVE, SOCIALE SI PERSONALE",
+      "id": "staff_rs",
+      "name": {
+        "en": "Staff of active local units: Arts, entertainment, recreation and other service activities (R and S)",
+        "ro": "Personalul unităților locale active: Spectacole, culturale, recreative și alte servicii colective, sociale și personale (R și S)"
+      },
+      "description": {
+        "en": "Number of persons working in active local units in the year (INS), all size classes. Activity: Arts, entertainment, recreation and other service activities (R and S).",
+        "ro": "Numărul persoanelor care lucrează în unitățile locale active în cursul anului (INS), toate clasele de mărime. Activitatea: Spectacole, culturale, recreative și alte servicii colective, sociale și personale (R și S)."
+      },
+      "unit": {
+        "en": "persons",
+        "ro": "persoane"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS (www.insse.ro), TEMPO-Online, matrix INT102D; data unaltered. Where INS gives no value for a county and year the cell stays empty. The aggregate lines (INS's 'Total industry, construction, trade and other services' and the combined real estate and business services line) overlap the single activities; they are not to be added to them.",
+      "ro": "Sursa: INS (www.insse.ro), TEMPO-Online, matricea INT102D; date nemodificate. Unde INS nu dă valoare pentru un județ și un an, celula rămâne goală. Liniile agregate („Total industrie, construcții, comerț și alte servicii” și linia combinată a serviciilor imobiliare și prestate întreprinderilor) se suprapun peste activitățile individuale; nu se adună la acestea."
+    }
+  ],
+  "checks": {
+    "sumsTo": [
+      {
+        "from": "nuts3",
+        "to": "nuts2"
+      },
+      {
+        "from": "nuts3",
+        "to": "country"
+      }
+    ],
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 41,
+        "indicators": [
+          "staff_b",
+          "staff_bs_aggregate",
+          "staff_c",
+          "staff_d",
+          "staff_e",
+          "staff_f",
+          "staff_g",
+          "staff_h",
+          "staff_i",
+          "staff_j",
+          "staff_lmn",
+          "staff_p",
+          "staff_q",
+          "staff_rs"
+        ]
+      }
+    ],
+    "comments": [
+      "Not declared at nuts3 for staff_total, staff_a01, staff_a02, staff_a03: INS publishes those four lines for 2008-2012 and for the country and development regions only, no county rows (checked in the TEMPO answer 2026-12-09), so the county coverage check names the other lines."
+    ]
+  }
+}

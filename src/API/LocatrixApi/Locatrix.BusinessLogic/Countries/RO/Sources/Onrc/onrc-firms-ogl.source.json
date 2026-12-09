@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "onrc-firms-ogl",
+  "name": "Trade register open data up to May 2020: firms registered with the trade register and their state codes, removed and not removed (ONRC, snapshot packages 2013–2020)",
+  "publisher": "Oficiul Național al Registrului Comerțului (ONRC), via data.gov.ro",
+  "url": "https://data.gov.ro/organization/onrc",
+  "licence": {
+    "id": "OGL-ROU-1.0",
+    "name": "Open Government Licence Romania 1.0 (OGL-ROU-1.0)",
+    "url": "https://data.gov.ro/pages/licence",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Trade register snapshots up to May 2020: Oficiul Național al Registrului Comerțului (ONRC), via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)",
+  "checked": "2026-12-09",
+  "research": "Documentation/Research/13-business-registers-dpia.md",
+  "comments": [
+    "Agent H (wave 24, 2026-12-09): CKAN package_search fq=organization:onrc rows=200 gives 84 packages; the snapshot packages up to firme-inregistrate-la-registrul-comertului-pana-la-data_de_02mai2020 have license_id \"uk-ogl\" (data.gov.ro's Open Government Licence Romania 1.0), those from 01 August 2020 on \"CC-BY-4.0\" (source onrc-firms). The builder reads license_id per package on every build and fails on any other value. Commercial use allowed; the packages give no attribution text, so section C1 of the licence asks for the sentence \"Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0\" (as for mdlpa-local-budgets-ogl).",
+    "Files read per package: the 'radiate / neradiate, cu / fără sediu' parts (registration code, state codes, county and locality or the address text); the name, CUI and EUID columns are skipped at parse time and the street part of the address is not kept (Research 13). The 'nomenclator stări firmă' file is not needed (removed = code 1084, the code list of 2026)."
+  ]
+}

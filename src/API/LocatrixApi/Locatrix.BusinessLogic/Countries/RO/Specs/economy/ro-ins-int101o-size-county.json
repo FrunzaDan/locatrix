@@ -1,0 +1,138 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-ins-int101o-size-county",
+  "title": {
+    "en": "Active enterprises by size class per county",
+    "ro": "Întreprinderi active pe clase de mărime, pe județe"
+  },
+  "description": {
+    "en": "Active enterprises by size class by number of employees (all activities) per county, development region and for the country, from 2008 (INS).",
+    "ro": "Întreprinderi active pe clase de mărime după numărul de salariați (toate activitățile), pe județe, regiuni de dezvoltare și pe țară, din 2008 (INS)."
+  },
+  "category": "economy",
+  "tags": [
+    "enterprises",
+    "business",
+    "size class",
+    "county"
+  ],
+  "fixed": {
+    "CAEN Rev.2 (activitati ale economiei nationale - sectiuni)": "Total"
+  },
+  "indicators": [
+    {
+      "matrix": "INT101O",
+      "option": "0-9 persoane",
+      "id": "enterprises_s0_9",
+      "name": {
+        "en": "Active enterprises: 0-9 employees",
+        "ro": "Întreprinderi active: 0-9 salariați"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all activities, of the size class by number of employees. Activity: 0-9 employees.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate activitățile, din clasa de mărime după numărul de salariați. Activitatea: 0-9 salariați."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101O",
+      "option": "10-49 persoane",
+      "id": "enterprises_s10_49",
+      "name": {
+        "en": "Active enterprises: 10-49 employees",
+        "ro": "Întreprinderi active: 10-49 de salariați"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all activities, of the size class by number of employees. Activity: 10-49 employees.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate activitățile, din clasa de mărime după numărul de salariați. Activitatea: 10-49 de salariați."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101O",
+      "option": "50-249 persoane",
+      "id": "enterprises_s50_249",
+      "name": {
+        "en": "Active enterprises: 50-249 employees",
+        "ro": "Întreprinderi active: 50-249 de salariați"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all activities, of the size class by number of employees. Activity: 50-249 employees.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate activitățile, din clasa de mărime după numărul de salariați. Activitatea: 50-249 de salariați."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101O",
+      "option": "250 persoane si peste",
+      "id": "enterprises_s250_plus",
+      "name": {
+        "en": "Active enterprises: 250 employees and over",
+        "ro": "Întreprinderi active: 250 de salariați și peste"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all activities, of the size class by number of employees. Activity: 250 employees and over.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate activitățile, din clasa de mărime după numărul de salariați. Activitatea: 250 de salariați și peste."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS (www.insse.ro), TEMPO-Online, matrix INT101O; data unaltered. Where INS gives no value for a county and year the cell stays empty. The total over all classes is in ro-ins-int101o-enterprises-county.",
+      "ro": "Sursa: INS (www.insse.ro), TEMPO-Online, matricea INT101O; date nemodificate. Unde INS nu dă valoare pentru un județ și un an, celula rămâne goală."
+    }
+  ],
+  "checks": {
+    "sumsTo": [
+      {
+        "from": "nuts3",
+        "to": "nuts2"
+      },
+      {
+        "from": "nuts3",
+        "to": "country"
+      }
+    ],
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 41
+      }
+    ]
+  }
+}

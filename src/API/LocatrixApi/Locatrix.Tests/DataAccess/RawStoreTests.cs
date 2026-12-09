@@ -126,6 +126,109 @@ public sealed class RawStoreTests : IDisposable
         Assert.Empty(Directory.GetFiles(Path.Combine(_dir, "test")));
     }
 
+    [Fact]
+    public async Task A_body_shorter_than_its_content_length_is_downloaded_again_not_cached()
+    {
+        // data.gov.ro (wave 24): a 699 MB file ended cleanly at 15 MB and was cached as complete.
+        var body = Body(400_000);
+        var handler = new CuttingHandler(body, cutAnswers: 1);
+        using var http = new HttpClient(handler);
+        using var store = new RawStore(http, new RawStoreOptions { Directory = _dir, RequestDelay = TimeSpan.Zero }, NullLogger<RawStore>.Instance);
+
+        var file = await store.GetAsync("test", "https://example.org/od_firme.csv", TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, handler.Calls);
+        Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(body)), file.Sha256);
+        Assert.Equal(body, await File.ReadAllBytesAsync(file.Path, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task A_body_always_shorter_than_its_content_length_fails_and_leaves_no_cache_entry()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var handler = new CuttingHandler(Body(400_000), cutAnswers: int.MaxValue);
+        using var http = new HttpClient(handler);
+        using var store = new RawStore(http, new RawStoreOptions { Directory = _dir, RequestDelay = TimeSpan.Zero }, NullLogger<RawStore>.Instance);
+
+        var error = await Assert.ThrowsAsync<IOException>(() => store.GetAsync("test", "https://example.org/od_firme.csv", ct));
+
+        Assert.Contains("of the 400,000 bytes the server announced", error.Message, StringComparison.Ordinal);
+        Assert.Equal(3, handler.Calls);
+        Assert.Null(await store.TryGetCachedAsync("test", "https://example.org/od_firme.csv", null, ct));
+        Assert.Empty(Directory.GetFiles(Path.Combine(_dir, "test"), "*.bin"));
+    }
+
+    [Fact]
+    public async Task A_cached_file_whose_size_differs_from_its_recorded_length_counts_as_missing()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var body = Body(10_000);
+        var handler = new Handler(() => new ByteArrayContent(body));
+        using var http = new HttpClient(handler);
+        using var store = new RawStore(http, new RawStoreOptions { Directory = _dir, RequestDelay = TimeSpan.Zero }, NullLogger<RawStore>.Instance);
+        var first = await store.GetAsync("test", "https://example.org/a.csv", ct);
+
+        await File.WriteAllBytesAsync(first.Path, body.AsMemory(0, 5_000).ToArray(), ct);
+
+        Assert.Null(await store.TryGetCachedAsync("test", "https://example.org/a.csv", null, ct));
+    }
+
+    /// <summary>
+    /// A server whose first <c>cutAnswers</c> answers announce the whole file's <c>Content-Length</c> but end cleanly after
+    /// half of it; it ignores ranges (HTTP 200 with the whole file afterwards), as data.gov.ro does.
+    /// </summary>
+    private sealed class CuttingHandler(byte[] body, int cutAnswers) : HttpMessageHandler
+    {
+        public int Calls { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Calls++;
+            var data = Calls <= cutAnswers ? body.AsMemory(0, body.Length / 2).ToArray() : body;
+            var content = new StreamContent(new NonSeekableStream(data));
+            content.Headers.ContentLength = body.Length;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = content });
+        }
+    }
+
+    /// <summary>A stream of <paramref name="data"/> that cannot seek, so <see cref="StreamContent"/> computes no length of its own.</summary>
+    private sealed class NonSeekableStream(byte[] data) : Stream
+    {
+        private readonly MemoryStream _inner = new(data);
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+
+        public override int Read(byte[] buffer, int offset, int count) => _inner.Read(buffer, offset, count);
+
+        public override void Flush()
+        {
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _inner.Dispose();
+            }
+
+            base.Dispose(disposing);
+        }
+    }
+
     private static byte[] Body(int length)
     {
         var body = new byte[length];

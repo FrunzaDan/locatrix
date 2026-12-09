@@ -359,6 +359,8 @@ public class DatasetSpecLoaderTests
     [InlineData("same-year", 1992, "1991", null)]
     [InlineData("same-year", 2011, "2011", "2011")]
     [InlineData("next-year", null, "2024", "2025")]
+    [InlineData("previous-year", null, "2024", "2023")]
+    [InlineData("previous-year", 2015, "2014", null)]
     [InlineData("year-of-quarter", null, "2026-Q2", "2026")]
     [InlineData("year-of-quarter", 2027, "2026-Q2", null)]
     [InlineData("school-year-ending-in", null, "2024", "2023")]

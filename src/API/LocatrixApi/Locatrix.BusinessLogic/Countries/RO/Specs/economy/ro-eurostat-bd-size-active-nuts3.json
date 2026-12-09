@@ -1,0 +1,134 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-eurostat-bd-size-active-nuts3",
+  "title": {
+    "en": "Active enterprises by size class by county (Eurostat)",
+    "ro": "Întreprinderi active pe clase de mărime, pe județe (Eurostat)"
+  },
+  "description": {
+    "en": "Active enterprises of the business economy by size class (number of employees), per county (NUTS 3), region and for the country, 2008-2020 (Eurostat, from INS).",
+    "ro": "Întreprinderi active din economia de piață pe clase de mărime (număr de salariați), pe județe (NUTS 3), regiuni și pe țară, 2008–2020 (Eurostat, de la INS)."
+  },
+  "category": "economy",
+  "tags": [
+    "enterprises",
+    "business demography",
+    "size class",
+    "county"
+  ],
+  "eurostatCode": "bd_size_r3",
+  "sinceYear": 2008,
+  "geoLevels": [
+    "country",
+    "nuts2",
+    "nuts3"
+  ],
+  "filters": {
+    "freq": "A",
+    "nace_r2": "B-S_X_K642",
+    "indic_sb": "V11910"
+  },
+  "indicatorDimension": "sizeclas",
+  "indicators": [
+    {
+      "code": "TOTAL",
+      "id": "active_total",
+      "name": {
+        "en": "Active enterprises: All size classes",
+        "ro": "Întreprinderi active: Toate clasele de mărime"
+      },
+      "description": {
+        "en": "Active enterprises in the size class 'All size classes' by number of employees (Eurostat bd_size_r3).",
+        "ro": "Întreprinderi active în clasa de mărime „Toate clasele de mărime” după numărul de salariați (Eurostat bd_size_r3)."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "code": "0",
+      "id": "active_zero",
+      "name": {
+        "en": "Active enterprises: No employees",
+        "ro": "Întreprinderi active: Fără salariați"
+      },
+      "description": {
+        "en": "Active enterprises in the size class 'No employees' by number of employees (Eurostat bd_size_r3).",
+        "ro": "Întreprinderi active în clasa de mărime „Fără salariați” după numărul de salariați (Eurostat bd_size_r3)."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "code": "1-9",
+      "id": "active_1_9",
+      "name": {
+        "en": "Active enterprises: 1 to 9 employees",
+        "ro": "Întreprinderi active: 1–9 salariați"
+      },
+      "description": {
+        "en": "Active enterprises in the size class '1 to 9 employees' by number of employees (Eurostat bd_size_r3).",
+        "ro": "Întreprinderi active în clasa de mărime „1–9 salariați” după numărul de salariați (Eurostat bd_size_r3)."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "code": "GE10",
+      "id": "active_10_plus",
+      "name": {
+        "en": "Active enterprises: 10 employees or more",
+        "ro": "Întreprinderi active: 10 salariați sau mai mulți"
+      },
+      "description": {
+        "en": "Active enterprises in the size class '10 employees or more' by number of employees (Eurostat bd_size_r3).",
+        "ro": "Întreprinderi active în clasa de mărime „10 salariați sau mai mulți” după numărul de salariați (Eurostat bd_size_r3)."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: Eurostat, table bd_size_r3 (business demography and high growth enterprises), enterprises of NACE Rev. 2 B to S except activities of holding companies (K64.2); data from the national statistical institutes, here INS. Eurostat's table covers 2008 to 2020 and has not been updated since 2024-01-10 (checked 2026-12-09). Counts are enterprises, not local units: INS's TEMPO active local units (ro-ins-int101r-local-units-county) differ by definition.",
+      "ro": "Sursa: Eurostat, tabelul bd_size_r3 (demografia întreprinderilor și întreprinderi cu creștere rapidă), întreprinderi din CAEN Rev. 2 B–S fără activitățile societăților holding (K64.2); date de la institutele naționale de statistică, aici INS. Tabelul Eurostat acoperă 2008–2020 și nu a mai fost actualizat din 2024-01-10 (verificat 2026-12-09). Se numără întreprinderi, nu unități locale: unitățile locale active din TEMPO (ro-ins-int101r-local-units-county) diferă prin definiție."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 41
+      }
+    ]
+  }
+}

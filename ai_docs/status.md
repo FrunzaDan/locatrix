@@ -1,8 +1,9 @@
-# Status (2026-12-08, after wave 23)
+# Status (2026-12-09, after wave 24)
 
 Current state only. Done work: `Documentation/Roadmap/history.md`. What is next and what waits for the owner:
 `Documentation/Roadmap/roadmap.md`. Waves A (God's Eye console, ADR-0073), B (time and city transit, ADR-0074) and C (area and analyst, ADR-0075) are done
-after wave 22; wave 23 (CESTRIN and SITUR, ADR-0076) is done; nothing is running.
+after wave 22; wave 23 (CESTRIN and SITUR, ADR-0076) and wave 24 (the business sector, ADR-0077, [business-registers](business-registers.md))
+are done; nothing is running.
 
 ## Snapshot
 
@@ -13,7 +14,8 @@ after wave 22; wave 23 (CESTRIN and SITUR, ADR-0076) is done; nothing is running
   through `IDeclaresChecks`); sources as `*.source.json`; JSON Schemas → generated TS
   (ADR-0033); a plain `build` skips unchanged steps, and the code hash is per module and ignores
   whole-line comments (ADR-0038/0059/0071); `build --keep <ids>` for local work (`pack.sh` refuses it).
-- Data (`src/UI/public/data`, 2.1 GB, 5,236 files; a bundle outside git, ADR-0039): 218 datasets, 1,834 indicators, 26 overlays, 91 sources (wave 23: CESTRIN road programme and roadside points,
+- Data (`src/UI/public/data`, 2.4 GB; a bundle outside git, ADR-0039): 244 datasets, 2,099 indicators, 26 overlays, 96 sources, 7 scenes (wave 24: ONRC
+  register, closures and stock from yearly snapshots, MF statements placed by ANAF seats, INS/Eurostat business tables; wave 23: CESTRIN road programme and roadside points,
   SITUR registers; 28 city GTFS feeds; ANM climate grids 1961–2025, ADR-0068); levels country, 8 regions, 42 counties,
   3,181 UATs; place files (ADR-0037); `changelog.json`; `checks.json`; `links.json` (ADR-0058); `twins/RO/<level>.json`
   (ADR-0066); `content/RO.json` + `RO.examples.{en,ro}.json` (ADR-0065; optional `gaps`, ADR-0070); `representation/RO.json` (deputies and
@@ -23,11 +25,17 @@ after wave 22; wave 23 (CESTRIN and SITUR, ADR-0076) is done; nothing is running
   nearby; wave A console: view summary, counts in view, status strip, command box, nearby from a point; wave B: timeline bar,
   event feed, scheduled city transit, following a vehicle; wave C: area report, measure, watch list, questions in the
   command box, feature search), Datasets, place pages (with twins), Analytics (compare and ranks, correlation 2D/3D with the residual map,
-  paradox check and matrix, 78 examples in 10 themes, Groups, Links found, Gaps with 4 examples and population weighting), About, Data operations;
+  paradox check and matrix, 90 examples in 10 themes, Groups, Links found, Gaps with 6 examples and population weighting), About, Data operations;
   search in the shell; `/embed/map`.
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian builds.
 
 ## Last verified
+
+2026-12-09, after wave 24 (all five agents merged; RawStore short-body check; `StripForms` empty-name fix): full plain
+build 284 steps, 151 published, 133 partial, 0 failed, 673 s, peak 2.72 GB; `./build-test.sh --skip-e2e` passed:
+.NET 2229/2229; web 248 files / 1776 tests; format, lint, e2e types, translations clean; initial bundle 699.15 kB (the
+695 kB warning predates the wave). Alba Iulia closures 2023 = 552 in the main tree (H's hand-check). Not opened in a
+browser; e2e not run.
 
 2026-12-09, e2e type check in the gate (`build-test.sh` step 4: `tsc -p e2e/tsconfig.json`; `TIMING` in
 `e2e/projects.mjs`; e2e `tsc` errors in pages and city-transit fixed): `./build-test.sh --skip-e2e` passed: .NET
@@ -79,7 +87,7 @@ web 223 files / 1586 tests; initial bundle 698.48 kB, as before the wave (the 69
 
 - Build and size:
   - the pinned bundle is `data-2026-12-07T15-38-37Z` (contract v4 with the optional `gaps`, released 2026-12-07 after
-    wave 21; equal to the local data; pointer committed in `327d5f2`). A new data version needs `tools/data/pack.sh`, a release on `FrunzaDan/locatrix` and a pointer bump
+    wave 21; pointer committed in `327d5f2`); the local data is newer (waves 22–24: climate flag, CESTRIN, SITUR, the business datasets), not released. A new data version needs `tools/data/pack.sh`, a release on `FrunzaDan/locatrix` and a pointer bump
     (`tools/data/README.md`);
   - a change in a module reruns that module's steps and its users' (`Uses`); a change in `Core/` or the pack reruns
     every step once (621 s with the caches); the flood analysis and the climate reduction recompute only for their
@@ -129,6 +137,15 @@ web 223 files / 1586 tests; initial bundle 698.48 kB, as before the wave (the 69
 - e2e under full parallel load: long axe runs on big pages (place pages, the live dossier) can pass 60 s; they pass
   alone in 30–50 s (`dark-mode` place page and `change-map` God's Eye now audit parts, 2026-12-09) (the same before and after the M3 splits). Place pages have ~47.5k elements, mostly source chips.
 - Hosting: no host chosen (O8); only the `_headers` sample was run (locally); `E2E_BASE_URL` untested.
+- Business (wave 24, [business-registers](business-registers.md)): seat ≠ place of activity (Bucharest, Ilfov, county
+  seats inflated); MF filers missing from ANAF's file count nationally only (46 % of 2008 filers, 0.2 % of 2024
+  turnover); MF 2025 still filling (918,333 filers) and used by Links found as MF's latest period; MF 2025 has no CAEN
+  sections; closures follow registration codes (a move to another county counts as a closure) over intervals of
+  309–394 days in 2020, 2022, 2024, 2025; per-1,000 ratios have no region values; INT105D/E county values often `c`
+  (confidential); ONRC's newest package is picked only with `--refresh` (the CKAN search is cached); `data/raw` grew by
+  ~10 GB (ONRC snapshots 8.1 GB, ANAF 1.2 GB, MF 1.3 GB).
+- Downloads: `RawStore` refuses a body shorter than `Content-Length`; a chunked body cut at a line end still passes
+  (big text readers also require a final line break).
 - The IGSU flood package expires 2027-02-24: builds warn from 2026-12-26 and fail after. Checked 2026-12-07: data.gov.ro
   `zone-de-risc-natural` still has only the 2025-03-25 `NZ.gdb.zip` (the one cached; package metadata touched
   2026-11-27), so there is no newer edition to take yet.

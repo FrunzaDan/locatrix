@@ -48,9 +48,9 @@ public class ContentStepTests
             Assert.Equal($"../../../Products/Content/{name}", document.RootElement.GetProperty("$schema").GetString());
         }
 
-        Assert.Equal(78, ContentFiles.Read<CorrelationsContentFile>(files[1]).Correlations.Count);
+        Assert.Equal(90, ContentFiles.Read<CorrelationsContentFile>(files[1]).Correlations.Count);
         Assert.Equal(5, ContentFiles.Read<GroupsContentFile>(files[2]).Groups.Count);
-        Assert.Equal(4, ContentFiles.Read<GapsContentFile>(files[3]).Gaps.Count);
+        Assert.Equal(6, ContentFiles.Read<GapsContentFile>(files[3]).Gaps.Count);
     }
 
     /// <summary>
@@ -92,8 +92,8 @@ public class ContentStepTests
     }
 
     /// <summary>
-    /// Romania's Gaps examples (wave 21) are the four links checked on published data in wave 20: every one names a
-    /// published, ranked indicator at a level its dataset is published at, so the content step keeps them all.
+    /// Romania's Gaps examples (wave 21) are the four links checked on published data in wave 20, and two of firms (wave 24 W):
+    /// every one names a published, ranked indicator at a level its dataset is published at, so the content step keeps them all.
     /// </summary>
     [Fact]
     public void Romanias_gaps_examples_name_published_ranked_indicators()
@@ -106,7 +106,8 @@ public class ContentStepTests
         Assert.Empty(result.Issues);
         var examples = Read<ContentExamplesArtifact>(store, "content/RO.examples.ro.json");
         Assert.Equal(
-            ["gdp-per-inhabitant-counties-catch-up", "own-revenue-municipalities-catch-up", "unemployment-counties-catch-up", "gdp-total-counties-spread"],
+            ["gdp-per-inhabitant-counties-catch-up", "own-revenue-municipalities-catch-up", "unemployment-counties-catch-up", "gdp-total-counties-spread",
+             "firms-per-1000-municipalities-spread", "firms-staff-counties-catch-up"],
             examples.Gaps!.Select(e => e.Id));
         Assert.Empty(examples.Correlations);
         Assert.Equal("Recuperează județele mai sărace?", examples.Gaps![0].Title);
@@ -211,7 +212,7 @@ public class ContentStepTests
 
         Assert.Empty(result.Issues);
         var content = Read<CountryContentArtifact>(store, "content/RO.json");
-        Assert.Equal(3, content.Kpis.Count);
+        Assert.Equal(4, content.Kpis.Count);
         Assert.Equal(4, content.Rankings.Count);
     }
 

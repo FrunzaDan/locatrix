@@ -28,7 +28,8 @@ The spec-file kinds (ADR-0031): one JSON file per dataset, no C#, read by a gene
   `notes` and per-indicator `seriesBreaks`; ratios have `denominatorPlacesOnly` and the period rule
   `ins-school-year-label` ("2024" → "2024-2025"). Only the first unit option of a matrix is read (LOC108B floor area).
   Every text `{"en": …, "ro": …}`; ratio period rules `same-year`/`next-year`/`year-of-quarter`/`school-year-ending-in`/
-  `school-year-population` + optional `fromYear`.
+  `school-year-population`/`previous-year` (Y → Y−1: a flow over the stock at the end of the previous year, wave 24 H
+  closures per 100 firms) + optional `fromYear`.
   Eurostat: `geoLevels` picks the NUTS codes asked for; an indicator may fix extra dimensions (`filters`, e.g.
   `{"sex": "F", "age": "Y65"}`; every indicator of the file names the same ones) and keep negative values
   (`allowNegative`); a dimension the response has with several codes and the spec does not fix stops the step.

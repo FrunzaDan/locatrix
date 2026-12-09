@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "anaf-identification",
+  "name": "Taxpayers' identification data (date de identificare a plătitorilor), June 2026",
+  "publisher": "Ministerul Finanțelor (ANAF) via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/date_de_identificare_platitori_actualizate_iunie_2026",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Taxpayers' identification data: Ministerul Finanțelor (ANAF), via data.gov.ro (CC BY 4.0)",
+  "checked": "2026-12-09",
+  "comments": [
+    "Package date_de_identificare_platitori_actualizate_iunie_2026 (organisation mfp; 'Informații și date de identificare ale plătitorilor de impozite și taxe înregistrați, operatori economici și entități publice'): two '^'-separated halves of 428 and 447 MB (files …_a_actualizat_iulie.txt and …_b__actualizat_iulie.txt, UTF-8 with a byte-order mark). CKAN license_id \"CC-BY-4.0\", license_title \"Creative Commons Attribution 4.0\" (verified 2026-12-09 with package_show; re-checked on every build). Commercial use allowed with attribution. Used only as the bridge tax code → seat (county, locality, Bucharest sector). The files hold names, street addresses and phone numbers: the reader never keeps them (Research 13, DPIA); nothing per taxpayer is published."
+  ]
+}

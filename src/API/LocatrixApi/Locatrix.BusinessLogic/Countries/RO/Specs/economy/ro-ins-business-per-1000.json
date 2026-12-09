@@ -1,0 +1,135 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-ins-business-per-1000",
+  "title": {
+    "en": "Enterprises, local units and staff per 1,000 inhabitants",
+    "ro": "Întreprinderi, unități locale și personal la 1 000 de locuitori"
+  },
+  "description": {
+    "en": "Active enterprises, active local units and staff of local units per 1,000 inhabitants by domicile, per county, region and for the country, from 2008 (INS counts divided by INS population).",
+    "ro": "Întreprinderi active, unități locale active și personalul unităților locale la 1 000 de locuitori după domiciliu, pe județe, regiuni și pe țară, din 2008 (numărători INS împărțite la populația INS)."
+  },
+  "category": "economy",
+  "tags": [
+    "enterprises",
+    "business",
+    "per capita",
+    "county"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "enterprises_per_1000",
+      "name": {
+        "en": "Active enterprises per 1,000 inhabitants",
+        "ro": "Întreprinderi active la 1 000 de locuitori"
+      },
+      "description": {
+        "en": "Active enterprises (INS INT101O) per 1,000 inhabitants by domicile (INS POP107D, 1 January), computed by Locatrix from INS's own counts. Counts of the county's registered enterprises or local units against its legal residents, not a measure of business density per area.",
+        "ro": "Întreprinderi active (INS INT101O) la 1 000 de locuitori după domiciliu (INS POP107D, 1 ianuarie), calculat de Locatrix din numărătorile INS. Compară unitățile înregistrate în județ cu rezidenții săi legali, nu este o măsură a densității pe suprafață."
+      },
+      "unit": {
+        "en": "enterprises per 1,000 inhabitants",
+        "ro": "întreprinderi la 1 000 de locuitori"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "enterprises ÷ population by domicile × 1,000",
+        "ro": "întreprinderi ÷ populația după domiciliu × 1 000"
+      },
+      "numerator": {
+        "dataset": "ro-ins-int101o-enterprises-county",
+        "indicator": "enterprises_total"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the population by domicile on 1 January of Y (INS POP107D, from 1992); it counts legal residents, including people living abroad.",
+        "ro": "Numărătorile din anul Y sunt împărțite la populația după domiciliu la 1 ianuarie a anului Y (INS POP107D, din 1992); aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
+      }
+    },
+    {
+      "id": "local_units_per_1000",
+      "name": {
+        "en": "Active local units per 1,000 inhabitants",
+        "ro": "Unități locale active la 1 000 de locuitori"
+      },
+      "description": {
+        "en": "Active local units (INS INT101R) per 1,000 inhabitants by domicile (INS POP107D, 1 January), computed by Locatrix from INS's own counts. Counts of the county's registered enterprises or local units against its legal residents, not a measure of business density per area.",
+        "ro": "Unități locale active (INS INT101R) la 1 000 de locuitori după domiciliu (INS POP107D, 1 ianuarie), calculat de Locatrix din numărătorile INS. Compară unitățile înregistrate în județ cu rezidenții săi legali, nu este o măsură a densității pe suprafață."
+      },
+      "unit": {
+        "en": "local units per 1,000 inhabitants",
+        "ro": "unități locale la 1 000 de locuitori"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "local units ÷ population by domicile × 1,000",
+        "ro": "unități locale ÷ populația după domiciliu × 1 000"
+      },
+      "numerator": {
+        "dataset": "ro-ins-int101r-local-units-county",
+        "indicator": "local_units_total"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the population by domicile on 1 January of Y (INS POP107D, from 1992); it counts legal residents, including people living abroad.",
+        "ro": "Numărătorile din anul Y sunt împărțite la populația după domiciliu la 1 ianuarie a anului Y (INS POP107D, din 1992); aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
+      }
+    },
+    {
+      "id": "staff_per_1000",
+      "name": {
+        "en": "Staff of local units (industry, construction, trade and other services) per 1,000 inhabitants",
+        "ro": "Personalul unităților locale (industrie, construcții, comerț și alte servicii) la 1 000 de locuitori"
+      },
+      "description": {
+        "en": "Staff of active local units in industry, construction, trade and other services (INS aggregate line of INT102D, which has no county total of all activities) per 1,000 inhabitants by domicile (INS POP107D, 1 January), computed by Locatrix from INS's own counts. Counts of the county's registered enterprises or local units against its legal residents, not a measure of business density per area.",
+        "ro": "Personalul unităților locale active din industrie, construcții, comerț și alte servicii (linia agregată INS din INT102D, care nu are total pe toate activitățile la nivel de județ) la 1 000 de locuitori după domiciliu (INS POP107D, 1 ianuarie), calculat de Locatrix din numărătorile INS. Compară unitățile înregistrate în județ cu rezidenții săi legali, nu este o măsură a densității pe suprafață."
+      },
+      "unit": {
+        "en": "persons per 1,000 inhabitants",
+        "ro": "persoane la 1 000 de locuitori"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "persons ÷ population by domicile × 1,000",
+        "ro": "persoane ÷ populația după domiciliu × 1 000"
+      },
+      "numerator": {
+        "dataset": "ro-ins-int102d-staff-county",
+        "indicator": "staff_bs_aggregate"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the population by domicile on 1 January of Y (INS POP107D, from 1992); it counts legal residents, including people living abroad.",
+        "ro": "Numărătorile din anul Y sunt împărțite la populația după domiciliu la 1 ianuarie a anului Y (INS POP107D, din 1992); aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
+      }
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS (www.insse.ro), TEMPO-Online: matrices INT101O, INT101R and INT102D and POP107D; the ratios are Locatrix's own computation. Staff of a local unit is counted where the unit is, residents where they are registered, so a county that employs people living elsewhere (Bucharest, for example) can show a value above what its residents alone would give.",
+      "ro": "Sursa: INS (www.insse.ro), TEMPO-Online: matricele INT101O, INT101R, INT102D și POP107D; rapoartele sunt calculate de Locatrix. Personalul unei unități locale este numărat unde se află unitatea, iar rezidenții unde sunt înregistrați, deci un județ care angajează persoane cu domiciliul în altă parte (de exemplu București) poate arăta o valoare mai mare decât cea dată doar de rezidenții săi."
+    }
+  ]
+}

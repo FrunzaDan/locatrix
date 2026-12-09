@@ -28,7 +28,8 @@ feature-local service per concern, provided by the page (map in the folder `READ
   `[{overlayId, property}]` (one per overlay, the overlay must be in `overlays`), values?/from?, place?, bbox?) and
   an optional scatter. `CatalogScenes.Load` checks every id against the catalog being written (dataset, indicator,
   level, period, `from`, overlay, measure against `OverlayStyle.Measures`, place, scatter); a bad scene is left out
-  as an `error` `scene.invalid`; the rest go to `catalog.scenes`; Romanian inline, translated like spec texts.
+  as an `error` `scene.invalid`; the rest go to `catalog.scenes`; Romanian inline, translated like spec texts. RO has
+  7 (wave 24: `where-firms-are-born`).
 - Web: `features/gods-eye/scenes` (cards atop the layer panel; banner with Leave, look-for, caveats, "Open as a
   scatter"). Card and banner answer in the click's frame; no URL write while the scene's link travels
   (`sceneNavigation`). Opening navigates with every layer parameter plus `scene=<id>` (`features/gods-eye/scenes/scene-url.ts`) and flies

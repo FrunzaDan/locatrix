@@ -25,7 +25,7 @@ Documentation/ (Project_Overview, ADR/, Research/, Roadmap/, Hosting); tools/age
 
 ```
 sources (Eurostat, INS TEMPO, data.gov.ro CKAN, HDX, ANCPI, ANM, ANPM, USGS, OSM, Wikidata, NASA FIRMS,
-         Informatică Feroviară timetables, GTFS exporter positions (MIT))
+         Informatică Feroviară timetables, GTFS exporter positions (MIT), ONRC trade register, MF statements + ANAF seats)
   → BusinessLogic builders over IRawStore (DataAccess: HTTP + data/raw cache)
   → GeoMatcher → validate → ArtifactPublisher over IArtifactStore (DataAccess: src/UI/public/data)
   → Angular StaticDataSource → signal stores → pages
@@ -56,6 +56,8 @@ Web (Angular):
 - [indicator-kind](indicator-kind.md) — observed vs modelled indicators: specs, place files, labels, what skips them.
 - [analytics-links](analytics-links.md) — the `links` step (ADR-0058): pairs tested per level, rules, families, caps, controls, within check, `links.json`.
 - [twins](twins.md) — the twins step (ADR-0066): pack basis, percentile distance, `twins/<CC>/<level>.json`, the place-page section.
+- [business-registers](business-registers.md) — wave 24 (ADR-0077): ONRC register (registrations, states, age, closures
+  from yearly snapshots), MF statements placed by ANAF seats, INS/Eurostat business tables; counts only, seat ≠ activity.
 - [two-source-checks](two-source-checks.md) — two sources counting the same thing: the `checks` step, artifact, tile.
 - [web-analytics](web-analytics.md) — Explore and Analytics URLs, compare, correlation 2D/3D, copy link, downloads, About. [web-correlation](web-correlation.md) — correlation tabs, examples, gallery, residual map, paradox check. [web-groups](web-groups.md) — the Groups tab. [web-gaps](web-gaps.md) — the Gaps tab (Gini, CV, fifths, catching up, examples, weight by population).
 - [web-colour-a11y](web-colour-a11y.md) — rating colours, flags, coverage gaps, accessibility, motion. [web-motion](web-motion.md) — motion tokens, enter/leave classes, skeletons.

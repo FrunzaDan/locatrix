@@ -307,8 +307,9 @@ public static partial class UatNameMatcher
     {
         ArgumentNullException.ThrowIfNull(key);
         var words = key.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
-        var judet = words.FindIndex(1, w => w is "JUDETUL" or "JUD" or "JUDET");
-        if (judet > 0 && words.Count > 1)
+        // An empty or one-word key has no ", județul X" to drop (FindIndex(1, …) would throw on an empty list).
+        var judet = words.Count > 1 ? words.FindIndex(1, w => w is "JUDETUL" or "JUD" or "JUDET") : -1;
+        if (judet > 0)
         {
             words.RemoveRange(judet, words.Count - judet);
         }

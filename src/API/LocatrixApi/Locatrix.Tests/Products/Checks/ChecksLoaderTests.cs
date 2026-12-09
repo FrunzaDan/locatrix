@@ -34,7 +34,8 @@ public class ChecksLoaderTests
         Assert.Equal("Countries/RO/checks.json", Assert.Single(files).Path);
         Assert.Equal(
             ["ro-schools-ministry-osm", "ro-pharmacies-ins-osm", "ro-hospitals-ins-osm", "ro-hospitals-ins-ms", "ro-hospital-beds-ins-ms",
-             "ro-family-doctors-ins-cnas", "ro-population-domicile-census", "ro-accommodation-ins-situr"],
+             "ro-family-doctors-ins-cnas", "ro-population-domicile-census", "ro-accommodation-ins-situr",
+             "ro-firms-mf-filers-ins-enterprises", "ro-firms-eurostat-births-onrc-registrations", "ro-firms-ins-staff-mf-employees"],
             checks.Select(c => c.Id));
         Assert.All(checks, c => Assert.All(TextTranslations.EmbeddedLanguages, l => Assert.Equal(2, c.Translations.Count(t => t.Language == l))));
         Assert.All(checks, c => Assert.DoesNotContain("error", c.Description, StringComparison.OrdinalIgnoreCase));

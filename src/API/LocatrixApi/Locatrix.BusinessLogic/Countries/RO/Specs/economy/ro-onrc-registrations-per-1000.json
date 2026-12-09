@@ -1,0 +1,90 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-onrc-registrations-per-1000",
+  "title": {
+    "en": "Firms registered per 1,000 inhabitants (trade register, ONRC)",
+    "ro": "Firme înmatriculate la 1.000 de locuitori (registrul comerțului, ONRC)"
+  },
+  "description": {
+    "en": "Firms registered in the trade register in the year, counted at today's seat, divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country, for the years with a population. Computed by Locatrix from ONRC's open data and INS's population. Firms are counted at their seat (not where they work): Bucharest, Ilfov and county seats hold the seats of firms active elsewhere.",
+    "ro": "Firmele înmatriculate în registrul comerțului în anul respectiv, numărate la sediul de azi, împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară, pentru anii cu populație. Calculat de Locatrix din datele deschise ale ONRC și populația INS. Firmele sunt numărate la sediul lor (nu acolo unde lucrează): Bucureștiul, Ilfovul și reședințele de județ au sediile unor firme active în altă parte."
+  },
+  "category": "economy",
+  "tags": [
+    "economy",
+    "firms",
+    "business",
+    "ONRC",
+    "registrations",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "With each ONRC package (about monthly) and each population update",
+    "ro": "La fiecare pachet ONRC (aproximativ lunar) și la fiecare actualizare a populației"
+  },
+  "ratios": [
+    {
+      "id": "registrations_per_1000",
+      "name": {
+        "en": "Firms registered (ONRC) per 1,000 inhabitants",
+        "ro": "Firme înmatriculate (ONRC) la 1.000 de locuitori"
+      },
+      "description": {
+        "en": "Firms registered in the year per 1,000 inhabitants by domicile, at today's seat (firms that moved are counted at their last seat). Firms are counted at their seat (not where they work): Bucharest, Ilfov and county seats hold the seats of firms active elsewhere.",
+        "ro": "Firmele înmatriculate în an la 1.000 de locuitori după domiciliu, la sediul de azi (firmele care s-au mutat sunt numărate la ultimul sediu). Firmele sunt numărate la sediul lor (nu acolo unde lucrează): Bucureștiul, Ilfovul și reședințele de județ au sediile unor firme active în altă parte."
+      },
+      "unit": {
+        "en": "per 1,000 inhabitants",
+        "ro": "la 1.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "firms registered in the year ÷ population by domicile × 1,000",
+        "ro": "firme înmatriculate în an ÷ populația după domiciliu × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-onrc-registrations",
+        "indicator": "onrc_registrations"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Firms registered in year Y are divided by the population by domicile on 1 January of Y.",
+        "ro": "Firmele înmatriculate în anul A sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A."
+      }
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      },
+      {
+        "level": "lau",
+        "atLeast": 3000,
+        "fromYear": 2004
+      }
+    ],
+    "comments": [
+      "Agent R (wave 24): no sums check (a ratio is not additive); development regions have no domicile population, so they get no value (derived.missing-denominator).",
+      "The population by domicile has 2,946-2,948 UATs in 1992-2003 (UATs created later have no earlier population), so the UAT coverage of 3,000 is checked from 2004; 1991 has no population at all."
+    ]
+  }
+}

@@ -203,6 +203,8 @@ public class UatNameMatcherTests
     [InlineData("U A T ORASUL ZLATNA", "ZLATNA", "oraș", true)]
     [InlineData("ORASU NOU", "ORASU NOU", null, false)]
     [InlineData("SASCUT JUDETUL BACAU", "SASCUT", null, false)]
+    [InlineData("", "", null, false)] // an empty locality (ANAF, wave 24) used to throw
+    [InlineData("CIUGUD", "CIUGUD", null, false)]
     public void Strips_types_forms_and_a_trailing_county(string key, string core, string? type, bool form)
     {
         Assert.Equal((core, type, form), UatNameMatcher.StripForms(key));

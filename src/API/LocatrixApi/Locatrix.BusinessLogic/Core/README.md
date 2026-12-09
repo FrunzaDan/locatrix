@@ -34,6 +34,10 @@ no country (the ratchet is `Locatrix.Tests/Architecture/CountryNeutralityTests`)
 - `RawStore` resumes a broken GET from `<key>.bin.part` with `Range` + `If-Range` when the server answers 206, else
   restarts; up to `DownloadAttempts` (3) per call; the partial survives to the next run (ADR-0049). data.gov.ro sends
   `Accept-Ranges` but answers a Range with 200 and the whole file, so there it restarts.
+- A body shorter than the announced length (`Content-Length`, or a resumed 206's `Content-Range` total) broke off: resumed
+  or retried, never cached (data.gov.ro once ended a 699 MB ONRC file cleanly at 15 MB, wave 24). A cached file whose
+  size differs from the `length` in its `.json` counts as missing. Without `Content-Length` (chunked) a cut can still
+  pass: readers of large text files also require a final line break (Onrc, Mf).
 
 ## Adding to it
 

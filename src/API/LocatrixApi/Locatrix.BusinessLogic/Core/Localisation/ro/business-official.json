@@ -1,0 +1,9 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "Official business statistics (wave 24 T): the names of the two Eurostat tables behind ro-eurostat-bd-* (the title Eurostat gives them is quoted in a generated note). The Romanian of the datasets' own texts sits next to the English in their spec files (Countries/RO/Specs/economy).",
+  "texts": {
+    "Business demography and high growth enterprise by NACE Rev. 2 and NUTS 3 region (2008-2020)": "Demografia întreprinderilor și întreprinderi cu creștere rapidă pe CAEN Rev. 2 și regiuni NUTS 3 (2008–2020)",
+    "Business demography by size class and NUTS 3 region (2008-2020)": "Demografia întreprinderilor pe clase de mărime și regiuni NUTS 3 (2008–2020)"
+  }
+}

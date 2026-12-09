@@ -11,7 +11,7 @@ module map is [modules](modules.md). More indexes: [ins](pipeline-sources-ins.md
 
 | Topic | README that holds the defects |
 |---|---|
-| Download layer: timeouts, empty bodies, https redirects, resumed downloads (ADR-0049) | [Core](../src/API/LocatrixApi/Locatrix.BusinessLogic/Core/README.md) |
+| Download layer: timeouts, empty bodies, https redirects, resumed downloads (ADR-0049), short bodies (wave 24) | [Core](../src/API/LocatrixApi/Locatrix.BusinessLogic/Core/README.md) |
 | Rules shared by point overlays (placement, `geo.outside`) | [Sources](../src/API/LocatrixApi/Locatrix.BusinessLogic/Sources/README.md) |
 | FileGDB reader (ADR-0017), flood zones | [Igsu](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Igsu/README.md) |
 | Population grid, EU thresholds (ADR-0022) | [Gisco](../src/API/LocatrixApi/Locatrix.BusinessLogic/Sources/Gisco/README.md) |
@@ -22,6 +22,8 @@ module map is [modules](modules.md). More indexes: [ins](pipeline-sources-ins.md
 | Weather stations, RO-ADAPT climate | [Anm](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Anm/README.md) |
 | Unemployment (ANOFM) | [Anofm](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Anofm/README.md) |
 | Census 2021 tables, building age | [Ins/Census](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Ins/Census/README.md) |
+| ONRC trade register (seats by name, state precedence, repeated codes, cut downloads) | [Onrc](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Onrc/README.md) |
+| MF financial statements and ANAF seats (layouts per year, garbage values, unplaced filers, CAEN Rev.3 in 2025) | [Mf](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Mf/README.md) |
 | SITUR tourism registers (localities by name, unplaced rows, ski areas) | [Situr](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sources/Situr/README.md) |
 | UAT name matching (ADR-0046) | [Geography](../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Geography/README.md) |
 

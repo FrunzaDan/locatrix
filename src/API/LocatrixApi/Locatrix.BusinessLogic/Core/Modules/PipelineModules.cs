@@ -20,9 +20,11 @@ using Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Census;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Tempo;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Mdlpa;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Mdlpa.LocalBudgets;
+using Locatrix.BusinessLogic.Countries.RO.Sources.Mf;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Mipe;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Mmap;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Ms;
+using Locatrix.BusinessLogic.Countries.RO.Sources.Onrc;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Parliament;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Seap;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Situr;
@@ -82,10 +84,12 @@ public static class PipelineModules
         new LinksModule(),
         new LocalBudgetsModule(),
         new MdlpaModule(),
+        new MfModule(),
         new MipeModule(),
         new MmapModule(),
         new MsModule(),
         new NasaFirmsModule(),
+        new OnrcModule(),
         new OsmModule(),
         new ParliamentModule(),
         new PlacesModule(),

@@ -38,6 +38,43 @@ public class LinkFamilyTests
         Assert.Empty(LinkFamily.Of(families, "ro-census-2021-activity-rates", "employed_share"));
     }
 
+    /// <summary>
+    /// wave 24 W: counts and densities of firms from the registers and the business statistics are one family; ratios that
+    /// measure something else about the firms (productivity, losses, age, make-up, Eurostat's rates) stay testable; the
+    /// three sources of employees per 1,000 join jobs and revenue.
+    /// </summary>
+    [Theory]
+    [InlineData("ro-onrc-registrations", "onrc_registrations_companies", "firms")]
+    [InlineData("ro-onrc-registrations-per-1000", "registrations_per_1000", "firms")]
+    [InlineData("ro-onrc-firms-per-1000", "firms_operating_per_1000", "firms")]
+    [InlineData("ro-onrc-firm-age", "onrc_age_20_plus", "firms")]
+    [InlineData("ro-onrc-foreign-parent", "onrc_operating_foreign_parent", "firms")]
+    [InlineData("ro-onrc-closures", "onrc_closures", "firms")]
+    [InlineData("ro-onrc-closures-per-1000", "closures_per_1000", "firms")]
+    [InlineData("ro-onrc-register-stock", "onrc_not_removed", "firms")]
+    [InlineData("ro-mf-statements", "mf_filers", "firms")]
+    [InlineData("ro-mf-statements-caen", "mf_caen_c_turnover", "firms")]
+    [InlineData("ro-ins-int101o-enterprises-county", "enterprises_total", "firms")]
+    [InlineData("ro-ins-int105e-net-investment-county", "net_investment_total", "firms")]
+    [InlineData("ro-ins-business-per-1000", "enterprises_per_1000", "firms")]
+    [InlineData("ro-eurostat-bd-nuts3", "enterprises_births", "firms")]
+    [InlineData("ro-eurostat-bd-size-active-nuts3", "active_total", "firms")]
+    [InlineData("ro-ins-business-per-1000", "staff_per_1000", "firms jobs-and-revenue")]
+    [InlineData("ro-mf-statements-ratios", "mf_employees_per_1000", "firms jobs-and-revenue")]
+    [InlineData("ro-employees-per-capita", "employees_per_1000", "jobs-and-revenue")]
+    [InlineData("ro-mf-statements-ratios", "mf_turnover_per_employee", "")]
+    [InlineData("ro-mf-statements-ratios", "mf_loss_making_share", "")]
+    [InlineData("ro-onrc-firm-age", "onrc_median_age", "")]
+    [InlineData("ro-onrc-sole-trader-share", "sole_trader_share", "")]
+    [InlineData("ro-eurostat-bd-nuts3", "enterprise_birth_rate", "")]
+    [InlineData("ro-onrc-closures-per-100-firms", "closures_per_100_firms", "")]
+    public void Romania_keeps_counts_of_firms_in_one_family_and_other_firm_measures_out(string dataset, string indicator, string families)
+    {
+        var all = new RomaniaPack(null!, null!, null!).LinkFamilies;
+
+        Assert.Equal(families.Split(' ', StringSplitOptions.RemoveEmptyEntries).Order(StringComparer.Ordinal), LinkFamily.Of(all, dataset, indicator).Order(StringComparer.Ordinal));
+    }
+
     [Fact]
     public void A_pair_inside_one_family_is_left_out_and_counted()
     {

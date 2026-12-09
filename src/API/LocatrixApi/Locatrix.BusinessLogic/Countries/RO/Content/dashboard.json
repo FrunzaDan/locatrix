@@ -53,6 +53,18 @@
       },
       "icon": "work",
       "lag": 12
+    },
+    {
+      "ref": {
+        "datasetId": "ro-ins-business-per-1000",
+        "indicatorId": "enterprises_per_1000"
+      },
+      "label": {
+        "en": "Active enterprises per 1,000 inhabitants",
+        "ro": "Întreprinderi active la 1 000 de locuitori"
+      },
+      "icon": "store",
+      "lag": 1
     }
   ],
   "rankings": [

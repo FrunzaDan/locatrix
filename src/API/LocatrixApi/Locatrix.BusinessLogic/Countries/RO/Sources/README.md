@@ -22,6 +22,8 @@ module class and a README. Numbers come from the publisher's file through the pi
 | [Edu](Edu/README.md) | schools, exams | [Parliament](Parliament/README.md) | deputies, senators |
 | [Igsu](Igsu/README.md) | flood zones | [Seap](Seap/README.md) | procurement |
 | [Cnair](Cnair/README.md) | main roads (noise maps) | [Anpis](Anpis/README.md) | minimum income (VMG) |
+| [Mf](Mf/README.md) | firms' statements, ANAF seats | [Onrc](Onrc/README.md) | trade register |
+| [Cestrin](Cestrin/README.md) | road programme, roadside | [Situr](Situr/README.md) | tourism registers |
 
 ## Rules shared by the publishers
 
@@ -29,6 +31,8 @@ module class and a README. Numbers come from the publisher's file through the pi
   non-exact match is reported.
 - A source problem is reported in the build report, never dropped silently.
 - Sensitive sources (elections, MPs, justice) follow ADR-0048: no direction, no rank, no person named except MPs.
+- Registers that name people or give addresses (SITUR, ONRC, ANAF) are reduced to counts and sums per place as they
+  are read; names, addresses, phones and per-row records are never kept or published (ADR-0076, ADR-0077, Research 13).
 
 ## Adding to it
 

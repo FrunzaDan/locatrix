@@ -52,7 +52,8 @@ wave 21 `gaps-templates.ts` and `gaps-gallery.component.ts`, wave 22 `gaps-weigh
   and change the indicator allows) → `lx-gaps-gallery` (`<details>` open at first, cards drawn only while open; links
   `routerLink="."`, merge, `replaceUrl`, all seven keys, a left-out one cleared; `aria-current` on the view's).
   "What to look for" shows while `matchingGapsTemplate`: same indicator, level and catching up, and every key the
-  example names. RO: four (GDP per inhabitant and own revenue catch-up, unemployment catch-up, GDP total spread).
+  example names. RO: six (GDP per inhabitant and own revenue catch-up, unemployment catch-up, GDP total spread; wave 24: firms per
+  1,000 across municipalities, INS staff per 1,000 counties catching up from 2008).
 
 ## Gotchas
 

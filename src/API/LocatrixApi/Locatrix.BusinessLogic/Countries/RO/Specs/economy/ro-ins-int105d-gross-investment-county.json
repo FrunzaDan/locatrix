@@ -1,0 +1,411 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-ins-int105d-gross-investment-county",
+  "title": {
+    "en": "Gross investment in tangible goods by activity per county",
+    "ro": "Investiții brute în bunuri corporale pe activități, pe județe"
+  },
+  "description": {
+    "en": "Gross investment in tangible goods of active local units by CAEN Rev.2 activity (all size classes), million lei at current prices per county, development region and for the country, from 2008 (INS).",
+    "ro": "Investiții brute în bunuri corporale ale unităților locale active pe activități CAEN Rev.2 (toate clasele de mărime), milioane lei în prețuri curente, pe județe, regiuni de dezvoltare și pe țară, din 2008 (INS)."
+  },
+  "category": "economy",
+  "tags": [
+    "investment",
+    "business",
+    "local units",
+    "CAEN",
+    "county"
+  ],
+  "fixed": {
+    "Clase de marime": "Total"
+  },
+  "indicators": [
+    {
+      "matrix": "INT105D",
+      "option": "TOTAL",
+      "id": "gross_investment_total",
+      "name": {
+        "en": "Gross investment of local units: All activities",
+        "ro": "Investiții brute ale unităților locale: Toate activitățile"
+      },
+      "description": {
+        "en": "Gross investment in tangible goods of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: All activities.",
+        "ro": "Investițiile brute în bunuri corporale ale unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețuri curente (nominale). Activitatea: Toate activitățile."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT105D",
+      "option": "01 Agricultura, vanatoare si servicii anexe",
+      "id": "gross_investment_a01",
+      "name": {
+        "en": "Gross investment of local units: Crop and animal production, hunting (NACE 01)",
+        "ro": "Investiții brute ale unităților locale: Agricultură, vânătoare și servicii anexe (CAEN 01)"
+      },
+      "description": {
+        "en": "Gross investment in tangible goods of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Crop and animal production, hunting (NACE 01).",
+        "ro": "Investițiile brute în bunuri corporale ale unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețuri curente (nominale). Activitatea: Agricultură, vânătoare și servicii anexe (CAEN 01)."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT105D",
+      "option": "02 Silvicultura si exploatare forestiera",
+      "id": "gross_investment_a02",
+      "name": {
+        "en": "Gross investment of local units: Forestry and logging (NACE 02)",
+        "ro": "Investiții brute ale unităților locale: Silvicultură și exploatare forestieră (CAEN 02)"
+      },
+      "description": {
+        "en": "Gross investment in tangible goods of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Forestry and logging (NACE 02).",
+        "ro": "Investițiile brute în bunuri corporale ale unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețuri curente (nominale). Activitatea: Silvicultură și exploatare forestieră (CAEN 02)."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT105D",
+      "option": "03 Pescuitul si acvacultura",
+      "id": "gross_investment_a03",
+      "name": {
+        "en": "Gross investment of local units: Fishing and aquaculture (NACE 03)",
+        "ro": "Investiții brute ale unităților locale: Pescuit și acvacultură (CAEN 03)"
+      },
+      "description": {
+        "en": "Gross investment in tangible goods of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Fishing and aquaculture (NACE 03).",
+        "ro": "Investițiile brute în bunuri corporale ale unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețuri curente (nominale). Activitatea: Pescuit și acvacultură (CAEN 03)."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT105D",
+      "option": "Total industrie, constructii, comert si alte servicii",
+      "id": "gross_investment_bs_aggregate",
+      "name": {
+        "en": "Gross investment of local units: Industry, construction, trade and other services (INS aggregate)",
+        "ro": "Investiții brute ale unităților locale: Industrie, construcții, comerț și alte servicii (agregat INS)"
+      },
+      "description": {
+        "en": "Gross investment in tangible goods of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Industry, construction, trade and other services (INS aggregate).",
+        "ro": "Investițiile brute în bunuri corporale ale unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețuri curente (nominale). Activitatea: Industrie, construcții, comerț și alte servicii (agregat INS)."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT105D",
+      "option": "B  INDUSTRIA EXTRACTIVA",
+      "id": "gross_investment_b",
+      "name": {
+        "en": "Gross investment of local units: Mining and quarrying",
+        "ro": "Investiții brute ale unităților locale: Industria extractivă"
+      },
+      "description": {
+        "en": "Gross investment in tangible goods of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Mining and quarrying.",
+        "ro": "Investițiile brute în bunuri corporale ale unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețuri curente (nominale). Activitatea: Industria extractivă."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT105D",
+      "option": "C  INDUSTRIA PRELUCRATOARE",
+      "id": "gross_investment_c",
+      "name": {
+        "en": "Gross investment of local units: Manufacturing",
+        "ro": "Investiții brute ale unităților locale: Industria prelucrătoare"
+      },
+      "description": {
+        "en": "Gross investment in tangible goods of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Manufacturing.",
+        "ro": "Investițiile brute în bunuri corporale ale unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețuri curente (nominale). Activitatea: Industria prelucrătoare."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT105D",
+      "option": "D  PRODUCTIA SI FURNIZAREA DE ENERGIE ELECTRICA SI TERMICA, GAZE, APA CALDA SI AER CONDITIONAT",
+      "id": "gross_investment_d",
+      "name": {
+        "en": "Gross investment of local units: Electricity, gas, steam and air conditioning supply",
+        "ro": "Investiții brute ale unităților locale: Producția și furnizarea de energie electrică și termică, gaze, apă caldă și aer condiționat"
+      },
+      "description": {
+        "en": "Gross investment in tangible goods of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Electricity, gas, steam and air conditioning supply.",
+        "ro": "Investițiile brute în bunuri corporale ale unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețuri curente (nominale). Activitatea: Producția și furnizarea de energie electrică și termică, gaze, apă caldă și aer condiționat."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT105D",
+      "option": "E  DISTRIBUTIA APEI; SALUBRITATE, GESTIONAREA DESEURILOR, ACTIVITATI DE DECONTAMINARE",
+      "id": "gross_investment_e",
+      "name": {
+        "en": "Gross investment of local units: Water supply; sewerage, waste management",
+        "ro": "Investiții brute ale unităților locale: Distribuția apei; salubritate, gestionarea deșeurilor, activități de decontaminare"
+      },
+      "description": {
+        "en": "Gross investment in tangible goods of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Water supply; sewerage, waste management.",
+        "ro": "Investițiile brute în bunuri corporale ale unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețuri curente (nominale). Activitatea: Distribuția apei; salubritate, gestionarea deșeurilor, activități de decontaminare."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT105D",
+      "option": "F  CONSTRUCTII",
+      "id": "gross_investment_f",
+      "name": {
+        "en": "Gross investment of local units: Construction",
+        "ro": "Investiții brute ale unităților locale: Construcții"
+      },
+      "description": {
+        "en": "Gross investment in tangible goods of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Construction.",
+        "ro": "Investițiile brute în bunuri corporale ale unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețuri curente (nominale). Activitatea: Construcții."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT105D",
+      "option": "G  COMERT CU RIDICATA SI CU AMANUNTUL; REPARAREA AUTOVEHICULELOR SI MOTOCICLETELOR",
+      "id": "gross_investment_g",
+      "name": {
+        "en": "Gross investment of local units: Wholesale and retail trade; repair of motor vehicles",
+        "ro": "Investiții brute ale unităților locale: Comerț cu ridicata și cu amănuntul; repararea autovehiculelor și motocicletelor"
+      },
+      "description": {
+        "en": "Gross investment in tangible goods of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Wholesale and retail trade; repair of motor vehicles.",
+        "ro": "Investițiile brute în bunuri corporale ale unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețuri curente (nominale). Activitatea: Comerț cu ridicata și cu amănuntul; repararea autovehiculelor și motocicletelor."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT105D",
+      "option": "H  TRANSPORT SI DEPOZITARE",
+      "id": "gross_investment_h",
+      "name": {
+        "en": "Gross investment of local units: Transportation and storage",
+        "ro": "Investiții brute ale unităților locale: Transport și depozitare"
+      },
+      "description": {
+        "en": "Gross investment in tangible goods of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Transportation and storage.",
+        "ro": "Investițiile brute în bunuri corporale ale unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețuri curente (nominale). Activitatea: Transport și depozitare."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT105D",
+      "option": "I  HOTELURI SI RESTAURANTE",
+      "id": "gross_investment_i",
+      "name": {
+        "en": "Gross investment of local units: Accommodation and food service",
+        "ro": "Investiții brute ale unităților locale: Hoteluri și restaurante"
+      },
+      "description": {
+        "en": "Gross investment in tangible goods of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Accommodation and food service.",
+        "ro": "Investițiile brute în bunuri corporale ale unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețuri curente (nominale). Activitatea: Hoteluri și restaurante."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT105D",
+      "option": "J  INFORMATII SI COMUNICATII",
+      "id": "gross_investment_j",
+      "name": {
+        "en": "Gross investment of local units: Information and communication",
+        "ro": "Investiții brute ale unităților locale: Informații și comunicații"
+      },
+      "description": {
+        "en": "Gross investment in tangible goods of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Information and communication.",
+        "ro": "Investițiile brute în bunuri corporale ale unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețuri curente (nominale). Activitatea: Informații și comunicații."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT105D",
+      "option": "TRANZACTII IMOBILIARE, INCHIRIERI SI ACTIVITATI DE SERVICII PRESTATE IN PRINCIPAL INTREPRINDERILOR  (activitati profesionale, stiintifice si tehnice, activitati de servicii administrative si activitati de servicii suport )",
+      "id": "gross_investment_lmn",
+      "name": {
+        "en": "Gross investment of local units: Real estate, rental and business services (INS: real estate, professional, scientific and technical, administrative and support services)",
+        "ro": "Investiții brute ale unităților locale: Tranzacții imobiliare, închirieri și activități de servicii prestate în principal întreprinderilor (imobiliare, profesionale, științifice și tehnice, servicii administrative și suport)"
+      },
+      "description": {
+        "en": "Gross investment in tangible goods of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Real estate, rental and business services (INS: real estate, professional, scientific and technical, administrative and support services).",
+        "ro": "Investițiile brute în bunuri corporale ale unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețuri curente (nominale). Activitatea: Tranzacții imobiliare, închirieri și activități de servicii prestate în principal întreprinderilor (imobiliare, profesionale, științifice și tehnice, servicii administrative și suport)."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT105D",
+      "option": "P  INVATAMANT",
+      "id": "gross_investment_p",
+      "name": {
+        "en": "Gross investment of local units: Education",
+        "ro": "Investiții brute ale unităților locale: Învățământ"
+      },
+      "description": {
+        "en": "Gross investment in tangible goods of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Education.",
+        "ro": "Investițiile brute în bunuri corporale ale unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețuri curente (nominale). Activitatea: Învățământ."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT105D",
+      "option": "Q  SANATATE SI ASISTENTA SOCIALA",
+      "id": "gross_investment_q",
+      "name": {
+        "en": "Gross investment of local units: Human health and social work",
+        "ro": "Investiții brute ale unităților locale: Sănătate și asistență socială"
+      },
+      "description": {
+        "en": "Gross investment in tangible goods of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Human health and social work.",
+        "ro": "Investițiile brute în bunuri corporale ale unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețuri curente (nominale). Activitatea: Sănătate și asistență socială."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT105D",
+      "option": "R+S ALTE ACTIVITATI DE SERVICII COLECTIVE, SOCIALE SI PERSONALE",
+      "id": "gross_investment_rs",
+      "name": {
+        "en": "Gross investment of local units: Arts, entertainment, recreation and other service activities (R and S)",
+        "ro": "Investiții brute ale unităților locale: Spectacole, culturale, recreative și alte servicii colective, sociale și personale (R și S)"
+      },
+      "description": {
+        "en": "Gross investment in tangible goods of active local units in the year (INS), all size classes, in million lei at current prices (nominal). Activity: Arts, entertainment, recreation and other service activities (R and S).",
+        "ro": "Investițiile brute în bunuri corporale ale unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețuri curente (nominale). Activitatea: Spectacole, culturale, recreative și alte servicii colective, sociale și personale (R și S)."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS (www.insse.ro), TEMPO-Online, matrix INT105D; data unaltered. Where INS gives no value for a county and year the cell stays empty. Values are in current prices of each year (nominal). The aggregate lines overlap the single activities.",
+      "ro": "Sursa: INS (www.insse.ro), TEMPO-Online, matricea INT105D; date nemodificate. Unde INS nu dă valoare pentru un județ și un an, celula rămâne goală. Valorile sunt în prețurile curente ale fiecărui an (nominale). Liniile agregate se suprapun peste activitățile individuale."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 41,
+        "indicators": [
+          "gross_investment_bs_aggregate",
+          "gross_investment_e",
+          "gross_investment_f",
+          "gross_investment_g",
+          "gross_investment_h",
+          "gross_investment_i",
+          "gross_investment_j",
+          "gross_investment_lmn",
+          "gross_investment_p",
+          "gross_investment_q",
+          "gross_investment_rs"
+        ]
+      }
+    ],
+    "comments": [
+      "Not declared: nuts3 to nuts2 and country sums. INS rounds every published value to whole million lei, so a region differs from its counties by 1 million in about a third of the line-years (measured in the 2026-12-09 build: 50 of 136 nuts2 values of the aggregate line, rounding only). Coverage at nuts3 names the lines every county has: INS marks single county values confidential (c) in the lines B, C and D, left out and reported in the build report; the lines total and 01-03 are published for the country and regions only, 2008-2012."
+    ]
+  }
+}

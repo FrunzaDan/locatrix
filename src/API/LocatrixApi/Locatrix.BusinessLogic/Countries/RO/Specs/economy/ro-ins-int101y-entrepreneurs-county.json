@@ -1,0 +1,109 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-ins-int101y-entrepreneurs-county",
+  "title": {
+    "en": "Private entrepreneurs by type per county",
+    "ro": "Întreprinzători privați pe tipuri, pe județe"
+  },
+  "description": {
+    "en": "Family enterprises and authorised natural persons (private entrepreneurs) per county, development region and for the country, from 1993 (INS).",
+    "ro": "Întreprinderi familiale și persoane fizice autorizate (întreprinzători privați), pe județe, regiuni de dezvoltare și pe țară, din 1993 (INS)."
+  },
+  "category": "economy",
+  "tags": [
+    "entrepreneurs",
+    "business",
+    "county"
+  ],
+  "places": [
+    {
+      "label": "Mun. Bucuresti -incl. SAI",
+      "geoId": "RO32",
+      "note": {
+        "en": "Until 1996 INS gives Bucharest and Ilfov county together (\"Mun. Bucuresti -incl. SAI\": the Bucharest municipality with the former Ilfov Agricultural Sector); those years are published for the București-Ilfov development region only, and the two counties have values from 1997.",
+        "ro": "Până în 1996 INS dă municipiul București și județul Ilfov împreună („Mun. Bucuresti -incl. SAI”: municipiul București cu fostul Sector Agricol Ilfov); acei ani sunt publicați doar pentru regiunea de dezvoltare București-Ilfov, iar cele două județe au valori din 1997."
+      }
+    }
+  ],
+  "indicators": [
+    {
+      "matrix": "INT101Y",
+      "option": "Intreprinderi familiale",
+      "id": "entrepreneurs_family_enterprises",
+      "name": {
+        "en": "Private entrepreneurs: Family enterprises",
+        "ro": "Întreprinzători privați: Întreprinderi familiale"
+      },
+      "description": {
+        "en": "Number of private entrepreneurs of the type (INS), counted as units, not as people. Activity: Family enterprises.",
+        "ro": "Numărul întreprinzătorilor privați de tipul respectiv (INS), numărați ca unități, nu ca persoane. Activitatea: Întreprinderi familiale."
+      },
+      "unit": {
+        "en": "entrepreneurs",
+        "ro": "întreprinzători"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101Y",
+      "option": "Persoane fizice autorizate",
+      "id": "entrepreneurs_authorised_persons",
+      "name": {
+        "en": "Private entrepreneurs: Authorised natural persons",
+        "ro": "Întreprinzători privați: Persoane fizice autorizate"
+      },
+      "description": {
+        "en": "Number of private entrepreneurs of the type (INS), counted as units, not as people. Activity: Authorised natural persons.",
+        "ro": "Numărul întreprinzătorilor privați de tipul respectiv (INS), numărați ca unități, nu ca persoane. Activitatea: Persoane fizice autorizate."
+      },
+      "unit": {
+        "en": "entrepreneurs",
+        "ro": "întreprinzători"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS (www.insse.ro), TEMPO-Online, matrix INT101Y; data unaltered. Where INS gives no value for a county and year the cell stays empty.",
+      "ro": "Sursa: INS (www.insse.ro), TEMPO-Online, matricea INT101Y; date nemodificate. Unde INS nu dă valoare pentru un județ și un an, celula rămâne goală."
+    }
+  ],
+  "checks": {
+    "sumsTo": [
+      {
+        "from": "nuts3",
+        "to": "nuts2"
+      },
+      {
+        "from": "nuts3",
+        "to": "country"
+      }
+    ],
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 40
+      }
+    ],
+    "comments": [
+      "nuts3 coverage is 40, not 41: INS gives Bucharest and Ilfov county together for 1993-1996 (Mun. Bucuresti -incl. SAI), published for the Bucuresti-Ilfov region. INS's 2013 value for RO21 differs from the sum of its counties (5755 against 5760); INS's value is published and sumsTo reports it, so it is not loosened."
+    ]
+  }
+}

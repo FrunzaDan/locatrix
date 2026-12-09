@@ -17,7 +17,9 @@ namespace Locatrix.DataAccess.Raw;
 /// SHA-256 and retrieval time so published datasets can reference exact inputs. Downloads stream to a partial file,
 /// hashed as they are written (no whole file in memory); a GET whose body breaks off is resumed with a <c>Range</c>
 /// request when the server answers 206 (from the bytes already on disk, also in a later run), else started again
-/// (ADR-0049); every request is added to the open <see cref="RawRequestLog"/>, so the pipeline knows which sources a step
+/// (ADR-0049). A body shorter than the server announced (<c>Content-Length</c>, or a 206's <c>Content-Range</c> total) is a
+/// download that broke off, never a cached answer (wave 24: data.gov.ro once ended a 699 MB file cleanly at 15 MB); a cached
+/// file whose size differs from the length its metadata recorded counts as missing. Every request is added to the open <see cref="RawRequestLog"/>, so the pipeline knows which sources a step
 /// read (ADR-0034).
 /// </summary>
 public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<RawStore> logger) : IRawStore, IDisposable
@@ -58,16 +60,19 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
         return (dir, Path.Combine(dir, key + ".bin"), Path.Combine(dir, key + ".json"));
     }
 
-    /// <summary>A zero-byte cached file is never a real answer (older builds cached empty HTTP 200s): it counts as missing.</summary>
+    /// <summary>
+    /// A zero-byte cached file is never a real answer (older builds cached empty HTTP 200s), and a file whose size is not the
+    /// length its metadata recorded was changed or cut on disk: both count as missing.
+    /// </summary>
     private static async Task<RawFile?> ReadCachedAsync((string Dir, string Data, string Meta) paths, string url, CancellationToken ct)
     {
-        if (!File.Exists(paths.Data) || !File.Exists(paths.Meta) || new FileInfo(paths.Data).Length == 0)
+        if (!File.Exists(paths.Data) || !File.Exists(paths.Meta) || new FileInfo(paths.Data).Length is var size && size == 0)
         {
             return null;
         }
 
         var meta = JsonSerializer.Deserialize<RawMeta>(await File.ReadAllTextAsync(paths.Meta, ct), JsonOptions);
-        return meta is null ? null : new RawFile(url, paths.Data, meta.Sha256, meta.RetrievedAt, FromCache: true) { LastModified = meta.LastModified };
+        return meta is null || (meta.Length > 0 && meta.Length != size) ? null : new RawFile(url, paths.Data, meta.Sha256, meta.RetrievedAt, FromCache: true) { LastModified = meta.LastModified };
     }
 
     /// <param name="body">The request's cache key besides the URL: the JSON body, a form's <see cref="RawForm.Key"/>, or null for a GET.</param>
@@ -176,7 +181,7 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
                 (string Sha256, long Length) written;
                 try
                 {
-                    written = await DownloadAsync(response, url, part, resumes, options.ReadIdleTimeout ?? http.Timeout, ct);
+                    written = await DownloadAsync(response, url, part, resumes, ExpectedLength(response, resumes, from), options.ReadIdleTimeout ?? http.Timeout, ct);
                 }
                 catch (Exception ex) when (!ct.IsCancellationRequested && part.Resumable && part.Length > (resumes ? from : 0) && attempt < options.DownloadAttempts &&
                                            ex is IOException or HttpRequestException or SourceUnavailableException)
@@ -214,15 +219,29 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
     public void Dispose() => _gate.Dispose();
 
     /// <summary>
+    /// The whole file's length the server announced: a resumed 206's <c>Content-Range</c> total (else the bytes on disk plus
+    /// its <c>Content-Length</c>), or a full answer's <c>Content-Length</c>; null when the server sent none (chunked).
+    /// No automatic decompression is configured, so <c>Content-Length</c> counts the bytes written.
+    /// </summary>
+    private static long? ExpectedLength(HttpResponseMessage response, bool resumes, long from)
+    {
+        var headers = response.Content.Headers;
+        return resumes
+            ? headers.ContentRange?.Length ?? (headers.ContentLength is { } rest ? from + rest : null)
+            : headers.ContentLength;
+    }
+
+    /// <summary>
     /// Streams the response body to the partial file next to the cache entry, hashing it as it is written (when resuming,
     /// the bytes already there are hashed first), so a large file (the 966 MB risk-zone geodatabase, ADR-0017; APIA's
     /// 1.6 GB parcels, ADR-0049) never sits in memory, and the cache never finds a partial file: the caller moves it into
     /// place. A body that stops sending for <paramref name="idle"/> is the source failing
     /// (<see cref="SourceUnavailableException"/>), not a hang. When the body breaks off, a GET's partial file is kept for
-    /// a resumed request; any other is deleted.
+    /// a resumed request; any other is deleted. A body that ends before <paramref name="expected"/> bytes broke off too
+    /// (<see cref="IOException"/>), so the caller resumes or retries it instead of caching it.
     /// </summary>
     private static async Task<(string Sha256, long Length)> DownloadAsync(
-        HttpResponseMessage response, string url, PartialDownload part, bool append, TimeSpan idle, CancellationToken ct)
+        HttpResponseMessage response, string url, PartialDownload part, bool append, long? expected, TimeSpan idle, CancellationToken ct)
     {
         long length = 0;
         var done = false;
@@ -257,6 +276,11 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
                     await target.WriteAsync(buffer.AsMemory(0, read), ct);
                     length += read;
                 }
+            }
+
+            if (expected is { } whole && length != whole)
+            {
+                throw new IOException($"{url}: the body ended at {length:N0} of the {whole:N0} bytes the server announced");
             }
 
             done = true;

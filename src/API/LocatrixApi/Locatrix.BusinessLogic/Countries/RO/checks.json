@@ -114,6 +114,62 @@
       "a": { "datasetId": "ro-accommodation-uat", "indicatorId": "accommodation_units_total" },
       "b": { "datasetId": "ro-situr-accommodation", "indicatorId": "accommodation_units_5_places" },
       "tests": ["b-above-a", "a-only"]
+    },
+    {
+      "id": "ro-firms-mf-filers-ins-enterprises",
+      "title": {
+        "en": "Firms per county: financial statements filed and INS's active enterprises",
+        "ro": "Firme pe județ: situațiile financiare depuse și întreprinderile active ale INS"
+      },
+      "description": {
+        "en": "The Ministry of Finance counts the firms that filed annual financial statements for the year, at the seat ANAF gives for their tax code today; INS (TEMPO INT101O) counts the active enterprises of the year from its business register and surveys, where the enterprise is registered. The two sources differ here: scope (every company must file, also one that did no business in the year, while INS counts only enterprises with activity; sole traders and family businesses file no statements), the seat (today's against the year's) and filers with no seat in ANAF's file, which count only for the country. Every active enterprise that is a company should also have filed, so the place to look is a county where INS counts more active enterprises than firms filed statements.",
+        "ro": "Ministerul Finanțelor numără firmele care au depus situații financiare anuale pentru an, la sediul pe care ANAF îl dă astăzi codului lor fiscal; INS (TEMPO INT101O) numără întreprinderile active din an, din registrul său statistic și din cercetări, acolo unde este înregistrată întreprinderea. Cele două surse diferă aici prin acoperire (orice societate trebuie să depună situații, și una care nu a avut activitate în an, în timp ce INS numără doar întreprinderile cu activitate; persoanele fizice autorizate și întreprinderile individuale și familiale nu depun situații), sediu (cel de azi față de cel din an) și firmele care depun situații, dar nu au sediu în fișierul ANAF, numărate doar pentru țară. Fiecare întreprindere activă care este societate ar trebui să fi depus și situații, deci locul de căutat este un județ în care INS numără mai multe întreprinderi active decât firme care au depus situații."
+      },
+      "level": "nuts3",
+      "periods": "latest-shared",
+      "a": { "datasetId": "ro-mf-statements", "indicatorId": "mf_filers" },
+      "b": { "datasetId": "ro-ins-int101o-enterprises-county", "indicatorId": "enterprises_total" },
+      "tests": ["b-above-a"]
+    },
+    {
+      "id": "ro-firms-eurostat-births-onrc-registrations",
+      "title": {
+        "en": "New firms per county: Eurostat's enterprise births and companies registered with ONRC",
+        "ro": "Firme noi pe județ: nașterile de întreprinderi ale Eurostat și societățile înregistrate la ONRC"
+      },
+      "description": {
+        "en": "Eurostat's business demography (from INS) counts the enterprises born in the year: new enterprises of the business economy that became active, not counting mergers, take-overs, changes of legal form or reactivations; the trade register (ONRC) counts the companies registered in the year, active or not, at today's seat, those removed since included (sole traders and family businesses left out). The two sources differ here: definition (a birth is a new activity, a registration is a legal act; many registered companies never trade, and a birth can come years after the registration), scope (the business economy against every activity), the seat (today's seat for a past year) and the legal forms counted. Where the register counts more, firm seats may gather there while their business is elsewhere.",
+        "ro": "Demografia întreprinderilor a Eurostat (de la INS) numără întreprinderile născute în an: întreprinderi noi din economia de piață care și-au început activitatea, fără fuziuni, preluări, schimbări ale formei juridice sau reactivări; registrul comerțului (ONRC) numără societățile înregistrate în an, active sau nu, la sediul de azi, inclusiv cele radiate între timp (fără persoanele fizice autorizate și întreprinderile individuale și familiale). Cele două surse diferă aici prin definiție (o naștere este o activitate nouă, o înregistrare este un act juridic; multe societăți înregistrate nu au niciodată activitate, iar o naștere poate veni la ani după înregistrare), acoperire (economia de piață față de orice activitate), sediu (sediul de azi pentru un an trecut) și formele juridice numărate. Unde registrul numără mai multe, este posibil ca acolo să se adune sediile unor firme a căror activitate este în altă parte."
+      },
+      "level": "nuts3",
+      "periods": "latest-shared",
+      "a": { "datasetId": "ro-eurostat-bd-nuts3", "indicatorId": "enterprises_births" },
+      "b": { "datasetId": "ro-onrc-registrations", "indicatorId": "onrc_registrations_companies" },
+      "tests": ["b-above-a"]
+    },
+    {
+      "id": "ro-firms-ins-staff-mf-employees",
+      "title": {
+        "en": "Firms' staff per county: INS's local units and the financial statements",
+        "ro": "Personalul firmelor pe județ: unitățile locale ale INS și situațiile financiare"
+      },
+      "description": {
+        "en": "INS (TEMPO INT102D) counts the staff of active local units in industry, construction, trade and other services where they work; the Ministry of Finance's statements give the average employees of the firms whose main activity is in the same sections, at the firm's seat. The two sources differ here: place (a firm's staff counted in every county where it has a local unit against all of it at its seat), who is counted (staff includes more than employees) and the activity (each local unit's own against the firm's main one). Where the statements count more, firm seats may gather there while their staff work in other counties.",
+        "ro": "INS (TEMPO INT102D) numără personalul unităților locale active din industrie, construcții, comerț și alte servicii acolo unde lucrează; situațiile financiare ale Ministerului Finanțelor dau numărul mediu de salariați al firmelor cu activitatea principală în aceleași secțiuni, la sediul firmei. Cele două surse diferă aici prin loc (personalul unei firme numărat în fiecare județ în care are o unitate locală față de tot la sediu), cine este numărat (personalul cuprinde mai mult decât salariații) și activitate (cea a fiecărei unități locale față de activitatea principală a firmei). Unde situațiile financiare numără mai mulți, este posibil ca acolo să se adune sediile unor firme al căror personal lucrează în alte județe."
+      },
+      "level": "nuts3",
+      "periods": "latest-shared",
+      "a": { "datasetId": "ro-ins-int102d-staff-county", "indicatorId": "staff_bs_aggregate" },
+      "b": {
+        "datasetId": "ro-mf-statements-caen",
+        "indicatorId": "mf_caen_b_employees",
+        "plus": [
+          "mf_caen_c_employees", "mf_caen_d_employees", "mf_caen_e_employees", "mf_caen_f_employees", "mf_caen_g_employees",
+          "mf_caen_h_employees", "mf_caen_i_employees", "mf_caen_j_employees", "mf_caen_l_employees", "mf_caen_m_employees",
+          "mf_caen_n_employees", "mf_caen_p_employees", "mf_caen_q_employees", "mf_caen_r_employees", "mf_caen_s_employees"
+        ]
+      },
+      "tests": ["b-above-a"]
     }
   ]
 }

@@ -1,0 +1,82 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-onrc-sole-trader-share",
+  "title": {
+    "en": "Sole traders' share of the firms in operation (trade register, ONRC)",
+    "ro": "Ponderea comercianților persoane fizice în firmele în funcțiune (registrul comerțului, ONRC)"
+  },
+  "description": {
+    "en": "Sole traders and family businesses (PFA, II, IF, PF, AF) as a percentage of the firms in operation in the trade register, for every municipality (UAT), county, development region and the country. Computed by Locatrix from ONRC's open data.",
+    "ro": "Comercianții persoane fizice și întreprinderile familiale (PFA, II, IF, PF, AF) ca procent din firmele în funcțiune în registrul comerțului, pentru fiecare localitate (UAT), județ, regiune de dezvoltare și pentru țară. Calculat de Locatrix din datele deschise ale ONRC."
+  },
+  "category": "economy",
+  "tags": [
+    "economy",
+    "firms",
+    "business",
+    "ONRC",
+    "sole traders",
+    "share",
+    "uat"
+  ],
+  "temporalResolution": "snapshot",
+  "updateFrequency": {
+    "en": "With each ONRC package (about monthly)",
+    "ro": "La fiecare pachet ONRC (aproximativ lunar)"
+  },
+  "ratios": [
+    {
+      "id": "sole_trader_share",
+      "name": {
+        "en": "Sole traders' share of firms in operation (ONRC)",
+        "ro": "Ponderea comercianților persoane fizice în firmele în funcțiune (ONRC)"
+      },
+      "description": {
+        "en": "Firms in operation that are sole traders or family businesses (PFA, II, IF, PF, AF) as a percentage of all firms in operation, at their seat. Neither better nor worse.",
+        "ro": "Firmele în funcțiune care sunt comercianți persoane fizice sau întreprinderi familiale (PFA, II, IF, PF, AF) ca procent din toate firmele în funcțiune, la sediul lor. Nici mai bine, nici mai rău."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "sole traders and family businesses in operation ÷ firms in operation × 100",
+        "ro": "comercianți persoane fizice și întreprinderi familiale în funcțiune ÷ firme în funcțiune × 100"
+      },
+      "numerator": {
+        "dataset": "ro-onrc-firms-by-state",
+        "indicator": "onrc_operating_sole_traders"
+      },
+      "denominator": {
+        "dataset": "ro-onrc-firms-by-state",
+        "indicator": "onrc_firms_operating"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts are from the same ONRC package.",
+        "ro": "Ambele numărători provin din același pachet ONRC."
+      }
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      }
+    ],
+    "comments": [
+      "Agent R (wave 24): a UAT with no firm in operation has no share (zero denominator)."
+    ]
+  }
+}

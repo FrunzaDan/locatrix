@@ -1,0 +1,88 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-onrc-closures-per-100-firms",
+  "title": {
+    "en": "Firms removed per 100 firms in the trade register (ONRC snapshots)",
+    "ro": "Firme radiate la 100 de firme din registrul comerțului (instantanee ONRC)"
+  },
+  "description": {
+    "en": "Firms removed from the trade register in the year per 100 firms that were in the register, not removed, at its start (the snapshot closest to 1 January), at their seat, for every municipality (UAT), county, development region and the country. Computed by Locatrix from ONRC's open data. Firms are counted at their seat (not where they work).",
+    "ro": "Firmele radiate din registrul comerțului în an la 100 de firme care erau în registru, neradiate, la începutul lui (instantaneul cel mai apropiat de 1 ianuarie), la sediu, pentru fiecare localitate (UAT), județ, regiune de dezvoltare și pentru țară. Calculat de Locatrix din datele deschise ale ONRC. Firmele sunt numărate la sediul lor (nu acolo unde lucrează)."
+  },
+  "category": "economy",
+  "tags": [
+    "economy",
+    "firms",
+    "business",
+    "ONRC",
+    "closures",
+    "rate",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Yearly, once ONRC publishes a package of the next January",
+    "ro": "Anual, după ce ONRC publică un pachet din ianuarie următor"
+  },
+  "ratios": [
+    {
+      "id": "closures_per_100_firms",
+      "name": {
+        "en": "Firms removed per 100 firms in the register at the start of the year (ONRC)",
+        "ro": "Firme radiate la 100 de firme din registru la începutul anului (ONRC)"
+      },
+      "description": {
+        "en": "Firms removed from the trade register in the year per 100 firms not removed at the end of the previous year, at their seat. Firms registered and removed within the year count in the numerator only, so a place can exceed 100. Removal from the register is not the closure of an active business. Neither better nor worse.",
+        "ro": "Firmele radiate din registrul comerțului în an la 100 de firme neradiate la sfârșitul anului precedent, la sediu. Firmele înmatriculate și radiate în același an sunt numărate doar la numărător, așa că un loc poate depăși 100. Radierea din registru nu este închiderea unei afaceri active. Nici mai bine, nici mai rău."
+      },
+      "unit": {
+        "en": "per 100 firms",
+        "ro": "la 100 de firme"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "firms removed in the year ÷ firms not removed at the end of the previous year × 100",
+        "ro": "firme radiate în an ÷ firme neradiate la sfârșitul anului precedent × 100"
+      },
+      "numerator": {
+        "dataset": "ro-onrc-closures",
+        "indicator": "onrc_closures"
+      },
+      "denominator": {
+        "dataset": "ro-onrc-register-stock",
+        "indicator": "onrc_not_removed"
+      },
+      "scale": 100,
+      "period": "previous-year",
+      "periodRule": {
+        "en": "Firms removed in year Y are divided by the firms not removed in the snapshot that stands for 1 January of Y (period Y−1 of the register's stock): the snapshot that opens the year.",
+        "ro": "Firmele radiate în anul A sunt împărțite la firmele neradiate din instantaneul care ține locul datei de 1 ianuarie a anului A (perioada A−1 a stocului registrului): instantaneul care deschide anul."
+      }
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42
+      },
+      {
+        "level": "lau",
+        "atLeast": 3000
+      }
+    ],
+    "comments": [
+      "Agent H (wave 24): no sums check (a ratio is not additive) and no maximum (firms registered and removed within the year are in the numerator only). A UAT with no firm at the start of the year would get no value (zero denominator); on 2026-12-09 all 3,181 UATs have a value in each year 2014-2025."
+    ]
+  }
+}

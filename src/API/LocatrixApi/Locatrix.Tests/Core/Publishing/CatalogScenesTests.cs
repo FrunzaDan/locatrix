@@ -185,7 +185,8 @@ public class CatalogScenesTests
             SceneFiles.EmbeddedFiles().Where(f => f.Path == "Countries/RO/scenes.json"), Published.Value, issues, TextTranslations.EmbeddedLanguages);
 
         Assert.Empty(issues.Issues);
-        Assert.Equal(["waters-edge", "how-far-to-care", "register-and-map", "air-we-breathe", "public-money-per-person", "roads-being-built"], scenes!.Select(s => s.Id));
+        Assert.Equal(["waters-edge", "how-far-to-care", "register-and-map", "air-we-breathe", "public-money-per-person", "roads-being-built",
+            "where-firms-are-born"], scenes!.Select(s => s.Id));
         Assert.All(scenes!, s => Assert.All(s.Caveats, c => Assert.False(string.IsNullOrWhiteSpace(c))));
         Assert.Null(scenes!.Single(s => s.Id == "air-we-breathe").Scatter);
         var romanian = Assert.Single(TextTranslations.Embedded, t => t.Language == "ro");

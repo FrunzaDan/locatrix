@@ -15,7 +15,9 @@ sign check. Places, never people; never a cause; no colour or rank.
   `LinkFamily.cs` (same-measure families: dataset + indicator patterns, exact or one `*` at an end).
 - `ICountryPack.LinkControls` (RO: `RomaniaPack`): `size` = population density, `wealth` = GDP per inhabitant (nuts3) /
   own revenue per inhabitant (lau). Ids `size`, `wealth` are used by the web tab: keep them. `ICountryPack.LinkFamilies`
-  (RO: `age-structure`, `farmland`, `jobs-and-revenue`): pairs true by definition, never tested.
+  (RO: `age-structure`, `farmland`, `jobs-and-revenue` (+ INS staff and MF employees per 1,000, wave 24), `firms`
+  (wave 24: counts and densities of firms from ONRC, MF, INS and Eurostat; productivity, loss share, median age, sole
+  traders' share, closures per 100 firms and Eurostat rates stay out)): pairs true by definition, never tested.
 - Contract `Locatrix.Domain/Build/Links.cs` → `links.schema.json`; tests `Locatrix.Tests/Products/Links/`.
 
 ## How it works

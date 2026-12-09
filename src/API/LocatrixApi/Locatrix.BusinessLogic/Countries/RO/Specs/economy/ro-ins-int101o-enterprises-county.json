@@ -1,0 +1,423 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-ins-int101o-enterprises-county",
+  "title": {
+    "en": "Active enterprises by activity per county",
+    "ro": "Întreprinderi active pe activități, pe județe"
+  },
+  "description": {
+    "en": "Active enterprises by CAEN Rev.2 section (all size classes) per county, development region and for the country, from 2008 (INS).",
+    "ro": "Întreprinderi active pe secțiuni CAEN Rev.2 (toate clasele de mărime), pe județe, regiuni de dezvoltare și pe țară, din 2008 (INS)."
+  },
+  "category": "economy",
+  "tags": [
+    "enterprises",
+    "business",
+    "CAEN",
+    "county"
+  ],
+  "fixed": {
+    "Clase de marime": "Total"
+  },
+  "indicators": [
+    {
+      "matrix": "INT101O",
+      "option": "Total",
+      "id": "enterprises_total",
+      "name": {
+        "en": "Active enterprises: All sections",
+        "ro": "Întreprinderi active: Toate secțiunile"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all size classes. Activity: All sections.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Toate secțiunile."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101O",
+      "option": "A  Agricultura, silvicultura si pescuit",
+      "id": "enterprises_a",
+      "name": {
+        "en": "Active enterprises: Agriculture, forestry and fishing",
+        "ro": "Întreprinderi active: Agricultură, silvicultură și pescuit"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all size classes. Activity: Agriculture, forestry and fishing.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Agricultură, silvicultură și pescuit."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101O",
+      "option": "B  Industria extractiva",
+      "id": "enterprises_b",
+      "name": {
+        "en": "Active enterprises: Mining and quarrying",
+        "ro": "Întreprinderi active: Industria extractivă"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all size classes. Activity: Mining and quarrying.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Industria extractivă."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101O",
+      "option": "C  Industria prelucratoare",
+      "id": "enterprises_c",
+      "name": {
+        "en": "Active enterprises: Manufacturing",
+        "ro": "Întreprinderi active: Industria prelucrătoare"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all size classes. Activity: Manufacturing.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Industria prelucrătoare."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101O",
+      "option": "D  Productia si furnizarea de energie electrica si termica, gaze, apa calda si aer conditionat",
+      "id": "enterprises_d",
+      "name": {
+        "en": "Active enterprises: Electricity, gas, steam and air conditioning supply",
+        "ro": "Întreprinderi active: Producția și furnizarea de energie electrică și termică, gaze, apă caldă și aer condiționat"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all size classes. Activity: Electricity, gas, steam and air conditioning supply.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Producția și furnizarea de energie electrică și termică, gaze, apă caldă și aer condiționat."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101O",
+      "option": "E  Distributia apei; salubritate, gestionarea deseurilor, activitati de decontaminare",
+      "id": "enterprises_e",
+      "name": {
+        "en": "Active enterprises: Water supply; sewerage, waste management",
+        "ro": "Întreprinderi active: Distribuția apei; salubritate, gestionarea deșeurilor, activități de decontaminare"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all size classes. Activity: Water supply; sewerage, waste management.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Distribuția apei; salubritate, gestionarea deșeurilor, activități de decontaminare."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101O",
+      "option": "F  Constructii",
+      "id": "enterprises_f",
+      "name": {
+        "en": "Active enterprises: Construction",
+        "ro": "Întreprinderi active: Construcții"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all size classes. Activity: Construction.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Construcții."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101O",
+      "option": "G  Comert cu ridicata si cu amanuntul; repararea autovehiculelor si motocicletelor",
+      "id": "enterprises_g",
+      "name": {
+        "en": "Active enterprises: Wholesale and retail trade; repair of motor vehicles",
+        "ro": "Întreprinderi active: Comerț cu ridicata și cu amănuntul; repararea autovehiculelor și motocicletelor"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all size classes. Activity: Wholesale and retail trade; repair of motor vehicles.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Comerț cu ridicata și cu amănuntul; repararea autovehiculelor și motocicletelor."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101O",
+      "option": "H  Transport si depozitare",
+      "id": "enterprises_h",
+      "name": {
+        "en": "Active enterprises: Transportation and storage",
+        "ro": "Întreprinderi active: Transport și depozitare"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all size classes. Activity: Transportation and storage.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Transport și depozitare."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101O",
+      "option": "I  Hoteluri si restaurante",
+      "id": "enterprises_i",
+      "name": {
+        "en": "Active enterprises: Accommodation and food service",
+        "ro": "Întreprinderi active: Hoteluri și restaurante"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all size classes. Activity: Accommodation and food service.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Hoteluri și restaurante."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101O",
+      "option": "J  Informatii si comunicatii",
+      "id": "enterprises_j",
+      "name": {
+        "en": "Active enterprises: Information and communication",
+        "ro": "Întreprinderi active: Informații și comunicații"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all size classes. Activity: Information and communication.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Informații și comunicații."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101O",
+      "option": "K  Intermedieri financiare si asigurari",
+      "id": "enterprises_k",
+      "name": {
+        "en": "Active enterprises: Financial and insurance activities",
+        "ro": "Întreprinderi active: Intermedieri financiare și asigurări"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all size classes. Activity: Financial and insurance activities.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Intermedieri financiare și asigurări."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101O",
+      "option": "L  Tranzactii imobiliare",
+      "id": "enterprises_l",
+      "name": {
+        "en": "Active enterprises: Real estate activities",
+        "ro": "Întreprinderi active: Tranzacții imobiliare"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all size classes. Activity: Real estate activities.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Tranzacții imobiliare."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101O",
+      "option": "M  Activitati profesionale, stiintifice si tehnice",
+      "id": "enterprises_m",
+      "name": {
+        "en": "Active enterprises: Professional, scientific and technical activities",
+        "ro": "Întreprinderi active: Activități profesionale, științifice și tehnice"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all size classes. Activity: Professional, scientific and technical activities.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Activități profesionale, științifice și tehnice."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101O",
+      "option": "N  Activitati de servicii administrative si activitati de servicii suport",
+      "id": "enterprises_n",
+      "name": {
+        "en": "Active enterprises: Administrative and support service activities",
+        "ro": "Întreprinderi active: Activități de servicii administrative și activități de servicii suport"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all size classes. Activity: Administrative and support service activities.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Activități de servicii administrative și activități de servicii suport."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101O",
+      "option": "P  Invatamant",
+      "id": "enterprises_p",
+      "name": {
+        "en": "Active enterprises: Education",
+        "ro": "Întreprinderi active: Învățământ"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all size classes. Activity: Education.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Învățământ."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101O",
+      "option": "Q  Sanatate si asistenta sociala",
+      "id": "enterprises_q",
+      "name": {
+        "en": "Active enterprises: Human health and social work",
+        "ro": "Întreprinderi active: Sănătate și asistență socială"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all size classes. Activity: Human health and social work.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Sănătate și asistență socială."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101O",
+      "option": "R  Activitati de spectacole, culturale si recreative",
+      "id": "enterprises_r",
+      "name": {
+        "en": "Active enterprises: Arts, entertainment and recreation",
+        "ro": "Întreprinderi active: Activități de spectacole, culturale și recreative"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all size classes. Activity: Arts, entertainment and recreation.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Activități de spectacole, culturale și recreative."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT101O",
+      "option": "S  Alte activitati de servicii",
+      "id": "enterprises_s",
+      "name": {
+        "en": "Active enterprises: Other service activities",
+        "ro": "Întreprinderi active: Alte activități de servicii"
+      },
+      "description": {
+        "en": "Number of active enterprises in the year (INS), all size classes. Activity: Other service activities.",
+        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Alte activități de servicii."
+      },
+      "unit": {
+        "en": "enterprises",
+        "ro": "întreprinderi"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS (www.insse.ro), TEMPO-Online, matrix INT101O; data unaltered. Where INS gives no value for a county and year the cell stays empty. The size classes are in ro-ins-int101o-size-county.",
+      "ro": "Sursa: INS (www.insse.ro), TEMPO-Online, matricea INT101O; date nemodificate. Unde INS nu dă valoare pentru un județ și un an, celula rămâne goală. Clasele de mărime sunt în ro-ins-int101o-size-county."
+    }
+  ],
+  "checks": {
+    "sumsTo": [
+      {
+        "from": "nuts3",
+        "to": "nuts2"
+      },
+      {
+        "from": "nuts3",
+        "to": "country"
+      }
+    ],
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 41
+      }
+    ]
+  }
+}

@@ -1,11 +1,25 @@
-# Handoff (2026-12-08, wave 23)
+# Handoff (2026-12-09, wave 24)
 
 ## Opening prompt for the next session
 
-> Read CLAUDE.md, ai_docs/index.md, this file and ai_docs/status.md, then wait for what I ask. Git is mine. Waves A,
-> B and C (God's Eye console; time and city transit; area and analyst) are done; see history and the roadmap rows.
+> Read CLAUDE.md, ai_docs/index.md, this file and ai_docs/status.md, then wait for what I ask. Git is mine. Wave 24
+> (the business sector: ONRC, MF statements, closures, examples) is done and not committed; see history and the
+> roadmap row "Done: wave 24".
 
 ## Where it stopped
+
+- Wave 24 (2026-12-09; ADR-0077 proposed; DPIA Research 13; owner's go, e2e skipped) is done and merged, **not
+  committed**: T (INS/Eurostat business tables), R (`Onrc` module: registrations, states, age, foreign parent), F
+  (`Mf` module: statements 2008–2025 placed by ANAF seats), H (closures and register stock from 14 yearly ONRC
+  snapshots), W (link family `firms`, 12 examples, 2 gaps examples, a tile, scene `where-firms-are-born`, 3 checks).
+  Main session: `RawStore` refuses short bodies (owner asked), `StripForms` empty-name fix, docs
+  ([business-registers](business-registers.md)). Final full build 0 failed; `./build-test.sh --skip-e2e` passed
+  (.NET 2229, web 1776). **Not opened in a browser, no e2e.** Assumed choices in the roadmap row "Wave 24" and "Done:
+  wave 24" (no threshold; closures by registration code; seat ≠ activity; MF survivor bias before ~2015; MF 2025
+  still filling). Plan and clones deleted.
+- Recommended next: commit wave 24; `./run.sh` and look at Explore/God's Eye with the `ro-onrc-*` and `ro-mf-*`
+  datasets, the scene and the economy examples; `./build-test.sh` (smoke + affected) or `--full` before a release;
+  review Research 13 (the DPIA) and ADR-0077; the local data is newer than the pinned bundle (release on your word).
 
 - Credits (owner, 2026-12-08, after an INS statistician's call, Research 06): `aep-prezenta`,
   `mdlpa-local-budgets-site`, `gtfs-tpbi` add "public information, reusable with credit (Law 179/2022)"; 27 datasets
@@ -37,7 +51,7 @@
   gate (`./build-test.sh` = smoke + affected, `--full` before a release), climate 2023 break, check names with the
   county, weighted Gini/CV on the Gaps tab. Summary in `history.md`; choices in the roadmap row "Wave 22". Plan and
   clones deleted.
-- Committed by the owner up to `6e1f4ed` (wave 23).
+- Committed by the owner up to `dee2024` (e2e quick fix after wave 23); wave 24 is uncommitted.
 - The local data is a full build of the wave 22 tree, newer than the pinned bundle `data-2026-12-07T15-38-37Z`
   (released after wave 21; `data-bundle.json` points to it, committed): it adds the climate 2023 flag and notes. A
   release only on the owner's word (`./build-test.sh --full` passed on it). `data/raw` holds the ANM grids (7.6 GiB)
@@ -81,6 +95,8 @@
 ## Worth knowing
 
 - Before merging a clone, copy its downloads: `rsync -a --ignore-existing <clone>/data/raw/ data/raw/`.
+- `data/raw` now holds ~10 GB of business sources (14 ONRC snapshots 8.1 GB, ANAF 1.2 GB, MF 1.3 GB); the ONRC history
+  reductions are cached in `_computed/ro-onrc-history-*` (58 MB), so a rebuild reads only a new snapshot.
 - Generated files (`schema/*.json`, `generated/artifacts.ts`) are regenerated after a merge, never hand-merged.
 - `cat`/`ls` are aliased (bat/eza): use `command cat`, `command ls`; quote globs in zsh (`--include='*.ts'`).
 - e2e fixtures read `src/UI/dist`: `npm run build` before `npm run e2e`.

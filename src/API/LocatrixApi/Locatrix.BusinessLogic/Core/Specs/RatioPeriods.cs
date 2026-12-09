@@ -13,6 +13,7 @@ public static class RatioPeriods
     {
         ["same-year"] = SameYear,
         ["next-year"] = NextYear,
+        ["previous-year"] = PreviousYear,
         ["year-of-quarter"] = YearOfQuarter,
         ["school-year-ending-in"] = SchoolYearEndingIn,
         ["school-year-population"] = SchoolYearPopulationPeriod,
@@ -46,6 +47,10 @@ public static class RatioPeriods
     /// <summary>A stock on 31 December of Y over the population on 1 January of Y+1 ("2024" → "2025").</summary>
     public static string? NextYear(string period) =>
         SameYear(period) is { } year ? (int.Parse(year, CultureInfo.InvariantCulture) + 1).ToString("D4", CultureInfo.InvariantCulture) : null;
+
+    /// <summary>A flow during year Y over a stock at the end of Y−1 ("2024" → "2023"): firms closed in Y per firm in the register on 1 January of Y.</summary>
+    public static string? PreviousYear(string period) =>
+        SameYear(period) is { } year ? (int.Parse(year, CultureInfo.InvariantCulture) - 1).ToString("D4", CultureInfo.InvariantCulture) : null;
 
     /// <summary>
     /// Calendar year Y → a school-year label Y−1 ("2024" → "2023"), as Romania's INS writes it: its SCL103D labels school year Y/Y+1 as Y (its notes:

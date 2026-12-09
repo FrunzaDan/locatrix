@@ -478,8 +478,8 @@
               "denominator": { "$ref": "#/$defs/ratioInput" },
               "scale": { "type": "number", "exclusiveMinimum": 0 },
               "period": {
-                "enum": ["same-year", "next-year", "year-of-quarter", "school-year-ending-in", "school-year-population", "ins-school-year-label"],
-                "description": "Which denominator period each numerator period is divided by (RatioPeriods): same-year Y→Y; next-year Y→Y+1 (a 31 December stock over the next 1 January); year-of-quarter 2026-Q2→2026; school-year-ending-in Y→Y−1 (INS's school-year label); school-year-population 2025-2026→2026; ins-school-year-label Y→\"Y-(Y+1)\" (INS labels school year 2024/2025 as 2024)."
+                "enum": ["same-year", "next-year", "previous-year", "year-of-quarter", "school-year-ending-in", "school-year-population", "ins-school-year-label"],
+                "description": "Which denominator period each numerator period is divided by (RatioPeriods): same-year Y→Y; next-year Y→Y+1 (a 31 December stock over the next 1 January); previous-year Y→Y−1 (a flow during Y over the stock at the end of Y−1); year-of-quarter 2026-Q2→2026; school-year-ending-in Y→Y−1 (INS's school-year label); school-year-population 2025-2026→2026; ins-school-year-label Y→\"Y-(Y+1)\" (INS labels school year 2024/2025 as 2024)."
               },
               "fromYear": { "$ref": "#/$defs/year", "description": "Numerator periods of earlier years get no value (reported once)." },
               "toYear": { "$ref": "#/$defs/year", "description": "Numerator periods of later years get no value (reported once)." },

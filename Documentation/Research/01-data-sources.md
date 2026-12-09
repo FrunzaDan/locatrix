@@ -1733,3 +1733,137 @@ register (property P1770, LMI) from the Romanian pack (plan Q3); the request, an
   `ro-accommodation-ins-situr` (TEMPO TUR101C vs SITUR units with ≥ 5 bed places, per county). Hand-checked against
   the XLSX: Brașov county 3,116 units (3,120 rows, 4 on no place) and 52,647 bed places; Bucharest 894 agencies;
   Mangalia 6 resorts. Defects: `Countries/RO/Sources/Situr/README.md`.
+
+### T (wave 24)
+
+- **Official business statistics by spec files** (no C#; `Countries/RO/Specs/economy/`, ADR-0077): the counts INS and
+  Eurostat publish, the reference for the register counts (ADR-0042). TEMPO (`ins-tempo`), matrices read on
+  2026-12-09 at `http://statistici.insse.ro:8077/tempo-ins/matrix/<code>`; licence: public statistics, reuse with
+  precise source attribution (Law 179/2022 art. 2; INS re-use page https://insse.ro/cms/en/content/re-use-ess-statistics);
+  credit "Source: INS (www.insse.ro), TEMPO-Online", data unaltered; commercial use set to allowed by the owner
+  2026-12-02, INS's written reply awaited (R-03). Eurostat (`eurostat`): "Reuse of statistical data, metadata,
+  publications, and other dissemination tools published on this website for commercial or non-commercial purposes is
+  authorised provided the source is acknowledged" (https://ec.europa.eu/eurostat/web/main/help/copyright-notice,
+  read 2026-12-09; Commission Decision of 12 December 2011).
+- **TEMPO, kind `tempo-county`** (county, development region, country; 2008-2024, `INT101Y` 1993-2024; CAEN Rev.2):
+  `ro-ins-int101o-enterprises-county` (INT101O active enterprises, total + 18 sections, size class fixed to Total),
+  `ro-ins-int101o-size-county` (the same matrix by 4 size classes, all activities), `ro-ins-int101r-local-units-county`
+  (INT101R), `ro-ins-int101y-entrepreneurs-county` (INT101Y family enterprises and authorised natural persons, counted
+  as units; "Mun. Bucuresti -incl. SAI" 1993-1996 to the region), `ro-ins-int102d-staff-county` (staff of local units),
+  `ro-ins-int104d-turnover-county`, `ro-ins-int105d-gross-investment-county`, `ro-ins-int105e-net-investment-county`
+  (million lei, current prices, nominal). Size class fixed to Total in all but the size file (one category dimension per
+  file, R-14). INT102D, INT104D, INT105D and INT105E use a different activity list (total, 01, 02, 03, an INS aggregate
+  "Total industrie, constructii, comert si alte servicii", B-J, L+M+N together, P, Q, R+S); no section K.
+- **Source facts measured on 2026-12-09:** in INT102D/104D/105D/105E the lines TOTAL and 01-03 exist for 2008-2012 and
+  for the country and development regions only, no county rows (so no county total of all activities; the per-1,000
+  staff ratio uses the aggregate line). INS rounds to whole million lei: a region differs from its counties by 1 in about a
+  third of the line-years (turnover aggregate 44 of 136 nuts2 values, investment 50 and 43), so no `sumsTo` is declared
+  for the three money files (comments in the files). 916-920 county-year values in the investment files and 784 in
+  turnover are confidential ('c') or missing: left out, reported by `value.invalid`. INT101Y: INS's RO21 2013 value
+  5755 against 5760 summed (kept, `check.sums` warning). INT101O/R and INT102D give 4 macroregions with no NUTS 1 level
+  (info). No `MoneyBasis`: the four values (allocated, contracted, paid, executed) describe public money; firms'
+  turnover and investment fit none, so the unit says "million lei, current prices" and the notes say nominal.
+- **Eurostat, kind `eurostat-regional`** (NUTS 3, NUTS 2, country; 2008-2020; table last updated 2024-01-10):
+  `ro-eurostat-bd-nuts3` (`bd_hgnace2_r3`, `nace_r2` B-S_X_K642 = business economy except holding companies: active,
+  births, deaths, survivors after 3 years, high-growth enterprises, employees, birth, death, 3-year survival and
+  high-growth rates; the other NACE lines of the table are not read), `ro-eurostat-bd-size-active-nuts3` and
+  `ro-eurostat-bd-size-births-nuts3` (`bd_size_r3`, total, 0, 1-9 and 10+ employees; indicators V11910, V11920).
+  `check.sums`: deaths 2011, country 110789 against 110677 summed (Eurostat's own values, kept).
+- **Ratios** (`ro-ins-business-per-1000`, kind `ratio`): active enterprises, local units and staff of local units
+  (aggregate line, see above) per 1,000 inhabitants by domicile (`ro-population-uat`, INS POP107D): 2,193 values
+  (counties and country, 2008-2024); the 8 development regions have no domicile population, reported
+  `derived.missing-denominator` (136 region-years per ratio).
+- **Hand-checked 2026-12-09:** INT102D Bihor 2008, line G: 34,256 published and in the TEMPO answer; Eurostat
+  `bd_hgnace2_r3` Bihor 2019: 30,795 active and 3,699 births, same as the API; Maramures (RO114) 2023: 14,398 enterprises
+  over 512,137 inhabitants = 28.1136 per 1,000 (published 28.1136).
+- Sizes of the published files: 600 KB (INT101O, INT101R), 148 KB (size), 184 KB (INT101Y), 400-504 KB (staff, money),
+  288 KB (Eurostat) and 96 KB each (size files), 104 KB (ratios). Not read: INT101O/INT102D by size class and activity
+  together (one category dimension per file), the other NACE lines of `bd_hgnace2_r3`.
+
+### R (wave 24)
+
+- **ONRC trade register** (`onrc-firms`, `Countries/RO/Sources/Onrc/`, ADR-0077, DPIA Research 13). data.gov.ro
+  organisation `onrc` (84 packages, monthly since 2025): the newest `firme-DD-MM-YYYY` and the `nomenclatoare-` package
+  of the same date, found by CKAN `package_search` on every build. Read 2026-12-09: `firme-03-12-2026` ("Firme
+  înregistrate la Registrul Comerțului până la data de 03.12.2026") and `nomenclatoare-03-12-2026`: `license_id`
+  "CC-BY-4.0", `license_title` "Creative Commons Attribution 4.0", `license_url`
+  https://creativecommons.org/licenses/by/4.0/ (also the page's `schema:license`); commercial use allowed with
+  attribution; the builder refuses another licence. Files read: `OD_FIRME.CSV` (698,962,892 B, 4,245,950 rows; six
+  columns kept, name/CUI/EUID/address/web skipped at parse time), `OD_STARE_FIRMA.CSV` (92,675,845 B, 4,689,490
+  lines), `OD_SUCURSALE_ALTE_STATE_MEMBRE.CSV` (235 branches), `N_STARE_FIRMA.CSV` (197 codes). Never downloaded:
+  `OD_REPREZENTANTI_LEGALI`, `OD_REPREZENTANTI_IF`; not read: `OD_CAEN_AUTORIZAT` (owner question 6). UTF-8 with BOM,
+  CRLF, `^`. Seats placed by `UatNameMatcher`: 4,238,727 of 4,241,241 firms (99.94 %), 99.98 % of firms in operation;
+  2,338 `***localitatea negasita***`, 158 without county, 16 blank, 2 unmatched (counted in county/country totals only).
+  One state per firm by precedence removed → insolvency/bankruptcy → dissolution/liquidation → temporarily inactive →
+  in operation → other (`OnrcStates`): 2,193,690 / 23,536 / 85,062 / 139,372 / 1,799,323 / 258. Built:
+  `ro-onrc-registrations` (1991–2025 by form group), `ro-onrc-firms-by-state`, `ro-onrc-firm-age` (bands, median age),
+  `ro-onrc-foreign-parent` (1,208 firms in operation with a parent abroad; 235 EU branches), ratios
+  `ro-onrc-firms-per-1000`, `ro-onrc-registrations-per-1000`, `ro-onrc-sole-trader-share`. Hand-checked against the raw
+  files: Ciugud (Alba) 868 firms, 421 in operation, 58 registered in 2025; Cluj-Napoca 123,096 / 53,895 / 4,328;
+  Bucharest 781,215 / 355,947 / 34,103 (781,200 "Bucureşti Sectorul N" + 15 "Municipiul Bucureşti"). Defects:
+  `Countries/RO/Sources/Onrc/README.md`.
+
+### F (wave 24)
+
+- **MF annual financial statements** (`mf-statements` CC-BY-4.0, `mf-statements-ogl` OGL-ROU-1.0;
+  `Countries/RO/Sources/Mf/`, ADR-0077, Research 13). data.gov.ro organisation `mfp`, packages
+  `situatii_financiare_2008` … `_2025` (2023: `situatii_financiare2023`; 2024: `situatii_financiare_2024_actualizat`,
+  which wins over `_2024`: modified 2026-06-24, 82.8 MB UU file against 77.2 MB, the late filers added). CKAN (read
+  2026-12-09): 2008–2018 `license_id` "uk-ogl", `license_title` "OGL-ROU-1.0", https://data.gov.ro/pages/licence
+  (commercial use allowed; attribution "Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0");
+  2019–2025 "CC-BY-4.0", "Creative Commons Attribution 4.0" (commercial use allowed with attribution). Description
+  file (`descriere-fisiere-web.txt`): UU = abbreviated balance sheets, BL_BS_SL = long and short balance sheets and
+  annual reports, IR = IFRS filers; also ONG, banks, insurers, brokers, IFN, IP/IEME, pension funds, SIF, VM, VS and
+  the guarantee fund (other layouts, left out). Layouts read from each `.csv` specification: BL 21 columns 2008–2015
+  (both patrimonies), 20 from 2016; UU 19 columns 2011–2015, 20 from 2016; IR 20 (2012–2015, public patrimony), 19
+  (2016–2017), 20 (2018–, "Patrimoniul regiei;12"). 2008: `web2008.txt`, 2009–2010: `webblbsslan`, 2011–2020: files
+  MF republished in the 2020/2021 packages (latest per year and type wins). Filers per year: 664,251 (2008) …
+  968,703 (2024), 918,333 (2025, filing still open). Value defects left out and reported: a money line of 10^12 lei
+  or more drops the statement; an employee count below 0 or above 100,000 is read as 0.
+- **ANAF taxpayer identification** (`anaf-identification`, CC-BY-4.0): package
+  `date_de_identificare_platitori_actualizate_iunie_2026` (`license_title` "Creative Commons Attribution 4.0", read
+  2026-12-09), halves `…_2026_a_actualizat_iulie.txt` (427,574,927 B) and `…_b__actualizat_iulie.txt`
+  (447,033,823 B), UTF-8 with BOM, '^', 2,647,764 tax codes (1,829,045 PJ, 818,693 PF). Older yearly packages: 2021
+  (`informatii_fiscale18-06-2021.csv`, 378.5 MB, quoted CSV, lower-case names) read as a fallback for firms the 2026
+  file no longer lists (242,496 more codes, 2,890,260 in all; seats in a UAT 2,848,322, county only 22,598,
+  no county 19,340); 2022 (two CSVs), 2023–2024 (zips), `date_identificare_062025` (no resources) and the 2018–2020
+  per-county files (no header row) not read. Kept per row: tax code, unit type, PJ/PF, locality, sector, county,
+  dates, state, VAT; never name, street, number, phone, fax, postcode. `DATA_RADIERE` is set on ~1 % of rows (14–830
+  per year, 1992–2026), so it is no record of closures: `ro-anaf-deregistrations` not built (owner question).
+- Built: `ro-mf-statements` (filers, loss-making filers, 21 lines), `ro-mf-statements-caen` (21 sections × filers,
+  employees, turnover, 2008–2024; 2025 mixes CAEN Rev.2 and Rev.3), `ro-mf-statements-ratios` (turnover per employee,
+  employees per 1,000 inhabitants, loss-making share). Filers ANAF no longer lists count in the national total only:
+  308,041 of 664,251 in 2008 (19.8 % of net turnover), 105,734 in 2020 (1.4 %), 38,244 in 2024 (0.2 %). Defects:
+  `Countries/RO/Sources/Mf/README.md`.
+
+### H (wave 24)
+
+- **ONRC snapshot history** (`onrc-firms-ogl` OGL-ROU-1.0, `onrc-firms` CC-BY-4.0; `Countries/RO/Sources/Onrc/`,
+  agent H). data.gov.ro organisation `onrc`, `package_search fq=organization:onrc rows=200` (read 2026-12-09): 84
+  packages, 63 holding a complete firm snapshot, 2013-10-21 to 2026-12-03 (date from the title "… până la data de DD lună
+  YYYY" / "DD.MM.YYYY" or the name `firme-DD-MM-YYYY`). CKAN licence per package: `license_id` "uk-ogl",
+  `license_title` "OGL-ROU-1.0", https://data.gov.ro/pages/licence (packages up to `…data_de_02mai2020`; commercial use
+  allowed; attribution "Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0") and "CC-BY-4.0",
+  "Creative Commons Attribution 4.0" (from 01 August 2020; commercial use allowed with attribution); read on every
+  build, any other value fails the step.
+- Chosen (closest to 1 January within 70 days, plus the newest): 2014-02-03, 2015-01-31, 2016-02-01, 2017-01-31,
+  2018-01-31, 2019-02-01, 2020-02-03, 2020-12-08, 2021-12-09, 2023-01-07, 2024-01-07, 2024-12-18, 2026-01-09,
+  2026-12-03. Downloaded: 83 files, 7,423,341,772 bytes, about 20 minutes, one request at a time (2014–2015 files at
+  `http://data.gov.ro/storage/f/…`, redirected to https). Never downloaded: `OD_REPREZENTANTI_*`, `OD_CAEN_AUTORIZAT`.
+- Layouts (from the headers): 2014–2017 `|`, `DENUMIRE|CUI|COD_INMATRICULARE|STARE_FIRMA|JUDET|LOCALITATE` ("fără
+  sediu": 4 or 5 columns), parts after the first often without a header, the 2017 `.txt` parts quoted; 2018–2020 `^`,
+  `DENUMIRE^CUI^COD_INMATRICULARE^EUID^STARE_FIRMA^ADRESA` (seat inside the address text); 2021–2024 `^`, 18 columns with
+  `ADR_LOCALITATE`/`ADR_JUDET`, most rows ending with one extra `^`; from 2025-05 `OD_FIRME` + `OD_STARE_FIRMA`. UTF-8
+  with BOM, CRLF; bare LFs inside addresses; older parts end without a line break.
+- Defects: since 2024 ONRC writes codes as `J2014001572130` and rewrote many older firms' codes so (526,265 of the
+  not-removed codes of 2021-12-09 appear so on 2026-12-03, same CUI): both forms are matched as one code (letter, year,
+  number, county). Rows with another field count than the header: 1–2 per older snapshot.
+- Built: `ro-onrc-closures` 2014–2025 (81,359; 104,437; 105,687; 88,075; 82,178; 100,407; 42,462 (309 days);
+  66,358; 81,467 (394 days); 86,567; 90,870 (346 days); 87,577 (387 days)), `ro-onrc-register-stock` 2013–2026
+  (1,381,138 → 2,047,419), ratios `ro-onrc-closures-per-1000` and `ro-onrc-closures-per-100-firms` (5.89 in 2014, 7.45
+  in 2016, 2.69 in 2020, 4.55 in 2025). Seats on a UAT: 99.37–99.96 % per snapshot.
+- Against Eurostat's enterprise deaths (`ro-eurostat-bd-nuts3`, RO): 2014 65,242 / 2015 66,147 / 2016 68,645 / 2017
+  68,425 / 2018 76,475 / 2019 85,651 (no 2020 value). ONRC removals of all forms are 1.07–1.58 times those; removals
+  of companies only (53,780; 55,714; 66,771; 55,252; 49,525; 45,487) are 0.53–0.97 times. A death is an active
+  enterprise that stops (confirmed two years later); a removal is a legal act, often years after activity ended, and
+  covers sole traders and firms that never traded.

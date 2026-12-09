@@ -1,0 +1,414 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-ins-int104d-turnover-county",
+  "title": {
+    "en": "Turnover of active local units by activity per county",
+    "ro": "Cifra de afaceri a unităților locale active pe activități, pe județe"
+  },
+  "description": {
+    "en": "Turnover of active local units by CAEN Rev.2 activity (all size classes), million lei at current prices per county, development region and for the country, from 2008 (INS).",
+    "ro": "Cifra de afaceri a unităților locale active pe activități CAEN Rev.2 (toate clasele de mărime), milioane lei în prețuri curente, pe județe, regiuni de dezvoltare și pe țară, din 2008 (INS)."
+  },
+  "category": "economy",
+  "tags": [
+    "turnover",
+    "business",
+    "local units",
+    "CAEN",
+    "county"
+  ],
+  "fixed": {
+    "Clase de marime": "Total"
+  },
+  "indicators": [
+    {
+      "matrix": "INT104D",
+      "option": "TOTAL",
+      "id": "turnover_total",
+      "name": {
+        "en": "Turnover of local units: All activities",
+        "ro": "Cifra de afaceri a unităților locale: Toate activitățile"
+      },
+      "description": {
+        "en": "Turnover of active local units in the year (INS), all size classes, in million lei at current prices of the year (nominal, not adjusted for inflation). Activity: All activities.",
+        "ro": "Cifra de afaceri a unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețurile curente ale anului (nominală, neajustată cu inflația). Activitatea: Toate activitățile."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT104D",
+      "option": "01 Agricultura, vanatoare si servicii anexe",
+      "id": "turnover_a01",
+      "name": {
+        "en": "Turnover of local units: Crop and animal production, hunting (NACE 01)",
+        "ro": "Cifra de afaceri a unităților locale: Agricultură, vânătoare și servicii anexe (CAEN 01)"
+      },
+      "description": {
+        "en": "Turnover of active local units in the year (INS), all size classes, in million lei at current prices of the year (nominal, not adjusted for inflation). Activity: Crop and animal production, hunting (NACE 01).",
+        "ro": "Cifra de afaceri a unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețurile curente ale anului (nominală, neajustată cu inflația). Activitatea: Agricultură, vânătoare și servicii anexe (CAEN 01)."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT104D",
+      "option": "02 Silvicultura si exploatare forestiera",
+      "id": "turnover_a02",
+      "name": {
+        "en": "Turnover of local units: Forestry and logging (NACE 02)",
+        "ro": "Cifra de afaceri a unităților locale: Silvicultură și exploatare forestieră (CAEN 02)"
+      },
+      "description": {
+        "en": "Turnover of active local units in the year (INS), all size classes, in million lei at current prices of the year (nominal, not adjusted for inflation). Activity: Forestry and logging (NACE 02).",
+        "ro": "Cifra de afaceri a unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețurile curente ale anului (nominală, neajustată cu inflația). Activitatea: Silvicultură și exploatare forestieră (CAEN 02)."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT104D",
+      "option": "03 Pescuitul si acvacultura",
+      "id": "turnover_a03",
+      "name": {
+        "en": "Turnover of local units: Fishing and aquaculture (NACE 03)",
+        "ro": "Cifra de afaceri a unităților locale: Pescuit și acvacultură (CAEN 03)"
+      },
+      "description": {
+        "en": "Turnover of active local units in the year (INS), all size classes, in million lei at current prices of the year (nominal, not adjusted for inflation). Activity: Fishing and aquaculture (NACE 03).",
+        "ro": "Cifra de afaceri a unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețurile curente ale anului (nominală, neajustată cu inflația). Activitatea: Pescuit și acvacultură (CAEN 03)."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT104D",
+      "option": "Total industrie, constructii, comert si alte servicii",
+      "id": "turnover_bs_aggregate",
+      "name": {
+        "en": "Turnover of local units: Industry, construction, trade and other services (INS aggregate)",
+        "ro": "Cifra de afaceri a unităților locale: Industrie, construcții, comerț și alte servicii (agregat INS)"
+      },
+      "description": {
+        "en": "Turnover of active local units in the year (INS), all size classes, in million lei at current prices of the year (nominal, not adjusted for inflation). Activity: Industry, construction, trade and other services (INS aggregate).",
+        "ro": "Cifra de afaceri a unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețurile curente ale anului (nominală, neajustată cu inflația). Activitatea: Industrie, construcții, comerț și alte servicii (agregat INS)."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT104D",
+      "option": "B  INDUSTRIA EXTRACTIVA",
+      "id": "turnover_b",
+      "name": {
+        "en": "Turnover of local units: Mining and quarrying",
+        "ro": "Cifra de afaceri a unităților locale: Industria extractivă"
+      },
+      "description": {
+        "en": "Turnover of active local units in the year (INS), all size classes, in million lei at current prices of the year (nominal, not adjusted for inflation). Activity: Mining and quarrying.",
+        "ro": "Cifra de afaceri a unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețurile curente ale anului (nominală, neajustată cu inflația). Activitatea: Industria extractivă."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT104D",
+      "option": "C  INDUSTRIA PRELUCRATOARE",
+      "id": "turnover_c",
+      "name": {
+        "en": "Turnover of local units: Manufacturing",
+        "ro": "Cifra de afaceri a unităților locale: Industria prelucrătoare"
+      },
+      "description": {
+        "en": "Turnover of active local units in the year (INS), all size classes, in million lei at current prices of the year (nominal, not adjusted for inflation). Activity: Manufacturing.",
+        "ro": "Cifra de afaceri a unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețurile curente ale anului (nominală, neajustată cu inflația). Activitatea: Industria prelucrătoare."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT104D",
+      "option": "D  PRODUCTIA SI FURNIZAREA DE ENERGIE ELECTRICA SI TERMICA, GAZE, APA CALDA SI AER CONDITIONAT",
+      "id": "turnover_d",
+      "name": {
+        "en": "Turnover of local units: Electricity, gas, steam and air conditioning supply",
+        "ro": "Cifra de afaceri a unităților locale: Producția și furnizarea de energie electrică și termică, gaze, apă caldă și aer condiționat"
+      },
+      "description": {
+        "en": "Turnover of active local units in the year (INS), all size classes, in million lei at current prices of the year (nominal, not adjusted for inflation). Activity: Electricity, gas, steam and air conditioning supply.",
+        "ro": "Cifra de afaceri a unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețurile curente ale anului (nominală, neajustată cu inflația). Activitatea: Producția și furnizarea de energie electrică și termică, gaze, apă caldă și aer condiționat."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT104D",
+      "option": "E  DISTRIBUTIA APEI; SALUBRITATE, GESTIONAREA DESEURILOR, ACTIVITATI DE DECONTAMINARE",
+      "id": "turnover_e",
+      "name": {
+        "en": "Turnover of local units: Water supply; sewerage, waste management",
+        "ro": "Cifra de afaceri a unităților locale: Distribuția apei; salubritate, gestionarea deșeurilor, activități de decontaminare"
+      },
+      "description": {
+        "en": "Turnover of active local units in the year (INS), all size classes, in million lei at current prices of the year (nominal, not adjusted for inflation). Activity: Water supply; sewerage, waste management.",
+        "ro": "Cifra de afaceri a unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețurile curente ale anului (nominală, neajustată cu inflația). Activitatea: Distribuția apei; salubritate, gestionarea deșeurilor, activități de decontaminare."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT104D",
+      "option": "F  CONSTRUCTII",
+      "id": "turnover_f",
+      "name": {
+        "en": "Turnover of local units: Construction",
+        "ro": "Cifra de afaceri a unităților locale: Construcții"
+      },
+      "description": {
+        "en": "Turnover of active local units in the year (INS), all size classes, in million lei at current prices of the year (nominal, not adjusted for inflation). Activity: Construction.",
+        "ro": "Cifra de afaceri a unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețurile curente ale anului (nominală, neajustată cu inflația). Activitatea: Construcții."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT104D",
+      "option": "G  COMERT CU RIDICATA SI CU AMANUNTUL; REPARAREA AUTOVEHICULELOR SI MOTOCICLETELOR",
+      "id": "turnover_g",
+      "name": {
+        "en": "Turnover of local units: Wholesale and retail trade; repair of motor vehicles",
+        "ro": "Cifra de afaceri a unităților locale: Comerț cu ridicata și cu amănuntul; repararea autovehiculelor și motocicletelor"
+      },
+      "description": {
+        "en": "Turnover of active local units in the year (INS), all size classes, in million lei at current prices of the year (nominal, not adjusted for inflation). Activity: Wholesale and retail trade; repair of motor vehicles.",
+        "ro": "Cifra de afaceri a unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețurile curente ale anului (nominală, neajustată cu inflația). Activitatea: Comerț cu ridicata și cu amănuntul; repararea autovehiculelor și motocicletelor."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT104D",
+      "option": "H  TRANSPORT SI DEPOZITARE",
+      "id": "turnover_h",
+      "name": {
+        "en": "Turnover of local units: Transportation and storage",
+        "ro": "Cifra de afaceri a unităților locale: Transport și depozitare"
+      },
+      "description": {
+        "en": "Turnover of active local units in the year (INS), all size classes, in million lei at current prices of the year (nominal, not adjusted for inflation). Activity: Transportation and storage.",
+        "ro": "Cifra de afaceri a unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețurile curente ale anului (nominală, neajustată cu inflația). Activitatea: Transport și depozitare."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT104D",
+      "option": "I  HOTELURI SI RESTAURANTE",
+      "id": "turnover_i",
+      "name": {
+        "en": "Turnover of local units: Accommodation and food service",
+        "ro": "Cifra de afaceri a unităților locale: Hoteluri și restaurante"
+      },
+      "description": {
+        "en": "Turnover of active local units in the year (INS), all size classes, in million lei at current prices of the year (nominal, not adjusted for inflation). Activity: Accommodation and food service.",
+        "ro": "Cifra de afaceri a unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețurile curente ale anului (nominală, neajustată cu inflația). Activitatea: Hoteluri și restaurante."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT104D",
+      "option": "J  INFORMATII SI COMUNICATII",
+      "id": "turnover_j",
+      "name": {
+        "en": "Turnover of local units: Information and communication",
+        "ro": "Cifra de afaceri a unităților locale: Informații și comunicații"
+      },
+      "description": {
+        "en": "Turnover of active local units in the year (INS), all size classes, in million lei at current prices of the year (nominal, not adjusted for inflation). Activity: Information and communication.",
+        "ro": "Cifra de afaceri a unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețurile curente ale anului (nominală, neajustată cu inflația). Activitatea: Informații și comunicații."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT104D",
+      "option": "TRANZACTII IMOBILIARE, INCHIRIERI SI ACTIVITATI DE SERVICII PRESTATE IN PRINCIPAL INTREPRINDERILOR  (activitati profesionale, stiintifice si tehnice, activitati de servicii administrative si activitati de servicii suport )",
+      "id": "turnover_lmn",
+      "name": {
+        "en": "Turnover of local units: Real estate, rental and business services (INS: real estate, professional, scientific and technical, administrative and support services)",
+        "ro": "Cifra de afaceri a unităților locale: Tranzacții imobiliare, închirieri și activități de servicii prestate în principal întreprinderilor (imobiliare, profesionale, științifice și tehnice, servicii administrative și suport)"
+      },
+      "description": {
+        "en": "Turnover of active local units in the year (INS), all size classes, in million lei at current prices of the year (nominal, not adjusted for inflation). Activity: Real estate, rental and business services (INS: real estate, professional, scientific and technical, administrative and support services).",
+        "ro": "Cifra de afaceri a unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețurile curente ale anului (nominală, neajustată cu inflația). Activitatea: Tranzacții imobiliare, închirieri și activități de servicii prestate în principal întreprinderilor (imobiliare, profesionale, științifice și tehnice, servicii administrative și suport)."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT104D",
+      "option": "P  INVATAMANT",
+      "id": "turnover_p",
+      "name": {
+        "en": "Turnover of local units: Education",
+        "ro": "Cifra de afaceri a unităților locale: Învățământ"
+      },
+      "description": {
+        "en": "Turnover of active local units in the year (INS), all size classes, in million lei at current prices of the year (nominal, not adjusted for inflation). Activity: Education.",
+        "ro": "Cifra de afaceri a unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețurile curente ale anului (nominală, neajustată cu inflația). Activitatea: Învățământ."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT104D",
+      "option": "Q  SANATATE SI ASISTENTA SOCIALA",
+      "id": "turnover_q",
+      "name": {
+        "en": "Turnover of local units: Human health and social work",
+        "ro": "Cifra de afaceri a unităților locale: Sănătate și asistență socială"
+      },
+      "description": {
+        "en": "Turnover of active local units in the year (INS), all size classes, in million lei at current prices of the year (nominal, not adjusted for inflation). Activity: Human health and social work.",
+        "ro": "Cifra de afaceri a unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețurile curente ale anului (nominală, neajustată cu inflația). Activitatea: Sănătate și asistență socială."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "INT104D",
+      "option": "R+S ALTE ACTIVITATI DE SERVICII COLECTIVE, SOCIALE SI PERSONALE",
+      "id": "turnover_rs",
+      "name": {
+        "en": "Turnover of local units: Arts, entertainment, recreation and other service activities (R and S)",
+        "ro": "Cifra de afaceri a unităților locale: Spectacole, culturale, recreative și alte servicii colective, sociale și personale (R și S)"
+      },
+      "description": {
+        "en": "Turnover of active local units in the year (INS), all size classes, in million lei at current prices of the year (nominal, not adjusted for inflation). Activity: Arts, entertainment, recreation and other service activities (R and S).",
+        "ro": "Cifra de afaceri a unităților locale active în cursul anului (INS), toate clasele de mărime, în milioane lei în prețurile curente ale anului (nominală, neajustată cu inflația). Activitatea: Spectacole, culturale, recreative și alte servicii colective, sociale și personale (R și S)."
+      },
+      "unit": {
+        "en": "million lei",
+        "ro": "milioane lei"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS (www.insse.ro), TEMPO-Online, matrix INT104D; data unaltered. Where INS gives no value for a county and year the cell stays empty. Values are in current prices of each year (nominal), so years are not comparable without adjusting for inflation. The aggregate lines overlap the single activities.",
+      "ro": "Sursa: INS (www.insse.ro), TEMPO-Online, matricea INT104D; date nemodificate. Unde INS nu dă valoare pentru un județ și un an, celula rămâne goală. Valorile sunt în prețurile curente ale fiecărui an (nominale), deci anii nu sunt comparabili fără ajustare cu inflația. Liniile agregate se suprapun peste activitățile individuale."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 41,
+        "indicators": [
+          "turnover_b",
+          "turnover_bs_aggregate",
+          "turnover_c",
+          "turnover_d",
+          "turnover_e",
+          "turnover_f",
+          "turnover_g",
+          "turnover_h",
+          "turnover_i",
+          "turnover_j",
+          "turnover_lmn",
+          "turnover_p",
+          "turnover_q",
+          "turnover_rs"
+        ]
+      }
+    ],
+    "comments": [
+      "Not declared: nuts3 to nuts2 and country sums. INS rounds every published value to whole million lei, so a region differs from its counties by 1 million in about a third of the line-years (measured 2026-12-09: 44 of 136 nuts2 values of the aggregate line, rounding only; national totals also differ from the county sums where INS marks county values confidential). Not declared at nuts3 for turnover_total, turnover_a01, turnover_a02, turnover_a03: INS gives those four lines for 2008-2012 and for the country and development regions only, no county rows (TEMPO answer, 2026-12-09)."
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "onrc-firms",
+  "name": "Trade register open data: firms registered with the trade register, their state and the code lists (ONRC, monthly packages firme-DD-MM-YYYY and nomenclatoare-DD-MM-YYYY)",
+  "publisher": "Oficiul Național al Registrului Comerțului (ONRC), via data.gov.ro",
+  "url": "https://data.gov.ro/organization/onrc",
+  "licence": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: Oficiul Național al Registrului Comerțului (ONRC), trade register open data via data.gov.ro (CC BY 4.0)",
+  "checked": "2026-12-09",
+  "research": "Documentation/Research/13-business-registers-dpia.md",
+  "comments": [
+    "Agent R (wave 24, 2026-12-09): CKAN package_search fq=organization:onrc gives 84 packages; the newest pair is firme-03-12-2026 (\"Firme înregistrate la Registrul Comerțului până la data de 03.12.2026\", metadata_modified 2026-12-09T05:01) and nomenclatoare-03-12-2026. Both: license_id \"CC-BY-4.0\", license_title \"Creative Commons Attribution 4.0\", license_url https://creativecommons.org/licenses/by/4.0/ (package_show), and the dataset page's schema:license https://creativecommons.org/licenses/by/4.0/. The builder re-checks both packages' license_id on every build. Files read: OD_FIRME.CSV (698,962,892 bytes, 4,245,950 rows), OD_STARE_FIRMA.CSV (92,675,845 bytes), OD_SUCURSALE_ALTE_STATE_MEMBRE.CSV (19,414 bytes), N_STARE_FIRMA.CSV (12,740 bytes). Never downloaded: OD_REPREZENTANTI_LEGALI and OD_REPREZENTANTI_IF (lists of persons, Research 13). Not read: OD_CAEN_AUTORIZAT (authorised activities, not the main one; owner question 6), N_CAEN, N_VERSIUNE_CAEN. The files name sole traders and give home seats: only counts per place are published (ADR-0077); names, CUIs, EUIDs, addresses and web sites are skipped at parse time."
+  ]
+}

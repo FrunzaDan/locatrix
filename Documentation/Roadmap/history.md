@@ -502,3 +502,30 @@ skipped. Both sources: "licence not stated; public information, reusable with cr
 - Merge: "Road" translated "Drum" (R) vs "Drumul" (P) stopped `catalog-texts`; aligned. Gate `./build-test.sh
   --skip-e2e`: .NET 2082/2082, web 247 files, clean. Catalog: 218 datasets, 1,834 indicators, 26 overlays, 91 sources.
 
+## Wave 24 (2026-12-09): the business sector (ADR-0077, Research 13)
+
+Owner: "try starting something in the business sector, onrc, companies list, numbers, statistics, map, new, old,
+opened, closed companies, etc, correlations"; then "run W after merging, skip e2e", "run H too", "also fix the RawStore
+content-length check". DPIA first (Research 13: counts and sums only; names, CUIs, addresses, phones never kept;
+representative files never downloaded; no small-count threshold). Five agents, e2e skipped.
+- T (spec files): TEMPO INT101O ×2, INT101R, INT101Y, INT102D, INT104D, INT105D/E and Eurostat `bd_hgnace2_r3`,
+  `bd_size_r3` ×2 per county, ratios per 1,000.
+- R (module `Onrc`): `ro-onrc-registrations` 1991–2025, `-firms-by-state` (in operation 1,799,323; removed 2,193,690),
+  `-firm-age`, `-foreign-parent`, 3 ratios; 4,245,950 rows, 99.94 % of seats on a UAT.
+- F (module `Mf`): MF statements 2008–2025 placed by CUI through ANAF's identification (2026, 2021 fallback):
+  `ro-mf-statements` (every line I1–I20, filers, loss-making filers), `-caen` (21 sections, 2008–2024), ratios. ANAF
+  could not give closures (removed taxpayers are dropped).
+- H (snapshots): `ro-onrc-closures` 2014–2025 and `ro-onrc-register-stock` 2013–2026 from 14 yearly ONRC snapshots
+  (7.4 GB, 83 files, OGL-ROU-1.0 to 2020-05), per 1,000 and per 100 firms (period rule `previous-year`); ONRC's 2024
+  recoding of old codes followed with one key.
+- W (content): link family `firms`, 12 correlation examples (90), 2 gaps examples (6), a dashboard tile, scene
+  `where-firms-are-born` (7 scenes), 3 two-source checks (MF filers vs INS enterprises; Eurostat births vs ONRC
+  registrations; INS staff vs MF employees).
+- Main session: `RawStore` refuses a body shorter than its `Content-Length` (data.gov.ro cut a 699 MB file at 15 MB
+  once) and a cached file whose size changed; `UatNameMatcher.StripForms` no longer throws on an empty name.
+- Every value hand-checked by the agents against the raw files with independent scripts (Ciugud, Cluj-Napoca,
+  Bucharest, Turda, Cluj county, RO 2024 turnover, Alba Iulia closures).
+- Final full build: 284 steps, 151 published, 133 partial, 0 failed, 673 s, peak 2.72 GB. Gate `./build-test.sh
+  --skip-e2e`: .NET 2229/2229, web 248 files / 1776 tests, clean. Catalog: 244 datasets, 2,099 indicators, 26
+  overlays, 96 sources, 7 scenes; data 2.4 GB (UAT place files 897 → 987 MB). Not opened in a browser; e2e not run.
+
