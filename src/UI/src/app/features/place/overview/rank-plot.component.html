@@ -1,0 +1,114 @@
+<div class="scale" aria-hidden="true">
+  <span
+    i18n="
+      Left end of the chart of where a place's values sit among places of its level: the lowest or
+      worst places@@placeOverview.rank.low"
+    >Lowest or worst</span
+  >
+  <span
+    i18n="
+      Middle of the chart of where a place's values sit: the median place@@placeOverview.rank.mid"
+    >Middle</span
+  >
+  <span
+    i18n="
+      Right end of the chart of where a place's values sit among places of its level: the highest or
+      best places@@placeOverview.rank.high"
+    >Highest or best</span
+  >
+</div>
+<ul class="rows">
+  @for (r of rows(); track r.key) {
+    <li
+      class="row"
+      [class.picked]="picked() === r.key"
+      [style.--lx-i]="$index"
+      [attr.data-row]="r.key"
+    >
+      <div class="title">
+        @if (r.icon) {
+          <lx-icon
+            class="icon"
+            [class.toned]="!!r.tone"
+            [class]="r.tone ?? ''"
+            [name]="r.icon"
+            [size]="18"
+          />
+        }
+        <span class="words">
+          @if (r.tab) {
+            <a
+              class="name"
+              [routerLink]="[]"
+              [queryParams]="{ tab: tabQuery(r.tab), twins: null }"
+              queryParamsHandling="merge"
+              >{{ r.title }}</a
+            >
+          } @else {
+            <a
+              class="name"
+              [routerLink]="r.view.indicatorLink.commands"
+              [fragment]="r.view.indicatorLink.fragment"
+              >{{ r.title }}</a
+            >
+          }
+          @if (r.subtitle) {
+            <a
+              class="sub"
+              [routerLink]="r.view.indicatorLink.commands"
+              [fragment]="r.view.indicatorLink.fragment"
+              >{{ r.subtitle }}</a
+            >
+          }
+        </span>
+      </div>
+      <div class="track" aria-hidden="true">
+        <span class="quartiles"></span>
+        <span class="median"></span>
+        <span class="fill" [style.width]="left(r.view.meter)"></span>
+        <span
+          class="dot"
+          [class]="r.view.comparison?.tone ?? ''"
+          [style.left]="left(r.view.meter)"
+        ></span>
+      </div>
+      <div class="value">
+        @if (r.view.explore; as q) {
+          <a
+            class="lx-num strong"
+            routerLink="/explore"
+            [queryParams]="q"
+            [title]="r.view.mapLabel"
+            >{{ r.view.value }}</a
+          >
+        } @else {
+          <span class="lx-num strong">{{ r.view.value }}</span>
+        }
+        @if (r.view.flag; as flag) {
+          <lx-value-flag [flag]="flag" />
+        }
+        <span class="period">({{ r.view.period }})</span>
+        @if (r.view.percentile; as words) {
+          <span class="words-rank"
+            >{{ words }}
+            @if (r.view.rank) {
+              ({{ r.view.rank }})
+            }
+          </span>
+        }
+      </div>
+      @if (pickable() && r.view.explore) {
+        <button
+          type="button"
+          class="map-it"
+          [attr.aria-pressed]="picked() === r.key"
+          [attr.aria-label]="mapLabel(r)"
+          [title]="mapLabel(r)"
+          (click)="pick.emit(r)"
+        >
+          <lx-icon name="map" [size]="18" />
+        </button>
+      }
+    </li>
+  }
+</ul>

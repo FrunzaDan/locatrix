@@ -5,7 +5,7 @@ import { audit } from './axe';
 import { expect, mapReady, published, test } from './fixtures';
 
 // Wave 18, agent C: the place-page fixes. "Show departures" says what it loads and, for a place without a station,
-// says so; the printed place page includes "Two sources" without scrolling to it.
+// says so; the printed place page includes "Two sources" without opening its tab ("Data and sources", 2026-12-09).
 
 const DATA = join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data');
 const dossier = (page: Page) => page.getByRole('complementary', { name: 'Place details' });
@@ -46,7 +46,7 @@ test('"Show departures" says what it loads, and says so for a place without a st
   await expect(dossier(page).getByTestId('timetable-no-station')).toHaveCount(0);
 });
 
-test('a place page printed before scrolling to "Two sources" prints it', async ({ page }) => {
+test('a place page printed before opening the tab of "Two sources" prints it', async ({ page }) => {
   test.skip(!existsSync(join(DATA, 'checks.json')), 'No checks.json is published.');
   const findings = (
     JSON.parse(readFileSync(join(DATA, 'checks.json'), 'utf8')) as {
@@ -63,8 +63,9 @@ test('a place page printed before scrolling to "Two sources" prints it', async (
     }
   });
   await page.goto(`places/${county!.id}`);
-  await expect(page.getByRole('heading', { level: 2, name: 'Values by category' })).toBeVisible();
-  await expect(page.locator('lx-place-nearby, .checks-anchor').first()).toBeAttached();
+  await expect(page.getByTestId('place-overview')).toBeVisible();
+  await expect(page.locator('div.tab-panel[data-tab-panel="data"]')).toBeHidden();
+  await expect(page.locator('lx-place-nearby')).toBeAttached();
   expect(asked, 'not loaded before printing').toEqual([]);
 
   await page.emulateMedia({ media: 'print' });

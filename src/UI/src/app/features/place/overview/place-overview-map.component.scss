@@ -1,0 +1,151 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.overview-map {
+  margin: 0;
+  background: var(--lx-surface);
+  border: 1px solid var(--lx-border);
+  border-radius: var(--lx-radius);
+  overflow: hidden;
+}
+
+.map-box {
+  position: relative;
+  height: 360px;
+  background: var(--lx-skeleton);
+
+  @media (max-width: 599.98px) {
+    height: 280px;
+  }
+}
+
+.map {
+  display: block;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--lx-motion-slow) var(--lx-ease-out);
+
+  /* Fades in once its data is there (instant under reduced motion, styles.scss). */
+  &.ready {
+    opacity: 1;
+  }
+}
+
+.state {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.state.loading {
+  pointer-events: none;
+}
+
+.caption {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--lx-border);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--lx-text-secondary);
+
+  p {
+    margin: 0;
+  }
+}
+
+.what {
+  color: var(--lx-text);
+  font-weight: 500;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  font-size: 12px;
+}
+
+.group,
+.category {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ramp {
+  display: inline-flex;
+  align-items: center;
+}
+
+.legend:not(.categories) .ramp .swatch {
+  width: 12px;
+  border-radius: 0;
+
+  &:first-child {
+    border-radius: 3px 0 0 3px;
+  }
+  &:last-child {
+    border-radius: 0 3px 3px 0;
+  }
+}
+
+.legend.categories .ramp {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.swatch {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+/* Coverage gaps (ADR-0027): the map's hatching, as in the map's own legend. */
+.swatch.hatched {
+  background-image: repeating-linear-gradient(-45deg, var(--lx-hatch) 0 1px, transparent 1px 5.5px);
+}
+
+.verdict {
+  flex: none;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-inline-start: auto;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}

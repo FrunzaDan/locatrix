@@ -1,0 +1,84 @@
+:host {
+  display: block;
+}
+h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.small {
+  font-size: 12px;
+}
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+// Next to its neighbours: horizontal bars, the place in the accent.
+.bars {
+  list-style: none;
+  margin: 8px 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bar-row {
+  min-height: 28px;
+  display: grid;
+  grid-template-columns: minmax(90px, 150px) 1fr auto;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+  animation: lx-fade-up var(--lx-motion-medium) var(--lx-ease-out) backwards;
+  animation-delay: calc(min(var(--lx-i, 0), 12) * var(--lx-stagger-step));
+}
+.bar-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--lx-text);
+}
+a.bar-name {
+  text-decoration: none;
+  &:hover,
+  &:focus-visible {
+    color: var(--lx-accent);
+    text-decoration: underline;
+  }
+}
+.bar-track {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--lx-track);
+  overflow: hidden;
+}
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--lx-text-secondary) 45%, transparent);
+  transform-origin: left center;
+  transition: transform var(--lx-motion-slow) var(--lx-ease-out);
+  animation: overview-grow var(--lx-motion-slow) var(--lx-ease-out) backwards;
+}
+.bar-row.me {
+  .bar-name {
+    font-weight: 700;
+  }
+  .bar-fill {
+    background: linear-gradient(90deg, var(--lx-brand-from), var(--lx-brand-to));
+  }
+}
+.bar-value {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@keyframes overview-grow {
+  from {
+    transform: scaleX(0);
+  }
+}

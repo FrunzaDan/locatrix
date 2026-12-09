@@ -24,7 +24,7 @@ are done; nothing is running.
 - Pages: Dashboard, Explore, God's Eye (scenes, overlays by year, lines, live earthquakes, scheduled trains, points
   nearby; wave A console: view summary, counts in view, status strip, command box, nearby from a point; wave B: timeline bar,
   event feed, scheduled city transit, following a vehicle; wave C: area report, measure, watch list, questions in the
-  command box, feature search), Datasets, place pages (with twins), Analytics (compare and ranks, correlation 2D/3D with the residual map,
+  command box, feature search), Datasets, place pages (tabs with an Overview: map, key values, where it ranks, ADR-0078; twins), Analytics (compare and ranks, correlation 2D/3D with the residual map,
   paradox check and matrix, 90 examples in 10 themes, Groups, Links found, Gaps with 6 examples and population weighting), About, Data operations;
   search in the shell; `/embed/map`.
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian builds.

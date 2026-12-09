@@ -125,6 +125,8 @@ export class ChoroplethMapComponent implements ImageTarget {
   readonly overlay = input<MapOverlay | null>(null);
   /** Allows rotating and tilting (needed for 3D buildings). */
   readonly rotatable = input(false);
+  /** A small map inside a page: the wheel and one finger scroll the page, not the map (read once, at start). */
+  readonly cooperativeGestures = input(false);
   readonly controlsPosition = input<'top-right' | 'bottom-right'>('top-right');
   /** Set false when the page shows the legend elsewhere. */
   readonly showLegend = input(true);
@@ -303,6 +305,7 @@ export class ChoroplethMapComponent implements ImageTarget {
           view: this.initialView(),
           bbox: this.bbox(),
           rotatable,
+          cooperative: this.cooperativeGestures(),
         });
       } catch (error) {
         const webgl = error instanceof Error && /webgl/i.test(error.message);

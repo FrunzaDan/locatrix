@@ -1,0 +1,46 @@
+<section class="lx-card neighbours-chart" aria-labelledby="place-overview-neighbours">
+  <div class="card-head">
+    <h2
+      id="place-overview-neighbours"
+      i18n="
+        Heading of the bar chart of a place and its neighbours on one
+        value@@placeOverview.neighbours.heading"
+    >
+      Next to its neighbours
+    </h2>
+    <span class="lx-muted small">{{ period() }}</span>
+  </div>
+  <p class="lx-card-subtitle">
+    <a [routerLink]="view().indicatorLink.commands" [fragment]="view().indicatorLink.fragment">{{
+      view().row.indicator.name
+    }}</a>
+    <span
+      i18n="
+        After the indicator's name above the neighbours bar chart: what changes
+        it@@placeOverview.neighbours.hint"
+    >
+      — the value on the map; pick another with a map button.</span
+    >
+  </p>
+  <ul class="bars">
+    @for (b of bars(); track b.id; let i = $index) {
+      <li class="bar-row" [class.me]="b.isPlace" [style.--lx-i]="i">
+        @if (b.isPlace) {
+          <strong class="bar-name">{{ b.name }}</strong>
+        } @else {
+          <a class="bar-name" [routerLink]="['/places', b.id]">{{ b.name }}</a>
+        }
+        <span class="bar-track" aria-hidden="true">
+          <span class="bar-fill" [style.transform]="'scaleX(' + b.share + ')'"></span>
+        </span>
+        <span class="bar-value lx-num">{{ format(b.value) }}</span>
+      </li>
+    }
+  </ul>
+  <lx-source-chip
+    [compact]="true"
+    [sources]="sources()"
+    [datasetId]="view().row.dataset.id"
+    [indicatorId]="view().row.indicator.id"
+  />
+</section>

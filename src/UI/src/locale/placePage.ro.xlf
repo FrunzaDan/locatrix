@@ -126,15 +126,6 @@
         <target>Valori principale</target>
       </segment>
     </unit>
-    <unit id="placePage.page.noHeadlines">
-      <notes>
-        <note category="description">The place has none of the headline values</note>
-      </notes>
-      <segment>
-        <source> None of the headline values is published for this place. </source>
-        <target>Niciuna dintre valorile principale nu este publicată pentru acest loc.</target>
-      </segment>
-    </unit>
     <unit id="placePage.page.standOut">
       <notes>
         <note category="description">Heading of the values where a place stands out</note>
@@ -165,15 +156,6 @@
       <segment>
         <source> No value stands out. </source>
         <target>Nicio valoare nu se remarcă.</target>
-      </segment>
-    </unit>
-    <unit id="placePage.page.values">
-      <notes>
-        <note category="description">Heading of all a place&apos;s values, by category</note>
-      </notes>
-      <segment>
-        <source> Values by category </source>
-        <target>Valori pe categorii</target>
       </segment>
     </unit>
     <unit id="placePage.page.colIndicator">
@@ -440,15 +422,6 @@
       <segment>
         <source><ph id="0" equiv="start" disp="start"/> → <ph id="1" equiv="end" disp="end"/></source>
         <target><ph id="0" equiv="start"/> → <ph id="1" equiv="end"/></target>
-      </segment>
-    </unit>
-    <unit id="placePage.page.seeAllOnMap">
-      <notes>
-        <note category="description">Link from a stand-out value to Explore with that indicator, every place of the level on the map</note>
-      </notes>
-      <segment>
-        <source>See all places on the map</source>
-        <target>Vedeți toate locurile pe hartă</target>
       </segment>
     </unit>
   </file>

@@ -1,0 +1,66 @@
+<section class="lx-card" aria-labelledby="place-overview-fingerprint">
+  <div class="card-head">
+    <h2
+      id="place-overview-fingerprint"
+      i18n="
+        Heading of the chart of every ranked value of a place by category, its
+        fingerprint@@placeOverview.fingerprint.heading"
+    >
+      Fingerprint
+    </h2>
+    <span class="lx-muted small">{{ formatCount(ranked()) }}</span>
+  </div>
+  <p
+    class="lx-card-subtitle"
+    i18n="What a place's fingerprint chart shows@@placeOverview.fingerprint.intro"
+  >
+    Every ranked value of this place, one dot each, by category: further right is better, or higher
+    where neither side is better. The shaded ends are the top and bottom tenth. Point at a dot to
+    name it; open a category for its values.
+  </p>
+  <div class="fp-scale" aria-hidden="true">
+    <span></span>
+    <span i18n="Left end of a place's fingerprint chart@@placeOverview.fingerprint.low"
+      >Lowest or worst</span
+    >
+    <span i18n="Right end of a place's fingerprint chart@@placeOverview.fingerprint.high"
+      >Highest or best</span
+    >
+    <span></span>
+  </div>
+  <ul class="fp">
+    @for (r of rows(); track r.id; let i = $index) {
+      <li class="fp-row" [style.--lx-i]="i">
+        <a
+          class="fp-name"
+          [routerLink]="[]"
+          [queryParams]="{ tab: tabQuery(r.id) }"
+          queryParamsHandling="merge"
+          [attr.aria-label]="fingerprintRowLabel(r.name, r.dots.length, r.top, r.bottom)"
+        >
+          <lx-icon [name]="r.icon" [size]="16" />
+          <span>{{ r.name }}</span>
+        </a>
+        <div class="fp-track" aria-hidden="true">
+          <span class="fp-tenth low"></span>
+          <span class="fp-tenth high"></span>
+          <span class="fp-mid"></span>
+          @for (d of r.dots; track d.key; let j = $index) {
+            <span
+              class="fp-dot"
+              [class]="d.view.comparison?.tone ?? ''"
+              [style.left.%]="d.meter * 100"
+              [style.--lane]="lane(j)"
+              [style.--lx-j]="j"
+              [title]="d.view.row.indicator.name + ': ' + d.view.value + ' (' + d.view.period + ')'"
+            ></span>
+          }
+        </div>
+        <span class="fp-counts" aria-hidden="true">
+          <span class="up"><span class="tri">▲</span> {{ formatCount(r.top) }}</span>
+          <span class="down"><span class="tri">▼</span> {{ formatCount(r.bottom) }}</span>
+        </span>
+      </li>
+    }
+  </ul>
+</section>

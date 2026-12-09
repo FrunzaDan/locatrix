@@ -2,11 +2,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { audit } from './axe';
-import { expect, formatted, published, test } from './fixtures';
+import { expect, formatted, openPlaceTab, openPlaceTabOf, published, test } from './fixtures';
 
 // Place-page sections (wave 15, ADR-0047 and ADR-0048): one section per top-level category with its sources, the
 // county's values on a municipality's page labelled as the county's (with their source and a link), and "Two
-// sources" from checks.json. Expected values come from the built files. Parts of a whole and the section notes are
+// sources" from checks.json. Since 2026-12-09 each category is a tab of the page (`?tab=<category>`) and "Two
+// sources" is in the "Data and sources" tab. Expected values come from the built files. Parts of a whole and the section notes are
 // checked by serving the catalog with one dataset marked as a census table (the published data has none yet).
 
 const DATA_DIR = join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data');
@@ -117,24 +118,45 @@ function county() {
 const exactly = (text: string) =>
   new RegExp(`^\\s*${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`);
 
-/** Each section has a heading of level 3 and names its sources; returns the headings. */
+/** A category's section: one per category tab. */
+const CATEGORY = '#place-tab-panels > div.tab-panel > section.lx-card.category';
+
+/**
+ * Each section has a heading of level 2, names its sources and has its tab, labelled with its name, in the same order;
+ * returns the headings.
+ */
 async function sectionHeadings(page: Page): Promise<string[]> {
-  const sections = page.locator('section.values > section.lx-card');
+  const sections = page.locator(CATEGORY);
   const count = await sections.count();
   for (let i = 0; i < count; i++) {
     await expect(sections.nth(i).locator('.section-sources')).toContainText('Sources:');
     await expect(sections.nth(i).locator('.section-sources lx-source-attribution')).not.toBeEmpty();
   }
-  return (await page.locator('section.values > section.lx-card > h3').allTextContents()).map((t) =>
-    t.trim(),
+  const headings = (
+    await page.locator(`${CATEGORY} > header.category-head h2`).allTextContents()
+  ).map((t) => t.trim());
+  const ids = await sections.evaluateAll((els) =>
+    els.map((el) => el.getAttribute('aria-labelledby')!.replace('place-category-', '')),
   );
+  const tabs = await Promise.all(
+    ids.map(async (id) =>
+      (await page.locator(`lx-place-tab-bar a[data-tab="${id}"]`).textContent())!.trim(),
+    ),
+  );
+  expect(tabs, 'a tab per category, named as its heading').toEqual(headings);
+  return headings;
 }
 
 /** The two-source checks section lists each check of `place`, with both sources' attributions and periods. */
 async function checkTwoSources(page: Page, level: string, id: string): Promise<void> {
   const findings = listedAt(level).filter((f) => lists(f, id));
-  // checks.json loads only when the section's anchor nears the viewport (owner Q5, wave 16): scroll to it, wait for it.
-  await page.locator('.checks-anchor').evaluate((el) => el.scrollIntoView());
+  const loaded = () =>
+    page.evaluate(() =>
+      performance.getEntriesByType('resource').some((e) => e.name.endsWith('/data/checks.json')),
+    );
+  // checks.json loads only when the Data tab opens (owner Q5, wave 16; tabs 2026-12-09): open it, wait for it.
+  expect(await loaded(), 'checks.json not loaded before the Data tab opens').toBe(false);
+  await openPlaceTab(page, 'data');
   await expect
     .poll(() =>
       page.evaluate(() =>
@@ -187,9 +209,9 @@ test.describe('place-page sections', () => {
 
     await page.goto(`places/${uat.id}`);
     await expect(page.locator('h1')).toHaveText(uat.name);
-    await expect(page.locator('section.values > section.lx-card').first()).toBeVisible();
+    await expect(page.locator(CATEGORY).first()).toBeAttached();
     // Wait for the county's values (its file loads after the place's own).
-    await expect(page.locator('.values-table .from').first()).toBeVisible();
+    await expect(page.locator('.values-table .from').first()).toBeAttached();
     expect(await sectionHeadings(page)).toEqual(topCategories([...own, ...borrowed]));
 
     // A county-only dataset: the county's value, labelled as the county's, its source named, never ranked.
@@ -207,6 +229,9 @@ test.describe('place-page sections', () => {
       .locator('tbody tr')
       .filter({ has: page.locator('th .indicator-name', { hasText: exactly(indicator.name) }) });
     await expect(row).toHaveCount(1);
+    const section = page.locator(CATEGORY).filter({ has: table });
+    await openPlaceTabOf(page, table);
+    await expect(row).toBeVisible();
     await expect(row.locator('.from')).toHaveText(`${parent.name}’s value`);
     await expect(row.locator('.from-sources')).toContainText(
       published.attribution(dataset.sourceIds[0]),
@@ -216,15 +241,19 @@ test.describe('place-page sections', () => {
     );
     await expect(row.locator('td').nth(3)).toHaveText('–');
 
+    // The section with the county's value, then (in its tab) Two sources; the whole page: place-page.spec.ts (dark:
+    // dark-mode.spec.ts).
+    await audit(page, section);
     await checkTwoSources(page, 'lau', uat.id);
-    // The section with the county's value and Two sources; the whole page: place-page.spec.ts (dark: dark-mode.spec.ts).
     await audit(
       page,
-      page.locator('section.values > section.lx-card').filter({ has: table }),
       page.locator('section[aria-labelledby="place-two-sources"]'),
+      page.locator('section[aria-labelledby="place-gaps"]'),
     );
 
     // Keyboard: from the dataset's link, Tab reaches the county's link and Enter opens the county's page.
+    await page.goBack();
+    await expect(row).toBeVisible();
     const link = row.locator('.from a');
     await table.locator('caption a').focus();
     for (let i = 0; i < 150 && !(await link.evaluate((a) => a === document.activeElement)); i++) {
@@ -244,16 +273,20 @@ test.describe('place-page sections', () => {
     test.skip(!file, 'No place file for the county.');
     await page.goto(`places/${place.id}`);
     await expect(page.locator('h1')).toHaveText(place.name);
-    await expect(page.locator('section.values > section.lx-card').first()).toBeVisible();
+    await expect(page.locator(CATEGORY).first()).toBeAttached();
     expect(await sectionHeadings(page)).toEqual(topCategories(datasetsIn(file)));
     // The country is the reference, not an ancestor whose values are shown.
     await expect(page.locator('.values-table .from')).toHaveCount(0);
+    // The first section in its tab, then Two sources in theirs; the whole page: place-page.spec.ts (dark:
+    // dark-mode.spec.ts).
+    const first = page.locator(CATEGORY).first();
+    await openPlaceTabOf(page, first);
+    await audit(page, first);
     await checkTwoSources(page, 'nuts3', place.id);
-    // The first section and Two sources; the whole page: place-page.spec.ts (dark: dark-mode.spec.ts).
     await audit(
       page,
-      page.locator('section.values > section.lx-card').first(),
       page.locator('section[aria-labelledby="place-two-sources"]'),
+      page.locator('section[aria-labelledby="place-gaps"]'),
     );
   });
 
@@ -299,7 +332,9 @@ test.describe('place-page sections', () => {
     await expect(host.locator('.composition lx-composition-bar figcaption')).toContainText(
       total.name,
     );
-    const section = page.locator('section.values > section.lx-card').filter({ has: table });
+    const section = page.locator(CATEGORY).filter({ has: table });
+    await openPlaceTabOf(page, table);
+    await expect(host.locator('.composition lx-composition-bar')).toBeVisible();
     // The census note once; the section may also hold other sensitive datasets (elections, justice) with their notes.
     await expect(
       section.locator('.section-notes li', {

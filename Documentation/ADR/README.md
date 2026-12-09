@@ -81,5 +81,6 @@ Paths moved by ADR-0059 (2026-12-06): ADRs written before it name the old backen
 | [0075](0075-gods-eye-area-pins-analyst.md) | God's Eye area and analyst: area report, measure, watch list (`pins=`), analyst questions in the command box, a search index of overlay features (`search/<CC>/`) | Proposed (2026-12-07, wave C) |
 | [0076](0076-road-lines-and-registers-counted-per-place.md) | Road lines measured per place (CESTRIN road programme: overlay, km per county and UAT) and register lists counted per place (SITUR: counts only, no names) | Proposed (2026-12-08, wave 23) |
 | [0077](0077-business-registers-counted-per-place.md) | Business registers counted per place: ONRC trade register (registrations, states, age, foreign parent; closures from yearly snapshots), MF statements placed by ANAF seats, INS/Eurostat reference tables; counts and sums only, DPIA in Research 13 | Proposed (2026-12-09, wave 24) |
+| [0078](0078-place-page-tabs-and-overview.md) | Place page split into tabs named in the address (`?tab=`), an Overview first (map, key values by stated rules, where it ranks, trend); every panel in the page, inactive ones hidden | Proposed (2026-12-09) |
 
 Template: Context → Options → Decision → Consequences.

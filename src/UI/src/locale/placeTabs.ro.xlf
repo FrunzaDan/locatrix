@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placeTabs" area (ADR-0026, ai_docs/i18n.md): ids start with "placeTabs.". Place page tabs and overview (2026-12-09). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placeTabs.standOut.top">
+      <notes>
+        <note category="description">Heading of the stand-out values where a place is among the best, or the
+                      highest when neither side is better</note>
+      </notes>
+      <segment>
+        <source>Among the best or highest</source>
+        <target>Printre cele mai bune sau mai mari</target>
+      </segment>
+    </unit>
+    <unit id="placeTabs.standOut.bottom">
+      <notes>
+        <note category="description">Heading of the stand-out values where a place is among the worst, or the
+                      lowest when neither side is better</note>
+      </notes>
+      <segment>
+        <source>Among the worst or lowest</source>
+        <target>Printre cele mai slabe sau mai mici</target>
+      </segment>
+    </unit>
+    <unit id="placeTabs.category.keyValues">
+      <notes>
+        <note category="description">Heading of a category&apos;s key values at the top of its tab on a place&apos;s
+                      page</note>
+      </notes>
+      <segment>
+        <source> Key values </source>
+        <target> Valori-cheie </target>
+      </segment>
+    </unit>
+    <unit id="placeTabs.nav.label">
+      <notes>
+        <note category="description">Accessible name of the tabs of a place&apos;s page</note>
+      </notes>
+      <segment>
+        <source>Parts of this place’s page</source>
+        <target>Părțile paginii acestui loc</target>
+      </segment>
+    </unit>
+    <unit id="placeTabs.category.jump">
+      <notes>
+        <note category="description">Accessible name of the links to each dataset at the top of a category&apos;s tab on a place&apos;s page</note>
+      </notes>
+      <segment>
+        <source>Datasets in this category</source>
+        <target>Seturile de date din această categorie</target>
+      </segment>
+    </unit>
+    <unit id="placeTabs.category.valuesOne">
+      <notes>
+        <note category="description">Under a category&apos;s heading on a place&apos;s page, how many values it has; exactly one</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="v"/> value</source>
+        <target><ph id="0" equiv="count" disp="v"/> valoare</target>
+      </segment>
+    </unit>
+    <unit id="placeTabs.category.valuesFew">
+      <notes>
+        <note category="description">Under a category&apos;s heading on a place&apos;s page, how many values it has; a few (Romanian 2–19)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="v"/> values</source>
+        <target><ph id="0" equiv="count" disp="v"/> valori</target>
+      </segment>
+    </unit>
+    <unit id="placeTabs.category.valuesOther">
+      <notes>
+        <note category="description">Under a category&apos;s heading on a place&apos;s page, how many values it has; many</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="v"/> values</source>
+        <target><ph id="0" equiv="count" disp="v"/> de valori</target>
+      </segment>
+    </unit>
+    <unit id="placeTabs.category.datasetsOne">
+      <notes>
+        <note category="description">Under a category&apos;s heading on a place&apos;s page, how many datasets its values come from; exactly one</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="d"/> dataset</source>
+        <target><ph id="0" equiv="count" disp="d"/> set de date</target>
+      </segment>
+    </unit>
+    <unit id="placeTabs.category.datasetsFew">
+      <notes>
+        <note category="description">Under a category&apos;s heading on a place&apos;s page, how many datasets its values come from; a few (Romanian 2–19)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="d"/> datasets</source>
+        <target><ph id="0" equiv="count" disp="d"/> seturi de date</target>
+      </segment>
+    </unit>
+    <unit id="placeTabs.category.datasetsOther">
+      <notes>
+        <note category="description">Under a category&apos;s heading on a place&apos;s page, how many datasets its values come from; many</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="d"/> datasets</source>
+        <target><ph id="0" equiv="count" disp="d"/> de seturi de date</target>
+      </segment>
+    </unit>
+    <unit id="placeTabs.tab.overview">
+      <notes>
+        <note category="description">Tab of a place&apos;s page with its most important values, charts and map</note>
+      </notes>
+      <segment>
+        <source>Overview</source>
+        <target>Prezentare generală</target>
+      </segment>
+    </unit>
+    <unit id="placeTabs.tab.standOut">
+      <notes>
+        <note category="description">Tab of a place&apos;s page, the values where it stands out among places of its level</note>
+      </notes>
+      <segment>
+        <source>Stands out</source>
+        <target>Se remarcă</target>
+      </segment>
+    </unit>
+    <unit id="placeTabs.tab.around">
+      <notes>
+        <note category="description">Tab of a place&apos;s page, its neighbours, the places inside it, points nearby and places that started alike</note>
+      </notes>
+      <segment>
+        <source>Around</source>
+        <target>În jur</target>
+      </segment>
+    </unit>
+    <unit id="placeTabs.tab.data">
+      <notes>
+        <note category="description">Tab of a place&apos;s page, its two-source checks, data gaps, sources, licences and downloads</note>
+      </notes>
+      <segment>
+        <source>Data and sources</source>
+        <target>Date și surse</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

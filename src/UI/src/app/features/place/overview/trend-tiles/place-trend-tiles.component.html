@@ -1,0 +1,50 @@
+<section class="lx-card" aria-labelledby="place-overview-over-time">
+  <h2
+    id="place-overview-over-time"
+    i18n="
+      Heading of the small charts of a place's key values over time@@placeOverview.trends.heading"
+  >
+    Over time
+  </h2>
+  <p
+    class="lx-card-subtitle"
+    i18n="What the small charts of a place's values over time show@@placeOverview.trends.intro"
+  >
+    Key values with the longest series: the first and the latest published value, and the line
+    between them. The arrow says only which way the value went.
+  </p>
+  <ul class="tiles lx-stagger">
+    @for (t of tiles(); track t.view.row.indicator.id; let i = $index) {
+      <li class="tile lx-hover-lift" [style.--lx-i]="i">
+        <a
+          class="tile-name"
+          [routerLink]="t.view.indicatorLink.commands"
+          [fragment]="t.view.indicatorLink.fragment"
+          >{{ t.view.row.indicator.name }}</a
+        >
+        <div class="tile-main">
+          <lx-icon class="tile-arrow" [name]="changeIcon(t.change)" [size]="22" />
+          @if (t.view.explore; as q) {
+            <a class="tile-value lx-num" routerLink="/explore" [queryParams]="q">{{
+              t.view.value
+            }}</a>
+          } @else {
+            <span class="tile-value lx-num">{{ t.view.value }}</span>
+          }
+        </div>
+        <lx-sparkline
+          class="tile-spark"
+          [points]="t.view.row.series"
+          [unit]="t.view.row.indicator.unit"
+          [decimals]="t.view.row.indicator.decimals"
+          [width]="220"
+          [height]="44"
+        />
+        <span class="tile-ends">
+          <span>{{ periodOf(t.first.period) }}: {{ formatOf(t.view, t.first.value) }}</span>
+          <span>{{ periodOf(t.last.period) }}: {{ formatOf(t.view, t.last.value) }}</span>
+        </span>
+      </li>
+    }
+  </ul>
+</section>

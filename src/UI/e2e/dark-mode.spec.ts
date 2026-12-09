@@ -1,7 +1,7 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
-import { expect, mapReady, published, test } from './fixtures';
+import { expect, mapReady, openPlaceTab, published, showEveryPlaceTab, test } from './fixtures';
 import { audit } from './axe';
 
 // Dark mode (D12; owner, plan 04g question 3): the app follows the system's colour scheme, a System / Light / Dark
@@ -90,27 +90,49 @@ test('Analytics passes axe in dark, compare and correlation', async ({ page }) =
   await audit(page);
 });
 
+/** Whether a published two-source check lists the place (its page then shows "Two sources"). */
+function listedByACheck(id: string): boolean {
+  const file = join(DATA_DIR, 'checks.json');
+  if (!existsSync(file)) {
+    return false;
+  }
+  const { findings } = JSON.parse(readFileSync(file, 'utf8')) as {
+    findings: { tests: { places: { geoId: string }[] }[] }[];
+  };
+  return findings.some((f) => f.tests.some((t) => t.places.some((p) => p.geoId === id)));
+}
+
 test('a place page passes axe in dark and prints light', async ({ page }) => {
+  test.slow(); // every tab's parts in one axe run over a ~47k-element page: over 60 s under load (2026-12-09)
   test.skip(
     !existsSync(join(DATA_DIR, 'places')),
     'The built data has no place files (ADR-0037): the place page needs them.',
   );
   const county = published.entity('nuts3', 'Cluj');
   await page.goto(`places/${county.id}`);
-  await expect(page.getByRole('heading', { level: 2, name: 'Values by category' })).toBeVisible();
+  await expect(page.getByTestId('place-overview')).toBeVisible();
   expect(await theme(page)).toEqual({ attribute: 'dark', background: DARK_BG });
-  // Every kind of part once: axe over the whole ~47k-element page passed 60 s under load. The other value sections
-  // repeat the first one's components; the whole page in light: place-page.spec.ts.
+  // Two sources: checks.json loads when the Data tab opens; wait for the section when a check lists the county.
+  const checks = page.waitForResponse((r) => r.url().endsWith('/data/checks.json'));
+  await openPlaceTab(page, 'data');
+  await checks;
+  if (listedByACheck(county.id)) {
+    await expect(page.locator('section[aria-labelledby="place-two-sources"]')).toBeVisible();
+  }
+  // Every kind of part once, every tab's panel shown at once (axe skips hidden panels; one run per tab walks the
+  // ~47k-element page each time): axe over the whole page passed 60 s under load. The other category tabs repeat the
+  // first one's components; the whole page in light: place-page.spec.ts.
+  const hide = await showEveryPlaceTab(page);
   const section = (heading: string) => page.locator(`section[aria-labelledby="${heading}"]`);
   await audit(
     page,
     page.locator('lx-page-header'),
     page.getByTestId('place-hero-facts'),
     page.locator('lx-place-breadcrumbs'),
-    page.locator('lx-section-nav'),
-    section('place-headlines'),
+    page.locator('lx-place-tab-bar'),
+    page.locator('lx-place-overview'),
     section('place-stand-out'),
-    page.locator('section.values > section.lx-card').first(),
+    page.locator('section.lx-card.category').first(),
     section('place-two-sources'),
     page.locator('lx-place-representation'),
     page.locator('lx-place-twins'),
@@ -121,6 +143,7 @@ test('a place page passes axe in dark and prints light', async ({ page }) => {
     section('place-sources'),
     section('place-downloads'),
   );
+  await hide();
 
   await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
   await expect.poll(() => theme(page)).toEqual({ attribute: 'light', background: LIGHT_BG });

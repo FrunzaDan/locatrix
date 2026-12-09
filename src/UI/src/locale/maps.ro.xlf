@@ -164,6 +164,33 @@
         <target>Semnalați o problemă a hărții</target>
       </segment>
     </unit>
+    <unit id="maps.choroplethMap.cooperativeWindows">
+      <notes>
+        <note category="description">Shown over a small map inside a page when the reader scrolls over it on Windows or Linux</note>
+      </notes>
+      <segment>
+        <source>Use Ctrl + scroll to zoom the map</source>
+        <target>Folosiți Ctrl + derulare pentru a mări harta</target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.cooperativeMac">
+      <notes>
+        <note category="description">Shown over a small map inside a page when the reader scrolls over it on a Mac</note>
+      </notes>
+      <segment>
+        <source>Use ⌘ + scroll to zoom the map</source>
+        <target>Folosiți ⌘ + derulare pentru a mări harta</target>
+      </segment>
+    </unit>
+    <unit id="maps.choroplethMap.cooperativeMobile">
+      <notes>
+        <note category="description">Shown over a small map inside a page when the reader drags it with one finger on a touch screen</note>
+      </notes>
+      <segment>
+        <source>Use two fingers to move the map</source>
+        <target>Folosiți două degete pentru a muta harta</target>
+      </segment>
+    </unit>
     <unit id="maps.choroplethMap.defaultName">
       <notes>
         <note category="description">Default accessible name of a map</note>

@@ -32,8 +32,14 @@
   @if (trail().length > 0) {
     <lx-place-breadcrumbs [trail]="trail()" [current]="e.name" [label]="crumbsLabel" />
   }
-  @if (place() && navItems().length > 0) {
-    <lx-section-nav class="no-print" [items]="navItems()" [label]="navLabel" />
+  @if (place()) {
+    <lx-place-tab-bar
+      class="no-print"
+      [tabs]="tabs()"
+      [active]="active()"
+      [label]="tabsLabel"
+      panelId="place-tab-panels"
+    />
   }
 
   @if (fileLoading()) {
@@ -96,366 +102,411 @@
     </section>
   }
 
-  @if (place()) {
-    <section class="lx-card" aria-labelledby="place-headlines">
-      <h2
-        id="place-headlines"
-        i18n="Heading of a place's headline values@@placePage.page.headlines"
-      >
-        Headline values
-      </h2>
-      @if (headlines().length > 0) {
-        <div class="kpis">
-          @for (h of headlines(); track h.label) {
-            <div class="kpi">
-              <lx-kpi-card
-                [label]="h.label"
-                [icon]="h.icon"
-                [value]="h.value"
-                [caption]="h.caption"
-                [flag]="h.flag"
-              >
-                <lx-source-chip
-                  [compact]="true"
-                  [sources]="h.sources"
-                  [datasetId]="h.datasetId"
-                  [indicatorId]="h.indicatorId"
-                />
-              </lx-kpi-card>
-            </div>
-          }
-        </div>
-      } @else {
-        <p
-          class="lx-muted"
-          i18n="The place has none of the headline values@@placePage.page.noHeadlines"
-        >
-          None of the headline values is published for this place.
-        </p>
-      }
-    </section>
-
-    <section class="lx-card" lxReveal aria-labelledby="place-stand-out">
-      <h2
-        id="place-stand-out"
-        i18n="Heading of the values where a place stands out@@placePage.page.standOut"
-      >
-        Where it stands out
-      </h2>
-      <p
-        class="lx-card-subtitle"
+  @for (a of ancestorErrors(); track a.id) {
+    <p class="error" role="alert">
+      <lx-icon name="cancel" />
+      <span
         i18n="
-          What the list of stand-out values holds; SHARE is a percentage, PEERS a count, e.g. 10%
-          and 20@@placePage.page.standOutIntro"
+          The file of a place that contains this one (its county) failed to load, so its values are
+          not shown here; PLACE is its name@@placeSections.page.ancestorError"
+        >The values of
+        {{
+          a.name // i18n(ph="place")
+        }}
+        could not be loaded.</span
       >
-        Latest values in the top or bottom
-        {{
-          standOutShare // i18n(ph="share")
-        }}
-        of at least
-        {{
-          standOutPeers // i18n(ph="peers")
-        }}
-        places of the same level.
-      </p>
-      @if (standOuts().length > 0) {
-        <ul class="stand-out">
-          @for (s of standOuts(); track s.view.row) {
-            <li>
-              @if (s.icon; as icon) {
-                <lx-icon [name]="icon" [size]="16" [class]="s.tone" />
-              }
-              <span>
-                <strong>{{ s.view.row.indicator.name }}</strong>:
-                <span class="lx-num">{{ s.view.value }}</span>
-                @if (s.view.flag; as flag) {
-                  <lx-value-flag [flag]="flag" />
-                }
-                ({{ s.view.period }}). {{ s.text }} ({{ s.view.rank }}).
-                @if (s.view.explore; as q) {
-                  <a
-                    routerLink="/explore"
-                    [queryParams]="q"
-                    i18n="
-                      Link from a stand-out value to Explore with that indicator, every place of the
-                      level on the map@@placePage.page.seeAllOnMap"
-                    >See all places on the map</a
-                  >
-                }
-              </span>
-            </li>
-          }
-        </ul>
-      } @else {
-        <p class="lx-muted" i18n="No value of the place stands out@@placePage.page.noStandOut">
-          No value stands out.
-        </p>
-      }
-      @if (standOutSources().length > 0) {
-        <lx-source-chip [sources]="standOutSources()" />
-      }
-    </section>
+    </p>
+  }
 
-    <section aria-labelledby="place-values" class="values">
-      <h2
-        id="place-values"
-        i18n="Heading of all a place's values, by category@@placePage.page.values"
-      >
-        Values by category
-      </h2>
+  @if (place(); as file) {
+    <div
+      id="place-tab-panels"
+      #tabPanels
+      class="tab-panels"
+      [style.--lx-tab-dir]="direction()"
+      [attr.data-active-tab]="active()"
+    >
+      <div class="tab-panel" [hidden]="active() !== overviewTab" data-tab-panel="overview">
+        <lx-place-overview
+          [place]="e"
+          [sections]="sections()"
+          [highlights]="highlights()"
+          [profile]="profile()"
+          [headlines]="headlines()"
+          [standOuts]="standOuts()"
+          [neighbours]="neighbours()"
+          [childCount]="childCount()"
+          [parent]="parentCrumb()"
+          [levelNoun]="levelNoun()"
+          [peerCount]="peerCount()"
+          [hasMap]="hasMap()"
+          [missingCount]="missing().length"
+          [active]="active() === overviewTab"
+        />
+      </div>
+
+      @if (!isCountry()) {
+        <div class="tab-panel" [hidden]="active() !== standOutTab" data-tab-panel="stand-out">
+          <section class="lx-card" aria-labelledby="place-stand-out">
+            <h2
+              id="place-stand-out"
+              i18n="Heading of the values where a place stands out@@placePage.page.standOut"
+            >
+              Where it stands out
+            </h2>
+            <p
+              class="lx-card-subtitle"
+              i18n="
+                What the list of stand-out values holds; SHARE is a percentage, PEERS a count, e.g.
+                10% and 20@@placePage.page.standOutIntro"
+            >
+              Latest values in the top or bottom
+              {{
+                standOutShare // i18n(ph="share")
+              }}
+              of at least
+              {{
+                standOutPeers // i18n(ph="peers")
+              }}
+              places of the same level.
+            </p>
+            @if (standOuts().length > 0) {
+              @if (standOutRows().top.length > 0) {
+                <h3 class="group-head">
+                  <lx-icon name="trending_up" [size]="18" />
+                  <ng-container
+                    i18n="
+                      Heading of the stand-out values where a place is among the best, or the
+                      highest when neither side is better@@placeTabs.standOut.top"
+                    >Among the best or highest</ng-container
+                  >
+                </h3>
+                <lx-place-rank-plot [rows]="standOutRows().top" />
+              }
+              @if (standOutRows().bottom.length > 0) {
+                <h3 class="group-head">
+                  <lx-icon name="trending_down" [size]="18" />
+                  <ng-container
+                    i18n="
+                      Heading of the stand-out values where a place is among the worst, or the
+                      lowest when neither side is better@@placeTabs.standOut.bottom"
+                    >Among the worst or lowest</ng-container
+                  >
+                </h3>
+                <lx-place-rank-plot [rows]="standOutRows().bottom" />
+              }
+            } @else {
+              <p
+                class="lx-muted"
+                i18n="No value of the place stands out@@placePage.page.noStandOut"
+              >
+                No value stands out.
+              </p>
+            }
+            @if (standOutSources().length > 0) {
+              <lx-source-chip [sources]="standOutSources()" />
+            }
+          </section>
+        </div>
+      }
+
       @for (c of sections(); track c.id) {
-        <section
-          #categoryCard
-          class="lx-card"
-          lxReveal
-          [attr.aria-labelledby]="'place-category-' + c.id"
-        >
-          <h3 [id]="'place-category-' + c.id">{{ c.name }}</h3>
-          <lx-image-export
-            class="image-export"
-            [target]="categoryCard"
-            [footer]="cardFooters().get(c.id) ?? null"
-            [fileName]="c.id"
-          />
-          @if (c.notes.length > 0) {
-            <ul class="section-notes">
-              @for (note of c.notes; track note) {
+        <div class="tab-panel" [hidden]="active() !== c.id" [attr.data-tab-panel]="c.id">
+          <section
+            #categoryCard
+            class="lx-card category"
+            [attr.aria-labelledby]="'place-category-' + c.id"
+          >
+            <header class="category-head">
+              <span class="badge"><lx-icon [name]="iconOf(c.id)" [size]="22" /></span>
+              <div class="category-title">
+                <h2 [id]="'place-category-' + c.id">{{ c.name }}</h2>
+                @if (highlightOf().get(c.id); as h) {
+                  <span class="lx-muted small">{{ countText(h.valueCount, h.datasetCount) }}</span>
+                }
+              </div>
+              <lx-image-export
+                class="image-export"
+                [target]="categoryCard"
+                [footer]="cardFooters().get(c.id) ?? null"
+                [fileName]="c.id"
+              />
+            </header>
+            @if (categoryKeyRows().get(c.id); as keyRows) {
+              @if (keyRows.length > 0) {
+                <div class="key-values">
+                  <h3
+                    class="group-head"
+                    i18n="
+                      Heading of a category's key values at the top of its tab on a place's
+                      page@@placeTabs.category.keyValues"
+                  >
+                    Key values
+                  </h3>
+                  <lx-place-rank-plot [rows]="keyRows" />
+                </div>
+              }
+            }
+            @if (datasetsOf(c); as ds) {
+              @if (ds.length > 1) {
+                <nav class="jump no-print" [attr.aria-label]="jumpLabel">
+                  @for (d of ds; track d.id) {
+                    <a
+                      [routerLink]="[]"
+                      queryParamsHandling="preserve"
+                      [fragment]="'place-ds-' + d.id"
+                      >{{ d.title }}</a
+                    >
+                  }
+                </nav>
+              }
+            }
+            @if (c.notes.length > 0) {
+              <ul class="section-notes">
+                @for (note of c.notes; track note) {
+                  <li>
+                    <lx-icon name="info" [size]="16" />
+                    <span>{{ note }}</span>
+                  </li>
+                }
+              </ul>
+            }
+            @for (d of c.datasets; track d.dataset.id) {
+              <div class="dataset" [id]="'place-ds-' + d.dataset.id">
+                <lx-place-dataset [view]="d" />
+              </div>
+            }
+            @for (child of c.children; track child.id) {
+              <section class="subsection" [attr.aria-labelledby]="'place-category-' + child.id">
+                <h3 [id]="'place-category-' + child.id">
+                  <lx-icon [name]="iconOf(child.id)" [size]="18" />{{ child.name }}
+                </h3>
+                @for (d of child.datasets; track d.dataset.id) {
+                  <div class="dataset" [id]="'place-ds-' + d.dataset.id">
+                    <lx-place-dataset [view]="d" />
+                  </div>
+                }
+              </section>
+            }
+            <p class="section-sources">
+              <span
+                i18n="
+                  Before the sources of the values in one section of a place's
+                  page@@placeSections.page.sources"
+                >Sources:</span
+              >
+              <lx-source-attribution [sources]="c.sources" />
+            </p>
+          </section>
+        </div>
+      }
+
+      <div class="tab-panel" [hidden]="active() !== aroundTab" data-tab-panel="around">
+        <ng-container [ngTemplateOutlet]="around" />
+      </div>
+
+      <div class="tab-panel" [hidden]="active() !== dataTab" data-tab-panel="data">
+        @if (checks().length > 0) {
+          <section class="lx-card" aria-labelledby="place-two-sources">
+            <h2
+              id="place-two-sources"
+              i18n="
+                Heading of the checks where two published sources count the same thing differently
+                for a place@@placeSections.checks.heading"
+            >
+              Two sources
+            </h2>
+            <p
+              class="lx-card-subtitle"
+              i18n="
+                What the Two sources section of a place's page holds@@placeSections.checks.intro"
+            >
+              Where two published sources count the same thing and differ for this place. A finding
+              about the sources, not a value of the place.
+            </p>
+            @for (c of checks(); track c.id) {
+              <article class="check" [attr.aria-labelledby]="'place-check-' + c.id">
+                <h3 [id]="'place-check-' + c.id">
+                  <lx-icon class="check-icon" name="compare_arrows" [size]="20" />{{ c.title }}
+                </h3>
+                <dl class="check-sides">
+                  <dt i18n="The first source of a two-source check@@placeSections.checks.sourceA">
+                    Source A
+                  </dt>
+                  <dd>
+                    <a [routerLink]="['/datasets', c.a.datasetId]">{{ c.a.dataset }}</a>,
+                    {{ c.a.indicators }}: <span class="lx-num">{{ c.a.value }}</span> ({{
+                      c.a.period
+                    }})
+                    <lx-source-attribution class="side-sources" [sources]="c.a.sources" />
+                  </dd>
+                  <dt i18n="The second source of a two-source check@@placeSections.checks.sourceB">
+                    Source B
+                  </dt>
+                  <dd>
+                    <a [routerLink]="['/datasets', c.b.datasetId]">{{ c.b.dataset }}</a>,
+                    {{ c.b.indicators }}: <span class="lx-num">{{ c.b.value }}</span> ({{
+                      c.b.period
+                    }})
+                    <lx-source-attribution class="side-sources" [sources]="c.b.sources" />
+                  </dd>
+                </dl>
+                @for (f of c.found; track f) {
+                  <p class="found">{{ f }}</p>
+                }
+                <p class="why">
+                  <strong
+                    i18n="
+                      Before the published text on why two sources differ@@placeSections.checks.why"
+                    >Why they differ:</strong
+                  >
+                  {{ c.description }}
+                </p>
+                <a
+                  routerLink="/admin"
+                  [fragment]="c.id"
+                  i18n="
+                    Link from a place's two-source check to the same check for every place, on the
+                    data operations page@@placeSections.checks.allPlaces"
+                  >This check for every place</a
+                >
+              </article>
+            }
+          </section>
+        }
+        <section class="lx-card" aria-labelledby="place-gaps">
+          <h2
+            id="place-gaps"
+            i18n="Heading of the datasets without a value for a place@@placePage.page.gaps"
+          >
+            Data gaps
+          </h2>
+          @if (missing().length > 0) {
+            <p
+              i18n="
+                Before the list of datasets published at the level without a value for the
+                place@@placePage.page.gapsIntro"
+            >
+              These datasets are published for this level but have no value for this place:
+            </p>
+            <ul class="gaps">
+              @for (m of missing(); track m.id) {
                 <li>
-                  <lx-icon name="info" [size]="16" />
-                  <span>{{ note }}</span>
+                  @if (m.listed) {
+                    <a [routerLink]="['/datasets', m.id]">{{ m.title }}</a>
+                  } @else {
+                    {{ m.title }}
+                  }
                 </li>
               }
             </ul>
-          }
-          @for (d of c.datasets; track d.dataset.id) {
-            <lx-place-dataset [view]="d" />
-          }
-          @for (child of c.children; track child.id) {
-            <section class="subsection" [attr.aria-labelledby]="'place-category-' + child.id">
-              <h4 [id]="'place-category-' + child.id">{{ child.name }}</h4>
-              @for (d of child.datasets; track d.dataset.id) {
-                <lx-place-dataset [view]="d" />
-              }
-            </section>
-          }
-          <p class="section-sources">
-            <span
-              i18n="
-                Before the sources of the values in one section of a place's
-                page@@placeSections.page.sources"
-              >Sources:</span
+          } @else {
+            <p
+              class="lx-muted"
+              i18n="Every dataset of the level has a value for the place@@placePage.page.noGaps"
             >
-            <lx-source-attribution [sources]="c.sources" />
+              Every dataset published for this level has a value for this place.
+            </p>
+          }
+        </section>
+
+        <section class="lx-card" aria-labelledby="place-sources">
+          <h2
+            id="place-sources"
+            i18n="Heading of the sources and licences of a place's values@@placePage.page.sources"
+          >
+            Sources and licences
+          </h2>
+          <lx-source-attribution [sources]="sources()" />
+          <lx-data-disclaimer class="disclaimer" />
+        </section>
+
+        <section class="lx-card no-print" aria-labelledby="place-downloads">
+          <h2 id="place-downloads" i18n="Heading of a place's downloads@@placePage.page.downloads">
+            Downloads
+          </h2>
+          <p
+            class="lx-card-subtitle"
+            i18n="What the place's downloads hold@@placePage.page.downloadsIntro"
+          >
+            Every value of this place in every period, with its sources, licences and flags.
+          </p>
+          <div class="header-actions">
+            <button matButton="outlined" type="button" (click)="exportCsv()">
+              <lx-icon name="download" matButtonIcon />
+              CSV
+            </button>
+            @if (jsonUrl(); as url) {
+              <a matButton="outlined" [href]="url" download>
+                <lx-icon name="download" matButtonIcon />
+                <ng-container i18n="Link to the published place file@@placePage.page.json"
+                  >Published file (JSON)</ng-container
+                >
+              </a>
+            }
+          </div>
+          <p class="lx-muted small version">
+            <ng-container i18n="The place file's version id@@placePage.page.version"
+              >Version</ng-container
+            >
+            <code>{{ file.version }}</code>
           </p>
         </section>
-      }
-      @for (a of ancestorErrors(); track a.id) {
-        <p class="error" role="alert">
-          <lx-icon name="cancel" />
-          <span
-            i18n="
-              The file of a place that contains this one (its county) failed to load, so its values
-              are not shown here; PLACE is its name@@placeSections.page.ancestorError"
-            >The values of
-            {{
-              a.name // i18n(ph="place")
-            }}
-            could not be loaded.</span
-          >
-        </p>
-      }
-    </section>
+      </div>
+    </div>
+  } @else if (place() === null) {
+    <ng-container [ngTemplateOutlet]="around" />
+  }
 
-    <!-- Two sources loads checks.json only when this anchor nears the viewport (owner Q5, wave 16). -->
-    <div #checksAnchor class="checks-anchor" aria-hidden="true"></div>
-    @if (checks().length > 0) {
-      <section class="lx-card" lxReveal aria-labelledby="place-two-sources">
+  <ng-template #around>
+    <lx-place-representation [placeIds]="representationIds()" />
+
+    @if (place()) {
+      <lx-place-twins [place]="e" [file]="place()" [reveal]="twins() !== undefined" />
+      <section class="lx-card no-print" aria-labelledby="place-neighbours">
         <h2
-          id="place-two-sources"
-          i18n="
-            Heading of the checks where two published sources count the same thing differently for a
-            place@@placeSections.checks.heading"
+          id="place-neighbours"
+          i18n="Heading of the places that share a border with a place@@placePage.page.neighbours"
         >
-          Two sources
+          Neighbours
         </h2>
-        <p
-          class="lx-card-subtitle"
-          i18n="What the Two sources section of a place's page holds@@placeSections.checks.intro"
-        >
-          Where two published sources count the same thing and differ for this place. A finding
-          about the sources, not a value of the place.
-        </p>
-        @for (c of checks(); track c.id) {
-          <article class="check" [attr.aria-labelledby]="'place-check-' + c.id">
-            <h3 [id]="'place-check-' + c.id">
-              <lx-icon class="check-icon" name="compare_arrows" [size]="20" />{{ c.title }}
-            </h3>
-            <dl class="check-sides">
-              <dt i18n="The first source of a two-source check@@placeSections.checks.sourceA">
-                Source A
-              </dt>
-              <dd>
-                <a [routerLink]="['/datasets', c.a.datasetId]">{{ c.a.dataset }}</a>,
-                {{ c.a.indicators }}: <span class="lx-num">{{ c.a.value }}</span> ({{ c.a.period }})
-                <lx-source-attribution class="side-sources" [sources]="c.a.sources" />
-              </dd>
-              <dt i18n="The second source of a two-source check@@placeSections.checks.sourceB">
-                Source B
-              </dt>
-              <dd>
-                <a [routerLink]="['/datasets', c.b.datasetId]">{{ c.b.dataset }}</a>,
-                {{ c.b.indicators }}: <span class="lx-num">{{ c.b.value }}</span> ({{ c.b.period }})
-                <lx-source-attribution class="side-sources" [sources]="c.b.sources" />
-              </dd>
-            </dl>
-            @for (f of c.found; track f) {
-              <p class="found">{{ f }}</p>
+        @if (neighbours().length > 0) {
+          <ul class="chips">
+            @for (n of neighbours(); track n.id) {
+              <li>
+                <a [routerLink]="placeLink(n.id).commands">{{ n.name }}</a>
+              </li>
             }
-            <p class="why">
-              <strong
-                i18n="Before the published text on why two sources differ@@placeSections.checks.why"
-                >Why they differ:</strong
-              >
-              {{ c.description }}
-            </p>
-            <a
-              routerLink="/admin"
-              [fragment]="c.id"
-              i18n="
-                Link from a place's two-source check to the same check for every place, on the data
-                operations page@@placeSections.checks.allPlaces"
-              >This check for every place</a
-            >
-          </article>
+          </ul>
+        } @else {
+          <p
+            class="lx-muted"
+            i18n="The place has no published neighbours@@placePage.page.noNeighbours"
+          >
+            No place of the same level shares a published border with this one.
+          </p>
         }
       </section>
     }
 
-    <lx-place-representation [placeIds]="representationIds()" />
+    <lx-place-nearby [place]="e" />
 
-    <lx-place-twins [place]="e" [file]="place()" [reveal]="twins() !== undefined" />
-
-    <section class="lx-card no-print" lxReveal aria-labelledby="place-neighbours">
-      <h2
-        id="place-neighbours"
-        i18n="Heading of the places that share a border with a place@@placePage.page.neighbours"
-      >
-        Neighbours
-      </h2>
-      @if (neighbours().length > 0) {
-        <ul class="chips">
-          @for (n of neighbours(); track n.id) {
-            <li>
-              <a [routerLink]="placeLink(n.id).commands">{{ n.name }}</a>
-            </li>
+    @if (children().length > 0) {
+      <section class="lx-card no-print" aria-labelledby="place-children">
+        <h2
+          id="place-children"
+          i18n="Heading of the places inside a place@@placePage.page.children"
+        >
+          Places inside
+        </h2>
+        <div class="children">
+          @for (g of children(); track g.level) {
+            <lx-place-children-table [caption]="g.caption" [noun]="g.noun" [places]="g.places" />
           }
-        </ul>
-      } @else {
-        <p
-          class="lx-muted"
-          i18n="The place has no published neighbours@@placePage.page.noNeighbours"
-        >
-          No place of the same level shares a published border with this one.
-        </p>
-      }
-    </section>
-  }
-
-  <lx-place-nearby [place]="e" />
-
-  @if (children().length > 0) {
-    <section class="lx-card no-print" lxReveal aria-labelledby="place-children">
-      <h2 id="place-children" i18n="Heading of the places inside a place@@placePage.page.children">
-        Places inside
-      </h2>
-      <div class="children">
-        @for (g of children(); track g.level) {
-          <lx-place-children-table [caption]="g.caption" [noun]="g.noun" [places]="g.places" />
-        }
-      </div>
-    </section>
-  }
-
-  @if (place(); as file) {
-    <section class="lx-card" lxReveal aria-labelledby="place-gaps">
-      <h2
-        id="place-gaps"
-        i18n="Heading of the datasets without a value for a place@@placePage.page.gaps"
-      >
-        Data gaps
-      </h2>
-      @if (missing().length > 0) {
-        <p
-          i18n="
-            Before the list of datasets published at the level without a value for the
-            place@@placePage.page.gapsIntro"
-        >
-          These datasets are published for this level but have no value for this place:
-        </p>
-        <ul class="gaps">
-          @for (m of missing(); track m.id) {
-            <li>
-              @if (m.listed) {
-                <a [routerLink]="['/datasets', m.id]">{{ m.title }}</a>
-              } @else {
-                {{ m.title }}
-              }
-            </li>
-          }
-        </ul>
-      } @else {
-        <p
-          class="lx-muted"
-          i18n="Every dataset of the level has a value for the place@@placePage.page.noGaps"
-        >
-          Every dataset published for this level has a value for this place.
-        </p>
-      }
-    </section>
-
-    <section class="lx-card" lxReveal aria-labelledby="place-sources">
-      <h2
-        id="place-sources"
-        i18n="Heading of the sources and licences of a place's values@@placePage.page.sources"
-      >
-        Sources and licences
-      </h2>
-      <lx-source-attribution [sources]="sources()" />
-      <lx-data-disclaimer class="disclaimer" />
-    </section>
-
-    <section class="lx-card no-print" lxReveal aria-labelledby="place-downloads">
-      <h2 id="place-downloads" i18n="Heading of a place's downloads@@placePage.page.downloads">
-        Downloads
-      </h2>
-      <p
-        class="lx-card-subtitle"
-        i18n="What the place's downloads hold@@placePage.page.downloadsIntro"
-      >
-        Every value of this place in every period, with its sources, licences and flags.
-      </p>
-      <div class="header-actions">
-        <button matButton="outlined" type="button" (click)="exportCsv()">
-          <lx-icon name="download" matButtonIcon />
-          CSV
-        </button>
-        @if (jsonUrl(); as url) {
-          <a matButton="outlined" [href]="url" download>
-            <lx-icon name="download" matButtonIcon />
-            <ng-container i18n="Link to the published place file@@placePage.page.json"
-              >Published file (JSON)</ng-container
-            >
-          </a>
-        }
-      </div>
-      <p class="lx-muted small version">
-        <ng-container i18n="The place file's version id@@placePage.page.version"
-          >Version</ng-container
-        >
-        <code>{{ file.version }}</code>
-      </p>
-    </section>
-  }
+        </div>
+      </section>
+    }
+  </ng-template>
 
   <footer class="print-only print-colophon">
     <p>

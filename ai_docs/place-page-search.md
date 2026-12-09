@@ -37,16 +37,21 @@ The place page `/places/:id`, the place files in the web app, global search, pla
 
 - Breadcrumbs (`place-breadcrumbs`): country › … › parent › place, from `GeographyStore` parents (no level named);
   narrow screens keep only "‹ parent".
-- Sticky table of contents (`place-section-nav`, `features/place/section-spy.ts`): IntersectionObserver spy, `aria-current`,
-  smooth scroll (instant under reduced motion), a select below 720 px. Items are the headings on the page now.
+- Tabs (2026-12-09, ADR-0078; replaced the sticky scroll-spy table of contents): `place-tabs.ts` (`placeTabs`,
+  `activeTab`, `tabOfFragment`, `tabQuery`), `tab-bar/place-tab-bar.component` (links to `?tab=<id>`, `aria-current`,
+  sliding marker, ← → Home End, a select below 720 px), `place-tab-effects.ts` (print hooks, old `#place-category-*`
+  links → tab, slide direction and scroll back to the panels' top). Overview (default) · Stands out · each category ·
+  Around · Data and sources. Panels `[data-tab-panel]` all in the page, inactive `hidden`, all printed.
+- Overview (`overview/`, README there): map (`lx-place-overview-map`), At a glance, headline KPIs, Where it ranks
+  (`lx-place-rank-plot`), In numbers, Fingerprint, trend + neighbour bars, Over time tiles, full bars, a card per
+  category; picks published values by stated rules, computes none.
+  Category tabs open with their key values (rank plot) and chips to each dataset (`#place-ds-<id>`).
 - Sources: `lx-source-chip` under each headline KPI, the stand-out list, each dataset table and full bar; indicator
   names link to `/datasets/<id>#indicator-<id>`. The per-section licence lines stay.
 - Links onward per row: Explore, God's Eye, Compare (this place and its parent), all from `shared/url/app-links.ts`.
-- `lxReveal`: a card that starts below the fold fades up once; visible by default, never hidden in print.
-- `checks.json` loads on `beforeprint`, Ctrl/Cmd+P (`features/place/print.ts`) and the print media query (a browser prints the page
-  as it is when `beforeprint` returns); File > Print before it loads may still miss "Two sources".
+- `checks.json` loads when the Data tab opens, on `beforeprint`, Ctrl/Cmd+P (`print.ts`) and the print media query (a browser
+  prints the page as it is when `beforeprint` returns); File > Print before it loads may still miss "Two sources".
 - Departures (God's Eye dossier): the button says before the click that it loads the timetable (~0.3 MB) and after it
   when the place has no station (no published station-place index yet).
-- UX wave 2 (D): hero chips (level, population band from `peers.band`), section nav category icons and a sliding marker,
-  a neutral percentile meter (ranked rows), category icons on headline tiles, MPs' party/group chips (`shared/analytics/place-motion.ts`).
+- UX wave 2 (D): hero chips (level, population band from `peers.band`), category icons on the tabs, a neutral percentile meter (ranked rows), category icons on headline tiles, MPs' party/group chips (`shared/analytics/place-motion.ts`).
   Search options carry a type icon (F); the active option shows an accent bar.

@@ -1,0 +1,410 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placeOverview" area (ADR-0026, ai_docs/i18n.md): ids start with "placeOverview.". Place page tabs and overview (2026-12-09). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placeOverview.glance.heading">
+      <notes>
+        <note category="description">Heading of the facts beside a place&apos;s map on its overview</note>
+      </notes>
+      <segment>
+        <source> At a glance </source>
+        <target> Pe scurt </target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.glance.parent">
+      <notes>
+        <note category="description">Beside a place&apos;s map, the place it lies in, linked, e.g. In
+                Sibiu</note>
+      </notes>
+      <segment>
+        <source>In <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [routerLink]=&quot;[&apos;/places&apos;, up.id]&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="PLACE" disp="{{
+                up.name // i18n(ph=&quot;place&quot;)
+              }}"/></pc></source>
+        <target>În <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [routerLink]=&quot;[&apos;/places&apos;, up.id]&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="PLACE" disp="{{
+                up.name // i18n(ph=&quot;place&quot;)
+              }}"/></pc></target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.glance.neighbours">
+      <notes>
+        <note category="description">Beside a place&apos;s map, before its neighbouring
+                  places</note>
+      </notes>
+      <segment>
+        <source>Neighbours</source>
+        <target>Vecini</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.rank.heading">
+      <notes>
+        <note category="description">Heading of the chart of where a place&apos;s key values sit among places of its
+            level</note>
+      </notes>
+      <segment>
+        <source> Where it ranks </source>
+        <target> Unde se situează </target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.rank.intro">
+      <notes>
+        <note category="description">What the chart of where a place&apos;s key values sit shows</note>
+      </notes>
+      <segment>
+        <source> One key value per category and its position among places of the same level: further right is better, or higher where neither side is better. The dot takes the colour of the value’s comparison with its reference. Pick the map button to colour the map with a value. </source>
+        <target> O valoare-cheie pe categorie și poziția ei între locurile de același nivel: mai la dreapta înseamnă mai bine sau mai mult acolo unde nicio parte nu este mai bună. Punctul ia culoarea comparației valorii cu referința ei. Apăsați butonul hărții pentru a colora harta după o valoare. </target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.trend.explore">
+      <notes>
+        <note category="description">Link under a place&apos;s trend chart to Explore with the same
+                  indicator</note>
+      </notes>
+      <segment>
+        <source>Every place on the map</source>
+        <target>Toate locurile pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.trend.compare">
+      <notes>
+        <note category="description">Link under a place&apos;s trend chart to compare it with its
+                  parent</note>
+      </notes>
+      <segment>
+        <source>Compare</source>
+        <target>Comparați</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.parts.heading">
+      <notes>
+        <note category="description">Heading of the full bars of a place&apos;s totals split into parts on its
+              overview</note>
+      </notes>
+      <segment>
+        <source> How it splits </source>
+        <target> Cum se împarte </target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.parts.more">
+      <notes>
+        <note category="description">Link under a full bar on a place&apos;s overview to the category tab that holds
+                  it</note>
+      </notes>
+      <segment>
+        <source>More in this category</source>
+        <target>Mai mult în această categorie</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.card.heading">
+      <notes>
+        <note category="description">Heading of the cards of a place&apos;s key values by category on its
+        overview</note>
+      </notes>
+      <segment>
+        <source> Key values by category </source>
+        <target> Valori-cheie pe categorii </target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.card.mapIt">
+      <notes>
+        <note category="description">Button under a key value on a place&apos;s overview that colours the map above
+                          with it</note>
+      </notes>
+      <segment>
+        <source>Map it</source>
+        <target>Pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.card.none">
+      <notes>
+        <note category="description">A category card on a place&apos;s overview with no value that can be
+                ranked</note>
+      </notes>
+      <segment>
+        <source> No ranked value here; the tab lists every value. </source>
+        <target> Nicio valoare clasificată aici; fila listează toate valorile. </target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.card.how">
+      <notes>
+        <note category="description">How a place&apos;s overview picks the key values it shows</note>
+      </notes>
+      <segment>
+        <source> Up to three values per category, one per dataset: a population first, then values with a better side, rates and shares, and long, recent series. Each category’s tab lists every value with its sources. </source>
+        <target> Cel mult trei valori pe categorie, una pe set de date: întâi o populație, apoi valorile cu o parte mai bună, ratele și ponderile și seriile lungi și recente. Fila fiecărei categorii listează toate valorile, cu sursele lor. </target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.card.valuesOne">
+      <notes>
+        <note category="description">Link to a category&apos;s tab on a place&apos;s overview, with how many values it has; exactly one</note>
+      </notes>
+      <segment>
+        <source>See the <ph id="0" equiv="count" disp="count"/> value</source>
+        <target>Vedeți <ph id="0" equiv="count" disp="count"/> valoare</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.card.valuesFew">
+      <notes>
+        <note category="description">Link to a category&apos;s tab on a place&apos;s overview, with how many values it has; a few (Romanian 2–19)</note>
+      </notes>
+      <segment>
+        <source>See all <ph id="0" equiv="count" disp="count"/> values</source>
+        <target>Vedeți toate cele <ph id="0" equiv="count" disp="count"/> valori</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.card.valuesOther">
+      <notes>
+        <note category="description">Link to a category&apos;s tab on a place&apos;s overview, with how many values it has; many</note>
+      </notes>
+      <segment>
+        <source>See all <ph id="0" equiv="count" disp="count"/> values</source>
+        <target>Vedeți toate cele <ph id="0" equiv="count" disp="count"/> de valori</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.glance.peers">
+      <notes>
+        <note category="description">Beside a place&apos;s map, how many places of its level its values are ranked among, e.g. Ranked among 3,181 municipalities</note>
+      </notes>
+      <segment>
+        <source>Ranked among <ph id="0" equiv="count" disp="count"/> <ph id="1" equiv="places" disp="noun"/></source>
+        <target>Clasat între <ph id="0" equiv="count" disp="count"/> <ph id="1" equiv="places" disp="noun"/></target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.glance.moreNeighbours">
+      <notes>
+        <note category="description">Link after the first neighbours of a place to all of them on the Around tab, e.g. +4 more</note>
+      </notes>
+      <segment>
+        <source>+<ph id="0" equiv="count" disp="count"/> more</source>
+        <target>încă <ph id="0" equiv="count" disp="count"/></target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.glance.insideOne">
+      <notes>
+        <note category="description">Link to the places inside a place, on its Around tab; exactly one</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> place inside</source>
+        <target><ph id="0" equiv="count" disp="count"/> loc în interior</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.glance.insideFew">
+      <notes>
+        <note category="description">Link to the places inside a place, on its Around tab; a few (Romanian 2–19)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> places inside</source>
+        <target><ph id="0" equiv="count" disp="count"/> locuri în interior</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.glance.insideOther">
+      <notes>
+        <note category="description">Link to the places inside a place, on its Around tab; many</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> places inside</source>
+        <target><ph id="0" equiv="count" disp="count"/> de locuri în interior</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.standOut.countOne">
+      <notes>
+        <note category="description">Link on a place&apos;s overview to the Stands out tab; exactly one value stands out</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> value stands out</source>
+        <target><ph id="0" equiv="count" disp="count"/> valoare se remarcă</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.standOut.countFew">
+      <notes>
+        <note category="description">Link on a place&apos;s overview to the Stands out tab; a few values (Romanian 2–19) stand out</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> values stand out</source>
+        <target><ph id="0" equiv="count" disp="count"/> valori se remarcă</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.standOut.countOther">
+      <notes>
+        <note category="description">Link on a place&apos;s overview to the Stands out tab; many values stand out</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> values stand out</source>
+        <target><ph id="0" equiv="count" disp="count"/> de valori se remarcă</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.rank.low">
+      <notes>
+        <note category="description">Left end of the chart of where a place&apos;s values sit among places of its level: the lowest or
+      worst places</note>
+      </notes>
+      <segment>
+        <source>Lowest or worst</source>
+        <target>Cele mai mici sau slabe</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.rank.mid">
+      <notes>
+        <note category="description">Middle of the chart of where a place&apos;s values sit: the median place</note>
+      </notes>
+      <segment>
+        <source>Middle</source>
+        <target>Mijloc</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.rank.high">
+      <notes>
+        <note category="description">Right end of the chart of where a place&apos;s values sit among places of its level: the highest or
+      best places</note>
+      </notes>
+      <segment>
+        <source>Highest or best</source>
+        <target>Cele mai mari sau bune</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.rank.mapIt">
+      <notes>
+        <note category="description">Button on a place&apos;s overview that colours its map by an indicator, e.g. Colour the map by Population</note>
+      </notes>
+      <segment>
+        <source>Colour the map by <ph id="0" equiv="indicator" disp="name"/></source>
+        <target>Colorați harta după <ph id="0" equiv="indicator" disp="name"/></target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.fingerprint.heading">
+      <notes>
+        <note category="description">Heading of the chart of every ranked value of a place by category, its
+        fingerprint</note>
+      </notes>
+      <segment>
+        <source> Fingerprint </source>
+        <target> Amprenta </target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.fingerprint.intro">
+      <notes>
+        <note category="description">What a place&apos;s fingerprint chart shows</note>
+      </notes>
+      <segment>
+        <source> Every ranked value of this place, one dot each, by category: further right is better, or higher where neither side is better. The shaded ends are the top and bottom tenth. Point at a dot to name it; open a category for its values. </source>
+        <target> Fiecare valoare clasificată a acestui loc, câte un punct, pe categorii: mai la dreapta înseamnă mai bine sau mai mult acolo unde nicio parte nu este mai bună. Capetele umbrite sunt zecimea de sus și cea de jos. Indicați un punct pentru a-i vedea numele; deschideți o categorie pentru valorile ei. </target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.fingerprint.low">
+      <notes>
+        <note category="description">Left end of a place&apos;s fingerprint chart</note>
+      </notes>
+      <segment>
+        <source>Lowest or worst</source>
+        <target>Cele mai mici sau slabe</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.fingerprint.high">
+      <notes>
+        <note category="description">Right end of a place&apos;s fingerprint chart</note>
+      </notes>
+      <segment>
+        <source>Highest or best</source>
+        <target>Cele mai mari sau bune</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.fingerprint.rowLabel">
+      <notes>
+        <note category="description">Accessible text of one category&apos;s row of a place&apos;s fingerprint chart; NAME is the category, then how many ranked values, how many in the top tenth and in the bottom tenth</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name" disp="name"/>: <ph id="1" equiv="count" disp="n"/> ranked values, <ph id="2" equiv="top" disp="t"/> in the top tenth, <ph id="3" equiv="bottom" disp="b"/> in the bottom tenth</source>
+        <target><ph id="0" equiv="name" disp="name"/>: <ph id="1" equiv="count" disp="n"/> valori clasificate, <ph id="2" equiv="top" disp="t"/> în zecimea de sus, <ph id="3" equiv="bottom" disp="b"/> în zecimea de jos</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.neighbours.heading">
+      <notes>
+        <note category="description">Heading of the bar chart of a place and its neighbours on one
+        value</note>
+      </notes>
+      <segment>
+        <source> Next to its neighbours </source>
+        <target> Alături de vecinii săi </target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.neighbours.hint">
+      <notes>
+        <note category="description">After the indicator&apos;s name above the neighbours bar chart: what changes
+        it</note>
+      </notes>
+      <segment>
+        <source> — the value on the map; pick another with a map button.</source>
+        <target> — valoarea de pe hartă; alegeți alta cu un buton al hărții.</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.stats.heading">
+      <notes>
+        <note category="description">Hidden heading of the big numbers under a place&apos;s map on its
+      overview</note>
+      </notes>
+      <segment>
+        <source> In numbers </source>
+        <target> În cifre </target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.stats.values">
+      <notes>
+        <note category="description">Big number caption on a place&apos;s overview, how many values it has in how many
+            categories</note>
+      </notes>
+      <segment>
+        <source>values in <ph id="0" equiv="CATEGORIES" disp="{{
+            formatCount(coverage().categories) // i18n(ph=&quot;categories&quot;)
+          }}"/> categories</source>
+        <target>valori în <ph id="0" equiv="CATEGORIES" disp="{{
+            formatCount(coverage().categories) // i18n(ph=&quot;categories&quot;)
+          }}"/> categorii</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.stats.datasets">
+      <notes>
+        <note category="description">Big number caption on a place&apos;s overview, how many of the datasets published for its
+                level have a value for it</note>
+      </notes>
+      <segment>
+        <source>datasets with a value here</source>
+        <target>seturi de date cu o valoare aici</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.stats.top">
+      <notes>
+        <note category="description">Big number caption on a place&apos;s overview, how many of its values are among the top tenth of places of its level</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> in the top tenth</source>
+        <target><ph id="0" equiv="count" disp="count"/> în zecimea de sus</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.stats.bottom">
+      <notes>
+        <note category="description">Big number caption on a place&apos;s overview, how many of its values are among the bottom tenth of places of its level</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> in the bottom tenth</source>
+        <target><ph id="0" equiv="count" disp="count"/> în zecimea de jos</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.trends.heading">
+      <notes>
+        <note category="description">Heading of the small charts of a place&apos;s key values over time</note>
+      </notes>
+      <segment>
+        <source> Over time </source>
+        <target> În timp </target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.trends.intro">
+      <notes>
+        <note category="description">What the small charts of a place&apos;s values over time show</note>
+      </notes>
+      <segment>
+        <source> Key values with the longest series: the first and the latest published value, and the line between them. The arrow says only which way the value went. </source>
+        <target> Valorile-cheie cu seriile cele mai lungi: prima și cea mai recentă valoare publicată și linia dintre ele. Săgeata arată doar în ce direcție a mers valoarea. </target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

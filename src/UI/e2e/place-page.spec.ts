@@ -2,11 +2,21 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { audit } from './axe';
-import { expect, formatted, published, test } from './fixtures';
+import {
+  expect,
+  formatted,
+  openPlaceTab,
+  openPlaceTabOf,
+  placeTab,
+  published,
+  showEveryPlaceTab,
+  test,
+} from './fixtures';
 
 // The place page (/places/:id, roadmap D1) reads one place's file (ADR-0037). Expected values come from the built
 // files. The file tests skip themselves while the catalog lists no place files; the notice for a level without them
-// is tested by serving the catalog without its `places`.
+// is tested by serving the catalog without its `places`. Since 2026-12-09 the page is split into tabs (`?tab=<id>`):
+// the Overview first, then Stands out, one per category, Around, and Data and sources.
 
 const DATA_DIR = join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data');
 
@@ -23,10 +33,14 @@ interface PlaceFile {
 
 /** Where the catalog says the place files are, or null when it lists none. */
 function placeFiles(): { path: string; levels: string[] } | null {
-  const catalog = JSON.parse(readFileSync(join(DATA_DIR, 'catalog.json'), 'utf8')) as {
+  return catalogFile().countries[0]?.places ?? null;
+}
+
+function catalogFile() {
+  return JSON.parse(readFileSync(join(DATA_DIR, 'catalog.json'), 'utf8')) as {
     countries: { places?: { path: string; levels: string[] } }[];
+    categories?: { id: string; name: string }[];
   };
-  return catalog.countries[0]?.places ?? null;
 }
 
 function placeFile(level: string, id: string): PlaceFile {
@@ -71,8 +85,12 @@ async function checkPlace(page: Page, level: string, id: string): Promise<void> 
   await page.goto(`places/${id}`);
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toHaveText(file.name);
-  await expect(page.getByRole('heading', { level: 2, name: 'Values by category' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'Sources and licences' })).toBeVisible();
+  // The Overview is the tab shown first.
+  await expect(placeTab(page, 'overview').link).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByTestId('place-overview')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'Key values by category' }),
+  ).toBeVisible();
 
   const { dataset, indicator, latest } = firstValue(file);
   const exactly = (text: string) =>
@@ -85,16 +103,31 @@ async function checkPlace(page: Page, level: string, id: string): Promise<void> 
     .locator('tbody tr')
     .filter({ has: page.locator('th .indicator-name', { hasText: exactly(indicator.name) }) });
   await expect(row).toHaveCount(1);
+  // The value is in its category's tab.
+  await openPlaceTabOf(page, table);
+  await expect(row).toBeVisible();
   await expect(row.locator('td').first()).toContainText(
     formatted(latest.value, indicator.decimals),
   );
 
-  // Copy link copies the page's address.
+  // Copy link copies the page's address, the tab included.
   await page.getByRole('button', { name: 'Copy link to this view' }).click();
   await expect(page.locator('mat-snack-bar-container')).toContainText('Link copied');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
 
+  const data = await openPlaceTab(page, 'data');
+  await expect(data.getByRole('heading', { level: 2, name: 'Sources and licences' })).toBeVisible();
+}
+
+/**
+ * axe over the whole page: every tab's panel shown at once (axe skips hidden ones). "Two sources" is there: its file
+ * loaded when the Data tab opened (`checkPlace`).
+ */
+async function auditWholePage(page: Page): Promise<void> {
+  const hide = await showEveryPlaceTab(page);
+  await expect(page.locator('#place-tab-panels > div.tab-panel[hidden]')).toHaveCount(0);
   await audit(page);
+  await hide();
 }
 
 test.describe('place page with place files', () => {
@@ -105,20 +138,71 @@ test.describe('place page with place files', () => {
   );
 
   test('a county shows its values from its place file', async ({ page }) => {
-    test.slow(); // a ~47k-element page, axe in light and dark: 43–51 s alone (2026-12-06), so 60 s fails under load
+    // A ~47k-element page with every tab's panel shown: axe alone took ~146 s beside other workers (2026-12-09).
+    test.setTimeout(360_000);
     await checkPlace(page, 'nuts3', county().id);
-    // Its municipalities are listed and linked.
+    // Its municipalities are listed and linked, in the Around tab.
+    await openPlaceTab(page, 'around');
     const inside = page.locator('lx-place-children-table');
     await expect(inside.locator('caption')).toContainText(county().name);
     await expect(inside.locator('a').first()).toHaveAttribute('href', /\/places\//);
+    await auditWholePage(page);
   });
 
   test('a municipality shows its values and links to its county', async ({ page }) => {
-    test.slow(); // as above: 43–49 s alone
+    test.setTimeout(360_000); // as above
     await checkPlace(page, 'lau', municipality().id);
+    await auditWholePage(page);
     await page.locator('.parent a').click();
     await expect(page).toHaveURL(new RegExp(`/places/${county().id}$`));
     await expect(page.locator('h1')).toHaveText(county().name);
+  });
+
+  test('the Overview opens first; a category card opens its tab, and Back returns to the Overview', async ({
+    page,
+  }) => {
+    const place = county();
+    await page.goto(`places/${place.id}`);
+    const overview = placeTab(page, 'overview');
+    await expect(overview.link).toHaveAttribute('aria-current', 'page');
+    await expect(overview.panel).toBeVisible();
+    // Every panel is in the page, only the Overview's shown.
+    await expect(page.locator('#place-tab-panels > div.tab-panel:not([hidden])')).toHaveCount(1);
+    await expect(
+      overview.panel.locator('lx-place-overview-map canvas.maplibregl-canvas'),
+    ).toBeVisible();
+    const card = overview.panel.locator('article.card').first();
+    await expect(card).toBeVisible();
+
+    // The card's title opens its category's tab, named as the catalog names the category.
+    const id = (await card.getAttribute('aria-labelledby'))!.replace('place-overview-card-', '');
+    const name = catalogFile().categories?.find((c) => c.id === id)?.name;
+    expect(name, `category ${id} in the catalog`).toBeTruthy();
+    await expect(card.getByRole('heading', { level: 3 })).toHaveText(name!);
+    await card.locator('a.card-title').click();
+    await expect(page).toHaveURL(new RegExp(`/places/${place.id}\\?tab=${id}$`));
+    const category = placeTab(page, id);
+    await expect(category.link).toHaveAttribute('aria-current', 'page');
+    await expect(category.link).toHaveText(name!);
+    await expect(category.panel).toBeVisible();
+    await expect(category.panel.getByRole('heading', { level: 2, name })).toBeVisible();
+    await expect(overview.panel).toBeHidden();
+    await expect(overview.link).not.toHaveAttribute('aria-current');
+
+    // Back: the Overview again.
+    await page.goBack();
+    await expect(page).toHaveURL(new RegExp(`/places/${place.id}$`));
+    await expect(overview.link).toHaveAttribute('aria-current', 'page');
+    await expect(overview.panel).toBeVisible();
+    await expect(category.panel).toBeHidden();
+
+    // A link from before the tabs (`#place-category-<id>`) opens that tab and keeps its fragment.
+    await page.goto(`places/${place.id}#place-category-${id}`);
+    await expect(page).toHaveURL(
+      new RegExp(`/places/${place.id}\\?tab=${id}#place-category-${id}$`),
+    );
+    await expect(category.link).toHaveAttribute('aria-current', 'page');
+    await expect(category.panel).toBeVisible();
   });
 });
 
@@ -148,6 +232,9 @@ test('without place files for the level, the page says so and links to the maps'
     new RegExp(`place=${place.id}`),
   );
   await expect(page.locator('table.values-table')).toHaveCount(0);
+  // No place file, no tabs: the notice, then what is around the place.
+  await expect(page.locator('lx-place-tab-bar')).toHaveCount(0);
+  await expect(page.locator('lx-place-representation')).toBeAttached();
   await audit(page);
 });
 

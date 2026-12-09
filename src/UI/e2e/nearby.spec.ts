@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { audit } from './axe';
-import { expect, mapReady, published, test } from './fixtures';
+import { expect, mapReady, openPlaceTab, published, test } from './fixtures';
 
 // "Points nearby" (wave 17, owner question 7): overlay points within 5 / 10 / 25 km of the selected place's bounding
 // box, straight-line, nearest first, with each layer's credit. God's Eye lists only overlays already loaded; the place
@@ -136,6 +136,8 @@ test.describe('points nearby', () => {
     test.slow(); // the place page, one overlay file and axe over the whole page
     const fetched = trackOverlays(page);
     await page.goto(`places/${PLACE.id}`);
+    // "Points nearby" is in the Around tab (2026-12-09).
+    await openPlaceTab(page, 'around');
     const section = page.locator('section[aria-labelledby="place-nearby"]');
     await expect(section.getByRole('heading', { name: 'Points nearby' })).toBeVisible();
     const railBox = section.getByRole('checkbox', { name: published.overlay(RAIL).title });
@@ -145,7 +147,9 @@ test.describe('points nearby', () => {
       (o) => (o as { geometry?: string }).geometry === 'point' && !o.tiles,
     );
     await expect(section.getByRole('checkbox')).toHaveCount(listable.length);
-    expect(fetched, 'nothing loads before a layer is ticked').toEqual([]);
+    // The Overview's map may have read the level's bounds already; no point layer loads before one is ticked.
+    const overlays = () => fetched.filter((p) => p.startsWith('overlays/'));
+    expect(overlays(), 'nothing loads before a layer is ticked').toEqual([]);
 
     // Keyboard: Space ticks it.
     await railBox.focus();
@@ -162,6 +166,7 @@ test.describe('points nearby', () => {
       await expect(layer).toContainText(published.attribution(id));
     }
     // Only that layer (and the place's extent) was downloaded, not the other point layers.
+    expect(overlays()).toEqual([published.overlay(RAIL).path]);
     expect(new Set(fetched)).toEqual(
       new Set([published.overlay(RAIL).path, 'geo/RO/bounds-lau.json']),
     );

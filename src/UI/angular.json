@@ -102,7 +102,10 @@
               "src/locale/area.ro.xlf",
               "src/locale/pins.ro.xlf",
               "src/locale/analyst.ro.xlf",
-              "src/locale/searchIndex.ro.xlf"
+              "src/locale/searchIndex.ro.xlf",
+              "src/locale/placeTabs.ro.xlf",
+              "src/locale/placeOverview.ro.xlf",
+              "src/locale/placeMap.ro.xlf"
             ]
           }
         }

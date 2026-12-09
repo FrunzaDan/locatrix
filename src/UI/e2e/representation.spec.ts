@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { audit } from './axe';
-import { expect, published, test } from './fixtures';
+import { expect, openPlaceTab, published, test } from './fixtures';
 
 // The deputies and senators elected per county (ADR-0048, `representation/<CC>.json`): on a county page its own, on a UAT page its
 // county's, each name linking to the chamber's page, with the chamber's credit and the date its pages were read.
@@ -66,6 +66,8 @@ test.describe('deputies per county', () => {
     page,
   }) => {
     await page.goto(`places/${county().id}`);
+    // The card is in the Around tab (2026-12-09); the other tests open the page on it.
+    await openPlaceTab(page, 'around');
     const card = page.locator('lx-place-representation [data-testid="place-representation"]');
     await expect(
       card.getByRole('heading', {
@@ -105,7 +107,7 @@ test.describe('deputies per county', () => {
   test('keyboard: Tab reaches the members’ links and Enter opens the earlier legislatures', async ({
     page,
   }) => {
-    await page.goto(`places/${county().id}`);
+    await page.goto(`places/${county().id}?tab=around`);
     const card = page.locator('lx-place-representation [data-testid="place-representation"]');
     const first = card.locator('tbody th a').first();
     await first.focus();
@@ -126,7 +128,7 @@ test.describe('deputies per county', () => {
   test('a municipality page shows its county’s deputies, headed as the county’s', async ({
     page,
   }) => {
-    await page.goto(`places/${municipality().id}`);
+    await page.goto(`places/${municipality().id}?tab=around`);
     const card = page.locator('lx-place-representation [data-testid="place-representation"]');
     await expect(
       card.getByRole('heading', {
@@ -151,7 +153,7 @@ test.describe('deputies per county', () => {
   test('a county page lists its senators in a second group, with the Senate’s credit', async ({
     page,
   }) => {
-    await page.goto(`places/${county().id}`);
+    await page.goto(`places/${county().id}?tab=around`);
     const card = page.locator('lx-place-representation [data-testid="place-representation"]');
     const senate = card.getByTestId('chamber-senate');
     await expect(senate.getByRole('heading', { level: 3, name: 'Senators' })).toBeVisible();
@@ -188,7 +190,7 @@ test.describe('deputies per county', () => {
       members('2020', 'senate').length === 0,
       'The built file has no Senate 2020: run the representation step.',
     );
-    await page.goto(`places/${county().id}`);
+    await page.goto(`places/${county().id}?tab=around`);
     const senate = page.getByTestId('chamber-senate');
     const earlier = senate.locator('details.earlier');
     await earlier.locator('summary').focus();

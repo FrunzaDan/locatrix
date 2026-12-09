@@ -1,0 +1,447 @@
+<div class="overview" data-testid="place-overview">
+  <!-- The place on the map, and the facts beside it. -->
+  <section class="hero lx-card" aria-labelledby="place-overview-glance">
+    @if (hasMap()) {
+      <div class="hero-map" #mapFrame>
+        @defer (when active()) {
+          <lx-place-overview-map
+            [place]="place()"
+            [indicator]="mapIndicator()"
+            [keepQuery]="keepQuery"
+            (valuesShown)="onMapValues($event)"
+          />
+        } @placeholder {
+          <div class="map-placeholder lx-skeleton" aria-hidden="true"></div>
+        }
+      </div>
+    }
+    <div class="glance">
+      <h2
+        id="place-overview-glance"
+        i18n="
+          Heading of the facts beside a place's map on its overview@@placeOverview.glance.heading"
+      >
+        At a glance
+      </h2>
+      <ul class="facts lx-stagger">
+        @if (glance().population; as p) {
+          <li class="fact big" [style.--lx-i]="0">
+            <lx-icon name="groups" [size]="20" />
+            <span class="fact-body">
+              <a
+                class="fact-label"
+                [routerLink]="p.indicatorLink.commands"
+                [fragment]="p.indicatorLink.fragment"
+                >{{ p.row.indicator.name }}</a
+              >
+              @for (v of [p.value]; track v) {
+                <span class="fact-value lx-num lx-enter-up">{{ v }}</span>
+              }
+              <span class="fact-meta"
+                >{{ p.period }}
+                @if (p.rank) {
+                  · {{ p.rank }}
+                }
+              </span>
+            </span>
+          </li>
+        }
+        @if (glance().area; as a) {
+          <li class="fact big" [style.--lx-i]="1">
+            <lx-icon name="landscape" [size]="20" />
+            <span class="fact-body">
+              <a
+                class="fact-label"
+                [routerLink]="a.indicatorLink.commands"
+                [fragment]="a.indicatorLink.fragment"
+                >{{ a.row.indicator.name }}</a
+              >
+              <span class="fact-value lx-num">{{ a.value }}</span>
+              <span class="fact-meta"
+                >{{ a.period }}
+                @if (a.rank) {
+                  · {{ a.rank }}
+                }
+              </span>
+            </span>
+          </li>
+        }
+        @if (parent(); as up) {
+          <li class="fact" [style.--lx-i]="2">
+            <lx-icon name="account_balance" [size]="18" />
+            <span
+              i18n="
+                Beside a place's map, the place it lies in, linked, e.g. In
+                Sibiu@@placeOverview.glance.parent"
+              >In
+              <a [routerLink]="['/places', up.id]">{{
+                up.name // i18n(ph="place")
+              }}</a></span
+            >
+          </li>
+        }
+        @if (peerCount(); as n) {
+          <li class="fact" [style.--lx-i]="3">
+            <lx-icon name="leaderboard" [size]="18" />
+            <span>{{ peersText(n) }}</span>
+          </li>
+        }
+        @if (childCount() > 0) {
+          <li class="fact" [style.--lx-i]="4">
+            <lx-icon name="apartment" [size]="18" />
+            <a [routerLink]="[]" [queryParams]="{ tab: aroundTab }" queryParamsHandling="merge">{{
+              insideText(childCount())
+            }}</a>
+          </li>
+        }
+        @if (neighbours().length > 0) {
+          <li class="fact neighbours" [style.--lx-i]="5">
+            <lx-icon name="pin_drop" [size]="18" />
+            <span class="fact-body">
+              <span
+                class="fact-label plain"
+                i18n="
+                  Beside a place's map, before its neighbouring
+                  places@@placeOverview.glance.neighbours"
+                >Neighbours</span
+              >
+              <span class="chips">
+                @for (n of neighboursShown(); track n.id) {
+                  <a class="chip" [routerLink]="['/places', n.id]">{{ n.name }}</a>
+                }
+                @if (moreNeighbours() > 0) {
+                  <a
+                    class="chip more"
+                    [routerLink]="[]"
+                    [queryParams]="{ tab: aroundTab }"
+                    queryParamsHandling="merge"
+                    >{{ moreText(moreNeighbours()) }}</a
+                  >
+                }
+              </span>
+            </span>
+          </li>
+        }
+      </ul>
+      @if (standOuts().length > 0) {
+        <div class="stand-outs">
+          <a
+            class="stand-out-head"
+            [routerLink]="[]"
+            [queryParams]="{ tab: standOutTab }"
+            queryParamsHandling="merge"
+          >
+            <lx-icon name="military_tech" [size]="18" />
+            {{ standOutCount(standOuts().length) }}
+            <lx-icon class="arrow" name="arrow_forward" [size]="16" />
+          </a>
+          <ul class="stand-out-list lx-stagger">
+            @for (s of standOutsShown(); track s.view.row; let i = $index) {
+              <li [style.--lx-i]="i">
+                @if (s.icon; as icon) {
+                  <lx-icon [name]="icon" [size]="16" [class]="s.tone" />
+                }
+                @if (s.view.explore; as q) {
+                  <a routerLink="/explore" [queryParams]="q">{{ s.view.row.indicator.name }}</a>
+                } @else {
+                  <span>{{ s.view.row.indicator.name }}</span>
+                }
+                <span class="lx-num">{{ s.view.value }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  </section>
+
+  <lx-place-stat-strip [coverage]="coverage()" [tenths]="tenths()" />
+
+  @if (headlines().length > 0) {
+    <section class="kpis" aria-labelledby="place-headlines">
+      <h2
+        id="place-headlines"
+        class="lx-visually-hidden"
+        i18n="Heading of a place's headline values@@placePage.page.headlines"
+      >
+        Headline values
+      </h2>
+      @for (h of headlines(); track h.label; let i = $index) {
+        <lx-kpi-card
+          class="lx-enter-up"
+          [style.animation-delay.ms]="i * 60"
+          [label]="h.label"
+          [icon]="h.icon"
+          [value]="h.value"
+          [caption]="h.caption"
+          [flag]="h.flag"
+          [link]="h.view.indicatorLink"
+        >
+          <lx-source-chip
+            [compact]="true"
+            [sources]="sourcesOf(h.view)"
+            [datasetId]="h.view.row.dataset.id"
+            [indicatorId]="h.view.row.indicator.id"
+          />
+        </lx-kpi-card>
+      }
+    </section>
+  }
+
+  @if (profileRows().length > 0) {
+    <section class="lx-card" aria-labelledby="place-overview-ranks">
+      <div class="card-head">
+        <h2
+          id="place-overview-ranks"
+          i18n="
+            Heading of the chart of where a place's key values sit among places of its
+            level@@placeOverview.rank.heading"
+        >
+          Where it ranks
+        </h2>
+        @if (peerCount(); as n) {
+          <span class="lx-muted small">{{ peersText(n) }}</span>
+        }
+      </div>
+      <p
+        class="lx-card-subtitle"
+        i18n="What the chart of where a place's key values sit shows@@placeOverview.rank.intro"
+      >
+        One key value per category and its position among places of the same level: further right is
+        better, or higher where neither side is better. The dot takes the colour of the value’s
+        comparison with its reference. Pick the map button to colour the map with a value.
+      </p>
+      <lx-place-rank-plot
+        [rows]="profileRows()"
+        [pickable]="hasMap()"
+        [picked]="mapKey()"
+        (pick)="pickRow($event)"
+      />
+    </section>
+  }
+
+  @if (fingerprint().length > 0) {
+    <lx-place-fingerprint [rows]="fingerprint()" [ranked]="tenths().ranked" />
+  }
+
+  @if (trend() || neighbourBars().length > 0) {
+    <div class="duo">
+      @if (trend(); as t) {
+        <section class="lx-card trend" aria-labelledby="place-overview-trend">
+          <div class="card-head">
+            <h2 id="place-overview-trend">
+              <a [routerLink]="t.indicatorLink.commands" [fragment]="t.indicatorLink.fragment">{{
+                t.row.indicator.name
+              }}</a>
+            </h2>
+            <span class="lx-muted small">{{ t.row.indicator.unit }}</span>
+          </div>
+          @defer (when active()) {
+            <lx-line-chart
+              [series]="trendSeries()"
+              [unit]="t.row.indicator.unit"
+              [decimals]="t.row.indicator.decimals"
+              [height]="240"
+            />
+          } @placeholder {
+            <div class="chart-placeholder lx-skeleton" aria-hidden="true"></div>
+          }
+          <div class="trend-foot">
+            <lx-source-chip
+              [compact]="true"
+              [sources]="sourcesOf(t)"
+              [datasetId]="t.row.dataset.id"
+              [indicatorId]="t.row.indicator.id"
+            />
+            @if (t.explore; as q) {
+              <a
+                class="onward"
+                routerLink="/explore"
+                [queryParams]="q"
+                i18n="
+                  Link under a place's trend chart to Explore with the same
+                  indicator@@placeOverview.trend.explore"
+                >Every place on the map</a
+              >
+            }
+            @if (t.compare; as c) {
+              <a
+                class="onward"
+                [routerLink]="c.commands"
+                [queryParams]="c.queryParams"
+                i18n="
+                  Link under a place's trend chart to compare it with its
+                  parent@@placeOverview.trend.compare"
+                >Compare</a
+              >
+            }
+          </div>
+        </section>
+      }
+      @if (neighbourBars().length > 0 && mapRow(); as m) {
+        <lx-place-neighbour-bars [bars]="neighbourBars()" [view]="m" [period]="neighbourPeriod()" />
+      }
+    </div>
+  }
+
+  @if (trends().length > 0) {
+    <lx-place-trend-tiles [tiles]="trends()" />
+  }
+
+  @if (compositions().length > 0) {
+    <section class="lx-card parts" aria-labelledby="place-overview-parts">
+      <h2
+        id="place-overview-parts"
+        i18n="
+          Heading of the full bars of a place's totals split into parts on its
+          overview@@placeOverview.parts.heading"
+      >
+        How it splits
+      </h2>
+      @for (c of compositions(); track c.composition.key) {
+        <div class="part">
+          <lx-composition-bar
+            [parts]="c.composition.parts"
+            [total]="c.composition.total"
+            [caption]="c.composition.caption"
+          />
+          <a
+            class="onward"
+            [routerLink]="[]"
+            [queryParams]="{ tab: tabQuery(c.sectionId) }"
+            queryParamsHandling="merge"
+            i18n="
+              Link under a full bar on a place's overview to the category tab that holds
+              it@@placeOverview.parts.more"
+            >More in this category</a
+          >
+        </div>
+      }
+    </section>
+  }
+
+  <section aria-labelledby="place-overview-categories" class="categories">
+    <h2
+      id="place-overview-categories"
+      i18n="
+        Heading of the cards of a place's key values by category on its
+        overview@@placeOverview.card.heading"
+    >
+      Key values by category
+    </h2>
+    <div class="cards lx-stagger">
+      @for (h of highlights(); track h.id; let i = $index) {
+        <article
+          class="card lx-card lx-hover-lift"
+          [style.--lx-i]="i"
+          [attr.aria-labelledby]="'place-overview-card-' + h.id"
+        >
+          <header>
+            <a
+              class="card-title"
+              [routerLink]="[]"
+              [queryParams]="{ tab: tabQuery(h.id) }"
+              queryParamsHandling="merge"
+            >
+              <span class="badge"><lx-icon [name]="h.icon" [size]="18" /></span>
+              <h3 [id]="'place-overview-card-' + h.id">{{ h.name }}</h3>
+              <lx-icon class="arrow" name="arrow_forward" [size]="18" />
+            </a>
+          </header>
+          @if (h.metrics.length > 0) {
+            <ul class="metrics">
+              @for (m of h.metrics; track m.row.indicator.id) {
+                <li class="metric">
+                  <a
+                    class="metric-name"
+                    [routerLink]="m.indicatorLink.commands"
+                    [fragment]="m.indicatorLink.fragment"
+                    >{{ m.row.indicator.name }}</a
+                  >
+                  <div class="metric-main">
+                    <span class="metric-value">
+                      @if (m.explore; as q) {
+                        <a class="lx-num" routerLink="/explore" [queryParams]="q">{{ m.value }}</a>
+                      } @else {
+                        <span class="lx-num">{{ m.value }}</span>
+                      }
+                      @if (m.flag; as flag) {
+                        <lx-value-flag [flag]="flag" />
+                      }
+                      <span class="period">{{ m.period }}</span>
+                    </span>
+                    @if (m.row.series.length > 1) {
+                      <lx-sparkline
+                        [points]="m.row.series"
+                        [unit]="m.row.indicator.unit"
+                        [decimals]="m.row.indicator.decimals"
+                        [width]="88"
+                        [height]="28"
+                      />
+                    }
+                  </div>
+                  @if (m.meter !== null) {
+                    <div class="meter" aria-hidden="true">
+                      <span class="meter-fill" [style.transform]="'scaleX(' + m.meter + ')'"></span>
+                    </div>
+                  }
+                  @if (m.comparison; as c) {
+                    <span class="comparison" [class]="c.tone">
+                      @if (c.icon) {
+                        <lx-icon [name]="c.icon" [size]="14" />
+                      }
+                      {{ c.text }}
+                    </span>
+                  } @else if (m.percentile) {
+                    <span class="comparison lx-muted">{{ m.percentile }}</span>
+                  }
+                  @if (hasMap() && m.explore) {
+                    <button
+                      type="button"
+                      class="map-it"
+                      [attr.aria-pressed]="mapKey() === m.row.dataset.id + '/' + m.row.indicator.id"
+                      (click)="showOnMap(m)"
+                    >
+                      <lx-icon name="map" [size]="14" />
+                      <ng-container
+                        i18n="
+                          Button under a key value on a place's overview that colours the map above
+                          with it@@placeOverview.card.mapIt"
+                        >Map it</ng-container
+                      >
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
+          } @else {
+            <p
+              class="lx-muted small"
+              i18n="
+                A category card on a place's overview with no value that can be
+                ranked@@placeOverview.card.none"
+            >
+              No ranked value here; the tab lists every value.
+            </p>
+          }
+          <a
+            class="card-foot"
+            [routerLink]="[]"
+            [queryParams]="{ tab: tabQuery(h.id) }"
+            queryParamsHandling="merge"
+            >{{ countValues(h.valueCount) }}
+            <lx-icon name="chevron_right" [size]="16" />
+          </a>
+        </article>
+      }
+    </div>
+    <p
+      class="lx-muted small how"
+      i18n="How a place's overview picks the key values it shows@@placeOverview.card.how"
+    >
+      Up to three values per category, one per dataset: a population first, then values with a
+      better side, rates and shares, and long, recent series. Each category’s tab lists every value
+      with its sources.
+    </p>
+  </section>
+</div>

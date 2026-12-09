@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placeMap" area (ADR-0026, ai_docs/i18n.md): ids start with "placeMap.". Place page tabs and overview (2026-12-09). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placeMap.caption.coloured">
+      <notes>
+        <note category="description">Under a place&apos;s overview map; indicator is the indicator colouring the map, period its period</note>
+      </notes>
+      <segment>
+        <source>Coloured by <ph id="0" equiv="indicator" disp="indicator"/> (<ph id="1" equiv="period" disp="period"/>)</source>
+        <target>Colorată după <ph id="0" equiv="indicator"/> (<ph id="1" equiv="period"/>)</target>
+      </segment>
+    </unit>
+    <unit id="placeMap.caption.around">
+      <notes>
+        <note category="description">Under a place&apos;s overview map without colours; places is the plural of the place&apos;s level (Counties), place the place&apos;s name</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="places" disp="places"/> around <ph id="1" equiv="place" disp="name"/></source>
+        <target><ph id="0" equiv="places"/> vecine cu <ph id="1" equiv="place"/></target>
+      </segment>
+    </unit>
+    <unit id="placeMap.caption.noValues">
+      <notes>
+        <note category="description">Under a place&apos;s overview map when its indicator has no values at the place&apos;s level; indicator is its name, level the level&apos;s name in lower case</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="indicator"/> has no values by <ph id="1" equiv="level" disp="level"/>, so the map is not coloured.</source>
+        <target><ph id="0" equiv="indicator"/> nu are valori la nivel de <ph id="1" equiv="level"/>, așa că harta nu este colorată.</target>
+      </segment>
+    </unit>
+    <unit id="placeMap.map.labelColoured">
+      <notes>
+        <note category="description">Accessible name of a place&apos;s overview map; place is the place&apos;s name, places the plural of its level in lower case, indicator the indicator colouring it</note>
+      </notes>
+      <segment>
+        <source>Map of <ph id="0" equiv="place" disp="name"/> and the <ph id="1" equiv="places" disp="places"/> around it, coloured by <ph id="2" equiv="indicator" disp="indicator"/></source>
+        <target>Harta: <ph id="0" equiv="place"/> și <ph id="1" equiv="places"/> din jur, colorată după <ph id="2" equiv="indicator"/></target>
+      </segment>
+    </unit>
+    <unit id="placeMap.map.label">
+      <notes>
+        <note category="description">Accessible name of a place&apos;s overview map without colours; place is the place&apos;s name, places the plural of its level in lower case</note>
+      </notes>
+      <segment>
+        <source>Map of <ph id="0" equiv="place" disp="name"/> and the <ph id="1" equiv="places" disp="places"/> around it</source>
+        <target>Harta: <ph id="0" equiv="place"/> și <ph id="1" equiv="places"/> din jur</target>
+      </segment>
+    </unit>
+    <unit id="placeMap.map.failed">
+      <notes>
+        <note category="description">Error in a place&apos;s overview map when its data failed to load</note>
+      </notes>
+      <segment>
+        <source>The map could not be loaded.</source>
+        <target>Harta nu a putut fi încărcată.</target>
+      </segment>
+    </unit>
+    <unit id="placeMap.map.noFrame">
+      <notes>
+        <note category="description">In a place&apos;s overview map when neither the place nor the country has a published extent</note>
+      </notes>
+      <segment>
+        <source>This place cannot be shown on a map.</source>
+        <target>Acest loc nu poate fi afișat pe hartă.</target>
+      </segment>
+    </unit>
+    <unit id="placeMap.map.loading">
+      <notes>
+        <note category="description">Over a place&apos;s overview map while it loads</note>
+      </notes>
+      <segment>
+        <source>Loading the map…</source>
+        <target>Se încarcă harta…</target>
+      </segment>
+    </unit>
+    <unit id="placeMap.legend.label">
+      <notes>
+        <note category="description">Accessible name of the one-line legend under a place&apos;s overview map</note>
+      </notes>
+      <segment>
+        <source>Legend</source>
+        <target>Legendă</target>
+      </segment>
+    </unit>
+    <unit id="placeMap.legend.noData">
+      <notes>
+        <note category="description">Legend entry under a place&apos;s overview map for places without a value</note>
+      </notes>
+      <segment>
+        <source>No data</source>
+        <target>Fără date</target>
+      </segment>
+    </unit>
+    <unit id="placeMap.links.godsEye">
+      <notes>
+        <note category="description">Link under a place&apos;s overview map to the full-screen map with the place selected</note>
+      </notes>
+      <segment>
+        <source>Open on God&apos;s Eye</source>
+        <target>Deschideți în God&apos;s Eye</target>
+      </segment>
+    </unit>
+    <unit id="placeMap.links.explore">
+      <notes>
+        <note category="description">Link under a place&apos;s overview map to Explore with the same indicator, level and place</note>
+      </notes>
+      <segment>
+        <source>Explore this map</source>
+        <target>Explorați această hartă</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

@@ -1,0 +1,179 @@
+@if (level()) {
+  <figure class="overview-map" [attr.aria-busy]="loading()">
+    <div class="map-box">
+      @if (failed()) {
+        <lx-view-state
+          class="state"
+          kind="error"
+          message="The map could not be loaded."
+          i18n-message="
+            Error in a place's overview map when its data failed to load@@placeMap.map.failed"
+        />
+      } @else {
+        @if (frame(); as box) {
+          <lx-choropleth-map
+            class="map"
+            [cooperativeGestures]="true"
+            [class.ready]="!loading()"
+            [boundaries]="boundaryCollection()"
+            [values]="values()"
+            [scale]="scale()"
+            [selectedId]="focusId()"
+            [bbox]="box"
+            [basemapStyle]="basemapStyle()"
+            [legendTitle]="legendTitle()"
+            [showLegend]="false"
+            [valueNote]="kindNote()"
+            [format]="format()"
+            [flagOf]="flagOf()"
+            [direction]="option()?.indicator?.direction"
+            [placeName]="placeName"
+            [attribution]="attribution()"
+            [ariaLabel]="mapLabel()"
+            [fillOpacity]="fillOpacity()"
+            [outlineColor]="outlineColor()"
+            [resetView]="true"
+            (entitySelected)="open($event)"
+            (placeRequested)="step($event)"
+            (resetRequested)="reset()"
+            (boundaryTilesFailed)="tilesBroken()"
+          />
+        } @else if (!loading()) {
+          <lx-view-state
+            class="state"
+            kind="empty"
+            message="This place cannot be shown on a map."
+            i18n-message="
+              In a place's overview map when neither the place nor the country has a published
+              extent@@placeMap.map.noFrame"
+          />
+        }
+        @if (loading()) {
+          <lx-view-state
+            class="state loading"
+            kind="loading"
+            skeleton="map"
+            message="Loading the map…"
+            i18n-message="Over a place's overview map while it loads@@placeMap.map.loading"
+          />
+        }
+      }
+    </div>
+    <figcaption class="caption">
+      <p class="what">{{ caption() }}</p>
+      @if (noValues(); as text) {
+        <p class="note" role="status">{{ text }}</p>
+      }
+      @if (legend(); as l) {
+        <div
+          class="legend"
+          [class.categories]="l.kind === 'categories'"
+          role="group"
+          aria-label="Legend"
+          i18n-aria-label="
+            Accessible name of the one-line legend under a place's overview
+            map@@placeMap.legend.label"
+        >
+          @for (g of l.groups; track $index; let first = $first) {
+            <!-- Against a reference the colours meet in the middle: words before the first run, after the others. -->
+            <span class="group">
+              @if (l.kind === 'reference' && first) {
+                @if (g.icon; as icon) {
+                  <lx-icon class="verdict" [class]="g.tone" [name]="icon" [size]="16" />
+                }
+                <span class="words">{{ g.label }}</span>
+              }
+              <span class="ramp" [attr.aria-hidden]="l.kind === 'categories' ? null : 'true'">
+                @for (s of g.swatches; track $index) {
+                  @if (s.label) {
+                    <span class="category">
+                      <span class="swatch" [style.background]="ink(s.color)"></span>
+                      <span class="words">{{ s.label }}</span>
+                    </span>
+                  } @else {
+                    <span class="swatch" [style.background]="ink(s.color)"></span>
+                  }
+                }
+              </span>
+              @if (l.kind === 'reference' && !first) {
+                <span class="words">{{ g.label }}</span>
+                @if (g.icon; as icon) {
+                  <lx-icon class="verdict" [class]="g.tone" [name]="icon" [size]="16" />
+                }
+              }
+              @if (l.kind === 'range') {
+                <span class="words">{{ g.label }}</span>
+              }
+            </span>
+          }
+          <span class="group">
+            <span
+              class="swatch"
+              [style.background]="ink(scale().noDataColor)"
+              aria-hidden="true"
+            ></span>
+            <span
+              class="words"
+              i18n="
+                Legend entry under a place's overview map for places without a
+                value@@placeMap.legend.noData"
+              >No data</span
+            >
+          </span>
+          @if (scale().gap; as gap) {
+            <span class="group">
+              <span
+                class="swatch hatched"
+                [style.background-color]="ink(scale().noDataColor)"
+                aria-hidden="true"
+              ></span>
+              <span class="words">{{ gap.label }}</span>
+            </span>
+          }
+        </div>
+      }
+      <div class="foot">
+        @if (sources().length > 0) {
+          <lx-source-chip
+            class="sources"
+            [sources]="sources()"
+            [datasetId]="option()?.dataset?.id"
+            [indicatorId]="option()?.indicator?.id"
+          />
+        }
+        <div class="links">
+          <a
+            class="link"
+            [routerLink]="godsEye().commands"
+            [queryParams]="godsEye().queryParams"
+            data-testid="place-map-gods-eye"
+          >
+            <lx-icon name="visibility" [size]="16" />
+            <span
+              i18n="
+                Link under a place's overview map to the full-screen map with the place
+                selected@@placeMap.links.godsEye"
+              >Open on God's Eye</span
+            >
+          </a>
+          @if (explore(); as e) {
+            <a
+              class="link"
+              [routerLink]="e.commands"
+              [queryParams]="e.queryParams"
+              data-testid="place-map-explore"
+            >
+              <lx-icon name="map" [size]="16" />
+              <span
+                i18n="
+                  Link under a place's overview map to Explore with the same indicator, level and
+                  place@@placeMap.links.explore"
+                >Explore this map</span
+              >
+            </a>
+          }
+        </div>
+      </div>
+    </figcaption>
+  </figure>
+}

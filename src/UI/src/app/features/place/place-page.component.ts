@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -10,7 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { catchError, forkJoin, map, of } from 'rxjs';
 import { Title } from '@angular/platform-browser';
@@ -37,37 +36,49 @@ import {
 import { categoryIcon } from '../../shared/indicators/data-icons';
 import { isRanked } from '../../shared/indicators/indicator-traits';
 import { appLanguage } from '../../core/i18n/locale';
-import { wantsPrint } from './print';
+import { followTabChanges, openTabOfFragment, watchPrint } from './place-tab-effects';
 import { localiseChecks } from '../../shared/analytics/two-source-checks';
 import { valueOf } from '../../core/stores/resource-value';
-import { whenVisible } from './when-visible';
 import { percentileWords } from '../../shared/analytics/distribution';
 import { lowerFirst } from '../../core/i18n/text';
 import { CopyLinkComponent } from '../../shared/ui/copy-link/copy-link.component';
 import { DataDisclaimerComponent } from '../../shared/ui/data-disclaimer/data-disclaimer.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
-import { KpiCardComponent } from '../../shared/ui/kpi-card/kpi-card.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
 import { SourceAttributionComponent } from '../../shared/ui/source-attribution/source-attribution.component';
 import { SourceChipComponent } from '../../shared/ui/source-chip/source-chip.component';
-import { ValueFlagComponent } from '../../shared/ui/value-flag/value-flag.component';
 import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
 import { PlaceRepresentationComponent } from './representation/place-representation.component';
 import { PlaceTwinsComponent } from './twins/place-twins.component';
 import { PlaceNearbyComponent } from '../../shared/map/nearby-points/place-nearby.component';
 import { ChildPlace, PlaceChildrenTableComponent } from './place-children-table.component';
 import { Crumb, PlaceBreadcrumbsComponent } from './place-breadcrumbs.component';
-import { PlaceSectionNavComponent } from './place-section-nav.component';
-import { placeNavItems } from './place-nav-items';
+import { PlaceTabBarComponent } from './tab-bar/place-tab-bar.component';
+import {
+  activeTab,
+  AROUND_TAB,
+  DATA_TAB,
+  OVERVIEW_TAB,
+  placeTabs,
+  STAND_OUT_TAB,
+  tabQuery,
+} from './place-tabs';
+import { PlaceOverviewComponent, OverviewHeadline } from './overview/place-overview.component';
+import { categoryHighlights, rankProfile } from './overview/place-overview';
+import { RankPlotComponent } from './overview/rank-plot.component';
+import { placeCardFooters } from './place-card-footers';
+import {
+  categoryCountText,
+  categoryKeyRows,
+  sectionDatasetLinks,
+  standOutRows,
+} from './place-tab-views';
 import { exportPlaceCsv } from './place-csv-export';
 import { checkFound, checkSide } from './place-checks-view';
 import { datasetView, PlaceViewContext } from './place-row-view';
 import { CheckView, ChildGroup, SectionView, StandOutView } from './place-page.views';
-import { RevealOnScrollDirective } from './reveal-on-scroll.directive';
 import { PlaceDatasetComponent } from './place-dataset.component';
 import { ImageExportComponent } from '../../shared/export/image-export/image-export.component';
-import { dataDisclaimer } from '../../core/data/download-credits';
-import { ImageFooter } from '../../shared/export/image-credits';
 
 /**
  * A place's page (`/places/:id`, roadmap D1): everything the published datasets say about one place, read from its
@@ -83,10 +94,10 @@ import { ImageFooter } from '../../shared/export/image-credits';
     ImageExportComponent,
     RouterLink,
     MatButton,
+    NgTemplateOutlet,
     CopyLinkComponent,
     DataDisclaimerComponent,
     IconComponent,
-    KpiCardComponent,
     PageHeaderComponent,
     PlaceBreadcrumbsComponent,
     PlaceChildrenTableComponent,
@@ -94,11 +105,11 @@ import { ImageFooter } from '../../shared/export/image-credits';
     PlaceNearbyComponent,
     PlaceRepresentationComponent,
     PlaceTwinsComponent,
-    PlaceSectionNavComponent,
-    RevealOnScrollDirective,
+    PlaceTabBarComponent,
+    PlaceOverviewComponent,
+    RankPlotComponent,
     SourceAttributionComponent,
     SourceChipComponent,
-    ValueFlagComponent,
     ViewStateComponent,
   ],
   templateUrl: './place-page.component.html',
@@ -109,6 +120,8 @@ export class PlacePageComponent {
   readonly id = input.required<string>();
   /** Query parameter `twins` (router input binding): open "Places that started alike" at once and scroll to it (ADR-0066). */
   readonly twins = input<string>();
+  /** Query parameter `tab` (router input binding): the tab shown; none or an unknown one shows the Overview. */
+  readonly tab = input<string>();
 
   protected readonly catalog = inject(CatalogStore);
   protected readonly geography = inject(GeographyStore);
@@ -286,58 +299,19 @@ export class PlacePageComponent {
     this.sections().flatMap((s) => [...s.datasets, ...s.children.flatMap((c) => c.datasets)]),
   );
 
-  /** What a downloaded image of each category card says under it (wave 11, agent E; owner, question 6), by category id. */
-  protected readonly cardFooters = computed(() => {
-    const place = this.entity()?.name ?? '';
-    const app = this.appName;
-    const disclaimer = dataDisclaimer(app);
-    return new Map(
-      this.sections().map((c): [string, ImageFooter] => {
-        const datasets = [...c.datasets, ...c.children.flatMap((child) => child.datasets)];
-        const notes = datasets.flatMap((d) =>
-          d.rows.flatMap((r) => {
-            const name = r.row.indicator.name;
-            const formula = r.row.indicator.formula;
-            return r.computed === 'formula'
-              ? [
-                  $localize`:Note in the footer of a downloaded category card about an indicator the app computes with a formula; INDICATOR then its FORMULA@@exports.image.cardFormula:${name}:indicator:: computed by ${app}:app: as ${formula}:formula:`,
-                ]
-              : r.computed === 'sum'
-                ? [
-                    $localize`:Note in the footer of a downloaded category card about an indicator the app adds up from smaller areas@@exports.image.cardSum:${name}:indicator:: computed by ${app}:app: from smaller areas`,
-                  ]
-                : [];
-          }),
-        );
-        const sourceIds = [...new Set(datasets.flatMap((d) => d.dataset.sourceIds))];
-        const categoryName = c.name;
-        return [
-          c.id,
-          {
-            title: $localize`:Title in the footer of a downloaded category card; CATEGORY such as Demography, then the PLACE@@exports.image.cardTitle:${categoryName}:category:: ${place}:place:`,
-            computed: notes.length > 0,
-            notes,
-            attributions: [
-              ...new Set(
-                this.catalog
-                  .sources(sourceIds)
-                  .map((s) => s.attribution)
-                  .filter((a) => !!a),
-              ),
-            ],
-            disclaimer,
-          },
-        ];
-      }),
-    );
-  });
+  /** What a downloaded image of each category card says under it, by category id. */
+  protected readonly cardFooters = computed(() =>
+    placeCardFooters(this.sections(), this.entity()?.name ?? '', this.appName, (ids) =>
+      this.catalog.sources(ids),
+    ),
+  );
   private readonly views = computed(() =>
     this.sectionDatasetViews()
       .filter((d) => !d.from)
       .flatMap((d) => d.rows),
   );
 
-  protected readonly headlines = computed(() => {
+  protected readonly headlines = computed<OverviewHeadline[]>(() => {
     const views = new Map(this.views().map((v) => [v.row, v] as const));
     // Sensitive and categorical values are never headline values (ADR-0048).
     const ranked = this.rows().filter((r) => isRanked(r.indicator));
@@ -348,9 +322,7 @@ export class PlacePageComponent {
         icon: categoryIcon(h.row.dataset.category),
         value: view.value,
         flag: view.flag,
-        datasetId: h.row.dataset.id,
-        indicatorId: h.row.indicator.id,
-        sources: this.catalog.sources(h.row.dataset.sourceIds),
+        view,
         caption: [view.period, view.rank].filter((t): t is string => !!t).join(' · '),
       };
     });
@@ -441,16 +413,65 @@ export class PlacePageComponent {
     }),
   );
 
-  protected readonly navItems = computed(() =>
-    placeNavItems({
-      hasPlace: !!this.place(),
-      isCountry: this.isCountry(),
-      sections: this.sections(),
-      hasChecks: this.checks().length > 0,
-      hasChildren: this.children().length > 0,
-    }),
+  /** The page's tabs (2026-12-09): Overview, Stands out, each category, Around, Data and sources. */
+  protected readonly tabs = computed(() =>
+    placeTabs({ hasPlace: !!this.place(), isCountry: this.isCountry(), sections: this.sections() }),
   );
-  protected readonly navLabel = $localize`:Accessible name of the table of contents of a place's page@@placeUx.nav.label:On this page`;
+  /**
+   * The tab shown: the address's `tab` (a sub-category's opens its parent's), "Around" when the link asks for the
+   * places that started alike (`twins`), else the Overview.
+   */
+  protected readonly active = computed(() => {
+    const tabs = this.tabs();
+    const asked = this.tab();
+    if (this.twins() !== undefined && !asked) {
+      return activeTab(tabs, AROUND_TAB);
+    }
+    const parent = this.catalog.catalog()?.categories?.find((c) => c.id === asked)?.parent;
+    return activeTab(tabs, tabs.some((t) => t.id === asked) ? asked : parent);
+  });
+  /** -1 when the tab shown is left of the one before, 1 when right: the side the new panel slides in from. */
+  protected readonly direction = signal(0);
+  protected readonly tabsLabel = $localize`:Accessible name of the tabs of a place's page@@placeTabs.nav.label:Parts of this place’s page`;
+  protected readonly overviewTab = OVERVIEW_TAB;
+  protected readonly standOutTab = STAND_OUT_TAB;
+  protected readonly aroundTab = AROUND_TAB;
+  protected readonly dataTab = DATA_TAB;
+  protected readonly tabQuery = tabQuery;
+  private readonly tabPanels = viewChild<ElementRef<HTMLElement>>('tabPanels');
+
+  /** The Overview's cards: each category's key values (picked, never computed). */
+  protected readonly highlights = computed(() =>
+    categoryHighlights(this.sections(), new Date().getFullYear()),
+  );
+  protected readonly profile = computed(() => rankProfile(this.highlights()));
+  /** A category tab's key values with a position among peers, drawn at its top like the Overview's chart. */
+  protected readonly categoryKeyRows = computed(() => categoryKeyRows(this.highlights()));
+  /** The stand-outs as the chart draws them: the best (or highest) first, then the worst (or lowest). */
+  protected readonly standOutRows = computed(() =>
+    standOutRows(this.standOuts(), (id) => this.catalog.categoryName(id)),
+  );
+  protected readonly childCount = computed(() =>
+    this.children().reduce((n, g) => n + g.places.length, 0),
+  );
+  protected readonly peerCount = computed(() =>
+    this.isCountry() ? null : (this.place()?.peers.count ?? null),
+  );
+  protected readonly hasMap = computed(() => this.mapLevel() !== null);
+  protected readonly parentCrumb = computed(() => {
+    const p = this.parent();
+    return p && !this.isCountry() ? { id: p.id, name: p.name } : null;
+  });
+
+  protected readonly highlightOf = computed(
+    () => new Map(this.highlights().map((h) => [h.id, h] as const)),
+  );
+  protected readonly iconOf = categoryIcon;
+  protected readonly jumpLabel = $localize`:Accessible name of the links to each dataset at the top of a category's tab on a place's page@@placeTabs.category.jump:Datasets in this category`;
+
+  protected readonly countText = categoryCountText;
+  protected readonly datasetsOf = sectionDatasetLinks;
+
   protected readonly crumbsLabel = $localize`:Accessible name of the trail of places above a place@@placeUx.breadcrumbs.label:Where this place lies`;
 
   /** Each source of the datasets on the page once, an ancestor's values' included. */
@@ -460,14 +481,11 @@ export class PlacePageComponent {
     ]),
   );
 
-  /** Marks where the "Two sources" section goes; `checks.json` loads when it nears the viewport (owner Q5, wave 16). */
-  private readonly checksAnchor = viewChild<ElementRef<HTMLElement>>('checksAnchor');
-  /** Set once the anchor came into view (at once without IntersectionObserver); never unset. */
+  /** Set once the Data tab was opened or the page is printed (`checks.json` loads then); never unset. */
   private readonly checksWanted = signal(false);
-  private readonly watchChecks = effect((onCleanup) => {
-    const anchor = this.checksAnchor()?.nativeElement;
-    if (anchor && !this.checksWanted()) {
-      onCleanup(whenVisible(anchor, () => this.checksWanted.set(true)));
+  private readonly watchChecks = effect(() => {
+    if (this.active() === DATA_TAB) {
+      this.checksWanted.set(true);
     }
   });
   private readonly checksFile = rxResource({
@@ -537,30 +555,19 @@ export class PlacePageComponent {
   });
 
   constructor() {
-    // A page printed before "Two sources" was scrolled to still prints it. A browser prints the page as it is when
-    // `beforeprint` returns, so the file is asked for as early as printing can be seen coming: Ctrl/Cmd+P, the print
-    // media query (also what a print preview and `emulateMedia` raise) and `beforeprint` itself.
-    const win = inject(DOCUMENT).defaultView;
-    if (win) {
-      const wantChecks = () => this.checksWanted.set(true);
-      const onKey = (e: KeyboardEvent) => {
-        if (wantsPrint(e)) {
-          wantChecks();
-        }
-      };
-      const media = win.matchMedia?.('print');
-      win.addEventListener('beforeprint', wantChecks);
-      win.addEventListener('keydown', onKey);
-      media?.addEventListener?.('change', wantChecks);
-      if (media?.matches) {
-        wantChecks();
-      }
-      inject(DestroyRef).onDestroy(() => {
-        win.removeEventListener('beforeprint', wantChecks);
-        win.removeEventListener('keydown', onKey);
-        media?.removeEventListener?.('change', wantChecks);
-      });
-    }
+    // A page printed before its Data tab was opened still prints "Two sources".
+    watchPrint(() => this.checksWanted.set(true));
+    const fragment = openTabOfFragment(
+      this.tab,
+      computed(() => !!this.place()),
+    );
+    followTabChanges({
+      active: this.active,
+      tabs: this.tabs,
+      panels: this.tabPanels,
+      fragment,
+      direction: this.direction,
+    });
     // A former id (ADR-0023) opens the current place; the address then names the current id.
     effect(() => {
       const id = this.id();

@@ -1,0 +1,303 @@
+import { IconName } from '../../../core/config/icons.constants';
+import { isModelled } from '../../../core/data/indicator-kind';
+import { categoryIcon } from '../../../shared/indicators/data-icons';
+import { isRanked, offeredInPickers } from '../../../shared/indicators/indicator-traits';
+import { CompositionView, RowView } from '../place-dataset.component';
+import { SectionView } from '../place-page.views';
+
+/**
+ * The Overview tab's choices (2026-12-09): which published values of each category it shows first. Nothing is computed
+ * here: it only picks rows the page already shows in full on the category's tab, by rules the tab says in words.
+ */
+
+/** The most values shown per category on the Overview. */
+export const OVERVIEW_PER_CATEGORY = 3;
+/** A series this long (or longer) is drawn as a trend on the Overview. */
+export const TREND_MIN_POINTS = 5;
+
+/** One category on the Overview: its key values and how many values its tab holds. */
+export interface CategoryHighlight {
+  readonly id: string;
+  readonly name: string;
+  readonly icon: IconName;
+  readonly metrics: readonly RowView[];
+  /** Every value of the place in the category (its own and its sub-categories'). */
+  readonly valueCount: number;
+  readonly datasetCount: number;
+}
+
+/** The place's own rows of a section, sub-categories included, in page order. */
+export function sectionRows(section: SectionView): RowView[] {
+  return [...section.datasets, ...section.children.flatMap((c) => c.datasets)]
+    .filter((d) => !d.from)
+    .flatMap((d) => d.rows);
+}
+
+/**
+ * How strongly a row asks to be on the Overview; null when it may not be (an ancestor's value, a sensitive or
+ * categorical one (ADR-0048), a modelled one (ADR-0041), a band's bound, no latest value). A population first, then
+ * values with a better side, rates and shares (comparable between places of any size), long and recent series.
+ */
+export function overviewScore(view: RowView, latestYear: number): number | null {
+  const { indicator, dataset } = view.row;
+  if (
+    view.from ||
+    !view.latest ||
+    !isRanked(indicator) ||
+    isModelled(indicator) ||
+    !offeredInPickers({ dataset, indicator })
+  ) {
+    return null;
+  }
+  let score = 0;
+  if (indicator.concept?.startsWith('population')) {
+    score += 8;
+  }
+  if (indicator.direction) {
+    score += 4;
+  }
+  if (isRate(indicator.unit)) {
+    score += 2;
+  }
+  if (view.row.series.length >= TREND_MIN_POINTS) {
+    score += 1;
+  }
+  const year = Number(/^\d{4}/.exec(view.latest.period)?.[0]);
+  if (Number.isFinite(year) && latestYear - year <= 3) {
+    score += 1;
+  }
+  return score;
+}
+
+/** A unit of a rate or share: a percentage or "per …" (per inhabitant, per 1,000 inhabitants, per km²). */
+export function isRate(unit: string): boolean {
+  return /%|\bper\b|\//i.test(unit);
+}
+
+/**
+ * The key values of a section: the best-scored rows, one per dataset (so one table does not fill the card), ties kept
+ * in page order.
+ */
+export function keyMetrics(
+  section: SectionView,
+  latestYear: number,
+  max = OVERVIEW_PER_CATEGORY,
+): RowView[] {
+  const scored = sectionRows(section)
+    .map((view, order) => ({ view, order, score: overviewScore(view, latestYear) }))
+    .filter((s): s is { view: RowView; order: number; score: number } => s.score !== null)
+    .sort((a, b) => b.score - a.score || a.order - b.order);
+  const picked: RowView[] = [];
+  const datasets = new Set<string>();
+  for (const s of scored) {
+    if (picked.length >= max) {
+      break;
+    }
+    if (!datasets.has(s.view.row.dataset.id)) {
+      datasets.add(s.view.row.dataset.id);
+      picked.push(s.view);
+    }
+  }
+  return picked;
+}
+
+/** Each section with its key values; a section with none still shows, with its counts. */
+export function categoryHighlights(
+  sections: readonly SectionView[],
+  latestYear: number,
+): CategoryHighlight[] {
+  return sections.map((s) => {
+    const datasets = [...s.datasets, ...s.children.flatMap((c) => c.datasets)];
+    return {
+      id: s.id,
+      name: s.name,
+      icon: categoryIcon(s.id),
+      metrics: keyMetrics(s, latestYear),
+      valueCount: datasets.reduce((n, d) => n + d.rows.length, 0),
+      datasetCount: datasets.length,
+    };
+  });
+}
+
+/** One row of the "where it ranks" chart: a category's first ranked key value. */
+export interface ProfileRow {
+  readonly categoryId: string;
+  readonly categoryName: string;
+  readonly icon: IconName;
+  readonly view: RowView;
+}
+
+/** The first key value with a position among peers of each category, in category order. */
+export function rankProfile(highlights: readonly CategoryHighlight[]): ProfileRow[] {
+  return highlights.flatMap((h) => {
+    const view = h.metrics.find((m) => m.meter !== null);
+    return view ? [{ categoryId: h.id, categoryName: h.name, icon: h.icon, view }] : [];
+  });
+}
+
+/** The place's population and area rows (catalog `concept`, ADR-0057), for the facts beside the map. */
+export function glanceRows(sections: readonly SectionView[]): {
+  readonly population: RowView | null;
+  readonly area: RowView | null;
+} {
+  const rows = sections.flatMap(sectionRows).filter((r) => r.latest);
+  return {
+    population:
+      rows.find((r) => r.row.indicator.concept === 'population.domicile') ??
+      rows.find((r) => r.row.indicator.concept?.startsWith('population')) ??
+      null,
+    area: rows.find((r) => r.row.indicator.concept?.startsWith('area')) ?? null,
+  };
+}
+
+/**
+ * The series drawn large on the Overview: the key value with the longest series of at least
+ * {@link TREND_MIN_POINTS} points, a population first; null when none is that long.
+ */
+export function featuredTrend(highlights: readonly CategoryHighlight[]): RowView | null {
+  const candidates = highlights
+    .flatMap((h) => h.metrics)
+    .filter((m) => m.row.series.length >= TREND_MIN_POINTS);
+  const population = candidates.find((m) => m.row.indicator.concept?.startsWith('population'));
+  if (population) {
+    return population;
+  }
+  return candidates.reduce<RowView | null>(
+    (best, m) => (!best || m.row.series.length > best.row.series.length ? m : best),
+    null,
+  );
+}
+
+/**
+ * Full bars shown on the Overview: the first of each section whose parts are not sensitive (identity data stays on
+ * its tab, with its note), at most `max`.
+ */
+export function overviewCompositions(
+  sections: readonly SectionView[],
+  max = 2,
+): { readonly sectionId: string; readonly composition: CompositionView }[] {
+  const found: { sectionId: string; composition: CompositionView }[] = [];
+  for (const s of sections) {
+    const datasets = [...s.datasets, ...s.children.flatMap((c) => c.datasets)].filter(
+      (d) => !d.from,
+    );
+    for (const d of datasets) {
+      const plain = d.dataset.indicators.every((i) => !i.sensitivity);
+      const composition = plain ? d.compositions.find((c) => c.parts.length > 1) : undefined;
+      if (composition) {
+        found.push({ sectionId: s.id, composition });
+        break;
+      }
+    }
+    if (found.length >= max) {
+      break;
+    }
+  }
+  return found;
+}
+
+/** The share of peers a value must beat (or trail) to count as a top (or bottom) tenth on the fingerprint. */
+export const TENTH = 0.1;
+
+/** One ranked value on the fingerprint: where it sits (0–1) and what it is. */
+export interface FingerprintDot {
+  readonly key: string;
+  readonly view: RowView;
+  readonly meter: number;
+}
+
+/** One category's row of the fingerprint: every ranked value of the place in it, and how many sit in each tenth. */
+export interface FingerprintRow {
+  readonly id: string;
+  readonly name: string;
+  readonly icon: IconName;
+  readonly dots: readonly FingerprintDot[];
+  readonly top: number;
+  readonly bottom: number;
+}
+
+/**
+ * The place's profile: per category, every own ranked value at its percentile among the places of its level (the
+ * published `percentile`, nothing computed), with the count of values in the top and bottom tenth. Categories with no
+ * ranked value are left out.
+ */
+export function fingerprint(sections: readonly SectionView[]): FingerprintRow[] {
+  return sections.flatMap((s) => {
+    const dots = sectionRows(s).flatMap((view) =>
+      view.meter !== null && isRanked(view.row.indicator)
+        ? [{ key: `${view.row.dataset.id}/${view.row.indicator.id}`, view, meter: view.meter }]
+        : [],
+    );
+    return dots.length > 0
+      ? [
+          {
+            id: s.id,
+            name: s.name,
+            icon: categoryIcon(s.id),
+            dots,
+            top: dots.filter((d) => d.meter >= 1 - TENTH).length,
+            bottom: dots.filter((d) => d.meter <= TENTH).length,
+          },
+        ]
+      : [];
+  });
+}
+
+/** A series drawn as a small chart in "Over time": its row and which way it went, first to last published value. */
+export interface TrendTile {
+  readonly view: RowView;
+  readonly first: { readonly period: string; readonly value: number };
+  readonly last: { readonly period: string; readonly value: number };
+  /** Last minus first, for the arrow only (never shown as a number). */
+  readonly change: number;
+}
+
+/** The key values with the longest series (at least 3 points), longest first, at most `max`. */
+export function trendTiles(highlights: readonly CategoryHighlight[], max = 6): TrendTile[] {
+  return highlights
+    .flatMap((h) => h.metrics)
+    .filter((m) => m.row.series.length >= 3)
+    .sort((a, b) => b.row.series.length - a.row.series.length)
+    .slice(0, max)
+    .map((view) => {
+      const first = view.row.series[0];
+      const last = view.row.series[view.row.series.length - 1];
+      return { view, first, last, change: last.value - first.value };
+    });
+}
+
+/** One bar of the neighbours chart. */
+export interface NeighbourBar {
+  readonly id: string;
+  readonly name: string;
+  readonly value: number;
+  /** The bar's length, 0–1 of the largest value shown. */
+  readonly share: number;
+  readonly isPlace: boolean;
+}
+
+/**
+ * The place and its neighbours with a value, largest first: the values the map is coloured with, as published.
+ * Fewer than two places: nothing to compare.
+ */
+export function neighbourBars(
+  values: ReadonlyMap<string, number>,
+  place: { readonly id: string; readonly name: string },
+  neighbours: readonly { readonly id: string; readonly name: string }[],
+): NeighbourBar[] {
+  const rows = [{ id: place.id, name: place.name }, ...neighbours].flatMap((p) => {
+    const value = values.get(p.id);
+    return value !== undefined && Number.isFinite(value) ? [{ ...p, value }] : [];
+  });
+  if (rows.length < 2) {
+    return [];
+  }
+  const max = Math.max(...rows.map((r) => Math.abs(r.value)));
+  return rows
+    .sort((a, b) => b.value - a.value)
+    .map((r) => ({
+      ...r,
+      share: max > 0 ? Math.max(0, r.value) / max : 0,
+      isPlace: r.id === place.id,
+    }));
+}

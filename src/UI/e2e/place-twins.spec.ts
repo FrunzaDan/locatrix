@@ -1,11 +1,12 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { audit } from './axe';
-import { expect, published, test } from './fixtures';
+import { expect, openPlaceTab, placeTab, published, test } from './fixtures';
 
 // "Places that started alike" (ADR-0066, `twins/<CC>/<level>.json`) on the place page: the twins with their start values
 // and distance, links to their pages, the paths of one indicator, credits; keyboard and axe. Expected names and
-// distances come from the built file; the tests skip themselves while it is not published.
+// distances come from the built file; the tests skip themselves while it is not published. The section is in the
+// page's "Around" tab (2026-12-09).
 
 const DATA_DIR = join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data');
 
@@ -30,6 +31,7 @@ test('a county page lists its twins nearest first with their distance and links;
   const county = published.entity('nuts3', 'Cluj');
   const own = twins('nuts3').places.find((p) => p.id === county.id)!;
   await page.goto(`places/${county.id}`);
+  await openPlaceTab(page, 'around');
   await page.locator('lx-place-twins').scrollIntoViewIfNeeded();
   const section = page.getByTestId('place-twins');
   await expect(
@@ -84,7 +86,7 @@ test('a municipality page reads the paths of a large dataset from the places’ 
       placeFiles.push(r.url());
     }
   });
-  await page.goto(`places/${place.id}`);
+  await page.goto(`places/${place.id}?tab=around`);
   await page.locator('lx-place-twins').scrollIntoViewIfNeeded();
   const section = page.getByTestId('place-twins');
   await expect(section.locator('.twins-table tbody tr')).toHaveCount(place.twins.length + 1);
@@ -104,5 +106,8 @@ test('Analytics links the first compared place to its twins, which open at once'
   await expect(link).toBeVisible();
   await link.click();
   await expect(page).toHaveURL(new RegExp(`/places/${county.id}\\?twins=1$`));
+  // The link opens the Around tab, which holds the twins.
+  await expect(placeTab(page, 'around').link).toHaveAttribute('aria-current', 'page');
+  await expect(placeTab(page, 'around').panel).toBeVisible();
   await expect(page.getByTestId('place-twins')).toBeInViewport();
 });

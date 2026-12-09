@@ -80,6 +80,7 @@ async function openFixture(
   id: string,
   catalog: Catalog = placeCatalog(),
   source: FakeDataSource = new PlaceSource(catalog),
+  tab?: string,
 ): Promise<ComponentFixture<PlacePageComponent>> {
   TestBed.configureTestingModule({
     providers: [
@@ -90,6 +91,9 @@ async function openFixture(
   });
   const fixture = TestBed.createComponent(PlacePageComponent);
   fixture.componentRef.setInput('id', id);
+  if (tab) {
+    fixture.componentRef.setInput('tab', tab);
+  }
   await fixture.whenStable();
   return fixture;
 }
@@ -98,8 +102,9 @@ async function open(
   id: string,
   catalog: Catalog = placeCatalog(),
   source: FakeDataSource = new PlaceSource(catalog),
+  tab?: string,
 ): Promise<{ el: HTMLElement; router: Router }> {
-  const fixture = await openFixture(id, catalog, source);
+  const fixture = await openFixture(id, catalog, source, tab);
   return { el: fixture.nativeElement as HTMLElement, router: TestBed.inject(Router) };
 }
 
@@ -125,7 +130,21 @@ describe('PlacePageComponent', () => {
       '/places/XX',
     );
     expect(text(el.querySelector('lx-place-breadcrumbs [aria-current="page"]'))).toBe('North');
-    expect(el.querySelector('lx-section-nav a[href="#place-headlines"]')).not.toBeNull();
+    // The tabs: the Overview first and shown; a category tab names itself in the address.
+    const tabs = [...el.querySelectorAll('lx-place-tab-bar a')];
+    expect(tabs.map(text)).toEqual([
+      'Overview',
+      'Stands out',
+      'Economy',
+      'Demographics',
+      'Health',
+      'Around',
+      'Data and sources',
+    ]);
+    expect(tabs[0].getAttribute('aria-current')).toBe('page');
+    expect(tabs[2].getAttribute('href')).toBe('/?tab=economy');
+    expect(el.querySelector('[data-tab-panel="overview"]')?.hasAttribute('hidden')).toBe(false);
+    expect(el.querySelector('[data-tab-panel="economy"]')?.hasAttribute('hidden')).toBe(true);
     expect(el.querySelector('lx-copy-link')).not.toBeNull();
     const map = [...el.querySelectorAll('a')].find((a) => text(a) === 'Show on map');
     expect(map?.getAttribute('href')).toBe('/gods-eye?place=XX1');
@@ -139,7 +158,7 @@ describe('PlacePageComponent', () => {
     // The catalog's featured indicator (population) with the place's value.
     expect(text(el.querySelector('lx-kpi-card'))).toContain('100 people');
 
-    expect([...el.querySelectorAll('.values h3')].map(text)).toEqual([
+    expect([...el.querySelectorAll('.category-head h2')].map(text)).toEqual([
       'Economy',
       'Demographics',
       'Health',
@@ -152,6 +171,66 @@ describe('PlacePageComponent', () => {
     // Headings in order: h1, then h2 sections, then h3 categories.
     const levels = [...el.querySelectorAll('h1, h2, h3')].map((h) => Number(h.tagName[1]));
     levels.forEach((l, i) => expect(l - (levels[i - 1] ?? 0)).toBeLessThanOrEqual(1));
+  });
+
+  it('opens on an Overview of key values by category, each linked to its tab, the dataset and the map', async () => {
+    const { el } = await open('XX1');
+    const overview = el.querySelector<HTMLElement>(
+      '[data-tab-panel="overview"] lx-place-overview',
+    )!;
+    const cards = [...overview.querySelectorAll('article.card')];
+    expect(cards.map((c) => text(c.querySelector('h3')))).toEqual([
+      'Economy',
+      'Demographics',
+      'Health',
+    ]);
+    expect(cards[0].querySelector('a.card-title')?.getAttribute('href')).toBe('/?tab=economy');
+    expect(text(cards[0].querySelector('.metric-name'))).toBe('Income per person');
+    expect(cards[0].querySelector('.metric-name')?.getAttribute('href')).toBe(
+      '/datasets/xx-income#indicator-income',
+    );
+    expect(text(cards[0].querySelector('.metric-value'))).toContain('1,200 EUR');
+    expect(cards[0].querySelector('.metric-value a')?.getAttribute('href')).toContain(
+      '/explore?dataset=xx-income&indicator=income',
+    );
+    expect(text(cards[0].querySelector('.card-foot'))).toBe('See the 1 value');
+    // The big numbers and the fingerprint: one dot per ranked value, rows linking to their tabs.
+    expect(text(overview.querySelector('.stat'))).toContain('values in 3 categories');
+    const fp = [...overview.querySelectorAll('.fp-row')];
+    expect(fp.map((r) => text(r.querySelector('.fp-name')))).toEqual(['Economy', 'Demographics']);
+    expect(fp[0].querySelector('.fp-name')?.getAttribute('href')).toBe('/?tab=economy');
+    expect(fp[0].querySelectorAll('.fp-dot')).toHaveLength(1);
+    // Where it ranks: one key value per category with a position, its category linking to its tab.
+    const ranks = [...overview.querySelectorAll('lx-place-rank-plot .row')];
+    expect(ranks.map((r) => text(r.querySelector('.name')))).toEqual(['Economy', 'Demographics']);
+    expect(ranks[0].querySelector('.name')?.getAttribute('href')).toBe('/?tab=economy');
+    // A map button colours the map with that value; only one is pressed.
+    const buttons = [...overview.querySelectorAll<HTMLButtonElement>('lx-place-rank-plot .map-it')];
+    expect(buttons.length).toBe(2);
+    buttons[0].click();
+    await new Promise((r) => setTimeout(r));
+    expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
+  });
+
+  it('shows the tab the address names and slides it in from the side travelled', async () => {
+    const fixture = await openFixture('XX1', placeCatalog(), undefined, 'health');
+    const el = fixture.nativeElement as HTMLElement;
+    const shown = () =>
+      [...el.querySelectorAll('[data-tab-panel]')]
+        .filter((p) => !p.hasAttribute('hidden'))
+        .map((p) => p.getAttribute('data-tab-panel'));
+    expect(shown()).toEqual(['health']);
+    expect(el.querySelector('lx-place-tab-bar a[aria-current="page"]')?.textContent).toContain(
+      'Health',
+    );
+    fixture.componentRef.setInput('tab', 'economy');
+    await fixture.whenStable();
+    expect(shown()).toEqual(['economy']);
+    const panels = el.querySelector<HTMLElement>('.tab-panels')!;
+    expect(panels.style.getPropertyValue('--lx-tab-dir')).toBe('-1');
+    fixture.componentRef.setInput('tab', 'nope');
+    await fixture.whenStable();
+    expect(shown()).toEqual(['overview']);
   });
 
   it('gives each value its period, flag, verdict in words, rank and sparkline', async () => {
@@ -230,19 +309,29 @@ describe('PlacePageComponent', () => {
       })),
     }));
     const { el } = await open('XX1', placeCatalog(), source);
-    const items = [...el.querySelectorAll('.stand-out li')];
-    expect(items.map(text)).toEqual([
-      expect.stringContaining('Income per person: 1,200 EUR'),
-      expect.stringContaining('Population: 100 people'),
-      expect.stringContaining('Doctors: 42 people'),
+    const panel = el.querySelector('[data-tab-panel="stand-out"]')!;
+    // The best (or highest) first, then the worst (or lowest), each as a row of the chart.
+    expect([...panel.querySelectorAll('.group-head')].map(text)).toEqual([
+      'Among the best or highest',
+      'Among the worst or lowest',
     ]);
-    expect(text(items[0])).toContain(
-      'Better than 97.4% of regions (2nd best of 40). See all places on the map',
-    );
-    expect(items[0].querySelector('.lx-verdict-better')).not.toBeNull();
+    const items = [...panel.querySelectorAll('lx-place-rank-plot .row')];
+    expect(items.map(text)).toEqual([
+      expect.stringContaining('Income per person'),
+      expect.stringContaining('Population'),
+      expect.stringContaining('Doctors'),
+    ]);
+    expect(text(items[0])).toContain('1,200 EUR');
+    expect(text(items[0])).toContain('Better than 97.4% of regions (2nd best of 40)');
+    expect(items[0].querySelector('.value a')?.getAttribute('href')).toContain('/explore?');
+    expect(items[0].querySelector('lx-icon.lx-verdict-better')).not.toBeNull();
+    expect(text(items[1])).toContain('100 people');
     expect(text(items[1])).toContain('Lower than 97.4% of regions (39th highest of 40)');
-    expect(items[1].querySelector('.lx-verdict-lower')).not.toBeNull();
-    expect(el.querySelector('.stand-out .lx-verdict-worse')).toBeNull();
+    expect(items[1].querySelector('lx-icon.lx-verdict-lower')).not.toBeNull();
+    expect(panel.querySelector('lx-icon.lx-verdict-worse')).toBeNull();
+    // The Overview names them too and links to the tab.
+    const overview = el.querySelector('[data-tab-panel="overview"]')!;
+    expect(text(overview.querySelector('.stand-out-head'))).toBe('3 values stand out');
   });
 
   it('ranks among places of a similar size with the position words Explore uses', async () => {
@@ -373,16 +462,22 @@ describe('PlacePageComponent', () => {
 
     it('groups values by top-level category, child categories as sub-headings, each with its sources', async () => {
       const { el } = await open('XX1', sectionsCatalog(), new SectionsSource());
-      expect([...el.querySelectorAll('.values h3')].map(text)).toEqual([
+      expect([...el.querySelectorAll('.category-head h2')].map(text)).toEqual([
         'Economy',
         'Demographics',
         'Health',
       ]);
-      expect([...el.querySelectorAll('.values h4')].map(text)).toEqual(['Public money', 'Society']);
+      expect([...el.querySelectorAll('.subsection h3')].map(text)).toEqual([
+        'Public money',
+        'Society',
+      ]);
       const economy = sectionOf(el, 'economy');
-      expect(economy.querySelector('h4')?.closest('section')?.getAttribute('aria-labelledby')).toBe(
-        'place-category-public-money',
-      );
+      expect(
+        economy
+          .querySelector('.subsection h3')
+          ?.closest('section')
+          ?.getAttribute('aria-labelledby'),
+      ).toBe('place-category-public-money');
       expect(text(economy.querySelector('.section-sources'))).toBe(
         'Sources: Source: Test office · CC BY 4.0 (opens in a new tab)',
       );
@@ -428,7 +523,7 @@ describe('PlacePageComponent', () => {
 
     it('shows a county value on a municipality’s page as the county’s, with its source and a link', async () => {
       const { el } = await open(LAU_ID, sectionsCatalog(), new SectionsSource());
-      expect([...el.querySelectorAll('.values h3')].map(text)).toEqual([
+      expect([...el.querySelectorAll('.category-head h2')].map(text)).toEqual([
         'Economy',
         'Demographics',
         'Health',
@@ -472,7 +567,7 @@ describe('PlacePageComponent', () => {
 
     it('says so when the county’s file fails to load and keeps the place’s own values', async () => {
       const { el } = await open(LAU_ID, sectionsCatalog(), new SectionsSource(['XX1']));
-      expect(text(el.querySelector('.values [role="alert"]'))).toBe(
+      expect(text(el.querySelector('[role="alert"]'))).toBe(
         'The values of North could not be loaded.',
       );
       expect(rowOf(el, 'Grants paid')).toBeUndefined();
@@ -480,8 +575,9 @@ describe('PlacePageComponent', () => {
     });
 
     it('lists the two-source checks that list the place, with both sources, periods and why they differ', async () => {
-      const { el } = await open('XX2', sectionsCatalog(), new SectionsSource());
+      const { el } = await open('XX2', sectionsCatalog(), new SectionsSource(), 'data');
       const section = el.querySelector('section[aria-labelledby="place-two-sources"]')!;
+      expect(section.closest('[data-tab-panel="data"]')?.hasAttribute('hidden')).toBe(false);
       expect(text(section.querySelector('h2'))).toBe('Two sources');
       expect(text(section.querySelector('h3'))).toBe('Schools: the register and the map');
       const sides = [...section.querySelectorAll('dd')].map(text);
@@ -505,45 +601,20 @@ describe('PlacePageComponent', () => {
       ).toBe('/admin#xx-schools');
     });
 
-    it('loads checks.json only when the Two sources anchor comes into view (owner Q5, wave 16)', async () => {
-      const watchers: { send: (isIntersecting: boolean) => void; target?: Element }[] = [];
-      vi.stubGlobal(
-        'IntersectionObserver',
-        class {
-          private readonly watcher: (typeof watchers)[number];
-          constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
-            this.watcher = { send: (isIntersecting) => callback([{ isIntersecting }]) };
-            watchers.push(this.watcher);
-          }
-          observe(target: Element) {
-            this.watcher.target = target;
-          }
-          disconnect() {
-            this.watcher.send = () => undefined;
-          }
-        },
+    it('loads checks.json only when the Data and sources tab opens (owner Q5, wave 16)', async () => {
+      const source = new SectionsSource();
+      const checks = vi.spyOn(source, 'checks');
+      const fixture = await openFixture('XX2', sectionsCatalog(), source);
+      const el = fixture.nativeElement as HTMLElement;
+      expect(checks).not.toHaveBeenCalled();
+      expect(el.querySelector('section[aria-labelledby="place-two-sources"]')).toBeNull();
+      fixture.componentRef.setInput('tab', 'data');
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(checks).toHaveBeenCalledTimes(1);
+      expect(text(el.querySelector('section[aria-labelledby="place-two-sources"] h2'))).toBe(
+        'Two sources',
       );
-      try {
-        const source = new SectionsSource();
-        const checks = vi.spyOn(source, 'checks');
-        const fixture = await openFixture('XX2', sectionsCatalog(), source);
-        fixture.detectChanges();
-        await fixture.whenStable();
-        const el = fixture.nativeElement as HTMLElement;
-        expect(checks).not.toHaveBeenCalled();
-        expect(el.querySelector('section[aria-labelledby="place-two-sources"]')).toBeNull();
-        const watcher = watchers.find((w) => w.target?.classList.contains('checks-anchor'));
-        expect(watcher).toBeDefined();
-        watcher!.send(true);
-        await fixture.whenStable();
-        fixture.detectChanges();
-        expect(checks).toHaveBeenCalledTimes(1);
-        expect(text(el.querySelector('section[aria-labelledby="place-two-sources"] h2'))).toBe(
-          'Two sources',
-        );
-      } finally {
-        vi.unstubAllGlobals();
-      }
     });
 
     it('loads checks.json when printing starts, before the section was scrolled to', async () => {
@@ -551,6 +622,9 @@ describe('PlacePageComponent', () => {
         'IntersectionObserver',
         class {
           observe(): void {
+            return undefined;
+          }
+          unobserve(): void {
             return undefined;
           }
           disconnect(): void {
@@ -581,6 +655,9 @@ describe('PlacePageComponent', () => {
         'IntersectionObserver',
         class {
           observe(): void {
+            return undefined;
+          }
+          unobserve(): void {
             return undefined;
           }
           disconnect(): void {

@@ -1,0 +1,118 @@
+:host {
+  display: block;
+}
+// Big numbers under the hero: values, top and bottom tenths, data coverage.
+.stat-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--lx-border);
+  border-radius: var(--lx-radius);
+  background: var(--lx-surface);
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto -20% -60% auto;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--stat-tint, var(--lx-brand-from)) 16%, transparent),
+      transparent 70%
+    );
+    pointer-events: none;
+  }
+  &.good {
+    --stat-tint: var(--lx-better);
+  }
+  &.low {
+    --stat-tint: var(--lx-lower);
+  }
+  &:has(.stat-link) {
+    padding: 0;
+  }
+}
+.stat-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
+  &:hover,
+  &:focus-visible {
+    background: var(--lx-row-hover);
+    .stat-label {
+      color: var(--lx-accent);
+      text-decoration: underline;
+    }
+  }
+}
+.stat-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--stat-tint, var(--lx-accent));
+  background: color-mix(in srgb, var(--stat-tint, var(--lx-accent)) 12%, transparent);
+}
+.stat-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  .of {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--lx-text-secondary);
+  }
+}
+.stat-label {
+  font-size: 12px;
+  color: var(--lx-text-secondary);
+}
+.ring {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  transform: rotate(-90deg);
+  circle {
+    fill: none;
+    stroke-width: 6;
+  }
+}
+.ring-track {
+  stroke: var(--lx-track);
+}
+.ring-fill {
+  stroke: var(--lx-accent);
+  stroke-linecap: round;
+  animation: ring-draw var(--lx-motion-slow) var(--lx-ease-out) backwards;
+  animation-delay: 200ms;
+}
+@keyframes ring-draw {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}

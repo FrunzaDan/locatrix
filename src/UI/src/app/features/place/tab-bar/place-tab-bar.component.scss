@@ -5,7 +5,7 @@
   top: 56px;
   z-index: 5;
   margin: 0 -4px;
-  padding: 6px 4px;
+  padding: 6px 4px 4px;
   background: var(--lx-topbar);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--lx-border);
@@ -14,42 +14,58 @@
   position: relative;
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 0 4px;
   display: flex;
   gap: 4px;
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  // The row fades at its right edge, so a tab cut by the edge reads as "more this way".
+  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
-/* The marker slides under the current link; a list item that is not a link, hidden from assistive technology. */
+/* The marker slides under the current tab; a list item that is not a link, hidden from assistive technology. */
 .marker {
   position: absolute;
   left: 0;
-  bottom: -2px;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--lx-accent);
+  bottom: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--lx-brand-from), var(--lx-brand-to));
   pointer-events: none;
   transition:
-    transform var(--lx-motion-medium) var(--lx-ease-out),
-    width var(--lx-motion-medium) var(--lx-ease-out);
+    transform var(--lx-motion-slow) var(--lx-ease-spring),
+    width var(--lx-motion-slow) var(--lx-ease-spring);
 }
 a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 32px;
-  padding: 0 10px;
-  border-radius: 16px;
-  font-size: 13px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 18px;
+  font-size: 14px;
   white-space: nowrap;
   color: var(--lx-text-secondary);
   text-decoration: none;
+  touch-action: manipulation;
   transition:
     background-color var(--lx-motion-fast) var(--lx-ease-out),
-    color var(--lx-motion-fast) var(--lx-ease-out);
+    color var(--lx-motion-fast) var(--lx-ease-out),
+    transform var(--lx-motion-press) var(--lx-ease-out);
+  lx-icon {
+    transition: transform var(--lx-motion-medium) var(--lx-ease-spring);
+  }
   &:hover {
     background: var(--lx-surface-muted);
     color: var(--lx-text);
+    lx-icon {
+      transform: translateY(-1px) scale(1.12);
+    }
+  }
+  &:active {
+    transform: scale(0.96);
   }
   &.current {
     background: var(--lx-accent-soft);
@@ -58,13 +74,13 @@ a {
   }
   &:focus-visible {
     outline: 2px solid var(--lx-accent);
-    outline-offset: 1px;
+    outline-offset: -2px;
   }
 }
 .select {
   display: none;
   width: 100%;
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 8px;
   font: inherit;
   color: var(--lx-text);

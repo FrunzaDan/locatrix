@@ -41,6 +41,9 @@ meaningless and optional. Colour and accessibility: [web-colour-a11y](web-colour
   for an unknown id), `LIVE_LAYER_ICON`, `changeIcon` (direction only; better/worse stays with colour and words). Used on
   dataset cards and chips, KPI cards, place section nav, compare, correlation themes and cards, God's Eye overlays,
   scenes and points nearby. Icons sit beside words (`aria-hidden`), never alone.
+- Place page tabs (ADR-0078): a shown panel fades in from the side travelled (`--lx-tab-dir`, `lx-tab-in`; restarts
+  because `hidden` → shown restarts CSS animations); the tab marker springs; rank-plot dots slide in from the left
+  and fills grow, staggered; category cards lift, their top line grows on hover.
 - Pages (UX wave 2): correlation examples fold both ways (see [web-correlation](web-correlation.md)); Analytics tabs slide
   from the side travelled (`features/analytics/compare/compare-motion.ts`); map fills cross-fade on new values (a copy of the last frame faded
   over 280 ms, `shared/map/map-motion.ts`; none on the first draw, a level/theme change, a camera move or reduced motion);

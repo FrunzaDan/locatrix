@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Download, Locator, Page } from '@playwright/test';
-import { expect, mapReady, published, test } from './fixtures';
+import { expect, mapReady, openPlaceTabOf, published, test } from './fixtures';
 
 // "Download image" (wave 11, roadmap D7): a PNG of a map or chart with a footer drawn into it. The footer's words are
 // readable in the button's `data-footer` attribute (a test hook, the same lines the image carries).
@@ -71,7 +71,9 @@ test('downloads a chart of the correlation tab as a PNG with its footer', async 
 test('downloads a place page category card as a PNG', async ({ page }) => {
   const county = published.entity('nuts3', 'Cluj');
   await page.goto(`places/${county.id}`);
-  const card = page.locator('section.lx-card[aria-labelledby^="place-category-"]').first();
+  // The first category's card, in its tab (2026-12-09).
+  const card = page.locator('section.lx-card.category[aria-labelledby^="place-category-"]').first();
+  await openPlaceTabOf(page, card);
   await expect(card.locator('table.values-table').first()).toBeVisible();
   const exporter = card.locator('lx-image-export');
   await expect(exporter).toHaveAttribute('data-footer', new RegExp(`: ${county.name}`));

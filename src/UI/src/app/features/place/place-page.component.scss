@@ -3,11 +3,6 @@
   flex-direction: column;
   gap: 16px;
 }
-/* An empty box watched to load the "Two sources" section; it takes no room (it cancels its own gap). */
-.checks-anchor {
-  height: 0;
-  margin-top: -16px;
-}
 .header-actions {
   display: flex;
   gap: 8px;
@@ -29,30 +24,8 @@
 h2,
 h3,
 h4 {
-  // Headings are scroll targets: stay clear of the top bar and the table of contents.
+  // Headings are scroll targets: stay clear of the top bar and the tab bar.
   scroll-margin-top: 120px;
-}
-.kpi {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-// A card below the fold fades up once as it comes into view (`lxReveal`); never hidden in print or by default.
-.lx-reveal {
-  transition:
-    opacity var(--lx-motion-slow) var(--lx-ease-out),
-    transform var(--lx-motion-slow) var(--lx-ease-out),
-    box-shadow var(--lx-motion-medium) var(--lx-ease-out);
-}
-.lx-reveal-pending {
-  opacity: 0;
-  transform: translateY(16px);
-}
-@media print {
-  .lx-reveal-pending {
-    opacity: 1;
-    transform: none;
-  }
 }
 h2 {
   margin: 0 0 12px;
@@ -62,43 +35,11 @@ h3 {
   margin: 0 0 8px;
   font-size: 15px;
 }
-.values {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  > h2 {
-    margin: 0;
-  }
-}
-.kpis {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-}
 .links,
 .gaps {
   margin: 0;
   padding-left: 18px;
   line-height: 1.7;
-}
-.stand-out {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 14px;
-  li {
-    display: flex;
-    gap: 8px;
-    align-items: baseline;
-  }
-  lx-icon {
-    flex: none;
-    position: relative;
-    top: 3px;
-  }
 }
 .chips {
   list-style: none;
@@ -259,4 +200,129 @@ h4 {
   vertical-align: -4px;
   margin-right: 8px;
   color: var(--lx-accent);
+}
+
+// The tabs' panels (2026-12-09): one shown at a time; the new one fades in from the side travelled
+// (`--lx-tab-dir`: -1 from the left, 1 from the right, 0 at first). Every panel prints.
+.tab-panels {
+  display: block;
+  min-width: 0;
+}
+.tab-panel:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: lx-tab-in var(--lx-motion-slow) var(--lx-ease-out) both;
+}
+@keyframes lx-tab-in {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--lx-tab-dir, 0) * 32px), 6px);
+  }
+}
+@media print {
+  .tab-panel,
+  .tab-panel[hidden] {
+    display: flex !important;
+    flex-direction: column;
+    gap: 16px;
+    animation: none;
+  }
+}
+.dataset {
+  scroll-margin-top: 120px;
+}
+.category-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+  .image-export {
+    margin: 0 0 0 auto;
+  }
+}
+.category-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.badge {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--lx-accent);
+  background: var(--lx-accent-soft);
+  animation: lx-badge-in var(--lx-motion-slow) var(--lx-ease-spring) backwards;
+}
+@keyframes lx-badge-in {
+  from {
+    transform: scale(0.6) rotate(-12deg);
+    opacity: 0;
+  }
+}
+.key-values {
+  margin: 0 0 16px;
+  padding: 12px 16px 8px;
+  border-radius: var(--lx-radius);
+  background: var(--lx-surface-muted);
+}
+.group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 8px;
+  font-size: 14px;
+  lx-icon {
+    color: var(--lx-accent);
+  }
+}
+.key-values .group-head {
+  margin-top: 0;
+}
+.subsection h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 8px;
+  font-size: 15px;
+  lx-icon {
+    color: var(--lx-accent);
+  }
+}
+// Links to each dataset of the category: chips that scroll to its table.
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0 10px;
+    border-radius: 14px;
+    font-size: 12px;
+    color: var(--lx-chip-text);
+    background: var(--lx-chip);
+    text-decoration: none;
+    transition:
+      background-color var(--lx-motion-fast) var(--lx-ease-out),
+      color var(--lx-motion-fast) var(--lx-ease-out),
+      transform var(--lx-motion-press) var(--lx-ease-out);
+    &:hover,
+    &:focus-visible {
+      background: var(--lx-accent-soft);
+      color: var(--lx-accent);
+    }
+    &:active {
+      transform: scale(0.95);
+    }
+  }
 }

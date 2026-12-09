@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test as base, type ConsoleMessage, type Page } from '@playwright/test';
+import {
+  expect,
+  test as base,
+  type ConsoleMessage,
+  type Locator,
+  type Page,
+} from '@playwright/test';
 
 /** The data shipped with the production build: expected values come from here, never from literals. */
 const DATA_DIR = join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data');
@@ -221,4 +227,63 @@ export function param(page: Page, name: string): string | null {
 
 export function zoomOf(page: Page): number {
   return Number((param(page, 'view') ?? '0,0,0').split(',')[2]);
+}
+
+/** A tab of the place page (2026-12-09): its link in the tab bar and its panel. */
+export function placeTab(page: Page, id: string): { link: Locator; panel: Locator } {
+  return {
+    link: page.locator(`lx-place-tab-bar a[data-tab="${id}"]`),
+    panel: page.locator(`#place-tab-panels > div.tab-panel[data-tab-panel="${id}"]`),
+  };
+}
+
+/**
+ * Opens a tab of the place page with its link and waits until it is the current one: the link marked
+ * `aria-current="page"`, its panel shown and the address naming it (`?tab=<id>`; the Overview has none). Returns the
+ * panel.
+ */
+export async function openPlaceTab(page: Page, id: string): Promise<Locator> {
+  const { link, panel } = placeTab(page, id);
+  await link.click();
+  await expect(link).toHaveAttribute('aria-current', 'page');
+  await expect(panel).toBeVisible();
+  if (id === 'overview') {
+    await expect.poll(() => param(page, 'tab')).toBeNull();
+  } else {
+    await expect.poll(() => param(page, 'tab')).toBe(id);
+  }
+  return panel;
+}
+
+/** Opens the place-page tab whose panel holds `part` (all panels are in the page, the others hidden). */
+export async function openPlaceTabOf(page: Page, part: Locator): Promise<Locator> {
+  const first = part.first();
+  await expect(first).toBeAttached();
+  const id = await first.evaluate(
+    (el) => el.closest('#place-tab-panels > div.tab-panel')?.getAttribute('data-tab-panel') ?? null,
+  );
+  expect(id, 'the part is in a tab panel').not.toBeNull();
+  return openPlaceTab(page, id!);
+}
+
+/**
+ * Shows every panel of the place page at once, as the page was before its tabs (and as it prints, in screen styles),
+ * for one axe run over the whole page: axe skips hidden panels, and one run per tab walks the ~47k-element page each
+ * time (over 180 s). Returns the function that hides them again; the app re-hides them on the next change of tab.
+ */
+export async function showEveryPlaceTab(page: Page): Promise<() => Promise<void>> {
+  const mark = 'data-lx-shown-for-test';
+  await page.evaluate((name) => {
+    for (const el of document.querySelectorAll('#place-tab-panels > div.tab-panel[hidden]')) {
+      el.removeAttribute('hidden');
+      el.setAttribute(name, '');
+    }
+  }, mark);
+  return () =>
+    page.evaluate((name) => {
+      for (const el of document.querySelectorAll(`[${name}]`)) {
+        el.setAttribute('hidden', '');
+        el.removeAttribute(name);
+      }
+    }, mark);
 }
