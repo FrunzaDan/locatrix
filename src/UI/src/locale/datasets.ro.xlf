@@ -381,15 +381,6 @@
         <target>Partea <ph id="0" equiv="INTERPOLATION"/> din <ph id="1" equiv="INTERPOLATION_1"/></target>
       </segment>
     </unit>
-    <unit id="datasets.datasetDetail.overview">
-      <notes>
-        <note category="description">Heading of the dataset&apos;s metadata card</note>
-      </notes>
-      <segment>
-        <source> Overview </source>
-        <target>Prezentare generală</target>
-      </segment>
-    </unit>
     <unit id="datasets.datasetDetail.status">
       <notes>
         <note category="description">Dataset metadata: publication status</note>

@@ -58,3 +58,6 @@ The MapLibre choropleth map, its levels, basemap, tiled boundaries, overlays and
   scale or theme changed (`sameStates`); opacity, selection, outlines and overlays no longer re-upload every tile.
   `highlight` (a legend entry, `MapHighlight`) dims the other places with one paint expression over the feature-state
   (`highlightCondition`: class by drawn colour, no data and gaps by the no-data colour); `resetView` adds a control.
+- Small maps (UX wave 3): `shared/map/small-multiples/` (README) draws SVG paths from a level's GeoJSON, projected
+  once per features array, with a roving-focus list for the keyboard; no MapLibre per map. `cooperativeGestures` on
+  `lx-choropleth-map`: the wheel scrolls the page (Overview maps).

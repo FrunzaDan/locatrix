@@ -53,6 +53,8 @@ test('Datasets list and a dataset', { tag: '@smoke' }, async ({ page }) => {
 test('Analytics, compare and correlation', async ({ page }) => {
   await page.goto('analytics');
   await expect(page.locator('lx-compare-panel')).toBeVisible();
+  // The featured comparison's rows, which rise in after their data: audited once they are there.
+  await expect(page.locator('lx-compare-panel tbody tr').first()).toBeVisible();
   await audit(page);
   await page.goto('analytics?places=');
   await expect(page.locator('lx-compare-panel')).toBeVisible();

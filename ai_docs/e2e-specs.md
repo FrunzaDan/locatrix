@@ -37,6 +37,15 @@ history. How the suite runs, its tiers and conventions: [e2e-tests](e2e-tests.md
 - Waves A–C (God's Eye console, time, analyst): locators moved to the timeline bar; 13 stale selectors fixed in the
   specs of `d0b4970` and `6e1f4ed` (full run 2026-12-08). 2026-12-09: `dark-mode` (place page) and `change-map`
   (God's Eye dossier) audit by part (ADR-0072 amendment); full desktop 269 passed in 10.1 min.
+- Place tabs (ADR-0078): place specs open a tab first (`openPlaceTab`, `showEveryPlaceTab` for one whole-page axe run,
+  6 min timeout). UX wave 3 (ADR-0079, written, not run in the wave): `dataset-overview` (tabs, Overview, old
+  `#indicator-` anchor → `?tab=indicators`), `category-page` (hero, maps, datasets, alias, unknown id, axe),
+  `global-search` and `shell-nav` (palette), `performance` (waits for `#lx-search-trigger`). UX wave 4 (written, not
+  run): tab links by `[data-testid="place-tabs"|"dataset-tabs"] a[data-tab]`; `place-versus`, `place-inside-maps`,
+  `my-places`; a phone test (arrows, swipe) in `dataset-overview`; `place-twins` exact names + Compare link.
+- Full run 2026-12-10 (waves 3–5): 286 desktop + 27 timing passed after fixes (search button and palette named by
+  their text, key hints drawn from CSS; 24 px compact source and member links; tab-aware selectors); the timetable
+  dossier test audits the dossier, 2 min timeout.
 
 ## Performance budget history
 
@@ -49,5 +58,12 @@ history. How the suite runs, its tiers and conventions: [e2e-tests](e2e-tests.md
   1,168,472; featured default); analytics-compare 133,340 B gzip.
 - Wave 17: remeasured (catalog +~20 % from 190 indicators and 17 sources: dashboard `catalogRaw` 691,352; God's Eye
   live data 741 → 352 kB gzip, the timetable now loads on a button).
+- 2026-12-10 (after UX waves 3–5): catalog +19 % (new data). Place and dataset cases wait for the Overview map
+  (`contentAndMap`; measuring before it raced): place-uat JS 324 → 1,086 kB gzip, data 380 → 1,357 kB (MapLibre's
+  worker, tiles, the national `ro-population-uat` colouring the map), ready 1.9 → 4.3 s; dataset-detail JS 790 kB.
+  Same day, cheaper: split at 1 MiB (ADR-0009) and later loads → place-uat JS 884 kB, data 669 kB; dataset-detail
+  data 1,145 → 593 kB (build report only on Details); dashboard +9 requests (key figures read yearly files).
+  Then tab panels built on first open (ADR-0078): place-uat ready 4.3 → 3.0 s (software WebGL; MapLibre's GPU setup
+  is most of the rest, 0.3 s on a real GPU).
 - Durations: full desktop 837 → 615 s (wave 22, ADR-0072), 10.1 min (2026-12-09); slowest specs are timetable,
   place-page, dark-mode, live and nearby (target ≤ 8 min not met).

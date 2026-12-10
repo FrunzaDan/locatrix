@@ -98,6 +98,7 @@ import {
   rankPeriods,
   RankPoint,
 } from '../../../shared/analytics/rank-history';
+import { PlacePreviewDirective } from '../../../shared/place-preview/place-preview.directive';
 
 /** The two views of the comparison chart. */
 type CompareView = 'values' | 'ranks';
@@ -110,6 +111,7 @@ type CompareView = 'values' | 'ranks';
   selector: 'lx-compare-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlacePreviewDirective,
     ImageExportComponent,
     MatAutocompleteModule,
     MatButton,

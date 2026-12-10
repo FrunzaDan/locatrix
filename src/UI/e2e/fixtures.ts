@@ -118,11 +118,18 @@ export const published = {
     }
     return dataset;
   },
-  /** Published rows of a dataset: [indicator, geo, period, value, flag?] (the flag column is optional). */
+  /**
+   * Published rows of a dataset: [indicator, geo, period, value, flag?] (the flag column is optional). A dataset over
+   * the split size is a manifest of yearly files (ADR-0009 amendments): their rows, joined in year order.
+   */
   rows(datasetId: string): [string, string, string, number, (string | null)?][] {
-    return readJson<{ rows: [string, string, string, number, (string | null)?][] }>(
+    type Row = [string, string, string, number, (string | null)?];
+    const file = readJson<{ rows?: Row[]; parts?: { path: string }[] }>(
       this.dataset(datasetId).observationsPath,
-    ).rows;
+    );
+    return (
+      file.rows ?? (file.parts ?? []).flatMap((part) => readJson<{ rows: Row[] }>(part.path).rows)
+    );
   },
   overlay(id: string): OverlayEntry {
     const overlay = this.catalog().overlays?.find((o) => o.id === id);
@@ -232,7 +239,7 @@ export function zoomOf(page: Page): number {
 /** A tab of the place page (2026-12-09): its link in the tab bar and its panel. */
 export function placeTab(page: Page, id: string): { link: Locator; panel: Locator } {
   return {
-    link: page.locator(`lx-place-tab-bar a[data-tab="${id}"]`),
+    link: page.locator(`[data-testid="place-tabs"] a[data-tab="${id}"]`),
     panel: page.locator(`#place-tab-panels > div.tab-panel[data-tab-panel="${id}"]`),
   };
 }
@@ -257,6 +264,7 @@ export async function openPlaceTab(page: Page, id: string): Promise<Locator> {
 
 /** Opens the place-page tab whose panel holds `part` (all panels are in the page, the others hidden). */
 export async function openPlaceTabOf(page: Page, part: Locator): Promise<Locator> {
+  await buildEveryPlaceTab(page);
   const first = part.first();
   await expect(first).toBeAttached();
   const id = await first.evaluate(
@@ -267,12 +275,22 @@ export async function openPlaceTabOf(page: Page, part: Locator): Promise<Locator
 }
 
 /**
+ * Builds every panel of the place page, still hidden: a tab's panel is built when first opened or when printing is
+ * coming (`builtTabs`, ADR-0078 amendment), and `beforeprint` builds them all. For a test that looks at every tab.
+ */
+export async function buildEveryPlaceTab(page: Page): Promise<void> {
+  await expect(page.locator('#place-tab-panels')).toBeAttached();
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+}
+
+/**
  * Shows every panel of the place page at once, as the page was before its tabs (and as it prints, in screen styles),
  * for one axe run over the whole page: axe skips hidden panels, and one run per tab walks the ~47k-element page each
  * time (over 180 s). Returns the function that hides them again; the app re-hides them on the next change of tab.
  */
 export async function showEveryPlaceTab(page: Page): Promise<() => Promise<void>> {
   const mark = 'data-lx-shown-for-test';
+  await buildEveryPlaceTab(page);
   await page.evaluate((name) => {
     for (const el of document.querySelectorAll('#place-tab-panels > div.tab-panel[hidden]')) {
       el.removeAttribute('hidden');

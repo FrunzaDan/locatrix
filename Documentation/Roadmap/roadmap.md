@@ -3,17 +3,17 @@
 What is left to do and what waits for the owner. Done work: [history.md](history.md). Current state and known issues:
 `ai_docs/status.md`. A prepared or running wave: `agent-plan-<date>.md` in this folder.
 
-## Where we are (after wave 24, 2026-12-09)
+## Where we are (after UX waves 3–5, 2026-12-09)
 
 Milestone 1 (static data platform) is done and well past its scope: 244 datasets (2,099 indicators), 26 overlays and 96
-cited sources at country, region, county and UAT level (catalog of the wave 21 build); place pages with twins, search, God's Eye,
+cited sources at country, region, county and UAT level (catalog of the wave 21 build); tabbed place and dataset pages with Overviews, category pages, a search palette, place previews and page transitions (ADR-0078/0079); twins, God's Eye,
 Analytics (compare, correlation with a matrix, Groups, Links found, Gaps, "hard questions"), English and
 Romanian, WCAG-checked; live earthquakes and scheduled trains in God's Eye. Still static (ADR-0001): no backend has been needed. Nothing is released yet.
 
 | Milestone | Goal | State |
 |---|---|---|
 | M1 Static data platform | Real Romanian data end to end, every number cited | Done 2026-12-03 |
-| M1.5 Public static release | Host, data out of git, Romanian reviewed | Owner-led; data bundle on (ADR-0039, `data-2026-12-07T15-38-37Z`) |
+| M1.5 Public static release | Host, data out of git, Romanian reviewed | Owner-led; data bundle on (ADR-0039, `data-2026-12-10T05-35-48Z`) |
 | M2 Platform backend | API, PostgreSQL/PostGIS, jobs, geography versioning, auth, a proxy for live feeds | When a trigger holds |
 | M3 Private data, advanced analytics | Uploads, spatial joins, composite indices, a second country | Later |
 
@@ -77,7 +77,7 @@ Other candidates (each needs its licence checked by the agent):
   "Points nearby" checkboxes); more cited targets (Romania's national 2030 commitments, if the owner wants them).
 - **Site:** map questions (guided views that ask and point, never state a result); Explore's category filter in the link (only if the owner wants it).
 - **Release (owner-led):** a host (`Documentation/Hosting.md`, `tools/host/check-host.sh`); the data bundle is on (ADR-0039;
-  `data-2026-12-07T15-38-37Z` pinned); native-speaker review of the Romanian; scheduled `build --changed` and basemap refresh in
+  `data-2026-12-10T05-35-48Z` pinned); native-speaker review of the Romanian; scheduled `build --changed` and basemap refresh in
   the owner's CI; the IGSU flood package expires 2027-02-24 (builds warn from 2026-12-26).
 
 ## Not possible now (and why)
@@ -104,6 +104,7 @@ Other candidates (each needs its licence checked by the agent):
 | O9 | New sources | ONRC aggregates: DPIA written and used in wave 24 (Research 13, assumed); NetCDF and CORINE tooling ADRs |
 | O10 | M2 trigger 3 | Reword to "a source that cannot be reduced to aggregates at build time" (ADR-0053) / keep |
 | O20 | Dark mode leftovers (wave 12) | Sequential ramps lifted in dark (today) / reversed; plain dark basemap `black` / `dark`; an expired flood package fails the build (today) / warns |
+| O22 | UX waves 3–5 (2026-12-09, ADR-0079), **assumed** | Dataset page: Overview first, old `#indicator-` → Indicators tab / one scroll; category maps SVG at the largest non-tiled level / MapLibre; previews pointer-only after 350 ms / touch long-press; God's Eye keeps `/` and Ctrl+K for its box / the palette always; My places in `localStorage`, 12, build-day stamps (same-day changes missed) / finer stamps; `?vs=` any place of the same level, an unusable `vs` still shows the tab with a picker / no tab; inside maps on Explore's scale (country reference), heavy levels after "Show maps" / the place as reference; time on the Overview map loads the whole range on Play like Explore / lazily; phone: a compact strip with arrows, no select at any width / a bottom bar; morphs only on links whose text is the destination title / also breadcrumbs and Explore's place link. **Owner:** the Overview card heading opens the category page (the foot opens the tab) |
 | O21 | UX wave 2 (2026-12-06), **assumed** | Category icons as a UI map by catalog category id (today) / an `icon` on catalog categories; "Recently changed" dot for 30 days (today) / another window; rank step arrows grey (today) / coloured by cited direction; 3D quarter turn once per app load (today) / per visit; per-level entity counts in the catalog for real coverage bars on dataset cards (not built) |
 | O19 | Waves 15–16 questions, **taken at the recommendation, marked "assumed"** | POIM per county; one description file per dataset; no country values on county/UAT pages; no comparison words on sensitive values; `checks.json` on scroll; RO-ADAPT `txge35`, `hwd`, 1971–2000 reference, 2 decimals; misplaced rail stations flagged; SEAP 2026 after Q4; indictment and programme-money notes; person-named parties by abbreviation; USGS live only, no proxy, no webcam layer; scheduled trains from timetables; elections 2012/2019, voters by age and sex (counts and shares, one dataset per election type); minority deputies and the Senate. The owner may overturn any |
 | ADRs | Proposed, waiting for acceptance | 0046–0049 (wave 15, implemented), 0050–0053 (wave 16, implemented), 0054–0055 (wave 17, implemented), 0056 (UX wave, implemented), 0057 (wave 18, implemented), 0058 (wave 19, implemented), 0065–0066 (wave 20, implemented), 0068–0069 (wave 20, nothing built), 0071–0076 (waves 22, A, B, C, 23, implemented), 0077 (wave 24, implemented) |

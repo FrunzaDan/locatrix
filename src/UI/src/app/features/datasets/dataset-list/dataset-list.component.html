@@ -203,7 +203,7 @@
   @for (key of [filterKey()]; track key) {
     <div class="grid lx-stagger">
       @for (d of filtered(); track d.id; let i = $index) {
-        <a class="card lx-card" [style.--lx-i]="i" [routerLink]="link(d.id).commands">
+        <a class="card lx-card" [style.--lx-i]="i" [routerLink]="link(d.id).commands" lxMorph="h2">
           <div class="top">
             <span class="category"
               ><lx-icon class="category-icon" [name]="categoryIcon(d.category)" [size]="16" />{{

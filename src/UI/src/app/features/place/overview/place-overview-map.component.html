@@ -1,6 +1,6 @@
 @if (level()) {
   <figure class="overview-map" [attr.aria-busy]="loading()">
-    <div class="map-box">
+    <div class="map-box" lxSamePageMorph="place-map">
       @if (failed()) {
         <lx-view-state
           class="state"
@@ -59,8 +59,32 @@
         }
       }
     </div>
+    @if (timePeriods().length > 1) {
+      <lx-period-player
+        class="time"
+        [periods]="timePeriods()"
+        [period]="period()"
+        [prepare]="playPrepare()"
+        [busy]="playBusy()"
+        [suspended]="suspended() || !inView()"
+        (periodChange)="pickPeriod($event)"
+        (scaleChange)="playScale.set($event)"
+      />
+    }
     <figcaption class="caption">
-      <p class="what">{{ caption() }}</p>
+      <p class="what">
+        {{ caption() }}
+        @if (stepping()) {
+          <span
+            class="stepping lx-spinner"
+            role="status"
+            aria-label="Loading the period"
+            i18n-aria-label="
+              Spinner after a place's overview map caption while the next period
+              loads@@overviewTime.map.stepping"
+          ></span>
+        }
+      </p>
       @if (noValues(); as text) {
         <p class="note" role="status">{{ text }}</p>
       }

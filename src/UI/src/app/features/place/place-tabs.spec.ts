@@ -28,6 +28,28 @@ describe('place tabs', () => {
     );
   });
 
+  it('adds the side-by-side tab right after the Overview while the address names another place', () => {
+    const named = placeTabs({
+      hasPlace: true,
+      isCountry: false,
+      sections,
+      versus: { name: 'Cluj' },
+    });
+    expect(named.map((t) => t.id).slice(0, 3)).toEqual(['overview', 'versus', 'stand-out']);
+    expect(named[1].label).toBe('vs Cluj');
+    const plain = placeTabs({ hasPlace: true, isCountry: false, sections, versus: { name: null } });
+    expect(plain[1].label).toBe('Side by side');
+    expect(placeTabs({ hasPlace: true, isCountry: false, sections, versus: null })[1].id).toBe(
+      'stand-out',
+    );
+    // Without a file there is nothing to put side by side.
+    expect(
+      placeTabs({ hasPlace: false, isCountry: false, sections: [], versus: { name: 'Cluj' } }).map(
+        (t) => t.id,
+      ),
+    ).toEqual(['overview', 'around']);
+  });
+
   it('shows the tab the address names when the page has it, else the Overview', () => {
     const tabs = placeTabs({ hasPlace: true, isCountry: false, sections });
     expect(activeTab(tabs, 'health')).toBe('health');

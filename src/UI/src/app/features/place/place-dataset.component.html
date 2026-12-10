@@ -72,7 +72,7 @@
                     Under an indicator on a lower level's page whose value is the county's (or
                     another place's that contains it), never the place's own; PLACE links to its
                     page, e.g. Cluj's value@@placeSections.dataset.ancestorValue"
-                  ><a [routerLink]="['/places', from.id]">{{
+                  ><a [routerLink]="['/places', from.id]" [lxPlacePreview]="from.id">{{
                     from.name // i18n(ph="place")
                   }}</a
                   >’s value</span
@@ -222,7 +222,7 @@
               Under a full bar of parts of a whole on a lower level's page whose values are the
               county's (or another place's that contains it); PLACE links to its page, e.g. Cluj's
               values@@placeSections.dataset.ancestorValues"
-            ><a [routerLink]="['/places', from.id]">{{
+            ><a [routerLink]="['/places', from.id]" [lxPlacePreview]="from.id">{{
               from.name // i18n(ph="place")
             }}</a
             >’s values</span

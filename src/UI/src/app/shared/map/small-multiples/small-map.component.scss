@@ -1,0 +1,82 @@
+:host {
+  display: block;
+}
+.frame {
+  position: relative;
+  border-radius: calc(var(--lx-radius) - 4px);
+  background: var(--lx-map-bg);
+  padding: 6px;
+  // The list is visually hidden: its focus shows as a ring round the whole map.
+  &:has(.list :focus-visible) {
+    outline: 2px solid var(--lx-accent);
+    outline-offset: 2px;
+  }
+}
+.drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.place {
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+  fill-rule: evenodd;
+  cursor: pointer;
+}
+.selected,
+.active {
+  fill: none;
+  fill-rule: evenodd;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.selected {
+  stroke: var(--lx-text);
+  stroke-width: 1.6;
+}
+.active {
+  stroke: var(--lx-accent);
+  stroke-width: 2;
+}
+.frame.picking .place:not(:hover) {
+  opacity: 0.86;
+}
+.tip {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, calc(-100% - 6px));
+  display: flex;
+  flex-direction: column;
+  max-width: 180px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--lx-panel-solid);
+  color: var(--lx-text);
+  box-shadow: var(--lx-shadow);
+  font-size: 12px;
+  line-height: 1.3;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.tip-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .place {
+    transition:
+      fill var(--lx-motion-medium) var(--lx-ease-out),
+      opacity var(--lx-motion-fast) var(--lx-ease-out);
+  }
+  .tip {
+    animation: lx-small-map-tip var(--lx-motion-fast) var(--lx-ease-out);
+  }
+}
+@keyframes lx-small-map-tip {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 2px));
+  }
+}

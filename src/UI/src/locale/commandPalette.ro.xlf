@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "commandPalette" area (ADR-0026, ai_docs/i18n.md): ids start with "commandPalette.". Command palette (search everything) (UX wave 3, ADR-0079). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="commandPalette.empty">
+      <notes>
+        <note category="description">Shown in the search when nothing matches the text typed</note>
+      </notes>
+      <segment>
+        <source> Nothing found. Try a place, an indicator, a dataset or a page. </source>
+        <target> Nu s-a găsit nimic. Încercați un loc, un indicator, un set de date sau o pagină. </target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.keys.move">
+      <notes>
+        <note category="description">Key hint at the foot of the search</note>
+      </notes>
+      <segment>
+        <source>move</source>
+        <target>mutare</target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.keys.open">
+      <notes>
+        <note category="description">Key hint at the foot of the search</note>
+      </notes>
+      <segment>
+        <source>open</source>
+        <target>deschidere</target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.keys.explore">
+      <notes>
+        <note category="description">Key hint at the foot of the search; Shift+Enter opens an indicator in
+        Explore</note>
+      </notes>
+      <segment>
+        <source>Explore</source>
+        <target>Explorare</target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.keys.close">
+      <notes>
+        <note category="description">Key hint at the foot of the search</note>
+      </notes>
+      <segment>
+        <source>close</source>
+        <target>închidere</target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.keys.described">
+      <notes>
+        <note category="description">Said with the search field: its keys</note>
+      </notes>
+      <segment>
+        <source> Up and down arrows move through the results, Page Up and Page Down between groups, Enter opens the result, Shift and Enter opens an indicator in Explore.
+</source>
+        <target> Săgețile sus și jos parcurg rezultatele, Page Up și Page Down trec între grupuri, Enter deschide rezultatul, Shift și Enter deschid un indicator în Explorare.
+</target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.preview.level">
+      <notes>
+        <note category="description">Label of a place&apos;s level in the search preview</note>
+      </notes>
+      <segment>
+        <source> Level </source>
+        <target> Nivel </target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.preview.partOf">
+      <notes>
+        <note category="description">Label of the place a place lies in, in the search
+                  preview</note>
+      </notes>
+      <segment>
+        <source> Part of </source>
+        <target> Face parte din </target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.preview.openPlace">
+      <notes>
+        <note category="description">Link in the search preview to the place&apos;s page</note>
+      </notes>
+      <segment>
+        <source>Open the place page</source>
+        <target>Deschideți pagina locului</target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.preview.unit">
+      <notes>
+        <note category="description">Label of an indicator&apos;s unit in the search preview</note>
+      </notes>
+      <segment>
+        <source> Unit </source>
+        <target> Unitate </target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.preview.openIndicator">
+      <notes>
+        <note category="description">Link in the search preview to the indicator on its dataset&apos;s
+                  page</note>
+      </notes>
+      <segment>
+        <source>Open in the dataset</source>
+        <target>Deschideți în setul de date</target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.preview.licence">
+      <notes>
+        <note category="description">Label of a dataset&apos;s licence in the search preview</note>
+      </notes>
+      <segment>
+        <source> Licence </source>
+        <target> Licență </target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.preview.page">
+      <notes>
+        <note category="description">Search preview of a page or a tab of the current page</note>
+      </notes>
+      <segment>
+        <source> Enter opens it. </source>
+        <target> Enter o deschide. </target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.preview.keys">
+      <notes>
+        <note category="description">Before a page&apos;s keyboard shortcut in the search preview</note>
+      </notes>
+      <segment>
+        <source>Keys:</source>
+        <target>Taste:</target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.search.label">
+      <notes>
+        <note category="description">Accessible name of the search field and of the top bar button that opens it; the search finds places, data, categories, pages and the current page&apos;s tabs</note>
+      </notes>
+      <segment>
+        <source>Search places, data and pages</source>
+        <target>Căutați locuri, date și pagini</target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.results.label">
+      <notes>
+        <note category="description">Accessible name of the list of search results</note>
+      </notes>
+      <segment>
+        <source>Results</source>
+        <target>Rezultate</target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.group.tabs">
+      <notes>
+        <note category="description">Heading of the search results that are tabs of the page shown now</note>
+      </notes>
+      <segment>
+        <source>On this page</source>
+        <target>Pe această pagină</target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.group.categories">
+      <notes>
+        <note category="description">Heading of the categories group in the search results</note>
+      </notes>
+      <segment>
+        <source>Categories</source>
+        <target>Categorii</target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.group.pages">
+      <notes>
+        <note category="description">Heading of the group of the app&apos;s pages in the search results</note>
+      </notes>
+      <segment>
+        <source>Pages</source>
+        <target>Pagini</target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.category.datasetsOne">
+      <notes>
+        <note category="description">How many datasets a category holds, in a search result, plural form &quot;one&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> dataset</source>
+        <target><ph id="0" equiv="count" disp="n"/> set de date</target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.category.datasetsFew">
+      <notes>
+        <note category="description">How many datasets a category holds, plural form &quot;few&quot; (Romanian 0, 2–19, 101–119…; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> datasets</source>
+        <target><ph id="0" equiv="count" disp="n"/> seturi de date</target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.category.datasetsOther">
+      <notes>
+        <note category="description">How many datasets a category holds, plural form &quot;other&quot; (English 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> datasets</source>
+        <target><ph id="0" equiv="count" disp="n"/> de seturi de date</target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.preview.explore">
+      <notes>
+        <note category="description">Link in the search preview (and under the results on small screens) to the active indicator in Explore</note>
+      </notes>
+      <segment>
+        <source>Open in Explore</source>
+        <target>Deschideți în Explorare</target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.preview.levels">
+      <notes>
+        <note category="description">Label of the levels a dataset is published at, in the search preview</note>
+      </notes>
+      <segment>
+        <source>Levels</source>
+        <target>Niveluri</target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.preview.periods">
+      <notes>
+        <note category="description">Label of a dataset&apos;s first and last period, in the search preview</note>
+      </notes>
+      <segment>
+        <source>Periods</source>
+        <target>Perioade</target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.shortcuts.or">
+      <notes>
+        <note category="description">Between two keys that do the same, / or Ctrl+K</note>
+      </notes>
+      <segment>
+        <source>or</source>
+        <target>sau</target>
+      </segment>
+    </unit>
+    <unit id="commandPalette.shortcuts.search">
+      <notes>
+        <note category="description">Line of the keyboard shortcuts sheet; the search finds places, data, categories, pages and the current page&apos;s tabs</note>
+      </notes>
+      <segment>
+        <source>Search places, data and pages</source>
+        <target>Căutați locuri, date și pagini</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

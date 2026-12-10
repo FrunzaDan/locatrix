@@ -15,6 +15,7 @@
         >
       </a>
       <lx-copy-link />
+      <lx-pin-place [placeId]="e.id" />
     </div>
   </lx-page-header>
   <ul class="hero-facts lx-stagger" data-testid="place-hero-facts">
@@ -33,12 +34,14 @@
     <lx-place-breadcrumbs [trail]="trail()" [current]="e.name" [label]="crumbsLabel" />
   }
   @if (place()) {
-    <lx-place-tab-bar
+    <lx-tab-bar
       class="no-print"
       [tabs]="tabs()"
       [active]="active()"
       [label]="tabsLabel"
       panelId="place-tab-panels"
+      [clear]="['twins']"
+      testId="place-tabs"
     />
   }
 
@@ -126,6 +129,16 @@
       [style.--lx-tab-dir]="direction()"
       [attr.data-active-tab]="active()"
     >
+      @if (versus().kind !== 'none') {
+        <div class="tab-panel" [hidden]="active() !== versusTab" data-tab-panel="versus">
+          <lx-place-versus
+            [place]="e"
+            [target]="versus()"
+            [sections]="sections()"
+            [active]="active() === versusTab"
+          />
+        </div>
+      }
       <div class="tab-panel" [hidden]="active() !== overviewTab" data-tab-panel="overview">
         <lx-place-overview
           [place]="e"
@@ -147,157 +160,172 @@
 
       @if (!isCountry()) {
         <div class="tab-panel" [hidden]="active() !== standOutTab" data-tab-panel="stand-out">
-          <section class="lx-card" aria-labelledby="place-stand-out">
-            <h2
-              id="place-stand-out"
-              i18n="Heading of the values where a place stands out@@placePage.page.standOut"
-            >
-              Where it stands out
-            </h2>
-            <p
-              class="lx-card-subtitle"
-              i18n="
-                What the list of stand-out values holds; SHARE is a percentage, PEERS a count, e.g.
-                10% and 20@@placePage.page.standOutIntro"
-            >
-              Latest values in the top or bottom
-              {{
-                standOutShare // i18n(ph="share")
-              }}
-              of at least
-              {{
-                standOutPeers // i18n(ph="peers")
-              }}
-              places of the same level.
-            </p>
-            @if (standOuts().length > 0) {
-              @if (standOutRows().top.length > 0) {
-                <h3 class="group-head">
-                  <lx-icon name="trending_up" [size]="18" />
-                  <ng-container
-                    i18n="
-                      Heading of the stand-out values where a place is among the best, or the
-                      highest when neither side is better@@placeTabs.standOut.top"
-                    >Among the best or highest</ng-container
-                  >
-                </h3>
-                <lx-place-rank-plot [rows]="standOutRows().top" />
-              }
-              @if (standOutRows().bottom.length > 0) {
-                <h3 class="group-head">
-                  <lx-icon name="trending_down" [size]="18" />
-                  <ng-container
-                    i18n="
-                      Heading of the stand-out values where a place is among the worst, or the
-                      lowest when neither side is better@@placeTabs.standOut.bottom"
-                    >Among the worst or lowest</ng-container
-                  >
-                </h3>
-                <lx-place-rank-plot [rows]="standOutRows().bottom" />
-              }
-            } @else {
-              <p
-                class="lx-muted"
-                i18n="No value of the place stands out@@placePage.page.noStandOut"
+          <!-- Built when first opened (or printed): the hidden panels held 70,000 elements. -->
+          @if (built(standOutTab)) {
+            <section class="lx-card" aria-labelledby="place-stand-out">
+              <h2
+                id="place-stand-out"
+                i18n="Heading of the values where a place stands out@@placePage.page.standOut"
               >
-                No value stands out.
+                Where it stands out
+              </h2>
+              <p
+                class="lx-card-subtitle"
+                i18n="
+                  What the list of stand-out values holds; SHARE is a percentage, PEERS a count,
+                  e.g. 10% and 20@@placePage.page.standOutIntro"
+              >
+                Latest values in the top or bottom
+                {{
+                  standOutShare // i18n(ph="share")
+                }}
+                of at least
+                {{
+                  standOutPeers // i18n(ph="peers")
+                }}
+                places of the same level.
               </p>
-            }
-            @if (standOutSources().length > 0) {
-              <lx-source-chip [sources]="standOutSources()" />
-            }
-          </section>
+              @if (standOuts().length > 0) {
+                @if (standOutRows().top.length > 0) {
+                  <h3 class="group-head">
+                    <lx-icon name="trending_up" [size]="18" />
+                    <ng-container
+                      i18n="
+                        Heading of the stand-out values where a place is among the best, or the
+                        highest when neither side is better@@placeTabs.standOut.top"
+                      >Among the best or highest</ng-container
+                    >
+                  </h3>
+                  <lx-place-rank-plot [rows]="standOutRows().top" />
+                }
+                @if (standOutRows().bottom.length > 0) {
+                  <h3 class="group-head">
+                    <lx-icon name="trending_down" [size]="18" />
+                    <ng-container
+                      i18n="
+                        Heading of the stand-out values where a place is among the worst, or the
+                        lowest when neither side is better@@placeTabs.standOut.bottom"
+                      >Among the worst or lowest</ng-container
+                    >
+                  </h3>
+                  <lx-place-rank-plot [rows]="standOutRows().bottom" />
+                }
+              } @else {
+                <p
+                  class="lx-muted"
+                  i18n="No value of the place stands out@@placePage.page.noStandOut"
+                >
+                  No value stands out.
+                </p>
+              }
+              @if (standOutSources().length > 0) {
+                <lx-source-chip [sources]="standOutSources()" />
+              }
+            </section>
+          }
         </div>
       }
 
       @for (c of sections(); track c.id) {
         <div class="tab-panel" [hidden]="active() !== c.id" [attr.data-tab-panel]="c.id">
-          <section
-            #categoryCard
-            class="lx-card category"
-            [attr.aria-labelledby]="'place-category-' + c.id"
-          >
-            <header class="category-head">
-              <span class="badge"><lx-icon [name]="iconOf(c.id)" [size]="22" /></span>
-              <div class="category-title">
-                <h2 [id]="'place-category-' + c.id">{{ c.name }}</h2>
-                @if (highlightOf().get(c.id); as h) {
-                  <span class="lx-muted small">{{ countText(h.valueCount, h.datasetCount) }}</span>
-                }
-              </div>
-              <lx-image-export
-                class="image-export"
-                [target]="categoryCard"
-                [footer]="cardFooters().get(c.id) ?? null"
-                [fileName]="c.id"
-              />
-            </header>
-            @if (categoryKeyRows().get(c.id); as keyRows) {
-              @if (keyRows.length > 0) {
-                <div class="key-values">
-                  <h3
-                    class="group-head"
+          @if (built(c.id)) {
+            <section
+              #categoryCard
+              class="lx-card category"
+              [attr.aria-labelledby]="'place-category-' + c.id"
+            >
+              <header class="category-head">
+                <span class="badge"><lx-icon [name]="iconOf(c.id)" [size]="22" /></span>
+                <div class="category-title">
+                  <h2 [id]="'place-category-' + c.id">{{ c.name }}</h2>
+                  <a
+                    class="small"
+                    [routerLink]="['/categories', c.id]"
                     i18n="
-                      Heading of a category's key values at the top of its tab on a place's
-                      page@@placeTabs.category.keyValues"
+                      Link from a place's category tab to the category's own
+                      page@@categoryPage.placeTab.all"
+                    >All of {{ c.name }} across the country</a
                   >
-                    Key values
-                  </h3>
-                  <lx-place-rank-plot [rows]="keyRows" />
-                </div>
-              }
-            }
-            @if (datasetsOf(c); as ds) {
-              @if (ds.length > 1) {
-                <nav class="jump no-print" [attr.aria-label]="jumpLabel">
-                  @for (d of ds; track d.id) {
-                    <a
-                      [routerLink]="[]"
-                      queryParamsHandling="preserve"
-                      [fragment]="'place-ds-' + d.id"
-                      >{{ d.title }}</a
-                    >
+                  @if (highlightOf().get(c.id); as h) {
+                    <span class="lx-muted small">{{
+                      countText(h.valueCount, h.datasetCount)
+                    }}</span>
                   }
-                </nav>
-              }
-            }
-            @if (c.notes.length > 0) {
-              <ul class="section-notes">
-                @for (note of c.notes; track note) {
-                  <li>
-                    <lx-icon name="info" [size]="16" />
-                    <span>{{ note }}</span>
-                  </li>
-                }
-              </ul>
-            }
-            @for (d of c.datasets; track d.dataset.id) {
-              <div class="dataset" [id]="'place-ds-' + d.dataset.id">
-                <lx-place-dataset [view]="d" />
-              </div>
-            }
-            @for (child of c.children; track child.id) {
-              <section class="subsection" [attr.aria-labelledby]="'place-category-' + child.id">
-                <h3 [id]="'place-category-' + child.id">
-                  <lx-icon [name]="iconOf(child.id)" [size]="18" />{{ child.name }}
-                </h3>
-                @for (d of child.datasets; track d.dataset.id) {
-                  <div class="dataset" [id]="'place-ds-' + d.dataset.id">
-                    <lx-place-dataset [view]="d" />
+                </div>
+                <lx-image-export
+                  class="image-export"
+                  [target]="categoryCard"
+                  [footer]="cardFooters().get(c.id) ?? null"
+                  [fileName]="c.id"
+                />
+              </header>
+              @if (categoryKeyRows().get(c.id); as keyRows) {
+                @if (keyRows.length > 0) {
+                  <div class="key-values">
+                    <h3
+                      class="group-head"
+                      i18n="
+                        Heading of a category's key values at the top of its tab on a place's
+                        page@@placeTabs.category.keyValues"
+                    >
+                      Key values
+                    </h3>
+                    <lx-place-rank-plot [rows]="keyRows" />
                   </div>
                 }
-              </section>
-            }
-            <p class="section-sources">
-              <span
-                i18n="
-                  Before the sources of the values in one section of a place's
-                  page@@placeSections.page.sources"
-                >Sources:</span
-              >
-              <lx-source-attribution [sources]="c.sources" />
-            </p>
-          </section>
+              }
+              @if (datasetsOf(c); as ds) {
+                @if (ds.length > 1) {
+                  <nav class="jump no-print" [attr.aria-label]="jumpLabel">
+                    @for (d of ds; track d.id) {
+                      <a
+                        [routerLink]="[]"
+                        queryParamsHandling="preserve"
+                        [fragment]="'place-ds-' + d.id"
+                        >{{ d.title }}</a
+                      >
+                    }
+                  </nav>
+                }
+              }
+              @if (c.notes.length > 0) {
+                <ul class="section-notes">
+                  @for (note of c.notes; track note) {
+                    <li>
+                      <lx-icon name="info" [size]="16" />
+                      <span>{{ note }}</span>
+                    </li>
+                  }
+                </ul>
+              }
+              @for (d of c.datasets; track d.dataset.id) {
+                <div class="dataset" [id]="'place-ds-' + d.dataset.id">
+                  <lx-place-dataset [view]="d" />
+                </div>
+              }
+              @for (child of c.children; track child.id) {
+                <section class="subsection" [attr.aria-labelledby]="'place-category-' + child.id">
+                  <h3 [id]="'place-category-' + child.id">
+                    <lx-icon [name]="iconOf(child.id)" [size]="18" />{{ child.name }}
+                  </h3>
+                  @for (d of child.datasets; track d.dataset.id) {
+                    <div class="dataset" [id]="'place-ds-' + d.dataset.id">
+                      <lx-place-dataset [view]="d" />
+                    </div>
+                  }
+                </section>
+              }
+              <p class="section-sources">
+                <span
+                  i18n="
+                    Before the sources of the values in one section of a place's
+                    page@@placeSections.page.sources"
+                  >Sources:</span
+                >
+                <lx-source-attribution [sources]="c.sources" />
+              </p>
+            </section>
+          }
         </div>
       }
 
@@ -473,8 +501,9 @@
         @if (neighbours().length > 0) {
           <ul class="chips">
             @for (n of neighbours(); track n.id) {
-              <li>
-                <a [routerLink]="placeLink(n.id).commands">{{ n.name }}</a>
+              <li class="neighbour">
+                <a [routerLink]="placeLink(n.id).commands" [lxPlacePreview]="n.id">{{ n.name }}</a>
+                <lx-versus-link [other]="n.id" [name]="n.name" />
               </li>
             }
           </ul>
@@ -490,6 +519,10 @@
     }
 
     <lx-place-nearby [place]="e" />
+
+    @if (children().length > 0) {
+      <lx-place-inside-maps [place]="e" [groups]="children()" [highlights]="highlights()" />
+    }
 
     @if (children().length > 0) {
       <section class="lx-card no-print" aria-labelledby="place-children">

@@ -5,6 +5,8 @@ import { CatalogStore } from '../../../../core/stores/catalog-store.service';
 import { SourceChipComponent } from '../../../../shared/ui/source-chip/source-chip.component';
 import { RowView } from '../../place-dataset.component';
 import { NeighbourBar } from '../place-overview';
+import { PlacePreviewDirective } from '../../../../shared/place-preview/place-preview.directive';
+import { MorphLinkDirective } from '../../../../shared/ui/view-transition/view-transition.directives';
 
 /**
  * "Next to its neighbours" on the Overview (2026-12-09): the place and its neighbours on the value the map shows, as
@@ -13,7 +15,7 @@ import { NeighbourBar } from '../place-overview';
 @Component({
   selector: 'lx-place-neighbour-bars',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, SourceChipComponent],
+  imports: [MorphLinkDirective, PlacePreviewDirective, RouterLink, SourceChipComponent],
   templateUrl: './place-neighbour-bars.component.html',
   styleUrl: './place-neighbour-bars.component.scss',
 })
@@ -27,6 +29,12 @@ export class PlaceNeighbourBarsComponent {
   protected readonly sources = computed(() =>
     this.catalog.sources(this.view().row.dataset.sourceIds),
   );
+
+  /** "in 2023": the period the bars show, which follows the map's period control. */
+  protected readonly inPeriod = computed(() => {
+    const period = this.period();
+    return $localize`:Beside the heading of a place's neighbours chart; period is the one the map and the bars show, e.g. 2023@@overviewTime.neighbours.inPeriod:in ${period}:period:`;
+  });
 
   protected format(value: number): string {
     const indicator = this.view().row.indicator;

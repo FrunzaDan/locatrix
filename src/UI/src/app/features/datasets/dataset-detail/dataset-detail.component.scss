@@ -16,11 +16,6 @@
   gap: 8px;
   flex-wrap: wrap;
 }
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 16px;
-}
 h2 {
   margin: 0 0 12px;
   font-size: 16px;
@@ -134,11 +129,6 @@ dd {
   font-size: 13px;
   margin: 0;
 }
-@media (max-width: 1100px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
-}
 
 .disclaimer {
   margin-top: 12px;
@@ -185,7 +175,7 @@ dd {
   font-size: 13px;
 }
 tr[id^='indicator-'] {
-  scroll-margin-top: 80px;
+  scroll-margin-top: 120px;
 }
 tr[id^='indicator-']:target td {
   background: var(--lx-surface-muted);
@@ -237,4 +227,51 @@ tr[id^='indicator-']:target td {
 }
 .seg.on {
   background: var(--lx-accent);
+}
+// The tabs' panels (UX wave 3, as the place page's): one shown at a time; the new one fades in from the side
+// travelled (`--lx-tab-dir`: -1 from the left, 1 from the right, 0 at first). Every panel prints.
+.tab-panels {
+  display: block;
+  min-width: 0;
+}
+.tab-panel:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tab-panel:not([hidden]) {
+    animation: lx-tab-in var(--lx-motion-slow) var(--lx-ease-out) both;
+  }
+}
+// A phone (UX wave 4): less room between the cards, so more of each tab is on the screen.
+@media (max-width: 600px) {
+  :host,
+  .tab-panel:not([hidden]) {
+    gap: 12px;
+  }
+}
+@keyframes lx-tab-in {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--lx-tab-dir, 0) * 32px), 6px);
+  }
+}
+.overview-placeholder {
+  height: 420px;
+  border-radius: var(--lx-radius);
+}
+#dataset-sources,
+#dataset-details,
+#dataset-provenance {
+  scroll-margin-top: 120px;
+}
+@media print {
+  .tab-panel,
+  .tab-panel[hidden] {
+    display: flex !important;
+    flex-direction: column;
+    gap: 16px;
+    animation: none;
+  }
 }

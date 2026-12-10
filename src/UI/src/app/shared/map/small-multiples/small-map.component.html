@@ -1,0 +1,65 @@
+<div class="frame" [class.picking]="!!activeShape()">
+  <svg
+    class="drawing"
+    [attr.viewBox]="viewBox()"
+    preserveAspectRatio="xMidYMid meet"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <g [attr.stroke]="separator()">
+      @for (s of layout().shapes; track s.id) {
+        <path
+          class="place"
+          [attr.d]="s.d"
+          [attr.fill]="fills().get(s.id)"
+          (pointerenter)="active.set(s.id)"
+          (pointerleave)="leave(s.id)"
+          (click)="open(s.id)"
+        />
+      }
+    </g>
+    @if (selectedShape(); as s) {
+      <path class="selected" [attr.d]="s.d" />
+    }
+    @if (activeShape(); as s) {
+      <path class="active" [attr.d]="s.d" />
+    }
+  </svg>
+  @if (activeShape(); as s) {
+    @if (tipAt(); as at) {
+      <div class="tip" aria-hidden="true" [style.left.%]="at.left" [style.top.%]="at.top">
+        <span class="tip-name">{{ s.name }}</span>
+        <span class="tip-value lx-num">{{ valueText(s.id) }}</span>
+      </div>
+    }
+  }
+  <ul class="lx-visually-hidden list" [attr.aria-label]="label()">
+    @for (s of ordered(); track s.id; let i = $index) {
+      <li>
+        @if (link(s.id); as l) {
+          <a
+            data-feature
+            [routerLink]="l.commands"
+            [queryParams]="l.queryParams"
+            [fragment]="l.fragment"
+            [tabindex]="i === focusIndex() ? 0 : -1"
+            (focus)="focused(s.id, i)"
+            (keydown)="onKey($event)"
+            (blur)="leave(s.id)"
+            (click)="pick.emit(s.id)"
+            >{{ s.name }}: {{ valueText(s.id) }}</a
+          >
+        } @else {
+          <span
+            data-feature
+            [tabindex]="i === focusIndex() ? 0 : -1"
+            (focus)="focused(s.id, i)"
+            (keydown)="onKey($event)"
+            (blur)="leave(s.id)"
+            >{{ s.name }}: {{ valueText(s.id) }}</span
+          >
+        }
+      </li>
+    }
+  </ul>
+</div>

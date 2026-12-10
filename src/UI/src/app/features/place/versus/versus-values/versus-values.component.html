@@ -1,0 +1,103 @@
+@for (c of views(); track c.category.id; let i = $index) {
+  <section
+    class="category"
+    [style.--lx-i]="i"
+    [attr.aria-labelledby]="'place-versus-cat-' + c.category.id"
+  >
+    <h3 [id]="'place-versus-cat-' + c.category.id">
+      <lx-icon [name]="c.category.icon" [size]="18" />
+      <a
+        [routerLink]="[]"
+        [queryParams]="{ tab: tabQuery(c.category.id) }"
+        queryParamsHandling="merge"
+        >{{ c.category.name }}</a
+      >
+    </h3>
+    <ul class="pairs">
+      @for (p of c.pairs; track p.pair.key) {
+        <li class="pair" [attr.data-pair]="p.pair.key">
+          <a
+            class="indicator"
+            [routerLink]="p.pair.view.indicatorLink.commands"
+            [fragment]="p.pair.view.indicatorLink.fragment"
+            >{{ p.pair.view.row.indicator.name }}</a
+          >
+          <ng-container
+            [ngTemplateOutlet]="side"
+            [ngTemplateOutletContext]="{ $implicit: p.pair.a, mark: 'A', name: nameA(), cls: 'a' }"
+          />
+          @if (p.marks.a || p.marks.b) {
+            <div class="track" aria-hidden="true">
+              <span class="quartiles"></span>
+              <span class="median"></span>
+              @if (p.marks.a; as left) {
+                <span class="mark a" [style.left]="left">A</span>
+              }
+              @if (p.marks.b; as left) {
+                <span class="mark b" [style.left]="left">B</span>
+              }
+            </div>
+          } @else {
+            <span class="track none" aria-hidden="true"></span>
+          }
+          <ng-container
+            [ngTemplateOutlet]="side"
+            [ngTemplateOutletContext]="{ $implicit: p.pair.b, mark: 'B', name: nameB(), cls: 'b' }"
+          />
+          @if (p.words) {
+            <p class="words">{{ p.words }}</p>
+          }
+        </li>
+      }
+    </ul>
+    <lx-source-chip [sources]="c.sources" />
+  </section>
+}
+
+<ng-template #side let-v let-mark="mark" let-name="name" let-cls="cls">
+  <div class="side" [class]="cls">
+    <span class="who"
+      ><span class="tag" aria-hidden="true">{{ mark }}</span>
+      <span class="lx-visually-hidden">{{ name }}:</span></span
+    >
+    @if (v?.latest) {
+      <span class="value">
+        @if (v.explore; as q) {
+          <a class="lx-num strong" routerLink="/explore" [queryParams]="q" [title]="v.mapLabel">{{
+            v.value
+          }}</a>
+        } @else {
+          <span class="lx-num strong">{{ v.value }}</span>
+        }
+        @if (v.flag; as flag) {
+          <lx-value-flag [flag]="flag" />
+        }
+        <span class="period">({{ v.period }})</span>
+      </span>
+      @if (v.percentile; as words) {
+        <span class="rank"
+          >{{ words }}
+          @if (v.rank) {
+            ({{ v.rank }})
+          }
+        </span>
+      }
+      @if (v.comparison; as cmp) {
+        <span class="cmp" [class]="tone(v)">
+          @if (cmp.icon && tone(v)) {
+            <lx-icon [name]="cmp.icon" [size]="14" />
+          }
+          <span>{{ cmp.text }}</span>
+        </span>
+      }
+    } @else {
+      <span
+        class="lx-muted none"
+        i18n="
+          A place has no published value of the indicator, on the side-by-side
+          tab@@placeVersus.values.noValue"
+        >No value published</span
+      >
+    }
+  </div>
+</ng-template>

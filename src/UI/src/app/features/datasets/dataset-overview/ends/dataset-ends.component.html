@@ -1,0 +1,53 @@
+<div class="lists">
+  <div class="list">
+    <h4
+      i18n="
+        Heading of the places with the highest values of a dataset's
+        indicator@@datasetOverview.ends.highest"
+    >
+      Highest values
+    </h4>
+    <ol class="lx-stagger">
+      @for (r of topRows(); track r.id; let i = $index) {
+        <ng-container *ngTemplateOutlet="row; context: { $implicit: r, i }" />
+      }
+    </ol>
+  </div>
+  @if (bottomRows().length) {
+    <div class="list">
+      <h4
+        i18n="
+          Heading of the places with the lowest values of a dataset's
+          indicator@@datasetOverview.ends.lowest"
+      >
+        Lowest values
+      </h4>
+      <ol class="lx-stagger">
+        @for (r of bottomRows(); track r.id; let i = $index) {
+          <ng-container *ngTemplateOutlet="row; context: { $implicit: r, i }" />
+        }
+      </ol>
+    </div>
+  }
+</div>
+
+<ng-template #row let-r let-i="i">
+  <li [style.--lx-i]="i" [value]="r.position">
+    <span class="position lx-num" aria-hidden="true">{{ number(r.position) }}</span>
+    <a class="name" [routerLink]="link(r.id)">{{ r.name }}</a>
+    <span class="value lx-num">{{ r.value }}</span>
+    @if (r.tone; as t) {
+      <span class="tone" [class]="t.cls" [attr.title]="t.words">
+        @if (t.icon; as icon) {
+          <lx-icon [name]="icon" [size]="14" />
+        }
+        <span class="lx-visually-hidden">{{ t.words }}</span>
+      </span>
+    }
+    @if (r.share !== null) {
+      <span class="bar" aria-hidden="true"
+        ><span class="fill" [class]="r.tone?.cls ?? ''" [style.--w]="r.share"></span
+      ></span>
+    }
+  </li>
+</ng-template>

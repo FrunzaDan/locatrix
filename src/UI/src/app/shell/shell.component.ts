@@ -30,7 +30,15 @@ import { NavStateService } from '../core/stores/nav-state.service';
 import { FragmentScrollService } from './fragment-scroll.service';
 import { RouteProgressComponent } from './route-progress/route-progress.component';
 import { ShortcutsSheetComponent } from './shortcuts-sheet/shortcuts-sheet.component';
-import { isInMap, isTypingTarget, resolveKey, ShortcutAction } from './shortcuts-sheet/shortcuts';
+import {
+  isInMap,
+  isTypingTarget,
+  keyPress,
+  opensSearch,
+  resolveKey,
+  ShortcutAction,
+} from './shortcuts-sheet/shortcuts';
+import { SEARCH_TRIGGER_ID } from './global-search/search-trigger-id';
 
 /** The theme switch's options (D12): follow the system, or always light or dark. */
 interface ThemeOption {
@@ -82,6 +90,7 @@ const NARROW_QUERY = '(max-width: 960px)';
     '[class.nav-open]': 'navOpen()',
     '[class.rail]': 'rail()',
     '(document:keydown)': 'onKey($event)',
+    '(window:keydown)': 'onSearchKey($event)',
     '(window:scroll)': 'onScroll()',
   },
 })
@@ -111,7 +120,7 @@ export class ShellComponent {
   protected readonly pillAnimated = signal(false);
 
   protected readonly helpOpen = signal(false);
-  /** Set by `/` before the deferred search has loaded: loads it at once and focuses it. */
+  /** Set by `/` or `Ctrl+K` / `⌘K` before the deferred search has loaded: loads it at once and opens the palette. */
   protected readonly searchWanted = signal(false);
   private pendingGo = false;
   private goTimer: ReturnType<typeof setTimeout> | undefined;
@@ -217,14 +226,22 @@ export class ShellComponent {
     }
   }
 
+  /**
+   * `/` and `Ctrl+K` / `⌘K` before the deferred search has loaded: load it, and it opens the palette. On `window`, so a
+   * page that takes the keys on `document` first (God's Eye's command box) keeps them; once loaded the search handles
+   * them itself.
+   */
+  protected onSearchKey(event: KeyboardEvent): void {
+    if (opensSearch(keyPress(event)) && !document.getElementById(SEARCH_TRIGGER_ID)) {
+      event.preventDefault();
+      this.searchWanted.set(true);
+    }
+  }
+
   private run(action: ShortcutAction, event: KeyboardEvent): void {
     switch (action.type) {
       case 'search':
-        // The search handles `/` itself once it is loaded; before that, load it and focus it.
-        if (!document.getElementById('lx-global-search-input')) {
-          event.preventDefault();
-          this.searchWanted.set(true);
-        }
+        // The search keys are taken on `window` (onSearchKey), after a page's own handlers.
         break;
       case 'rail':
         event.preventDefault();

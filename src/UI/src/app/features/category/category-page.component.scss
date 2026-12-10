@@ -1,0 +1,232 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.small {
+  font-size: 12px;
+}
+a {
+  min-height: 24px;
+}
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  font-size: 13px;
+  color: var(--lx-text-secondary);
+  a {
+    display: inline-flex;
+    align-items: center;
+    color: inherit;
+    &:hover,
+    &:focus-visible {
+      color: var(--lx-accent);
+    }
+  }
+}
+
+// The hero: the category's badge, name and counts on a soft wash of the brand.
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px 32px;
+  align-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(
+      120% 120% at 100% 0%,
+      color-mix(in srgb, var(--lx-brand-from) 12%, transparent),
+      transparent 70%
+    ),
+    var(--lx-surface);
+}
+.hero-main {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  color: var(--lx-accent);
+  background: var(--lx-accent-soft);
+}
+.hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--lx-text-secondary);
+  a {
+    margin-left: 4px;
+  }
+}
+h1 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  background: linear-gradient(90deg, var(--lx-brand-from), var(--lx-brand-to));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.lede {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  font-size: 14px;
+  color: var(--lx-text-secondary);
+}
+.chips {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--lx-chip);
+  color: var(--lx-chip-text);
+  font-size: 13px;
+  text-decoration: none;
+  &:hover,
+  &:focus-visible {
+    background: var(--lx-accent-soft);
+    color: var(--lx-accent);
+  }
+}
+.stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+  min-width: min(100%, 360px);
+}
+.stat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--lx-border);
+  border-radius: 12px;
+  background: var(--lx-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+a.stat-box,
+button.stat-box {
+  cursor: pointer;
+  &:hover,
+  &:focus-visible {
+    border-color: var(--lx-accent);
+    .stat-label {
+      color: var(--lx-accent);
+    }
+  }
+}
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.stat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--lx-text-secondary);
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    scroll-margin-top: 96px;
+  }
+  p {
+    margin: 0;
+    flex-basis: 100%;
+    font-size: 13px;
+  }
+}
+.count {
+  font-size: 13px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--lx-chip);
+  color: var(--lx-chip-text);
+}
+.onward {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+}
+.maps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.rule {
+  margin: 0;
+  max-width: 80ch;
+}
+.not-found {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+@media (max-width: 720px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+  h1 {
+    font-size: 24px;
+  }
+}

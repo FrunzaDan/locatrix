@@ -8,7 +8,9 @@
     >
       Next to its neighbours
     </h2>
-    <span class="lx-muted small">{{ period() }}</span>
+    @if (period()) {
+      <span class="lx-muted small" aria-live="polite">{{ inPeriod() }}</span>
+    }
   </div>
   <p class="lx-card-subtitle">
     <a [routerLink]="view().indicatorLink.commands" [fragment]="view().indicatorLink.fragment">{{
@@ -28,7 +30,9 @@
         @if (b.isPlace) {
           <strong class="bar-name">{{ b.name }}</strong>
         } @else {
-          <a class="bar-name" [routerLink]="['/places', b.id]">{{ b.name }}</a>
+          <a class="bar-name" [routerLink]="['/places', b.id]" [lxPlacePreview]="b.id" lxMorph>{{
+            b.name
+          }}</a>
         }
         <span class="bar-track" aria-hidden="true">
           <span class="bar-fill" [style.transform]="'scaleX(' + b.share + ')'"></span>

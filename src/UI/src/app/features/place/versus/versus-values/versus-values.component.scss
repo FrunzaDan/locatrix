@@ -1,0 +1,216 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.category {
+  animation: lx-fade-up var(--lx-motion-medium) var(--lx-ease-out) backwards;
+  animation-delay: calc(min(var(--lx-i, 0), 12) * var(--lx-stagger-step));
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 4px;
+    font-size: 15px;
+    lx-icon {
+      color: var(--lx-accent);
+    }
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      color: var(--lx-text);
+      text-decoration: none;
+      &:hover,
+      &:focus-visible {
+        color: var(--lx-accent);
+        text-decoration: underline;
+      }
+    }
+  }
+}
+.pairs {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 1.1fr) minmax(0, 1fr);
+  grid-template-areas: 'ind ind ind' 'a track b' 'words words words';
+  align-items: center;
+  gap: 4px 16px;
+  padding: 8px;
+  margin: 0 -8px;
+  border-radius: 10px;
+  transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
+  &:hover {
+    background: var(--lx-row-hover);
+  }
+  & + .pair {
+    border-top: 1px solid color-mix(in srgb, var(--lx-border) 60%, transparent);
+  }
+}
+.indicator {
+  grid-area: ind;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lx-text);
+  text-decoration: none;
+  &:hover,
+  &:focus-visible {
+    color: var(--lx-accent);
+    text-decoration: underline;
+  }
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  min-width: 0;
+  &.a {
+    grid-area: a;
+  }
+  &.b {
+    grid-area: b;
+    align-items: flex-end;
+    text-align: right;
+  }
+}
+.who {
+  display: inline-flex;
+}
+.tag,
+.mark {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--lx-surface);
+}
+// A is a circle in the accent, B a square in the text colour: told apart by shape and letter, not colour alone.
+.a .tag,
+.mark.a {
+  border-radius: 50%;
+  background: var(--lx-accent);
+}
+.b .tag,
+.mark.b {
+  border-radius: 4px;
+  background: var(--lx-text);
+}
+.value {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+}
+.strong {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--lx-text);
+  text-decoration: none;
+  &:hover,
+  &:focus-visible {
+    color: var(--lx-accent);
+    text-decoration: underline;
+  }
+}
+.period,
+.rank,
+.cmp {
+  color: var(--lx-text-secondary);
+}
+.rank,
+.cmp {
+  font-size: 12px;
+}
+.cmp {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  lx-icon {
+    flex: none;
+  }
+}
+.track {
+  grid-area: track;
+  position: relative;
+  height: 32px;
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 12px;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--lx-track);
+  }
+  &.none::before {
+    display: none;
+  }
+}
+.quartiles,
+.median {
+  position: absolute;
+  top: 9px;
+  height: 14px;
+}
+.quartiles {
+  left: 25%;
+  width: 50%;
+  border-inline: 1px solid var(--lx-border);
+}
+.median {
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--lx-text-secondary);
+  opacity: 0.5;
+}
+.mark {
+  position: absolute;
+  margin-left: -9px;
+  box-shadow: 0 0 0 2px var(--lx-surface);
+  animation: vs-slide var(--lx-motion-slow) var(--lx-ease-spring) backwards;
+  animation-delay: calc(120ms + min(var(--lx-i, 0), 12) * var(--lx-stagger-step));
+  &.a {
+    top: 0;
+  }
+  &.b {
+    top: 14px;
+  }
+}
+@keyframes vs-slide {
+  from {
+    left: 50%;
+    opacity: 0;
+  }
+}
+.words {
+  grid-area: words;
+  margin: 2px 0 0;
+  font-size: 13px;
+  text-align: center;
+}
+@media (max-width: 640px) {
+  .pair {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'ind' 'a' 'b' 'track' 'words';
+  }
+  .side.b {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .words {
+    text-align: left;
+  }
+}

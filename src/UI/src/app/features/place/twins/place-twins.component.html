@@ -69,7 +69,12 @@
                       ></span
                     >
                   } @else {
-                    <a [routerLink]="link(r.id)">{{ name(r.id) }}</a>
+                    <span class="twin">
+                      <a [routerLink]="link(r.id)" [lxPlacePreview]="r.id" lxMorph>{{
+                        name(r.id)
+                      }}</a>
+                      <lx-versus-link [other]="r.id" [name]="name(r.id)" />
+                    </span>
                   }
                 </th>
                 @for (c of columns(); track c.key; let i = $index) {

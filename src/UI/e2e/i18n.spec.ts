@@ -44,7 +44,9 @@ test(
   async ({ page }) => {
     await page.goto('/ro/dashboard');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ro');
-    await expect(page.getByRole('link', { name: ro('core.nav.datasets') })).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: ro('core.nav.datasets'), exact: true }),
+    ).toBeVisible();
     await expect(page).toHaveTitle(ro('core.title.dashboard'));
     // Thousands grouped with a dot: the municipality count of the coverage card.
     const municipalities = roNumber(published.count('lau'), 0);

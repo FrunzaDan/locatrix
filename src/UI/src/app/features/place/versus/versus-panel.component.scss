@@ -1,0 +1,170 @@
+:host {
+  display: block;
+}
+.versus {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  h2 {
+    margin: 0;
+  }
+}
+.lx-card-subtitle {
+  margin: -8px 0 0;
+}
+.close {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--lx-text-secondary);
+  transition:
+    background-color var(--lx-motion-fast) var(--lx-ease-out),
+    transform var(--lx-motion-press) var(--lx-ease-out);
+  &:hover,
+  &:focus-visible {
+    color: var(--lx-text);
+    background: var(--lx-row-hover);
+  }
+  &:active {
+    transform: scale(0.92);
+  }
+}
+.places {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+.place {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--lx-border);
+  border-radius: var(--lx-radius);
+  background: var(--lx-surface-muted);
+  min-width: 0;
+  animation: lx-fade-up var(--lx-motion-medium) var(--lx-ease-out) backwards;
+  &.b {
+    flex-direction: row-reverse;
+    text-align: right;
+    animation-delay: 60ms;
+  }
+}
+// A: a circle in the accent; B: a square in the text colour (shape and letter, not colour alone).
+.tag {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  font-weight: 700;
+  color: var(--lx-surface);
+  .a & {
+    border-radius: 50%;
+    background: var(--lx-accent);
+  }
+  .b & {
+    border-radius: 6px;
+    background: var(--lx-text);
+  }
+}
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--lx-text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  &:hover,
+  &:focus-visible {
+    color: var(--lx-accent);
+    text-decoration: underline;
+  }
+}
+.meta {
+  font-size: 13px;
+  color: var(--lx-text-secondary);
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    color: inherit;
+    &:hover,
+    &:focus-visible {
+      color: var(--lx-accent);
+    }
+  }
+}
+.swap lx-icon {
+  transition: transform var(--lx-motion-medium) var(--lx-ease-spring);
+}
+.swap:hover lx-icon,
+.swap:focus-visible lx-icon {
+  transform: rotate(180deg);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 20px;
+}
+.other {
+  flex: 1 1 280px;
+  summary {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+  }
+}
+.values-head {
+  margin: 0;
+  font-size: 16px;
+}
+.note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  lx-icon {
+    flex: none;
+    color: var(--lx-accent);
+  }
+}
+@media (max-width: 640px) {
+  .places {
+    grid-template-columns: 1fr;
+  }
+  .place.b {
+    flex-direction: row;
+    text-align: left;
+  }
+  .swap {
+    justify-self: center;
+  }
+}
+@media print {
+  .close,
+  .swap,
+  .actions {
+    display: none;
+  }
+}

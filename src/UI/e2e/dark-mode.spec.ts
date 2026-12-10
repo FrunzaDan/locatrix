@@ -129,7 +129,7 @@ test('a place page passes axe in dark and prints light', async ({ page }) => {
     page.locator('lx-page-header'),
     page.getByTestId('place-hero-facts'),
     page.locator('lx-place-breadcrumbs'),
-    page.locator('lx-place-tab-bar'),
+    page.locator('lx-tab-bar:has([data-testid="place-tabs"])'),
     page.locator('lx-place-overview'),
     section('place-stand-out'),
     page.locator('section.lx-card.category').first(),

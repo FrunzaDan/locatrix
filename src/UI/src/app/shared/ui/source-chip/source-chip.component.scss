@@ -13,6 +13,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   vertical-align: bottom;
+  line-height: 24px;
+}
+/* A 24 px target on the one line, still cut with an ellipsis when long (WCAG 2.5.8). */
+:host(.compact) a {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
 }
 .icon {
   margin-right: 4px;

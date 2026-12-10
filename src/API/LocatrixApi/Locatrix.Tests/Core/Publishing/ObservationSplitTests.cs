@@ -28,8 +28,8 @@ public sealed class ObservationSplitTests : IDisposable
     public void A_large_dataset_is_published_per_year_and_reads_back_whole()
     {
         var publisher = new ArtifactPublisher(new ArtifactFileStore(new ArtifactStoreOptions { Directory = dir }));
-        // About 6 MB of rows: above the split size. A quarter and a month go into their year's file.
-        var observations = Rows(40_000, "2022").Concat(Rows(40_000, "2023-Q1")).Concat(Rows(40_000, "2024-06")).ToList();
+        // About 2.3 MB of rows (each year under 1 MiB): above the split size. A quarter and a month go into their year's file.
+        var observations = Rows(15_000, "2022").Concat(Rows(15_000, "2023-Q1")).Concat(Rows(15_000, "2024-06")).ToList();
         var issues = new IssueLog();
 
         var entry = publisher.PublishDataset(new DatasetResult("test", Output(observations), issues), TestGeography.Create(), null, DateTimeOffset.UnixEpoch)!;
@@ -40,11 +40,11 @@ public sealed class ObservationSplitTests : IDisposable
         var parts = manifest.RootElement.GetProperty("parts").EnumerateArray().ToList();
         Assert.Equal(["2022", "2023", "2024"], parts.Select(p => p.GetProperty("year").GetString()));
         Assert.Equal("datasets/test/years/2023.json", parts[1].GetProperty("path").GetString());
-        Assert.All(parts, p => Assert.Equal(40_000, p.GetProperty("observationCount").GetInt32()));
+        Assert.All(parts, p => Assert.Equal(15_000, p.GetProperty("observationCount").GetInt32()));
         Assert.All(parts, p => Assert.True(new FileInfo(Path.Combine(dir, p.GetProperty("path").GetString()!)).Length < ObservationsWriter.SplitBytes));
         // Each indicator's periods per level, so a view can list periods before loading any year.
         var coverage = manifest.RootElement.GetProperty("coverage");
-        Assert.Equal(40_000, coverage.EnumerateObject().Count());
+        Assert.Equal(15_000, coverage.EnumerateObject().Count());
         Assert.Equal(["2022", "2023-Q1", "2024-06"],
             coverage.GetProperty("indicator_000007").GetProperty("lau").EnumerateArray().Select(p => p.GetString()));
         // Every place has a row in its indicator's last year.

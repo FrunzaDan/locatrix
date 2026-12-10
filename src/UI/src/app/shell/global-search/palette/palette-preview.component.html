@@ -1,0 +1,196 @@
+@if (compact()) {
+  @if (indicator(); as i) {
+    @if (hit().secondary; as explore) {
+      <a class="action" [routerLink]="explore.commands" [queryParams]="explore.queryParams"
+        ><lx-icon name="map" [size]="16" />{{ texts.explore }}</a
+      >
+    }
+  }
+} @else {
+  @for (h of [hit()]; track h.key) {
+    <section class="card" aria-labelledby="lx-palette-preview-title">
+      <h2 id="lx-palette-preview-title" class="title">{{ h.name }}</h2>
+
+      @if (place(); as p) {
+        <dl class="facts">
+          <div>
+            <dt i18n="Label of a place's level in the search preview@@commandPalette.preview.level">
+              Level
+            </dt>
+            <dd>{{ p.level }}</dd>
+          </div>
+          @if (p.parent; as parent) {
+            <div>
+              <dt
+                i18n="
+                  Label of the place a place lies in, in the search
+                  preview@@commandPalette.preview.partOf"
+              >
+                Part of
+              </dt>
+              <dd>
+                <a [routerLink]="parent.link.commands">{{ parent.name }}</a>
+              </dd>
+            </div>
+          }
+          @if (populationView(); as pop) {
+            <div class="lx-enter-fade">
+              <dt>{{ pop.name }}</dt>
+              <dd>
+                <strong>{{ pop.value }}</strong>&ngsp;<span class="muted">({{ pop.period }})</span>
+              </dd>
+            </div>
+          } @else if (population()?.status === 'loading') {
+            <div class="loading" aria-hidden="true"><span class="lx-skeleton bar"></span></div>
+          }
+        </dl>
+        @if (populationView(); as pop) {
+          <lx-source-chip
+            [sources]="pop.sources"
+            [datasetId]="pop.ref.datasetId"
+            [indicatorId]="pop.ref.indicatorId"
+            [compact]="true"
+          />
+        }
+        <div class="actions">
+          <a class="action" [routerLink]="p.link.commands"
+            ><lx-icon name="arrow_forward" [size]="16" /><span
+              i18n="
+                Link in the search preview to the place's page@@commandPalette.preview.openPlace"
+              >Open the place page</span
+            ></a
+          >
+        </div>
+      }
+
+      @if (indicator(); as i) {
+        <p class="detail">
+          <a [routerLink]="i.datasetLink.commands">{{ i.dataset.title }}</a>
+        </p>
+        <dl class="facts">
+          <div>
+            <dt
+              i18n="Label of an indicator's unit in the search preview@@commandPalette.preview.unit"
+            >
+              Unit
+            </dt>
+            <dd>{{ i.unit }}</dd>
+          </div>
+          <div>
+            <dt>{{ texts.levels }}</dt>
+            <dd>{{ i.levels }}</dd>
+          </div>
+          @if (i.periods) {
+            <div>
+              <dt>{{ texts.periods }}</dt>
+              <dd>{{ i.periods }}</dd>
+            </div>
+          }
+        </dl>
+        <lx-source-chip
+          [sources]="i.sources"
+          [datasetId]="i.ref.datasetId"
+          [indicatorId]="i.ref.indicatorId"
+          [compact]="true"
+        />
+        <div class="actions">
+          @if (h.link; as open) {
+            <a class="action" [routerLink]="open.commands" [fragment]="open.fragment"
+              ><lx-icon name="database" [size]="16" /><span
+                i18n="
+                  Link in the search preview to the indicator on its dataset's
+                  page@@commandPalette.preview.openIndicator"
+                >Open in the dataset</span
+              ></a
+            >
+          }
+          @if (h.secondary; as explore) {
+            <a class="action" [routerLink]="explore.commands" [queryParams]="explore.queryParams"
+              ><lx-icon name="map" [size]="16" />{{ texts.explore }}</a
+            >
+          }
+        </div>
+      }
+
+      @if (dataset(); as d) {
+        <p class="detail">
+          <a [routerLink]="d.categoryLink.commands">{{ d.category }}</a>
+        </p>
+        @if (d.dataset.description) {
+          <p class="description">{{ d.dataset.description }}</p>
+        }
+        <dl class="facts">
+          <div>
+            <dt>{{ texts.levels }}</dt>
+            <dd>{{ d.levels }}</dd>
+          </div>
+          @if (d.periods) {
+            <div>
+              <dt>{{ texts.periods }}</dt>
+              <dd>{{ d.periods }}</dd>
+            </div>
+          }
+          @if (d.licences.length > 0) {
+            <div>
+              <dt
+                i18n="
+                  Label of a dataset's licence in the search preview@@commandPalette.preview.licence"
+              >
+                Licence
+              </dt>
+              <dd>
+                @for (l of d.licences; track l.id; let last = $last) {
+                  <a lxNewTab [href]="l.url">{{ l.name }}</a>
+                  @if (!last) {
+                    ,&ngsp;
+                  }
+                }
+              </dd>
+            </div>
+          }
+        </dl>
+        <lx-source-chip [sources]="d.sources" />
+      }
+
+      @if (category(); as c) {
+        <p class="detail">
+          @if (c.parent; as parent) {
+            <a [routerLink]="parent.link.commands">{{ parent.name }}</a> ·
+          }
+          {{ c.count }}
+        </p>
+        <ul class="datasets">
+          @for (d of c.datasets; track d.id) {
+            <li>
+              <a [routerLink]="d.link.commands">{{ d.title }}</a>
+            </li>
+          }
+          @if (c.more > 0) {
+            <li class="muted">+{{ c.more }}</li>
+          }
+        </ul>
+      }
+
+      @if (h.kind === 'page' || h.kind === 'tab') {
+        <p
+          class="detail"
+          i18n="Search preview of a page or a tab of the current page@@commandPalette.preview.page"
+        >
+          Enter opens it.
+        </p>
+        @if (h.keys; as keys) {
+          <p class="detail">
+            <span
+              i18n="
+                Before a page's keyboard shortcut in the search preview@@commandPalette.preview.keys"
+              >Keys:</span
+            >
+            @for (k of keys; track $index) {
+              &ngsp;<kbd>{{ k }}</kbd>
+            }
+          </p>
+        }
+      }
+    </section>
+  }
+}

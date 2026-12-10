@@ -165,6 +165,8 @@ test('the clock is kept in the link (trains, tdate, ttime), restored on reload a
 test('the timetable is not downloaded before "Show departures", and the button lists the departures', async ({
   page,
 }) => {
+  // Two axe runs on God's Eye: ~22 s each even scoped to the dossier (axe walks the whole map page), 2026-12-10.
+  test.setTimeout(120_000);
   const station = TIMETABLE.stations.find((s) => s.code === SIGHISOARA)!;
   const downloads: string[] = [];
   page.on('request', (r) => {
@@ -178,14 +180,15 @@ test('the timetable is not downloaded before "Show departures", and the button l
   await expect(button).toBeVisible();
   expect(downloads).toEqual([]);
   expect(param(page, 'trains')).toBeNull();
-  await audit(page);
+  // The dossier only (ADR-0072): a11y-axe.spec.ts audits the whole God's Eye page.
+  await audit(page, dossier(page));
 
   await button.click();
   const list = dossier(page).getByTestId('timetable-departures').locator('li');
   await expect(list).toHaveCount(3);
   await expect(list.nth(0)).toContainText('17:08 IR 10031 → Cluj Napoca');
   expect(downloads.length).toBe(1);
-  await audit(page);
+  await audit(page, dossier(page));
 });
 
 test("after the last train of the day the dossier lists the next day's first departures with their date", async ({
@@ -204,5 +207,5 @@ test("after the last train of the day the dossier lists the next day's first dep
   await expect(list.nth(2)).toContainText('01:55 R 3528 → Brașov');
   await expect(dossier(page).getByTestId('timetable-departure-date')).toHaveCount(3);
   await expect(list.nth(0)).toContainText('5 Jan 2027');
-  await audit(page);
+  await audit(page, dossier(page));
 });

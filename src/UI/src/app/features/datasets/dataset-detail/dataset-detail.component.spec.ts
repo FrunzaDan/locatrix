@@ -11,6 +11,7 @@ import {
   testDataset,
 } from '../../../testing/fake-data-source';
 import { EXCEL_ROW_LIMIT } from '../../../shared/export/export.constants';
+import { PageTabsService } from '../../../core/stores/page-tabs.service';
 import { DatasetDetailComponent } from './dataset-detail.component';
 
 const odbl: Licence = {
@@ -173,7 +174,10 @@ describe('DatasetDetailComponent downloads', () => {
 });
 
 describe('DatasetDetailComponent freshness', () => {
-  async function overview(source: FakeDataSource): Promise<Record<string, string | undefined>> {
+  async function overview(
+    source: FakeDataSource,
+    tab?: string,
+  ): Promise<Record<string, string | undefined>> {
     TestBed.configureTestingModule({
       providers: [
         ...provideFakeData(),
@@ -183,6 +187,9 @@ describe('DatasetDetailComponent freshness', () => {
     });
     const fixture = TestBed.createComponent(DatasetDetailComponent);
     fixture.componentRef.setInput('id', dataset.id);
+    if (tab) {
+      fixture.componentRef.setInput('tab', tab);
+    }
     await fixture.whenStable();
     fixture.detectChanges();
     return Object.fromEntries(
@@ -243,14 +250,26 @@ describe('DatasetDetailComponent freshness', () => {
         });
       }
     }
-    expect((await overview(new Checked(testCatalog([dataset]))))['Last checked']).toBe(
+    expect((await overview(new Checked(testCatalog([dataset])), 'details'))['Last checked']).toBe(
       '03 Dec 2026',
     );
+  });
+
+  it('loads the build report only once the Details tab is open', async () => {
+    let asked = 0;
+    class Counting extends FakeDataSource {
+      override buildReport(): Observable<BuildReport> {
+        asked++;
+        return super.buildReport();
+      }
+    }
+    await overview(new Counting(testCatalog([dataset])));
+    expect(asked).toBe(0);
   });
 });
 
 describe('DatasetDetailComponent links', () => {
-  async function render(): Promise<HTMLElement> {
+  async function render(tab?: string): Promise<HTMLElement> {
     TestBed.configureTestingModule({
       providers: [
         ...provideFakeData(),
@@ -260,6 +279,9 @@ describe('DatasetDetailComponent links', () => {
     });
     const fixture = TestBed.createComponent(DatasetDetailComponent);
     fixture.componentRef.setInput('id', dataset.id);
+    if (tab) {
+      fixture.componentRef.setInput('tab', tab);
+    }
     for (let i = 0; i < 3; i++) {
       await fixture.whenStable();
       fixture.detectChanges();
@@ -291,5 +313,49 @@ describe('DatasetDetailComponent links', () => {
     expect(el.querySelector('lx-source-chip a.source')?.getAttribute('href')).toMatch(
       /^\/about#source-/,
     );
+  });
+
+  it('splits the page into tabs named in the address, the Overview first and shown', async () => {
+    const el = await render();
+    const links = [...el.querySelectorAll<HTMLAnchorElement>('[data-testid="dataset-tabs"] a')];
+    expect(links.map((a) => a.textContent?.trim())).toEqual([
+      'Overview',
+      'Indicators',
+      'Sources and licences',
+      'Details and provenance',
+    ]);
+    expect(links[0].getAttribute('aria-current')).toBe('page');
+    expect(links[1].getAttribute('href')).toBe('/?tab=indicators');
+    const shown = [...el.querySelectorAll<HTMLElement>('[data-tab-panel]')].filter(
+      (p) => !p.hidden,
+    );
+    expect(shown.map((p) => p.dataset['tabPanel'])).toEqual(['overview']);
+    expect(el.querySelector('lx-dataset-overview')).not.toBeNull();
+  });
+
+  it('shows the tab the address names and keeps the others in the page, hidden', async () => {
+    const el = await render('sources');
+    const panel = (id: string) => el.querySelector<HTMLElement>(`[data-tab-panel="${id}"]`)!;
+    expect(panel('sources').hidden).toBe(false);
+    expect(panel('overview').hidden).toBe(true);
+    expect(panel('indicators').hidden).toBe(true);
+    expect(
+      panel('indicators').querySelector(`tr#indicator-${dataset.indicators[0].id}`),
+    ).not.toBeNull();
+    expect(panel('sources').textContent).toContain('Required attribution');
+    expect(panel('details').textContent).toContain('About this dataset');
+    expect(
+      el.querySelector('[data-testid="dataset-tabs"] a[aria-current="page"]')?.textContent?.trim(),
+    ).toBe('Sources and licences');
+  });
+
+  it('offers its tabs to the search palette', async () => {
+    await render();
+    const tabs = TestBed.inject(PageTabsService).tabs();
+    expect(tabs.map((t) => t.id)).toEqual(['overview', 'indicators', 'sources', 'details']);
+    expect(tabs[3].link).toEqual({
+      commands: ['/datasets', dataset.id],
+      queryParams: { tab: 'details' },
+    });
   });
 });

@@ -78,3 +78,19 @@ a.tile-value:focus-visible {
   color: var(--lx-text-secondary);
   font-variant-numeric: tabular-nums;
 }
+// A phone (UX wave 4): the tiles become one row that scrolls sideways and snaps to each tile, the next one peeking in
+// (a swipe here scrolls the row, never changes tab: `tab-swipe.ts`).
+@media (max-width: 600px) {
+  .tiles {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(250px, 82%);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    padding: 4px 2px 8px;
+  }
+  .tile {
+    scroll-snap-align: start;
+  }
+}

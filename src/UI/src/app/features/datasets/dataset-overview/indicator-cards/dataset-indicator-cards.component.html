@@ -1,0 +1,67 @@
+<ul class="cards lx-stagger">
+  @for (c of cards(); track c.indicator.id; let i = $index) {
+    <li class="card lx-hover-lift" [class.mapped]="mapped() === c.indicator.id" [style.--lx-i]="i">
+      <a
+        class="name"
+        [routerLink]="[]"
+        [queryParams]="tabQuery"
+        queryParamsHandling="merge"
+        [fragment]="anchor(c.indicator.id)"
+        >{{ c.name }}</a
+      >
+      <span class="unit lx-muted">{{ c.unit }}</span>
+      @if (c.spark; as s) {
+        <svg
+          class="spark"
+          [attr.viewBox]="'0 0 ' + width + ' ' + height"
+          [attr.width]="width"
+          [attr.height]="height"
+          aria-hidden="true"
+        >
+          <polyline [attr.points]="s.line" fill="none" [attr.stroke]="color()" stroke-width="2" />
+          @if (s.last; as l) {
+            <circle [attr.cx]="l.x" [attr.cy]="l.y" r="2.5" [attr.fill]="color()" />
+          }
+        </svg>
+      }
+      @if (c.summary) {
+        <span class="summary lx-num">{{ c.summary }}</span>
+      }
+      <div class="links">
+        <a [routerLink]="c.explore.commands" [queryParams]="c.explore.queryParams">
+          <lx-icon name="map" [size]="14" />
+          <ng-container
+            i18n="Link from an indicator card to the Explore map@@datasetOverview.cards.explore"
+            >Explore</ng-container
+          ></a
+        >
+        <a [routerLink]="c.godsEye.commands" [queryParams]="c.godsEye.queryParams">
+          <lx-icon name="visibility" [size]="14" />
+          God's Eye</a
+        >
+        <a [routerLink]="c.compare.commands" [queryParams]="c.compare.queryParams">
+          <lx-icon name="compare_arrows" [size]="14" />
+          <ng-container
+            i18n="Link from an indicator card to Analytics compare@@datasetOverview.cards.compare"
+            >Compare</ng-container
+          ></a
+        >
+        @if (c.mappable) {
+          <button
+            type="button"
+            class="map-it"
+            [attr.aria-pressed]="mapped() === c.indicator.id"
+            (click)="mapIt.emit(c.indicator.id)"
+          >
+            <lx-icon name="layers" [size]="14" />
+            <ng-container
+              i18n="
+                Button on an indicator card that colours the map by it@@datasetOverview.cards.mapIt"
+              >Map it</ng-container
+            ><span class="lx-visually-hidden">: {{ c.name }}</span>
+          </button>
+        }
+      </div>
+    </li>
+  }
+</ul>

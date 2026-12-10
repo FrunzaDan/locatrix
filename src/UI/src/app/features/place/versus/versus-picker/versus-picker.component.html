@@ -1,0 +1,45 @@
+<div class="picker" role="search">
+  <label [for]="fieldId" class="label">
+    <lx-icon name="search" [size]="18" />
+    <span
+      i18n="
+        Label of the field that finds another place of the same level to show side by
+        side@@placeVersus.picker.label"
+      >Compare with another place of this level</span
+    >
+  </label>
+  <input
+    type="search"
+    class="field"
+    autocomplete="off"
+    [id]="fieldId"
+    [value]="query()"
+    (input)="onInput($event)"
+    placeholder="Type a name…"
+    i18n-placeholder="
+      Placeholder of the field that finds another place to compare
+      with@@placeVersus.picker.placeholder"
+    data-testid="versus-picker"
+  />
+  <p class="lx-visually-hidden" aria-live="polite">{{ status() }}</p>
+  @if (found().items.length > 0) {
+    <ul class="results">
+      @for (c of found().items; track c.id) {
+        <li>
+          <a
+            [routerLink]="[]"
+            [queryParams]="versusQuery(c.id)"
+            queryParamsHandling="merge"
+            [lxPlacePreview]="c.id"
+            ><span class="name">{{ c.name }}</span>
+            @if (c.parent) {
+              <span class="parent"><span class="lx-visually-hidden">, </span>{{ c.parent }}</span>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+  } @else if (query().trim()) {
+    <p class="lx-muted small">{{ status() }}</p>
+  }
+</div>

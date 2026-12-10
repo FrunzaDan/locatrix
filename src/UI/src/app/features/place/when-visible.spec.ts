@@ -49,9 +49,28 @@ describe('whenVisible', () => {
     const { ctor, state } = fakeObserver();
     const load = vi.fn();
     whenVisible(document.createElement('div'), load, undefined, ctor);
-    state.sendEntry({ isIntersecting: false, boundingClientRect: { bottom: 400 } });
+    state.sendEntry({
+      isIntersecting: false,
+      boundingClientRect: { bottom: 400, width: 600, height: 0 },
+    });
     expect(load).not.toHaveBeenCalled();
-    state.sendEntry({ isIntersecting: false, boundingClientRect: { bottom: -0.39 } });
+    state.sendEntry({
+      isIntersecting: false,
+      boundingClientRect: { bottom: -0.39, width: 600, height: 0 },
+    });
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits while the element is not drawn (a hidden tab: an empty box at 0)', () => {
+    const { ctor, state } = fakeObserver();
+    const load = vi.fn();
+    whenVisible(document.createElement('div'), load, undefined, ctor);
+    state.sendEntry({
+      isIntersecting: false,
+      boundingClientRect: { bottom: 0, width: 0, height: 0 },
+    });
+    expect(load).not.toHaveBeenCalled();
+    state.send(true);
     expect(load).toHaveBeenCalledTimes(1);
   });
 

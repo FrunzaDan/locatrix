@@ -844,7 +844,8 @@ div.mat-mdc-select-panel.mat-select-panel-animations-enabled.mat-select-panel-ex
 
 /*
  * Page changes (router `withViewTransitions`): the page's content fades and rises into place; the shell stays put.
- * Changes that only rewrite the query (map moves, filters) skip the transition (app.config.ts).
+ * Changes that only rewrite the query (tabs, map moves, filters) skip the transition (app.config.ts); one place to
+ * another does not.
  */
 main#main-content {
   view-transition-name: lx-page;
@@ -859,6 +860,31 @@ main#main-content {
   to {
     opacity: 0;
   }
+}
+
+/*
+ * Shared elements (UX wave 5, shared/ui/view-transition/): a pressed card or chip morphs into the next page's title
+ * (and back), a place's Overview map into the next place's. Each named element has `view-transition-class: lx-morph`;
+ * a page's title is as wide as its text, so the morph scales text to text. A named element with no counterpart goes
+ * and comes with its page. Browsers without `view-transition-class` keep their default cross-fade.
+ */
+[lxPageTitle] {
+  width: fit-content;
+  max-width: 100%;
+}
+::view-transition-group(*.lx-morph) {
+  animation-duration: var(--lx-motion-medium);
+  animation-timing-function: var(--lx-ease-in-out);
+}
+::view-transition-old(*.lx-morph),
+::view-transition-new(*.lx-morph) {
+  animation-duration: var(--lx-motion-medium);
+}
+::view-transition-old(*.lx-morph):only-child {
+  animation: lx-page-out var(--lx-motion-fast) var(--lx-ease-in-out) both;
+}
+::view-transition-new(*.lx-morph):only-child {
+  animation: lx-fade-up var(--lx-motion-slow) var(--lx-ease-out) both;
 }
 
 /*

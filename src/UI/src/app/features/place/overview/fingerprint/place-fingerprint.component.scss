@@ -159,3 +159,16 @@ h2 {
     }
   }
 }
+// A phone (UX wave 4): tighter rows, so every category fits in fewer screens.
+@media (max-width: 600px) {
+  .fp-row {
+    gap: 2px 8px;
+    padding: 6px 0;
+  }
+  .fp-name {
+    font-size: 12px;
+  }
+  .fp-track {
+    height: 22px;
+  }
+}

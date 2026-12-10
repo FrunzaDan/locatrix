@@ -13,14 +13,21 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
  */
 export async function audit(page: Page, ...within: Locator[]): Promise<void> {
   // Contrast is judged on the settled page: wait for enter animations (fades) to end; spinners loop and are skipped.
-  await page.evaluate(() =>
-    Promise.all(
-      document
+  // Again while new ones start (rows that render after their data, staggered): up to 10 rounds, two frames apart.
+  await page.evaluate(async () => {
+    const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+    for (let round = 0; round < 10; round++) {
+      const running = document
         .getAnimations()
-        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
-        .map((a) => a.finished.catch(() => undefined)),
-    ),
-  );
+        .filter((a) => a.playState !== 'finished' && a.effect?.getTiming().iterations !== Infinity);
+      if (running.length === 0) {
+        return;
+      }
+      await Promise.all(running.map((a) => a.finished.catch(() => undefined)));
+      await frame();
+      await frame();
+    }
+  });
   let builder = new AxeBuilder({ page }).withTags(TAGS);
   if (within.length > 0) {
     const scope = 'data-lx-axe-scope';

@@ -1,5 +1,5 @@
 import { NAV_ITEMS } from '../../core/config/nav-items.constants';
-import { GO_KEY, KeyPress, resolveKey, SHORTCUTS } from './shortcuts';
+import { GO_KEY, KeyPress, opensSearch, resolveKey, searchCombo, SHORTCUTS } from './shortcuts';
 
 const press = (key: string, extra: Partial<KeyPress> = {}): KeyPress => ({
   key,
@@ -50,5 +50,29 @@ describe('shortcuts', () => {
     const letters = SHORTCUTS.filter((s) => s.keys.length === 2).map((s) => s.keys[1]);
     expect(new Set(letters).size).toBe(letters.length);
     expect(letters.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('opens the search with Ctrl+K or ⌘K anywhere and / outside text fields, unless a page took the key', () => {
+    expect(opensSearch(press('k', { ctrl: true }))).toBe(true);
+    expect(opensSearch(press('K', { meta: true, typing: true }))).toBe(true);
+    expect(opensSearch(press('/'))).toBe(true);
+    expect(opensSearch(press('/', { inMap: true }))).toBe(true);
+    expect(opensSearch(press('/', { typing: true }))).toBe(false);
+    // Ctrl+/ and Alt combinations are left alone.
+    expect(opensSearch(press('/', { ctrl: true }))).toBe(false);
+    expect(opensSearch(press('k', { ctrl: true, alt: true }))).toBe(false);
+    expect(opensSearch(press('k'))).toBe(false);
+    // God's Eye's command box takes Ctrl+K and / on its page first.
+    expect(opensSearch(press('k', { ctrl: true, defaultPrevented: true }))).toBe(false);
+  });
+
+  it("names the search's key combination as the device does, and lists it beside /", () => {
+    expect(searchCombo('MacIntel')).toBe('⌘K');
+    expect(searchCombo('macOS')).toBe('⌘K');
+    expect(searchCombo('Win32')).toBe('Ctrl+K');
+    expect(searchCombo('')).toBe('Ctrl+K');
+    const search = SHORTCUTS.find((s) => s.id === 'search')!;
+    expect(search.keys).toEqual(['/']);
+    expect(search.orKeys?.length).toBe(1);
   });
 });

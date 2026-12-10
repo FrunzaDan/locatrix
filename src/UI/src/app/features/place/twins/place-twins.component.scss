@@ -24,6 +24,13 @@ thead th {
 tbody th {
   font-weight: 500;
 }
+// A twin's name and its "Compare" link (side by side on the place page, UX wave 4).
+.twin {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
 td.lx-num {
   text-align: right;
   font-variant-numeric: tabular-nums;

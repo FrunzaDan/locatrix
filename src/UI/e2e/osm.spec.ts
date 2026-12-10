@@ -62,7 +62,8 @@ test('states the ODbL licence of the pharmacies-per-inhabitant dataset on its pa
   page,
 }) => {
   const dataset = published.dataset('ro-osm-pharmacies-per-10k');
-  await page.goto(`datasets/${dataset.id}`);
+  // The licence and the attributions are on the dataset page's Sources tab (UX wave 3).
+  await page.goto(`datasets/${dataset.id}?tab=sources`);
 
   await expect(page.locator('.own-licence')).toContainText('Open Database License 1.0');
   await expect(page.getByText(`“${published.attribution('osm')}”`)).toBeVisible();

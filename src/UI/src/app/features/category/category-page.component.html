@@ -1,0 +1,267 @@
+@if (categoryId(); as id) {
+  <nav
+    class="crumbs lx-enter-fade"
+    aria-label="Breadcrumb"
+    i18n-aria-label="
+      Accessible name of the breadcrumb of a category's page@@categoryPage.crumbs.label"
+  >
+    <a
+      routerLink="/dashboard"
+      i18n="Breadcrumb of a category's page, the dashboard@@categoryPage.crumbs.dashboard"
+      >Dashboard</a
+    >
+    <lx-icon name="chevron_right" [size]="16" />
+    @if (parent(); as p) {
+      <a [routerLink]="categoryLink(p).commands">{{ catalog.categoryName(p) }}</a>
+      <lx-icon name="chevron_right" [size]="16" />
+    }
+    <span aria-current="page">{{ name() }}</span>
+  </nav>
+
+  <header class="hero lx-card lx-enter-up">
+    <div class="hero-main">
+      <span class="badge"><lx-icon [name]="icon(id)" [size]="32" /></span>
+      <div class="hero-text">
+        <p class="eyebrow">
+          @if (parent(); as p) {
+            <ng-container
+              i18n="
+                Eyebrow of a sub-category's page before its parent's name@@categoryPage.hero.subOf"
+              >Part of</ng-container
+            >&ngsp;<a [routerLink]="categoryLink(p).commands">{{ catalog.categoryName(p) }}</a>
+          } @else {
+            <ng-container i18n="Eyebrow of a category's page@@categoryPage.hero.eyebrow"
+              >Category</ng-container
+            >
+          }
+        </p>
+        <h1 lxPageTitle>{{ name() }}</h1>
+        @if (levelNames() || latest()) {
+          <p class="lede">
+            @if (levelNames(); as levels) {
+              <span
+                ><ng-container
+                  i18n="
+                    Hero of a category's page, before the names of its
+                    levels@@categoryPage.hero.levelsLine"
+                  >Values by</ng-container
+                >
+                {{ levels }}</span
+              >
+            }
+            @if (latest(); as l) {
+              <span
+                ><ng-container
+                  i18n="
+                    Hero of a category's page, before its newest period@@categoryPage.hero.latest"
+                  >Latest period</ng-container
+                >: <strong class="lx-num">{{ l }}</strong></span
+              >
+            }
+          </p>
+        }
+        @if (children().length > 0) {
+          <ul
+            class="chips lx-stagger"
+            aria-label="Sub-categories"
+            i18n-aria-label="
+              Accessible name of a category's sub-category links@@categoryPage.hero.children"
+          >
+            @for (c of children(); track c.id; let i = $index) {
+              <li [style.--lx-i]="i">
+                <a class="chip" [routerLink]="categoryLink(c.id).commands" lxMorph
+                  ><lx-icon [name]="icon(c.id)" [size]="16" />{{ c.name }}</a
+                >
+              </li>
+            }
+          </ul>
+        }
+        @if (sources().length > 0) {
+          <lx-source-chip class="sources" [sources]="sources()" />
+        }
+      </div>
+    </div>
+    <ul class="stats lx-stagger">
+      @for (s of stats(); track s.key; let i = $index) {
+        <li class="stat" [style.--lx-i]="i">
+          @if (s.link; as l) {
+            <a class="stat-box" [routerLink]="l.commands" [queryParams]="l.queryParams">
+              <span class="stat-value lx-num">{{ s.value }}</span>&ngsp;
+              <span class="stat-label"
+                >{{ s.label }}<lx-icon name="arrow_forward" [size]="14"
+              /></span>
+            </a>
+          } @else if (s.target) {
+            <button type="button" class="stat-box" (click)="scrollTo(s.target)">
+              <span class="stat-value lx-num">{{ s.value }}</span>&ngsp;
+              <span class="stat-label"
+                >{{ s.label }}<lx-icon name="arrow_downward" [size]="14"
+              /></span>
+            </button>
+          } @else {
+            <span class="stat-box">
+              <span class="stat-value lx-num">{{ s.value }}</span>&ngsp;
+              <span class="stat-label">{{ s.label }}</span>
+            </span>
+          }
+        </li>
+      }
+    </ul>
+  </header>
+
+  @if (keys().length > 0) {
+    <section class="section" aria-labelledby="category-maps">
+      <div class="section-head">
+        <h2
+          id="category-maps"
+          tabindex="-1"
+          i18n="Heading of a category's small maps@@categoryPage.maps.heading"
+        >
+          Key values on the map
+        </h2>
+        <p class="lx-muted">{{ mapsSubtitle() }}</p>
+      </div>
+      @if (boundariesFailed()) {
+        <lx-view-state
+          kind="error"
+          message="The boundaries of the maps could not be loaded."
+          i18n-message="
+            Error on a category's page when the boundaries failed to load@@categoryPage.maps.failed"
+        />
+      } @else if (boundariesLoading()) {
+        <lx-view-state
+          kind="loading"
+          skeleton="cards"
+          message="Loading the maps…"
+          i18n-message="
+            Said while the small maps of a category's page load@@categoryPage.maps.loading"
+        />
+      } @else if (level(); as level) {
+        <ul class="maps lx-stagger">
+          @for (k of keys(); track k.dataset.id + '/' + k.indicator.id; let i = $index) {
+            <li [style.--lx-i]="i">
+              <lx-category-key-map [value]="k" [level]="level" [features]="features()" />
+            </li>
+          }
+        </ul>
+      }
+      <p class="lx-muted small rule">{{ mapsRule() }}</p>
+      @if (boundarySources().length > 0) {
+        <lx-source-chip class="small" [sources]="boundarySources()" [compact]="false" />
+      }
+    </section>
+  }
+
+  <section class="section" aria-labelledby="category-datasets">
+    <div class="section-head">
+      <h2 id="category-datasets" tabindex="-1">
+        <ng-container i18n="Heading of a category's datasets@@categoryPage.datasets.heading"
+          >Datasets</ng-container
+        >
+        <span class="count lx-num">{{ counts().datasets }}</span>
+      </h2>
+      <a class="onward" routerLink="/datasets" [queryParams]="{ category: id }"
+        ><ng-container
+          i18n="
+            Link from a category's page to the dataset list filtered on
+            it@@categoryPage.datasets.all"
+          >Filter the dataset list</ng-container
+        ><lx-icon name="arrow_forward" [size]="14"
+      /></a>
+    </div>
+    @if (groups().length > 0) {
+      <lx-category-datasets [groups]="groups()" />
+    } @else {
+      <lx-view-state
+        kind="empty"
+        message="No dataset of this category is published yet."
+        i18n-message="On a category's page without datasets@@categoryPage.datasets.none"
+      />
+    }
+  </section>
+
+  <section class="section" aria-labelledby="category-links">
+    <div class="section-head">
+      <h2
+        id="category-links"
+        tabindex="-1"
+        i18n="Heading of the links found between a category and others@@categoryPage.links.heading"
+      >
+        Links found with other categories
+      </h2>
+      <p
+        class="lx-muted"
+        i18n="Under the heading of the links on a category's page@@categoryPage.links.subtitle"
+      >
+        Where the places that score high on one value also score high, or low, on another. Worth a
+        look, not an answer.
+      </p>
+    </div>
+    @if (linksLoading()) {
+      <lx-view-state
+        kind="loading"
+        skeleton="lines"
+        message="Loading the links…"
+        i18n-message="Said while the links of a category's page load@@categoryPage.links.loading"
+      />
+    } @else if (linksFailed()) {
+      <lx-view-state
+        kind="error"
+        message="The links found by the build could not be loaded."
+        i18n-message="
+          Error on a category's page when the links file failed to load@@categoryPage.links.failed"
+      />
+    } @else if (links().length > 0) {
+      <lx-category-links [links]="links()" [all]="allLinks()" />
+    } @else {
+      <lx-view-state
+        kind="empty"
+        message="The build found no strong link between this category and another."
+        i18n-message="On a category's page when no link involves it@@categoryPage.links.none"
+      />
+    }
+  </section>
+} @else if (unknown()) {
+  <div class="not-found lx-enter-fade">
+    <h1
+      i18n="
+        Heading of a category's page for an id the catalog does not
+        know@@categoryPage.notFound.heading"
+    >
+      Category not found
+    </h1>
+    <lx-view-state
+      kind="empty"
+      message="No published category has this id. It may have been renamed; pick one of these."
+      i18n-message="On a category's page for an unknown id@@categoryPage.notFound.message"
+    />
+    <ul class="chips lx-stagger">
+      @for (c of topCategories(); track c.id; let i = $index) {
+        <li [style.--lx-i]="i">
+          <a class="chip" [routerLink]="categoryLink(c.id).commands" lxMorph
+            ><lx-icon [name]="icon(c.id)" [size]="16" />{{ c.name }}</a
+          >
+        </li>
+      }
+    </ul>
+    <a
+      routerLink="/dashboard"
+      i18n="Link from an unknown category's page to the dashboard@@categoryPage.notFound.dashboard"
+      >Back to the dashboard</a
+    >
+  </div>
+} @else if (catalog.resource.error()) {
+  <lx-view-state
+    kind="error"
+    message="The catalog could not be loaded."
+    i18n-message="
+      Error on a category's page when the catalog failed to load@@categoryPage.page.failed"
+  />
+} @else {
+  <lx-view-state
+    kind="loading"
+    skeleton="cards"
+    message="Loading the category…"
+    i18n-message="Said while a category's page loads@@categoryPage.page.loading"
+  />
+}

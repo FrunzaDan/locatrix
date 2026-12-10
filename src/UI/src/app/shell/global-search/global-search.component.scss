@@ -2,85 +2,85 @@
   display: flex;
   align-items: center;
   min-width: 0;
-  /* A compact field that fits the 56 px top bar. */
-  --mat-form-field-container-height: 40px;
-  --mat-form-field-container-vertical-padding: 8px;
 }
 
-.field {
+/* The search button, drawn like the field it opens (the top bar's 40 px height). */
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: min(360px, 36vw);
+  height: 40px;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--lx-border);
+  border-radius: 8px;
+  background: var(--lx-surface);
+  color: var(--lx-text-secondary);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: text;
+  transition:
+    border-color var(--lx-motion-fast) var(--lx-ease-out),
+    box-shadow var(--lx-motion-fast) var(--lx-ease-out);
+
+  &:hover {
+    border-color: var(--lx-text-secondary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--lx-accent);
+    outline-offset: 1px;
+  }
+
+  &[aria-expanded='true'] {
+    border-color: var(--lx-accent);
+  }
 }
 
-mat-form-field {
-  width: 100%;
+.placeholder {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.toggle {
-  display: none;
+.keys {
+  display: inline-flex;
+  gap: 4px;
 }
 
-/* The `/` key hint inside the field; hidden from screen readers (the input has aria-keyshortcuts). */
-.shortcut {
+/* The key hints, drawn from data-key; hidden from screen readers (the button has aria-keyshortcuts). */
+kbd {
   display: inline-grid;
   place-items: center;
   min-width: 20px;
   height: 20px;
-  margin-right: 8px;
+  padding: 0 4px;
   border: 1px solid var(--lx-border);
   border-radius: 4px;
   font-family: var(--lx-font);
   font-size: 12px;
   color: var(--lx-text-secondary);
+
+  &::before {
+    content: attr(data-key) / '';
+  }
 }
 
-/* Small screens: a search button; the field opens over the top bar (its nearest positioned ancestor). */
+/* Small screens: a 40 px search button. */
 @media (max-width: 600px) {
-  .toggle {
-    display: inline-flex;
+  .trigger {
+    width: 40px;
+    justify-content: center;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+    cursor: pointer;
   }
-  .field {
-    display: none;
-    width: auto;
-  }
-  :host(.open) .field {
-    display: flex;
-    align-items: center;
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    padding: 0 12px;
-    background: var(--lx-surface);
-  }
-  .shortcut {
+  .placeholder,
+  .keys {
     display: none;
   }
-}
-
-/* The icon sits in a projected option; this component's styles still reach it. */
-.hit-icon {
-  margin-right: 8px;
-  vertical-align: middle;
-  color: var(--lx-text-secondary);
-}
-
-/* The keyboard highlight: an accent bar that grows in on the active option and eases out on the one left, so the
-   highlight reads as sliding between rows. Colour and background still come from Material's active state. */
-mat-option {
-  position: relative;
-  transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
-}
-mat-option::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 6px;
-  bottom: 6px;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--lx-accent);
-  transform: scaleY(0);
-  transition: transform var(--lx-motion-fast) var(--lx-ease-out);
-}
-mat-option.mat-mdc-option-active::before {
-  transform: scaleY(1);
 }

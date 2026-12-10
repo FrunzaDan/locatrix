@@ -17,10 +17,14 @@ folders (ADR-0062, amending ADR-0014). It reads only the published artifacts.
   `ObservationIndex`, stats, insights, value views, bivariate), `colour/`, `export/`, `url/` (app links, embed and
   Explore URL state), `live/` (live layers).
 - `features/<page>/`: about, admin, analytics (+ `compare/`, `correlation/`, `groups/`, `links/`), dashboard, datasets,
-  embed, explore, gods-eye (+ `live/`, `scenes/`, `timetable/`, `dossier/`, `overlays/`), place; lazy routes in
+  embed, explore, gods-eye (+ `live/`, `scenes/`, `timetable/`, `dossier/`, `overlays/`), place, category; lazy routes in
   `app.routes.ts`. A page's private parts (children, page-provided services, pure helpers) live in its folder; a
   large page is split (ADR-0062 progress): services in its `providers`, inputs handed over with `connect()`; README.
-- `shell/`: the root's frame (`lx-shell`, global search, shortcuts sheet, route progress, language switch).
+- `shell/`: the root's frame (`lx-shell`, global search palette, shortcuts sheet, route progress, language switch).
+- UX wave 3 shared parts: `shared/map/small-multiples/` (`lx-small-map`, SVG from GeoJSON, no MapLibre),
+  `shared/place-preview/` (hover cards), `core/stores/page-tabs.service.ts` (a page's tabs for the palette).
+  UX wave 4: `shared/ui/tab-bar/` (place and dataset tabs, swipe), `shared/ui/pin-place/` and
+  `core/stores/my-places.service.ts` (pins in `localStorage` `locatrix.myPlaces`, max 12, nothing sent).
 - `interfaces/`: artifact contract; `generated/artifacts.ts` comes from `schema/` (`npm run schema:types`, never
   edited), `contract.ts` checks the hand-written interfaces against it (ADR-0033). `testing/`: `FakeDataSource`
   (fictional country "XX"), fixtures. Specs sit beside their file.

@@ -1,0 +1,29 @@
+<button
+  matButton="outlined"
+  type="button"
+  class="pin"
+  [class.pinned]="pinned()"
+  [attr.aria-pressed]="pinned()"
+  (click)="toggle()"
+>
+  @for (icon of [icon()]; track icon) {
+    <lx-icon [name]="icon" matButtonIcon class="lx-enter-pop" />
+  }
+  @if (pinned()) {
+    <ng-container
+      i18n="
+        Button on a place's page: the place is in My places; press to remove it@@myPlaces.pin.pinned"
+      >Pinned</ng-container
+    >
+  } @else {
+    <ng-container i18n="Button on a place's page that adds the place to My places@@myPlaces.pin.pin"
+      >Pin</ng-container
+    >
+  }
+</button>
+<span class="lx-visually-hidden" role="status" aria-live="polite" aria-atomic="true">{{
+  full() ? fullMessage : ''
+}}</span>
+@if (full()) {
+  <p class="full" aria-hidden="true">{{ fullMessage }}</p>
+}

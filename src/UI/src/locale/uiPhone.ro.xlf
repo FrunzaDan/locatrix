@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "uiPhone" area (ADR-0026, ai_docs/i18n.md): ids start with "uiPhone.". Phone layout and swipe (UX wave 4, ADR-0079). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="uiPhone.tabs.next">
+      <notes>
+        <note category="description">Accessible name of the arrow link to the next tab of a page, on a phone</note>
+      </notes>
+      <segment>
+        <source>Next tab: <ph id="0" equiv="tab" disp="tab"/></source>
+        <target>Fila următoare: <ph id="0" equiv="tab" disp="tab"/></target>
+      </segment>
+    </unit>
+    <unit id="uiPhone.tabs.previous">
+      <notes>
+        <note category="description">Accessible name of the arrow link to the previous tab of a page, on a phone</note>
+      </notes>
+      <segment>
+        <source>Previous tab: <ph id="0" equiv="tab" disp="tab"/></source>
+        <target>Fila anterioară: <ph id="0" equiv="tab" disp="tab"/></target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

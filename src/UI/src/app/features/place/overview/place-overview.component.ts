@@ -49,6 +49,8 @@ import { PlaceFingerprintComponent } from './fingerprint/place-fingerprint.compo
 import { PlaceNeighbourBarsComponent } from './neighbour-bars/place-neighbour-bars.component';
 import { PlaceStatStripComponent } from './stat-strip/place-stat-strip.component';
 import { PlaceTrendTilesComponent } from './trend-tiles/place-trend-tiles.component';
+import { PlacePreviewDirective } from '../../../shared/place-preview/place-preview.directive';
+import { MorphLinkDirective } from '../../../shared/ui/view-transition/view-transition.directives';
 
 /** A headline value as the page works it out (the catalog's featured KPIs). */
 export interface OverviewHeadline {
@@ -77,6 +79,8 @@ const STAND_OUTS_SHOWN = 4;
   selector: 'lx-place-overview',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MorphLinkDirective,
+    PlacePreviewDirective,
     CompositionBarComponent,
     IconComponent,
     KpiCardComponent,

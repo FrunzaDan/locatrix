@@ -156,7 +156,7 @@ describe('ShellComponent', () => {
     el.remove();
   });
 
-  it('focuses the search with / even before the deferred box has loaded, and keeps / in other fields', async () => {
+  it('opens the search palette with / even before the deferred search has loaded, and keeps / in other fields', async () => {
     const el = await render();
     const field = document.createElement('input');
     el.append(field);
@@ -164,13 +164,13 @@ describe('ShellComponent', () => {
     expect(typed).toBe(true);
 
     field.remove();
-    expect(document.getElementById('lx-global-search-input')).toBeNull();
+    expect(document.getElementById('lx-search-trigger')).toBeNull();
     const event = key('/');
-    // Taken at once: the key press is not left to the page, whether or not the box exists yet.
+    // Taken at once: the key press is not left to the page, whether or not the search exists yet.
     expect(event).toBe(false);
     await vi.waitFor(() => {
       TestBed.tick();
-      const box = document.getElementById('lx-global-search-input');
+      const box = document.getElementById('lx-palette-input');
       expect(box).not.toBeNull();
       expect(document.activeElement).toBe(box);
     });

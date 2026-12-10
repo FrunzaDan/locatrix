@@ -1,0 +1,46 @@
+<div class="map-box" [attr.aria-busy]="busy()">
+  @if (failed()) {
+    <lx-view-state
+      class="state"
+      kind="error"
+      message="The map could not be loaded."
+      i18n-message="
+        Error in a dataset's overview map when its boundaries failed to
+        load@@datasetOverview.map.failed"
+    />
+  } @else {
+    @if (bbox(); as box) {
+      <lx-choropleth-map
+        class="map"
+        [cooperativeGestures]="true"
+        [class.ready]="!busy()"
+        [boundaries]="boundaryCollection()"
+        [values]="values()"
+        [scale]="scale()"
+        [bbox]="box"
+        [basemapStyle]="basemapStyle()"
+        [legendTitle]="legendTitle()"
+        [legendPlaces]="legendPlaces()"
+        [valueNote]="valueNote()"
+        [format]="format()"
+        [flagOf]="flagOf()"
+        [direction]="direction()"
+        [placeName]="placeName"
+        [attribution]="attribution()"
+        [ariaLabel]="ariaLabel()"
+        [resetView]="true"
+        (entitySelected)="open($event)"
+        (boundaryTilesFailed)="tilesBroken()"
+      />
+    }
+    @if (busy()) {
+      <lx-view-state
+        class="state loading"
+        kind="loading"
+        skeleton="map"
+        message="Loading the map…"
+        i18n-message="Over a dataset's overview map while it loads@@datasetOverview.map.loading"
+      />
+    }
+  }
+</div>

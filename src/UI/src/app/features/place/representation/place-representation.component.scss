@@ -53,6 +53,12 @@ thead th {
 }
 tbody th.name {
   font-weight: 500;
+  // A 24 px target even when a long name wraps or the rows sit close (WCAG 2.5.8).
+  a {
+    display: inline-block;
+    min-height: 24px;
+    line-height: 24px;
+  }
 }
 .num {
   text-align: right;

@@ -10,8 +10,14 @@
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--lx-border);
 }
+nav {
+  display: flex;
+  align-items: center;
+}
 .links {
   position: relative;
+  flex: 1;
+  min-width: 0;
   list-style: none;
   margin: 0;
   padding: 0 0 4px;
@@ -77,23 +83,56 @@ a {
     outline-offset: -2px;
   }
 }
-.select {
+// The links to the previous and next tab: only on a phone.
+.step {
   display: none;
-  width: 100%;
-  min-height: 40px;
-  padding: 0 8px;
-  font: inherit;
-  color: var(--lx-text);
-  background: var(--lx-surface);
-  border: 1px solid var(--lx-border);
-  border-radius: 8px;
 }
-@media (max-width: 720px) {
-  .links {
-    display: none;
+// Touch: every link is at least 44 px tall.
+@media (pointer: coarse) {
+  a {
+    min-height: 44px;
   }
-  .select {
-    display: block;
+}
+// A phone: a compact strip from edge to edge (the shell pads the page 16 px), the current tab in the middle and an
+// arrow link at each end; the strip snaps a flicked tab to the middle and fades at both edges.
+@media (max-width: 600px) {
+  :host {
+    margin: 0 -16px;
+    padding: 2px 0 0;
+  }
+  .links {
+    padding: 0 12px 4px;
+    scroll-snap-type: x proximity;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 12px,
+      #000 calc(100% - 12px),
+      transparent
+    );
+  }
+  li:not(.marker) {
+    scroll-snap-align: center;
+  }
+  a {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  .step {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 4px;
+    padding: 0;
+    border-radius: 22px;
+  }
+  .back {
+    transform: scaleX(-1);
+  }
+  a.step:hover .back {
+    transform: scaleX(-1) translateY(-1px) scale(1.12);
   }
 }
 @media print {

@@ -51,7 +51,7 @@ Web (Angular):
   wave A (ADR-0073): counts in view, view summary, grouped layer rows, status strip, command box and keys, nearby from a point.
   [gods-eye-time](gods-eye-time.md) — wave B (ADR-0074): timeline bar, event feed, scheduled city transit (`transit/`), following a vehicle.
   [gods-eye-analyst](gods-eye-analyst.md) — wave C (ADR-0075): draw an area → report, measure, watch list, questions, feature search index.
-- [web-views](web-views.md) — play through time, PNG downloads, print, `/embed/map`, dashboard (waves 11–13).
+- [web-views](web-views.md) — play through time, PNG downloads, print, `/embed/map`, dashboard with My places, dataset page tabs and Overview (waves 11–13, UX 3–4).
 - [web-value-views](web-value-views.md) — values computed in the browser: change, difference, per inhabitant, per km².
 - [indicator-kind](indicator-kind.md) — observed vs modelled indicators: specs, place files, labels, what skips them.
 - [analytics-links](analytics-links.md) — the `links` step (ADR-0058): pairs tested per level, rules, families, caps, controls, within check, `links.json`.
@@ -61,7 +61,7 @@ Web (Angular):
 - [two-source-checks](two-source-checks.md) — two sources counting the same thing: the `checks` step, artifact, tile.
 - [web-analytics](web-analytics.md) — Explore and Analytics URLs, compare, correlation 2D/3D, copy link, downloads, About. [web-correlation](web-correlation.md) — correlation tabs, examples, gallery, residual map, paradox check. [web-groups](web-groups.md) — the Groups tab. [web-gaps](web-gaps.md) — the Gaps tab (Gini, CV, fifths, catching up, examples, weight by population).
 - [web-colour-a11y](web-colour-a11y.md) — rating colours, flags, coverage gaps, accessibility, motion. [web-motion](web-motion.md) — motion tokens, enter/leave classes, skeletons.
-- [place-page-search](place-page-search.md) — place page (tabs `?tab=`, Overview with map and key values, ADR-0078), place files in the web app, global search, rank words, old ids.
+- [place-page-search](place-page-search.md) — place page (tabs `?tab=`, Overview with map and key values, ADR-0078; side by side `?vs=`, inside maps, previews, ADR-0079), category pages, place files in the web app, the search palette, rank words, old ids.
 - [i18n](i18n.md) — languages: one `$localize` build per language (/en/, /ro/), marking conventions and area ids, translation files per agent, locale formats, `i18n:missing`.
 Working on the repo:
 - [build-and-run](build-and-run.md) — `build.sh`, `build-test.sh`, `run.sh`, npm/dotnet commands, pipeline CLI, basemap, shell gotchas. [e2e-tests](e2e-tests.md) — the Playwright suite: smoke, affected and full tiers (ADR-0072), axe by part, the `dist` lock. [e2e-specs](e2e-specs.md) — what each spec covers, by wave; the performance budget's history.

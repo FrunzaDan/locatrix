@@ -3,7 +3,7 @@ const ABOVE_PX = 10_000_000;
 
 /** The part of an `IntersectionObserverEntry` {@link whenVisible} reads. */
 export type VisibilityEntry = Pick<IntersectionObserverEntry, 'isIntersecting'> & {
-  readonly boundingClientRect?: Pick<DOMRectReadOnly, 'bottom'>;
+  readonly boundingClientRect?: Pick<DOMRectReadOnly, 'bottom' | 'width' | 'height'>;
 };
 
 /** The part of `IntersectionObserver` {@link whenVisible} needs, so a test can pass its own. */
@@ -49,7 +49,11 @@ export function whenVisible(
   };
 }
 
-/** True when the element is wholly above the viewport: the reader has scrolled past it. */
+/**
+ * True when the element is wholly above the viewport: the reader has scrolled past it. An element that is not drawn
+ * (in a hidden tab, `display: none`) has an empty box at 0 and has not been passed: it loads when its tab shows.
+ */
 function passed(entry: VisibilityEntry): boolean {
-  return entry.boundingClientRect !== undefined && entry.boundingClientRect.bottom <= 0;
+  const box = entry.boundingClientRect;
+  return box !== undefined && !(box.width === 0 && box.height === 0) && box.bottom <= 0;
 }

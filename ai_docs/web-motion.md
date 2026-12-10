@@ -35,6 +35,16 @@ meaningless and optional. Colour and accessibility: [web-colour-a11y](web-colour
   distribution strip's marker (triangle and thick tick, one HTML element) glides to a new place; status tags pop and turn
   a new icon in; value flags show their kind (`flagIcon`: series break `timeline`, coverage gap `grid_off`, else
   `info`) and pop in; the copy check turns in; a composition bar fades the other parts back under the pointer or focus.
+- UX wave 3: the search palette pops in (`lx-pop`), its preview fades in and an accent bar grows on the active option;
+  dataset page tabs slide in from the side travelled, as the place page's do (`--lx-tab-dir`).
+- UX wave 4: one `lx-tab-bar`; a touch swipe on the panels opens the next/previous tab (≥ 56 px, ≤ ~27°, ≤ 800 ms,
+  not from the screen edge, never on maps, fields, sideways-scrolling boxes, `[data-no-swipe]`, selected text); the
+  tab slide runs only under `prefers-reduced-motion: no-preference`. Side-by-side marks slide in from the middle;
+  the period player pauses on a hidden browser tab (`suspended` input).
+- UX wave 5 (`shared/ui/view-transition/`, README): a pressed `[lxMorph]` link (or its part, `lxMorph="h3"`) morphs
+  into the title of the page it opens (`lx-page-header`'s h1 has `lxPageTitle`), Back morphs it back; place → place
+  animates and the Overview map morphs (`lxSamePageMorph`); same path (tabs, map moves, filters) and reduced motion:
+  none (`transitionKind`); 240 ms, class `lx-morph`; a page slower than 400 ms to draw drops its transition.
 - Data icons: `lx-indicator-select` shows the chosen indicator's category icon in its field (`categoryIcon`,
   `.lx-indicator-select-category`; the magnifier while typing) and each dataset group's icon and category name.
 - Data icons (UX wave 2 phase 0): `shared/indicators/data-icons.ts` `categoryIcon(categoryId)` (18 catalog categories, a fallback

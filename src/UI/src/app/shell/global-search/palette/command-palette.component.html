@@ -1,0 +1,133 @@
+<div class="head">
+  <lx-icon name="search" [size]="20" class="head-icon" />
+  <label class="lx-visually-hidden" for="lx-palette-input">{{ label }}</label>
+  <input
+    #field
+    id="lx-palette-input"
+    type="text"
+    role="combobox"
+    aria-autocomplete="list"
+    [attr.aria-expanded]="view().length > 0"
+    [attr.aria-controls]="view().length > 0 ? 'lx-palette-list' : null"
+    aria-describedby="lx-palette-keys"
+    [attr.aria-activedescendant]="activeId()"
+    autocomplete="off"
+    spellcheck="false"
+    enterkeyhint="go"
+    placeholder="Search…"
+    i18n-placeholder="
+      Placeholder of the search field; the slash key focuses it@@search.globalSearch.placeholder"
+    (input)="onInput(field.value)"
+    (keydown)="onKeydown($event)"
+  />
+  <kbd class="esc" aria-hidden="true">Esc</kbd>
+</div>
+
+<div class="body" [class.wide]="wide()">
+  @if (view().length > 0) {
+    <div id="lx-palette-list" class="list" role="listbox" [attr.aria-label]="resultsLabel">
+      @for (group of view(); track group.kind) {
+        <div class="group" role="group" [attr.aria-labelledby]="'lx-palette-group-' + group.kind">
+          <div class="group-label" role="presentation" [id]="'lx-palette-group-' + group.kind">
+            {{ group.label }}
+          </div>
+          <!-- Focus stays in the field (aria-activedescendant); a click chooses without taking it. -->
+          @for (row of group.rows; track row.hit.key) {
+            <div
+              class="option"
+              role="option"
+              [id]="row.id"
+              [class.active]="row.id === activeId()"
+              [class.clear]="row.hit.kind === 'clear'"
+              [attr.aria-selected]="row.id === activeId()"
+              tabindex="-1"
+              (mousedown)="$event.preventDefault()"
+              (click)="choose(row.hit)"
+              (keydown.enter)="choose(row.hit)"
+              (pointermove)="hover(row.index)"
+            >
+              <lx-icon class="option-icon" [name]="row.icon" [size]="18" />
+              <!-- Named by its text, "name detail" (an aria-label never matched the highlighted name for axe). -->
+              <span class="name">
+                @for (s of row.segments; track $index) {
+                  <!-- Each part in an element: a bare text part would keep spaces around it ("Nor th"). -->
+                  @if (s.match) {
+                    <mark>{{ s.text }}</mark>
+                  } @else {
+                    <span>{{ s.text }}</span>
+                  }
+                }
+              </span>
+              @if (row.hit.detail) {
+                <span class="detail">{{ row.hit.detail }}</span>
+              }
+              @if (row.hit.keys; as keys) {
+                <!-- Drawn from CSS, not text: the hints stay out of the text an audit compares with the name. -->
+                <span class="keys" aria-hidden="true">
+                  @for (k of keys; track $index) {
+                    <kbd [attr.data-key]="k"></kbd>
+                  }
+                </span>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+  @if (status() && view().length === 0) {
+    <p
+      class="empty"
+      i18n="Shown in the search when nothing matches the text typed@@commandPalette.empty"
+    >
+      Nothing found. Try a place, an indicator, a dataset or a page.
+    </p>
+  }
+  @if (active(); as hit) {
+    @if (wide() || hit.secondary) {
+      <lx-palette-preview
+        class="preview"
+        [hit]="hit"
+        [population]="placeFact()"
+        [compact]="!wide()"
+      />
+    }
+  }
+</div>
+
+<div class="foot" aria-hidden="true">
+  <span
+    ><kbd>↑</kbd><kbd>↓</kbd>&ngsp;<span
+      i18n="Key hint at the foot of the search@@commandPalette.keys.move"
+      >move</span
+    ></span
+  >
+  <span
+    ><kbd>↵</kbd>&ngsp;<span i18n="Key hint at the foot of the search@@commandPalette.keys.open"
+      >open</span
+    ></span
+  >
+  <span
+    ><kbd>⇧</kbd><kbd>↵</kbd>&ngsp;<span
+      i18n="
+        Key hint at the foot of the search; Shift+Enter opens an indicator in
+        Explore@@commandPalette.keys.explore"
+      >Explore</span
+    ></span
+  >
+  <span
+    ><kbd>Esc</kbd>&ngsp;<span i18n="Key hint at the foot of the search@@commandPalette.keys.close"
+      >close</span
+    ></span
+  >
+</div>
+<p
+  id="lx-palette-keys"
+  class="lx-visually-hidden"
+  i18n="Said with the search field: its keys@@commandPalette.keys.described"
+>
+  Up and down arrows move through the results, Page Up and Page Down between groups, Enter opens the
+  result, Shift and Enter opens an indicator in Explore.
+</p>
+
+<div class="lx-visually-hidden status" aria-live="polite">{{ status() }}</div>

@@ -28,6 +28,11 @@ export function placeLink(placeId: string): AppLink {
   return { commands: ['/places', placeId] };
 }
 
+/** A category's page: `/categories/<id>` (UX wave 3, ADR-0079); a sub-category's id opens its own page. */
+export function categoryLink(categoryId: string): AppLink {
+  return { commands: ['/categories', categoryId] };
+}
+
 /** The id of an indicator's section on its dataset page (`#indicator-<id>`), for in-page links and scrolling. */
 export function indicatorAnchor(indicatorId: string): string {
   return `indicator-${indicatorId}`;

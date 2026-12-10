@@ -25,7 +25,7 @@ PostgreSQL + PostGIS arrive in M2 behind `Locatrix.DataAccess`.
 - `datasets/<id>/observations.json`: `columns` + `rows: [indicator, geo, period, value]`, plus a `flag` column
   (source status code or null) when any value has one; the catalog dataset's `flags` give `{code, label, count}`
   in the source's words (ADR-0009 amendment), `seriesBreak` / `coverageGap` (ADR-0027) when set. Readers accept 4 or 5 columns.
-- Over 5 MiB, `observations.json` is a manifest (`parts: [{year, path, observationCount, hash}]`, no `rows`, plus
+- Over 1 MiB (5 MiB until 2026-12-10), `observations.json` is a manifest (`parts: [{year, path, observationCount, hash}]`, no `rows`, plus
   `coverage`: indicator → level → periods with a value; `earlier`: indicator → year → places whose last row is
   before the indicator's last year); rows in `datasets/<id>/years/<yyyy>.json`, no version (ADR-0009, 2026-12-03).
 - `overlays/<id>/features.geojson`: RFC 7946, only declared properties. `overlays/<id>/tiles.pmtiles`: vector tiles

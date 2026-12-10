@@ -30,6 +30,8 @@ test('the dashboard lists the newest changes from the changelog, linked to their
   await card.getByRole('link', { name: title, exact: true }).first().click();
   if (newest.kind === 'dataset') {
     await expect(page).toHaveURL(new RegExp(`/datasets/${newest.id}$`));
+    // The date is on the Details tab (the Overview says it as "Updated").
+    await page.locator('[data-testid="dataset-tabs"] a[data-tab="details"]').click();
     await expect(page.getByText('Last changed', { exact: true })).toBeVisible();
   } else {
     await expect(page).toHaveURL(new RegExp(`/gods-eye\\?.*overlays=${newest.id}`));
@@ -47,8 +49,12 @@ test('the dashboard has a tile per catalog category with its dataset count', asy
   const first = categories.sort()[0];
   const count = datasets.filter((d) => top(d.category) === first).length;
   await expect(tiles.first()).toContainText(String(count));
-  // A tile links to the dataset list filtered on its category.
-  await tiles.first().getByRole('link').click();
+  // A tile's heading links to the category's page (UX wave 3); its counts to the dataset list filtered on it.
+  await expect(tiles.first().getByRole('heading', { level: 3 }).getByRole('link')).toHaveAttribute(
+    'href',
+    new RegExp(`/categories/${first}$`),
+  );
+  await tiles.first().locator('.counts a').click();
   await expect(page).toHaveURL(new RegExp(`datasets\\?category=${encodeURIComponent(first)}`));
   await expect(page.locator('lx-dataset-list-page .card')).toHaveCount(count);
 });
@@ -154,14 +160,17 @@ test('datasets can be searched and every published dataset is listed', async ({ 
 
 test('a derived dataset shows its formula, inputs and every source', async ({ page }) => {
   const dataset = published.dataset('ro-education-per-capita');
-  await page.goto(`datasets/${dataset.id}`);
+  // The dataset page's tabs (UX wave 3): the formula in Indicators, the sources in Sources, the notes in Details.
+  await page.goto(`datasets/${dataset.id}?tab=indicators`);
   await expect(page.getByRole('heading', { name: dataset.title })).toBeVisible();
   await expect(
     page.getByText(`Computed by Locatrix: ${dataset.indicators[0].formula}`),
   ).toBeVisible();
+  await page.locator('[data-testid="dataset-tabs"] a[data-tab="sources"]').click();
   for (const source of ['School network', 'SIRUTA register', 'INS TEMPO-Online']) {
     await expect(page.getByRole('link', { name: new RegExp(source) }).first()).toBeVisible();
   }
+  await page.locator('[data-testid="dataset-tabs"] a[data-tab="details"]').click();
   await expect(page.getByText(/Computed by Locatrix from: ro-school-network/)).toBeVisible();
 });
 

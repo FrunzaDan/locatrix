@@ -30,8 +30,9 @@ with their start values, distance and the paths of one indicator the reader pick
   counted (`placesWithout`), not listed. A level needs ≥ 2 basis indicators and ≥ 10 places (`twins.level-skipped`).
 - Dependent of the basis datasets only: `--only <basis dataset>` reruns it. Runs in the Links phase. Writes only
   when the content changes (not `generatedAt`).
-- Web: the section loads the level file when it nears the viewport (`whenVisible`) or at once with `?twins` (the
-  Analytics link from the first compared place). Paths: the dataset when it has ≤ 30,000 observations
+- Web: the section loads the level file when it nears the viewport (`whenVisible`; never while its tab is hidden) or
+  at once with `?twins` (the Analytics link from the first compared place), then held at the top for 2 s while the
+  representation above loads (`hold-in-view.ts`; scrolling ends it). Paths: the dataset when it has ≤ 30,000 observations
   (`PATH_DATASET_LIMIT`), else the 5 twins' place files (the page's own file is reused); a file of another dataset
   version falls back to the dataset. Line colours: a categorical slot per place; sensitive indicator → neutral violet.
   Default indicator: first headline indicator offered at the level, else the first basis indicator.
@@ -43,3 +44,4 @@ with their start values, distance and the paths of one indicator the reader pick
   nuts3 13.6 kB / 3.6 kB. A place file is ~45 kB gzip (lau), ~98 kB (nuts3); a dataset ~5.4–7.1 B gzip per observation.
 - RO lau wealth (own revenue per inhabitant) has 2004–2014 and 2024 only: the start cannot move into 2015–2023.
 - The distance is not a similarity percentage and is never coloured; equal distances within float noise may swap.
+- Each twin row has a Compare link: the place page's side-by-side tab (`?vs=<id>`, UX wave 4).

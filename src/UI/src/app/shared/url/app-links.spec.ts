@@ -1,4 +1,5 @@
 import {
+  categoryLink,
   compareLink,
   datasetLink,
   exploreLink,
@@ -13,6 +14,10 @@ const ref = { datasetId: 'xx-pop', indicatorId: 'total' };
 describe('app links', () => {
   it('links a place to its page', () => {
     expect(placeLink('XX_1')).toEqual({ commands: ['/places', 'XX_1'] });
+  });
+
+  it('links a category page', () => {
+    expect(categoryLink('economy')).toEqual({ commands: ['/categories', 'economy'] });
   });
 
   it('links a dataset, at one indicator when given', () => {

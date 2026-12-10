@@ -17,6 +17,7 @@ import { SourceChipComponent } from '../../shared/ui/source-chip/source-chip.com
 import { SparklineComponent } from './sparkline/sparkline.component';
 import { StatusTagComponent } from '../../shared/ui/status-tag/status-tag.component';
 import { ValueFlagComponent } from '../../shared/ui/value-flag/value-flag.component';
+import { PlacePreviewDirective } from '../../shared/place-preview/place-preview.directive';
 
 /** How a value compares with its reference, in words and an icon (never colour alone, ADR-0015). */
 export interface Comparison {
@@ -88,6 +89,7 @@ export interface DatasetView {
   selector: 'lx-place-dataset',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlacePreviewDirective,
     CompositionBarComponent,
     IconComponent,
     RouterLink,

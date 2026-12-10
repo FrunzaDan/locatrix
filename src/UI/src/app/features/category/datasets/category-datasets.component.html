@@ -1,0 +1,70 @@
+@for (g of groups(); track g.id; let gi = $index) {
+  <section class="group" [attr.aria-labelledby]="'category-datasets-' + g.id">
+    @if (g.child) {
+      <h3 class="group-head" [id]="'category-datasets-' + g.id">
+        <a [routerLink]="categoryLink(g.id).commands" lxMorph
+          ><lx-icon [name]="icon(g.id)" [size]="18" />{{ catalog.categoryName(g.id)
+          }}<lx-icon class="arrow" name="arrow_forward" [size]="16"
+        /></a>
+      </h3>
+    } @else {
+      <h3 class="lx-visually-hidden" [id]="'category-datasets-' + g.id">
+        {{ catalog.categoryName(g.id) }}
+      </h3>
+    }
+    <ul class="cards lx-stagger">
+      @for (d of g.datasets; track d.id; let i = $index) {
+        <li class="card lx-card lx-hover-lift" [style.--lx-i]="i">
+          <div class="top">
+            <h4>
+              <a [routerLink]="datasetLink(d.id).commands" lxMorph>{{ d.title }}</a>
+            </h4>
+            <lx-status-tag [status]="d.status" />
+          </div>
+          <p class="description lx-muted">{{ d.description }}</p>
+          <dl class="facts">
+            <div>
+              <dt
+                i18n="
+                  Dataset card on a category's page, its first and last
+                  period@@categoryPage.datasets.periods"
+              >
+                Periods
+              </dt>
+              <dd class="lx-num">{{ span(d) }}</dd>
+            </div>
+            <div>
+              <dt
+                i18n="
+                  Dataset card on a category's page, its levels of
+                  places@@categoryPage.datasets.levels"
+              >
+                Levels
+              </dt>
+              <dd>{{ levels(d) }}</dd>
+            </div>
+            <div>
+              <dt
+                i18n="
+                  Dataset card on a category's page, how many indicators it
+                  has@@categoryPage.datasets.indicators"
+              >
+                Indicators
+              </dt>
+              <dd class="lx-num">{{ number(d.indicators.length) }}</dd>
+            </div>
+            <div>
+              <dt
+                i18n="
+                  Dataset card on a category's page, who publishes it@@categoryPage.datasets.sources"
+              >
+                Sources
+              </dt>
+              <dd>{{ sources(d) }}</dd>
+            </div>
+          </dl>
+        </li>
+      }
+    </ul>
+  </section>
+}

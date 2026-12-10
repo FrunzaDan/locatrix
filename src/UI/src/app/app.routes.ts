@@ -46,6 +46,12 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'categories/:id',
+    title: $localize`:Browser tab title of a category's page until its name is known@@categoryPage.title.category:Category · Locatrix`,
+    loadComponent: () =>
+      import('./features/category/category-page.component').then((m) => m.CategoryPageComponent),
+  },
+  {
     path: 'places/:id',
     title: $localize`:Browser tab title of a place's page until its name is known@@placePage.title.place:Place · Locatrix`,
     loadComponent: () =>

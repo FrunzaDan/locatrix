@@ -28,15 +28,28 @@ describe('recent items', () => {
     ]);
   });
 
-  it('puts the newest first, moves a repeat to the front and keeps the last six', () => {
+  it('also keeps indicators and categories, but not pages or over-long ids', () => {
+    const raw = JSON.stringify([
+      { kind: 'indicator', id: 'xx-pop/population' },
+      { kind: 'category', id: 'environment' },
+      { kind: 'page', id: '/explore' },
+      { kind: 'place', id: 'x'.repeat(201) },
+    ]);
+    expect(parseRecent(raw)).toEqual([
+      { kind: 'indicator', id: 'xx-pop/population' },
+      { kind: 'category', id: 'environment' },
+    ]);
+  });
+
+  it('puts the newest first, moves a repeat to the front and keeps the last eight', () => {
     let list: readonly RecentItem[] = [];
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 10; i++) {
       list = pushRecent(list, { kind: 'place', id: `P${i}` });
     }
     expect(list.length).toBe(RECENT_LIMIT);
-    expect(list[0].id).toBe('P7');
+    expect(list[0].id).toBe('P9');
     list = pushRecent(list, { kind: 'place', id: 'P4' });
-    expect(list.map((i) => i.id)).toEqual(['P4', 'P7', 'P6', 'P5', 'P3', 'P2']);
+    expect(list.map((i) => i.id)).toEqual(['P4', 'P9', 'P8', 'P7', 'P6', 'P5', 'P3', 'P2']);
   });
 
   it('stores and clears the list, and survives a blocked storage', () => {

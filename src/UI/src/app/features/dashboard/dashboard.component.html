@@ -30,6 +30,8 @@
     i18n-message="While the catalog loads@@places.dashboard.catalogLoading"
   />
 } @else {
+  <lx-my-places-section />
+
   <section
     class="kpis lx-stagger"
     aria-label="Key figures"
@@ -111,9 +113,13 @@
         <li class="lx-card tile" [style.--lx-i]="i">
           <h3>
             <lx-icon class="tile-icon" [name]="c.icon" [size]="20" />
-            <a [routerLink]="['/datasets']" [queryParams]="{ category: c.id }">{{ c.name }}</a>
+            <a [routerLink]="['/categories', c.id]" lxMorph>{{ c.name }}</a>
           </h3>
-          <p class="counts">{{ c.datasets }} · {{ c.indicators }}</p>
+          <p class="counts">
+            <a [routerLink]="['/datasets']" [queryParams]="{ category: c.id }"
+              >{{ c.datasets }} · {{ c.indicators }}</a
+            >
+          </p>
           @if (c.latest; as latest) {
             <p class="lx-muted">
               <ng-container
@@ -390,7 +396,7 @@
         @for (d of freshness(); track d.id) {
           <tr>
             <td>
-              <a [routerLink]="['/datasets', d.id]">{{ d.title }}</a>
+              <a [routerLink]="['/datasets', d.id]" lxMorph>{{ d.title }}</a>
             </td>
             <td class="lx-num">{{ d.latest }}</td>
             <td class="lx-num">{{ d.retrieved }}</td>

@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
@@ -13,6 +24,7 @@ import { CopyLinkComponent } from '../../../shared/ui/copy-link/copy-link.compon
 import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
 import { StatusTagComponent } from '../../../shared/ui/status-tag/status-tag.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
+import { TabBarComponent } from '../../../shared/ui/tab-bar/tab-bar.component';
 import {
   CsvPart,
   CsvSize,
@@ -57,6 +69,18 @@ import {
   sourceLink,
 } from '../../../shared/url/app-links';
 import { IndicatorDescriptionComponent } from '../../../shared/indicators/indicator-description/indicator-description.component';
+import { PageTabsService } from '../../../core/stores/page-tabs.service';
+import { DatasetOverviewComponent } from '../dataset-overview/dataset-overview.component';
+import { followTabChanges, openTabOfFragment } from './dataset-tab-effects';
+import {
+  activeTab,
+  datasetPageTabs,
+  datasetTabs,
+  DETAILS_TAB,
+  INDICATORS_TAB,
+  OVERVIEW_TAB,
+  SOURCES_TAB,
+} from './dataset-tabs';
 
 const CSV_HEADER = [
   'indicator',
@@ -70,7 +94,11 @@ const CSV_HEADER = [
   'flag_meaning',
 ] as const;
 
-/** Dataset detail: metadata, licence and attribution, indicators, provenance and downloads. */
+/**
+ * Dataset detail: tabs named in the address (`?tab=`, UX wave 3, ADR-0079): an Overview first (map, spread, highest
+ * and lowest, coverage, indicator cards), then the indicators table, the sources and licences, and the metadata with
+ * the provenance. The header keeps the downloads on every tab.
+ */
 @Component({
   selector: 'lx-dataset-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -87,6 +115,8 @@ const CSV_HEADER = [
     DataDisclaimerComponent,
     IndicatorDescriptionComponent,
     SourceChipComponent,
+    TabBarComponent,
+    DatasetOverviewComponent,
   ],
   templateUrl: './dataset-detail.component.html',
   styleUrl: './dataset-detail.component.scss',
@@ -101,6 +131,20 @@ export class DatasetDetailComponent {
 
   /** Route parameter (router input binding). */
   readonly id = input.required<string>();
+  /** Query parameter `tab` (router input binding): the tab shown; none or an unknown one shows the Overview. */
+  readonly tab = input<string>();
+
+  /** The page's tabs (UX wave 3): Overview, Indicators, Sources and licences, Details and provenance. */
+  protected readonly tabs = computed(() => datasetTabs());
+  protected readonly active = computed(() => activeTab(this.tabs(), this.tab()));
+  /** -1 when the tab shown is left of the one before, 1 when right: the side the new panel slides in from. */
+  protected readonly direction = signal(0);
+  protected readonly tabsLabel = $localize`:Accessible name of the tabs of a dataset's page@@datasetOverview.nav.label:Parts of this dataset’s page`;
+  protected readonly overviewTab = OVERVIEW_TAB;
+  protected readonly indicatorsTab = INDICATORS_TAB;
+  protected readonly sourcesTab = SOURCES_TAB;
+  protected readonly detailsTab = DETAILS_TAB;
+  private readonly tabPanels = viewChild<ElementRef<HTMLElement>>('tabPanels');
 
   /** The date of the current version: when the published content last changed (ADR-0009 version). */
   protected readonly lastChanged = computed(() => {
@@ -114,8 +158,27 @@ export class DatasetDetailComponent {
   });
 
   constructor() {
-    this.freshness.loadChecks();
+    // The build report (about 550 kB gzipped) only says when the sources were last checked, on the Details tab.
+    effect(() => {
+      if (this.active() === DETAILS_TAB) {
+        untracked(() => this.freshness.loadChecks());
+      }
+    });
     this.catalog.loadDetails();
+    const fragment = openTabOfFragment(
+      this.tab,
+      this.active,
+      computed(() => !!this.dataset()),
+    );
+    followTabChanges({
+      active: this.active,
+      tabs: this.tabs,
+      panels: this.tabPanels,
+      fragment,
+      direction: this.direction,
+    });
+    // The search palette's "On this page" (ADR-0079).
+    inject(PageTabsService).provide(computed(() => datasetPageTabs(this.id(), this.tabs())));
   }
 
   protected readonly dataset = computed(() => this.catalog.dataset(this.id()));

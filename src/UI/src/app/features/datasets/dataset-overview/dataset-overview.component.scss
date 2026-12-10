@@ -1,0 +1,155 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.sub {
+  margin: -4px 0 10px;
+  font-size: 13px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+  gap: 16px;
+
+  @media (max-width: 959.98px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.map-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.map-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--lx-text-secondary);
+
+  select {
+    min-height: 36px;
+    max-width: 320px;
+    padding: 0 8px;
+    font: inherit;
+    color: var(--lx-text);
+    background: var(--lx-surface);
+    border: 1px solid var(--lx-border);
+    border-radius: 8px;
+  }
+}
+
+.levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  min-height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--lx-border);
+  border-radius: 14px;
+  background: var(--lx-surface);
+  color: var(--lx-text-secondary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--lx-motion-fast) var(--lx-ease-out),
+    transform var(--lx-motion-press) var(--lx-ease-out);
+
+  &:active {
+    transform: scale(0.96);
+  }
+  &[aria-pressed='true'] {
+    background: var(--lx-accent-soft);
+    border-color: var(--lx-accent);
+    color: var(--lx-accent);
+    font-weight: 600;
+  }
+}
+
+.map-placeholder {
+  height: 420px;
+  border-radius: var(--lx-radius);
+}
+
+.caption {
+  margin: 0;
+  font-weight: 500;
+}
+
+.map-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-inline-start: auto;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    font-weight: 500;
+  }
+}
+
+.glance dl {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 12px;
+
+  dt {
+    font-size: 12px;
+    color: var(--lx-text-secondary);
+  }
+  dd {
+    margin: 2px 0 0;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
+}
+
+.facts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

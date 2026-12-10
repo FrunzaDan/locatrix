@@ -1,0 +1,61 @@
+<nav [attr.aria-label]="label()">
+  @if (previous(); as p) {
+    <a
+      class="step"
+      [routerLink]="[]"
+      [queryParams]="params(p.id)"
+      queryParamsHandling="merge"
+      [attr.aria-label]="previousLabel(p.label)"
+      [attr.aria-controls]="panelId()"
+      data-step="previous"
+    >
+      <lx-icon class="back" name="chevron_right" [size]="22" />
+    </a>
+  } @else {
+    <span class="step" aria-hidden="true"></span>
+  }
+  <ul class="links" #links [attr.data-testid]="testId()">
+    @if (marker(); as m) {
+      <li
+        class="marker"
+        aria-hidden="true"
+        [style.width.px]="m.width"
+        [style.transform]="'translateX(' + m.left + 'px)'"
+      ></li>
+    }
+    @for (tab of tabs(); track tab.id) {
+      <li>
+        <a
+          [routerLink]="[]"
+          [queryParams]="params(tab.id)"
+          queryParamsHandling="merge"
+          [attr.aria-current]="active() === tab.id ? 'page' : null"
+          [attr.aria-controls]="panelId()"
+          [class.current]="active() === tab.id"
+          [attr.data-tab]="tab.id"
+          (keydown)="onKey($event)"
+        >
+          @if (tab.icon) {
+            <lx-icon [name]="tab.icon" [size]="16" />
+          }
+          {{ tab.label }}</a
+        >
+      </li>
+    }
+  </ul>
+  @if (next(); as n) {
+    <a
+      class="step"
+      [routerLink]="[]"
+      [queryParams]="params(n.id)"
+      queryParamsHandling="merge"
+      [attr.aria-label]="nextLabel(n.label)"
+      [attr.aria-controls]="panelId()"
+      data-step="next"
+    >
+      <lx-icon name="chevron_right" [size]="22" />
+    </a>
+  } @else {
+    <span class="step" aria-hidden="true"></span>
+  }
+</nav>

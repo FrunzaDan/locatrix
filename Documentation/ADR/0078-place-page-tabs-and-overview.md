@@ -53,3 +53,13 @@ Option 4.
   page now open the tab first.
 - The scroll-spy table of contents (`place-section-nav`, `section-spy.ts`) and the reveal-on-scroll directive are
   removed.
+
+## Amendment (2026-12-10): a panel is built when first opened
+Every tab's panel was built with the page and hidden: about 75,000 elements on a municipality's page, of which the
+Overview held 2,700. Building them blocked the browser for seconds and held back the Overview map (ready at 4–5 s in
+the e2e browser). Now the Stands out and category panels are built when their tab is first shown and then kept
+(`builtTabs` in `place-tab-effects.ts`), and all of them as soon as printing is seen coming (`beforeprint`, Ctrl/Cmd+P,
+the print media query; `beforeprint` builds them at once, so a printed page still has every tab). The page has about
+3,500 elements on open; the map is ready at about 2.6 s in the e2e browser's software WebGL and 1 s on a real GPU.
+Old `#place-category-*` links and search results open their tab first, so they still find their row. The e2e
+`showEveryPlaceTab` and the page's unit tests send `beforeprint` to build every panel.

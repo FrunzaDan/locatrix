@@ -107,3 +107,10 @@ first year of each county's series).
   the published observations (never from a source); the catalog's optional `countries[].places` (`{path, levels}`)
   points to them. Optional for readers: no `schemaVersion` bump. Each file has its own `version` (hash of the file
   without it) and keeps it while its content is unchanged.
+
+## Amendment (2026-12-10): split at 1 MiB
+The place page's Overview map colours one year of one indicator at the place's level. Its default, population per
+municipality (`ro-population-uat`, 35 years), was a single 5.2 MB file (641 kB gzipped), just under the 5 MiB split, so
+every place page downloaded all 35 years to draw one. `SplitBytes` is now 1 MiB: 56 more datasets are published per
+year, and a map, the Overview's or Explore's, loads only the year it shows (about 20 kB gzipped for that one). No
+contract change: the web app and the pipeline read both forms since 2026-12-03, and splitting changes no version.

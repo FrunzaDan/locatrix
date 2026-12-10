@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "datasetOverview" area (ADR-0026, ai_docs/i18n.md): ids start with "datasetOverview.". Dataset page tabs and Overview (UX wave 3, ADR-0079). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="datasetOverview.details.heading">
+      <notes>
+        <note category="description">Heading of the dataset&apos;s metadata card</note>
+      </notes>
+      <segment>
+        <source> About this dataset </source>
+        <target>Despre acest set de date</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.nav.label">
+      <notes>
+        <note category="description">Accessible name of the tabs of a dataset&apos;s page</note>
+      </notes>
+      <segment>
+        <source>Parts of this dataset’s page</source>
+        <target>Părțile paginii acestui set de date</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.tab.overview">
+      <notes>
+        <note category="description">Tab of a dataset&apos;s page with its map, how its values spread and its coverage</note>
+      </notes>
+      <segment>
+        <source>Overview</source>
+        <target>Prezentare generală</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.tab.indicators">
+      <notes>
+        <note category="description">Tab of a dataset&apos;s page with the table of its indicators</note>
+      </notes>
+      <segment>
+        <source>Indicators</source>
+        <target>Indicatori</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.tab.sources">
+      <notes>
+        <note category="description">Tab of a dataset&apos;s page with its sources, licences and required attributions</note>
+      </notes>
+      <segment>
+        <source>Sources and licences</source>
+        <target>Surse și licențe</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.tab.details">
+      <notes>
+        <note category="description">Tab of a dataset&apos;s page with its metadata, provenance, notes and source addresses</note>
+      </notes>
+      <segment>
+        <source>Details and provenance</source>
+        <target>Detalii și proveniență</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.coverage.key">
+      <notes>
+        <note category="description">Key of the coverage grid of a dataset&apos;s page</note>
+      </notes>
+      <segment>
+        <source>Darker: more of the level&apos;s places have a value.</source>
+        <target>Mai închis: mai multe locuri ale nivelului au o valoare.</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.coverage.keyPresent">
+      <notes>
+        <note category="description">Key of the coverage grid for cells whose year the page did not load, so they are not
+        counted</note>
+      </notes>
+      <segment>
+        <source>Outlined: values published, not counted here.</source>
+        <target>Conturat: valori publicate, nenumărate aici.</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.coverage.present">
+      <notes>
+        <note category="description">Tooltip of a coverage cell whose values are published but not counted on the page; period is e.g. 2021</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="period" disp="period"/>: values published</source>
+        <target><ph id="0" equiv="period" disp="period"/>: valori publicate</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.coverage.none">
+      <notes>
+        <note category="description">Tooltip of a coverage cell without values; period is e.g. 2021</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="period" disp="period"/>: no values</source>
+        <target><ph id="0" equiv="period" disp="period"/>: fără valori</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.coverage.periods">
+      <notes>
+        <note category="description">Coverage of one level of a dataset, how many of its periods have values, e.g. &quot;Values in 12 of 15 periods&quot;</note>
+      </notes>
+      <segment>
+        <source>Values in <ph id="0" equiv="count" disp="periods"/> of <ph id="1" equiv="total" disp="all"/> periods</source>
+        <target>Valori în <ph id="0" equiv="count" disp="periods"/> din <ph id="1" equiv="total" disp="all"/> perioade</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.coverage.latest">
+      <notes>
+        <note category="description">Coverage of one level of a dataset in its latest period, e.g. &quot;2024, 41 of 42 counties&quot; with a colon after the period</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="period" disp="period"/>: <ph id="1" equiv="count" disp="count"/> of <ph id="2" equiv="places" disp="places"/></source>
+        <target><ph id="0" equiv="period" disp="period"/>: <ph id="1" equiv="count" disp="count"/> din <ph id="2" equiv="places" disp="places"/></target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.map.heading">
+      <notes>
+        <note category="description">Heading of the map on a dataset&apos;s Overview tab</note>
+      </notes>
+      <segment>
+        <source> On the map </source>
+        <target>Pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.map.indicator">
+      <notes>
+        <note category="description">Label of the indicator picker of a dataset&apos;s Overview</note>
+      </notes>
+      <segment>
+        <source>Indicator</source>
+        <target>Indicator</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.map.levels">
+      <notes>
+        <note category="description">Accessible name of the level buttons of a dataset&apos;s Overview
+          map</note>
+      </notes>
+      <segment>
+        <source>Level</source>
+        <target>Nivel</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.failed">
+      <notes>
+        <note category="description">Error on a dataset&apos;s Overview when its values failed to load</note>
+      </notes>
+      <segment>
+        <source>The values could not be loaded.</source>
+        <target>Valorile nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.map.explore">
+      <notes>
+        <note category="description">Link under a dataset&apos;s overview map to Explore with the same
+                    view</note>
+      </notes>
+      <segment>
+        <source>Explore this map</source>
+        <target>Explorați această hartă</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.map.godsEye">
+      <notes>
+        <note category="description">Link under a dataset&apos;s overview map to God&apos;s Eye with the same
+                  indicator</note>
+      </notes>
+      <segment>
+        <source>Open on God&apos;s Eye</source>
+        <target>Deschideți în God&apos;s Eye</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.map.none">
+      <notes>
+        <note category="description">On a dataset&apos;s Overview when none of its levels can be drawn on a
+          map</note>
+      </notes>
+      <segment>
+        <source> This dataset has no values at a level with boundaries, so it has no map. </source>
+        <target>Acest set de date nu are valori la un nivel cu limite, deci nu are hartă.</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.glance.heading">
+      <notes>
+        <note category="description">Heading of a dataset&apos;s key facts on its Overview</note>
+      </notes>
+      <segment>
+        <source> At a glance </source>
+        <target>Pe scurt</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.glance.category">
+      <notes>
+        <note category="description">A dataset&apos;s category, on its Overview</note>
+      </notes>
+      <segment>
+        <source> Category </source>
+        <target>Categorie</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.glance.levels">
+      <notes>
+        <note category="description">The levels a dataset covers and how many places have a
+            value</note>
+      </notes>
+      <segment>
+        <source> Places with a value </source>
+        <target>Locuri cu o valoare</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.glance.periods">
+      <notes>
+        <note category="description">The first and last period of a dataset</note>
+      </notes>
+      <segment>
+        <source> Periods </source>
+        <target>Perioade</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.glance.periodCount">
+      <notes>
+        <note category="description">How many periods a dataset has</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {(1 period)} other {(<ph id="0" equiv="INTERPOLATION"/> periods)}}</source>
+        <target>{VAR_PLURAL, plural, =1 {(1 perioadă)} one {(<ph id="0" equiv="INTERPOLATION"/> perioadă)} few {(<ph id="0" equiv="INTERPOLATION"/> perioade)} other {(<ph id="0" equiv="INTERPOLATION"/> de perioade)}}</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.glance.values">
+      <notes>
+        <note category="description">How many values a dataset publishes</note>
+      </notes>
+      <segment>
+        <source>Values</source>
+        <target>Valori</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.glance.updated">
+      <notes>
+        <note category="description">When a dataset&apos;s published values last changed</note>
+      </notes>
+      <segment>
+        <source> Updated </source>
+        <target>Actualizat</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.glance.sourceUpdated">
+      <notes>
+        <note category="description">When the source last changed its data</note>
+      </notes>
+      <segment>
+        <source> Source updated </source>
+        <target>Sursa actualizată</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.glance.licence">
+      <notes>
+        <note category="description">The licences a dataset&apos;s values are under</note>
+      </notes>
+      <segment>
+        <source> Licence </source>
+        <target>Licență</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.spread.heading">
+      <notes>
+        <note category="description">Heading of how a dataset&apos;s values spread over places</note>
+      </notes>
+      <segment>
+        <source> How the values spread </source>
+        <target>Cum se distribuie valorile</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.ends.heading">
+      <notes>
+        <note category="description">Heading of the places with the highest and lowest values</note>
+      </notes>
+      <segment>
+        <source> Highest and lowest </source>
+        <target>Cele mai mari și cele mai mici</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.ends.unranked">
+      <notes>
+        <note category="description">On a dataset&apos;s Overview for a sensitive or categorical indicator, which places are not
+          ranked by</note>
+      </notes>
+      <segment>
+        <source> Places are not ranked by this indicator: its values are sensitive or categories. </source>
+        <target>Locurile nu sunt clasate după acest indicator: valorile sale sunt sensibile sau categorii.</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.coverage.heading">
+      <notes>
+        <note category="description">Heading of a dataset&apos;s coverage by level and period</note>
+      </notes>
+      <segment>
+        <source> Coverage </source>
+        <target>Acoperire</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.cards.heading">
+      <notes>
+        <note category="description">Heading of the indicator cards on a dataset&apos;s Overview</note>
+      </notes>
+      <segment>
+        <source> Its indicators </source>
+        <target>Indicatorii săi</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.map.label">
+      <notes>
+        <note category="description">Accessible name of a dataset&apos;s overview map; places is the plural of the level in lower case</note>
+      </notes>
+      <segment>
+        <source>Map of the <ph id="0" equiv="places" disp="places"/> coloured by <ph id="1" equiv="indicator" disp="indicator"/>, <ph id="2" equiv="period" disp="period"/></source>
+        <target>Harta: <ph id="0" equiv="places" disp="places"/>, colorate după <ph id="1" equiv="indicator" disp="indicator"/>, <ph id="2" equiv="period" disp="period"/></target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.map.caption">
+      <notes>
+        <note category="description">Under a dataset&apos;s overview map, what colours it</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="indicator"/> by <ph id="1" equiv="places" disp="places"/>, <ph id="2" equiv="period" disp="period"/></source>
+        <target><ph id="0" equiv="indicator" disp="indicator"/> pe <ph id="1" equiv="places" disp="places"/>, <ph id="2" equiv="period" disp="period"/></target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.ends.highest">
+      <notes>
+        <note category="description">Heading of the places with the highest values of a dataset&apos;s
+        indicator</note>
+      </notes>
+      <segment>
+        <source> Highest values </source>
+        <target>Cele mai mari valori</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.ends.lowest">
+      <notes>
+        <note category="description">Heading of the places with the lowest values of a dataset&apos;s
+          indicator</note>
+      </notes>
+      <segment>
+        <source> Lowest values </source>
+        <target>Cele mai mici valori</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.cards.explore">
+      <notes>
+        <note category="description">Link from an indicator card to the Explore map</note>
+      </notes>
+      <segment>
+        <source>Explore</source>
+        <target>Explorare</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.cards.compare">
+      <notes>
+        <note category="description">Link from an indicator card to Analytics compare</note>
+      </notes>
+      <segment>
+        <source>Compare</source>
+        <target>Comparare</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.cards.mapIt">
+      <notes>
+        <note category="description">Button on an indicator card that colours the map by it</note>
+      </notes>
+      <segment>
+        <source>Map it</source>
+        <target>Pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.map.failed">
+      <notes>
+        <note category="description">Error in a dataset&apos;s overview map when its boundaries failed to
+        load</note>
+      </notes>
+      <segment>
+        <source>The map could not be loaded.</source>
+        <target>Harta nu a putut fi încărcată.</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.map.loading">
+      <notes>
+        <note category="description">Over a dataset&apos;s overview map while it loads</note>
+      </notes>
+      <segment>
+        <source>Loading the map…</source>
+        <target>Se încarcă harta…</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.spread.hint">
+      <notes>
+        <note category="description">Under the columns of a dataset&apos;s values&apos; spread</note>
+      </notes>
+      <segment>
+        <source> Choose a column to list its places.
+</source>
+        <target>Alegeți o coloană pentru a-i lista locurile.</target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.spread.showAll">
+      <notes>
+        <note category="description">Button listing every place of a column of the values&apos;
+            spread</note>
+      </notes>
+      <segment>
+        <source>Show all <ph id="0" equiv="INTERPOLATION" disp="{{ number(c.places.length) }}"/></source>
+        <target>Afișați toate cele <ph id="0" equiv="INTERPOLATION" disp="{{ number(c.places.length) }}"/></target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.spread.one">
+      <notes>
+        <note category="description">Accessible name part of a column of the values&apos; spread holding one value, e.g. &quot;all 1,200&quot;</note>
+      </notes>
+      <segment>
+        <source>all <ph id="0" equiv="value" disp="low"/></source>
+        <target>toate cu <ph id="0" equiv="value" disp="low"/></target>
+      </segment>
+    </unit>
+    <unit id="datasetOverview.spread.range">
+      <notes>
+        <note category="description">Accessible name part of a column of the values&apos; spread, its lowest and highest published value</note>
+      </notes>
+      <segment>
+        <source>from <ph id="0" equiv="low" disp="low"/> to <ph id="1" equiv="high" disp="high"/></source>
+        <target>de la <ph id="0" equiv="low" disp="low"/> la <ph id="1" equiv="high" disp="high"/></target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

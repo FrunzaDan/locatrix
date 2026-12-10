@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "overviewTime" area (ADR-0026, ai_docs/i18n.md): ids start with "overviewTime.". Time on the Overview map (UX wave 4, ADR-0079). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="overviewTime.map.stepping">
+      <notes>
+        <note category="description">Spinner after a place&apos;s overview map caption while the next period loads</note>
+      </notes>
+      <segment>
+        <source>Loading the period</source>
+        <target>Se încarcă perioada</target>
+      </segment>
+    </unit>
+    <unit id="overviewTime.neighbours.inPeriod">
+      <notes>
+        <note category="description">Beside the heading of a place&apos;s neighbours chart; period is the one the map and the bars show, e.g. 2023</note>
+      </notes>
+      <segment>
+        <source>in <ph id="0" equiv="period" disp="period"/></source>
+        <target>în <ph id="0" equiv="period"/></target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

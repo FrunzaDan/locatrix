@@ -33,12 +33,14 @@ import {
   matchesKind,
   parseKindFilter,
 } from '../../../core/data/indicator-kind';
+import { MorphLinkDirective } from '../../../shared/ui/view-transition/view-transition.directives';
 
 /** Dataset catalog: searchable, filterable list of published datasets. */
 @Component({
   selector: 'lx-dataset-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MorphLinkDirective,
     RouterLink,
     MatFormFieldModule,
     MatInput,

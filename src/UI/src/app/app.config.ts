@@ -8,7 +8,6 @@ import {
 } from '@angular/core';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import {
-  ActivatedRouteSnapshot,
   provideRouter,
   withComponentInputBinding,
   withInMemoryScrolling,
@@ -22,6 +21,7 @@ import { LocatrixDataSource } from './core/data/data-source.service';
 import { StaticDataSource } from './core/data/static-data-source.service';
 import { ThemeService } from './core/theme/theme.service';
 import { paletteStyleTokens } from './core/theme/palette';
+import { ViewTransitionService } from './shared/ui/view-transition/view-transition.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -39,15 +39,13 @@ export const appConfig: ApplicationConfig = {
       routes,
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
-      // A page change fades the content into place (styles.scss); a change of query only (a map move, a filter)
-      // keeps the page as it is.
+      // A page change fades the content into place and morphs named elements (a pressed card into the next page's
+      // title, styles.scss); one place to another animates too. A change of query only (a tab, a map move, a filter)
+      // keeps the page as it is; reduced motion and slow pages skip it (shared/ui/view-transition/).
       withViewTransitions({
         skipInitialTransition: true,
-        onViewTransitionCreated: ({ transition, from, to }) => {
-          if (leafRoute(from) === leafRoute(to)) {
-            transition.skipTransition();
-          }
-        },
+        onViewTransitionCreated: ({ transition, from, to }) =>
+          inject(ViewTransitionService).begin(transition, from, to),
       }),
     ),
     provideHttpClient(withFetch()),
@@ -65,12 +63,3 @@ export const appConfig: ApplicationConfig = {
     }),
   ],
 };
-
-/** The route config a snapshot ends in: the same one before and after means only the query or a parameter changed. */
-function leafRoute(snapshot: ActivatedRouteSnapshot): unknown {
-  let node = snapshot;
-  while (node.firstChild) {
-    node = node.firstChild;
-  }
-  return node.routeConfig;
-}

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "myPlaces" area (ADR-0026, ai_docs/i18n.md): ids start with "myPlaces.". My places (UX wave 4, ADR-0079). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="myPlaces.section.heading">
+      <notes>
+        <note category="description">Heading of the dashboard&apos;s section of the places the reader pinned</note>
+      </notes>
+      <segment>
+        <source> My places </source>
+        <target> Locurile mele </target>
+      </segment>
+    </unit>
+    <unit id="myPlaces.section.hint">
+      <notes>
+        <note category="description">Dashboard hint when no place is pinned, before the search link</note>
+      </notes>
+      <segment>
+        <source>Pin a place with the Pin button on its page and it appears here, on this device only. To find one:</source>
+        <target>Fixați un loc cu butonul Fixează de pe pagina lui și va apărea aici, doar pe acest dispozitiv. Pentru a găsi unul:</target>
+      </segment>
+    </unit>
+    <unit id="myPlaces.section.search">
+      <notes>
+        <note category="description">Link in the My places hint that opens the search</note>
+      </notes>
+      <segment>
+        <source> search for a place </source>
+        <target> căutați un loc </target>
+      </segment>
+    </unit>
+    <unit id="myPlaces.section.changed">
+      <notes>
+        <note category="description">Card of a pinned place: datasets changed since the last visit, a list
+                  follows</note>
+      </notes>
+      <segment>
+        <source>New data since your last visit:</source>
+        <target>Date noi de la ultima dvs. vizită:</target>
+      </segment>
+    </unit>
+    <unit id="myPlaces.section.unpin">
+      <notes>
+        <note category="description">Button on a pinned place&apos;s card that removes it</note>
+      </notes>
+      <segment>
+        <source>Unpin</source>
+        <target>Anulează fixarea</target>
+      </segment>
+    </unit>
+    <unit id="myPlaces.section.movedSaid">
+      <notes>
+        <note category="description">Said after a card of My places was moved</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name" disp="cards[from].name"/> moved to position <ph id="1" equiv="position" disp="to + 1"/> of <ph id="2" equiv="count" disp="cards.length"/></source>
+        <target><ph id="0" equiv="name"/> a fost mutat pe poziția <ph id="1" equiv="position"/> din <ph id="2" equiv="count"/></target>
+      </segment>
+    </unit>
+    <unit id="myPlaces.section.moveUp">
+      <notes>
+        <note category="description">Accessible name of the button that moves a pinned place up</note>
+      </notes>
+      <segment>
+        <source>Move <ph id="0" equiv="name" disp="name"/> up</source>
+        <target>Mută <ph id="0" equiv="name"/> mai sus</target>
+      </segment>
+    </unit>
+    <unit id="myPlaces.section.moveDown">
+      <notes>
+        <note category="description">Accessible name of the button that moves a pinned place down</note>
+      </notes>
+      <segment>
+        <source>Move <ph id="0" equiv="name" disp="name"/> down</source>
+        <target>Mută <ph id="0" equiv="name"/> mai jos</target>
+      </segment>
+    </unit>
+    <unit id="myPlaces.pin.pinned">
+      <notes>
+        <note category="description">Button on a place&apos;s page: the place is in My places; press to remove it</note>
+      </notes>
+      <segment>
+        <source>Pinned</source>
+        <target>Fixat</target>
+      </segment>
+    </unit>
+    <unit id="myPlaces.pin.pin">
+      <notes>
+        <note category="description">Button on a place&apos;s page that adds the place to My places</note>
+      </notes>
+      <segment>
+        <source>Pin</source>
+        <target>Fixează</target>
+      </segment>
+    </unit>
+    <unit id="myPlaces.pin.full">
+      <notes>
+        <note category="description">Said when the reader tries to pin a place but My places is full</note>
+      </notes>
+      <segment>
+        <source>You can pin up to <ph id="0" equiv="limit" disp="MY_PLACES_LIMIT"/> places. Unpin one to add this place.</source>
+        <target>Puteți fixa cel mult <ph id="0" equiv="limit"/> locuri. Eliberați unul pentru a adăuga acest loc.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

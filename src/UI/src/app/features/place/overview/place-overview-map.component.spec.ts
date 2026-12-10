@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
+import { ObservationsArtifact } from '../../../interfaces/observations';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { BoundaryCollection, BoundaryFeature, GeoEntity } from '../../../interfaces/geography';
 import { ChoroplethMapComponent } from '../../../shared/map/choropleth-map/choropleth-map.component';
@@ -48,6 +49,28 @@ class BoundariesDataSource extends FakeDataSource {
           type: 'FeatureCollection',
           features: [square('XX1', 'North', 0), square('XX2', 'South', 1)],
         });
+  }
+}
+
+/** Three years of the population: North grows from 90 to 100, South from 150 to 200. */
+class YearsDataSource extends BoundariesDataSource {
+  override observations(datasetId: string): Observable<ObservationsArtifact> {
+    return of({
+      datasetId,
+      version: 'test',
+      columns: ['indicator', 'geo', 'period', 'value'],
+      rows: [
+        ['population', 'XX', '2022', 240],
+        ['population', 'XX1', '2022', 90],
+        ['population', 'XX2', '2022', 150],
+        ['population', 'XX', '2023', 270],
+        ['population', 'XX1', '2023', 95],
+        ['population', 'XX2', '2023', 175],
+        ['population', 'XX', '2024', 300],
+        ['population', 'XX1', '2024', 100],
+        ['population', 'XX2', '2024', 200],
+      ],
+    });
   }
 }
 
@@ -197,5 +220,66 @@ describe('PlaceOverviewMapComponent', () => {
     const { el, hasMap } = await render({ place: country });
     expect(hasMap()).toBe(false);
     expect(el.querySelector('figure')).toBeNull();
+  });
+
+  describe('time', () => {
+    const click = async (
+      r: Awaited<ReturnType<typeof render>>,
+      selector: string,
+    ): Promise<void> => {
+      r.el.querySelector<HTMLButtonElement>(selector)!.click();
+      r.fixture.detectChanges();
+      await r.fixture.whenStable();
+      r.fixture.detectChanges();
+    };
+
+    it('has no period control when the indicator has one period', async () => {
+      const { el } = await render({ indicator: POPULATION });
+      expect(el.querySelector('lx-period-player .player')).toBeNull();
+    });
+
+    it('steps the map back and forward through the published periods, and says the period', async () => {
+      const r = await render({ indicator: POPULATION, source: new YearsDataSource() });
+      const shown: (string | null)[] = [];
+      r.fixture.componentInstance.valuesShown.subscribe((v) => shown.push(v.period));
+      expect(r.text()).toContain('Coloured by Population (2024)');
+      await click(r, '.time .back');
+      expect(r.text()).toContain('Coloured by Population (2023)');
+      expect([...r.map().values().entries()]).toEqual([
+        ['XX1', 95],
+        ['XX2', 175],
+      ]);
+      await click(r, '.time .back');
+      expect(r.text()).toContain('(2022)');
+      expect(r.el.querySelector<HTMLButtonElement>('.time .back')!.disabled).toBe(true);
+      await click(r, '.time .forward');
+      expect(r.text()).toContain('(2023)');
+      expect(shown.at(-1)).toBe('2023');
+    });
+
+    it('plays to the latest period with one colour scale, then stops', async () => {
+      const r = await render({ indicator: POPULATION, source: new YearsDataSource() });
+      await click(r, '.time .back');
+      await click(r, '.time .back');
+      expect(r.text()).toContain('(2022)');
+      vi.useFakeTimers();
+      try {
+        r.el.querySelector<HTMLButtonElement>('.time .play')!.click();
+        for (let i = 0; i < 8; i++) {
+          await vi.advanceTimersByTimeAsync(1100);
+          r.fixture.detectChanges();
+        }
+        expect(r.text()).toContain('Coloured by Population (2024)');
+        expect(r.el.querySelector('.time .play')?.getAttribute('aria-label')).toBe(
+          'Play through the periods',
+        );
+        // The colours stay fixed over the range played, and the player says so.
+        expect(r.el.querySelector('.time')?.textContent).toContain(
+          'Played to 2024. Colours stay fixed',
+        );
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 });

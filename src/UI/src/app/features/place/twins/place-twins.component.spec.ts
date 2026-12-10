@@ -84,11 +84,14 @@ describe('PlaceTwinsComponent', () => {
     expect(section?.querySelector('h2')?.textContent).toContain('Places that started alike');
     expect(section?.textContent).toContain('2014');
     const rows = Array.from(el.querySelectorAll('.twins-table tbody tr'));
-    expect(rows.map((r) => r.querySelector('th')?.textContent?.trim())).toEqual([
-      'North (this place)',
-      'South',
-    ]);
+    const names = rows.map((r) =>
+      (r.querySelector('th a:not(.vs-link)') ?? r.querySelector('th'))?.textContent?.trim(),
+    );
+    expect(names).toEqual(['North (this place)', 'South']);
     expect(rows[1].querySelector('a')?.getAttribute('href')).toBe('/places/XX2');
+    // Each twin (not the place itself) can be shown side by side with it (UX wave 4).
+    expect(rows[0].querySelector('.vs-link')).toBeNull();
+    expect(rows[1].querySelector('.vs-link')?.getAttribute('href')).toBe('/?tab=versus&vs=XX2');
     expect(rows[1].textContent).toContain('200');
     expect(rows[1].textContent).toContain('12.5');
     expect(el.querySelector('thead')?.textContent).toContain('Population (2014)');

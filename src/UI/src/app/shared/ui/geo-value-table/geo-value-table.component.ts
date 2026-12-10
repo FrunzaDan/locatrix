@@ -19,7 +19,6 @@ import { MatPaginator, MatPaginatorIntl, PageEvent } from '@angular/material/pag
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
-import { MatTooltip } from '@angular/material/tooltip';
 import { placeLink } from '../../url/app-links';
 import { IconComponent } from '../icon/icon.component';
 import { settle } from '../motion';
@@ -47,6 +46,7 @@ import {
   quietPaginatorRange,
   TablePaginatorIntl,
 } from '../../../core/i18n/paginator-intl';
+import { PlacePreviewDirective } from '../../place-preview/place-preview.directive';
 
 export interface GeoValueRow {
   readonly id: string;
@@ -85,6 +85,7 @@ export interface SecondValue {
   selector: 'lx-geo-value-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlacePreviewDirective,
     MatTableModule,
     MatSort,
     MatSortHeader,
@@ -93,7 +94,6 @@ export interface SecondValue {
     MatFormFieldModule,
     MatInput,
     IconComponent,
-    MatTooltip,
     RouterLink,
     ValueFlagComponent,
   ],

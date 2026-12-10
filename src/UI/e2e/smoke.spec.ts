@@ -19,6 +19,9 @@ function address(route: string): string {
   if (route === 'places/:id') {
     return `places/${published.entities().find((e) => e.level === 'nuts3')!.id}`;
   }
+  if (route === 'categories/:id') {
+    return `categories/${published.catalog().categories![0].id}`;
+  }
   if (route.includes(':')) {
     throw new Error(`smoke.spec.ts does not know how to open ${route}: add it to address()`);
   }

@@ -41,7 +41,8 @@ feature-local service per concern, provided by the page (map in the folder `READ
   `timetables/<CC>.json` on first need): date within the validity, 24 h slider, "Now", chip "scheduled, not live";
   points + dashed straight segments (`dashed`, `noCard`) updated by `setData`; no animation. Table `lx-timetable-table`,
   dossier `lx-timetable-departures` (next three, behind "Show departures": the file loads on the button or when the
-  overlay has it; after the day's last train the next days' first ones, with their date). Logic in
+  overlay has it, ~0.3 MB, said before the click; a place without a station says so after it, as no station-place
+  index is published; after the day's last train the next days' first ones, with their date). Logic in
   `features/gods-eye/timetable/timetable-clock.ts`, `features/gods-eye/timetable/timetable-map.ts`. URL: `trains=1`, `tdate=yyyy-MM-dd`, `ttime=HHMM` (followed like
   `live=`; the clock only while trains are on; scenes never write them); all reset when the page is destroyed.
 - Points nearby (wave 17, `lx-nearby-points`, `shared/map/nearby.ts`): active, already loaded point overlays in the year shown

@@ -1,0 +1,47 @@
+<ul class="rows lx-stagger">
+  @for (row of rows(); track row.level; let i = $index) {
+    <li class="row" [style.--lx-i]="i">
+      <div class="head">
+        <a
+          class="level"
+          [routerLink]="explore(row).commands"
+          [queryParams]="explore(row).queryParams"
+          >{{ row.name }}</a
+        >
+        <span class="summary">{{ summary(row) }}</span>
+      </div>
+      <div class="cells" aria-hidden="true">
+        @for (cell of row.cells; track cell.period) {
+          <span
+            class="cell"
+            [class.present]="cell.state === 'present'"
+            [class.none]="cell.state === 'none'"
+            [style.--s]="shade(cell)"
+            [attr.title]="cellTitle(row, cell)"
+          ></span>
+        }
+      </div>
+    </li>
+  }
+</ul>
+@if (periods().length > 1) {
+  <div class="axis" aria-hidden="true">
+    <span>{{ periodWords(periods()[0]) }}</span>
+    <span>{{ periodWords(periods()[periods().length - 1]) }}</span>
+  </div>
+}
+<p class="key lx-muted">
+  <span class="cell sample" aria-hidden="true"></span>
+  <ng-container i18n="Key of the coverage grid of a dataset's page@@datasetOverview.coverage.key"
+    >Darker: more of the level's places have a value.</ng-container
+  >
+  @if (hasPresent()) {
+    <span class="cell present" aria-hidden="true"></span>
+    <ng-container
+      i18n="
+        Key of the coverage grid for cells whose year the page did not load, so they are not
+        counted@@datasetOverview.coverage.keyPresent"
+      >Outlined: values published, not counted here.</ng-container
+    >
+  }
+</p>

@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "categoryPage" area (ADR-0026, ai_docs/i18n.md): ids start with "categoryPage.". Category pages (UX wave 3, ADR-0079). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="categoryPage.title.category">
+      <notes>
+        <note category="description">Browser tab title of a category&apos;s page until its name is known</note>
+      </notes>
+      <segment>
+        <source>Category · Locatrix</source>
+        <target>Categorie · Locatrix</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.crumbs.label">
+      <notes>
+        <note category="description">Accessible name of the breadcrumb of a category&apos;s page</note>
+      </notes>
+      <segment>
+        <source>Breadcrumb</source>
+        <target>Calea de navigare</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.crumbs.dashboard">
+      <notes>
+        <note category="description">Breadcrumb of a category&apos;s page, the dashboard</note>
+      </notes>
+      <segment>
+        <source>Dashboard</source>
+        <target>Tablou de bord</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.hero.subOf">
+      <notes>
+        <note category="description">Eyebrow of a sub-category&apos;s page before its parent&apos;s name</note>
+      </notes>
+      <segment>
+        <source>Part of</source>
+        <target>Face parte din</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.hero.eyebrow">
+      <notes>
+        <note category="description">Eyebrow of a category&apos;s page</note>
+      </notes>
+      <segment>
+        <source>Category</source>
+        <target>Categorie</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.hero.levelsLine">
+      <notes>
+        <note category="description">Hero of a category&apos;s page, before the names of its
+                    levels</note>
+      </notes>
+      <segment>
+        <source>Values by</source>
+        <target>Valori pe</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.hero.latest">
+      <notes>
+        <note category="description">Hero of a category&apos;s page, before its newest period</note>
+      </notes>
+      <segment>
+        <source>Latest period</source>
+        <target>Ultima perioadă</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.hero.children">
+      <notes>
+        <note category="description">Accessible name of a category&apos;s sub-category links</note>
+      </notes>
+      <segment>
+        <source>Sub-categories</source>
+        <target>Subcategorii</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.maps.heading">
+      <notes>
+        <note category="description">Heading of a category&apos;s small maps</note>
+      </notes>
+      <segment>
+        <source> Key values on the map </source>
+        <target> Valori-cheie pe hartă </target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.maps.failed">
+      <notes>
+        <note category="description">Error on a category&apos;s page when the boundaries failed to load</note>
+      </notes>
+      <segment>
+        <source>The boundaries of the maps could not be loaded.</source>
+        <target>Limitele hărților nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.maps.loading">
+      <notes>
+        <note category="description">Said while the small maps of a category&apos;s page load</note>
+      </notes>
+      <segment>
+        <source>Loading the maps…</source>
+        <target>Se încarcă hărțile…</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.datasets.heading">
+      <notes>
+        <note category="description">Heading of a category&apos;s datasets</note>
+      </notes>
+      <segment>
+        <source>Datasets</source>
+        <target>Seturi de date</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.datasets.all">
+      <notes>
+        <note category="description">Link from a category&apos;s page to the dataset list filtered on
+            it</note>
+      </notes>
+      <segment>
+        <source>Filter the dataset list</source>
+        <target>Filtrați lista seturilor de date</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.datasets.none">
+      <notes>
+        <note category="description">On a category&apos;s page without datasets</note>
+      </notes>
+      <segment>
+        <source>No dataset of this category is published yet.</source>
+        <target>Niciun set de date din această categorie nu este publicat încă.</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.links.heading">
+      <notes>
+        <note category="description">Heading of the links found between a category and others</note>
+      </notes>
+      <segment>
+        <source> Links found with other categories </source>
+        <target> Legături găsite cu alte categorii </target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.links.subtitle">
+      <notes>
+        <note category="description">Under the heading of the links on a category&apos;s page</note>
+      </notes>
+      <segment>
+        <source> Where the places that score high on one value also score high, or low, on another. Worth a look, not an answer. </source>
+        <target> Unde locurile cu valori mari la un indicator au valori mari, sau mici, și la altul. Merită privite, nu sunt un răspuns. </target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.links.loading">
+      <notes>
+        <note category="description">Said while the links of a category&apos;s page load</note>
+      </notes>
+      <segment>
+        <source>Loading the links…</source>
+        <target>Se încarcă legăturile…</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.links.failed">
+      <notes>
+        <note category="description">Error on a category&apos;s page when the links file failed to load</note>
+      </notes>
+      <segment>
+        <source>The links found by the build could not be loaded.</source>
+        <target>Legăturile găsite la construirea datelor nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.links.none">
+      <notes>
+        <note category="description">On a category&apos;s page when no link involves it</note>
+      </notes>
+      <segment>
+        <source>The build found no strong link between this category and another.</source>
+        <target>La construirea datelor nu s-a găsit nicio legătură puternică între această categorie și alta.</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.notFound.heading">
+      <notes>
+        <note category="description">Heading of a category&apos;s page for an id the catalog does not
+        know</note>
+      </notes>
+      <segment>
+        <source> Category not found </source>
+        <target> Categoria nu a fost găsită </target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.notFound.message">
+      <notes>
+        <note category="description">On a category&apos;s page for an unknown id</note>
+      </notes>
+      <segment>
+        <source>No published category has this id. It may have been renamed; pick one of these.</source>
+        <target>Nicio categorie publicată nu are acest identificator. Este posibil să fi fost redenumită; alegeți una dintre acestea.</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.notFound.dashboard">
+      <notes>
+        <note category="description">Link from an unknown category&apos;s page to the dashboard</note>
+      </notes>
+      <segment>
+        <source>Back to the dashboard</source>
+        <target>Înapoi la tabloul de bord</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.page.failed">
+      <notes>
+        <note category="description">Error on a category&apos;s page when the catalog failed to load</note>
+      </notes>
+      <segment>
+        <source>The catalog could not be loaded.</source>
+        <target>Catalogul nu a putut fi încărcat.</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.page.loading">
+      <notes>
+        <note category="description">Said while a category&apos;s page loads</note>
+      </notes>
+      <segment>
+        <source>Loading the category…</source>
+        <target>Se încarcă categoria…</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.hero.datasets">
+      <notes>
+        <note category="description">Hero of a category&apos;s page, label under the number of its datasets</note>
+      </notes>
+      <segment>
+        <source>Datasets</source>
+        <target>Seturi de date</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.hero.indicators">
+      <notes>
+        <note category="description">Hero of a category&apos;s page, label under the number of its indicators</note>
+      </notes>
+      <segment>
+        <source>Indicators</source>
+        <target>Indicatori</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.hero.levels">
+      <notes>
+        <note category="description">Hero of a category&apos;s page, label under the number of levels of places with boundaries its data covers</note>
+      </notes>
+      <segment>
+        <source>Levels of places</source>
+        <target>Niveluri de locuri</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.hero.sources">
+      <notes>
+        <note category="description">Hero of a category&apos;s page, label under the number of its sources</note>
+      </notes>
+      <segment>
+        <source>Sources</source>
+        <target>Surse</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.hero.overlays">
+      <notes>
+        <note category="description">Hero of a category&apos;s page, label under the number of its map layers (points, lines, areas), linking to God&apos;s Eye</note>
+      </notes>
+      <segment>
+        <source>Map layers</source>
+        <target>Straturi de hartă</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.maps.subtitle">
+      <notes>
+        <note category="description">Under the heading of a category&apos;s small maps; places is the plural of the level drawn, in lower case</note>
+      </notes>
+      <segment>
+        <source>By <ph id="0" equiv="places" disp="places"/>, each at its latest period. Click a place to open its page.</source>
+        <target>Pe <ph id="0" equiv="places"/>, fiecare la ultima sa perioadă. Faceți clic pe un loc pentru a-i deschide pagina.</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.maps.rule">
+      <notes>
+        <note category="description">How a category&apos;s page picks its small maps; places is the plural of the level drawn, in lower case</note>
+      </notes>
+      <segment>
+        <source>Up to six values, one per dataset, with values by <ph id="0" equiv="places" disp="places"/> (the level with the most places whose boundaries come as one file): one population first, then values with a better side, rates and shares, long and recent series, and values the source publishes at that level. Sensitive, categorical and modelled values are never picked. Each map is coloured as Explore colours it: red only for worse where the catalog says which side is better.</source>
+        <target>Cel mult șase valori, una pe set de date, cu valori pe <ph id="0" equiv="places"/> (nivelul cu cele mai multe locuri ale cărui limite sunt publicate într-un singur fișier): întâi o singură populație, apoi valori cu o parte mai bună, rate și ponderi, serii lungi și recente și valori pe care sursa le publică la acel nivel. Valorile sensibile, categoriale și modelate nu sunt alese niciodată. Fiecare hartă este colorată ca în Explorare: roșu doar pentru mai rău, acolo unde catalogul spune care parte este mai bună.</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.page.documentTitle">
+      <notes>
+        <note category="description">Browser tab title of a category&apos;s page, e.g. Health · Locatrix</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="category" disp="name"/> · <ph id="1" equiv="app" disp="app"/></source>
+        <target><ph id="0" equiv="category"/> · <ph id="1" equiv="app"/></target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.datasets.periods">
+      <notes>
+        <note category="description">Dataset card on a category&apos;s page, its first and last
+                  period</note>
+      </notes>
+      <segment>
+        <source> Periods </source>
+        <target> Perioade </target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.datasets.levels">
+      <notes>
+        <note category="description">Dataset card on a category&apos;s page, its levels of
+                  places</note>
+      </notes>
+      <segment>
+        <source> Levels </source>
+        <target> Niveluri </target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.datasets.indicators">
+      <notes>
+        <note category="description">Dataset card on a category&apos;s page, how many indicators it
+                  has</note>
+      </notes>
+      <segment>
+        <source> Indicators </source>
+        <target> Indicatori </target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.datasets.sources">
+      <notes>
+        <note category="description">Dataset card on a category&apos;s page, who publishes it</note>
+      </notes>
+      <segment>
+        <source> Sources </source>
+        <target> Surse </target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.keyMap.failed">
+      <notes>
+        <note category="description">Error in a small map of a category&apos;s page</note>
+      </notes>
+      <segment>
+        <source>This map could not be loaded.</source>
+        <target>Această hartă nu a putut fi încărcată.</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.keyMap.loading">
+      <notes>
+        <note category="description">Said while a small map of a category&apos;s page loads</note>
+      </notes>
+      <segment>
+        <source>Loading the map…</source>
+        <target>Se încarcă harta…</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.keyMap.empty">
+      <notes>
+        <note category="description">In a small map of a category&apos;s page when the value has none at the map&apos;s
+          level</note>
+      </notes>
+      <segment>
+        <source>No values at this level.</source>
+        <target>Nicio valoare la acest nivel.</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.keyMap.legend">
+      <notes>
+        <note category="description">Accessible name of the legend under a small map of a category&apos;s
+        page</note>
+      </notes>
+      <segment>
+        <source>Legend</source>
+        <target>Legendă</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.keyMap.noData">
+      <notes>
+        <note category="description">Legend entry under a small map for places without a value</note>
+      </notes>
+      <segment>
+        <source>No data</source>
+        <target>Fără date</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.keyMap.label">
+      <notes>
+        <note category="description">Accessible name of the list of places of a small map on a category&apos;s page; places is the level&apos;s plural in lower case, indicator the value shown, period its period</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="places" disp="places"/> by <ph id="1" equiv="indicator" disp="indicator"/> (<ph id="2" equiv="period" disp="period"/>)</source>
+        <target><ph id="0" equiv="places"/> după <ph id="1" equiv="indicator"/> (<ph id="2" equiv="period"/>)</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.links.open">
+      <notes>
+        <note category="description">Link from a found link on a category&apos;s page to the correlation
+              view</note>
+      </notes>
+      <segment>
+        <source>Look at the places</source>
+        <target>Priviți locurile</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.links.caveat">
+      <notes>
+        <note category="description">Caveat under the links on a category&apos;s page</note>
+      </notes>
+      <segment>
+        <source>These are associations across places found by the build, not causes, and they say nothing about individuals. Each one opens in Correlation, where the places can be looked at one by one.</source>
+        <target>Acestea sunt asocieri între locuri găsite la construirea datelor, nu cauze, și nu spun nimic despre persoane. Fiecare se deschide în Corelație, unde locurile pot fi privite unul câte unul.</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.links.all">
+      <notes>
+        <note category="description">Link to every found link of a category in Analytics</note>
+      </notes>
+      <segment>
+        <source>All links found for this category</source>
+        <target>Toate legăturile găsite pentru această categorie</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.links.together">
+      <notes>
+        <note category="description">A link on a category&apos;s page whose two values rise together across places; places is a count such as 42 counties, rho Spearman&apos;s rank correlation</note>
+      </notes>
+      <segment>
+        <source>Across <ph id="0" equiv="places" disp="places"/>, where one is higher the other tends to be higher too (ρ <ph id="1" equiv="rho" disp="rho"/>).</source>
+        <target>În <ph id="0" equiv="places"/>, unde unul este mai mare, celălalt tinde să fie și el mai mare (ρ <ph id="1" equiv="rho"/>).</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.links.opposite">
+      <notes>
+        <note category="description">A link on a category&apos;s page whose values go opposite ways across places; places is a count such as 42 counties, rho Spearman&apos;s rank correlation</note>
+      </notes>
+      <segment>
+        <source>Across <ph id="0" equiv="places" disp="places"/>, where one is higher the other tends to be lower (ρ <ph id="1" equiv="rho" disp="rho"/>).</source>
+        <target>În <ph id="0" equiv="places"/>, unde unul este mai mare, celălalt tinde să fie mai mic (ρ <ph id="1" equiv="rho"/>).</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.smallMap.noData">
+      <notes>
+        <note category="description">Tooltip and list entry of a small map for a place without a value</note>
+      </notes>
+      <segment>
+        <source>No data</source>
+        <target>Fără date</target>
+      </segment>
+    </unit>
+    <unit id="categoryPage.placeTab.all">
+      <notes>
+        <note category="description">Link from a place&apos;s category tab to the category&apos;s own
+                    page</note>
+      </notes>
+      <segment>
+        <source>All of <ph id="0" equiv="INTERPOLATION" disp="{{ c.name }}"/> across the country</source>
+        <target>Categoria <ph id="0" equiv="INTERPOLATION"/> în toată țara</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

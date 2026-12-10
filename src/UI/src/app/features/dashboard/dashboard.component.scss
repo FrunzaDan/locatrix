@@ -183,7 +183,8 @@
 }
 
 .kpi-explore,
-.recent-list a {
+.recent-list a,
+.tile .counts a {
   display: inline-flex;
   align-items: center;
   min-height: 24px;

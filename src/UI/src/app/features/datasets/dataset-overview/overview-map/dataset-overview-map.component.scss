@@ -1,0 +1,39 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.map-box {
+  position: relative;
+  height: 420px;
+  background: var(--lx-skeleton);
+
+  @media (max-width: 599.98px) {
+    height: 320px;
+  }
+}
+
+.map {
+  display: block;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--lx-motion-slow) var(--lx-ease-out);
+
+  /* Fades in once its data is there (instant under reduced motion, styles.scss). */
+  &.ready {
+    opacity: 1;
+  }
+}
+
+.state {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.state.loading {
+  pointer-events: none;
+}

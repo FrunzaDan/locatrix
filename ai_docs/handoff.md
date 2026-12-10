@@ -52,9 +52,8 @@
   county, weighted Gini/CV on the Gaps tab. Summary in `history.md`; choices in the roadmap row "Wave 22". Plan and
   clones deleted.
 - Committed by the owner up to `dee2024` (e2e quick fix after wave 23); wave 24 is uncommitted.
-- The local data is a full build of the wave 22 tree, newer than the pinned bundle `data-2026-12-07T15-38-37Z`
-  (released after wave 21; `data-bundle.json` points to it, committed): it adds the climate 2023 flag and notes. A
-  release only on the owner's word (`./build-test.sh --full` passed on it). `data/raw` holds the ANM grids (7.6 GiB)
+- The local data matches the pinned bundle `data-2026-12-10T05-35-48Z` (released 2026-12-10; `data-bundle.json` points
+  to it). A new release only on the owner's word. `data/raw` holds the ANM grids (7.6 GiB)
   and the flood and climate caches under their new keys.
 - Working faster: `./build-test.sh` (smoke + affected, minutes) while working, `--full` before a release;
   `build --keep ro-flood-zones,…` to skip steps locally; `build --dry-run` shows what would run and why.

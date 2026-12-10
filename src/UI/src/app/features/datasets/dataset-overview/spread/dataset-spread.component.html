@@ -1,0 +1,67 @@
+<div
+  class="columns lx-stagger"
+  [class.categories]="categorical()"
+  role="group"
+  [attr.aria-label]="label()"
+>
+  @for (c of columns(); track c.key; let i = $index) {
+    <button
+      type="button"
+      class="column"
+      [class.on]="chosen() === i"
+      [class.far]="c.farOut"
+      [style.--lx-i]="i"
+      [style.--h]="c.height"
+      [attr.aria-pressed]="chosen() === i"
+      [attr.title]="c.label"
+      [disabled]="c.places.length === 0"
+      (click)="toggle(i)"
+    >
+      <span class="lx-visually-hidden">{{ c.label }}</span>
+      <span class="count lx-num" aria-hidden="true">{{
+        c.places.length ? number(c.places.length) : ''
+      }}</span>
+      <span class="bar" aria-hidden="true"></span>
+      @if (categorical()) {
+        <span class="title" aria-hidden="true">{{ c.title }}</span>
+      }
+    </button>
+  }
+</div>
+@if (!categorical() && columns().length) {
+  <div class="ends" aria-hidden="true">
+    <span>{{ columns()[0].title || '' }}</span>
+    <span>{{ columns()[columns().length - 1].title || '' }}</span>
+  </div>
+}
+<p
+  class="hint lx-muted"
+  i18n="Under the columns of a dataset's values' spread@@datasetOverview.spread.hint"
+>
+  Choose a column to list its places.
+</p>
+@if (chosenColumn(); as c) {
+  <div class="list lx-enter-up" role="region" [attr.aria-label]="c.label">
+    <p class="list-head">{{ c.label }}</p>
+    <ul>
+      @for (p of listed(); track p.id) {
+        <li>
+          <a [routerLink]="link(p.id)">{{ name(p.id) }}</a>
+          @if (!categorical()) {
+            <span class="value lx-num">{{ format()(p.value) }}</span>
+          }
+        </li>
+      }
+    </ul>
+    @if (hiddenCount() > 0) {
+      <button type="button" class="more" (click)="showAll.set(true)">
+        <ng-container
+          i18n="
+            Button listing every place of a column of the values'
+            spread@@datasetOverview.spread.showAll"
+          >Show all {{ number(c.places.length) }}</ng-container
+        >
+      </button>
+    }
+  </div>
+}

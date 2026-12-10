@@ -57,6 +57,7 @@ wave 21 `gaps-templates.ts` and `gaps-gallery.component.ts`, wave 22 `gaps-weigh
 
 ## Gotchas
 
-- `ro-population-density` is one 2.5 MB file: catching up at any level loads it (plus `links.json`, 174 kB).
+- `ro-population-density` is published per year since 2026-12-10 (1 MiB split): catching up loads its manifest and the
+  years shown (plus `links.json`, 174 kB).
 - Chrome keeps a closed `<details>`'s content rendered-but-skipped: a transition inside never ends (axe's wait hangs),
   so the gallery draws its cards only while open.

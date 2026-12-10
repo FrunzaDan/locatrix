@@ -2,24 +2,6 @@
 <!-- Romanian translations of the "search" area (ADR-0026, ai_docs/i18n.md): ids start with "search.". -->
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
   <file id="ngi18n" original="ng.template">
-    <unit id="search.globalSearch.open">
-      <notes>
-        <note category="description">Small screens: the button that opens the search field</note>
-      </notes>
-      <segment>
-        <source>Search</source>
-        <target>Căutare</target>
-      </segment>
-    </unit>
-    <unit id="search.globalSearch.label">
-      <notes>
-        <note category="description">Accessible name of the search field in the top bar</note>
-      </notes>
-      <segment>
-        <source>Search places, datasets and indicators</source>
-        <target>Căutați locuri, seturi de date și indicatori</target>
-      </segment>
-    </unit>
     <unit id="search.globalSearch.placeholder">
       <notes>
         <note category="description">Placeholder of the search field; the slash key focuses it</note>

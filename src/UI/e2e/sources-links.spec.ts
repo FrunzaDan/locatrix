@@ -23,6 +23,9 @@ test('a dataset page names its sources with a link to About, and its indicators 
   const indicator = dataset.indicators[0];
   await page.goto(`datasets/${dataset.id}#indicator-${indicator.id}`);
   await expect(page.locator(`#indicator-${indicator.id}`)).toHaveCount(1);
+  // The old link opens the Indicators tab that holds the row (UX wave 3), keeping the fragment.
+  await expect(page).toHaveURL(new RegExp(`\\?tab=indicators#indicator-${indicator.id}$`));
+  await expect(page.locator(`#indicator-${indicator.id}`)).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeVisible();
   const chip = page.locator('lx-source-chip a.source').first();
   await chip.click();

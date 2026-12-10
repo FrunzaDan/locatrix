@@ -1,5 +1,15 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
@@ -8,6 +18,7 @@ import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { formatNumber } from '../../../core/i18n/format';
 import { formatLocale } from '../../../core/i18n/locale';
 import { valueOf } from '../../../core/stores/resource-value';
+import { whenVisible } from '../when-visible';
 import {
   ChamberMembers,
   creditLine,
@@ -38,8 +49,11 @@ export class PlaceRepresentationComponent {
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly geography = inject(GeographyStore);
   private readonly countryCode = inject(APP_CONFIG).defaultCountry;
+  /** Whether the section has neared the viewport: the file (about 70 kB gzipped) loads then, not in a hidden tab. */
+  private readonly near = signal(false);
   private readonly file = rxResource({
-    stream: () => this.dataSource.representation(this.countryCode),
+    params: () => (this.near() ? this.countryCode : undefined),
+    stream: ({ params }) => this.dataSource.representation(params),
   });
 
   protected readonly view = computed(() => {
@@ -80,5 +94,11 @@ export class PlaceRepresentationComponent {
 
   protected count(value: number | undefined): string {
     return formatNumber(value);
+  }
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => destroyRef.onDestroy(whenVisible(host, () => this.near.set(true))));
   }
 }

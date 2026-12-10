@@ -74,7 +74,7 @@
                 Beside a place's map, the place it lies in, linked, e.g. In
                 Sibiu@@placeOverview.glance.parent"
               >In
-              <a [routerLink]="['/places', up.id]">{{
+              <a [routerLink]="['/places', up.id]" [lxPlacePreview]="up.id" lxMorph>{{
                 up.name // i18n(ph="place")
               }}</a></span
             >
@@ -107,7 +107,13 @@
               >
               <span class="chips">
                 @for (n of neighboursShown(); track n.id) {
-                  <a class="chip" [routerLink]="['/places', n.id]">{{ n.name }}</a>
+                  <a
+                    class="chip"
+                    [routerLink]="['/places', n.id]"
+                    [lxPlacePreview]="n.id"
+                    lxMorph
+                    >{{ n.name }}</a
+                  >
                 }
                 @if (moreNeighbours() > 0) {
                   <a
@@ -236,7 +242,8 @@
             </h2>
             <span class="lx-muted small">{{ t.row.indicator.unit }}</span>
           </div>
-          @defer (when active()) {
+          <!-- The chart library (about 200 kB gzipped) loads when the trend nears the screen, not with the page. -->
+          @defer (on viewport) {
             <lx-line-chart
               [series]="trendSeries()"
               [unit]="t.row.indicator.unit"
@@ -337,12 +344,7 @@
           [attr.aria-labelledby]="'place-overview-card-' + h.id"
         >
           <header>
-            <a
-              class="card-title"
-              [routerLink]="[]"
-              [queryParams]="{ tab: tabQuery(h.id) }"
-              queryParamsHandling="merge"
-            >
+            <a class="card-title" [routerLink]="['/categories', h.id]" lxMorph="h3">
               <span class="badge"><lx-icon [name]="h.icon" [size]="18" /></span>
               <h3 [id]="'place-overview-card-' + h.id">{{ h.name }}</h3>
               <lx-icon class="arrow" name="arrow_forward" [size]="18" />

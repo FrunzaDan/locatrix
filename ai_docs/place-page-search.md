@@ -8,8 +8,16 @@ The place page `/places/:id`, the place files in the web app, global search, pla
 
 - Place files (ADR-0037, `PlaceStore.place()`, null = none for the level → load as before): the God's Eye dossier reads them via `shared/analytics/place-file-profile.ts` (same `ProfileGroup`s as `placeProfile()`, ties share the better rank in both) and loads a dataset only where the file can't say (map period ≠ the latest, other version);
   Analytics compare (per-year datasets) and Explore's trend read the places' files, not every year. Specs build files with `testing/place-file-builder.ts`.
-- Global search (`shell/global-search`, shell top bar, `@defer (on idle)`): places (name, level word, parent), datasets, indicators;
-  ranking in `shared/indicators/search.ts` (`fold()`, exact > prefix > word start > contains, coarse level first); entities load on first focus; `/` focuses it at once (the shell takes the key, `searchWanted` loads the deferred box, which focuses itself; never in an input).
+- Global search is a command palette (UX wave 3, ADR-0079; `shell/global-search/README.md`): a top-bar button
+  (`#lx-search-trigger`, `@defer (on idle)`); `/` or Ctrl+K / ⌘K on `window` open a CDK dialog (God's Eye's box keeps
+  them on its page). Groups ordered by best match: On this page (`PageTabsService`, place and dataset tabs), places,
+  indicators (→ `#indicator-<id>`, Shift+Enter → Explore), datasets, categories, pages; Recent (ids only, 8). Ranking
+  `shared/indicators/search.ts` (`fold()`). Wide screens preview the active result (a place's population after 250 ms).
+- Place link previews (`shared/place-preview/`, README): `[lxPlacePreview]="id"` on place links shows a hover/focus
+  card after 350 ms (name, level, parent, locator, then population, top/bottom tenth counts, a percentile strip from
+  the place file via `PlaceStore`); pointer devices only.
+- Category pages `/categories/<id>` (`features/category/README.md`): Overview card headings and each category tab's
+  "All of <category> across the country" link there; the card foot still opens the tab.
 - Place page `/places/:id` (`features/place`, roadmap D1): reads the place file (`PlaceStore`, ADR-0037); values by
   category with verdict, rank, percentile, band rank and `lx-sparkline` (inline SVG, summary in words), stand-outs (≥ 90 / ≤ 10
   percentile, ≥ 20 peers), neighbours, places inside, gaps, CSV + JSON; pure helpers `features/place/place-file.ts`; no file → notice + map links.
@@ -38,20 +46,22 @@ The place page `/places/:id`, the place files in the web app, global search, pla
 - Breadcrumbs (`place-breadcrumbs`): country › … › parent › place, from `GeographyStore` parents (no level named);
   narrow screens keep only "‹ parent".
 - Tabs (2026-12-09, ADR-0078; replaced the sticky scroll-spy table of contents): `place-tabs.ts` (`placeTabs`,
-  `activeTab`, `tabOfFragment`, `tabQuery`), `tab-bar/place-tab-bar.component` (links to `?tab=<id>`, `aria-current`,
-  sliding marker, ← → Home End, a select below 720 px), `place-tab-effects.ts` (print hooks, old `#place-category-*`
-  links → tab, slide direction and scroll back to the panels' top). Overview (default) · Stands out · each category ·
-  Around · Data and sources. Panels `[data-tab-panel]` all in the page, inactive `hidden`, all printed.
+  `activeTab`, `tabOfFragment`, `tabQuery`), the shared `lx-tab-bar` (`shared/ui/tab-bar/`, UX wave 4: links to
+  `?tab=<id>`, `aria-current`, ← → Home End; ≤ 600 px a compact strip with previous/next arrows, 44 px touch targets;
+  swipe between tabs on touch, `swipeBetweenTabs`), `place-tab-effects.ts` (print, old `#place-category-*` links,
+  slide direction). Overview · Stands out · each category · Around · Data and sources; a panel is built when first opened or printed (`builtTabs`).
 - Overview (`overview/`, README there): map (`lx-place-overview-map`), At a glance, headline KPIs, Where it ranks
   (`lx-place-rank-plot`), In numbers, Fingerprint, trend + neighbour bars, Over time tiles, full bars, a card per
-  category; picks published values by stated rules, computes none.
-  Category tabs open with their key values (rank plot) and chips to each dataset (`#place-ds-<id>`).
+  category; picks published values by stated rules, computes none. Loads one year for the map; the trend chart on viewport. Time under the map (UX wave 4): the period player
+  steps the map and neighbour bars. Around tab: small maps of the places inside (`inside-maps/`, a heavy level after
+  "Show maps"); a Pin button in the header (My places, dashboard).
+- Side by side (UX wave 4, `features/place/versus/README.md`): `?vs=<id>` adds a tab after the Overview ("vs <name>")
+  with both places' key values, ranks on one track and words (higher / ranks better, same period only; nothing
+  computed); "Compare" next to neighbours and twins; another level refused with a note and a picker; × drops `vs`.
 - Sources: `lx-source-chip` under each headline KPI, the stand-out list, each dataset table and full bar; indicator
   names link to `/datasets/<id>#indicator-<id>`. The per-section licence lines stay.
 - Links onward per row: Explore, God's Eye, Compare (this place and its parent), all from `shared/url/app-links.ts`.
 - `checks.json` loads when the Data tab opens, on `beforeprint`, Ctrl/Cmd+P (`print.ts`) and the print media query (a browser
   prints the page as it is when `beforeprint` returns); File > Print before it loads may still miss "Two sources".
-- Departures (God's Eye dossier): the button says before the click that it loads the timetable (~0.3 MB) and after it
-  when the place has no station (no published station-place index yet).
 - UX wave 2 (D): hero chips (level, population band from `peers.band`), category icons on the tabs, a neutral percentile meter (ranked rows), category icons on headline tiles, MPs' party/group chips (`shared/analytics/place-motion.ts`).
   Search options carry a type icon (F); the active option shows an accent bar.

@@ -43,8 +43,12 @@ import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
 import { reducedMotion } from '../../../shared/ui/motion';
+import { holdInView } from '../hold-in-view';
 import { whenVisible } from '../when-visible';
 import { defaultTwinIndicator, pathSource, placeTwins, twinColors } from './twins';
+import { PlacePreviewDirective } from '../../../shared/place-preview/place-preview.directive';
+import { VersusLinkComponent } from '../versus/versus-link/versus-link.component';
+import { MorphLinkDirective } from '../../../shared/ui/view-transition/view-transition.directives';
 
 /** One basis column of the table: the indicator and the period the build used. */
 interface BasisColumn {
@@ -65,12 +69,15 @@ interface BasisColumn {
   selector: 'lx-place-twins',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MorphLinkDirective,
+    PlacePreviewDirective,
     RouterLink,
     IconComponent,
     IndicatorSelectComponent,
     LineChartComponent,
     SourceChipComponent,
     ViewStateComponent,
+    VersusLinkComponent,
   ],
   templateUrl: './place-twins.component.html',
   styleUrl: './place-twins.component.scss',
@@ -213,12 +220,9 @@ export class PlaceTwinsComponent {
         return;
       }
       this.revealed = true;
+      // Held at the top a moment: the representation above it can load later and push it down.
       afterNextRender(
-        () =>
-          this.host.nativeElement.scrollIntoView?.({
-            behavior: reducedMotion() ? 'auto' : 'smooth',
-            block: 'start',
-          }),
+        () => this.destroyRef.onDestroy(holdInView(this.host.nativeElement, !reducedMotion())),
         { injector: this.injector },
       );
     });

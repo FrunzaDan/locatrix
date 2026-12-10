@@ -83,15 +83,6 @@
         <target>Închide această listă, un panou sau o listă deschisă</target>
       </segment>
     </unit>
-    <unit id="nav.shortcuts.search">
-      <notes>
-        <note category="description">Line of the keyboard shortcuts sheet</note>
-      </notes>
-      <segment>
-        <source>Search places, datasets and indicators</source>
-        <target>Caută locuri, seturi de date și indicatori</target>
-      </segment>
-    </unit>
     <unit id="nav.shortcuts.sidebar">
       <notes>
         <note category="description">Line of the keyboard shortcuts sheet</note>

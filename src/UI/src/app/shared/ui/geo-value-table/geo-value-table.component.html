@@ -92,13 +92,11 @@
         <a
           class="place-link"
           [routerLink]="placeLinkOf(row.id).commands"
+          [lxPlacePreview]="row.id"
           aria-label="Place page"
           i18n-aria-label="
             Accessible name of the link from a table row to the place's page; the row's name cell
             precedes it@@exploreUx.table.placePageName"
-          matTooltip="Place page"
-          i18n-matTooltip="
-            Tooltip of the link from a table row to the place's page@@exploreUx.table.placePage"
           (click)="$event.stopPropagation()"
           ><lx-icon name="arrow_forward" [size]="16"
         /></a>

@@ -82,5 +82,6 @@ Paths moved by ADR-0059 (2026-12-06): ADRs written before it name the old backen
 | [0076](0076-road-lines-and-registers-counted-per-place.md) | Road lines measured per place (CESTRIN road programme: overlay, km per county and UAT) and register lists counted per place (SITUR: counts only, no names) | Proposed (2026-12-08, wave 23) |
 | [0077](0077-business-registers-counted-per-place.md) | Business registers counted per place: ONRC trade register (registrations, states, age, foreign parent; closures from yearly snapshots), MF statements placed by ANAF seats, INS/Eurostat reference tables; counts and sums only, DPIA in Research 13 | Proposed (2026-12-09, wave 24) |
 | [0078](0078-place-page-tabs-and-overview.md) | Place page split into tabs named in the address (`?tab=`), an Overview first (map, key values by stated rules, where it ranks, trend); every panel in the page, inactive ones hidden | Proposed (2026-12-09) |
+| [0079](0079-ux-waves-3-to-5-joined-up-pages.md) | UX waves 3–5: dataset page tabs and Overview, category pages with small maps, place previews, search as a command palette; then county small maps, two places side by side, time on the Overview map, phone polish, My places; then page transitions | Proposed (2026-12-09) |
 
 Template: Context → Options → Decision → Consequences.

@@ -37,6 +37,10 @@ change (N then P); its URL also holds `category` and `tab=uat` (defaults left ou
 
 ## Dashboard (D10, `features/dashboard`, `dashboard-categories.ts`, `dashboard-newest.ts`; movers in `shared/analytics/dashboard-movers.ts`)
 
+- My places (UX wave 4, `dashboard/my-places/`): pinned places first (name and parent as place links with previews,
+  level, a "New data since your last visit" dot from `changelog.json` days after the place's last-seen build day for
+  datasets with values at its level, move up/down, unpin); no pins: a hint with a search button (Ctrl+K). Category
+  tile headings open `/categories/<id>`, their counts the filtered dataset list (UX wave 3).
 - Category tiles (datasets, indicators, latest period; "Datasets and places" per level; link to `datasets?category=<id>`), biggest
   movers (featured indicators at the coarse map level, `moverPeriods`: latest vs the one before, a month or quarter vs
   a year earlier; `percentChanges`, "(computed)", better/worse only with a direction),
@@ -48,3 +52,7 @@ change (N then P); its URL also holds `category` and `tab=uat` (defaults left ou
   `features/datasets/dataset-freshness.ts`), level and period strips (`features/datasets/dataset-strips.ts`); About: licence-kind icons and key
   (`features/about/licence-kind.ts`: open, share-alike by ODbL/-SA/share-alike, non-commercial, not stated); Data operations groups
   issues by severity in `.lx-expand` folds; `lx-page-header [icon]` with `navIcon(path)`.
+- Dataset page (UX wave 3, ADR-0079): tabs in the address (`?tab=`; Overview · Indicators · Sources and licences ·
+  Details and provenance; `#indicator-<id>` opens Indicators and scrolls to the row). The Overview maps a key
+  indicator's latest period, counts the spread, lists the highest and lowest places, shows coverage by level × period
+  and a card per indicator with the country's sparkline: `features/datasets/dataset-overview/README.md`.

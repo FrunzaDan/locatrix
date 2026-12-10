@@ -1,0 +1,113 @@
+<div class="head">
+  @if (locator(); as l) {
+    <svg
+      class="locator"
+      [attr.width]="l.width"
+      [attr.height]="l.height"
+      [attr.viewBox]="'0 0 ' + l.width + ' ' + l.height"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect
+        class="country"
+        x="0.5"
+        y="0.5"
+        [attr.width]="l.width - 1"
+        [attr.height]="l.height - 1"
+        rx="3"
+      />
+      <rect
+        class="place"
+        [attr.x]="l.x"
+        [attr.y]="l.y"
+        [attr.width]="l.w"
+        [attr.height]="l.h"
+        rx="1"
+      />
+    </svg>
+  }
+  <div class="title">
+    <strong class="name">{{ entity()?.name ?? placeId() }}</strong>
+    <span class="level">{{ levelName() }}</span>
+    @if (parent(); as p) {
+      <span class="parent"
+        ><span
+          i18n="
+            Before the name of the larger place a place lies in, in a place preview
+            card@@placePreview.card.in"
+          >In</span
+        >
+        {{ p.name }}</span
+      >
+    }
+  </div>
+</div>
+@if (facts(); as f) {
+  @if (population(); as p) {
+    <p class="fact">
+      <span
+        class="label"
+        i18n="Label of a place's population in a place preview card@@placePreview.card.population"
+        >Population</span
+      >
+      <span class="lx-num value">{{ p.value }}</span>
+      <span class="period">({{ p.period }})</span>
+    </p>
+    @if (p.sources) {
+      <p class="source">
+        <span
+          i18n="
+            Before the name of the source of a value in a place preview
+            card@@placePreview.card.source"
+          >Source:</span
+        >
+        {{ p.sources }}
+      </p>
+    }
+  }
+  @if (f.ranked > 0) {
+    <svg
+      class="strip"
+      viewBox="0 0 100 10"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect class="tenth" x="0" y="0" width="10" height="10" />
+      <rect class="tenth" x="90" y="0" width="10" height="10" />
+      @for (d of dots(); track $index) {
+        <line class="dot" [attr.x1]="d" [attr.x2]="d" y1="1" y2="9" />
+      }
+    </svg>
+    <p class="ranked">
+      <span
+        i18n="
+          How many of a place's values are ranked, in a place preview card@@placePreview.card.ranked"
+        >{f.ranked, plural, =1 {1 ranked value} other {{{ count(f.ranked) }} ranked values}}</span
+      >
+      <span aria-hidden="true">·</span>
+      <span
+        i18n="
+          How many of a place's ranked values are in the top tenth of places, in a place preview
+          card@@placePreview.card.top"
+        >{{ count(f.top) }} in the top tenth</span
+      >
+      <span aria-hidden="true">·</span>
+      <span
+        i18n="
+          How many of a place's ranked values are in the bottom tenth of places, in a place preview
+          card@@placePreview.card.bottom"
+        >{{ count(f.bottom) }} in the bottom tenth</span
+      >
+    </p>
+  }
+}
+<p class="open">
+  <lx-icon name="arrow_forward" [size]="14" />
+  <span
+    i18n="
+      Hint at the foot of a place preview card: the link opens the place's
+      page@@placePreview.card.open"
+    >Open place</span
+  >
+</p>

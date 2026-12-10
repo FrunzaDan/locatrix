@@ -1,0 +1,109 @@
+<article class="card lx-card lx-hover-lift" [attr.aria-busy]="loading()">
+  <header class="head">
+    <h3 class="title">
+      <a [routerLink]="explore().commands" [queryParams]="explore().queryParams"
+        >{{ name() }}<lx-icon class="arrow" name="arrow_forward" [size]="16"
+      /></a>
+    </h3>
+    <p class="meta">
+      @if (period()) {
+        <span class="period">{{ periodText() }}</span>&ngsp;<span aria-hidden="true">·</span>&ngsp;
+      }
+      <a
+        class="dataset"
+        [routerLink]="datasetPage().commands"
+        [fragment]="datasetPage().fragment"
+        >{{ value().dataset.title }}</a
+      >
+    </p>
+  </header>
+  <div class="map-box">
+    @if (failed()) {
+      <lx-view-state
+        kind="error"
+        message="This map could not be loaded."
+        i18n-message="Error in a small map of a category's page@@categoryPage.keyMap.failed"
+      />
+    } @else if (loading()) {
+      <div class="lx-skeleton placeholder" aria-hidden="true"></div>
+      <span
+        class="lx-visually-hidden"
+        role="status"
+        i18n="Said while a small map of a category's page loads@@categoryPage.keyMap.loading"
+        >Loading the map…</span
+      >
+    } @else if (empty()) {
+      <lx-view-state
+        kind="empty"
+        message="No values at this level."
+        i18n-message="
+          In a small map of a category's page when the value has none at the map's
+          level@@categoryPage.keyMap.empty"
+      />
+    } @else {
+      <lx-small-map
+        class="lx-enter-fade"
+        [features]="features()"
+        [values]="values()"
+        [scale]="scale()"
+        [format]="format()"
+        [label]="mapLabel()"
+        [linkOf]="placeLink"
+      />
+    }
+  </div>
+  @if (legend(); as l) {
+    <div
+      class="legend"
+      role="group"
+      aria-label="Legend"
+      i18n-aria-label="
+        Accessible name of the legend under a small map of a category's
+        page@@categoryPage.keyMap.legend"
+    >
+      @for (g of l.groups; track $index; let first = $first) {
+        <span class="group">
+          @if (l.kind === 'reference' && first) {
+            @if (g.icon; as icon) {
+              <lx-icon [class]="g.tone" [name]="icon" [size]="14" />
+            }
+            <span>{{ g.label }}</span>
+          }
+          <span class="ramp" aria-hidden="true">
+            @for (c of g.colors; track $index) {
+              <span class="swatch" [style.background]="ink(c)"></span>
+            }
+          </span>
+          @if (l.kind === 'reference' && !first) {
+            <span>{{ g.label }}</span>
+            @if (g.icon; as icon) {
+              <lx-icon [class]="g.tone" [name]="icon" [size]="14" />
+            }
+          }
+          @if (l.kind === 'range') {
+            <span class="lx-num">{{ g.label }}</span>
+          }
+        </span>
+      }
+      <span class="group">
+        <span
+          class="swatch"
+          [style.background]="ink(scale().noDataColor)"
+          aria-hidden="true"
+        ></span>
+        <span
+          i18n="
+            Legend entry under a small map for places without a value@@categoryPage.keyMap.noData"
+          >No data</span
+        >
+      </span>
+    </div>
+  }
+  <lx-source-chip
+    class="sources"
+    [sources]="sources()"
+    [datasetId]="value().dataset.id"
+    [indicatorId]="value().indicator.id"
+    [compact]="true"
+  />
+</article>

@@ -74,7 +74,8 @@ test('the dataset page lists each indicator with its description and keeps its s
     'request',
     (r) => r.url().includes('/catalog-descriptions/') && descriptions.push(r.url()),
   );
-  await page.goto(`datasets/${datasetId}`);
+  // The indicators table is on the dataset page's Indicators tab (UX wave 3).
+  await page.goto(`datasets/${datasetId}?tab=indicators`);
   // The sources the dataset names are still listed (they are in the core; the details add the files read).
   for (const sourceId of published.dataset(datasetId).sourceIds) {
     await expect(page.locator('main')).toContainText(published.attribution(sourceId));

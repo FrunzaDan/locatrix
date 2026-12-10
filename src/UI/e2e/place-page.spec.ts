@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { audit } from './axe';
 import {
+  buildEveryPlaceTab,
   expect,
   formatted,
   openPlaceTab,
@@ -91,6 +92,7 @@ async function checkPlace(page: Page, level: string, id: string): Promise<void> 
   await expect(
     page.getByRole('heading', { level: 2, name: 'Key values by category' }),
   ).toBeVisible();
+  await buildEveryPlaceTab(page);
 
   const { dataset, indicator, latest } = firstValue(file);
   const exactly = (text: string) =>
@@ -166,7 +168,7 @@ test.describe('place page with place files', () => {
     const overview = placeTab(page, 'overview');
     await expect(overview.link).toHaveAttribute('aria-current', 'page');
     await expect(overview.panel).toBeVisible();
-    // Every panel is in the page, only the Overview's shown.
+    // Every tab has its panel, only the Overview's shown (the others are built when first opened).
     await expect(page.locator('#place-tab-panels > div.tab-panel:not([hidden])')).toHaveCount(1);
     await expect(
       overview.panel.locator('lx-place-overview-map canvas.maplibregl-canvas'),
@@ -174,12 +176,17 @@ test.describe('place page with place files', () => {
     const card = overview.panel.locator('article.card').first();
     await expect(card).toBeVisible();
 
-    // The card's title opens its category's tab, named as the catalog names the category.
+    // The card's title opens the category's own page (UX wave 3); its foot opens the category's tab, named as the
+    // catalog names the category.
     const id = (await card.getAttribute('aria-labelledby'))!.replace('place-overview-card-', '');
     const name = catalogFile().categories?.find((c) => c.id === id)?.name;
     expect(name, `category ${id} in the catalog`).toBeTruthy();
     await expect(card.getByRole('heading', { level: 3 })).toHaveText(name!);
-    await card.locator('a.card-title').click();
+    await expect(card.locator('a.card-title')).toHaveAttribute(
+      'href',
+      new RegExp(`/categories/${id}$`),
+    );
+    await card.locator('a.card-foot').click();
     await expect(page).toHaveURL(new RegExp(`/places/${place.id}\\?tab=${id}$`));
     const category = placeTab(page, id);
     await expect(category.link).toHaveAttribute('aria-current', 'page');
@@ -203,6 +210,27 @@ test.describe('place page with place files', () => {
     );
     await expect(category.link).toHaveAttribute('aria-current', 'page');
     await expect(category.panel).toBeVisible();
+  });
+
+  test('the Overview map has a period control: a step changes the period in its caption', async ({
+    page,
+  }) => {
+    await page.goto(`places/${county().id}`);
+    const map = placeTab(page, 'overview').panel.locator('lx-place-overview-map');
+    await expect(map.locator('canvas.maplibregl-canvas')).toBeVisible();
+    const back = map.getByRole('button', { name: 'Previous period' });
+    // Only an indicator with more than one published period at this level has the control.
+    if ((await back.count()) === 0) {
+      return;
+    }
+    const caption = map.locator('.what');
+    const before = await caption.innerText();
+    await expect(back).toBeEnabled();
+    await back.click();
+    await expect(caption).not.toHaveText(before);
+    await expect(map.getByRole('button', { name: 'Next period' })).toBeEnabled();
+    await map.getByRole('button', { name: 'Next period' }).click();
+    await expect(caption).toHaveText(before);
   });
 });
 
@@ -233,7 +261,7 @@ test('without place files for the level, the page says so and links to the maps'
   );
   await expect(page.locator('table.values-table')).toHaveCount(0);
   // No place file, no tabs: the notice, then what is around the place.
-  await expect(page.locator('lx-place-tab-bar')).toHaveCount(0);
+  await expect(page.locator('lx-tab-bar:has([data-testid="place-tabs"])')).toHaveCount(0);
   await expect(page.locator('lx-place-representation')).toBeAttached();
   await audit(page);
 });

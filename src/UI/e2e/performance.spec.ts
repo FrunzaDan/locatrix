@@ -116,11 +116,11 @@ async function measure(
   await ready(page);
   const readyMs = Date.now() - started;
   await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined);
-  // The shell loads the search box `@defer (on idle)` (~144 kB of JS): every visitor gets it, but whether it landed
-  // before network idle was a race (the dashboard measured 649,504 or 793,205 B on one build). Wait for it, so every
-  // page with the shell counts it; the embed pages have no shell and skip the wait.
+  // The shell loads the search button `@defer (on idle)` (the palette itself loads on first use, UX wave 3): every
+  // visitor gets it, but whether it landed before network idle was a race (the dashboard measured 649,504 or 793,205 B
+  // on one build). Wait for it, so every page with the shell counts it; the embed pages have no shell and skip the wait.
   if (!/(^|\/)embed\//.test(address)) {
-    await page.locator('#lx-global-search-input').waitFor({ state: 'attached', timeout: 10_000 });
+    await page.locator('#lx-search-trigger').waitFor({ state: 'attached', timeout: 10_000 });
     await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined);
   }
   const domContentLoadedMs = await page.evaluate(() => {
@@ -186,6 +186,12 @@ const mainContent = async (page: Page) => {
   await expect(page.locator('main h1, h1').first()).toBeVisible();
 };
 
+/** The heading, then the Overview's map (UX waves 3–5): measured with what the map loads, not before it (it raced). */
+const contentAndMap = async (page: Page) => {
+  await mainContent(page);
+  await mapReady(page);
+};
+
 interface PageCase {
   name: string;
   address: () => string;
@@ -210,7 +216,7 @@ const CASES: PageCase[] = [
       await expect(page.getByTestId('timetable-count')).toBeVisible();
     },
   },
-  { name: 'place-uat', address: () => `places/${firstUatWithPlaceFile()}`, ready: mainContent },
+  { name: 'place-uat', address: () => `places/${firstUatWithPlaceFile()}`, ready: contentAndMap },
   {
     name: 'analytics-compare',
     address: () => 'analytics?tab=compare',
@@ -231,7 +237,7 @@ const CASES: PageCase[] = [
   {
     name: 'dataset-detail',
     address: () => `datasets/${published.catalog().datasets[0].id}`,
-    ready: mainContent,
+    ready: contentAndMap,
   },
   // The Romanian build loads the core part of its texts, and the details part on the dataset page (ADR-0044).
   { name: 'dashboard-ro', address: () => '../ro/dashboard', ready: mainContent },
@@ -240,7 +246,7 @@ const CASES: PageCase[] = [
   {
     name: 'dataset-detail-ro',
     address: () => `../ro/datasets/${published.catalog().datasets[0].id}`,
-    ready: mainContent,
+    ready: contentAndMap,
   },
   { name: 'about', address: () => 'about', ready: mainContent },
   // A live layer on (ADR-0050, wave 16): the feed stubbed with the strongest published earthquakes, counted as "other"

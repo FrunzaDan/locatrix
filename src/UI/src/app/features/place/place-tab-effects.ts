@@ -1,11 +1,14 @@
 import {
   afterNextRender,
+  ApplicationRef,
   DestroyRef,
   effect,
   ElementRef,
   inject,
   Injector,
+  linkedSignal,
   Signal,
+  signal,
   untracked,
   WritableSignal,
 } from '@angular/core';
@@ -13,6 +16,7 @@ import { DOCUMENT } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { reducedMotion } from '../../shared/ui/motion';
+import { swipeBetweenTabs } from '../../shared/ui/tab-bar/tab-swipe';
 import { wantsPrint } from './print';
 import { PlaceTab, tabOfFragment, tabQuery } from './place-tabs';
 
@@ -78,7 +82,8 @@ export function openTabOfFragment(
 /**
  * On a change of tab: sets the side the new panel slides in from (`direction`: -1 left, 1 right) and, when the reader
  * had scrolled past the panels' top, brings it back under the sticky bars so the new tab is read from its start (not
- * when the address names a fragment: the shell scrolls to that).
+ * when the address names a fragment: the shell scrolls to that). A touch swipe on the panels opens the next or
+ * previous tab (`swipeBetweenTabs`; a change of tab drops `twins`, as the tab bar's links do).
  */
 export function followTabChanges(page: {
   readonly active: Signal<string>;
@@ -89,6 +94,7 @@ export function followTabChanges(page: {
 }): void {
   const injector = inject(Injector);
   const win = inject(DOCUMENT).defaultView;
+  swipeBetweenTabs({ ...page, clear: ['twins'] });
   let previous: string | null = null;
   effect(() => {
     const active = page.active();
@@ -111,4 +117,28 @@ export function followTabChanges(page: {
     }
     previous = active;
   });
+}
+
+/**
+ * Whether a tab's panel is built: the tab shown and every one shown before (kept, so going back is at once), and all of
+ * them once printing is seen coming (a printed page has every tab). Hidden category panels held about 70,000 elements
+ * on a municipality's page (2026-12-10): building them all with the Overview delayed the page and its map by seconds.
+ */
+export function builtTabs(active: Signal<string>): (tab: string) => boolean {
+  const app = inject(ApplicationRef);
+  const printing = signal(false);
+  let rendered = false;
+  afterNextRender(() => (rendered = true));
+  // `beforeprint` lays the page out when it returns: the panels are built at once, not at the next change detection.
+  watchPrint(() => {
+    printing.set(true);
+    if (rendered) {
+      app.tick();
+    }
+  });
+  const shown = linkedSignal<string, ReadonlySet<string>>({
+    source: active,
+    computation: (tab, previous) => new Set([...(previous?.value ?? []), tab]),
+  });
+  return (tab) => printing() || shown().has(tab);
 }

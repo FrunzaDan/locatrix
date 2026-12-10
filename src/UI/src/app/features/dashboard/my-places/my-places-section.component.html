@@ -1,0 +1,103 @@
+<section class="my-places" aria-labelledby="my-places-heading">
+  <h2
+    id="my-places-heading"
+    class="section-heading"
+    i18n="
+      Heading of the dashboard's section of the places the reader pinned@@myPlaces.section.heading"
+  >
+    My places
+  </h2>
+  @if (cards().length === 0) {
+    <p class="hint lx-muted">
+      <ng-container
+        i18n="Dashboard hint when no place is pinned, before the search link@@myPlaces.section.hint"
+        >Pin a place with the Pin button on its page and it appears here, on this device only. To
+        find one:</ng-container
+      >
+      <button
+        type="button"
+        class="search-link"
+        (click)="openSearch()"
+        i18n="Link in the My places hint that opens the search@@myPlaces.section.search"
+      >
+        search for a place
+      </button>
+    </p>
+  } @else {
+    <ul class="cards lx-stagger">
+      @for (c of cards(); track c.id; let i = $index) {
+        <li class="lx-card card" [style.--lx-i]="i" [attr.data-my-place]="c.id">
+          <h3>
+            <a [routerLink]="placeLink(c.id).commands" [lxPlacePreview]="c.id" lxMorph>{{
+              c.name
+            }}</a>
+          </h3>
+          <p class="where lx-muted">
+            {{ c.level }}
+            @if (c.parent; as parent) {
+              ·
+              <a
+                [routerLink]="placeLink(parent.id).commands"
+                [lxPlacePreview]="parent.id"
+                lxMorph
+                >{{ parent.name }}</a
+              >
+            }
+          </p>
+          @if (c.changed.length > 0) {
+            <p class="changed">
+              <span class="dot" aria-hidden="true"></span>
+              <ng-container
+                i18n="
+                  Card of a pinned place: datasets changed since the last visit, a list
+                  follows@@myPlaces.section.changed"
+                >New data since your last visit:</ng-container
+              >
+              @for (d of c.changed; track d.id; let last = $last) {
+                <a [routerLink]="datasetLink(d.id).commands">{{ d.title }}</a>
+                @if (!last) {
+                  ,
+                }
+              }
+            </p>
+          }
+          <div class="actions">
+            <button
+              matIconButton
+              type="button"
+              class="action"
+              [attr.data-move]="-1"
+              [disabled]="c.first"
+              [attr.aria-label]="upLabel(c.name)"
+              (click)="move(c.id, -1)"
+            >
+              <lx-icon name="arrow_upward" />
+            </button>
+            <button
+              matIconButton
+              type="button"
+              class="action"
+              [attr.data-move]="1"
+              [disabled]="c.last"
+              [attr.aria-label]="downLabel(c.name)"
+              (click)="move(c.id, 1)"
+            >
+              <lx-icon name="arrow_downward" />
+            </button>
+            <button matButton type="button" class="unpin" (click)="unpin(c.id)">
+              <lx-icon name="close" matButtonIcon />
+              <ng-container
+                i18n="Button on a pinned place's card that removes it@@myPlaces.section.unpin"
+                >Unpin</ng-container
+              >
+              <span class="lx-visually-hidden"> {{ c.name }}</span>
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+    <span class="lx-visually-hidden" role="status" aria-live="polite" aria-atomic="true">{{
+      said()
+    }}</span>
+  }
+</section>

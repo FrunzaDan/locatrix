@@ -1,9 +1,11 @@
-# Status (2026-12-09, after wave 24)
+# Status (2026-12-09, after UX waves 3–5)
 
 Current state only. Done work: `Documentation/Roadmap/history.md`. What is next and what waits for the owner:
 `Documentation/Roadmap/roadmap.md`. Waves A (God's Eye console, ADR-0073), B (time and city transit, ADR-0074) and C (area and analyst, ADR-0075) are done
 after wave 22; wave 23 (CESTRIN and SITUR, ADR-0076) and wave 24 (the business sector, ADR-0077, [business-registers](business-registers.md))
-are done; nothing is running.
+are done; the place page tabs (ADR-0078) and UX waves 3–5 (ADR-0079: dataset Overview, category pages, previews,
+search palette, inside maps, side by side, time on the map, phone layout, My places, page transitions) are done;
+nothing is running.
 
 ## Snapshot
 
@@ -24,12 +26,18 @@ are done; nothing is running.
 - Pages: Dashboard, Explore, God's Eye (scenes, overlays by year, lines, live earthquakes, scheduled trains, points
   nearby; wave A console: view summary, counts in view, status strip, command box, nearby from a point; wave B: timeline bar,
   event feed, scheduled city transit, following a vehicle; wave C: area report, measure, watch list, questions in the
-  command box, feature search), Datasets, place pages (tabs with an Overview: map, key values, where it ranks, ADR-0078; twins), Analytics (compare and ranks, correlation 2D/3D with the residual map,
+  command box, feature search), Datasets (tabs with an Overview), category pages, place pages (tabs with an Overview: map, key values, where it ranks, ADR-0078; twins; side by side; inside maps), My places on the dashboard, Analytics (compare and ranks, correlation 2D/3D with the residual map,
   paradox check and matrix, 90 examples in 10 themes, Groups, Links found, Gaps with 6 examples and population weighting), About, Data operations;
-  search in the shell; `/embed/map`.
+  search palette in the shell (⌘K); place previews on hover; page transitions; `/embed/map`.
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian builds.
 
 ## Last verified
+
+2026-12-09, after UX wave 5: `./build-test.sh --skip-e2e` passed: .NET 2229/2229; web 286 files / 2009 tests;
+format, lint, e2e types, translations clean; initial bundle 711.60 kB (695 kB warning). Not opened in a browser; e2e
+not run since the place page tabs (35 place specs passed then). Before a release: `./build-test.sh --full`; expect
+updated specs (dataset, category, palette, versus, inside maps, my places, phone) to need fixes and the dataset page
+performance budget to need `UPDATE_BUDGET=1`.
 
 2026-12-09, after wave 24 (all five agents merged; RawStore short-body check; `StripForms` empty-name fix): full plain
 build 284 steps, 151 published, 133 partial, 0 failed, 673 s, peak 2.72 GB; `./build-test.sh --skip-e2e` passed:
@@ -86,8 +94,8 @@ web 223 files / 1586 tests; initial bundle 698.48 kB, as before the wave (the 69
 ## Known issues
 
 - Build and size:
-  - the pinned bundle is `data-2026-12-07T15-38-37Z` (contract v4 with the optional `gaps`, released 2026-12-07 after
-    wave 21; pointer committed in `327d5f2`); the local data is newer (waves 22–24: climate flag, CESTRIN, SITUR, the business datasets), not released. A new data version needs `tools/data/pack.sh`, a release on `FrunzaDan/locatrix` and a pointer bump
+  - the pinned bundle is `data-2026-12-10T05-35-48Z` (released 2026-12-10 after waves 22–24 and the 1 MiB split; the
+    local data matches it). A new data version needs `tools/data/pack.sh`, a release on `FrunzaDan/locatrix` and a pointer bump
     (`tools/data/README.md`);
   - a change in a module reruns that module's steps and its users' (`Uses`); a change in `Core/` or the pack reruns
     every step once (621 s with the caches); the flood analysis and the climate reduction recompute only for their

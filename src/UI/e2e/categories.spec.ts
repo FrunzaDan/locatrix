@@ -30,9 +30,11 @@ test('a parent category lists its children datasets, in the filter and from its 
   const scope = new Set([id, ...categories.filter((c) => c.parent === id).map((c) => c.id)]);
   const count = datasets.filter((d) => scope.has(d.category)).length;
   await page.goto('dashboard');
+  // The tile's counts link to the dataset list (its heading opens the category's page, UX wave 3).
   await page
     .locator('.categories .tile')
-    .getByRole('link', { name: nameOf(id), exact: true })
+    .filter({ has: page.getByRole('heading', { name: nameOf(id), exact: true }) })
+    .locator('.counts a')
     .click();
   await expect(page).toHaveURL(new RegExp(`datasets\\?category=${encodeURIComponent(id)}`));
   await expect(page.locator('lx-dataset-list-page .card')).toHaveCount(count);

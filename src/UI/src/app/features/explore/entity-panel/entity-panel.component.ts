@@ -23,6 +23,7 @@ import {
   traitNotes,
   TraitsOf,
 } from '../../../shared/indicators/indicator-traits';
+import { PlacePreviewDirective } from '../../../shared/place-preview/place-preview.directive';
 
 export interface EntityDetail {
   readonly id: string;
@@ -70,6 +71,7 @@ export interface EntityDistribution {
   selector: 'lx-entity-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlacePreviewDirective,
     LineChartComponent,
     MatIconButton,
     IconComponent,

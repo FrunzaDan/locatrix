@@ -1,0 +1,142 @@
+<section class="lx-card versus" aria-labelledby="place-versus-heading" data-testid="place-versus">
+  <header class="head">
+    <h2
+      id="place-versus-heading"
+      i18n="
+        Heading of the tab of a place's page that shows it beside another
+        place@@placeVersus.panel.heading"
+    >
+      Side by side
+    </h2>
+    <a
+      class="close"
+      [routerLink]="[]"
+      [queryParams]="closeQuery"
+      queryParamsHandling="merge"
+      [attr.aria-label]="closeLabel"
+      [title]="closeLabel"
+      data-testid="versus-close"
+      ><lx-icon name="close" [size]="20"
+    /></a>
+  </header>
+
+  @if (headB(); as b) {
+    <p
+      class="lx-card-subtitle"
+      i18n="What the side-by-side tab of a place's page shows@@placeVersus.panel.intro"
+    >
+      Two places of the same level, each with the same key values as published, with their periods.
+      Where both have a value for the same period, the words say which is higher and, where a better
+      side is cited, which ranks better. No difference is worked out.
+    </p>
+    <div class="places">
+      <ng-container
+        [ngTemplateOutlet]="head"
+        [ngTemplateOutletContext]="{ $implicit: headA(), side: 'a' }"
+      />
+      @if (swapLink(); as s) {
+        <a
+          class="swap"
+          matButton="outlined"
+          [routerLink]="s.commands"
+          [queryParams]="s.query"
+          [attr.aria-label]="swapLabel()"
+          [title]="swapLabel()"
+          data-testid="versus-swap"
+        >
+          <lx-icon name="compare_arrows" matButtonIcon />
+          <ng-container
+            i18n="Button that swaps the two places shown side by side@@placeVersus.panel.swap"
+            >Swap</ng-container
+          >
+        </a>
+      }
+      <ng-container
+        [ngTemplateOutlet]="head"
+        [ngTemplateOutletContext]="{ $implicit: b, side: 'b' }"
+      />
+    </div>
+    <div class="actions">
+      @if (analytics(); as l) {
+        <a
+          matButton="outlined"
+          [routerLink]="l.commands"
+          [queryParams]="l.queryParams"
+          data-testid="versus-analytics"
+        >
+          <lx-icon name="leaderboard" matButtonIcon />
+          <ng-container
+            i18n="
+              Link from the side-by-side tab to Analytics comparing the two
+              places@@placeVersus.panel.analytics"
+            >Compare in Analytics</ng-container
+          >
+        </a>
+      }
+      <details class="lx-details other">
+        <summary
+          i18n="Opens the picker of another place to show side by side@@placeVersus.panel.change"
+        >
+          Pick another place
+        </summary>
+        <lx-versus-picker [place]="place()" [exclude]="otherIds()" />
+      </details>
+    </div>
+
+    @if (loading()) {
+      <lx-view-state
+        kind="loading"
+        skeleton="cards"
+        message="Loading the other place’s values…"
+        i18n-message="
+          While the other place's file loads on the side-by-side tab@@placeVersus.panel.loading"
+      />
+    } @else if (failed()) {
+      <lx-view-state
+        kind="error"
+        message="The other place’s values could not be loaded."
+        i18n-message="
+          The other place's file failed to load on the side-by-side tab@@placeVersus.panel.error"
+      />
+    } @else if (categories().length > 0 || fingerprints().length > 0) {
+      @if (fingerprints().length > 0) {
+        <lx-versus-fingerprint [rows]="fingerprints()" [nameA]="headA().name" [nameB]="b.name" />
+      }
+      <h3
+        class="values-head"
+        i18n="
+          Heading of the key values of two places by category, side by
+          side@@placeVersus.panel.values"
+      >
+        Key values
+      </h3>
+      <lx-versus-values [categories]="categories()" [nameA]="headA().name" [nameB]="b.name" />
+    }
+  } @else {
+    @if (refusal(); as note) {
+      <p class="note" data-testid="versus-refused">
+        <lx-icon name="info" [size]="18" />
+        <span>{{ note }}</span>
+      </p>
+    }
+    <lx-versus-picker [place]="place()" />
+  }
+</section>
+
+<ng-template #head let-h let-side="side">
+  <div class="place" [class]="side">
+    <span class="tag" aria-hidden="true">{{ side === 'a' ? 'A' : 'B' }}</span>
+    <div class="who">
+      <a class="name" [routerLink]="placeLink(h.id).commands" [lxPlacePreview]="h.id">{{
+        h.name
+      }}</a>
+      <span class="meta">
+        {{ h.level }}
+        @if (h.parent; as p) {
+          ·
+          <a [routerLink]="placeLink(p.id).commands" [lxPlacePreview]="p.id">{{ p.name }}</a>
+        }
+      </span>
+    </div>
+  </div>
+</ng-template>

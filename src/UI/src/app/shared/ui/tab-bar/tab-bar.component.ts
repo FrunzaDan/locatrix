@@ -1,0 +1,94 @@
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { IconComponent } from '../icon/icon.component';
+import { reducedMotion } from '../motion';
+import { keyTarget, stepTab, TabBarTab, tabParams } from './tab-bar';
+
+/**
+ * A page's tab bar (UX wave 4, `phone`; was the place page's and a copy on the dataset page): a sticky row of links,
+ * one per tab, each naming its tab in the address (`?tab=economy`), so a tab can be bookmarked, shared, opened in a new
+ * tab and reached with Back. The current one is marked `aria-current="page"` and a marker slides under it; the row
+ * scrolls sideways and keeps the current tab in the middle; ← → Home End move between the links. On a phone
+ * (≤ 600 px) the row is a compact strip with links to the previous and next tab at its ends. README here.
+ */
+@Component({
+  selector: 'lx-tab-bar',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [IconComponent, RouterLink],
+  templateUrl: './tab-bar.component.html',
+  styleUrl: './tab-bar.component.scss',
+})
+export class TabBarComponent {
+  readonly tabs = input.required<readonly TabBarTab[]>();
+  readonly active = input.required<string>();
+  /** Accessible name of the bar. */
+  readonly label = input.required<string>();
+  /** The id of the panel the tabs show (`aria-controls`). */
+  readonly panelId = input.required<string>();
+  /** The query parameter naming the tab. */
+  readonly param = input('tab');
+  /** Other query parameters a change of tab drops (the place page's `twins`). */
+  readonly clear = input<readonly string[]>([]);
+  /** `data-testid` of the list of links (tests find a page's tabs by it). */
+  readonly testId = input<string | null>(null);
+
+  private readonly links = viewChild<ElementRef<HTMLElement>>('links');
+  /** Where the sliding marker under the current link sits (px in the link row); null until measured. */
+  protected readonly marker = signal<{ left: number; width: number } | null>(null);
+  protected readonly previous = computed(() => stepTab(this.tabs(), this.active(), -1));
+  protected readonly next = computed(() => stepTab(this.tabs(), this.active(), 1));
+
+  constructor() {
+    let first = true;
+    afterRenderEffect(() => {
+      this.active();
+      this.tabs();
+      const row = this.links()?.nativeElement;
+      const current = row?.querySelector<HTMLElement>('a.current');
+      const next = current ? { left: current.offsetLeft, width: current.offsetWidth } : null;
+      const was = this.marker();
+      if (next?.left !== was?.left || next?.width !== was?.width) {
+        this.marker.set(next);
+      }
+      // Keep the current tab in the middle of the sideways-scrolling row (at once the first time, then smoothly).
+      if (row && current) {
+        const left = current.offsetLeft - row.clientWidth / 2 + current.offsetWidth / 2;
+        row.scrollTo?.({ left, behavior: first || reducedMotion() ? 'auto' : 'smooth' });
+        first = false;
+      }
+    });
+  }
+
+  protected params(id: string): Record<string, string | null> {
+    return tabParams(this.tabs(), id, this.param(), this.clear());
+  }
+
+  protected previousLabel(tab: string): string {
+    return $localize`:Accessible name of the arrow link to the previous tab of a page, on a phone@@uiPhone.tabs.previous:Previous tab: ${tab}:tab:`;
+  }
+
+  protected nextLabel(tab: string): string {
+    return $localize`:Accessible name of the arrow link to the next tab of a page, on a phone@@uiPhone.tabs.next:Next tab: ${tab}:tab:`;
+  }
+
+  /** ← and → move the focus to the previous or next tab link (Home and End to the first and last). */
+  protected onKey(event: KeyboardEvent): void {
+    const all = [...(this.links()?.nativeElement.querySelectorAll<HTMLElement>('a') ?? [])];
+    const at = all.indexOf(event.target as HTMLElement);
+    const to = at < 0 ? null : keyTarget(event.key, at, all.length);
+    if (to === null) {
+      return;
+    }
+    event.preventDefault();
+    all[to]?.focus();
+  }
+}

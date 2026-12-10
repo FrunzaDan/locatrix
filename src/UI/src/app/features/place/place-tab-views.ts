@@ -3,7 +3,14 @@ import { pluralCategory } from '../../core/i18n/locale';
 import { CategoryHighlight } from './overview/place-overview';
 import { RankPlotRow } from './overview/rank-plot.component';
 import { RowView } from './place-dataset.component';
-import { SectionView, StandOutView } from './place-page.views';
+import { ChildGroup, SectionView, StandOutView } from './place-page.views';
+import { GeoEntity, GeoLevel } from '../../interfaces/geography';
+import { lowerFirst } from '../../core/i18n/text';
+import { verdictClass, verdictIcon } from '../../shared/colour/color-scale';
+import { isRanked } from '../../shared/indicators/indicator-traits';
+import { percentileWords } from '../../shared/analytics/distribution';
+import { PlaceIndicatorRow, standOuts } from './place-file';
+import { ChildPlace } from './place-children-table.component';
 
 /** The view models of the place page's tabs (2026-12-09), already in words. */
 
@@ -80,4 +87,57 @@ export function categoryCountText(values: number, datasets: number): string {
         ? $localize`:Under a category's heading on a place's page, how many datasets its values come from; a few (Romanian 2–19)@@placeTabs.category.datasetsFew:${d}:count: datasets`
         : $localize`:Under a category's heading on a place's page, how many datasets its values come from; many@@placeTabs.category.datasetsOther:${d}:count: datasets`;
   return `${valueText} · ${datasetText}`;
+}
+
+/** The stand-out values in words, with their verdict icon and tone. Sensitive and categorical values never stand out (ADR-0048). */
+export function standOutViews(
+  rows: readonly PlaceIndicatorRow[],
+  views: readonly RowView[],
+  levelNoun: string,
+): StandOutView[] {
+  const byRow = new Map(views.map((v) => [v.row, v] as const));
+  return standOuts(rows.filter((r) => isRanked(r.indicator))).map((s) => {
+    const direction = s.row.indicator.direction;
+    const verdict = s.side === 'top' ? 'better' : 'worse';
+    const sense = direction ? 'better' : 'above';
+    return {
+      view: byRow.get(s.row)!,
+      text:
+        percentileWords(
+          { rank: s.latest.rank ?? s.latest.of, of: s.latest.of, percentile: s.percentile },
+          direction,
+          levelNoun,
+        ) ?? '',
+      icon: verdictIcon(verdict, sense),
+      tone: verdictClass(verdict, sense),
+    };
+  });
+}
+
+/** The places inside a place, one table per level, coarse first (`levelOrder`: the country's levels in order). */
+export function childGroups(
+  place: GeoEntity,
+  levelOrder: readonly string[],
+  children: readonly GeoEntity[],
+  levelPlural: (level: GeoLevel) => string,
+): ChildGroup[] {
+  const byLevel = new Map<GeoLevel, ChildPlace[]>();
+  for (const child of children) {
+    byLevel.set(child.level, [
+      ...(byLevel.get(child.level) ?? []),
+      { id: child.id, name: child.name },
+    ]);
+  }
+  return [...byLevel]
+    .sort(([a], [b]) => levelOrder.indexOf(a) - levelOrder.indexOf(b))
+    .map(([level, places]) => {
+      const plural = levelPlural(level);
+      const name = place.name;
+      return {
+        level,
+        caption: $localize`:Caption of the table of the places of one level inside a place, e.g. Municipalities in Cluj@@placePage.page.childrenCaption:${plural}:places: in ${name}:place:`,
+        noun: lowerFirst(plural),
+        places,
+      };
+    });
 }

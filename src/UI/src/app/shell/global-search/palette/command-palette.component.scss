@@ -1,0 +1,213 @@
+/* The palette's panel: the CDK dialog places it; its size and look are here. */
+:host {
+  display: flex;
+  flex-direction: column;
+  max-height: min(600px, 80vh);
+  background: var(--lx-surface);
+  color: var(--lx-text);
+  border: 1px solid var(--lx-border);
+  border-radius: var(--lx-radius);
+  box-shadow: 0 24px 64px var(--lx-shadow);
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host {
+    animation: lx-pop var(--lx-motion-medium) var(--lx-ease-out) backwards;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--lx-border);
+  transition: box-shadow var(--lx-motion-fast) var(--lx-ease-out);
+}
+
+/* The field's focus: an accent line under it (the field itself draws no outline). */
+.head:has(input:focus) {
+  box-shadow: inset 0 -2px 0 var(--lx-accent);
+}
+
+.head-icon {
+  color: var(--lx-text-secondary);
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 17px;
+}
+
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border: 1px solid var(--lx-border);
+  border-radius: 4px;
+  font-family: var(--lx-font);
+  font-size: 11px;
+  color: var(--lx-text-secondary);
+
+  &::before {
+    content: attr(data-key) / '';
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+
+.body.wide {
+  flex-direction: row;
+}
+
+.list {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+}
+
+.body.wide .list {
+  flex: 0 0 56%;
+  border-right: 1px solid var(--lx-divider);
+}
+
+.group + .group {
+  margin-top: 6px;
+}
+
+.group-label {
+  padding: 8px 10px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--lx-text-secondary);
+}
+
+/* One result: icon, name (matches marked), muted detail; at least 36 px tall (target size). */
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
+}
+
+/* The keyboard highlight: an accent bar that grows in on the active result. */
+.option::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--lx-accent);
+  transform: scaleY(0);
+  transition: transform var(--lx-motion-fast) var(--lx-ease-out);
+}
+
+.option.active {
+  background: var(--lx-accent-soft);
+}
+
+.option.active::before {
+  transform: scaleY(1);
+}
+
+.option-icon {
+  flex: none;
+  color: var(--lx-text-secondary);
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--lx-text-secondary);
+}
+
+.keys {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: auto;
+}
+
+.clear {
+  color: var(--lx-text-secondary);
+}
+
+mark {
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  border-bottom: 2px solid var(--lx-accent);
+}
+
+.empty {
+  margin: 0;
+  padding: 24px 16px;
+  color: var(--lx-text-secondary);
+}
+
+.body.wide .preview {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--lx-border);
+  font-size: 12px;
+  color: var(--lx-text-secondary);
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+}
+
+/* Small screens: the key hints say little to a touch screen. */
+@media (max-width: 600px) {
+  :host {
+    max-height: calc(100dvh - 24px);
+  }
+  .foot,
+  .esc {
+    display: none;
+  }
+}

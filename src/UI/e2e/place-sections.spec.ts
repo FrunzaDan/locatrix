@@ -2,7 +2,15 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { audit } from './axe';
-import { expect, formatted, openPlaceTab, openPlaceTabOf, published, test } from './fixtures';
+import {
+  buildEveryPlaceTab,
+  expect,
+  formatted,
+  openPlaceTab,
+  openPlaceTabOf,
+  published,
+  test,
+} from './fixtures';
 
 // Place-page sections (wave 15, ADR-0047 and ADR-0048): one section per top-level category with its sources, the
 // county's values on a municipality's page labelled as the county's (with their source and a link), and "Two
@@ -140,7 +148,7 @@ async function sectionHeadings(page: Page): Promise<string[]> {
   );
   const tabs = await Promise.all(
     ids.map(async (id) =>
-      (await page.locator(`lx-place-tab-bar a[data-tab="${id}"]`).textContent())!.trim(),
+      (await page.locator(`[data-testid="place-tabs"] a[data-tab="${id}"]`).textContent())!.trim(),
     ),
   );
   expect(tabs, 'a tab per category, named as its heading').toEqual(headings);
@@ -148,14 +156,28 @@ async function sectionHeadings(page: Page): Promise<string[]> {
 }
 
 /** The two-source checks section lists each check of `place`, with both sources' attributions and periods. */
-async function checkTwoSources(page: Page, level: string, id: string): Promise<void> {
+/** checks.json loads only when the Data tab opens or the page prints (owner Q5, wave 16; tabs 2026-12-09). */
+async function expectNoChecksYet(page: Page): Promise<void> {
+  const loaded = await page.evaluate(() =>
+    performance.getEntriesByType('resource').some((e) => e.name.endsWith('/data/checks.json')),
+  );
+  expect(loaded, 'checks.json not loaded before the Data tab opens').toBe(false);
+}
+
+/**
+ * Opens the Data tab and checks Two sources. `built`: every tab was built (`buildEveryPlaceTab`, as a print), which
+ * also asks for checks.json, so the test checked it was not loaded before that (`expectNoChecksYet`).
+ */
+async function checkTwoSources(
+  page: Page,
+  level: string,
+  id: string,
+  { built = false }: { built?: boolean } = {},
+): Promise<void> {
   const findings = listedAt(level).filter((f) => lists(f, id));
-  const loaded = () =>
-    page.evaluate(() =>
-      performance.getEntriesByType('resource').some((e) => e.name.endsWith('/data/checks.json')),
-    );
-  // checks.json loads only when the Data tab opens (owner Q5, wave 16; tabs 2026-12-09): open it, wait for it.
-  expect(await loaded(), 'checks.json not loaded before the Data tab opens').toBe(false);
+  if (!built) {
+    await expectNoChecksYet(page);
+  }
   await openPlaceTab(page, 'data');
   await expect
     .poll(() =>
@@ -209,6 +231,8 @@ test.describe('place-page sections', () => {
 
     await page.goto(`places/${uat.id}`);
     await expect(page.locator('h1')).toHaveText(uat.name);
+    await expectNoChecksYet(page);
+    await buildEveryPlaceTab(page);
     await expect(page.locator(CATEGORY).first()).toBeAttached();
     // Wait for the county's values (its file loads after the place's own).
     await expect(page.locator('.values-table .from').first()).toBeAttached();
@@ -244,7 +268,7 @@ test.describe('place-page sections', () => {
     // The section with the county's value, then (in its tab) Two sources; the whole page: place-page.spec.ts (dark:
     // dark-mode.spec.ts).
     await audit(page, section);
-    await checkTwoSources(page, 'lau', uat.id);
+    await checkTwoSources(page, 'lau', uat.id, { built: true });
     await audit(
       page,
       page.locator('section[aria-labelledby="place-two-sources"]'),
@@ -273,6 +297,8 @@ test.describe('place-page sections', () => {
     test.skip(!file, 'No place file for the county.');
     await page.goto(`places/${place.id}`);
     await expect(page.locator('h1')).toHaveText(place.name);
+    await expectNoChecksYet(page);
+    await buildEveryPlaceTab(page);
     await expect(page.locator(CATEGORY).first()).toBeAttached();
     expect(await sectionHeadings(page)).toEqual(topCategories(datasetsIn(file)));
     // The country is the reference, not an ancestor whose values are shown.
@@ -282,7 +308,7 @@ test.describe('place-page sections', () => {
     const first = page.locator(CATEGORY).first();
     await openPlaceTabOf(page, first);
     await audit(page, first);
-    await checkTwoSources(page, 'nuts3', place.id);
+    await checkTwoSources(page, 'nuts3', place.id, { built: true });
     await audit(
       page,
       page.locator('section[aria-labelledby="place-two-sources"]'),
@@ -320,6 +346,7 @@ test.describe('place-page sections', () => {
       await route.fulfill({ response, json: served });
     });
     await page.goto(`places/${uat.id}`);
+    await buildEveryPlaceTab(page);
     const table = page.locator('table.values-table').filter({
       has: page.locator('caption a', { hasText: exactly(target!.title) }),
     });

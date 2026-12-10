@@ -18,14 +18,13 @@ import { MatButton } from '@angular/material/button';
 import { APP_CONFIG } from '../../core/config/app-config.constants';
 import { ContentStore } from '../../core/stores/content-store.service';
 import { placeLink } from '../../shared/url/app-links';
-import { GeoEntity, GeoLevel } from '../../interfaces/geography';
+import { GeoEntity } from '../../interfaces/geography';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { LocatrixDataSource } from '../../core/data/data-source.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { PlaceStore } from '../../core/stores/place-store.service';
-import { verdictClass, verdictIcon } from '../../shared/colour/color-scale';
 import { formatDate, formatNumber, formatPercent, formatPeriod } from '../../core/i18n/format';
-import { placeHeadlines, STAND_OUT_MIN_PEERS, STAND_OUT_SHARE, standOuts } from './place-file';
+import { placeHeadlines, STAND_OUT_MIN_PEERS, STAND_OUT_SHARE } from './place-file';
 import {
   AncestorPlace,
   ancestorsToLoad,
@@ -36,24 +35,25 @@ import {
 import { categoryIcon } from '../../shared/indicators/data-icons';
 import { isRanked } from '../../shared/indicators/indicator-traits';
 import { appLanguage } from '../../core/i18n/locale';
-import { followTabChanges, openTabOfFragment, watchPrint } from './place-tab-effects';
+import { builtTabs, followTabChanges, openTabOfFragment, watchPrint } from './place-tab-effects';
 import { localiseChecks } from '../../shared/analytics/two-source-checks';
 import { valueOf } from '../../core/stores/resource-value';
-import { percentileWords } from '../../shared/analytics/distribution';
 import { lowerFirst } from '../../core/i18n/text';
+import { PinPlaceComponent } from '../../shared/ui/pin-place/pin-place.component';
 import { CopyLinkComponent } from '../../shared/ui/copy-link/copy-link.component';
 import { DataDisclaimerComponent } from '../../shared/ui/data-disclaimer/data-disclaimer.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
 import { SourceAttributionComponent } from '../../shared/ui/source-attribution/source-attribution.component';
 import { SourceChipComponent } from '../../shared/ui/source-chip/source-chip.component';
+import { TabBarComponent } from '../../shared/ui/tab-bar/tab-bar.component';
 import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
 import { PlaceRepresentationComponent } from './representation/place-representation.component';
 import { PlaceTwinsComponent } from './twins/place-twins.component';
+import { PlaceInsideMapsComponent } from './inside-maps/place-inside-maps.component';
 import { PlaceNearbyComponent } from '../../shared/map/nearby-points/place-nearby.component';
 import { ChildPlace, PlaceChildrenTableComponent } from './place-children-table.component';
 import { Crumb, PlaceBreadcrumbsComponent } from './place-breadcrumbs.component';
-import { PlaceTabBarComponent } from './tab-bar/place-tab-bar.component';
 import {
   activeTab,
   AROUND_TAB,
@@ -62,7 +62,11 @@ import {
   placeTabs,
   STAND_OUT_TAB,
   tabQuery,
+  VERSUS_TAB,
 } from './place-tabs';
+import { VersusLinkComponent } from './versus/versus-link/versus-link.component';
+import { VersusPanelComponent } from './versus/versus-panel.component';
+import { pageVersus, versusTabName } from './versus/versus-effects';
 import { PlaceOverviewComponent, OverviewHeadline } from './overview/place-overview.component';
 import { categoryHighlights, rankProfile } from './overview/place-overview';
 import { RankPlotComponent } from './overview/rank-plot.component';
@@ -70,15 +74,19 @@ import { placeCardFooters } from './place-card-footers';
 import {
   categoryCountText,
   categoryKeyRows,
+  childGroups,
   sectionDatasetLinks,
   standOutRows,
+  standOutViews,
 } from './place-tab-views';
+import { PageTabsService } from '../../core/stores/page-tabs.service';
 import { exportPlaceCsv } from './place-csv-export';
 import { checkFound, checkSide } from './place-checks-view';
 import { datasetView, PlaceViewContext } from './place-row-view';
 import { CheckView, ChildGroup, SectionView, StandOutView } from './place-page.views';
 import { PlaceDatasetComponent } from './place-dataset.component';
 import { ImageExportComponent } from '../../shared/export/image-export/image-export.component';
+import { PlacePreviewDirective } from '../../shared/place-preview/place-preview.directive';
 
 /**
  * A place's page (`/places/:id`, roadmap D1): everything the published datasets say about one place, read from its
@@ -91,26 +99,31 @@ import { ImageExportComponent } from '../../shared/export/image-export/image-exp
   selector: 'lx-place-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlacePreviewDirective,
     ImageExportComponent,
     RouterLink,
     MatButton,
     NgTemplateOutlet,
     CopyLinkComponent,
+    PinPlaceComponent,
     DataDisclaimerComponent,
     IconComponent,
     PageHeaderComponent,
     PlaceBreadcrumbsComponent,
     PlaceChildrenTableComponent,
     PlaceDatasetComponent,
+    PlaceInsideMapsComponent,
     PlaceNearbyComponent,
     PlaceRepresentationComponent,
     PlaceTwinsComponent,
-    PlaceTabBarComponent,
+    TabBarComponent,
     PlaceOverviewComponent,
     RankPlotComponent,
     SourceAttributionComponent,
     SourceChipComponent,
     ViewStateComponent,
+    VersusLinkComponent,
+    VersusPanelComponent,
   ],
   templateUrl: './place-page.component.html',
   styleUrl: './place-page.component.scss',
@@ -122,6 +135,8 @@ export class PlacePageComponent {
   readonly twins = input<string>();
   /** Query parameter `tab` (router input binding): the tab shown; none or an unknown one shows the Overview. */
   readonly tab = input<string>();
+  /** Query parameter `vs` (router input binding, UX wave 4): another place shown side by side with this one. */
+  readonly vs = input<string>();
 
   protected readonly catalog = inject(CatalogStore);
   protected readonly geography = inject(GeographyStore);
@@ -340,29 +355,9 @@ export class PlacePageComponent {
     return $localize`:Under a place's title, the population band of similar-size places it is ranked in, FROM to TO inhabitants and the year of the populations@@placeMotion.hero.band:Similar size, population ${from}:from:–${to}:to: (${period}:period:)`;
   });
 
-  protected readonly standOuts = computed<StandOutView[]>(() => {
-    if (this.isCountry()) {
-      return [];
-    }
-    const views = new Map(this.views().map((v) => [v.row, v] as const));
-    // Sensitive and categorical values never stand out (ADR-0048).
-    return standOuts(this.rows().filter((r) => isRanked(r.indicator))).map((s) => {
-      const direction = s.row.indicator.direction;
-      const verdict = s.side === 'top' ? 'better' : 'worse';
-      const sense = direction ? 'better' : 'above';
-      return {
-        view: views.get(s.row)!,
-        text:
-          percentileWords(
-            { rank: s.latest.rank ?? s.latest.of, of: s.latest.of, percentile: s.percentile },
-            direction,
-            this.levelNoun(),
-          ) ?? '',
-        icon: verdictIcon(verdict, sense),
-        tone: verdictClass(verdict, sense),
-      };
-    });
-  });
+  protected readonly standOuts = computed<StandOutView[]>(() =>
+    this.isCountry() ? [] : standOutViews(this.rows(), this.views(), this.levelNoun()),
+  );
 
   /** The sources of the stand-out values, each once. */
   protected readonly standOutSources = computed(() =>
@@ -380,29 +375,14 @@ export class PlacePageComponent {
   /** The places inside this one, one table per level, coarse first. */
   protected readonly children = computed<ChildGroup[]>(() => {
     const e = this.entity();
-    if (!e) {
-      return [];
-    }
-    const levels = (this.catalog.country()?.levels ?? []).map((l) => l.id);
-    const byLevel = new Map<GeoLevel, ChildPlace[]>();
-    for (const child of this.geography.children(e.id)) {
-      byLevel.set(child.level, [
-        ...(byLevel.get(child.level) ?? []),
-        { id: child.id, name: child.name },
-      ]);
-    }
-    return [...byLevel]
-      .sort(([a], [b]) => levels.indexOf(a) - levels.indexOf(b))
-      .map(([level, places]) => {
-        const plural = this.catalog.levelPlural(level);
-        const name = e.name;
-        return {
-          level,
-          caption: $localize`:Caption of the table of the places of one level inside a place, e.g. Municipalities in Cluj@@placePage.page.childrenCaption:${plural}:places: in ${name}:place:`,
-          noun: lowerFirst(plural),
-          places,
-        };
-      });
+    return e
+      ? childGroups(
+          e,
+          (this.catalog.country()?.levels ?? []).map((l) => l.id),
+          this.geography.children(e.id),
+          (level) => this.catalog.levelPlural(level),
+        )
+      : [];
   });
 
   /** Datasets published at the level with no value for the place; linked when the catalog lists them. */
@@ -413,9 +393,16 @@ export class PlacePageComponent {
     }),
   );
 
-  /** The page's tabs (2026-12-09): Overview, Stands out, each category, Around, Data and sources. */
+  /** What `?vs=` names (UX wave 4): the side-by-side tab is there while it is set. */
+  protected readonly versus = pageVersus({ vs: this.vs, tab: this.tab, entity: this.entity });
+  /** The page's tabs (2026-12-09): Overview, Side by side, Stands out, each category, Around, Data and sources. */
   protected readonly tabs = computed(() =>
-    placeTabs({ hasPlace: !!this.place(), isCountry: this.isCountry(), sections: this.sections() }),
+    placeTabs({
+      hasPlace: !!this.place(),
+      isCountry: this.isCountry(),
+      sections: this.sections(),
+      versus: versusTabName(this.versus()),
+    }),
   );
   /**
    * The tab shown: the address's `tab` (a sub-category's opens its parent's), "Around" when the link asks for the
@@ -430,6 +417,7 @@ export class PlacePageComponent {
     const parent = this.catalog.catalog()?.categories?.find((c) => c.id === asked)?.parent;
     return activeTab(tabs, tabs.some((t) => t.id === asked) ? asked : parent);
   });
+  protected readonly built = builtTabs(this.active);
   /** -1 when the tab shown is left of the one before, 1 when right: the side the new panel slides in from. */
   protected readonly direction = signal(0);
   protected readonly tabsLabel = $localize`:Accessible name of the tabs of a place's page@@placeTabs.nav.label:Parts of this place’s page`;
@@ -437,6 +425,7 @@ export class PlacePageComponent {
   protected readonly standOutTab = STAND_OUT_TAB;
   protected readonly aroundTab = AROUND_TAB;
   protected readonly dataTab = DATA_TAB;
+  protected readonly versusTab = VERSUS_TAB;
   protected readonly tabQuery = tabQuery;
   private readonly tabPanels = viewChild<ElementRef<HTMLElement>>('tabPanels');
 
@@ -555,6 +544,19 @@ export class PlacePageComponent {
   });
 
   constructor() {
+    // The search palette's "On this page" (ADR-0079).
+    inject(PageTabsService).provide(
+      computed(() =>
+        this.tabs().map((t) => ({
+          id: t.id,
+          label: t.label,
+          link: {
+            commands: ['/places', this.currentId()],
+            queryParams: { tab: tabQuery(t.id), vs: this.vs() ?? null },
+          },
+        })),
+      ),
+    );
     // A page printed before its Data tab was opened still prints "Two sources".
     watchPrint(() => this.checksWanted.set(true));
     const fragment = openTabOfFragment(

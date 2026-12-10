@@ -1,0 +1,98 @@
+:host {
+  display: block;
+}
+
+.lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px 24px;
+}
+
+h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lx-text-secondary);
+}
+
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 2.5em minmax(0, 1fr) auto 18px;
+  grid-template-areas:
+    'pos name value tone'
+    'pos bar bar bar';
+  align-items: center;
+  column-gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--lx-border);
+}
+
+.position {
+  grid-area: pos;
+  font-size: 12px;
+  color: var(--lx-text-secondary);
+  text-align: right;
+}
+
+.name {
+  grid-area: name;
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.value {
+  grid-area: value;
+  font-size: 13px;
+}
+
+.tone {
+  grid-area: tone;
+  display: inline-flex;
+}
+
+.bar {
+  grid-area: bar;
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--lx-surface-muted);
+  overflow: hidden;
+}
+
+/* Neutral fill; better or worse colours only with a cited direction (the tone's `lx-verdict-*` class). */
+.fill {
+  display: block;
+  height: 100%;
+  width: calc(var(--w, 0) * 100%);
+  background: var(--lx-accent);
+  transform-origin: left;
+
+  &.lx-verdict-better,
+  &.lx-verdict-worse,
+  &.lx-verdict-lower {
+    background: currentColor;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fill {
+    animation: lx-fill var(--lx-motion-slow) var(--lx-ease-out) both;
+    animation-delay: calc(var(--lx-i, 0) * 40ms + 120ms);
+  }
+}
+
+@keyframes lx-fill {
+  from {
+    transform: scaleX(0);
+  }
+}

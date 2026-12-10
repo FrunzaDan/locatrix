@@ -105,7 +105,16 @@
               "src/locale/searchIndex.ro.xlf",
               "src/locale/placeTabs.ro.xlf",
               "src/locale/placeOverview.ro.xlf",
-              "src/locale/placeMap.ro.xlf"
+              "src/locale/placeMap.ro.xlf",
+              "src/locale/datasetOverview.ro.xlf",
+              "src/locale/categoryPage.ro.xlf",
+              "src/locale/placePreview.ro.xlf",
+              "src/locale/commandPalette.ro.xlf",
+              "src/locale/placeInside.ro.xlf",
+              "src/locale/placeVersus.ro.xlf",
+              "src/locale/overviewTime.ro.xlf",
+              "src/locale/uiPhone.ro.xlf",
+              "src/locale/myPlaces.ro.xlf"
             ]
           }
         }

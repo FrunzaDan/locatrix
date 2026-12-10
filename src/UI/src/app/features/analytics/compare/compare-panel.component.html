@@ -216,7 +216,9 @@
                 }
               </span>
               <span class="mover-body">
-                <a [routerLink]="placeCommands(m.id)" class="mover-name">{{ moverName(m.id) }}</a>
+                <a [routerLink]="placeCommands(m.id)" [lxPlacePreview]="m.id" class="mover-name">{{
+                  moverName(m.id)
+                }}</a>
                 <span class="mover-text"
                   ><strong>{{ moverText(m.places) }}</strong></span
                 >
@@ -285,7 +287,7 @@
             @for (s of rankSeries(); track s.id) {
               <th scope="col" class="num">
                 <span class="swatch" [style.background]="ink(s.color)" aria-hidden="true"></span
-                ><a [routerLink]="placeCommands(s.id)">{{ s.name }}</a>
+                ><a [routerLink]="placeCommands(s.id)" [lxPlacePreview]="s.id">{{ s.name }}</a>
               </th>
             }
           </tr>
@@ -327,7 +329,7 @@
             @for (s of series(); track s.id) {
               <th scope="col" class="num">
                 <span class="swatch" [style.background]="ink(s.color)" aria-hidden="true"></span
-                ><a [routerLink]="placeCommands(s.id)">{{ s.name }}</a>
+                ><a [routerLink]="placeCommands(s.id)" [lxPlacePreview]="s.id">{{ s.name }}</a>
               </th>
             }
           </tr>

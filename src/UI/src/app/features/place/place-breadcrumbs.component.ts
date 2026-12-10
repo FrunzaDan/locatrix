@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { placeLink } from '../../shared/url/app-links';
+import { PlacePreviewDirective } from '../../shared/place-preview/place-preview.directive';
 
 /** One place on the way down from the country. */
 export interface Crumb {
@@ -16,7 +17,7 @@ export interface Crumb {
 @Component({
   selector: 'lx-place-breadcrumbs',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [PlacePreviewDirective, RouterLink],
   templateUrl: './place-breadcrumbs.component.html',
   styleUrl: './place-breadcrumbs.component.scss',
 })

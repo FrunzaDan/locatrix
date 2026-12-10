@@ -1,0 +1,73 @@
+:host {
+  display: block;
+}
+.my-places {
+  margin-bottom: 20px;
+}
+.section-heading {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+.hint {
+  margin: 0;
+  font-size: 14px;
+}
+.search-link {
+  padding: 0 2px;
+  min-height: 24px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--lx-accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  p {
+    margin: 0;
+    font-size: 13px;
+  }
+}
+.changed {
+  display: block;
+  a {
+    margin-right: 2px;
+  }
+}
+/* A dot (not red: it says new, not worse) beside the words. */
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--lx-accent);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.unpin {
+  margin-left: auto;
+}

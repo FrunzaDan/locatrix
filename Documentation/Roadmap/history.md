@@ -529,3 +529,25 @@ representative files never downloaded; no small-count threshold). Five agents, e
   --skip-e2e`: .NET 2229/2229, web 248 files / 1776 tests, clean. Catalog: 244 datasets, 2,099 indicators, 26
   overlays, 96 sources, 7 scenes; data 2.4 GB (UAT place files 897 → 987 MB). Not opened in a browser; e2e not run.
 
+
+## Place page tabs and UX waves 3–5 (2026-12-09): joined-up pages (ADR-0078, ADR-0079)
+
+Owner: tabs instead of a scrolling place page with an Overview first ("cool graphs", the map, "clickable, hyperlinks
+everywhere", transition animations), then "a bit more info on the overview", then "do 1-10, split them in waves" and
+"chain waves 4 and 5 automatically after merging". e2e skipped in the waves (standing choice).
+- Place page (main session): tabs in the address (`?tab=`), Overview (map, at a glance, where it ranks, In numbers,
+  fingerprint, neighbour bars, Over time, a card per category); place e2e specs updated and run (35 pass).
+- UX wave 3: dataset page tabs and Overview; category pages `/categories/<id>` with small SVG maps
+  (`shared/map/small-multiples/`); place link previews (`shared/place-preview/`); search as a command palette (⌘K).
+- UX wave 4: small maps of the places inside (Around tab); side by side `?vs=<id>`; time on the Overview map; one
+  shared tab bar with swipe and a phone strip; My places (pins in the browser, a dot for new data).
+- UX wave 5: shared-element page transitions (`shared/ui/view-transition/`).
+- Owner: the Overview category card heading opens the category page. Other choices assumed (roadmap O22).
+- Gate `./build-test.sh --skip-e2e`: .NET 2229/2229, web 286 files / 2009 tests (was 251 / 1806), clean. Initial
+  bundle 699.15 → 711.60 kB (cdk a11y code kept in `main` +7.4 kB, view transitions +4.1 kB; the 695 kB warning
+  predates). Not opened in a browser; the new and changed e2e specs written but not run.
+- Follow-ups (2026-12-10): full e2e run fixed (ADR-0078/0079 notes); a cheaper Overview map (split at 1 MiB, ADR-0009
+  amendment; place page data 1,357 → 669 kB gzip); tabs built when first opened (ADR-0078 amendment; 74,849 → 3,545
+  elements, ready 4.3 → 3.0 s in the budget). Gate `./build-test.sh --full` passed (e2e desktop 287 + 2 skipped).
+- Data release (owner's word, 2026-12-10): `data-2026-12-10T05-35-48Z` (6,308 files, 417 MB archive, checked by
+  unpacking it identical to the local data and by the uploaded file's SHA-256), pointer `data-bundle.json` updated.

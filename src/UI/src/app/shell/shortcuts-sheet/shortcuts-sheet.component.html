@@ -35,6 +35,14 @@
             }
             <kbd>{{ k }}</kbd>
           }
+          @for (k of s.orKeys ?? []; track k) {
+            <span
+              class="then"
+              i18n="Between two keys that do the same, / or Ctrl+K@@commandPalette.shortcuts.or"
+              >or</span
+            >
+            <kbd>{{ k }}</kbd>
+          }
         </span>
         <span>{{ s.label }}</span>
       </li>

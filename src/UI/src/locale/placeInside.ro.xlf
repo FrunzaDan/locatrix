@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placeInside" area (ADR-0026, ai_docs/i18n.md): ids start with "placeInside.". Small maps of the places inside (UX wave 4, ADR-0079). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placeInside.card.failed">
+      <notes>
+        <note category="description">Error in a small map of the places inside a place</note>
+      </notes>
+      <segment>
+        <source>This map could not be loaded.</source>
+        <target>Harta nu a putut fi încărcată.</target>
+      </segment>
+    </unit>
+    <unit id="placeInside.card.loading">
+      <notes>
+        <note category="description">Said while a small map of the places inside a place loads</note>
+      </notes>
+      <segment>
+        <source>Loading the map…</source>
+        <target>Se încarcă harta…</target>
+      </segment>
+    </unit>
+    <unit id="placeInside.card.empty">
+      <notes>
+        <note category="description">In a small map of the places inside a place when the value has none at the
+          level</note>
+      </notes>
+      <segment>
+        <source>No values at this level.</source>
+        <target>Nu există valori la acest nivel.</target>
+      </segment>
+    </unit>
+    <unit id="placeInside.card.label">
+      <notes>
+        <note category="description">Accessible name of the list of places of a small map on a place&apos;s page; places is the level&apos;s plural, indicator the value shown, period its period</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="places" disp="places"/> by <ph id="1" equiv="indicator" disp="indicator"/> (<ph id="2" equiv="period" disp="period"/>)</source>
+        <target><ph id="0" equiv="places"/> după <ph id="1" equiv="indicator"/> (<ph id="2" equiv="period"/>)</target>
+      </segment>
+    </unit>
+    <unit id="placeInside.legend.label">
+      <notes>
+        <note category="description">Accessible name of the legend under a small map of the places inside a
+          place</note>
+      </notes>
+      <segment>
+        <source>Legend</source>
+        <target>Legendă</target>
+      </segment>
+    </unit>
+    <unit id="placeInside.legend.noData">
+      <notes>
+        <note category="description">Legend entry under a small map for places without a value</note>
+      </notes>
+      <segment>
+        <source>No data</source>
+        <target>Fără date</target>
+      </segment>
+    </unit>
+    <unit id="placeInside.levels">
+      <notes>
+        <note category="description">Accessible name of the buttons that pick the level of the small maps of the places
+              inside a place</note>
+      </notes>
+      <segment>
+        <source>Level of the places shown</source>
+        <target>Nivelul locurilor afișate</target>
+      </segment>
+    </unit>
+    <unit id="placeInside.intro">
+      <notes>
+        <note category="description">What the small maps of the places inside a place show</note>
+      </notes>
+      <segment>
+        <source> The place&apos;s key values, one map each: every place inside it is coloured as Explore colours it, so a colour means the same there. Press a place to open it. </source>
+        <target>Valorile-cheie ale locului, câte o hartă: fiecare loc dinăuntru este colorat ca în Explorare, deci o culoare înseamnă același lucru. Apăsați pe un loc ca să-l deschideți.</target>
+      </segment>
+    </unit>
+    <unit id="placeInside.heavy">
+      <notes>
+        <note category="description">Said beside the button that loads the small maps of a level with a heavy boundary
+              file</note>
+      </notes>
+      <segment>
+        <source> The boundaries of this level are a large file, so they load only when asked. </source>
+        <target>Limitele acestui nivel sunt un fișier mare, de aceea se încarcă doar la cerere.</target>
+      </segment>
+    </unit>
+    <unit id="placeInside.failed">
+      <notes>
+        <note category="description">Error when the boundaries of the small maps of the places inside a place
+            fail</note>
+      </notes>
+      <segment>
+        <source>The boundaries could not be loaded.</source>
+        <target>Limitele nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="placeInside.loading">
+      <notes>
+        <note category="description">Said while the small maps of the places inside a place load</note>
+      </notes>
+      <segment>
+        <source>Loading the maps…</source>
+        <target>Se încarcă hărțile…</target>
+      </segment>
+    </unit>
+    <unit id="placeInside.heading">
+      <notes>
+        <note category="description">Heading of the small maps of the places of one level inside a place; places is the level&apos;s plural in lower case, place the place&apos;s name</note>
+      </notes>
+      <segment>
+        <source>Where values are high or low among the <ph id="0" equiv="places" disp="places"/> of <ph id="1" equiv="place" disp="name"/></source>
+        <target>Unde sunt valorile mari sau mici între <ph id="0" equiv="places"/> din <ph id="1" equiv="place"/></target>
+      </segment>
+    </unit>
+    <unit id="placeInside.show.sized">
+      <notes>
+        <note category="description">Button that loads the small maps of a heavy level; size is the file&apos;s size such as 1.9 MB</note>
+      </notes>
+      <segment>
+        <source>Show maps (<ph id="0" equiv="size" disp="size"/>)</source>
+        <target>Arată hărțile (<ph id="0" equiv="size"/>)</target>
+      </segment>
+    </unit>
+    <unit id="placeInside.show">
+      <notes>
+        <note category="description">Button that loads the small maps of a heavy level whose file size is not known</note>
+      </notes>
+      <segment>
+        <source>Show maps</source>
+        <target>Arată hărțile</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

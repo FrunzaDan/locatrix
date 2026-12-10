@@ -1,0 +1,41 @@
+<ul class="links lx-stagger">
+  @for (r of rows(); track r.key; let i = $index) {
+    <li class="link lx-card" [style.--lx-i]="i">
+      <a class="pair" [routerLink]="r.open.commands" [queryParams]="r.open.queryParams">
+        <span class="own">{{ r.own }}</span>
+        <lx-icon class="join" name="compare_arrows" [size]="16" />
+        <span class="other">{{ r.other }}</span>
+      </a>
+      <p class="sentence">{{ r.sentence }}</p>
+      <div class="foot">
+        <a class="chip" [routerLink]="categoryLink(r.otherCategory).commands"
+          ><lx-icon [name]="icon(r.otherCategory)" [size]="14" />{{
+            catalog.categoryName(r.otherCategory)
+          }}</a
+        >
+        <a class="open" [routerLink]="r.open.commands" [queryParams]="r.open.queryParams">
+          <ng-container
+            i18n="
+              Link from a found link on a category's page to the correlation
+              view@@categoryPage.links.open"
+            >Look at the places</ng-container
+          >
+          <lx-icon name="arrow_forward" [size]="14" />
+        </a>
+      </div>
+    </li>
+  }
+</ul>
+<p class="caveat lx-muted">
+  <ng-container i18n="Caveat under the links on a category's page@@categoryPage.links.caveat"
+    >These are associations across places found by the build, not causes, and they say nothing about
+    individuals. Each one opens in Correlation, where the places can be looked at one by
+    one.</ng-container
+  >
+  <a
+    [routerLink]="all().commands"
+    [queryParams]="all().queryParams"
+    i18n="Link to every found link of a category in Analytics@@categoryPage.links.all"
+    >All links found for this category</a
+  >
+</p>

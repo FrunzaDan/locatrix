@@ -65,21 +65,21 @@ test(
   },
 );
 
-test('/ focuses the search, and a chosen place is offered again as a recent one', async ({
+test('/ opens the search palette, and a chosen place is offered again as a recent one', async ({
   page,
 }) => {
   await page.goto('datasets');
   await page.keyboard.press('/');
-  const box = page.getByRole('combobox', { name: 'Search places, datasets and indicators' });
+  const box = page.getByRole('combobox', { name: 'Search places, data and pages' });
   await expect(box).toBeFocused();
   await box.fill('a');
-  await page.getByRole('option').first().click();
+  await page.getByRole('group', { name: 'Places' }).getByRole('option').first().click();
   await expect(page).not.toHaveURL(/\/datasets$/);
   const stored = await page.evaluate(() => localStorage.getItem('lx-recent'));
   expect(stored).not.toBeNull();
   expect(stored).not.toContain('"a"');
   await page.goto('datasets');
-  await box.focus();
+  await page.getByRole('button', { name: 'Search places, data and pages' }).click();
   await expect(page.getByRole('group', { name: 'Recent' })).toBeVisible();
   await page.getByRole('option', { name: 'Clear recent' }).click();
   expect(await page.evaluate(() => localStorage.getItem('lx-recent'))).toBeNull();

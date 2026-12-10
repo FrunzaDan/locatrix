@@ -212,7 +212,18 @@ h4 {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  animation: lx-tab-in var(--lx-motion-slow) var(--lx-ease-out) both;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tab-panel:not([hidden]) {
+    animation: lx-tab-in var(--lx-motion-slow) var(--lx-ease-out) both;
+  }
+}
+// A phone (UX wave 4): less room between the cards, so more of each tab is on the screen.
+@media (max-width: 600px) {
+  :host,
+  .tab-panel:not([hidden]) {
+    gap: 12px;
+  }
 }
 @keyframes lx-tab-in {
   from {

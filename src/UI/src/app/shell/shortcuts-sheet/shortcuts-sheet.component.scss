@@ -62,7 +62,7 @@ ul {
 
 li {
   display: grid;
-  grid-template-columns: 96px 1fr;
+  grid-template-columns: minmax(96px, auto) 1fr;
   align-items: center;
   gap: 10px;
   font-size: 14px;

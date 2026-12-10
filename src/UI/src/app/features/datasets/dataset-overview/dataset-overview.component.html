@@ -1,0 +1,291 @@
+@let d = dataset();
+<div class="hero">
+  <section class="lx-card map-card" aria-labelledby="dataset-overview-map">
+    <div class="map-head">
+      <h2
+        id="dataset-overview-map"
+        i18n="Heading of the map on a dataset's Overview tab@@datasetOverview.map.heading"
+      >
+        On the map
+      </h2>
+      @if (pickable().length > 1) {
+        <label class="picker">
+          <span
+            i18n="
+              Label of the indicator picker of a dataset's Overview@@datasetOverview.map.indicator"
+            >Indicator</span
+          >
+          <select (change)="chooseIndicator($event)" data-testid="dataset-overview-indicator">
+            @for (i of pickable(); track i.id) {
+              <option [value]="i.id" [selected]="i.id === indicatorId()">{{ i.name }}</option>
+            }
+          </select>
+        </label>
+      }
+    </div>
+    @if (mapLevelOptions().length > 1) {
+      <div
+        class="levels"
+        role="group"
+        aria-label="Level"
+        i18n-aria-label="
+          Accessible name of the level buttons of a dataset's Overview
+          map@@datasetOverview.map.levels"
+      >
+        @for (l of mapLevelOptions(); track l) {
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="level() === l"
+            (click)="level.set(l)"
+          >
+            {{ levelName(l) }}
+          </button>
+        }
+      </div>
+    }
+    @if (level(); as lv) {
+      @if (failed()) {
+        <lx-view-state
+          kind="error"
+          message="The values could not be loaded."
+          i18n-message="
+            Error on a dataset's Overview when its values failed to load@@datasetOverview.failed"
+        />
+      } @else {
+        @defer (when started()) {
+          <lx-dataset-overview-map
+            [level]="lv"
+            [values]="values()"
+            [scale]="scale()"
+            [format]="format()"
+            [flagOf]="flagOf()"
+            [legendTitle]="legendTitle()"
+            [legendPlaces]="levelWords()"
+            [valueNote]="kindNote()"
+            [direction]="indicator()?.direction"
+            [attribution]="attribution()"
+            [ariaLabel]="mapLabel()"
+            [loading]="loading()"
+          />
+        } @placeholder {
+          <div class="map-placeholder lx-skeleton"></div>
+        }
+        <p class="caption">{{ caption() }}</p>
+        <div class="map-foot">
+          <lx-source-chip [sources]="sources()" [datasetId]="d.id" [indicatorId]="indicatorId()" />
+          <div class="links">
+            @if (explore(); as e) {
+              <a
+                [routerLink]="e.commands"
+                [queryParams]="e.queryParams"
+                data-testid="dataset-map-explore"
+              >
+                <lx-icon name="map" [size]="16" />
+                <span
+                  i18n="
+                    Link under a dataset's overview map to Explore with the same
+                    view@@datasetOverview.map.explore"
+                  >Explore this map</span
+                >
+              </a>
+            }
+            <a
+              [routerLink]="godsEye().commands"
+              [queryParams]="godsEye().queryParams"
+              data-testid="dataset-map-gods-eye"
+            >
+              <lx-icon name="visibility" [size]="16" />
+              <span
+                i18n="
+                  Link under a dataset's overview map to God's Eye with the same
+                  indicator@@datasetOverview.map.godsEye"
+                >Open on God's Eye</span
+              >
+            </a>
+          </div>
+        </div>
+      }
+    } @else {
+      <p
+        class="lx-muted"
+        i18n="
+          On a dataset's Overview when none of its levels can be drawn on a
+          map@@datasetOverview.map.none"
+      >
+        This dataset has no values at a level with boundaries, so it has no map.
+      </p>
+    }
+  </section>
+
+  <section class="lx-card glance" aria-labelledby="dataset-overview-glance">
+    <h2
+      id="dataset-overview-glance"
+      i18n="Heading of a dataset's key facts on its Overview@@datasetOverview.glance.heading"
+    >
+      At a glance
+    </h2>
+    <dl>
+      <div>
+        <dt i18n="A dataset's category, on its Overview@@datasetOverview.glance.category">
+          Category
+        </dt>
+        <dd>
+          <a [routerLink]="category().link.commands">{{ category().name }}</a>
+        </dd>
+      </div>
+      <div>
+        <dt
+          i18n="
+            The levels a dataset covers and how many places have a
+            value@@datasetOverview.glance.levels"
+        >
+          Places with a value
+        </dt>
+        <dd>
+          <ul class="facts">
+            @for (f of levelFacts(); track f.level) {
+              <li>
+                {{ f.words }}
+                @if (f.period) {
+                  <span class="lx-muted">({{ f.period }})</span>
+                }
+              </li>
+            }
+          </ul>
+        </dd>
+      </div>
+      <div>
+        <dt i18n="The first and last period of a dataset@@datasetOverview.glance.periods">
+          Periods
+        </dt>
+        <dd>
+          {{ periodWords(d.periods[0]) }} – {{ periodWords(d.periods.at(-1)) }}
+          <span class="lx-muted"
+            ><ng-container
+              i18n="How many periods a dataset has@@datasetOverview.glance.periodCount"
+              >{d.periods.length, plural,
+                =1 {(1 period)}
+                other {({{ number(d.periods.length) }} periods)}
+              }</ng-container
+            ></span
+          >
+        </dd>
+      </div>
+      <div>
+        <dt i18n="How many values a dataset publishes@@datasetOverview.glance.values">Values</dt>
+        <dd class="lx-num">{{ number(d.observationCount) }}</dd>
+      </div>
+      @if (lastChanged(); as changed) {
+        <div>
+          <dt i18n="When a dataset's published values last changed@@datasetOverview.glance.updated">
+            Updated
+          </dt>
+          <dd>{{ changed }}</dd>
+        </div>
+      }
+      @if (d.provenance.sourceUpdatedAt; as updated) {
+        <div>
+          <dt i18n="When the source last changed its data@@datasetOverview.glance.sourceUpdated">
+            Source updated
+          </dt>
+          <dd>{{ date(updated) }}</dd>
+        </div>
+      }
+      <div>
+        <dt i18n="The licences a dataset's values are under@@datasetOverview.glance.licence">
+          Licence
+        </dt>
+        <dd>
+          @for (l of licences(); track l.url; let last = $last) {
+            <a lxNewTab [href]="l.url">{{ l.name }}</a>
+            @if (!last) {
+              ·
+            }
+          }
+        </dd>
+      </div>
+    </dl>
+    <lx-source-chip class="glance-sources" [sources]="sources()" [datasetId]="d.id" />
+  </section>
+</div>
+
+@if (level() && started() && placeCount() > 1) {
+  <section class="lx-card" aria-labelledby="dataset-overview-spread">
+    <h2
+      id="dataset-overview-spread"
+      i18n="Heading of how a dataset's values spread over places@@datasetOverview.spread.heading"
+    >
+      How the values spread
+    </h2>
+    <p class="sub lx-muted">{{ caption() }}</p>
+    <lx-dataset-spread
+      [bins]="bins()"
+      [categories]="categories()"
+      [format]="format()"
+      [countWords]="countWords()"
+      [label]="caption()"
+    />
+  </section>
+
+  <section class="lx-card" aria-labelledby="dataset-overview-ends">
+    <h2
+      id="dataset-overview-ends"
+      i18n="Heading of the places with the highest and lowest values@@datasetOverview.ends.heading"
+    >
+      Highest and lowest
+    </h2>
+    @if (ends(); as e) {
+      <p class="sub lx-muted">{{ caption() }}</p>
+      <lx-dataset-ends
+        [top]="e.top"
+        [bottom]="e.bottom"
+        [total]="placeCount()"
+        [format]="format()"
+        [tone]="tone()"
+      />
+    } @else {
+      <p
+        class="lx-muted"
+        i18n="
+          On a dataset's Overview for a sensitive or categorical indicator, which places are not
+          ranked by@@datasetOverview.ends.unranked"
+      >
+        Places are not ranked by this indicator: its values are sensitive or categories.
+      </p>
+    }
+  </section>
+}
+
+@if (started() && coverage().rows.length && indicatorId(); as id) {
+  <section class="lx-card" aria-labelledby="dataset-overview-coverage">
+    <h2
+      id="dataset-overview-coverage"
+      i18n="Heading of a dataset's coverage by level and period@@datasetOverview.coverage.heading"
+    >
+      Coverage
+    </h2>
+    <p class="sub lx-muted">{{ indicatorName() }}</p>
+    <lx-dataset-coverage
+      [rows]="coverage().rows"
+      [periods]="coverage().periods"
+      [indicator]="{ datasetId: d.id, indicatorId: id }"
+    />
+  </section>
+}
+
+<section class="lx-card" aria-labelledby="dataset-overview-indicators">
+  <h2
+    id="dataset-overview-indicators"
+    i18n="Heading of the indicator cards on a dataset's Overview@@datasetOverview.cards.heading"
+  >
+    Its indicators
+  </h2>
+  <lx-dataset-indicator-cards
+    [dataset]="d"
+    [series]="series()"
+    [mapped]="indicatorId()"
+    [mappable]="mappable()"
+    (mapIt)="mapIndicator($event)"
+  />
+</section>

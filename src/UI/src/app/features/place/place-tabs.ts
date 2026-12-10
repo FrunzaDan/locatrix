@@ -18,12 +18,19 @@ export const OVERVIEW_TAB = 'overview';
 export const STAND_OUT_TAB = 'stand-out';
 export const AROUND_TAB = 'around';
 export const DATA_TAB = 'data';
+/** Two places side by side (UX wave 4): shown while the address names another place (`?vs=<id>`). */
+export const VERSUS_TAB = 'versus';
 
-/** The page's tabs, in order: Overview, Stands out (not on the country's page), each category, Around, Data. */
+/**
+ * The page's tabs, in order: Overview, the side-by-side tab while `versus` is given, Stands out (not on the country's
+ * page), each category, Around, Data. `versus` names the other place ("vs Cluj"); its name is null when the address
+ * names no place that can be compared (the tab then says why and offers a picker).
+ */
 export function placeTabs(page: {
   readonly hasPlace: boolean;
   readonly isCountry: boolean;
   readonly sections: readonly { readonly id: string; readonly name: string }[];
+  readonly versus?: { readonly name: string | null } | null;
 }): PlaceTab[] {
   const tabs: PlaceTab[] = [
     {
@@ -32,6 +39,16 @@ export function placeTabs(page: {
       label: $localize`:Tab of a place's page with its most important values, charts and map@@placeTabs.tab.overview:Overview`,
     },
   ];
+  if (page.hasPlace && page.versus) {
+    const name = page.versus.name;
+    tabs.push({
+      id: VERSUS_TAB,
+      icon: 'compare_arrows',
+      label: name
+        ? $localize`:Tab of a place's page that shows it side by side with another place; NAME is the other place, e.g. vs Cluj@@placeVersus.tab.named:vs ${name}:name:`
+        : $localize`:Tab of a place's page that shows it side by side with another place, before one is picked@@placeVersus.tab.plain:Side by side`,
+    });
+  }
   if (page.hasPlace && !page.isCountry) {
     tabs.push({
       id: STAND_OUT_TAB,

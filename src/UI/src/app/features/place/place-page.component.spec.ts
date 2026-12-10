@@ -17,6 +17,7 @@ import {
 import { TEST_CHECKS } from '../../testing/test-checks';
 import { ChecksArtifact } from '../../interfaces/checks';
 import { CompositionBarComponent } from '../../shared/ui/composition-bar/composition-bar.component';
+import { PageTabsService } from '../../core/stores/page-tabs.service';
 import { PlacePageComponent } from './place-page.component';
 
 /** The fake country, with a former id for North and place files changed by `edit`. */
@@ -81,6 +82,7 @@ async function openFixture(
   catalog: Catalog = placeCatalog(),
   source: FakeDataSource = new PlaceSource(catalog),
   tab?: string,
+  { printed = true }: { printed?: boolean } = {},
 ): Promise<ComponentFixture<PlacePageComponent>> {
   TestBed.configureTestingModule({
     providers: [
@@ -95,6 +97,11 @@ async function openFixture(
     fixture.componentRef.setInput('tab', tab);
   }
   await fixture.whenStable();
+  // A tab's panel is built when first opened or printed (builtTabs): build them all, as a print does.
+  if (printed) {
+    window.dispatchEvent(new Event('beforeprint'));
+    await fixture.whenStable();
+  }
   return fixture;
 }
 
@@ -131,7 +138,7 @@ describe('PlacePageComponent', () => {
     );
     expect(text(el.querySelector('lx-place-breadcrumbs [aria-current="page"]'))).toBe('North');
     // The tabs: the Overview first and shown; a category tab names itself in the address.
-    const tabs = [...el.querySelectorAll('lx-place-tab-bar a')];
+    const tabs = [...el.querySelectorAll('[data-testid="place-tabs"] a')];
     expect(tabs.map(text)).toEqual([
       'Overview',
       'Stands out',
@@ -184,7 +191,11 @@ describe('PlacePageComponent', () => {
       'Demographics',
       'Health',
     ]);
-    expect(cards[0].querySelector('a.card-title')?.getAttribute('href')).toBe('/?tab=economy');
+    // The heading opens the category's own page; the foot opens its tab here.
+    expect(cards[0].querySelector('a.card-title')?.getAttribute('href')).toBe(
+      '/categories/economy',
+    );
+    expect(cards[0].querySelector('a.card-foot')?.getAttribute('href')).toBe('/?tab=economy');
     expect(text(cards[0].querySelector('.metric-name'))).toBe('Income per person');
     expect(cards[0].querySelector('.metric-name')?.getAttribute('href')).toBe(
       '/datasets/xx-income#indicator-income',
@@ -220,9 +231,9 @@ describe('PlacePageComponent', () => {
         .filter((p) => !p.hasAttribute('hidden'))
         .map((p) => p.getAttribute('data-tab-panel'));
     expect(shown()).toEqual(['health']);
-    expect(el.querySelector('lx-place-tab-bar a[aria-current="page"]')?.textContent).toContain(
-      'Health',
-    );
+    expect(
+      el.querySelector('[data-testid="place-tabs"] a[aria-current="page"]')?.textContent,
+    ).toContain('Health');
     fixture.componentRef.setInput('tab', 'economy');
     await fixture.whenStable();
     expect(shown()).toEqual(['economy']);
@@ -231,6 +242,52 @@ describe('PlacePageComponent', () => {
     fixture.componentRef.setInput('tab', 'nope');
     await fixture.whenStable();
     expect(shown()).toEqual(['overview']);
+  });
+
+  it('shows another place side by side in a tab after the Overview while `vs` names one (UX wave 4)', async () => {
+    const fixture = await openFixture('XX1', placeCatalog(), undefined, 'versus');
+    fixture.componentRef.setInput('vs', 'XX2');
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const tabs = [...el.querySelectorAll('[data-testid="place-tabs"] a')];
+    expect(tabs.slice(0, 3).map(text)).toEqual(['Overview', 'vs South', 'Stands out']);
+    expect(text(el.querySelector('[data-testid="place-tabs"] a[aria-current="page"]'))).toBe(
+      'vs South',
+    );
+    const panel = el.querySelector('[data-tab-panel="versus"]')!;
+    expect(panel.hasAttribute('hidden')).toBe(false);
+    expect([...panel.querySelectorAll('.place .name')].map(text)).toEqual(['North', 'South']);
+    // The search palette's "On this page" keeps `vs`, so its tabs keep the side-by-side one.
+    const palette = TestBed.inject(PageTabsService).tabs();
+    expect(palette.find((t) => t.id === 'versus')?.link.queryParams).toEqual({
+      tab: 'versus',
+      vs: 'XX2',
+    });
+    // Each neighbour can be put side by side.
+    const neighbour = el.querySelector('li.neighbour lx-versus-link a');
+    expect(neighbour?.getAttribute('href')).toBe('/?tab=versus&vs=XX2');
+    // Another level: the tab says so and offers a picker.
+    fixture.componentRef.setInput('vs', 'XX');
+    await fixture.whenStable();
+    expect(text(el.querySelector('[data-testid="place-tabs"] a[aria-current="page"]'))).toBe(
+      'Side by side',
+    );
+    expect(text(el.querySelector('[data-testid="versus-refused"]'))).toContain('Testland is a');
+    // Without `vs` there is no such tab.
+    fixture.componentRef.setInput('vs', undefined);
+    await fixture.whenStable();
+    expect(el.querySelector('[data-tab-panel="versus"]')).toBeNull();
+    expect([...el.querySelectorAll('[data-testid="place-tabs"] a')].map(text)).not.toContain(
+      'Side by side',
+    );
+  });
+
+  it('opens the side-by-side tab when a link sets `vs` without a tab', async () => {
+    const fixture = await openFixture('XX1');
+    const router = TestBed.inject(Router);
+    fixture.componentRef.setInput('vs', 'XX2');
+    await fixture.whenStable();
+    expect(router.url).toBe('/?tab=versus');
   });
 
   it('gives each value its period, flag, verdict in words, rank and sparkline', async () => {
@@ -601,10 +658,30 @@ describe('PlacePageComponent', () => {
       ).toBe('/admin#xx-schools');
     });
 
+    it('builds a tab only once it is opened, then keeps it', async () => {
+      const fixture = await openFixture('XX2', sectionsCatalog(), undefined, undefined, {
+        printed: false,
+      });
+      const el = fixture.nativeElement as HTMLElement;
+      const panel = (id: string) => el.querySelector(`[data-tab-panel="${id}"]`);
+      const category = el.querySelector('[data-tab-panel]:not([data-tab-panel="overview"])');
+      const id = category?.getAttribute('data-tab-panel') ?? '';
+      expect(id).not.toBe('');
+      expect(panel(id)?.children.length).toBe(0);
+      fixture.componentRef.setInput('tab', id);
+      await fixture.whenStable();
+      expect(panel(id)?.children.length).toBeGreaterThan(0);
+      fixture.componentRef.setInput('tab', undefined);
+      await fixture.whenStable();
+      expect(panel(id)?.children.length).toBeGreaterThan(0);
+    });
+
     it('loads checks.json only when the Data and sources tab opens (owner Q5, wave 16)', async () => {
       const source = new SectionsSource();
       const checks = vi.spyOn(source, 'checks');
-      const fixture = await openFixture('XX2', sectionsCatalog(), source);
+      const fixture = await openFixture('XX2', sectionsCatalog(), source, undefined, {
+        printed: false,
+      });
       const el = fixture.nativeElement as HTMLElement;
       expect(checks).not.toHaveBeenCalled();
       expect(el.querySelector('section[aria-labelledby="place-two-sources"]')).toBeNull();
@@ -635,7 +712,9 @@ describe('PlacePageComponent', () => {
       try {
         const source = new SectionsSource();
         const checks = vi.spyOn(source, 'checks');
-        const fixture = await openFixture('XX2', sectionsCatalog(), source);
+        const fixture = await openFixture('XX2', sectionsCatalog(), source, undefined, {
+          printed: false,
+        });
         fixture.detectChanges();
         await fixture.whenStable();
         expect(checks).not.toHaveBeenCalled();
@@ -668,7 +747,9 @@ describe('PlacePageComponent', () => {
       try {
         const source = new SectionsSource();
         const checks = vi.spyOn(source, 'checks');
-        const fixture = await openFixture('XX2', sectionsCatalog(), source);
+        const fixture = await openFixture('XX2', sectionsCatalog(), source, undefined, {
+          printed: false,
+        });
         fixture.detectChanges();
         await fixture.whenStable();
         expect(checks).not.toHaveBeenCalled();

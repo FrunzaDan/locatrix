@@ -1,0 +1,80 @@
+<h3
+  class="title"
+  i18n="
+    Heading of two places' fingerprints drawn on the same lanes@@placeVersus.fingerprint.heading"
+>
+  Fingerprints
+</h3>
+<p class="intro" i18n="What the two fingerprints show@@placeVersus.fingerprint.intro">
+  Every ranked value of each place, one mark each, by category: further right is better, or higher
+  where neither side is better. The shaded ends are the top and bottom tenth.
+</p>
+<p class="legend" aria-hidden="true">
+  <span class="key"><span class="dot a"></span>{{ nameA() }}</span>
+  <span class="key"><span class="dot b"></span>{{ nameB() }}</span>
+</p>
+<ul class="fp">
+  @for (r of rows(); track r.id; let i = $index) {
+    <li class="fp-row" [style.--lx-i]="i">
+      <a
+        class="fp-name"
+        [routerLink]="[]"
+        [queryParams]="{ tab: tabQuery(r.id) }"
+        queryParamsHandling="merge"
+        [attr.aria-label]="rowLabel(r)"
+      >
+        <lx-icon [name]="r.icon" [size]="16" />
+        <span>{{ r.name }}</span>
+      </a>
+      <div class="fp-track" aria-hidden="true">
+        <span class="fp-tenth low"></span>
+        <span class="fp-tenth high"></span>
+        <span class="fp-mid"></span>
+        @for (d of r.a; track d.key; let j = $index) {
+          <span
+            class="dot a"
+            [style.left.%]="d.meter * 100"
+            [style.--lx-j]="j"
+            [title]="
+              nameA() +
+              ' · ' +
+              d.view.row.indicator.name +
+              ': ' +
+              d.view.value +
+              ' (' +
+              d.view.period +
+              ')'
+            "
+          ></span>
+        }
+        @for (d of r.b; track d.key; let j = $index) {
+          <span
+            class="dot b"
+            [style.left.%]="d.meter * 100"
+            [style.--lx-j]="j"
+            [title]="
+              nameB() +
+              ' · ' +
+              d.view.row.indicator.name +
+              ': ' +
+              d.view.value +
+              ' (' +
+              d.view.period +
+              ')'
+            "
+          ></span>
+        }
+      </div>
+      <span class="fp-counts" aria-hidden="true">
+        <span
+          ><span class="dot a in"></span>▲ {{ count(r.counts.a.top) }} ▼
+          {{ count(r.counts.a.bottom) }}</span
+        >
+        <span
+          ><span class="dot b in"></span>▲ {{ count(r.counts.b.top) }} ▼
+          {{ count(r.counts.b.bottom) }}</span
+        >
+      </span>
+    </li>
+  }
+</ul>

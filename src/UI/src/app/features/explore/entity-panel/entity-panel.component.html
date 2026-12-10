@@ -5,7 +5,7 @@
     @if (detail().context) {
       <div class="context lx-muted">{{ detail().context }}</div>
     }
-    <a class="place-link" [routerLink]="['/places', detail().id]"
+    <a class="place-link" [routerLink]="['/places', detail().id]" [lxPlacePreview]="detail().id"
       ><ng-container
         i18n="
           Link from the selected place's panel to the place's own

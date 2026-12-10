@@ -11,6 +11,7 @@ import { headline, laggedPeriod, rankAt, rankChange } from '../../shared/analyti
 import { isRanked } from '../../shared/indicators/indicator-traits';
 import { ObservationIndex } from '../../shared/analytics/observation-index';
 import { BarListComponent, BarListItem } from './bar-list/bar-list.component';
+import { MyPlacesSectionComponent } from './my-places/my-places-section.component';
 import { DataChecksTileComponent } from './data-checks-tile/data-checks-tile.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { GeoLevel } from '../../interfaces/geography';
@@ -79,11 +80,13 @@ import {
   recentView,
 } from './dashboard-text';
 import { moverIcon, moverText, moverTone, rating } from './dashboard-ratings';
+import { MorphLinkDirective } from '../../shared/ui/view-transition/view-transition.directives';
 
 @Component({
   selector: 'lx-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MorphLinkDirective,
     PageHeaderComponent,
     KpiCardComponent,
     BarListComponent,
@@ -93,6 +96,7 @@ import { moverIcon, moverText, moverTone, rating } from './dashboard-ratings';
     MatButton,
     IconComponent,
     DataChecksTileComponent,
+    MyPlacesSectionComponent,
     SourceChipComponent,
   ],
   templateUrl: './dashboard.component.html',

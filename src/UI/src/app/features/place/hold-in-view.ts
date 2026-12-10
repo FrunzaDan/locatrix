@@ -1,0 +1,43 @@
+/** How long a revealed section is kept at the top while what is above it still loads. */
+export const HOLD_MS = 2000;
+
+/** What ends the hold: the reader moving the page themselves. */
+const READER_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+
+/**
+ * Scrolls `element` to the top of the viewport and keeps it there for `ms` while content above it settles (a section
+ * above that loads late pushed it out of view, e.g. the twins under the representation, 2026-12-10). Each layout change
+ * of the page re-aligns it at once; the reader scrolling, typing or tapping ends the hold. Returns a stop function.
+ */
+export function holdInView(
+  element: HTMLElement,
+  smooth: boolean,
+  ms = HOLD_MS,
+  Observer: typeof ResizeObserver | undefined = globalThis.ResizeObserver,
+): () => void {
+  element.scrollIntoView?.({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+  const doc = element.ownerDocument;
+  if (!Observer) {
+    return () => undefined;
+  }
+  let top = element.getBoundingClientRect().top;
+  const observer = new Observer(() => {
+    const now = element.getBoundingClientRect().top;
+    // A shift of the section (not the smooth scroll still moving towards it) puts it back at the top.
+    if (Math.abs(now - top) > 4 && Math.abs(now) > 4) {
+      element.scrollIntoView?.({ behavior: 'auto', block: 'start' });
+    }
+    top = element.getBoundingClientRect().top;
+  });
+  observer.observe(doc.body);
+  const stop = () => {
+    observer.disconnect();
+    clearTimeout(timer);
+    READER_EVENTS.forEach((type) => doc.removeEventListener(type, stop, true));
+  };
+  const timer = setTimeout(stop, ms);
+  READER_EVENTS.forEach((type) =>
+    doc.addEventListener(type, stop, { capture: true, passive: true }),
+  );
+  return stop;
+}

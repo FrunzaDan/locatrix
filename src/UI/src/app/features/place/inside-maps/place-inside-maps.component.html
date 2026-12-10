@@ -1,0 +1,86 @@
+@if (level(); as current) {
+  @if (values().length > 0) {
+    <section class="lx-card no-print inside" aria-labelledby="place-inside-maps">
+      <header class="head">
+        <h2 id="place-inside-maps">{{ heading() }}</h2>
+        @if (levels().length > 1) {
+          <div
+            class="levels"
+            role="group"
+            aria-label="Level of the places shown"
+            i18n-aria-label="
+              Accessible name of the buttons that pick the level of the small maps of the places
+              inside a place@@placeInside.levels"
+          >
+            @for (l of levels(); track l.id) {
+              <button
+                type="button"
+                class="level"
+                [class.on]="l.id === current.id"
+                [attr.aria-pressed]="l.id === current.id"
+                (click)="pick(l.id)"
+              >
+                {{ levelName(l) }}
+              </button>
+            }
+          </div>
+        }
+      </header>
+      <p
+        class="lx-card-subtitle"
+        i18n="What the small maps of the places inside a place show@@placeInside.intro"
+      >
+        The place's key values, one map each: every place inside it is coloured as Explore colours
+        it, so a colour means the same there. Press a place to open it.
+      </p>
+      @if (askable()) {
+        <div class="ask">
+          <button matButton="filled" type="button" class="show" (click)="show()">
+            <lx-icon name="map" matButtonIcon />
+            {{ showLabel() }}
+          </button>
+          <p
+            class="lx-muted small"
+            i18n="
+              Said beside the button that loads the small maps of a level with a heavy boundary
+              file@@placeInside.heavy"
+          >
+            The boundaries of this level are a large file, so they load only when asked.
+          </p>
+        </div>
+      } @else if (failed()) {
+        <lx-view-state
+          kind="error"
+          message="The boundaries could not be loaded."
+          i18n-message="
+            Error when the boundaries of the small maps of the places inside a place
+            fail@@placeInside.failed"
+        />
+      } @else if (features().length > 0) {
+        <div class="grid lx-stagger" [attr.data-testid]="'place-inside-maps'">
+          @for (v of values(); track v.dataset.id + '/' + v.indicator.id; let i = $index) {
+            <lx-place-inside-map
+              [style.--lx-i]="i"
+              [value]="v"
+              [place]="place()"
+              [level]="current.id"
+              [features]="features()"
+            />
+          }
+        </div>
+      } @else if (loading() || wanted()) {
+        <div class="grid" aria-hidden="true">
+          @for (v of values(); track v.dataset.id + '/' + v.indicator.id) {
+            <div class="lx-skeleton placeholder"></div>
+          }
+        </div>
+        <span
+          class="lx-visually-hidden"
+          role="status"
+          i18n="Said while the small maps of the places inside a place load@@placeInside.loading"
+          >Loading the maps…</span
+        >
+      }
+    </section>
+  }
+}

@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placeVersus" area (ADR-0026, ai_docs/i18n.md): ids start with "placeVersus.". Two places side by side (UX wave 4, ADR-0079). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placeVersus.tab.named">
+      <notes>
+        <note category="description">Tab of a place&apos;s page that shows it side by side with another place; NAME is the other place, e.g. vs Cluj</note>
+      </notes>
+      <segment>
+        <source>vs <ph id="0" equiv="name" disp="name"/></source>
+        <target>față de <ph id="0" equiv="name"/></target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.tab.plain">
+      <notes>
+        <note category="description">Tab of a place&apos;s page that shows it side by side with another place, before one is picked</note>
+      </notes>
+      <segment>
+        <source>Side by side</source>
+        <target>Comparație alăturată</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.fingerprint.heading">
+      <notes>
+        <note category="description">Heading of two places&apos; fingerprints drawn on the same lanes</note>
+      </notes>
+      <segment>
+        <source> Fingerprints
+</source>
+        <target> Amprente </target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.fingerprint.intro">
+      <notes>
+        <note category="description">What the two fingerprints show</note>
+      </notes>
+      <segment>
+        <source> Every ranked value of each place, one mark each, by category: further right is better, or higher where neither side is better. The shaded ends are the top and bottom tenth.
+</source>
+        <target> Fiecare valoare clasificată a fiecărui loc, câte un semn, pe categorii: mai la dreapta înseamnă mai bine sau mai mult acolo unde nicio parte nu este mai bună. Capetele umbrite sunt zecimea de sus și cea de jos. </target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.fingerprint.rowLabel">
+      <notes>
+        <note category="description">Accessible text of one category&apos;s row of two places&apos; fingerprints; NAME is the category, then for each place how many values sit in the top and bottom tenth</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name" disp="name"/>: <ph id="1" equiv="placeA" disp="a"/> <ph id="2" equiv="topA" disp="at"/> in the top tenth and <ph id="3" equiv="bottomA" disp="ab"/> in the bottom tenth; <ph id="4" equiv="placeB" disp="b"/> <ph id="5" equiv="topB" disp="bt"/> in the top tenth and <ph id="6" equiv="bottomB" disp="bb"/> in the bottom tenth</source>
+        <target><ph id="0" equiv="name"/>: <ph id="1" equiv="placeA"/> – <ph id="2" equiv="topA"/> în zecimea de sus și <ph id="3" equiv="bottomA"/> în zecimea de jos; <ph id="4" equiv="placeB"/> – <ph id="5" equiv="topB"/> în zecimea de sus și <ph id="6" equiv="bottomB"/> în zecimea de jos</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.link.text">
+      <notes>
+        <note category="description">Short link next to another place&apos;s name that shows it side by side with this
+        place</note>
+      </notes>
+      <segment>
+        <source>Compare</source>
+        <target>Comparați</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.link.label">
+      <notes>
+        <note category="description">Accessible name of the link that shows another place side by side with this one, e.g. Compare with Cluj side by side</note>
+      </notes>
+      <segment>
+        <source>Compare with <ph id="0" equiv="name" disp="name"/> side by side</source>
+        <target>Comparați alăturat cu <ph id="0" equiv="name"/></target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.panel.heading">
+      <notes>
+        <note category="description">Heading of the tab of a place&apos;s page that shows it beside another
+        place</note>
+      </notes>
+      <segment>
+        <source> Side by side </source>
+        <target> Comparație alăturată </target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.panel.intro">
+      <notes>
+        <note category="description">What the side-by-side tab of a place&apos;s page shows</note>
+      </notes>
+      <segment>
+        <source> Two places of the same level, each with the same key values as published, with their periods. Where both have a value for the same period, the words say which is higher and, where a better side is cited, which ranks better. No difference is worked out. </source>
+        <target> Două locuri de același nivel, fiecare cu aceleași valori-cheie așa cum au fost publicate, cu perioadele lor. Acolo unde ambele au o valoare pentru aceeași perioadă, textul spune care este mai mare și, acolo unde este citată o parte mai bună, care se clasează mai bine. Nu se calculează nicio diferență. </target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.panel.swap">
+      <notes>
+        <note category="description">Button that swaps the two places shown side by side</note>
+      </notes>
+      <segment>
+        <source>Swap</source>
+        <target>Inversați</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.panel.analytics">
+      <notes>
+        <note category="description">Link from the side-by-side tab to Analytics comparing the two
+              places</note>
+      </notes>
+      <segment>
+        <source>Compare in Analytics</source>
+        <target>Comparați în Analize</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.panel.change">
+      <notes>
+        <note category="description">Opens the picker of another place to show side by side</note>
+      </notes>
+      <segment>
+        <source> Pick another place </source>
+        <target> Alegeți alt loc </target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.panel.loading">
+      <notes>
+        <note category="description">While the other place&apos;s file loads on the side-by-side tab</note>
+      </notes>
+      <segment>
+        <source>Loading the other place’s values…</source>
+        <target>Se încarcă valorile celuilalt loc…</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.panel.error">
+      <notes>
+        <note category="description">The other place&apos;s file failed to load on the side-by-side tab</note>
+      </notes>
+      <segment>
+        <source>The other place’s values could not be loaded.</source>
+        <target>Valorile celuilalt loc nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.panel.values">
+      <notes>
+        <note category="description">Heading of the key values of two places by category, side by
+          side</note>
+      </notes>
+      <segment>
+        <source> Key values </source>
+        <target> Valori-cheie </target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.panel.swapLabel">
+      <notes>
+        <note category="description">Accessible name of the button that swaps the two places shown side by side, starting with the button&apos;s text; A is the page&apos;s place, B the other</note>
+      </notes>
+      <segment>
+        <source>Swap: open <ph id="0" equiv="placeB" disp="b"/>’s page with <ph id="1" equiv="placeA" disp="a"/> beside it</source>
+        <target>Inversați: deschideți pagina pentru <ph id="0" equiv="placeB"/>, cu <ph id="1" equiv="placeA"/> alături</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.panel.close">
+      <notes>
+        <note category="description">Accessible name of the button that closes the side-by-side tab of a place&apos;s page</note>
+      </notes>
+      <segment>
+        <source>Close side by side</source>
+        <target>Închideți comparația alăturată</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.panel.unknown">
+      <notes>
+        <note category="description">The address names no known place to show beside this one; ID is what it names</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="id" disp="id"/>” is not a place in the published geography. Pick a place of the same level to show beside this one.</source>
+        <target>„<ph id="0" equiv="id"/>” nu este un loc din geografia publicată. Alegeți un loc de același nivel pentru a-l afișa alături.</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.panel.self">
+      <notes>
+        <note category="description">The address names the page&apos;s own place to show beside it</note>
+      </notes>
+      <segment>
+        <source>That is this place itself. Pick another place of the same level to show beside it.</source>
+        <target>Acesta este chiar locul paginii. Alegeți alt loc de același nivel pentru a-l afișa alături.</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.panel.level">
+      <notes>
+        <note category="description">The address names a place of another level, which is refused; NAME is that place, OTHER its level, LEVEL the page&apos;s level</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name" disp="name"/> is a <ph id="1" equiv="other" disp="otherLevel"/>, not a <ph id="2" equiv="level" disp="level"/>: only places of the same level are shown side by side. Pick one below.</source>
+        <target><ph id="0" equiv="name"/> este <ph id="1" equiv="other"/>, nu <ph id="2" equiv="level"/>: alăturat se afișează doar locuri de același nivel. Alegeți unul mai jos.</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.picker.label">
+      <notes>
+        <note category="description">Label of the field that finds another place of the same level to show side by side</note>
+      </notes>
+      <segment>
+        <source>Compare with another place of this level</source>
+        <target>Comparați cu alt loc de același nivel</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.picker.placeholder">
+      <notes>
+        <note category="description">Placeholder of the field that finds another place to compare
+      with</note>
+      </notes>
+      <segment>
+        <source>Type a name…</source>
+        <target>Scrieți un nume…</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.picker.none">
+      <notes>
+        <note category="description">Live status of the place picker of the side-by-side tab when nothing matches</note>
+      </notes>
+      <segment>
+        <source>No place of this level matches.</source>
+        <target>Niciun loc de acest nivel nu corespunde.</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.picker.some">
+      <notes>
+        <note category="description">Live status of the place picker; SHOWN of ALL matching places are listed</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="shown" disp="shown"/> of <ph id="1" equiv="all" disp="all"/> matching places shown.</source>
+        <target>Rezultate afișate: <ph id="0" equiv="shown"/> din <ph id="1" equiv="all"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.picker.all">
+      <notes>
+        <note category="description">Live status of the place picker; COUNT matching places are listed</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="all"/> matching places shown.</source>
+        <target>Rezultate afișate: <ph id="0" equiv="count"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.values.noValue">
+      <notes>
+        <note category="description">A place has no published value of the indicator, on the side-by-side
+          tab</note>
+      </notes>
+      <segment>
+        <source>No value published</source>
+        <target>Nicio valoare publicată</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.finding.only">
+      <notes>
+        <note category="description">Under two places&apos; values of one indicator when only one place has a value; NAME is that place</note>
+      </notes>
+      <segment>
+        <source>Only <ph id="0" equiv="name" disp="only"/> has a value.</source>
+        <target>Doar <ph id="0" equiv="name"/> are o valoare.</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.finding.unranked">
+      <notes>
+        <note category="description">Under two places&apos; sensitive or categorical values, which are shown but never compared</note>
+      </notes>
+      <segment>
+        <source>Shown as published, not ranked or compared.</source>
+        <target>Afișate așa cum au fost publicate, fără clasare sau comparație.</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.finding.gap">
+      <notes>
+        <note category="description">Under two places&apos; values when one is a coverage gap, so they are not compared</note>
+      </notes>
+      <segment>
+        <source>One value is a coverage gap, so they are not compared.</source>
+        <target>Una dintre valori este o lipsă de acoperire, așa că nu sunt comparate.</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.finding.periods">
+      <notes>
+        <note category="description">Under two places&apos; values from different latest periods, e.g. 2023 and 2024</note>
+      </notes>
+      <segment>
+        <source>The latest periods differ (<ph id="0" equiv="periodA" disp="pa"/> and <ph id="1" equiv="periodB" disp="pb"/>), so they are not compared.</source>
+        <target>Ultimele perioade diferă (<ph id="0" equiv="periodA"/> și <ph id="1" equiv="periodB"/>), așa că valorile nu sunt comparate.</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.finding.same">
+      <notes>
+        <note category="description">Under two places&apos; values of the same period that are equal</note>
+      </notes>
+      <segment>
+        <source>Both have the same value.</source>
+        <target>Ambele au aceeași valoare.</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.finding.higher">
+      <notes>
+        <note category="description">Under two places&apos; values of the same period; NAME is the place with the higher value</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name" disp="high"/> is higher.</source>
+        <target><ph id="0" equiv="name"/> are valoarea mai mare.</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.finding.higherBetter">
+      <notes>
+        <note category="description">Under two places&apos; values of the same period; NAME has the higher value and the better rank</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name" disp="high"/> is higher and ranks better.</source>
+        <target><ph id="0" equiv="name"/> are valoarea mai mare și se clasează mai bine.</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.finding.higherSameRank">
+      <notes>
+        <note category="description">Under two places&apos; values of the same period; NAME is higher but both share a rank</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name" disp="high"/> is higher; both share a rank.</source>
+        <target><ph id="0" equiv="name"/> are valoarea mai mare; ambele au același loc în clasament.</target>
+      </segment>
+    </unit>
+    <unit id="placeVersus.finding.higherOtherBetter">
+      <notes>
+        <note category="description">Under two places&apos; values of the same period where lower is better; HIGH has the higher value, BETTER the better rank</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="high" disp="high"/> is higher; <ph id="1" equiv="better" disp="good"/> ranks better.</source>
+        <target><ph id="0" equiv="high"/> are valoarea mai mare; <ph id="1" equiv="better"/> se clasează mai bine.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

@@ -47,15 +47,6 @@
         <target>Pagina setului de date</target>
       </segment>
     </unit>
-    <unit id="exploreUx.table.placePage">
-      <notes>
-        <note category="description">Tooltip of the link from a table row to the place's page</note>
-      </notes>
-      <segment>
-        <source>Place page</source>
-        <target>Pagina localității</target>
-      </segment>
-    </unit>
     <unit id="exploreUx.table.placePageName">
       <notes>
         <note category="description">Accessible name of the link from a table row to the place&apos;s page; the row&apos;s name cell precedes it</note>

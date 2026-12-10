@@ -15,9 +15,10 @@ public sealed class ObservationsWriter(IArtifactStore store)
 {
     /// <summary>
     /// An observations file larger than this is published as one file per year plus a manifest, so no single download
-    /// or git object grows with every year a source adds.
+    /// grows with every year a source adds, and a map of one year loads that year only (1 MiB since 2026-12-10: the
+    /// place page's Overview map loaded 5 MB of population, 35 years, to colour one; ADR-0009 amendment).
     /// </summary>
-    public const int SplitBytes = 5 * 1024 * 1024;
+    public const int SplitBytes = 1024 * 1024;
 
     /// <summary>The path of a dataset's observations file (or manifest).</summary>
     public static string PathOf(string datasetId) => $"datasets/{datasetId}/observations.json";

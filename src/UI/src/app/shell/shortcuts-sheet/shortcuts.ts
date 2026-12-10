@@ -7,12 +7,30 @@ export type ShortcutAction =
   | { readonly type: 'help' }
   | { readonly type: 'go'; readonly path: string };
 
-/** One global shortcut: the keys as shown (a chord has two), what it does, and the sheet's line for it. */
+/**
+ * One global shortcut: the keys as shown (a chord has two), what it does, and the sheet's line for it. `orKeys` are
+ * other keys that do the same, shown after "or" (a key combination is one entry, `Ctrl+K`).
+ */
 export interface Shortcut {
   readonly id: string;
   readonly keys: readonly string[];
+  readonly orKeys?: readonly string[];
   readonly label: string;
   readonly action: ShortcutAction;
+}
+
+/** The search's key combination as this device names it: `⌘K` on Apple devices, `Ctrl+K` elsewhere. */
+export function searchCombo(platform: string): string {
+  return /mac|iphone|ipad|ipod/i.test(platform) ? '⌘K' : 'Ctrl+K';
+}
+
+/** The browser's platform name (empty outside a browser). */
+export function platformName(): string {
+  if (typeof navigator === 'undefined') {
+    return '';
+  }
+  const data = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData;
+  return data?.platform ?? navigator.platform ?? '';
 }
 
 /** The key that starts a "go to" chord. */
@@ -26,7 +44,8 @@ export const SHORTCUTS: readonly Shortcut[] = [
   {
     id: 'search',
     keys: ['/'],
-    label: $localize`:Line of the keyboard shortcuts sheet@@nav.shortcuts.search:Search places, datasets and indicators`,
+    orKeys: [searchCombo(platformName())],
+    label: $localize`:Line of the keyboard shortcuts sheet; the search finds places, data, categories, pages and the current page's tabs@@commandPalette.shortcuts.search:Search places, data and pages`,
     action: { type: 'search' },
   },
   {
@@ -98,6 +117,34 @@ export function resolveKey(press: KeyPress, pendingGo: boolean): KeyResult {
   }
   const single = SHORTCUTS.find((s) => s.keys.length === 1 && s.keys[0] === press.key);
   return { action: single?.action, pendingGo: false };
+}
+
+/**
+ * Whether a key press opens the search (the command palette, UX wave 3): `Ctrl+K` / `⌘K` anywhere, `/` outside a text
+ * field (no modifier; `Ctrl+/` is left alone). A key a page already took (`defaultPrevented`, God's Eye's own command
+ * box) is left to it: the search listens on `window`, after the page's `document` listeners.
+ */
+export function opensSearch(press: KeyPress): boolean {
+  if (press.defaultPrevented || press.alt) {
+    return false;
+  }
+  if ((press.ctrl || press.meta) && press.key.toLowerCase() === 'k') {
+    return true;
+  }
+  return press.key === '/' && !press.ctrl && !press.meta && !press.typing;
+}
+
+/** A keyboard event reduced to a {@link KeyPress}. */
+export function keyPress(event: KeyboardEvent): KeyPress {
+  return {
+    key: event.key,
+    ctrl: event.ctrlKey,
+    meta: event.metaKey,
+    alt: event.altKey,
+    typing: isTypingTarget(event.target),
+    inMap: isInMap(event.target),
+    defaultPrevented: event.defaultPrevented,
+  };
 }
 
 const TYPING_ROLES = new Set(['textbox', 'searchbox', 'combobox', 'listbox', 'menu', 'option']);

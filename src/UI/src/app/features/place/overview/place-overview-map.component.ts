@@ -1,17 +1,22 @@
 import {
   ChangeDetectionStrategy,
+  afterNextRender,
   Component,
   computed,
+  DestroyRef,
   effect,
+  ElementRef,
   inject,
   input,
   linkedSignal,
   output,
+  signal,
   untracked,
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
+import { take } from 'rxjs';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { defaultPeriod, kindLabel, withKindLabel } from '../../../core/data/indicator-kind';
@@ -27,7 +32,15 @@ import { Bounds, GeoEntity, GeoLevel } from '../../../interfaces/geography';
 import { splitCoverageGaps, withCoverageGaps } from '../../../shared/analytics/coverage-gaps';
 import { sameYearsRequest, yearsRequest } from '../../../shared/analytics/dataset-outline';
 import { ObservationStore } from '../../../shared/analytics/observation-store.service';
-import { publishedValues } from '../../../shared/analytics/value-view';
+import { PlayScale } from '../../../shared/analytics/period-range';
+import { PUBLISHED, publishedValues, ViewedValues } from '../../../shared/analytics/value-view';
+import {
+  PlaySubject,
+  periodPlay,
+  samePlaySubject,
+} from '../../../shared/ui/period-player/period-play';
+import { PeriodPlayerComponent } from '../../../shared/ui/period-player/period-player.component';
+import { ObservationIndex } from '../../../shared/analytics/observation-index';
 import { indicatorScale, quantileScale } from '../../../shared/colour/color-scale';
 import { traitFormat } from '../../../shared/indicators/indicator-traits';
 import { mapAttribution } from '../../../shared/map/attribution';
@@ -42,6 +55,17 @@ import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
 import { compactLegend, neighbourhoodBox, sameBox } from './place-overview-map';
+import { heldFrame, periodShown, prefetchPeriod } from './place-overview-time';
+import { SamePageMorphDirective } from '../../../shared/ui/view-transition/view-transition.directives';
+
+/** What the map draws for one period: its values, and what they were worked out from. */
+interface Frame {
+  /** The indicator and level it belongs to: a frame is never held across another indicator. */
+  readonly key: string;
+  readonly period: string;
+  readonly index: ObservationIndex;
+  readonly viewed: ViewedValues;
+}
 
 /** Fill strength without an indicator: the places are outlines over the basemap, a little tinted under the pointer. */
 const OUTLINE_ONLY_OPACITY = 0.12;
@@ -62,8 +86,10 @@ const FRAME_MAX_ZOOM = 12;
   selector: 'lx-place-overview-map',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SamePageMorphDirective,
     ChoroplethMapComponent,
     IconComponent,
+    PeriodPlayerComponent,
     RouterLink,
     SourceChipComponent,
     ViewStateComponent,
@@ -77,6 +103,8 @@ export class PlaceOverviewMapComponent {
   readonly indicator = input<{ datasetId: string; indicatorId: string } | null>(null);
   /** Query params kept when the reader clicks another place (the page passes { tab: 'overview' }). */
   readonly keepQuery = input<Record<string, string>>({});
+  /** The map is out of sight (scrolled away, another tab): a play under way pauses. */
+  readonly suspended = input(false);
   /**
    * The values the map is coloured with (every place of the level, latest period), so the page can compare the place
    * with its neighbours without loading them again; an empty map while there are none.
@@ -96,12 +124,41 @@ export class PlaceOverviewMapComponent {
   protected readonly basemapStyle = inject(BasemapService).styleOf(() => this.config.basemaps[0]);
 
   private readonly map = viewChild(ChoroplethMapComponent);
+  protected readonly inView = signal(true);
 
   constructor() {
+    // A play pauses once the map has scrolled out of sight (nothing to watch, and the frames load for nothing).
+    const host = inject<ElementRef<HTMLElement>>(ElementRef);
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      if (typeof IntersectionObserver === 'undefined') {
+        return;
+      }
+      const watcher = new IntersectionObserver((entries) =>
+        this.inView.set(entries.at(-1)?.isIntersecting ?? true),
+      );
+      watcher.observe(host.nativeElement);
+      destroyRef.onDestroy(() => watcher.disconnect());
+    });
     effect(() => {
       const values = this.values();
-      const period = this.coloured() ? (this.period() ?? null) : null;
+      const period = this.coloured() ? (this.shownPeriod() ?? null) : null;
       untracked(() => this.valuesShown.emit({ period, values }));
+    });
+    // Fetch the period after the one shown while the reader looks (the next step is then at once); one at a time.
+    effect(() => {
+      const next = prefetchPeriod(this.periods(), this.period());
+      const outline = valueOf(this.outline);
+      const id = this.option()?.dataset.id;
+      const request = next ? yearsRequest(outline, id, [next]) : undefined;
+      if (request && !this.index.isLoading() && this.viewed()) {
+        untracked(() =>
+          this.observations
+            .request(request)
+            .pipe(take(1))
+            .subscribe({ error: () => undefined }),
+        );
+      }
     });
     // A new place (the reader opened a neighbour) or a step with N / P: the camera flies to its neighbourhood. The
     // map's first frame is its `bbox`; before the map exists `fitBox` does nothing.
@@ -210,8 +267,18 @@ export class PlaceOverviewMapComponent {
       ? outline.periods(option.indicator.id, level, this.placeIds()).slice().reverse()
       : [];
   });
+  /** The period the reader or a play picked; the indicator's default again for another indicator or level. */
+  private readonly picked = linkedSignal<string, string | undefined>({
+    source: () => `${this.ref()?.datasetId}/${this.ref()?.indicatorId}/${this.level()}`,
+    computation: () => undefined,
+  });
+  /** The period asked for (the latest published by default); `shownPeriod` is the one drawn. */
   protected readonly period = computed(() =>
-    defaultPeriod(this.periods(), this.option()?.indicator, this.periods()[0]),
+    periodShown(
+      this.periods(),
+      this.picked(),
+      defaultPeriod(this.periods(), this.option()?.indicator, this.periods()[0]),
+    ),
   );
   private readonly request = computed(
     () => yearsRequest(valueOf(this.outline), this.option()?.dataset.id, [this.period()]),
@@ -221,16 +288,21 @@ export class PlaceOverviewMapComponent {
     params: () => this.request(),
     stream: ({ params }) => this.observations.request(params),
   });
-  private readonly viewed = computed(() => {
+  private readonly frameKey = computed(() => {
+    const ref = this.ref();
+    return ref ? `${ref.datasetId}/${ref.indicatorId}/${this.level()}` : null;
+  });
+  private readonly current = computed<Frame | null>(() => {
     const option = this.option();
     const level = this.level();
     const period = this.period();
+    const key = this.frameKey();
     const index = valueOf(this.index);
-    if (!option || !level || !period || !index || index.datasetId !== option.dataset.id) {
+    if (!option || !level || !period || !key || !index || index.datasetId !== option.dataset.id) {
       return null;
     }
     const subject = { dataset: option.dataset, indicator: option.indicator, level, period };
-    return publishedValues({
+    const viewed = publishedValues({
       ...subject,
       countryCode: this.geography.countryCode,
       placeIds: this.placeIds(),
@@ -238,7 +310,58 @@ export class PlaceOverviewMapComponent {
       extra: new Map(),
       context: { subject, periods: this.periods(), datasets: this.catalog.datasets() },
     });
+    return { key, period, index, viewed };
   });
+  /** What is drawn: the period asked for once loaded; the last one of the same indicator meanwhile (no flicker). */
+  private readonly frame_ = linkedSignal<
+    { readonly next: Frame | null; readonly key: string | null },
+    Frame | null
+  >({
+    source: () => ({ next: this.current(), key: this.frameKey() }),
+    computation: (source, previous) => heldFrame(source.next, previous?.value, source.key),
+  });
+  private readonly viewed = computed(() => this.frame_()?.viewed ?? null);
+  /** The period of the values drawn (it trails `period` while the next one loads). */
+  protected readonly shownPeriod = computed(() => this.frame_()?.period);
+  /** A step is loading under the map: the last period stays drawn and a small spinner says so. */
+  protected readonly stepping = computed(
+    () => !!this.frame_() && (this.index.isLoading() || this.shownPeriod() !== this.period()),
+  );
+
+  // Time: a period control under the map, playing through the indicator's published periods at the level.
+  /** One colour scale over the range of a play, so a colour means the same value in every frame (as Explore). */
+  protected readonly playScale = signal<PlayScale | null>(null);
+  private readonly periodPlay = periodPlay();
+  private readonly playSubject = computed<PlaySubject | null>(
+    () => {
+      const option = this.option();
+      const level = this.level();
+      return option && level && this.coloured()
+        ? {
+            context: {
+              subject: { dataset: option.dataset, indicator: option.indicator, level, period: '' },
+              periods: this.periods(),
+              datasets: this.catalog.datasets(),
+            },
+            view: PUBLISHED,
+            placeIds: this.placeIds(),
+            countryCode: this.geography.countryCode,
+            countryName: this.geography.country()?.name ?? '',
+          }
+        : null;
+    },
+    { equal: samePlaySubject },
+  );
+  protected readonly playPrepare = computed(() => {
+    const subject = this.playSubject();
+    return subject ? this.periodPlay(subject) : null;
+  });
+  /** The period list the player steps through (latest first). */
+  protected readonly timePeriods = computed(() => (this.coloured() ? this.periods() : []));
+  protected readonly playBusy = computed(() => this.index.isLoading());
+  protected pickPeriod(period: string): void {
+    this.picked.set(period);
+  }
   protected readonly values = computed<ReadonlyMap<string, number>>(
     () => this.viewed()?.values() ?? new Map(),
   );
@@ -253,14 +376,15 @@ export class PlaceOverviewMapComponent {
     const indicator = option.indicator;
     const measured = splitCoverageGaps(
       this.values(),
-      valueOf(this.index),
+      this.frame_()?.index,
       option.dataset,
       indicator.id,
-      this.period(),
+      this.shownPeriod(),
     );
+    const fixed = this.playScale();
     return withCoverageGaps(
       indicatorScale(
-        [...measured.measured.values()],
+        fixed?.values ?? [...measured.measured.values()],
         {
           direction: indicator.direction,
           aggregation: indicator.aggregation,
@@ -270,8 +394,11 @@ export class PlaceOverviewMapComponent {
           moneyBasis: indicator.moneyBasis,
           ...(indicator.reference ? { reference: indicator.reference } : {}),
         },
-        { value: viewed.countryValue, label: this.geography.country()?.name ?? '' },
-        this.period(),
+        fixed?.reference ?? {
+          value: viewed.countryValue,
+          label: this.geography.country()?.name ?? '',
+        },
+        this.shownPeriod(),
       ),
       measured,
     );
@@ -308,7 +435,7 @@ export class PlaceOverviewMapComponent {
     lowerFirst(this.catalog.levelPlural(this.level())),
   );
   protected readonly legendTitle = computed(() =>
-    this.coloured() ? `${this.indicatorName()}, ${formatPeriod(this.period())}` : '',
+    this.coloured() ? `${this.indicatorName()}, ${formatPeriod(this.shownPeriod())}` : '',
   );
 
   /** What colours the map, under it. */
@@ -316,7 +443,7 @@ export class PlaceOverviewMapComponent {
     const name = this.place().name;
     if (this.coloured()) {
       const indicator = this.indicatorName();
-      const period = formatPeriod(this.period());
+      const period = formatPeriod(this.shownPeriod());
       return $localize`:Under a place's overview map; indicator is the indicator colouring the map, period its period@@placeMap.caption.coloured:Coloured by ${indicator}:indicator: (${period}:period:)`;
     }
     const places = this.catalog.levelPlural(this.level());
@@ -375,7 +502,7 @@ export class PlaceOverviewMapComponent {
       this.boundaries.isLoading() ||
       this.bounds.isLoading() ||
       this.outline.isLoading() ||
-      this.index.isLoading() ||
+      (this.index.isLoading() && !this.frame_()) ||
       (!!this.option() && !this.failed() && !this.viewed() && this.periods().length > 0),
   );
   protected readonly failed = computed(

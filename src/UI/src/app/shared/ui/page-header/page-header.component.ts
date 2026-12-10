@@ -1,11 +1,16 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { IconName } from '../../../core/config/icons.constants';
 import { IconComponent } from '../icon/icon.component';
+import { PageTitleDirective } from '../view-transition/view-transition.directives';
 
+/**
+ * A page's header: eyebrow, title, subtitle and actions. The title is named for the page's path, so a card pressed on
+ * the page before morphs into it (shared/ui/view-transition/).
+ */
 @Component({
   selector: 'lx-page-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent],
+  imports: [IconComponent, PageTitleDirective],
   templateUrl: './page-header.component.html',
   styleUrl: './page-header.component.scss',
 })

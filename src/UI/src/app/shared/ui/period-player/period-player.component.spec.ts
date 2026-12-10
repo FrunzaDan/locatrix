@@ -360,4 +360,28 @@ describe('PeriodPlayerComponent', () => {
     view.click('forward');
     expect(view.shown).toEqual(['2023']);
   });
+
+  it('pauses a play when the browser tab is hidden or the page says it is out of sight', () => {
+    vi.useFakeTimers();
+    const view = render({ period: '2022' });
+    view.click('play');
+    view.ready(['2022', '2023', '2024']);
+    view.tick(NORMAL);
+    expect(view.shown).toEqual(['2023']);
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    view.tick(NORMAL * 3);
+    expect(view.shown).toEqual(['2023']);
+    expect(view.button('play')!.getAttribute('aria-label')).toBe('Play through the periods');
+    // Playing again and then the page scrolling out of sight pauses it too.
+    vi.restoreAllMocks();
+    view.click('play');
+    view.tick(NORMAL);
+    expect(view.shown).toEqual(['2023', '2024']);
+    view.fixture.componentRef.setInput('period', '2022');
+    view.click('play');
+    view.fixture.componentRef.setInput('suspended', true);
+    view.fixture.detectChanges();
+    expect(view.button('play')!.getAttribute('aria-label')).toBe('Play through the periods');
+  });
 });

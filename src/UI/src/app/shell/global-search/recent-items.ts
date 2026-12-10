@@ -1,14 +1,26 @@
-/** A place or dataset the reader chose in the search: only its kind and id are remembered. */
+/** The kinds of result the search remembers when chosen (pages and a page's tabs are not remembered). */
+export const RECENT_KINDS = ['place', 'dataset', 'indicator', 'category'] as const;
+export type RecentKind = (typeof RECENT_KINDS)[number];
+
+/**
+ * A result the reader chose in the search: only its kind and id are remembered (an indicator's id is
+ * `<dataset id>/<indicator id>`).
+ */
 export interface RecentItem {
-  readonly kind: 'place' | 'dataset';
+  readonly kind: RecentKind;
   readonly id: string;
+}
+
+/** Whether `kind` is one the search remembers. */
+export function isRecentKind(kind: unknown): kind is RecentKind {
+  return (RECENT_KINDS as readonly unknown[]).includes(kind);
 }
 
 /** The one `localStorage` key of the recent choices (ids only, never what the reader typed). */
 export const RECENT_STORAGE_KEY = 'lx-recent';
 
 /** How many recent choices are kept. */
-export const RECENT_LIMIT = 6;
+export const RECENT_LIMIT = 8;
 
 /** The list stored in `raw`: anything that is not a list of `{kind, id}` is dropped, never thrown on. */
 export function parseRecent(raw: string | null): readonly RecentItem[] {
@@ -30,7 +42,7 @@ export function parseRecent(raw: string | null): readonly RecentItem[] {
       continue;
     }
     const { kind, id } = entry as Record<string, unknown>;
-    if ((kind === 'place' || kind === 'dataset') && typeof id === 'string' && id.length > 0) {
+    if (isRecentKind(kind) && typeof id === 'string' && id.length > 0 && id.length <= 200) {
       items.push({ kind, id });
     }
   }

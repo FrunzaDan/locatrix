@@ -78,6 +78,8 @@ export class PeriodPlayerComponent {
    * the reader pauses (false: God's Eye's timeline, where nothing chatters while it plays). Steps are always said.
    */
   readonly announceEachPeriod = input(true);
+  /** True while the page cannot be seen (scrolled away, another tab shown): a play pauses and does not run on. */
+  readonly suspended = input(false);
   readonly periodChange = output<string>();
   /** The colour scale over the range played; null when the page's own classes apply again. */
   readonly scaleChange = output<PlayScale | null>();
@@ -198,7 +200,20 @@ export class PeriodPlayerComponent {
       }
     };
     this.motionQuery?.addEventListener?.('change', onMotion);
+    // A hidden browser tab pauses a play (timers there run late and the reader sees nothing).
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        this.pause();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    effect(() => {
+      if (this.suspended()) {
+        untracked(() => this.pause());
+      }
+    });
     destroyRef.onDestroy(() => {
+      document.removeEventListener('visibilitychange', onVisibility);
       this.motionQuery?.removeEventListener?.('change', onMotion);
       this.clearTimer();
       this.loading?.unsubscribe();

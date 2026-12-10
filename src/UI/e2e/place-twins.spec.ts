@@ -45,9 +45,14 @@ test('a county page lists its twins nearest first with their distance and links;
   await expect(rows.first()).toContainText(county.name);
   for (const [i, twin] of own.twins.entries()) {
     const row = rows.nth(i + 1);
-    await expect(row.getByRole('link', { name: nameOf(twin.id) })).toHaveAttribute(
+    await expect(row.getByRole('link', { name: nameOf(twin.id), exact: true })).toHaveAttribute(
       'href',
       new RegExp(`/places/${twin.id}$`),
+    );
+    // Each twin can be shown side by side with the place (UX wave 4).
+    await expect(row.getByTestId('versus-link')).toHaveAttribute(
+      'href',
+      new RegExp(`tab=versus&vs=${twin.id}`),
     );
     await expect(row.locator('td').last()).toHaveText(twin.distance.toFixed(1));
   }
@@ -65,7 +70,7 @@ test('a county page lists its twins nearest first with their distance and links;
   await audit(page, section);
 
   // Keyboard: the first twin's link is reachable with Tab and opens its page.
-  const first = rows.nth(1).getByRole('link');
+  const first = rows.nth(1).getByRole('link').first();
   await first.focus();
   await expect(first).toBeFocused();
   await page.keyboard.press('Enter');
